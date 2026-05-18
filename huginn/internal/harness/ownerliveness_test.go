@@ -41,3 +41,75 @@ func TestOwnerLivenessRunFolderFromSessionFile(t *testing.T) {
 		}
 	}
 }
+
+// 03jf9f round 2 (tm3f64): which runs count. A run counts when its session
+// file's header folder or its record folder is in this repository; a header
+// that is not {type: session}, a run with no folder at all, and a header
+// with no cwd over a record elsewhere do not.
+func TestOwnerLivenessWhichRunsCount(t *testing.T) {
+	repo, other := t.TempDir(), t.TempDir()
+	jh := t.TempDir()
+	os.MkdirAll(filepath.Join(jh, "sessions"), 0o700)
+	wd, _ := json.Marshal(repo)
+	file := "session_macaque_1795000000000_aaaa"
+	body := `{"id":"` + file + `","title":"t","messages":[],"working_dir":` + string(wd) + `,"short_name":"macaque","status":"Active","last_pid":1}`
+	if err := os.WriteFile(filepath.Join(jh, "sessions", file+".json"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	hdr := func(m map[string]string) string {
+		b, _ := json.Marshal(m)
+		f := filepath.Join(t.TempDir(), "s.jsonl")
+		os.WriteFile(f, append(b, '\n'), 0o600)
+		return f
+	}
+	cases := []struct {
+		name, cwd, sf string
+		counts        bool
+	}{
+		{"resumed", repo, hdr(map[string]string{"type": "session", "id": "1", "cwd": other}), true},
+		{"moved", other, hdr(map[string]string{"type": "session", "id": "2", "cwd": repo}), true},
+		{"nocwdhdr", other, hdr(map[string]string{"type": "session", "id": "3"}), false},
+		{"nonsession", other, hdr(map[string]string{"type": "message", "cwd": repo}), false},
+		{"nofolder", "", "", false},
+		{"nofile", repo, "", true},
+	}
+	for _, c := range cases {
+		d := t.TempDir()
+		if _, err := piginbox.RegisterRun(d, piginbox.Presence{PID: os.Getpid(), Session: c.name, Name: c.name, Cwd: c.cwd, SessionFile: c.sf, Started: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+		l := OwnerLiveness(jh, "", []string{repo}, []string{d}, time.Now())
+		if gone, known := l.Gone(c.name, time.Now()); known != c.counts || gone {
+			t.Errorf("%s: counts=%v, got gone=%v known=%v", c.name, c.counts, gone, known)
+		}
+	}
+}
+
+// 03jf9f S5 (tm3f64, finch G): a run's session list includes the jcode
+// instances HOME's .zshrc names, not only JCODE_HOME.
+func TestOwnerLivenessReadsOtherJcodeInstances(t *testing.T) {
+	repo, home := t.TempDir(), t.TempDir()
+	wd, _ := json.Marshal(repo)
+	mk := func(jh, name string) {
+		os.MkdirAll(filepath.Join(jh, "sessions"), 0o700)
+		file := "session_" + name + "_1795000000000_aaaa"
+		body := `{"id":"` + file + `","title":"t","messages":[],"working_dir":` + string(wd) + `,"short_name":"` + name + `","status":"Active","last_pid":1}`
+		if err := os.WriteFile(filepath.Join(jh, "sessions", file+".json"), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	jh := filepath.Join(home, ".jcode")
+	mk(jh, "macaque")
+	second := filepath.Join(home, "inst2")
+	mk(filepath.Join(second, ".jcode"), "kestrel")
+	os.WriteFile(filepath.Join(home, ".zshrc"), []byte("typeset -gA JCODE_INSTANCES=(\n  inst2 "+second+"\n)\n"), 0o600)
+	l := OwnerLiveness(jh, home, []string{repo}, nil, time.Now())
+	if gone, known := l.Gone("kestrel", time.Now()); gone || !known {
+		t.Errorf("kestrel of the second instance: gone=%v known=%v", gone, known)
+	}
+	if l := OwnerLiveness(jh, "", []string{repo}, nil, time.Now()); l != nil {
+		if _, known := l.Gone("kestrel", time.Now()); known {
+			t.Errorf("without home the second instance is not read: known=%v", known)
+		}
+	}
+}
