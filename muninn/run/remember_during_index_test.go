@@ -124,6 +124,11 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 			t.Fatalf("remember %d during the reindex failed after %s: %v: %s", i, d, err, out)
 		}
 		outs = append(outs, strings.TrimSpace(string(out)))
+		if d > 2*time.Second {
+			// After 2 s hug prints who holds the write turn (TurnNotice):
+			// a slow remember says whether it waited on the turn or not.
+			t.Logf("CHECK4 remember %d took %s (batches %d..%d); its output:\n%s", i, d.Round(time.Millisecond), seen, batches.Load(), out)
+		}
 		select {
 		case err := <-indexDone:
 			if err != nil {
@@ -172,9 +177,9 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	stored, reinforced := 0, 0
 	for _, o := range outs {
 		switch {
-		case strings.HasPrefix(o, "remembered "):
+		case strings.HasPrefix(o, "remembered ") || strings.Contains(o, "\nremembered "):
 			stored++
-		case strings.HasPrefix(o, "reinforced "):
+		case strings.HasPrefix(o, "reinforced ") || strings.Contains(o, "\nreinforced "):
 			reinforced++
 		default:
 			t.Fatalf("remember printed neither: %s", o)
