@@ -1,15 +1,21 @@
 ---
 id: s5mjnd
 title: "Release v0.7.119: memory saves no longer wait on a reindex"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzy"
 created: 2026-11-29
 updated: 2026-11-29
+doing_since: "2026-11-29T04:16"
+doing_with: "rvb3j5"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ Shipped: t0qap9 (dolphin, ea3ba3d9, CI 46211198250 8/8; main 574d81cb; release.y
 - [ ] Jørgen sees no hug memory call hang or time out during a reindex for a week on v0.7.119
 
 ## Notes
+
+
+## History
+- 2026-11-29T04:16 todo -> doing/active (take with rvb3j5)
