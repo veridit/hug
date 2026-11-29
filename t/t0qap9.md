@@ -10,12 +10,14 @@ group: ""
 rank: "0000003"
 created: 2026-11-25
 updated: 2026-11-25
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "9taa9d"
 doing_since: "2026-11-27T15:47"
+review_by: "crab"
+review_since: "2026-11-29T04:04"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Findings to fix (hedgehog note above): (1) App.Reindex holds the write turn for 
 ## Acceptance
 - [ ] ~~On a store copy, a full reindex never holds the write lock longer than 5 s at a time (measured, numbers noted)~~ (not relevant: replaced by check 3, which also covers the write turn, crab, 2026-11-26)
 - [ ] ~~A memory write from another process during a full reindex succeeds within 5 s (test)~~ (not relevant: replaced by check 4, crab, 2026-11-26)
-- [ ] On a store copy, a full reindex never holds the SQLite write lock or the write turn longer than 5 s at a time (lockprobe, numbers noted)
+- [x] On a store copy, a full reindex never holds the SQLite write lock or the write turn longer than 5 s at a time (lockprobe, numbers noted)
 - [x] A remember from another process during a full reindex succeeds within 5 s (test)
 - [x] No embed call runs inside a write transaction or under the write turn (test)
 - [x] A remember no longer runs a full reindex; it indexes only what it wrote (test)
@@ -109,7 +111,9 @@ Mutants (each run on a copy backed up to scratch/t0qap9/mut, restored by cp): 1 
 check 4: evidence: TestRememberDuringFullReindexSucceedsWithin5s (muninn/run/remember_during_index_test.go; a child-process remember while another process runs a full reindex of 2000 memories against a slow fake embedder, each must succeed within 5 s), on ea3ba3d9 locally: 'CHECK4 23 remembers finished during a 10.368s full reindex; slowest 951ms', 'CHECK4 index after the pass: 2023 active units = 2000 + 23 remembered (1 remembers reinforced one), each with its vector, 0 queued index rows', '--- PASS: TestRememberDuringFullReindexSucceedsWithin5s (10.38s)'. Earlier on macOS CI (a4da8e9d): 'CHECK4 26 remembers finished during a 12.029s full reindex; slowest 376ms'. CI run 46211198250 on ea3ba3d9, all 8 jobs success: 'test (macos-latest) ok github.com/veridit/hug/muninn/run 23.786s', windows 161.362s, ubuntu 100.573s (it skips under -race).
 check 7: evidence: TestReindexMatchesGolden (muninn/internal/index/reindex_golden_test.go, testdata/reindex_golden.txt written by v0.7.118 b5e4450c before any change: every unit, neighbour list with sims, concept graph and community of a fixed store) passes byte-identical at each step-3 commit through ea3ba3d9: '--- PASS: TestReindexMatchesGolden (0.29s)'. CI run 46211198250 on ea3ba3d9: 'test (macos-latest) ok github.com/veridit/hug/muninn/internal/index 19.108s', windows 61.304s, ubuntu (-race) 398.802s. TestPassSkipsUnitWrittenAfterItsPlan and TestPassRedoesSaveAfterOldHugWrite: after a remember or an old hug writing mid-pass, the store equals a one-go build (units, neighbours, graph by term).
 crab review 2026-11-29 01:41Z of ea3ba3d9: CI 46211198250 8/8 on that exact SHA (= origin t0qap9 and ci/t0qap9), on top of main b5e4450c; 27 files, all under muninn/ except CHANGELOG.md and huginn/internal/tui/1tjq11_test.go (ruling 2: over the 50 ms budget it passes only when 10x faster than the whole-page key measured beside it; mutant without memo fails at 1.748 s vs 1.593 s). Hands-on trial on a scratch HUG_HOME: 3 near-identical remembers -> 1 memory strength 3 (dedupe); 2 distinct remembers -> units 3, vectors 3, neighbor_edges 6 at once, no full pass. Ticked by dolphin: 4, 5, 6, 7. Held for check 3 (store-copy lockprobe, waiting on load): not merged until it is measured.
+check 3: evidence: store copy vrx1ja-store (APFS clone at a new path per run, so all 22064 native units are added and the old source pruned; 38649 vectors reused), one 'hug mem index' at GOMAXPROCS=2 nice 19, load 12-15. Two probes per run: lockprobe.py try-locks every 50 ms (BEGIN IMMEDIATE no-wait, flock no-wait on muninn.db.write.lock); lockprobe2.py blocking waiters on each, re-queued 50 ms after each grant, as a remember from another process waits. BEFORE, v0.7.118 (hug-main, run main3): wall 578.427; try-probe tx 'longest_s': 575.581, 'n_stretches': 1; turn 'longest_s': 577.296; waiters turn 'longest_s': 577.255, tx 'longest_s': 575.56 (run main2: tx 567.757, turn 569.973, one stretch each). AFTER, ea3ba3d9 (hug-step3, run step3b): wall 531.35; tx try-probe 'longest_s': 2.549, 'n_stretches': 326, held_s 60.595; waiters turn {'waits': 8302, 'longest_s': 2.637, 'over_1s': 1, 'over_5s': 0}, tx {'waits': 8468, 'longest_s': 2.576, 'over_1s': 2, 'over_5s': 0}. Note: the turn try-probe reports 'longest_s': 15.934 (22 stretches) because back-to-back steps release the turn for 5 ms (stepGap), shorter than its 50 ms sampling; the blocking waiter, re-queued every 50 ms, was granted within 2.637 s every one of 8302 times, so no turn hold exceeded that. Artifacts: scratch/t0qap9/{probe,wait,index}-{main3,step3b}.json/.out, run-full2.sh, lockprobe2.py.
 ## History
 - 2026-11-26T01:59 todo -> doing/active (take)
 - 2026-11-26T09:17 doing/active -> todo/ready (give back; was assignee: hedgehog); was doing_since: 2026-11-26T01:59
 - 2026-11-27T15:47 todo/ready -> doing/active (take)
+- 2026-11-29T04:04 doing/active -> doing/review (review: dolphin ticked the last own check)
