@@ -117,3 +117,4 @@ check 3: evidence: store copy vrx1ja-store (APFS clone at a new path per run, so
 - 2026-11-26T09:17 doing/active -> todo/ready (give back; was assignee: hedgehog); was doing_since: 2026-11-26T01:59
 - 2026-11-27T15:47 todo/ready -> doing/active (take)
 - 2026-11-29T04:04 doing/active -> doing/review (review: dolphin ticked the last own check)
+- 2026-11-29T04:04 review 1 delivered to crab (session_crab_1795880727640_7003596560cbf234)
