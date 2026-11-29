@@ -30,6 +30,8 @@ Verified 2026-11-20 15:57Z on seid-lang (read-only): .backlog/evidence holds 4,7
 - [ ] On a copy of seid-lang, hug task import files .backlog/evidence --cite .backlog/evidence --dry-run reports about 4,738 already in place and 0 to copy (test with a fixture of the 11-16 layout)
 - [ ] Run for real on that copy, it copies no file and rewrites the citations; lint missing-file does not grow
 - [ ] hug task setup shows the import task files step done once only citations were left
+- [ ] A file already in the task folder at any depth with the same bytes and path ending counts as in place, and its citation is rewritten to that path, with no Backlog-specific name in the code (test with two layouts: top level and a nested folder)
+- [ ] Same path ending, different bytes is reported as a conflict and not overwritten (test)
 
 ## Notes
 
