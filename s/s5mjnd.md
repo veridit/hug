@@ -1,0 +1,32 @@
+---
+id: s5mjnd
+title: "Release v0.7.119: memory saves no longer wait on a reindex"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+group: ""
+rank: "zzzzzzzzzzzy"
+created: 2026-11-29
+updated: 2026-11-29
+---
+
+## Goal
+Jørgen notices no memory tool hanging or timing out while hug reindexes, over a week on v0.7.119.
+
+## Purpose
+One release, one question: t0qap9 shipped alone.
+
+## Principle
+One question per shipped release, asked here only.
+
+## Details
+Shipped: t0qap9 (dolphin, ea3ba3d9, CI 46211198250 8/8; main 574d81cb; release.yml 46218748320; brew hug v0.7.119). Measured on a copy of a large store: a full reindex held the write lock 575.6 s in one stretch on v0.7.118; on v0.7.119 the longest hold is 2.5 s, and a waiting remember got in within 2.6 s (8302 waits, none over 5 s). A remember indexes only what it wrote. Neighbour lists and topic groups are byte-identical to before.
+
+## Depends on
+
+## Acceptance
+- [ ] Jørgen sees no hug memory call hang or time out during a reindex for a week on v0.7.119
+
+## Notes
