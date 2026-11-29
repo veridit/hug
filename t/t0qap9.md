@@ -1,7 +1,7 @@
 ---
 id: t0qap9
 title: "No hug holds a memory lock while computing: index work runs outside both locks"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["dolphin"]
@@ -10,14 +10,11 @@ group: ""
 rank: "0000003"
 created: 2026-11-25
 updated: 2026-11-25
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "9taa9d"
-doing_since: "2026-11-27T15:47"
-review_by: "crab"
-review_since: "2026-11-29T04:04"
+done_at: "2026-11-29T04:15"
 ---
 
 ## Goal
@@ -113,9 +110,11 @@ check 7: evidence: TestReindexMatchesGolden (muninn/internal/index/reindex_golde
 crab review 2026-11-29 01:41Z of ea3ba3d9: CI 46211198250 8/8 on that exact SHA (= origin t0qap9 and ci/t0qap9), on top of main b5e4450c; 27 files, all under muninn/ except CHANGELOG.md and huginn/internal/tui/1tjq11_test.go (ruling 2: over the 50 ms budget it passes only when 10x faster than the whole-page key measured beside it; mutant without memo fails at 1.748 s vs 1.593 s). Hands-on trial on a scratch HUG_HOME: 3 near-identical remembers -> 1 memory strength 3 (dedupe); 2 distinct remembers -> units 3, vectors 3, neighbor_edges 6 at once, no full pass. Ticked by dolphin: 4, 5, 6, 7. Held for check 3 (store-copy lockprobe, waiting on load): not merged until it is measured.
 check 3: evidence: store copy vrx1ja-store (APFS clone at a new path per run, so all 22064 native units are added and the old source pruned; 38649 vectors reused), one 'hug mem index' at GOMAXPROCS=2 nice 19, load 12-15. Two probes per run: lockprobe.py try-locks every 50 ms (BEGIN IMMEDIATE no-wait, flock no-wait on muninn.db.write.lock); lockprobe2.py blocking waiters on each, re-queued 50 ms after each grant, as a remember from another process waits. BEFORE, v0.7.118 (hug-main, run main3): wall 578.427; try-probe tx 'longest_s': 575.581, 'n_stretches': 1; turn 'longest_s': 577.296; waiters turn 'longest_s': 577.255, tx 'longest_s': 575.56 (run main2: tx 567.757, turn 569.973, one stretch each). AFTER, ea3ba3d9 (hug-step3, run step3b): wall 531.35; tx try-probe 'longest_s': 2.549, 'n_stretches': 326, held_s 60.595; waiters turn {'waits': 8302, 'longest_s': 2.637, 'over_1s': 1, 'over_5s': 0}, tx {'waits': 8468, 'longest_s': 2.576, 'over_1s': 2, 'over_5s': 0}. Note: the turn try-probe reports 'longest_s': 15.934 (22 stretches) because back-to-back steps release the turn for 5 ms (stepGap), shorter than its 50 ms sampling; the blocking waiter, re-queued every 50 ms, was granted within 2.637 s every one of 8302 times, so no turn hold exceeded that. Artifacts: scratch/t0qap9/{probe,wait,index}-{main3,step3b}.json/.out, run-full2.sh, lockprobe2.py.
 crab: verified check 3 from the artifacts myself: probe-main3.json tx longest 575.581 s (1 stretch), wait-main3.json turn 577.255 s; probe-step3b.json tx longest 2.549 s over 326 stretches; wait-step3b.json turn longest 2.637 s over 8302 waits, over_5s 0; tx 2.576 s over 8468 waits, over_5s 0; walls 578.427 s vs 531.35 s. The turn try-probe's 15.934 s is the 5 ms stepGap (steps.go:129) between 50 ms samples; blocking waiters are what a remember sees. Shipped v0.7.119: tested SHA ea3ba3d9 (CI 46211198250 8/8), CHANGELOG d7b4a7ed, main 574d81cb, release.yml 46218748320 success ('wall-clock budget tests skipped: 14'), brew 'hug v0.7.119'; mcps 31722, 49138, 58480, 92915 on 0.7.119 within 20 s. ci/t0qap9-control deleted; 4 store copies removed.
+Reflection (open, 2026-11-29, crab): Two of my DMs (17:16Z, 21:21Z) never reached the worker's session, so it reported rulings as unanswered; rulings now also go in a task note. The worker spent its first day reading; a dated 'commit step 1 by HH:MM' got code within the hour.
 ## History
 - 2026-11-26T01:59 todo -> doing/active (take)
 - 2026-11-26T09:17 doing/active -> todo/ready (give back; was assignee: hedgehog); was doing_since: 2026-11-26T01:59
 - 2026-11-27T15:47 todo/ready -> doing/active (take)
 - 2026-11-29T04:04 doing/active -> doing/review (review: dolphin ticked the last own check)
 - 2026-11-29T04:04 review 1 delivered to crab (session_crab_1795880727640_7003596560cbf234)
+- 2026-11-29T04:15 doing/review -> done (done); was doing_since: 2026-11-27T15:47; review_by: crab; review_since: 2026-11-29T04:04
