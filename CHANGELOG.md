@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.119 - 2026-11-29
 
 - A full reindex no longer stops remembers and forgets (t0qap9). Before, the pass held the write turn and one SQLite write transaction for the whole run (297.5 s on a copy of a large store), so every `hug mem remember` waited it out. Now each file is parsed, embedded and planned with no lock, and its units are written in short steps (at most 250 ms each, with the turn let go between them). The topic groups and the neighbour lists are computed with no lock from queued changes and saved in short steps. A save is redone if another hug wrote meanwhile, including a hug older than this one. A remember during a full reindex finishes in seconds (in the test, 81 remembers during an 11.7 s reindex, slowest 1.2 s). A unit that a remember changed after the pass planned it is left as the remember wrote it. A remember during a pass checks for duplicates against what the pass has written so far, and `hug mem tidy` catches any it misses.
 
