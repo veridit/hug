@@ -1,9 +1,9 @@
 ---
 id: h8ymea
-title: "import files sees evidence already attached under backlog-evidence/"
+title: "Import counts a file already attached anywhere in its task as in place"
 state: todo
 type: bug
-priority: "medium"
+priority: "high"
 assignee: []
 labels: []
 group: ""
@@ -19,7 +19,7 @@ hug task import files and setup count evidence already copied into task folders 
 On seid-lang they report 0 of 4,738 in place while 4,741 copies exist, so following them would copy everything twice.
 
 ## Principle
-Never copy a file that is already on the board; say what is there and what is left.
+Never copy a file that is already on the board; say what is there and what is left. General, not Backlog-specific: a file is in place when a file with the same bytes and the same relative path ending is already in that task's folder, at any depth (no folder name like backlog-evidence/ is special). Citations are rewritten to where the copy actually is. Same path, different bytes is a conflict, reported, never overwritten.
 
 ## Relevant details
 Verified 2026-11-20 15:57Z on seid-lang (read-only): .backlog/evidence holds 4,741 files; .hug/tasks/*/ID/backlog-evidence/ holds 4,741 files, added in 1,814 commits on 2026-11-16 22:14 ('hug task attach x1eq3g', an earlier import path). hug task setup says 'import task files: 4738 files to copy, 0 already in place, 2766 citations to rewrite'. 373 task files still cite .backlog/evidence paths. The seid agent (orangutan) spotted it and asked Jørgen on mmrd22 before running it. Fix: recognise ID/backlog-evidence/REL as the placed copy of .backlog/evidence/REL (same bytes), count it in place, and let import files --cite rewrite only the citations to file: links pointing at those copies.
