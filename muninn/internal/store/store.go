@@ -208,6 +208,36 @@ CREATE TABLE IF NOT EXISTS neighbors (
   PRIMARY KEY (unit_id, nbr_id)
 );
 CREATE INDEX IF NOT EXISTS neighbors_nbr ON neighbors(nbr_id);
+-- Neighbour-list work an index pass committed but has not done yet
+-- (t0qap9): units whose lists are recomputed (removed=0) or detached
+-- (removed=1), in order. Written in the transaction that changed them and
+-- consumed by the pass's neighbour step, so a pass cut off between its
+-- short steps is finished by the next one.
+CREATE TABLE IF NOT EXISTS index_pending (seq INTEGER PRIMARY KEY, unit_id INTEGER NOT NULL, removed INTEGER NOT NULL);
+-- Concept-set changes written but not yet in the concept graph (t0qap9):
+-- one row per unit change, old and new concept ids (comma-separated,
+-- sorted). The index's communities step applies them in seq order as one
+-- DF-Louvain update, the same update a one-transaction pass made, and
+-- deletes them in the step that saves the graph.
+CREATE TABLE IF NOT EXISTS index_deltas (seq INTEGER PRIMARY KEY, unit_id INTEGER NOT NULL, old TEXT NOT NULL, new TEXT NOT NULL);
+-- Write generations of the derived index (t0qap9, crab ruling 1): every
+-- row written to the neighbour lists or the concept graph bumps its
+-- counter, by trigger, so a hug from before t0qap9 that writes them
+-- directly bumps it too. A current hug computes with no lock and then
+-- saves in a short step; it compares the counter it read before computing
+-- with the one in its step, and on a change computes that step again from
+-- what is stored now. The step's own writes bump the counter after the
+-- comparison, so they never count against it.
+CREATE TABLE IF NOT EXISTS index_gen (name TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TRIGGER IF NOT EXISTS neighbors_gen_i AFTER INSERT ON neighbors BEGIN
+  INSERT INTO index_gen(name, n) VALUES('neighbors', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS neighbors_gen_u AFTER UPDATE ON neighbors BEGIN
+  INSERT INTO index_gen(name, n) VALUES('neighbors', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS neighbors_gen_d AFTER DELETE ON neighbors BEGIN
+  INSERT INTO index_gen(name, n) VALUES('neighbors', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
 -- Concept graph (seid search): unigram concepts, unit membership, communities.
 CREATE TABLE IF NOT EXISTS concepts (id INTEGER PRIMARY KEY, term TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS unit_concepts (
@@ -231,6 +261,35 @@ CREATE INDEX IF NOT EXISTS unit_communities_u ON unit_communities(unit_id);
 -- empty view in its place.
 CREATE TABLE IF NOT EXISTS graph_vertex (concept_id INTEGER PRIMARY KEY, k REAL NOT NULL, adj BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS graph_community (community_id INTEGER PRIMARY KEY, sum_tot REAL NOT NULL);
+-- The concept graph's write generation (index_gen 'graph'), as for the
+-- neighbour lists above: graph_vertex, graph_community and communities.
+CREATE TRIGGER IF NOT EXISTS graph_vertex_gen_i AFTER INSERT ON graph_vertex BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS graph_vertex_gen_u AFTER UPDATE ON graph_vertex BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS graph_vertex_gen_d AFTER DELETE ON graph_vertex BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS graph_community_gen_i AFTER INSERT ON graph_community BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS graph_community_gen_u AFTER UPDATE ON graph_community BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS graph_community_gen_d AFTER DELETE ON graph_community BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS communities_gen_i AFTER INSERT ON communities BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS communities_gen_u AFTER UPDATE ON communities BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
+CREATE TRIGGER IF NOT EXISTS communities_gen_d AFTER DELETE ON communities BEGIN
+  INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
+END;
 -- On a new store this is the plain view; Open then makes it the one that
 -- tells a hug older than v0.7.59 to restart (OldHugView, mbdfzs).
 CREATE VIEW IF NOT EXISTS graph_state(id, state) AS SELECT 1, NULL WHERE 0;
