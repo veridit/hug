@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "9taa9d"
 done_at: "2026-11-29T04:15"
+done_release: "v0.7.119"
 ---
 
 ## Goal
@@ -111,6 +112,17 @@ crab review 2026-11-29 01:41Z of ea3ba3d9: CI 46211198250 8/8 on that exact SHA 
 check 3: evidence: store copy vrx1ja-store (APFS clone at a new path per run, so all 22064 native units are added and the old source pruned; 38649 vectors reused), one 'hug mem index' at GOMAXPROCS=2 nice 19, load 12-15. Two probes per run: lockprobe.py try-locks every 50 ms (BEGIN IMMEDIATE no-wait, flock no-wait on muninn.db.write.lock); lockprobe2.py blocking waiters on each, re-queued 50 ms after each grant, as a remember from another process waits. BEFORE, v0.7.118 (hug-main, run main3): wall 578.427; try-probe tx 'longest_s': 575.581, 'n_stretches': 1; turn 'longest_s': 577.296; waiters turn 'longest_s': 577.255, tx 'longest_s': 575.56 (run main2: tx 567.757, turn 569.973, one stretch each). AFTER, ea3ba3d9 (hug-step3, run step3b): wall 531.35; tx try-probe 'longest_s': 2.549, 'n_stretches': 326, held_s 60.595; waiters turn {'waits': 8302, 'longest_s': 2.637, 'over_1s': 1, 'over_5s': 0}, tx {'waits': 8468, 'longest_s': 2.576, 'over_1s': 2, 'over_5s': 0}. Note: the turn try-probe reports 'longest_s': 15.934 (22 stretches) because back-to-back steps release the turn for 5 ms (stepGap), shorter than its 50 ms sampling; the blocking waiter, re-queued every 50 ms, was granted within 2.637 s every one of 8302 times, so no turn hold exceeded that. Artifacts: scratch/t0qap9/{probe,wait,index}-{main3,step3b}.json/.out, run-full2.sh, lockprobe2.py.
 crab: verified check 3 from the artifacts myself: probe-main3.json tx longest 575.581 s (1 stretch), wait-main3.json turn 577.255 s; probe-step3b.json tx longest 2.549 s over 326 stretches; wait-step3b.json turn longest 2.637 s over 8302 waits, over_5s 0; tx 2.576 s over 8468 waits, over_5s 0; walls 578.427 s vs 531.35 s. The turn try-probe's 15.934 s is the 5 ms stepGap (steps.go:129) between 50 ms samples; blocking waiters are what a remember sees. Shipped v0.7.119: tested SHA ea3ba3d9 (CI 46211198250 8/8), CHANGELOG d7b4a7ed, main 574d81cb, release.yml 46218748320 success ('wall-clock budget tests skipped: 14'), brew 'hug v0.7.119'; mcps 31722, 49138, 58480, 92915 on 0.7.119 within 20 s. ci/t0qap9-control deleted; 4 store copies removed.
 Reflection (open, 2026-11-29, crab): Two of my DMs (17:16Z, 21:21Z) never reached the worker's session, so it reported rulings as unanswered; rulings now also go in a task note. The worker spent its first day reading; a dated 'commit step 1 by HH:MM' got code within the hour.
+landed 8cc05bc on main 2026-11-28: index: golden of a reindex's neighbour lists and communities (t0qap9 check 7)
+landed 407af65 on main 2026-11-28: index: no embed inside a write transaction or under the write turn (t0qap9 check…
+landed c497324 on main 2026-11-28: remember: index only what the write changed, no full pass (t0qap9 check 6)
+landed bba8baa on main 2026-11-28: index: compute outside both locks, write in short steps (t0qap9 step 3)
+landed f77d975 on main 2026-11-28: index: test a pass that races a remember between plan and write (t0qap9)
+landed 32af218 on main 2026-11-28: run: judge the check-4 budget without -race (t0qap9)
+landed 3fff9c3 on main 2026-11-28: index: the reindex golden reads a Windows CRLF checkout (t0qap9)
+landed c77300a on main 2026-11-28: index: the reindex golden names paths with / on Windows too (t0qap9)
+landed 9b06c0d on main 2026-11-28: run: pace the check-4 remembers, a third of the CPU (t0qap9)
+landed a4da8e9 on main 2026-11-28: run: a slow check-4 remember logs who held the turn (t0qap9)
+shipped in v0.7.119 (8cc05bc)
 ## History
 - 2026-11-26T01:59 todo -> doing/active (take)
 - 2026-11-26T09:17 doing/active -> todo/ready (give back; was assignee: hedgehog); was doing_since: 2026-11-26T01:59
