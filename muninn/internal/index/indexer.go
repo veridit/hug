@@ -77,6 +77,9 @@ type Indexer struct {
 	// Passes counts full index passes (Run) on this Indexer, so tests can
 	// prove a command did none (4vd1mz).
 	Passes int
+	// Redos counts saves of the derived index computed again because
+	// another writer changed what they read (index_gen, t0qap9).
+	Redos int
 	// GraphLoads counts concept adjacencies read from storage (4vd1mz);
 	// GraphMoved is set when this indexer moved a gob graph to the tables.
 	GraphLoads       int

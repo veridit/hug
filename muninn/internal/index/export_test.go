@@ -5,6 +5,7 @@ import (
 	"sort"
 	"testing"
 
+	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/store"
 )
 
@@ -76,3 +77,76 @@ var PackAdj, UnpackAdj = packAdj, unpackAdj
 // AfterPlan sets the hook that runs between a source file's plan and its
 // writes (nil clears it).
 func AfterPlan(f func(path string)) { afterPlan = f }
+
+// AfterCompute sets the hook that runs between a derived-index stage's
+// unlocked compute and its save (nil clears it).
+func AfterCompute(f func(stage string)) { afterCompute = f }
+
+// NeighborsGen is the neighbour lists' write generation (index_gen).
+func NeighborsGen(ix *Indexer) int64 { return ix.indexGen("neighbors") }
+
+// OldStyleApply is a targeted forget as a hug from before t0qap9 wrote it
+// (v0.7.108 ApplyNative): in one transaction on ix's own connection, the
+// changed units, then the concept graph updated and saved, then the
+// neighbour lists updated, all directly, with no queue and no generation
+// check. The tests use it as the old hug that writes during a current
+// pass's compute window (crab ruling 1).
+func OldStyleApply(ix *Indexer, path string, before, after ingest.FileStat, changed []ingest.NativeMemory) error {
+	if _, err := ix.DB.Exec(`BEGIN IMMEDIATE`); err != nil {
+		return err
+	}
+	err := func() error {
+		var id int64
+		if err := ix.DB.QueryRow(`SELECT id FROM sources WHERE kind='native' AND path=?`, path).Scan(&id); err != nil {
+			return err
+		}
+		var deltas []UnitDelta
+		var dirty []int64
+		units := map[int64]bool{}
+		var st Stats
+		for _, m := range changed {
+			w := prepare(nativeCandidate(m))
+			var uid int64
+			var ident string
+			if err := ix.DB.QueryRow(`SELECT id, ident FROM units WHERE source_id=? AND key=?`, id, m.ID).Scan(&uid, &ident); err != nil {
+				return err
+			}
+			w.had, w.oldID, w.oldIdent, w.noQueue = true, uid, ident, true
+			old, err := ix.unitConcepts(uid)
+			if err != nil {
+				return err
+			}
+			if _, err := ix.writeUnit(id, w, &st); err != nil {
+				return err
+			}
+			cur, err := ix.unitConcepts(uid)
+			if err != nil {
+				return err
+			}
+			if !m.Active {
+				cur = nil
+			}
+			deltas = append(deltas, UnitDelta{Old: old, New: cur})
+			dirty = append(dirty, uid)
+			units[uid] = true
+		}
+		g, err := ix.loadGraph()
+		if err != nil {
+			return err
+		}
+		g.Update(deltas)
+		if err := ix.saveGraph(g, units); err != nil {
+			return err
+		}
+		if err := ix.UpdateNeighbors(dirty, nil); err != nil {
+			return err
+		}
+		return ix.DB.SetSourceStat(id, after.Mtime, after.Size)
+	}()
+	if err != nil {
+		ix.DB.Exec(`ROLLBACK`)
+		return err
+	}
+	_, err = ix.DB.Exec(`COMMIT`)
+	return err
+}

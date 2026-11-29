@@ -120,34 +120,39 @@ func TestPassSkipsUnitWrittenAfterItsPlan(t *testing.T) {
 	}
 	// Concept ids follow creation order, which the race changed: compare
 	// the concept graphs by term.
-	graph := func(db *store.DB) string {
-		adj, k, m, err := index.GraphEdges(db)
-		if err != nil {
-			t.Fatal(err)
-		}
-		term := map[int]string{}
-		rows, err := db.Query(`SELECT id, term FROM concepts`)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for rows.Next() {
-			var id int
-			var s string
-			rows.Scan(&id, &s)
-			term[id] = s
-		}
-		rows.Close()
-		var lines []string
-		for a, nb := range adj {
-			for b, w := range nb {
-				lines = append(lines, fmt.Sprintf("%s %s %v", term[a], term[b], w))
-			}
-			lines = append(lines, fmt.Sprintf("k %s %v", term[a], k[a]))
-		}
-		sort.Strings(lines)
-		return fmt.Sprintf("M %v\n%s", m, strings.Join(lines, "\n"))
-	}
-	if ga, gb := graph(tdb), graph(pdb); ga != gb {
+	if ga, gb := termGraph(t, tdb), termGraph(t, pdb); ga != gb {
 		t.Fatalf("concept graphs differ\nraced:\n%s\none pass:\n%s", diffLines(ga, gb), diffLines(gb, ga))
 	}
+}
+
+// termGraph is the stored concept graph by concept term (edge weights,
+// degrees, total weight): ids follow creation order, which differs between
+// two stores built in different orders.
+func termGraph(t *testing.T, db *store.DB) string {
+	t.Helper()
+	adj, k, m, err := index.GraphEdges(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	term := map[int]string{}
+	rows, err := db.Query(`SELECT id, term FROM concepts`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var id int
+		var s string
+		rows.Scan(&id, &s)
+		term[id] = s
+	}
+	rows.Close()
+	var lines []string
+	for a, nb := range adj {
+		for b, w := range nb {
+			lines = append(lines, fmt.Sprintf("%s %s %v", term[a], term[b], w))
+		}
+		lines = append(lines, fmt.Sprintf("k %s %v", term[a], k[a]))
+	}
+	sort.Strings(lines)
+	return fmt.Sprintf("M %v\n%s", m, strings.Join(lines, "\n"))
 }

@@ -910,14 +910,6 @@ func (ix *Indexer) planNeighbors(dirty, removed []int64) ([]newList, error) {
 	return out, nil
 }
 
-// writeLists writes a plan's lists in short write steps; last runs in the
-// step that writes the final one.
-func (ix *Indexer) writeLists(ctx context.Context, lists []newList, last func() error) error {
-	return ix.batches(ctx, len(lists), func(i int) error {
-		return ix.writeList(lists[i].id, lists[i].nb)
-	}, last)
-}
-
 // topK is q's NeighborK nearest vectors, by similarity then id. It keeps
 // the best NeighborK seen so far instead of sorting every vector (4vd1mz: a
 // forget refills ~65 lists over 30,000 vectors; sorting each was most of the

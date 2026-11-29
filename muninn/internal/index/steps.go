@@ -214,17 +214,37 @@ func (ix *Indexer) deltasPending() bool {
 	return ix.DB.QueryRow(`SELECT 1 FROM index_deltas LIMIT 1`).Scan(&one) == nil
 }
 
+// indexGen is the write generation of one part of the derived index
+// ("graph", "neighbors"): store triggers count every row written to it,
+// by any hug (t0qap9, crab ruling 1). A read, no lock.
+func (ix *Indexer) indexGen(name string) int64 {
+	var n int64
+	ix.DB.QueryRow(`SELECT n FROM index_gen WHERE name=?`, name).Scan(&n)
+	return n
+}
+
+// afterCompute, when set (tests), runs once a derived-index stage
+// ("communities", "neighbors") has computed with no lock and before it
+// saves: another writer's moment.
+var afterCompute func(stage string)
+
+// genTries is how often a stage computes again when another writer
+// changed what it read; after that it leaves its work queued for the next
+// round or pass.
+const genTries = 3
+
 // communityStep applies the queued concept deltas to the concept graph as
 // one DF-Louvain update, the update a one-transaction pass made: read and
 // computed with no lock, then saved in one short step that also clears the
 // deltas it applied. It reports whether there were any.
 //
-// Only this step writes the graph, under the pass lock, so nothing of this
-// hug's changes it between the read and the save. A hug from before
-// t0qap9 still updates the graph itself; when meta graph_m (the graph's
-// total weight, which every update rewrites) changed meanwhile, the update
-// is redone inside the step from the graph as it is then. Edge weights are
-// sums of unit deltas, so applying ours after its own leaves them right.
+// Only this step writes the graph among current hugs (it runs under the
+// pass lock). A hug from before t0qap9 still writes it in its own pass:
+// the step saves only if the graph's write generation (index_gen) is the
+// one it read before loading the graph, and otherwise computes again from
+// the graph as stored now, with no lock (crab ruling 1). Edge weights are
+// sums of unit deltas, so applying ours after the other's leaves them
+// right.
 func (ix *Indexer) communityStep(ctx context.Context) (bool, error) {
 	rows, err := ix.DB.Query(`SELECT seq, unit_id, old, new FROM index_deltas ORDER BY seq`)
 	if err != nil {
@@ -256,43 +276,49 @@ func (ix *Indexer) communityStep(ctx context.Context) (bool, error) {
 			return true, err
 		}
 	}
-	m0 := ix.DB.GetMeta("graph_m")
-	g, err := ix.loadGraph()
-	if err != nil {
-		return true, err
-	}
-	g.Update(deltas)
-	if g.err != nil {
-		return true, g.err
-	}
-	loads := g.Loads
-	err = ix.step(ctx, func() error {
-		if ix.DB.GetMeta("graph_m") != m0 {
-			g2, err := ix.loadGraph()
-			if err != nil {
+	for try := 0; try < genTries; try++ {
+		gen := ix.indexGen("graph") // before the graph is read
+		g, err := ix.loadGraph()
+		if err != nil {
+			return true, err
+		}
+		g.Update(deltas)
+		if g.err != nil {
+			return true, g.err
+		}
+		if afterCompute != nil {
+			afterCompute("communities")
+		}
+		moved := false
+		err = ix.step(ctx, func() error {
+			if ix.indexGen("graph") != gen {
+				moved = true
+				return nil
+			}
+			if err := ix.saveGraph(g, units); err != nil {
 				return err
 			}
-			g2.Update(deltas)
-			g, loads = g2, loads+g2.Loads
-		}
-		if err := ix.saveGraph(g, units); err != nil {
+			_, err := ix.DB.Exec(`DELETE FROM index_deltas WHERE seq<=?`, last)
 			return err
-		}
-		_, err := ix.DB.Exec(`DELETE FROM index_deltas WHERE seq<=?`, last)
-		return err
-	})
-	if err == nil {
+		})
 		ix.mu.Lock()
-		ix.GraphLoads += loads
+		ix.GraphLoads += g.Loads
+		if moved {
+			ix.Redos++
+		}
 		ix.mu.Unlock()
+		if err != nil || !moved {
+			return true, err
+		}
 	}
-	return true, err
+	return true, nil // still moving: the deltas stay queued
 }
 
 // neighborStep does the queued neighbour work: the lists are computed with
-// no lock (planNeighbors), then written in short steps; the last one
-// clears the work it did.
+// no lock (planNeighbors), then written in short steps (writeLists); the
+// last one clears the work it did.
 func (ix *Indexer) neighborStep(ctx context.Context) error {
+	gen := ix.indexGen("neighbors") // before the lists and vectors are read
 	rows, err := ix.DB.Query(`SELECT seq, unit_id, removed FROM index_pending ORDER BY seq`)
 	if err != nil {
 		return err
@@ -324,10 +350,89 @@ func (ix *Indexer) neighborStep(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return ix.writeLists(ctx, lists, func() error {
+	if afterCompute != nil {
+		afterCompute("neighbors")
+	}
+	return ix.writeLists(ctx, lists, gen, func() error {
 		_, err := ix.DB.Exec(`DELETE FROM index_pending WHERE seq<=?`, last)
 		return err
 	})
+}
+
+// writeLists writes a plan's lists in short write steps; last runs in the
+// step that writes the final one. gen is the neighbour lists' write
+// generation the plan read. Each step writes only if the generation is
+// still the one expected, and then expects its own writes' (crab ruling
+// 1). When another writer (a hug from before t0qap9, which writes lists
+// in its own pass) moved it, every list not yet written is stale, not
+// only this step's: they are computed again whole, each from every vector
+// as stored now (topK, what the incremental update equals), with no lock,
+// and the writing goes on from there. After genTries the rest is left
+// queued: the next round plans it again.
+func (ix *Indexer) writeLists(ctx context.Context, lists []newList, gen int64, last func() error) error {
+	i := 0
+	for redo := 0; ; {
+		done, moved := false, false
+		if err := ix.step(ctx, func() error {
+			if ix.indexGen("neighbors") != gen {
+				moved = true
+				return nil
+			}
+			t := time.Now()
+			for i < len(lists) {
+				if err := ix.writeList(lists[i].id, lists[i].nb); err != nil {
+					return err
+				}
+				i++
+				if i < len(lists) && time.Since(t) > stepBudget {
+					break
+				}
+			}
+			if i == len(lists) {
+				done = true
+				if last != nil {
+					if err := last(); err != nil {
+						return err
+					}
+				}
+			}
+			gen = ix.indexGen("neighbors") // our own writes
+			return nil
+		}); err != nil {
+			return err
+		}
+		if done {
+			return nil
+		}
+		if moved {
+			ix.mu.Lock()
+			ix.Redos++
+			ix.mu.Unlock()
+			if redo++; redo > genTries {
+				return nil
+			}
+			gen = ix.indexGen("neighbors") // before the vectors are read
+			vecs, err := ix.activeVectors()
+			if err != nil {
+				return err
+			}
+			byID := make(map[int64][]byte, len(vecs))
+			for _, v := range vecs {
+				byID[v.id] = v.q
+			}
+			rest := lists[i:]
+			parallel(len(rest), func(j int) {
+				rest[j].nb = nil
+				if q, ok := byID[rest[j].id]; ok {
+					rest[j].nb = topK(q, rest[j].id, vecs)
+				}
+			})
+			continue
+		}
+		if !ix.DB.HasTurn(ctx) {
+			time.Sleep(stepGap)
+		}
+	}
 }
 
 // neighborsPending reports queued neighbour work (a read, no lock).
