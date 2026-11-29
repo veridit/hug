@@ -32,3 +32,5 @@ Verified 2026-11-20 15:57Z on seid-lang (read-only): .backlog/evidence holds 4,7
 - [ ] hug task setup shows the import task files step done once only citations were left
 
 ## Notes
+
+crab 2026-11-29 23:04Z: re-scoped general (Jørgen: principled, not a hard-coded special case). Cause, read in code: importer/files.go:62 looks only at <task folder>/<rel>; attach put the copies at <task folder>/backlog-evidence/TASK-N/<rel>, so all 4,738 count as to copy. Seid agent re-measured 2026-11-29: 4,741 files identical by path+sha256, all committed on hug/tasks, 0 unpushed; 2,843 citations still use .backlog/evidence/ (2,153 distinct paths, 2,066 have a copy, 87 point at no copied file); TASK-1958 (3 files) matches no ticket but is copied under xmct08. Jørgen told the Seid agent to wait for this fix. Seid's own scripts and tools that read .backlog stay Seid's.
