@@ -21,7 +21,15 @@ import (
 // names in its text, a question asked of the reader and open requests.
 
 // bigTaskKeyBudget is how long one key and the frame after it may take.
+// A runner busy enough to miss it (CI, khq1fq; 111 ms on macOS, run
+// 46192908897) still passes when the key is bigTaskKeyRatio times faster
+// than the same key with the page worked out whole, measured beside it:
+// the memo is what 1tjq11 added (1.5 ms against 351 ms at load 7).
 const bigTaskKeyBudget = 50 * time.Millisecond
+
+// bigTaskKeyRatio is how much faster than the whole-page key a key must be
+// when the runner misses bigTaskKeyBudget.
+const bigTaskKeyRatio = 10
 
 // bigBoard is a board with a few small tasks and one big one (its id
 // returned), the big task asked of jhf, opened at 180x50.
@@ -178,8 +186,16 @@ func TestBigTaskKeys(t *testing.T) {
 		times := keyTimes(c.m, 9, c.key)
 		med := times[len(times)/2]
 		t.Logf("%s: p50 %v max %v (load %s)", c.name, med, times[len(times)-1], loadAvg())
-		if med > bigTaskKeyBudget {
-			t.Errorf("%s on a 700 KB task: p50 %v, want under %v", c.name, med, bigTaskKeyBudget)
+		if med <= bigTaskKeyBudget {
+			continue
+		}
+		// Over budget: is this runner slow, or the key? The same key with
+		// the page worked out whole (no memo), on this runner, now, is what
+		// the key cost before 1tjq11; one sample, seconds long.
+		base := keyTimes(unmemoed(c.m), 1, c.key)[0]
+		t.Logf("%s: over %v; the whole-page key took %v here (%.0fx)", c.name, bigTaskKeyBudget, base, float64(base)/float64(med))
+		if med*bigTaskKeyRatio > base {
+			t.Errorf("%s on a 700 KB task: p50 %v, want under %v or under 1/%d of the whole-page key (%v here)", c.name, med, bigTaskKeyBudget, bigTaskKeyRatio, base)
 		}
 	}
 }
