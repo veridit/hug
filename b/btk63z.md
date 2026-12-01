@@ -36,3 +36,5 @@ Questions to settle: where the store lives (a machine-wide folder beside the mem
 ## Notes
 
 Related:  (a task filed from another repo is announced to the board's coordinator) is the first, smaller event this design would carry.
+
+Correction to the note above, whose id came out empty: the related task is dtrad8 (a task filed from another repo is announced to the board's coordinator), the first, smaller event this design would carry.
