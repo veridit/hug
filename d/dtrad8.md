@@ -26,6 +26,7 @@ Today: hug task new writes and tells nobody; Deliver runs for request, answer, r
 
 ## Depends on
 
+- 5kn3n7
 ## Acceptance
 - [ ] A task filed by a session whose working directory is outside this board's repository is delivered to the board's coordinator in one line (task id, title, filer, filer's repository); History records delivered or not delivered with the reason (test)
 - [ ] A task filed from inside the board's repository, by any agent or person, tells nobody (test)
