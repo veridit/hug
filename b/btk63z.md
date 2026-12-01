@@ -34,3 +34,5 @@ Questions to settle: where the store lives (a machine-wide folder beside the mem
 - [ ] Jørgen decides: build it, fold it into 5dxzxe, or not now
 
 ## Notes
+
+Related:  (a task filed from another repo is announced to the board's coordinator) is the first, smaller event this design would carry.
