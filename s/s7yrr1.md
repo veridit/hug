@@ -44,6 +44,7 @@ Today: grouping g cycles flat/group/epic/tag (group.go:31), epic headings only w
 ## Notes
 
 
+crab 17:39Z: queued after h8ymea (one worker at a time; load 16). Checks 1-3 do not wait on check 4: build epic headings always on; groups keep working until Jørgen answers.
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
