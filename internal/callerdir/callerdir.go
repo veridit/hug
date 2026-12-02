@@ -39,6 +39,7 @@ func Check(dir, tool string) (string, error) {
 	if !filepath.IsAbs(dir) {
 		return "", &Error{Problem: "cwd must be an absolute path, got " + strconv.Quote(dir), Fix: fix}
 	}
+	dir = filepath.Clean(dir)
 	st, err := os.Stat(dir)
 	if err != nil {
 		return "", &Error{Problem: "cwd " + strconv.Quote(dir) + " cannot be read: " + err.Error(), Fix: fix}
@@ -46,5 +47,5 @@ func Check(dir, tool string) (string, error) {
 	if !st.IsDir() {
 		return "", &Error{Problem: "cwd " + strconv.Quote(dir) + " is a file, not a folder", Fix: fix}
 	}
-	return filepath.Clean(dir), nil
+	return dir, nil
 }
