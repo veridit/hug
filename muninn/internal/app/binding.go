@@ -34,6 +34,36 @@ type Binding struct {
 	legacyOwn     map[string]string
 	legacyAll     bool
 	context       *bindingContext
+	// global is how the global binding hides scopes by folder, so a write
+	// is refused before it lands where this binding cannot see it (5kn3n7).
+	global  *globalView
+	widened bool // an owner view (View): reads follow Scopes alone
+}
+
+// globalView is the folder rule of the global binding: the deny list in
+// Scopes covers only scopes already indexed, this covers a new one too.
+type globalView struct {
+	cwd, current string
+	own          map[string]bool
+}
+
+// hides reports whether the global binding at cwd hides scope once it
+// holds a memory: the same rules bound applies to the indexed scopes.
+func (g *globalView) hides(scope string) bool {
+	switch {
+	case strings.HasPrefix(scope, "jcode@global:"):
+		return !g.own[strings.TrimPrefix(scope, "jcode@global:")]
+	case strings.HasPrefix(scope, "jcode@"):
+		inst, _, _ := strings.Cut(scope, ":")
+		return inst != "jcode@global"
+	case strings.HasPrefix(scope, "folder:"):
+		return !FolderOwns(strings.TrimPrefix(scope, "folder:"), g.cwd)
+	case strings.HasPrefix(scope, "project:"):
+		return scope != g.current
+	case strings.HasPrefix(scope, "client:"):
+		return true
+	}
+	return false
 }
 
 type bindingContext struct {
@@ -238,6 +268,7 @@ func (a *App) bound(jcodeHome, cwd string) Binding {
 			prow.Close()
 		}
 		sort.Strings(b.Scopes)
+		b.global = &globalView{cwd: cwd, current: current, own: own}
 	}
 	b.Scopes = append(b.Scopes, "!client:*")
 	b.writeScopes = append([]string{}, b.Scopes...)
@@ -255,6 +286,7 @@ func (b Binding) View(all bool, scopes []string) Binding {
 		c.scopes = append([]string(nil), scopes...)
 		b.context = &c
 	}
+	b.widened = b.widened || all || len(scopes) > 0
 	if all {
 		b.Scopes = nil
 		b.Name += " (all)"
@@ -293,6 +325,86 @@ func (b Binding) WriteScope(scope string) (string, error) {
 		return "", fmt.Errorf("scope %q is not available in this binding", scope)
 	}
 	return scope, nil
+}
+
+// visibleScope refuses a remember into a scope this binding would not see
+// once the memory is there. A scope no memory holds yet is not on the
+// global binding's deny list, but the binding hides it as soon as one does
+// (5kn3n7: folder:.../syncthing written from lodgebook was stored, then
+// answered no visible memory). Owner moves (rescope, tidy) may move a
+// memory out of view on purpose and do not ask this.
+func (b Binding) visibleScope(scope string) error {
+	if b.seesNew(scope) {
+		return nil
+	}
+	cwd := ""
+	if b.context != nil {
+		cwd = b.context.cwd
+	}
+	return &HiddenScopeError{Scope: scope, Cwd: cwd}
+}
+
+// seesNew reports whether this binding reads a memory in scope once one is
+// stored there. An owner view (View) reads by its own list; the global
+// binding hides other folders' and projects' scopes (globalView).
+func (b Binding) seesNew(scope string) bool {
+	if b.widened {
+		return search.Allowed(scope, b.Scopes)
+	}
+	return b.global == nil || !b.global.hides(scope)
+}
+
+// HiddenScopeError refuses a write to a scope this binding would not see
+// afterwards: stored there, the writer could not find it again.
+type HiddenScopeError struct{ Scope, Cwd string }
+
+func (e *HiddenScopeError) Error() string {
+	return fmt.Sprintf(NotStored+" scope %q is not visible from %s: a memory stored there would be hidden from this session\nfix: leave out scope and give the folder it belongs to as cwd (MCP cwd, CLI: cd DIR && hug mem remember TEXT); hug mem project in that folder shows its scope", e.Scope, e.Cwd)
+}
+
+// At is the binding for a caller working in dir (5kn3n7): the same jcode
+// home, so the same store and client boundary, with the project and the
+// place here taken from dir through project identity, as the per-session
+// hook computes for a session there. One hug mcp serves sessions from many
+// folders; its own folder says nothing about the caller's.
+//
+// An empty dir binds at the jcode home itself: no project, so here is not
+// the server's folder either, and global keeps its meaning. A binding
+// built from literal scopes (no home) is returned as is.
+func (b Binding) At(a *App, dir string) (Binding, error) {
+	c := b.context
+	if c == nil || c.home == "" {
+		return b, nil
+	}
+	if dir == "" {
+		dir = c.home
+	}
+	homeClient, _, err := project.ClientRoot(c.home)
+	if err != nil {
+		return Binding{}, fmt.Errorf("jcode home %s: %v\nfix: hug mem status", c.home, err)
+	}
+	// A client's instance (Brovs/.jcode) serves only that client: a caller
+	// cannot move it across the boundary by naming another folder. Other
+	// homes bind a folder inside a client to that client, as the hook does
+	// for a session there (bound): that only narrows what is seen.
+	if homeClient != "" {
+		dirClient, _, err := project.ClientRoot(dir)
+		if err != nil {
+			return Binding{}, fmt.Errorf("cwd %s: %v\nfix: cd %s && hug mem status", dir, err, dir)
+		}
+		if dirClient != homeClient {
+			return Binding{}, fmt.Errorf("cwd %s is %s, but this jcode instance (%s) serves only client %s\nfix: give the folder you work in as cwd, inside client %s; or use the jcode instance for %s", dir, clientWords(dirClient), c.home, homeClient, homeClient, dir)
+		}
+	}
+	out := a.Bound(c.home, dir)
+	return out.View(c.all, c.scopes), nil
+}
+
+func clientWords(client string) string {
+	if client == "" {
+		return "outside any client"
+	}
+	return "in client " + client
 }
 
 func (b Binding) ResolveAll(a *App, ref string) ([]store.Unit, error) {
@@ -686,6 +798,11 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 		return store.Unit{}, false, err
 	}
 	scope = destination.Scope
+	// Refused before anything is written (5kn3n7 check 2): a memory this
+	// binding cannot see afterwards would answer no visible memory.
+	if err := b.visibleScope(scope); err != nil {
+		return store.Unit{}, false, err
+	}
 	if hint := b.PlacementHint(content, scope); hint != "" && strings.TrimSpace(placeReason) == "" {
 		return store.Unit{}, false, &PlaceCheckError{Hint: hint}
 	}
@@ -784,7 +901,12 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 	}
 	u, err := b.Resolve(a, m.ID)
 	if err != nil {
-		return u, reinforced, err
+		// Stored, and checked visible before the write: a lookup that
+		// misses it now must not answer as if nothing was stored (5kn3n7:
+		// the writer then stored a duplicate). Answer with the record.
+		if u, err = a.DB.Resolve(m.ID); err != nil {
+			u = store.Unit{SID: m.SID, Key: m.ID, Scope: m.Scope, Body: m.Content, Active: m.Active, Kind: "memory"}
+		}
 	}
 	if err := rememberHeld(m, u); err != nil {
 		return u, reinforced, err
@@ -1013,4 +1135,16 @@ func HarnessSessions() []string {
 		}
 	}
 	return out
+}
+
+// Homed reports whether this binding was opened for a jcode home, so a
+// caller's folder can rebind it (At). One built from literal scopes cannot.
+func (b Binding) Homed() bool { return b.context != nil && b.context.home != "" }
+
+// Cwd is the folder this binding was opened for, "" when it has none.
+func (b Binding) Cwd() string {
+	if b.context == nil {
+		return ""
+	}
+	return b.context.cwd
 }

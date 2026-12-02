@@ -264,3 +264,50 @@ func (b Binding) PlacementHint(content, scope string) string {
 	}
 	return ""
 }
+
+// Landed says in words where a memory in scope lives, for the writer
+// (5kn3n7 check 3): "syncthing (project:rc-82f3e8642441ebef)". The name is
+// the project or folder the caller works in when scope is theirs, else a
+// name read from the scope itself; the scope always follows in brackets.
+func (b Binding) Landed(scope string) string {
+	return scopeWords(b, scope) + " (" + scope + ")"
+}
+
+func scopeWords(b Binding, scope string) string {
+	if b.context != nil && b.context.cwd != "" {
+		if p, err := project.Find(b.context.cwd, false); err == nil && p.Scope() == scope && p.Label != "" {
+			return p.Label
+		}
+	}
+	switch {
+	case scope == "global":
+		return "global, everywhere"
+	case scope == PersonalScope:
+		return "your personal memory"
+	case scope == "jcode@global":
+		return "global, across your projects"
+	case strings.HasPrefix(scope, "jcode@global:"):
+		return "this folder's jcode store"
+	case strings.HasPrefix(scope, "jcode@"):
+		inst, rest, _ := strings.Cut(strings.TrimPrefix(scope, "jcode@"), ":")
+		if rest != "" {
+			return "jcode " + inst + ", " + rest
+		}
+		return "jcode " + inst + ", across its projects"
+	case strings.HasPrefix(scope, "folder:"):
+		return filepath.Base(strings.TrimPrefix(scope, "folder:")) + " folder"
+	case strings.HasPrefix(scope, "project:"):
+		return "project " + strings.TrimPrefix(scope, "project:")
+	case strings.HasPrefix(scope, "client:"):
+		parts := strings.SplitN(strings.TrimPrefix(scope, "client:"), ":", 3)
+		switch {
+		case len(parts) == 1:
+			return "client " + parts[0] + ", across its projects"
+		case len(parts) == 3 && parts[1] == "folder":
+			return "client " + parts[0] + ", " + filepath.Base(parts[2]) + " folder"
+		default:
+			return "client " + parts[0] + ", project " + parts[1]
+		}
+	}
+	return scope
+}

@@ -336,9 +336,10 @@ func openMemory(ctx context.Context, jcodeHome, cwd string) *mcpMemory {
 		// Project memories reach the other clones in the background (0hkaa5).
 		// Set before the tools can see memory: a tool reads OnWrite.
 		project.SpawnSelf()
-		mcpserver.OnWrite = func(scope string) {
-			if scope == "" || shared(scope) {
-				project.Nudge(cwd)
+		// The caller's project, never the server's folder (5kn3n7).
+		mcpserver.OnWrite = func(scope, dir string) {
+			if dir != "" && (scope == "" || shared(scope)) {
+				project.Nudge(dir)
 			}
 		}
 		m.mu.Lock()

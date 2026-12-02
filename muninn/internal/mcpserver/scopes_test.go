@@ -19,7 +19,7 @@ func TestScopeMatrixMCP(t *testing.T) {
 			}
 			t.Chdir(cwd)
 			// Zero options must derive the binding too, not silently become unrestricted.
-			cs := connect(t, f.App, Options{})
+			cs := connectAt(t, f.App, Options{}, cwd)
 			for _, tc := range []struct {
 				tool string
 				args map[string]any
@@ -111,7 +111,7 @@ func TestScopeMatrixMCP(t *testing.T) {
 func TestScopeMatrixInvalidClientMCP(t *testing.T) {
 	f := scopetest.New(t)
 	f.Invalidate(t)
-	cs := connect(t, f.App, Options{})
+	cs := connectAt(t, f.App, Options{}, f.ClientCwd)
 	for _, tc := range []struct {
 		tool string
 		args map[string]any
