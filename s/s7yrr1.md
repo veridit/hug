@@ -3,7 +3,7 @@ id: s7yrr1
 title: "Epics are always visible in hug tui, with their children under them"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 group: ""
