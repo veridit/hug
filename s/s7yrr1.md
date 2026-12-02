@@ -34,7 +34,7 @@ Today: grouping g cycles flat/group/epic/tag (group.go:31), epic headings only w
 - [ ] A todo epic with todo children shows as a heading in NEXT UP with its children under it, in overview and list, with no grouping chosen (test + golden at 80 and 140)
 - [ ] / with an epic's title word finds the epic in overview and list; / with a child's word shows the child under its epic heading (test)
 - [ ] hug task next and the NEXT UP pick never choose an epic itself (test kept)
-- [ ] Jørgen chooses for groups: A retire groups (later to the deferred stage, design to a tag) or B keep them as a grouping beside epics
+- [x] Jørgen chooses for groups: A retire groups (later to the deferred stage, design to a tag) or B keep them as a grouping beside epics
 
 ## Questions
 - 2026-12-02T17:39 question 1 by crab to jhf (check 4):
@@ -46,6 +46,7 @@ Today: grouping g cycles flat/group/epic/tag (group.go:31), epic headings only w
 
 crab 17:39Z: queued after h8ymea (one worker at a time; load 16). Checks 1-3 do not wait on check 4: build epic headings always on; groups keep working until Jørgen answers.
 crab 17:46Z groups vs epics, all boards on this machine (script scratch/gstats.py): seid-lang 2683 tasks: groups 33 (26 open) in 5 (tcc-memcheck 11, typed-ids 9, ctl 6, test-suite 4, tracker 3), epics 90 / 347 children (207 open), 5 in both (typed-ids: 4 of 9 are children of epic q70jjy). hug 396: groups 16 (4 open) in 9, epics 41 / 74 children, 5 both. statbus 787: groups 0, epics 2 / 6. sql_saga 50: groups 0, epics 3 / 21. dbeaver, iTerm2, frogs: empty. Tags: seid 29 tasks / 34 tags, hug 32 / 20, statbus 11 / 6, sql_saga 8 / 3.
+check 4: Jørgen 2026-12-02 19:32Z: A. Groups are replaced by tags; a task is the child of at most one epic; rows that share tags are grouped automatically, inside and outside an epic; hug upgrade migrates. Work filed as its own task.
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
