@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v0.7.120 - 2026-12-02
+
+- MCP memory tools work in the caller's folder, not the server's (5kn3n7). One `hug mcp` serves the sessions of one jcode server, and its own folder is wherever the first session opened: on 2026-11-28 a session in syncthing saved memories into lodgebook. Now `memory_remember`, `memory_search`, `memory_recall`, `memory_forget`, `memory_related` and `memory_dream` take `cwd`, the caller's working directory, and place here is that folder's project, found as `hug mem project` finds it. Without `cwd` the call is refused with a `fix:` line. Two calls need no folder: `memory_remember` with place `global`, and `memory_stats`. The jcode home still picks the store and the client boundary. A remember into a scope the caller would not see afterwards is refused before anything is written, so a stored memory never answers `no visible memory`. A hand-written `folder:` scope is refused too. The reply says where the memory landed, e.g. `stored in syncthing (project:rc-82f3e8642441ebef)`.
+
 ## v0.7.119 - 2026-11-29
 
 - A full reindex no longer stops remembers and forgets (t0qap9). Before, the pass held the write turn and one SQLite write transaction for the whole run (297.5 s on a copy of a large store), so every `hug mem remember` waited it out. Now each file is parsed, embedded and planned with no lock, and its units are written in short steps (at most 250 ms each, with the turn let go between them). The topic groups and the neighbour lists are computed with no lock from queued changes and saved in short steps. A save is redone if another hug wrote meanwhile, including a hug older than this one. A remember during a full reindex finishes in seconds (in the test, 81 remembers during an 11.7 s reindex, slowest 1.2 s). A unit that a remember changed after the pass planned it is left as the remember wrote it. A remember during a pass checks for duplicates against what the pass has written so far, and `hug mem tidy` catches any it misses.

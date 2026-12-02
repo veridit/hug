@@ -17,7 +17,7 @@ import (
 // with clear_trigger clears it.
 func TestMCPRememberTrigger(t *testing.T) {
 	f := scopetest.New(t)
-	cs := connect(t, f.App, f.Bind(t, "alpha"))
+	cs := connectAt(t, f.App, f.Bind(t, "alpha"), f.Cwd)
 	text := "Zebrafish model choice: coding agents run at medium effort or higher"
 	args := map[string]any{"content": text, "type": "rule", "when": "choosing a model for a coding subagent", "when_not": "picking a model for a search scout",
 		"case": map[string]any{"tools": []string{"swarm"}, "paths": []string{".jcode/config.toml"}}}
@@ -66,7 +66,7 @@ func mcpTrigger(t *testing.T, sid string) *trigger.Trigger {
 // rule or pattern, and every field its words name is in its input schema.
 func TestMCPRememberAsksForTrigger(t *testing.T) {
 	f := scopetest.New(t)
-	cs := connect(t, f.App, f.Bind(t, "alpha"))
+	cs := connectAt(t, f.App, f.Bind(t, "alpha"), f.Cwd)
 	res, err := cs.ListTools(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)

@@ -94,7 +94,7 @@ echo "== MCP server as installed in mcp.json (no JCODE_HOME in env)"
 for inst in alpha beta; do
   other=$([ $inst = alpha ] && echo Beta || echo Alpha)
   got=$(env -u JCODE_HOME python3 - "$root/$inst/.jcode/mcp.json" <<'PY'
-import json, subprocess, sys
+import json, os, subprocess, sys
 srv = json.load(open(sys.argv[1]))["servers"]["muninn"]
 p = subprocess.Popen([srv["command"], *srv["args"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 def rpc(i, method, params):
@@ -104,7 +104,7 @@ def rpc(i, method, params):
         if m.get("id") == i: return m
 rpc(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "e2e", "version": "0"}})
 p.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n"); p.stdin.flush()
-r = rpc(2, "tools/call", {"name": "memory_search", "arguments": {"query": "payment service rollout", "limit": 10}})
+r = rpc(2, "tools/call", {"name": "memory_search", "arguments": {"cwd": os.getcwd(), "query": "payment service rollout", "limit": 10}})
 print(r["result"]["content"][0]["text"]); p.stdin.close(); p.wait()
 PY
 )

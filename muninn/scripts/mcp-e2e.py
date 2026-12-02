@@ -25,8 +25,8 @@ print("server:", init["result"]["serverInfo"])
 p.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n"); p.stdin.flush()
 tools = rpc(2, "tools/list", {})["result"]["tools"]
 print("tools:", sorted(t["name"] for t in tools))
-res = rpc(3, "tools/call", {"name": "memory_search", "arguments": {"query": "banana pie", "limit": 1}})["result"]
+res = rpc(3, "tools/call", {"name": "memory_search", "arguments": {"cwd": os.getcwd(), "query": "banana pie", "limit": 1}})["result"]
 print("memory_search top:", res["structuredContent"]["results"][0]["text"][:60])
-res = rpc(4, "tools/call", {"name": "memory_recall", "arguments": {"message": "write a bash loop"}})["result"]
+res = rpc(4, "tools/call", {"name": "memory_recall", "arguments": {"cwd": os.getcwd(), "message": "write a bash loop"}})["result"]
 print("memory_recall (irrelevant):", res["content"][0]["text"])
 p.stdin.close(); p.wait(timeout=5)

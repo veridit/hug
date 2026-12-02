@@ -18,7 +18,7 @@ func TestMCPRememberDuplicateQuestionAndAnswers(t *testing.T) {
 	if _, err := f.App.Reindex(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	cs := connect(t, f.App, f.Bind(t, "alpha"))
+	cs := connectAt(t, f.App, f.Bind(t, "alpha"), f.Cwd)
 	args := map[string]any{"content": "A synthetic-near durable quartz policy remains useful."}
 	out, bad := call(t, cs, "memory_remember", args)
 	if !bad || !strings.Contains(out, "Same fact?") {

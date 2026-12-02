@@ -10,7 +10,7 @@ import (
 func TestMCPRememberPlacesAndQuestion(t *testing.T) {
 	f := scopetest.New(t)
 	b := f.Bind(t, "global")
-	cs := connect(t, f.App, b)
+	cs := connectAt(t, f.App, b, f.Cwd)
 	args := map[string]any{"content": "Synthetic work repo preference applies across projects.", "place": "global"}
 	out, bad := call(t, cs, "memory_remember", args)
 	if !bad || !strings.Contains(out, "Are you sure it applies beyond it?") {

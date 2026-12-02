@@ -53,6 +53,15 @@ func testApp(t *testing.T) (*app.App, map[string]string) {
 }
 
 func connect(t *testing.T, a *app.App, opt Options) *mcp.ClientSession {
+	return connectAt(t, a, opt, "")
+}
+
+// callerCwd is the folder a test session works in: call sends it as cwd
+// when the call names none (5kn3n7: every memory call says where it is).
+var callerCwd = map[*mcp.ClientSession]string{}
+
+// connectAt is connect for a caller working in cwd ("": the call says).
+func connectAt(t *testing.T, a *app.App, opt Options, cwd string) *mcp.ClientSession {
 	t.Helper()
 	ctx := context.Background()
 	st, ct := mcp.NewInMemoryTransports()
@@ -63,12 +72,24 @@ func connect(t *testing.T, a *app.App, opt Options) *mcp.ClientSession {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { cs.Close() })
+	t.Cleanup(func() { cs.Close(); delete(callerCwd, cs) })
+	if cwd != "" {
+		callerCwd[cs] = cwd
+	}
 	return cs
 }
 
 func call(t *testing.T, cs *mcp.ClientSession, tool string, args map[string]any) (string, bool) {
 	t.Helper()
+	if dir, ok := callerCwd[cs]; ok {
+		if _, given := args["cwd"]; !given {
+			with := map[string]any{"cwd": dir}
+			for k, v := range args {
+				with[k] = v
+			}
+			args = with
+		}
+	}
 	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: tool, Arguments: args})
 	if err != nil {
 		t.Fatal(err)
@@ -187,7 +208,7 @@ func TestMCPForgetsByShortPrefix(t *testing.T) {
 func TestMCPGlobalWithoutInstance(t *testing.T) {
 	t.Setenv("JCODE_HOME", "")
 	a, _ := testApp(t)
-	cs := connect(t, a, Options{})
+	cs := connectAt(t, a, Options{}, t.TempDir())
 	out, _ := call(t, cs, "memory_search", map[string]any{"query": "deploy password rotation", "limit": 10})
 	seen := map[string]bool{}
 	for _, s := range scopesOf(t, out) {
