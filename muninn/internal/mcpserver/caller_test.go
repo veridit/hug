@@ -202,6 +202,9 @@ func TestMCPRememberSaysWhereItLanded(t *testing.T) {
 	if got, want := remembered(t, out).Stored, "stored in global, across your projects (jcode@global)"; got != want {
 		t.Fatalf("global: stored = %q, want %q", got, want)
 	}
+	if strings.Contains(out, ".jcode") || strings.Contains(out, "lodgebook") {
+		t.Fatalf("a reply without cwd names a here (the jcode home or the server's folder):\n%s", out)
+	}
 }
 
 // TestMCPCallerCannotLeaveTheClient (5kn3n7): the jcode home keeps the

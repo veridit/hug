@@ -225,7 +225,12 @@ func RegisterLazy(s *mcp.Server, open Opener) {
 			if re {
 				verb = "reinforced in "
 			}
-			out := idOut{ID: u.SID, Stored: verb + opt.Landed(u.Scope), Reinforced: re, Place: opt.PlaceForScope(u.Scope).Name, Places: opt.Places()}
+			out := idOut{ID: u.SID, Stored: verb + opt.Landed(u.Scope), Reinforced: re, Place: opt.PlaceForScope(u.Scope).Name}
+			// Without a folder there is no here to list (it would name the
+			// jcode home): the reply names only where this one landed.
+			if dir != "" || !opt.Homed() {
+				out.Places = opt.Places()
+			}
 			return text(out), out, nil
 		})
 
