@@ -383,6 +383,11 @@ hug mem remember --place client "This client schedules releases on Tuesdays"
 ```
 
 MCP `memory_remember` and web `/api/remember` accept `place` with the same names.
+Over MCP, here is the project of the `cwd` the call gives, the caller's working
+directory: one `hug mcp` serves sessions from many folders, so its own folder
+says nothing about the caller's. A call without `cwd` is refused with a `fix:`
+line, except `memory_remember` with `place: global` and `memory_stats`. The
+reply says where the memory landed, e.g. `stored in syncthing (project:rc-...)`.
 The CLI has `--place`; `--project` remains supported. An explicit literal `scope`
 (CLI `--scope`) takes precedence, but cannot bypass a client boundary or the
 binding's existing write policy.
@@ -517,7 +522,7 @@ Installers are idempotent, keep a timestamped backup, and leave your other hooks
 | any MCP client | `hug mcp` (stdio) | when the agent calls `memory_search` / `memory_recall` |
 
 MCP tools: `memory_search`, `memory_recall`, `memory_remember`, `memory_forget`,
-`memory_related`, `memory_stats`.
+`memory_related`, `memory_stats`. Each takes `cwd`, the caller's working directory.
 
 ### Several jcode instances
 
