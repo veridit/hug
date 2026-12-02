@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.120 - 2026-12-02
 
 - MCP memory tools work in the caller's folder, not the server's (5kn3n7). One `hug mcp` serves the sessions of one jcode server, and its own folder is wherever the first session opened: on 2026-11-28 a session in syncthing saved memories into lodgebook. Now `memory_remember`, `memory_search`, `memory_recall`, `memory_forget`, `memory_related` and `memory_dream` take `cwd`, the caller's working directory, and place here is that folder's project, found as `hug mem project` finds it. Without `cwd` the call is refused with a `fix:` line. Two calls need no folder: `memory_remember` with place `global`, and `memory_stats`. The jcode home still picks the store and the client boundary. A remember into a scope the caller would not see afterwards is refused before anything is written, so a stored memory never answers `no visible memory`. A hand-written `folder:` scope is refused too. The reply says where the memory landed, e.g. `stored in syncthing (project:rc-82f3e8642441ebef)`.
 
