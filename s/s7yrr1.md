@@ -1,15 +1,21 @@
 ---
 id: s7yrr1
 title: "Epics are always visible in hug tui, with their children under them"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzy"
 created: 2026-12-02
 updated: 2026-12-02
+doing_since: "2026-12-02T17:39"
+doing_with: "rvb3j5"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -33,3 +39,7 @@ Today: grouping g cycles flat/group/epic/tag (group.go:31), epic headings only w
 - [ ] Jørgen chooses for groups: A retire groups (later to the deferred stage, design to a tag) or B keep them as a grouping beside epics
 
 ## Notes
+
+
+## History
+- 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
