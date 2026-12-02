@@ -12,10 +12,15 @@ created: 2026-12-02
 updated: 2026-12-02
 doing_since: "2026-12-02T17:39"
 doing_with: "rvb3j5"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "Groups vs epics. Groups are folders: 16 tasks ever, 4 open (later x3, design x1). Epics: 42, with 75 children. A: retire groups as a user idea (later becomes the deferred stage, design becomes a tag), keep epics and tags. B: keep groups as a grouping beside epics. Which?"
+asked_for: "jhf"
+asked_since: "2026-12-02T17:39"
 ---
 
 ## Goal
@@ -38,8 +43,13 @@ Today: grouping g cycles flat/group/epic/tag (group.go:31), epic headings only w
 - [ ] hug task next and the NEXT UP pick never choose an epic itself (test kept)
 - [ ] Jørgen chooses for groups: A retire groups (later to the deferred stage, design to a tag) or B keep them as a grouping beside epics
 
+## Questions
+- 2026-12-02T17:39 question 1 by crab to jhf (check 4):
+  Groups vs epics. Groups are folders: 16 tasks ever, 4 open (later x3, design x1). Epics: 42, with 75 children. A: retire groups as a user idea (later becomes the deferred stage, design becomes a tag), keep epics and tags. B: keep groups as a grouping beside epics. Which?
+
 ## Notes
 
 
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
+- 2026-12-02T17:39 doing/active -> doing/asked (ask)
