@@ -203,3 +203,38 @@ func TestMCPRememberSaysWhereItLanded(t *testing.T) {
 		t.Fatalf("global: stored = %q, want %q", got, want)
 	}
 }
+
+// TestMCPCallerCannotLeaveTheClient (5kn3n7): the jcode home keeps the
+// client boundary. A server whose instance lives in a client (Brovs/.jcode)
+// refuses a cwd outside that client, so naming a folder never reaches
+// another client's or the personal memories; a cwd inside it works.
+func TestMCPCallerCannotLeaveTheClient(t *testing.T) {
+	f := scopetest.New(t)
+	home := filepath.Join(f.Root, "client", ".jcode")
+	if err := os.MkdirAll(home, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	server := f.App.Bound(home, filepath.Join(f.Root, "client"))
+	if server.Err != nil || server.Client != "acme" {
+		t.Fatalf("server binding: %+v", server)
+	}
+	cs := connect(t, f.App, server)
+	for tool, args := range map[string]map[string]any{
+		"memory_search":   {"cwd": f.Cwd, "query": scopetest.Query},
+		"memory_remember": {"cwd": f.Cwd, "content": "Synthetic note outside the client."},
+	} {
+		out, bad := call(t, cs, tool, args)
+		if !bad || !strings.Contains(out, "serves only client acme") || !strings.Contains(out, "\nfix: ") {
+			t.Fatalf("%s from outside the client: want refused, got bad=%v:\n%s", tool, bad, out)
+		}
+		f.Clean(t, "client", out)
+	}
+	out, bad := call(t, cs, "memory_search", map[string]any{"cwd": f.ClientCwd, "query": scopetest.Query, "limit": 30})
+	if bad {
+		t.Fatal(out)
+	}
+	f.Clean(t, "client", out)
+	if !strings.Contains(out, "Matrix(Client)") {
+		t.Fatalf("client caller lost the client's memories:\n%s", out)
+	}
+}
