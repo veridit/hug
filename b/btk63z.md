@@ -1,15 +1,21 @@
 ---
 id: btk63z
 title: "Design: local messages between agents across repos and harnesses"
-state: todo
+state: "doing"
 type: spike
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzx8"
 created: 2026-11-20
 updated: 2026-11-20
+doing_since: "2026-12-03T14:46"
+doing_with: "rvb3j5"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -42,3 +48,7 @@ Correction to the note above, whose id came out empty: the related task is dtrad
 file:btk63z.md (5759 bytes, sha256:a1eae075) crab 2026-12-03 design: store, addressing, delivery, trust, phases, 3 questions
 
 check 1: Design note attached as btk63z.md (crab 2026-12-03): machine-wide local mailbox, addresses NAME/board@coordinator/#channel/person, client rule, push via jcode notify + Claude/Codex hook + pull inbox, verified sender, 4 phases.
+
+
+## History
+- 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
