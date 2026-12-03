@@ -3,7 +3,7 @@ id: btk63z
 title: "Design: local messages between agents across repos and harnesses"
 state: todo
 type: spike
-priority: "low"
+priority: "high"
 assignee: []
 labels: []
 group: ""
