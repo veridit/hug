@@ -1,15 +1,21 @@
 ---
 id: qtasrm
 title: "Worker gate: start a worker on CPU idle, not the load figure"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzy"
 created: 2026-12-03
 updated: 2026-12-03
+doing_with: "rvb3j5"
+doing_since: "2026-12-03T12:00"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ Proposal: start when CPU idle averages >= 50% over 2 minutes (top -l samples), a
 - [ ] Jørgen chooses the gate: CPU idle >= 50% over 2 min, load <= 30, or keep load <= 10
 
 ## Notes
+
+
+## History
+- 2026-12-03T12:00 todo -> doing/active (take with rvb3j5)
