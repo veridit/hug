@@ -12,10 +12,15 @@ created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-03T14:46"
 doing_with: "rvb3j5"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_what: "Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?"
+asked_for: "jhf"
+asked_since: "2026-12-03T14:46"
+asked_by: "crab"
+asked_check: "2"
 ---
 
 ## Goal
@@ -39,6 +44,10 @@ Questions to settle: where the store lives (a machine-wide folder beside the mem
 - [x] A design note with the options for store, addressing, delivery and trust, and what it costs, attached here
 - [ ] Jørgen decides: build it, fold it into 5dxzxe, or not now
 
+## Questions
+- 2026-12-03T14:46 question 1 by crab to jhf (check 2):
+  Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?
+
 ## Notes
 
 Related:  (a task filed from another repo is announced to the board's coordinator) is the first, smaller event this design would carry.
@@ -52,3 +61,4 @@ check 1: Design note attached as btk63z.md (crab 2026-12-03): machine-wide local
 
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
+- 2026-12-03T14:46 doing/active -> doing/asked (ask)
