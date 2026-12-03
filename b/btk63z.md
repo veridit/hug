@@ -30,7 +30,7 @@ Questions to settle: where the store lives (a machine-wide folder beside the mem
 ## Depends on
 
 ## Acceptance
-- [ ] A design note with the options for store, addressing, delivery and trust, and what it costs, attached here
+- [x] A design note with the options for store, addressing, delivery and trust, and what it costs, attached here
 - [ ] Jørgen decides: build it, fold it into 5dxzxe, or not now
 
 ## Notes
@@ -40,3 +40,5 @@ Related:  (a task filed from another repo is announced to the board's coordinato
 Correction to the note above, whose id came out empty: the related task is dtrad8 (a task filed from another repo is announced to the board's coordinator), the first, smaller event this design would carry.
 
 file:btk63z.md (5759 bytes, sha256:a1eae075) crab 2026-12-03 design: store, addressing, delivery, trust, phases, 3 questions
+
+check 1: Design note attached as btk63z.md (crab 2026-12-03): machine-wide local mailbox, addresses NAME/board@coordinator/#channel/person, client rule, push via jcode notify + Claude/Codex hook + pull inbox, verified sender, 4 phases.
