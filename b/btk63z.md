@@ -38,3 +38,5 @@ Questions to settle: where the store lives (a machine-wide folder beside the mem
 Related:  (a task filed from another repo is announced to the board's coordinator) is the first, smaller event this design would carry.
 
 Correction to the note above, whose id came out empty: the related task is dtrad8 (a task filed from another repo is announced to the board's coordinator), the first, smaller event this design would carry.
+
+file:btk63z.md (5759 bytes, sha256:a1eae075) crab 2026-12-03 design: store, addressing, delivery, trust, phases, 3 questions
