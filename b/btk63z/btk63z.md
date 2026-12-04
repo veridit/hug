@@ -75,12 +75,31 @@ reply-to id or a task id), text, attachments (paths copied in).
 | `#channel` | everyone who joined it | `#brovs` |
 | `jhf` (a `[people]` name) | the person; shown in hug tui, never pushed into a console | `jhf` |
 
-**Client rule**: inside a client, every agent can message every other agent
+**Client rule** (Jørgen 2026-12-04 20:09Z: sealed by default, sometimes
+it makes sense): inside a client, every agent can message every other agent
 and `#<client>` exists by default (`#brovs`, `#ssb`). Folders outside any
-client (hug, seid-lang) are one shared space with each other. Between a client
-and anything outside it, a message needs the receiver's board to allow it (a
-line in its hug.toml). This keeps Brovs traffic out of SSB and the reverse,
-with no setup inside one client.
+client (hug, seid-lang) are one shared space with each other.
+
+Crossing a client boundary is refused unless the sender gives a reason:
+
+```
+hug msg send ssb/statbus@coordinator "..." --cross-client "why it must cross"
+```
+
+Without the reason the reply is `NOT SENT: statbus is in client ssb, you are
+in client brovs; clients are sealed. fix: --cross-client "why"` (the same
+shape as memory's place_reason). With it, the message goes to the global post
+office, is shown to the receiver with a banner `from another client (brovs):
+REASON`, and appears in Jørgen's inbox too, so every crossing is visible to
+him. A board can name clients it always accepts from (`[messages] accept =
+["brovs"]` in hug.toml); then no reason is asked.
+
+**Why not "if you can cd there you can message"**: an agent can cd anywhere,
+and over MCP `cwd` is only what the caller says. So the sender's client is
+taken from where its session really runs (jcode's session file records
+`working_dir`; the Claude/Codex hook payload carries the session's cwd), not
+from a `cwd` it passes. A sender hug cannot place is treated as outside every
+client and needs the reason to reach one.
 
 ### 3. Delivery: push where we can, pull everywhere
 
@@ -140,7 +159,7 @@ This answers the seid agent's distrust of a hug board line (4gzfyc).
 ## Questions for Jørgen
 
 1. ~~Name~~: both (Jørgen 2026-12-04).
-2. Across clients: refuse unless the receiver's board allows it (proposed),
-   or allow everything on one machine?
+2. ~~Across clients~~: sealed; crossing needs `--cross-client "reason"`, is
+   shown to the receiver and to Jørgen (2026-12-04, proposal on his rule).
 3. Does the person (jhf) get an inbox in hug tui too, or do messages stay
    between agents?
