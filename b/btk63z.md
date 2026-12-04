@@ -59,6 +59,7 @@ file:btk63z.md (5759 bytes, sha256:a1eae075) crab 2026-12-03 design: store, addr
 check 1: Design note attached as btk63z.md (crab 2026-12-03): machine-wide local mailbox, addresses NAME/board@coordinator/#channel/person, client rule, push via jcode notify + Claude/Codex hook + pull inbox, verified sender, 4 phases.
 
 
+Jørgen 2026-12-04 19:48Z: both 'hug msg' and 'hug message'. Post office at three levels, global (~/.hug/messages), client root (beside .muninn/client), git repo (branch hug/messages, local only), all git so older messages can be read locally. crab: a message files at the narrowest level both ends share; receipts are separate files so messages stay never-edited. Design rev 2 attached. Open: Q2 cross-client rule, Q3 jhf inbox in tui.
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
