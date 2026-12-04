@@ -27,7 +27,31 @@ them from "an item on a task" to "a message to someone".
 
 ## Proposal
 
-### 1. Store: one machine-wide mailbox, local only
+### 1. Store: a post office at each level, kept in git, local only
+
+Jørgen 2026-12-04 19:48Z: the post office sits at three levels, global,
+client root and git repo, each a local-only git branch, so older messages can
+be read locally. Both `hug msg` and `hug message` work.
+
+| Level | Folder | Git | Holds |
+|---|---|---|---|
+| Repo | `<repo>/.hug/messages/` | branch `hug/messages` of that repo, never pushed (gitbranch `LocalOnly`) | messages between agents in this repo |
+| Client | `<client root>/.hug/messages/` (beside `.muninn/client`) | its own git repo there, no remote (client roots are not repos: `~/Projects/Brovs` and `~/ssb` have none) | messages between repos of one client |
+| Global | `~/.hug/messages/` | its own git repo, no remote | messages between clients, or folders outside any client |
+
+A message is filed in the **narrowest post office that both sender and
+receiver belong to**: bapi to BusinessWeb goes to Brovs' client post office;
+two agents in seid-lang use seid-lang's branch; hug to seid-lang (no client)
+uses the global one. A channel lives at the level it names (`#brovs` at the
+Brovs root). Each send is one commit; `hug msg log` and `git log` show the
+history; nothing is ever pushed, so a client's messages never leave the
+machine.
+
+Read and delivered marks are not edits to the message: each is its own small
+file (`receipts/<msg-id>/<reader>`) committed at the same post office, so the
+message stays never-edited and the history shows who read what, when.
+
+#### Superseded first draft: one machine-wide mailbox, local only
 
 `~/Library/Application Support/hug/messages/` (XDG equivalent on Linux), one
 file per message, never edited after it is written (DESIGN.md:34's rule). A
@@ -115,7 +139,7 @@ This answers the seid agent's distrust of a hug board line (4gzfyc).
 
 ## Questions for Jørgen
 
-1. Name: `hug msg` or `hug message`? (`hug msg` is shorter; both can work.)
+1. ~~Name~~: both (Jørgen 2026-12-04).
 2. Across clients: refuse unless the receiver's board allows it (proposed),
    or allow everything on one machine?
 3. Does the person (jhf) get an inbox in hug tui too, or do messages stay
