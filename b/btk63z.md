@@ -63,6 +63,7 @@ Jørgen 2026-12-04 19:48Z: both 'hug msg' and 'hug message'. Post office at thre
 file:btk63z.md (7235 bytes, sha256:d5c67b86) replaces sha256:a1eae075 rev 2, 2026-12-04: post office at repo, client root and global, each local-only git; receipts as own files
 file:btk63z.md (8232 bytes, sha256:945dc4f0) replaces sha256:d5c67b86 rev 3, 2026-12-04: clients sealed; crossing needs --cross-client reason, seen by receiver and jhf
 Jørgen 2026-12-04 20:09Z Q2: clients hermetically sealed by default, crossing sometimes makes sense. crab rev 3: crossing refused unless --cross-client "reason" (MCP cross_client), like place_reason; the receiver sees a banner with the reason and jhf's inbox gets a copy; hug.toml [messages] accept lists clients a board always takes. Sender's client from the session's real working dir (jcode session file working_dir, hook payload cwd), not a passed cwd, because cd/cwd prove nothing.
+file:btk63z.md (8275 bytes, sha256:44fcc54e) replaces sha256:945dc4f0 rev 4, 2026-12-04: Q3 answered, inbox in one hug tui (57wq3d)
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)

@@ -161,5 +161,5 @@ This answers the seid agent's distrust of a hug board line (4gzfyc).
 1. ~~Name~~: both (Jørgen 2026-12-04).
 2. ~~Across clients~~: sealed; crossing needs `--cross-client "reason"`, is
    shown to the receiver and to Jørgen (2026-12-04, proposal on his rule).
-3. Does the person (jhf) get an inbox in hug tui too, or do messages stay
-   between agents?
+3. ~~jhf inbox~~: yes (Jørgen 2026-12-04 21:58Z), inside one hug tui with
+   tasks and memory, switched from the palette: task 57wq3d.
