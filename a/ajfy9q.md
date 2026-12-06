@@ -1,0 +1,34 @@
+---
+id: ajfy9q
+title: "PiG support: hug apps, recall extension, RPC-driven workers"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+group: ""
+rank: "zzzzzzzzzzzz"
+created: 2026-12-06
+updated: 2026-12-06
+---
+
+## Goal
+hug works inside PiG as it does in Claude Code and Codex: MCP tools, recall each turn, and hug can start and prompt PiG workers.
+
+## Purpose
+Jørgen 2026-12-06 19:48Z: uses PiG (Pi in Go, v0.9.0, pinned pi 1.7.0) to avoid TypeScript memory; wants hug to add what PiG/Pi lack rather than adopt another runtime.
+
+## Principle
+hug stays the coordination layer (board, memory, messages); harness support is a thin adapter per harness, like 6g9cec for Antigravity.
+
+## Details
+PiG has: MCP in ~/.pig/agent/mcp.json (empty today; hug apps does not list PiG); Go extensions with session_start, input events and sendMessage (docs: ~/.pig/docs/bundle-*/extension-api.md, events.md); --mode rpc with --listen <unix socket>: prompt, steer, follow_up, abort, get_state, set_model, set_thinking_level (rpc-commands.md). That RPC is the runtime surface Herdr would otherwise give (see 5dxzxe).
+
+## Depends on
+
+## Acceptance
+- [ ] hug apps lists PiG and writes the hug MCP entry; pig mcp list shows hug connected
+- [ ] a hug PiG extension injects recall once per user message, tested in a pig --print run
+- [ ] a spike starts pig --mode rpc --listen, sends a prompt, waits for idle via get_state, and records the result in 5dxzxe
+
+## Notes
