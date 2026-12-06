@@ -11,10 +11,12 @@ rank: "0000004h"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-06T19:33"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_since: "2026-12-06T20:07"
+review_by: "crab"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Verified 2026-11-20 15:57Z on seid-lang (read-only): .backlog/evidence holds 4,7
 - [x] Run for real on that copy, it copies no file and rewrites the citations; lint missing-file does not grow
 - [x] hug task setup shows the import task files step done once only citations were left
 - [x] A file already in the task folder at any depth with the same bytes and path ending counts as in place, and its citation is rewritten to that path, with no Backlog-specific name in the code (test with two layouts: top level and a nested folder)
-- [ ] Same path ending, different bytes is reported as a conflict and not overwritten (test)
+- [x] Same path ending, different bytes is reported as a conflict and not overwritten (test)
 
 ## Notes
 
@@ -50,5 +52,7 @@ check 2: seid copy, real run: commit 75c52928b, 322 task files, 2710+/2710-; 107
 check 3: seid copy, setup 'import task files' with binary 5d3f9fe6: before the import done=False '0 files to copy, 4738 already in place, 2757 citations to rewrite, 1 folders match no task.'; after it done=True '0 files to copy, 4738 already in place, 0 citations to rewrite, 1 folders match no task.'. Test: TestSetupFilesStepDoneWhenOnlyCitationsWereLeft (cli/h8ymea_test.go). Remembered check keyed on importer.FilesVersion=2 so the old cached answer is not served.
 dromedary 19:01Z mutants on the core rule (importer/files.go at 5d3f9fe6, scratch copy, go test -run TestImportFiles): KILLED M1 path-ending off (any same base name) by PathEndingIsWholeParts/xrun/a.log,/a.log; KILLED M2 suffix without the / boundary by PathEndingIsWholeParts/xrun/a.log; KILLED M3 byte compare off (bytes.Equal(old,old)) by ConflictNotOverwritten (Unchanged:1 Conflicts:[]); KILLED M4a depth limited to top level by InPlaceAnyDepth (all 3 layouts Copied:1); KILLED M4b depth limited to rel's own depth by InPlaceAnyDepth/backlog-evidence/... and /older/import/x/...; KILLED M5 old exact-path rule; KILLED M6 conflict copied anyway; KILLED M7 rewrite citations with no copy (gone.log); KILLED M8 rewrite to the cited path instead of where it is. First round SURVIVED M9 shortest-first reversed and M10 folder citation without the common-prefix check: added TestImportFilesPicksOneCopy and TestImportFilesCitedFolder, now KILLED M9, M10 and M11 (folder citations never rewritten). M9b (exact path first) survived as an equivalent mutant: rel is always shorter than any .../rel, so the shortest-first rule already puts it first; the redundant branch is removed. Result 12 killed, 0 surviving non-equivalent.
 check 4: TestImportFilesInPlaceAnyDepth (importer/files_test.go), 3 layouts: run/a.log (top level), backlog-evidence/DEMO-001/run/a.log and older/import/x/run/a.log (nested): each Copied 0, Unchanged 1, the board folder's file count unchanged, own citation -> file:<layout>, the other task's -> task:DEMO-001/<layout>, gone.log (no copy) left as written, LintFiles missing-file empty, second run 0 to do. Failed on main (a905866d CI and locally: nested layouts Copied:1, all Citations:3). No Backlog name in the code: grep -n 'backlog' huginn/internal/importer/files.go finds only the doc comment's seid example. Mutants M1/M2/M4a/M4b/M5/M8 killed by it and TestImportFilesPathEndingIsWholeParts.
+check 5: TestImportFilesConflictNotOverwritten (importer), layouts run/a.log and backlog-evidence/DEMO-001/run/a.log holding 'edited since': dry run and real run both Copied 0, Unchanged 0, Conflicts 1 naming 'DEMO-001/run/a.log: task <id> holds <layout> with other bytes (hug task show <id> --file <layout>)', Citations 0; held file keeps its bytes; every board file hash identical before/after, nothing written beside it. TestSetupFilesStepConflictIsNotDone (cli): setup step not done, detail names '1 files conflict' and old/a.log; import files --dry-run next: says '1 files conflict'. Failed on main (a905866d: Copied:1 Conflicts:[]); mutants M3 byte compare off and M6 conflict copied anyway killed by it.
 ## History
 - 2026-12-06T19:33 todo -> doing/active (take)
+- 2026-12-06T20:07 doing/active -> doing/review (review: dromedary ticked the last own check)
