@@ -1,7 +1,7 @@
 ---
 id: s7yrr1
 title: "Epics are always visible in hug tui, with their children under them"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["hog"]
@@ -10,13 +10,10 @@ group: ""
 rank: "zzzzzzzzzzzp"
 created: 2026-12-02
 updated: 2026-12-02
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-doing_since: "2026-12-06T20:24"
-review_by: "crab"
-review_since: "2026-12-06T21:46"
+done_at: "2026-12-06T21:51"
 ---
 
 ## Goal
@@ -71,6 +68,7 @@ check 1: c701fea8: TestEpicHeadsItsChildrenInNextUpAndList (overview NEXT UP row
 check 2: c701fea8: TestSearchFindsEpic (/ Rocket selects the epic's own row in overview, 'match ... in NEXT UP', and in the list), TestSearchShowsChildUnderEpic (/ pump: Fuel pump under '↳ROCKET Rocket · not shown' with └, sibling Nose cone not shown, the line is no stop; overview and list at 80 and 140). CI 47698544364 success. Mutant M3 (epics dropped from a search) killed by TestSearchFindsEpic.
 check 3: c701fea8: hug task next unchanged (store.go:828 skips epics; TestNextSkipsEpicsAndEpicFilter kept, internal/task). TestNextUpPickIsNeverAnEpic: Launch is NEXT UP's top row, the cursor lands on Launch posts on open, after a reload with nothing selected and on entering from IN PROGRESS (l l); k still reaches the epic. nextPick in tui.go. CI 47698544364 success. Mutant M4 (pick may be the epic) killed.
 hog 20:51Z: gates on c701fea8 (branch s7yrr1 = ci/s7yrr1, on main 15b72f10, main unmoved): CI 47698544364 conclusion success, 8/8 jobs (secrets, bench, test ubuntu/macos/windows, test-windows-cli sync/rest/shards). Local: go vet ./... exit 0; go test -race ./huginn/internal/tui/ 'ok 392.654s'; go test ./... 44 packages ok, exit 0. Not merged, not tagged: crab lands it.
+Reflection (unanswered, 2026-12-06, hog)
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
@@ -78,3 +76,4 @@ hog 20:51Z: gates on c701fea8 (branch s7yrr1 = ci/s7yrr1, on main 15b72f10, main
 - 2026-12-06T20:24 todo/ready -> doing/active (take)
 - 2026-12-06T21:46 doing/active -> doing/review (review: hog ticked the last own check)
 - 2026-12-06T21:46 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
+- 2026-12-06T21:51 doing/review -> done (done); was doing_since: 2026-12-06T20:24; review_by: crab; review_since: 2026-12-06T21:46
