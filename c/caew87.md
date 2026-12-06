@@ -1,0 +1,32 @@
+---
+id: caew87
+title: "v0.7.121: rewrite old evidence paths inside evidence files too?"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+group: ""
+rank: "zzzzzzzzzzzz"
+created: 2026-12-06
+updated: 2026-12-06
+---
+
+## Goal
+Jørgen decides whether hug task import files also rewrites .backlog/evidence/ paths written inside attached evidence files.
+
+## Purpose
+v0.7.121 (h8ymea) rewrites citations in task files only; evidence files are left as written because they are a record. On the seid copy 4 evidence files cite 9 old paths, 48 mentions in all.
+
+## Principle
+Evidence is a record and stays byte-exact unless Jørgen says otherwise; one rule for every repo.
+
+## Details
+Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid agent can now run: hug task import files .backlog/evidence --cite .backlog/evidence (dry run first). 12 citations stay for Seid to fix: 9 to TASK-1960/*.md never in .backlog/evidence, 3 to TASK-1958 (no ticket).
+
+## Depends on
+
+## Acceptance
+- [ ] Jørgen answers: leave evidence files as written, or rewrite old paths inside them too
+
+## Notes
