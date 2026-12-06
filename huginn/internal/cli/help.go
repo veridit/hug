@@ -76,7 +76,11 @@ func commandHelp(command string) string {
 			"refused, naming the commit that holds the old copy; a leftover DIRECTORY is removed by --cleanup again.\n" +
 			"import github reads every issue (open and closed) of OWNER/REPO, or of this repository, through the gh CLI:\n" +
 			"alias GH-<number>, labels and assignees kept, task-list checkboxes become acceptance items,\n" +
-			"closed becomes done, closed as not planned becomes dropped. Re-run to sync; edits made in hug win.\n",
+			"closed becomes done, closed as not planned becomes dropped. Re-run to sync; edits made in hug win.\n" +
+			"import files DIR copies DIR/<task>/<path> into each task's folder as <path>. A file the task's folder already\n" +
+			"holds at any depth, with the same bytes and a path ending in <path>, is in place and not copied again; the same\n" +
+			"ending with other bytes is a conflict, reported and never overwritten. --cite PREFIX rewrites PREFIX/<task>/<path>\n" +
+			"to file:<where it is> (task:<task>/<where it is> in other tasks); a citation of a file with no copy stays as written.\n",
 		"tui":   "Interactive ranked list and board. For non-interactive output use board or ls --json.\n",
 		"board": "Prints todo, doing and done side by side in rank order; blocked tasks are marked.\nDone shows the last 5 unless --all. Filters match ls. --json gives the columns.\n",
 		"mcp":   "Runs the standard-I/O MCP server with ten flat tools and next-step hints.\n",

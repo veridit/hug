@@ -214,11 +214,13 @@ func onBoard(s *task.Store, ids []string) bool {
 // task files (citations to rewrite), so the key is DIR's listing and the
 // board's commit, taken only while the board has no uncommitted change.
 type filesCheck struct {
-	Key       string `json:"key"`
-	Copied    int    `json:"copied"`
-	Unchanged int    `json:"unchanged"`
-	Citations int    `json:"citations"`
-	Unmatched int    `json:"unmatched"`
+	Key           string   `json:"key"`
+	Copied        int      `json:"copied"`
+	Unchanged     int      `json:"unchanged"`
+	Citations     int      `json:"citations"`
+	Unmatched     int      `json:"unmatched"`
+	Conflicts     []string `json:"conflicts,omitempty"`
+	CitationsLeft int      `json:"citations_left,omitempty"`
 }
 
 func filesCheckFile(common, cite string) string {
@@ -230,7 +232,7 @@ func filesCheckFile(common, cite string) string {
 // the board in boardDir (its commit; ok is false with uncommitted changes).
 func (a *App) filesKey(ctx context.Context, dir, cite, boardDir string) (string, bool) {
 	h := sha256.New()
-	fmt.Fprintf(h, "converter %d layout %d\ncite %s\n", importer.ConverterVersion, a.layout(), cite)
+	fmt.Fprintf(h, "converter %d files %d layout %d\ncite %s\n", importer.ConverterVersion, importer.FilesVersion, a.layout(), cite)
 	e := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -273,7 +275,7 @@ func (a *App) checkFiles(ctx context.Context, s *session, dir, cite string) (imp
 		if b, e := readCache(path); e == nil {
 			var c filesCheck
 			if json.Unmarshal(b, &c) == nil && c.Key == key {
-				return importer.FilesReport{Copied: c.Copied, Unchanged: c.Unchanged, Citations: c.Citations, DryRun: true}, c.Unmatched, nil
+				return importer.FilesReport{Copied: c.Copied, Unchanged: c.Unchanged, Citations: c.Citations, Conflicts: c.Conflicts, CitationsLeft: c.CitationsLeft, DryRun: true}, c.Unmatched, nil
 			}
 		}
 	}
@@ -283,7 +285,7 @@ func (a *App) checkFiles(ctx context.Context, s *session, dir, cite string) (imp
 	}
 	if ok {
 		if again, ok2 := a.filesKey(ctx, dir, cite, s.r.Dir); ok2 && again == key {
-			if b, e := json.Marshal(filesCheck{Key: key, Copied: r.Copied, Unchanged: r.Unchanged, Citations: r.Citations, Unmatched: len(r.Unmatched)}); e == nil {
+			if b, e := json.Marshal(filesCheck{Key: key, Copied: r.Copied, Unchanged: r.Unchanged, Citations: r.Citations, Unmatched: len(r.Unmatched), Conflicts: r.Conflicts, CitationsLeft: r.CitationsLeft}); e == nil {
 				a.remember(ctx, path, b)
 			}
 		}

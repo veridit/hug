@@ -28,17 +28,28 @@ func (a *App) runImport(ctx context.Context, s *session, f flags) (Reply, error)
 			return nil, f.wrongCount("import files needs the folder of per-task folders")
 		}
 		dry := f.has("dry-run")
-		r, e := importer.ImportFiles(f.args[1], f.get("cite"), s.s, dry)
+		// DIR is relative to the command's folder, not the process's (an
+		// MCP server serves many folders).
+		dir := f.args[1]
+		if !filepath.IsAbs(dir) && a.Cwd != "" {
+			dir = filepath.Join(a.Cwd, dir)
+		}
+		r, e := importer.ImportFiles(dir, f.get("cite"), s.s, dry)
 		if e != nil {
 			return nil, e
 		}
+		// Conflicts (h8ymea) are never overwritten: the person compares.
+		conflicts := ""
+		if n := len(r.Conflicts); n > 0 {
+			conflicts = fmt.Sprintf("%d files conflict (the task holds that path with other bytes, first: %s): compare, then hug task attach ID FILE --replace for the one to keep; ", n, r.Conflicts[0])
+		}
 		if dry {
-			return Reply{"import": r, "next": "hug task import files " + f.args[1]}, nil
+			return Reply{"import": r, "next": conflicts + "hug task import files " + f.args[1] + citeArg(f.get("cite"))}, nil
 		}
 		if e = s.commit("hug task import files " + f.args[1]); e != nil {
 			return nil, e
 		}
-		return Reply{"import": r, "next": "hug task lint"}, nil
+		return Reply{"import": r, "next": conflicts + "hug task lint"}, nil
 	}
 	if e := f.count(2); e != nil {
 		return nil, e
@@ -682,4 +693,13 @@ func runSummary(args []string, reply Reply) string {
 		said += " · next: " + next
 	}
 	return said
+}
+
+// citeArg repeats --cite PREFIX in a next: line, so the run after a dry
+// run rewrites the same citations.
+func citeArg(cite string) string {
+	if cite == "" {
+		return ""
+	}
+	return " --cite " + cite
 }
