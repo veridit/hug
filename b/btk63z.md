@@ -72,6 +72,8 @@ Phases: 1 store, CLI, MCP, inbox, who, within one client (acceptance: bapi's age
 ## Requests
 - 2026-12-06T21:41 request 1 by jhf:
   The problem here is that multiple answers are merged into one single thing. I can't answer one at a time and the whole design is put into a file named after the ticket. It should have been into the ticket itself. It's like the ticket is meta level for the thing. No, the ticket is the thing. Put the design into the ticket and put the questions into the ticket.
+  resolved 2026-12-06T21:53 by crab:
+    The design now lives in the ticket's Details (rev 5, with your rulings dated in brackets); btk63z.md is detached. The old question that bundled four asks is withdrawn; one question is open: check 2, build phase 1?
 
 ## Notes
 
@@ -99,3 +101,4 @@ detached file:btk63z.md (sha256:44fcc54e)
 - 2026-12-06T21:41 request 1 by jhf
 - 2026-12-06T21:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-12-06T21:53 asked question 2 of jhf, 2 open (doing/asked -> doing/asked)
+- 2026-12-06T21:53 resolved request 1 by crab
