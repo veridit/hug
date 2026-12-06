@@ -43,5 +43,6 @@ file:crab-handoff.md (4215 bytes, sha256:0bd657a3)
 
 
 check 3: spike /Users/jhf/.jcode/scratch/pig-rpc-spike/spike.py: listen, set_model, set_thinking_level, prompt, idle via get_state after 6 polls (6.69s), last text DONE, tool ran (hug-version.txt = hug v0.7.121); recorded in 5dxzxe note 20:25Z
+crab 2026-12-06 20:30Z. Stopgap live: 'pig mcp add hug -- hug mcp' wrote ~/.pig/agent/mcp.json; 'pig mcp list' -> 'hug: connected, 19 tools (codemode, global)'. Check 1 is that, done by hug apps (cmd/hug/apps.go lists Claude Desktop, Claude Code, ChatGPT/Codex; add PiG writing the same mcpServers.hug entry, idempotent, keep other servers). Check 2 pointers for the worker: PiG Go SDK (staged at ~/.pig/state/pigsdk/sdk-*) has before_agent_start (events.go:39), whose handler result carries custom messages into the run (extension_runner_members.go:727: result {messages, systemPromptOptions}); that is the once-per-user-message hook, the PiG twin of Claude Code's UserPromptSubmit in muninn/internal/harness/harness.go. Recall itself stays local (call hug mem recall, no paid model). Validate with 'pig install ./ext --validate-only --json', prove with a pig -p run. Check 3 done (spike in 5dxzxe). Staffing: one worker at a time; checks 1-2 go to a worker after s7yrr1 lands.
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
