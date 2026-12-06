@@ -74,3 +74,4 @@ Jørgen 2026-12-06 18:32Z, for later (discuss before building): agents on differ
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
 - 2026-12-06T21:41 request 1 by jhf
+- 2026-12-06T21:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
