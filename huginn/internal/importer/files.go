@@ -234,8 +234,8 @@ func (x *folderIndex) add(rel string) {
 
 // find looks for rel in the folder: at is a file with these bytes whose
 // path is rel or ends in /rel (whole path parts); else other is the best
-// such file with other bytes, a conflict. Best is rel itself, then the
-// shortest path, then the first by name.
+// such file with other bytes, a conflict. Best is the shortest path (rel
+// itself first), then the first by name.
 func (x *folderIndex) find(rel string, b []byte) (at, other string, err error) {
 	var cands []string
 	for _, have := range x.byBase[path.Base(rel)] {
@@ -243,10 +243,8 @@ func (x *folderIndex) find(rel string, b []byte) (at, other string, err error) {
 			cands = append(cands, have)
 		}
 	}
+	// rel itself is shorter than any path ending in /rel, so it comes first.
 	sort.Slice(cands, func(i, j int) bool {
-		if (cands[i] == rel) != (cands[j] == rel) {
-			return cands[i] == rel
-		}
 		if len(cands[i]) != len(cands[j]) {
 			return len(cands[i]) < len(cands[j])
 		}

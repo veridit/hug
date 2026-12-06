@@ -156,3 +156,65 @@ func TestImportFilesConflictNotOverwritten(t *testing.T) {
 		})
 	}
 }
+
+// Several copies in the folder: the same bytes win over a conflict, then
+// the path itself, then the shortest path.
+func TestImportFilesPicksOneCopy(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		held map[string]string
+		want string
+	}{
+		{"same bytes beat other bytes", map[string]string{"run/a.log": "edited\n", "old/run/a.log": "ok\n"}, "old/run/a.log"},
+		{"the path itself first", map[string]string{"run/a.log": "ok\n", "a/run/a.log": "ok\n"}, "run/a.log"},
+		{"then the shortest", map[string]string{"zz/yy/run/a.log": "ok\n", "b/run/a.log": "ok\n"}, "b/run/a.log"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			dst, folder, ev := filesBoard(t)
+			for p, b := range c.held {
+				write(t, filepath.Join(folder, filepath.FromSlash(p)), []byte(b))
+			}
+			r, e := ImportFiles(ev, "ev", dst, false)
+			if e != nil || r.Copied != 0 || r.Unchanged != 1 || len(r.Conflicts) != 0 {
+				t.Fatalf("%+v %v", r, e)
+			}
+			if s := taskText(t, dst, "DEMO-001"); !strings.Contains(s, "file:"+c.want+" ") {
+				t.Fatalf("want file:%s:\n%s", c.want, s)
+			}
+		})
+	}
+}
+
+// A cited folder is rewritten to where its files are when they all sit
+// under one folder, and left as written when they are split.
+func TestImportFilesCitedFolder(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		held map[string]string
+		want string
+	}{
+		{"one place", map[string]string{"x/run/a.log": "ok\n", "x/run/b.log": "b\n"}, "file:x/run/"},
+		{"split", map[string]string{"x/run/a.log": "ok\n", "y/run/b.log": "b\n"}, "ev/DEMO-001/run/"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			dst, folder, ev := filesBoard(t)
+			write(t, filepath.Join(ev, "DEMO-001", "run", "b.log"), []byte("b\n"))
+			for p, b := range c.held {
+				write(t, filepath.Join(folder, filepath.FromSlash(p)), []byte(b))
+			}
+			d, e := dst.Get("DEMO-001")
+			if e != nil {
+				t.Fatal(e)
+			}
+			p := filepath.Join(dst.Root, filepath.FromSlash(d.Task.Path))
+			b, _ := os.ReadFile(p)
+			write(t, p, []byte(strings.Replace(string(b), "Ran it:", "All runs: ev/DEMO-001/run/ and", 1)))
+			if r, e := ImportFiles(ev, "ev", dst, false); e != nil || r.Copied != 0 || r.Unchanged != 2 {
+				t.Fatalf("%+v %v", r, e)
+			}
+			if s := taskText(t, dst, "DEMO-001"); !strings.Contains(s, "All runs: "+c.want+" and") {
+				t.Fatalf("want %s:\n%s", c.want, s)
+			}
+		})
+	}
+}
