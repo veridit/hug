@@ -246,6 +246,13 @@ func NewestItem(t Task, kind string) (Item, bool) {
 // session, or why not (reason). It is hug's own write: it marks nothing
 // read and starts no progress.
 func (s *Store) Delivered(ref string, item Item, to, session, reason string) (Result, error) {
+	return s.DeliveredVia(ref, item, to, session, "", reason)
+}
+
+// DeliveredVia is Delivered naming how it got there (1n8qd7): the jcode
+// daemon that owns the session and its socket, written after the session
+// as "delivered to NAME (SID): via".
+func (s *Store) DeliveredVia(ref string, item Item, to, session, via, reason string) (Result, error) {
 	d, _, e := s.load(ref)
 	if e != nil {
 		return Result{}, e
@@ -261,6 +268,9 @@ func (s *Store) Delivered(ref string, item Item, to, session, reason string) (Re
 		line += " not delivered to " + receiptName(to) + ": " + oneLine(reason)
 	default:
 		line += " delivered to " + receiptName(to) + " (" + session + ")"
+		if via != "" {
+			line += ": " + oneLine(via)
+		}
 	}
 	d.History(line)
 	s.quiet = true

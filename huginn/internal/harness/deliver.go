@@ -139,52 +139,87 @@ func Notify(socket, session, message string, timeout time.Duration) error {
 }
 
 // Deliver hands message to the newest live session called name in homes,
-// trying its three newest sessions on each of their sockets. It returns
-// the session that took it, or why none did, in words for a receipt line.
-// it goes into a session's inbox before the daemon is asked: an idle
-// session starts its turn (and hug's hook in it looks) before Notify
-// returns; a session that did not take it gets it out again.
-func Deliver(homes []string, getenv func(string) string, name, message string, it InboxItem) (Session, string) {
+// trying its three newest sessions. It returns the session that took it
+// and the daemon that did (via, "" when jcode recorded no owner), or why
+// none did, in words for a receipt line. it goes into a session's inbox
+// before the daemon is asked: an idle session starts its turn (and hug's
+// hook in it looks) before Notify returns; a session that did not take it
+// gets it out again.
+func Deliver(homes []string, getenv func(string) string, name, message string, it InboxItem) (s Session, via, reason string) {
 	ss := SessionsNamed(homes, name)
 	if len(ss) == 0 {
-		return Session{}, "no jcode session named " + name + " on this machine"
+		return Session{}, "", "no jcode session named " + name + " on this machine"
 	}
 	if len(ss) > 3 {
 		ss = ss[:3]
 	}
-	tried := false
 	for _, s := range ss {
-		ok, sockets, err := DeliverTo(s, getenv, message, it)
+		d, err := DeliverTo(s, getenv, message, it)
 		if err != nil {
-			return Session{}, "cannot write " + name + "'s hug inbox: " + err.Error()
+			return Session{}, "", "cannot write " + name + "'s hug inbox: " + err.Error()
 		}
-		if ok {
-			return s, ""
+		if d.OK {
+			return s, d.Via, ""
 		}
-		tried = tried || sockets > 0
+		if reason == "" {
+			reason = d.Reason
+		}
 	}
-	if !tried {
-		return Session{}, "no jcode daemon socket for " + name + "'s session " + ss[0].ID
-	}
-	return Session{}, name + "'s jcode session " + ss[0].ID + " is not live in a jcode daemon"
+	return Session{}, "", strings.Replace(reason, "the session ", name+"'s jcode session ", 1)
 }
 
-// DeliverTo hands message to session s on each of its daemon sockets in
-// turn, with it in s's inbox first (an idle session's hook looks before
-// Notify returns); true once a daemon took it. sockets is how many it
-// tried; err only when the inbox cannot be written.
-func DeliverTo(s Session, getenv func(string) string, message string, it InboxItem) (ok bool, sockets int, err error) {
-	for _, sock := range Sockets(s.Home, getenv) {
-		sockets++
+// Delivery is what DeliverTo did: OK once the session's daemon took it,
+// Via the daemon that did when jcode recorded the session's owner, else
+// Reason, why not, about "the session ID".
+type Delivery struct {
+	OK     bool
+	Via    string
+	Reason string
+}
+
+// DeliverTo hands message to session s, with it in s's inbox first (an
+// idle session's hook looks before Notify returns). When jcode recorded
+// the daemon that owns s (OwnerPID), only that daemon is asked, on the
+// sockets the kernel says it listens on (1n8qd7): a done from any other
+// daemon proves nothing. Otherwise each of s's sockets is asked in turn.
+// err only when the inbox cannot be written.
+func DeliverTo(s Session, getenv func(string) string, message string, it InboxItem) (Delivery, error) {
+	candidates := Sockets(s.Home, getenv)
+	owner := OwnerPID(s.Home, s.ID)
+	sockets := candidates
+	if owner > 0 {
+		who := "jcode daemon " + strconv.Itoa(owner)
+		if !PIDRunning(owner) {
+			return Delivery{Reason: "the session " + s.ID + " is owned by " + who + ", which is not running"}, nil
+		}
+		if sockets = OwnerSockets(owner, candidates); len(sockets) == 0 {
+			return Delivery{Reason: "the session " + s.ID + " is owned by " + who + ", which listens on no socket hug can find"}, nil
+		}
+	}
+	if len(sockets) == 0 {
+		return Delivery{Reason: "no jcode daemon socket for the session " + s.ID}, nil
+	}
+	var refused string
+	for _, sock := range sockets {
 		if err := AddInbox(s.Home, s.ID, it); err != nil {
-			return false, sockets, err
+			return Delivery{}, err
 		}
 		if Notify(sock, s.ID, message, 5*time.Second) == nil {
-			return true, sockets, nil
+			d := Delivery{OK: true}
+			if owner > 0 {
+				d.Via = "jcode daemon " + strconv.Itoa(owner) + " at " + sock
+			}
+			return d, nil
 		}
 		RemoveInbox(s.Home, s.ID, it)
+		if refused == "" {
+			refused = sock
+		}
 	}
-	return false, sockets, nil
+	if owner > 0 {
+		return Delivery{Reason: "the session " + s.ID + " is not live in its jcode daemon " + strconv.Itoa(owner) + " at " + refused}, nil
+	}
+	return Delivery{Reason: "the session " + s.ID + " is not live in a jcode daemon"}, nil
 }
 
 // Pending: what could not be delivered to coordinator NAME (no live

@@ -99,6 +99,11 @@ type App struct {
 	// delivered in (gmzd87); nil: every jcode instance on this machine (none
 	// in a test binary).
 	JcodeHomes []string
+	// PigAgentDirs are the PiG agent folders whose live pig runs (hug's
+	// PiG extension, 1n8qd7) a request or answer is delivered in when no
+	// jcode session takes it; nil: every one on this machine (none in a
+	// test binary).
+	PigAgentDirs []string
 }
 
 // boardNewer is the error a hug older than its board gives on a write
