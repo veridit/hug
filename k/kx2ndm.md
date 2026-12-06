@@ -68,6 +68,7 @@ landed c5e058e on main 2026-11-18: hug tui: g groups rows at once; gg and G go, 
 landed 8d409e2 on main 2026-11-18: hug tui: tmux goldens for grouping and g (kx2ndm)
 Reflection (dismissed, 2026-11-18, nautilus): 'No magic group names' (Jørgen) guided well: it struck check 4 instead of special-casing 'later'. Gap: the ticket never named the key; the g/gg/G ruling took a park-and-wait round trip. The tmux load guard could not finish locally at load ~660, so the goldens came from CI GOT screens. (nautilus)
 shipped in v0.7.51 (a648520)
+superseded by s7yrr1 (Jørgen 2026-12-02): epics are no grouping any more; they always head their children in every view, flat or grouped. g cycles flat -> group -> tag; ': grouping epic' answers with a fix: line. TestGroupingCyclesAndHeaderSays, TestRowsShowGroupAndEpic, TestGroupedViewsFitAndGolden rewritten in the same change.
 ## History
 - 2026-11-17T21:59 todo -> doing/active (take)
 - 2026-11-17T23:26 doing/active -> doing/waiting (wait)
