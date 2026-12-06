@@ -48,6 +48,10 @@ Questions to settle: where the store lives (a machine-wide folder beside the mem
 - 2026-12-03T14:46 question 1 by crab to jhf (check 2):
   Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?
 
+## Requests
+- 2026-12-06T21:41 request 1 by jhf:
+  The problem here is that multiple answers are merged into one single thing. I can't answer one at a time and the whole design is put into a file named after the ticket. It should have been into the ticket itself. It's like the ticket is meta level for the thing. No, the ticket is the thing. Put the design into the ticket and put the questions into the ticket.
+
 ## Notes
 
 Related:  (a task filed from another repo is announced to the board's coordinator) is the first, smaller event this design would carry.
@@ -69,3 +73,4 @@ Jørgen 2026-12-06 18:32Z, for later (discuss before building): agents on differ
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
+- 2026-12-06T21:41 request 1 by jhf
