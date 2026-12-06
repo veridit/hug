@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.122 - 2026-12-06
 
 - `hug tui` always shows epics, with their children under them, in the overview, the list and the board, flat or grouped (s7yrr1). A todo epic now sits in NEXT UP (before, it was in no overview section and `/` never reached it), its children drawn right under it with `├` and `└`. A child whose epic is elsewhere (in another section, closed, or not matched by the search) hangs from a dim line naming the epic and where it is (`↳gem59b Launch · IN PROGRESS`); that line is no cursor stop. `/` finds an epic by its title, and a matched child shows under its epic. NEXT UP never picks an epic: the cursor lands on its first task that is not one, as `hug task next` never offers one. `m` moves a task past another epic's block whole. Grouping by epic is gone (`g` cycles flat, group, tag); `: grouping epic` says why, with a `fix:` line.
 
