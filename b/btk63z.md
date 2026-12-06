@@ -66,6 +66,8 @@ Phases: 1 store, CLI, MCP, inbox, who, within one client (acceptance: bapi's age
 ## Questions
 - 2026-12-03T14:46 question 1 by crab to jhf (check 2):
   Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?
+- 2026-12-06T21:53 question 2 by crab to jhf (check 2):
+  Build phase 1 of hug msg as written in Details (store, send/inbox/read/reply/who, MCP msg_*, within one client)? Yes, or what to change.
 
 ## Requests
 - 2026-12-06T21:41 request 1 by jhf:
@@ -96,3 +98,4 @@ detached file:btk63z.md (sha256:44fcc54e)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
 - 2026-12-06T21:41 request 1 by jhf
 - 2026-12-06T21:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
+- 2026-12-06T21:53 asked question 2 of jhf, 2 open (doing/asked -> doing/asked)
