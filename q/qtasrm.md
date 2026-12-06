@@ -38,7 +38,7 @@ Proposal: start when CPU idle averages >= 50% over 2 minutes (top -l samples), a
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen chooses the gate: CPU idle >= 50% over 2 min, load <= 30, or keep load <= 10
+- [x] Jørgen chooses the gate: CPU idle >= 50% over 2 min, load <= 30, or keep load <= 10
 
 ## Questions
 - 2026-12-03T12:00 question 1 by crab to jhf (check 1):
@@ -47,6 +47,7 @@ Proposal: start when CPU idle averages >= 50% over 2 minutes (top -l samples), a
 ## Notes
 
 
+check 1: Jørgen 2026-12-06 18:32Z: build even with some load. Ruling: workers start without the load gate; builds and tests stay niced and bounded (nice -n 19, GOMAXPROCS=2, -p=2); still one worker at a time.
 ## History
 - 2026-12-03T12:00 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T12:00 doing/active -> doing/asked (ask)
