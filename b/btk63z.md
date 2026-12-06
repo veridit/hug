@@ -90,6 +90,7 @@ file:btk63z.md (8275 bytes, sha256:44fcc54e) replaces sha256:945dc4f0 rev 4, 202
 Jørgen 2026-12-04 21:58Z Q3: yes, an inbox for him; there should be one tui with a global palette option to switch between tasks, memory and messages: filed 57wq3d. All three questions answered; check 2 (build it) is the remaining decision.
 Jørgen 2026-12-06 18:32Z, for later (discuss before building): agents on different machines must talk too. Idea: for private repos, carry messages on a clean branch pushed back and forth, like hug/tasks and memories today, so the repo moves messages between machines; every so often force-push to drop old history so it is not kept too long. Changes the 'never pushed' rule of rev 3 for that case: a later phase (5) with its own design: which post-office levels may push (repo only? client roots have no repo), retention window, who force-pushes, and how a force-push is merged by other machines.
 crab (jcode) 20:42Z: handling Jørgen's request 1 (design into the ticket, one ask per question). PiG crab: leave btk63z to me until I note it done.
+detached file:btk63z.md (sha256:44fcc54e)
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
