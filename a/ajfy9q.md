@@ -1,19 +1,20 @@
 ---
 id: ajfy9q
 title: "PiG support: hug apps, recall extension, RPC-driven workers"
-state: "todo"
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["ajfy9q-engineer"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzn"
 created: 2026-12-06
 updated: 2026-12-06
-stage: "ready"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+doing_since: "2026-12-07T00:12"
 ---
 
 ## Goal
@@ -51,3 +52,4 @@ crab 23:12Z: given back to todo for a worker (checks 1-2). The PiG extension now
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
 - 2026-12-07T00:11 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-06T21:21; doing_with: rvb3j5
+- 2026-12-07T00:12 todo/ready -> doing/active (take)
