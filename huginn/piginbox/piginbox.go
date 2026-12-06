@@ -30,7 +30,8 @@ import (
 // item nobody claimed in time hug takes back, and says so.
 
 // Presence is one live pig run with hug's extension, as its presence
-// file says.
+// file says. PID is the extension's process (pig starts and ends it with
+// the run): its inbox is keyed by it.
 type Presence struct {
 	PID     int       `json:"pid"`
 	Session string    `json:"session"`
@@ -146,7 +147,7 @@ func Deliver(dirs []string, name, file, message string, item any, wait time.Dura
 		return false, "", "", ""
 	}
 	p := ps[0]
-	who := name + "'s PiG session " + p.Session + " (pid " + strconv.Itoa(p.PID) + ")"
+	who := name + "'s PiG session " + p.Session + " (hug's PiG extension, pid " + strconv.Itoa(p.PID) + ")"
 	inbox := InboxDir(p.Dir, p.PID)
 	if err := os.MkdirAll(inbox, 0o700); err != nil {
 		return true, "", "", "cannot write " + who + "'s hug inbox: " + err.Error()
@@ -178,7 +179,7 @@ func Deliver(dirs []string, name, file, message string, item any, wait time.Dura
 			if sid == "" {
 				sid = p.Session
 			}
-			return true, sid, "PiG pid " + strconv.Itoa(p.PID), ""
+			return true, sid, "hug's PiG extension, pid " + strconv.Itoa(p.PID), ""
 		}
 		if time.Now().After(end) {
 			break
@@ -198,7 +199,7 @@ func Deliver(dirs []string, name, file, message string, item any, wait time.Dura
 			if sid == "" {
 				sid = p.Session
 			}
-			return true, sid, "PiG pid " + strconv.Itoa(p.PID), ""
+			return true, sid, "hug's PiG extension, pid " + strconv.Itoa(p.PID), ""
 		}
 	}
 	return true, "", "", who + " took it but did not say it sent it within " + (2 * wait).String()

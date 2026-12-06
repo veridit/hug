@@ -51,12 +51,24 @@ func Extension() *sdk.Extension {
 			ctx.Notify("hug: no PiG agent folder, so hug cannot deliver to "+name+": "+err.Error(), "warn")
 			return
 		}
-		sid, _ := ctx.GetSessionID()
+		// The session id is not known yet while the extension loads: the
+		// presence says it once it is (sessionID, each tick).
 		pid := os.Getpid()
-		rm, err := piginbox.Register(dir, piginbox.Presence{PID: pid, Session: sid, Name: name, Cwd: ctx.Cwd(), Started: time.Now()})
+		started := time.Now()
+		sid, _ := ctx.GetSessionID()
+		rm, err := piginbox.Register(dir, piginbox.Presence{PID: pid, Session: sid, Name: name, Cwd: ctx.Cwd(), Started: started})
 		if err != nil {
 			ctx.Notify("hug: cannot say "+name+" is here: "+err.Error(), "warn")
 			return
+		}
+		sessionID := func() string {
+			if sid == "" {
+				if id, err := ctx.GetSessionID(); err == nil && id != "" {
+					sid = id
+					piginbox.Register(dir, piginbox.Presence{PID: pid, Session: sid, Name: name, Cwd: ctx.Cwd(), Started: started})
+				}
+			}
+			return sid
 		}
 		send := func(message string) error {
 			idle, err := ctx.IsIdle()
@@ -80,7 +92,7 @@ func Extension() *sdk.Extension {
 			t := time.NewTicker(time.Second)
 			defer t.Stop()
 			for {
-				piginbox.Take(dir, pid, sid, send)
+				piginbox.Take(dir, pid, sessionID(), send)
 				select {
 				case <-s:
 					return

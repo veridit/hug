@@ -72,14 +72,14 @@ func TestRequestReachesPigSession(t *testing.T) {
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	r := execute(t, a, "request", id, "make it per board", "--as", "jhf")
-	if want := "pending, delivered to crab (pig-crab-1) through PiG pid " + itoaTest(int64(pig.pid)); r["receipt"] != want {
+	if want := "pending, delivered to crab (pig-crab-1) through hug's PiG extension, pid " + itoaTest(int64(pig.pid)); r["receipt"] != want {
 		t.Fatalf("receipt:\n got %v\nwant %s", r["receipt"], want)
 	}
 	msgs := pig.messages()
 	if len(msgs) != 1 || !strings.Contains(msgs[0], "  make it per board\n") || !strings.Contains(msgs[0], "hug task resolve "+id+" 1") {
 		t.Fatalf("the pig session got %q", msgs)
 	}
-	if f := taskFile(t, a, id); !strings.Contains(f, " request 1 delivered to crab (pig-crab-1): PiG pid ") {
+	if f := taskFile(t, a, id); !strings.Contains(f, " request 1 delivered to crab (pig-crab-1): hug's PiG extension, pid ") {
 		t.Fatalf("History:\n%s", f)
 	}
 	// A pig run that does not take it: not delivered, and why.
@@ -87,7 +87,7 @@ func TestRequestReachesPigSession(t *testing.T) {
 	a.PigAgentDirs = []string{deaf.dir}
 	execute(t, a, "coordinator", "wolf")
 	r = execute(t, a, "request", id, "second", "--as", "jhf")
-	want := "pending, not delivered: no jcode session named wolf on this machine; wolf's PiG session pig-wolf-1 (pid " + itoaTest(int64(deaf.pid)) + ") did not take it within 5s"
+	want := "pending, not delivered: no jcode session named wolf on this machine; wolf's PiG session pig-wolf-1 (hug's PiG extension, pid " + itoaTest(int64(deaf.pid)) + ") did not take it within 5s"
 	if r["receipt"] != want {
 		t.Fatalf("receipt:\n got %v\nwant %s", r["receipt"], want)
 	}
