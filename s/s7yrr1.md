@@ -32,7 +32,7 @@ Today: grouping g cycles flat/group/epic/tag (group.go:31), epic headings only w
 ## Depends on
 
 ## Acceptance
-- [ ] A todo epic with todo children shows as a heading in NEXT UP with its children under it, in overview and list, with no grouping chosen (test + golden at 80 and 140)
+- [x] A todo epic with todo children shows as a heading in NEXT UP with its children under it, in overview and list, with no grouping chosen (test + golden at 80 and 140)
 - [ ] / with an epic's title word finds the epic in overview and list; / with a child's word shows the child under its epic heading (test)
 - [ ] hug task next and the NEXT UP pick never choose an epic itself (test kept)
 - [x] Jørgen chooses for groups: A retire groups (later to the deferred stage, design to a tag) or B keep them as a grouping beside epics
@@ -65,6 +65,7 @@ crab (jcode session) 20:28Z, Jørgen's ruling: the jcode crab stays until s7yrr1
 hog 20:36Z: fix c701fea8 pushed to s7yrr1 and ci/s7yrr1 (CI run 47698544364 running; the fail-first run 47695157045 on 7ae2f615 failed as meant). Mutants (/Users/jhf/.jcode/scratch/s7mut/run.sh, one exact replacement each, tests TestEpic*|TestSearchFindsEpic|TestSearchShowsChildUnderEpic|TestNextUpPick|TestMove*|group/tag tests): 9 of 9 KILLED, 0 survived. M1 epic left out of NEXT UP again (slot.go !m.epics back): killed by 11 incl. TestEpicHeadsItsChildrenInNextUpAndList, TestSearchFindsEpic, TestNextUpPickIsNeverAnEpic. M2 children not under their epic (buildGroups add(raw) for nestEpics): killed by 6 incl. TestEpicHeadsItsChildrenInNextUpAndList, TestSearchShowsChildUnderEpic, TestEpicViewsGolden. M3 search not matching the epic (applyFilter drops epics when words != ""): killed by TestSearchFindsEpic. M4 NEXT UP pick may be the epic: TestNextUpPickIsNeverAnEpic. M5 epic stand-in a cursor stop: TestSpaceFoldsAHeading. M6 no stand-in line: 4 tests. M7 no tree mark: 6 tests. M8 grab moves into another epic's block: TestMoveKAndEdges. M9 ': grouping epic' accepted: TestGroupingCyclesAndHeaderSays.
 Question for Jørgen (hog 20:37Z, does not block s7yrr1 or 0r39a5): with epics always shown, an epic's children are always drawn; Space on a row marks it (rxr4z8), so nothing folds an epic now (the old epic grouping let Space fold its heading). On hug's board the biggest open epic has 10+ children in NEXT UP. A: leave it (no fold; / and filters narrow). B: a key folds the epic under the cursor (its children leave the rows, the epic row shows '+N'). Built as A.
 Correction (hog 20:37Z) to the question above: on hug's board the most unassigned todo children any epic has is 4 (9taa9d), then gem59b 2, d634kr 2 (hug task ls --json, counted by parent). Not '10+'. The question stands.
+check 1: c701fea8: TestEpicHeadsItsChildrenInNextUpAndList (overview NEXT UP rows Alpha, Launch, ├ Launch posts, └ Launch mail, Beta, then '↳OPS Ops · IN PROGRESS' over └ Ops child; list nests Launch posts/mail/site under Launch; at 80 and 140; m.grouping empty), TestEpicStandInIsNoStop; golden testdata/s7yrr1/epics.txt at 80x30 and 140x30 (overview, list, search), reviewed; group/views.txt 'flat' at 80/140. CI 47698544364 success 8/8 on c701fea8. Mutants M1, M2, M6, M7 killed.
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
