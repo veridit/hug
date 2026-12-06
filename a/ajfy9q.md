@@ -4,7 +4,7 @@ title: "PiG support: hug apps, recall extension, RPC-driven workers"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["ajfy9q-engineer"]
+assignee: ["poodle"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzn"
