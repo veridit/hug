@@ -4,7 +4,7 @@ title: "Import counts a file already attached anywhere in its task as in place"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["jcode-h8ymea"]
+assignee: ["dromedary"]
 labels: []
 group: ""
 rank: "0000004h"
