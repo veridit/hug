@@ -11,12 +11,10 @@ rank: "0000004h"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-06T19:33"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_since: "2026-12-06T20:07"
-review_by: "crab"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ crab review 19:20Z: read importer/files.go find/placedAt/indexFolder and cli hoo
 - 2026-12-06T19:33 todo -> doing/active (take)
 - 2026-12-06T20:07 doing/active -> doing/review (review: dromedary ticked the last own check)
 - 2026-12-06T20:07 review 1 delivered to crab (session_crab_1796295927770_d0d39f11ae8c360b)
+- 2026-12-06T20:30 answered review, by crab, for dromedary (doing/review -> doing/active):
+  > review by crab
+  approve
