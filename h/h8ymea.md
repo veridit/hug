@@ -65,3 +65,4 @@ crab review 19:20Z: read importer/files.go find/placedAt/indexFolder and cli hoo
 - 2026-12-06T20:30 answered review, by crab, for dromedary (doing/review -> doing/active):
   > review by crab
   approve
+- 2026-12-06T20:30 answer 1 delivered to dromedary (session_dromedary_1796581997478_8750d2d51bcc1c81)
