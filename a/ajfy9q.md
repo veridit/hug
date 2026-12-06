@@ -35,12 +35,13 @@ PiG has: MCP in ~/.pig/agent/mcp.json (empty today; hug apps does not list PiG);
 ## Acceptance
 - [ ] hug apps lists PiG and writes the hug MCP entry; pig mcp list shows hug connected
 - [ ] a hug PiG extension injects recall once per user message, tested in a pig --print run
-- [ ] a spike starts pig --mode rpc --listen, sends a prompt, waits for idle via get_state, and records the result in 5dxzxe
+- [x] a spike starts pig --mode rpc --listen, sends a prompt, waits for idle via get_state, and records the result in 5dxzxe
 
 ## Notes
 
 file:crab-handoff.md (4215 bytes, sha256:0bd657a3)
 
 
+check 3: spike /Users/jhf/.jcode/scratch/pig-rpc-spike/spike.py: listen, set_model, set_thinking_level, prompt, idle via get_state after 6 polls (6.69s), last text DONE, tool ran (hug-version.txt = hug v0.7.121); recorded in 5dxzxe note 20:25Z
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
