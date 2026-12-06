@@ -76,6 +76,7 @@ landed 7ae2f61 on main 2026-12-06: hug tui: fail-first tests, epics always shown
 landed c701fea on main 2026-12-06: hug tui: epics always shown, their children under them (s7yrr1)
 landed 1426979 on main 2026-12-06: hug tui: test the search walk skips an epic's line when grouped (s7yrr1, crab's…
 shipped in v0.7.122 (7ae2f61)
+released: v0.7.122 (main 50838a18 = merge of tested 14269798 + CHANGELOG; CI 47701041461 8/8 on attempt 2 after a Windows timing flake filed as rsb08b; release.yml 47703164645 success; brew: hug v0.7.122 running).
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
