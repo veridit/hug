@@ -352,6 +352,19 @@ func (m *model) firstPane() {
 			break
 		}
 	}
+	m.pickNotEpic()
+}
+
+// pickNotEpic moves a cursor left on NEXT UP's epic by a start or a pane
+// change (an index from another pane, no memo) to the pick: NEXT UP is
+// never entered on an epic (s7yrr1 check 3). j/k still reach it.
+func (m *model) pickNotEpic() {
+	if m.view != "overview" || m.pane != sectionNext || m.cursor < 0 || m.cursor >= len(m.visible) {
+		return
+	}
+	if m.epics[strings.ToLower(m.visible[m.cursor].ID)] && slices.Contains(m.indices(), m.cursor) {
+		m.cursor = m.nextPick(m.indices())
+	}
 }
 
 // loadCounter counts loads from disk, for the idle-load test.
@@ -868,7 +881,7 @@ func (m *model) applyFilter() {
 	m.visibleGen = nextVisibleGen() // sorted after the scan above
 	m.sortVisible()                 // the order built with : sort (mkzcqr) wins; rank or relevance order without one
 	m.offset = 0
-	m.cursor = 0
+	m.cursor = -1 // clamp lands on the pane's pick (nextPick, s7yrr1)
 	m.clamp()
 }
 
@@ -986,10 +999,9 @@ func (m model) boardState(t task.Task) string {
 // times, each a scan of every task: 52 ms a key on Seid). The memo is
 // keyed by visibleGen, which every write of visible bumps.
 func (m model) paneIndices(p int) []int {
-	if m.grouping != "" {
-		return m.grouped(p).tasks // folded tasks have no row (kx2ndm)
-	}
-	return m.rawPane(p)
+	// In the order drawn: epics head their children (s7yrr1); folded
+	// tasks have no row (kx2ndm).
+	return slices.Clip(m.grouped(p).tasks)
 }
 
 // rawPane is section p's tasks in their order, before grouping.
@@ -1039,6 +1051,24 @@ func (m model) scanPane(p int) []int {
 }
 func (m model) indices() []int { return m.paneIndices(m.pane) }
 
+// nextPick is the row the cursor lands on in a section it has no row in:
+// the first, but in NEXT UP never an epic (s7yrr1 check 3): an epic is
+// shown there, heading its children, and finishes through them, as hug
+// task next never offers one. A NEXT UP of epics only lands on the first.
+func (m model) nextPick(indices []int) int {
+	if len(indices) == 0 {
+		return 0
+	}
+	if m.view == "overview" && m.pane == sectionNext {
+		for _, i := range indices {
+			if !m.epics[strings.ToLower(m.visible[i].ID)] {
+				return i
+			}
+		}
+	}
+	return indices[0]
+}
+
 // waits says whether t goes to WAITING (tje4sx): an open task whose stage
 // waits on a person or a thing (waiting, design, review), or a doing task
 // held by an open dependency. A todo task that depends is not ready yet
@@ -1073,10 +1103,7 @@ func (m *model) clamp() {
 		}
 	}
 	if !found {
-		m.cursor = 0
-		if len(indices) > 0 {
-			m.cursor = indices[0]
-		}
+		m.cursor = m.nextPick(indices)
 	}
 	if t, ok := m.selected(); ok {
 		m.acceptance = min(m.acceptance, max(0, len(t.Acceptance)-1))
@@ -1203,6 +1230,9 @@ func (m *model) changePane(delta int) {
 		m.remember()
 		m.head = ""
 		m.pane = (m.pane + delta + len(overviewSections)) % len(overviewSections)
+		if m.memoCursor(m.pane) < 0 {
+			m.pickNotEpic()
+		}
 		m.restore()
 	case "board":
 		m.remember()
@@ -1614,7 +1644,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.message = "reloading into hug " + m.newer + " …"
 			return m, m.probe(true)
 		}
-		// g groups the rows: flat, by group, by epic (kx2ndm, Jørgen
+		// g groups the rows: flat, by group, by tag (kx2ndm; epics always
+		// head their children, s7yrr1; Jørgen
 		// 2026-11-17 23:37: gg and G go, "never used it, vi specific";
 		// top and bottom are < > Home End).
 		if k == "g" && !m.detail {

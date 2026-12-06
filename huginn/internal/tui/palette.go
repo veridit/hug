@@ -26,9 +26,9 @@ var commands = []command{
 	{"goto", "id", "Open a task by id", false},
 	{"sort", "", "Order rows by fields, then Enter", false},
 	{"sort rank", "", "Back to rank order, the order moves change", true},
-	{"grouping", "", "Rows flat, by group, by epic, by tag: cycles", false},
-	{"grouping flat", "", "Rows without headings", true}, {"grouping group", "", "A heading per group", true},
-	{"grouping epic", "", "A heading per epic", true}, {"grouping tag", "", "A heading per tag (tag: first listed tag)", true},
+	{"grouping", "", "Rows flat, by group, by tag: cycles (epics always head their children)", false},
+	{"grouping flat", "", "No grouping headings", true}, {"grouping group", "", "A heading per group", true},
+	{"grouping tag", "", "A heading per tag (tag: first listed tag)", true},
 	{"clear", "", "Back to every task, nothing narrowed", false},
 	{"new", "title", "A new task, titled", false},
 	{"rebalance", "", "Rekey rank prefixes; order unchanged", false},
@@ -390,7 +390,8 @@ func (m *model) executeCommand() bool {
 		}
 		m.openTask(t)
 	case "grouping":
-		// kx2ndm: cycles flat -> group -> epic; an argument picks one.
+		// kx2ndm: cycles flat -> group -> tag; an argument picks one. Epics
+		// are always shown with their children (s7yrr1), no grouping.
 		if arg == "" {
 			arg = "next"
 		}

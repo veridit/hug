@@ -319,7 +319,13 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 	} else {
 		id = m.styles.idCell.Render(id)
 	}
-	cells := map[int]string{0: id, 1: m.titleCell(t, c.title-1, soft)}
+	title := c.title - 1
+	tree := ""
+	if c.tree != "" && title > titleMinCompact+2 {
+		// A child under its epic (s7yrr1): the tree mark leads its title.
+		tree, title = m.styles.dim.Render(c.tree+" "), title-2
+	}
+	cells := map[int]string{0: id, 1: tree + m.titleCell(t, title, soft)}
 	// The stage's reason replaces the title (6ephqk check 5); the word is
 	// the STAGE cell, or for a closed task its state.
 	word, _ := m.rowStage(t)
@@ -534,7 +540,7 @@ func (m model) listText() string {
 			continue
 		}
 		t := m.visible[i]
-		lines = append(lines, m.taskRowCols(t, m.width, i == m.cursor, false, "", c))
+		lines = append(lines, m.taskRowCols(t, m.width, i == m.cursor, false, "", m.treeCols(c, m.pane, i)))
 		if i == m.cursor {
 			if note := m.noteRow(t, m.width, true); note != "" {
 				lines = append(lines, note) // what it waits on, under the selected row (89y0b7, tje4sx)
@@ -629,7 +635,7 @@ func (m model) overviewText() string {
 			sel := p == m.pane && i == m.cursor
 			// Owners get a reserved column, the last, never lost behind a
 			// long title (x1t1t1).
-			lines = append(lines, m.taskRowCols(t, m.width, sel, false, "", doing))
+			lines = append(lines, m.taskRowCols(t, m.width, sel, false, "", m.treeCols(doing, p, i)))
 			if sel {
 				if note := m.noteRow(t, m.width, true); note != "" {
 					lines = append(lines, note) // what it waits on, under the selected row (89y0b7, tje4sx)
@@ -875,7 +881,7 @@ func (m model) boardText() string {
 				continue
 			}
 			sel := p == m.pane && i == m.cursor
-			cols[c] = append(cols[c], m.taskRowMark(m.visible[i], width, sel, true, ""))
+			cols[c] = append(cols[c], m.taskRowCols(m.visible[i], width, sel, true, "", m.treeCols(m.rowLayout(width, true, 0, 0), p, i)))
 			if sel {
 				if note := m.noteRow(m.visible[i], width, true); note != "" {
 					cols[c] = append(cols[c], note)

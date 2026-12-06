@@ -238,6 +238,9 @@ func (m *model) walk(n int, absolute bool) {
 			rows = m.paneIndices(p) // n and p in a task step tasks, no headings
 		}
 		for _, r := range rows {
+			if !m.stop(p, r) {
+				continue // an epic's line is no stop (s7yrr1)
+			}
 			if p == m.pane {
 				if first < 0 {
 					first = len(stops)

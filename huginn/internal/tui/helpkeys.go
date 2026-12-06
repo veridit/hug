@@ -245,7 +245,7 @@ func (m model) rowsHelp() helpSection {
 	// s and c share a row, so g costs no line and EVERYWHERE stays on the
 	// first screen at 80x24.
 	rows = append(rows, row("c", "clear all filters", "c"),
-		row("g", "group rows: flat, group, epic, tag (tag: first listed tag)", "g"))
+		row("g", "group rows: flat, group, tag (tag: first listed tag)", "g"))
 	if m.grouping != "" {
 		// Only grouped rows have headings to fold (kx2ndm).
 		rows = append(rows, row("Space / Enter", "on a heading: fold or unfold it", "enter"))

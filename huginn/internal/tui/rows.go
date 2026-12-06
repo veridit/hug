@@ -52,9 +52,10 @@ const (
 // rowCols is the cells of a row at one width.
 type rowCols struct {
 	status, kind, priority bool
-	checks                 bool // the ✓ cell: some task on the board has checks
-	title                  int  // the title cell's width, with the space after it
-	owner                  int  // the owner cell's width; 0: none
+	checks                 bool   // the ✓ cell: some task on the board has checks
+	title                  int    // the title cell's width, with the space after it
+	owner                  int    // the owner cell's width; 0: none
+	tree                   string // "├" or "└": a child drawn under its epic (s7yrr1)
 }
 
 // rowLayout lays out a row width cells wide. compact rows (board columns)

@@ -294,7 +294,7 @@ type handoff struct {
 	Results    bool        `json:"results,omitempty"` // Query is Enter's results, not a chip (5cjy88)
 	Sort       []sortSpec  `json:"sort,omitempty"`
 	Column     string      `json:"column,omitempty"`   // the column the cursor marks (bejd89)
-	Grouping   string      `json:"grouping,omitempty"` // "group" or "epic" (kx2ndm)
+	Grouping   string      `json:"grouping,omitempty"` // "group" or "tag" (kx2ndm); a saved "epic" loads flat (s7yrr1)
 	Folded     []string    `json:"folded,omitempty"`   // the folded headings, by foldKey
 	// NoDefault: the list's default chip was cleared (7zg9mf); the chip
 	// itself is not in Chips, the list puts it up again.

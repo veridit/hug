@@ -126,7 +126,7 @@ GLOBAL
   f   filter ›                       Narrow the tasks by a field                                                                            
   #   goto ›                         Open a task by id                                                                                      
   s   sort                           Order rows by fields, then Enter                                                                       
-  g   grouping                       Rows flat, by group, by epic, by tag: cycles                                                           
+  g   grouping                       Rows flat, by group, by tag: cycles (epics always head their children)                                 
 Palette · 23 choices, BETA__'s first · type to narrow · › opens a level                                                                     
                                                                                                                                             
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                             

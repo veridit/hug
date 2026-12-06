@@ -77,14 +77,15 @@ func TestTagFilter(t *testing.T) {
 	}
 }
 
-// txjkrm check 4: g cycles flat → group → epic → tag; by tag each task
+// txjkrm check 4: g cycles flat → group → tag (s7yrr1: epics are no
+// grouping, they always head their children); by tag each task
 // sits under one heading, its first tag in hug.toml's order (an unlisted
 // tag leads its own heading), and a task with no tag under "no tag".
 func TestGroupingByTag(t *testing.T) {
 	m, _ := tagBoard(t)
-	m = press(m, "g", "g", "g")
+	m = press(m, "g", "g")
 	if m.grouping != "tag" {
-		t.Fatalf("g g g: grouping %q", m.grouping)
+		t.Fatalf("g g: grouping %q", m.grouping)
 	}
 	s := screen(m)
 	if h := strings.Split(s, "\n")[0]; !strings.Contains(h, "grouped by tag") {
