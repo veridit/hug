@@ -17,7 +17,13 @@ type FilesReport struct {
 	Refused   []string `json:"refused,omitempty"`   // not text, or over the limit
 	Unmatched []string `json:"unmatched,omitempty"` // folder names that are no task
 	Citations int      `json:"citations_rewritten"`
-	DryRun    bool     `json:"dry_run,omitempty"`
+	// Conflicts are files whose path ending the task's folder already
+	// holds with other bytes: reported, never overwritten (h8ymea).
+	Conflicts []string `json:"conflicts,omitempty"`
+	// CitationsLeft are citations left as written: their file has no copy
+	// in the task's folder (never in DIR, refused, or a conflict).
+	CitationsLeft int  `json:"citations_left,omitempty"`
+	DryRun        bool `json:"dry_run,omitempty"`
 }
 
 // ImportFiles copies a folder of per-task folders into the tasks' own file
