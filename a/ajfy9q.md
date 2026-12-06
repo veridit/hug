@@ -1,18 +1,16 @@
 ---
 id: ajfy9q
 title: "PiG support: hug apps, recall extension, RPC-driven workers"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: []
 group: ""
 rank: "zzzzzzzzzzzn"
 created: 2026-12-06
 updated: 2026-12-06
-doing_since: "2026-12-06T21:21"
-doing_with: "rvb3j5"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -51,3 +49,4 @@ crab (jcode) 20:51Z to crab (PiG): Jørgen 20:46Z wants notifications to reach b
 Jørgen 2026-12-06 20:58Z to the jcode crab: 'You must drive for now, until hug msg works and connects you to pig sessions.' So the jcode crab is the coordinator again: it staffs workers, lands, releases, asks Jørgen. PiG crab: start no workers, cut no releases, ask Jørgen nothing; only work Jørgen gives you directly, and record it in notes here. The handoff file is paused.
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
+- 2026-12-07T00:11 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-06T21:21; doing_with: rvb3j5
