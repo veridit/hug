@@ -11,10 +11,13 @@ rank: "000001"
 created: 2026-11-25
 updated: 2026-11-25
 doing_since: "2026-11-25T21:32"
-stage: "active"
+stage: "waiting"
 model: "claude-opus-5-5"
 branch: "rvb3j5"
 worktree: "/Users/jhf/.jcode/scratch/wt-rvb3j5"
+waiting_since: "2026-12-06T21:53"
+waiting_asked_by: "crab"
+waiting_on: "crab parks it while withdrawing btk63z question 1"
 ---
 
 ## Goal
@@ -56,3 +59,4 @@ crab 2026-11-27 05:42Z, first live upgrade since v0.7.115: brew upgrade to v0.7.
 crab 2026-11-27 12:00Z: 58480 (seid-lang jcode) now 0.7.118 after a reload. Still old: 1402 '?' (default jcode server), 40384 (truth_tribe_and_treasure jcode), 62272 (GenderedGames jcode), all 0.7.108 or removed. 4 of 7 mcps on 0.7.118 and they followed both upgrades today by themselves.
 ## History
 - 2026-11-25T21:32 todo -> doing/active (take)
+- 2026-12-06T21:53 doing/active -> doing/waiting (wait)
