@@ -76,3 +76,4 @@ check 3: c701fea8: hug task next unchanged (store.go:828 skips epics; TestNextSk
 - 2026-12-02T17:39 doing/asked -> todo/ready (give back; was assignee: crab); was asked_by: crab; asked_check: 4; asked_for: jhf; asked_since: 2026-12-02T17:39; asked_what: Groups vs epics. Groups are folders: 16 tasks ever, 4 open (later x3, design x1). Epics: 42, with 75 children. A: retire groups as a user idea (later becomes the deferred stage, design becomes a tag), keep epics and tags. B: keep groups as a grouping beside epics. Which?; doing_since: 2026-12-02T17:39; doing_with: rvb3j5
 - 2026-12-06T20:24 todo/ready -> doing/active (take)
 - 2026-12-06T21:46 doing/active -> doing/review (review: hog ticked the last own check)
+- 2026-12-06T21:46 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
