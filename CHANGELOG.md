@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A request, answer, outcome or review reaches the agent's live session, or says it did not (1n8qd7). With two jcode daemons on a machine, the first daemon hug asked answered `done` for a session it did not run, and the message went nowhere (btk63z request 1 to crab). Now hug asks only the daemon jcode recorded as the session's owner (`~/.jcode/active_pids/SESSION`, else the session's `last_pid`), on a socket the kernel says that daemon listens on (macOS and Linux; Windows as before), and the receipt names it: `delivered to crab (SESSION): jcode daemon 95335 at /var/folders/.../jcode.sock`. An owner that refuses or is gone is `not delivered`, with that reason. PiG sessions: load hug's PiG extension (`pig -e .../hug/pig/hug`) in a pig run with `HUG_USER=NAME`, and what no jcode session called NAME takes is handed to that pig run within a second (a turn starts when it is idle, steered in when busy); the receipt names the PiG session.
+
 ## v0.7.122 - 2026-12-06
 
 - `hug tui` always shows epics, with their children under them, in the overview, the list and the board, flat or grouped (s7yrr1). A todo epic now sits in NEXT UP (before, it was in no overview section and `/` never reached it), its children drawn right under it with `├` and `└`. A child whose epic is elsewhere (in another section, closed, or not matched by the search) hangs from a dim line naming the epic and where it is (`↳gem59b Launch · IN PROGRESS`); that line is no cursor stop. `/` finds an epic by its title, and a matched child shows under its epic. NEXT UP never picks an epic: the cursor lands on its first task that is not one, as `hug task next` never offers one. `m` moves a task past another epic's block whole. Grouping by epic is gone (`g` cycles flat, group, tag); `: grouping epic` says why, with a `fix:` line.

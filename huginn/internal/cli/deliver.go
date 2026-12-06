@@ -8,9 +8,11 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/piginbox"
 )
 
 // Delivery to the agent doing the task, else the board's coordinator
@@ -166,6 +168,27 @@ func (a *App) jcodeHomes() []string {
 	return out
 }
 
+// pigWait is how long hug waits for a pig run's extension to say it sent
+// an item: it looks every second.
+const pigWait = 5 * time.Second
+
+// pigDirs are PigAgentDirs when set, else every PiG agent folder on this
+// machine; none in a test binary.
+func (a *App) pigDirs() []string {
+	if a.PigAgentDirs != nil {
+		return a.PigAgentDirs
+	}
+	if testing.Testing() {
+		return nil
+	}
+	return piginbox.AgentDirs(a.getenv)
+}
+
+// inboxFile names an item's file: TASK-KIND-N.
+func inboxFile(it harness.InboxItem) string {
+	return it.Task + "-" + it.Kind + "-" + strconv.Itoa(it.N)
+}
+
 // Deliver hands the item kind ("request", "answer", "outcome" or
 // "review") just written on id by by to the session that should hear it,
 // and records the daemon's answer on the task with its own commit. It
@@ -216,13 +239,24 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	type attempt struct {
 		to      string
 		session harness.Session
+		via     string // the daemon that took it (1n8qd7)
 		reason  string
 	}
 	try := func(to, missed string) attempt {
 		token := newToken(d.Task.ID, item)
 		it := harness.InboxItem{Board: board, Task: d.Task.ID, Kind: item.Kind, N: item.N, To: to, Token: token, Missed: missed}
 		msg := itemMessage(board, d.Task, item, by, text, answer, token, targets, to, missed)
-		s, reason := harness.Deliver(homes, a.getenv, to, msg, it)
+		s, via, reason := harness.Deliver(homes, a.getenv, to, msg, it)
+		if reason != "" {
+			// No jcode session took it: a pig run called to, with hug's
+			// PiG extension, may (1n8qd7).
+			if found, sid, pvia, why := piginbox.Deliver(a.pigDirs(), to, inboxFile(it), msg, it, pigWait); found {
+				if why == "" {
+					return attempt{to, harness.Session{ID: sid}, pvia, ""}
+				}
+				reason += "; " + why
+			}
+		}
 		if reason != "" {
 			// Not delivered: it waits for to's next session, in every
 			// jcode home hug knows (bbxdd7). That session's hook hands it
@@ -234,7 +268,7 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 				}
 			}
 		}
-		return attempt{to, s, reason}
+		return attempt{to, s, via, reason}
 	}
 	var tries []attempt
 	missed := ""
@@ -262,7 +296,7 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	actor, action := store.Actor, store.Action
 	store.Actor, store.Action = "", ""
 	for _, at := range tries {
-		if _, err = store.Delivered(d.Task.ID, item, at.to, at.session.ID, at.reason); err != nil {
+		if _, err = store.DeliveredVia(d.Task.ID, item, at.to, at.session.ID, at.via, at.reason); err != nil {
 			break
 		}
 	}
@@ -279,6 +313,9 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 		return "", err
 	}
 	label := "pending, delivered to " + last.to + " (" + last.session.ID + ")"
+	if last.via != "" {
+		label += " through " + last.via
+	}
 	if last.reason != "" {
 		label = "pending, not delivered: " + last.reason
 	}

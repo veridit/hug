@@ -239,11 +239,11 @@ func deliverPendingItem(ctx context.Context, home, sid string, getenv func(strin
 	it.Token = newToken(d.Task.ID, item)
 	ss := harness.Session{ID: sid, Home: home}
 	msg := itemMessage(it.Board, d.Task, item, by, text, answer, it.Token, targets, it.To, it.Missed)
-	took, _, err := harness.DeliverTo(ss, getenv, msg, it)
-	if err != nil || !took {
+	took, err := harness.DeliverTo(ss, getenv, msg, it)
+	if err != nil || !took.OK {
 		return "", err
 	}
-	if _, err = s.s.Delivered(d.Task.ID, item, it.To, sid, ""); err != nil {
+	if _, err = s.s.DeliveredVia(d.Task.ID, item, it.To, sid, took.Via, ""); err != nil {
 		return "", err
 	}
 	if err = s.commit("hug task " + item.Name() + " on " + d.Task.ID + " delivered to " + it.To + " at its session's start"); err != nil {

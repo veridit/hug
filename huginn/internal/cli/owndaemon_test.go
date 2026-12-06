@@ -232,3 +232,33 @@ func TestOwnDaemonRefusesNotDelivered(t *testing.T) {
 		t.Fatalf("a daemon that does not own crab's session was asked: %q", msgs)
 	}
 }
+
+// 1n8qd7 check 1, last_pid: with no active_pids marker, the session
+// file's last_pid names the owner (crab's: 95335).
+func TestOwnDaemonFromLastPID(t *testing.T) {
+	if mode := os.Getenv(fakeDaemonEnv); mode != "" {
+		serveFakeDaemon(mode)
+	}
+	ownerTestOS(t)
+	t.Parallel()
+	owner := startOwnDaemon(t, "TestOwnDaemonFromLastPID", "live")
+	jc := newFakeJcode(t)
+	crab := jc.session(t, "crab", 2000, true)
+	body := `{"id":"` + crab + `","messages":[],"short_name":"crab","status":"Active","last_pid":` + strconv.Itoa(owner.pid) + `}`
+	if err := os.WriteFile(filepath.Join(jc.home, "sessions", crab+".json"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a := app(t)
+	noRuntimeEnv(a)
+	a.JcodeHomes = []string{jc.home}
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	r := execute(t, a, "request", id, "make it per board", "--as", "jhf")
+	if want := "pending, delivered to crab (" + crab + ") through jcode daemon " + strconv.Itoa(owner.pid) + " at " + owner.sock; r["receipt"] != want {
+		t.Fatalf("receipt:\n got %v\nwant %s", r["receipt"], want)
+	}
+	if got, msgs := owner.got(t), jc.messages(); len(got) != 1 || len(msgs) != 0 {
+		t.Fatalf("owner took %q, the other daemon %q", got, msgs)
+	}
+}
