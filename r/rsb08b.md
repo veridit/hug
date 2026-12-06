@@ -1,0 +1,34 @@
+---
+id: rsb08b
+title: "CI timing tests fail on slow runners: two flakes on 2026-12-06"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+group: ""
+rank: "zzzzzzzzzzzv"
+created: 2026-12-06
+updated: 2026-12-06
+---
+
+## Goal
+Wall-clock tests in muninn/run pass on every CI runner, or measure what they mean without a fixed budget a slow runner misses.
+
+## Purpose
+Two CI runs failed today on code the change did not touch, costing a rerun each: 47701041461 (ci/s7yrr1, windows) and 47691099517 (main v0.7.121, macos).
+
+## Principle
+A test fails for a defect, not for a slow machine; never raise a budget blindly, find what the slow case waited on.
+
+## Details
+47701041461 windows: TestRememberDuringFullReindexSucceedsWithin5s, 'a remember took 6.5290946s during a full reindex, want at most 5 s' (remember 22, batches 63..63; 23 others 0.17-2.9s), muninn/run/remember_during_index_test.go:158. 47691099517 macos: TestOpenersDoNotQueueBehindALockedSchemaUpdate failed at 5.06s. s7yrr1 changed nothing under muninn/. HUG_SKIP_TIMING exists (line 44).
+
+## Depends on
+
+## Acceptance
+- [ ] the cause of the 6.5s remember at the last batch is named from a trace, with a fix or a test change that keeps the check meaningful
+- [ ] the same for TestOpenersDoNotQueueBehindALockedSchemaUpdate at 5.06s on macos
+- [ ] 20 CI runs in a row pass both tests on all three OSes
+
+## Notes

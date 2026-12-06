@@ -7,7 +7,7 @@ priority: "high"
 assignee: ["crab"]
 labels: []
 group: ""
-rank: "zzzzzzzzzzx8"
+rank: "zzzzzzzzzzx4"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-03T14:46"

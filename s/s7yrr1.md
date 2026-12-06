@@ -7,7 +7,7 @@ priority: "high"
 assignee: ["hog"]
 labels: []
 group: ""
-rank: "zzzzzzzzzzzp"
+rank: "zzzzzzzzzzz5"
 created: 2026-12-02
 updated: 2026-12-02
 model: "claude-opus-5-5"
