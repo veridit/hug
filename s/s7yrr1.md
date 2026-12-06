@@ -1,19 +1,20 @@
 ---
 id: s7yrr1
 title: "Epics are always visible in hug tui, with their children under them"
-state: "todo"
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["s7yrr1-engineer"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzs"
 created: 2026-12-02
 updated: 2026-12-02
-stage: "ready"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+doing_since: "2026-12-06T20:24"
 ---
 
 ## Goal
@@ -51,3 +52,4 @@ check 4: Jørgen 2026-12-02 19:32Z: A. Groups are replaced by tags; a task is th
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
 - 2026-12-02T17:39 doing/asked -> todo/ready (give back; was assignee: crab); was asked_by: crab; asked_check: 4; asked_for: jhf; asked_since: 2026-12-02T17:39; asked_what: Groups vs epics. Groups are folders: 16 tasks ever, 4 open (later x3, design x1). Epics: 42, with 75 children. A: retire groups as a user idea (later becomes the deferred stage, design becomes a tag), keep epics and tags. B: keep groups as a grouping beside epics. Which?; doing_since: 2026-12-02T17:39; doing_with: rvb3j5
+- 2026-12-06T20:24 todo/ready -> doing/active (take)
