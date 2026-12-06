@@ -195,11 +195,16 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 				r, unmatched, e := a.checkFiles(ctx, s, dir, cand)
 				s.c.Close()
 				if e == nil {
-					if r.Copied+r.Unchanged == 0 {
+					if r.Copied+r.Unchanged+len(r.Conflicts) == 0 {
 						continue // not task folders after all
 					}
-					done = r.Copied == 0 && r.Citations == 0
+					// A file already in its task's folder, at any depth, is
+					// in place (h8ymea): only citations may be left to do.
+					done = r.Copied == 0 && r.Citations == 0 && len(r.Conflicts) == 0
 					detail = fmt.Sprintf("%s/: %d files to copy, %d already in place, %d citations to rewrite, %d folders match no task.", cand, r.Copied, r.Unchanged, r.Citations, unmatched)
+					if n := len(r.Conflicts); n > 0 {
+						detail += fmt.Sprintf(" %d files conflict: the task already holds that path with other bytes (first: %s); compare them, then attach the one to keep with hug task attach ID FILE --replace.", n, r.Conflicts[0])
+					}
 				}
 			}
 		}

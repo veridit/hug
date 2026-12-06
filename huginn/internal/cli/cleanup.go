@@ -171,8 +171,11 @@ func (a *App) runImportCleanup(ctx context.Context, s *session, f flags, dir str
 			if e != nil {
 				return nil, e
 			}
-			if fr.Copied+fr.Citations > 0 {
+			if fr.Copied+fr.Citations+len(fr.Conflicts) > 0 {
 				missing = append(missing, fmt.Sprintf("%s: %d files to copy and %d citations to rewrite", cand, fr.Copied, fr.Citations))
+				if n := len(fr.Conflicts); n > 0 {
+					missing[len(missing)-1] += fmt.Sprintf(", %d files conflict with other bytes already in the task (first: %s)", n, fr.Conflicts[0])
+				}
 				fixes = append(fixes, "hug task import files "+cand+" --cite "+cand)
 			}
 		}
