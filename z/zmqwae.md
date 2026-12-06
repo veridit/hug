@@ -10,6 +10,11 @@ group: ""
 rank: "zzzzzzzzzzzy"
 created: 2026-12-07
 updated: 2026-12-07
+design_for: "jhf"
+design_since: "2026-12-07T00:11"
+design_asked_by: "crab"
+design_question: "Should hug apps install the PiG extension for you (pig install of hug's pig/hug), or will you load it yourself with pig -e?"
+stage: "design"
 ---
 
 ## Goal
@@ -29,4 +34,12 @@ Worker kitten's question: should hug load the PiG extension for him (hug apps ru
 ## Acceptance
 - [ ] Jørgen answers: hug apps installs the PiG extension, or he loads it himself
 
+## Questions
+- 2026-12-07T00:11 question 1 by crab to jhf (check 1):
+  Should hug apps install the PiG extension for you (pig install of hug's pig/hug), or will you load it yourself with pig -e?
+
 ## Notes
+
+
+## History
+- 2026-12-07T00:11 todo -> todo/design (ask)
