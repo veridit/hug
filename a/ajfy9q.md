@@ -1,15 +1,21 @@
 ---
 id: ajfy9q
 title: "PiG support: hug apps, recall extension, RPC-driven workers"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzz"
 created: 2026-12-06
 updated: 2026-12-06
+doing_since: "2026-12-06T21:21"
+doing_with: "rvb3j5"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ PiG has: MCP in ~/.pig/agent/mcp.json (empty today; hug apps does not list PiG);
 ## Notes
 
 file:crab-handoff.md (4215 bytes, sha256:0bd657a3)
+
+
+## History
+- 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
