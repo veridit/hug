@@ -10,7 +10,7 @@ group: ""
 rank: "yq"
 created: 2026-11-16
 updated: 2026-11-16
-stage: "depends"
+stage: "ready"
 ---
 
 ## Goal
@@ -89,3 +89,4 @@ crab 2026-11-20 15:57Z: orangutan's NO on step 3 is right. Verified read-only: 4
 - 2026-11-20T13:26 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-11-20T13:26 answer 1 acknowledged by crab
 - 2026-11-20T13:26 crab read the answer: hug task note a1dx7s "crab 2026-11-20 12:26Z: Jørgen ticked check 4 (handed the file over). seid-lang board at 12:26Z: 0 tasks with a parent,…"
+- 2026-12-06T20:30 todo/depends -> todo/ready (dependency h8ymea)

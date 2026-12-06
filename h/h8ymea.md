@@ -1,7 +1,7 @@
 ---
 id: h8ymea
 title: "Import counts a file already attached anywhere in its task as in place"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["dromedary"]
@@ -10,11 +10,10 @@ group: ""
 rank: "0000004h"
 created: 2026-11-20
 updated: 2026-11-20
-doing_since: "2026-12-06T19:33"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-06T20:30"
 ---
 
 ## Goal
@@ -58,6 +57,7 @@ landed 5d3f9fe on main 2026-12-06: import files: a file already in its task's fo
 landed 4d8a100 on main 2026-12-06: import files: tests for which copy is picked and for cited folders (h8ymea…
 shipped in v0.7.121 (a905866)
 crab review 19:20Z: read importer/files.go find/placedAt/indexFolder and cli hooks/cleanup diffs; matches the 18:40Z design. Own mutant (exact-path match dropped, only /rel suffix) killed: 3 FAIL (InPlaceAnyDepth, ConflictNotOverwritten, PicksOneCopy). cli TestSetupFilesStep* 2/2 PASS. CI 47689916996 8/8 on 4d8a1002. Landed 15b72f10 Release v0.7.121, release.yml 47691099760 success, brew 0.7.121.
+Reflection (open, 2026-12-06, crab): Dated deadlines up front (design 19:15, commit 20:00) got all five checks in 50 minutes, on a busy machine with niced builds. Fail-first commit plus mutants that drove two more tests. Shipped v0.7.121 (15b72f10).
 ## History
 - 2026-12-06T19:33 todo -> doing/active (take)
 - 2026-12-06T20:07 doing/active -> doing/review (review: dromedary ticked the last own check)
@@ -66,3 +66,4 @@ crab review 19:20Z: read importer/files.go find/placedAt/indexFolder and cli hoo
   > review by crab
   approve
 - 2026-12-06T20:30 answer 1 delivered to dromedary (session_dromedary_1796581997478_8750d2d51bcc1c81)
+- 2026-12-06T20:30 doing/active -> done (done); was doing_since: 2026-12-06T19:33
