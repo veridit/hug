@@ -45,9 +45,10 @@ func groupBoard(t *testing.T) (model, map[string]string) {
 	return m, ids
 }
 
-// kx2ndm check 1: list and overview rows show each task's group and epic,
-// "later·↳EPIC", before the text, with no line of their own; the overview
-// footer says what ↳ means.
+// kx2ndm check 1: list and overview rows show each task's group before
+// the text, with no line of their own; the overview footer says what ↳
+// means. Since s7yrr1 a child is drawn under its epic ("├ later Launch
+// posts" under Launch), so its cell no longer repeats "↳EPIC".
 func TestRowsShowGroupAndEpic(t *testing.T) {
 	m, ids := groupBoard(t)
 	for _, view := range []string{"overview", "list"} {
@@ -59,7 +60,7 @@ func TestRowsShowGroupAndEpic(t *testing.T) {
 			if n := len(strings.Split(s, "\n")); n != 30 {
 				t.Fatalf("%s at %d: %d lines", view, w, n)
 			}
-			for _, want := range []string{"later·↳" + ids["Launch"] + " Launch posts", "ops Ops one"} {
+			for _, want := range []string{"├ later Launch posts", "└ later Launch mail", "ops Ops one"} {
 				if !strings.Contains(s, want) {
 					t.Fatalf("%s at %d lacks %q:\n%s", view, w, want, s)
 				}
@@ -79,8 +80,9 @@ func TestRowsShowGroupAndEpic(t *testing.T) {
 	}
 }
 
-// kx2ndm check 2: g (or : grouping) cycles flat → group → epic → tag
-// (txjkrm) → flat, and the header says which.
+// kx2ndm check 2: g (or : grouping) cycles flat → group → tag (txjkrm)
+// → flat, and the header says which. Grouping by epic is gone (s7yrr1):
+// epics always head their children, in every grouping.
 func TestGroupingCyclesAndHeaderSays(t *testing.T) {
 	m, ids := groupBoard(t)
 	if strings.Contains(screen(m), "grouped by") {
@@ -101,19 +103,16 @@ func TestGroupingCyclesAndHeaderSays(t *testing.T) {
 	if strings.Contains(s, "later·") {
 		t.Fatalf("grouped by group, rows repeat the group:\n%s", s)
 	}
-	m = commandLine(m, "grouping")
-	s = screen(m)
-	if h := strings.Split(s, "\n")[0]; !strings.Contains(h, "grouped by epic") {
-		t.Fatalf("header %q", h)
-	}
-	for _, want := range []string{"▾ ↳" + ids["Launch"] + " Launch  [3]", "▾ no epic  [3]", "later Launch posts"} {
+	// By group, the epic still heads its children: under later, which
+	// Launch is not in, they hang from a line naming it (s7yrr1).
+	for _, want := range []string{"↳" + ids["Launch"] + " Launch · NEXT UP", "├ Launch posts", "└ Launch mail"} {
 		if !strings.Contains(s, want) {
-			t.Fatalf("by epic lacks %q:\n%s", want, s)
+			t.Fatalf("by group lacks %q:\n%s", want, s)
 		}
 	}
-	m = press(m, "g")
+	m = commandLine(m, "grouping")
 	if s := screen(m); !strings.Contains(strings.Split(s, "\n")[0], "grouped by tag") {
-		t.Fatalf("g after epic is not by tag (txjkrm):\n%s", s)
+		t.Fatalf("g after group is not by tag (txjkrm, s7yrr1):\n%s", s)
 	}
 	m = press(m, "g")
 	if s := screen(m); strings.Contains(s, "grouped by") || strings.Contains(s, "▾") {
@@ -124,8 +123,8 @@ func TestGroupingCyclesAndHeaderSays(t *testing.T) {
 		t.Fatalf("g: grouping %q", m.grouping)
 	}
 	m = commandLine(m, "grouping epic")
-	if !strings.Contains(strings.Split(screen(m), "\n")[0], "grouped by epic") {
-		t.Fatalf(": grouping epic:\n%s", screen(m))
+	if m.grouping != "group" || !strings.Contains(m.message, "epics are always shown") || !strings.Contains(m.message, "fix: : grouping flat") {
+		t.Fatalf(": grouping epic: grouping %q message %q", m.grouping, m.message)
 	}
 	m = commandLine(m, "grouping sideways")
 	if !strings.Contains(m.message, "fix: : grouping flat") {
@@ -169,7 +168,7 @@ func TestSpaceFoldsAHeading(t *testing.T) {
 	// The overview folds it too, keeping NEXT UP's count.
 	o := m
 	o.setView("overview")
-	if s := screen(o); !strings.Contains(s, "▸ later  [2]") || strings.Contains(s, "Launch posts") || !strings.Contains(s, "NEXT UP · rank order  [5]") {
+	if s := screen(o); !strings.Contains(s, "▸ later  [2]") || strings.Contains(s, "Launch posts") || !strings.Contains(s, "NEXT UP · rank order  [6]") {
 		t.Fatalf("overview with later folded:\n%s", s)
 	}
 	m = press(m, "enter")
@@ -213,7 +212,7 @@ func TestSpaceFoldsAHeading(t *testing.T) {
 func TestGroupedViewsFitAndGolden(t *testing.T) {
 	m, ids := groupBoard(t)
 	var out strings.Builder
-	for _, g := range []string{"group", "epic"} {
+	for _, g := range []string{"group", "flat"} {
 		for _, view := range []string{"list", "overview", "board"} {
 			for _, w := range []int{80, 140} {
 				mm := commandLine(m, "grouping "+g)
@@ -222,9 +221,9 @@ func TestGroupedViewsFitAndGolden(t *testing.T) {
 				mm.setView(view)
 				mm.move(0, true)
 				if g == "group" {
-					mm = press(mm, "j", "j", "j") // the later heading
+					mm = press(mm, "j", "j", "j", " ") // the later heading, folded
 				}
-				mm = press(mm, " ") // by epic: the top heading, the epic's
+				// flat: no grouping, the epic Launch heads its children (s7yrr1)
 
 				lines := strings.Split(screen(mm), "\n")
 				if len(lines) != 24 {

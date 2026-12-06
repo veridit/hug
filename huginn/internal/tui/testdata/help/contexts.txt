@@ -14,7 +14,7 @@ e             edit in $VISUAL, else $EDITOR, git core.editor, vi
 m             grab to move: j/k move it, Enter places it                        
 y, P p        yank, then paste above / below                                    
 c             clear all filters                                                 
-g             group rows: flat, group, epic, tag (tag: first listed tag)        
+g             group rows: flat, group, tag (tag: first listed tag)              
 
 EVERYWHERE
 v o            view: overview                                                   
@@ -154,8 +154,8 @@ e             edit in $VISUAL, else $EDITOR, git core.editor, vi       f        
 m             grab to move: j/k move it, Enter places it               s              sort picker: c column, p t s u d g a n; again flips   
 y, P p        yank, then paste above / below                           Backspace / F  remove the last chip / clear all filters              
 c             clear all filters                                        : sort         order by fields; s r or : sort rank goes back         
-g             group rows: flat, group, epic, tag (tag: first listed    N              new task                                              
-              tag)                                                     S              copy the screen, attach: id, s select, c create       
+g             group rows: flat, group, tag (tag: first listed tag)     N              new task                                              
+                                                                       S              copy the screen, attach: id, s select, c create       
                                                                        V              paste the clipboard (image, text); in a list: id, s, c
                                                                        r              request: ask the agents for a change; Enter sends     
                                                                        Enter / Esc    confirm / cancel every editing action                 

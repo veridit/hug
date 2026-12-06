@@ -147,9 +147,11 @@ func (m model) inSection(t task.Task, p int) bool {
 	case sectionWaiting:
 		return m.waits(t) && !m.forYou(t)
 	case sectionNext:
-		// Unassigned todo, never an epic (it finishes through its
-		// children); one that depends shows its stage (Jørgen 11:43).
-		return t.State == "todo" && !m.waits(t) && !m.forYou(t) && !m.epics[strings.ToLower(t.ID)] && len(t.Assignee) == 0
+		// Unassigned todo; one that depends shows its stage (Jørgen 11:43).
+		// A todo epic is here too, heading its children (s7yrr1, Jørgen
+		// 2026-12-02: reverses b2ee47a1 'never an epic'); it is still never
+		// the pick (nextPick), as hug task next never offers it.
+		return t.State == "todo" && !m.waits(t) && !m.forYou(t) && len(t.Assignee) == 0
 	case sectionRecent:
 		return t.State == "done" || t.State == "dropped"
 	case sectionLint:

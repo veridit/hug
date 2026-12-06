@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug tui` always shows epics, with their children under them, in the overview, the list and the board, flat or grouped (s7yrr1). A todo epic now sits in NEXT UP (before, it was in no overview section and `/` never reached it), its children drawn right under it with `├` and `└`. A child whose epic is elsewhere (in another section, closed, or not matched by the search) hangs from a dim line naming the epic and where it is (`↳gem59b Launch · IN PROGRESS`); that line is no cursor stop. `/` finds an epic by its title, and a matched child shows under its epic. NEXT UP never picks an epic: the cursor lands on its first task that is not one, as `hug task next` never offers one. `m` moves a task past another epic's block whole. Grouping by epic is gone (`g` cycles flat, group, tag); `: grouping epic` says why, with a `fix:` line.
+
 ## v0.7.121 - 2026-12-06
 
 - `hug task import files` and `hug task setup` count a file already in its task's folder as in place, at any depth (h8ymea). On seid-lang an earlier attach had put 4,741 evidence files under `<task>/backlog-evidence/TASK-N/`, and setup said `4738 files to copy, 0 already in place`, so following it would have copied everything twice. Now a file whose path ends in the same path with the same bytes is in place and is not copied, and `--cite` rewrites its citations to where it actually is (`file:backlog-evidence/TASK-N/run.log`). No folder name is special. The same path ending with other bytes is a conflict: it is listed, never overwritten, and setup's step stays open until it is settled. A citation of a file that has no copy is left as written (counted in `citations_left`) instead of being turned into a link to a missing file.

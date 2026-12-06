@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -88,7 +89,11 @@ func TestEpicHeadsItsChildrenInNextUpAndList(t *testing.T) {
 			t.Fatalf("at %d NEXT UP rows: %s\nwant: %s\n%s", w, names(ids, got), strings.Join(want, ", "), screen(m))
 		}
 		s := screen(m)
-		lines := strings.Split(s, "\n")
+		all := strings.Split(s, "\n")
+		// NEXT UP's lines only: IN PROGRESS and LINT show some ids too.
+		from := lineOf(all, "─── NEXT UP")
+		lines := all[from:]
+		lines = lines[:lineOf(lines, "─── RECENTLY DONE")]
 		at := map[string]int{}
 		for _, title := range want {
 			at[title] = lineOf(lines, ids[title])
@@ -260,4 +265,44 @@ func TestNextUpPickIsNeverAnEpic(t *testing.T) {
 	if sel, _ := m.selected(); sel.ID != ids["Launch"] {
 		t.Fatalf("k from Launch posts: %q, want the epic's row", names(ids, []string{sel.ID}))
 	}
+}
+
+// Check 1 and 2: the overview, the list and a search for a child's word,
+// at 80 and 140 columns; ids become names as wide. Golden reviewed.
+func TestEpicViewsGolden(t *testing.T) {
+	var out strings.Builder
+	var ids map[string]string
+	for _, w := range []int{80, 140} {
+		for _, step := range []string{"overview", "list", "overview / Launch m"} {
+			var m model
+			m, ids = launchBoard(t)
+			m.width, m.height = w, 30
+			m.resize()
+			view, query, _ := strings.Cut(step, " / ")
+			m.setView(view)
+			if view == "overview" {
+				m = nextUp(m)
+			}
+			if query != "" {
+				m = press(m, "/", query, "enter")
+			}
+			lines := strings.Split(screen(m), "\n")
+			if len(lines) != 30 {
+				t.Fatalf("%s at %d: %d lines", step, w, len(lines))
+			}
+			for _, l := range lines {
+				if ansi.StringWidth(l) > w {
+					t.Fatalf("%s at %d: %d wide: %q", step, w, ansi.StringWidth(l), l)
+				}
+			}
+			text := strings.Join(lines, "\n")
+			// Ids are random: each becomes a name as wide, so columns stay.
+			names := map[string]string{"Alpha": "ALPHA0", "Launch": "LAUNCH", "Launch posts": "POSTS0", "Launch mail": "MAIL00", "Launch site": "SITE00", "Beta": "BETA00", "Ops": "OPS000", "Ops child": "OPSKID"}
+			for title, id := range ids {
+				text = strings.ReplaceAll(text, id, names[title])
+			}
+			out.WriteString("== " + step + " · " + strconv.Itoa(w) + "x30\n" + text + "\n")
+		}
+	}
+	golden(t, "testdata/s7yrr1/epics.txt", "TestEpicViewsGolden", out.String())
 }

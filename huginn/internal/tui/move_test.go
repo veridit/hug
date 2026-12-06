@@ -110,35 +110,36 @@ func screenOrder(m model, ids ...string) []string {
 }
 
 // Check 1 and 3 (ksv323; e3sevr: J/K page, moving is m): in NEXT UP, a
-// grab one row down swaps a row with the row shown below it, even with an
-// epic (not shown in NEXT UP) ranked between them, with no confirm, and the
-// result names both tasks.
-func TestMoveJPastHiddenEpicInNextUp(t *testing.T) {
+// grab one row down moves a row past the row shown below it, with no
+// confirm, and the result names both tasks. Since s7yrr1 (Jørgen
+// 2026-12-02, reverses 'NEXT UP never shows an epic') the epic is a row
+// there with its child Xray under it, and a task moves past the epic's
+// block whole: below its last row, never into it.
+func TestMoveJPastEpicBlockInNextUp(t *testing.T) {
 	m, ids, commits := moveBoard(t, "Alpha", "epic: Gem", "Xray", "Child")
 	a, x, c, gem := ids["Alpha"], ids["Xray"], ids["Child"], ids["epic: Gem"]
 	m = nextUp(m)
-	if got := strings.Join(shown(m), " "); got != a+" "+x+" "+c {
-		t.Fatalf("NEXT UP before: %s (epic %s must not be shown)", got, gem)
+	if got := strings.Join(shown(m), " "); got != a+" "+gem+" "+x+" "+c {
+		t.Fatalf("NEXT UP before: %s (the epic %s heads Xray)", got, gem)
 	}
 	m = selectRow(t, m, a)
 	m = press(m, "m", "j", "enter")
 	if m.confirm != "" {
 		t.Fatal("m j Enter asked:", m.confirmLine())
 	}
-	if got := strings.Join(shown(m), " "); got != x+" "+a+" "+c {
+	if got := strings.Join(shown(m), " "); got != gem+" "+x+" "+a+" "+c {
 		t.Fatalf("NEXT UP after J: %s", got)
 	}
-	if got := strings.Join(screenOrder(m, a, x, c), " "); got != x+" "+a+" "+c {
+	if got := strings.Join(screenOrder(m, a, gem, x, c), " "); got != gem+" "+x+" "+a+" "+c {
 		t.Fatalf("screen after J: %s\n%s", got, m.View())
 	}
-	if want := "moved " + a + " below " + x + ", row 2 of 3 in NEXT UP"; m.message != want || *commits != 1 {
+	if want := "moved " + a + " below " + x + ", row 3 of 4 in NEXT UP"; m.message != want || *commits != 1 {
 		t.Fatalf("message %q (want %q), commits %d", m.message, want, *commits)
 	}
 	if sel, _ := m.selected(); sel.ID != a {
 		t.Fatal("selection did not follow the moved task", sel.ID)
 	}
-	// The epic keeps its place in the full order, between Alpha's old and new
-	// place: only Alpha moved.
+	// Only Alpha moved: the full order is the order shown.
 	var full []string
 	for _, v := range m.all {
 		full = append(full, v.ID)
@@ -158,10 +159,12 @@ func TestMoveKAndEdges(t *testing.T) {
 	if m.confirm != "" {
 		t.Fatal("m k Enter asked:", m.confirmLine())
 	}
-	if got := strings.Join(shown(m), " "); got != a+" "+c+" "+x || *commits != 1 {
+	// Up past the epic Gem's block (Gem, Xray) whole (s7yrr1).
+	gem := ids["epic: Gem"]
+	if got := strings.Join(shown(m), " "); got != a+" "+c+" "+gem+" "+x || *commits != 1 {
 		t.Fatalf("after K: %s, commits %d", got, *commits)
 	}
-	if want := "moved " + c + " above " + x + ", row 2 of 3 in NEXT UP"; m.message != want {
+	if want := "moved " + c + " above " + gem + ", row 2 of 4 in NEXT UP"; m.message != want {
 		t.Fatal(m.message)
 	}
 	m = selectRow(t, m, a)
@@ -216,11 +219,12 @@ func TestMoveRelativeToFilteredRows(t *testing.T) {
 // move says so and commits nothing.
 func TestMoveThreePressesEachVisible(t *testing.T) {
 	m, ids, commits := moveBoard(t, "Alpha", "epic: Gem", "Gem child", "done: Old", "dropped: Gone", "Xray", "Yoke")
-	a, x, y, g := ids["Alpha"], ids["Xray"], ids["Yoke"], ids["Gem child"]
+	a, x, y, g, gem := ids["Alpha"], ids["Xray"], ids["Yoke"], ids["Gem child"], ids["epic: Gem"]
 	m = selectRow(t, nextUp(m), a)
-	want := [][]string{{g, a, x, y}, {g, x, a, y}, {g, x, y, a}}
+	// The epic heads its child (s7yrr1): the first press moves past both.
+	want := [][]string{{gem, g, a, x, y}, {gem, g, x, a, y}, {gem, g, x, y, a}}
 	before := strings.Join(shown(m), " ")
-	if before != a+" "+g+" "+x+" "+y {
+	if before != a+" "+gem+" "+g+" "+x+" "+y {
 		t.Fatalf("before: %s", before)
 	}
 	for press3 := 0; press3 < 3; press3++ {

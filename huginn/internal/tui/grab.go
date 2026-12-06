@@ -39,6 +39,25 @@ func (m model) moveRefusal() string {
 	return ""
 }
 
+// blockEdge is the task a grab of t moves past at row at: that row's
+// task, but when it is in another epic's block, the block's first task
+// in rank (moving up) or its last (moving down), so t moves past the
+// block whole and never into it (s7yrr1: epics head their children).
+func (m model) blockEdge(rows []int, t task.Task, at int, up bool) task.Task {
+	n := m.visible[rows[at]]
+	e := m.epicKey(n)
+	if e == "" || e == m.epicKey(t) {
+		return n
+	}
+	edge := rows[at]
+	for _, i := range rows {
+		if m.epicKey(m.visible[i]) == e && (up && i < edge || !up && i > edge) {
+			edge = i
+		}
+	}
+	return m.visible[edge]
+}
+
 // rowOf is the task's row among rows, or -1.
 func (m model) rowOf(rows []int, path string) int {
 	for p, i := range rows {
@@ -77,7 +96,7 @@ func (m *model) grabMove(to int) {
 		return
 	}
 	t := m.visible[rows[from]]
-	target := m.visible[rows[to]].Path
+	target := m.blockEdge(rows, t, to, to < from).Path
 	var out []task.Task
 	for _, v := range m.visible {
 		if v.Path == t.Path {
@@ -126,11 +145,12 @@ func (m *model) dropGrab() {
 	var o task.MoveOptions
 	var where string
 	var target task.Task
+	t := m.visible[rows[at]]
 	if at < g.start {
-		target = m.visible[rows[at+1]]
+		target = m.blockEdge(rows, t, at+1, true)
 		o, where = task.MoveOptions{Before: target.ID}, "above"
 	} else {
-		target = m.visible[rows[at-1]]
+		target = m.blockEdge(rows, t, at-1, false)
 		o, where = task.MoveOptions{After: target.ID}, "below"
 	}
 	m.grab = grabState{}
