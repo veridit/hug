@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.121 - 2026-12-06
 
 - `hug task import files` and `hug task setup` count a file already in its task's folder as in place, at any depth (h8ymea). On seid-lang an earlier attach had put 4,741 evidence files under `<task>/backlog-evidence/TASK-N/`, and setup said `4738 files to copy, 0 already in place`, so following it would have copied everything twice. Now a file whose path ends in the same path with the same bytes is in place and is not copied, and `--cite` rewrites its citations to where it actually is (`file:backlog-evidence/TASK-N/run.log`). No folder name is special. The same path ending with other bytes is a conflict: it is listed, never overwritten, and setup's step stays open until it is settled. A citation of a file that has no copy is left as written (counted in `citations_left`) instead of being turned into a link to a missing file.
 
