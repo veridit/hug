@@ -4,7 +4,7 @@ title: "Epics are always visible in hug tui, with their children under them"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["s7yrr1-engineer"]
+assignee: ["hog"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzs"
