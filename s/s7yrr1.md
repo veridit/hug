@@ -10,11 +10,13 @@ group: ""
 rank: "zzzzzzzzzzzp"
 created: 2026-12-02
 updated: 2026-12-02
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-06T20:24"
+review_by: "crab"
+review_since: "2026-12-06T21:46"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Today: grouping g cycles flat/group/epic/tag (group.go:31), epic headings only w
 ## Acceptance
 - [x] A todo epic with todo children shows as a heading in NEXT UP with its children under it, in overview and list, with no grouping chosen (test + golden at 80 and 140)
 - [x] / with an epic's title word finds the epic in overview and list; / with a child's word shows the child under its epic heading (test)
-- [ ] hug task next and the NEXT UP pick never choose an epic itself (test kept)
+- [x] hug task next and the NEXT UP pick never choose an epic itself (test kept)
 - [x] Jørgen chooses for groups: A retire groups (later to the deferred stage, design to a tag) or B keep them as a grouping beside epics
 
 ## Questions
@@ -67,8 +69,10 @@ Question for Jørgen (hog 20:37Z, does not block s7yrr1 or 0r39a5): with epics a
 Correction (hog 20:37Z) to the question above: on hug's board the most unassigned todo children any epic has is 4 (9taa9d), then gem59b 2, d634kr 2 (hug task ls --json, counted by parent). Not '10+'. The question stands.
 check 1: c701fea8: TestEpicHeadsItsChildrenInNextUpAndList (overview NEXT UP rows Alpha, Launch, ├ Launch posts, └ Launch mail, Beta, then '↳OPS Ops · IN PROGRESS' over └ Ops child; list nests Launch posts/mail/site under Launch; at 80 and 140; m.grouping empty), TestEpicStandInIsNoStop; golden testdata/s7yrr1/epics.txt at 80x30 and 140x30 (overview, list, search), reviewed; group/views.txt 'flat' at 80/140. CI 47698544364 success 8/8 on c701fea8. Mutants M1, M2, M6, M7 killed.
 check 2: c701fea8: TestSearchFindsEpic (/ Rocket selects the epic's own row in overview, 'match ... in NEXT UP', and in the list), TestSearchShowsChildUnderEpic (/ pump: Fuel pump under '↳ROCKET Rocket · not shown' with └, sibling Nose cone not shown, the line is no stop; overview and list at 80 and 140). CI 47698544364 success. Mutant M3 (epics dropped from a search) killed by TestSearchFindsEpic.
+check 3: c701fea8: hug task next unchanged (store.go:828 skips epics; TestNextSkipsEpicsAndEpicFilter kept, internal/task). TestNextUpPickIsNeverAnEpic: Launch is NEXT UP's top row, the cursor lands on Launch posts on open, after a reload with nothing selected and on entering from IN PROGRESS (l l); k still reaches the epic. nextPick in tui.go. CI 47698544364 success. Mutant M4 (pick may be the epic) killed.
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
 - 2026-12-02T17:39 doing/asked -> todo/ready (give back; was assignee: crab); was asked_by: crab; asked_check: 4; asked_for: jhf; asked_since: 2026-12-02T17:39; asked_what: Groups vs epics. Groups are folders: 16 tasks ever, 4 open (later x3, design x1). Epics: 42, with 75 children. A: retire groups as a user idea (later becomes the deferred stage, design becomes a tag), keep epics and tags. B: keep groups as a grouping beside epics. Which?; doing_since: 2026-12-02T17:39; doing_with: rvb3j5
 - 2026-12-06T20:24 todo/ready -> doing/active (take)
+- 2026-12-06T21:46 doing/active -> doing/review (review: hog ticked the last own check)
