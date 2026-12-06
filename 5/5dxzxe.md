@@ -33,3 +33,5 @@ Evidence: ~/.jcode/logs (2026-11-16 22:18:26 vole, 22:30:24 dragon, 22:34:24 hum
 - [ ] the chosen design is split into build tickets with acceptance
 
 ## Notes
+
+Jørgen 2026-12-06 19:45Z: wants to coordinate several harnesses (Pi, jcode, Antigravity, ...), maybe 'a mixture of Herdr and Orca' (crab's reading of 'Rex'). crab's split for the design note: RUNTIME layer (start, prompt, wait, read an agent's terminal, keep it alive, state working/blocked/idle) is what Herdr (Apache-2.0, CLI + socket API, detects 20+ agents) and Orca (worktree per agent, orchestration tasks/dispatch, mailbox the agent pulls) do; COORDINATION layer (tasks with checks, memory, messages, who is the coordinator, review, release) is hug's. Proposal: hug does not build a runtime; it gets an adapter to one (Herdr first: terminal-native, fits jcode/Pi/agy CLIs) for start/prompt/wait, and keeps btk63z messages + board as the shared state every harness reads via CLI/MCP. Replaces the jcode-swarm-only path (reaping, ignored model param) for cross-harness lanes.
