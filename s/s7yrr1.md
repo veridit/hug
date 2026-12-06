@@ -14,6 +14,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-06T21:51"
+done_release: "v0.7.122"
 ---
 
 ## Goal
@@ -71,6 +72,10 @@ hog 20:51Z: gates on c701fea8 (branch s7yrr1 = ci/s7yrr1, on main 15b72f10, main
 Reflection (open, 2026-12-06, hog): The brief said goldens are updated with HUGINN_UPDATE_GOLDEN=1, but the tests read HUG_UPDATE_GOLDEN (tmux_test.go, alias_search_test.go:72); I used HUG_UPDATE_GOLDEN after reading the code. The rule 'a ruling that reverses an earlier one is written on the earlier ticket too' guided well: ksv323 and kx2ndm got notes and their tests were rewritten in the same commit. Gap: the tool timeout I set (600 s) cut off the first full go test ./... at load ~22; nothing in AGENTS.md says how long the full suite takes under load (here 342 s once the tui -race run had finished).
 Jørgen 20:58Z: the jcode crab drives until hug msg reaches PiG sessions (note on ajfy9q); the shutdown after this release is cancelled.
 crab review 21:00Z: diff read (slot.go drops 'never an epic' from NEXT UP; search.go walk skips the epic line via stop()); hog's CI 47698544364 on c701fea8: 8/8 success. crab's own mutant (walk without the stop() skip) SURVIVED the full tui suite (ok 275.5s): in a flat view clamp moves a head stop back to the task, so only grouped views reach it. Added TestSearchWalkSkipsStandInWhenGrouped (group and tag): passes on the fix, fails on the mutant ('head "", want the group heading'). Commit 14269798 on s7yrr1 and ci/s7yrr1; CI run 47701041461. Lands on 8/8.
+landed 7ae2f61 on main 2026-12-06: hug tui: fail-first tests, epics always shown with their children under them…
+landed c701fea on main 2026-12-06: hug tui: epics always shown, their children under them (s7yrr1)
+landed 1426979 on main 2026-12-06: hug tui: test the search walk skips an epic's line when grouped (s7yrr1, crab's…
+shipped in v0.7.122 (7ae2f61)
 ## History
 - 2026-12-02T17:39 todo -> doing/active (take with rvb3j5)
 - 2026-12-02T17:39 doing/active -> doing/asked (ask)
