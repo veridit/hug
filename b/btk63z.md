@@ -33,10 +33,29 @@ Coordinating seid-lang and hug today goes through Jørgen copying files between 
 Local first: one machine-wide store, never pushed; a remote push only for a use case we have, and none exists yet.
 
 ## Relevant details
-Jørgen 2026-11-20 16:02Z (crab console): 'sometimes we need to coordinate between different agents and different repositories ... messages that could allow global communication, meaning that you could find and insert a message to that agent and he can find you back ... across agents, across LLMs ... not swarm, but channel communication, chat ... local only and a local branch that wasn't pushed remotely ... for remote pushing ... I don't see a use case for that, at least not yet.'
-Today's case: crab (hug) and orangutan (seid-lang) coordinated on a1dx7s and mmrd22 only through Jørgen copying seid-instruction.md and the agents' answers between consoles; seid's agent also distrusted a hug board line (4gzfyc).
-What exists: hug already hands requests and answers to a board's coordinator session through jcode's daemon (gmzd87, notify_session), and docs/DESIGN.md plans hug/messages (one file per message, never edited) but nothing is built. 5dxzxe asks the larger question (own harness, persistent workers).
-Questions to settle: where the store lives (a machine-wide folder beside the memory data, not a git branch, since it is never pushed); addressing (agent name, board coordinator, channel name like #seid-hug); delivery (reuse notify_session for jcode, a hook line for others, read on demand otherwise); how an agent finds who exists (live sessions with their boards); trust (a message names its sender and board, so 4gzfyc's distrust does not repeat); what never goes in (secrets, client data across client boundaries).
+Design (rev 5, moved into the ticket 2026-12-06 from btk63z.md rev 4; Jørgen's rulings in brackets).
+
+Problem: agents in different folders, repos or harnesses cannot reach each other; Jørgen copies text between consoles (bapi/BusinessWeb in Brovs, statbus/sql_saga in ssb, hug/seid-lang).
+
+Store, a post office at three levels, each local git, never pushed [2026-12-04 19:48Z]:
+- repo: branch hug/messages in that repo, local only;
+- client: its own git repo at the client root, beside .muninn/client (~/Projects/Brovs and ~/ssb are not repos);
+- global: ~/.hug/messages.
+A message is filed at the narrowest post office both ends share. One file per message, never edited; read and delivered marks are their own receipt files. Each send is one commit, so hug msg log and git log show history.
+
+Addresses: NAME (an agent session, newest live first); board@coordinator; #channel (#brovs exists by default inside a client); a [people] name such as jhf, shown in hug tui.
+
+Clients are sealed [2026-12-04 20:09Z]: crossing is refused unless the sender gives --cross-client "reason" (MCP cross_client). The receiver sees a banner with the reason and jhf gets a copy. hug.toml [messages] accept = ["brovs"] grants standing permission. The sender's client comes from where its session really runs (jcode session working_dir, hook payload cwd), not from a cwd it passes.
+
+Delivery: jcode by notify_session to the session's own daemon (1n8qd7 fixes the wrong-daemon bug); PiG by a hug extension (sendUserMessage); Claude Code and Codex by the UserPromptSubmit hook line; any harness by hug msg inbox. Delivery and read are recorded, nothing is delivered twice.
+
+Commands: both hug msg and hug message [2026-12-04]. hug msg send TO "text" [--thread ID] [--task ID] [--attach FILE]; inbox [--all]; read ID; reply ID "text"; who (live agents I can reach); join/leave #channel. MCP: msg_send, msg_inbox, msg_read, msg_reply, msg_who. hug tui: jhf's inbox, inside the one hug tui (57wq3d) [2026-12-04 21:58Z].
+
+Trust: the sender shown is what hug verified (jcode session id, real folder, client), never a claimed name.
+
+Replaces: swarm DMs for cross-project work; task deliveries become messages with --task (phase 4); dtrad8 becomes a message to the coordinator.
+
+Phases: 1 store, CLI, MCP, inbox, who, within one client (acceptance: bapi's agent sends to BusinessWeb's and gets an answer, Jørgen copies nothing); 2 push delivery (jcode, PiG, hooks); 3 channels and cross-client; 4 task items as messages; 5 later, to discuss first: carry messages across machines on a pushed branch with periodic force-push [2026-12-06 18:32Z] (which levels push, retention, who force-pushes, how others merge).
 
 ## Depends on
 
