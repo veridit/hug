@@ -32,3 +32,5 @@ PiG has: MCP in ~/.pig/agent/mcp.json (empty today; hug apps does not list PiG);
 - [ ] a spike starts pig --mode rpc --listen, sends a prompt, waits for idle via get_state, and records the result in 5dxzxe
 
 ## Notes
+
+file:crab-handoff.md (4215 bytes, sha256:0bd657a3)
