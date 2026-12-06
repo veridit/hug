@@ -3,7 +3,7 @@ id: 6g9cec
 title: "Antigravity: hug apps installs hug mcp, and its hooks bring recall and delivery"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 group: ""
