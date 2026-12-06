@@ -306,3 +306,26 @@ func TestEpicViewsGolden(t *testing.T) {
 	}
 	golden(t, "testdata/s7yrr1/epics.txt", "TestEpicViewsGolden", out.String())
 }
+
+// The epic's stand-in line is no stop for a search walk in a grouped view
+// either (crab's mutant on s7yrr1: walk without the stop test survived the
+// flat tests, since clamp moves the cursor back to the task there): k from
+// the only match passes the stand-in and reaches the grouping heading
+// above it, as before epics were shown.
+func TestSearchWalkSkipsStandInWhenGrouped(t *testing.T) {
+	for _, g := range []string{"group", "tag"} {
+		m, ids := rocketBoard(t)
+		m.width, m.height = 80, 40
+		m.resize()
+		m.setView("overview")
+		m = press(m, ":", "grouping "+g, "enter")
+		m = press(m, "/", "pump", "enter")
+		if sel, _ := m.selected(); sel.ID != ids["Fuel pump"] {
+			t.Fatalf("%s: selected %q, want Fuel pump", g, sel.ID)
+		}
+		m = press(m, "k")
+		if _, ok := m.selected(); ok || m.head != g+":" {
+			t.Fatalf("%s: k from the only match: head %q, want the %s heading past the epic's line\n%s", g, m.head, g, screen(m))
+		}
+	}
+}
