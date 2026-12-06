@@ -59,6 +59,7 @@ landed a905866 on main 2026-12-06: import files: failing tests, a file already i
 landed 5d3f9fe on main 2026-12-06: import files: a file already in its task's folder at any depth is in place…
 landed 4d8a100 on main 2026-12-06: import files: tests for which copy is picked and for cited folders (h8ymea…
 shipped in v0.7.121 (a905866)
+crab review 19:20Z: read importer/files.go find/placedAt/indexFolder and cli hooks/cleanup diffs; matches the 18:40Z design. Own mutant (exact-path match dropped, only /rel suffix) killed: 3 FAIL (InPlaceAnyDepth, ConflictNotOverwritten, PicksOneCopy). cli TestSetupFilesStep* 2/2 PASS. CI 47689916996 8/8 on 4d8a1002. Landed 15b72f10 Release v0.7.121, release.yml 47691099760 success, brew 0.7.121.
 ## History
 - 2026-12-06T19:33 todo -> doing/active (take)
 - 2026-12-06T20:07 doing/active -> doing/review (review: dromedary ticked the last own check)
