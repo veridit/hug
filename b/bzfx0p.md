@@ -84,3 +84,4 @@ check 1: TestCommunitySaveHoldsTheTurnOneStepAtATime (2704 concepts, stepBudget 
 ## History
 - 2026-12-07T07:40 todo -> doing/active (take)
 - 2026-12-07T11:23 doing/active -> doing/review (review: humpback ticked the last own check)
+- 2026-12-07T11:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
