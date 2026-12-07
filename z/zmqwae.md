@@ -1,15 +1,20 @@
 ---
 id: zmqwae
 title: "Release v0.7.123: notifications reach the session's own jcode daemon and PiG"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
-stage: "ready"
+stage: "active"
+doing_since: "2026-12-07T15:38"
+doing_with: "n7jbmx"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -47,3 +52,4 @@ check 1: Jørgen 14:35Z: yes, hug apps installs it when pig is present (filed 6s
 - 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:35 answer 1 acknowledged by crab
 - 2026-12-07T15:36 crab read the answer: hug task check zmqwae 1 "Jørgen 14:35Z: yes, hug apps installs it when pig is present (filed 6stht9)."
+- 2026-12-07T15:38 todo/ready -> doing/active (take with n7jbmx)
