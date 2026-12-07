@@ -51,6 +51,7 @@ landed 5e4d2fd on main 2026-12-07: index tests: the turn judge prints the hold's
 landed 5419ff3 on main 2026-12-07: index tests: turn judge on 600 memories (2,601 concepts); cut-off store indexed…
 Reflection (open, 2026-12-07, guppy): Mostly well guided. One gap: the brief's 'move the slowest to their own package' plus 't.Parallel where tests share nothing' did not warn that go test runs packages in parallel, so CI time for one package depends on the runner's load from all the others (local 211 s gave CI 328 s). Also the bg tool's 10 min cap cut off one CI watch loop; polling in shorter loops worked.
 landed: main cce22289 = merge of tested 5419ff3e (CI 47835174203 8/8). Test-only, no release; main CI 47837398160 running to confirm main is green again.
+main green again: CI 47837398160 on cce22289 8/8 (all jobs success).
 ## History
 - 2026-12-07T12:18 todo -> doing/active (take)
 - 2026-12-07T15:02 doing/active -> doing/review (review: guppy ticked the last own check)
