@@ -27,6 +27,12 @@ func Coordinator(root string) (string, error) {
 	if e != nil {
 		return "", e
 	}
+	return ParseCoordinator(b), nil
+}
+
+// ParseCoordinator is [board] coordinator in the text of a hug.toml, ""
+// when it names none (hug msg reads it from a repository's task branch).
+func ParseCoordinator(b []byte) string {
 	in := false
 	for _, line := range strings.Split(string(b), "\n") {
 		line = strings.TrimSpace(line)
@@ -38,10 +44,10 @@ func Coordinator(root string) (string, error) {
 			continue
 		}
 		if key, value, ok := strings.Cut(line, "="); in && ok && strings.TrimSpace(key) == "coordinator" {
-			return scalar(value), nil
+			return scalar(value)
 		}
 	}
-	return "", nil
+	return ""
 }
 
 // SetCoordinator writes hug.toml [board] coordinator = name, keeping every

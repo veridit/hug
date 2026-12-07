@@ -319,6 +319,14 @@ var (
 	youAreRe = regexp.MustCompile(`^You are ([a-z][a-z0-9-]*)[,.]`)
 )
 
+// SessionStatus is the newest status ("Active", "Closed", ...) and working
+// folder among one jcode session's files (its .json and .journal.jsonl),
+// as stale-owner reads them (hug msg finds a session's real folder here).
+func SessionStatus(files ...string) (status, wd string) {
+	status, _, wd = sessionStatus(files)
+	return status, wd
+}
+
 // sessionStatus is the newest status, a title and the working folder among
 // one session's files: the newest file wins (the journal is written after
 // the .json).
