@@ -74,3 +74,4 @@ crab review 06:18Z: live evidence for check 5 is strong (Brunhilde answer, 1 blo
   > review by crab
   change: add a test for ClaimAntigravityTurn's path guard (my mutant survived, note 06:18Z); everything else looks right
 - 2026-12-07T07:17 answer 1 delivered to dragon (session_dragon_1796622539594_4fbbeddb66adbcfa): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T07:19 answer 1 acknowledged by dragon
