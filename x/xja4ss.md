@@ -55,3 +55,4 @@ The report (Seid agent, 2026-11-27): its todos had become a second activity log;
 - 2026-12-07T16:01 answered design (question 2, check 2), by jhf, for crab (todo/design -> todo/design):
   > Should hug task show (and the TUI detail) start with three lines: who has it, the next step, and what it waits on, before the notes? Yes or no?
   This needs to be a visual question so I can look at what you mean visually comparing what we have now to what you're suggesting.
+- 2026-12-07T16:01 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
