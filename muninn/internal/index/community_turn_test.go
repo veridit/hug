@@ -83,7 +83,10 @@ func TestCommunitySaveHoldsTheTurnOneStepAtATime(t *testing.T) {
 	timing.Budget(t)
 	const budget = 20 * time.Millisecond
 	defer index.SetStepBudget(budget)()
-	native, db := communityFixture(t, 1500)
+	// 600 memories give about 2,600 concepts, the same graph as 1,500
+	// (2,704) with fewer unit rows: 7 holds and over 9,000 save writes at
+	// 20 ms without -race, about 100 holds with it (gwgncy; it was 1,500).
+	native, db := communityFixture(t, 600)
 
 	type write struct{ begin, end time.Time }
 	type hold struct {

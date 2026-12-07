@@ -173,10 +173,11 @@ func TestSwapKeepsGraphTableSchema(t *testing.T) {
 // after its swap leaves unit refreshes the next pass finishes. Each ends
 // equal to a store built in one go.
 func TestStagedSaveCutOffIsFinishedByTheNextPass(t *testing.T) {
-	twin, _ := cutOffRun(t, "")
+	cold := indexedCutOffFixture(t)
+	twin, _ := cutOffRun(t, cold, "")
 	for _, at := range []string{"stage", "swap", "units"} {
 		t.Run(at, func(t *testing.T) {
-			cut, _ := cutOffRun(t, at)
+			cut, _ := cutOffRun(t, cold, at)
 			for _, q := range graphDumps {
 				if a, b := dumpRows(t, cut, q), dumpRows(t, twin, q); a != b {
 					t.Fatalf("%s differs from an uncut twin\nonly cut off:\n%s\nonly uncut:\n%s", q, diffLines(a, b), diffLines(b, a))
@@ -190,20 +191,67 @@ func TestStagedSaveCutOffIsFinishedByTheNextPass(t *testing.T) {
 
 var errCrash = errors.New("test: the process dies here")
 
-// cutOffRun builds the fixture, changes a third of its memories, and runs a
-// staged pass cut off after a step of kind at ("" never cuts), then a
-// second pass. It returns the store. 160 memories (about 1,560 concepts)
-// list about 150 units to refresh after the swap, more than one unitChunk
-// (100), so a cut after the first units step leaves refreshes; the pass
-// stages in 13 steps at 1 ms without -race (gwgncy; it was 300 memories).
-func cutOffRun(t *testing.T, at string) (*store.DB, string) {
-	ctx := context.Background()
+// indexedCutOffFixture is the cut-off test's store, indexed cold once:
+// 160 memories (about 1,560 concepts) list about 150 units to refresh
+// after the swap, more than one unitChunk (100), so a cut after the first
+// units step leaves refreshes; the pass stages in 13 steps at 1 ms without
+// -race (gwgncy; it was 300 memories, indexed cold for each of 4 runs).
+// It returns the store's file and its native file.
+func indexedCutOffFixture(t *testing.T) [2]string {
 	native, db := communityFixture(t, 160)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
-	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+	if _, err := ix.Run(context.Background(), index.Options{NativePath: native}); err != nil {
 		t.Fatal(err)
 	}
+	return [2]string{db.Path, native}
+}
+
+// copyIndexed copies an indexed store and its native file into a new
+// folder, as one built there would be: the copy's source row names the
+// copied native file.
+func copyIndexed(t *testing.T, cold [2]string) (string, *store.DB) {
+	t.Helper()
+	dir := t.TempDir()
+	src, err := store.Open(cold[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "m.db")
+	_, err = src.Exec(`VACUUM INTO ?`, path)
+	src.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(cold[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := filepath.Join(dir, "native.json")
+	if err := os.WriteFile(native, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	db, err := store.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	if res, err := db.Exec(`UPDATE sources SET path=? WHERE path=?`, native, cold[1]); err != nil {
+		t.Fatal(err)
+	} else if n, _ := res.RowsAffected(); n != 1 {
+		t.Fatalf("the copied store has %d source rows for %s, want 1", n, cold[1])
+	}
+	return native, db
+}
+
+// cutOffRun copies the indexed fixture, changes a third of its memories,
+// and runs a staged pass cut off after a step of kind at ("" never cuts),
+// then a second pass. It returns the store.
+func cutOffRun(t *testing.T, cold [2]string, at string) (*store.DB, string) {
+	ctx := context.Background()
+	native, db := copyIndexed(t, cold)
+	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	index.ControlledGraphOrder(ix)
 	mems, err := ingest.LoadNative(native)
 	if err != nil {
 		t.Fatal(err)
