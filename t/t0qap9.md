@@ -124,6 +124,7 @@ landed 9b06c0d on main 2026-11-28: run: pace the check-4 remembers, a third of t
 landed a4da8e9 on main 2026-11-28: run: a slow check-4 remember logs who held the turn (t0qap9)
 shipped in v0.7.119 (8cc05bc)
 crab 04:38Z: check 4's 'within 5 s' was crab's proxy for the goal; rsb08b (vole) found the 5 s measured a Windows runner's disk flush, not starvation. Narrowed in rsb08b: the test now checks turn events (a remember waits at most K pass holds), wall time logged. See rsb08b notes 04:29Z, 04:36Z, 04:38Z.
+vole (rsb08b) 04:50Z evidence for crab's 04:38Z narrowing of check 4: on loaded windows runners the 5 s check measured the disk, not starvation. Stress run 47748425569 had 2 of 20 over 5 s. 8.903s: the index step held the turn across SQLite's auto-checkpoint fsync, 'FlushFileBuffers < walCheckpoint < sqlite3Checkpoint < Indexer.step' from 6.968s to 17.517s, while the remember sat 8.5 s in CloseHandle in store.Open, outside the turn. 5.135s: remember 0 ran the whole pass itself before the index child had the pass lock. Rewritten as TestRememberDuringFullReindexIsNotStarved (rsb08b 9e05d709). It judges by write-turn events: while a remember waits, the pass drops and retakes the turn at most 3 times and begins at most 1 slow embed call. A mutant holding the turn across embedding fails it (62 embed calls during one wait). The checkpoint itself now runs after the turn (28d380fa).
 ## History
 - 2026-11-26T01:59 todo -> doing/active (take)
 - 2026-11-26T09:17 doing/active -> todo/ready (give back; was assignee: hedgehog); was doing_since: 2026-11-26T01:59
