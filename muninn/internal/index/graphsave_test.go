@@ -46,11 +46,15 @@ func TestStagedGraphSaveMatchesGolden(t *testing.T) {
 	t.Logf("BZFX0P %d staged saves, every table equal to the golden", staged)
 }
 
-// The same on a store whose graph tables need many copy writes (about
-// 2,400 concepts, 256 rows per write): a staged save and a one-step save of the
-// same file leave equal tables and equal search answers.
+// The same on a store whose save is staged in many steps: a staged save
+// and a one-step save of the same file leave equal tables and equal search
+// answers. The pass is cold, so the shadows start empty and every staged
+// write is one of the save's own rows; copying live rows into the shadows
+// is judged by the cut-off test's second pass and the golden. 120 memories
+// (about 1,280 concepts) stage in 14 steps at 2 ms without -race and over
+// 500 with it (gwgncy; it was 400 memories, 21 and 1,034 steps).
 func TestStagedGraphSaveMatchesOneStepSave(t *testing.T) {
-	native, _ := communityFixture(t, 400)
+	native, _ := communityFixture(t, 120)
 	build := func(budget time.Duration) (*store.DB, int) {
 		restore := index.SetStepBudget(budget)
 		defer restore()
@@ -118,7 +122,9 @@ func schemaOf(t *testing.T, db *store.DB) string {
 // and triggers they had, the triggers still count writes in index_gen, no
 // shadow is left, and a reopened store finds nothing to migrate.
 func TestSwapKeepsGraphTableSchema(t *testing.T) {
-	native, db := communityFixture(t, 200)
+	// 60 memories (about 720 concepts) do not fit one 1 ms step, so the
+	// cold save is staged and swapped once, as at 200 (gwgncy).
+	native, db := communityFixture(t, 60)
 	before := schemaOf(t, db)
 	if !strings.Contains(before, "graph_vertex_gen_i") || !strings.Contains(before, "communities_gen_d") {
 		t.Fatalf("the fixture's schema has no index_gen triggers:\n%s", before)
@@ -167,10 +173,11 @@ func TestSwapKeepsGraphTableSchema(t *testing.T) {
 // after its swap leaves unit refreshes the next pass finishes. Each ends
 // equal to a store built in one go.
 func TestStagedSaveCutOffIsFinishedByTheNextPass(t *testing.T) {
-	twin, _ := cutOffRun(t, "")
+	cold := indexedCutOffFixture(t)
+	twin, _ := cutOffRun(t, cold, "")
 	for _, at := range []string{"stage", "swap", "units"} {
 		t.Run(at, func(t *testing.T) {
-			cut, _ := cutOffRun(t, at)
+			cut, _ := cutOffRun(t, cold, at)
 			for _, q := range graphDumps {
 				if a, b := dumpRows(t, cut, q), dumpRows(t, twin, q); a != b {
 					t.Fatalf("%s differs from an uncut twin\nonly cut off:\n%s\nonly uncut:\n%s", q, diffLines(a, b), diffLines(b, a))
@@ -184,17 +191,67 @@ func TestStagedSaveCutOffIsFinishedByTheNextPass(t *testing.T) {
 
 var errCrash = errors.New("test: the process dies here")
 
-// cutOffRun builds the fixture, changes a third of its memories, and runs a
-// staged pass cut off after a step of kind at ("" never cuts), then a
-// second pass. It returns the store.
-func cutOffRun(t *testing.T, at string) (*store.DB, string) {
-	ctx := context.Background()
-	native, db := communityFixture(t, 300)
+// indexedCutOffFixture is the cut-off test's store, indexed cold once:
+// 160 memories (about 1,560 concepts) list about 150 units to refresh
+// after the swap, more than one unitChunk (100), so a cut after the first
+// units step leaves refreshes; the pass stages in 13 steps at 1 ms without
+// -race (gwgncy; it was 300 memories, indexed cold for each of 4 runs).
+// It returns the store's file and its native file.
+func indexedCutOffFixture(t *testing.T) [2]string {
+	native, db := communityFixture(t, 160)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
-	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+	if _, err := ix.Run(context.Background(), index.Options{NativePath: native}); err != nil {
 		t.Fatal(err)
 	}
+	return [2]string{db.Path, native}
+}
+
+// copyIndexed copies an indexed store and its native file into a new
+// folder, as one built there would be: the copy's source row names the
+// copied native file.
+func copyIndexed(t *testing.T, cold [2]string) (string, *store.DB) {
+	t.Helper()
+	dir := t.TempDir()
+	src, err := store.Open(cold[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "m.db")
+	_, err = src.Exec(`VACUUM INTO ?`, path)
+	src.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(cold[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := filepath.Join(dir, "native.json")
+	if err := os.WriteFile(native, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	db, err := store.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	if res, err := db.Exec(`UPDATE sources SET path=? WHERE path=?`, native, cold[1]); err != nil {
+		t.Fatal(err)
+	} else if n, _ := res.RowsAffected(); n != 1 {
+		t.Fatalf("the copied store has %d source rows for %s, want 1", n, cold[1])
+	}
+	return native, db
+}
+
+// cutOffRun copies the indexed fixture, changes a third of its memories,
+// and runs a staged pass cut off after a step of kind at ("" never cuts),
+// then a second pass. It returns the store.
+func cutOffRun(t *testing.T, cold [2]string, at string) (*store.DB, string) {
+	ctx := context.Background()
+	native, db := copyIndexed(t, cold)
+	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	index.ControlledGraphOrder(ix)
 	mems, err := ingest.LoadNative(native)
 	if err != nil {
 		t.Fatal(err)
@@ -345,7 +402,10 @@ func readerGraph(t *testing.T, rd *sql.DB) string {
 // swap keeps the old graph whole until it ends.
 func TestReaderAcrossTheSwap(t *testing.T) {
 	ctx := context.Background()
-	native, db := communityFixture(t, 300)
+	// 60 memories, half of them edited: the save is staged and swapped at
+	// 1 ms and changes communities and degrees, which the test checks
+	// (gwgncy; it was 300).
+	native, db := communityFixture(t, 60)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
 		t.Fatal(err)
@@ -456,37 +516,19 @@ func TestOldHugJustBeforeTheSwapDropsTheStage(t *testing.T) {
 
 func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 	ctx := context.Background()
-	// at is the staging gap (1-based) where the old hug writes first; with
-	// last, the gap right before the swap, counted on an identical store.
-	// That case runs on a smaller store (fewer staging steps at the same
-	// 1 ns budget, so the count is the same on both stores) to keep the
-	// package inside go test's 10 minutes under -race.
-	at := 1
+	// Without last the old hug writes first in the first staging gap. With
+	// last it writes in the gap right before the swap: the staging ops end
+	// by listing the save's units in graph_save_units, 256 a write, so the
+	// first gap with units listed is the last one when they fit one write
+	// (checked below). It was found by counting gaps on an identical store,
+	// which failed on windows (main b1c447eb, run 47806952474: 'the old hug
+	// wrote 0 times'): a coarse clock lets a 1 ns step run several ops, so
+	// the two stores' gap counts differ (gwgncy, crab ruling 13:08Z).
+	// At the 1 ns budget a store of 40 memories stages in over 300 steps
+	// where the clock is fine. It was 120 for the 1 and 3 write cases, with
+	// 988 steps restaged after one write (gwgncy).
 	budget := time.Nanosecond
-	size := 120
-	if last {
-		size = 40
-	}
-	if last {
-		n := 0
-		cnative, cdb := oldHugStore(t, size)
-		cix := &index.Indexer{DB: cdb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
-		index.ControlledGraphOrder(cix)
-		restore := index.SetStepBudget(budget)
-		index.SaveStepDone(func(kind string) error {
-			if kind == "stage" {
-				n++
-			}
-			return nil
-		})
-		_, err := cix.Run(ctx, index.Options{NativePath: cnative})
-		index.SaveStepDone(nil)
-		restore()
-		if err != nil || n < 2 {
-			t.Fatalf("counting staging gaps: %d, %v; want 2 or more", n, err)
-		}
-		at = n
-	}
+	size := 40
 	native, db := oldHugStore(t, size)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
@@ -510,8 +552,18 @@ func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 			stagesAfter++
 			return nil
 		}
-		if gaps < at {
-			return nil
+		if last {
+			var listed int
+			if err := db.QueryRow(`SELECT count(*) FROM graph_save_units`).Scan(&listed); err != nil {
+				return err
+			}
+			if listed == 0 {
+				return nil
+			}
+			if listed >= 256 {
+				return fmt.Errorf("%d units listed: one write lists 256, so this gap may not be the last before the swap", listed)
+			}
+			t.Logf("BZFX0P the old hug writes in staging gap %d, after all %d units are listed: the gap before the swap", gaps, listed)
 		}
 		// The old hug forgets one memory its way (one transaction: units,
 		// graph save, neighbour lists) between two staging steps.

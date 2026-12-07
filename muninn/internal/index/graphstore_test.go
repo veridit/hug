@@ -203,6 +203,7 @@ func TestRolledBackGraphMoveHasNoReceipt(t *testing.T) {
 // frontier Louvain visits, never the whole graph (4vd1mz: the gob decode
 // was 0.5 s and ~500 MB per forget on Jørgen's store). Counted, not timed.
 func TestForgetLoadsOnlyTouchedVertices(t *testing.T) {
+	t.Parallel() // own store, no package hook or budget (gwgncy)
 	dir := t.TempDir()
 	native := filepath.Join(dir, "native.json")
 	// 2,000 made-up words, 10 a memory: a sparse graph like a real store's.

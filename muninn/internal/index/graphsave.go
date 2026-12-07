@@ -132,7 +132,10 @@ var errStepFull = errors.New("index: the save does not fit in one step")
 func (ix *Indexer) writeSave(s *graphSave, deadline time.Time) error {
 	full := func() bool { return !deadline.IsZero() && time.Now().After(deadline) }
 	for _, v := range s.vertices {
-		if err := ix.putVertex("graph_vertex", v); err != nil {
+		end := beginWrite()
+		err := ix.putVertex("graph_vertex", v)
+		end()
+		if err != nil {
 			return err
 		}
 		if full() {
@@ -140,7 +143,10 @@ func (ix *Indexer) writeSave(s *graphSave, deadline time.Time) error {
 		}
 	}
 	for _, c := range s.comms {
-		if err := ix.putComm("graph_community", c); err != nil {
+		end := beginWrite()
+		err := ix.putComm("graph_community", c)
+		end()
+		if err != nil {
 			return err
 		}
 		if full() {
@@ -151,7 +157,10 @@ func (ix *Indexer) writeSave(s *graphSave, deadline time.Time) error {
 		return err
 	}
 	for _, c := range s.concepts {
-		if err := ix.putConcept("communities", c); err != nil {
+		end := beginWrite()
+		err := ix.putConcept("communities", c)
+		end()
+		if err != nil {
 			return err
 		}
 		if full() {
@@ -159,7 +168,10 @@ func (ix *Indexer) writeSave(s *graphSave, deadline time.Time) error {
 		}
 	}
 	for start := 0; start < len(s.units); start += unitChunk {
-		if err := ix.refreshUnits(s.units[start:min(start+unitChunk, len(s.units))]); err != nil {
+		end := beginWrite()
+		err := ix.refreshUnits(s.units[start:min(start+unitChunk, len(s.units))])
+		end()
+		if err != nil {
 			return err
 		}
 		if start+unitChunk < len(s.units) && full() {
@@ -201,6 +213,20 @@ func (ix *Indexer) refreshUnits(ids []int64) error {
 // crash would.
 var saveStepDone func(kind string) error
 
+// saveWrite, when set (tests), is called as each write of a concept graph
+// save begins (one row of writeSave or one staging op, the swap, one chunk
+// of unit refreshes); the func it returns, as that write ends. A step
+// checks its stepBudget only between writes, so the test can judge each
+// turn hold by its own writes' times (gwgncy).
+var saveWrite func() (end func())
+
+func beginWrite() func() {
+	if saveWrite == nil {
+		return func() {}
+	}
+	return saveWrite()
+}
+
 // saveSteps writes s and deletes the deltas up to last: in place in one
 // step when it fits, else staged and swapped. gen is the graph's write
 // generation read before the graph was loaded. It reports moved when
@@ -234,7 +260,9 @@ func (ix *Indexer) saveSteps(ctx context.Context, s *graphSave, gen, last int64)
 			}
 			t := time.Now()
 			for i < len(ops) {
+				end := beginWrite()
 				done, err := ops[i]()
+				end()
 				if err != nil {
 					return err
 				}
@@ -258,7 +286,10 @@ func (ix *Indexer) saveSteps(ctx context.Context, s *graphSave, gen, last int64)
 			moved = true
 			return ix.dropStage()
 		}
-		if err := ix.swapStage(); err != nil {
+		end := beginWrite()
+		err := ix.swapStage()
+		end()
+		if err != nil {
 			return err
 		}
 		if err := ix.DB.SetMeta("graph_m", s.m); err != nil {
@@ -419,29 +450,15 @@ func (ix *Indexer) refreshSavedUnits(ctx context.Context) error {
 		if err := ix.step(ctx, func() error {
 			t := time.Now()
 			for {
-				rows, err := ix.DB.Query(`SELECT unit_id FROM graph_save_units ORDER BY unit_id LIMIT ?`, unitChunk)
+				end := beginWrite()
+				n, err := ix.refreshListedUnits()
+				end()
 				if err != nil {
 					return err
 				}
-				var ids []int64
-				for rows.Next() {
-					var u int64
-					rows.Scan(&u)
-					ids = append(ids, u)
-				}
-				rows.Close()
-				if err := rows.Err(); err != nil {
-					return err
-				}
-				if len(ids) == 0 {
+				if n == 0 {
 					done = true
 					return nil
-				}
-				if err := ix.refreshUnits(ids); err != nil {
-					return err
-				}
-				if _, err := ix.DB.Exec(`DELETE FROM graph_save_units WHERE unit_id<=?`, ids[len(ids)-1]); err != nil {
-					return err
 				}
 				if time.Since(t) > stepBudget {
 					return nil
@@ -454,6 +471,31 @@ func (ix *Indexer) refreshSavedUnits(ctx context.Context) error {
 			return err
 		}
 	}
+}
+
+// refreshListedUnits refreshes the first unitChunk units listed in
+// graph_save_units and deletes them from the list, inside the caller's
+// step. It reports how many it did.
+func (ix *Indexer) refreshListedUnits() (int, error) {
+	rows, err := ix.DB.Query(`SELECT unit_id FROM graph_save_units ORDER BY unit_id LIMIT ?`, unitChunk)
+	if err != nil {
+		return 0, err
+	}
+	var ids []int64
+	for rows.Next() {
+		var u int64
+		rows.Scan(&u)
+		ids = append(ids, u)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil || len(ids) == 0 {
+		return 0, err
+	}
+	if err := ix.refreshUnits(ids); err != nil {
+		return 0, err
+	}
+	_, err = ix.DB.Exec(`DELETE FROM graph_save_units WHERE unit_id<=?`, ids[len(ids)-1])
+	return len(ids), err
 }
 
 // saveInOneStep is the save after genTries drops: the graph is loaded,

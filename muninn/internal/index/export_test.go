@@ -98,6 +98,10 @@ func StageBegins(f func(stage string)) { stageBegins = f }
 // staged concept graph save ("stage", "swap", "units"); nil clears it.
 func SaveStepDone(f func(kind string) error) { saveStepDone = f }
 
+// SaveWrite sets the hook around each write of a concept graph save
+// (nil clears it).
+func SaveWrite(f func() (end func())) { saveWrite = f }
+
 // StageLeft reports leftover shadow tables and unit refreshes of a staged save.
 func StageLeft(ix *Indexer) (shadows, units bool) { return ix.stageLeft() }
 

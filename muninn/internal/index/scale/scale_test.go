@@ -1,4 +1,8 @@
-package index_test
+// Package scale holds the index's 2,000-memory scale test, apart from the
+// index package's own tests (gwgncy): it is the slowest of them under
+// -race (70 s), and go test runs each package against its own 10 minutes,
+// in parallel with the others. It uses the index's public API only.
+package scale
 
 import (
 	"context"
@@ -14,19 +18,6 @@ import (
 	"github.com/veridit/hug/muninn/internal/store"
 	"github.com/veridit/hug/muninn/internal/testutil"
 )
-
-var vocab = []string{"deploy", "staging", "build", "cache", "index", "query", "banana", "kernel", "editor",
-	"review", "branch", "commit", "schema", "migration", "latency", "token", "budget", "browser", "socket",
-	"thread", "memory", "pointer", "release", "config", "secret", "network", "proxy", "docker", "postgres", "search"}
-
-func synthetic(r *rand.Rand, i int) string {
-	n := 8 + r.Intn(14)
-	s := fmt.Sprintf("Note %d:", i)
-	for j := 0; j < n; j++ {
-		s += " " + vocab[r.Intn(len(vocab))]
-	}
-	return s + "."
-}
 
 // TestScaleIncremental indexes N synthetic memories cold, then measures a
 // one-memory change. Run with -run Scale -v; skipped with -short.
@@ -46,7 +37,7 @@ func TestScaleIncremental(t *testing.T) {
 	mems := make([]ingest.NativeMemory, n)
 	now := time.Now().UTC()
 	for i := range mems {
-		mems[i] = ingest.NativeMemory{ID: fmt.Sprintf("mem_%06d", i), Content: synthetic(r, i), Active: true, Scope: "global", Created: now, Updated: now}
+		mems[i] = ingest.NativeMemory{ID: fmt.Sprintf("mem_%06d", i), Content: testutil.Synthetic(r, i), Active: true, Scope: "global", Created: now, Updated: now}
 	}
 	if err := ingest.SaveNative(native, mems); err != nil {
 		t.Fatal(err)
