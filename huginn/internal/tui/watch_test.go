@@ -387,9 +387,14 @@ func TestOneSignalPerWrite(t *testing.T) {
 
 // loopWatch runs the watch's loop on events a test sends, in the order it
 // sends them, with a board turn the test holds and lets go. seen gets a
-// value each time the loop finds the turn free.
+// value each time the loop finds the turn free. The loop's timings are a
+// quarter of the real ones: the order of events is what these tests judge,
+// and the tui package runs near go test's limit under -race.
 func loopWatch(t *testing.T) (w *watch, p watchPaths, events chan fsnotify.Event, held *atomic.Bool, seen chan struct{}) {
 	t.Helper()
+	oldDebounce, oldMax, oldWait := debounce, maxDelay, turnWait
+	debounce, maxDelay = 50*time.Millisecond, 250*time.Millisecond
+	t.Cleanup(func() { debounce, maxDelay, turnWait = oldDebounce, oldMax, oldWait })
 	root := t.TempDir()
 	common := filepath.Join(root, ".git")
 	held, seen = &atomic.Bool{}, make(chan struct{}, 1)
@@ -477,10 +482,8 @@ func TestLateRefEventsAfterTheTurnAreOneSignal(t *testing.T) {
 // A write stuck under the board turn still shows (46ek1f): after turnWait
 // the watch signals with the turn held.
 func TestStuckTurnStillSignals(t *testing.T) {
-	old := turnWait
-	turnWait = 3 * debounce
-	t.Cleanup(func() { turnWait = old })
 	w, p, events, held, _ := loopWatch(t)
+	turnWait = 3 * debounce // loopWatch puts it back
 	held.Store(true)
 	events <- fsnotify.Event{Name: filepath.Join(p.root, "a", "a1b2c3.md"), Op: fsnotify.Write}
 	select {
