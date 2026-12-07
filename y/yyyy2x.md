@@ -9,6 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-07
 updated: 2026-12-07
+design_since: "2026-12-07T04:28"
+design_asked_by: "crab"
+design_question: "Shall I run hug upgrade on your real hug and seid-lang boards now (groups become tags, one revertible commit each, as tested on copies)?"
+design_for: "jhf"
+stage: "design"
 ---
 
 ## Goal
@@ -28,4 +33,12 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
 ## Acceptance
 - [ ] Jørgen answers yes (crab runs hug upgrade on both boards and notes the commits) or no
 
+## Questions
+- 2026-12-07T04:28 question 1 by crab to jhf (check 1):
+  Shall I run hug upgrade on your real hug and seid-lang boards now (groups become tags, one revertible commit each, as tested on copies)?
+
 ## Notes
+
+
+## History
+- 2026-12-07T04:28 todo -> todo/design (ask)
