@@ -13,6 +13,7 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/veridit/hug/huginn/internal/id"
 	"github.com/veridit/hug/internal/callerdir"
 )
 
@@ -120,6 +121,14 @@ func mcpFix(fix string) string {
 		if strings.HasPrefix(fix, r.cli) {
 			return r.mcp + fix[len(r.cli):]
 		}
+	}
+	if rest, ok := strings.CutPrefix(fix, "hug msg reply "); ok {
+		if ident, tail, ok := strings.Cut(rest, " "); ok && id.Valid(ident) {
+			return "msg_reply with id " + ident + " and text" + strings.TrimPrefix(tail, `"text"`)
+		}
+	}
+	if rest, ok := strings.CutPrefix(fix, "hug msg read "); ok && id.Valid(strings.TrimSpace(rest)) {
+		return "msg_read with id " + strings.TrimSpace(rest)
 	}
 	if rest, ok := strings.CutPrefix(fix, "hug msg "); ok {
 		w, tail, _ := strings.Cut(rest, " ")
