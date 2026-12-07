@@ -11,15 +11,10 @@ created: 2026-12-06
 updated: 2026-12-06
 doing_since: "2026-12-07T15:43"
 doing_with: "n7jbmx"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_since: "2026-12-07T15:43"
-asked_by: "crab"
-asked_check: "1"
-asked_what: "When hug task import files moves Backlog evidence into the task, should it also rewrite old .backlog/evidence/ paths written inside those evidence files, or leave the files exactly as written (only the task's own links change)?"
-asked_for: "jhf"
 ---
 
 ## Goal
@@ -42,6 +37,8 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 ## Questions
 - 2026-12-07T15:43 question 1 by crab to jhf (check 1):
   When hug task import files moves Backlog evidence into the task, should it also rewrite old .backlog/evidence/ paths written inside those evidence files, or leave the files exactly as written (only the task's own links change)?
+  answered 2026-12-07T15:59 by jhf:
+    I don't understand this question. If we're importing something and the path evidence is just an arbitrary path inside the backlog, but when we're importing something from backlog, then of course we have to copy the thing and modify the path to it. And I don't understand the question what else is there to do? And it shouldn't be only evidence files. Because evidence is just one way of using backlog assets.
 
 ## Notes
 
@@ -49,3 +46,6 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 ## History
 - 2026-12-07T15:43 todo -> doing/active (take with n7jbmx)
 - 2026-12-07T15:43 doing/active -> doing/asked (ask)
+- 2026-12-07T15:59 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
+  > When hug task import files moves Backlog evidence into the task, should it also rewrite old .backlog/evidence/ paths written inside those evidence files, or leave the files exactly as written (only the task's own links change)?
+  I don't understand this question. If we're importing something and the path evidence is just an arbitrary path inside the backlog, but when we're importing something from backlog, then of course we have to copy the thing and modify the path to it. And I don't understand the question what else is there to do? And it shouldn't be only evidence files. Because evidence is just one way of using backlog assets.
