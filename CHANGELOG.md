@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.126 - 2026-12-07
 
 - Memory writes no longer wait seconds for SQLite to flush the database inside another hug's write turn (rsb08b). The WAL checkpoint used to run inside a COMMIT while that hug held the turn, and a remember or forget queued behind it: 2-8.5 s on a loaded Windows machine during `hug mem index`. Each hug now checkpoints after it lets the turn go, once the WAL passes 4 MiB (SQLite itself only past 64 MiB), and the WAL file is cut back afterwards.
 
