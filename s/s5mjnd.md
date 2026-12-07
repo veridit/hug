@@ -32,11 +32,12 @@ Shipped: t0qap9 (dolphin, ea3ba3d9, CI 46211198250 8/8; main 574d81cb; release.y
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen sees no hug memory call hang or time out during a reindex for a week on v0.7.119
+- [x] Jørgen sees no hug memory call hang or time out during a reindex for a week on v0.7.119
 
 ## Notes
 
 
+check 1: Jørgen 2026-12-07 14:59Z: none (no hug memory call hung or timed out in the week on v0.7.119).
 ## History
 - 2026-11-29T04:16 todo -> doing/active (take with rvb3j5)
 - 2026-11-29T04:16 doing/active -> doing/waiting (ask jhf after 2026-12-06)
@@ -46,3 +47,4 @@ Shipped: t0qap9 (dolphin, ea3ba3d9, CI 46211198250 8/8; main 574d81cb; release.y
   none
 - 2026-12-07T15:59 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:59 answer 1 acknowledged by crab
+- 2026-12-07T15:59 crab read the answer: hug task check s5mjnd 1 "Jørgen 2026-12-07 14:59Z: none (no hug memory call hung or timed out in the week on v0.7.119)."
