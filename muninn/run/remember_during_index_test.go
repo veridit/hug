@@ -30,7 +30,7 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	if os.Getenv("HUG_CHILD_ARGS") != "" {
 		var args []string
 		json.Unmarshal([]byte(os.Getenv("HUG_CHILD_ARGS")), &args)
-		os.Exit(Main(args))
+		os.Exit(childMain(args))
 	}
 	if testing.Short() {
 		t.Skip("spawns 2 processes and a multi-second index pass")
@@ -94,12 +94,17 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	if err := ingest.SaveNative(app.NativePath(), mems); err != nil {
 		t.Fatal(err)
 	}
+	// Each child samples its stacks (rsb08b): a slow remember shows what
+	// it and the pass waited on at the same moments.
+	stacks := t.TempDir()
 	child := func(args ...string) *exec.Cmd {
 		b, _ := json.Marshal(args)
 		c := exec.Command(os.Args[0], "-test.run=^TestRememberDuringFullReindexSucceedsWithin5s$")
-		c.Env = append(os.Environ(), "HUG_CHILD_ARGS="+string(b), "GOMAXPROCS=1")
+		c.Env = append(os.Environ(), "HUG_CHILD_ARGS="+string(b), "GOMAXPROCS=1", stacksEnv+"="+stacks)
 		return c
 	}
+	type span struct{ a, b int64 }
+	var slow []span
 	idx := child("index")
 	var idxOut strings.Builder
 	idx.Stdout, idx.Stderr = &idxOut, &idxOut
@@ -128,6 +133,7 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 			// After 2 s hug prints who holds the write turn (TurnNotice):
 			// a slow remember says whether it waited on the turn or not.
 			t.Logf("CHECK4 remember %d took %s (batches %d..%d); its output:\n%s", i, d.Round(time.Millisecond), seen, batches.Load(), out)
+			slow = append(slow, span{r0.UnixNano(), r0.Add(d).UnixNano()})
 		}
 		select {
 		case err := <-indexDone:
@@ -154,6 +160,13 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	}
 	t.Logf("CHECK4 %d remembers finished during a %s full reindex; slowest %s; batches seen at their starts %v; times %v",
 		len(took), pass.Round(time.Millisecond), worst.Round(time.Millisecond), during, took)
+	if len(slow) > 0 {
+		files := readStacks(stacks)
+		for _, s := range slow {
+			t.Logf("CHECK4 stacks from %.3fs to %.3fs after the pass began (each child's Main span, then each change of its hug goroutines):\n%s",
+				float64(s.a-t0.UnixNano())/1e9, float64(s.b-t0.UnixNano())/1e9, stacksBetween(files, s.a, s.b, t0))
+		}
+	}
 	if worst > 5*time.Second {
 		t.Fatalf("a remember took %s during a full reindex, want at most 5 s", worst)
 	}
