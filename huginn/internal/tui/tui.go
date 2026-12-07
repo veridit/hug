@@ -2171,8 +2171,11 @@ func searchMatches(t task.Task, query string) bool {
 	return textMatches(t, q) || matchedAlias(t, q) != ""
 }
 
+// Fields are joined by a newline, which a query never holds: "Launch m"
+// is no match for the title Launch followed by an id starting with m
+// (TestEpicViewsGolden on CI run 47737142462: 2 matches, want 1).
 func textMatches(t task.Task, q string) bool {
-	return strings.Contains(strings.ToLower(t.Slug+" "+t.Title+" "+t.ID+" "+strings.Join(t.Assignee, " ")), q)
+	return strings.Contains(strings.ToLower(t.Slug+"\n"+t.Title+"\n"+t.ID+"\n"+strings.Join(t.Assignee, "\n")), q)
 }
 
 // matchedAlias is the first alias that contains query (lowercase), or "".
