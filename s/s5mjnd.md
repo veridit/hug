@@ -1,7 +1,7 @@
 ---
 id: s5mjnd
 title: "Release v0.7.119: memory saves no longer wait on a reindex"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,10 @@ labels: []
 rank: "zzzzzzzzzzyx"
 created: 2026-11-29
 updated: 2026-11-29
-doing_since: "2026-11-29T04:16"
-doing_with: "rvb3j5"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T15:59"
 ---
 
 ## Goal
@@ -38,6 +36,7 @@ Shipped: t0qap9 (dolphin, ea3ba3d9, CI 46211198250 8/8; main 574d81cb; release.y
 
 
 check 1: Jørgen 2026-12-07 14:59Z: none (no hug memory call hung or timed out in the week on v0.7.119).
+Reflection (open, 2026-12-07, crab): nothing: a dated one-week question with a one-word answer form got 'none' back.
 ## History
 - 2026-11-29T04:16 todo -> doing/active (take with rvb3j5)
 - 2026-11-29T04:16 doing/active -> doing/waiting (ask jhf after 2026-12-06)
@@ -48,3 +47,4 @@ check 1: Jørgen 2026-12-07 14:59Z: none (no hug memory call hung or timed out i
 - 2026-12-07T15:59 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:59 answer 1 acknowledged by crab
 - 2026-12-07T15:59 crab read the answer: hug task check s5mjnd 1 "Jørgen 2026-12-07 14:59Z: none (no hug memory call hung or timed out in the week on v0.7.119)."
+- 2026-12-07T15:59 doing/active -> done (done); was doing_since: 2026-11-29T04:16; doing_with: rvb3j5
