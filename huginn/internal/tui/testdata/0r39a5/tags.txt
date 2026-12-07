@@ -1,0 +1,124 @@
+== overview · 80x30
+HUG · overview   10/10 tasks · ! 0 broken · 20 advice                           
+view: overview  list  board  !lint      │ todo 10 · doing 0 · depends 0 · done 0
+filter: none · sort: rank                                                       
+─── ASKED · for you  [0] · None ────────────────────────────────────────────────
+─── IN PROGRESS · assigned to  [0] · None ──────────────────────────────────────
+─── WAITING  [0] · None ────────────────────────────────────────────────────────
+─── NEXT UP · rank order  [10] · all ready · all feature ───────────────────────
+   #docs  [2]                                                                   
+> ·DOCS01   ├ ui · Docs one                                      ○ 1            
+  ·DOCS02   └ Docs two                                           ○ 1            
+  ·PLAIN0   Plain                                                ○ 1            
+  ·EPICE0   Epic E                                               ○ 1            
+  ·KIDA00   ├ api · Kid a                                        ○ 1            
+            └ #ui  [3]                                                          
+  ·KIDB00     ├ api · Kid b                                      ○ 1            
+  ·KIDC00     ├ Kid c                                            ○ 1            
+  ·KIDD00     └ Kid d                                            ○ 1            
+  ·SOLO00   zeta · Solo                                          ○ 1            
+  ·UI0003   ui · UI three                                        ○ 1            
+────────────────────────────────────────────────────────────────────────────────
+─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────
+─── LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–3 shown · a…
+   #docs  [2]                                                                   
+  ·DOCS01   ├ ui · Docs one                                      ○ 1            
+  ·DOCS02   └ Docs two                                           ○ 1            
+  ·PLAIN0   Plain                                                ○ 1            
+↓───────────────────────────────────────────────────────────────────────────────
+All tasks · : filters and commands · ! lint finding · ↳ epic                    
+                                                                                
+j/k move · Space mark · Enter open · find · # id · / search · : cmd · ? help …  
+== list · 80x30
+HUG · list   10/10 tasks · ! 0 broken · 20 advice                               
+view: overview  list  board  !lint      │ todo 10 · doing 0 · depends 0 · done 0
+filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
+─── TASKS  [10] · all ready · all feature ──────────────────────────────────────
+   ID       TITLE                                                ✓     PRIORITY 
+   #docs  [2]                                                                   
+> ·DOCS01   ├ ui · Docs one                                      ○ 1            
+  ·DOCS02   └ Docs two                                           ○ 1            
+  ·PLAIN0   Plain                                                ○ 1            
+  ·EPICE0   Epic E                                               ○ 1            
+  ·KIDA00   ├ api · Kid a                                        ○ 1            
+            └ #ui  [3]                                                          
+  ·KIDB00     ├ api · Kid b                                      ○ 1            
+  ·KIDC00     ├ Kid c                                            ○ 1            
+  ·KIDD00     └ Kid d                                            ○ 1            
+  ·SOLO00   zeta · Solo                                          ○ 1            
+  ·UI0003   ui · UI three                                        ○ 1            
+────────────────────────────────────────────────────────────────────────────────
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+state=!done · F clears · ! lint finding · ↳ epic                                
+                                                                                
+j/k move · Space mark · Enter open · find · # id · / search · : cmd · ? help …  
+== overview · 140x30
+HUG · overview   10/10 tasks · ! 0 broken · 20 advice                                                                                       
+view: overview  list  board  !lint                                                      │ todo 10 · doing 0 · depends 0 · done 0 · dropped 0
+filter: none · sort: rank                                                                                                                   
+─── ASKED · for you  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── IN PROGRESS · assigned to  [0] · None ──────────────────────────────────────────────────────────────────────────────────────────────────
+─── WAITING  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── NEXT UP · rank order  [10] · all ready · all feature ───────────────────────────────────────────────────────────────────────────────────
+   #docs  [2]                                                                                                                               
+> ·DOCS01   ├ ui · Docs one                                                                                                  ○ 1            
+  ·DOCS02   └ Docs two                                                                                                       ○ 1            
+  ·PLAIN0   Plain                                                                                                            ○ 1            
+  ·EPICE0   Epic E                                                                                                           ○ 1            
+  ·KIDA00   ├ api · Kid a                                                                                                    ○ 1            
+            └ #ui  [3]                                                                                                                      
+  ·KIDB00     ├ api · Kid b                                                                                                  ○ 1            
+  ·KIDC00     ├ Kid c                                                                                                        ○ 1            
+  ·KIDD00     └ Kid d                                                                                                        ○ 1            
+  ·SOLO00   zeta · Solo                                                                                                      ○ 1            
+  ·UI0003   ui · UI three                                                                                                    ○ 1            
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────
+─── LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–3 shown · all ready · all feature ──────────────────────────────────────
+   #docs  [2]                                                                                                                               
+  ·DOCS01   ├ ui · Docs one                                                                                                  ○ 1            
+  ·DOCS02   └ Docs two                                                                                                       ○ 1            
+  ·PLAIN0   Plain                                                                                                            ○ 1            
+↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+All tasks · : filters and commands · ! lint finding · ↳ epic                                                                                
+                                                                                                                                            
+j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · : cmd · ? help · quit · H/L column · order · request               
+== list · 140x30
+HUG · list   10/10 tasks · ! 0 broken · 20 advice                                                                                           
+view: overview  list  board  !lint                                                      │ todo 10 · doing 0 · depends 0 · done 0 · dropped 0
+filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
+─── TASKS  [10] · all ready · all feature ──────────────────────────────────────────────────────────────────────────────────────────────────
+   ID       TITLE                                                                                                            ✓     PRIORITY 
+   #docs  [2]                                                                                                                               
+> ·DOCS01   ├ ui · Docs one                                                                                                  ○ 1            
+  ·DOCS02   └ Docs two                                                                                                       ○ 1            
+  ·PLAIN0   Plain                                                                                                            ○ 1            
+  ·EPICE0   Epic E                                                                                                           ○ 1            
+  ·KIDA00   ├ api · Kid a                                                                                                    ○ 1            
+            └ #ui  [3]                                                                                                                      
+  ·KIDB00     ├ api · Kid b                                                                                                  ○ 1            
+  ·KIDC00     ├ Kid c                                                                                                        ○ 1            
+  ·KIDD00     └ Kid d                                                                                                        ○ 1            
+  ·SOLO00   zeta · Solo                                                                                                      ○ 1            
+  ·UI0003   ui · UI three                                                                                                    ○ 1            
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done                                                       
+                                                                                                                                            
+j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · : cmd · ? help · quit · H/L column · order · request               

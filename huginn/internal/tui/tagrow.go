@@ -12,16 +12,18 @@ import (
 // so they say at a glance what a task is about and take no column width
 // of their own. At most tagMax columns (titleCell).
 
-// tagText is t's tags as its row shows them: the ones hug.toml lists, in
-// the list's order (the board's order of areas, as g groups them), then
-// the others in the task's own order; "" with none.
-func (m model) tagText(t task.Task) string {
+// tagText is t's tags as its row shows them, but under, the tag heading
+// the row is drawn under (0r39a5): the ones hug.toml lists, in the list's
+// order (the board's order of areas), then the others in the task's own
+// order; "" with none.
+func (m model) tagText(t task.Task, under string) string {
 	if len(t.Labels) == 0 {
 		return ""
 	}
 	tags := make([]string, 0, len(t.Labels))
 	for _, tg := range t.Labels {
-		if tg = oneLine(tg); tg != "" {
+		// The heading the row is under names its tag (0r39a5).
+		if tg = oneLine(tg); tg != "" && tg != under {
 			tags = append(tags, tg)
 		}
 	}

@@ -53,7 +53,6 @@ func (s *Store) Promote(ref string, n int) (Result, error) {
 		Title:      title,
 		Goal:       text,
 		Acceptance: []string{text},
-		Group:      src.Group,
 		Type:       src.Type,
 		Priority:   src.Priority,
 		After:      src.ID,

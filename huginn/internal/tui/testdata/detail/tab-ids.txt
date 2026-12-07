@@ -1,6 +1,6 @@
 == waiting-on id marked at 80
 HUG · list › state:!done › MAIN__                                               
-[doing]  [feature]  group:root  assigned:wyvern · m  epic:EPIC__                
+[doing]  [feature]  assigned:wyvern · m  epic:EPIC__                            
 created ########## · updated ########## · main                                  
 └─ waiting on after ▸BLOCKE (crab 17:52) · since ##:##                          
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
@@ -41,7 +41,7 @@ LINKS
 j/k scroll · Enter open · h/l Tab next · take · done · x drop · edit · up …     
 == waiting-on id marked at 140
 HUG · list › state:!done › MAIN__                                                                                                           
-[doing]  [feature]  group:root  assigned:wyvern · m  epic:EPIC__                                                                            
+[doing]  [feature]  assigned:wyvern · m  epic:EPIC__                                                                                        
 created ########## · updated ########## · main                                                                                              
 └─ waiting on after ▸BLOCKE (crab 17:52) · since ##:##                                                                                      
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)                                                      

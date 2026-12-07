@@ -286,7 +286,7 @@ func (m *model) pickKey(k string) bool {
 	switch {
 	case k == "enter":
 		t, ok := m.selected()
-		if !ok || m.head != "" {
+		if !ok {
 			m.message = "a heading is not a task: j/k select a task, Enter attaches " + m.captureNoun() + " to it"
 			return true
 		}

@@ -106,14 +106,13 @@ func TestToolsSchemasAndRoundTrip(t *testing.T) {
 	if !reflect.DeepEqual(r.args, []string{"next", "--type", "bug", "--mine"}) {
 		t.Fatal(r.args)
 	}
-	call("update", map[string]any{"id": "abc123", "action": "move_group", "group": "auth"})
-	if !reflect.DeepEqual(r.args, []string{"mv", "abc123", "auth"}) {
-		t.Fatal(r.args)
-	}
+	// 0r39a5: move_group is refused, and a group on move never reranks.
 	previous := append([]string(nil), r.args...)
-	out = call("update", map[string]any{"id": "abc123", "action": "move", "group": "auth"})
-	if !out.IsError || !reflect.DeepEqual(r.args, previous) {
-		t.Fatal("folder movement must never accidentally rerank", r.args)
+	for _, action := range []string{"move_group", "move"} {
+		out = call("update", map[string]any{"id": "abc123", "action": action, "group": "auth"})
+		if !out.IsError || !reflect.DeepEqual(r.args, previous) {
+			t.Fatal(action+" with a group ran", r.args)
+		}
 	}
 	for _, tc := range []struct {
 		action string
@@ -123,7 +122,6 @@ func TestToolsSchemasAndRoundTrip(t *testing.T) {
 		{"check", map[string]any{"item": 1}, []string{"check", "abc123", "1"}},
 		{"note", map[string]any{"text": "Blocked by API"}, []string{"note", "abc123", "Blocked by API"}},
 		{"move", map[string]any{"top": true}, []string{"move", "abc123", "--top"}},
-		{"move_group", map[string]any{"group": "auth"}, []string{"mv", "abc123", "auth"}},
 		{"drop", map[string]any{"text": "duplicate"}, []string{"drop", "abc123", "duplicate"}},
 		{"wait", map[string]any{"text": "CI run 1"}, []string{"wait", "abc123", "CI run 1"}},
 		{"resume", nil, []string{"resume", "abc123"}},

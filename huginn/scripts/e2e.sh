@@ -43,10 +43,10 @@ run('take',a);run('take',a);assert run('next','--mine')['task']['id']==a
 run('check',a,'1');run('check',a,'1');run('check',a,'2');run('note',a,'Evidence retained');run('done',a);run('done',a)
 assert run('show','api')['task']['notes']=='Evidence retained'
 run('set',b,'--title','Better form','--priority','high','--type','docs','--label','web');run('set',b,'--state','todo')
-run('move',b,'--before',a);run('move',b,'--after',a);run('move',b,'--top');run('mv',b,'auth');run('rebalance');run('drop',b);run('drop',b)
+run('move',b,'--before',a);run('move',b,'--after',a);run('move',b,'--top');run('set',b,'--tag','auth');run('rebalance');run('drop',b);run('drop',b)
 run('edit',a,extra={'EDITOR':'true'})
 assert len(run('ls')['tasks'])==2
-assert run('ls','--group','auth')['tasks'][0]['id']==b
+assert run('ls','--label','auth')['tasks'][0]['id']==b
 cache=repo/'.git/huginn/cache.db';cache.unlink();assert len(run('ls')['tasks'])==2
 backlog=base/'backlog';backlog.mkdir();(backlog/'task-1.md').write_text('---\nid: TASK-1\ntitle: Imported task\nstatus: To Do\n---\n\n## Description\nImport goal\n\n## Acceptance Criteria\n- [ ] Import check\n')
 run('import','backlog',str(backlog));run('import','backlog',str(backlog));assert len(run('ls')['tasks'])==3
@@ -88,9 +88,7 @@ try:
     rpc('notifications/initialized',{})
     tools=rpc('tools/list',{},2)['result']['tools'];assert len(tools)==10
     result=rpc('tools/call',{'name':'list','arguments':{}},3)['result'];assert not result.get('isError');assert 'next' in json.loads(result['content'][0]['text'])
-    before_group=run('show',b)['task']
-    result=rpc('tools/call',{'name':'update','arguments':{'id':b,'action':'move_group','group':'board'}},4)['result'];assert not result.get('isError'),result
-    after_group=run('show',b)['task'];assert after_group['group']=='board' and after_group['rank']==before_group['rank']
+    result=rpc('tools/call',{'name':'update','arguments':{'id':b,'action':'move_group','group':'board'}},4)['result'];assert result.get('isError') and 'groups are tags now' in json.dumps(result),result
     result=rpc('tools/call',{'name':'update','arguments':{'id':b,'remove_deps':[a]}},5)['result'];assert not result.get('isError'),result
     assert run('show',b)['task']['dependencies']==[]
     result=rpc('tools/call',{'name':'update','arguments':{'id':b,'add_deps':[a]}},6)['result'];assert not result.get('isError'),result

@@ -437,21 +437,6 @@ func TestNarrowMarkedFooter(t *testing.T) {
 	}
 }
 
-// Check 5 and the heading rule: Space on a heading still folds; inside a
-// task Space still ticks (detail tests keep that).
-func TestSpaceOnHeadingStillFolds(t *testing.T) {
-	m, _, _ := markBoard(t)
-	m.setGrouping("next")
-	m.move(0, true)
-	if m.head == "" {
-		t.Skip("no heading at the top")
-	}
-	m = press(m, " ")
-	if len(m.marks) != 0 || !m.folded[m.head] && len(m.folded) == 0 {
-		t.Fatalf("Space on a heading: marks %v folded %v", m.marks, m.folded)
-	}
-}
-
 // Golden: the list at 80 and 140 and narrow at 60, three marked, the
 // cursor on one of them, plain.
 func TestMarkedGolden(t *testing.T) {

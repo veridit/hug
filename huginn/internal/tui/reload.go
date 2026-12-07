@@ -8,8 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -293,9 +291,12 @@ type handoff struct {
 	Query      string      `json:"query,omitempty"`
 	Results    bool        `json:"results,omitempty"` // Query is Enter's results, not a chip (5cjy88)
 	Sort       []sortSpec  `json:"sort,omitempty"`
-	Column     string      `json:"column,omitempty"`   // the column the cursor marks (bejd89)
-	Grouping   string      `json:"grouping,omitempty"` // "group" or "tag" (kx2ndm); a saved "epic" loads flat (s7yrr1)
-	Folded     []string    `json:"folded,omitempty"`   // the folded headings, by foldKey
+	Column     string      `json:"column,omitempty"` // the column the cursor marks (bejd89)
+	// Grouping and Folded were the chosen grouping and its folded
+	// headings (kx2ndm). Grouping is automatic now (0r39a5): a saved one
+	// is read and ignored, and the automatic view loads.
+	Grouping string   `json:"grouping,omitempty"`
+	Folded   []string `json:"folded,omitempty"`
 	// NoDefault: the list's default chip was cleared (7zg9mf); the chip
 	// itself is not in Chips, the list puts it up again.
 	NoDefault bool `json:"no_default,omitempty"`
@@ -320,8 +321,15 @@ func (m model) handoff() handoff {
 	h := handoff{From: m.opts.Version, View: m.view, Pane: m.pane, Row: m.rowID(), Offset: m.offset, Query: m.query, Results: m.results}
 	if v := memoView(m.view); v >= 0 {
 		m.remember()
+		// The start drawn, not the one remembered: an unfocused section
+		// scrolls to its remembered row when drawn, and that row may sit
+		// under a tag heading (0r39a5).
 		for p := range maxSections {
-			h.Starts = append(h.Starts, m.memo[v][p].start)
+			start := m.memo[v][p].start
+			if m.view == "overview" || p < len(boardStates) {
+				start, _ = m.window(m.paneRows(p), m.rowCursor(p), start, m.sectionRows(p), m.selIn(p))
+			}
+			h.Starts = append(h.Starts, start)
 		}
 	}
 	if m.detail {
@@ -338,11 +346,6 @@ func (m model) handoff() handoff {
 		h.Chips = append(h.Chips, [2]string{c.field, c.value})
 	}
 	h.NoDefault = !m.defaultOn
-	h.Grouping = m.grouping
-	for k := range m.folded {
-		h.Folded = append(h.Folded, k)
-	}
-	sort.Strings(h.Folded)
 	for _, k := range m.sort {
 		h.Sort = append(h.Sort, sortSpec{k.field, k.desc})
 	}
@@ -367,13 +370,6 @@ func (m *model) resume(h handoff) {
 		m.setView(h.View)
 	}
 	m.query, m.results = h.Query, h.Results && h.Query != ""
-	if slices.Contains(groupings, h.Grouping) {
-		m.grouping = h.Grouping
-	}
-	m.folded = map[string]bool{}
-	for _, k := range h.Folded {
-		m.folded[k] = true
-	}
 	m.column = -1
 	for i, c := range gridColumns {
 		if h.Column != "" && c.field == h.Column {

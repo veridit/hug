@@ -18,7 +18,7 @@ import (
 // both find a task's labels until the CLI field is renamed too.
 var searchFields = map[string]string{
 	"state": "state", "status": "state",
-	"type": "type", "priority": "priority", "group": "group",
+	"type": "type", "priority": "priority",
 	"label": "label", "tag": "label", "assignee": "assignee", "epic": "epic",
 }
 
@@ -58,8 +58,6 @@ func (m model) fieldsMatch(t task.Task, terms []fieldTerm) bool {
 			ok = strings.EqualFold(t.Type, f.value) || t.Type == "" && f.value == "(none)"
 		case "priority":
 			ok = strings.EqualFold(t.Priority, f.value) || t.Priority == "" && f.value == "(none)"
-		case "group":
-			ok = strings.EqualFold(t.Group, f.value) || t.Group == "" && f.value == "(root)"
 		case "label":
 			ok = containsFold(t.Labels, f.value)
 		case "assignee":

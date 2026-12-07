@@ -135,7 +135,7 @@ func TestHelpListsFilterAndSortPickers(t *testing.T) {
 	m.width, m.height = 140, 60
 	m.resize()
 	help := strings.Join(strings.Fields(ansi.Strip(press(m, "?").helpText())), " ")
-	for _, want := range []string{"f filter picker: s t p g l a e", "s sort picker: c column, p t s u d g a n; again flips", "s r or : sort rank goes back"} {
+	for _, want := range []string{"f filter picker: s t p l a e", "s sort picker: c column, p t s u d a n; again flips", "s r or : sort rank goes back"} {
 		if !strings.Contains(help, want) {
 			t.Fatalf("help lacks %q:\n%s", want, help)
 		}

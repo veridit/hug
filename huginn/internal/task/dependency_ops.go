@@ -229,7 +229,7 @@ func (s *Store) waitLine(id string, have []Wait, tasks []Task, ref string) (line
 	switch c.Kind {
 	case cond.Group:
 		if _, known := boardState(cond.State{}, tasks).GroupOpen(c.Ref); !known {
-			return "", true, &Error{Kind: "invalid-condition", ID: id, Value: "no task is in group " + c.Ref, Fix: "hug task ls --group " + c.Ref}
+			return "", true, &Error{Kind: "invalid-condition", ID: id, Value: "no task is in group " + c.Ref + " (a group is a tag)", Fix: "hug task ls --label " + c.Ref}
 		}
 	case cond.Task:
 		target, e := Resolve(tasks, c.Ref)

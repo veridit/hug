@@ -302,7 +302,7 @@ func TestCatchUpWhenBothClonesMoved(t *testing.T) {
 			}
 			code, out := runText(b, "upgrade", "--apply")
 			t.Logf("B's upgrade --apply: exit %d\n%s", code, out)
-			if code != 0 || !strings.Contains(out, "hug upgrade: 4 tasks to C/ID.md, rank: and group: in the file (layout 3): not replayed (this clone's own layout move; the remote's stands)") {
+			if code != 0 || !strings.Contains(out, "hug upgrade: 4 tasks to C/ID.md, rank: in the file, groups tags (layout 3): not replayed (this clone's own layout move; the remote's stands)") {
 				t.Fatalf("exit %d\n%s", code, out)
 			}
 			if f := taskFile(t, b, ids[0]); !strings.Contains(f, "B before its move") {
@@ -349,7 +349,7 @@ func TestCatchUpLayoutCommitAlsoKeepsItsNote(t *testing.T) {
 			if f := taskFile(t, b, ids[0]); strings.Count(f, "B's note in its layout-changing commit") != 1 {
 				t.Fatalf("mixed layout commit lost or repeated its note:\n%s", f)
 			}
-			if got := git(t, boardB, "log", "--format=%s", "origin/"+TaskBranch+"..HEAD"); got != "hug upgrade: 4 tasks to C/ID.md, rank: and group: in the file (layout 3)" {
+			if got := git(t, boardB, "log", "--format=%s", "origin/"+TaskBranch+"..HEAD"); got != "hug upgrade: 4 tasks to C/ID.md, rank: in the file, groups tags (layout 3)" {
 				t.Fatalf("mixed layout commit message lost: %s", got)
 			}
 		})
@@ -394,7 +394,7 @@ func TestReadOnlyCloneFastForwardsAcrossLayoutMove(t *testing.T) {
 			if git(t, boardA, "rev-parse", "HEAD") != git(t, boardB, "rev-parse", "HEAD") {
 				t.Fatalf("clones differ after sync")
 			}
-			if n := git(t, boardB, "log", "--diff-filter=R", "--format=%h", "-1", "--", "."); n != "" && git(t, boardB, "log", "-1", "--format=%s", n) != "hug upgrade: 4 tasks to C/ID.md, rank: and group: in the file (layout 3)" {
+			if n := git(t, boardB, "log", "--diff-filter=R", "--format=%h", "-1", "--", "."); n != "" && git(t, boardB, "log", "-1", "--format=%s", n) != "hug upgrade: 4 tasks to C/ID.md, rank: in the file, groups tags (layout 3)" {
 				t.Fatalf("a rename after the move: %s", git(t, boardB, "log", "-1", "--format=%s", n))
 			}
 		})

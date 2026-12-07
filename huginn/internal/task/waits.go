@@ -98,6 +98,25 @@ func worldState() cond.State {
 	return f()
 }
 
+// groupNames are the groups t counts in for "when group NAME closed",
+// lower case: since 0r39a5 a group is a tag, so each tag, and an old
+// board's group until hug upgrade makes it one; "auth/deep" counts in
+// auth too.
+func groupNames(t Task) map[string]bool {
+	out := map[string]bool{}
+	for _, g := range append(append([]string{}, t.Labels...), t.Group) {
+		for g = strings.ToLower(strings.Trim(g, "/")); g != ""; {
+			out[g] = true
+			i := strings.LastIndex(g, "/")
+			if i < 0 {
+				break
+			}
+			g = g[:i]
+		}
+	}
+	return out
+}
+
 // boardState answers task and group conditions from the board itself.
 func boardState(st cond.State, tasks []Task) cond.State {
 	var once sync.Once
@@ -113,18 +132,13 @@ func boardState(st cond.State, tasks []Task) cond.State {
 		once.Do(func() {
 			groups = map[string][2]int{}
 			for _, t := range tasks {
-				for g := t.Group; g != ""; {
-					c := groups[strings.ToLower(g)]
+				for g := range groupNames(t) {
+					c := groups[g]
 					c[0]++
 					if t.State != "done" && t.State != "dropped" {
 						c[1]++
 					}
-					groups[strings.ToLower(g)] = c
-					i := strings.LastIndex(g, "/")
-					if i < 0 {
-						break
-					}
-					g = g[:i]
+					groups[g] = c
 				}
 			}
 		})
@@ -227,8 +241,7 @@ func Waits(t Task, tasks []Task) []WaitDetail {
 		st.GroupOpen = func(name string) (int, bool) {
 			n, known := inner(name)
 			g := strings.ToLower(strings.Trim(name, "/"))
-			mine := strings.ToLower(t.Group)
-			if known && n > 0 && t.State != "done" && t.State != "dropped" && (mine == g || strings.HasPrefix(mine, g+"/")) {
+			if known && n > 0 && t.State != "done" && t.State != "dropped" && groupNames(t)[g] {
 				n--
 			}
 			return n, known

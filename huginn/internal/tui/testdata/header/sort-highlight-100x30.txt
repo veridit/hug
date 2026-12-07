@@ -12,9 +12,9 @@ now: rank (board order)
 \e[1;48;2;22;54;73m> s  state     todo, doing, depends, done, dropped\e[0m                                                  
   u  updated   \e[38;2;135;149;168mnewest first\e[0m                                                                         
   d  created   \e[38;2;135;149;168mdate created, newest first\e[0m                                                           
-  g  group     \e[38;2;135;149;168ma to z\e[0m                                                                               
   a  assignee  \e[38;2;135;149;168ma to z, unassigned last\e[0m                                                              
   n  title     \e[38;2;135;149;168ma to z\e[0m                                                                               
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     

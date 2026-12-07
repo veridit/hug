@@ -497,8 +497,9 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 			}
 			tasks = append(tasks, would(strings.TrimSuffix(line, ";")))
 		}
-		// Layout 3 (w40cmk): every task to C/ID.md, its rank and group in
-		// its front matter, its files folder to C/ID/, in one commit.
+		// Layout 3 (w40cmk): every task to C/ID.md, its rank in its front
+		// matter and its group folder a tag (0r39a5), its files folder to
+		// C/ID/, in one commit.
 		from, _, _ := a.newerBoard(s.r.Dir)
 		plan, e := s.s.PlanLayout3()
 		if e != nil {
@@ -514,25 +515,43 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 					paths = append(paths, task.ConfigName)
 				}
 				if e == nil {
-					e = s.r.Commit(paths, fmt.Sprintf("hug upgrade: %d tasks to C/ID.md, rank: and group: in the file (layout %d)", len(plan.Moves), task.Layout))
+					e = s.r.Commit(paths, fmt.Sprintf("hug upgrade: %d tasks to C/ID.md, rank: in the file, groups tags (layout %d)", len(plan.Moves), task.Layout))
 				}
 				if e != nil {
 					return nil, e
 				}
 			}
-			line := fmt.Sprintf("%d tasks move to C/ID.md (the path never changes again), rank: and group: set in each file", len(plan.Moves))
+			line := fmt.Sprintf("%d tasks move to C/ID.md (the path never changes again), rank: set in each file", len(plan.Moves))
 			if plan.Files > 0 {
 				line += fmt.Sprintf(", %d files folders to C/ID/", plan.Files)
 			}
 			if len(plan.Groups) > 0 {
-				line += fmt.Sprintf(", group folders %s become group: values", strings.Join(plan.Groups, ", "))
+				// Groups are tags now (0r39a5).
+				line += fmt.Sprintf(", group folders %s become tags", strings.Join(plan.Groups, ", "))
 			}
 			tasks = append(tasks, would(line))
 			var b strings.Builder
 			for _, m := range plan.Moves {
-				fmt.Fprintf(&b, "%s: %s -> %s (rank %q, group %q)\n", m.ID, m.From, m.To, m.Rank, m.Group)
+				fmt.Fprintf(&b, "%s: %s -> %s (rank %q)\n", m.ID, m.From, m.To, m.Rank)
+				if m.Group != "" {
+					fmt.Fprintf(&b, "%s: group %s -> tag %s\n", m.ID, m.Group, m.Group)
+				}
 			}
 			upgradeDiff += b.String()
+		}
+		// Groups are tags now (0r39a5, Jørgen 2026-12-02): every group:
+		// line goes, its value a tag. After the layout step, which tags an
+		// old board's group folders as it moves the files.
+		groups, e := s.s.MigrateGroups(dry)
+		if e == nil && len(groups.Changed) > 0 && !dry {
+			e = s.r.Commit(groups.Changed, fmt.Sprintf("hug upgrade: groups become tags in %d tasks", len(groups.Changed)))
+		}
+		if e != nil {
+			return nil, e
+		}
+		if len(groups.Changed) > 0 {
+			tasks = append(tasks, would(groups.Summary()))
+			upgradeDiff += strings.Join(groups.Lines, "\n") + "\n"
 		}
 		// Last, once the task files are moved: the board says its layout,
 		// so an older hug stops before writing it (dx9vw2).

@@ -31,7 +31,7 @@ import (
 const Help = `hug task: tasks on a Git branch, for humans and agents.
 New here, or switching a repo from another tracker? Run: hug task setup
 Use --json with any command. IDs, unique prefixes, slugs and aliases work.
-  hug task next --type bug --priority high --group auth
+  hug task next --type bug --priority high --label auth
   hug task take k7m2qx --model claude-opus-5-5
   hug task show k7m2qx
   hug task check k7m2qx 1
@@ -47,10 +47,10 @@ Use --json with any command. IDs, unique prefixes, slugs and aliases work.
 Every command:
   work:   next take show check strike note attach detach done reflections
   people: wait ask resume review design answer request requests resolve coordinator memory
-  shape:  new edit set dep promote move mv drop rebalance
+  shape:  new edit set dep promote move drop rebalance
   find:   ls search board types states people tags models lint deduce
   repo:   setup init sync import upgrade tui mcp install uninstall version help
-New flags: --dep ID (repeatable), --group FOLDER, --label LABEL, --top, --after ID.
+New flags: --dep ID (repeatable), --label LABEL (a tag), --top, --after ID.
 Details: hug task help COMMAND (for every flag and examples).
 Who takes: --model MODEL (required; or HUG_MODEL; a person: --model human),
 --as NAME (optional; or HUG_USER, or the agent session). Never git user.name.
@@ -59,7 +59,7 @@ Exit: 0 success, 1 error, 2 usage, 3 blocked, 4 no next task, 5 upgrade has chan
 next: hug task next
 `
 
-var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "mv", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "reflections", "help"}
+var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "reflections", "help"}
 
 type UsageError struct{ Problem, Fix string }
 type OperationError struct{ Problem, Fix string }
@@ -453,7 +453,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep group label top after", "ls": "state type priority label group mine jsonl epic as model asked to", "search": "state type priority label group mine epic as model limit", "board": "type priority label group mine all epic wide as model", "next": "type priority label group mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
@@ -513,7 +513,7 @@ func (f flags) has(k string) bool { _, ok := f.values[k]; return ok }
 // as their value. Both accept task:ID, the form running text uses, and are
 // turned into the bare id here so every reply and printed command shows
 // the bare id and runs when pasted into a shell (xxvm6t).
-var refCommands = []string{"show", "edit", "move", "mv", "take", "done", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "check", "strike", "promote", "note", "dep", "set", "attach", "detach"}
+var refCommands = []string{"show", "edit", "move", "take", "done", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "check", "strike", "promote", "note", "dep", "set", "attach", "detach"}
 var refFlags = []string{"before", "after", "dep", "add", "remove", "parent", "epic"}
 
 func bareRefs(cmd string, f *flags) {
@@ -702,6 +702,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			cmd = "help"
 		}
 	}
+	// hug task mv moved a task to a group; groups are tags now (0r39a5),
+	// so it is no command, and says what does its job.
+	if cmd == "mv" {
+		return nil, groupRefused(cmd, args)
+	}
 	if !slices.Contains(Commands, cmd) {
 		e := task.Invalid("command", cmd, Commands)
 		return nil, usage("unknown command "+cmd+"; valid: "+strings.Join(Commands, ", ")+"; closest: "+e.Closest, "hug task "+e.Closest+" --help")
@@ -709,6 +714,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	var optional []string
 	if cmd == "lint" {
 		optional = []string{"code"}
+	}
+	// Groups are tags now (0r39a5, Jørgen 2026-12-02): --group answers
+	// with the tag flag that does the job.
+	if e := groupRefused(cmd, args); e != nil {
+		return nil, e
 	}
 	f, e := parse(args, allowedFlags[cmd], optional...)
 	f.cmd = cmd
@@ -815,7 +825,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if old > 0 {
 			// crab 04:18: say in one line what the upgrade does, and send the
 			// agent to the preview, so it reads before it applies.
-			return nil, &OperationError{Problem: fmt.Sprintf("this board has layout %d (hug.toml on branch %s) and this hug writes layout %d: %d task files get fixed names (C/ID.md, rank and group in the file), one commit; it writes nothing until then", board, TaskBranch, known, old), Fix: "hug upgrade"}
+			return nil, &OperationError{Problem: fmt.Sprintf("this board has layout %d (hug.toml on branch %s) and this hug writes layout %d: %d task files get fixed names (C/ID.md, rank in the file, a group folder a tag), one commit; it writes nothing until then", board, TaskBranch, known, old), Fix: "hug upgrade"}
 		}
 	}
 	if newer {
@@ -906,7 +916,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		return Reply{"next": next}, nil
 	}
-	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: f.get("label"), Group: f.get("group"), State: f.get("state")}
+	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: f.get("label"), State: f.get("state")}
 	if ep := f.get("epic"); ep != "" {
 		ts, e := s.s.Tasks()
 		if e != nil {
@@ -1257,7 +1267,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = f.count(1); e != nil {
 			return nil, e
 		}
-		r, e = s.s.New(task.NewOptions{Title: f.args[0], Goal: f.get("goal"), Purpose: f.get("purpose"), Principle: f.get("principle"), Details: f.get("details"), Type: f.get("type"), Priority: f.get("priority"), Group: f.get("group"), Acceptance: f.values["accept"], Deps: f.values["dep"], Labels: f.values["label"], Top: f.has("top"), After: f.get("after"), Pattern: true})
+		r, e = s.s.New(task.NewOptions{Title: f.args[0], Goal: f.get("goal"), Purpose: f.get("purpose"), Principle: f.get("principle"), Details: f.get("details"), Type: f.get("type"), Priority: f.get("priority"), Acceptance: f.values["accept"], Deps: f.values["dep"], Labels: f.values["label"], Top: f.has("top"), After: f.get("after"), Pattern: true})
 	case "take":
 		if e = f.count(1); e != nil {
 			return nil, e
@@ -1603,14 +1613,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		if !f.has("before") && !f.has("after") && !f.has("top") {
-			return nil, usage("move needs --before ID, --after ID or --top; use mv for a group change", "hug task move "+f.args[0]+" --help")
+			return nil, usage("move needs --before ID, --after ID or --top", "hug task move "+f.args[0]+" --help")
 		}
 		r, e = s.s.Move(f.args[0], task.MoveOptions{Before: f.get("before"), After: f.get("after"), Top: f.has("top")})
-	case "mv":
-		if e = f.count(2); e != nil {
-			return nil, e
-		}
-		r, e = s.s.MoveGroup(f.args[0], f.args[1])
 	case "rebalance":
 		r, e = s.s.Rebalance(f.args)
 	case "edit":

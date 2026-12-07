@@ -2,23 +2,23 @@
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                               
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
-─── TASKS  [45] · 1–14 shown · 3 marked ────────────────────────────────────────
+─── TASKS  [45] · 1–13 shown · 3 marked ────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE    PRIORITY 
-◆ ·000001   terminal compiler · ⎘2 Feature ta… ready     ○ 2   feature critical 
-  ·000002   terminal compiler · Bug task 02: … active    ◑ 1/2 bug     critical 
-◆  000004   terminal runtime · Spike task 04:… dropped         spike   critical 
-⋗ ·000005   terminal runtime · Docs task 05: … depends   ○ 2   docs    critical 
+   #terminal  [45]                                                              
+◆ ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2   feature critical 
+  ·000002   ├ compiler · Bug task 02: make th… active    ◑ 1/2 bug     critical 
+◆  000004   ├ runtime · Spike task 04: make t… dropped         spike   critical 
+⋗ ·000005   ├ runtime · Docs task 05: make th… depends   ○ 2   docs    critical 
    └─ depends on 000001  ▱ 0/1                                                  
-  ·000006   terminal runtime · Feature task 0… active    ◑ 1/2 feature high     
-   000008   terminal docs · docs Chore task 0… dropped         chore   high     
-  ·000009   terminal docs · docs Spike task 0… ready     ○ 2   spike   high     
-  ·000010   terminal compiler · Docs task 10:… active    ◑ 1/2 docs    high     
-   000012   terminal compiler · Bug task 12: … dropped         bug     medium   
-  !000013   terminal runtime · Chore task 13:… depends   ○ 2   chore   medium   
-  ·000014   terminal runtime · Spike task 14:… active    ◑ 1/2 spike   medium   
-   000016   terminal docs · docs Feature task… dropped         feature low      
-  ·000017   terminal docs · docs Bug task 17:… ready     ○ 2   bug     low      
-  ·000018   terminal docs · docs Chore task 1… active    ◑ 1/2 chore   low      
+  ·000006   ├ runtime · Feature task 06: make… active    ◑ 1/2 feature high     
+   000008   ├ docs · Chore task 08: make the … dropped         chore   high     
+  ·000009   ├ docs · Spike task 09: make the … ready     ○ 2   spike   high     
+  ·000010   ├ compiler · Docs task 10: make t… active    ◑ 1/2 docs    high     
+   000012   ├ compiler · Bug task 12: make th… dropped         bug     medium   
+  !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium   
+  ·000014   ├ runtime · Spike task 14: make t… active    ◑ 1/2 spike   medium   
+   000016   ├ docs · Feature task 16: make th… dropped         feature low      
+  ·000017   ├ docs · Bug task 17: make the te… ready     ○ 2   bug     low      
 ↓───────────────────────────────────────────────────────────────────────────────
 3 marked · move · edit · request · Esc unmark                                   
                                                                                 
@@ -28,22 +28,22 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: none · sort: rank                                                       
 ─── ASKED · for you  [0] · None ────────────────────────────────────────────────
-─── IN PROGRESS · assigned to  [14] · 1–3 shown · all active ───────────────────
-> ·000002   terminal c… · Bug task 02… ◑ 1/2 bug     critical   alice · feat/te…
-  ·000006   terminal r… · Feature tas… ◑ 1/2 feature high       bob · main      
-  ·000010   terminal c… · Docs task 1… ◑ 1/2 docs    high       bob             
+─── IN PROGRESS · assigned to  [14] · 1–2 shown · all active ───────────────────
+   #terminal  [14]                                                              
+> ·000002   ├ compiler · Bug task 02:… ◑ 1/2 bug     critical   alice · feat/te…
+  ·000006   ├ runtime · Feature task … ◑ 1/2 feature high       bob · main      
 ↓───────────────────────────────────────────────────────────────────────────────
 ─── WAITING  [1] ───────────────────────────────────────────────────────────────
   !000026   ter… · Feature tas… depends   ◑ 1/2 feature high       carol · feat…
 ────────────────────────────────────────────────────────────────────────────────
-─── NEXT UP · rank order  [15] · 1–1 shown · 2 marked ──────────────────────────
-◆ ·000001   terminal compiler · ⎘2 Feature ta… ready     ○ 2   feature critical 
+↑── NEXT UP · rank order  [15] · 1–1 shown · 2 marked ──────────────────────────
+◆ ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2   feature critical 
 ↓───────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [30] · 1–1 shown · 1 marked ───────────────────
-   000003   terminal compiler · Render compil… done            feature medium   
+↑── RECENTLY DONE · last closed  [30] · 1–1 shown · 1 marked ───────────────────
+   000003   ├ compiler · Render compiler-lang… done            feature medium   
 ↓───────────────────────────────────────────────────────────────────────────────
-─── LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–1 shown · 2…
-  !000013   terminal runtime · Chore task 13:… depends   ○ 2   chore   medium   
+↑── LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–1 shown · 2…
+  !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium   
 ↓───────────────────────────────────────────────────────────────────────────────
 3 marked · edit · request · Esc unmark                                          
                                                                                 
@@ -52,23 +52,23 @@ j/k move · Space mark · Enter open · find · # id · / search · : cmd · ? h
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                                                                                           
 view: overview  list  board  !lint                                         │ todo 8 · doing 15 (1 depends) · depends 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
-─── TASKS  [45] · 1–14 shown · 3 marked ────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [45] · 1–13 shown · 3 marked ────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE    PRIORITY 
-◆ ·000001   terminal compiler · compiler ⎘2 Feature task 01: make the terminal workflow observable with a… ready     ○ 2   feature critical 
-  ·000002   terminal compiler · compiler Bug task 02: make the terminal workflow observable                active    ◑ 1/2 bug     critical 
-◆  000004   terminal runtime · runtime Spike task 04: make the terminal workflow observable                dropped         spike   critical 
-⋗ ·000005   terminal runtime · runtime Docs task 05: make the terminal workflow observable                 depends   ○ 2   docs    critical 
+   #terminal  [45]                                                                                                                          
+◆ ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2   feature critical 
+  ·000002   ├ compiler · Bug task 02: make the terminal workflow observable                                active    ◑ 1/2 bug     critical 
+◆  000004   ├ runtime · Spike task 04: make the terminal workflow observable                               dropped         spike   critical 
+⋗ ·000005   ├ runtime · Docs task 05: make the terminal workflow observable                                depends   ○ 2   docs    critical 
    └─ depends on 000001  ▱ 0/1                                                                                                              
-  ·000006   terminal runtime · runtime Feature task 06: make the terminal workflow observable              active    ◑ 1/2 feature high     
-   000008   terminal docs · docs Chore task 08: make the terminal workflow observable with a deliberately… dropped         chore   high     
-  ·000009   terminal docs · docs Spike task 09: make the terminal workflow observable                      ready     ○ 2   spike   high     
-  ·000010   terminal compiler · compiler Docs task 10: make the terminal workflow observable               active    ◑ 1/2 docs    high     
-   000012   terminal compiler · compiler Bug task 12: make the terminal workflow observable                dropped         bug     medium   
-  !000013   terminal runtime · runtime Chore task 13: make the terminal workflow observable                depends   ○ 2   chore   medium   
-  ·000014   terminal runtime · runtime Spike task 14: make the terminal workflow observable                active    ◑ 1/2 spike   medium   
-   000016   terminal docs · docs Feature task 16: make the terminal workflow observable                    dropped         feature low      
-  ·000017   terminal docs · docs Bug task 17: make the terminal workflow observable                        ready     ○ 2   bug     low      
-  ·000018   terminal docs · docs Chore task 18: make the terminal workflow observable                      active    ◑ 1/2 chore   low      
+  ·000006   ├ runtime · Feature task 06: make the terminal workflow observable                             active    ◑ 1/2 feature high     
+   000008   ├ docs · Chore task 08: make the terminal workflow observable with a deliberately long title … dropped         chore   high     
+  ·000009   ├ docs · Spike task 09: make the terminal workflow observable                                  ready     ○ 2   spike   high     
+  ·000010   ├ compiler · Docs task 10: make the terminal workflow observable                               active    ◑ 1/2 docs    high     
+   000012   ├ compiler · Bug task 12: make the terminal workflow observable                                dropped         bug     medium   
+  !000013   ├ runtime · Chore task 13: make the terminal workflow observable                               depends   ○ 2   chore   medium   
+  ·000014   ├ runtime · Spike task 14: make the terminal workflow observable                               active    ◑ 1/2 spike   medium   
+   000016   ├ docs · Feature task 16: make the terminal workflow observable                                dropped         feature low      
+  ·000017   ├ docs · Bug task 17: make the terminal workflow observable                                    ready     ○ 2   bug     low      
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 3 marked · move · edit · request · Esc unmark                                                                                               
                                                                                                                                             
@@ -78,22 +78,22 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
 filter: none · sort: rank                                                                                                                   
 ─── ASKED · for you  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── IN PROGRESS · assigned to  [14] · 1–3 shown · all active ───────────────────────────────────────────────────────────────────────────────
-> ·000002   terminal compiler · compiler Bug task 02: make the terminal workflow obse… ◑ 1/2 bug     critical   alice · feat/terminal-000002
-  ·000006   terminal runtime · runtime Feature task 06: make the terminal workflow ob… ◑ 1/2 feature high       bob · main                  
-  ·000010   terminal compiler · compiler Docs task 10: make the terminal workflow obs… ◑ 1/2 docs    high       bob                         
+─── IN PROGRESS · assigned to  [14] · 1–2 shown · all active ───────────────────────────────────────────────────────────────────────────────
+   #terminal  [14]                                                                                                                          
+> ·000002   ├ compiler · Bug task 02: make the terminal workflow observable            ◑ 1/2 bug     critical   alice · feat/terminal-000002
+  ·000006   ├ runtime · Feature task 06: make the terminal workflow observable         ◑ 1/2 feature high       bob · main                  
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ─── WAITING  [1] ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  !000026   terminal docs · docs Feature task 26: make the terminal workflo… depends   ◑ 1/2 feature high       carol · feat/terminal-000026
+  !000026   terminal docs · Feature task 26: make the terminal workflow obs… depends   ◑ 1/2 feature high       carol · feat/terminal-000026
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── NEXT UP · rank order  [15] · 1–1 shown · 2 marked ──────────────────────────────────────────────────────────────────────────────────────
-◆ ·000001   terminal compiler · compiler ⎘2 Feature task 01: make the terminal workflow observable with a… ready     ○ 2   feature critical 
+↑── NEXT UP · rank order  [15] · 1–1 shown · 2 marked ──────────────────────────────────────────────────────────────────────────────────────
+◆ ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2   feature critical 
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [30] · 1–1 shown · 1 marked ───────────────────────────────────────────────────────────────────────────────
-   000003   terminal compiler · compiler Render compiler-lang task detail without storage markers          done            feature medium   
+↑── RECENTLY DONE · last closed  [30] · 1–1 shown · 1 marked ───────────────────────────────────────────────────────────────────────────────
+   000003   ├ compiler · Render compiler-lang task detail without storage markers                          done            feature medium   
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–1 shown · 2 marked ─────────────────────────────────────────────────────
-  !000013   terminal runtime · runtime Chore task 13: make the terminal workflow observable                depends   ○ 2   chore   medium   
+↑── LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–1 shown · 2 marked ─────────────────────────────────────────────────────
+  !000013   ├ runtime · Chore task 13: make the terminal workflow observable                               depends   ○ 2   chore   medium   
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 3 marked · edit · request · Esc unmark                                                                                                      
                                                                                                                                             
@@ -102,23 +102,23 @@ j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · 
 HUG · list   45/60 tasks · ! 2 broken · 35 advice           
 view: overview  list  board  !lint                  │ todo 8
 filter: [state:!done ×] ⌫ last · F clear · sort: rank       
-─── TASKS  [45] · 1–14 shown · 3 marked ────────────────────
+─── TASKS  [45] · 1–13 shown · 3 marked ────────────────────
    ID       TITLE                  STAGE     ✓     PRIORITY 
-◆ ·000001   termin… · ⎘2 Feature … ready     ○ 2   critical 
-  ·000002   termin… · Bug task 02… active    ◑ 1/2 critical 
-◆  000004   termin… · Spike task … dropped         critical 
-⋗ ·000005   termin… · Docs task 0… depends   ○ 2   critical 
+   #terminal  [45]                                          
+◆ ·000001   ├ comp… · ⎘2 Feature … ready     ○ 2   critical 
+  ·000002   ├ comp… · Bug task 02… active    ◑ 1/2 critical 
+◆  000004   ├ runt… · Spike task … dropped         critical 
+⋗ ·000005   ├ runt… · Docs task 0… depends   ○ 2   critical 
    └─ depends on 000001  ▱ 0/1                              
-  ·000006   termin… · Feature tas… active    ◑ 1/2 high     
-   000008   termin… · Chore task … dropped         high     
-  ·000009   termin… · Spike task … ready     ○ 2   high     
-  ·000010   termin… · Docs task 1… active    ◑ 1/2 high     
-   000012   termin… · Bug task 12… dropped         medium   
-  !000013   termin… · Chore task … depends   ○ 2   medium   
-  ·000014   termin… · Spike task … active    ◑ 1/2 medium   
-   000016   termin… · Feature tas… dropped         low      
-  ·000017   termin… · Bug task 17… ready     ○ 2   low      
-  ·000018   termin… · Chore task … active    ◑ 1/2 low      
+  ·000006   ├ runt… · Feature tas… active    ◑ 1/2 high     
+   000008   ├ docs · Chore task 0… dropped         high     
+  ·000009   ├ docs · Spike task 0… ready     ○ 2   high     
+  ·000010   ├ comp… · Docs task 1… active    ◑ 1/2 high     
+   000012   ├ comp… · Bug task 12… dropped         medium   
+  !000013   ├ runt… · Chore task … depends   ○ 2   medium   
+  ·000014   ├ runt… · Spike task … active    ◑ 1/2 medium   
+   000016   ├ docs · Feature task… dropped         low      
+  ·000017   ├ docs · Bug task 17:… ready     ○ 2   low      
 ↓───────────────────────────────────────────────────────────
 3 marked · ? actions · Esc unmark                           
                                                             
@@ -128,22 +128,22 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint                  │ todo 8
 filter: none · sort: rank                                   
 ─── ASKED · for you  [0] · None ────────────────────────────
-─── IN PROGRESS · assigned to  [14] · 1–3 shown · all active
-> ·000002   termin… · Bug task 02… ◑ 1/2 critical   alice ·…
-  ·000006   termin… · Feature tas… ◑ 1/2 high       bob · m…
-  ·000010   termin… · Docs task 1… ◑ 1/2 high       bob     
+─── IN PROGRESS · assigned to  [14] · 1–2 shown · all active
+   #terminal  [14]                                          
+> ·000002   ├ comp… · Bug task 02… ◑ 1/2 critical   alice ·…
+  ·000006   ├ runt… · Feature tas… ◑ 1/2 high       bob · m…
 ↓───────────────────────────────────────────────────────────
 ─── WAITING  [1] ───────────────────────────────────────────
   !000026   termi… · Feature tas… depends   ◑ 1/2   carol ·…
 ────────────────────────────────────────────────────────────
-─── NEXT UP · rank order  [15] · 1–1 shown · 2 marked ──────
-◆ ·000001   termin… · ⎘2 Feature … ready     ○ 2   critical 
+↑── NEXT UP · rank order  [15] · 1–1 shown · 2 marked ──────
+◆ ·000001   ├ comp… · ⎘2 Feature … ready     ○ 2   critical 
 ↓───────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [30] · 1–1 shown · 1 marked
-   000003   termin… · Render comp… done            medium   
+↑── RECENTLY DONE · last closed  [30] · 1–1 shown · 1 marked
+   000003   ├ comp… · Render comp… done            medium   
 ↓───────────────────────────────────────────────────────────
-─── LINT · tasks needing attention  [30] · 2 broken · 35 ad…
-  !000013   termin… · Chore task … depends   ○ 2   medium   
+↑── LINT · tasks needing attention  [30] · 2 broken · 35 ad…
+  !000013   ├ runt… · Chore task … depends   ○ 2   medium   
 ↓───────────────────────────────────────────────────────────
 3 marked · ? actions · Esc unmark                           
                                                             

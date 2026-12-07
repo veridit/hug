@@ -1,6 +1,6 @@
 == answer box at 80
 HUG · list › state:!done › eeeeee                                    ? 1 for you
-[todo]  [design]  [feature]  [high]  group:root  unassigned
+[todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────
 Tags listed per board
@@ -15,7 +15,7 @@ cursor on:  "  \x1b[1;38;2;0;191;255manswer:\x1b[0m \x1b[0m\x1b[38;2;0;191;255;4
 cursor off: "  \x1b[1;38;2;0;191;255manswer:\x1b[0m                                                                      "
 == answer box at 140
 HUG · list › state:!done › eeeeee                                                                                                ? 1 for you
-[todo]  [design]  [feature]  [high]  group:root  unassigned
+[todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Tags listed per board

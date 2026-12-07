@@ -172,10 +172,6 @@ func (m model) detailHeader(t task.Task) []string {
 	if v := oneLine(t.Priority); v != "" {
 		badges = append(badges, m.styles.priority[t.Priority].Render("["+v+"]"))
 	}
-	group := t.Group
-	if group == "" {
-		group = "root"
-	}
 	owner := "assigned:" + strings.Join(t.Assignee, ", ")
 	switch {
 	case len(t.Assignee) == 0 && t.Model == "":
@@ -191,7 +187,7 @@ func (m model) detailHeader(t task.Task) []string {
 	if b := oneLine(t.Branch); b != "" && owner != "unassigned" {
 		owner += " · " + b
 	}
-	badges = append(badges, m.styles.dim.Render("group:"+oneLine(group)), m.styles.accent.Render(oneLine(owner)))
+	badges = append(badges, m.styles.accent.Render(oneLine(owner)))
 	// The epic it belongs to, one Tab away (4bwcgp).
 	marked, isMarked := m.markedStop(t)
 	mark := m.marked(t)

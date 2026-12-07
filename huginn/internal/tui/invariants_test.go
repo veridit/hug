@@ -57,7 +57,6 @@ func TestCombinedFiltersAndExternalRefresh(t *testing.T) {
 	m := fixture(t)
 	m = commandLine(m, "state todo")
 	m = commandLine(m, "type bug")
-	m = commandLine(m, "group auth")
 	m = commandLine(m, "tag urgent")
 	m = press(m, "/", "Alpha", "tab")
 	if len(m.visible) != 1 {

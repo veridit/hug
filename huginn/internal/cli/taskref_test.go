@@ -47,7 +47,6 @@ func TestEveryRefCommandAcceptsTaskColon(t *testing.T) {
 		{"detach", T(gamma), "notes.md"},
 		{"edit", T(gamma)},
 		{"promote", T(gamma), "2"},
-		{"mv", T(gamma), "other"},
 		{"rebalance", T(epic), T(gamma)},
 		{"take", T(beta)},
 		{"done", T(beta)},

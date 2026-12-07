@@ -10,13 +10,13 @@ import (
 
 type filterChip struct{ field, value string }
 
-var filterFields = []struct{ letter, name string }{{"s", "state"}, {"t", "type"}, {"p", "priority"}, {"g", "group"}, {"l", "tag"}, {"a", "assignee"}, {"e", "epic"}}
+var filterFields = []struct{ letter, name string }{{"s", "state"}, {"t", "type"}, {"p", "priority"}, {"l", "tag"}, {"a", "assignee"}, {"e", "epic"}}
 
 // filterHints say what each filter field picks, as the sort picker's
 // hints do (ahejza: both panels look alike).
 var filterHints = map[string]string{
 	"state": "todo, doing, depends, done, dropped", "type": "feature, bug, chore, spike, docs",
-	"priority": "critical, high, medium, low", "group": "a group, or (root)", "tag": "one tag",
+	"priority": "critical, high, medium, low", "tag": "one tag",
 	"assignee": "a person or agent, or (unassigned)", "epic": "an epic's children",
 }
 
@@ -74,9 +74,6 @@ func (m *model) dropChip(field string) {
 func ownerMatches(t task.Task, value string) bool {
 	return value == "(unassigned)" && len(t.Assignee) == 0 || contains(t.Assignee, value)
 }
-func groupMatches(value, filter string) bool {
-	return value == filter || value == "" && filter == "(root)"
-}
 func optionalMatches(value, filter string) bool {
 	return value == filter || value == "" && filter == "(none)"
 }
@@ -88,8 +85,6 @@ func (m *model) writeFilter(name, value string) {
 		m.filter.Type = value
 	case "priority":
 		m.filter.Priority = value
-	case "group":
-		m.filter.Group = value
 	case "tag": // the task field is still labels until hug upgrade renames it (txjkrm)
 		m.filter.Label = value
 	case "assignee":
@@ -151,7 +146,6 @@ func (m *model) closeToRows() {
 	m.detailPath = ""
 	m.detailStack = nil
 	m.detailPane = 0
-	m.head = ""
 	m.slot = nil
 }
 func (m *model) removeChip() {

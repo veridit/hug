@@ -33,7 +33,7 @@ func textInputs(t *testing.T) map[string]model {
 	out["strike"] = press(open("aaaaaa"), "j", "-") // check 2: check 1 is ticked
 	out["drop"] = press(open("ffffff"), "x")
 	out["new title"] = press(m, "N")
-	out["filter text"] = press(m, "f", "g")
+	out["filter text"] = press(m, "f", "l")
 	out["find"] = press(m, "/")
 	out["palette"] = press(m, ":", "g", "r", "o", "u", "p", " ")
 	out["jump"] = press(m, "#")

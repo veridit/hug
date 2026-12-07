@@ -177,11 +177,8 @@ type model struct {
 	epics           map[string]bool   // lowercase ids of tasks with children
 	epicOf          map[string]string // task path -> its epic's id, per load (kx2ndm)
 	epicTitle       map[string]string // lowercase epic id -> its title (kx2ndm)
-	// grouping is what rows are grouped by: "", "group" or "epic"
-	// (kx2ndm); folded the headings folded, by foldKey; head the heading
-	// under the cursor ("" for a task row; cursor is -1 then).
-	grouping, head             string
-	folded                     map[string]bool
+	// Rows sharing a tag sit under it, always (0r39a5): no grouping to
+	// choose, no heading to fold, no heading under the cursor.
 	cursor, acceptance, offset int
 	dependency, detailPane     int
 	link                       int // the task:ID marked > in Links (xxvm6t)
@@ -235,7 +232,7 @@ type model struct {
 	files           map[string][]string         // task path -> its file names (zgr01t)
 	people          []task.Person               // hug.toml [people]: short names, long names, emails (89y0b7)
 	project         string                      // hug.toml [board] project, "" when unset (0sw0dd)
-	tagOrder        map[string]int              // hug.toml tags: tag -> its place on the list, for grouping by tag (txjkrm)
+	tagOrder        map[string]int              // hug.toml tags: tag -> its place on the list, the order of a row's tags (txjkrm)
 	lastExec        *exec.Cmd                   // the editor command last started, for tests (zgr01t)
 	lastEdit        editorMsg                   // and the message it reports when it closes
 	memo            [2][maxSections]sectionMemo // overview and board: each section's scroll and row (h9zghj)
@@ -449,8 +446,7 @@ func (m model) selectionID() string {
 func (m *model) applyKeeping(sn snapshot) {
 	id, offset, y := m.selectionID(), m.offset, m.viewport.YOffset
 	message := m.message
-	head := m.head                                    // a heading under the cursor stays so (kx2ndm)
-	none := !m.detail && m.cursor == -1 && head == "" // no row selected stays so (mcvfbz)
+	none := !m.detail && m.cursor == -1 // no row selected stays so (mcvfbz)
 	path, found := "", false
 	for _, t := range sn.tasks {
 		if id != "" && t.ID == id {
@@ -471,10 +467,6 @@ func (m *model) applyKeeping(sn snapshot) {
 	}
 	if none {
 		m.cursor = -1
-	}
-	if head != "" && !m.detail {
-		m.head, m.cursor = head, -1
-		m.clamp() // the heading, if the new rows still have it
 	}
 	m.offset = offset
 	m.viewport.SetYOffset(y)
@@ -847,7 +839,7 @@ func (m *model) applyFilter() {
 		// One place per task (zaec08): "depends" is todo with an open
 		// dependency, "todo" excludes it, "doing" keeps doing tasks that
 		// depend. A value with ! first keeps all but those (7zg9mf).
-		if !keeps(m.filter.State, func(v string) bool { return m.place(t) == v }) || !keeps(m.filter.Type, func(v string) bool { return optionalMatches(t.Type, v) }) || !keeps(m.filter.Group, func(v string) bool { return groupMatches(t.Group, v) }) {
+		if !keeps(m.filter.State, func(v string) bool { return m.place(t) == v }) || !keeps(m.filter.Type, func(v string) bool { return optionalMatches(t.Type, v) }) {
 			continue
 		}
 		if !keeps(m.filter.Label, func(v string) bool { return contains(t.Labels, v) }) { // the tag filter (txjkrm)
@@ -1086,14 +1078,6 @@ func (m model) waits(t task.Task) bool {
 	return false
 }
 func (m *model) clamp() {
-	if m.head != "" {
-		// A task set as the cursor wins over the heading it replaced.
-		if m.cursor < 0 && m.headUnder(m.pane) != -1 {
-			m.cursor = -1 // on a heading (kx2ndm)
-			return
-		}
-		m.head = ""
-	}
 	indices := m.indices()
 	found := false
 	for _, i := range indices {
@@ -1150,7 +1134,6 @@ func (m *model) setView(view string) {
 	m.detailPath = ""
 	m.detailStack = nil
 	m.detailPane = 0
-	m.head = ""
 	if view == "overview" {
 		m.firstPane() // ASKED is first and often empty (41hhgn)
 	}
@@ -1195,10 +1178,6 @@ func (m *model) move(n int, absolute bool) {
 		m.walk(n, absolute) // every match, across sections (5cjy88)
 		return
 	}
-	if m.grouping != "" && !m.detail {
-		m.moveRows(n, absolute) // headings are rows too (kx2ndm)
-		return
-	}
 	indices := m.indices()
 	if len(indices) == 0 {
 		return
@@ -1228,7 +1207,6 @@ func (m *model) changePane(delta int) {
 	switch m.view {
 	case "overview":
 		m.remember()
-		m.head = ""
 		m.pane = (m.pane + delta + len(overviewSections)) % len(overviewSections)
 		if m.memoCursor(m.pane) < 0 {
 			m.pickNotEpic()
@@ -1236,7 +1214,6 @@ func (m *model) changePane(delta int) {
 		m.restore()
 	case "board":
 		m.remember()
-		m.head = ""
 		m.pane = (m.pane + delta + len(boardStates)) % len(boardStates)
 		m.restore()
 	default:
@@ -1644,14 +1621,6 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.message = "reloading into hug " + m.newer + " …"
 			return m, m.probe(true)
 		}
-		// g groups the rows: flat, by group, by tag (kx2ndm; epics always
-		// head their children, s7yrr1; Jørgen
-		// 2026-11-17 23:37: gg and G go, "never used it, vi specific";
-		// top and bottom are < > Home End).
-		if k == "g" && !m.detail {
-			m.setGrouping("next")
-			return m, nil
-		}
 		// Filtering remains available from detail, without interfering with focused inputs.
 		if k == "F" {
 			m.clearFilters()
@@ -1940,12 +1909,6 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		switch {
-		case m.head != "" && (k == " " || k == "enter"):
-			// Space or Enter on a heading folds or unfolds it (kx2ndm).
-			m.toggleFold()
-		case m.head != "" && contains([]string{"t", "d", "x", "e", "m", "y", "P", "p"}, k):
-			// A heading is not a task: nothing to act on, and no guess.
-			m.message = "a heading is not a task: Space folds it, j/k select a task"
 		case bkey.Matches(msg, keys.down) || k == "n":
 			m.move(1, false)
 		case bkey.Matches(msg, keys.up):
@@ -2275,7 +2238,7 @@ func (c *paneMemo) get(gen int, view string, p int, scan func(int) []int) []int 
 }
 
 // groupsOf is section p's grouped rows for gen and view, built once
-// (kx2ndm). A fold or a new grouping bumps visibleGen.
+// (kx2ndm). A change to the rows bumps visibleGen.
 func (c *paneMemo) groupsOf(gen int, view string, p int, build func(int) groupedRows) groupedRows {
 	c.mu.Lock()
 	if c.groups == nil || c.groupGen != gen || c.groupView != view {

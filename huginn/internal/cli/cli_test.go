@@ -105,7 +105,7 @@ func TestLifecycleJSONContract(t *testing.T) {
 		t.Fatal(r)
 	}
 	execute(t, a, "set", form, "--title", "New Form", "--priority", "high", "--label", "ui")
-	execute(t, a, "mv", form, "auth")
+	execute(t, a, "set", form, "--tag", "auth")
 	execute(t, a, "move", form, "--top")
 	execute(t, a, "rebalance")
 	expectCode(t, a, 2, "drop", form) // a drop needs its reason (6ephqk)
@@ -161,7 +161,7 @@ func TestIdentityAndCommandHelp(t *testing.T) {
 	a.Env["HUG_USER"], a.Env["HUG_MODEL"] = "", ""
 	expectCode(t, a, 2, "next", "--mine")
 	r := execute(t, a, "help", "new")
-	if !strings.Contains(r["help"].(string), "--dep") || !strings.Contains(r["help"].(string), "--group") {
+	if !strings.Contains(r["help"].(string), "--dep") || strings.Contains(r["help"].(string), "--group") {
 		t.Fatal(r)
 	}
 	execute(t, a, "next", "--help")
@@ -175,9 +175,9 @@ func TestRejectedSetIsUnchanged(t *testing.T) {
 	id := r["task"].(Reply)["id"].(string)
 	expectCode(t, a, 2, "set", id, "--state", "doing", "--title", "")
 	expectCode(t, a, 2, "set", id, "--type", "bugs")
+	// 0r39a5: mv is gone; it names the tag command, the task as given.
 	_, groupError := a.Execute(context.Background(), []string{"mv", "keep-title", "../bad"})
-	_, _, groupFix := ErrorDetails(groupError)
-	if groupFix != "hug task mv "+id+" auth" {
+	if _, _, groupFix := ErrorDetails(groupError); groupFix != "hug task set keep-title --tag ../bad" {
 		t.Fatal(groupFix)
 	}
 	r = execute(t, a, "show", id)

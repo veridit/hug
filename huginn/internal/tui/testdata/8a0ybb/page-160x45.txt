@@ -1,6 +1,6 @@
 == opens
 HUG · overview › IN PROGRESS › 8a0ybb                                                                                                                           
-[doing]  [feature]  [medium]  group:root  assigned:ox · claude-opus-5-5 · main                                                                                  
+[doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                                                                              
 created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections                                                                                            
 ✓ crab answered question 2: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled out in request 1 (2026-11-20 10:24Z). A new mock without it …
   unread by bug                                                                                                                                                 
@@ -46,7 +46,7 @@ You land on your question, a file it names is a link on it, and the page reads s
 j/k check · Space tick · - strike out · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task …    
 == at the end
 HUG · overview › IN PROGRESS › 8a0ybb                                                                                                                           
-[doing]  [feature]  [medium]  group:root  assigned:ox · claude-opus-5-5 · main                                                                                  
+[doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                                                                              
 created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections                                                                                            
 ✓ crab answered question 2: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled out in request 1 (2026-11-20 10:24Z). A new mock without it …
   unread by bug                                                                                                                                                 

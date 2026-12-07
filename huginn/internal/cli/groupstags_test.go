@@ -203,7 +203,8 @@ func TestLintFlagsGroupAsOldLayout(t *testing.T) {
 	a := app(t)
 	ids := groupedBoard(t, a)
 	_, out := runText(a, "lint", ids["Parse"])
-	if !strings.Contains(out, "[old-layout] old layout: group: is now a tag (later)") || !strings.Contains(out, "fix: hug upgrade") {
+	// lint's text ends a finding with "next: FIX" (its own format).
+	if !strings.Contains(out, "[old-layout] old layout: group: is now a tag (later)") || !strings.Contains(out, "next: hug upgrade") {
 		t.Fatalf("lint Parse:\n%s", out)
 	}
 	if _, out = runText(a, "lint", ids["Plain"]); strings.Contains(out, "group") {

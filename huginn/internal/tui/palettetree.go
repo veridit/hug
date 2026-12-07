@@ -132,16 +132,6 @@ func contextItemList() []ctxItem {
 		{name: "note", verb: "note", desc: "Add a note", arg: "text", avail: always, args: text("note")},
 		{name: "set", verb: "set", desc: "Change a field", arg: "field", avail: always, sub: setSub, args: setArgs},
 		{name: "move", verb: "move", desc: "Change its rank", arg: "where", keyList: "m", avail: always, sub: moveSub, args: moveArgs},
-		{name: "mv", verb: "mv", desc: "Move it to another group", arg: "group", avail: always,
-			sub: func(m model, _ task.Task, rest string) []completion {
-				return m.valueRows("mv ", rest, m.groupNames(), nil)
-			},
-			args: func(_ model, t task.Task, rest string) []string {
-				if g := strings.TrimSpace(rest); g != "" {
-					return []string{"mv", t.ID, g}
-				}
-				return nil
-			}},
 		{name: "dep", verb: "dep", desc: "Add or remove a dependency", arg: "add|remove", avail: always, sub: depSub, args: depArgs},
 		{name: "ask", verb: "ask", desc: "Ask a person; it waits for the answer", arg: "who question", avail: doing,
 			sub: func(m model, _ task.Task, rest string) []completion {
@@ -399,16 +389,6 @@ func (m model) valueRows(prefix, typed string, values []string, desc func(string
 				c.description = desc(v)
 			}
 			out = append(out, c)
-		}
-	}
-	return out
-}
-
-func (m model) groupNames() []string {
-	var out []string
-	for _, g := range m.values("group") {
-		if g != "(root)" {
-			out = append(out, g)
 		}
 	}
 	return out

@@ -51,8 +51,9 @@ func TestDependOnGroup(t *testing.T) {
 	a := newTest(t, s, "Auth one")
 	b := newTest(t, s, "Auth two")
 	c := newTest(t, s, "Auth deep")
+	// 0r39a5: a group is a tag; "auth/deep" counts in auth too.
 	for id, g := range map[string]string{a.ID: "auth", b.ID: "auth", c.ID: "auth/deep"} {
-		if _, e := s.MoveGroup(id, g); e != nil {
+		if _, e := s.Tag(id, g); e != nil {
 			t.Fatal(e)
 		}
 	}
@@ -64,7 +65,7 @@ func TestDependOnGroup(t *testing.T) {
 		t.Fatalf("file:\n%s", d.Bytes())
 	}
 	// A group with no task cannot be checked: refused.
-	if _, e := s.AddDependencies(waiter.ID, []string{"group:nosuch"}); e == nil || !strings.Contains(e.Error(), "no task is in group nosuch") {
+	if _, e := s.AddDependencies(waiter.ID, []string{"group:nosuch"}); e == nil || !strings.Contains(e.Error(), "no task is in group nosuch (a group is a tag)") {
 		t.Fatalf("empty group: %v", e)
 	}
 	ts, _ := s.Tasks()
@@ -114,7 +115,7 @@ func TestDependOnGroup(t *testing.T) {
 func TestGroupWaitIgnoresItself(t *testing.T) {
 	s := &Store{Root: t.TempDir()}
 	a := newTest(t, s, "Last in auth")
-	if _, e := s.MoveGroup(a.ID, "auth"); e != nil {
+	if _, e := s.Tag(a.ID, "auth"); e != nil {
 		t.Fatal(e)
 	}
 	if _, e := s.AddDependencies(a.ID, []string{"group:auth"}); e != nil {

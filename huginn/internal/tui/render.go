@@ -321,11 +321,12 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 	}
 	title := c.title - 1
 	tree := ""
-	if c.tree != "" && title > titleMinCompact+2 {
-		// A child under its epic (s7yrr1): the tree mark leads its title.
-		tree, title = m.styles.dim.Render(c.tree+" "), title-2
+	if w := ansi.StringWidth(c.tree) + 1; c.tree != "" && title > titleMinCompact+w {
+		// A row under its epic or a tag heading (s7yrr1, 0r39a5): the
+		// tree mark leads its title.
+		tree, title = m.styles.dim.Render(c.tree+" "), title-w
 	}
-	cells := map[int]string{0: id, 1: tree + m.titleCell(t, title, soft)}
+	cells := map[int]string{0: id, 1: tree + m.titleCell(t, title, soft, c.under)}
 	// The stage's reason replaces the title (6ephqk check 5); the word is
 	// the STAGE cell, or for a closed task its state.
 	word, _ := m.rowStage(t)
@@ -380,12 +381,12 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 // belongs and its text. The text is what is cut (check 5); the tags only
 // at tagMax cells, or where the text would keep less than titleMinCompact
 // (a narrow board column).
-func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgloss.Style) string {
+func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgloss.Style, under string) string {
 	if width <= 0 {
 		return ""
 	}
 	prefix := ""
-	if tags := m.tagText(t); tags != "" {
+	if tags := m.tagText(t, under); tags != "" {
 		if room := min(tagMax, width-titleMinCompact-3); room >= 4 {
 			prefix = m.styles.dim.Render(ansi.Truncate(tags, room, "…") + " · ")
 		}
@@ -1091,9 +1092,6 @@ func (m model) frameView() string {
 	// The active order is on the filter line, 'sort: …' (ahejza), the
 	// line that says what shapes the rows; a task (no global band) has no
 	// rows to order.
-	if g := m.groupingLabel(); g != "" {
-		header += m.styles.dim.Render(" · " + g) // kx2ndm check 2
-	}
 	content := ""
 	switch {
 	case m.help:
@@ -1233,7 +1231,7 @@ func (m model) footLines() (footerLine, inputLine string) {
 		if m.results || m.prompt == "/" {
 			find = "" // the prompt or the results line says it (5cjy88)
 		}
-		for _, f := range []struct{ k, v string }{{"state", m.filter.State}, {"type", m.filter.Type}, {"group", m.filter.Group}, {"tag", m.filter.Label}, {"find", find}} {
+		for _, f := range []struct{ k, v string }{{"state", m.filter.State}, {"type", m.filter.Type}, {"tag", m.filter.Label}, {"find", find}} {
 			if f.v != "" {
 				filters = append(filters, f.k+"="+oneLine(f.v))
 			}

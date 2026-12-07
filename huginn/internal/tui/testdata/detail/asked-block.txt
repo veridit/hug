@@ -1,5 +1,5 @@
 == cccccc at 80
-[doing]  [asked]  [feature]  [high]  group:root  assigned:nautilus
+[doing]  [asked]  [feature]  [high]  assigned:nautilus
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────
 Warm cache under 50 ms                                                          
@@ -12,7 +12,7 @@ GOAL
 g                                                                               
                                                                                 
 == cccccc at 140
-[doing]  [asked]  [feature]  [high]  group:root  assigned:nautilus
+[doing]  [asked]  [feature]  [high]  assigned:nautilus
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Warm cache under 50 ms                                                                                                                      

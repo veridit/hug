@@ -1,5 +1,5 @@
 HUG · overview › NEXT UP › kkj0mn                                                                                                                               
-[todo]  [feature]  group:root  unassigned                                                                                                                       
+[todo]  [feature]  unassigned                                                                                                                                   
 created 2026-11-24 · updated 2026-11-24 · branch-fast-tests-fit                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Branch fast-tests fit in their time limit: build images once, not per run                                                                                       

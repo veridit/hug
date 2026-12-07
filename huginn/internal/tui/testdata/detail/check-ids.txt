@@ -1,6 +1,6 @@
 == check id marked at 80
 HUG · overview › ASKED › MAINTA                                      ? 1 for you
-[doing]  [asked]  [feature]  group:root  assigned:wyvern · m                    
+[doing]  [asked]  [feature]  assigned:wyvern · m                                
 created ########## · updated ########## · mainta                                
 ────────────────────────────────────────────────────────────────────────────────
 Mainta                                                                          
@@ -61,7 +61,7 @@ REQUESTS
 j/k scroll · Enter open · h/l Tab next · answer · take · done · x drop · edit … 
 == check id marked at 140
 HUG · overview › ASKED › MAINTA                                                                                                  ? 1 for you
-[doing]  [asked]  [feature]  group:root  assigned:wyvern · m                                                                                
+[doing]  [asked]  [feature]  assigned:wyvern · m                                                                                            
 created ########## · updated ########## · mainta                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Mainta                                                                                                                                      

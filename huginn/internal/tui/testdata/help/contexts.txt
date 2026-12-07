@@ -14,7 +14,6 @@ e             edit in $VISUAL, else $EDITOR, git core.editor, vi
 m             grab to move: j/k move it, Enter places it                        
 y, P p        yank, then paste above / below                                    
 c             clear all filters                                                 
-g             group rows: flat, group, tag (tag: first listed tag)              
 
 EVERYWHERE
 v o            view: overview                                                   
@@ -24,11 +23,11 @@ v !            view: lint
 /              find: Enter shows results, Tab keeps it as a filter              
 :              palette: commands with completion                                
 : commands     overview, list, board, todo, doing, done, depends, dropped, state
-               <s>, type <t>, priority <p>, group <g>, tag <t>, assignee <a>,   
-               epic <id>, goto <id>, sort, grouping, lint, clear, help          
+               <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>,   
+               goto <id>, sort, lint, clear, help                               
 #              jump by id prefix or TASK-number alias                           
-f              filter picker: s t p g l a e (state type priority …)             
-s              sort picker: c column, p t s u d g a n; again flips              
+f              filter picker: s t p l a e (state type priority …)               
+s              sort picker: c column, p t s u d a n; again flips                
 Backspace / F  remove the last chip / clear all filters                         
 : sort         order by fields; s r or : sort rank goes back                    
 N              new task                                                         
@@ -66,11 +65,11 @@ v !            view: lint
 /              find: Enter shows results, Tab keeps it as a filter              
 :              palette: commands with completion                                
 : commands     overview, list, board, todo, doing, done, depends, dropped, state
-               <s>, type <t>, priority <p>, group <g>, tag <t>, assignee <a>,   
-               epic <id>, goto <id>, sort, grouping, lint, clear, help          
+               <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>,   
+               goto <id>, sort, lint, clear, help                               
 #              jump by id prefix or TASK-number alias                           
-f              filter picker: s t p g l a e (state type priority …)             
-s              sort picker: c column, p t s u d g a n; again flips              
+f              filter picker: s t p l a e (state type priority …)               
+s              sort picker: c column, p t s u d a n; again flips                
 Backspace / F  remove the last chip / clear all filters                         
 : sort         order by fields; s r or : sort rank goes back                    
 N              new task                                                         
@@ -105,11 +104,11 @@ v !            view: lint
 /              find: Enter shows results, Tab keeps it as a filter              
 :              palette: commands with completion                                
 : commands     overview, list, board, todo, doing, done, depends, dropped, state
-               <s>, type <t>, priority <p>, group <g>, tag <t>, assignee <a>,   
-               epic <id>, goto <id>, sort, grouping, lint, clear, help          
+               <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>,   
+               goto <id>, sort, lint, clear, help                               
 #              jump by id prefix or TASK-number alias                           
-f              filter picker: s t p g l a e (state type priority …)             
-s              sort picker: c column, p t s u d g a n; again flips              
+f              filter picker: s t p l a e (state type priority …)               
+s              sort picker: c column, p t s u d a n; again flips                
 Backspace / F  remove the last chip / clear all filters                         
 : sort         order by fields; s r or : sort rank goes back                    
 N              new task                                                         
@@ -131,8 +130,8 @@ Esc          up a level; on the top level, close
 TASK id      the task you are in or on: take, done, drop, edit, note, set, move,
              mv, dep ...                                                        
 CHECK n      with a check focused: tick or untick, strike, promote              
-GLOBAL       view, filter (state, type, priority, group, tag, assignee, epic),  
-             goto, sort, grouping, clear, new, rebalance, help                  
+GLOBAL       view, filter (state, type, priority, tag, assignee, epic), goto,   
+             sort, clear, new, rebalance, help                                  
 
 EVERYWHERE
 F1      this help; ? is typed text here; / finds in it                          
@@ -146,15 +145,15 @@ PgDn / PgUp   page down / up                                           v !      
 Enter         open the task                                            /              find: Enter shows results, Tab keeps it as a filter   
 Space         mark the task, then the next row; the footer acts on     :              palette: commands with completion                     
               the marked                                               : commands     overview, list, board, todo, doing, done, depends,    
-J / K         page down / up                                                          dropped, state <s>, type <t>, priority <p>, group <g>,
-H / L         mark the previous / next column, none past either end                   tag <t>, assignee <a>, epic <id>, goto <id>, sort,    
-o             order by the marked column: ▲ ▼ off                                     grouping, lint, clear, help                           
+J / K         page down / up                                                          dropped, state <s>, type <t>, priority <p>, tag <t>,  
+H / L         mark the previous / next column, none past either end                   assignee <a>, epic <id>, goto <id>, sort, lint, clear,
+o             order by the marked column: ▲ ▼ off                                     help                                                  
 t / d / x     take / done / drop the task                              #              jump by id prefix or TASK-number alias                
-e             edit in $VISUAL, else $EDITOR, git core.editor, vi       f              filter picker: s t p g l a e (state type priority …)  
-m             grab to move: j/k move it, Enter places it               s              sort picker: c column, p t s u d g a n; again flips   
+e             edit in $VISUAL, else $EDITOR, git core.editor, vi       f              filter picker: s t p l a e (state type priority …)    
+m             grab to move: j/k move it, Enter places it               s              sort picker: c column, p t s u d a n; again flips     
 y, P p        yank, then paste above / below                           Backspace / F  remove the last chip / clear all filters              
 c             clear all filters                                        : sort         order by fields; s r or : sort rank goes back         
-g             group rows: flat, group, tag (tag: first listed tag)     N              new task                                              
+                                                                       N              new task                                              
                                                                        S              copy the screen, attach: id, s select, c create       
                                                                        V              paste the clipboard (image, text); in a list: id, s, c
                                                                        r              request: ask the agents for a change; Enter sends     
@@ -172,12 +171,12 @@ Space       tick the check marked >                                    v b      
 h / l  Tab  previous / next stop: each task id, the page, checks,      /              find: Enter shows results, Tab keeps it as a filter   
             links, files                                               :              palette: commands with completion                     
 J / K       half a page down / up                                      : commands     overview, list, board, todo, doing, done, depends,    
-n / p       next / previous task of the list                                          dropped, state <s>, type <t>, priority <p>, group <g>,
-u / Esc     up: back from a followed id, else to the view                             tag <t>, assignee <a>, epic <id>, goto <id>, sort,    
-/           find in this task; n / N step the matches                                 grouping, lint, clear, help                           
+n / p       next / previous task of the list                                          dropped, state <s>, type <t>, priority <p>, tag <t>,  
+u / Esc     up: back from a followed id, else to the view                             assignee <a>, epic <id>, goto <id>, sort, lint, clear,
+/           find in this task; n / N step the matches                                 help                                                  
 t / d / x   take / done / drop it                                      #              jump by id prefix or TASK-number alias                
-e           edit in $VISUAL, else $EDITOR, git core.editor, vi         f              filter picker: s t p g l a e (state type priority …)  
-w           wait: park the doing task on what it waits on              s              sort picker: c column, p t s u d g a n; again flips   
+e           edit in $VISUAL, else $EDITOR, git core.editor, vi         f              filter picker: s t p l a e (state type priority …)    
+w           wait: park the doing task on what it waits on              s              sort picker: c column, p t s u d a n; again flips     
 y           yank: P/p in the list paste it                             Backspace / F  remove the last chip / clear all filters              
 T           type palette                                               : sort         order by fields; s r or : sort rank goes back         
 E           its files folder in the editor                             N              new task                                              
@@ -198,12 +197,12 @@ h / l  Tab  previous / next stop: each task id, the page, checks,      v b      
 J / K       half a page down / up                                      /              find: Enter shows results, Tab keeps it as a filter   
 n / p       next / previous task of the list                           :              palette: commands with completion                     
 u / Esc     up: back from a followed id, else to the view              : commands     overview, list, board, todo, doing, done, depends,    
-/           find in this task; n / N step the matches                                 dropped, state <s>, type <t>, priority <p>, group <g>,
-t / d / x   take / done / drop it                                                     tag <t>, assignee <a>, epic <id>, goto <id>, sort,    
-e           edit in $VISUAL, else $EDITOR, git core.editor, vi                        grouping, lint, clear, help                           
+/           find in this task; n / N step the matches                                 dropped, state <s>, type <t>, priority <p>, tag <t>,  
+t / d / x   take / done / drop it                                                     assignee <a>, epic <id>, goto <id>, sort, lint, clear,
+e           edit in $VISUAL, else $EDITOR, git core.editor, vi                        help                                                  
 w           wait: park the doing task on what it waits on              #              jump by id prefix or TASK-number alias                
-y           yank: P/p in the list paste it                             f              filter picker: s t p g l a e (state type priority …)  
-T           type palette                                               s              sort picker: c column, p t s u d g a n; again flips   
+y           yank: P/p in the list paste it                             f              filter picker: s t p l a e (state type priority …)    
+T           type palette                                               s              sort picker: c column, p t s u d a n; again flips     
                                                                        Backspace / F  remove the last chip / clear all filters              
                                                                        : sort         order by fields; s r or : sort rank goes back         
                                                                        N              new task                                              
@@ -226,6 +225,5 @@ Esc          up a level; on the top level, close
 TASK id      the task you are in or on: take, done, drop, edit, note,  
              set, move, mv, dep ...                                    
 CHECK n      with a check focused: tick or untick, strike, promote     
-GLOBAL       view, filter (state, type, priority, group, tag,          
-             assignee, epic), goto, sort, grouping, clear, new,        
-             rebalance, help                                           
+GLOBAL       view, filter (state, type, priority, tag, assignee,       
+             epic), goto, sort, clear, new, rebalance, help            

@@ -38,18 +38,18 @@ import (
 
 // searchReturn is where / was pressed, for Esc while typing.
 type searchReturn struct {
-	query            string
-	results          bool
-	pane, cursor     int
-	offset           int
-	id, head, hidden string
-	memo             [2][maxSections]sectionMemo
+	query        string
+	results      bool
+	pane, cursor int
+	offset       int
+	id, hidden   string
+	memo         [2][maxSections]sectionMemo
 }
 
 // openSearch opens the / prompt with value, remembering where it was
 // opened so Esc can come back.
 func (m *model) openSearch(value string) tea.Cmd {
-	r := searchReturn{query: m.query, results: m.results, pane: m.pane, cursor: m.cursor, offset: m.offset, head: m.head, hidden: m.hidden, memo: m.memo}
+	r := searchReturn{query: m.query, results: m.results, pane: m.pane, cursor: m.cursor, offset: m.offset, hidden: m.hidden, memo: m.memo}
 	if t, ok := m.selected(); ok && !m.detail {
 		r.id = t.ID
 	}
@@ -163,7 +163,7 @@ func (m *model) cancelSearch() {
 	}
 	m.query, m.results = r.query, r.results
 	m.applyFilter()
-	m.pane, m.memo, m.head = r.pane, r.memo, r.head
+	m.pane, m.memo = r.pane, r.memo
 	switch {
 	case r.id != "" && m.follow(r.id):
 	case r.hidden != "":
@@ -193,7 +193,7 @@ func (m model) matchPlace() string {
 	for p := 0; p < m.paneCount(); p++ {
 		for _, i := range m.paneIndices(p) {
 			n++
-			if p == m.pane && i == m.cursor && m.head == "" {
+			if p == m.pane && i == m.cursor {
 				at = n
 			}
 		}
@@ -227,7 +227,7 @@ func (m *model) dropSearch() {
 
 // walk is move whenever a search is shown, in the overview and the board:
 // every match in order, section after section, so no match needs h/l to
-// reach (5cjy88 check 6). Headings of grouped rows are stops too.
+// reach (5cjy88 check 6). Headings are no stops (0r39a5).
 func (m *model) walk(n int, absolute bool) {
 	type stop struct{ pane, row int }
 	var stops []stop
@@ -270,12 +270,7 @@ func (m *model) walk(n int, absolute bool) {
 		m.remember()
 		m.pane = s.pane
 	}
-	if isHead(s.row) {
-		m.head = m.grouped(s.pane).heads[headOf(s.row)].key
-		m.cursor = -1
-	} else {
-		m.head, m.cursor = "", s.row
-	}
+	m.cursor = s.row
 	m.clamp()
 }
 
@@ -335,15 +330,11 @@ func (m *model) follow(id string) bool {
 		}
 	}
 	for _, p := range panes {
-		if m.grouping != "" && !slices.Contains(m.paneIndices(p), at) && slices.Contains(m.rawPane(p), at) {
-			m.unfold(m.visible[at]) // a task found is shown, never left folded (kx2ndm)
-		}
 		if slices.Contains(m.paneIndices(p), at) {
 			if p != m.pane {
 				m.remember()
 				m.pane = p
 			}
-			m.head = ""
 			m.cursor = at
 			m.hidden = ""
 			m.clamp()

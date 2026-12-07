@@ -36,7 +36,7 @@ M              Markdown: raw source / formatted text
 E              the task's files folder in the editor                            
 u / Esc        back to the task                                                 
 == zoomed screen at 80x24
-HUG · list › 000002 › compiler/000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%  
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%           
 comparison sheet                                                                
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
@@ -98,7 +98,7 @@ M              Markdown: raw source / formatted text
 E              the task's files folder in the editor                                                
 u / Esc        back to the task                                                                     
 == zoomed screen at 100x24
-HUG · list › 000002 › compiler/000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%           ? 1 for you
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%                    ? 1 for you
 comparison sheet                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                     
@@ -160,7 +160,7 @@ M              Markdown: raw source / formatted text
 E              the task's files folder in the editor                                                                                        
 u / Esc        back to the task                                                                                                             
 == zoomed screen at 140x24
-HUG · list › 000002 › compiler/000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%                                                   ? 1 for you
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%                                                            ? 1 for you
 comparison sheet                                                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                             

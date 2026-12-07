@@ -11,8 +11,9 @@ import (
 )
 
 // Layout 3 upgrade (w40cmk check 1): every old-named task file
-// ([group/]rank.id.slug.md) moves to C/ID.md, the rank and group its name
-// said become rank: and group: in its front matter, and its files folder
+// ([group/]rank.id.slug.md) moves to C/ID.md, the rank its name said
+// becomes rank: in its front matter and the group folder a tag (0r39a5,
+// was group:), and its files folder
 // [group/]ID/ moves to C/ID/. A differing old slug is retained as an
 // alias so references that do not contain the id still find the task.
 
@@ -93,8 +94,9 @@ func (s *Store) PlanLayout3() (LayoutPlan, error) {
 	return p, nil
 }
 
-// Layout3Fields gives the file's text as it is at C/ID.md: rank: and group:
-// set after the identity keys, every other line as it was.
+// Layout3Fields gives the file's text as it is at C/ID.md: rank: set
+// after the identity keys, the group a tag (0r39a5: groups are tags now;
+// no group: line), every other line as it was.
 func Layout3Fields(raw []byte, m LayoutMove) ([]byte, error) {
 	d := Parse(m.From, raw)
 	if d.frontEnd < 0 || !d.frontmatterValid {
@@ -107,12 +109,11 @@ func Layout3Fields(raw []byte, m LayoutMove) ([]byte, error) {
 			return nil, e
 		}
 	}
-	for _, k := range []string{"rank", "group"} {
-		v := m.Rank
-		if k == "group" {
-			v = m.Group
-		}
-		if e := d.setFieldAfter(k, v, identityKeys); e != nil {
+	if e := d.setFieldAfter("rank", m.Rank, identityKeys); e != nil {
+		return nil, e
+	}
+	if m.Group != "" && !contains(d.Task.Labels, m.Group) {
+		if e := d.SetField("labels", append(append([]string{}, d.Task.Labels...), m.Group)); e != nil {
 			return nil, e
 		}
 	}
@@ -213,11 +214,11 @@ func (s *Store) ApplyLayout3(p LayoutPlan) ([]string, error) {
 }
 
 // reorder is a move on a layout-3 task (w40cmk checks 2 and 3): the rank:
-// and group: lines change, nothing else. The file keeps its name and its
+// line changes, nothing else. The file keeps its name and its
 // files folder, and updated: stays as it was (Jørgen 01:21: a reorder is
 // not an update), so no finish: no stage settle, no read marks. The slug
 // is the title's and is not stored, so slug is not used.
-func (s *Store) reorder(d *Document, group, r, _ string) (Result, error) {
+func (s *Store) reorder(d *Document, r string) (Result, error) {
 	path, e := s.diskPath(d.Task.Path)
 	if e != nil {
 		return Result{}, e
@@ -228,14 +229,11 @@ func (s *Store) reorder(d *Document, group, r, _ string) (Result, error) {
 		return Result{}, e
 	}
 	fresh := Parse(d.Task.Path, raw)
-	if fresh.Task.Rank == r && fresh.Task.Group == group {
+	if fresh.Task.Rank == r {
 		return Result{Task: fresh.Task, Next: hint(fresh.Task)}, nil
 	}
 	if fresh.frontEnd < 0 || !fresh.frontmatterValid {
 		return Result{}, &Error{Kind: "broken-file", ID: fresh.Task.ID, Fix: "hug task lint " + fresh.Task.ID}
-	}
-	if e = fresh.setFieldAfter("group", group, identityKeys); e != nil {
-		return Result{}, e
 	}
 	if e = fresh.setFieldAfter("rank", r, append([]string{"group"}, identityKeys...)); e != nil {
 		return Result{}, e

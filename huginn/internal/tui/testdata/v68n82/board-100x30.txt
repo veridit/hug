@@ -3,22 +3,22 @@ view: overview  list  board  !lint             │ todo 8 · doing 15 (1 depends
 filter: none · sort: rank                                                                           
 ─── TODO [8] ────────────────────────────────────  ─── DOING [15] ──────────────────────────────────
    ID       TITLE                      ✓     T P      ID       TITLE                      ✓     T P 
-  ·000001   terminal c… · ⎘2 Feature … ○ 2   F C     ·000002   terminal c… · Bug task 02… ◑ 1/2 B C 
-  ·000009   terminal d… · Spike task … ○ 2   S H     ·000006   terminal r… · Feature tas… ◑ 1/2 F H 
-  ·000017   terminal d… · Bug task 17… ○ 2   B L     ·000010   terminal c… · Docs task 1… ◑ 1/2 D H 
-  ·000025   terminal d… · Docs task 2… ○ 2   D C     ·000014   terminal r… · Spike task … ◑ 1/2 S>M 
-  ·000033   terminal r… · Chore task … ○ 2   C M     ·000018   terminal d… · Chore task … ◑ 1/2 C L 
-  ·000041   terminal r… · Feature tas… ○ 2   F C     ·000022   terminal r… · Bug task 22… ◑ 1/2 B C 
-  ·000049   terminal r… · Spike task … ○ 2   S H     !000026   terminal d… · Feature tas… ◑ 1/2 F H 
-  ·000057   terminal c… · Bug task 57… ○ 2   B L     ·000030   terminal c… · Docs task 3… ◑ 1/2 D H 
-                                                     ·000034   terminal d… · Spike task … ◑ 1/2 S M 
-                                                     ·000038   terminal c… · Chore task … ◑ 1/2 C L 
-                                                     ·000042   terminal r… · Bug task 42… ◑ 1/2 B C 
-                                                     ·000046   terminal c… · Feature tas… ◑ 1/2 F H 
-                                                     ·000050   terminal r… · Docs task 5… ◑ 1/2 D H 
-                                                     ·000054   terminal d… · Spike task … ◑ 1/2 S M 
-                                                     ·000058   terminal r… · Chore task … ◑ 1/2 C L 
-                                                                                                    
+   #terminal  [8]                                     #terminal  [15]                               
+  ·000001   ├ compiler · ⎘2 Feature t… ○ 2   F C     ·000002   ├ compiler · Bug task 02:… ◑ 1/2 B C 
+  ·000009   ├ docs · Spike task 09: m… ○ 2   S H     ·000006   ├ runtime · Feature task … ◑ 1/2 F H 
+  ·000017   ├ docs · Bug task 17: mak… ○ 2   B L     ·000010   ├ compiler · Docs task 10… ◑ 1/2 D H 
+  ·000025   ├ docs · Docs task 25: ma… ○ 2   D C     ·000014   ├ runtime · Spike task 14… ◑ 1/2 S>M 
+  ·000033   ├ runtime · Chore task 33… ○ 2   C M     ·000018   ├ docs · Chore task 18: m… ◑ 1/2 C L 
+  ·000041   ├ runtime · Feature task … ○ 2   F C     ·000022   ├ runtime · Bug task 22: … ◑ 1/2 B C 
+  ·000049   ├ runtime · Spike task 49… ○ 2   S H     !000026   ├ docs · Feature task 26:… ◑ 1/2 F H 
+  ·000057   └ compiler · Bug task 57:… ○ 2   B L     ·000030   ├ compiler · Docs task 30… ◑ 1/2 D H 
+                                                     ·000034   ├ docs · Spike task 34: m… ◑ 1/2 S M 
+                                                     ·000038   ├ compiler · Chore task 3… ◑ 1/2 C L 
+                                                     ·000042   ├ runtime · Bug task 42: … ◑ 1/2 B C 
+                                                     ·000046   ├ compiler · Feature task… ◑ 1/2 F H 
+                                                     ·000050   ├ runtime · Docs task 50:… ◑ 1/2 D H 
+                                                     ·000054   ├ docs · Spike task 54: m… ◑ 1/2 S M 
+                                                     ·000058   └ runtime · Chore task 58… ◑ 1/2 C L 
                                                                                                     
                                                                                                     
                                                                                                     

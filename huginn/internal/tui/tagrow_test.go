@@ -14,11 +14,13 @@ import (
 )
 
 // tagRowBoard is tagBoard plus a task whose tags run past the 22-column
-// cap, typed and prioritised so every column has a value.
+// cap, typed and prioritised so every column has a value. No tag is on
+// two rows, so no tag heading forms (0r39a5) and every row shows its
+// whole tag prefix.
 func tagRowBoard(t *testing.T, width int) (model, map[string]string) {
 	t.Helper()
 	s := &task.Store{Root: t.TempDir()}
-	if err := os.WriteFile(filepath.Join(s.Root, task.ConfigName), []byte("tags = [\"parser\", \"compiler\", \"codegen\", \"runtime\", \"perceus\"]\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(s.Root, task.ConfigName), []byte("tags = [\"parser\", \"compiler\", \"backend\", \"codegen\", \"runtime\", \"perceus\", \"lexer\"]\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	ids := map[string]string{}
@@ -27,9 +29,9 @@ func tagRowBoard(t *testing.T, width int) (model, map[string]string) {
 		tags                       []string
 	}{
 		{"Bare", "chore", "low", "", nil},
-		{"Lex the input", "bug", "high", "", []string{"parser"}},
+		{"Lex the input", "bug", "high", "", []string{"lexer"}},
 		{"Both areas", "feature", "high", "", []string{"compiler", "parser"}}, // listed order: parser first
-		{"Long tags", "feature", "medium", "", []string{"perceus", "runtime", "codegen", "compiler"}},
+		{"Long tags", "feature", "medium", "", []string{"perceus", "runtime", "codegen", "backend"}},
 		{"Odd one", "feature", "high", "Bare", []string{"zzz"}}, // waits on Bare: another stage
 	} {
 		var deps []string
@@ -79,7 +81,7 @@ func TestTagsSitRightAfterTheID(t *testing.T) {
 	// The cap: the tags never pass 22 columns, cut with an ellipsis, and
 	// the title follows them.
 	long := rowOf(t, s, ids["Long tags"])
-	title := regexp.MustCompile(`   (compiler codegen[^·]*…) · Long tags`).FindStringSubmatch(long)
+	title := regexp.MustCompile(`   (backend codegen[^·]*…) · Long tags`).FindStringSubmatch(long)
 	if title == nil {
 		t.Fatalf("long tags %q: want the listed order, cut with … inside 22 columns, then the title", long)
 	}

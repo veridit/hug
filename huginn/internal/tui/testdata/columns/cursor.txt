@@ -2,29 +2,29 @@
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                               
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: [state:!done ×] ⌫ last · F clear · sort: type                           
-─── TASKS  [45] · 1–21 shown ───────────────────────────────────────────────────
+─── TASKS  [45] · 1–20 shown ───────────────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE ▲  PRIORITY 
-  ·000001   terminal compiler · ⎘2 Feature ta… ready     ○ 2  >feature critical 
-  ·000006   terminal runtime · Feature task 0… active    ◑ 1/2 feature high     
-   000016   terminal docs · docs Feature task… dropped         feature low      
-  ·000021   terminal compiler · Feature task … depends   ○ 2   feature critical 
-  !000026   terminal docs · docs Feature task… depends   ◑ 1/2 feature high     
-   000036   terminal docs · docs Feature task… dropped         feature low      
-  ·000041   terminal runtime · Feature task 4… ready     ○ 2   feature critical 
-  ·000046   terminal compiler · Feature task … active    ◑ 1/2 feature high     
-   000056   terminal compiler · Feature task … dropped         feature low      
-  ·000002   terminal compiler · Bug task 02: … active    ◑ 1/2 bug     critical 
-   000012   terminal compiler · Bug task 12: … dropped         bug     medium   
-  ·000017   terminal docs · docs Bug task 17:… ready     ○ 2   bug     low      
-  ·000022   terminal runtime · Bug task 22: m… active    ◑ 1/2 bug     critical 
-   000032   terminal runtime · Bug task 32: m… dropped         bug     medium   
-  ·000037   terminal compiler · Bug task 37: … depends   ○ 2   bug     low      
-  ·000042   terminal runtime · Bug task 42: m… active    ◑ 1/2 bug     critical 
-   000052   terminal docs · docs Bug task 52:… dropped         bug     medium   
-  ·000057   terminal compiler · Bug task 57: … ready     ○ 2   bug     low      
-   000008   terminal docs · docs Chore task 0… dropped         chore   high     
-  !000013   terminal runtime · Chore task 13:… depends   ○ 2   chore   medium   
-  ·000018   terminal docs · docs Chore task 1… active    ◑ 1/2 chore   low      
+   #terminal  [45]                                                              
+  ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2  >feature critical 
+  ·000006   ├ runtime · Feature task 06: make… active    ◑ 1/2 feature high     
+   000016   ├ docs · Feature task 16: make th… dropped         feature low      
+  ·000021   ├ compiler · Feature task 21: mak… depends   ○ 2   feature critical 
+  !000026   ├ docs · Feature task 26: make th… depends   ◑ 1/2 feature high     
+   000036   ├ docs · Feature task 36: make th… dropped         feature low      
+  ·000041   ├ runtime · Feature task 41: make… ready     ○ 2   feature critical 
+  ·000046   ├ compiler · Feature task 46: mak… active    ◑ 1/2 feature high     
+   000056   ├ compiler · Feature task 56: mak… dropped         feature low      
+  ·000002   ├ compiler · Bug task 02: make th… active    ◑ 1/2 bug     critical 
+   000012   ├ compiler · Bug task 12: make th… dropped         bug     medium   
+  ·000017   ├ docs · Bug task 17: make the te… ready     ○ 2   bug     low      
+  ·000022   ├ runtime · Bug task 22: make the… active    ◑ 1/2 bug     critical 
+   000032   ├ runtime · Bug task 32: make the… dropped         bug     medium   
+  ·000037   ├ compiler · Bug task 37: make th… depends   ○ 2   bug     low      
+  ·000042   ├ runtime · Bug task 42: make the… active    ◑ 1/2 bug     critical 
+   000052   ├ docs · Bug task 52: make the te… dropped         bug     medium   
+  ·000057   ├ compiler · Bug task 57: make th… ready     ○ 2   bug     low      
+   000008   ├ docs · Chore task 08: make the … dropped         chore   high     
+  !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium   
 ↓───────────────────────────────────────────────────────────────────────────────
 H/L column · order by type (▼)                                                  
                                                                                 
@@ -33,29 +33,29 @@ j/k move · Space mark · Enter open · find · # id · / search · : cmd · ? h
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                                                                                           
 view: overview  list  board  !lint                                         │ todo 8 · doing 15 (1 depends) · depends 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: type                                                                                       
-─── TASKS  [45] · 1–21 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [45] · 1–20 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE ▲  PRIORITY 
-  ·000001   terminal compiler · compiler ⎘2 Feature task 01: make the terminal workflow observable with a… ready     ○ 2  >feature critical 
-  ·000006   terminal runtime · runtime Feature task 06: make the terminal workflow observable              active    ◑ 1/2 feature high     
-   000016   terminal docs · docs Feature task 16: make the terminal workflow observable                    dropped         feature low      
-  ·000021   terminal compiler · compiler Feature task 21: make the terminal workflow observable            depends   ○ 2   feature critical 
-  !000026   terminal docs · docs Feature task 26: make the terminal workflow observable                    depends   ◑ 1/2 feature high     
-   000036   terminal docs · docs Feature task 36: make the terminal workflow observable with a deliberate… dropped         feature low      
-  ·000041   terminal runtime · runtime Feature task 41: make the terminal workflow observable              ready     ○ 2   feature critical 
-  ·000046   terminal compiler · compiler Feature task 46: make the terminal workflow observable            active    ◑ 1/2 feature high     
-   000056   terminal compiler · compiler Feature task 56: make the terminal workflow observable            dropped         feature low      
-  ·000002   terminal compiler · compiler Bug task 02: make the terminal workflow observable                active    ◑ 1/2 bug     critical 
-   000012   terminal compiler · compiler Bug task 12: make the terminal workflow observable                dropped         bug     medium   
-  ·000017   terminal docs · docs Bug task 17: make the terminal workflow observable                        ready     ○ 2   bug     low      
-  ·000022   terminal runtime · runtime Bug task 22: make the terminal workflow observable with a delibera… active    ◑ 1/2 bug     critical 
-   000032   terminal runtime · runtime Bug task 32: make the terminal workflow observable                  dropped         bug     medium   
-  ·000037   terminal compiler · compiler Bug task 37: make the terminal workflow observable                depends   ○ 2   bug     low      
-  ·000042   terminal runtime · runtime Bug task 42: make the terminal workflow observable                  active    ◑ 1/2 bug     critical 
-   000052   terminal docs · docs Bug task 52: make the terminal workflow observable                        dropped         bug     medium   
-  ·000057   terminal compiler · compiler Bug task 57: make the terminal workflow observable with a delibe… ready     ○ 2   bug     low      
-   000008   terminal docs · docs Chore task 08: make the terminal workflow observable with a deliberately… dropped         chore   high     
-  !000013   terminal runtime · runtime Chore task 13: make the terminal workflow observable                depends   ○ 2   chore   medium   
-  ·000018   terminal docs · docs Chore task 18: make the terminal workflow observable                      active    ◑ 1/2 chore   low      
+   #terminal  [45]                                                                                                                          
+  ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2  >feature critical 
+  ·000006   ├ runtime · Feature task 06: make the terminal workflow observable                             active    ◑ 1/2 feature high     
+   000016   ├ docs · Feature task 16: make the terminal workflow observable                                dropped         feature low      
+  ·000021   ├ compiler · Feature task 21: make the terminal workflow observable                            depends   ○ 2   feature critical 
+  !000026   ├ docs · Feature task 26: make the terminal workflow observable                                depends   ◑ 1/2 feature high     
+   000036   ├ docs · Feature task 36: make the terminal workflow observable with a deliberately long titl… dropped         feature low      
+  ·000041   ├ runtime · Feature task 41: make the terminal workflow observable                             ready     ○ 2   feature critical 
+  ·000046   ├ compiler · Feature task 46: make the terminal workflow observable                            active    ◑ 1/2 feature high     
+   000056   ├ compiler · Feature task 56: make the terminal workflow observable                            dropped         feature low      
+  ·000002   ├ compiler · Bug task 02: make the terminal workflow observable                                active    ◑ 1/2 bug     critical 
+   000012   ├ compiler · Bug task 12: make the terminal workflow observable                                dropped         bug     medium   
+  ·000017   ├ docs · Bug task 17: make the terminal workflow observable                                    ready     ○ 2   bug     low      
+  ·000022   ├ runtime · Bug task 22: make the terminal workflow observable with a deliberately long title… active    ◑ 1/2 bug     critical 
+   000032   ├ runtime · Bug task 32: make the terminal workflow observable                                 dropped         bug     medium   
+  ·000037   ├ compiler · Bug task 37: make the terminal workflow observable                                depends   ○ 2   bug     low      
+  ·000042   ├ runtime · Bug task 42: make the terminal workflow observable                                 active    ◑ 1/2 bug     critical 
+   000052   ├ docs · Bug task 52: make the terminal workflow observable                                    dropped         bug     medium   
+  ·000057   ├ compiler · Bug task 57: make the terminal workflow observable with a deliberately long titl… ready     ○ 2   bug     low      
+   000008   ├ docs · Chore task 08: make the terminal workflow observable with a deliberately long title … dropped         chore   high     
+  !000013   ├ runtime · Chore task 13: make the terminal workflow observable                               depends   ○ 2   chore   medium   
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 H/L column · order by type (▼)                                                                                                              
                                                                                                                                             

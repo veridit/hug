@@ -1,6 +1,6 @@
 == task, check 2 focused, 80x24
 HUG · list › state:!done › ALPHA_                                               
-[todo]  [feature]  group:root  unassigned                                       
+[todo]  [feature]  unassigned                                                   
 created ########## · updated ########## · alpha                                 
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set ALPHA_ --principle "..."                                    
@@ -20,7 +20,7 @@ TASK ALPHA_ Alpha
   t     take                 Take it: doing, yours                              
   x     drop                 Drop it, with why                                  
   e     edit                 Open it in the editor                              
-Palette · 26 choices, ALPHA_'s first · type to narrow · › opens a level         
+Palette · 24 choices, ALPHA_'s first · type to narrow · › opens a level         
                                                                                 
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                 
 == list, Beta selected, 80x24
@@ -45,12 +45,12 @@ TASK BETA__ Beta
   e   edit                 Open it in the editor                                
   r   request              Write a request to the agents                        
   y   yank                 Pick it up to paste elsewhere                        
-Palette · 23 choices, BETA__'s first · type to narrow · › opens a level         
+Palette · 21 choices, BETA__'s first · type to narrow · › opens a level         
                                                                                 
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                 
 == task, check 2 focused, 140x40
 HUG · list › state:!done › ALPHA_                                                                                                           
-[todo]  [feature]  group:root  unassigned                                                                                                   
+[todo]  [feature]  unassigned                                                                                                               
 created ########## · updated ########## · alpha                                                                                             
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)                                                      
   fix: hug task set ALPHA_ --principle "..."                                                                                                
@@ -77,7 +77,6 @@ TASK ALPHA_ Alpha
         note                           Add a note                                                                                           
         set ›                          Change a field                                                                                       
         move ›                         Change its rank                                                                                      
-        mv ›                           Move it to another group                                                                             
         dep ›                          Add or remove a dependency                                                                           
         design ›                       A question before anyone starts                                                                      
         attach                         Attach a file or folder                                                                              
@@ -86,7 +85,8 @@ TASK ALPHA_ Alpha
 GLOBAL                                                                                                                                      
   v     view ›                         Overview, list, board, lint                                                                          
   f     filter ›                       Narrow the tasks by a field                                                                          
-Palette · 26 choices, ALPHA_'s first · type to narrow · › opens a level                                                                     
+  #     goto ›                         Open a task by id                                                                                    
+Palette · 24 choices, ALPHA_'s first · type to narrow · › opens a level                                                                     
                                                                                                                                             
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                             
 == list, Beta selected, 140x40
@@ -115,7 +115,6 @@ TASK BETA__ Beta
       note                           Add a note                                                                                             
       set ›                          Change a field                                                                                         
   m   move ›                         Change its rank                                                                                        
-      mv ›                           Move it to another group                                                                               
       dep ›                          Add or remove a dependency                                                                             
       design ›                       A question before anyone starts                                                                        
       attach                         Attach a file or folder                                                                                
@@ -126,7 +125,8 @@ GLOBAL
   f   filter ›                       Narrow the tasks by a field                                                                            
   #   goto ›                         Open a task by id                                                                                      
   s   sort                           Order rows by fields, then Enter                                                                       
-  g   grouping                       Rows flat, by group, by tag: cycles (epics always head their children)                                 
-Palette · 23 choices, BETA__'s first · type to narrow · › opens a level                                                                     
+  F   clear                          Back to every task, nothing narrowed                                                                   
+  N   new                            A new task, titled                                                                                     
+Palette · 21 choices, BETA__'s first · type to narrow · › opens a level                                                                     
                                                                                                                                             
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                             

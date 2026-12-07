@@ -9,15 +9,15 @@ PgDn / PgUp   page down / up                                           v !      
 Enter         open the task                                            /              find: Enter shows results, Tab keeps it as a filter
 Space         mark the task, then the next row; the footer acts on     :              palette: commands with completion
               the marked                                               : commands     overview, list, board, todo, doing, done, depends,
-J / K         page down / up                                                          dropped, state <s>, type <t>, priority <p>, group <g>,
-H / L         mark the previous / next column, none past either end                   tag <t>, assignee <a>, epic <id>, goto <id>, sort,
-o             order by the marked column: ▲ ▼ off                                     grouping, lint, clear, help
+J / K         page down / up                                                          dropped, state <s>, type <t>, priority <p>, tag <t>,
+H / L         mark the previous / next column, none past either end                   assignee <a>, epic <id>, goto <id>, sort, lint, clear,
+o             order by the marked column: ▲ ▼ off                                     help
 t / d / x     take / done / drop the task                              #              jump by id prefix or TASK-number alias
-e             edit in $VISUAL, else $EDITOR, git core.editor, vi       f              filter picker: s t p g l a e (state type priority …)
-m             grab to move: j/k move it, Enter places it               s              sort picker: c column, p t s u d g a n; again flips
+e             edit in $VISUAL, else $EDITOR, git core.editor, vi       f              filter picker: s t p l a e (state type priority …)
+m             grab to move: j/k move it, Enter places it               s              sort picker: c column, p t s u d a n; again flips
 y, P p        yank, then paste above / below                           Backspace / F  remove the last chip / clear all filters
 c             clear all filters                                        : sort         order by fields; s r or : sort rank goes back
-g             group rows: flat, group, tag (tag: first listed tag)     N              new task
+                                                                       N              new task
                                                                        S              copy the screen, attach: id, s select, c create
                                                                        V              paste the clipboard (image, text); in a list: id, s, c
                                                                        r              request: ask the agents for a change; Enter sends

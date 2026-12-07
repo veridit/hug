@@ -54,7 +54,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 		return map[string]any{"type": "string", "enum": all, "description": "A value, or !value: every task but those"}
 	}
 	filters := func() map[string]any {
-		return map[string]any{"type": negatable("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label, or !label: all but those"), "label": str("Label filter, or !label: all but those"), "group": str("Exact folder, or !folder: all but it"), "epic": str("Epic id: that epic and its children"), "mine": map[string]any{"type": "boolean"}}
+		return map[string]any{"type": negatable("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label, or !label: all but those"), "label": str("Label filter, or !label: all but those"), "group": str("Gone: groups are tags now; use label"), "epic": str("Epic id: that epic and its children"), "mine": map[string]any{"type": "boolean"}}
 	}
 	add := func(name, desc string, props map[string]any, required []string, build func(map[string]any) ([]string, error)) {
 		schema := map[string]any{"type": "object", "properties": props, "additionalProperties": false}
@@ -82,6 +82,12 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 			}
 			if err == nil {
 				err = validate(input, props, required)
+			}
+			// Groups are tags now (0r39a5): a group argument is refused,
+			// with the tag that does its job, before anything runs.
+			if g, _ := input["group"].(string); err == nil && g != "" {
+				id, _ := input["id"].(string)
+				err = groupGone(name, id, g)
 			}
 			var args []string
 			if err == nil {
@@ -141,7 +147,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 	p["asked"] = map[string]any{"type": "boolean", "description": "List the open questions asked of you (or of to) instead of tasks, oldest first"}
 	p["to"] = str("With asked: whose questions; default you")
 	add("list", "List tasks in rank order, including done and dropped unless filtered. With asked: the open questions waiting for you (to: for someone else), one per question.", p, nil, func(m map[string]any) ([]string, error) {
-		return flags([]string{"ls"}, m, "asked", "to", "type", "priority", "label", "group", "epic", "mine", "state"), nil
+		return flags([]string{"ls"}, m, "asked", "to", "type", "priority", "label", "epic", "mine", "state"), nil
 	})
 	sp := filters()
 	// hbgybn: the open requests on the board, oldest first, each with its
@@ -157,7 +163,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 	sp["query"] = str("Words to find, e.g. memory limit 137 or STATBUS-402; every word must match")
 	sp["limit"] = map[string]any{"type": "integer", "minimum": 1}
 	add("search", "Find tasks by words, best first (BM25 over id, aliases, title, goal, description, acceptance, notes; id, aliases and title count most). Each result has id, state, title, the field that matched and a snippet. Filters as in list.", sp, []string{"query"}, func(m map[string]any) ([]string, error) {
-		args := flags([]string{"search"}, m, "type", "priority", "label", "group", "epic", "mine", "state")
+		args := flags([]string{"search"}, m, "type", "priority", "label", "epic", "mine", "state")
 		if n, ok := m["limit"].(float64); ok {
 			args = append(args, "--limit", fmt.Sprint(int(n)))
 		}
@@ -173,12 +179,12 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 	array := func(desc string) map[string]any {
 		return map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": desc}
 	}
-	add("new", "Create a task. "+task.SectionsRule+" Give all of goal, purpose, principle and acceptance checks; details is optional. A missing part is reported with every other one, as findings plus one fix. The Goal is one sentence of at most 140 characters; detail goes in Details. Keep the title under 80 characters.", map[string]any{"title": str("Short task title, under 80 characters"), "goal": str("Where we aim: one sentence of at most 140 characters; detail goes in details"), "purpose": str("Why we aim there: what improves for whom"), "principle": str("The approach: what we do and deliberately do not do"), "details": str("Notes that explain the goal, purpose and principle: numbers, traps, names"), "accept": array("Observable acceptance checks"), "dep": array("Dependency ids, slugs or aliases"), "type": enum("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label"), "label": array("Labels"), "group": str("Folder"), "top": map[string]any{"type": "boolean"}, "after": str("Task to follow")}, []string{"title"}, func(m map[string]any) ([]string, error) {
+	add("new", "Create a task. "+task.SectionsRule+" Give all of goal, purpose, principle and acceptance checks; details is optional. A missing part is reported with every other one, as findings plus one fix. The Goal is one sentence of at most 140 characters; detail goes in Details. Keep the title under 80 characters.", map[string]any{"title": str("Short task title, under 80 characters"), "goal": str("Where we aim: one sentence of at most 140 characters; detail goes in details"), "purpose": str("Why we aim there: what improves for whom"), "principle": str("The approach: what we do and deliberately do not do"), "details": str("Notes that explain the goal, purpose and principle: numbers, traps, names"), "accept": array("Observable acceptance checks"), "dep": array("Dependency ids, slugs or aliases"), "type": enum("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label"), "label": array("Labels"), "group": str("Gone: groups are tags now; use label"), "top": map[string]any{"type": "boolean"}, "after": str("Task to follow")}, []string{"title"}, func(m map[string]any) ([]string, error) {
 		// Only title is required by the schema: hug task new itself names
 		// every missing part at once, with one fix (fkpyg3).
-		return flags([]string{"new", get(m, "title")}, m, "goal", "purpose", "principle", "details", "accept", "dep", "type", "priority", "label", "group", "top", "after"), nil
+		return flags([]string{"new", get(m, "title")}, m, "goal", "purpose", "principle", "details", "accept", "dep", "type", "priority", "label", "top", "after"), nil
 	})
-	add("update", "Change fields (set, parent; set also writes goal, purpose, principle, details and appends accept items, so every lint fix runs without an editor), dependencies (dep), checks (check ticks item, with text: the evidence, at least 8 characters, noted in the same write as 'check N: text'; strike strikes item out as not relevant with reason, undo restores it), promote an item to its own task (promote, item), notes, rank (move), folder (move_group), drop with the reason in text, wait on a thing with no person to answer (text: what on, e.g. CI; until: a date it ends on its own) and resume a doing task, ask a person a question on a doing task, or on a todo task without taking it (it stays todo with its dependencies and shows in the person's ASKED at once) (ask, one question per ask, each numbered and answered on its own; to: who answers, required; ask_after: a date to ask it on, not before; text: the question, kept verbatim with its line breaks; check: the acceptance check it is about; show), ask for a review of a doing task (review, by: the reviewer, required; you keep it), or ask a design question on a todo task (design, text; empty text clears it), write a person's request on a task in their words (request, text, kept verbatim; it does not change the stage; ids: more tasks the same request is for, written once on id with a link on each, every target resolved on its own and the request closed when the last is), close request N with what you changed (resolve, item: N, text), answer the question a task's stage asks (answer, text: the answer, kept verbatim with its line breaks; design, asked or review; item: the question's number when several are open, each answered on its own; the asker sees it first in show and next --mine), using only the selected action's fields. A request or answer reply says its receipt (receipt). "+cli.DeliveryFlow+" A set reply says what it wrote first (wrote: one line per changed field, e.g. 'added check N: ...'), then lists the task's remaining lint findings with one combined fix.", map[string]any{"id": str("Task reference"), "ids": array("request: more tasks the same request is for (one request for a selection)"), "goal": str("New Goal text (set): one sentence of at most 140 characters; detail goes in details"), "purpose": str("New Purpose text (set)"), "principle": str("New Principle text (set)"), "details": str("New Details text (set)"), "accept": array("Acceptance items to append (set)"), "action": enum("set", "check", "strike", "promote", "note", "move", "move_group", "mv", "dep", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "rebalance", "attach", "detach"), "name": str("Task file name for attach/detach, e.g. bench/README.md"), "content": str("Text to attach as the file (attach); use instead of paths when the server cannot read your files"), "paths": array("Files or folders to attach (attach), read by the server"), "replace": map[string]any{"type": "boolean"}, "safe_reason": str("Only after a secret warning: why the text is safe"), "state": enum("todo", "doing", "done", "dropped"), "type": enum("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label"), "title": str("New title"), "label": str("Label"), "tag": array("Tags to change, one each (set): NAME adds it, OLD=NEW replaces OLD, OLD= removes it; again changes nothing"), "assignee": str("Assignee"), "parent": str("Epic this task belongs to (id); none clears. Epic > task > acceptance item"), "item": map[string]any{"type": "integer", "minimum": 1}, "reason": str("Why the check no longer applies (strike, required)"), "undo": map[string]any{"type": "boolean", "description": "strike: restore the struck check"}, "agent": str("Who decides the strike, asks the question (ask) or gives the answer: your agent or session name (optional; default HUG_USER, the harness session, or the server model)"), "model": str("Your model, recorded on a strike when no agent name is given"), "text": str("Note text; the evidence for check; the request (request); what changed (resolve); the reason for drop; what it waits on for wait; the question for ask; the question for design (empty clears it); the answer for answer"), "for": str("design: the person who must answer (required with a question)"), "until": str("wait: a date YYYY-MM-DD (local) the wait ends on its own: the task comes back to its owner, first in next --mine"), "ask_after": str("ask: a date YYYY-MM-DD (local): the task waits until then and asks the question that day; nothing shows in the person's ASKED before"), "to": str("ask: who must answer (a person's short name in hug.toml [people] or an agent's name), required"), "check": map[string]any{"type": "integer", "description": "ask: the acceptance check the question is about (1, 2, ...)"}, "by": str("review: who reviews it (required)"), "show": str("ask, design or review: the task file the person should look at (attach it first); the detail shows it under the question"), "add_deps": array("Dependency references to add, idempotently; use action dep. An epic waits for all its children. A condition is 'when PREDICATE' (date YYYY-MM-DD, load below N, branch NAME merged, release NAME exists, task:ID closed, group NAME closed), optionally 'wakes NAME'; or 'group:NAME'"), "remove_deps": array("Dependency references or conditions ('when ...') to remove; use action dep"), "group": str("Destination folder, requires action move_group and preserves rank and contents"), "before": str("Insert before task"), "after": str("Insert after task"), "top": map[string]any{"type": "boolean"}}, []string{"id"}, func(m map[string]any) ([]string, error) {
+	add("update", "Change fields (set, parent; set also writes goal, purpose, principle, details and appends accept items, so every lint fix runs without an editor), dependencies (dep), checks (check ticks item, with text: the evidence, at least 8 characters, noted in the same write as 'check N: text'; strike strikes item out as not relevant with reason, undo restores it), promote an item to its own task (promote, item), notes, rank (move), drop with the reason in text, wait on a thing with no person to answer (text: what on, e.g. CI; until: a date it ends on its own) and resume a doing task, ask a person a question on a doing task, or on a todo task without taking it (it stays todo with its dependencies and shows in the person's ASKED at once) (ask, one question per ask, each numbered and answered on its own; to: who answers, required; ask_after: a date to ask it on, not before; text: the question, kept verbatim with its line breaks; check: the acceptance check it is about; show), ask for a review of a doing task (review, by: the reviewer, required; you keep it), or ask a design question on a todo task (design, text; empty text clears it), write a person's request on a task in their words (request, text, kept verbatim; it does not change the stage; ids: more tasks the same request is for, written once on id with a link on each, every target resolved on its own and the request closed when the last is), close request N with what you changed (resolve, item: N, text), answer the question a task's stage asks (answer, text: the answer, kept verbatim with its line breaks; design, asked or review; item: the question's number when several are open, each answered on its own; the asker sees it first in show and next --mine), using only the selected action's fields. A request or answer reply says its receipt (receipt). "+cli.DeliveryFlow+" A set reply says what it wrote first (wrote: one line per changed field, e.g. 'added check N: ...'), then lists the task's remaining lint findings with one combined fix.", map[string]any{"id": str("Task reference"), "ids": array("request: more tasks the same request is for (one request for a selection)"), "goal": str("New Goal text (set): one sentence of at most 140 characters; detail goes in details"), "purpose": str("New Purpose text (set)"), "principle": str("New Principle text (set)"), "details": str("New Details text (set)"), "accept": array("Acceptance items to append (set)"), "action": enum("set", "check", "strike", "promote", "note", "move", "move_group", "mv", "dep", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "rebalance", "attach", "detach"), "name": str("Task file name for attach/detach, e.g. bench/README.md"), "content": str("Text to attach as the file (attach); use instead of paths when the server cannot read your files"), "paths": array("Files or folders to attach (attach), read by the server"), "replace": map[string]any{"type": "boolean"}, "safe_reason": str("Only after a secret warning: why the text is safe"), "state": enum("todo", "doing", "done", "dropped"), "type": enum("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label"), "title": str("New title"), "label": str("Label"), "tag": array("Tags to change, one each (set): NAME adds it, OLD=NEW replaces OLD, OLD= removes it; again changes nothing"), "assignee": str("Assignee"), "parent": str("Epic this task belongs to (id); none clears. Epic > task > acceptance item"), "item": map[string]any{"type": "integer", "minimum": 1}, "reason": str("Why the check no longer applies (strike, required)"), "undo": map[string]any{"type": "boolean", "description": "strike: restore the struck check"}, "agent": str("Who decides the strike, asks the question (ask) or gives the answer: your agent or session name (optional; default HUG_USER, the harness session, or the server model)"), "model": str("Your model, recorded on a strike when no agent name is given"), "text": str("Note text; the evidence for check; the request (request); what changed (resolve); the reason for drop; what it waits on for wait; the question for ask; the question for design (empty clears it); the answer for answer"), "for": str("design: the person who must answer (required with a question)"), "until": str("wait: a date YYYY-MM-DD (local) the wait ends on its own: the task comes back to its owner, first in next --mine"), "ask_after": str("ask: a date YYYY-MM-DD (local): the task waits until then and asks the question that day; nothing shows in the person's ASKED before"), "to": str("ask: who must answer (a person's short name in hug.toml [people] or an agent's name), required"), "check": map[string]any{"type": "integer", "description": "ask: the acceptance check the question is about (1, 2, ...)"}, "by": str("review: who reviews it (required)"), "show": str("ask, design or review: the task file the person should look at (attach it first); the detail shows it under the question"), "add_deps": array("Dependency references to add, idempotently; use action dep. An epic waits for all its children. A condition is 'when PREDICATE' (date YYYY-MM-DD, load below N, branch NAME merged, release NAME exists, task:ID closed, group NAME closed), optionally 'wakes NAME'; or 'group:NAME'"), "remove_deps": array("Dependency references or conditions ('when ...') to remove; use action dep"), "group": str("Gone: groups are tags now; use action set with tag"), "before": str("Insert before task"), "after": str("Insert after task"), "top": map[string]any{"type": "boolean"}}, []string{"id"}, func(m map[string]any) ([]string, error) {
 		action, id := get(m, "action"), get(m, "id")
 		if action == "" {
 			action = "set"
@@ -206,9 +212,6 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 					continue
 				}
 				fix := "hug task help"
-				if key == "group" {
-					fix = "hug task mv " + id + " " + get(m, "group")
-				}
 				if key == "before" || key == "after" || key == "top" {
 					fix = "hug task move " + id + " --" + key
 					if key != "top" {
@@ -216,7 +219,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 					}
 					return nil, &cli.UsageError{Problem: "argument " + key + " reorders rank and requires action move, not " + action, Fix: fix}
 				}
-				return nil, &cli.UsageError{Problem: "argument " + key + " does not apply to action " + action + "; use move_group for folders or dep for dependencies", Fix: fix}
+				return nil, &cli.UsageError{Problem: "argument " + key + " does not apply to action " + action + "; use dep for dependencies", Fix: fix}
 			}
 		}
 		args := []string{action, id}
@@ -366,10 +369,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 				args = append(args, "--clear")
 			}
 		case "mv", "move_group":
-			if _, ok := m["group"]; !ok {
-				return nil, &cli.UsageError{Problem: "move_group needs group", Fix: "hug task show " + id}
-			}
-			args = []string{"mv", id, get(m, "group")}
+			return nil, groupGone("update", id, get(m, "group"))
 		case "dep":
 			args = []string{"dep", id}
 			for _, pair := range [][2]string{{"add_deps", "add"}, {"remove_deps", "remove"}} {
@@ -380,9 +380,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 				}
 			}
 		case "move":
-			if _, ok := m["group"]; ok {
-				return nil, &cli.UsageError{Problem: "action move reorders rank; to change folder use action move_group with group", Fix: "hug task mv " + id + " " + get(m, "group")}
-			}
+
 			for _, key := range []string{"before", "after"} {
 				if get(m, key) == "" {
 					delete(m, key)
@@ -435,7 +433,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 		return args, nil
 	})
 	add("next", "Find the highest-ranked available task or your doing task with combined filters.", filters(), nil, func(m map[string]any) ([]string, error) {
-		return flags([]string{"next"}, m, "type", "priority", "label", "group", "epic", "mine"), nil
+		return flags([]string{"next"}, m, "type", "priority", "label", "epic", "mine"), nil
 	})
 	for _, cmd := range []string{"lint", "sync", "types"} {
 		add(cmd, map[string]string{"lint": "Report what needs fixing on open tasks (todo, doing): malformed files, dependencies on no task, Depends on lines that are not dependencies, cycles; each finding has a code and a fix command. Done and dropped tasks are not judged.", "sync": "Commit local edits, rebase and push the task branch only.", "types": "List the five supported task types and their meanings."}[cmd], map[string]any{}, nil, func(map[string]any) ([]string, error) { return []string{cmd}, nil })
@@ -491,3 +489,23 @@ func validate(input map[string]any, props map[string]any, required []string) err
 }
 
 func Run(ctx context.Context, e Executor) error { return New(e).Run(ctx, &sdk.StdioTransport{}) }
+
+// groupGone is the refusal of a group argument (0r39a5: groups are tags
+// now): update's move_group and mv tag the task instead; a filter or a
+// new task's group is its label.
+func groupGone(tool, id, group string) error {
+	if group == "" {
+		group = "NAME"
+	}
+	if tool == "update" {
+		if id == "" {
+			id = "ID"
+		}
+		return &cli.UsageError{Problem: "groups are tags now: move_group is gone; tag the task instead", Fix: "hug task set " + id + " --tag " + group}
+	}
+	cmd := map[string]string{"list": "ls", "next": "next", "search": "search WORDS", "new": "new TITLE"}[tool]
+	if cmd == "" {
+		cmd = tool
+	}
+	return &cli.UsageError{Problem: "groups are tags now: group is gone; use label", Fix: "hug task " + cmd + " --label " + group}
+}

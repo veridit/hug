@@ -1,6 +1,6 @@
 == aaaaaa at 80
 HUG · overview › ASKED › aaaaaa                                      ? 3 for you
-[doing]  [asked]  [feature]  [high]  group:root  assigned:nautilus              
+[doing]  [asked]  [feature]  [high]  assigned:nautilus                          
 created 2026-11-01 · updated 2026-11-01 · t                                     
 ────────────────────────────────────────────────────────────────────────────────
 Status colors: rows and sections share one subtle scheme                        
@@ -31,7 +31,7 @@ no dependencies
 j/k check · Space tick · h/l Tab next · answer · take · done · x drop · edit …  
 == aaaaaa at 140
 HUG · overview › ASKED › aaaaaa                                                                                                  ? 3 for you
-[doing]  [asked]  [feature]  [high]  group:root  assigned:nautilus                                                                          
+[doing]  [asked]  [feature]  [high]  assigned:nautilus                                                                                      
 created 2026-11-01 · updated 2026-11-01 · t                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Status colors: rows and sections share one subtle scheme                                                                                    

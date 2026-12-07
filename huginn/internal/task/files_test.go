@@ -59,19 +59,19 @@ func TestTaskFiles(t *testing.T) {
 	if err != nil || len(ts) != 1 {
 		t.Fatalf("tasks = %d %v; files folder was read as tasks", len(ts), err)
 	}
-	// moving the task to a group keeps it and its folder where they are
-	// (w40cmk check 3: the group is a field, the path follows from the id)
-	if _, err := s.MoveGroup(id, "perf"); err != nil {
+	// tagging the task keeps it and its folder where they are (w40cmk
+	// check 3: the path follows from the id; 0r39a5: a group is a tag)
+	if _, err := s.Tag(id, "perf"); err != nil {
 		t.Fatal(err)
 	}
 	if b, err := s.ReadFile(id, "bench/runs.txt"); err != nil || string(b) != "13ms\n" {
 		t.Fatalf("after move: %q %v", b, err)
 	}
 	if _, err := os.Stat(filepath.Join(s.Root, filepath.FromSlash(FolderFor(id)), "notes.md")); err != nil {
-		t.Errorf("folder left C/ID/ on a group move: %v", err)
+		t.Errorf("folder left C/ID/ on a tag: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(s.Root, "perf")); !os.IsNotExist(err) {
-		t.Errorf("a group move made a perf/ folder: %v", err)
+		t.Errorf("a tag made a perf/ folder: %v", err)
 	}
 	// lint: a missing reference, and a hand-placed binary file
 	s.Note(id, "see file:missing.tsv and task:"+id+"/bench/runs.txt; prose like file:line is no reference")

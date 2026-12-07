@@ -213,9 +213,12 @@ func isDay(s string) bool {
 }
 
 type Task struct {
-	ID    string `json:"id"`
-	Path  string `json:"path"`
-	Group string `json:"group"`
+	ID   string `json:"id"`
+	Path string `json:"path"`
+	// Group is an old board's group (0r39a5: groups are tags now): the
+	// group: line, or on a layout-2 board the folder. Read only so lint
+	// flags it and hug upgrade makes it a tag; nothing else uses it.
+	Group string `json:"group,omitempty"`
 	Rank  string `json:"rank"`
 	Slug  string `json:"slug"`
 	Title string `json:"title"`
@@ -422,8 +425,8 @@ func Parse(path string, data []byte) *Document {
 	}
 	d.lines = strings.SplitAfter(string(data), "\n")
 	d.Task.Path = path
-	// Layout 3 (w40cmk): C/ID.md says only the id; rank and group are in
-	// the front matter, and the slug comes from the title.
+	// Layout 3 (w40cmk): C/ID.md says only the id; the rank is in the
+	// front matter (a group: there is old, 0r39a5), and the slug comes from the title.
 	i3, layout3 := IDPath(filepath.ToSlash(path))
 	d.layout3 = layout3
 	var i string
@@ -433,6 +436,11 @@ func Parse(path string, data []byte) *Document {
 		d.Task.Group = filepath.ToSlash(filepath.Dir(path))
 		if d.Task.Group == "." {
 			d.Task.Group = ""
+		}
+		// The folder is the group, from before groups were tags (0r39a5):
+		// first, as WithGroupFolderFinding puts it.
+		if p := groupFolderProblem(d.Task.Group); p != "" {
+			d.add(1, p)
 		}
 		r, i2, s, e := ParseName(path)
 		d.Task.Rank, d.Task.ID, d.Task.Slug, i = r, i2, s, i2
@@ -560,6 +568,12 @@ func Parse(path string, data []byte) *Document {
 	if _, old := d.fields["status"]; old && !hasState {
 		d.add(d.fieldLine("status"), "old layout: status: is now state:")
 	}
+	// Groups are tags now (0r39a5, Jørgen 2026-12-02): a group: line, or
+	// an old-named file in a group folder, is from before; hug upgrade
+	// makes the group a tag.
+	if f := d.groupFinding(); f != "" && d.layout3 {
+		d.add(d.fieldLine("group"), f)
+	}
 	// Before 41hhgn a question to a person was a wait with waiting_for
 	// (and waiting_show); hug upgrade moves it to stage asked.
 	for _, k := range []string{"waiting_for", "waiting_show"} {
@@ -670,6 +684,52 @@ func stripBacklogMarkers(s string) string {
 }
 func (d *Document) add(line int, p string) {
 	d.Findings = append(d.Findings, Finding{Path: d.Task.Path, Line: line, Problem: p})
+}
+
+// groupFinding is the old-layout problem of a task from before groups
+// became tags (0r39a5), or "": a group: line (layout 3), or a group
+// folder (an old-named file not at the root).
+func (d *Document) groupFinding() string {
+	if !d.layout3 {
+		return groupFolderProblem(d.Task.Group)
+	}
+	if _, ok := d.fields["group"]; !ok {
+		return ""
+	}
+	if d.Task.Group == "" {
+		return "old layout: group: is now a tag (empty here: hug upgrade removes the line)"
+	}
+	return "old layout: group: is now a tag (" + d.Task.Group + ")"
+}
+
+// groupFolderProblem is the old-layout problem of an old-named file in
+// group folder g, or "" at the root.
+func groupFolderProblem(g string) string {
+	if g == "" {
+		return ""
+	}
+	return groupFolderPrefix + g + "/ is now a tag (hug upgrade moves the file and tags it " + g + ")"
+}
+
+const groupFolderPrefix = "old layout: group folder "
+
+// WithGroupFolderFinding is fs with its group-folder finding made t's:
+// the cache keeps an old-named file's parse across a rename, and the
+// folder it moved to is what the finding says (0r39a5).
+func WithGroupFolderFinding(fs []Finding, t Task) []Finding {
+	if _, layout3 := IDPath(t.Path); layout3 {
+		return fs
+	}
+	var out []Finding
+	if p := groupFolderProblem(t.Group); p != "" {
+		out = append(out, Finding{Path: t.Path, Line: 1, Problem: p})
+	}
+	for _, f := range fs {
+		if !strings.HasPrefix(f.Problem, groupFolderPrefix) {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 func (d *Document) fieldLine(k string) int {
 	if n, ok := d.fields[k]; ok {

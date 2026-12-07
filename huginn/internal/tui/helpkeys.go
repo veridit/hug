@@ -76,26 +76,26 @@ func (m model) contextHelp() helpSection {
 			row("↑ empty", "recall earlier commands, ↑ again older, ↓ newer; Enter runs it"),
 			row("TASK id", "the task you are in or on: take, done, drop, edit, note, set, move, mv, dep ..."),
 			row("CHECK n", "with a check focused: tick or untick, strike, promote"),
-			row("GLOBAL", "view, filter (state, type, priority, group, tag, assignee, epic), goto, sort, grouping, clear, new, rebalance, help"),
+			row("GLOBAL", "view, filter (state, type, priority, tag, assignee, epic), goto, sort, clear, new, rebalance, help"),
 		}}
 	case "filter":
 		return helpSection{"IN THE FILTER PICKER", []helpRow{
 			row("j/k ↑↓", "pick", "j", "k"), row("Enter", "add the chip", "enter"), row("!", "not: every task but the value, before or after picking; again flips back", "!"),
 			row("type", "narrow the choices"), row("Esc", "back", "esc"),
-			row("fields", "s state, t type, p priority, g group, l tag, a assignee, e epic"),
+			row("fields", "s state, t type, p priority, l tag, a assignee, e epic"),
 		}}
 	case "sort":
 		return helpSection{"IN THE SORT PICKER", []helpRow{
 			row("j/k ↑↓", "pick", "j", "k"), row("Space", "add the picked field, again flips it", " "),
 			row("letter", "add a field (then by), again flips it"), row("r", "rank: the default board order, at once; clears every field", "r"),
 			row("c", "the marked column, as o: again flips, then off", "c"),
-			row("fields", "p priority, t type, s state, u updated, d created, g group, a assignee, n title"),
+			row("fields", "p priority, t type, s state, u updated, d created, a assignee, n title"),
 			row("Backspace", "remove the last field", "backspace"),
 			row("Enter", "add the picked field after j/k, else apply the order", "enter"), row("Esc", "keep the order as it was", "esc"),
 		}}
 	case "find":
 		return helpSection{"IN / FIND", []helpRow{
-			row("type", "find as you type"), row("field:value", "keep tasks with it: state:done type:bug group: tag: priority: assignee: epic:"),
+			row("type", "find as you type"), row("field:value", "keep tasks with it: state:done type:bug tag: priority: assignee: epic:"),
 			row("↑↓ ctrl-n/p", "pick a match, in every section", "ctrl+n"),
 			row("Enter", "show the results: j/k walk them, Esc then all tasks", "enter"),
 			row("↑ empty", "recall earlier searches, ↑ again older; Enter shows them"),
@@ -242,14 +242,8 @@ func (m model) rowsHelp() helpSection {
 	} else {
 		rows = append(rows, row(": sort rank", "rank order again: then m, y, P/p move"))
 	}
-	// s and c share a row, so g costs no line and EVERYWHERE stays on the
-	// first screen at 80x24.
-	rows = append(rows, row("c", "clear all filters", "c"),
-		row("g", "group rows: flat, group, tag (tag: first listed tag)", "g"))
-	if m.grouping != "" {
-		// Only grouped rows have headings to fold (kx2ndm).
-		rows = append(rows, row("Space / Enter", "on a heading: fold or unfold it", "enter"))
-	}
+	// Rows sharing a tag sit under it by themselves (0r39a5): no key.
+	rows = append(rows, row("c", "clear all filters", "c"))
 	return helpSection{title, rows}
 }
 
@@ -263,10 +257,10 @@ func (m model) globalHelp() helpSection {
 		row("v !", "view: lint", "v"),
 		row("/", "find: Enter shows results, Tab keeps it as a filter", "/"),
 		row(":", "palette: commands with completion", ":"),
-		row(": commands", "overview, list, board, todo, doing, done, depends, dropped, state <s>, type <t>, priority <p>, group <g>, tag <t>, assignee <a>, epic <id>, goto <id>, sort, grouping, lint, clear, help"),
+		row(": commands", "overview, list, board, todo, doing, done, depends, dropped, state <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>, goto <id>, sort, lint, clear, help"),
 		row("#", "jump by id prefix or TASK-number alias", "#"),
-		row("f", "filter picker: s t p g l a e (state type priority …)", "f"),
-		row("s", "sort picker: c column, p t s u d g a n; again flips", "s"),
+		row("f", "filter picker: s t p l a e (state type priority …)", "f"),
+		row("s", "sort picker: c column, p t s u d a n; again flips", "s"),
 		row("Backspace / F", "remove the last chip / clear all filters", "backspace", "F"),
 		row(": sort", "order by fields; s r or : sort rank goes back"),
 		row("N", "new task", "N"),

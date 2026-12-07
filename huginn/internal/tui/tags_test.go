@@ -77,44 +77,33 @@ func TestTagFilter(t *testing.T) {
 	}
 }
 
-// txjkrm check 4: g cycles flat → group → tag (s7yrr1: epics are no
-// grouping, they always head their children); by tag each task
-// sits under one heading, its first tag in hug.toml's order (an unlisted
-// tag leads its own heading), and a task with no tag under "no tag".
+// txjkrm check 4, as 0r39a5 has it (Jørgen 2026-12-02 19:37Z, 19:40Z):
+// no grouping to choose; rows sharing a tag sit under it. parser and
+// compiler are on 2 rows each: the tie goes a-z, so compiler heads Both
+// and Codegen, though hug.toml lists parser first; parser is then left on
+// Lex alone and makes no heading, nor does zzz.
 func TestGroupingByTag(t *testing.T) {
-	m, _ := tagBoard(t)
-	m = press(m, "g", "g")
-	if m.grouping != "tag" {
-		t.Fatalf("g g: grouping %q", m.grouping)
-	}
+	m, ids := tagBoard(t)
 	s := screen(m)
-	if h := strings.Split(s, "\n")[0]; !strings.Contains(h, "grouped by tag") {
-		t.Fatalf("header %q", h)
+	lines := strings.Split(s, "\n")
+	h := lineOf(lines, "#compiler  [2]")
+	if h < 0 || !strings.Contains(lines[h+1], ids["Both"]) || !strings.Contains(lines[h+2], ids["Codegen"]) {
+		t.Fatalf("Both and Codegen are not under #compiler:\n%s", s)
 	}
-	for _, want := range []string{"▾ parser  [2]", "▾ compiler  [1]", "▾ zzz  [1]", "▾ no tag  [1]"} {
-		if !strings.Contains(s, want) {
-			t.Fatalf("by tag lacks %q:\n%s", want, s)
+	for _, no := range []string{"#parser", "#zzz", "no tag", "grouped by"} {
+		if strings.Contains(s, no) {
+			t.Fatalf("%q is shown:\n%s", no, s)
 		}
 	}
-	// Both sits under parser (listed first), not compiler.
-	byTitle := map[string]string{}
-	for _, tk := range m.visible {
-		byTitle[tk.Title] = m.groupValue(tk)
+	// The heading stands where its first row stands: Lex is first.
+	if l := lineOf(lines, ids["Lex"]); l < 0 || l > h {
+		t.Fatalf("Lex is not above the heading:\n%s", s)
 	}
-	for title, want := range map[string]string{"Lex": "parser", "Both": "parser", "Codegen": "compiler", "Odd": "zzz", "Bare": ""} {
-		if byTitle[title] != want {
-			t.Fatalf("%s grouped under %q, want %q", title, byTitle[title], want)
-		}
-	}
-	if m = press(m, "g"); m.grouping != "" {
-		t.Fatalf("g after tag is not flat: %q", m.grouping)
+	if m = press(m, "g"); strings.Contains(screen(m), "grouped by") {
+		t.Fatalf("g groups:\n%s", screen(m))
 	}
 	m = commandLine(m, "grouping tag")
-	if m.grouping != "tag" {
-		t.Fatalf(": grouping tag: %q", m.grouping)
-	}
-	m = commandLine(m, "grouping sideways")
-	if !strings.Contains(m.message, ": grouping tag") {
-		t.Fatalf("the fix does not name tag: %q", m.message)
+	if !strings.Contains(m.message, "grouping is automatic") || !strings.Contains(m.message, "fix: : tag") {
+		t.Fatalf(": grouping tag: %q", m.message)
 	}
 }

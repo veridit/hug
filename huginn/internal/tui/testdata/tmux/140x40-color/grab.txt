@@ -1,39 +1,39 @@
 HUG · repo · list   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
 filter: none · sort: rank
-─── TASKS  [60] · 1–31 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [60] · 1–30 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE    PRIORITY
-  ·000002   terminal compiler · compiler Bug task 02: make the terminal workflow observable                active    ◑ 1/2 bug     critical
-   000003   terminal compiler · compiler Render compiler-lang task detail without storage markers          done            feature medium
-≡ ·000001   terminal compiler · compiler ⎘2 Feature task 01: make the terminal workflow observable with a… ready     ○ 2   feature critical
-   000004   terminal runtime · runtime Spike task 04: make the terminal workflow observable                dropped         spike   critical
-  ·000005   terminal runtime · runtime Docs task 05: make the terminal workflow observable                 depends   ○ 2   docs    critical
-  ·000006   terminal runtime · runtime Feature task 06: make the terminal workflow observable              active    ◑ 1/2 feature high
-   000007   terminal docs · docs Bug task 07: make the terminal workflow observable                        done      ● 2   bug     high
-   000008   terminal docs · docs Chore task 08: make the terminal workflow observable with a deliberately… dropped         chore   high
-  ·000009   terminal docs · docs Spike task 09: make the terminal workflow observable                      ready     ○ 2   spike   high
-  ·000010   terminal compiler · compiler Docs task 10: make the terminal workflow observable               active    ◑ 1/2 docs    high
-   000011   terminal compiler · compiler Feature task 11: make the terminal workflow observable            done      ● 2   feature medium
-   000012   terminal compiler · compiler Bug task 12: make the terminal workflow observable                dropped         bug     medium
-  !000013   terminal runtime · runtime Chore task 13: make the terminal workflow observable                depends   ○ 2   chore   medium
-  ·000014   terminal runtime · runtime Spike task 14: make the terminal workflow observable                active    ◑ 1/2 spike   medium
-   000015   terminal runtime · runtime Docs task 15: make the terminal workflow observable with a deliber… done      ● 2   docs    medium
-   000016   terminal docs · docs Feature task 16: make the terminal workflow observable                    dropped         feature low
-  ·000017   terminal docs · docs Bug task 17: make the terminal workflow observable                        ready     ○ 2   bug     low
-  ·000018   terminal docs · docs Chore task 18: make the terminal workflow observable                      active    ◑ 1/2 chore   low
-   000019   terminal compiler · compiler Spike task 19: make the terminal workflow observable              done      ● 2   spike   low
-   000020   terminal compiler · compiler Docs task 20: make the terminal workflow observable               dropped         docs    low
-  ·000021   terminal compiler · compiler Feature task 21: make the terminal workflow observable            depends   ○ 2   feature critical
-  ·000022   terminal runtime · runtime Bug task 22: make the terminal workflow observable with a delibera… active    ◑ 1/2 bug     critical
-   000023   terminal runtime · runtime Chore task 23: make the terminal workflow observable                done      ● 2   chore   critical
-   000024   terminal runtime · runtime Spike task 24: make the terminal workflow observable                dropped         spike   critical
-  ·000025   terminal docs · docs Docs task 25: make the terminal workflow observable                       ready     ○ 2   docs    critical
-  !000026   terminal docs · docs Feature task 26: make the terminal workflow observable                    depends   ◑ 1/2 feature high
-   000027   terminal docs · docs Bug task 27: make the terminal workflow observable                        done      ● 2   bug     high
-   000028   terminal compiler · compiler Chore task 28: make the terminal workflow observable              dropped         chore   high
-  ·000029   terminal compiler · compiler Spike task 29: make the terminal workflow observable with a deli… depends   ○ 2   spike   high
-  ·000030   terminal compiler · compiler Docs task 30: make the terminal workflow observable               active    ◑ 1/2 docs    high
-   000031   terminal runtime · runtime Feature task 31: make the terminal workflow observable              done      ● 2   feature medium
+   #terminal  [60]
+  ·000002   ├ compiler · Bug task 02: make the terminal workflow observable                                active    ◑ 1/2 bug     critical
+   000003   ├ compiler · Render compiler-lang task detail without storage markers                          done            feature medium
+≡ ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2   feature critical
+   000004   ├ runtime · Spike task 04: make the terminal workflow observable                               dropped         spike   critical
+  ·000005   ├ runtime · Docs task 05: make the terminal workflow observable                                depends   ○ 2   docs    critical
+  ·000006   ├ runtime · Feature task 06: make the terminal workflow observable                             active    ◑ 1/2 feature high
+   000007   ├ docs · Bug task 07: make the terminal workflow observable                                    done      ● 2   bug     high
+   000008   ├ docs · Chore task 08: make the terminal workflow observable with a deliberately long title … dropped         chore   high
+  ·000009   ├ docs · Spike task 09: make the terminal workflow observable                                  ready     ○ 2   spike   high
+  ·000010   ├ compiler · Docs task 10: make the terminal workflow observable                               active    ◑ 1/2 docs    high
+   000011   ├ compiler · Feature task 11: make the terminal workflow observable                            done      ● 2   feature medium
+   000012   ├ compiler · Bug task 12: make the terminal workflow observable                                dropped         bug     medium
+  !000013   ├ runtime · Chore task 13: make the terminal workflow observable                               depends   ○ 2   chore   medium
+  ·000014   ├ runtime · Spike task 14: make the terminal workflow observable                               active    ◑ 1/2 spike   medium
+   000015   ├ runtime · Docs task 15: make the terminal workflow observable with a deliberately long titl… done      ● 2   docs    medium
+   000016   ├ docs · Feature task 16: make the terminal workflow observable                                dropped         feature low
+  ·000017   ├ docs · Bug task 17: make the terminal workflow observable                                    ready     ○ 2   bug     low
+  ·000018   ├ docs · Chore task 18: make the terminal workflow observable                                  active    ◑ 1/2 chore   low
+   000019   ├ compiler · Spike task 19: make the terminal workflow observable                              done      ● 2   spike   low
+   000020   ├ compiler · Docs task 20: make the terminal workflow observable                               dropped         docs    low
+  ·000021   ├ compiler · Feature task 21: make the terminal workflow observable                            depends   ○ 2   feature critical
+  ·000022   ├ runtime · Bug task 22: make the terminal workflow observable with a deliberately long title… active    ◑ 1/2 bug     critical
+   000023   ├ runtime · Chore task 23: make the terminal workflow observable                               done      ● 2   chore   critical
+   000024   ├ runtime · Spike task 24: make the terminal workflow observable                               dropped         spike   critical
+  ·000025   ├ docs · Docs task 25: make the terminal workflow observable                                   ready     ○ 2   docs    critical
+  !000026   ├ docs · Feature task 26: make the terminal workflow observable                                depends   ◑ 1/2 feature high
+   000027   ├ docs · Bug task 27: make the terminal workflow observable                                    done      ● 2   bug     high
+   000028   ├ compiler · Chore task 28: make the terminal workflow observable                              dropped         chore   high
+  ·000029   ├ compiler · Spike task 29: make the terminal workflow observable with a deliberately long ti… depends   ○ 2   spike   high
+  ·000030   ├ compiler · Docs task 30: make the terminal workflow observable                               active    ◑ 1/2 docs    high
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Moving 000001 · row 3 of 60 in the list (was 1) · nothing written until Enter
 

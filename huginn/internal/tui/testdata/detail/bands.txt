@@ -1,6 +1,6 @@
 == one task at 80
 HUG · list › state:!done › MAIN__                                               
-[doing]  [feature]  group:root  assigned:wyvern · m  epic:EPIC__                
+[doing]  [feature]  assigned:wyvern · m  epic:EPIC__                            
 created ########## · updated ########## · main                                  
 └─ waiting on after BLOCKE (crab 17:52) · since ##:##                           
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
@@ -31,7 +31,7 @@ LINKS
 j/k check · Space tick · h/l Tab next · take · done · x drop · edit · up …      
 == one task at 140
 HUG · list › state:!done › MAIN__                                                                                                           
-[doing]  [feature]  group:root  assigned:wyvern · m  epic:EPIC__                                                                            
+[doing]  [feature]  assigned:wyvern · m  epic:EPIC__                                                                                        
 created ########## · updated ########## · main                                                                                              
 └─ waiting on after BLOCKE (crab 17:52) · since ##:##                                                                                       
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)                                                      
@@ -62,7 +62,7 @@ LINKS
 j/k check · Space tick · - strike out · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find …       
 == two stacked at 80
 HUG · list › state:!done › MAIN__ › DEP___                                      
-[done]  [feature]  group:root  assigned:kestrel · m                             
+[done]  [feature]  assigned:kestrel · m                                         
 created ########## · updated ########## · dep                                   
 ────────────────────────────────────────────────────────────────────────────────
 Dep                                                                             
@@ -93,7 +93,7 @@ no dependencies
 j/k check · Space tick · h/l Tab next · take · done · x drop · edit · up …      
 == two stacked at 140
 HUG · list › state:!done › MAIN__ › DEP___                                                                                                  
-[done]  [feature]  group:root  assigned:kestrel · m                                                                                         
+[done]  [feature]  assigned:kestrel · m                                                                                                     
 created ########## · updated ########## · dep                                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Dep                                                                                                                                         

@@ -71,14 +71,14 @@ func TestKeyTableListNavigation(t *testing.T) {
 			}
 		}
 	}
-	// gg and G are gone (Jørgen 2026-11-17 23:37): G does nothing, and g
-	// groups the rows at once (kx2ndm), so gg is two toggles, not top.
+	// gg and G are gone (Jørgen 2026-11-17 23:37): G does nothing, and
+	// since 0r39a5 g does nothing either (grouping is automatic).
 	m := press(manyModel(t), ">", "G")
 	if m.cursor != len(m.visible)-1 || m.message != "" {
 		t.Fatal("G moved or spoke", m.cursor, m.message)
 	}
-	if m = press(m, "g"); m.grouping != "group" {
-		t.Fatal("g did not group", m.grouping)
+	if m = press(m, "g"); m.cursor != len(m.visible)-1 || m.message != "" {
+		t.Fatal("g moved or spoke", m.cursor, m.message)
 	}
 	for _, tc := range []struct {
 		down, up string
@@ -256,7 +256,7 @@ func TestEscAtEveryLevel(t *testing.T) {
 // In text ? and q are typed; F1 is help, its text intact underneath
 // (t64v7d).
 func TestInputsNeverSwallowHelpOrQuit(t *testing.T) {
-	for _, prefix := range [][]string{{":"}, {"/"}, {"#"}, {"N"}, {"f", "g"}} {
+	for _, prefix := range [][]string{{":"}, {"/"}, {"#"}, {"N"}, {"f", "l"}} {
 		m := press(manyModel(t), prefix...)
 		m = press(m, "a?q", "f1")
 		if !m.help || !strings.HasSuffix(m.input.Value(), "a?q") {
@@ -292,7 +292,7 @@ func TestPaletteCompletionAndCommands(t *testing.T) {
 	if m.completion != 0 {
 		t.Fatal(m.completion)
 	}
-	for _, tc := range []struct{ query, want string }{{"type b", "type bug"}, {"state dep", "state depends"}, {"priority h", "priority high"}, {"group comp", "group compiler"}, {"tag term", "tag terminal"}, {"assignee al", "assignee alice"}, {"goto 000001", "goto 000001"}} {
+	for _, tc := range []struct{ query, want string }{{"type b", "type bug"}, {"state dep", "state depends"}, {"priority h", "priority high"}, {"tag comp", "tag compiler"}, {"tag term", "tag terminal"}, {"assignee al", "assignee alice"}, {"goto 000001", "goto 000001"}} {
 		m := press(manyModel(t), ":", tc.query, "tab")
 		want := tc.want
 		if !strings.HasPrefix(want, "goto") {
@@ -332,7 +332,7 @@ func TestPaletteCompletionAndCommands(t *testing.T) {
 	}
 }
 func TestQuickFilterChipsCountsAndShortcuts(t *testing.T) {
-	for _, tc := range []struct{ letter, field, value string }{{"s", "state", "todo"}, {"t", "type", "bug"}, {"p", "priority", "high"}, {"g", "group", "compiler"}, {"l", "tag", "terminal"}, {"a", "assignee", "alice"}} {
+	for _, tc := range []struct{ letter, field, value string }{{"s", "state", "todo"}, {"t", "type", "bug"}, {"p", "priority", "high"}, {"l", "tag", "compiler"}, {"l", "tag", "terminal"}, {"a", "assignee", "alice"}} {
 		m := press(manyModel(t), "F", "f", tc.letter, tc.value) // the list's default aside (7zg9mf)
 		if len(m.filterChoices()) != 1 || m.valueCount(tc.field, tc.value) == 0 {
 			t.Fatal(tc, m.View())
@@ -574,7 +574,7 @@ func TestJumpRetainsFiltersAndDetailShortcuts(t *testing.T) {
 
 func TestEmptyMetadataFilters(t *testing.T) {
 	m := fixture(t)
-	for _, tc := range []struct{ field, value string }{{"group", "(root)"}, {"assignee", "(unassigned)"}} {
+	for _, tc := range []struct{ field, value string }{{"assignee", "(unassigned)"}} {
 		if !contains(m.values(tc.field), tc.value) {
 			t.Fatal(tc, m.values(tc.field))
 		}

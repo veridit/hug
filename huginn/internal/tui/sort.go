@@ -18,7 +18,7 @@ import (
 // is the same as sc"); created is d.
 // Without a sort, rows are in rank order, the only order moves change;
 // r in the picker goes back to it at once (nch9d4), as c sorts at once.
-// r is free (p t s u d g a n c are fields) and is the word the filter
+// r is free (p t s u d a n c are fields) and is the word the filter
 // line, ": sort rank" and the move refusal already use.
 
 // sortField is one field the builder offers.
@@ -33,7 +33,6 @@ var sortFields = []sortField{
 	{"s", "state", "todo, doing, depends, done, dropped", false},
 	{"u", "updated", "newest first", true},
 	{"d", "created", "date created, newest first", true},
-	{"g", "group", "a to z", false},
 	{"a", "assignee", "a to z, unassigned last", false},
 	{"n", "title", "a to z", false},
 }
@@ -258,8 +257,6 @@ func sortValue(field string, t task.Task) string {
 		return strings.Trim(strings.TrimSpace(t.Updated), `"'`)
 	case "created":
 		return strings.Trim(strings.TrimSpace(t.Created), `"'`)
-	case "group":
-		return t.Group
 	case "assignee":
 		return strings.Join(t.Assignee, ", ")
 	case "title":
@@ -314,7 +311,7 @@ func (m model) compareBy(field string, a, b task.Task) int {
 		return da*tb - db*ta
 	case "tags":
 		// As the row shows them: listed tags first, in hug.toml's order.
-		return strings.Compare(strings.ToLower(m.tagText(a)), strings.ToLower(m.tagText(b)))
+		return strings.Compare(strings.ToLower(m.tagText(a, "")), strings.ToLower(m.tagText(b, "")))
 	case "stage":
 		wa, wb := m.stageOf(a), m.stageOf(b)
 		if wa == "" {

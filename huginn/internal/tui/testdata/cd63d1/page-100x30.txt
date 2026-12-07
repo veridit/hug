@@ -46,7 +46,7 @@ REQUESTS
 › HISTORY (1)
 == at the end
 HUG · overview › WAITING › cd63d1                                                                   
-[depends]  [bug]  [high]  group:root  assigned:rooster                                              
+[depends]  [bug]  [high]  assigned:rooster                                                          
 created 2026-11-22 · updated 2026-11-22 · request-s-wrapped-lines                                   
 └─ depends on w0rap1, when date 2099-01-01  ▱▱ 0/2                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────

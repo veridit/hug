@@ -74,7 +74,9 @@ func Seed(root string) error {
 		}
 		// Keep synthetic filename slugs clear of credential-shaped token patterns.
 		slug := strings.ReplaceAll(task.Slug(title), "-task-", "-item-")
-		path := filepath.Join(root, group, task.BuildName(fmt.Sprintf("%04d", i+1), id, slug))
+		// At the board's root: a group folder is an old layout since
+		// 0r39a5 (groups are tags), and the tag carries the area.
+		path := filepath.Join(root, task.BuildName(fmt.Sprintf("%04d", i+1), id, slug))
 		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 			return err
 		}

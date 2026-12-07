@@ -1,23 +1,23 @@
 HUG · repo · list   45/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: [state:!done ×] ⌫ last · F clear · sort: rank
-─── TASKS  [45] · 1–15 shown ───────────────────────────────────────────────────
+─── TASKS  [45] · 1–14 shown ───────────────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE    PRIORITY
-> ·000001   terminal compiler · ⎘2 Feature ta… ready     ○ 2   feature critical
-  ·000002   terminal compiler · Bug task 02: … active    ◑ 1/2 bug     critical
-   000004   terminal runtime · Spike task 04:… dropped         spike   critical
-  ·000005   terminal runtime · Docs task 05: … depends   ○ 2   docs    critical
-  ·000006   terminal runtime · Feature task 0… active    ◑ 1/2 feature high
-   000008   terminal docs · docs Chore task 0… dropped         chore   high
-  ·000009   terminal docs · docs Spike task 0… ready     ○ 2   spike   high
-  ·000010   terminal compiler · Docs task 10:… active    ◑ 1/2 docs    high
-   000012   terminal compiler · Bug task 12: … dropped         bug     medium
-  !000013   terminal runtime · Chore task 13:… depends   ○ 2   chore   medium
-  ·000014   terminal runtime · Spike task 14:… active    ◑ 1/2 spike   medium
-   000016   terminal docs · docs Feature task… dropped         feature low
-  ·000017   terminal docs · docs Bug task 17:… ready     ○ 2   bug     low
-  ·000018   terminal docs · docs Chore task 1… active    ◑ 1/2 chore   low
-   000020   terminal compiler · Docs task 20:… dropped         docs    low
+   #terminal  [45]
+> ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2   feature critical
+  ·000002   ├ compiler · Bug task 02: make th… active    ◑ 1/2 bug     critical
+   000004   ├ runtime · Spike task 04: make t… dropped         spike   critical
+  ·000005   ├ runtime · Docs task 05: make th… depends   ○ 2   docs    critical
+  ·000006   ├ runtime · Feature task 06: make… active    ◑ 1/2 feature high
+   000008   ├ docs · Chore task 08: make the … dropped         chore   high
+  ·000009   ├ docs · Spike task 09: make the … ready     ○ 2   spike   high
+  ·000010   ├ compiler · Docs task 10: make t… active    ◑ 1/2 docs    high
+   000012   ├ compiler · Bug task 12: make th… dropped         bug     medium
+  !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium
+  ·000014   ├ runtime · Spike task 14: make t… active    ◑ 1/2 spike   medium
+   000016   ├ docs · Feature task 16: make th… dropped         feature low
+  ·000017   ├ docs · Bug task 17: make the te… ready     ○ 2   bug     low
+  ·000018   ├ docs · Chore task 18: make the … active    ◑ 1/2 chore   low
 ↓───────────────────────────────────────────────────────────────────────────────
 state=!done · F clears · ! lint finding · ↳ epic
 

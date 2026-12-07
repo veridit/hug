@@ -26,9 +26,8 @@ var commands = []command{
 	{"goto", "id", "Open a task by id", false},
 	{"sort", "", "Order rows by fields, then Enter", false},
 	{"sort rank", "", "Back to rank order, the order moves change", true},
-	{"grouping", "", "Rows flat, by group, by tag: cycles (epics always head their children)", false},
-	{"grouping flat", "", "No grouping headings", true}, {"grouping group", "", "A heading per group", true},
-	{"grouping tag", "", "A heading per tag (tag: first listed tag)", true},
+	// grouping is automatic (0r39a5): typed, it says so; never listed.
+	{"grouping", "", "Rows sharing a tag sit under it, by themselves", true},
 	{"clear", "", "Back to every task, nothing narrowed", false},
 	{"new", "title", "A new task, titled", false},
 	{"rebalance", "", "Rekey rank prefixes; order unchanged", false},
@@ -36,13 +35,13 @@ var commands = []command{
 	{"todo", "", "Filter todo", true}, {"doing", "", "Filter in progress", true}, {"done", "", "Filter completed", true},
 	{"depends", "", "Filter tasks whose dependency is not done", true}, {"dropped", "", "Filter dropped", true},
 	{"state", "state", "todo, doing, done, depends, dropped", true}, {"type", "type", "feature, bug, chore, spike, docs", true},
-	{"priority", "priority", "critical, high, medium, low", true}, {"group", "group", "Folder the task lives in", true},
+	{"priority", "priority", "critical, high, medium, low", true},
 	{"tag", "tag", "One of the board's tags", true}, {"epic", "epic", "An epic and its children", true},
 	{"assignee", "name", "Who is assigned", true},
 }
 
 // paletteFields are the branches under "filter", in display order.
-var paletteFields = []string{"state", "type", "priority", "group", "tag", "epic", "assignee"}
+var paletteFields = []string{"state", "type", "priority", "tag", "epic", "assignee"}
 
 // completion is one palette row. branch rows open a further level; field is
 // set on filter values so the row can show how many tasks it would leave.
@@ -66,10 +65,6 @@ func (m model) globalKey(name string) string {
 		return "#"
 	case "sort":
 		return "s"
-	case "grouping":
-		if !m.detail {
-			return "g"
-		}
 	case "clear":
 		return "F"
 	case "new":
@@ -133,11 +128,6 @@ func (m model) values(name string) []string {
 			}
 			for _, owner := range t.Assignee {
 				set[owner] = true
-			}
-		case "group":
-			set[t.Group] = true
-			if t.Group == "" {
-				set["(root)"] = true
 			}
 		case "tag":
 			for _, s := range t.Labels {
@@ -360,7 +350,11 @@ func (m *model) executeCommand() bool {
 		m.setView(name)
 	case "todo", "doing", "done", "dropped", "depends":
 		m.filterHere("state", name) // in the view shown (ht3cdx)
-	case "state", "type", "priority", "group", "tag", "assignee", "epic":
+	case "group":
+		// Groups are tags now (0r39a5).
+		m.message = "groups are tags now: : group is gone\nfix: : tag " + strings.TrimPrefix(arg, "!")
+		return false
+	case "state", "type", "priority", "tag", "assignee", "epic":
 		// ': state !done' keeps every task but those (7zg9mf): the value
 		// is checked without its !, which the chip then shows.
 		base, not := task.Not(arg)
@@ -390,12 +384,8 @@ func (m *model) executeCommand() bool {
 		}
 		m.openTask(t)
 	case "grouping":
-		// kx2ndm: cycles flat -> group -> tag; an argument picks one. Epics
-		// are always shown with their children (s7yrr1), no grouping.
-		if arg == "" {
-			arg = "next"
-		}
-		return m.setGrouping(arg)
+		// Automatic (0r39a5, crab 01:00Z): typed, it says so; not listed.
+		return m.groupingRefused()
 	case "clear":
 		m.clearFilters()
 	case "help":

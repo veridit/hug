@@ -1,5 +1,5 @@
 == asked
-[todo]  [design]  [feature]  [high]  group:root  unassigned
+[todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Tags listed per board                                                                               
@@ -9,7 +9,7 @@ Tags listed per board
 GOAL                                                                                                
 g                                                                                                   
 == typing
-[todo]  [design]  [feature]  [high]  group:root  unassigned
+[todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Tags listed per board                                                                               
@@ -19,7 +19,7 @@ Tags listed per board
                                                                                                     
 GOAL                                                                                                
 == answered
-[todo]  [feature]  [high]  group:root  unassigned
+[todo]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ✓ jhf answered design: drop it                                                                      
   unread by crab                                                                                    

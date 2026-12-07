@@ -3,10 +3,10 @@ view: overview  list  board  !lint                                              
 filter: [state:todo ×] [type:feature ×] [/ task] ⌫ last · F clear · sort: rank
 ─── TASKS  [2] · all ready · all feature · all critical ────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                                                     ✓
-> ·000041   terminal runtime · runtime Feature task 41: make the terminal workflow observable                                         ○ 2
-  ·000001   terminal compiler · compiler ⎘2 Feature task 01: make the terminal workflow observable with a deliberately long title th… ○ 2
+   #terminal  [2]
+> ·000041   ├ runtime · Feature task 41: make the terminal workflow observable                                                        ○ 2
+  ·000001   └ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately long title that must truncate… ○ 2
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
 
 
 

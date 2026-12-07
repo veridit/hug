@@ -34,7 +34,7 @@ type Result struct {
 	Outcome bool `json:"outcome,omitempty"`
 }
 type NewOptions struct {
-	Title, Goal, Group, Type, Priority string
+	Title, Goal, Type, Priority string
 	// Purpose, Principle and Details become their own sections after Goal
 	// (the task description pattern; docs/task-vocabulary-test.md).
 	Purpose, Principle, Details string
@@ -46,8 +46,8 @@ type NewOptions struct {
 	Pattern bool
 }
 type Filter struct {
-	Type, Priority, Label, Group, Mine string
-	State                              string
+	Type, Priority, Label, Mine string
+	State                       string
 	// Epic, when set, is an epic id: keep that epic and its children.
 	Epic string
 	// Me is who asks for next, and Coordinator the board's (hbgybn): an
@@ -81,7 +81,7 @@ func matchValue(filter string, has func(string) bool) bool {
 func (f Filter) Keeps(t Task, ts []Task) bool {
 	eq := func(field string) func(string) bool { return func(v string) bool { return field == v } }
 	return matchValue(f.State, eq(t.State)) && matchValue(f.Type, eq(t.Type)) && matchValue(f.Priority, eq(t.Priority)) &&
-		matchValue(f.Group, eq(t.Group)) && matchValue(f.Label, func(v string) bool { return contains(t.Labels, v) }) &&
+		matchValue(f.Label, func(v string) bool { return contains(t.Labels, v) }) &&
 		(f.Mine == "" || contains(t.Assignee, f.Mine)) && InEpic(t, ts, f.Epic)
 }
 
@@ -303,9 +303,6 @@ func (s *Store) New(o NewOptions) (Result, error) {
 	if e := newProblems(o); e != nil {
 		return Result{}, e
 	}
-	if e := safeGroup(o.Group); e != nil {
-		return Result{}, e
-	}
 	if o.Type == "" {
 		o.Type = "feature"
 	}
@@ -343,7 +340,7 @@ func (s *Store) New(o NewOptions) (Result, error) {
 		}
 	}
 	// Layout 3 (w40cmk): the task lives at C/ID.md from the start, its
-	// group and rank in the front matter.
+	// rank in the front matter. Groups are tags now (0r39a5): no group:.
 	path := PathFor(i)
 	q := func(s string) string { b, _ := json.Marshal(s); return string(b) }
 	today := Now().Format("2006-01-02") // the board clock, as done_at (z25pb2)
@@ -352,7 +349,7 @@ func (s *Store) New(o NewOptions) (Result, error) {
 	for _, l := range o.Labels {
 		labels = append(labels, q(l))
 	}
-	body += "[" + strings.Join(labels, ", ") + "]\ngroup: " + q(filepath.ToSlash(o.Group)) + "\nrank: " + q(r) + "\ncreated: " + today + "\nupdated: " + today + "\n---\n\n## Goal\n" + o.Goal + "\n" + patternSections(o) + "\n## Depends on\n"
+	body += "[" + strings.Join(labels, ", ") + "]\nrank: " + q(r) + "\ncreated: " + today + "\nupdated: " + today + "\n---\n\n## Goal\n" + o.Goal + "\n" + patternSections(o) + "\n## Depends on\n"
 	for _, dep := range deps {
 		body += "- " + dep + "\n"
 	}
@@ -836,7 +833,7 @@ func Next(tasks []Task, f Filter) (Result, error) {
 		} else if len(t.Assignee) > 0 {
 			continue
 		}
-		if !(Filter{Type: f.Type, Priority: f.Priority, Label: f.Label, Group: f.Group}).Keeps(t, nil) {
+		if !(Filter{Type: f.Type, Priority: f.Priority, Label: f.Label}).Keeps(t, nil) {
 			continue
 		}
 		return Result{Task: t, Next: hint(t)}, nil
@@ -861,7 +858,7 @@ func (s *Store) rename(d *Document, group, r, slug string) (Result, error) {
 		return Result{}, e
 	}
 	if _, layout3 := IDPath(d.Task.Path); layout3 {
-		return s.reorder(d, group, r, slug)
+		return s.reorder(d, r)
 	}
 	if slug == "" || strings.ContainsAny(slug, "/\\.\x00") {
 		return Result{}, &Error{Kind: "invalid-slug", Value: slug, Fix: "hug task show " + d.Task.ID}
@@ -927,13 +924,6 @@ func (s *Store) Move(ref string, o MoveOptions) (Result, error) {
 		return Result{}, e
 	}
 	return s.applyRanks(plan, d.Task)
-}
-func (s *Store) MoveGroup(ref, group string) (Result, error) {
-	d, _, e := s.load(ref)
-	if e != nil {
-		return Result{}, e
-	}
-	return s.rename(d, group, d.Task.Rank, d.Task.Slug)
 }
 func (s *Store) Reslug(ref, slug string) (Result, error) {
 	d, _, e := s.load(ref)

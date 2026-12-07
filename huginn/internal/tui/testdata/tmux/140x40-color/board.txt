@@ -3,22 +3,22 @@ view: overview  list  board  !lint                                        │ to
 filter: none · sort: rank
 ─── TODO [8] ────────────────────────────────  ─── DOING [15] ──────────────────────────────  ─── DEPENDS [7] ─────────────────────────────
    ID       TITLE                  ✓     T P      ID       TITLE                  ✓     T P      ID       TITLE                  ✓     T P
-> ·000001   termin… · ⎘2 Feature … ○ 2   F C     ·000002   termin… · Bug task 02… ◑ 1/2 B C     ·000005   termin… · Docs task 0… ○ 2   D C
-  ·000009   termin… · Spike task … ○ 2   S H     ·000006   termin… · Feature tas… ◑ 1/2 F H     !000013   termin… · Chore task … ○ 2   C M
-  ·000017   termin… · Bug task 17… ○ 2   B L     ·000010   termin… · Docs task 1… ◑ 1/2 D H     ·000021   termin… · Feature tas… ○ 2   F C
-  ·000025   termin… · Docs task 2… ○ 2   D C     ·000014   termin… · Spike task … ◑ 1/2 S M     ·000029   termin… · Spike task … ○ 2   S H
-  ·000033   termin… · Chore task … ○ 2   C M     ·000018   termin… · Chore task … ◑ 1/2 C L     ·000037   termin… · Bug task 37… ○ 2   B L
-  ·000041   termin… · Feature tas… ○ 2   F C     ·000022   termin… · Bug task 22… ◑ 1/2 B C     ·000045   termin… · Docs task 4… ○ 2   D C
-  ·000049   termin… · Spike task … ○ 2   S H     !000026   termin… · Feature tas… ◑ 1/2 F H     ·000053   termin… · Chore task … ○ 2   C M
-  ·000057   termin… · Bug task 57… ○ 2   B L     ·000030   termin… · Docs task 3… ◑ 1/2 D H
-                                                 ·000034   termin… · Spike task … ◑ 1/2 S M
-                                                 ·000038   termin… · Chore task … ◑ 1/2 C L
-                                                 ·000042   termin… · Bug task 42… ◑ 1/2 B C
-                                                 ·000046   termin… · Feature tas… ◑ 1/2 F H
-                                                 ·000050   termin… · Docs task 5… ◑ 1/2 D H
-                                                 ·000054   termin… · Spike task … ◑ 1/2 S M
-                                                 ·000058   termin… · Chore task … ◑ 1/2 C L
-
+   #terminal  [8]                                 #terminal  [15]                                #terminal  [7]
+> ·000001   ├ comp… · ⎘2 Feature … ○ 2   F C     ·000002   ├ comp… · Bug task 02… ◑ 1/2 B C     ·000005   ├ runt… · Docs task 0… ○ 2   D C
+  ·000009   ├ docs · Spike task 0… ○ 2   S H     ·000006   ├ runt… · Feature tas… ◑ 1/2 F H     !000013   ├ runt… · Chore task … ○ 2   C M
+  ·000017   ├ docs · Bug task 17:… ○ 2   B L     ·000010   ├ comp… · Docs task 1… ◑ 1/2 D H     ·000021   ├ comp… · Feature tas… ○ 2   F C
+  ·000025   ├ docs · Docs task 25… ○ 2   D C     ·000014   ├ runt… · Spike task … ◑ 1/2 S M     ·000029   ├ comp… · Spike task … ○ 2   S H
+  ·000033   ├ runt… · Chore task … ○ 2   C M     ·000018   ├ docs · Chore task 1… ◑ 1/2 C L     ·000037   ├ comp… · Bug task 37… ○ 2   B L
+  ·000041   ├ runt… · Feature tas… ○ 2   F C     ·000022   ├ runt… · Bug task 22… ◑ 1/2 B C     ·000045   ├ docs · Docs task 45… ○ 2   D C
+  ·000049   ├ runt… · Spike task … ○ 2   S H     !000026   ├ docs · Feature task… ◑ 1/2 F H     ·000053   └ docs · Chore task 5… ○ 2   C M
+  ·000057   └ comp… · Bug task 57… ○ 2   B L     ·000030   ├ comp… · Docs task 3… ◑ 1/2 D H
+                                                 ·000034   ├ docs · Spike task 3… ◑ 1/2 S M
+                                                 ·000038   ├ comp… · Chore task … ◑ 1/2 C L
+                                                 ·000042   ├ runt… · Bug task 42… ◑ 1/2 B C
+                                                 ·000046   ├ comp… · Feature tas… ◑ 1/2 F H
+                                                 ·000050   ├ runt… · Docs task 5… ◑ 1/2 D H
+                                                 ·000054   ├ docs · Spike task 5… ◑ 1/2 S M
+                                                 ·000058   └ runt… · Chore task … ◑ 1/2 C L
 
 
 

@@ -7,10 +7,10 @@ filter: state:!done
 > s  state     todo, doing, depends, done, dropped                                                  
   t  type      feature, bug, chore, spike, docs                                                     
   p  priority  critical, high, medium, low                                                          
-  g  group     a group, or (root)                                                                   
   l  tag       one tag                                                                              
   a  assignee  a person or agent, or (unassigned)                                                   
   e  epic      an epic's children                                                                   
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -43,9 +43,9 @@ new: nothing picked yet, Enter or r gives rank
   s  state     todo, doing, depends, done, dropped                                                  
   u  updated   newest first                                                                         
   d  created   date created, newest first                                                           
-  g  group     a to z                                                                               
   a  assignee  a to z, unassigned last                                                              
   n  title     a to z                                                                               
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -74,9 +74,9 @@ new: priority ↓
 > s  state     todo, doing, depends, done, dropped                                                  
   u  updated   newest first                                                                         
   d  created   date created, newest first                                                           
-  g  group     a to z                                                                               
   a  assignee  a to z, unassigned last                                                              
   n  title     a to z                                                                               
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -101,7 +101,7 @@ Enter   add the chip
 !       not: every task but the value, before or after picking; again flips back                    
 type    narrow the choices                                                                          
 Esc     back                                                                                        
-fields  s state, t type, p priority, g group, l tag, a assignee, e epic                             
+fields  s state, t type, p priority, l tag, a assignee, e epic                                      
                                                                                                     
 EVERYWHERE                                                                                          
 ?       this help, from anywhere; / finds in it                                                     
@@ -132,7 +132,7 @@ Space      add the picked field, again flips it
 letter     add a field (then by), again flips it                                                    
 r          rank: the default board order, at once; clears every field                               
 c          the marked column, as o: again flips, then off                                           
-fields     p priority, t type, s state, u updated, d created, g group, a assignee, n title          
+fields     p priority, t type, s state, u updated, d created, a assignee, n title                   
 Backspace  remove the last field                                                                    
 Enter      add the picked field after j/k, else apply the order                                     
 Esc        keep the order as it was                                                                 

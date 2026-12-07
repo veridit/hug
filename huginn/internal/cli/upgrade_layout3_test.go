@@ -62,8 +62,9 @@ func oldLayoutBoard(t *testing.T, a *App) []string {
 // w40cmk check 1 (and 5's write guard): on a layout-2 board, a write is
 // refused with fix hug upgrade --apply; the preview names every move and
 // changes nothing, exit 5; --apply moves every task to C/ID.md with its
-// rank and group in the file and its folder to C/ID/, in one commit with
-// layout = 3; ls, next and lint show the same order and groups after.
+// rank in the file, its group a tag (0r39a5) and its folder to C/ID/, in
+// one commit with layout = 3; ls and next show the same order after, and
+// the grouped task carries its group as a tag.
 func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 	t.Parallel()
 	a := app(t)
@@ -73,14 +74,14 @@ func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 	head := git(t, board, "rev-parse", "HEAD")
 
 	code, out := runText(a, "note", ids[0], "x")
-	if code != 1 || !strings.Contains(out, "this board has layout 2 (hug.toml on branch hug/tasks) and this hug writes layout 3: 4 task files get fixed names (C/ID.md, rank and group in the file), one commit; it writes nothing until then") || !strings.HasSuffix(out, "fix: hug upgrade\n") {
+	if code != 1 || !strings.Contains(out, "this board has layout 2 (hug.toml on branch hug/tasks) and this hug writes layout 3: 4 task files get fixed names (C/ID.md, rank in the file, a group folder a tag), one commit; it writes nothing until then") || !strings.HasSuffix(out, "fix: hug upgrade\n") {
 		t.Fatalf("a write on a layout-2 board: exit %d\n%s", code, out)
 	}
 	ls := func() string {
 		_, out, _ := runJSON(a, "ls", "--jsonl")
 		var rows []string
 		for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
-			for _, k := range []string{`"id":`, `"rank":`, `"group":`, `"state":`} {
+			for _, k := range []string{`"id":`, `"rank":`, `"state":`} {
 				i := strings.Index(l, k)
 				if i < 0 {
 					t.Fatalf("ls row has no %s: %s", k, l)
@@ -93,12 +94,12 @@ func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 	}
 	beforeLs := ls()
 	_, beforeNext := runText(a, "next")
-	if !strings.Contains(beforeLs, `"group":"later"`) {
-		t.Fatalf("fixture has no group: %s", beforeLs)
+	if _, out, _ := runJSON(a, "ls", "--jsonl"); !strings.Contains(out, `"group":"later"`) {
+		t.Fatalf("fixture has no group: %s", out)
 	}
 
 	code, out = runText(a, "upgrade")
-	if code != UpgradePending || !strings.Contains(out, "tasks: would: 4 tasks move to C/ID.md (the path never changes again), rank: and group: set in each file, 1 files folders to C/ID/, group folders later become group: values") {
+	if code != UpgradePending || !strings.Contains(out, "tasks: would: 4 tasks move to C/ID.md (the path never changes again), rank: set in each file, 1 files folders to C/ID/, group folders later become tags") {
 		t.Fatalf("preview: exit %d\n%s", code, out)
 	}
 	for _, id := range ids {
@@ -114,7 +115,7 @@ func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "tasks: 4 tasks move to C/ID.md") || !strings.Contains(out, "tasks: board layout 2 -> 3 in hug.toml, in the same commit") {
 		t.Fatalf("--apply: exit %d\n%s", code, out)
 	}
-	if log := git(t, board, "log", "--format=%s", head+"..HEAD"); log != "hug upgrade: 4 tasks to C/ID.md, rank: and group: in the file (layout 3)" {
+	if log := git(t, board, "log", "--format=%s", head+"..HEAD"); log != "hug upgrade: 4 tasks to C/ID.md, rank: in the file, groups tags (layout 3)" {
 		t.Fatalf("commits after the preview: %q", log)
 	}
 	if st := git(t, board, "status", "--porcelain"); st != "" {
@@ -128,11 +129,11 @@ func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		group := ""
+		labels := "[]"
 		if n == 3 {
-			group = "later"
+			labels = `["later"]`
 		}
-		if !strings.Contains(string(f), "\ngroup: \""+group+"\"\nrank: \""+[]string{"a", "b", "c", "d"}[n]+"\"\n") {
+		if !strings.Contains(string(f), "\nlabels: "+labels+"\nrank: \""+[]string{"a", "b", "c", "d"}[n]+"\"\n") || strings.Contains(string(f), "\ngroup:") {
 			t.Fatalf("%s:\n%s", id, f)
 		}
 	}

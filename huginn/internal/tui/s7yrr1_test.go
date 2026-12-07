@@ -76,9 +76,6 @@ func TestEpicHeadsItsChildrenInNextUpAndList(t *testing.T) {
 		m, ids := launchBoard(t)
 		m.width, m.height = w, 40
 		m.resize()
-		if m.grouping != "" {
-			t.Fatalf("a grouping is chosen: %q", m.grouping)
-		}
 		m = nextUp(m)
 		want := []string{"Alpha", "Launch", "Launch posts", "Launch mail", "Beta", "Ops child"}
 		var wantIDs []string
@@ -151,8 +148,8 @@ func TestEpicStandInIsNoStop(t *testing.T) {
 	m = nextUp(m)
 	m = selectRow(t, m, ids["Beta"])
 	m = press(m, "j")
-	if sel, _ := m.selected(); sel.ID != ids["Ops child"] || m.head != "" {
-		t.Fatalf("j from Beta: %q head %q, want Ops child", sel.ID, m.head)
+	if sel, _ := m.selected(); sel.ID != ids["Ops child"] {
+		t.Fatalf("j from Beta: %q, want Ops child", sel.ID)
 	}
 	m = selectRow(t, m, ids["Launch"])
 	m = press(m, "enter")
@@ -217,8 +214,8 @@ func TestSearchShowsChildUnderEpic(t *testing.T) {
 			}
 			// The heading is no stop: the match is the only row to walk.
 			m = press(m, "k")
-			if sel, _ := m.selected(); sel.ID != ids["Fuel pump"] || m.head != "" {
-				t.Fatalf("%s at %d: k from the only match went to %q head %q", view, w, sel.ID, m.head)
+			if sel, _ := m.selected(); sel.ID != ids["Fuel pump"] {
+				t.Fatalf("%s at %d: k from the only match went to %q", view, w, sel.ID)
 			}
 		}
 	}
@@ -307,25 +304,20 @@ func TestEpicViewsGolden(t *testing.T) {
 	golden(t, "testdata/s7yrr1/epics.txt", "TestEpicViewsGolden", out.String())
 }
 
-// The epic's stand-in line is no stop for a search walk in a grouped view
-// either (crab's mutant on s7yrr1: walk without the stop test survived the
-// flat tests, since clamp moves the cursor back to the task there): k from
-// the only match passes the stand-in and reaches the grouping heading
-// above it, as before epics were shown.
+// The epic's stand-in line is no stop for a search walk (crab's mutant
+// on s7yrr1: walk without the stop test). Since 0r39a5 no heading is a
+// stop, so k from the only match, under the stand-in, stays on it.
 func TestSearchWalkSkipsStandInWhenGrouped(t *testing.T) {
-	for _, g := range []string{"group", "tag"} {
-		m, ids := rocketBoard(t)
-		m.width, m.height = 80, 40
-		m.resize()
-		m.setView("overview")
-		m = press(m, ":", "grouping "+g, "enter")
-		m = press(m, "/", "pump", "enter")
-		if sel, _ := m.selected(); sel.ID != ids["Fuel pump"] {
-			t.Fatalf("%s: selected %q, want Fuel pump", g, sel.ID)
-		}
-		m = press(m, "k")
-		if _, ok := m.selected(); ok || m.head != g+":" {
-			t.Fatalf("%s: k from the only match: head %q, want the %s heading past the epic's line\n%s", g, m.head, g, screen(m))
-		}
+	m, ids := rocketBoard(t)
+	m.width, m.height = 80, 40
+	m.resize()
+	m.setView("overview")
+	m = press(m, "/", "pump", "enter")
+	if sel, _ := m.selected(); sel.ID != ids["Fuel pump"] {
+		t.Fatalf("selected %q, want Fuel pump", sel.ID)
+	}
+	m = press(m, "k")
+	if sel, ok := m.selected(); !ok || sel.ID != ids["Fuel pump"] {
+		t.Fatalf("k from the only match: %q %v, want Fuel pump (the epic's line is no stop)\n%s", sel.ID, ok, screen(m))
 	}
 }

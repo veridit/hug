@@ -9,7 +9,7 @@ import (
 
 // w40cmk checks 2 and 3: in layout 3 a move is a line edit. new writes
 // C/ID.md; move --top, --before, --after and a rebalance change only rank:
-// lines; a group move changes only group:; nothing is renamed, the files
+// lines (0r39a5: no group: line, groups are tags); nothing is renamed, the files
 // folder stays at C/ID/, and updated: is never touched (Jørgen 01:21: a
 // reorder is not an update).
 func TestLayout3MovesEditLinesOnly(t *testing.T) {
@@ -67,7 +67,6 @@ func TestLayout3MovesEditLinesOnly(t *testing.T) {
 		{"before", func() (Result, error) { return s.Move(b.ID, MoveOptions{Before: a.ID}) }, c.ID + " " + b.ID + " " + a.ID, "rank: "},
 		{"after", func() (Result, error) { return s.Move(c.ID, MoveOptions{After: a.ID}) }, b.ID + " " + a.ID + " " + c.ID, "rank: "},
 		{"rebalance", func() (Result, error) { return s.Rebalance(nil) }, b.ID + " " + a.ID + " " + c.ID, "rank: "},
-		{"group", func() (Result, error) { return s.MoveGroup(b.ID, "perf") }, b.ID + " " + a.ID + " " + c.ID, "group: "},
 	}
 	for _, m := range moves {
 		before := files()
@@ -115,14 +114,15 @@ func TestLayout3MovesEditLinesOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := Resolve(all, b.ID)
-	if err != nil || got.Group != "perf" || got.Path != PathFor(b.ID) {
-		t.Fatalf("after the group move: group %q path %s %v", got.Group, got.Path, err)
+	if err != nil || got.Path != PathFor(b.ID) {
+		t.Fatalf("after the moves: path %s %v", got.Path, err)
 	}
 	if rb, err := s.ReadFile(b.ID, "bench/runs.txt"); err != nil || string(rb) != "13ms\n" {
 		t.Fatalf("files after the moves: %q %v", rb, err)
 	}
-	if _, err := os.Stat(filepath.Join(s.Root, "perf")); !os.IsNotExist(err) {
-		t.Fatalf("a group move made a folder: %v", err)
+	// 0r39a5: a new task has no group: line.
+	if raw, _ := os.ReadFile(filepath.Join(s.Root, filepath.FromSlash(b.Path))); strings.Contains(string(raw), "\ngroup:") {
+		t.Fatalf("new wrote group:\n%s", raw)
 	}
 }
 

@@ -1,6 +1,6 @@
 == overview 100x30
 HUG · overview › ASKED › bbbbbb                                                          ? 5 for you
-[todo]  [design]  [feature]  [high]  group:root  unassigned                                         
+[todo]  [design]  [feature]  [high]  unassigned                                                     
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Bravo task                                                                                          
@@ -31,7 +31,7 @@ no dependencies
 answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
 == list 100x30
 HUG · list › state:!done /state:todo › bbbbbb                                                       
-[todo]  [feature]  [high]  group:root  unassigned                                                   
+[todo]  [feature]  [high]  unassigned                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Bravo task                                                                                          
@@ -62,7 +62,7 @@ no dependencies
 j/k check · Space tick · h/l Tab next · take · done · x drop · edit · New · up · request · / find … 
 == board 100x30
 HUG · board › TODO › bbbbbb                                                                         
-[todo]  [feature]  [high]  group:root  unassigned                                                   
+[todo]  [feature]  [high]  unassigned                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Bravo task                                                                                          

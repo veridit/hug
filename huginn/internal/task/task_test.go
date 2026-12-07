@@ -145,7 +145,7 @@ func TestOperationsIsolationAndLifecycle(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	for _, op := range []func() (Result, error){func() (Result, error) { return s.Move(b.ID, MoveOptions{Top: true}) }, func() (Result, error) { return s.Reslug(b.ID, "new-slug") }, func() (Result, error) { return s.MoveGroup(b.ID, "auth/nested") }} {
+	for _, op := range []func() (Result, error){func() (Result, error) { return s.Move(b.ID, MoveOptions{Top: true}) }, func() (Result, error) { return s.Reslug(b.ID, "new-slug") }} {
 		r, e := op()
 		if e != nil {
 			t.Fatal(e)
@@ -155,7 +155,7 @@ func TestOperationsIsolationAndLifecycle(t *testing.T) {
 			t.Fatal("move changed another task")
 		}
 		// Layout 3 (w40cmk checks 2, 3): a move keeps the path and changes
-		// the rank: and group: lines only.
+		// the rank: line only (0r39a5: no group: line).
 		if r.Task.Path != b.Path {
 			t.Fatalf("move renamed %s to %s", b.Path, r.Task.Path)
 		}
@@ -164,7 +164,7 @@ func TestOperationsIsolationAndLifecycle(t *testing.T) {
 			t.Fatal(e)
 		}
 		if got, want := withoutOrder(string(bb)), withoutOrder(string(before)); got != want {
-			t.Fatalf("move changed more than rank: and group:\n%s\nwant\n%s", got, want)
+			t.Fatalf("move changed more than rank:\n%s\nwant\n%s", got, want)
 		}
 	}
 	if _, e := s.Take(b.ID, "alice"); e == nil {
@@ -227,11 +227,11 @@ func TestOperationsIsolationAndLifecycle(t *testing.T) {
 	t.Log("move/re-slug/rerank/mv hashes: all other files and moved contents unchanged")
 }
 func TestNextFilters(t *testing.T) {
-	ts := []Task{{ID: "000001", Rank: "Z", State: "todo", Type: "bug", Priority: "high", Labels: []string{"x"}, Group: "auth"}, {ID: "000002", Rank: "A", State: "todo", Type: "chore"}, {ID: "000003", Rank: "B", State: "todo", Type: "bug", Assignee: []string{"alice"}}, {ID: "000004", Rank: "0", State: "todo", Dependencies: []Dependency{{Ref: "000002"}}}}
+	ts := []Task{{ID: "000001", Rank: "Z", State: "todo", Type: "bug", Priority: "high", Labels: []string{"x"}}, {ID: "000002", Rank: "A", State: "todo", Type: "chore"}, {ID: "000003", Rank: "B", State: "todo", Type: "bug", Assignee: []string{"alice"}}, {ID: "000004", Rank: "0", State: "todo", Dependencies: []Dependency{{Ref: "000002"}}}}
 	for _, tc := range []struct {
 		f  Filter
 		id string
-	}{{Filter{}, "000002"}, {Filter{Type: "bug", Priority: "high", Label: "x", Group: "auth"}, "000001"}, {Filter{Mine: "alice"}, "000003"}} {
+	}{{Filter{}, "000002"}, {Filter{Type: "bug", Priority: "high", Label: "x"}, "000001"}, {Filter{Mine: "alice"}, "000003"}} {
 		r, e := Next(ts, tc.f)
 		if e != nil || r.Task.ID != tc.id {
 			t.Fatal(tc, r, e)

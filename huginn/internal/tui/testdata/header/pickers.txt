@@ -3,7 +3,6 @@ filter: state:!done
 > s  state     todo, doing, depends, done, dropped
   t  type      feature, bug, chore, spike, docs
   p  priority  critical, high, medium, low
-  g  group     a group, or (root)
   l  tag       one tag
   a  assignee  a person or agent, or (unassigned)
   e  epic      an epic's children
@@ -18,6 +17,5 @@ new: nothing picked yet, Enter or r gives rank
   s  state     todo, doing, depends, done, dropped
   u  updated   newest first
   d  created   date created, newest first
-  g  group     a to z
   a  assignee  a to z, unassigned last
   n  title     a to z

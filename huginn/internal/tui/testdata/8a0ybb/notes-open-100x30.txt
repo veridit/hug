@@ -1,5 +1,5 @@
 HUG · overview › IN PROGRESS › 8a0ybb                                                               
-[doing]  [feature]  [medium]  group:root  assigned:ox · claude-opus-5-5 · main                      
+[doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                  
 created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections                                
 ✓ crab answered question 2: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled …
   unread by bug                                                                                     

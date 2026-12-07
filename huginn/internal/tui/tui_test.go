@@ -17,7 +17,7 @@ func fixture(t *testing.T) model {
 	t.Helper()
 	s := &task.Store{Root: t.TempDir()}
 	for _, o := range []task.NewOptions{
-		{Title: "Alpha task", Goal: "Goal alpha", Acceptance: []string{"first check", "second check"}, Type: "bug", Group: "auth", Labels: []string{"urgent"}},
+		{Title: "Alpha task", Goal: "Goal alpha", Acceptance: []string{"first check", "second check"}, Type: "bug", Labels: []string{"urgent"}},
 		{Title: "Beta task", Goal: "Goal beta", Acceptance: []string{"verify beta"}, Type: "docs"},
 	} {
 		if _, err := s.New(o); err != nil {
@@ -193,7 +193,7 @@ func TestFilters(t *testing.T) {
 	for _, tc := range []struct {
 		cmd  string
 		want int
-	}{{"state todo", 2}, {"type bug", 1}, {"group auth", 1}, {"tag urgent", 1}} {
+	}{{"state todo", 2}, {"type bug", 1}, {"tag urgent", 1}} {
 		t.Run(tc.cmd, func(t *testing.T) {
 			m := commandLine(fixture(t), tc.cmd)
 			if len(m.visible) != tc.want {

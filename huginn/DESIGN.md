@@ -246,7 +246,8 @@ Free text, evidence, decisions. Any other `##` sections are kept as-is.
   when every child of it is (16dxsr): it waits for the epic's content, not
   its own status.
 - A Depends on line may state a condition instead (16dxsr): `- when
-  PREDICATE [wakes NAME]`, or `- group:NAME` for `when group NAME closed`.
+  PREDICATE [wakes NAME]`, or `- group:NAME` for `when group NAME closed`
+  (since 0r39a5 a group is a tag: every task tagged NAME).
   Predicates (internal/cond, shared with memory conditions): `date
   YYYY-MM-DD`, `load below N` (5-minute average), `branch NAME merged [at
   TIP]` (dep --add records the tip, so a merged and deleted branch still
@@ -282,7 +283,7 @@ Free text, evidence, decisions. Any other `##` sections are kept as-is.
 | `note id "text"` | append to Notes (D13) |
 | `set id --priority/--type/--label/--state/--title` | change one field (D13) |
 | `drop id` | status dropped |
-| `next [--type --priority --label --group --mine]` | top unblocked, untaken todo in rank order within the filter (D12) |
+| `next [--type --priority --label --mine]` | top unblocked, untaken todo in rank order within the filter (D12) |
 | `types` | the fixed types with one-line descriptions |
 | `lint` | format check |
 | `sync` | commit, pull --rebase, push |
@@ -311,8 +312,8 @@ Free text, evidence, decisions. Any other `##` sections are kept as-is.
 - **D11 (user 15:52) rank stays in the file name.**
 - **D12 (user 15:52) `next` orders by rank; filters narrow it.** `huginn
   next` returns the top-ranked unblocked, untaken todo. Filters combine:
-  `--priority high`, `--type bug`, `--label recall`, `--group auth`,
-  `--mine`. So "next high-priority bug" is `next --type bug --priority
+  `--priority high`, `--type bug`, `--label recall`, `--mine`
+  (`--group` went with groups, 0r39a5). So "next high-priority bug" is `next --type bug --priority
   high`, still in rank order within that set. `--json` for agents; exit 4
   when nothing matches.
 
@@ -333,7 +334,7 @@ Free text, evidence, decisions. Any other `##` sections are kept as-is.
      A blocked dep (exit 3) names each open dep with its id and title.
   3. **No hand-formatting needed.** Everything an agent does is one
      non-interactive command with flat flags: `new "title" --type bug
-     --goal "..." --accept "..." --accept "..." --dep k7m2qx --group auth`,
+     --goal "..." --accept "..." --accept "..." --dep k7m2qx --label auth`,
      `check <id> <n>` ticks acceptance item n, `note <id> "text"` appends
      to Notes, `set <id> --priority high --label x`. Editing the file by
      hand stays allowed; `lint` catches mistakes.
@@ -383,6 +384,15 @@ Free text, evidence, decisions. Any other `##` sections are kept as-is.
   Huginn ids stay independent. A local origin edit re-links the task and is
   respected. Duplicate origins are lint findings (importer preflight until
   core lint adopts the field).
+- **D22 (Jørgen 2026-12-02 19:32Z, 19:37Z, 19:40Z; 0r39a5) groups are
+  tags.** Two ideas only: one epic per task (structure) and any number of
+  tags (area). `hug upgrade` turns each `group:` into a tag and removes the
+  line; `--group`, `mv` and MCP `move_group` answer with the tag flag. In
+  `hug tui` rows sharing a tag sit under it by themselves, in every
+  section, inside an epic's block and outside one: a tag on 2+ rows of a
+  run gets a heading; a row with several goes under the one the most rows
+  share, tie a-z, never by hug.toml's list order (the list only restricts
+  which tags lint accepts). No grouping mode, no fold, no heading stop.
 
 ## Build plan (approved 22:36, lanes started)
 

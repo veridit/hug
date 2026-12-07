@@ -6,7 +6,6 @@ type: bug
 priority: "medium"
 assignee: []
 labels: []
-group: ""
 parent: "cd63d1"
 rank: "zzzzzzzzzzwm"
 created: 2026-11-22
