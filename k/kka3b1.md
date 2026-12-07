@@ -1,7 +1,7 @@
 ---
 id: kka3b1
 title: "Release v0.7.91: r sends one request for the marked tasks"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,10 @@ labels: []
 rank: "zzzzzzzzzzx5"
 created: 2026-11-20
 updated: 2026-11-20
-stage: "active"
-doing_since: "2026-12-07T23:13"
-doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T23:13"
 ---
 
 ## Goal
@@ -50,6 +48,7 @@ file:after-lint-3marked-r.ans (5076 bytes, sha256:a6ca6dea) after: r opened the 
 
 
 shipped: tag v0.7.91 (00a06a61), release.yml 44782605940 success, brew upgrade -> ../Cellar/hug/0.7.91/bin/hug, hug v0.7.91
+Reflection (open, 2026-12-07, crab): nothing: a confirm-after-release check he ticked himself.
 ## History
 - 2026-11-20T18:22 todo -> todo/design (ask)
 - 2026-11-24T22:15 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -58,3 +57,4 @@ shipped: tag v0.7.91 (00a06a61), release.yml 44782605940 success, brew upgrade -
 - 2026-11-24T22:15 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-12-07T23:13 todo/ready -> doing/active (take with n7jbmx)
 - 2026-12-07T23:13 crab read the answer: hug task take kka3b1
+- 2026-12-07T23:13 doing/active -> done (done); was doing_since: 2026-12-07T23:13; doing_with: n7jbmx
