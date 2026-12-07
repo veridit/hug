@@ -44,6 +44,7 @@ Proposal: start when CPU idle averages >= 50% over 2 minutes (top -l samples), a
 
 
 check 1: Jørgen 2026-12-06 18:32Z: build even with some load. Ruling: workers start without the load gate; builds and tests stay niced and bounded (nice -n 19, GOMAXPROCS=2, -p=2); still one worker at a time.
+Jørgen 2026-12-07 15:00Z: raise the load limit to 30. Gate from now: crab starts a worker only when the 1-minute load is <= 30 (sysctl vm.loadavg); builds stay niced and bounded, one worker at a time. Replaces the 2026-12-06 no-gate ruling.
 ## History
 - 2026-12-03T12:00 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T12:00 doing/active -> doing/asked (ask)
@@ -52,3 +53,4 @@ check 1: Jørgen 2026-12-06 18:32Z: build even with some load. Ruling: workers s
   Raise it to 30, agreed
 - 2026-12-07T16:00 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T16:00 answer 1 acknowledged by crab
+- 2026-12-07T16:00 crab read the answer: hug task note qtasrm "Jørgen 2026-12-07 15:00Z: raise the load limit to 30. Gate from now: crab starts a worker only when the 1-minute load i…"
