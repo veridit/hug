@@ -10,13 +10,11 @@ group: ""
 rank: "zzzzzzzzzzzn"
 created: 2026-12-06
 updated: 2026-12-06
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-07T00:12"
-review_by: "crab"
-review_since: "2026-12-07T01:06"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ crab review 00:09Z: diff read (apps.go PiG target; pigrecall.BeforeAgentStart on
 - 2026-12-07T01:06 doing/active -> doing/review (review: poodle ticked the last own check)
 - 2026-12-07T01:06 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T01:06 review 1 acknowledged by crab
+- 2026-12-07T01:09 answered review, by crab, for poodle (doing/review -> doing/active):
+  > review by crab
+  looks right: diff read, my mutant is equivalent (note 00:09Z); lands on CI 8/8
