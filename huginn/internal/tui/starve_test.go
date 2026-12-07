@@ -51,3 +51,11 @@ func TestStarvedChangeBeforeWatch(t *testing.T) {
 	starve(t)
 	TestChangeBeforeWatchIsUpIsSeen(t)
 }
+
+// TestStarvedOneSignalPerWrite is TestOneSignalPerWrite under starvation:
+// 1 of 75 Windows runs gave 2 signals, the commit's ref events coming
+// after the turn was let go (tet13b, probe CI 47844751015).
+func TestStarvedOneSignalPerWrite(t *testing.T) {
+	starve(t)
+	TestOneSignalPerWrite(t)
+}
