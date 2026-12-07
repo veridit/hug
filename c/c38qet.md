@@ -3,7 +3,7 @@ id: c38qet
 title: "TUI package tests near go test's 10 min limit under -race"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
