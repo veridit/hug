@@ -60,6 +60,7 @@ landed e5a0d1d on main 2026-12-07: hug apps writes PiG's hug MCP entry; hug's Pi
 landed ee81f77 on main 2026-12-07: hug apps: fail-first test, an entry with a Windows path is ok right after…
 landed c2a384f on main 2026-12-07: hug apps: compare an entry's decoded command, so a Windows path is ok after…
 shipped in v0.7.124 (d9cc0c4)
+poodle 00:30Z: CI 47721426285 on c2a384fa green on all 8 jobs (secrets, bench, test ubuntu/macos/windows, test-windows-cli sync/rest, shards). The windows failure in 47719714214 ('apps_pig_test.go:98: after install: map[detail:hug entry points elsewhere: ... "command": "C:\\Users\\RUNNER~1\\...\\hug.test.exe"') came from inspectApp's raw-bytes compare. Fail-first ee81f77f (TestAppsInstalledBackslashPathIsOK, fails on mac: 'apps_pig_test.go:187: after install with C:\Users\RUNNER~1\AppData\Local\Temp\hug.test.exe: stale'), fix c2a384fa compares the decoded command. That one json case serves Claude Desktop, Claude Code and PiG; Codex (toml) checks only the section. Branch: d9cc0c4b, e5a0d1dd, ee81f77f, c2a384fa on origin/main.
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
 - 2026-12-07T00:11 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-06T21:21; doing_with: rvb3j5
@@ -73,3 +74,4 @@ shipped in v0.7.124 (d9cc0c4)
 - 2026-12-07T01:09 answer 1 delivered to poodle (session_poodle_1796598717034_2ed11ae83839a7b2): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T01:15 answer 1 acknowledged by poodle
 - 2026-12-07T01:29 doing/active -> done (done, by release v0.7.124: every check holds); was doing_since: 2026-12-07T00:12
+- 2026-12-07T01:29 poodle read the answer: hug task note ajfy9q "poodle 00:30Z: CI 47721426285 on c2a384fa green on all 8 jobs (secrets, bench, test ubuntu/macos/windows, test-windows-…"
