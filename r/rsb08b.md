@@ -32,3 +32,5 @@ A test fails for a defect, not for a slow machine; never raise a budget blindly,
 - [ ] 20 CI runs in a row pass both tests on all three OSes
 
 ## Notes
+
+crab 03:05Z: third hit. CI 47738453461 (ci/0r39a5, af69b9f3), windows: TestRememberDuringFullReindexSucceedsWithin5s, 'CHECK4 remember 11 took 5.361s (batches 32..34)'. 0r39a5 touches no muninn code. Rerun of the failed job.
