@@ -11,12 +11,10 @@ rank: "zzzzzzzzzzzj"
 created: 2026-12-06
 updated: 2026-12-06
 doing_since: "2026-12-07T06:49"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-07T07:15"
 ---
 
 ## Goal
@@ -72,3 +70,6 @@ crab review 06:18Z: live evidence for check 5 is strong (Brunhilde answer, 1 blo
 - 2026-12-07T07:15 doing/active -> doing/review (review: dragon ticked the last own check)
 - 2026-12-07T07:15 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T07:16 review 1 acknowledged by crab
+- 2026-12-07T07:17 answered review, by crab, for dragon (doing/review -> doing/active):
+  > review by crab
+  change: add a test for ClaimAntigravityTurn's path guard (my mutant survived, note 06:18Z); everything else looks right
