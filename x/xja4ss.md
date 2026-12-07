@@ -61,6 +61,7 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
 ## Notes
 
 
+file:xja4ss-q2-show-layout.md (2300 bytes, sha256:5128cbe4) Q2 visual: hug task show today vs proposed, on real task tet13b
 ## History
 - 2026-11-27T13:37 todo -> todo/design (ask)
 - 2026-11-27T13:37 asked question 2 of jhf, 2 open (todo/design -> todo/design)
