@@ -9,13 +9,8 @@ labels: []
 rank: "zzzzzzzzzzyl"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "asked"
+stage: "active"
 doing_with: "rvb3j5"
-asked_what: "v0.7.118 is installed. When you write a request or answer on a task, it now goes first to the agent doing that task. If that agent is not running, today you get it twice over: I (the coordinator) get it now, and the agent gets it again when it next starts. Keep that (reply 'both'), or should I only hear that it is waiting, and the agent alone act on it (reply 'agent')?"
-asked_for: "jhf"
-asked_since: "2026-11-27T08:28"
-asked_by: "crab"
-asked_check: "1"
 doing_since: "2026-11-27T08:28"
 model: "claude-opus-5-5"
 branch: "main"
@@ -42,6 +37,8 @@ Shipped: 5yh7hr (flamingo b762d3ff..1994a83a, CI 45955815297 8/8; main b5e4450c;
 ## Questions
 - 2026-11-27T08:28 question 1 by crab to jhf (check 1):
   v0.7.118 is installed. When you write a request or answer on a task, it now goes first to the agent doing that task. If that agent is not running, today you get it twice over: I (the coordinator) get it now, and the agent gets it again when it next starts. Keep that (reply 'both'), or should I only hear that it is waiting, and the agent alone act on it (reply 'agent')?
+  answered 2026-12-07T16:31 by jhf:
+    Confusion, the relevant agent get's it, and if none, the coordinater gets it?
 
 ## Notes
 
@@ -49,3 +46,6 @@ Shipped: 5yh7hr (flamingo b762d3ff..1994a83a, CI 45955815297 8/8; main b5e4450c;
 ## History
 - 2026-11-27T08:28 todo -> todo/design (ask)
 - 2026-11-27T08:28 todo/design -> doing/asked (take with rvb3j5, 1 open question(s) kept); was design_asked_by: crab; design_for: jhf; design_question: v0.7.118 is installed. When you write a request or answer on a task, it now goes first to the agent doing that task. If that agent is not running, today you get it twice over: I (the coordinator) get it now, and the agent gets it again when it next starts. Keep that (reply 'both'), or should I only hear that it is waiting, and the agent alone act on it (reply 'agent')?; design_since: 2026-11-27T08:28
+- 2026-12-07T16:31 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
+  > v0.7.118 is installed. When you write a request or answer on a task, it now goes first to the agent doing that task. If that agent is not running, today you get it twice over: I (the coordinator) get it now, and the agent gets it again when it next starts. Keep that (reply 'both'), or should I only hear that it is waiting, and the agent alone act on it (reply 'agent')?
+  Confusion, the relevant agent get's it, and if none, the coordinater gets it?
