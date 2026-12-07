@@ -11,15 +11,10 @@ created: 2026-12-03
 updated: 2026-12-03
 doing_with: "rvb3j5"
 doing_since: "2026-12-03T12:00"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_check: "1"
-asked_what: "No worker has run for 24 h: the gate is load \u003c= 10, and load sits at 30-50 while the CPU is 70% idle (top, 12:00: load 45.29, 70.10% idle, 10 cores). Change the gate to CPU idle \u003e= 50% over 2 minutes, raise the load limit to 30, or keep load \u003c= 10?"
-asked_for: "jhf"
-asked_since: "2026-12-03T12:00"
-asked_by: "crab"
 ---
 
 ## Goal
@@ -42,6 +37,8 @@ Proposal: start when CPU idle averages >= 50% over 2 minutes (top -l samples), a
 ## Questions
 - 2026-12-03T12:00 question 1 by crab to jhf (check 1):
   No worker has run for 24 h: the gate is load <= 10, and load sits at 30-50 while the CPU is 70% idle (top, 12:00: load 45.29, 70.10% idle, 10 cores). Change the gate to CPU idle >= 50% over 2 minutes, raise the load limit to 30, or keep load <= 10?
+  answered 2026-12-07T16:00 by jhf:
+    Raise it to 30, agreed
 
 ## Notes
 
@@ -50,3 +47,6 @@ check 1: Jørgen 2026-12-06 18:32Z: build even with some load. Ruling: workers s
 ## History
 - 2026-12-03T12:00 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T12:00 doing/active -> doing/asked (ask)
+- 2026-12-07T16:00 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
+  > No worker has run for 24 h: the gate is load <= 10, and load sits at 30-50 while the CPU is 70% idle (top, 12:00: load 45.29, 70.10% idle, 10 cores). Change the gate to CPU idle >= 50% over 2 minutes, raise the load limit to 30, or keep load <= 10?
+  Raise it to 30, agreed
