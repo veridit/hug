@@ -4,7 +4,7 @@ title: "Index package tests near go test's 10 min limit under -race"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["gwgncy-engineer"]
+assignee: ["guppy"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-07
