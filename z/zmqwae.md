@@ -44,3 +44,4 @@ Worker kitten's question: should hug load the PiG extension for him (hug apps ru
 - 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
   > Should hug apps install the PiG extension for you (pig install of hug's pig/hug), or will you load it yourself with pig -e?
   Jørgen 2026-12-07 14:35Z: yes, hug apps should also install the PiG extension when applicable.
+- 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
