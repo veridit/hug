@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v0.7.127 - 2026-12-07
+
+- hug in Antigravity (6g9cec). `hug apps` lists Antigravity and `hug apps install` writes the `hug` MCP server into `~/.gemini/config/mcp_config.json` (one file for the agy CLI, the IDE and the app), keeping every other server, with a timestamped backup; an entry that is there and switched on is left as it is, one with `"disabled": true` is stale and gets switched back on. `hug mem install antigravity` adds a hook named `hug` to `~/.gemini/config/hooks.json` that runs `hug mem hook antigravity` at `PreInvocation`, keeping every other hook; `hug mem uninstall antigravity` takes off only that. The hook reads agy's payload and injects the recall block as a system message (`{"injectSteps":[{"systemMessage":{"systemMessage":...}}]}`), or prints `{}` when nothing is recalled or anything fails. agy runs `PreInvocation` before every model call, so recall runs once per user message in a conversation; the turn's later calls get `{}` after one file read. `hug mem install all` stays Claude, Codex and jcode.
+
 ## v0.7.126 - 2026-12-07
 
 - Memory writes no longer wait seconds for SQLite to flush the database inside another hug's write turn (rsb08b). The WAL checkpoint used to run inside a COMMIT while that hug held the turn, and a remember or forget queued behind it: 2-8.5 s on a loaded Windows machine during `hug mem index`. Each hug now checkpoints after it lets the turn go, once the WAL passes 4 MiB (SQLite itself only past 64 MiB), and the WAL file is cut back afterwards.

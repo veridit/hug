@@ -15,12 +15,14 @@ import (
 const appsHelp = `hug apps [install] [--dry-run]: desktop and CLI apps that should start hug mcp.
 
 Checks Claude Desktop, Claude Code (~/.claude.json), ChatGPT/Codex
-(~/.codex/config.toml) and PiG (~/.pig/agent/mcp.json, or where
-PIG_CODING_AGENT_DIR, PIG_HOME or XDG_CONFIG_HOME put it): whether each has
-a "hug" MCP server and whether it points at this hug. "hug apps install"
-adds or updates the entry, keeping a timestamped backup and every other
-server; --dry-run shows what would change. It does not install hug's PiG
-extension (pig -e PATH/TO/hug/pig/hug).
+(~/.codex/config.toml), PiG (~/.pig/agent/mcp.json, or where
+PIG_CODING_AGENT_DIR, PIG_HOME or XDG_CONFIG_HOME put it) and Antigravity
+(~/.gemini/config/mcp_config.json, for agy, the IDE and the app): whether
+each has a "hug" MCP server and whether it points at this hug. "hug apps
+install" adds or updates the entry, keeping a timestamped backup and every
+other server; --dry-run shows what would change. It does not install hug's
+PiG extension (pig -e PATH/TO/hug/pig/hug) or Antigravity's recall hook
+(hug mem install antigravity).
 Restart an app after installing so it starts the new server.
 jcode instances are handled by "hug mem install jcode --all-instances".
 `
@@ -32,6 +34,10 @@ type appTarget struct {
 	Status string `json:"status"` // ok, missing, stale, absent
 	Detail string `json:"detail,omitempty"`
 	kind   string // json-servers (key mcpServers) or toml
+	// create: the app is set up when this file's folder exists, and
+	// install writes the file when it does not (as pig mcp add, agy mcp
+	// add do).
+	create bool
 }
 
 func appTargets(home string) []appTarget {
@@ -46,7 +52,10 @@ func appTargets(home string) []appTarget {
 	out = append(out,
 		appTarget{Name: "Claude Code", Path: filepath.Join(home, ".claude.json"), kind: "json"},
 		appTarget{Name: "ChatGPT / Codex", Path: filepath.Join(home, ".codex/config.toml"), kind: "toml"},
-		appTarget{Name: "PiG", Path: filepath.Join(pigAgentDir(home), "mcp.json"), kind: "json"},
+		appTarget{Name: "PiG", Path: filepath.Join(pigAgentDir(home), "mcp.json"), kind: "json", create: true},
+		// One file for the agy CLI, the IDE and the app (agy's
+		// mcp_servers.md, 1.5.25).
+		appTarget{Name: "Antigravity", Path: filepath.Join(home, ".gemini", "config", "mcp_config.json"), kind: "json", create: true},
 	)
 	return out
 }
@@ -86,10 +95,10 @@ var tomlHugSection = regexp.MustCompile(`(?m)^\[mcp_servers\.hug\]\s*$`)
 
 func inspectApp(t appTarget, bin string) appTarget {
 	b, e := os.ReadFile(t.Path)
-	if e != nil && t.Name == "PiG" && dirExists(filepath.Dir(t.Path)) {
-		// PiG is set up but has no MCP server yet: install writes the file,
-		// as pig mcp add does.
-		t.Found, t.Status, t.Detail = true, "missing", "no mcp.json yet"
+	if e != nil && t.create && dirExists(filepath.Dir(t.Path)) {
+		// The app is set up but has no MCP server yet: install writes the
+		// file, as pig mcp add does.
+		t.Found, t.Status, t.Detail = true, "missing", "no "+filepath.Base(t.Path)+" yet"
 		return t
 	}
 	if e != nil {
@@ -117,11 +126,17 @@ func inspectApp(t appTarget, bin string) appTarget {
 		// The decoded command, not the raw bytes: JSON escapes a Windows
 		// path's backslashes (CI 47719714214).
 		var entry struct {
-			Command string `json:"command"`
+			Command  string `json:"command"`
+			Disabled bool   `json:"disabled"`
 		}
 		_ = json.Unmarshal(raw, &entry)
 		if entry.Command != bin && entry.Command != "hug" {
 			t.Status, t.Detail = "stale", "hug entry points elsewhere: "+string(raw)
+			return t
+		}
+		if entry.Disabled {
+			// Antigravity's switch: the app does not start it.
+			t.Status, t.Detail = "stale", "hug entry is disabled"
 			return t
 		}
 		t.Status = "ok"
@@ -138,7 +153,7 @@ func inspectApp(t appTarget, bin string) appTarget {
 func installApp(t appTarget, bin string, dry bool) (string, error) {
 	b, e := os.ReadFile(t.Path)
 	fresh := false
-	if os.IsNotExist(e) && t.Name == "PiG" && dirExists(filepath.Dir(t.Path)) {
+	if os.IsNotExist(e) && t.create && dirExists(filepath.Dir(t.Path)) {
 		b, e, fresh = []byte("{}"), nil, true
 	}
 	if e != nil {

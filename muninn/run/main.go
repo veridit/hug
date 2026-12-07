@@ -743,10 +743,10 @@ func gcCmd() *cobra.Command {
 	}}
 }
 
-// hookCmd is the harness entry point: `muninn hook claude|codex|jcode`.
+// hookCmd is the harness entry point: `hug mem hook antigravity|claude|codex|jcode|pig`.
 func hookCmd() *cobra.Command {
 	var budget time.Duration
-	c := &cobra.Command{Use: "hook <claude|codex|jcode|pig>", Short: "Run as a harness hook (reads the harness payload)", Args: cobra.ExactArgs(1),
+	c := &cobra.Command{Use: "hook <antigravity|claude|codex|jcode|pig>", Short: "Run as a harness hook (reads the harness payload)", Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			// A hook must never break the harness: errors are logged, exit 0.
 			// A jcode line names the session and event, so a timeout can be
@@ -802,6 +802,12 @@ func runHook(name string, budget time.Duration) error {
 			fmt.Fprintln(os.Stdout, resp.Block)
 		}
 		return nil
+	case "antigravity":
+		// agy's PreInvocation hook (6g9cec): agy always gets one JSON
+		// object, {} when there is nothing to say or anything failed.
+		block, err := antigravityHook(ctx)
+		os.Stdout.Write(harness.AntigravityHookOutput(block))
+		return err
 	case "jcode":
 		sid := os.Getenv("JCODE_HOOK_SESSION_ID")
 		if sid == "" {
@@ -889,8 +895,28 @@ func runHook(name string, budget time.Duration) error {
 			len(resp.Hits), resp.Elapsed, turn.ID, err)
 		return err
 	default:
-		return fmt.Errorf("unknown harness %q (claude, codex, jcode, pig)", name)
+		return fmt.Errorf("unknown harness %q (antigravity, claude, codex, jcode, pig)", name)
 	}
+}
+
+// antigravityHook recalls for agy's PreInvocation payload on stdin. agy
+// runs it before every model call, so only the first call for a user
+// message (lastUserInput) in a conversation recalls; the others cost one
+// file read and return "".
+func antigravityHook(ctx context.Context) (string, error) {
+	in, err := harness.ReadAntigravityHook(os.Stdin)
+	if err != nil {
+		return "", err
+	}
+	if !harness.ClaimAntigravityTurn(filepath.Join(config.DataDir(), "antigravity-turns"), in.ConversationID, in.LastUserInput) {
+		return "", nil
+	}
+	resp, err := hookRecallBoard(ctx, "antigravity", harness.PromptHookInput{SessionID: in.ConversationID, Prompt: in.LastUserInput, Cwd: in.Cwd, Event: in.HookEventName})
+	logHook("antigravity %s: msg=%q hits=%d skipped=%q elapsed=%s err=%v", short(in.ConversationID), recall.Truncate(in.LastUserInput, 60), len(resp.Hits), resp.Skipped, resp.Elapsed, err)
+	if err != nil {
+		return "", err
+	}
+	return withStaleMCP(staleMCPOnce(ctx, "antigravity-"+in.ConversationID, ""), resp.Block), nil
 }
 
 // jcodeRecall recalls for one message of jcode session sid: the turn's first

@@ -295,6 +295,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 			{"Claude Desktop", filepath.Join(home, "Library/Application Support/Claude/claude_desktop_config.json"), `"hug"`},
 			{"Claude Code", filepath.Join(home, ".claude.json"), `"hug"`},
 			{"ChatGPT / Codex", filepath.Join(home, ".codex", "config.toml"), "[mcp_servers.hug]"},
+			{"Antigravity", filepath.Join(home, ".gemini", "config", "mcp_config.json"), `"hug"`},
 		}
 		var missing []string
 		for _, ap := range apps {
@@ -302,7 +303,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 				missing = append(missing, ap.name)
 			}
 		}
-		detail := "Claude Desktop, Claude Code and ChatGPT/Codex start hug mcp (memory and tasks)"
+		detail := "Claude Desktop, Claude Code, ChatGPT/Codex and Antigravity start hug mcp (memory and tasks)"
 		if len(missing) > 0 {
 			detail += "; missing in " + strings.Join(missing, ", ")
 		}
