@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.130 - 2026-12-07
 
 - `hug msg` (also `hug message`) and the MCP tools `msg_send`, `msg_inbox`, `msg_read`, `msg_reply` and `msg_who` let agent sessions in one client message each other: `send TO "text"` (a session NAME, `board@coordinator` or `REPO@coordinator`), `inbox`, `read ID`, `reply ID "text"` and `who` (4j18k7, phase 1 of btk63z). The sender is the session hug verifies, never a name passed; each message is one commit in the narrowest local post office both ends share (the repository's `hug/messages` branch, the client's `.muninn/messages`, or `~/.hug/messages`), never pushed; read marks are receipt files; a message to another client is refused.
 
