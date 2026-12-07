@@ -79,6 +79,7 @@ func viewAt(m model, view string, w int) string {
 // terminal, at 60, 80, 100, 140 and 200 columns; the screen has exactly
 // the terminal's height, so nothing wrapped onto a line of its own.
 func TestRowsFitOneLineAtEveryWidth(t *testing.T) {
+	t.Parallel()
 	m := longBoard(t)
 	m.retireDefault() // every task's row, the done one too (7zg9mf)
 	for _, w := range []int{60, 80, 100, 140, 200} {

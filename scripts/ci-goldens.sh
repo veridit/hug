@@ -13,7 +13,7 @@
 #
 # Reads each block the TUI golden tests print,
 #   golden drift <path>\nGOT:\n<screen>\nWANT:\n<golden>
-# (tmux_test.go). go test indents every line after the first, blank lines
+# (tui/tmux/tmux_test.go). go test indents every line after the first, blank lines
 # included, and drops the message's final newline; gh prefixes job, step
 # and a timestamp. Undone, the lines between GOT: and WANT: are the screen
 # with its own final newline; WANT gets its newline back. Before writing

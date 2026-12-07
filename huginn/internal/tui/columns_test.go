@@ -45,6 +45,7 @@ func markField(t *testing.T, m model, field string) model {
 // before the marked column's cell; h/l and Tab/Shift-Tab change section.
 // Golden at 80 and 140 columns.
 func TestColumnCursorMarksHeader(t *testing.T) {
+	t.Parallel()
 	var golden []string
 	for _, w := range []int{80, 140} {
 		m := manyModel(t)
@@ -112,6 +113,7 @@ func TestColumnCursorMarksHeader(t *testing.T) {
 // section the rows reorder within it; off restores rank order. o on
 // another column replaces the order.
 func TestColumnOrderCycles(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()
@@ -166,6 +168,7 @@ func ids(m model) []string {
 // bejd89 check 3: the order shows in the header and the footer, and
 // survives a reload (the handoff) and a filter change.
 func TestColumnOrderSurvives(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()

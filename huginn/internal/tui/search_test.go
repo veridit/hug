@@ -29,6 +29,7 @@ func searchBoard(t *testing.T) (model, map[string]string, *int) {
 // cancels, TestSearchEscStepsBack); a view switch from the results leaves
 // too, keeping the task.
 func TestLeavingSearchKeepsFoundTask(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"overview", "list", "board"} {
 		for _, leave := range []string{"enter esc", "ctrl+n ctrl+p enter esc"} {
 			t.Run(view+" "+leave, func(t *testing.T) {
@@ -69,6 +70,7 @@ func TestLeavingSearchKeepsFoundTask(t *testing.T) {
 // ↑↓ pick another match while typing; leaving keeps the one picked
 // (Enter, then Esc on the results, 5cjy88).
 func TestSearchPickKeepsPick(t *testing.T) {
+	t.Parallel()
 	m, ids, _ := searchBoard(t)
 	m.setView("list")
 	m = press(m, "/", "Task 1", "down", "down", "enter", "esc")
@@ -80,6 +82,7 @@ func TestSearchPickKeepsPick(t *testing.T) {
 // mcvfbz check 2: search, Enter on the match, then m (grab) and J: the
 // found task moves, among the full list's rows.
 func TestFoundTaskMovesAtOnce(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := searchBoard(t)
 	m.retireDefault() // among all 60, 'in the list' unfiltered (7zg9mf)
 	m.setView("list")
@@ -104,6 +107,7 @@ func TestFoundTaskMovesAtOnce(t *testing.T) {
 
 // With a sort other than rank, the footer says moves need rank order.
 func TestFoundTaskSortedSaysSortRank(t *testing.T) {
+	t.Parallel()
 	m, ids, _ := searchBoard(t)
 	m.setView("list")
 	m = press(sorted(m, "t"), "enter")
@@ -159,6 +163,7 @@ func TestFoundTaskHiddenByFilterSaysSo(t *testing.T) {
 // A kept search (Tab) cleared with F keeps the task too. Esc does not
 // clear it (5cjy88, crab 09:16Z: a chip lasts until F or ⌫).
 func TestKeptSearchClearedKeepsTask(t *testing.T) {
+	t.Parallel()
 	m, ids, _ := searchBoard(t)
 	m.setView("list")
 	m = press(m, "/", "Zebra", "tab")
@@ -181,6 +186,7 @@ func TestKeptSearchClearedKeepsTask(t *testing.T) {
 // and leaves the cursor where it was (Jørgen 2026-11-17 23:56: it said
 // "found kx2ndm, row 1 of 22 in WAITING").
 func TestEmptySearchSaysNothing(t *testing.T) {
+	t.Parallel()
 	for _, leave := range []string{"enter", "esc", "tab"} {
 		t.Run(leave, func(t *testing.T) {
 			m, _, _ := searchBoard(t)

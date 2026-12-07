@@ -50,6 +50,7 @@ func detailPlain(m model) string {
 // Check 1: no heading, key bar or help row writes keys as "[ / ]" or "[/]",
 // which reads as the / key; every key the key bar shows does what it says.
 func TestFocusHintsAreHonest(t *testing.T) {
+	t.Parallel()
 	m, _ := focusModel(t)
 	bad := regexp.MustCompile(`\[ ?/ ?\]|\{ ?/ ?\}`)
 	for _, pane := range []int{focusAcceptance, focusDeps, focusPage} {
@@ -242,6 +243,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 // acceptance and each dependency, skip a section that is empty, and only
 // the focused heading is highlighted.
 func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
+	t.Parallel()
 	m, _ := focusModel(t)
 	if m.detailPane != focusAcceptance {
 		t.Fatalf("a task with checks opens on them: %d", m.detailPane)

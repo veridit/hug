@@ -218,6 +218,7 @@ func TestMoveRelativeToFilteredRows(t *testing.T) {
 // screen. Now every commit changes the order shown, and a press that cannot
 // move says so and commits nothing.
 func TestMoveThreePressesEachVisible(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := moveBoard(t, "Alpha", "epic: Gem", "Gem child", "done: Old", "dropped: Gone", "Xray", "Yoke")
 	a, x, y, g, gem := ids["Alpha"], ids["Xray"], ids["Yoke"], ids["Gem child"], ids["epic: Gem"]
 	m = selectRow(t, nextUp(m), a)

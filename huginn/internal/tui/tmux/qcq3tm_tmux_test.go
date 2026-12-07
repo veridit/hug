@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"context"
@@ -47,11 +47,7 @@ func newAskedTmux(t *testing.T, name string) *askedTmux {
 	}
 	t.Cleanup(func() { os.RemoveAll(root) })
 	binary := filepath.Join(root, "hug")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "")
 	home, repo := filepath.Join(root, "home"), filepath.Join(root, "repo")
 	for _, p := range []string{home, repo} {
 		if err := os.MkdirAll(p, 0o755); err != nil {
@@ -76,7 +72,7 @@ func newAskedTmux(t *testing.T, name string) *askedTmux {
 	run("git", "commit", "-q", "--allow-empty", "-m", "fixture")
 	run(binary, "init")
 	tasks := filepath.Join(repo, ".hug", "tasks")
-	copyBoard(t, filepath.Join("testdata", "qcq3tm-board"), tasks)
+	copyBoard(t, filepath.Join(testdataDir, "qcq3tm-board"), tasks)
 	run("git", "-C", tasks, "add", "-A")
 	run("git", "-C", tasks, "commit", "-q", "-m", "tb0dra, hjbfzd and p87ngv from hug's board")
 

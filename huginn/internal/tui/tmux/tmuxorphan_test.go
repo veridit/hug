@@ -1,6 +1,6 @@
 //go:build !windows
 
-package tui
+package tmux
 
 import (
 	"bufio"

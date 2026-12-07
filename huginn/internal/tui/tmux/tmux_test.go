@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"context"
@@ -175,11 +175,7 @@ func TestTmuxGolden(t *testing.T) {
 	}
 	defer os.RemoveAll(root)
 	binary := filepath.Join(root, "huginn")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-ldflags", "-X github.com/veridit/hug/huginn/run.Version=v0.0.0", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "-X github.com/veridit/hug/huginn/run.Version=v0.0.0")
 	socket := tmuxtest.Label("golden")
 	cleanupServer := startTmuxServer(t, socket)
 	defer cleanupServer()
@@ -288,7 +284,7 @@ func TestTmuxGolden(t *testing.T) {
 					if noColor && hasColor || !noColor && !hasColor {
 						t.Fatalf("colour contract noColor=%v hasColor=%v\n%q", noColor, hasColor, colored)
 					}
-					path := filepath.Join("testdata", "tmux", name, view+".txt")
+					path := filepath.Join(testdataDir, "tmux", name, view+".txt")
 					if os.Getenv("HUG_UPDATE_GOLDEN") == "1" {
 						if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 							t.Fatal(err)

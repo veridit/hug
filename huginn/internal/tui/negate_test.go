@@ -60,6 +60,7 @@ func TestNegatedFilterCommand(t *testing.T) {
 // negation, before choosing the field, before the value, or on the value
 // highlighted; ! again flips it back. The rows and counts say which.
 func TestFilterPickerBangFlips(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		keys []string
@@ -107,6 +108,7 @@ func TestFilterPickerBangFlips(t *testing.T) {
 // F or ⌫ on it clears it to 'filter: none' and it stays cleared; Esc does
 // not clear it. The overview and the board are not filtered by it.
 func TestListOpensOnNotDone(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t) // in the list
 	bar := ansi.Strip(m.filterBar())
 	if m.filter.State != "!done" || !strings.Contains(bar, "filter: [state:!done ×]") || !noneDone(m) {
@@ -169,6 +171,7 @@ func TestListOpensOnNotDone(t *testing.T) {
 // The reload (R) keeps the list's default as it was (7zg9mf): up, cleared
 // with F, or replaced by a state chip of the reader's own.
 func TestReloadKeepsListDefault(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name  string
 		keys  []string

@@ -85,6 +85,7 @@ func phase(t *testing.T, where, line string, col int, on bool) {
 // tick asks for the next; while a prompt takes text it is still and the
 // pulse asks for no tick.
 func TestFocusSignPulsesInLists(t *testing.T) {
+	t.Parallel()
 	if pulseEvery != 530*time.Millisecond {
 		t.Fatalf("pulse %v, want the box cursor's 530ms", pulseEvery)
 	}
@@ -205,6 +206,7 @@ func inputTick(t *testing.T, m model) (model, tea.Msg) {
 // the filter's field) has the blinking underscore, theme.cursor at 530 ms,
 // never a reversed block; closed, it blinks no more.
 func TestPromptCursorBlinks(t *testing.T) {
+	t.Parallel()
 	for _, keys := range [][]string{{"/"}, {":"}, {"#"}, {"f", "s"}} {
 		m := colourModel(t, 100, "list")
 		styleInputCursor(&m.input, m.styles.cursor)

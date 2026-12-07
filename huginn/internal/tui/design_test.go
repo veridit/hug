@@ -45,6 +45,7 @@ func TestUnknownWindowSizeKeepsUsableLayout(t *testing.T) {
 }
 
 func TestKeyTableListNavigation(t *testing.T) {
+	t.Parallel()
 	for _, down := range []string{"j", "down"} {
 		t.Run(down, func(t *testing.T) {
 			m := press(manyModel(t), down)
@@ -95,6 +96,7 @@ func TestKeyTableListNavigation(t *testing.T) {
 	}
 }
 func TestPaneKeysAndBoardSelection(t *testing.T) {
+	t.Parallel()
 	for _, right := range []string{"l", "right"} {
 		for _, left := range []string{"h", "left"} {
 			m := manyModel(t)
@@ -143,6 +145,7 @@ func TestPaneKeysAndBoardSelection(t *testing.T) {
 	}
 }
 func TestDetailAndHelpScrollKeys(t *testing.T) {
+	t.Parallel()
 	for _, overlay := range []string{"enter", "?"} {
 		for _, bottom := range []string{">", "end"} {
 			for _, top := range [][]string{{"<"}, {"home"}} {
@@ -256,6 +259,7 @@ func TestEscAtEveryLevel(t *testing.T) {
 // In text ? and q are typed; F1 is help, its text intact underneath
 // (t64v7d).
 func TestInputsNeverSwallowHelpOrQuit(t *testing.T) {
+	t.Parallel()
 	for _, prefix := range [][]string{{":"}, {"/"}, {"#"}, {"N"}, {"f", "l"}} {
 		m := press(manyModel(t), prefix...)
 		m = press(m, "a?q", "f1")
@@ -278,6 +282,7 @@ func TestInputsNeverSwallowHelpOrQuit(t *testing.T) {
 	}
 }
 func TestPaletteCompletionAndCommands(t *testing.T) {
+	t.Parallel()
 	for _, complete := range []string{"tab", "enter"} {
 		m := press(manyModel(t), ":", "bo", complete)
 		if m.input.Value() != "board" || m.prompt != ":" {
@@ -332,6 +337,7 @@ func TestPaletteCompletionAndCommands(t *testing.T) {
 	}
 }
 func TestQuickFilterChipsCountsAndShortcuts(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ letter, field, value string }{{"s", "state", "todo"}, {"t", "type", "bug"}, {"p", "priority", "high"}, {"l", "tag", "compiler"}, {"l", "tag", "terminal"}, {"a", "assignee", "alice"}} {
 		m := press(manyModel(t), "F", "f", tc.letter, tc.value) // the list's default aside (7zg9mf)
 		if len(m.filterChoices()) != 1 || m.valueCount(tc.field, tc.value) == 0 {
@@ -381,6 +387,7 @@ func TestQuickFilterChipsCountsAndShortcuts(t *testing.T) {
 	}
 }
 func TestJumpPrefixesAndImportedAliases(t *testing.T) {
+	t.Parallel()
 	for _, query := range []string{"000003", "00000", "TASK-1785", "1785"} {
 		m := press(manyModel(t), "#", query)
 		if len(m.jumpChoices()) == 0 {

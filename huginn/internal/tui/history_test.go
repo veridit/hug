@@ -12,6 +12,7 @@ import (
 // Up goes further back, Down returns, Down past the newest is the empty
 // prompt again, and Enter runs the recalled search.
 func TestSearchHistoryUpDown(t *testing.T) {
+	t.Parallel()
 	m, ids, _ := searchBoard(t)
 	m.setView("list")
 	// Enter shows the results; Esc leaves them, so the next / is empty
@@ -64,6 +65,7 @@ func TestSearchHistoryUpDown(t *testing.T) {
 
 // xfv9pw check 2: the : palette keeps its own history, with the same keys.
 func TestCommandHistoryUpDown(t *testing.T) {
+	t.Parallel()
 	m, _, _ := searchBoard(t)
 	m = press(m, "/", "Zebra", "enter")
 	m = commandLine(m, "board")
@@ -125,6 +127,7 @@ func TestFindRecallsSearches(t *testing.T) {
 // model on the same file (the same board) recalls it; a model on another
 // board's file does not. The file is written outside the task folder.
 func TestHistoryPersistsPerBoard(t *testing.T) {
+	t.Parallel()
 	m, _, _ := searchBoard(t)
 	dir := t.TempDir()
 	file := filepath.Join(dir, "board-a", "tui-history.json")

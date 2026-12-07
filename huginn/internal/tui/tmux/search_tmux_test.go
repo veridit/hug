@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"context"
@@ -36,11 +36,7 @@ func TestTmuxSearchResults(t *testing.T) {
 	}
 	defer os.RemoveAll(root)
 	binary := filepath.Join(root, "hug")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "")
 	repo := searchRepo(t, root, binary)
 	socket := tmuxtest.Label("5cjy88")
 	defer startTmuxServer(t, socket)()

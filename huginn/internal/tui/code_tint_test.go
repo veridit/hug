@@ -18,6 +18,10 @@ func sgr(layer int, hex string) string {
 	return fmt.Sprintf("%d;2;%d;%d;%d", layer, r, g, b)
 }
 
+// ansiColour matches any SGR sequence that sets a foreground or background colour.
+// (Defined in tmux_test.go until that moved to package tui/tmux, c38qet.)
+var ansiColour = regexp.MustCompile(`\x1b\[(?:[0-9;]*;)?(?:3[0-7]|4[0-7]|9[0-7]|10[0-7]|38;|48;)[0-9;]*m`)
+
 // redSGR matches the reds code used to get: glamour's 256-colour 203 and
 // any truecolor foreground with a strong red and weak green and blue.
 var redSGR = regexp.MustCompile(`38;5;(?:203|196|160|9)m|38;2;(2[0-5][0-9]|1[89][0-9]);([0-9]|[1-9][0-9]|1[01][0-9]);([0-9]|[1-9][0-9]|1[01][0-9])m`)

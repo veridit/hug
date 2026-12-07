@@ -10,6 +10,7 @@ import (
 // 9xfnwr check 1: in a task, u goes back to the view it was opened from,
 // with the same task selected: from the overview, the list and the board.
 func TestUGoesUpFromDetail(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"overview", "list", "board"} {
 		t.Run(view, func(t *testing.T) {
 			m, ids, _ := searchBoard(t)

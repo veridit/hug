@@ -173,10 +173,13 @@ func TestHelpKeysAreBound(t *testing.T) {
 		}
 	}
 	// The context's heading names it.
+	// One fresh set of contexts for all of them (c38qet: it was built
+	// once per name, 11 times).
+	fresh := helpContexts(t)
 	for name, want := range map[string]string{"list": "IN THE LIST", "board": "ON THE BOARD", "overview": "IN THE OVERVIEW", "lint": "IN LINT",
 		"task:checks": "IN THIS TASK · 000001", "file": "IN THIS FILE", "palette": "IN THE : PALETTE", "filter": "IN THE FILTER PICKER",
 		"find": "IN / FIND", "jump": "IN # JUMP", "confirm": "IN THIS CONFIRM"} {
-		m := helpContexts(t)[name]
+		m := fresh[name]
 		if got := ansi.Strip(press(m, helpKeyOf(m)).helpText()); !strings.HasPrefix(got, want+" ") && !strings.HasPrefix(got, want+"\n") {
 			t.Fatalf("%s: help starts %q, want %q", name, strings.SplitN(got, "\n", 2)[0], want)
 		}

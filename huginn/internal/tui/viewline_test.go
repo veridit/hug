@@ -64,6 +64,7 @@ func TestViewLineCarriesCounts(t *testing.T) {
 // task; bare o, b and ! no longer do (o orders), nor the old i; l stays
 // the pane key.
 func TestViewPrefixPicksEveryView(t *testing.T) {
+	t.Parallel()
 	picks := map[string]string{"o": "overview", "l": "list", "b": "board", "!": "lint"}
 	for _, from := range []string{"overview", "list", "board", "lint"} {
 		for k, want := range picks {

@@ -103,6 +103,7 @@ func selID(m model) string {
 // section or column it is, before tasks that only mention it. On main the
 // current section kept the cursor because it had a match (searchTyped).
 func TestSearchExactIDFirst(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"overview", "board", "list"} {
 		t.Run(view, func(t *testing.T) {
 			m, ids := resultsBoard(t)
@@ -249,6 +250,7 @@ func TestSearchEnterShowsResults(t *testing.T) {
 // 5cjy88 check 3: m on the results leaves them first, as Esc does, and
 // grabs in the full view, so the task moves among its real neighbours.
 func TestSearchResultsMoveAmongAll(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := searchBoard(t)
 	m.retireDefault() // among all 60, 'in the list' unfiltered (7zg9mf)
 	m.setView("list")
@@ -270,6 +272,7 @@ func TestSearchResultsMoveAmongAll(t *testing.T) {
 // picked task selected and in view; Esc while typing cancels: the task
 // selected before / and the search before it come back.
 func TestSearchEscStepsBack(t *testing.T) {
+	t.Parallel()
 	m, ids := resultsBoard(t)
 	target := ids["Target"]
 	m = press(m, "/", target, "up", "enter") // pick the match before Target
@@ -314,6 +317,7 @@ func TestSearchEscStepsBack(t *testing.T) {
 
 // Enter with no match keeps the prompt open and says so.
 func TestSearchEnterNoMatch(t *testing.T) {
+	t.Parallel()
 	m, _ := resultsBoard(t)
 	m = press(m, "/", "qqqqqq", "enter")
 	if m.prompt != "/" || m.message != "no match for qqqqqq: edit it, or Esc" {
@@ -325,6 +329,7 @@ func TestSearchEnterNoMatch(t *testing.T) {
 // opening a task and switching view, until F clears it; Esc does not clear
 // it. j/k walk its matches across sections too.
 func TestSearchTabKeepsChip(t *testing.T) {
+	t.Parallel()
 	m, ids := resultsBoard(t)
 	target := ids["Target"]
 	chip := "filter: [/ " + target + "]"
@@ -375,6 +380,7 @@ func TestSearchTabKeepsChip(t *testing.T) {
 // An f chip is kept on Esc too (crab 09:16Z: one rule, a chip lasts until
 // F or ⌫): Esc goes up a level, the chip line still drawn.
 func TestEscKeepsFilterChips(t *testing.T) {
+	t.Parallel()
 	m, _ := resultsBoard(t)
 	m.setView("list")
 	m = commandLine(m, "state todo")

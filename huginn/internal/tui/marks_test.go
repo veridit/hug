@@ -440,6 +440,7 @@ func TestNarrowMarkedFooter(t *testing.T) {
 // Golden: the list at 80 and 140 and narrow at 60, three marked, the
 // cursor on one of them, plain.
 func TestMarkedGolden(t *testing.T) {
+	t.Parallel()
 	var b strings.Builder
 	for _, w := range []int{80, 140, 60} {
 		m := manyModel(t)

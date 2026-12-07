@@ -38,6 +38,7 @@ func colourModel(t *testing.T, w int, view string) model {
 // colours are stable (v recolours no cell), and there is no cursor after
 // 'view:' (a82j3n).
 func TestViewLineMarksActiveView(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{80, 140} {
 		for _, v := range views {
 			m := colourModel(t, w, v.name)

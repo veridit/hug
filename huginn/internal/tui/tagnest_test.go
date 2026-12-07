@@ -185,6 +185,7 @@ func TestTagHeadingIsNoStop(t *testing.T) {
 // refused with a fix, and a saved view with a grouping loads as the
 // automatic view.
 func TestGroupingIsAutomatic(t *testing.T) {
+	t.Parallel()
 	m, ids := tagNestBoard(t)
 	m.setView("list")
 	before := screen(m)
@@ -223,6 +224,7 @@ func ids2(r model, _ map[string]string) map[string]string {
 
 // Check 4 golden: the overview and the list at 80 and 140, reviewed.
 func TestTagNestingGolden(t *testing.T) {
+	t.Parallel()
 	var out strings.Builder
 	for _, w := range []int{80, 140} {
 		for _, view := range []string{"overview", "list"} {

@@ -76,6 +76,7 @@ func TestRowJKPageNeverMove(t *testing.T) {
 // The writers are enumerated here; a new one must join the bar and this
 // list (TestFocusHintsAreHonest presses each hint the bar shows).
 func TestDetailWritingKeysAreNamed(t *testing.T) {
+	t.Parallel()
 	writers := map[string]string{"t": "t/d/x/e", "d": "t/d/x/e", "x": "t/d/x/e", "e": "t/d/x/e", " ": "Space", "-": "-", "N": "N", "S": "S", "V": "V"}
 	for _, w := range []int{80, 100, 140} {
 		m, main := focusModel(t)

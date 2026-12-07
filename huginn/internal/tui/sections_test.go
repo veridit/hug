@@ -47,6 +47,7 @@ func shownRows(m model) map[int]int {
 // spare row; each other non-empty section shows at least min(count, 3), and
 // rows the focused one does not need go out in spareOrder (z6kz20).
 func TestOverviewFocusedSectionGrows(t *testing.T) {
+	t.Parallel()
 	m := overviewAt(t, 140, 40)
 	for _, focus := range []int{sectionDoing, sectionNext, sectionRecent} {
 		m.pane = focus
@@ -102,6 +103,7 @@ func TestOverviewFocusedSectionGrows(t *testing.T) {
 // h9zghj check 2: focused, RECENTLY DONE scrolls through every closed task
 // newest first; unfocused it shows 3.
 func TestRecentlyDoneScrollsThroughAll(t *testing.T) {
+	t.Parallel()
 	m := overviewAt(t, 140, 40)
 	closed := 0
 	for _, v := range m.visible {
@@ -144,6 +146,7 @@ func TestRecentlyDoneScrollsThroughAll(t *testing.T) {
 // h9zghj check 3: Tab away from a scrolled section and back keeps its
 // scroll and its selected row, in the overview and on the board.
 func TestSectionsKeepScroll(t *testing.T) {
+	t.Parallel()
 	m := overviewAt(t, 140, 30) // 4 sections since 6ephqk: 30 lines keep IN PROGRESS short of its 15
 	for range 14 {
 		m = press(m, "j")

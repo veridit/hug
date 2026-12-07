@@ -63,6 +63,7 @@ func overviewBlank(m model) int {
 // z6kz20 check 1: IN PROGRESS focused with 2 tasks and NEXT UP 32 on a
 // 140x40 terminal: NEXT UP fills every spare row (golden).
 func TestOverviewSpareRowsGolden(t *testing.T) {
+	t.Parallel()
 	m := spareBoard(t, 2, 32)
 	m.pane = sectionDoing
 	m.clamp()
@@ -94,6 +95,7 @@ func TestOverviewSpareRowsGolden(t *testing.T) {
 // z6kz20 check 2: with a small section focused, IN PROGRESS shows all its
 // tasks before NEXT UP grows past 3.
 func TestOverviewSpareRowsInProgressFirst(t *testing.T) {
+	t.Parallel()
 	m := spareBoard(t, 12, 40)
 	m.pane = sectionRecent // empty: the smallest there is
 	m.clamp()
@@ -118,6 +120,7 @@ func TestOverviewSpareRowsInProgressFirst(t *testing.T) {
 // z6kz20 check 3: no blank rows below the last section while any section
 // has hidden rows, for every focus, on the seeded board and on Jørgen's.
 func TestOverviewNoBlankWhileHidden(t *testing.T) {
+	t.Parallel()
 	boards := map[string]model{"seeded": overviewAt(t, 140, 40), "2+32": spareBoard(t, 2, 32), "12+40": spareBoard(t, 12, 40)}
 	for name, m := range boards {
 		for _, size := range [][2]int{{140, 40}, {100, 30}, {140, 60}} {

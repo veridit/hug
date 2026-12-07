@@ -63,6 +63,7 @@ func TestHeaderWithoutProjectIsHUG(t *testing.T) {
 // returns the done tasks; field terms combine with words and with each
 // other, and the words alone still search.
 func TestSearchFieldStateDone(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	ts, _ := m.store.Tasks()
 	ids := map[string]string{}

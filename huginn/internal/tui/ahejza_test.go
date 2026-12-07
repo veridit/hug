@@ -107,6 +107,7 @@ func TestFilterAndSortPickersLookAlike(t *testing.T) {
 // ahejza check 4: keys 1-4 do nothing and no hint names them; s no longer
 // opens ': state '.
 func TestDigitsNoLongerFilter(t *testing.T) {
+	t.Parallel()
 	for _, k := range []string{"1", "2", "3", "4"} {
 		m := manyModel(t)
 		before := state(m)

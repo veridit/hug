@@ -79,6 +79,7 @@ func markedRow(t *testing.T, m model) int {
 // the item still marked, and once it is in view k steps to the previous
 // item. No key moves the page more than one line.
 func TestDetailJKMirrorInEveryList(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		pane int

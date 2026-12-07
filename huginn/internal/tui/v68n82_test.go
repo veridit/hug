@@ -170,6 +170,7 @@ func viewSections(t *testing.T, m model) (cols [][]string, names [][]string) {
 // scrolls IN PROGRESS (overview), the list and DOING (board), so each
 // view shows its arrows. Goldens testdata/v68n82/<view>-<w>x<h>.txt.
 func TestSectionFrameRulesAndArrows(t *testing.T) {
+	t.Parallel()
 	for _, size := range gridSizes {
 		w, h := size[0], size[1]
 		for _, view := range []string{"overview", "list", "board"} {
