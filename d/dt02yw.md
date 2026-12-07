@@ -37,29 +37,6 @@ TODAY (2026-11-25): hug mem stats says embedder 'nomic-embed-text @ http://127.0
 - [ ] Jørgen decides from the table whether to switch the default
 - [ ] The index records the embedder model and vector length it was built with, and a query with another model or length re-embeds or refuses with a fix: line (test)
 
-## Notes
-
-Jørgen 2026-11-25 10:39Z: all three support Matryoshka truncation (qwen3-embedding:0.6b 1024, embeddinggemma-2:270m 768, nomic 768): keep the first N dims, then L2-renormalize; same N for documents and queries; 512 is almost free, 256 a good balance, 128 a noticeable loss. His default proposal: qwen3-embedding:0.6b at 512 or 256. Arms to measure: nomic 768 (today), qwen3 at 1024, 512 and 256, gemma-2 at 768 and 256. Each arm records model and length with the index (in the pipeline hash), so a query never meets vectors of another length. Truncation of one embedding run needs no re-embed, so one qwen3 pass gives all three qwen3 arms.
-
-
-# dt02yw: qwen3-embedding and embeddinggemma-2 against nomic for recall
-
-Harness: recall4 at a5df9478 (branch dt02yw, CI 8/8 on that SHA, run 45803351521). Frozen RECALL4 sets:
-277 messages (development 200, held-out 77) and fresh 147, each replayed against the frozen snapshot
-recall3/baseline-*.db (20,764 distinct texts). Judge: RECALL4's judge_real.py, unchanged (DeepSeek Flash,
-no tools, redacted, pairs shuffled, arms lettered A-F per key.json, unblinded only after both reports).
-The judge rated 904 new pairs (304 dev+held-out, 600 fresh) in 188 logged calls (real/judge-logs). Every
-other pair came from a copy of the recall4 judgment cache.
-
-Harness check: the nomic arm reproduces RECALL4 `default` exactly on 199/200 dev, 76/77 held-out and
-147/147 fresh messages (identical hit lists).
-
-check 1: store copy (frozen snapshot, 20,764 texts) re-embedded per model: nomic 560 s, qwen3 1329 s, gemma2 714 s active; index MB 125.9/220.0/107.5/59.4/125.9/59.4; query embed p95 ms nomic 101, qwen3 321, gemma2 180 (dt02yw/reembed, latency, real/*.size.json; recall4 a5df9478, CI run 45803351521 8/8)
-check 2: blind RECALL4 judge, 904 new pairs, session-cluster CIs: qwen3@1024 useful +19.1 [+5.9,+31.5] dev+ho and +36.7 [+26.3,+55.7] fresh; fresh noise -37.4 [-119.5,+2.6] (not clear), short-message noise +44.6 [+16.3,+71.9]; no unconditional winner (dt02yw/RESULTS.md)
-Jørgen 2026-11-26 17:01: do not switch yet. 'More hits' is not the goal; precision is (fewer, only the ones that count). Precision (relevant / shown), from RESULTS.md: dev+ho nomic 52%, qwen3@1024 67%, qwen3@512 64%, gemma2@768 59%; fresh nomic 16%, qwen3@1024 35%, qwen3@512 32%, gemma2@768 20%. Shown per message is about the same for every arm (fresh 1.9-2.0 except gemma2 2.5). Fresh: nomic shows nothing on 40% of messages, qwen3@1024 on 21%. Next measurement should fix the count shown (or tune each arm's gate to the same precision) and compare at equal precision.
-Parked by Jørgen 2026-11-26 20:00: 'maybe we should do it, but the speed is the issue'. Smallest big upgrade: qwen3-embedding:0.6b at 512 dims (fresh precision 16% -> 32%, dev+ho 52% -> 64%, vectors 3,844 -> 2,564 bytes per memory, store 149 -> 99 MB for 38,654). Blocker is query speed, not size: cutting to 512 dims does not make the model faster. Query embed time by message length (dt02yw/latency/*.json, 277 messages, load 13-18): nomic p50 20 ms short (<=500 B), 30 ms mid, 82 ms long (>2000 B), p95 101 ms; qwen3 33 / 84 / 292 ms, p95 321 ms, 47 of 277 over 200 ms; gemma2 23 / 42 / 130 ms, p95 180 ms. Speed options to measure before deciding: embed only the first ~500 bytes of a long message for recall; keep the model loaded (Ollama keep_alive); embed while the message is still typed. Next measurement: tune each arm's gates to equal precision, then compare relevant memories shown (Jørgen: fewer, only the ones that count).
-Jørgen 2026-11-26 20:03: encode the whole message (no truncation). Facts: Ollama keep_alive is already 30m (embed/ollama.go:34), so 'keep the model loaded' is not a lever; harnesses hand the message only on submit, so 'embed while typing' is not available. The 200 ms budget is the tool-call hook's (n7jbmx), not the prompt hook's: the prompt hook's timeout is 15 s (harness install, timeout 15) and whole prompt recall already measured p50 322 ms, p95 3308 ms (RECALL4.md:32), so qwen3's +12 ms p50 / +220 ms p95 embed is small beside it. Next: measure end-to-end prompt recall with qwen3@512, and the two-stage idea (answer at once from keywords, add vector hits only when they pass).
-RAM in Ollama, measured 2026-11-26 20:27 (api/ps after one embed, each unloaded again): nomic 320 MB (ctx 2048); embeddinggemma-2 330 MB (ctx 8192); qwen3-embedding:0.6b 2,839 MB at its default ctx 32768, 1,219 MB at num_ctx 8192, 837 MB at num_ctx 2048. hug sends no num_ctx today (embed/ollama.go), so qwen3 would load at 2.8 GB unless hug sets num_ctx. recall's MaxQueryBytes is 8 KiB (~2,000-2,700 tokens), so num_ctx 4096 covers every recall query; documents longer than that are truncated by Ollama: measure before choosing.
 ## Result table (dev+held-out n=277 | fresh n=147). Per 100 messages, 95% session-cluster bootstrap
 
 | arm | useful/100 dev+ho [CI] | noise/100 dev+ho [CI] | useful/100 fresh [CI] | noise/100 fresh [CI] | p50 / p95 query embed ms | re-embed 20,764 texts (active) | index MB (20,764) |
@@ -117,5 +94,30 @@ gemma2 adds noise on fresh (+36.7 [+14.5, +52.0]) and loses.
 - Index MB: dbstat bytes of embeddings + qvecs + sketches + pk index in the 20,764-text arm DB, including the one
   calibration coordinate. Scale by about 1.9 for the full store. Of qwen3@1024's 220 MB, the qvecs table is 97 MB
   (21 MB at 768 dims). The cause was not investigated.
+
+## Notes
+
+Jørgen 2026-11-25 10:39Z: all three support Matryoshka truncation (qwen3-embedding:0.6b 1024, embeddinggemma-2:270m 768, nomic 768): keep the first N dims, then L2-renormalize; same N for documents and queries; 512 is almost free, 256 a good balance, 128 a noticeable loss. His default proposal: qwen3-embedding:0.6b at 512 or 256. Arms to measure: nomic 768 (today), qwen3 at 1024, 512 and 256, gemma-2 at 768 and 256. Each arm records model and length with the index (in the pipeline hash), so a query never meets vectors of another length. Truncation of one embedding run needs no re-embed, so one qwen3 pass gives all three qwen3 arms.
+
+
+# dt02yw: qwen3-embedding and embeddinggemma-2 against nomic for recall
+
+Harness: recall4 at a5df9478 (branch dt02yw, CI 8/8 on that SHA, run 45803351521). Frozen RECALL4 sets:
+277 messages (development 200, held-out 77) and fresh 147, each replayed against the frozen snapshot
+recall3/baseline-*.db (20,764 distinct texts). Judge: RECALL4's judge_real.py, unchanged (DeepSeek Flash,
+no tools, redacted, pairs shuffled, arms lettered A-F per key.json, unblinded only after both reports).
+The judge rated 904 new pairs (304 dev+held-out, 600 fresh) in 188 logged calls (real/judge-logs). Every
+other pair came from a copy of the recall4 judgment cache.
+
+Harness check: the nomic arm reproduces RECALL4 `default` exactly on 199/200 dev, 76/77 held-out and
+147/147 fresh messages (identical hit lists).
+
+check 1: store copy (frozen snapshot, 20,764 texts) re-embedded per model: nomic 560 s, qwen3 1329 s, gemma2 714 s active; index MB 125.9/220.0/107.5/59.4/125.9/59.4; query embed p95 ms nomic 101, qwen3 321, gemma2 180 (dt02yw/reembed, latency, real/*.size.json; recall4 a5df9478, CI run 45803351521 8/8)
+check 2: blind RECALL4 judge, 904 new pairs, session-cluster CIs: qwen3@1024 useful +19.1 [+5.9,+31.5] dev+ho and +36.7 [+26.3,+55.7] fresh; fresh noise -37.4 [-119.5,+2.6] (not clear), short-message noise +44.6 [+16.3,+71.9]; no unconditional winner (dt02yw/RESULTS.md)
+Jørgen 2026-11-26 17:01: do not switch yet. 'More hits' is not the goal; precision is (fewer, only the ones that count). Precision (relevant / shown), from RESULTS.md: dev+ho nomic 52%, qwen3@1024 67%, qwen3@512 64%, gemma2@768 59%; fresh nomic 16%, qwen3@1024 35%, qwen3@512 32%, gemma2@768 20%. Shown per message is about the same for every arm (fresh 1.9-2.0 except gemma2 2.5). Fresh: nomic shows nothing on 40% of messages, qwen3@1024 on 21%. Next measurement should fix the count shown (or tune each arm's gate to the same precision) and compare at equal precision.
+Parked by Jørgen 2026-11-26 20:00: 'maybe we should do it, but the speed is the issue'. Smallest big upgrade: qwen3-embedding:0.6b at 512 dims (fresh precision 16% -> 32%, dev+ho 52% -> 64%, vectors 3,844 -> 2,564 bytes per memory, store 149 -> 99 MB for 38,654). Blocker is query speed, not size: cutting to 512 dims does not make the model faster. Query embed time by message length (dt02yw/latency/*.json, 277 messages, load 13-18): nomic p50 20 ms short (<=500 B), 30 ms mid, 82 ms long (>2000 B), p95 101 ms; qwen3 33 / 84 / 292 ms, p95 321 ms, 47 of 277 over 200 ms; gemma2 23 / 42 / 130 ms, p95 180 ms. Speed options to measure before deciding: embed only the first ~500 bytes of a long message for recall; keep the model loaded (Ollama keep_alive); embed while the message is still typed. Next measurement: tune each arm's gates to equal precision, then compare relevant memories shown (Jørgen: fewer, only the ones that count).
+Jørgen 2026-11-26 20:03: encode the whole message (no truncation). Facts: Ollama keep_alive is already 30m (embed/ollama.go:34), so 'keep the model loaded' is not a lever; harnesses hand the message only on submit, so 'embed while typing' is not available. The 200 ms budget is the tool-call hook's (n7jbmx), not the prompt hook's: the prompt hook's timeout is 15 s (harness install, timeout 15) and whole prompt recall already measured p50 322 ms, p95 3308 ms (RECALL4.md:32), so qwen3's +12 ms p50 / +220 ms p95 embed is small beside it. Next: measure end-to-end prompt recall with qwen3@512, and the two-stage idea (answer at once from keywords, add vector hits only when they pass).
+RAM in Ollama, measured 2026-11-26 20:27 (api/ps after one embed, each unloaded again): nomic 320 MB (ctx 2048); embeddinggemma-2 330 MB (ctx 8192); qwen3-embedding:0.6b 2,839 MB at its default ctx 32768, 1,219 MB at num_ctx 8192, 837 MB at num_ctx 2048. hug sends no num_ctx today (embed/ollama.go), so qwen3 would load at 2.8 GB unless hug sets num_ctx. recall's MaxQueryBytes is 8 KiB (~2,000-2,700 tokens), so num_ctx 4096 covers every recall query; documents longer than that are truncated by Ollama: measure before choosing.
+
 ## History
 - 2026-11-26T09:01 todo -> doing/active (take)
