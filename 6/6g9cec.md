@@ -72,6 +72,7 @@ landed fdafabb on main 2026-12-07: Antigravity: hug apps writes its MCP entry, h
 landed 2729914 on main 2026-12-07: Antigravity: test that a conversationId which is a path is never claimed and…
 shipped in v0.7.127 (b8f36c6)
 released: v0.7.127 (main 6f6f7909 = merge of tested 2729914d + CHANGELOG; CI 47762873730 8/8; release.yml 47764338310 success; brew: hug v0.7.127 running). Jørgen's real ~/.gemini config untouched: hug apps install and hug mem install antigravity are his to run.
+Reflection (open, 2026-12-07, crab): The worker's mutants covered the requirements; the input-validation guard it added had none. Mutate input guards on any value that comes from another program.
 ## History
 - 2026-12-07T06:49 todo -> doing/active (take)
 - 2026-12-07T07:15 doing/active -> doing/review (review: dragon ticked the last own check)
