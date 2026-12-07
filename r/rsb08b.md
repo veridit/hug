@@ -1,15 +1,20 @@
 ---
 id: rsb08b
 title: "CI timing tests fail on slow runners: two flakes on 2026-12-06"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["rsb08b-engineer"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzv"
 created: 2026-12-06
 updated: 2026-12-06
+doing_since: "2026-12-07T04:28"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -36,3 +41,7 @@ A test fails for a defect, not for a slow machine; never raise a budget blindly,
 crab 03:05Z: third hit. CI 47738453461 (ci/0r39a5, af69b9f3), windows: TestRememberDuringFullReindexSucceedsWithin5s, 'CHECK4 remember 11 took 5.361s (batches 32..34)'. 0r39a5 touches no muninn code. Rerun of the failed job.
 
 crab 03:18Z: fourth timing failure, in release.yml this time (47740769085, v0.7.125, before publish): cmd/hug TestIdleReloadWaitsForStillFile 'reload_idle_unit_test.go:196: exec'ed a file still being written' (50ms tick, 10ms writes for 400ms; a slow runner sees the file still for one tick). 0r39a5 touches no reload code. Add it to this task's scope.
+
+
+## History
+- 2026-12-07T04:28 todo -> doing/active (take)
