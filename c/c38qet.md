@@ -1,14 +1,19 @@
 ---
 id: c38qet
 title: "TUI package tests near go test's 10 min limit under -race"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["raven-c38qet"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-07T17:20"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Slowest passing top-level tests on ubuntu in 47848385576: TestTmuxReload 25.5 s,
 - [ ] three existing TUI mutants (from task notes) still killed
 
 ## Notes
+
+
+## History
+- 2026-12-07T17:20 todo -> doing/active (take)
