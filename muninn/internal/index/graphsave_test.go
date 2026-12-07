@@ -46,11 +46,15 @@ func TestStagedGraphSaveMatchesGolden(t *testing.T) {
 	t.Logf("BZFX0P %d staged saves, every table equal to the golden", staged)
 }
 
-// The same on a store whose graph tables need many copy writes (about
-// 2,400 concepts, 256 rows per write): a staged save and a one-step save of the
-// same file leave equal tables and equal search answers.
+// The same on a store whose save is staged in many steps: a staged save
+// and a one-step save of the same file leave equal tables and equal search
+// answers. The pass is cold, so the shadows start empty and every staged
+// write is one of the save's own rows; copying live rows into the shadows
+// is judged by the cut-off test's second pass and the golden. 120 memories
+// (about 1,280 concepts) stage in 14 steps at 2 ms without -race and over
+// 500 with it (gwgncy; it was 400 memories, 21 and 1,034 steps).
 func TestStagedGraphSaveMatchesOneStepSave(t *testing.T) {
-	native, _ := communityFixture(t, 400)
+	native, _ := communityFixture(t, 120)
 	build := func(budget time.Duration) (*store.DB, int) {
 		restore := index.SetStepBudget(budget)
 		defer restore()
@@ -118,7 +122,9 @@ func schemaOf(t *testing.T, db *store.DB) string {
 // and triggers they had, the triggers still count writes in index_gen, no
 // shadow is left, and a reopened store finds nothing to migrate.
 func TestSwapKeepsGraphTableSchema(t *testing.T) {
-	native, db := communityFixture(t, 200)
+	// 60 memories (about 720 concepts) do not fit one 1 ms step, so the
+	// cold save is staged and swapped once, as at 200 (gwgncy).
+	native, db := communityFixture(t, 60)
 	before := schemaOf(t, db)
 	if !strings.Contains(before, "graph_vertex_gen_i") || !strings.Contains(before, "communities_gen_d") {
 		t.Fatalf("the fixture's schema has no index_gen triggers:\n%s", before)
@@ -186,10 +192,13 @@ var errCrash = errors.New("test: the process dies here")
 
 // cutOffRun builds the fixture, changes a third of its memories, and runs a
 // staged pass cut off after a step of kind at ("" never cuts), then a
-// second pass. It returns the store.
+// second pass. It returns the store. 160 memories (about 1,560 concepts)
+// list about 150 units to refresh after the swap, more than one unitChunk
+// (100), so a cut after the first units step leaves refreshes; the pass
+// stages in 13 steps at 1 ms without -race (gwgncy; it was 300 memories).
 func cutOffRun(t *testing.T, at string) (*store.DB, string) {
 	ctx := context.Background()
-	native, db := communityFixture(t, 300)
+	native, db := communityFixture(t, 160)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
 	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
@@ -345,7 +354,10 @@ func readerGraph(t *testing.T, rd *sql.DB) string {
 // swap keeps the old graph whole until it ends.
 func TestReaderAcrossTheSwap(t *testing.T) {
 	ctx := context.Background()
-	native, db := communityFixture(t, 300)
+	// 60 memories, half of them edited: the save is staged and swapped at
+	// 1 ms and changes communities and degrees, which the test checks
+	// (gwgncy; it was 300).
+	native, db := communityFixture(t, 60)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
 		t.Fatal(err)
@@ -458,15 +470,13 @@ func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 	ctx := context.Background()
 	// at is the staging gap (1-based) where the old hug writes first; with
 	// last, the gap right before the swap, counted on an identical store.
-	// That case runs on a smaller store (fewer staging steps at the same
-	// 1 ns budget, so the count is the same on both stores) to keep the
-	// package inside go test's 10 minutes under -race.
+	// At the 1 ns budget every staging write is a step of its own, so any
+	// store has a gap for each of the 3 writes and one before the swap; 40
+	// memories stage in over 300 steps. It was 120 for the 1 and 3 write
+	// cases, with 988 steps restaged after one write (gwgncy).
 	at := 1
 	budget := time.Nanosecond
-	size := 120
-	if last {
-		size = 40
-	}
+	size := 40
 	if last {
 		n := 0
 		cnative, cdb := oldHugStore(t, size)

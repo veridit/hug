@@ -31,8 +31,9 @@ import (
 // A next pass on the targeted index finds nothing to do. Twins (5sc5rw)
 // forget together.
 func TestApplyNativeForgetsMatchIndexPass(t *testing.T) {
-	t.Run("controlled_full_results", func(t *testing.T) { applyNativeForgetsMatchIndexPass(t, true) })
-	t.Run("production_map_invariants", func(t *testing.T) { applyNativeForgetsMatchIndexPass(t, false) })
+	t.Parallel() // own stores, no package hook or budget (gwgncy)
+	t.Run("controlled_full_results", func(t *testing.T) { t.Parallel(); applyNativeForgetsMatchIndexPass(t, true) })
+	t.Run("production_map_invariants", func(t *testing.T) { t.Parallel(); applyNativeForgetsMatchIndexPass(t, false) })
 }
 
 func applyNativeForgetsMatchIndexPass(t *testing.T, controlled bool) {

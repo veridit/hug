@@ -23,6 +23,7 @@ import (
 // remember embedded before its turn is the one stored; a write with no
 // vector leaves the embedding owed, and Finish pays it.
 func TestApplyWrittenMatchesIndexPass(t *testing.T) {
+	t.Parallel() // own stores, no package hook or budget (gwgncy)
 	ctx := context.Background()
 	dir := t.TempDir()
 	native := filepath.Join(dir, "native.json")

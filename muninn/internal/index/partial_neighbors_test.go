@@ -61,8 +61,10 @@ func TestNeighborsRepeatedDirtyOffersAreIdempotent(t *testing.T) {
 }
 
 func TestNeighborsRandomPartialEmbeddingPassesMatchRecompute(t *testing.T) {
+	t.Parallel()
 	for seed := int64(1); seed <= 6; seed++ {
 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
+			t.Parallel() // each seed its own store and Indexer, no package hook (gwgncy)
 			dir := t.TempDir()
 			db, err := store.Open(filepath.Join(dir, "m.db"))
 			if err != nil {

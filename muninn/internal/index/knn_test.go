@@ -128,9 +128,12 @@ func checkNeighbors(t *testing.T, db *store.DB, round int) {
 	}
 }
 
+// The seeds share nothing (each its own store, files and Indexer; no
+// package hook or budget is set), so they run in parallel (gwgncy).
 func TestNeighborsMatchBruteForceUnderChurn(t *testing.T) {
+	t.Parallel()
 	for seed := int64(1); seed <= 8; seed++ {
-		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) { neighborChurn(t, seed, 0) })
+		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) { t.Parallel(); neighborChurn(t, seed, 0) })
 	}
 }
 
@@ -138,8 +141,9 @@ func TestNeighborsMatchBruteForceUnderChurn(t *testing.T) {
 // that already holds it. 2026-11-06 this produced duplicate (unit,nbr) rows
 // and a UNIQUE failure that broke recall on the live DB.
 func TestNeighborsPartialPassesNoDuplicateEdges(t *testing.T) {
+	t.Parallel()
 	for seed := int64(1); seed <= 8; seed++ {
-		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) { neighborChurn(t, seed, 1+int(seed)%3) })
+		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) { t.Parallel(); neighborChurn(t, seed, 1+int(seed)%3) })
 	}
 }
 

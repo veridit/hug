@@ -35,6 +35,7 @@ import (
 // Similarities are rounded to 6 decimals, so a last-bit difference between
 // CPUs (fused multiply-add on arm64) does not count as a changed result.
 func TestReindexMatchesGolden(t *testing.T) {
+	t.Parallel() // own store, no package hook or budget (gwgncy)
 	got := reindexGoldenScenario(t)
 	path := filepath.Join("testdata", "reindex_golden.txt")
 	if os.Getenv("HUG_UPDATE_GOLDEN") == "1" {
