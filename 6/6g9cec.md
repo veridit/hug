@@ -32,7 +32,7 @@ Verified from agy's own docs (~/.gemini/antigravity-cli/builtin/skills/agy-custo
 ## Depends on
 
 ## Acceptance
-- [ ] hug apps lists Antigravity with ~/.gemini/config/mcp_config.json and status ok/missing/stale; hug apps install adds or fixes the hug entry with a timestamped backup, keeping other servers (test with a temp HOME)
+- [x] hug apps lists Antigravity with ~/.gemini/config/mcp_config.json and status ok/missing/stale; hug apps install adds or fixes the hug entry with a timestamped backup, keeping other servers (test with a temp HOME)
 - [ ] hug mem hook antigravity reads the camelCase payload and prints {injectSteps:[{systemMessage:{systemMessage:BLOCK}}]}, or {} when nothing is recalled (test)
 - [ ] Several PreInvocation calls for one lastUserInput in one conversationId inject the recall block once (test)
 - [ ] hug mem install antigravity adds a 'hug' hook to ~/.gemini/config/hooks.json under PreInvocation, with a backup, idempotent, keeping other hooks; uninstall removes only it (test)
@@ -59,5 +59,6 @@ Mutants (script ~/.jcode/scratch/6g9cec-mutants.sh, each applied, tested, git-re
 (d1) uninstall drops the whole 'hug' hook -> TestAntigravityInstallHook: 'uninstall should leave the hand Stop handler and drop PreInvocation'
 (d2) uninstall drops another hook (reminder) -> TestAntigravityInstallHook: 'uninstall changed hook "reminder"'
 (e, new line not covered by a-d) apps.go 'if entry.Disabled' disabled -> TestAppsAntigravityFixesStaleEntry/disabled fails.
+check 1: cmd/hug/apps_antigravity_test.go: 4 tests (keep others + backup + idempotent, hand entry ok, stale/disabled fixed, create-or-absent) fail on b8f36c66, pass on fdafabb4; mutants a1, e killed
 ## History
 - 2026-12-07T06:49 todo -> doing/active (take)
