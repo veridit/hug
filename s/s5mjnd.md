@@ -11,15 +11,10 @@ created: 2026-11-29
 updated: 2026-11-29
 doing_since: "2026-11-29T04:16"
 doing_with: "rvb3j5"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_for: "jhf"
-asked_check: "1"
-asked_by: "crab"
-asked_since: "2026-12-06T17:26"
-asked_what: "v0.7.119 has been installed a week. Did any hug memory call (remember, search, or a slow prompt) hang or time out in that time? Reply 'none', or roughly when it happened."
 ---
 
 ## Goal
@@ -46,3 +41,6 @@ Shipped: t0qap9 (dolphin, ea3ba3d9, CI 46211198250 8/8; main 574d81cb; release.y
 - 2026-11-29T04:16 todo -> doing/active (take with rvb3j5)
 - 2026-11-29T04:16 doing/active -> doing/waiting (ask jhf after 2026-12-06)
 - 2026-12-06T17:26 doing/waiting -> doing/asked (woke: the date 2026-12-06 has come, asked jhf); was waiting_ask_check: 1; waiting_ask_for: jhf; waiting_ask_what: v0.7.119 has been installed a week. Did any hug memory call (remember, search, or a slow prompt) hang or time out in that time? Reply 'none', or roughly when it happened.; waiting_asked_by: crab; waiting_on: the date 2026-12-06, then ask jhf; waiting_since: 2026-11-29T04:16; waiting_until: 2026-12-06
+- 2026-12-07T15:59 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
+  > v0.7.119 has been installed a week. Did any hug memory call (remember, search, or a slow prompt) hang or time out in that time? Reply 'none', or roughly when it happened.
+  none
