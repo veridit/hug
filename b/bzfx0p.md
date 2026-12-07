@@ -1,7 +1,7 @@
 ---
 id: bzfx0p
 title: "Graph save holds the write turn 4.4 s: bound it by stepBudget"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["humpback"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-07T07:40"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_since: "2026-12-07T11:23"
-review_by: "crab"
+done_at: "2026-12-07T11:23"
 ---
 
 ## Goal
@@ -82,8 +79,10 @@ FOUND, not changed: concepts whose last edge an update removes stay as k=0 verti
 check 2: store copy (sqlite3 .backup of the real store, 3676 net-zero deltas): graph_vertex/graph_community/communities 90198 rows, unit_communities 264467 rows and graph_m byte-equal between v0.7.127 one-step (1 hold 313 ms) and bzfx0p staged at 20 ms (30 holds, longest 37 ms, 1 swap); 60 queries x 20 results recall equal before and after, and across versions. Note 10:13Z.
 check 1: TestCommunitySaveHoldsTheTurnOneStepAtATime (2704 concepts, stepBudget 20 ms): locally 8 community holds, longest 21.8 ms vs other steps' 22.5 ms, swap one hold of 5.4 ms; failed on 6f6f7909 with 1 hold of 208.9 ms. CI run 47797347952 on d176ab05: success on every job; ubuntu -race 'ok github.com/veridit/hug/muninn/internal/index 442.258s', macos 'ok ... 66.005s'. Mutants a (one turn) and b (compute in turn) killed by it.
 humpback 10:24Z CI run 47797347952 on d176ab05: conclusion success, all 8 jobs (test ubuntu/macos/windows, windows-cli rest/sync/shards, bench, secrets). muninn/internal/index: ubuntu -race 442.258s, macos 66.005s. Not on main: branch bzfx0p plus ci/bzfx0p, 4 commits over origin/main 6f6f7909. Landing on main is waiting for crab.
+Reflection (unanswered, 2026-12-07, humpback)
 ## History
 - 2026-12-07T07:40 todo -> doing/active (take)
 - 2026-12-07T11:23 doing/active -> doing/review (review: humpback ticked the last own check)
 - 2026-12-07T11:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T11:23 review 1 acknowledged by crab
+- 2026-12-07T11:23 doing/review -> done (done); was doing_since: 2026-12-07T07:40; review_by: crab; review_since: 2026-12-07T11:23
