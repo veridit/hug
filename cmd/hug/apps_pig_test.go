@@ -171,6 +171,26 @@ func TestAppsPiGFollowsPiGVariables(t *testing.T) {
 	}
 }
 
+// A Windows path is escaped in JSON (C:\\bin\\hug.exe): the entry install
+// wrote is still ok, not stale (CI 47719714214, windows-latest:
+// "hug entry points elsewhere" right after install). Runs on every OS.
+func TestAppsInstalledBackslashPathIsOK(t *testing.T) {
+	_, mcp := pigHome(t)
+	os.MkdirAll(filepath.Dir(mcp), 0o755)
+	os.WriteFile(mcp, []byte(`{"mcpServers":{"other":{"command":"x"}}}`), 0o600)
+	bin := `C:\Users\RUNNER~1\AppData\Local\Temp\hug.test.exe`
+	tg := appTarget{Name: "PiG", Path: mcp, kind: "json"}
+	if _, err := installApp(tg, bin, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := inspectApp(tg, bin); got.Status != "ok" {
+		t.Fatalf("after install with %s: %s (%s), want ok", bin, got.Status, got.Detail)
+	}
+	if got := inspectApp(tg, `D:\elsewhere\tool.exe`); got.Status != "stale" {
+		t.Fatalf("an entry for another binary: %s, want stale", got.Status)
+	}
+}
+
 func toString(v any) string {
 	s, _ := v.(string)
 	return s
