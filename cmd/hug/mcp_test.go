@@ -61,14 +61,14 @@ func TestMCPServesBothParts(t *testing.T) {
 	for _, tl := range tools.Tools {
 		names = append(names, tl.Name)
 	}
-	for _, want := range []string{"memory_search", "memory_remember", "task_list", "task_new", "task_next"} {
+	for _, want := range []string{"memory_search", "memory_remember", "task_list", "task_new", "task_next", "msg_send", "msg_inbox", "msg_read", "msg_reply", "msg_who"} {
 		if !slices.Contains(names, want) {
 			t.Errorf("missing tool %s in %v", want, names)
 		}
 	}
 	for _, n := range names {
-		if !strings.HasPrefix(n, "memory_") && !strings.HasPrefix(n, "task_") {
-			t.Errorf("tool %q has neither prefix", n)
+		if !strings.HasPrefix(n, "memory_") && !strings.HasPrefix(n, "task_") && !strings.HasPrefix(n, "msg_") {
+			t.Errorf("tool %q has none of the prefixes", n)
 		}
 	}
 

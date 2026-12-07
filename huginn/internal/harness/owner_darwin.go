@@ -69,3 +69,12 @@ func PIDRunning(pid int) bool {
 	err := syscall.Kill(pid, 0)
 	return err == nil || errors.Is(err, syscall.EPERM)
 }
+
+// ParentPID is process pid's parent (kern.proc.pid), 0 when unknown.
+func ParentPID(pid int) int {
+	k, err := unix.SysctlKinfoProc("kern.proc.pid", pid)
+	if err != nil || k == nil {
+		return 0
+	}
+	return int(k.Eproc.Ppid)
+}

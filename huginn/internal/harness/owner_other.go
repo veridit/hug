@@ -12,3 +12,6 @@ func peerPID(string) int { return 0 }
 
 // PIDRunning is unknown here: true.
 func PIDRunning(int) bool { return true }
+
+// ParentPID is unknown here: 0.
+func ParentPID(int) int { return 0 }
