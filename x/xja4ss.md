@@ -9,12 +9,17 @@ labels: []
 rank: "zzzzzzzzzzys"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "active"
+stage: "asked"
 doing_since: "2026-12-07T16:06"
 doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_what: "Rewritten with a live example (Details, Q1): today 11 old copies of the 'load 10' worker rule still came back after you set 30. When a new memory replaces an old one, should hug retire the old one and its near-copies at once, and mark each recalled row as rule/fact and its source? Measured blind before shipping. Yes or no?"
+asked_for: "jhf"
+asked_since: "2026-12-07T16:07"
+asked_by: "crab"
+asked_check: "1"
 ---
 
 ## Goal
@@ -57,6 +62,8 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
   Should giving a task back be one command, hug task give ID "where it stands", instead of set --state todo plus a note? Yes or no?
   answered 2026-12-07T16:02 by jhf:
     Maybe I don't understand what giving a task back means. I need more concept here.
+- 2026-12-07T16:07 question 4 by crab to jhf (check 1):
+  Rewritten with a live example (Details, Q1): today 11 old copies of the 'load 10' worker rule still came back after you set 30. When a new memory replaces an old one, should hug retire the old one and its near-copies at once, and mark each recalled row as rule/fact and its source? Measured blind before shipping. Yes or no?
 
 ## Notes
 
@@ -85,3 +92,4 @@ file:xja4ss-q2-show-layout.md (2300 bytes, sha256:5128cbe4) Q2 visual: hug task 
 - 2026-12-07T16:06 crab read the answer: hug task take xja4ss
 - 2026-12-07T16:06 answer 1 in progress by crab: hug task take xja4ss
 - 2026-12-07T16:06 answer 2 in progress by crab: hug task take xja4ss
+- 2026-12-07T16:07 doing/active -> doing/asked (ask)
