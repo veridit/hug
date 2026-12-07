@@ -107,3 +107,4 @@ detached file:btk63z.md (sha256:44fcc54e)
 - 2026-12-07T15:35 answered asked (question 2, check 2), by jhf, for crab (doing/asked -> doing/asked):
   > Build phase 1 of hug msg as written in Details (store, send/inbox/read/reply/who, MCP msg_*, within one client)? Yes, or what to change.
   Jørgen 2026-12-07 14:35Z: yes, build hug messages phase 1. We have to see if this plays out.
+- 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
