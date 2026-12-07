@@ -67,10 +67,13 @@ func communityFixture(t *testing.T, n int) (string, *store.DB) {
 //
 // The judge is the write turn's own events (store.TurnTrace), and the
 // yardstick is the same pass's other steps (sources, embed, neighbour
-// lists), which stop at stepBudget: under the same load at the same time,
-// a community hold may be no longer than the longest of theirs, plus half
-// a stepBudget of noise. With stepBudget at 20 ms this store's save needs
-// several steps, so it must also take the turn more than once.
+// lists), which stop at stepBudget plus one write: under the same load at
+// the same time, a community hold may be at most twice the longest of
+// theirs (a ratio: under -race on CI one write alone is ~100 ms, so the
+// longest other hold was 130 ms and a community one 144 ms; locally the
+// one-step save was 209 ms against 23 ms). With stepBudget at 20 ms this
+// store's save needs several steps, so it must also take the turn more
+// than once.
 func TestCommunitySaveHoldsTheTurnOneStepAtATime(t *testing.T) {
 	timing.Budget(t)
 	defer index.SetStepBudget(20 * time.Millisecond)()
@@ -92,14 +95,24 @@ func TestCommunitySaveHoldsTheTurnOneStepAtATime(t *testing.T) {
 		}
 	}
 	defer func() { store.TurnTrace = nil }()
-	index.AfterCompute(func(s string) {
-		if s == "communities" {
-			mu.Lock()
-			stage = "communities"
-			mu.Unlock()
-		}
+	index.StageBegins(func(s string) {
+		mu.Lock()
+		stage = s
+		mu.Unlock()
 	})
-	defer index.AfterCompute(nil)
+	defer index.StageBegins(nil)
+	// The swap step (bzfx0p, crab check c) is the hold that ends just
+	// before its hook runs.
+	swaps := map[int]bool{}
+	index.SaveStepDone(func(kind string) error {
+		mu.Lock()
+		defer mu.Unlock()
+		if kind == "swap" {
+			swaps[len(holds["communities"])-1] = true
+		}
+		return nil
+	})
+	defer index.SaveStepDone(nil)
 	em := &markEmbedder{Embedder: &testutil.FakeEmbedder{Dim: 64}, first: func() {
 		mu.Lock()
 		stage = "after"
@@ -133,10 +146,16 @@ func TestCommunitySaveHoldsTheTurnOneStepAtATime(t *testing.T) {
 		t.Errorf("the communities save took the turn %d time(s) for %d concepts and %d unit community rows: it is not split by stepBudget (%s)",
 			len(comm), vertices, unitComms, 20*time.Millisecond)
 	}
-	bound := other + 10*time.Millisecond
+	if len(swaps) != 1 {
+		t.Errorf("the save swapped its staged tables in %d steps, want 1 (holds %v)", len(swaps), swaps)
+	}
+	bound := 2 * other
 	for i, d := range comm {
+		if swaps[i] {
+			t.Logf("BZFX0P swap step: hold %d of %d, %s", i+1, len(comm), d.Round(time.Microsecond))
+		}
 		if d > bound {
-			t.Errorf("communities turn hold %d of %d lasted %s, longer than the other steps' longest %s plus half a stepBudget",
+			t.Errorf("communities turn hold %d of %d lasted %s, over twice the other steps' longest %s",
 				i+1, len(comm), d.Round(time.Microsecond), other.Round(time.Microsecond))
 		}
 	}

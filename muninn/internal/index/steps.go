@@ -228,6 +228,11 @@ func (ix *Indexer) indexGen(name string) int64 {
 // saves: another writer's moment.
 var afterCompute func(stage string)
 
+// stageBegins, when set (tests), runs when a derived-index stage
+// ("communities") begins, before it reads anything: the write-turn holds
+// after it are that stage's.
+var stageBegins func(stage string)
+
 // genTries is how often a stage computes again when another writer
 // changed what it read; after that it leaves its work queued for the next
 // round or pass.
@@ -249,6 +254,9 @@ const genTries = 3
 // one step (saveInOneStep), so a steady old writer cannot keep the deltas
 // queued for ever.
 func (ix *Indexer) communityStep(ctx context.Context) (bool, error) {
+	if stageBegins != nil {
+		stageBegins("communities")
+	}
 	if err := ix.settleStage(ctx); err != nil {
 		return false, err
 	}

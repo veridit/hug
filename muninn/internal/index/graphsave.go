@@ -195,9 +195,11 @@ func (ix *Indexer) refreshUnits(ids []int64) error {
 	return ix.refreshUnitCommunities(m)
 }
 
-// betweenSaveSteps, when set (tests), runs after each committed step of a
-// staged save, before the next: another writer's moment.
-var betweenSaveSteps func()
+// saveStepDone, when set (tests), runs after each committed step of a
+// staged save ("stage", "swap", "units"), with the turn let go: another
+// writer's or reader's moment. An error cuts the save off there, as a
+// crash would.
+var saveStepDone func(kind string) error
 
 // saveSteps writes s and deletes the deltas up to last: in place in one
 // step when it fits, else staged and swapped. gen is the graph's write
@@ -247,7 +249,9 @@ func (ix *Indexer) saveSteps(ctx context.Context, s *graphSave, gen, last int64)
 		}); err != nil || moved {
 			return moved, err
 		}
-		ix.saveGap(ctx)
+		if err := ix.saveGap(ctx, "stage"); err != nil {
+			return false, err
+		}
 	}
 	if err := ix.step(ctx, func() error {
 		if ix.indexGen("graph") != gen {
@@ -264,18 +268,23 @@ func (ix *Indexer) saveSteps(ctx context.Context, s *graphSave, gen, last int64)
 	}); err != nil || moved {
 		return moved, err
 	}
-	ix.saveGap(ctx)
+	if err := ix.saveGap(ctx, "swap"); err != nil {
+		return false, err
+	}
 	return false, ix.refreshSavedUnits(ctx)
 }
 
 // saveGap lets the turn go between two steps of a staged save.
-func (ix *Indexer) saveGap(ctx context.Context) {
-	if betweenSaveSteps != nil {
-		betweenSaveSteps()
+func (ix *Indexer) saveGap(ctx context.Context, kind string) error {
+	if saveStepDone != nil {
+		if err := saveStepDone(kind); err != nil {
+			return err
+		}
 	}
 	if !ix.DB.HasTurn(ctx) {
 		time.Sleep(stepGap)
 	}
+	return nil
 }
 
 // stageOps are a staged save's writes, in order: make the shadows, copy
@@ -438,10 +447,12 @@ func (ix *Indexer) refreshSavedUnits(ctx context.Context) error {
 					return nil
 				}
 			}
-		}); err != nil || done {
+		}); err != nil {
 			return err
 		}
-		ix.saveGap(ctx)
+		if err := ix.saveGap(ctx, "units"); err != nil || done {
+			return err
+		}
 	}
 }
 

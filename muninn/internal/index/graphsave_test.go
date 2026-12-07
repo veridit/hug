@@ -1,0 +1,528 @@
+package index_test
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/veridit/hug/muninn/internal/index"
+	"github.com/veridit/hug/muninn/internal/ingest"
+	"github.com/veridit/hug/muninn/internal/store"
+	"github.com/veridit/hug/muninn/internal/testutil"
+)
+
+// bzfx0p acceptance 2: a concept graph saved in steps (staged in shadow
+// tables, swapped in, unit counts refreshed after) leaves every index table
+// as the one-step save did. The reindex golden (written by v0.7.118 before
+// t0qap9) runs with a stepBudget so small that every save is staged.
+func TestStagedGraphSaveMatchesGolden(t *testing.T) {
+	staged := 0
+	index.SaveStepDone(func(kind string) error {
+		if kind == "swap" {
+			staged++
+		}
+		return nil
+	})
+	defer index.SaveStepDone(nil)
+	defer index.SetStepBudget(time.Nanosecond)()
+	got := reindexGoldenScenario(t)
+	want, err := os.ReadFile(filepath.Join("testdata", "reindex_golden.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if staged == 0 {
+		t.Fatal("no save was staged: the test does not judge the staged path")
+	}
+	w := strings.ReplaceAll(string(want), "\r\n", "\n")
+	if got != w {
+		t.Fatalf("a staged save left other results than the golden\nonly staged:\n%s\nonly golden:\n%s", diffLines(got, w), diffLines(w, got))
+	}
+	t.Logf("BZFX0P %d staged saves, every table equal to the golden", staged)
+}
+
+// The same on a store whose graph tables need many copy writes (2,700
+// concepts, 256 rows per write): a staged save and a one-step save of the
+// same file leave equal tables and equal search answers.
+func TestStagedGraphSaveMatchesOneStepSave(t *testing.T) {
+	native, _ := communityFixture(t, 800)
+	build := func(budget time.Duration) (*store.DB, int) {
+		restore := index.SetStepBudget(budget)
+		defer restore()
+		dir := t.TempDir()
+		db, err := store.Open(filepath.Join(dir, "m.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { db.Close() })
+		ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+		index.ControlledGraphOrder(ix)
+		steps := 0
+		index.SaveStepDone(func(string) error { steps++; return nil })
+		defer index.SaveStepDone(nil)
+		if _, err := ix.Run(context.Background(), index.Options{NativePath: native}); err != nil {
+			t.Fatal(err)
+		}
+		return db, steps
+	}
+	one, oneSteps := build(time.Hour)
+	staged, stagedSteps := build(2 * time.Millisecond)
+	if oneSteps != 0 || stagedSteps < 3 {
+		t.Fatalf("staged steps: one-step build %d (want 0), staged build %d (want several)", oneSteps, stagedSteps)
+	}
+	for _, q := range graphDumps {
+		if a, b := dumpRows(t, one, q), dumpRows(t, staged, q); a != b {
+			t.Fatalf("%s differs\nonly one-step:\n%s\nonly staged:\n%s", q, diffLines(a, b), diffLines(b, a))
+		}
+	}
+	if a, b := searchDump(t, one), searchDump(t, staged); a != b {
+		t.Fatalf("search answers differ\none-step:\n%s\nstaged:\n%s", a, b)
+	}
+	var n int
+	staged.QueryRow(`SELECT count(*) FROM graph_vertex`).Scan(&n)
+	t.Logf("BZFX0P %d concepts: staged save in %d steps equals the one-step save", n, stagedSteps)
+}
+
+// graphDumps are the concept graph tables and what derives from them, by
+// row: the save writes exactly these.
+var graphDumps = []string{
+	`SELECT concept_id || ' ' || k || ' ' || hex(adj) FROM graph_vertex ORDER BY concept_id`,
+	`SELECT community_id || ' ' || sum_tot FROM graph_community ORDER BY community_id`,
+	`SELECT concept_id || ' ' || community_id FROM communities ORDER BY concept_id`,
+	`SELECT community_id || ' ' || unit_id || ' ' || n FROM unit_communities ORDER BY community_id, unit_id`,
+	`SELECT key || ' ' || value FROM meta WHERE key='graph_m'`,
+	`SELECT count(*) FROM index_deltas`,
+	`SELECT count(*) FROM graph_save_units`,
+}
+
+// schemaOf is what the store's schema says about the graph tables: each
+// table's columns, and the SQL of its indexes and triggers (index_gen).
+func schemaOf(t *testing.T, db *store.DB) string {
+	t.Helper()
+	var out []string
+	for _, tb := range []string{"graph_vertex", "graph_community", "communities"} {
+		out = append(out, tb+" columns "+dumpRows(t, db, `SELECT group_concat(name || ':' || type || ':' || "notnull" || ':' || pk, ',') FROM pragma_table_info('`+tb+`')`))
+		out = append(out, tb+" indexes "+dumpRows(t, db, `SELECT group_concat(name || ':' || "unique" || ':' || origin, ',') FROM pragma_index_list('`+tb+`')`))
+		out = append(out, dumpRows(t, db, `SELECT type || ' ' || name || ' ' || sql FROM sqlite_master WHERE tbl_name='`+tb+`' AND type IN ('index','trigger') AND sql IS NOT NULL ORDER BY name`))
+	}
+	out = append(out, "shadows "+dumpRows(t, db, `SELECT count(*) FROM sqlite_master WHERE name LIKE 'graph_save_%' AND name<>'graph_save_units'`))
+	return strings.Join(out, "\n")
+}
+
+// crab check (a): after a swap, the graph tables have the columns, indexes
+// and triggers they had, the triggers still count writes in index_gen, no
+// shadow is left, and a reopened store finds nothing to migrate.
+func TestSwapKeepsGraphTableSchema(t *testing.T) {
+	native, db := communityFixture(t, 200)
+	before := schemaOf(t, db)
+	if !strings.Contains(before, "graph_vertex_gen_i") || !strings.Contains(before, "communities_gen_d") {
+		t.Fatalf("the fixture's schema has no index_gen triggers:\n%s", before)
+	}
+	defer index.SetStepBudget(time.Millisecond)()
+	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	swaps := 0
+	index.SaveStepDone(func(kind string) error {
+		if kind == "swap" {
+			swaps++
+		}
+		return nil
+	})
+	defer index.SaveStepDone(nil)
+	if _, err := ix.Run(context.Background(), index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	if swaps != 1 {
+		t.Fatalf("%d swaps, want 1", swaps)
+	}
+	if after := schemaOf(t, db); after != before {
+		t.Fatalf("the graph tables' schema changed in the swap\nbefore:\n%s\nafter:\n%s", before, after)
+	}
+	gen := index.GraphGen(ix)
+	if _, err := db.Exec(`UPDATE graph_community SET sum_tot=sum_tot WHERE community_id=(SELECT min(community_id) FROM graph_community)`); err != nil {
+		t.Fatal(err)
+	}
+	if g := index.GraphGen(ix); g != gen+1 {
+		t.Fatalf("after the swap a graph write moved index_gen from %d to %d, want %d: the triggers are gone", gen, g, gen+1)
+	}
+	again, err := store.Open(db.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	if after := schemaOf(t, again); after != before {
+		t.Fatalf("reopened store's graph schema differs\n%s", after)
+	}
+	t.Logf("BZFX0P schema of the 3 graph tables equal before and after the swap:\n%s", before)
+}
+
+// crab check (b), and mutant (c)'s judge: a save cut off mid-staging (the
+// process dies after a staging step) leaves shadows the next pass drops at
+// its start; until then, and during staging, every reader sees the graph
+// as it was before the save, not a part of the update. A save cut off
+// after its swap leaves unit refreshes the next pass finishes. Each ends
+// equal to a store built in one go.
+func TestStagedSaveCutOffIsFinishedByTheNextPass(t *testing.T) {
+	for _, at := range []string{"stage", "swap", "units"} {
+		t.Run(at, func(t *testing.T) { cutOffAt(t, at) })
+	}
+}
+
+var errCrash = errors.New("test: the process dies here")
+
+func cutOffAt(t *testing.T, at string) {
+	cut, rdGraph := cutOffRun(t, at)
+	twin, _ := cutOffRun(t, "")
+	for _, q := range graphDumps {
+		if a, b := dumpRows(t, cut, q), dumpRows(t, twin, q); a != b {
+			t.Fatalf("%s differs from an uncut twin\nonly cut off:\n%s\nonly uncut:\n%s", q, diffLines(a, b), diffLines(b, a))
+		}
+	}
+	freshMatches(t, cut)
+	_ = rdGraph
+}
+
+// cutOffRun builds the fixture, changes a third of its memories, and runs a
+// staged pass cut off after a step of kind at ("" never cuts), then a
+// second pass. It returns the store.
+func cutOffRun(t *testing.T, at string) (*store.DB, string) {
+	ctx := context.Background()
+	native, db := communityFixture(t, 300)
+	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	index.ControlledGraphOrder(ix)
+	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	mems, err := ingest.LoadNative(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < len(mems); i += 3 {
+		mems[i].Content = "changed " + mems[(i+7)%len(mems)].Content
+		mems[i].Updated = time.Now().UTC()
+	}
+	if err := ingest.SaveNative(native, mems); err != nil {
+		t.Fatal(err)
+	}
+	graphBefore := dumpGraph(t, db)
+	// A reader on its own connection, as search and tidy read.
+	rd, err := sql.Open("sqlite", store.FileURI(db.Path)+"?mode=ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rd.Close()
+	restore := index.SetStepBudget(time.Millisecond)
+	seen, stages := 0, 0
+	index.SaveStepDone(func(kind string) error {
+		if kind == "stage" {
+			stages++
+			if g := readerGraph(t, rd); g != graphBefore {
+				t.Errorf("mid-staging a reader sees a part of the update:\n%s", diffLines(g, graphBefore))
+			}
+		}
+		if at == "" || kind != at {
+			return nil
+		}
+		if seen++; seen == 2 || at != "stage" && seen == 1 {
+			return errCrash
+		}
+		return nil
+	})
+	_, err = ix.Run(ctx, index.Options{NativePath: native})
+	index.SaveStepDone(nil)
+	restore()
+	if at == "" {
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stages < 2 {
+			t.Fatalf("the uncut twin staged in %d steps: the test cuts nothing", stages)
+		}
+	} else if !errors.Is(err, errCrash) {
+		t.Fatalf("the pass was not cut off at %s: %v", at, err)
+	}
+	shadows, units := index.StageLeft(ix)
+	switch at {
+	case "stage":
+		t.Logf("BZFX0P cut off after staging step 2 of %d: shadows left %v, unit refreshes left %v", stages, shadows, units)
+		if !shadows {
+			t.Fatal("cut off mid-staging but no shadow table is left: the test cut nothing")
+		}
+		if g := readerGraph(t, rd); g != graphBefore {
+			t.Fatalf("after a cut-off staging a reader sees a changed graph:\n%s", diffLines(g, graphBefore))
+		}
+	case "swap", "units":
+		t.Logf("BZFX0P cut off after the %s step: shadows left %v, unit refreshes left %v", at, shadows, units)
+		if shadows || !units {
+			t.Fatalf("cut off after the swap: shadows %v (want false), unit refreshes %v (want true)", shadows, units)
+		}
+	}
+	// The next pass starts by settling what is left.
+	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	if shadows, units := index.StageLeft(ix); shadows || units {
+		t.Fatalf("after the next pass: shadows %v, unit refreshes %v", shadows, units)
+	}
+	checkUnitCommunities(t, db, 0)
+	return db, native
+}
+
+// freshMatches checks db's concept graph against a store built in one go
+// from db's file, by term. Concepts whose every edge an update removed stay
+// as vertices of degree 0, where a fresh build has none: so it was on
+// 6f6f7909 before bzfx0p, with no staged save; those lines are left out.
+func freshMatches(t *testing.T, db *store.DB) {
+	t.Helper()
+	var native string
+	if err := db.QueryRow(`SELECT path FROM sources LIMIT 1`).Scan(&native); err != nil {
+		t.Fatal(err)
+	}
+	pdb, err := store.Open(filepath.Join(t.TempDir(), "p.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pdb.Close()
+	pix := &index.Indexer{DB: pdb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	if _, err := pix.Run(context.Background(), index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	if a, b := liveGraph(t, db), liveGraph(t, pdb); a != b {
+		t.Fatalf("concept graph differs from one built in one go\nonly here:\n%s\nonly fresh:\n%s", diffLines(a, b), diffLines(b, a))
+	}
+}
+
+func liveGraph(t *testing.T, db *store.DB) string {
+	var keep []string
+	for _, l := range strings.Split(termGraph(t, db), "\n") {
+		if strings.HasPrefix(l, "k ") && strings.HasSuffix(l, " 0") {
+			continue
+		}
+		keep = append(keep, l)
+	}
+	return strings.Join(keep, "\n")
+}
+
+// dumpGraph is the graph tables a reader reads, by row.
+func dumpGraph(t *testing.T, db *store.DB) string {
+	t.Helper()
+	var out []string
+	for _, q := range graphDumps[:5] {
+		out = append(out, dumpRows(t, db, q))
+	}
+	return strings.Join(out, "\n")
+}
+
+func readerGraph(t *testing.T, rd *sql.DB) string {
+	t.Helper()
+	var out []string
+	for _, q := range graphDumps[:5] {
+		rows, err := rd.Query(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ls []string
+		for rows.Next() {
+			var s string
+			rows.Scan(&s)
+			ls = append(ls, s)
+		}
+		rows.Close()
+		out = append(out, strings.Join(ls, "\n"))
+	}
+	return strings.Join(out, "\n")
+}
+
+// crab check (d): a reader that prepared its statement before the swap
+// and runs it after gets the saved graph's answer (SQLite re-prepares on
+// the schema change), and a reader inside a read transaction across the
+// swap keeps the old graph whole until it ends.
+func TestReaderAcrossTheSwap(t *testing.T) {
+	ctx := context.Background()
+	native, db := communityFixture(t, 300)
+	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	mems, err := ingest.LoadNative(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < len(mems); i += 2 {
+		mems[i].Content = "swapped " + mems[(i+5)%len(mems)].Content
+		mems[i].Updated = time.Now().UTC()
+	}
+	if err := ingest.SaveNative(native, mems); err != nil {
+		t.Fatal(err)
+	}
+	q := `SELECT group_concat(concept_id || ':' || community_id, ',') FROM (SELECT * FROM communities ORDER BY concept_id)`
+	qv := `SELECT group_concat(concept_id || ':' || k, ',') FROM (SELECT * FROM graph_vertex ORDER BY concept_id)`
+	old := dumpRows(t, db, q) + "|" + dumpRows(t, db, qv)
+
+	rd, err := sql.Open("sqlite", store.FileURI(db.Path)+"?mode=ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rd.Close()
+	rd.SetMaxOpenConns(2)
+	prepared, err := rd.Prepare(q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer prepared.Close()
+	preparedV, err := rd.Prepare(qv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer preparedV.Close()
+	tx, err := rd.Begin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	var inTx string
+	if err := tx.QueryRow(q).Scan(&inTx); err != nil { // the read transaction's snapshot starts here
+		t.Fatal(err)
+	}
+	restore := index.SetStepBudget(time.Millisecond)
+	swapped := false
+	index.SaveStepDone(func(kind string) error {
+		if kind == "swap" {
+			swapped = true
+		}
+		return nil
+	})
+	_, err = ix.Run(ctx, index.Options{NativePath: native})
+	index.SaveStepDone(nil)
+	restore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !swapped {
+		t.Fatal("the save was not staged and swapped")
+	}
+	saved := dumpRows(t, db, q) + "|" + dumpRows(t, db, qv)
+	if saved == old {
+		t.Fatal("the save changed no community or degree: the test judges nothing")
+	}
+	var a, b string
+	if err := tx.QueryRow(q).Scan(&a); err != nil {
+		t.Fatalf("read transaction across the swap: %v", err)
+	}
+	if err := tx.QueryRow(qv).Scan(&b); err != nil {
+		t.Fatalf("read transaction across the swap: %v", err)
+	}
+	if a+"|"+b != old {
+		t.Fatal("a read transaction across the swap saw the saved graph, or a mix: its snapshot broke")
+	}
+	tx.Rollback()
+	if err := prepared.QueryRow().Scan(&a); err != nil {
+		t.Fatalf("statement prepared before the swap: %v", err)
+	}
+	if err := preparedV.QueryRow().Scan(&b); err != nil {
+		t.Fatalf("statement prepared before the swap: %v", err)
+	}
+	if a+"|"+b != saved {
+		t.Fatal("a statement prepared before the swap answers with the old graph after it")
+	}
+	t.Logf("BZFX0P prepared statements before the swap answer with the saved graph; a read transaction across it keeps the old one")
+}
+
+// crab ruling 2 (2026-12-07): a hug from before t0qap9 writes the graph
+// while a save stages: the stage is dropped (never merged) and the update
+// computed again; a writer that keeps doing it gets genTries (3) drops,
+// then the save is written in one step, logged. Both end equal to a store
+// built in one go from the same file.
+func TestOldHugDuringStagingDropsTheStage(t *testing.T) {
+	for _, writes := range []int{1, 3} {
+		t.Run(fmt.Sprintf("%d writes", writes), func(t *testing.T) { oldHugDuringStaging(t, writes) })
+	}
+}
+
+func oldHugDuringStaging(t *testing.T, writes int) {
+	ctx := context.Background()
+	native, db := communityFixture(t, 120)
+	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	index.ControlledGraphOrder(ix)
+	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	odb, err := store.Open(db.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer odb.Close()
+	oix := &index.Indexer{DB: odb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	index.ControlledGraphOrder(oix)
+	mems, err := ingest.LoadNative(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < len(mems); i += 4 {
+		mems[i].Content = "edited " + mems[(i+3)%len(mems)].Content
+		mems[i].Updated = time.Now().UTC()
+	}
+	if err := ingest.SaveNative(native, mems); err != nil {
+		t.Fatal(err)
+	}
+	restore := index.SetStepBudget(time.Nanosecond)
+	fired := 0
+	stagesAfter := 0
+	index.SaveStepDone(func(kind string) error {
+		if kind != "stage" {
+			return nil
+		}
+		if fired == writes {
+			stagesAfter++
+			return nil
+		}
+		// The old hug forgets one memory its way (one transaction: units,
+		// graph save, neighbour lists) between two staging steps.
+		id := fmt.Sprintf("mem_%05d", 1+2*fired)
+		fired++
+		f, err := ingest.ForgetManyChanged(native, []string{id})
+		if err != nil {
+			return err
+		}
+		return index.OldStyleApply(oix, native, f.Before, f.After, f.Changed)
+	})
+	logPath := filepath.Join(filepath.Dir(db.Path), "hook.log")
+	os.Remove(logPath)
+	before := ix.Redos
+	_, err = ix.Run(ctx, index.Options{NativePath: native})
+	index.SaveStepDone(nil)
+	restore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fired != writes {
+		t.Fatalf("the old hug wrote %d times, want %d", fired, writes)
+	}
+	redos := ix.Redos - before
+	log, _ := os.ReadFile(logPath)
+	oneStep := strings.Contains(string(log), "concept graph saved in one step")
+	t.Logf("BZFX0P %d old-hug writes during staging: %d redos, staged again after them %d steps, one-step save logged %v: %s",
+		writes, redos, stagesAfter, oneStep, strings.TrimSpace(string(log)))
+	if redos != writes {
+		t.Fatalf("the pass computed again %d times after %d old-hug writes, want %d", redos, writes, writes)
+	}
+	if writes < 3 && (oneStep || stagesAfter == 0) {
+		t.Fatalf("after %d drop(s) the save should stage again (staged steps after: %d, one-step logged: %v)", writes, stagesAfter, oneStep)
+	}
+	if writes == 3 && !oneStep {
+		t.Fatalf("after 3 drops the save should be one step and logged; hook.log: %q", log)
+	}
+	if shadows, units := index.StageLeft(ix); shadows || units {
+		t.Fatalf("left behind: shadows %v, unit refreshes %v", shadows, units)
+	}
+	// The old hug's forgets are in the file; one more pass takes them in.
+	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	checkUnitCommunities(t, db, 0)
+	freshMatches(t, db)
+}

@@ -90,6 +90,20 @@ func SetStepBudget(d time.Duration) func() {
 	return func() { stepBudget = old }
 }
 
+// StageBegins sets the hook that runs when a derived-index stage begins
+// (nil clears it).
+func StageBegins(f func(stage string)) { stageBegins = f }
+
+// SaveStepDone sets the hook that runs after each committed step of a
+// staged concept graph save ("stage", "swap", "units"); nil clears it.
+func SaveStepDone(f func(kind string) error) { saveStepDone = f }
+
+// StageLeft reports leftover shadow tables and unit refreshes of a staged save.
+func StageLeft(ix *Indexer) (shadows, units bool) { return ix.stageLeft() }
+
+// GraphGen is the concept graph's write generation (index_gen).
+func GraphGen(ix *Indexer) int64 { return ix.indexGen("graph") }
+
 // NeighborsGen is the neighbour lists' write generation (index_gen).
 func NeighborsGen(ix *Indexer) int64 { return ix.indexGen("neighbors") }
 
