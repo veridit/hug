@@ -1,27 +1,48 @@
-// Package hug is hug's PiG extension (1n8qd7): in a pig run whose
-// HUG_USER is NAME it is NAME's live session for hug, as a jcode session
-// called NAME is. It writes its presence where hug looks
-// (huginn/piginbox), and every second takes what hug put in its inbox and
-// hands it to the session with sendUserMessage: at once when the agent is
-// idle (a turn starts, as jcode's notify_session does), steered into the
-// running turn when it is busy. Without HUG_USER it does nothing.
+// Package hug is hug's PiG extension. Two jobs:
+//
+//   - Recall (ajfy9q): at before_agent_start, once per user message (never
+//     on the turns a tool call continues), it runs `hug mem hook pig`
+//     (local search, no model call) and hands what hug remembers for that
+//     message to the run, as Claude Code's UserPromptSubmit hook does.
+//     Always on; a hug that is not on PATH or finds nothing adds nothing.
+//   - Delivery (1n8qd7): in a pig run whose HUG_USER is NAME it is NAME's
+//     live session for hug, as a jcode session called NAME is. It writes
+//     its presence where hug looks (huginn/piginbox), and every second
+//     takes what hug put in its inbox and hands it to the session with
+//     sendUserMessage: at once when the agent is idle (a turn starts, as
+//     jcode's notify_session does), steered into the running turn when it
+//     is busy. Without HUG_USER it does not deliver.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
 
 import (
+	"context"
 	"os"
+	"os/exec"
 	"strings"
 	"sync"
 	"time"
 
 	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/muninn/pigrecall"
 )
 
 // Extension is the factory pig calls.
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
+	e.OnEvent("before_agent_start", func(ctx sdk.Context, data map[string]any) (any, error) {
+		bin, err := exec.LookPath("hug")
+		if err != nil {
+			return nil, nil
+		}
+		sid, _ := ctx.GetSessionID()
+		if res := pigrecall.BeforeAgentStart(context.Background(), data, sid, ctx.Cwd(), pigrecall.Hug(bin)); res != nil {
+			return res, nil
+		}
+		return nil, nil
+	})
 	var (
 		mu     sync.Mutex
 		stop   chan struct{}

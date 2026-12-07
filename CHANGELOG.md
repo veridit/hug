@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v0.7.124 - 2026-12-07
+
+- hug in PiG (ajfy9q). `hug apps` lists PiG and `hug apps install` writes the `hug` MCP server into PiG's `mcp.json` (`~/.pig/agent/mcp.json`, or where `PIG_CODING_AGENT_DIR`, `PIG_HOME` or `XDG_CONFIG_HOME` put it), as `{"command": HUG, "args": ["mcp"]}`, keeping every other server; an entry already there (such as the one `pig mcp add hug -- hug mcp` writes) is left as it is. It does not install hug's PiG extension. That extension (`pig -e .../hug/pig/hug`) now also brings recall: once per user message, at PiG's `before_agent_start`, it runs `hug mem hook pig` (local search, no model call) and hands the block to the run, where the model reads it right after the message. The turns a tool call continues get no second block. A message with no matching memory adds nothing.
+
 ## v0.7.123 - 2026-12-07
 
 - A request, answer, outcome or review reaches the agent's live session, or says it did not (1n8qd7). With two jcode daemons on a machine, the first daemon hug asked answered `done` for a session it did not run, and the message went nowhere (btk63z request 1 to crab). Now hug asks only the daemon jcode recorded as the session's owner (`~/.jcode/active_pids/SESSION`, else the session's `last_pid`), on a socket the kernel says that daemon listens on (macOS and Linux; Windows as before), and the receipt names it: `delivered to crab (SESSION): jcode daemon 95335 at /var/folders/.../jcode.sock`. An owner that refuses or is gone is `not delivered`, with that reason. PiG sessions: load hug's PiG extension (`pig -e .../hug/pig/hug`) in a pig run with `HUG_USER=NAME`, and what no jcode session called NAME takes is handed to that pig run within a second (a turn starts when it is idle, steered in when busy); the receipt names the PiG session.

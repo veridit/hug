@@ -14,10 +14,13 @@ import (
 
 const appsHelp = `hug apps [install] [--dry-run]: desktop and CLI apps that should start hug mcp.
 
-Checks Claude Desktop, Claude Code (~/.claude.json) and ChatGPT/Codex
-(~/.codex/config.toml): whether each has a "hug" MCP server and whether it
-points at this hug. "hug apps install" adds or updates the entry, keeping a
-timestamped backup and every other server; --dry-run shows what would change.
+Checks Claude Desktop, Claude Code (~/.claude.json), ChatGPT/Codex
+(~/.codex/config.toml) and PiG (~/.pig/agent/mcp.json, or where
+PIG_CODING_AGENT_DIR, PIG_HOME or XDG_CONFIG_HOME put it): whether each has
+a "hug" MCP server and whether it points at this hug. "hug apps install"
+adds or updates the entry, keeping a timestamped backup and every other
+server; --dry-run shows what would change. It does not install hug's PiG
+extension (pig -e PATH/TO/hug/pig/hug).
 Restart an app after installing so it starts the new server.
 jcode instances are handled by "hug mem install jcode --all-instances".
 `
@@ -43,8 +46,26 @@ func appTargets(home string) []appTarget {
 	out = append(out,
 		appTarget{Name: "Claude Code", Path: filepath.Join(home, ".claude.json"), kind: "json"},
 		appTarget{Name: "ChatGPT / Codex", Path: filepath.Join(home, ".codex/config.toml"), kind: "toml"},
+		appTarget{Name: "PiG", Path: filepath.Join(pigAgentDir(home), "mcp.json"), kind: "json"},
 	)
 	return out
+}
+
+// pigAgentDir is PiG's agent folder, as pig diagnose reports it:
+// PIG_CODING_AGENT_DIR, else $PIG_HOME/agent, else
+// $XDG_CONFIG_HOME/pig/agent, else ~/.pig/agent (PiG's
+// environment-variables.md). An empty variable counts as unset.
+func pigAgentDir(home string) string {
+	if d := os.Getenv("PIG_CODING_AGENT_DIR"); d != "" {
+		return d
+	}
+	if d := os.Getenv("PIG_HOME"); d != "" {
+		return filepath.Join(d, "agent")
+	}
+	if d := os.Getenv("XDG_CONFIG_HOME"); d != "" {
+		return filepath.Join(d, "pig", "agent")
+	}
+	return filepath.Join(home, ".pig", "agent")
 }
 
 // hugBin is the path apps should run: the stable link (e.g.
@@ -65,6 +86,12 @@ var tomlHugSection = regexp.MustCompile(`(?m)^\[mcp_servers\.hug\]\s*$`)
 
 func inspectApp(t appTarget, bin string) appTarget {
 	b, e := os.ReadFile(t.Path)
+	if e != nil && t.Name == "PiG" && dirExists(filepath.Dir(t.Path)) {
+		// PiG is set up but has no MCP server yet: install writes the file,
+		// as pig mcp add does.
+		t.Found, t.Status, t.Detail = true, "missing", "no mcp.json yet"
+		return t
+	}
 	if e != nil {
 		t.Status, t.Detail = "absent", "app config not found"
 		return t
@@ -87,7 +114,13 @@ func inspectApp(t appTarget, bin string) appTarget {
 			}
 			return t
 		}
-		if !bytes.Contains(raw, []byte(bin)) && !bytes.Contains(raw, []byte(`"hug"`)) {
+		// The decoded command, not the raw bytes: JSON escapes a Windows
+		// path's backslashes (CI 47719714214).
+		var entry struct {
+			Command string `json:"command"`
+		}
+		_ = json.Unmarshal(raw, &entry)
+		if entry.Command != bin && entry.Command != "hug" {
 			t.Status, t.Detail = "stale", "hug entry points elsewhere: "+string(raw)
 			return t
 		}
@@ -104,6 +137,10 @@ func inspectApp(t appTarget, bin string) appTarget {
 
 func installApp(t appTarget, bin string, dry bool) (string, error) {
 	b, e := os.ReadFile(t.Path)
+	fresh := false
+	if os.IsNotExist(e) && t.Name == "PiG" && dirExists(filepath.Dir(t.Path)) {
+		b, e, fresh = []byte("{}"), nil, true
+	}
 	if e != nil {
 		return "", e
 	}
@@ -143,19 +180,34 @@ func installApp(t appTarget, bin string, dry bool) (string, error) {
 	if dry {
 		return "would update", nil
 	}
+	if fresh {
+		if e = writeAtomic(t.Path, out, 0o600); e != nil {
+			return "", e
+		}
+		return "created; restart the app", nil
+	}
 	backup := t.Path + ".bak-" + time.Now().Format("20060102T150405")
 	if e = os.WriteFile(backup, b, 0o600); e != nil {
 		return "", e
 	}
 	info, _ := os.Stat(t.Path)
-	tmp := t.Path + ".tmp"
-	if e = os.WriteFile(tmp, out, info.Mode().Perm()); e != nil {
-		return "", e
-	}
-	if e = os.Rename(tmp, t.Path); e != nil {
+	if e = writeAtomic(t.Path, out, info.Mode().Perm()); e != nil {
 		return "", e
 	}
 	return "updated (backup " + filepath.Base(backup) + "); restart the app", nil
+}
+
+func writeAtomic(path string, b []byte, mode os.FileMode) error {
+	tmp := path + ".tmp"
+	if e := os.WriteFile(tmp, b, mode); e != nil {
+		return e
+	}
+	return os.Rename(tmp, path)
+}
+
+func dirExists(p string) bool {
+	fi, e := os.Stat(p)
+	return e == nil && fi.IsDir()
 }
 
 func runApps(args []string) int {

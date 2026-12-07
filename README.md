@@ -47,7 +47,7 @@ hug completion fish > ~/.config/fish/completions/hug.fish
 | `hug task search "words"` | tasks that best match, ranked (BM25 over id, aliases, title, goal, notes, ...), with the field and a snippet; MCP `task_search` |
 | `hug tui` | the tasks TUI (`hug mem tui` is the memory TUI) |
 | `hug mcp` | one MCP server: `memory_*` and `task_*` tools |
-| `hug apps [install]` | Claude Desktop, Claude Code, ChatGPT/Codex: start `hug mcp` |
+| `hug apps [install]` | Claude Desktop, Claude Code, ChatGPT/Codex, PiG: start `hug mcp` |
 | `hug setup` | read-only setup checklist |
 | `hug upgrade [--apply]` | preview, then apply, every migration to this hug |
 | `hug task install commit-msg` | refuse commits without one `Model:` trailer |
