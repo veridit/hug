@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.128 - 2026-12-07
 
 - An index pass no longer holds the memory write turn while it saves the concept graph (bzfx0p). The topic groups were written in one step of any length; a stress run held the turn 2.8 s there while a remember waited 4.4 s. A small save (a remember, a forget) is still one short step. A larger one fills shadow copies of the graph tables in steps of about 250 ms, swaps them in with one short step, then refreshes per-memory topic counts in short steps. Readers see the old graph until the swap. If an older hug writes the graph meanwhile, the copies are dropped and the save computed again; after 3 such tries it saves in one step, as before, and says so in `hook.log`. The saved topic groups are the same as before.
 
