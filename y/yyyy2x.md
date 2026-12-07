@@ -9,11 +9,7 @@ labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-07
 updated: 2026-12-07
-design_since: "2026-12-07T04:28"
-design_asked_by: "crab"
-design_question: "Shall I run hug upgrade on your real hug and seid-lang boards now (groups become tags, one revertible commit each, as tested on copies)?"
-design_for: "jhf"
-stage: "design"
+stage: "ready"
 ---
 
 ## Goal
@@ -36,9 +32,14 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
 ## Questions
 - 2026-12-07T04:28 question 1 by crab to jhf (check 1):
   Shall I run hug upgrade on your real hug and seid-lang boards now (groups become tags, one revertible commit each, as tested on copies)?
+  answered 2026-12-07T15:35 by jhf:
+    Jørgen 2026-12-07 14:35Z: hug itself should tell the agent, after hug was upgraded, to run hug upgrade on its board, instead of crab asking him and him telling the agent. Make that so, at least for the future.
 
 ## Notes
 
 
 ## History
 - 2026-12-07T04:28 todo -> todo/design (ask)
+- 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
+  > Shall I run hug upgrade on your real hug and seid-lang boards now (groups become tags, one revertible commit each, as tested on copies)?
+  Jørgen 2026-12-07 14:35Z: hug itself should tell the agent, after hug was upgraded, to run hug upgrade on its board, instead of crab asking him and him telling the agent. Make that so, at least for the future.
