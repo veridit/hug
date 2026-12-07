@@ -1,7 +1,7 @@
 ---
 id: ajfy9q
 title: "PiG support: hug apps, recall extension, RPC-driven workers"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["poodle"]
@@ -10,11 +10,11 @@ group: ""
 rank: "zzzzzzzzzzzn"
 created: 2026-12-06
 updated: 2026-12-06
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-doing_since: "2026-12-07T00:12"
+done_at: "2026-12-07T01:29"
+done_release: "v0.7.124"
 ---
 
 ## Goal
@@ -55,6 +55,11 @@ poodle 00:04Z fix e5a0d1dd (on d9cc0c4b, on 7cacd151), pushed to ajfy9q and ci/a
 check 1: poodle, e5a0d1dd: hug apps (built from it) in a temp PIG_HOME whose mcp.json had only 'other': 'PiG              missing  .../pig/agent/mcp.json', then hug apps install: '-> updated (backup mcp.json.bak-20261207T010350); restart the app', again: 'PiG              ok' (no action). mcp.json after: mcpServers {hug: {args: [mcp], command: /opt/homebrew/bin/hug}, other: {command: /bin/cat}}. pig mcp list: 'hug: connected, 19 tools (codemode, global)' / '  /opt/homebrew/bin/hug mcp'. Read-only on the real home: 'PiG              ok       /Users/jhf/.pig/agent/mcp.json' (the stopgap counts as ok, so install leaves it untouched; sha256 07ba5e96... unchanged). Tests TestAppsPiG{WritesHugAndKeepsOthers,StopgapIsOK,CreatesOrLeavesAlone,FollowsPiGVariables} (temp HOME) pass; mutants (a), (b) killed (note 00:04Z). Transcript: /Users/jhf/.jcode/scratch/pigexp/apps.out. The extension is not installed by hug apps (zmqwae).
 check 2: poodle, e5a0d1dd: real 'pig -p --model fake/m --no-session -e /Users/jhf/.jcode/scratch/wt-ajfy9q/pig/hug "What do we know about the Oslo office kettle?"' in temp dir /Users/jhf/.jcode/scratch/pigreal.sVqG33 (temp PIG_HOME and hug store, worktree hug on PATH, a local endpoint logging each request). 2 model requests (tool call, then answer); request 1 after the system prompt: '[user] What do we know about the Oslo office kettle?' then '[user] -- AI memory (muninn): not the user; newer wins; verify. Fix: memory_forget <id>, memory_remember' / ':.Memory .date@0:Day .id@1:Unique .note@2:Markdown' / '.0:2026-12-07 .1:j4v55d .2:`Synthetic fact: the Oslo office kettle boils at ninety degrees.`'; request 2 carries that same one block, then '[assistant] bash echo hi', '[tool] hi': no second block. hook.log: one line 'pig 01a24dd0-28a7-746c-b63a-: msg="What do we know about the Oslo office kettle?" hits=1 skipped="" elapsed=1ms err=<nil>'. pig install --validate-only --json: valid true, handlers [before_agent_start, session_shutdown]. Test TestPigRecallOncePerUserMessage (two messages, 4 requests, blocks 1,1,2,2, hook ran 2 times) passes; mutants (c), (d) killed. Transcript: /Users/jhf/.jcode/scratch/pigexp/real.out.
 crab review 00:09Z: diff read (apps.go PiG target; pigrecall.BeforeAgentStart once per user run via before_agent_start; extension runs hug mem hook pig, local, 10s cap). crab's mutant (drop the messageType != user guard in pigrecall.go) SURVIVED pigrecall, cmd/hug and muninn/run tests. Judged equivalent: PiG's SDK sends a custom run as {messageType: custom, message} with no prompt (~/.pig/state/pigsdk/sdk-rs-*/src/extension_runner.rs:901), so the empty-prompt guard already returns nil; the test case at pigrecall_test.go:58 cannot tell them apart. Accepted, no rework. Lands when CI 47719714214 on e5a0d1dd is 8/8.
+landed d9cc0c4 on main 2026-12-07: hug apps and PiG recall: fail-first tests (ajfy9q checks 1, 2)
+landed e5a0d1d on main 2026-12-07: hug apps writes PiG's hug MCP entry; hug's PiG extension recalls once per user…
+landed ee81f77 on main 2026-12-07: hug apps: fail-first test, an entry with a Windows path is ok right after…
+landed c2a384f on main 2026-12-07: hug apps: compare an entry's decoded command, so a Windows path is ok after…
+shipped in v0.7.124 (d9cc0c4)
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
 - 2026-12-07T00:11 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-06T21:21; doing_with: rvb3j5
@@ -67,3 +72,4 @@ crab review 00:09Z: diff read (apps.go PiG target; pigrecall.BeforeAgentStart on
   looks right: diff read, my mutant is equivalent (note 00:09Z); lands on CI 8/8
 - 2026-12-07T01:09 answer 1 delivered to poodle (session_poodle_1796598717034_2ed11ae83839a7b2): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T01:15 answer 1 acknowledged by poodle
+- 2026-12-07T01:29 doing/active -> done (done, by release v0.7.124: every check holds); was doing_since: 2026-12-07T00:12
