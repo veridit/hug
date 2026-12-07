@@ -1,14 +1,20 @@
 ---
 id: caew87
 title: "v0.7.121: rewrite old evidence paths inside evidence files too?"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzk"
 created: 2026-12-06
 updated: 2026-12-06
+doing_since: "2026-12-07T15:43"
+doing_with: "n7jbmx"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -29,3 +35,7 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 - [ ] Jørgen answers: leave evidence files as written, or rewrite old paths inside them too
 
 ## Notes
+
+
+## History
+- 2026-12-07T15:43 todo -> doing/active (take with n7jbmx)
