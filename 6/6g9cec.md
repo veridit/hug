@@ -1,7 +1,7 @@
 ---
 id: 6g9cec
 title: "Antigravity: hug apps installs hug mcp, and its hooks bring recall and delivery"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["dragon"]
@@ -10,11 +10,11 @@ group: ""
 rank: "zzzzzzzzzzzj"
 created: 2026-12-06
 updated: 2026-12-06
-doing_since: "2026-12-07T06:49"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T07:30"
+done_release: "v0.7.127"
 ---
 
 ## Goal
@@ -67,6 +67,10 @@ check 5: Live, crab ruling A (06:12Z): agy 1.5.25, real HOME, hook only in temp 
 crab review 06:18Z: live evidence for check 5 is strong (Brunhilde answer, 1 block in a 2-call turn, ~/.gemini/config sha256 unchanged). Diff read. crab's mutant SURVIVED: in ClaimAntigravityTurn (antigravity.go:71) the guard 'conv == "." || conv == ".." || strings.ContainsAny(conv, `/\\`)' reduced to 'conv == ""': harness and run tests still ok. conversationId comes from agy's payload, so a '../x' value would write outside antigravity-turns. Wanted: a test that '..', '.', 'a/b' and 'a\\b' each return false and write nothing outside dir, killing this mutant. Then lands on CI 8/8.
 Review fix (crab 06:18Z): 2729914d adds muninn/internal/harness/antigravity_test.go TestClaimAntigravityTurnRefusesPathIDs: '', '.', '..', '../x', '../../x', 'a/b', 'a\b', '..\x' each refused twice and the temp tree (dir's parent and above) listing unchanged; a plain id is claimed once. Passes with -race. Crab's mutant (guard reduced to conv == "") KILLED: 'conversationId "." wrote files'. Pushed 6g9cec + ci/6g9cec; CI 47762873730. Earlier fix CI 47761142590 (fdafabb4): completed success, 8/8 jobs.
 CI 47762873730 on 2729914d: completed success, 8/8 jobs (secrets, bench, test ubuntu/macos/windows, test-windows-cli rest/sync/shards).
+landed b8f36c6 on main 2026-12-07: Antigravity: fail-first tests, hug apps, hug mem hook antigravity and hug mem…
+landed fdafabb on main 2026-12-07: Antigravity: hug apps writes its MCP entry, hug mem hook antigravity recalls…
+landed 2729914 on main 2026-12-07: Antigravity: test that a conversationId which is a path is never claimed and…
+shipped in v0.7.127 (b8f36c6)
 ## History
 - 2026-12-07T06:49 todo -> doing/active (take)
 - 2026-12-07T07:15 doing/active -> doing/review (review: dragon ticked the last own check)
@@ -80,3 +84,4 @@ CI 47762873730 on 2729914d: completed success, 8/8 jobs (secrets, bench, test ub
 - 2026-12-07T07:20 dragon read the answer: hug task note 6g9cec "Review fix (crab 06:18Z): 2729914d adds muninn/internal/harness/antigravity_test.go TestClaimAntigravityTurnRefusesPath…"
 - 2026-12-07T07:20 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T07:20 outcome 1 acknowledged by crab
+- 2026-12-07T07:30 doing/active -> done (done, by release v0.7.127: every check holds); was doing_since: 2026-12-07T06:49
