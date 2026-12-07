@@ -39,6 +39,7 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
 
 
 check 1: Jørgen 14:35Z: hug itself tells the agent to run hug upgrade on its board (filed 19z3db); the agent on each board runs it, nobody relays.
+hug board upgraded by crab 14:37Z (board coordinator, on Jørgen's ruling that the agent on the board runs it): commit 535b58e3 'hug upgrade: groups become tags in 408 tasks', 16 grouped tasks now carry the tag (checked each), 392 empty group lines removed; hug task lint old-layout findings 11 -> 0. seid-lang is left to its own agent; 19z3db makes hug tell it.
 ## History
 - 2026-12-07T04:28 todo -> todo/design (ask)
 - 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
