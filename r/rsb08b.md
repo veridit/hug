@@ -1,7 +1,7 @@
 ---
 id: rsb08b
 title: "CI timing tests fail on slow runners: two flakes on 2026-12-06"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["vole"]
@@ -10,13 +10,10 @@ group: ""
 rank: "zzzzzzzzzzzt"
 created: 2026-12-06
 updated: 2026-12-06
-doing_since: "2026-12-07T04:28"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_since: "2026-12-07T06:39"
-review_by: "crab"
+done_at: "2026-12-07T06:39"
 ---
 
 ## Goal
@@ -60,8 +57,10 @@ vole 05:40Z GREEN on 6ea48b9e (rsb08b = ci/rsb08b, rebased on origin/main 7ba06a
 check 1: Cause from per-child stacks (HUG_TEST_STACKS, stress 47748425569, Windows): (a) WAL auto-checkpoint's FlushFileBuffers inside the index step's COMMIT while the write turn is held, 2-8.5 s; (b) CloseHandle in store.Open waiting on the other process's flush, 8.5 s (filed j10578); (c) remember 0 ran the whole pass itself. Fix 28d380fa: wal_autocheckpoint off the turn, PASSIVE checkpoint after the turn drops, TestCheckpointRunsAfterTheTurnNotUnderIt catches 2 mutants. Test change 9e05d709 (crab ruling 04:38Z): gate on .index.lock, judge by turn events (<=3 pass drops, <=1 slow embed begun while waiting), wall time logged; the hold-turn-across-embed mutant fails it (62 embed calls). 6ea48b9e: 64 MiB autocheckpoint backstop, checkpoint after migrate, scopetest TRUNCATE.
 check 2: Cause (macOS 47691099517 attempt 1): the single flock.TryAcquire probe at 1.5 s landed inside a legitimate per-try hold of the init lock in store.migrate, not a queued opener. Test change 4b2d0f33: the probe blocks on flock.Acquire twice (1.5 s and 100 ms later) and must get the lock before either opener returns; mutation-checked. (Also TestIdleReloadWaitsForStillFile, release.yml 47740769085: 10 ms writer loop paused across a 50 ms tick; cmd/hug/reload.go look hook, test counts looks, 4b2d0f33.)
 check 3: Measured as 20 rounds per OS inside one stress run, not 20 separate workflow runs: stress 47756335719 on 6ea48b9e (ci/rsb08b-stress dee61f85), 3 OS x 5 shards x 4 rounds, each round runs the three tests (-count=1) beside the whole suite as load: 60/60 ok, 0 FAIL. Earlier 47752579797 on c07581ef: 60/60. Full CI 47756332624: all 8 jobs success.
+Reflection (unanswered, 2026-12-07, vole)
 ## History
 - 2026-12-07T04:28 todo -> doing/active (take)
 - 2026-12-07T06:39 doing/active -> doing/review (review: vole ticked the last own check)
 - 2026-12-07T06:39 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T06:39 review 1 acknowledged by crab
+- 2026-12-07T06:39 doing/review -> done (done); was doing_since: 2026-12-07T04:28; review_by: crab; review_since: 2026-12-07T06:39
