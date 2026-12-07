@@ -50,3 +50,4 @@ check 1: Jørgen 2026-12-06 18:32Z: build even with some load. Ruling: workers s
 - 2026-12-07T16:00 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
   > No worker has run for 24 h: the gate is load <= 10, and load sits at 30-50 while the CPU is 70% idle (top, 12:00: load 45.29, 70.10% idle, 10 cores). Change the gate to CPU idle >= 50% over 2 minutes, raise the load limit to 30, or keep load <= 10?
   Raise it to 30, agreed
+- 2026-12-07T16:00 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
