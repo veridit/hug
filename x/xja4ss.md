@@ -65,3 +65,4 @@ The report (Seid agent, 2026-11-27): its todos had become a second activity log;
   > Recall: when a newer memory replaces an older one, should hug retire the older one at once, and label each recalled row as a standing rule or a note from one run, with its source? It would be measured on replayed messages before shipping. Yes or no?
   Please, some more context and clarity in this ticket.
 - 2026-12-07T16:02 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T16:02 answer 2 acknowledged by crab
