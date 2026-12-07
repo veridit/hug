@@ -9,7 +9,6 @@ labels: []
 created: 2026-11-12
 updated: 2026-11-12
 parent: "d634kr"
-group: ""
 rank: "zzzx"
 model: "claude-opus-5-5"
 branch: "main"

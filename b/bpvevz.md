@@ -6,7 +6,6 @@ type: chore
 priority: "medium"
 assignee: []
 labels: []
-group: ""
 rank: "000a"
 created: 2026-11-20
 updated: 2026-11-20

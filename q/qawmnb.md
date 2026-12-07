@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["guppy"]
 labels: []
-group: ""
 rank: "zzzzzz"
 created: 2026-11-16
 updated: 2026-11-16

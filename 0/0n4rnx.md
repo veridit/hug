@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["duckling"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzqa"
 created: 2026-11-18
 updated: 2026-11-18

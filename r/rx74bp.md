@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["Jørgen H. Fjeld"]
 labels: []
-group: ""
 rank: "zzzzzzzv"
 created: 2026-11-16
 updated: 2026-11-16

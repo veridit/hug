@@ -6,7 +6,6 @@ type: bug
 priority: "medium"
 assignee: ["tigress"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzt4"
 created: 2026-11-19
 updated: 2026-11-19

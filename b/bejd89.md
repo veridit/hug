@@ -6,7 +6,6 @@ type: feature
 priority: "medium"
 assignee: ["nautilus"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz48"
 created: 2026-11-17
 updated: 2026-11-17

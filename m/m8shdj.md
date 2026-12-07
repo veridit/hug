@@ -6,7 +6,6 @@ type: bug
 priority: "medium"
 assignee: ["dragon"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz0i"
 created: 2026-11-16
 updated: 2026-11-16

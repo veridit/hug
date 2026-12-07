@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["Jørgen H. Fjeld"]
 labels: []
-group: ""
 rank: "zzzzzzy"
 created: 2026-11-16
 updated: 2026-11-16

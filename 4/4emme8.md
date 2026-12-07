@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["vole"]
 labels: []
-group: ""
 rank: "l"
 created: 2026-11-16
 updated: 2026-11-16

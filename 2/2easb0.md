@@ -5,8 +5,7 @@ state: "done"
 type: feature
 priority: "low"
 assignee: []
-labels: ["cli"]
-group: "design"
+labels: ["cli","design"]
 rank: "zzh"
 created: 2026-11-10
 updated: 2026-11-10

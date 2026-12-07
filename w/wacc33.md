@@ -6,7 +6,6 @@ type: bug
 priority: ""
 assignee: ["bat"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzun"
 created: 2026-11-19
 updated: 2026-11-19

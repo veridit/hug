@@ -9,7 +9,6 @@ labels: ["recall"]
 created: 2026-11-15
 updated: 2026-11-15
 parent: "d634kr"
-group: ""
 rank: "zzzzh"
 aliases: ["recall-learned-not-when-triggers-and"]
 stage: "ready"

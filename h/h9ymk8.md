@@ -6,7 +6,6 @@ type: docs
 priority: ""
 assignee: ["crab"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzu1"
 created: 2026-11-19
 updated: 2026-11-19

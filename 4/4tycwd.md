@@ -6,7 +6,6 @@ type: spike
 priority: ""
 assignee: ["kikazaru"]
 labels: ["needs-discussion"]
-group: ""
 rank: "zzzzzzv"
 created: 2026-11-16
 updated: 2026-11-16

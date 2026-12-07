@@ -6,7 +6,6 @@ type: bug
 priority: "medium"
 assignee: ["Jørgen H. Fjeld"]
 labels: ["tui"]
-group: "tui"
 rank: "zh"
 created: 2026-11-10
 updated: 2026-11-10

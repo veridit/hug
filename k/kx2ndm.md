@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["nautilus"]
 labels: ["needs-discussion"]
-group: ""
 rank: "o"
 created: 2026-11-16
 updated: 2026-11-16

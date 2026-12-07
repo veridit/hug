@@ -6,7 +6,6 @@ type: feature
 priority: "medium"
 assignee: ["dt02yw-engineer"]
 labels: []
-group: ""
 rank: "003"
 created: 2026-11-25
 updated: 2026-11-25

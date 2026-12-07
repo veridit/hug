@@ -6,7 +6,6 @@ type: chore
 priority: "medium"
 assignee: []
 labels: ["process"]
-group: "process"
 rank: "zq"
 created: 2026-11-10
 updated: 2026-11-10

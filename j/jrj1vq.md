@@ -9,7 +9,6 @@ labels: ["recall", "memory-format"]
 created: 2026-11-15
 updated: 2026-11-15
 parent: "d634kr"
-group: ""
 rank: "zzzzq"
 aliases: ["when-then-memories-triggers-stated-at"]
 doing_since: "2026-11-18T17:35"

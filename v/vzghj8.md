@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["wyvern"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz7"
 created: 2026-11-17
 updated: 2026-11-17

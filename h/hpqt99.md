@@ -6,7 +6,6 @@ type: spike
 priority: "low"
 assignee: ["crab"]
 labels: ["design"]
-group: "design"
 rank: "zz"
 created: 2026-11-10
 updated: 2026-11-10

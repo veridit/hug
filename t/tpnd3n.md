@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["hatchling"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz1h"
 created: 2026-11-17
 updated: 2026-11-17

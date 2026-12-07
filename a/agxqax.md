@@ -6,7 +6,6 @@ type: bug
 priority: ""
 assignee: ["bonehound"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzpc"
 created: 2026-11-18
 updated: 2026-11-18

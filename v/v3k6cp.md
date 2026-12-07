@@ -6,7 +6,6 @@ type: bug
 priority: ""
 assignee: ["hatchling"]
 labels: []
-group: ""
 rank: "01"
 created: 2026-11-17
 updated: 2026-11-17

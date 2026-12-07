@@ -6,7 +6,6 @@ type: feature
 priority: "medium"
 assignee: ["crab"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzwa"
 created: 2026-11-20
 updated: 2026-11-20

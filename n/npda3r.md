@@ -6,7 +6,6 @@ type: spike
 priority: ""
 assignee: []
 labels: ["tasks", "vocabulary"]
-group: ""
 rank: "zzzzy"
 created: 2026-11-16
 updated: 2026-11-16

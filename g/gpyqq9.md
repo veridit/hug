@@ -6,7 +6,6 @@ type: bug
 priority: ""
 assignee: ["piglet"]
 labels: []
-group: ""
 rank: "zzzzzzzzzznl"
 created: 2026-11-18
 updated: 2026-11-18

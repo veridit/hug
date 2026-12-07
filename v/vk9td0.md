@@ -6,7 +6,6 @@ type: spike
 priority: "high"
 assignee: ["sabertooth"]
 labels: ["dream"]
-group: "dream"
 rank: "zz8"
 created: 2026-11-10
 updated: 2026-11-10

@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["kestrel"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz8h"
 created: 2026-11-17
 updated: 2026-11-17

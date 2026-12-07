@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["poodle"]
 labels: []
-group: ""
 rank: "zzzzzzzzzq"
 created: 2026-11-16
 updated: 2026-11-16

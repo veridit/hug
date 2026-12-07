@@ -6,7 +6,6 @@ type: spike
 priority: ""
 assignee: ["Jørgen H. Fjeld"]
 labels: ["recall"]
-group: ""
 rank: "zzzzz"
 created: 2026-11-16
 updated: 2026-11-16

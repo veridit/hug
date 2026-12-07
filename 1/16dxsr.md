@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["kestrel"]
 labels: []
-group: ""
 rank: "p"
 created: 2026-11-16
 updated: 2026-11-16

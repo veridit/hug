@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["boar"]
 labels: []
-group: ""
 rank: "0000008"
 created: 2026-11-25
 updated: 2026-11-25

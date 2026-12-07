@@ -6,7 +6,6 @@ type: docs
 priority: ""
 assignee: []
 labels: []
-group: ""
 rank: "zzzzzy"
 created: 2026-11-16
 updated: 2026-11-16

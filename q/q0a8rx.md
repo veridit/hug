@@ -6,7 +6,6 @@ type: chore
 priority: ""
 assignee: ["mizaru"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzr3"
 created: 2026-11-18
 updated: 2026-11-18

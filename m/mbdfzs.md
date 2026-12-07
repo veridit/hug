@@ -6,7 +6,6 @@ type: bug
 priority: "urgent"
 assignee: ["crab"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzll"
 created: 2026-11-18
 updated: 2026-11-18

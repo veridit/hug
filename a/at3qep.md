@@ -9,7 +9,6 @@ labels: []
 created: 2026-11-17
 updated: 2026-11-17
 parent: "47sxn2"
-group: ""
 rank: "zzzzzzzzzz5h"
 model: "claude-opus-5-5"
 branch: "main"

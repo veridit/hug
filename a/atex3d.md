@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["elephant"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzli"
 created: 2026-11-24
 updated: 2026-11-24

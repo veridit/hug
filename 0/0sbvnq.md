@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["wyvern"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz3h"
 created: 2026-11-17
 updated: 2026-11-17

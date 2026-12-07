@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["giraffe"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzxd"
 created: 2026-11-21
 updated: 2026-11-21

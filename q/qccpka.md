@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["piglet"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzth"
 created: 2026-11-19
 updated: 2026-11-19

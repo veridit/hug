@@ -6,7 +6,6 @@ type: chore
 priority: ""
 assignee: ["crab"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzy1"
 created: 2026-11-24
 updated: 2026-11-24

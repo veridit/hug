@@ -6,7 +6,6 @@ type: chore
 priority: "high"
 assignee: []
 labels: ["placement"]
-group: "placement"
 rank: "v"
 created: 2026-11-10
 updated: 2026-11-10

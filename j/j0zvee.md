@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["iwazaru"]
 labels: []
-group: ""
 rank: "zzzzzzzzzztc"
 created: 2026-11-19
 updated: 2026-11-19

@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["tigress"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzqv"
 created: 2026-11-18
 updated: 2026-11-18

@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["poodle"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz"
 created: 2026-11-16
 updated: 2026-11-16

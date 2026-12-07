@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["nautilus"]
 labels: []
-group: ""
 rank: "1"
 created: 2026-11-16
 updated: 2026-11-16

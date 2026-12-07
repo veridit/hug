@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: []
 labels: []
-group: ""
 rank: "zzy"
 created: 2026-11-11
 updated: 2026-11-11

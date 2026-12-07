@@ -9,7 +9,6 @@ labels: ["recall"]
 created: 2026-11-15
 updated: 2026-11-15
 parent: "d634kr"
-group: ""
 rank: "zzzzzs"
 doing_since: "2026-11-18T05:32"
 stage: "active"

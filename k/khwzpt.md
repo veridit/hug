@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["dove"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzx6"
 created: 2026-11-20
 updated: 2026-11-20

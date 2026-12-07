@@ -6,7 +6,6 @@ type: spike
 priority: ""
 assignee: []
 labels: []
-group: ""
 rank: "zzzzzzzzzztb"
 created: 2026-11-19
 updated: 2026-11-19

@@ -9,7 +9,6 @@ labels: ["recall"]
 created: 2026-11-13
 updated: 2026-11-13
 parent: "d634kr"
-group: ""
 rank: "zzzz"
 aliases: ["recall-user-weighted-bm25f-and-best"]
 doing_since: "2026-11-18T17:19"

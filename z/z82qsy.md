@@ -6,7 +6,6 @@ type: bug
 priority: ""
 assignee: ["macaque"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzna"
 created: 2026-11-18
 updated: 2026-11-18

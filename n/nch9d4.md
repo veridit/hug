@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["macaque"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzn1"
 created: 2026-11-18
 updated: 2026-11-18

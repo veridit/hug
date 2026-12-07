@@ -6,7 +6,6 @@ type: feature
 priority: "medium"
 assignee: ["vole"]
 labels: []
-group: ""
 rank: "zzzzzzzzzz03"
 created: 2026-11-16
 updated: 2026-11-16

@@ -6,7 +6,6 @@ type: bug
 priority: "medium"
 assignee: ["poodle"]
 labels: []
-group: ""
 rank: "zzzzzx3"
 created: 2026-11-16
 updated: 2026-11-16

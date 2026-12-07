@@ -6,7 +6,6 @@ type: bug
 priority: ""
 assignee: ["mizaru"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzpa"
 created: 2026-11-18
 updated: 2026-11-18

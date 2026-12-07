@@ -6,7 +6,6 @@ type: spike
 priority: ""
 assignee: ["crab"]
 labels: []
-group: ""
 rank: "zzzzzzzzzztv"
 created: 2026-11-19
 updated: 2026-11-19

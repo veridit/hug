@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["vrx1ja-engineer"]
 labels: []
-group: ""
 rank: "000000i"
 created: 2026-11-24
 updated: 2026-11-24

@@ -9,7 +9,6 @@ labels: ["design"]
 created: 2026-11-10
 updated: 2026-11-10
 parent: "9taa9d"
-group: "design"
 rank: "zy"
 aliases: ["design-personal-vs-shared-memories"]
 model: "claude-opus-5-5"

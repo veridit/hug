@@ -6,7 +6,6 @@ type: feature
 priority: ""
 assignee: ["camel"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzxg"
 created: 2026-11-21
 updated: 2026-11-21

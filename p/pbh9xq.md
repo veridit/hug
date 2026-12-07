@@ -6,7 +6,6 @@ type: feature
 priority: "medium"
 assignee: ["wyvern"]
 labels: ["needs-discussion"]
-group: ""
 rank: "yx"
 created: 2026-11-16
 updated: 2026-11-16

@@ -6,7 +6,6 @@ type: bug
 priority: "high"
 assignee: ["dove"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzx3"
 created: 2026-11-20
 updated: 2026-11-20

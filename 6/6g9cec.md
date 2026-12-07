@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["dragon"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzzj"
 created: 2026-12-06
 updated: 2026-12-06

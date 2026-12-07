@@ -6,7 +6,6 @@ type: feature
 priority: "high"
 assignee: ["hog"]
 labels: []
-group: ""
 rank: "zzzzzzzzzzz5"
 created: 2026-12-02
 updated: 2026-12-02
