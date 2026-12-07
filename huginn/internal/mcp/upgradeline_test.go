@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -91,5 +92,15 @@ func TestMCPReplySaysPendingUpgradeOnce(t *testing.T) {
 	cs = connect()
 	if text, m := call(cs, "show", map[string]any{"id": id}); m["upgrade"] != nil || strings.Contains(text, "hug upgrade") {
 		t.Fatalf("said after hug upgrade had nothing to do (mutant c):\n%s", text)
+	}
+	// The board falls behind while this server runs (an older hug's line
+	// comes in): the next reply names it, once.
+	raw, _ = os.ReadFile(p)
+	os.WriteFile(p, []byte(strings.Replace(string(raw), "\nstate: ", "\nstatus: ", 1)), 0o644)
+	if out, e := exec.Command("git", "-C", board, "commit", "-qam", "older hug again").CombinedOutput(); e != nil {
+		t.Fatalf("%s %v", out, e)
+	}
+	if _, m := call(cs, "list", nil); !strings.Contains(fmt.Sprint(m["upgrade"]), want) {
+		t.Fatalf("the board fell behind and this server does not say it: %v", m["upgrade"])
 	}
 }
