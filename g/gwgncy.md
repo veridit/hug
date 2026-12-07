@@ -1,14 +1,19 @@
 ---
 id: gwgncy
 title: "Index package tests near go test's 10 min limit under -race"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["gwgncy-engineer"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-07T12:18"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +35,7 @@ CI ubuntu -race 442.258s on d176ab05, then the 600 s timeout on 238b0750; crab c
 - [ ] the list of test names and their checks is the same before and after (diff noted)
 
 ## Notes
+
+
+## History
+- 2026-12-07T12:18 todo -> doing/active (take)
