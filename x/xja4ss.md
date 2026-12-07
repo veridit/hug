@@ -62,3 +62,4 @@ The report (Seid agent, 2026-11-27): its todos had become a second activity log;
 - 2026-12-07T16:02 answered design (question 3, check 3), by jhf, for crab (todo/design -> todo/design):
   > Should giving a task back be one command, hug task give ID "where it stands", instead of set --state todo plus a note? Yes or no?
   Maybe I don't understand what giving a task back means. I need more concept here.
+- 2026-12-07T16:02 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
