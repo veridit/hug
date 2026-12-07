@@ -4,7 +4,7 @@ title: "CI timing tests fail on slow runners: two flakes on 2026-12-06"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["rsb08b-engineer"]
+assignee: ["vole"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzv"
