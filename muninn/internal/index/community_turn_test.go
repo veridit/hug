@@ -206,7 +206,7 @@ func TestCommunitySaveHoldsTheTurnOneStepAtATime(t *testing.T) {
 		for j, w := range h.writes[:len(h.writes)-1] {
 			if d := w.end.Sub(first); d > budget {
 				t.Errorf("communities turn hold %d of %d went on after its write %d of %d ended %s after the first began, past stepBudget %s: the step does not stop at its budget",
-					i+1, len(comm), j+1, len(h.writes), d.Round(time.Microsecond), budget)
+					i+1, len(comm), j+1, len(h.writes), d, budget)
 				break
 			}
 		}
