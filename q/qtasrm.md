@@ -1,7 +1,7 @@
 ---
 id: qtasrm
 title: "Worker gate: start a worker on CPU idle, not the load figure"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,10 @@ labels: []
 rank: "zzzzzzzzzzza"
 created: 2026-12-03
 updated: 2026-12-03
-doing_with: "rvb3j5"
-doing_since: "2026-12-03T12:00"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T16:00"
 ---
 
 ## Goal
@@ -45,6 +43,7 @@ Proposal: start when CPU idle averages >= 50% over 2 minutes (top -l samples), a
 
 check 1: Jørgen 2026-12-06 18:32Z: build even with some load. Ruling: workers start without the load gate; builds and tests stay niced and bounded (nice -n 19, GOMAXPROCS=2, -p=2); still one worker at a time.
 Jørgen 2026-12-07 15:00Z: raise the load limit to 30. Gate from now: crab starts a worker only when the 1-minute load is <= 30 (sysctl vm.loadavg); builds stay niced and bounded, one worker at a time. Replaces the 2026-12-06 no-gate ruling.
+Reflection (open, 2026-12-07, crab): nothing: offering three concrete gates with the measured numbers got a pick.
 ## History
 - 2026-12-03T12:00 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T12:00 doing/active -> doing/asked (ask)
@@ -54,3 +53,4 @@ Jørgen 2026-12-07 15:00Z: raise the load limit to 30. Gate from now: crab start
 - 2026-12-07T16:00 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T16:00 answer 1 acknowledged by crab
 - 2026-12-07T16:00 crab read the answer: hug task note qtasrm "Jørgen 2026-12-07 15:00Z: raise the load limit to 30. Gate from now: crab starts a worker only when the 1-minute load i…"
+- 2026-12-07T16:00 doing/active -> done (done); was doing_since: 2026-12-03T12:00; doing_with: rvb3j5
