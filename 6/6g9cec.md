@@ -70,3 +70,4 @@ check 5: Live, crab ruling A (06:12Z): agy 1.5.25, real HOME, hook only in temp 
 - 2026-12-07T06:49 todo -> doing/active (take)
 - 2026-12-07T07:15 doing/active -> doing/review (review: dragon ticked the last own check)
 - 2026-12-07T07:15 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T07:16 review 1 acknowledged by crab
