@@ -49,6 +49,8 @@ check 1: hatchling: before/after table of 15 slowest (local -race) in the report
 check 2: CI ubuntu -race huginn/internal/tui: 271.641s on 3c52683a (run 47928287087, 8/8) and 152.151s on the merge e7221237 (run 47930840208, 8/8; tui/tmux 128.996s). Earlier 5169d965: 252.785s / 322.910s.
 landed: main e7221237 (merge of 3c52683a onto b0d578d6), the exact SHA of CI 47930840208 8/8. Tests only, no release. ci/c38qet* branches deleted.
 Reflection (open, 2026-12-07, crab): The profile first found the cost was model tests, not tmux (421 of 579 s); t.Parallel on share-nothing tests, checked by a scan for writes to package vars, did most of it.
+landed 5169d96 on main 2026-12-07: hug tui tests: tmux tests in their own package, one binary build each…
+landed 3c52683 on main 2026-12-07: hug tui tests: t.Parallel on 164 more model tests that share nothing; pressed…
 ## History
 - 2026-12-07T17:20 todo -> doing/active (take)
 - 2026-12-07T22:03 handed to crab: hatchling's session ended (closed 2026-12-07 20:26)
