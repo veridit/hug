@@ -468,35 +468,19 @@ func TestOldHugJustBeforeTheSwapDropsTheStage(t *testing.T) {
 
 func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 	ctx := context.Background()
-	// at is the staging gap (1-based) where the old hug writes first; with
-	// last, the gap right before the swap, counted on an identical store.
-	// At the 1 ns budget every staging write is a step of its own, so any
-	// store has a gap for each of the 3 writes and one before the swap; 40
-	// memories stage in over 300 steps. It was 120 for the 1 and 3 write
-	// cases, with 988 steps restaged after one write (gwgncy).
-	at := 1
+	// Without last the old hug writes first in the first staging gap. With
+	// last it writes in the gap right before the swap: the staging ops end
+	// by listing the save's units in graph_save_units, 256 a write, so the
+	// first gap with units listed is the last one when they fit one write
+	// (checked below). It was found by counting gaps on an identical store,
+	// which failed on windows (main b1c447eb, run 47806952474: 'the old hug
+	// wrote 0 times'): a coarse clock lets a 1 ns step run several ops, so
+	// the two stores' gap counts differ (gwgncy, crab ruling 13:08Z).
+	// At the 1 ns budget a store of 40 memories stages in over 300 steps
+	// where the clock is fine. It was 120 for the 1 and 3 write cases, with
+	// 988 steps restaged after one write (gwgncy).
 	budget := time.Nanosecond
 	size := 40
-	if last {
-		n := 0
-		cnative, cdb := oldHugStore(t, size)
-		cix := &index.Indexer{DB: cdb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
-		index.ControlledGraphOrder(cix)
-		restore := index.SetStepBudget(budget)
-		index.SaveStepDone(func(kind string) error {
-			if kind == "stage" {
-				n++
-			}
-			return nil
-		})
-		_, err := cix.Run(ctx, index.Options{NativePath: cnative})
-		index.SaveStepDone(nil)
-		restore()
-		if err != nil || n < 2 {
-			t.Fatalf("counting staging gaps: %d, %v; want 2 or more", n, err)
-		}
-		at = n
-	}
 	native, db := oldHugStore(t, size)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
@@ -520,8 +504,18 @@ func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 			stagesAfter++
 			return nil
 		}
-		if gaps < at {
-			return nil
+		if last {
+			var listed int
+			if err := db.QueryRow(`SELECT count(*) FROM graph_save_units`).Scan(&listed); err != nil {
+				return err
+			}
+			if listed == 0 {
+				return nil
+			}
+			if listed >= 256 {
+				return fmt.Errorf("%d units listed: one write lists 256, so this gap may not be the last before the swap", listed)
+			}
+			t.Logf("BZFX0P the old hug writes in staging gap %d, after all %d units are listed: the gap before the swap", gaps, listed)
 		}
 		// The old hug forgets one memory its way (one transaction: units,
 		// graph save, neighbour lists) between two staging steps.
