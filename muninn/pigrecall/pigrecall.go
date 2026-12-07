@@ -11,7 +11,11 @@
 package pigrecall
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"os/exec"
+	"strings"
 	"time"
 )
 
@@ -36,10 +40,38 @@ type Recaller func(ctx context.Context, in Input) (string, error)
 // recall block, or nil when the run is not a user's message, nothing
 // matched, or recall failed.
 func BeforeAgentStart(ctx context.Context, data map[string]any, session, cwd string, recall Recaller) map[string]any {
-	return nil
+	// A run an extension's custom message starts is no user speaking.
+	if t, _ := data["messageType"].(string); t != "user" {
+		return nil
+	}
+	prompt, _ := data["prompt"].(string)
+	if strings.TrimSpace(prompt) == "" {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, Timeout)
+	defer cancel()
+	block, err := recall(ctx, Input{SessionID: session, Prompt: prompt, Cwd: cwd})
+	if err != nil || block == "" {
+		return nil
+	}
+	return map[string]any{"message": map[string]any{"customType": CustomType, "content": block, "display": false}}
 }
 
-// Hug recalls by running bin (the hug binary) as `hug mem hook pig`.
+// Hug recalls by running bin (the hug binary) as `hug mem hook pig`, in
+// the run's folder, with the Input as JSON on stdin.
 func Hug(bin string) Recaller {
-	return func(ctx context.Context, in Input) (string, error) { return "", nil }
+	return func(ctx context.Context, in Input) (string, error) {
+		payload, err := json.Marshal(in)
+		if err != nil {
+			return "", err
+		}
+		cmd := exec.CommandContext(ctx, bin, "mem", "hook", "pig")
+		cmd.Dir = in.Cwd
+		cmd.Stdin = bytes.NewReader(payload)
+		out, err := cmd.Output()
+		if err != nil {
+			return "", err
+		}
+		return strings.TrimSpace(string(out)), nil
+	}
 }

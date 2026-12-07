@@ -746,7 +746,7 @@ func gcCmd() *cobra.Command {
 // hookCmd is the harness entry point: `muninn hook claude|codex|jcode`.
 func hookCmd() *cobra.Command {
 	var budget time.Duration
-	c := &cobra.Command{Use: "hook <claude|codex|jcode>", Short: "Run as a harness hook (reads the harness payload)", Args: cobra.ExactArgs(1),
+	c := &cobra.Command{Use: "hook <claude|codex|jcode|pig>", Short: "Run as a harness hook (reads the harness payload)", Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			// A hook must never break the harness: errors are logged, exit 0.
 			// A jcode line names the session and event, so a timeout can be
@@ -784,6 +784,23 @@ func runHook(name string, budget time.Duration) error {
 			resp.Block = withStaleMCP(staleMCPOnce(ctx, name+"-"+in.SessionID, ""), resp.Block)
 		}
 		os.Stdout.Write(harness.PromptHookOutput(resp.Block))
+		return nil
+	case "pig":
+		// hug's PiG extension (pig/hug, muninn/pigrecall) runs this at
+		// before_agent_start, once per user message, and hands the bare
+		// block to the run (ajfy9q).
+		in, err := harness.ReadPromptHook(os.Stdin)
+		if err != nil {
+			return err
+		}
+		resp, err := hookRecallBoard(ctx, name, in)
+		logHook("pig %s: msg=%q hits=%d skipped=%q elapsed=%s err=%v", short(in.SessionID), recall.Truncate(in.Prompt, 60), len(resp.Hits), resp.Skipped, resp.Elapsed, err)
+		if err != nil {
+			return err
+		}
+		if resp.Block != "" {
+			fmt.Fprintln(os.Stdout, resp.Block)
+		}
 		return nil
 	case "jcode":
 		sid := os.Getenv("JCODE_HOOK_SESSION_ID")
@@ -872,7 +889,7 @@ func runHook(name string, budget time.Duration) error {
 			len(resp.Hits), resp.Elapsed, turn.ID, err)
 		return err
 	default:
-		return fmt.Errorf("unknown harness %q (claude, codex, jcode)", name)
+		return fmt.Errorf("unknown harness %q (claude, codex, jcode, pig)", name)
 	}
 }
 
