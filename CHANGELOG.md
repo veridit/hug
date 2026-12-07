@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- An index pass no longer holds the memory write turn while it saves the concept graph (bzfx0p). The topic groups were written in one step of any length; a stress run held the turn 2.8 s there while a remember waited 4.4 s. A small save (a remember, a forget) is still one short step. A larger one fills shadow copies of the graph tables in steps of about 250 ms, swaps them in with one short step, then refreshes per-memory topic counts in short steps. Readers see the old graph until the swap. If an older hug writes the graph meanwhile, the copies are dropped and the save computed again; after 3 such tries it saves in one step, as before, and says so in `hook.log`. The saved topic groups are the same as before.
+
 ## v0.7.127 - 2026-12-07
 
 - hug in Antigravity (6g9cec). `hug apps` lists Antigravity and `hug apps install` writes the `hug` MCP server into `~/.gemini/config/mcp_config.json` (one file for the agy CLI, the IDE and the app), keeping every other server, with a timestamped backup; an entry that is there and switched on is left as it is, one with `"disabled": true` is stale and gets switched back on. `hug mem install antigravity` adds a hook named `hug` to `~/.gemini/config/hooks.json` that runs `hug mem hook antigravity` at `PreInvocation`, keeping every other hook; `hug mem uninstall antigravity` takes off only that. The hook reads agy's payload and injects the recall block as a system message (`{"injectSteps":[{"systemMessage":{"systemMessage":...}}]}`), or prints `{}` when nothing is recalled or anything fails. agy runs `PreInvocation` before every model call, so recall runs once per user message in a conversation; the turn's later calls get `{}` after one file read. `hug mem install all` stays Claude, Codex and jcode.
