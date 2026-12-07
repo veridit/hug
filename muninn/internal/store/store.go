@@ -261,6 +261,11 @@ CREATE INDEX IF NOT EXISTS unit_communities_u ON unit_communities(unit_id);
 -- empty view in its place.
 CREATE TABLE IF NOT EXISTS graph_vertex (concept_id INTEGER PRIMARY KEY, k REAL NOT NULL, adj BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS graph_community (community_id INTEGER PRIMARY KEY, sum_tot REAL NOT NULL);
+-- Units whose unit_communities rows a staged concept graph save (bzfx0p,
+-- index/graphsave.go) refreshes after its swap, in short steps. The save's
+-- shadow tables (graph_save_vertex, graph_save_community,
+-- graph_save_communities) exist only while it stages.
+CREATE TABLE IF NOT EXISTS graph_save_units (unit_id INTEGER PRIMARY KEY);
 -- The concept graph's write generation (index_gen 'graph'), as for the
 -- neighbour lists above: graph_vertex, graph_community and communities.
 CREATE TRIGGER IF NOT EXISTS graph_vertex_gen_i AFTER INSERT ON graph_vertex BEGIN

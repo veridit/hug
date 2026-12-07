@@ -228,6 +228,11 @@ func (ix *Indexer) indexGen(name string) int64 {
 // saves: another writer's moment.
 var afterCompute func(stage string)
 
+// stageBegins, when set (tests), runs when a derived-index stage
+// ("communities") begins, before it reads anything: the write-turn holds
+// after it are that stage's.
+var stageBegins func(stage string)
+
 // genTries is how often a stage computes again when another writer
 // changed what it read; after that it leaves its work queued for the next
 // round or pass.
@@ -235,8 +240,9 @@ const genTries = 3
 
 // communityStep applies the queued concept deltas to the concept graph as
 // one DF-Louvain update, the update a one-transaction pass made: read and
-// computed with no lock, then saved in one short step that also clears the
-// deltas it applied. It reports whether there were any.
+// computed with no lock, then saved in steps of at most about stepBudget
+// (saveSteps, bzfx0p), the last of which clears the deltas it applied. It
+// reports whether there were any.
 //
 // Only this step writes the graph among current hugs (it runs under the
 // pass lock). A hug from before t0qap9 still writes it in its own pass:
@@ -244,8 +250,16 @@ const genTries = 3
 // one it read before loading the graph, and otherwise computes again from
 // the graph as stored now, with no lock (crab ruling 1). Edge weights are
 // sums of unit deltas, so applying ours after the other's leaves them
-// right.
+// right. After genTries such redos the save is computed and written in
+// one step (saveInOneStep), so a steady old writer cannot keep the deltas
+// queued for ever.
 func (ix *Indexer) communityStep(ctx context.Context) (bool, error) {
+	if stageBegins != nil {
+		stageBegins("communities")
+	}
+	if err := ix.settleStage(ctx); err != nil {
+		return false, err
+	}
 	rows, err := ix.DB.Query(`SELECT seq, unit_id, old, new FROM index_deltas ORDER BY seq`)
 	if err != nil {
 		return false, err
@@ -286,21 +300,14 @@ func (ix *Indexer) communityStep(ctx context.Context) (bool, error) {
 		if g.err != nil {
 			return true, g.err
 		}
+		s, err := ix.planSave(g, units)
+		if err != nil {
+			return true, err
+		}
 		if afterCompute != nil {
 			afterCompute("communities")
 		}
-		moved := false
-		err = ix.step(ctx, func() error {
-			if ix.indexGen("graph") != gen {
-				moved = true
-				return nil
-			}
-			if err := ix.saveGraph(g, units); err != nil {
-				return err
-			}
-			_, err := ix.DB.Exec(`DELETE FROM index_deltas WHERE seq<=?`, last)
-			return err
-		})
+		moved, err := ix.saveSteps(ctx, s, gen, last)
 		ix.mu.Lock()
 		ix.GraphLoads += g.Loads
 		if moved {
@@ -311,7 +318,7 @@ func (ix *Indexer) communityStep(ctx context.Context) (bool, error) {
 			return true, err
 		}
 	}
-	return true, nil // still moving: the deltas stay queued
+	return true, ix.saveInOneStep(ctx, deltas, units, last)
 }
 
 // neighborStep does the queued neighbour work: the lists are computed with

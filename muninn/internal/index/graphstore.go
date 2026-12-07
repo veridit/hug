@@ -94,60 +94,18 @@ func (g *Graph) loadAll() error {
 	return g.err
 }
 
-// saveGraph writes back what the update changed: vertices whose degree or
-// adjacency changed, communities whose total changed, concepts that moved
-// community (with the per-community counts of their units, and of units).
+// saveGraph writes back what the update changed, inside the caller's
+// transaction, in one go: vertices whose degree or adjacency changed,
+// communities whose total changed, concepts that moved community, and the
+// per-community counts of their units and of units. The index writes it
+// in bounded steps (saveSteps); this is the one-transaction save a hug
+// from before t0qap9 made (tests' OldStyleApply).
 func (ix *Indexer) saveGraph(g *Graph, units map[int64]bool) error {
-	if g.err != nil {
-		return g.err
-	}
-	for _, v := range sortedKeys(g.dirty) {
-		blob, err := packAdj(g.Adj[v])
-		if err != nil {
-			return fmt.Errorf("concept %d: %w", v, err)
-		}
-		if _, err := ix.DB.Exec(`INSERT INTO graph_vertex(concept_id, k, adj) VALUES(?,?,?)
-		  ON CONFLICT(concept_id) DO UPDATE SET k=excluded.k, adj=excluded.adj`, v, g.K[v], blob); err != nil {
-			return err
-		}
-	}
-	for _, c := range sortedKeys(g.SumTot) {
-		if old, ok := g.sumTot0[c]; ok && old == g.SumTot[c] {
-			continue
-		}
-		if _, err := ix.DB.Exec(`INSERT INTO graph_community(community_id, sum_tot) VALUES(?,?)
-		  ON CONFLICT(community_id) DO UPDATE SET sum_tot=excluded.sum_tot`, c, g.SumTot[c]); err != nil {
-			return err
-		}
-	}
-	if err := ix.DB.SetMeta("graph_m", strconv.FormatFloat(g.M, 'g', -1, 64)); err != nil {
+	s, err := ix.planSave(g, units)
+	if err != nil {
 		return err
 	}
-	var moved []string
-	for _, v := range sortedKeys(g.dirty) { // a move or a new vertex marks it dirty
-		if old, ok := g.comm0[v]; ok && old == g.Community[v] {
-			continue
-		}
-		if _, err := ix.DB.Exec(`INSERT INTO communities(concept_id, community_id) VALUES(?,?)
-		  ON CONFLICT(concept_id) DO UPDATE SET community_id=excluded.community_id`, v, g.Community[v]); err != nil {
-			return err
-		}
-		moved = append(moved, strconv.Itoa(v))
-	}
-	for start := 0; start < len(moved); start += 500 {
-		rows, err := ix.DB.Query(`SELECT DISTINCT unit_id FROM unit_concepts WHERE concept_id IN (` +
-			strings.Join(moved[start:min(start+500, len(moved))], ",") + `)`)
-		if err != nil {
-			return err
-		}
-		for rows.Next() {
-			var u int64
-			rows.Scan(&u)
-			units[u] = true
-		}
-		rows.Close()
-	}
-	return ix.refreshUnitCommunities(units)
+	return ix.writeSave(s, time.Time{})
 }
 
 // packAdj encodes an adjacency as uvarint pairs (id gap, weight), ids in
