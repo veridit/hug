@@ -90,6 +90,14 @@ func antigravityTurn(t *testing.T, conv, cwd, msg string) string {
 const upgradeSaid = "has hug upgrade work pending (1 task file on an old layout)"
 const upgradeFix = "fix: hug upgrade, then hug upgrade --apply"
 
+// names reports whether hook output out names the repository at repo: by
+// its folder's name and its parent's, since a JSON hook output escapes a
+// Windows path's backslashes and git may give it in its short 8.3 form
+// (C:\Users\RUNNER~1, CI 47944320484).
+func names(out, repo string) bool {
+	return strings.Contains(out, filepath.Base(filepath.Dir(repo))) && strings.Contains(out, filepath.Base(repo))
+}
+
 // Checks 1 and 2, mutants (a), (b), (c): the first prompt of a session on
 // an old board names the pending upgrade with its fix line, in every
 // harness hug hooks; the session's next prompt does not say it again; a
@@ -103,13 +111,13 @@ func TestHookSaysPendingUpgradeOncePerSessionPerBoard(t *testing.T) {
 	os.MkdirAll(sub, 0o755)
 	for _, h := range []string{"claude", "codex", "pig"} {
 		out := promptHook(t, h, h+"-s1", sub, "carry on with the parser")
-		if !strings.Contains(out, upgradeSaid) || !strings.Contains(out, upgradeFix) || !strings.Contains(out, repo) {
+		if !strings.Contains(out, upgradeSaid) || !strings.Contains(out, upgradeFix) || !names(out, repo) {
 			t.Fatalf("%s: the first prompt on an old board does not name the upgrade (mutant a):\n%s", h, out)
 		}
 		if again := promptHook(t, h, h+"-s1", sub, "and the lexer"); strings.Contains(again, "hug upgrade") {
 			t.Fatalf("%s: said twice in one session on one board (mutant b):\n%s", h, again)
 		}
-		if out := promptHook(t, h, h+"-s1", other, "now the other repo"); !strings.Contains(out, upgradeSaid) || !strings.Contains(out, other) {
+		if out := promptHook(t, h, h+"-s1", other, "now the other repo"); !strings.Contains(out, upgradeSaid) || !names(out, other) {
 			t.Fatalf("%s: a second board in the session is not told:\n%s", h, out)
 		}
 	}

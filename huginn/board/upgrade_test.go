@@ -2,6 +2,7 @@ package board_test
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -9,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/veridit/hug/huginn/board"
+	"github.com/veridit/hug/huginn/internal/cache"
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // 19z3db: the board part of hug upgrade, read cheaply for the recall hook
@@ -150,4 +153,118 @@ func TestUpgradeWorkNoBoard(t *testing.T) {
 	if w := upgradeOf(t, repo); w.Pending() {
 		t.Fatalf("no board: %+v", w)
 	}
+}
+
+// crab's review (4): a release with a new migration bumps the cache schema
+// (or this hug's layout) while the board's HEAD stays the same. A count
+// kept under the older key is not served: the board is counted again.
+func TestUpgradeWorkRecountsOnANewSchema(t *testing.T) {
+	repo, b := upgradeBoard(t)
+	commitFile(t, b, "a/abc123.md", strings.Replace(cleanTask, "rank: \"a\"\n", "rank: \"a\"\ngroup: \"later\"\n", 1))
+	if w := upgradeOf(t, repo); w.Files != 1 {
+		t.Fatalf("first count: %+v", w)
+	}
+	head := strings.TrimSpace(gitOut(t, b, "rev-parse", "HEAD"))
+	p := filepath.Join(repo, ".git", "huginn", "upgrade-work")
+	got, err := os.ReadFile(p)
+	if err != nil || !strings.Contains(string(got), head) {
+		t.Fatalf("no count kept for HEAD %s: %q %v", head, got, err)
+	}
+	// What the hug before the release kept: nothing pending, same HEAD.
+	for _, key := range []string{
+		fmt.Sprintf("%s %d %s", "0", task.Layout, head),                   // an older schema
+		fmt.Sprintf("%s %d %s", cache.SchemaVersion, task.Layout-1, head), // an older layout
+	} {
+		write(t, p, key+" files 0\n")
+		if w := upgradeOf(t, repo); w.Files != 1 || !w.Pending() {
+			t.Fatalf("key %q: the stale count was served: %+v", key, w)
+		}
+	}
+	// The count kept under this hug's key is served without a recount.
+	write(t, p, fmt.Sprintf("%s %d %s files 7\n", cache.SchemaVersion, task.Layout, head))
+	if w := upgradeOf(t, repo); w.Files != 7 {
+		t.Fatalf("this hug's key was not served: %+v", w)
+	}
+}
+
+// crab's review (1): the tasks still on the old huginn branch, or its
+// .huginn checkout, are board work (hug upgrade moves them).
+func TestUpgradeWorkOldTaskBranch(t *testing.T) {
+	repo, _ := upgradeBoard(t)
+	git(t, repo, "branch", "huginn")
+	if w := upgradeOf(t, repo); !w.Branch || !strings.Contains(w.Line(), "tasks on the old huginn branch") {
+		t.Fatalf("refs/heads/huginn: %+v %q", w, w.Line())
+	}
+	git(t, repo, "branch", "-D", "huginn")
+	if w := upgradeOf(t, repo); w.Pending() {
+		t.Fatalf("branch gone: %+v", w)
+	}
+	write(t, filepath.Join(repo, ".huginn", ".git"), "gitdir: /nowhere\n")
+	if w := upgradeOf(t, repo); !w.Branch || !w.Pending() {
+		t.Fatalf(".huginn/.git: %+v", w)
+	}
+}
+
+// crab's review (2): project memories on the old muninn-notes branch are
+// board work: locally, or only as a remote branch, which hug upgrade makes
+// the hug/memory branch (memory_layout.go), so it is counted too.
+func TestUpgradeWorkOldMemoryBranch(t *testing.T) {
+	repo, _ := upgradeBoard(t)
+	git(t, repo, "branch", "muninn-notes")
+	if w := upgradeOf(t, repo); !w.Memory || !strings.Contains(w.Line(), "project memories on the old muninn-notes branch") {
+		t.Fatalf("refs/heads/muninn-notes: %+v %q", w, w.Line())
+	}
+	git(t, repo, "branch", "-D", "muninn-notes")
+	if w := upgradeOf(t, repo); w.Pending() {
+		t.Fatalf("branch gone: %+v", w)
+	}
+	// Remote only, loose ref and packed.
+	head := strings.TrimSpace(gitOut(t, repo, "rev-parse", "HEAD"))
+	git(t, repo, "update-ref", "refs/remotes/origin/muninn-notes", head)
+	if w := upgradeOf(t, repo); !w.Memory {
+		t.Fatalf("refs/remotes/origin/muninn-notes (loose): %+v", w)
+	}
+	git(t, repo, "pack-refs", "--all")
+	if w := upgradeOf(t, repo); !w.Memory {
+		t.Fatalf("refs/remotes/origin/muninn-notes (packed): %+v", w)
+	}
+	// Once hug/memory exists the remote one is history: nothing to do.
+	git(t, repo, "branch", "hug/memory")
+	if w := upgradeOf(t, repo); w.Memory {
+		t.Fatalf("hug/memory exists, remote muninn-notes still counted: %+v", w)
+	}
+}
+
+// crab's review (3): huginn.toml without hug.toml is board work (hug
+// upgrade renames it); with hug.toml beside it, it is not.
+func TestUpgradeWorkOldSettingsFile(t *testing.T) {
+	repo, b := upgradeBoard(t)
+	git(t, b, "mv", "hug.toml", "huginn.toml")
+	git(t, b, "commit", "-qm", "an older hug's settings file")
+	if w := upgradeOf(t, repo); !w.Settings || !strings.Contains(w.Line(), "huginn.toml to rename hug.toml") {
+		t.Fatalf("huginn.toml alone: %+v %q", w, w.Line())
+	}
+	write(t, filepath.Join(b, "hug.toml"), "layout = 3\n")
+	if w := upgradeOf(t, repo); w.Settings || w.Pending() {
+		t.Fatalf("hug.toml beside huginn.toml: %+v", w)
+	}
+}
+
+// crab's review (5): a board newer than this hug is not hug upgrade work
+// (upgrade refuses there; the fix is a newer hug, dx9vw2): silent.
+func TestUpgradeWorkNewerBoardSilent(t *testing.T) {
+	repo, b := upgradeBoard(t)
+	commitFile(t, b, "hug.toml", fmt.Sprintf("layout = %d\n", task.Layout+1))
+	if w := upgradeOf(t, repo); w.Pending() || w.Line() != "" {
+		t.Fatalf("a newer board: %+v %q", w, w.Line())
+	}
+}
+
+func gitOut(t *testing.T, dir string, args ...string) string {
+	t.Helper()
+	out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).Output()
+	if err != nil {
+		t.Fatalf("git %v: %v", args, err)
+	}
+	return string(out)
 }

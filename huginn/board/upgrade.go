@@ -95,7 +95,7 @@ func Upgrade(ctx context.Context, cwd string) (UpgradeWork, error) {
 	exists := func(p string) bool { _, e := os.Lstat(p); return e == nil }
 	refFound := func(ref string) bool { _, found, _ := gitbranch.RefAt(common, ref); return found }
 	w.Branch = exists(filepath.Join(w.Repo, ".huginn", ".git")) || refFound("refs/heads/huginn")
-	w.Memory = exists(filepath.Join(w.Repo, ".muninn-notes")) || refFound("refs/heads/muninn-notes")
+	w.Memory = oldMemory(w.Repo, common)
 	root := filepath.Join(w.Repo, filepath.FromSlash(dir))
 	if fi, err := os.Stat(root); err != nil || !fi.IsDir() {
 		return w, nil // no board here
@@ -115,6 +115,70 @@ func Upgrade(ctx context.Context, cwd string) (UpgradeWork, error) {
 	n, err := upgradeFiles(ctx, root, common)
 	w.Files = n
 	return w, err
+}
+
+// oldMemory reports whether hug upgrade would move this repository's
+// project memories off the old muninn-notes branch: its .muninn-notes
+// checkout or local branch, or, with neither muninn-notes nor hug/memory
+// local, only a remote muninn-notes, which upgrade makes the hug/memory
+// branch (cli upgradeMemoryLayout). Read from the ref files; where those
+// need git (reftable), git for-each-ref.
+func oldMemory(repo, common string) bool {
+	if _, e := os.Lstat(filepath.Join(repo, ".muninn-notes")); e == nil {
+		return true
+	}
+	localOld, okOld := refAt(common, "refs/heads/muninn-notes")
+	localNew, okNew := refAt(common, "refs/heads/hug/memory")
+	remote, okRemote := remoteRef(common, "muninn-notes")
+	if !okOld || !okNew || !okRemote {
+		out, err := exec.Command("git", "-C", repo, "for-each-ref", "--format=%(refname)", "refs/heads/", "refs/remotes/").Output()
+		if err != nil {
+			return false
+		}
+		localOld, localNew, remote = false, false, false
+		for _, r := range strings.Fields(string(out)) {
+			localOld = localOld || r == "refs/heads/muninn-notes"
+			localNew = localNew || r == "refs/heads/hug/memory"
+			remote = remote || (strings.HasPrefix(r, "refs/remotes/") && strings.HasSuffix(r, "/muninn-notes"))
+		}
+	}
+	return localOld || (!localNew && remote)
+}
+
+// refAt reports whether the full ref exists; ok is false when git must say.
+func refAt(common, ref string) (found, ok bool) {
+	_, found, ok = gitbranch.RefAt(common, ref)
+	return found, ok
+}
+
+// remoteRef reports whether any remote has branch name, from the loose refs
+// under refs/remotes and packed-refs; ok is false when git must say.
+func remoteRef(common, name string) (found, ok bool) {
+	if _, e := os.Stat(filepath.Join(common, "reftable")); e == nil {
+		return false, false
+	}
+	remotes, e := os.ReadDir(filepath.Join(common, "refs", "remotes"))
+	if e != nil && !os.IsNotExist(e) {
+		return false, false
+	}
+	for _, r := range remotes {
+		if _, e := os.Stat(filepath.Join(common, "refs", "remotes", r.Name(), name)); e == nil {
+			return true, true
+		}
+	}
+	b, e := os.ReadFile(filepath.Join(common, "packed-refs"))
+	if os.IsNotExist(e) {
+		return false, true
+	}
+	if e != nil {
+		return false, false
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if _, ref, cut := strings.Cut(strings.TrimSpace(l), " "); cut && strings.HasPrefix(ref, "refs/remotes/") && strings.HasSuffix(ref, "/"+name) {
+			return true, true
+		}
+	}
+	return false, true
 }
 
 // Repo is the main worktree of the repository that holds cwd, "" when
