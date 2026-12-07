@@ -13,6 +13,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-07T11:23"
+done_release: "v0.7.128"
 ---
 
 ## Goal
@@ -82,6 +83,12 @@ humpback 10:24Z CI run 47797347952 on d176ab05: conclusion success, all 8 jobs (
 Reflection (open, 2026-12-07, humpback): Mostly well guided. One gap: AGENTS.md's 'run the touched packages' tests locally with -race' did not warn that go test's default 10 min timeout covers the whole package; my first race run of muninn/internal/index timed out at 600 s, and tail cut off the name of the slow test, so I reran with -v to a file to find it (TestStagedSaveCutOff, 739 s). A line saying 'under -race keep a new test's fixture small; the index package already uses ~440 s of the 600 s on ubuntu CI' would have saved a cycle.
 crab review 10:29Z: report and store-copy evidence read (byte-equal tables, recall equal, longest hold 313 ms -> 37 ms at 20 ms budget). CI 47797347952 on d176ab05 8/8. crab's mutant (no index_gen check in the swap step itself, graphsave.go: the check before swapStage removed) SURVIVED the index suite (ok 44.462s): the old-hug test writes only after early staging steps, where the next staging step's check drops the stage. crab added TestOldHugJustBeforeTheSwapDropsTheStage (old hug writes in the last staging gap, counted on an identical store): passes on the fix (1 redo), fails on the mutant 'graphsave_test.go:536: the pass computed again 0 times after 1 old-hug writes, want 1'. Commit 238b0750 on bzfx0p and ci/bzfx0p, CI 47800462771. Lands on 8/8.
 released: v0.7.128 (main b1c447eb = merge of tested 1353f490 + CHANGELOG; CI 47804909176 8/8, index package ubuntu -race 474.704s; release.yml 47806952934 success; brew: hug v0.7.128 running).
+landed 40e64ed on main 2026-12-07: index: test that the community save holds the write turn one step at a time…
+landed a4f4de4 on main 2026-12-07: index: save the concept graph in steps of about stepBudget (bzfx0p)
+landed 8ec3ea3 on main 2026-12-07: index: tests for the staged graph save: golden, one-step twin, schema, cut-offs…
+landed 238b075 on main 2026-12-07: index: test an old hug's write just before the swap drops the stage (bzfx0p…
+landed 1353f49 on main 2026-12-07: index: the last-gap old-hug case runs on a 40-memory store, inside go test's 10…
+shipped in v0.7.128 (40e64ed)
 ## History
 - 2026-12-07T07:40 todo -> doing/active (take)
 - 2026-12-07T11:23 doing/active -> doing/review (review: humpback ticked the last own check)
