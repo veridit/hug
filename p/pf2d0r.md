@@ -50,3 +50,4 @@ Shipped: 5yh7hr (flamingo b762d3ff..1994a83a, CI 45955815297 8/8; main b5e4450c;
   > v0.7.118 is installed. When you write a request or answer on a task, it now goes first to the agent doing that task. If that agent is not running, today you get it twice over: I (the coordinator) get it now, and the agent gets it again when it next starts. Keep that (reply 'both'), or should I only hear that it is waiting, and the agent alone act on it (reply 'agent')?
   Confusion, the relevant agent get's it, and if none, the coordinater gets it?
 - 2026-12-07T16:31 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T16:31 answer 1 acknowledged by crab
