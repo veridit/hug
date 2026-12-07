@@ -75,3 +75,4 @@ poodle 00:30Z: CI 47721426285 on c2a384fa green on all 8 jobs (secrets, bench, t
 - 2026-12-07T01:15 answer 1 acknowledged by poodle
 - 2026-12-07T01:29 doing/active -> done (done, by release v0.7.124: every check holds); was doing_since: 2026-12-07T00:12
 - 2026-12-07T01:29 poodle read the answer: hug task note ajfy9q "poodle 00:30Z: CI 47721426285 on c2a384fa green on all 8 jobs (secrets, bench, test ubuntu/macos/windows, test-windows-…"
+- 2026-12-07T01:29 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
