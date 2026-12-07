@@ -458,13 +458,21 @@ func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 	ctx := context.Background()
 	// at is the staging gap (1-based) where the old hug writes first; with
 	// last, the gap right before the swap, counted on an identical store.
+	// That case runs on a smaller store (fewer staging steps at the same
+	// 1 ns budget, so the count is the same on both stores) to keep the
+	// package inside go test's 10 minutes under -race.
 	at := 1
+	budget := time.Nanosecond
+	size := 120
+	if last {
+		size = 40
+	}
 	if last {
 		n := 0
-		cnative, cdb := oldHugStore(t)
+		cnative, cdb := oldHugStore(t, size)
 		cix := &index.Indexer{DB: cdb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 		index.ControlledGraphOrder(cix)
-		restore := index.SetStepBudget(time.Nanosecond)
+		restore := index.SetStepBudget(budget)
 		index.SaveStepDone(func(kind string) error {
 			if kind == "stage" {
 				n++
@@ -479,7 +487,7 @@ func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 		}
 		at = n
 	}
-	native, db := oldHugStore(t)
+	native, db := oldHugStore(t, size)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
 	odb, err := store.Open(db.Path)
@@ -489,7 +497,7 @@ func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 	defer odb.Close()
 	oix := &index.Indexer{DB: odb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(oix)
-	restore := index.SetStepBudget(time.Nanosecond)
+	restore := index.SetStepBudget(budget)
 	fired := 0
 	stagesAfter := 0
 	gaps := 0
@@ -555,9 +563,9 @@ func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 // oldHugStore is the store oldHugDuringStaging starts from: indexed once,
 // then a quarter of its memories edited in the file, so the next pass has
 // a graph save big enough to stage.
-func oldHugStore(t *testing.T) (string, *store.DB) {
+func oldHugStore(t *testing.T, n int) (string, *store.DB) {
 	t.Helper()
-	native, db := communityFixture(t, 120)
+	native, db := communityFixture(t, n)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
 	if _, err := ix.Run(context.Background(), index.Options{NativePath: native}); err != nil {
