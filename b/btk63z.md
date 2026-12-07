@@ -56,7 +56,7 @@ Phases: 1 store, CLI, MCP, inbox, who, within one client (acceptance: bapi's age
 
 ## Acceptance
 - [x] A design note with the options for store, addressing, delivery and trust, and what it costs, attached here
-- [ ] Jørgen decides: build it, fold it into 5dxzxe, or not now
+- [x] Jørgen decides: build it, fold it into 5dxzxe, or not now
 
 ## Questions
 - 2026-12-03T14:46 question 1 by crab to jhf (check 2):
@@ -94,6 +94,7 @@ Jørgen 2026-12-04 21:58Z Q3: yes, an inbox for him; there should be one tui wit
 Jørgen 2026-12-06 18:32Z, for later (discuss before building): agents on different machines must talk too. Idea: for private repos, carry messages on a clean branch pushed back and forth, like hug/tasks and memories today, so the repo moves messages between machines; every so often force-push to drop old history so it is not kept too long. Changes the 'never pushed' rule of rev 3 for that case: a later phase (5) with its own design: which post-office levels may push (repo only? client roots have no repo), retention window, who force-pushes, and how a force-push is merged by other machines.
 crab (jcode) 20:42Z: handling Jørgen's request 1 (design into the ticket, one ask per question). PiG crab: leave btk63z to me until I note it done.
 detached file:btk63z.md (sha256:44fcc54e)
+check 2: Jørgen 14:35Z: build phase 1, we see if it plays out. Phase 1 = store, send/inbox/read/reply/who, MCP msg_*, one client (Details).
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
@@ -109,3 +110,4 @@ detached file:btk63z.md (sha256:44fcc54e)
   > Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?
   superseded by question 2 (the design is in Details since 2026-12-06); Jørgen answered question 2.
 - 2026-12-07T15:35 answer 1 acknowledged by crab
+- 2026-12-07T15:36 answer 1 in progress by crab: hug task check btk63z 2 "Jørgen 14:35Z: build phase 1, we see if it plays out. Phase 1 = store, send/inbox/read/reply/who, MCP msg_*, one client…"
