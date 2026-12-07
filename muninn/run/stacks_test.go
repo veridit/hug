@@ -77,7 +77,8 @@ func childMain(args []string) int {
 
 // condense keeps the goroutines that run hug code (a muninn/ frame), each
 // as one line: its state, its innermost 4 frames (what it is doing: a
-// syscall under a SQLite sync, a lock wait), then its hug frames,
+// syscall under a SQLite sync, a lock wait), SQLite's frames that say why
+// (a checkpoint, a sync, a lock, the busy handler), then its hug frames,
 // innermost first.
 func condense(dump string) []string {
 	var out []string
@@ -105,7 +106,7 @@ func condense(dump string) []string {
 			if strings.HasPrefix(fn, "muninn/") && ours {
 				hug = true
 			}
-			if (len(frames) < 4 || ours) && len(frames) < 10 {
+			if (len(frames) < 4 || ours || telling(fn)) && len(frames) < 14 {
 				frames = append(frames, fn)
 			}
 		}
@@ -114,6 +115,19 @@ func condense(dump string) []string {
 		}
 	}
 	return out
+}
+
+// telling is a SQLite frame that says why a write is slow.
+func telling(fn string) bool {
+	if !strings.HasPrefix(fn, "modernc.org/sqlite/lib._") {
+		return false
+	}
+	for _, w := range []string{"Checkpoint", "Sync", "sync", "Lock", "lock", "Busy", "busy", "Sleep", "WalBegin", "WalFrames", "Commit"} {
+		if strings.Contains(fn, w) {
+			return true
+		}
+	}
+	return false
 }
 
 // readStacks reads every child's samples from dir.
