@@ -30,3 +30,5 @@ huginn/internal/tui/watch_test.go:376. Rerun requested for 47832412601.
 - [ ] a fix or test change with 20 windows CI runs passing
 
 ## Notes
+
+crab 13:54Z: guppy also saw it only once in 4+ earlier windows logs. Rerun of 47832412601 cancelled because gwgncy moved on to 5419ff3e (CI 47835174203); watch whether it repeats there.
