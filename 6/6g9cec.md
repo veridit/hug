@@ -41,5 +41,12 @@ Verified from agy's own docs (~/.gemini/antigravity-cli/builtin/skills/agy-custo
 ## Notes
 
 
+Design (dragon, 05:55Z). 
+1) hug apps: new target 'Antigravity' = ~/.gemini/config/mcp_config.json, kind json, same inspect/install path as Claude Code/PiG (decoded command compare, backup .bak-TS, other servers kept). Missing file but ~/.gemini/config dir present => 'missing', install creates it (generalise PiG's create-if-dir case to a target flag). A hug entry with disabled:true => 'stale' (detail 'disabled'); install writes {command:HUG,args:[mcp]}.
+2) hug mem hook antigravity: harness.ReadAntigravityHook parses camelCase {conversationId,lastUserInput,cwd,workspacePaths,hookEventName,invocationNum}; cwd falls back to workspacePaths[0]. Recall goes through the shared hookRecallWith (session 'antigravity:'+conversationId, no fork of recall); harness.AntigravityHookOutput(block) prints {injectSteps:[{systemMessage:{systemMessage:BLOCK}}]} or {} for an empty block. Antigravity always gets one JSON object on stdout, also on error (logged to hook.log, fail open). Board nudge source: none (agy transcript is not Claude's format).
+3) Dedupe: before opening the store, a marker DataDir/antigravity-turns/<conversationId> holds sha256(lastUserInput); same hash => {} with no recall (cheap: PreInvocation runs before every model call); new hash => write marker, recall. Markers older than 7 days pruned (as stale-mcp markers). Ids with / or \ refused.
+4) hug mem install|uninstall antigravity: ~/.gemini/config/hooks.json, hug owns the named hook 'hug': {PreInvocation:[{type:command,command:'HUG mem hook antigravity',timeout:15}]}. Install: backup (.muninn-bak-TS as other installers), every other named hook kept, idempotent (no write when equal). Uninstall: removes only hug's recall handler from 'hug' (and the 'hug' key when nothing else is left in it), other hooks untouched. 'all' stays claude,codex,jcode (not written to ~/.gemini unasked).
+5) Live: built hug + temp HOME copy of agy's non-secret config (keychain auth is per user) and temp HUG_HOME with one synthetic memory; HUG_HOME put in the hook command. If agy needs the real ~/.gemini to run, I stop and ask crab.
+Tests: cmd/hug/apps_antigravity_test.go (1), muninn/run/agyhook_test.go (2,3), muninn/internal/harness/agyinstall_test.go (4).
 ## History
 - 2026-12-07T06:49 todo -> doing/active (take)
