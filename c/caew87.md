@@ -49,3 +49,4 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 - 2026-12-07T15:59 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
   > When hug task import files moves Backlog evidence into the task, should it also rewrite old .backlog/evidence/ paths written inside those evidence files, or leave the files exactly as written (only the task's own links change)?
   I don't understand this question. If we're importing something and the path evidence is just an arbitrary path inside the backlog, but when we're importing something from backlog, then of course we have to copy the thing and modify the path to it. And I don't understand the question what else is there to do? And it shouldn't be only evidence files. Because evidence is just one way of using backlog assets.
+- 2026-12-07T15:59 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
