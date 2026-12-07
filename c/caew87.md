@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["crab"]
 labels: []
-rank: "zzzzzzzzzzzk"
+rank: "zzzzzzzzzzzc"
 created: 2026-12-06
 updated: 2026-12-06
 doing_since: "2026-12-07T15:43"

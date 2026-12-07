@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["tet13b-engineer"]
 labels: []
-rank: "zzzzzzzzzzzv"
+rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-07T15:04"

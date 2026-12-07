@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["humpback"]
 labels: []
-rank: "zzzzzzzzzzzt"
+rank: "zzzzzzzzzzzo"
 created: 2026-12-07
 updated: 2026-12-07
 model: "claude-opus-5-5"
