@@ -1,10 +1,12 @@
 package tui
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -342,6 +344,12 @@ func TestNoReloadWhileIdleOneForABurst(t *testing.T) {
 // The write holds the board turn from the file to the commit; the watch
 // signals once the turn is free.
 func TestOneSignalPerWrite(t *testing.T) {
+	// This test judges one signal per write, not the cap on a stuck turn
+	// (TestStuckTurnStillSignals): under load git's commit alone took
+	// 6.5 s on Windows, past turnWait (tet13b, probe CI 47844751015).
+	old := turnWait
+	turnWait = time.Minute
+	t.Cleanup(func() { turnWait = old })
 	m, commit := gitBoard(t, "Alpha", "Beta")
 	common := filepath.Join(m.store.Root, ".git")
 	release, err := gitbranch.BackgroundAt(common, "hug/tasks").Turn()
@@ -374,6 +382,114 @@ func TestOneSignalPerWrite(t *testing.T) {
 	}
 	if signals != 1 {
 		t.Fatalf("one write (task file, then the commit) gave %d change signals, want 1", signals)
+	}
+}
+
+// loopWatch runs the watch's loop on events a test sends, in the order it
+// sends them, with a board turn the test holds and lets go. seen gets a
+// value each time the loop finds the turn free.
+func loopWatch(t *testing.T) (w *watch, p watchPaths, events chan fsnotify.Event, held *atomic.Bool, seen chan struct{}) {
+	t.Helper()
+	root := t.TempDir()
+	common := filepath.Join(root, ".git")
+	held, seen = &atomic.Bool{}, make(chan struct{}, 1)
+	p = watchPaths{root: root, common: common, ref: filepath.Join(common, "refs", "heads", "hug", "tasks"),
+		turnHeld: func() bool {
+			if held.Load() {
+				return true
+			}
+			select {
+			case seen <- struct{}{}:
+			default:
+			}
+			return false
+		}}
+	events = make(chan fsnotify.Event)
+	w = &watch{C: make(chan struct{}, 1), stop: make(chan struct{}), done: make(chan struct{})}
+	go func() {
+		defer close(w.done)
+		w.loop(events, nil, func(string) error { return nil }, p, false)
+	}()
+	t.Cleanup(w.close)
+	return w, p, events, held, seen
+}
+
+// signalsUntilQuiet counts w's signals until none came for 4 debounces.
+func signalsUntilQuiet(w *watch) int {
+	n := 0
+	for {
+		select {
+		case <-w.C:
+			n++
+		case <-time.After(4 * debounce):
+			return n
+		}
+	}
+}
+
+// tet13b: Windows can deliver a commit's ref events after the write let
+// the board turn go (probe CI 47844751015: the ref's lock file 10 ms after
+// the release, its rename and create later still). One write is still one
+// signal: the burst starts again at the release. It gave two, one load of
+// the whole board each, when the burst was dated from the task file: past
+// maxDelay the first late event fired alone. Each case waits until the
+// loop has seen the turn free before it sends the rest, the order the
+// Windows trace showed.
+func TestLateRefEventsAfterTheTurnAreOneSignal(t *testing.T) {
+	for _, early := range []int{0, 1} {
+		t.Run(fmt.Sprintf("%d ref events before the turn is seen free", early), func(t *testing.T) {
+			w, p, events, held, seen := loopWatch(t)
+			held.Store(true)
+			events <- fsnotify.Event{Name: filepath.Join(p.root, "a", "a1b2c3.md"), Op: fsnotify.Create}
+			// Held past maxDelay: the file's burst is older than a burst
+			// may grow when the turn goes.
+			time.Sleep(maxDelay + 2*debounce)
+			select {
+			case <-w.C:
+				t.Fatal("a signal while the write holds the turn")
+			default:
+			}
+			ref := []fsnotify.Event{
+				{Name: p.ref + ".lock", Op: fsnotify.Create},
+				{Name: p.ref, Op: fsnotify.Remove},
+				{Name: p.ref + ".lock", Op: fsnotify.Rename},
+				{Name: p.ref, Op: fsnotify.Create},
+			}
+			held.Store(false)
+			for _, ev := range ref[:early] {
+				events <- ev
+			}
+			select {
+			case <-seen:
+			case <-time.After(10 * time.Second):
+				t.Fatal("the loop never asked for the turn again")
+			}
+			for _, ev := range ref[early:] {
+				events <- ev
+			}
+			if n := signalsUntilQuiet(w); n != 1 {
+				t.Fatalf("one write whose ref events came after the turn was free gave %d change signals, want 1", n)
+			}
+		})
+	}
+}
+
+// A write stuck under the board turn still shows (46ek1f): after turnWait
+// the watch signals with the turn held.
+func TestStuckTurnStillSignals(t *testing.T) {
+	old := turnWait
+	turnWait = 3 * debounce
+	t.Cleanup(func() { turnWait = old })
+	w, p, events, held, _ := loopWatch(t)
+	held.Store(true)
+	events <- fsnotify.Event{Name: filepath.Join(p.root, "a", "a1b2c3.md"), Op: fsnotify.Write}
+	select {
+	case <-w.C:
+	case <-time.After(10 * time.Second):
+		t.Fatal("no signal while the turn stayed held past turnWait")
+	}
+	if !held.Load() {
+		t.Fatal("the turn was let go")
 	}
 }
 
