@@ -29,6 +29,7 @@ var redSGR = regexp.MustCompile(`38;5;(?:203|196|160|9)m|38;2;(2[0-5][0-9]|1[89]
 // 8bsx4y: inline code and code blocks in a quiet tint, no padding, no red;
 // light and dark terminals get their own pair; NO_COLOR is plain text.
 func TestCodeQuietTint(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	src := "Run `hug task next` first.\n\n```go\nfmt.Println(\"synthetic\")\n```\n"
 	for _, c := range []struct {

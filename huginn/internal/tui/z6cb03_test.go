@@ -60,6 +60,7 @@ var lintRowID = regexp.MustCompile(`(?m)^([>↑↓ ] [·!])[0-9a-z]{6}\b`) // th
 // z6cb03 check 1: 30 advice findings and 1 broken: the broken row is the
 // first in LINT at 100x30, focused or not (golden).
 func TestOverviewLintBrokenFirstGolden(t *testing.T) {
+	t.Parallel()
 	m, broken := lintBoard(t, 30)
 	if !m.broken[broken.Path] || m.brokenCount() != 1 || len(m.findings) != 31 {
 		t.Fatalf("board: %d findings, %d broken, %s broken %v", len(m.findings), m.brokenCount(), broken.ID, m.broken[broken.Path])

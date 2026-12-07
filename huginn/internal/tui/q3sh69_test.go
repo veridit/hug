@@ -352,6 +352,7 @@ func TestFocusPulseGolden(t *testing.T) {
 // the chain and starts a new one; a tick of the old chain is answered
 // with nothing, so two chains never run at once.
 func TestOnePulseChain(t *testing.T) {
+	t.Parallel()
 	m := colourModel(t, 100, "list")
 	m.pulse.live = true
 	m, first := key(m, "j")
@@ -387,6 +388,7 @@ func TestOnePulseChain(t *testing.T) {
 // unset: TERM=dumb, a pipe) draws both phases alike; the pulse then asks
 // for no tick at all.
 func TestNoPulseWithoutAttributes(t *testing.T) {
+	t.Parallel()
 	m := colourModel(t, 100, "list")
 	m.styles.renderer.SetColorProfile(termenv.Ascii)
 	m.pulse.live = true

@@ -194,6 +194,7 @@ func vBlinkTick(t *testing.T, m model) (model, tea.Msg) {
 // no cursor stands after 'view:' in either phase. Chosen or cancelled,
 // the blink stops (TestViewKeysSteadyAfterSecondKey has the look).
 func TestViewCursorBlinksAfterV(t *testing.T) {
+	t.Parallel()
 	m := colourModel(t, 140, "overview")
 	m, cmd := key(m, "v")
 	if cmd == nil {

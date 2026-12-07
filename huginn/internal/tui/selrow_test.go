@@ -14,6 +14,7 @@ import (
 // selection tint, its cells keep their colours, and nothing else on the
 // row has a background. (Was: the tint spans the whole row, 2026-11-16.)
 func TestSelectedRowTintFullWidth(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
 	m.styles.renderer.SetHasDarkBackground(true)

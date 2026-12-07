@@ -13,6 +13,7 @@ import (
 // the rank (Jørgen 14:49 pressed them in zhvkmj's detail to scroll and
 // moved it above vzghj8).
 func TestDetailJKScrollAndNeverMove(t *testing.T) {
+	t.Parallel()
 	m, main := focusModel(t)
 	before := rankOrder(t, m)
 	m.detailPane = focusPage
@@ -56,6 +57,7 @@ func TestDetailJKScrollAndNeverMove(t *testing.T) {
 // e3sevr check 1 (reverses x1ra0t check 2): J and K on a list row page,
 // they never move the task; m grabs to move.
 func TestRowJKPageNeverMove(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	before := shown(m)
 	m = press(m, "J")

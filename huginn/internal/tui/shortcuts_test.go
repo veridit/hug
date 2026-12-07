@@ -16,6 +16,7 @@ func keysOf(names []string, reserved string) string {
 
 // Each choice gets its first letter still free, in list order.
 func TestAssignShortcuts(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name     string
 		names    []string

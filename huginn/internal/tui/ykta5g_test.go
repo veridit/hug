@@ -183,6 +183,7 @@ func onScreen(m model) string { return ansi.Strip(m.viewport.View()) }
 // asked included, not only its first line; a check taller than the page
 // shows from its first line.
 func TestFocusedCheckShowsWhole(t *testing.T) {
+	t.Parallel()
 	question := "Which option do we take?\n\n" +
 		"A+ the extractor places at write time with personal and other-project places added.\n" +
 		"B a rule at sync holds back lines that name a home path, another project or the person.\n" +

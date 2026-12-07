@@ -193,6 +193,7 @@ func TestSectionsKeepScroll(t *testing.T) {
 // h9zghj check 4: an empty section is one line, None to the right of its
 // title, in every overview section and board column.
 func TestEmptySectionIsOneLine(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	if _, err := s.New(task.NewOptions{Title: "Only", Goal: "g", Acceptance: []string{"a"}}); err != nil {
 		t.Fatal(err)

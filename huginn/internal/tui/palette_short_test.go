@@ -11,6 +11,7 @@ import (
 // are tags since 0r39a5) and
 // "f s todo" filters by status (2026-11-16: "f g " said "No completions").
 func TestPaletteShortFieldAfterFilter(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	if _, err := s.New(task.NewOptions{Title: "One", Goal: "g", Type: "spike", Acceptance: []string{"a"}, Labels: []string{"ops"}}); err != nil {
 		t.Fatal(err)

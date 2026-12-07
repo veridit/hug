@@ -70,6 +70,7 @@ func sectionIDs(m model, p int) []string {
 // 20:10); both with the stage depends (6ephqk check 7, Jørgen 11:43: no
 // BLOCKED section).
 func TestOverviewOneSectionPerTask(t *testing.T) {
+	t.Parallel()
 	m, ids := placeBoard(t)
 	m.setView("overview")
 	bravo, charlie := ids["Bravo"], ids["Charlie"]
@@ -120,6 +121,7 @@ func TestOverviewOneSectionPerTask(t *testing.T) {
 // Check 2: the header counts are disjoint and add up to the tasks shown;
 // doing names how many of its tasks depend on another.
 func TestHeaderCountsAddUp(t *testing.T) {
+	t.Parallel()
 	m, _ := placeBoard(t)
 	// The counts sit on the view line, after its │ (qh9ep1).
 	line := strings.Split(ansi.Strip(m.View()), "\n")[1]
@@ -161,6 +163,7 @@ func TestHeaderCountsAddUp(t *testing.T) {
 
 // Check 4: board columns and the status filter use the same one place.
 func TestBoardAndStatusFilterOnePlace(t *testing.T) {
+	t.Parallel()
 	m, ids := placeBoard(t)
 	m.setView("board")
 	total := 0
@@ -318,6 +321,7 @@ func TestRecentlyDoneNewestFirst(t *testing.T) {
 
 // Check 3 at a small terminal: RECENTLY DONE gives way first.
 func TestRecentlyDoneShrinksFirst(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 80, 24
 	m.resize()
@@ -336,6 +340,7 @@ func TestRecentlyDoneShrinksFirst(t *testing.T) {
 // mergeCloses reads subjects and status diffs, and ignores diffs of tasks
 // that were already closed.
 func TestMergeCloses(t *testing.T) {
+	t.Parallel()
 	log := strings.Join([]string{
 		"\x01300 hug task note aaaaaa",
 		"diff --git a/h.aaaaaa.a.md b/h.aaaaaa.a.md",

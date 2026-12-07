@@ -61,6 +61,7 @@ func pictureModel(t *testing.T, w, h int, env map[string]string, show string) (m
 // 5z4zt4: a PNG, JPEG or GIF is a task file when its name says so; a
 // renamed binary or a binary with an image name is not.
 func TestImagesAreTaskFiles(t *testing.T) {
+	t.Parallel()
 	if e := task.CheckText("shot.png", png1); e != nil {
 		t.Fatalf("a PNG refused: %v", e)
 	}
@@ -167,6 +168,7 @@ func TestQuestionShowsItsPicture(t *testing.T) {
 
 // colourOnly keeps colours and escapes the rest, with colours on.
 func TestCaptureKeepsOnlyColours(t *testing.T) {
+	t.Parallel()
 	got := colourOnly([]byte(captureAns), 80, true)
 	if !strings.Contains(got, "\x1b[1;38;2;0;191;255mHUG TASKS\x1b[0m") || !strings.Contains(got, "\x1b[38;5;203m") {
 		t.Fatalf("colours lost: %q", got)

@@ -121,6 +121,7 @@ func TestFoundTaskSortedSaysSortRank(t *testing.T) {
 // which finds every task) is not swapped for another: the footer says so
 // and no row is selected until j or k.
 func TestFoundTaskHiddenByFilterSaysSo(t *testing.T) {
+	t.Parallel()
 	m := fixture(t) // Alpha task (bug), Beta task (docs)
 	m = commandLine(m, "type bug")
 	beta := ""

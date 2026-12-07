@@ -31,7 +31,11 @@ func pressed(m model, k string) (model, bool) {
 	if m.loads == nil {
 		m.loads = &loadCounter{}
 	}
-	for _, from := range []model{m, middle(m), short(m), filtered(m), elsewhere(m)} {
+	// The places k is tried from, in this order, each made only when the
+	// ones before did nothing (c38qet: making all five first was most of
+	// TestHelpKeysAreBound's time under -race).
+	for _, place := range []func(model) model{func(m model) model { return m }, middle, short, filtered, elsewhere} {
+		from := place(m)
 		before := state(from)
 		after, cmd := key(from, k)
 		if cmd != nil || state(after) != before {

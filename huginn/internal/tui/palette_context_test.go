@@ -53,6 +53,7 @@ func inputLine(lines []string) int {
 // 05r3pg check 1: with a task open, : keeps the task drawn above and puts
 // the palette in the bottom part of the screen; the band stays the task's.
 func TestPaletteKeepsTheTaskAbove(t *testing.T) {
+	t.Parallel()
 	m, ids := paletteBoard(t)
 	m = openID(t, m, ids["Alpha"])
 	m = press(m, ":")
@@ -84,6 +85,7 @@ func TestPaletteKeepsTheTaskAbove(t *testing.T) {
 // lists its actions; edit acts on that task without asking which. In a
 // list the subject is the selected row.
 func TestPaletteContextEditsThisTask(t *testing.T) {
+	t.Parallel()
 	m, ids := paletteBoard(t)
 	m = openID(t, m, ids["Alpha"])
 	m = press(m, ":")
@@ -127,6 +129,7 @@ func TestPaletteContextEditsThisTask(t *testing.T) {
 // 05r3pg check 3: with a check focused, tick/untick and promote for that
 // check are offered, under its own heading, and act on that check.
 func TestPaletteOffersTheFocusedCheck(t *testing.T) {
+	t.Parallel()
 	m, ids := paletteBoard(t)
 	m = openID(t, m, ids["Alpha"])
 	if m.detailPane != focusAcceptance {
@@ -159,6 +162,7 @@ func TestPaletteOffersTheFocusedCheck(t *testing.T) {
 // 05r3pg check 4: the global commands follow under their own heading, as
 // a tree: filter is one branch, views are one branch.
 func TestPaletteGlobalTreeFollows(t *testing.T) {
+	t.Parallel()
 	m, ids := paletteBoard(t)
 	m.height = 60
 	m.resize()
@@ -190,6 +194,7 @@ func TestPaletteGlobalTreeFollows(t *testing.T) {
 // 05r3pg check 5: rows show their direct key, typing filters across both
 // groups, and the footer describes the palette, not the view under it.
 func TestPaletteRowsShowKeysAndFooter(t *testing.T) {
+	t.Parallel()
 	m, ids := paletteBoard(t)
 	m.width, m.height = 140, 60
 	m.resize()
@@ -218,6 +223,7 @@ func TestPaletteRowsShowKeysAndFooter(t *testing.T) {
 
 // Esc backs out one level, then closes (05r3pg principle).
 func TestPaletteEscBacksOutOneLevel(t *testing.T) {
+	t.Parallel()
 	m, ids := paletteBoard(t)
 	m = openID(t, m, ids["Alpha"])
 	m = press(m, ":", "set type ")
@@ -236,6 +242,7 @@ func TestPaletteEscBacksOutOneLevel(t *testing.T) {
 // 05r3pg check 6: goldens of the palette in a task and in a list, at 80x24
 // and 140x40 (reviewed).
 func TestPaletteGolden(t *testing.T) {
+	t.Parallel()
 	m, ids := paletteBoard(t)
 	var out []string
 	for _, size := range [][2]int{{80, 24}, {140, 40}} {

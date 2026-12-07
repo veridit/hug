@@ -37,6 +37,7 @@ func TestUGoesUpFromDetail(t *testing.T) {
 // 9xfnwr check 2: after following a link, u returns to the task it was
 // followed from, and u again to the list.
 func TestUReturnsFromFollowedLink(t *testing.T) {
+	t.Parallel()
 	m, main, _, beta := linkModel(t)
 	m = press(m, "tab", "j", "enter")
 	if tk, _ := m.selected(); tk.ID != beta.ID {
@@ -54,6 +55,7 @@ func TestUReturnsFromFollowedLink(t *testing.T) {
 
 // 9xfnwr check 3: the detail key bar shows "u up".
 func TestDetailKeyBarShowsUUp(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{80, 140} {
 		m := fixture(t)
 		m.width, m.height = w, 30
@@ -73,6 +75,7 @@ func TestDetailKeyBarShowsUUp(t *testing.T) {
 
 // 9xfnwr check 4: inside : sort, u is still the updated field.
 func TestUInSortIsUpdated(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m = press(m, "enter", ":", "sort", "enter", "u")
 	if !m.detail || m.prompt != "sort" || len(m.sortDraft) != 1 || m.sortDraft[0].field != "updated" {

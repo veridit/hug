@@ -14,6 +14,7 @@ import (
 // it was opened from, and stop at either end (2026-11-16, user: { and } are
 // hard to reach on a Norwegian keyboard).
 func TestDetailStepsToNextAndPreviousTask(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	for _, title := range []string{"Alpha", "Bravo", "Charlie"} {
 		if _, err := s.New(task.NewOptions{Title: title, Goal: "g", Acceptance: []string{"a"}}); err != nil {
@@ -52,6 +53,7 @@ func TestDetailStepsToNextAndPreviousTask(t *testing.T) {
 // Board rows put the lint mark in the gutter and type and priority in one
 // letter each, with a legend that spells them out.
 func TestBoardRowsAreCompactWithLegend(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	if _, err := s.New(task.NewOptions{Title: "A reasonably long task title here", Goal: "g", Type: "spike", Priority: "high", Acceptance: []string{"a"}}); err != nil {
 		t.Fatal(err)
@@ -72,6 +74,7 @@ func TestBoardRowsAreCompactWithLegend(t *testing.T) {
 // The palette is a tree: filters sit under "filter", then field, then value,
 // and the list uses the screen's height (2026-11-16, user).
 func TestPaletteIsATreeAndUsesTheScreen(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	if _, err := s.New(task.NewOptions{Title: "One", Goal: "g", Type: "spike", Acceptance: []string{"a"}}); err != nil {
 		t.Fatal(err)
@@ -113,6 +116,7 @@ func TestPaletteIsATreeAndUsesTheScreen(t *testing.T) {
 
 // ": f done" and ": filter done" find the status without naming the field.
 func TestPaletteFindsValueWithoutField(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	if _, err := s.New(task.NewOptions{Title: "One", Goal: "g", Acceptance: []string{"a"}}); err != nil {
 		t.Fatal(err)
@@ -134,6 +138,7 @@ func TestPaletteFindsValueWithoutField(t *testing.T) {
 
 // The tick prompt quotes the check as the ticket shows it, after a colon.
 func TestTickPromptQuotesTheCheckAsShown(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	if _, err := s.New(task.NewOptions{Title: "One", Goal: "g", Acceptance: []string{"posts drafted for user review"}}); err != nil {
 		t.Fatal(err)

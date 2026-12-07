@@ -145,6 +145,7 @@ func checkTagNesting(t *testing.T, where string, lines []string, ids map[string]
 // Check 4: no grouping chosen, the overview's NEXT UP and the list, at 80
 // and 140.
 func TestRowsSharingATagSitUnderIt(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{80, 140} {
 		m, ids := tagNestBoard(t)
 		m.width, m.height = w, 60
@@ -160,6 +161,7 @@ func TestRowsSharingATagSitUnderIt(t *testing.T) {
 // Docs two, k from Docs one goes to the row above the heading (none here:
 // it stays), and the counts are the tasks'.
 func TestTagHeadingIsNoStop(t *testing.T) {
+	t.Parallel()
 	m, ids := tagNestBoard(t)
 	m.width, m.height = 140, 40
 	m.resize()

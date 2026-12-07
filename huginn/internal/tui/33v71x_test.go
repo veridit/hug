@@ -144,6 +144,7 @@ func TestEnterOpensPictureInTheViewer(t *testing.T) {
 // fit shows the whole picture; each zoom step shows less of it, larger,
 // centred where the view was; the crop never leaves the picture.
 func TestPictureCrop(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		zoom, x, y int
 		want       picView

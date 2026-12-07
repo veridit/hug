@@ -177,6 +177,7 @@ func pickedV(line string) (picked, steady bool) {
 // is at rest again, the view you are in underlined as a word, v back to
 // its look, and the last tick asks for no further one.
 func TestViewKeysSteadyAfterSecondKey(t *testing.T) {
+	t.Parallel()
 	m, _ := pendingFrames(t, 140, 40)
 	// Leave it in the off phase so a stale phase would show.
 	vm, tick := vBlinkTick(t, m)

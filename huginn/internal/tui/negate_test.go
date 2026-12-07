@@ -22,6 +22,7 @@ func noneDone(m model) bool {
 // every task but those; the chip shows the !, and so does a section the
 // filter empties.
 func TestNegatedFilterCommand(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m = press(m, "F") // the list's own default aside (check 6)
 	all := len(m.all)
@@ -199,6 +200,7 @@ func TestReloadKeepsListDefault(t *testing.T) {
 // / takes the same mark (0sw0dd's field:value): '/ state:!done' finds
 // every task but the done ones; '/ state:!' is a word, not a term.
 func TestNegatedSearchTerm(t *testing.T) {
+	t.Parallel()
 	m := press(manyModel(t), "F", "/", "state:!done", "enter")
 	if len(m.visible) == 0 || len(m.visible) == len(m.all) || !noneDone(m) {
 		t.Fatalf("/ state:!done: %d of %d shown, none done %v", len(m.visible), len(m.all), noneDone(m))

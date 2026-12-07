@@ -95,6 +95,7 @@ func marked(page, want string) bool {
 // zbdbtm check 3: Tab and Shift+Tab stop on every file link, in reading
 // order; a name that is no file is no stop.
 func TestTabStopsOnEveryFileLink(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"tab", "shift+tab"} {
 		m := fileLinkModel(t)
 		var seen []string
@@ -127,6 +128,7 @@ func TestTabStopsOnEveryFileLink(t *testing.T) {
 // zbdbtm check 1: Enter on a link to an attached file opens it in the
 // file frame; Esc comes back to the link, still marked.
 func TestEnterOnAttachedFileLinkOpensFrame(t *testing.T) {
+	t.Parallel()
 	m := tabTo(t, fileLinkModel(t), "▸sample.txt")
 	m = press(m, "enter")
 	if !m.glance || !strings.Contains(m.glanceHead, "sample.txt") || !strings.Contains(m.viewport.View(), "line 1: sample text file for zbdbtm") {
@@ -141,6 +143,7 @@ func TestEnterOnAttachedFileLinkOpensFrame(t *testing.T) {
 // zbdbtm checks 1, 2 and 6: Enter on a section link opens the file
 // scrolled to that heading, an attachment's and a repo file's.
 func TestEnterOnSectionLinkOpensAtHeading(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ link, head, heading string }{
 		{"▸sample-notes.md#Section two", "sample-notes.md", "Section two"},
 		{"▸docs/DESIGN.md#Personal vs shared memories", "docs/DESIGN.md", "Personal vs shared memories"},
@@ -161,6 +164,7 @@ func TestEnterOnSectionLinkOpensAtHeading(t *testing.T) {
 // zbdbtm checks 5 and 6: Space shows the file in line, under the line
 // that names it; Space again (or Esc) folds it away; the focus stays.
 func TestSpaceShowsFileInLine(t *testing.T) {
+	t.Parallel()
 	m := tabTo(t, fileLinkModel(t), "▸sample.txt")
 	m = press(m, " ")
 	page := pageText(m)
@@ -180,6 +184,7 @@ func TestSpaceShowsFileInLine(t *testing.T) {
 // URL, an absolute path, task:ID/NAME, the front of history.sdo-to-be)
 // is none; a section runs to the end of the line, less a full stop.
 func TestFileWords(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		text string
 		want []string

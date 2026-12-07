@@ -194,6 +194,7 @@ func TestColumnOrderSurvives(t *testing.T) {
 // bejd89 check 4: o no longer opens the overview; v o does (and v l, v b,
 // v !, qh9ep1), also from a task; help lists each as a two-key row.
 func TestViewKeysMoveToV(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m = press(m, "o")
 	if m.view != "list" {

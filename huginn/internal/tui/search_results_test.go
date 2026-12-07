@@ -143,6 +143,7 @@ func matchOrder(m model) []string {
 // matches, across sections, never through search history. ↑ in the empty
 // prompt still recalls (xfv9pw).
 func TestSearchPromptArrowsPickMatches(t *testing.T) {
+	t.Parallel()
 	m, ids := resultsBoard(t)
 	target := ids["Target"]
 	m = press(m, "/", target)
@@ -186,6 +187,7 @@ func TestSearchPromptArrowsPickMatches(t *testing.T) {
 // down into LINT), < and > go to the first and last, Enter opens the task
 // and Esc there comes back to the results.
 func TestSearchEnterShowsResults(t *testing.T) {
+	t.Parallel()
 	m, ids := resultsBoard(t)
 	target := ids["Target"]
 	m = press(m, "/", target, "enter")
@@ -397,6 +399,7 @@ func TestEscKeepsFilterChips(t *testing.T) {
 // A view switch ends the Enter results and keeps the picked task; a Tab
 // chip stays (above).
 func TestSearchResultsEndOnViewSwitch(t *testing.T) {
+	t.Parallel()
 	m, ids := resultsBoard(t)
 	target := ids["Target"]
 	m = press(m, "/", target, "enter", "v", "l")
@@ -409,6 +412,7 @@ func TestSearchResultsEndOnViewSwitch(t *testing.T) {
 // 5cjy88 check 5 (the footer and help half): the prompt and the results
 // name their keys.
 func TestSearchFooterAndHelp(t *testing.T) {
+	t.Parallel()
 	m, ids := resultsBoard(t)
 	typing := press(m, "/", ids["Target"])
 	bar := ansi.Strip(typing.keyBar())

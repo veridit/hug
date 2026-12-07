@@ -65,6 +65,7 @@ func press(m model, ks ...string) model {
 func act(m model, k string) model             { return press(m, k, "enter") }
 func commandLine(m model, value string) model { return press(m, ":", value, "enter") }
 func TestOverviewFirst(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m = newModel(m.store, m.opts)
 	for _, s := range []string{"HUG · overview", "todo 2", "doing 0", "done 0", "depends 0", "IN PROGRESS", "NEXT UP", "LINT", "Alpha task"} {
@@ -74,6 +75,7 @@ func TestOverviewFirst(t *testing.T) {
 	}
 }
 func TestNavigationViews(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m = press(m, "j")
 	if m.cursor != 1 {
@@ -104,6 +106,7 @@ func TestNavigationViews(t *testing.T) {
 	}
 }
 func TestActions(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	first := m.visible[0].ID
 	commits := 0
@@ -166,6 +169,7 @@ func TestActions(t *testing.T) {
 	}
 }
 func TestMoveAndNew(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	id := m.visible[0].ID
 	m = press(m, "m", "j", "enter")
@@ -190,6 +194,7 @@ func TestMoveAndNew(t *testing.T) {
 	}
 }
 func TestFilters(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		cmd  string
 		want int
@@ -264,6 +269,7 @@ func TestMalformedAndEditorRefresh(t *testing.T) {
 	}
 }
 func TestDependenciesAndAllSections(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	a, b := m.visible[0], m.visible[1]
 	d, e := m.store.Get(a.ID)
@@ -299,6 +305,7 @@ func TestDependenciesAndAllSections(t *testing.T) {
 	}
 }
 func TestEmptyAndErrors(t *testing.T) {
+	t.Parallel()
 	m := newModel(&task.Store{Root: t.TempDir()}, Options{})
 	for _, k := range []string{"j", "k", "enter", " ", "t", "d", "x", "J", "K", "r", "e", "G", "g", "g", "tab"} {
 		m = press(m, k)
@@ -315,6 +322,7 @@ func TestEmptyAndErrors(t *testing.T) {
 	_ = m.View()
 }
 func TestLayoutBounds(t *testing.T) {
+	t.Parallel()
 	for _, size := range [][2]int{{1, 1}, {30, 10}, {80, 24}, {140, 40}, {200, 60}} {
 		m := fixture(t)
 		m.width = size[0]

@@ -29,6 +29,7 @@ func manyModel(t *testing.T) model {
 }
 
 func TestUnknownWindowSizeKeepsUsableLayout(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	for _, size := range []tea.WindowSizeMsg{{Width: 0, Height: 0}, {Width: 0, Height: 24}, {Width: 80, Height: 0}, {Width: -1, Height: -1}} {
 		next, _ := m.Update(size)
@@ -193,6 +194,7 @@ func TestDetailAndHelpScrollKeys(t *testing.T) {
 	}
 }
 func TestEscAtEveryLevel(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m = press(m, "enter", ":", "type b", "f1", "esc") // in text help is F1 (t64v7d)
 	if m.help || m.prompt != ":" || !m.detail {
@@ -412,6 +414,7 @@ func TestJumpPrefixesAndImportedAliases(t *testing.T) {
 	}
 }
 func TestEveryEditRequiresConfirmation(t *testing.T) {
+	t.Parallel()
 	// J and K are the exception: one step, undone by the other key (3xcesq);
 	// TestMoveJPastHiddenEpicInNextUp and grab_test.go cover them.
 	for _, k := range []string{"t", "d", "x", " ", "e"} {
@@ -481,6 +484,7 @@ func TestMarkdownDetailFixedHeaderAndEmptySections(t *testing.T) {
 	}
 }
 func TestDependencyFollowAndBack(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	a, b := m.all[0], m.all[1]
 	d, _ := m.store.Get(a.ID)
@@ -505,6 +509,7 @@ func TestDependencyFollowAndBack(t *testing.T) {
 	}
 }
 func TestColorAndNoColorLayout(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
 	colored := m.taskRow(m.visible[0], m.width, false, false) // unselected: cells keep their colours
@@ -518,6 +523,7 @@ func TestColorAndNoColorLayout(t *testing.T) {
 }
 
 func TestCompletedRowsKeepIDAndLintColors(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
 	m.styles.renderer.SetHasDarkBackground(true)
@@ -560,6 +566,7 @@ func TestCompletedRowsKeepIDAndLintColors(t *testing.T) {
 }
 
 func TestJumpRetainsFiltersAndDetailShortcuts(t *testing.T) {
+	t.Parallel()
 	m := press(commandLine(manyModel(t), "doing"), "#", "1785", "enter")
 	selected, _ := m.selected()
 	if selected.ID != "000003" || m.filter.State != "doing" {
@@ -580,6 +587,7 @@ func TestJumpRetainsFiltersAndDetailShortcuts(t *testing.T) {
 }
 
 func TestEmptyMetadataFilters(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	for _, tc := range []struct{ field, value string }{{"assignee", "(unassigned)"}} {
 		if !contains(m.values(tc.field), tc.value) {
@@ -602,6 +610,7 @@ func TestEmptyMetadataFilters(t *testing.T) {
 }
 
 func TestFullHelpFits140AndRepairStaysVisible(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.width, m.height = 140, 40
 	m.resize()

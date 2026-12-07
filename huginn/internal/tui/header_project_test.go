@@ -14,6 +14,7 @@ import (
 // the project being the checkout's folder name, so two checkouts of one
 // repository read differently (hug, hug-testing).
 func TestHeaderNamesProjectFromCheckout(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.opts.Checkout = filepath.Join(t.TempDir(), "hug-testing")
 	m = newModel(m.store, m.opts)
@@ -35,6 +36,7 @@ func TestHeaderNamesProjectFromCheckout(t *testing.T) {
 // [board] project names the project on every checkout, and the TUI reads
 // it again when hug.toml changes.
 func TestHeaderProjectOverrideFromHugToml(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.opts.Checkout = filepath.Join(t.TempDir(), "hug-testing")
 	if err := os.WriteFile(filepath.Join(m.store.Root, task.ConfigName), []byte("[board]\ncoordinator = \"crab\"\nproject = \"Seid\"\n"), 0o644); err != nil {
@@ -53,6 +55,7 @@ func TestHeaderProjectOverrideFromHugToml(t *testing.T) {
 // Without a checkout (a store in a test, no git) and no override, the
 // header is HUG and the view: never an empty project name.
 func TestHeaderWithoutProjectIsHUG(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	if first := strings.Split(ansi.Strip(m.View()), "\n")[0]; !strings.HasPrefix(first, "HUG · list ") {
 		t.Fatalf("header: %q", first)

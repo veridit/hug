@@ -156,6 +156,7 @@ func TestPendingViewPrefixShowsChoices(t *testing.T) {
 // qh9ep1 check 5: help lists the prefix keys as two-key rows, and its find
 // reaches them by either key, the keys together, or the name.
 func TestHelpListsPrefixRows(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width = 140
 	m.resize()

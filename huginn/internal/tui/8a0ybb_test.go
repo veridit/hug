@@ -172,6 +172,7 @@ func TestEnterOpensAFoldedSection(t *testing.T) {
 // page heads it DETAILS, as the old "## Relevant details" reads. Short,
 // it is open after the Principle (hya1st), its text on the page.
 func TestNewTaskDetailsHeadedDetails(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	r, err := s.New(task.NewOptions{Title: "Fresh", Goal: "Aim.", Purpose: "Why.", Principle: "How.", Details: "Facts that matter.", Acceptance: []string{"a"}})
 	if err != nil {

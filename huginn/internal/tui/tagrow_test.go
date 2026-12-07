@@ -67,6 +67,7 @@ func rowOf(t *testing.T, s, id string) string {
 // areas", in hug.toml's order, at most 22 columns; there is no TAGS column.
 // (Was: a TAGS column right after the id.)
 func TestTagsSitRightAfterTheID(t *testing.T) {
+	t.Parallel()
 	m, ids := tagRowBoard(t, 140)
 	s := screen(m)
 	head := regexp.MustCompile(`(?m)^\s+ID\s+TITLE\s+STAGE\s+✓\s+TYPE\s+PRIORITY\s*$`)
@@ -110,6 +111,7 @@ func TestTagsSitRightAfterTheID(t *testing.T) {
 // txjkrm check 6 at 80 columns, as 911j70 check 5 has it: the tags stay
 // the title's prefix and the title text is what is cut.
 func TestTagsAt80Columns(t *testing.T) {
+	t.Parallel()
 	m, ids := tagRowBoard(t, 80)
 	s := screen(m)
 	row := rowOf(t, s, ids["Both areas"])
@@ -139,6 +141,7 @@ func TestNoTagsNoCell(t *testing.T) {
 // open. (Was: the cursor stands on TAGS and o orders by them.) Past
 // PRIORITY, L lands on no column, then on ID again (hktdgs).
 func TestTagsColumnCursor(t *testing.T) {
+	t.Parallel()
 	m, _ := tagRowBoard(t, 140)
 	var marked []string
 	for range len(gridColumns) + 1 {
@@ -156,6 +159,7 @@ func TestTagsColumnCursor(t *testing.T) {
 
 // Goldens at 80 and 140 columns (txjkrm checks 3 and 6).
 func TestTagRowsGolden(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{80, 140} {
 		m, ids := tagRowBoard(t, w)
 		s := screen(m)
