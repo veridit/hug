@@ -3,7 +3,7 @@ id: bzfx0p
 title: "Graph save holds the write turn 4.4 s: bound it by stepBudget"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
