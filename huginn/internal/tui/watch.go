@@ -194,10 +194,17 @@ func (w *watch) run(fw *fsnotify.Watcher, p watchPaths, poll bool) {
 	defer close(w.done)
 	var events <-chan fsnotify.Event
 	var errs <-chan error
+	add := func(string) error { return nil }
 	if fw != nil {
 		defer fw.Close()
-		events, errs = fw.Events, fw.Errors
+		events, errs, add = fw.Events, fw.Errors, fw.Add
 	}
+	w.loop(events, errs, add, p, poll)
+}
+
+// loop turns the OS's events (and polls) into signals on w.C; add watches
+// a folder that came into being. A test feeds it events in a set order.
+func (w *watch) loop(events <-chan fsnotify.Event, errs <-chan error, add func(string) error, p watchPaths, poll bool) {
 	// Polling follows the ref and packed-refs, or the tasks folder itself
 	// when there is no git: stat calls only, never a reload unless one moved.
 	polled := []string{p.ref, filepath.Join(p.common, "packed-refs")}
@@ -244,7 +251,7 @@ func (w *watch) run(fw *fsnotify.Watcher, p watchPaths, poll bool) {
 			if ev.Has(fsnotify.Create) {
 				if fi, err := os.Stat(ev.Name); err == nil && fi.IsDir() {
 					for _, dir := range taskDirs(ev.Name) {
-						fw.Add(dir)
+						add(dir)
 					}
 				}
 			}
@@ -272,6 +279,17 @@ func (w *watch) run(fw *fsnotify.Watcher, p watchPaths, poll bool) {
 					fire = time.After(turnPoll)
 					continue
 				}
+			} else if !held.IsZero() {
+				// The write let the turn go: its commit's events can still
+				// be on their way (Windows delivered the ref's four 10 ms
+				// after the release, tet13b). The burst starts again here,
+				// one debounce from the release, so they join it; dated from
+				// the task file, past maxDelay, the first fired alone and
+				// the other three were a second load of the whole board.
+				held = time.Time{}
+				first = now
+				fire = time.After(debounce)
+				continue
 			}
 			held = time.Time{}
 			select {
