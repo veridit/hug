@@ -55,3 +55,4 @@ crab review 14:03Z: evidence read (index 474.704s -> 260.175s on CI ubuntu -race
   > review by crab
   looks right: my stepBudget mutant is killed by the new judge (note 14:03Z); lands on CI 47835174203 8/8
 - 2026-12-07T15:03 answer 1 delivered to guppy (session_guppy_1796642281351_4def310cf7373d1d): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T15:03 answer 1 acknowledged by guppy
