@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.124 - 2026-12-07
 
 - hug in PiG (ajfy9q). `hug apps` lists PiG and `hug apps install` writes the `hug` MCP server into PiG's `mcp.json` (`~/.pig/agent/mcp.json`, or where `PIG_CODING_AGENT_DIR`, `PIG_HOME` or `XDG_CONFIG_HOME` put it), as `{"command": HUG, "args": ["mcp"]}`, keeping every other server; an entry already there (such as the one `pig mcp add hug -- hug mcp` writes) is left as it is. It does not install hug's PiG extension. That extension (`pig -e .../hug/pig/hug`) now also brings recall: once per user message, at PiG's `before_agent_start`, it runs `hug mem hook pig` (local search, no model call) and hands the block to the run, where the model reads it right after the message. The turns a tool call continues get no second block. A message with no matching memory adds nothing.
 
