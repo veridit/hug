@@ -227,3 +227,22 @@ func TestMCPSenderIsTheCallingSession(t *testing.T) {
 		t.Errorf("msg_who inside batch: %s", out)
 	}
 }
+
+// TestMCPCallerMatchesTheArguments: the caller is the session whose open
+// call is this tool WITH these arguments. bob has his own msg_send open;
+// a msg_send with other text that nobody journalled is not his, and
+// alice's msg_send with her text is hers alone (crab's mutant on 4j18k7:
+// subset ignoring the values survived every other test).
+func TestMCPCallerMatchesTheArguments(t *testing.T) {
+	w := newWorld(t)
+	c := w.mcp()
+	alice, bob := w.sessions["alice"], w.sessions["bob"]
+	w.call(bob, "mcp__hug__msg_send", map[string]any{"cwd": w.repoB, "to": "alfred", "text": "bob's own words"})
+	r, isErr, out := c.raw("msg_send", map[string]any{"cwd": w.repoB, "to": "alfred", "text": "forged in bob's name"})
+	mcpRefused(t, r, isErr, out, "no session", "msg_send")
+	r, isErr, out = c.call(alice, "msg_send", map[string]any{"cwd": w.repoA, "to": "alfred", "text": "alice's own words"})
+	if isErr || str(r, "from", "session") != alice {
+		t.Errorf("with bob's other msg_send open, the sender must be alice %s:\n%s", alice, out)
+	}
+	w.answerAll(bob)
+}
