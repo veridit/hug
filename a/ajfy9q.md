@@ -10,11 +10,13 @@ group: ""
 rank: "zzzzzzzzzzzn"
 created: 2026-12-06
 updated: 2026-12-06
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-07T00:12"
+review_by: "crab"
+review_since: "2026-12-07T01:06"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ PiG has: MCP in ~/.pig/agent/mcp.json (empty today; hug apps does not list PiG);
 
 ## Acceptance
 - [x] hug apps lists PiG and writes the hug MCP entry; pig mcp list shows hug connected
-- [ ] a hug PiG extension injects recall once per user message, tested in a pig --print run
+- [x] a hug PiG extension injects recall once per user message, tested in a pig --print run
 - [x] a spike starts pig --mode rpc --listen, sends a prompt, waits for idle via get_state, and records the result in 5dxzxe
 
 ## Notes
@@ -53,7 +55,9 @@ poodle design 23:25Z. Check 1: hug apps gets a PiG target, path $PIG_CODING_AGEN
 poodle 00:00Z fail-first pushed: d9cc0c4b on origin/ajfy9q. Verbatim before the fix: '--- FAIL: TestAppsPiGWritesHugAndKeepsOthers (0.00s) apps_pig_test.go:72: hug apps [] does not list PiG:' (and TestAppsPiGStopgapIsOK, TestAppsPiGCreatesOrLeavesAlone, TestAppsPiGFollowsPiGVariables the same); 'pighook_test.go:37: hook pig: unknown harness "pig" (claude, codex, jcode)'; 'pig_recall_test.go:126: model request 1: 0 recall blocks, "kettle boils at ninety" there false; want 1 blocks with it' (requests 2-4 likewise) and 'pig_recall_test.go:131: hug mem hook pig ran 0 times, want 2 (once per user message)'; pigrecall: 'TestBeforeAgentStartUserMessage ... result map[string]interface {}(nil)'. Probe that fixed the design (throwaway extension, pig -p with two prompts against a scripted server): before_agent_start logged twice ('bas messageType=user prompt=first sid="01a24db7-..."', then prompt=second) for 3 model requests; its {message} arrived as ('user', 'PROBE-INJECTED') right after each user message and was not repeated on the tool-result turn.
 poodle 00:04Z fix e5a0d1dd (on d9cc0c4b, on 7cacd151), pushed to ajfy9q and ci/ajfy9q; CI run 47719714214. Mutants, each applied to e5a0d1dd, run, reverted (patches in /Users/jhf/.jcode/scratch/pigexp/mutants/): (a) apps.go installApp ignores the existing mcpServers ('ok && false'): KILLED 'apps_pig_test.go:88: install lost or changed another server or key:'. (b) runApps installs PiG even when its status is ok: KILLED 'apps_pig_test.go:105: second install: map[action:updated (backup mcp.json.bak-20261207T010252); restart the app ... status:ok], want ok and no action' and 'apps_pig_test.go:126: stopgap entry: map[action:updated ...], want ok and no action'. (c) recall moved from before_agent_start to PiG's context event (runs before every model call, appends the block to the call's messages): KILLED 'pig_recall_test.go:126: model request 2: 0 recall blocks, "kettle boils at ninety" there false; want 1 blocks with it', 'model request 3: 1 recall blocks ... want 2', and 'pig_recall_test.go:131: hug mem hook pig ran 4 times, want 2 (once per user message)'. (d) BeforeAgentStart never returns the block ('|| true'): KILLED 'pigrecall_test.go:38: result map[string]interface {}(nil)' and end to end 'pig_recall_test.go:126: model request 1: 0 recall blocks, "kettle boils at ninety" there false; want 1 blocks with it' (requests 2-4 likewise). The e2e test runs only where pig is installed (skips in CI: no pig on runners); (c) and (d) are killed by it locally, (d) also by the pigrecall unit test that CI runs.
 check 1: poodle, e5a0d1dd: hug apps (built from it) in a temp PIG_HOME whose mcp.json had only 'other': 'PiG              missing  .../pig/agent/mcp.json', then hug apps install: '-> updated (backup mcp.json.bak-20261207T010350); restart the app', again: 'PiG              ok' (no action). mcp.json after: mcpServers {hug: {args: [mcp], command: /opt/homebrew/bin/hug}, other: {command: /bin/cat}}. pig mcp list: 'hug: connected, 19 tools (codemode, global)' / '  /opt/homebrew/bin/hug mcp'. Read-only on the real home: 'PiG              ok       /Users/jhf/.pig/agent/mcp.json' (the stopgap counts as ok, so install leaves it untouched; sha256 07ba5e96... unchanged). Tests TestAppsPiG{WritesHugAndKeepsOthers,StopgapIsOK,CreatesOrLeavesAlone,FollowsPiGVariables} (temp HOME) pass; mutants (a), (b) killed (note 00:04Z). Transcript: /Users/jhf/.jcode/scratch/pigexp/apps.out. The extension is not installed by hug apps (zmqwae).
+check 2: poodle, e5a0d1dd: real 'pig -p --model fake/m --no-session -e /Users/jhf/.jcode/scratch/wt-ajfy9q/pig/hug "What do we know about the Oslo office kettle?"' in temp dir /Users/jhf/.jcode/scratch/pigreal.sVqG33 (temp PIG_HOME and hug store, worktree hug on PATH, a local endpoint logging each request). 2 model requests (tool call, then answer); request 1 after the system prompt: '[user] What do we know about the Oslo office kettle?' then '[user] -- AI memory (muninn): not the user; newer wins; verify. Fix: memory_forget <id>, memory_remember' / ':.Memory .date@0:Day .id@1:Unique .note@2:Markdown' / '.0:2026-12-07 .1:j4v55d .2:`Synthetic fact: the Oslo office kettle boils at ninety degrees.`'; request 2 carries that same one block, then '[assistant] bash echo hi', '[tool] hi': no second block. hook.log: one line 'pig 01a24dd0-28a7-746c-b63a-: msg="What do we know about the Oslo office kettle?" hits=1 skipped="" elapsed=1ms err=<nil>'. pig install --validate-only --json: valid true, handlers [before_agent_start, session_shutdown]. Test TestPigRecallOncePerUserMessage (two messages, 4 requests, blocks 1,1,2,2, hook ran 2 times) passes; mutants (c), (d) killed. Transcript: /Users/jhf/.jcode/scratch/pigexp/real.out.
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
 - 2026-12-07T00:11 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-06T21:21; doing_with: rvb3j5
 - 2026-12-07T00:12 todo/ready -> doing/active (take)
+- 2026-12-07T01:06 doing/active -> doing/review (review: poodle ticked the last own check)
