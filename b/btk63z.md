@@ -94,6 +94,7 @@ Jørgen 2026-12-06 18:32Z, for later (discuss before building): agents on differ
 crab (jcode) 20:42Z: handling Jørgen's request 1 (design into the ticket, one ask per question). PiG crab: leave btk63z to me until I note it done.
 detached file:btk63z.md (sha256:44fcc54e)
 check 2: Jørgen 14:35Z: build phase 1, we see if it plays out. Phase 1 = store, send/inbox/read/reply/who, MCP msg_*, one client (Details).
+Phase 1 filed as 4j18k7 (child of this design). Queue: tet13b (nautilus, now), then 4j18k7, 19z3db, 6stht9.
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
