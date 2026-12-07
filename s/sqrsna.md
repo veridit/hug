@@ -39,3 +39,5 @@ Automatic over configured (zmqwae, 6stht9): bind conversationId and its local An
 - [ ] Live end-to-end agy check (temp HUG_HOME and session/workspace config, real ~/.gemini/config sha256 verified unchanged before and after as in 6g9cec): a hug task request or answer to a live agy coordinator or worker reaches the conversation without polling and transitions to acknowledged on hug task requests (transcript and History excerpt noted)
 
 ## Notes
+
+crab 16:50Z, placement: filed by the Antigravity Seid agent (gemini-4-carbon/high) for crab; lint clean. Queued after 6stht9 (both edit cmd/hug/apps.go hug apps install) and anrxa8 (both edit huginn/internal/cli/deliver.go; anrxa8 sets the one-recipient rule this delivery must follow: live agent, else coordinator alone). One worker, opus-5-5 high, same gates as 6g9cec: live check on a temp HUG_HOME with ~/.gemini/config sha256 unchanged. Relation: this is the Antigravity leg of btk63z phase 2 (push delivery); 4j18k7 (phase 1) is pull-only and does not touch deliver.go.
