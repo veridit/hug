@@ -123,6 +123,7 @@ landed c77300a on main 2026-11-28: index: the reindex golden names paths with / 
 landed 9b06c0d on main 2026-11-28: run: pace the check-4 remembers, a third of the CPU (t0qap9)
 landed a4da8e9 on main 2026-11-28: run: a slow check-4 remember logs who held the turn (t0qap9)
 shipped in v0.7.119 (8cc05bc)
+crab 04:38Z: check 4's 'within 5 s' was crab's proxy for the goal; rsb08b (vole) found the 5 s measured a Windows runner's disk flush, not starvation. Narrowed in rsb08b: the test now checks turn events (a remember waits at most K pass holds), wall time logged. See rsb08b notes 04:29Z, 04:36Z, 04:38Z.
 ## History
 - 2026-11-26T01:59 todo -> doing/active (take)
 - 2026-11-26T09:17 doing/active -> todo/ready (give back; was assignee: hedgehog); was doing_since: 2026-11-26T01:59
