@@ -28,7 +28,7 @@ Worker kitten's question: should hug load the PiG extension for him (hug apps ru
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen answers: hug apps installs the PiG extension, or he loads it himself
+- [x] Jørgen answers: hug apps installs the PiG extension, or he loads it himself
 
 ## Questions
 - 2026-12-07T00:11 question 1 by crab to jhf (check 1):
@@ -39,6 +39,7 @@ Worker kitten's question: should hug load the PiG extension for him (hug apps ru
 ## Notes
 
 
+check 1: Jørgen 14:35Z: yes, hug apps installs it when pig is present (filed 6stht9).
 ## History
 - 2026-12-07T00:11 todo -> todo/design (ask)
 - 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -46,3 +47,4 @@ Worker kitten's question: should hug load the PiG extension for him (hug apps ru
   Jørgen 2026-12-07 14:35Z: yes, hug apps should also install the PiG extension when applicable.
 - 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:35 answer 1 acknowledged by crab
+- 2026-12-07T15:36 crab read the answer: hug task check zmqwae 1 "Jørgen 14:35Z: yes, hug apps installs it when pig is present (filed 6stht9)."
