@@ -1,15 +1,20 @@
 ---
 id: 6g9cec
 title: "Antigravity: hug apps installs hug mcp, and its hooks bring recall and delivery"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["jcode-6g9cec"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzj"
 created: 2026-12-06
 updated: 2026-12-06
+doing_since: "2026-12-07T06:49"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -34,3 +39,7 @@ Verified from agy's own docs (~/.gemini/antigravity-cli/builtin/skills/agy-custo
 - [ ] A live agy -p session in a hug repo shows a recall block for a message that matches a stored memory (transcript excerpt noted)
 
 ## Notes
+
+
+## History
+- 2026-12-07T06:49 todo -> doing/active (take)
