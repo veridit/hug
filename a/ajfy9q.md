@@ -61,3 +61,4 @@ check 2: poodle, e5a0d1dd: real 'pig -p --model fake/m --no-session -e /Users/jh
 - 2026-12-07T00:11 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-06T21:21; doing_with: rvb3j5
 - 2026-12-07T00:12 todo/ready -> doing/active (take)
 - 2026-12-07T01:06 doing/active -> doing/review (review: poodle ticked the last own check)
+- 2026-12-07T01:06 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
