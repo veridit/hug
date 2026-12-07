@@ -68,6 +68,7 @@ landed 28d380f on main 2026-12-07: store: the WAL checkpoint runs after the writ
 landed 9e05d70 on main 2026-12-07: run: check 4 judges starvation by write-turn events, not 5 s (rsb08b)
 landed 6ea48b9 on main 2026-12-07: store: SQLite checkpoints itself only past 64 MiB; Open and fixtures settle the…
 shipped in v0.7.126 (4b2d0f3)
+released: v0.7.126 (main c50f7c4e = merge of tested 6ea48b9e + CHANGELOG; CI 47756332624 8/8 first try; release.yml 47758046220 success first try; brew: hug v0.7.126 running).
 ## History
 - 2026-12-07T04:28 todo -> doing/active (take)
 - 2026-12-07T06:39 doing/active -> doing/review (review: vole ticked the last own check)
