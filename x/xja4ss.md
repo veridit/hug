@@ -73,6 +73,7 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
 
 
 file:xja4ss-q2-show-layout.md (2300 bytes, sha256:5128cbe4) Q2 visual: hug task show today vs proposed, on real task tet13b
+crab 15:07Z evidence for Q1: hug mem remember '...30...' --supersedes 0z5kpf --category preference stored td20rd, but hug mem search 'worker gate load' still listed 0z5kpf right after, and hug mem show td20rd has no supersedes line. Retired 11 copies by hand: 0z5kpf fkbk61 nz8ffc 9jbq11 bbbj3w c9dvtc pprxd9 q0esb4 q3h7qf z5w15s w75myj; the search now shows only td20rd for the gate.
 ## History
 - 2026-11-27T13:37 todo -> todo/design (ask)
 - 2026-11-27T13:37 asked question 2 of jhf, 2 open (todo/design -> todo/design)
