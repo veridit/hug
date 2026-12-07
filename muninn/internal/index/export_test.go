@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"sort"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/store"
@@ -81,6 +82,13 @@ func AfterPlan(f func(path string)) { afterPlan = f }
 // AfterCompute sets the hook that runs between a derived-index stage's
 // unlocked compute and its save (nil clears it).
 func AfterCompute(f func(stage string)) { afterCompute = f }
+
+// SetStepBudget sets stepBudget for a test and returns the restore.
+func SetStepBudget(d time.Duration) func() {
+	old := stepBudget
+	stepBudget = d
+	return func() { stepBudget = old }
+}
 
 // NeighborsGen is the neighbour lists' write generation (index_gen).
 func NeighborsGen(ix *Indexer) int64 { return ix.indexGen("neighbors") }
