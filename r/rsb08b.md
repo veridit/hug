@@ -3,7 +3,7 @@ id: rsb08b
 title: "CI timing tests fail on slow runners: two flakes on 2026-12-06"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 group: ""
