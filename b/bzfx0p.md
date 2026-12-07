@@ -4,7 +4,7 @@ title: "Graph save holds the write turn 4.4 s: bound it by stepBudget"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["jcode-bzfx0p"]
+assignee: ["humpback"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-07
