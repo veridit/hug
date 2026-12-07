@@ -12,15 +12,10 @@ created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-03T14:46"
 doing_with: "rvb3j5"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_what: "Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?"
-asked_for: "jhf"
-asked_since: "2026-12-03T14:46"
-asked_by: "crab"
-asked_check: "2"
 ---
 
 ## Goal
@@ -66,6 +61,8 @@ Phases: 1 store, CLI, MCP, inbox, who, within one client (acceptance: bapi's age
 ## Questions
 - 2026-12-03T14:46 question 1 by crab to jhf (check 2):
   Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?
+  answered 2026-12-07T15:35 by crab:
+    superseded by question 2 (the design is in Details since 2026-12-06); Jørgen answered question 2.
 - 2026-12-06T21:53 question 2 by crab to jhf (check 2):
   Build phase 1 of hug msg as written in Details (store, send/inbox/read/reply/who, MCP msg_*, within one client)? Yes, or what to change.
   answered 2026-12-07T15:35 by jhf:
@@ -108,3 +105,6 @@ detached file:btk63z.md (sha256:44fcc54e)
   > Build phase 1 of hug msg as written in Details (store, send/inbox/read/reply/who, MCP msg_*, within one client)? Yes, or what to change.
   Jørgen 2026-12-07 14:35Z: yes, build hug messages phase 1. We have to see if this plays out.
 - 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T15:35 answered asked (question 1, check 2), by crab, for crab (doing/asked -> doing/active):
+  > Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?
+  superseded by question 2 (the design is in Details since 2026-12-06); Jørgen answered question 2.
