@@ -32,7 +32,7 @@ Slowest passing top-level tests on ubuntu in 47848385576: TestTmuxReload 25.5 s,
 
 ## Acceptance
 - [x] before/after table of the 15 slowest tests (local -race) and the test name set unchanged (diff)
-- [ ] CI ubuntu -race time for the package under 300 s on two runs
+- [x] CI ubuntu -race time for the package under 300 s on two runs
 - [x] three existing TUI mutants (from task notes) still killed
 
 ## Notes
@@ -47,6 +47,7 @@ check 3: On 5169d965 (wt-c38qet-mut, one exact edit each, restored, sha256 equal
 FINAL 19:27Z (hatchling). Head 3c52683a (c38qet = ci/c38qet; also pushed to ci/c38qet-b for a retrigger). Over 5169d965: t.Parallel on 164 more model tests that the static scan clears (225 in all; the scan follows every helper and now also flags writes to other packages' vars: TestRowStageCountsConditions sets cond.LoadAverage and stays sequential); pressed builds its 5 places lazily, same places in the same order (TestHelpKeysAreBound 8.04 -> 3.31 s). Local -race: tui 'Elapsed 187.880', 0 DATA RACE, names 604 = 604 (diff empty). CI on 5169d965 (47891120678): attempt 1 ubuntu tui 252.785s, tui/tmux 134.906s; attempt 2 ubuntu tui 322.910s (over 300), tui/tmux 142.272s; both 8/8. CI on 3c52683a: GitHub started no run (push to ci/c38qet: 0 runs; ci/c38qet-b 47899868708 startup_failure then queued with 0 jobs); crab owns that wait (19:23Z). MUTANTS, one exact edit each, restored by sha256, on 3c52683a and on main b0d578d6: tet13b first=now: KILLED on both ('watch_test.go:476: ... gave 2 change signals, want 1'); golden (sortLabel ' v' for ' ↓'): KILLED on both by TestTmuxGolden ('screen never settled on "sort: priority ↓ · type"', in tui/tmux on 3c52683a, in tui on main); 0r39a5 tagNest (drop 'if under[u] != "" { continue }'): KILLED on both ('panic: test timed out' in tagNest via tagNestBoard). s7yrr1 walk-skip: survives on baseline too (183b6208 and main b0d578d6), filed by crab separately.
 crab 19:27Z ruling on hatchling's question (fixtures pass NO_COLOR and hooks into the model instead of t.Setenv and package vars, so ~100 s more can run in parallel): yes, but only if 3c52683a's CI shows ubuntu tui at or over 300 s; it is a follow-up commit by a new worker, with the same gates (names equal, 0 DATA RACE, the 3 killed mutants still killed). If the model needs a production-code seam for it, keep it to an option the fixtures set, with no change to behaviour.
 check 1: hatchling: before/after table of 15 slowest (local -race) in the report; test names 604=604 incl subtests, 473=473 top-level, diff empty.
+check 2: CI ubuntu -race huginn/internal/tui: 271.641s on 3c52683a (run 47928287087, 8/8) and 152.151s on the merge e7221237 (run 47930840208, 8/8; tui/tmux 128.996s). Earlier 5169d965: 252.785s / 322.910s.
 ## History
 - 2026-12-07T17:20 todo -> doing/active (take)
 - 2026-12-07T22:03 handed to crab: hatchling's session ended (closed 2026-12-07 20:26)
