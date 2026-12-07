@@ -3,7 +3,7 @@ id: tet13b
 title: "Windows: TestOneSignalPerWrite saw 2 change signals for one write"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
