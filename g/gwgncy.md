@@ -51,3 +51,4 @@ check 2: go test -race -json pass lines, before (b1c447eb, one package) vs after
 - 2026-12-07T12:18 todo -> doing/active (take)
 - 2026-12-07T15:02 doing/active -> doing/review (review: guppy ticked the last own check)
 - 2026-12-07T15:02 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T15:02 review 1 acknowledged by crab
