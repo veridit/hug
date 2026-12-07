@@ -76,8 +76,9 @@ func childMain(args []string) int {
 }
 
 // condense keeps the goroutines that run hug code (a muninn/ frame), each
-// as one line: its state, its innermost frame (what it is doing: a
-// syscall, a SQLite step), then its hug frames, innermost first.
+// as one line: its state, its innermost 4 frames (what it is doing: a
+// syscall under a SQLite sync, a lock wait), then its hug frames,
+// innermost first.
 func condense(dump string) []string {
 	var out []string
 	for _, g := range strings.Split(dump, "\n\n") {
@@ -104,7 +105,7 @@ func condense(dump string) []string {
 			if strings.HasPrefix(fn, "muninn/") && ours {
 				hug = true
 			}
-			if (len(frames) == 0 || ours) && len(frames) < 7 {
+			if (len(frames) < 4 || ours) && len(frames) < 10 {
 				frames = append(frames, fn)
 			}
 		}
