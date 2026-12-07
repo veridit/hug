@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-07T12:18"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-07T15:02"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ crab review 14:03Z: evidence read (index 474.704s -> 260.175s on CI ubuntu -race
 - 2026-12-07T15:02 doing/active -> doing/review (review: guppy ticked the last own check)
 - 2026-12-07T15:02 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:02 review 1 acknowledged by crab
+- 2026-12-07T15:03 answered review, by crab, for guppy (doing/review -> doing/active):
+  > review by crab
+  looks right: my stepBudget mutant is killed by the new judge (note 14:03Z); lands on CI 47835174203 8/8
