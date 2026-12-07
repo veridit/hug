@@ -40,6 +40,16 @@ var (
 // TurnPoll is how often a waiter looks at who holds the turn.
 var TurnPoll = 250 * time.Millisecond
 
+// TurnTrace, when set (tests), is told each write-turn event of this
+// process: "wait" (WriteTurn begins to wait), "take" and "drop".
+var TurnTrace func(event string)
+
+func traceTurn(event string) {
+	if TurnTrace != nil {
+		TurnTrace(event)
+	}
+}
+
 // BusyTimeout is the SQLite busy_timeout in milliseconds for every connection.
 // Inside the turn a writer only waits for short statements outside it.
 const BusyTimeout = 30000
@@ -97,14 +107,51 @@ func (d *DB) took(release func()) func() {
 		cmd = cmd[:117] + "..."
 	}
 	b, _ := json.Marshal(Holder{PID: os.Getpid(), Cmd: cmd, Since: time.Now().UTC()})
+	traceTurn("take")
 	os.WriteFile(d.holderPath(), b, 0o600)
 	var once sync.Once
 	return func() {
 		once.Do(func() {
 			os.WriteFile(d.holderPath(), nil, 0o600)
+			traceTurn("drop")
 			release()
+			d.checkpoint() // after the turn is let go, never under it
 		})
 	}
+}
+
+// CheckpointAfter is the WAL size from which a dropped turn checkpoints:
+// SQLite's own auto-checkpoint size (1000 pages of 4 KiB). Open turns the
+// auto-checkpoint off (rsb08b): it ran inside a COMMIT, so the fsync of
+// the database (2-8.5 s on a loaded Windows runner) held the turn.
+var CheckpointAfter int64 = 4 << 20
+
+// checkpointing, when set (tests), runs just before a checkpoint.
+var checkpointing func(d *DB)
+
+// checkpoint copies the WAL into the database (PASSIVE: it waits for no
+// reader or writer, and another process may write meanwhile) once the WAL
+// has grown past CheckpointAfter. It runs with no turn held. It takes the
+// pooled connection only if it is free within 100 ms: a caller that drops
+// the turn with a transaction still open must not deadlock on itself; the
+// next drop checkpoints then.
+func (d *DB) checkpoint() {
+	fi, err := os.Stat(d.Path + "-wal")
+	if err != nil || fi.Size() < CheckpointAfter {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	conn, err := d.DB.Conn(ctx)
+	cancel()
+	if err != nil {
+		return
+	}
+	defer conn.Close()
+	if checkpointing != nil {
+		checkpointing(d)
+	}
+	var busy, log, done int
+	conn.QueryRowContext(context.Background(), `PRAGMA wal_checkpoint(PASSIVE)`).Scan(&busy, &log, &done)
 }
 
 type turnKey struct{}
@@ -132,6 +179,7 @@ func (d *DB) WriteTurn(ctx context.Context) (context.Context, func(), error) {
 	if d.HasTurn(ctx) {
 		return ctx, func() {}, nil
 	}
+	traceTurn("wait")
 	type result struct {
 		release func()
 		err     error
