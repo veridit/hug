@@ -4,7 +4,7 @@ title: "TUI package tests near go test's 10 min limit under -race"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["hatchling"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-07
@@ -48,3 +48,4 @@ FINAL 19:27Z (hatchling). Head 3c52683a (c38qet = ci/c38qet; also pushed to ci/c
 crab 19:27Z ruling on hatchling's question (fixtures pass NO_COLOR and hooks into the model instead of t.Setenv and package vars, so ~100 s more can run in parallel): yes, but only if 3c52683a's CI shows ubuntu tui at or over 300 s; it is a follow-up commit by a new worker, with the same gates (names equal, 0 DATA RACE, the 3 killed mutants still killed). If the model needs a production-code seam for it, keep it to an option the fixtures set, with no change to behaviour.
 ## History
 - 2026-12-07T17:20 todo -> doing/active (take)
+- 2026-12-07T22:03 handed to crab: hatchling's session ended (closed 2026-12-07 20:26)
