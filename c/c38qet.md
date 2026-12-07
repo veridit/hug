@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-07T17:20"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-07T23:18"
 ---
 
 ## Goal
@@ -52,3 +54,4 @@ landed: main e7221237 (merge of 3c52683a onto b0d578d6), the exact SHA of CI 479
 ## History
 - 2026-12-07T17:20 todo -> doing/active (take)
 - 2026-12-07T22:03 handed to crab: hatchling's session ended (closed 2026-12-07 20:26)
+- 2026-12-07T23:18 doing/active -> doing/review (review)
