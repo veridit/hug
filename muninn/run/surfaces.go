@@ -109,18 +109,19 @@ func tuiCmd() *cobra.Command {
 func selfPath() string { return hugconf.HugPath() }
 
 var installers = map[string]func(bin string, install, dry bool) (harness.InstallResult, error){
-	"claude": harness.InstallClaude,
-	"codex":  harness.InstallCodex,
-	"jcode":  harness.InstallJcode,
+	"antigravity": harness.InstallAntigravity,
+	"claude":      harness.InstallClaude,
+	"codex":       harness.InstallCodex,
+	"jcode":       harness.InstallJcode,
 }
 
 func installLike(install bool) *cobra.Command {
 	var dry, allInstances bool
 	var bin string
 	var homes []string
-	use, short := "install <claude|codex|jcode|all>", "Wire automatic recall into a harness (keeps a backup)"
+	use, short := "install <antigravity|claude|codex|jcode|all>", "Wire automatic recall into a harness (keeps a backup; all is claude, codex and jcode)"
 	if !install {
-		use, short = "uninstall <claude|codex|jcode|all>", "Remove hug's memory hook from a harness"
+		use, short = "uninstall <antigravity|claude|codex|jcode|all>", "Remove hug's memory hook from a harness"
 	}
 	c := &cobra.Command{Use: use, Short: short, Args: cobra.ExactArgs(1), RunE: func(_ *cobra.Command, args []string) error {
 		if bin == "" {
