@@ -1,15 +1,20 @@
 ---
 id: yyyy2x
 title: "Release v0.7.125: groups are tags; run hug upgrade on the real boards?"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-07
 updated: 2026-12-07
-stage: "ready"
+stage: "active"
+doing_since: "2026-12-07T15:38"
+doing_with: "n7jbmx"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -48,3 +53,4 @@ hug board upgraded by crab 14:37Z (board coordinator, on Jørgen's ruling that t
 - 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:35 answer 1 acknowledged by crab
 - 2026-12-07T15:36 crab read the answer: hug task check yyyy2x 1 "Jørgen 14:35Z: hug itself tells the agent to run hug upgrade on its board (filed 19z3db); the agent on each board runs …"
+- 2026-12-07T15:38 todo/ready -> doing/active (take with n7jbmx)
