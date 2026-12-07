@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-07T12:18"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-07T15:02"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ CI ubuntu -race 442.258s on d176ab05, then the 600 s timeout on 238b0750; crab c
 
 ## Acceptance
 - [x] go test -race ./muninn/internal/index/ on CI ubuntu reports under 300 s (run id noted)
-- [ ] the list of test names and their checks is the same before and after (diff noted)
+- [x] the list of test names and their checks is the same before and after (diff noted)
 
 ## Notes
 
@@ -44,5 +46,7 @@ crab 13:08Z ruling on guppy's 13:06Z: main's own CI run 47806952474 on b1c447eb 
 13:37Z pushed 5e4d2fd4 (gwgncy, ci/gwgncy), CI run 47832412601. Over f5d4358c (CI 47822805307: ubuntu index 310.099s, 2 fails also red on main b1c447eb run 47806952474): (1) neighbour churn tests (4, names unchanged) moved to muninn/internal/index/neighbors, checks shared via muninn/internal/index/indextest (CheckNeighbors, CheckUnitCommunities, unchanged bodies). (2) crab ruling 13:08Z: TestCommunitySaveHoldsTheTurnOneStepAtATime now judges order of events per hold (index.SaveWrite times each save write): every write but the last ends within stepBudget of the first write's start, and every hold writes; plus >=2 holds, 1 swap, no save write outside the turn. Locally: '8 turn holds, 9543 save writes, longest first write start to last-but-one write end 19.997ms (stepBudget 20ms)'. Mutant a: 'communities turn hold 1 of 1 went on after its write 1413 of 8127 ended 20ms after the first began' + '1 time(s)' + '0 steps' FAIL; mutant b: 'communities turn hold 1 of 9 (184.626ms) wrote nothing of the save' FAIL. (3) TestOldHugJustBeforeTheSwapDropsTheStage fires in the first gap with graph_save_units listed (<256 checked): 'the old hug writes in staging gap 325, after all 24 units are listed'; crab swap-gap mutant: 'graphsave_test.go:548: the pass computed again 0 times after 1 old-hug writes, want 1' FAIL. All 7 bzfx0p mutants KILLED again (scratch/gwgncy/mutants-2.txt).
 13:52Z pushed 5419ff3e (gwgncy, ci/gwgncy), CI 47835174203. Previous 5e4d2fd4 CI 47832412601: ubuntu SUCCESS 'ok muninn/internal/index 328.449s', 'ok .../index/neighbors 111.544s', 'ok .../index/scale 93.652s'; macos success; windows index 'ok 46.510s' (TestOldHugJustBeforeTheSwap passes there now) but job failed on huginn/internal/tui TestOneSignalPerWrite 'one write (task file, then the commit) gave 2 change signals, want 1' (not touched by gwgncy; 0 occurrences in windows logs of 47806952474, 47822805307, 47804909176, 47764337323). 5419ff3e adds: turn judge on communityFixture 600 (2,601 concepts, 7 holds, 9,216 save writes; mutants a, b still KILLED) and the cut-off fixture indexed once then copied via VACUUM INTO (4 cold builds -> 1). All 7 bzfx0p mutants KILLED on 5419ff3e (scratch/gwgncy/mutants-3.txt).
 check 1: CI run 47835174203 on 5419ff3e, job test (ubuntu-latest) success: 'ok github.com/veridit/hug/muninn/internal/index 260.175s' (was 474.704s on 1353f490, 600.048s timeout on main b1c447eb); split-out packages 'ok .../index/neighbors 102.207s', 'ok .../index/scale 84.711s'. Local -race (GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19): index 583.565s -> 166.92s.
+check 2: go test -race -json pass lines, before (b1c447eb, one package) vs after (5419ff3e, index + index/neighbors + index/scale): 71 names each, diff empty. Moves, no renames: TestScaleIncremental -> index/scale; TestNeighborsMatchBruteForceUnderChurn, TestNeighborsPartialPassesNoDuplicateEdges, TestNeighborsRepeatedDirtyOffersAreIdempotent, TestNeighborsRandomPartialEmbeddingPassesMatchRecompute -> index/neighbors. Checks: none removed (every '-' line of the diff is a fixture size, a comment, a moved helper or a t.Run wrapper); the turn judge's 2x-ratio bound is replaced by crab ruling 13:08Z (order-of-events bound); all 7 bzfx0p mutants + crab's swap-gap mutant killed on 5419ff3e.
 ## History
 - 2026-12-07T12:18 todo -> doing/active (take)
+- 2026-12-07T15:02 doing/active -> doing/review (review: guppy ticked the last own check)
