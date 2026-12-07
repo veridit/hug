@@ -1,15 +1,20 @@
 ---
 id: xja4ss
 title: "Questions from the Seid agent's report on tasks and memory"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzys"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "ready"
+stage: "active"
+doing_since: "2026-12-07T16:06"
+doing_with: "n7jbmx"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -67,3 +72,7 @@ The report (Seid agent, 2026-11-27): its todos had become a second activity log;
 - 2026-12-07T16:02 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T16:02 answer 2 acknowledged by crab
 - 2026-12-07T16:02 answer 3 acknowledged by crab
+- 2026-12-07T16:06 todo/ready -> doing/active (take with n7jbmx)
+- 2026-12-07T16:06 crab read the answer: hug task take xja4ss
+- 2026-12-07T16:06 answer 1 in progress by crab: hug task take xja4ss
+- 2026-12-07T16:06 answer 2 in progress by crab: hug task take xja4ss
