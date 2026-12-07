@@ -27,7 +27,7 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen answers yes (crab runs hug upgrade on both boards and notes the commits) or no
+- [x] Jørgen answers yes (crab runs hug upgrade on both boards and notes the commits) or no
 
 ## Questions
 - 2026-12-07T04:28 question 1 by crab to jhf (check 1):
@@ -38,6 +38,7 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
 ## Notes
 
 
+check 1: Jørgen 14:35Z: hug itself tells the agent to run hug upgrade on its board (filed 19z3db); the agent on each board runs it, nobody relays.
 ## History
 - 2026-12-07T04:28 todo -> todo/design (ask)
 - 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -45,3 +46,4 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
   Jørgen 2026-12-07 14:35Z: hug itself should tell the agent, after hug was upgraded, to run hug upgrade on its board, instead of crab asking him and him telling the agent. Make that so, at least for the future.
 - 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:35 answer 1 acknowledged by crab
+- 2026-12-07T15:36 crab read the answer: hug task check yyyy2x 1 "Jørgen 14:35Z: hug itself tells the agent to run hug upgrade on its board (filed 19z3db); the agent on each board runs …"
