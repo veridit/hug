@@ -11,10 +11,12 @@ rank: "zzzzzzzzzzzj"
 created: 2026-12-06
 updated: 2026-12-06
 doing_since: "2026-12-07T06:49"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-07T07:15"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Verified from agy's own docs (~/.gemini/antigravity-cli/builtin/skills/agy-custo
 - [x] hug mem hook antigravity reads the camelCase payload and prints {injectSteps:[{systemMessage:{systemMessage:BLOCK}}]}, or {} when nothing is recalled (test)
 - [x] Several PreInvocation calls for one lastUserInput in one conversationId inject the recall block once (test)
 - [x] hug mem install antigravity adds a 'hug' hook to ~/.gemini/config/hooks.json under PreInvocation, with a backup, idempotent, keeping other hooks; uninstall removes only it (test)
-- [ ] A live agy -p session in a hug repo shows a recall block for a message that matches a stored memory (transcript excerpt noted)
+- [x] A live agy -p session in a hug repo shows a recall block for a message that matches a stored memory (transcript excerpt noted)
 
 ## Notes
 
@@ -63,5 +65,7 @@ check 1: cmd/hug/apps_antigravity_test.go: 4 tests (keep others + backup + idemp
 check 2: muninn/run/agyhook_test.go TestAntigravityHookInjectsTheRecallBlock via hookCmd: injectSteps block for a match, {} for no match and for a bad payload; mutant c killed
 check 3: TestAntigravityHookOncePerUserMessage: PreInvocation 2-4 for one lastUserInput in conv-a inject {}; new message and conv-b recall; mutant b killed
 check 4: muninn/run/agyinstall_test.go: install keeps lint-checker+reminder, backup = old bytes, idempotent; uninstall keeps others and a hand Stop handler in 'hug', second uninstall no-op, fresh install/clean uninstall; mutants a2, d1, d2 killed
+check 5: Live, crab ruling A (06:12Z): agy 1.5.25, real HOME, hook only in temp repo .agents/hooks.json running worktree build fdafabb4 with temp HUG_HOME (1 seeded memory q9s0j9), trust via --settings only. Run 1 (conv c7f1df44) answer: 'The Tromsø office coffee machine is called **Brunhilde**, which I saw in the PreInvocation hook's AI memory (muninn) system message on the line .0:2026-12-07 .1:q9s0j9 .2:Synthetic fact for the 6g9cec live check: the Tromsø office coffee machine is named Brunhilde.' Transcript steps USER_INPUT, SYSTEM_MESSAGE (the block), PLANNER_RESPONSE. Run 2 (conv 66b4fe04, read README.md first): steps USER_INPUT, SYSTEM_MESSAGE, PLANNER_RESPONSE, GENERIC, PLANNER_RESPONSE: 2 model calls, 1 block ('AI memory (muninn)' count 1); hook.log 1 recall line for 66b4fe04. ~/.gemini/config sha256 of 4 files identical before/after both runs, config/hooks.json still absent. agy added 35 files under ~/.gemini/antigravity-cli (brain/<2 convs>, conversations/*.db, mcp/hug/*.json tool cache, log/cli-20261207_071210.log, caches), left in place.
 ## History
 - 2026-12-07T06:49 todo -> doing/active (take)
+- 2026-12-07T07:15 doing/active -> doing/review (review: dragon ticked the last own check)
