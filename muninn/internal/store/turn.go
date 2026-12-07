@@ -121,8 +121,8 @@ func (d *DB) took(release func()) func() {
 }
 
 // CheckpointAfter is the WAL size from which a dropped turn checkpoints:
-// SQLite's own auto-checkpoint size (1000 pages of 4 KiB). Open turns the
-// auto-checkpoint off (rsb08b): it ran inside a COMMIT, so the fsync of
+// SQLite's default auto-checkpoint size (1000 pages of 4 KiB). Open moves
+// SQLite's own to 64 MiB (rsb08b): it ran inside a COMMIT, so the fsync of
 // the database (2-8.5 s on a loaded Windows runner) held the turn.
 var CheckpointAfter int64 = 4 << 20
 

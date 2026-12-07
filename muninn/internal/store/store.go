@@ -347,13 +347,15 @@ func Open(path string) (*DB, error) {
 	// busy_timeout comes first: pragmas run in order, and switching a new
 	// database to WAL needs a lock (2026-11-10: two first runs at once failed
 	// "schema: database is locked" when busy_timeout came second).
-	// wal_autocheckpoint(0) and journal_size_limit(0) (rsb08b): no COMMIT
-	// checkpoints, so none fsyncs the database inside hug's write turn (a
-	// checkpoint inside an index step's COMMIT held the turn 2-8.5 s on a
-	// loaded Windows runner); a dropped turn checkpoints instead (turn.go
-	// checkpoint), and the WAL file is cut back once it starts over.
+	// wal_autocheckpoint(16384) and journal_size_limit(0) (rsb08b): a
+	// COMMIT checkpoints only past 64 MiB of WAL, so in practice none fsyncs
+	// the database inside hug's write turn (at SQLite's default 1000 pages,
+	// a checkpoint inside an index step's COMMIT held the turn 2-8.5 s on a
+	// loaded Windows runner). A dropped turn checkpoints from 4 MiB instead
+	// (turn.go checkpoint); 64 MiB is the backstop for writes outside the
+	// turn. The WAL file is cut back once it starts over.
 	dsn := "file:" + path + "?_pragma=busy_timeout(" + strconv.Itoa(BusyTimeout) + ")&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)" +
-		"&_pragma=wal_autocheckpoint(0)&_pragma=journal_size_limit(0)" +
+		"&_pragma=wal_autocheckpoint(16384)&_pragma=journal_size_limit(0)" +
 		"&_pragma=mmap_size(1073741824)&_pragma=cache_size(-32768)&_txlock=immediate"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -382,6 +384,9 @@ func Open(path string) (*DB, error) {
 			db.Close()
 			return nil, err
 		}
+		// What the schema wrote stays in the WAL until a turn drops; Open
+		// holds no turn, so it checkpoints a large WAL itself (rsb08b).
+		d.checkpoint()
 	}
 	return d, nil
 }

@@ -38,6 +38,7 @@ var notBudgets = map[string]string{
 	"huginn/internal/cli/sync_timeout_output_test.go:TestSettleWaitsOnProgressNotAClock": "synctest's fake clock: no wall clock is read",
 	"huginn/internal/cli/sync_test.go:settleWait":                                        "the sync settle deadline (30 s stall, 3 min cap): waits for an event, says why it gave up",
 	"cmd/hug/sync_test.go:busySyncers":                                                   "a pending file's age, not a measured duration",
+	"muninn/run/remember_during_index_test.go:TestRememberDuringFullReindexIsNotStarved": "judged by write-turn events (rsb08b); its 2 s only picks which remembers log their stacks, its 3 min is a hang guard",
 }
 
 // budgetCall is the helper a wall-clock budget test calls.
