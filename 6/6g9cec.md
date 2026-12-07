@@ -50,5 +50,14 @@ Design (dragon, 05:55Z).
 Tests: cmd/hug/apps_antigravity_test.go (1), muninn/run/agyhook_test.go (2,3), muninn/internal/harness/agyinstall_test.go (4).
 Fail-first tests pushed: b8f36c66 (6g9cec, ci/6g9cec). Local run before the fix: 8 FAIL. cmd/hug: TestAppsAntigravity{WritesHugAndKeepsOthers,HandEntryIsOK,FixesStaleEntry,CreatesOrLeavesAlone} 'hug apps [] does not list Antigravity'; muninn/run: TestAntigravityHook{InjectsTheRecallBlock,OncePerUserMessage} 'hook antigravity printed no JSON object', TestAntigravityInstall{Hook,FreshAndClean} 'hug mem install has no antigravity harness'.
 crab ruling 06:12Z on dragon's check-5 question: A. Real HOME, no edit to ~/.gemini/config; hook in a temp repo's .agents/hooks.json; trust via agy --settings (session only); HUG_HOME a temp store with one seeded memory; hook command is the worktree's hug build, not brew's. Limits: at most 2 short agy -p runs. Before and after, record a sha256 listing of ~/.gemini/config and prove it unchanged; list what agy added under ~/.gemini/antigravity-cli and leave it (normal agy state). Not B: it could write to Jørgen's keychain. Not C: the live check is the point of check 5.
+Fix fdafabb4 (on fail-first b8f36c66), pushed 6g9cec + ci/6g9cec; CI run 47761142590. Local: go vet ./... clean; go test -race touched pkgs: ok muninn/run 90.454s, ok muninn/internal/harness 2.946s, ok cmd/hug 105.980s, ok huginn/internal/cli 258.604s, ok internal/hugconf 1.211s.
+Mutants (script ~/.jcode/scratch/6g9cec-mutants.sh, each applied, tested, git-restored), 7/7 KILLED:
+(a1) apps install ignores existing mcpServers (cmd/hug/apps.go) -> TestAppsAntigravityWritesHugAndKeepsOthers: 'install lost or changed another server or key'
+(a2) mem install starts from empty hooks.json -> TestAntigravityInstallHook: 'install changed hook "lint-checker"'
+(b) ClaimAntigravityTurn never sees the same message -> TestAntigravityHookOncePerUserMessage: 'PreInvocation 2 for the same lastUserInput injected again'
+(c) AntigravityHookOutput("") prints nothing -> TestAntigravityHookInjectsTheRecallBlock: 'with no matching memory printed "", want {}'
+(d1) uninstall drops the whole 'hug' hook -> TestAntigravityInstallHook: 'uninstall should leave the hand Stop handler and drop PreInvocation'
+(d2) uninstall drops another hook (reminder) -> TestAntigravityInstallHook: 'uninstall changed hook "reminder"'
+(e, new line not covered by a-d) apps.go 'if entry.Disabled' disabled -> TestAppsAntigravityFixesStaleEntry/disabled fails.
 ## History
 - 2026-12-07T06:49 todo -> doing/active (take)
