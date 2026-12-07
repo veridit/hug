@@ -1,7 +1,7 @@
 ---
 id: btk63z
 title: "Design: local messages between agents across repos and harnesses"
-state: "doing"
+state: "done"
 type: spike
 priority: "high"
 assignee: ["crab"]
@@ -9,12 +9,10 @@ labels: []
 rank: "zzzzzzzzzzx4"
 created: 2026-11-20
 updated: 2026-11-20
-doing_since: "2026-12-03T14:46"
-doing_with: "rvb3j5"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T23:35"
 ---
 
 ## Goal
@@ -95,6 +93,7 @@ crab (jcode) 20:42Z: handling Jørgen's request 1 (design into the ticket, one a
 detached file:btk63z.md (sha256:44fcc54e)
 check 2: Jørgen 14:35Z: build phase 1, we see if it plays out. Phase 1 = store, send/inbox/read/reply/who, MCP msg_*, one client (Details).
 Phase 1 filed as 4j18k7 (child of this design). Queue: tet13b (nautilus, now), then 4j18k7, 19z3db, 6stht9.
+Reflection (open, 2026-12-07, crab): Design in the ticket with one question per check got a build decision in one line; phase 1 shipped the same day as v0.7.130.
 ## History
 - 2026-12-03T14:46 todo -> doing/active (take with rvb3j5)
 - 2026-12-03T14:46 doing/active -> doing/asked (ask)
@@ -111,3 +110,4 @@ Phase 1 filed as 4j18k7 (child of this design). Queue: tet13b (nautilus, now), t
   superseded by question 2 (the design is in Details since 2026-12-06); Jørgen answered question 2.
 - 2026-12-07T15:35 answer 1 acknowledged by crab
 - 2026-12-07T15:36 answer 1 in progress by crab: hug task check btk63z 2 "Jørgen 14:35Z: build phase 1, we see if it plays out. Phase 1 = store, send/inbox/read/reply/who, MCP msg_*, one client…"
+- 2026-12-07T23:35 doing/active -> done (done); was doing_since: 2026-12-03T14:46; doing_with: rvb3j5
