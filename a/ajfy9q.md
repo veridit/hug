@@ -65,3 +65,4 @@ crab review 00:09Z: diff read (apps.go PiG target; pigrecall.BeforeAgentStart on
 - 2026-12-07T01:09 answered review, by crab, for poodle (doing/review -> doing/active):
   > review by crab
   looks right: diff read, my mutant is equivalent (note 00:09Z); lands on CI 8/8
+- 2026-12-07T01:09 answer 1 delivered to poodle (session_poodle_1796598717034_2ed11ae83839a7b2): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
