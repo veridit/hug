@@ -48,6 +48,7 @@ FINAL 19:27Z (hatchling). Head 3c52683a (c38qet = ci/c38qet; also pushed to ci/c
 crab 19:27Z ruling on hatchling's question (fixtures pass NO_COLOR and hooks into the model instead of t.Setenv and package vars, so ~100 s more can run in parallel): yes, but only if 3c52683a's CI shows ubuntu tui at or over 300 s; it is a follow-up commit by a new worker, with the same gates (names equal, 0 DATA RACE, the 3 killed mutants still killed). If the model needs a production-code seam for it, keep it to an option the fixtures set, with no change to behaviour.
 check 1: hatchling: before/after table of 15 slowest (local -race) in the report; test names 604=604 incl subtests, 473=473 top-level, diff empty.
 check 2: CI ubuntu -race huginn/internal/tui: 271.641s on 3c52683a (run 47928287087, 8/8) and 152.151s on the merge e7221237 (run 47930840208, 8/8; tui/tmux 128.996s). Earlier 5169d965: 252.785s / 322.910s.
+landed: main e7221237 (merge of 3c52683a onto b0d578d6), the exact SHA of CI 47930840208 8/8. Tests only, no release. ci/c38qet* branches deleted.
 ## History
 - 2026-12-07T17:20 todo -> doing/active (take)
 - 2026-12-07T22:03 handed to crab: hatchling's session ended (closed 2026-12-07 20:26)
