@@ -1,7 +1,7 @@
 ---
 id: yyyy2x
 title: "Release v0.7.125: groups are tags; run hug upgrade on the real boards?"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-07
 updated: 2026-12-07
-stage: "active"
-doing_since: "2026-12-07T15:38"
-doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T15:38"
 ---
 
 ## Goal
@@ -45,6 +43,7 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
 
 check 1: Jørgen 14:35Z: hug itself tells the agent to run hug upgrade on its board (filed 19z3db); the agent on each board runs it, nobody relays.
 hug board upgraded by crab 14:37Z (board coordinator, on Jørgen's ruling that the agent on the board runs it): commit 535b58e3 'hug upgrade: groups become tags in 408 tasks', 16 grouped tasks now carry the tag (checked each), 392 empty group lines removed; hug task lint old-layout findings 11 -> 0. seid-lang is left to its own agent; 19z3db makes hug tell it.
+Reflection (open, 2026-12-07, crab): Asking jhf to relay a mechanical step was the wrong path; hug should name it to the agent (19z3db).
 ## History
 - 2026-12-07T04:28 todo -> todo/design (ask)
 - 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -54,3 +53,4 @@ hug board upgraded by crab 14:37Z (board coordinator, on Jørgen's ruling that t
 - 2026-12-07T15:35 answer 1 acknowledged by crab
 - 2026-12-07T15:36 crab read the answer: hug task check yyyy2x 1 "Jørgen 14:35Z: hug itself tells the agent to run hug upgrade on its board (filed 19z3db); the agent on each board runs …"
 - 2026-12-07T15:38 todo/ready -> doing/active (take with n7jbmx)
+- 2026-12-07T15:38 doing/active -> done (done); was doing_since: 2026-12-07T15:38; doing_with: n7jbmx
