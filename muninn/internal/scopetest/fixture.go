@@ -160,6 +160,13 @@ func New(t *testing.T) *Fixture {
 			}
 		}
 	}
+	// The rows above are written outside the write turn, so no dropped turn
+	// checkpointed them (rsb08b): settle the WAL here, as SQLite's own
+	// auto-checkpoint did before, so a test's first turn does not pay for
+	// the fixture's writes.
+	if _, err := a.DB.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`); err != nil {
+		t.Fatal(err)
+	}
 	return f
 }
 func (f *Fixture) Bind(t *testing.T, name string) app.Binding {

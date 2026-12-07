@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -75,7 +76,15 @@ type idleRig struct {
 	out, log  lockedBuf
 	execs     chan string // the resume file's Pending, per exec
 	server    lockedBuf   // what the server read
+
+	lookMu     sync.Mutex
+	beforeLook func() // runs in the pump before each idle look at the file
+	looks      atomic.Int64
+	execLook   atomic.Int64 // the look an exec followed
 }
+
+// onLook sets what runs before each idle look (nil: nothing).
+func (g *idleRig) onLook(f func()) { g.lookMu.Lock(); g.beforeLook = f; g.lookMu.Unlock() }
 
 func newIdleRig(t *testing.T, tick time.Duration) *idleRig {
 	t.Helper()
@@ -89,7 +98,18 @@ func newIdleRig(t *testing.T, tick time.Duration) *idleRig {
 	g.r = newReloader(g.link, &g.out, &g.log)
 	g.r.tick = tick
 	g.r.probe = func(string) error { return nil }
+	g.r.look = func(p string) fileID {
+		g.lookMu.Lock()
+		f := g.beforeLook
+		g.lookMu.Unlock()
+		if f != nil {
+			f()
+			g.looks.Add(1) // only looks with a hook count
+		}
+		return statID(p)
+	}
 	g.r.exec = func(path string, argv, env []string) error {
+		g.execLook.Store(g.looks.Load())
 		for _, e := range env {
 			if p, ok := strings.CutPrefix(e, resumeEnv+"="); ok {
 				st, _ := os.ReadFile(p)
@@ -136,12 +156,18 @@ func (g *idleRig) keg(v, body string) {
 
 // brew moves bin/hug to a new keg and removes the old one.
 func (g *idleRig) brewUpgrade(t *testing.T) {
+	if err := g.upgrade(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (g *idleRig) upgrade() error {
 	g.keg("0.0.2", "new binary")
 	os.Remove(g.link)
 	if err := os.Symlink(filepath.Join("..", "Cellar", "hug", "0.0.2", "bin", "hug"), g.link); err != nil {
-		t.Fatal(err)
+		return err
 	}
-	os.RemoveAll(filepath.Join(g.dir, "Cellar", "hug", "0.0.1"))
+	return os.RemoveAll(filepath.Join(g.dir, "Cellar", "hug", "0.0.1"))
 }
 
 func (g *idleRig) execd(d time.Duration) (string, bool) {
@@ -181,22 +207,36 @@ func TestIdleReloadFollowsSymlink(t *testing.T) {
 	}
 }
 
-// A file being copied (it changes between ticks) is not exec'ed until it
-// holds still for one tick.
+// A file being copied (it changes between looks) is not exec'ed until it
+// holds still for one tick. The upgrade lands just before idle look 1 and
+// the copy writes the file again before each of looks 2-6, so it changes
+// between every two of them however slow the machine (a copy on a 10 ms
+// timer raced the 50 ms tick and lost on a loaded runner: release.yml
+// 47740769085, rsb08b): look 1 sees it changed, looks 2-6 see it changed
+// again, look 7 is the first that sees it as the look before did: the exec
+// must come right after look 7.
 func TestIdleReloadWaitsForStillFile(t *testing.T) {
-	g := newIdleRig(t, 50*time.Millisecond)
-	g.brewUpgrade(t)
-	stop := time.Now().Add(400 * time.Millisecond)
-	for i := 0; time.Now().Before(stop); i++ {
-		g.keg("0.0.2", strings.Repeat("x", i+20))
-		os.Chtimes(filepath.Join(g.dir, "Cellar", "hug", "0.0.2", "bin", "hug"), time.Now(), time.Now().Add(time.Duration(i)*time.Second))
-		time.Sleep(10 * time.Millisecond)
-	}
-	if _, ok := g.execd(0); ok {
-		t.Fatal("exec'ed a file still being written")
+	g := newIdleRig(t, 20*time.Millisecond)
+	bin := filepath.Join(g.dir, "Cellar", "hug", "0.0.2", "bin", "hug")
+	const copying = 6
+	upgraded := make(chan error, 1)
+	g.onLook(func() { // in the pump, before look i
+		switch i := g.looks.Load() + 1; {
+		case i == 1:
+			upgraded <- g.upgrade()
+		case i <= copying:
+			g.keg("0.0.2", strings.Repeat("x", int(i)+20))
+			os.Chtimes(bin, time.Now(), time.Now().Add(time.Duration(i)*time.Second))
+		}
+	})
+	if err := <-upgraded; err != nil {
+		t.Fatal(err)
 	}
 	if _, ok := g.execd(5 * time.Second); !ok {
-		t.Fatalf("no reload once the file held still; log:\n%s", g.log.String())
+		t.Fatalf("no reload once the file held still (%d looks); log:\n%s", g.looks.Load(), g.log.String())
+	}
+	if at := g.execLook.Load(); at != copying+1 {
+		t.Fatalf("exec'ed after look %d; the file changed before each of looks 1-%d, so want look %d, the first to see it hold still", at, copying, copying+1)
 	}
 }
 

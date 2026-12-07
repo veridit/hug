@@ -92,12 +92,13 @@ type reloader struct {
 	// The idle watch (rvb3j5), run by the pump goroutine only.
 	tick     time.Duration // how often an idle server looks at its hug
 	lastIdle time.Time
-	seen     fileID // a changed file seen once: reloaded when it holds still
-	nudged   bool   // SIGHUP: reload as soon as no request runs
+	seen     fileID                   // a changed file seen once: reloaded when it holds still
+	nudged   bool                     // SIGHUP: reload as soon as no request runs
+	look     func(path string) fileID // the idle check's stat (statID; a test copies between looks)
 }
 
 func newReloader(launch string, out, logw io.Writer) *reloader {
-	r := &reloader{launch: launch, out: out, logw: logw, inflight: map[string]bool{}, exec: execHug, exit: os.Exit, probe: probe, tick: idleTick}
+	r := &reloader{launch: launch, out: out, logw: logw, inflight: map[string]bool{}, exec: execHug, exit: os.Exit, probe: probe, tick: idleTick, look: statID}
 	r.cond = sync.NewCond(&r.mu)
 	r.pr, r.pw = io.Pipe()
 	if launch != "" {
@@ -333,7 +334,7 @@ func (r *reloader) idleCheck(partial []byte, nudged bool) {
 	if nudged {
 		r.nudged = true
 	}
-	now := statID(r.launch)
+	now := r.look(r.launch)
 	if !r.changedTo(now) {
 		r.seen = fileID{}
 		if r.nudged {

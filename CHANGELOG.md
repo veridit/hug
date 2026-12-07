@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v0.7.126 - 2026-12-07
+
+- Memory writes no longer wait seconds for SQLite to flush the database inside another hug's write turn (rsb08b). The WAL checkpoint used to run inside a COMMIT while that hug held the turn, and a remember or forget queued behind it: 2-8.5 s on a loaded Windows machine during `hug mem index`. Each hug now checkpoints after it lets the turn go, once the WAL passes 4 MiB (SQLite itself only past 64 MiB), and the WAL file is cut back afterwards.
+
 ## v0.7.125 - 2026-12-07
 
 - Groups are tags (0r39a5, Jørgen 2026-12-02). `hug upgrade` turns each task's `group:` into a tag and removes the line, one line per task in its diff (`ID: group later -> tag later`), in one commit; a second run has nothing to do. On a layout-2 board the move to `C/ID.md` tags the group folder's tasks the same way. `hug task lint` flags a `group:` line (or a group folder) as `[old-layout]`, fix `hug upgrade`. `--group` on `ls`, `next`, `search`, `board`, `new` and `set`, `hug task mv`, and the MCP `group` argument and `move_group` are refused with a `fix:` naming the tag flag (`--label NAME`, `hug task set ID --tag NAME`). A `when group NAME closed` wait counts the tasks tagged NAME. In `hug tui` rows that share a tag sit under it by themselves, in every section, inside an epic's block and outside one: a tag on 2 or more rows gets a heading (`#docs  [2]`), a row with several goes under the one the most rows share (tie a-z, never hug.toml's order), a tag on one row makes none. The grouping modes go with it: `g`, `: grouping` (answered with a fix) and heading folds; a saved view with a grouping loads as the automatic one. The group filter, sort and search field, the detail's `group:` badge and the palette's `mv` go too.
