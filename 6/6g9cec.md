@@ -4,7 +4,7 @@ title: "Antigravity: hug apps installs hug mcp, and its hooks bring recall and d
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["jcode-6g9cec"]
+assignee: ["dragon"]
 labels: []
 group: ""
 rank: "zzzzzzzzzzzj"
