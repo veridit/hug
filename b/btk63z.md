@@ -108,3 +108,4 @@ detached file:btk63z.md (sha256:44fcc54e)
 - 2026-12-07T15:35 answered asked (question 1, check 2), by crab, for crab (doing/asked -> doing/active):
   > Design attached (btk63z.md, hug tui: Files). Approve phase 1 (store + hug msg send/inbox/read/reply/who + MCP msg_*, within one client, pull only) and answer: Q1 name hug msg or hug message; Q2 across clients refuse unless the receiver's board allows it, or allow all on this machine; Q3 does jhf get an inbox in hug tui too?
   superseded by question 2 (the design is in Details since 2026-12-06); Jørgen answered question 2.
+- 2026-12-07T15:35 answer 1 acknowledged by crab
