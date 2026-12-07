@@ -1,15 +1,20 @@
 ---
 id: kka3b1
 title: "Release v0.7.91: r sends one request for the marked tasks"
-state: todo
+state: "doing"
 type: chore
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzx5"
 created: 2026-11-20
 updated: 2026-11-20
-stage: "ready"
+stage: "active"
+doing_since: "2026-12-07T23:13"
+doing_with: "n7jbmx"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -51,3 +56,5 @@ shipped: tag v0.7.91 (00a06a61), release.yml 44782605940 success, brew upgrade -
   > v0.7.91: with rows marked, r opens one request box under the list and Enter sends it for exactly those rows (frames attached; try it on your 4 LINT rows). Is that what you wanted?
   answered by ticking check 1
 - 2026-11-24T22:15 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
+- 2026-12-07T23:13 todo/ready -> doing/active (take with n7jbmx)
+- 2026-12-07T23:13 crab read the answer: hug task take kka3b1
