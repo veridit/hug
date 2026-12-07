@@ -1,14 +1,19 @@
 ---
 id: bzfx0p
 title: "Graph save holds the write turn 4.4 s: bound it by stepBudget"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["jcode-bzfx0p"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-07T07:40"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +35,7 @@ Found by vole on rsb08b (report 05:39Z). stepBudget covers the other steps but n
 - [ ] the graph result is identical to before on a store copy (compare saved communities)
 
 ## Notes
+
+
+## History
+- 2026-12-07T07:40 todo -> doing/active (take)
