@@ -64,6 +64,7 @@ func TestViewLineCarriesCounts(t *testing.T) {
 // task; bare o, b and ! no longer do (o orders), nor the old i; l stays
 // the pane key.
 func TestViewPrefixPicksEveryView(t *testing.T) {
+	t.Parallel()
 	picks := map[string]string{"o": "overview", "l": "list", "b": "board", "!": "lint"}
 	for _, from := range []string{"overview", "list", "board", "lint"} {
 		for k, want := range picks {
@@ -155,6 +156,7 @@ func TestPendingViewPrefixShowsChoices(t *testing.T) {
 // qh9ep1 check 5: help lists the prefix keys as two-key rows, and its find
 // reaches them by either key, the keys together, or the name.
 func TestHelpListsPrefixRows(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width = 140
 	m.resize()

@@ -139,6 +139,7 @@ func TestViewKeysBlinkAfterV(t *testing.T) {
 // at column 5 is a bare space; the line's text and width are the same
 // idle and after v.
 func TestNoCursorCellAfterView(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{100, 160} {
 		m := colourModel(t, w, "overview")
 		idle := m.viewLine(m.stateCounts())
@@ -176,6 +177,7 @@ func pickedV(line string) (picked, steady bool) {
 // is at rest again, the view you are in underlined as a word, v back to
 // its look, and the last tick asks for no further one.
 func TestViewKeysSteadyAfterSecondKey(t *testing.T) {
+	t.Parallel()
 	m, _ := pendingFrames(t, 140, 40)
 	// Leave it in the off phase so a stale phase would show.
 	vm, tick := vBlinkTick(t, m)
@@ -202,6 +204,7 @@ func TestViewKeysSteadyAfterSecondKey(t *testing.T) {
 // steady underline, no fill, in both phases; after the second key or Esc
 // it is bold accent alone again; at rest it never was underlined.
 func TestPickedVIsUnderlined(t *testing.T) {
+	t.Parallel()
 	m := colourModel(t, 140, "overview")
 	if picked, steady := pickedV(m.viewLine(m.stateCounts())); picked || !steady {
 		t.Fatalf("idle v is picked %v, steady %v: %q", picked, steady, cellAt(m.viewLine(m.stateCounts()), 0))

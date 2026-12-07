@@ -50,6 +50,7 @@ func detailPlain(m model) string {
 // Check 1: no heading, key bar or help row writes keys as "[ / ]" or "[/]",
 // which reads as the / key; every key the key bar shows does what it says.
 func TestFocusHintsAreHonest(t *testing.T) {
+	t.Parallel()
 	m, _ := focusModel(t)
 	bad := regexp.MustCompile(`\[ ?/ ?\]|\{ ?/ ?\}`)
 	for _, pane := range []int{focusAcceptance, focusDeps, focusPage} {
@@ -242,6 +243,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 // acceptance and each dependency, skip a section that is empty, and only
 // the focused heading is highlighted.
 func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
+	t.Parallel()
 	m, _ := focusModel(t)
 	if m.detailPane != focusAcceptance {
 		t.Fatalf("a task with checks opens on them: %d", m.detailPane)
@@ -326,6 +328,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 // Check 3: with page focus j/k scroll the page and no check or dependency
 // shows the pointer or tint; with acceptance focus j/k step through checks.
 func TestFocusPageScrollsAcceptanceSteps(t *testing.T) {
+	t.Parallel()
 	m, _ := focusModel(t)
 	m = press(m, "j", "j")
 	if m.acceptance != 2 {
@@ -509,6 +512,7 @@ func TestFocusConfirmPromptsStandOut(t *testing.T) {
 
 // The detail header shows no empty badge for an unset priority.
 func TestDetailHeaderHasNoEmptyBadge(t *testing.T) {
+	t.Parallel()
 	m, main := focusModel(t)
 	main.Priority = ""
 	for _, line := range m.detailHeader(main) {
@@ -521,6 +525,7 @@ func TestDetailHeaderHasNoEmptyBadge(t *testing.T) {
 // The board legend names its columns: "Type: … · Priority: …", with T and
 // P emphasised; narrow boards shorten to "T: … · P: …".
 func TestBoardLegendNamesColumns(t *testing.T) {
+	t.Parallel()
 	m, _ := focusModel(t)
 	m.width = 140
 	if got := ansi.Strip(m.legend()); !strings.HasPrefix(got, "Type: ") || !strings.Contains(got, " · Priority: C critical") {
@@ -539,6 +544,7 @@ func TestBoardLegendNamesColumns(t *testing.T) {
 
 // n moves the list selection down like j; p only pastes (3xcesq); N creates a task.
 func TestNAndPMoveInListsAndNCreates(t *testing.T) {
+	t.Parallel()
 	m, _ := focusModel(t)
 	m = press(m, "esc")
 	start := m.cursor

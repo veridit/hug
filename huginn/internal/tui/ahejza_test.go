@@ -43,6 +43,7 @@ func TestFilterLineNamesFilterAndSort(t *testing.T) {
 // chain as 'then by', the same letter flips, Backspace drops the last,
 // Enter applies, Esc leaves the order unchanged.
 func TestSortPickerOnS(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()
@@ -107,6 +108,7 @@ func TestFilterAndSortPickersLookAlike(t *testing.T) {
 // ahejza check 4: keys 1-4 do nothing and no hint names them; s no longer
 // opens ': state '.
 func TestDigitsNoLongerFilter(t *testing.T) {
+	t.Parallel()
 	for _, k := range []string{"1", "2", "3", "4"} {
 		m := manyModel(t)
 		before := state(m)
@@ -131,6 +133,7 @@ func TestDigitsNoLongerFilter(t *testing.T) {
 
 // ahejza check 5: help lists f filter and s sort with their picker keys.
 func TestHelpListsFilterAndSortPickers(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 60
 	m.resize()
@@ -152,6 +155,7 @@ func TestHelpListsFilterAndSortPickers(t *testing.T) {
 // either flips it; in the s picker created is d and c reads 'c current
 // column (NAME)'.
 func TestSortCIsTheMarkedColumn(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()

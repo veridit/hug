@@ -13,6 +13,7 @@ import (
 // the rank (Jørgen 14:49 pressed them in zhvkmj's detail to scroll and
 // moved it above vzghj8).
 func TestDetailJKScrollAndNeverMove(t *testing.T) {
+	t.Parallel()
 	m, main := focusModel(t)
 	before := rankOrder(t, m)
 	m.detailPane = focusPage
@@ -56,6 +57,7 @@ func TestDetailJKScrollAndNeverMove(t *testing.T) {
 // e3sevr check 1 (reverses x1ra0t check 2): J and K on a list row page,
 // they never move the task; m grabs to move.
 func TestRowJKPageNeverMove(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	before := shown(m)
 	m = press(m, "J")
@@ -76,6 +78,7 @@ func TestRowJKPageNeverMove(t *testing.T) {
 // The writers are enumerated here; a new one must join the bar and this
 // list (TestFocusHintsAreHonest presses each hint the bar shows).
 func TestDetailWritingKeysAreNamed(t *testing.T) {
+	t.Parallel()
 	writers := map[string]string{"t": "t/d/x/e", "d": "t/d/x/e", "x": "t/d/x/e", "e": "t/d/x/e", " ": "Space", "-": "-", "N": "N", "S": "S", "V": "V"}
 	for _, w := range []int{80, 100, 140} {
 		m, main := focusModel(t)

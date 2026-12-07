@@ -9,6 +9,7 @@ import (
 // refused like the CLI's take; the message names the active task and the
 // fixes, and the second task stays todo.
 func TestTakeSecondTaskRefusedInTUI(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	first, second := m.visible[0].ID, m.visible[1].ID
 	if _, e := m.store.Take(first, "tester"); e != nil {

@@ -11,6 +11,7 @@ import (
 )
 
 func TestHelpSearchFindsOneActionAndEscBacksOut(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.width, m.height = 140, 40
 	m.resize()

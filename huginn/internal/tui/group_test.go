@@ -55,6 +55,7 @@ func groupBoard(t *testing.T) (model, map[string]string) {
 // row under a heading leaves out the tag the heading names. The overview
 // footer says what ↳ means. (The group cell is gone: groups are tags.)
 func TestRowsShowTagHeadingsAndEpic(t *testing.T) {
+	t.Parallel()
 	m, ids := groupBoard(t)
 	for _, view := range []string{"overview", "list"} {
 		for _, w := range []int{80, 140} {
@@ -89,6 +90,7 @@ func TestRowsShowTagHeadingsAndEpic(t *testing.T) {
 // go from task to task past the headings; Space marks the task under the
 // cursor (rxr4z8); a reload keeps the task selected.
 func TestHeadingsAreNoStops(t *testing.T) {
+	t.Parallel()
 	m, ids := groupBoard(t)
 	var order []string
 	for range 6 {
@@ -119,6 +121,7 @@ func TestHeadingsAreNoStops(t *testing.T) {
 // overview and the board keep their height and no line runs wider than
 // the terminal; golden reviewed.
 func TestGroupedViewsFitAndGolden(t *testing.T) {
+	t.Parallel()
 	m, ids := groupBoard(t)
 	var out strings.Builder
 	for _, view := range []string{"list", "overview", "board"} {

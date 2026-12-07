@@ -22,6 +22,7 @@ func noneDone(m model) bool {
 // every task but those; the chip shows the !, and so does a section the
 // filter empties.
 func TestNegatedFilterCommand(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m = press(m, "F") // the list's own default aside (check 6)
 	all := len(m.all)
@@ -60,6 +61,7 @@ func TestNegatedFilterCommand(t *testing.T) {
 // negation, before choosing the field, before the value, or on the value
 // highlighted; ! again flips it back. The rows and counts say which.
 func TestFilterPickerBangFlips(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		keys []string
@@ -107,6 +109,7 @@ func TestFilterPickerBangFlips(t *testing.T) {
 // F or ⌫ on it clears it to 'filter: none' and it stays cleared; Esc does
 // not clear it. The overview and the board are not filtered by it.
 func TestListOpensOnNotDone(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t) // in the list
 	bar := ansi.Strip(m.filterBar())
 	if m.filter.State != "!done" || !strings.Contains(bar, "filter: [state:!done ×]") || !noneDone(m) {
@@ -169,6 +172,7 @@ func TestListOpensOnNotDone(t *testing.T) {
 // The reload (R) keeps the list's default as it was (7zg9mf): up, cleared
 // with F, or replaced by a state chip of the reader's own.
 func TestReloadKeepsListDefault(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name  string
 		keys  []string
@@ -196,6 +200,7 @@ func TestReloadKeepsListDefault(t *testing.T) {
 // / takes the same mark (0sw0dd's field:value): '/ state:!done' finds
 // every task but the done ones; '/ state:!' is a word, not a term.
 func TestNegatedSearchTerm(t *testing.T) {
+	t.Parallel()
 	m := press(manyModel(t), "F", "/", "state:!done", "enter")
 	if len(m.visible) == 0 || len(m.visible) == len(m.all) || !noneDone(m) {
 		t.Fatalf("/ state:!done: %d of %d shown, none done %v", len(m.visible), len(m.all), noneDone(m))

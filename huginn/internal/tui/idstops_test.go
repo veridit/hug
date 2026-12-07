@@ -86,6 +86,7 @@ func screenOf(m model) string { return ansi.Strip(m.View()) }
 // task id, Shift-Tab (h) from the page reaches that id, Enter opens it, Esc
 // returns to the first detail (golden).
 func TestTabReachesWaitedOnID(t *testing.T) {
+	t.Parallel()
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
 	m = press(m, "shift+tab", "shift+tab") // checks -> page -> the stage's id
@@ -150,6 +151,7 @@ func idsReplacer(ids map[string]string) []string {
 // The Notes are a long section, folded (8a0ybb): its heading is a stop,
 // and the id in it one once Enter has opened it; here they are open.
 func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
+	t.Parallel()
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
 	m = m.withUnfolded("notes")

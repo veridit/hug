@@ -11,6 +11,7 @@ import (
 // Version corner (Jørgen, 2026-11-16): every screen's key bar ends with
 // "hug vX.Y.Z", right-aligned; a narrow bar drops it before any hint.
 func TestVersionCorner(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.opts.Version = "v9.9.9"
 	for _, size := range [][2]int{{140, 40}, {100, 30}, {80, 24}} {
@@ -52,6 +53,7 @@ func TestVersionCorner(t *testing.T) {
 // corner, a long one too (rxr4z8, crab 21:26): the next hint that crosses
 // it fails here instead of silently dropping the version.
 func TestWideBarKeepsTheVersion(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.opts.Version = "v0.10.100"
 	m.width, m.height = 140, 40

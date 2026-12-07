@@ -71,6 +71,7 @@ func bodyLines(m model) []string {
 // or column band: the only backgrounds are the cursor row's id and the
 // PRIORITY heading. Goldens testdata/grid/<view>-<w>x<h>.txt.
 func TestGridOrderBGoldens(t *testing.T) {
+	t.Parallel()
 	head := regexp.MustCompile(`^ {3}ID {7}TITLE +(STAGE +)?(✓ +)?(TYPE +)?(PRIORITY|P)( +OWNER)?`)
 	board := regexp.MustCompile(`^ {3}ID {7}TITLE +✓ +T P`)
 	for _, size := range gridSizes {
@@ -128,6 +129,7 @@ func TestGridOrderBGoldens(t *testing.T) {
 // cut after the prefix. Goldens at 100x30 and 160x45 in list, overview
 // and board.
 func TestTagsPrefixTitleGolden(t *testing.T) {
+	t.Parallel()
 	for _, size := range gridSizes {
 		w, h := size[0], size[1]
 		var shots []string
@@ -182,6 +184,7 @@ func TestTagsPrefixTitleGolden(t *testing.T) {
 // cell after the > has no background. In every view, with and without a
 // marked column, at both sizes; the view line keeps its underline (r80svs).
 func TestCurrentCellIsTheCursorSignOnly(t *testing.T) {
+	t.Parallel()
 	underline := regexp.MustCompile(`\x1b\[(?:[0-9;]*;)?4(?:;[0-9;]*)?m`)
 	for _, size := range gridSizes {
 		for _, view := range []string{"overview", "list", "board"} {

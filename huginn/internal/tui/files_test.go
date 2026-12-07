@@ -127,6 +127,7 @@ func runEditorCmd(t *testing.T, m model) model {
 // two files and shows ⎘2 in overview, list and board; no other row has a
 // mark.
 func TestFileMarkOnRows(t *testing.T) {
+	t.Parallel()
 	m, _ := filesModel(t)
 	for _, view := range []string{"overview", "list", "board"} {
 		m.setView(view)

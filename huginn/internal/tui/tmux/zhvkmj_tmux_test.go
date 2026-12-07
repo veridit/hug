@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"context"
@@ -31,11 +31,7 @@ func TestTmuxZhvkmjFilesOnItself(t *testing.T) {
 	}
 	defer os.RemoveAll(root)
 	binary := filepath.Join(root, "hug")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "")
 	home, repo := filepath.Join(root, "home"), filepath.Join(root, "repo")
 	for _, p := range []string{home, repo} {
 		if err := os.MkdirAll(p, 0o755); err != nil {
@@ -60,7 +56,7 @@ func TestTmuxZhvkmjFilesOnItself(t *testing.T) {
 	tasks := filepath.Join(repo, ".hug", "tasks")
 	// The task, its two captures and the board's hug.toml (people: jhf).
 	for _, rel := range []string{"z/zhvkmj.md", "z/zhvkmj/colours-overview.ans", "z/zhvkmj/screen-1821.ans", "hug.toml"} {
-		b, e := os.ReadFile(filepath.Join("testdata", "zhvkmj-board", rel))
+		b, e := os.ReadFile(filepath.Join(testdataDir, "zhvkmj-board", rel))
 		if e != nil {
 			t.Fatal(e)
 		}

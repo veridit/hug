@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"os"
@@ -35,11 +35,7 @@ func TestTmuxPasteClipboard(t *testing.T) {
 	}
 	defer os.RemoveAll(root)
 	binary := filepath.Join(root, "hug")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "")
 	repo := slotRepo(t, filepath.Join(root, "b"), binary, false)
 	clipDir := filepath.Join(root, "clip")
 	if err := os.MkdirAll(clipDir, 0o755); err != nil {

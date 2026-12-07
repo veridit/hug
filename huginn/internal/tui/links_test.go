@@ -46,6 +46,7 @@ func linkModel(t *testing.T) (model, task.Task, task.Task, task.Task) {
 // xxvm6t check 4: a task:ID in the description or notes can be followed to
 // that task, and Esc comes back.
 func TestFollowTaskRefAndBack(t *testing.T) {
+	t.Parallel()
 	m, main, alpha, beta := linkModel(t)
 	links := m.links(main)
 	if len(links) != 3 || links[0].ID != alpha.ID || links[1].ID != beta.ID || !links[2].Missing {

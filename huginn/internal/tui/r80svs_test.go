@@ -107,6 +107,7 @@ func checkCues(t *testing.T, where, line string, s cueState, colour bool) {
 // key letter included, and no other word is; the keys are bold with no
 // underline (but the active word's own); the rest is dim, nothing filled.
 func TestViewLineRestUnderlinesActiveWord(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{100, 160} {
 		for _, v := range views {
 			m := colourModel(t, w, v.name)

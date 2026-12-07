@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"bytes"
@@ -33,11 +33,7 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 	}
 	defer os.RemoveAll(root)
 	binary := filepath.Join(root, "hug")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "")
 	home, repo := filepath.Join(root, "home"), filepath.Join(root, "repo")
 	for _, p := range []string{home, repo} {
 		if err := os.MkdirAll(p, 0o755); err != nil {
@@ -64,12 +60,12 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 	for i := 1; i <= 80; i++ {
 		long += fmt.Sprintf("line %d of 80\n", i)
 	}
-	before, err := os.ReadFile("testdata/yp3c09/before.md")
+	before, err := os.ReadFile(filepath.Join(testdataDir, "yp3c09", "before.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	before = bytes.ReplaceAll(before, []byte("\r\n"), []byte("\n")) // LF, as on hug's board
-	card, err := os.ReadFile("testdata/p87ngv/five-questions.md")
+	card, err := os.ReadFile(filepath.Join(testdataDir, "p87ngv", "five-questions.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +179,7 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 			snap("text", "long.txt · ")
 			send("n")
 			snap("picture", "shot.png · 67 B")
-			goldenFile(t, "testdata/yp3c09/tmux-"+name+".txt", strings.Join(golden, "\n"))
+			goldenFile(t, filepath.Join(testdataDir, "yp3c09", "tmux-"+name+".txt"), strings.Join(golden, "\n"))
 		})
 	}
 }

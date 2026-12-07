@@ -10,6 +10,7 @@ import (
 )
 
 func TestMoveRepairsTiesAndUsesGlobalOrder(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	for _, v := range m.all {
 		// Every task at rank A, a tie the move must repair: in layout 3
@@ -54,6 +55,7 @@ func TestMoveRepairsTiesAndUsesGlobalOrder(t *testing.T) {
 }
 
 func TestCombinedFiltersAndExternalRefresh(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m = commandLine(m, "state todo")
 	m = commandLine(m, "type bug")
@@ -77,6 +79,7 @@ func TestCombinedFiltersAndExternalRefresh(t *testing.T) {
 }
 
 func TestAcceptanceSelectionClampedAcrossTasks(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m = press(m, "enter", "]", "esc", "j", "enter", " ", "enter")
 	if !m.visible[1].Acceptance[0].Checked {

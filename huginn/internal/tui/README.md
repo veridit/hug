@@ -90,8 +90,10 @@ escaping the store are rejected.
 Run all builds/tests with `nice -n 19 env GOMAXPROCS=2 GOFLAGS=-p=2`. On macOS check
 `sysctl -n vm.loadavg` first and pause if the five-minute load exceeds 120.
 
-`go test ./internal/tui` runs exhaustive model tests and real CLI tmux goldens
-when tmux is installed. `-short` skips only the tmux acceptance. Goldens live in
+`go test ./internal/tui` runs exhaustive model tests; `go test ./internal/tui/tmux`
+runs the real CLI tmux goldens when tmux is installed (their own package since
+c38qet, so each has go test's 10 minutes). `-short` skips only the tmux
+acceptance. Goldens live in
 `testdata/tmux/`: 60 deterministic synthetic tasks, ten screens at 80x24 and
 140x40, both colour and NO_COLOR. `capture-pane -e` additionally asserts colour
 presence/absence. Every started session uses an isolated tmux socket and is
@@ -101,9 +103,9 @@ with the test however it ends: pass, `t.Fatal`, panic, `-timeout` or
 SIGKILL. A server left anyway is reaped by the next run's `TestMain`.
 
 ```sh
-nice -n 19 env GOMAXPROCS=2 GOFLAGS=-p=2 go test ./internal/tui
+nice -n 19 env GOMAXPROCS=2 GOFLAGS=-p=2 go test ./internal/tui ./internal/tui/tmux
 # Deliberate golden update, followed by reviewing the text diffs:
-nice -n 19 env GOMAXPROCS=2 GOFLAGS=-p=2 HUG_UPDATE_GOLDEN=1 go test -run TestTmuxGolden ./internal/tui
+nice -n 19 env GOMAXPROCS=2 GOFLAGS=-p=2 HUG_UPDATE_GOLDEN=1 go test -run TestTmuxGolden ./internal/tui/tmux
 ```
 
 Set `HUG_TUI_ARTIFACTS` to also save plain and ANSI captures outside the tree.

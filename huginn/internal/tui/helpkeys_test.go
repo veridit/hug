@@ -31,7 +31,11 @@ func pressed(m model, k string) (model, bool) {
 	if m.loads == nil {
 		m.loads = &loadCounter{}
 	}
-	for _, from := range []model{m, middle(m), short(m), filtered(m), elsewhere(m)} {
+	// The places k is tried from, in this order, each made only when the
+	// ones before did nothing (c38qet: making all five first was most of
+	// TestHelpKeysAreBound's time under -race).
+	for _, place := range []func(model) model{func(m model) model { return m }, middle, short, filtered, elsewhere} {
+		from := place(m)
 		before := state(from)
 		after, cmd := key(from, k)
 		if cmd != nil || state(after) != before {
@@ -173,10 +177,13 @@ func TestHelpKeysAreBound(t *testing.T) {
 		}
 	}
 	// The context's heading names it.
+	// One fresh set of contexts for all of them (c38qet: it was built
+	// once per name, 11 times).
+	fresh := helpContexts(t)
 	for name, want := range map[string]string{"list": "IN THE LIST", "board": "ON THE BOARD", "overview": "IN THE OVERVIEW", "lint": "IN LINT",
 		"task:checks": "IN THIS TASK · 000001", "file": "IN THIS FILE", "palette": "IN THE : PALETTE", "filter": "IN THE FILTER PICKER",
 		"find": "IN / FIND", "jump": "IN # JUMP", "confirm": "IN THIS CONFIRM"} {
-		m := helpContexts(t)[name]
+		m := fresh[name]
 		if got := ansi.Strip(press(m, helpKeyOf(m)).helpText()); !strings.HasPrefix(got, want+" ") && !strings.HasPrefix(got, want+"\n") {
 			t.Fatalf("%s: help starts %q, want %q", name, strings.SplitN(got, "\n", 2)[0], want)
 		}

@@ -12,6 +12,7 @@ import (
 // order, as its own row; r from a multi-field sort clears every key and
 // puts the rows back in rank order, at once, as c does.
 func TestSortPickerRankRowRestoresBoardOrder(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()
@@ -69,6 +70,7 @@ func TestSortPickerShowsCurrentAndDraft(t *testing.T) {
 // picked, so the whole row is dim, letter and name too, and c only says
 // why; with a column marked the row reads as the others do.
 func TestSortPickerColumnRowDimWithoutColumn(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()

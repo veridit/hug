@@ -116,6 +116,7 @@ func screenOrder(m model, ids ...string) []string {
 // there with its child Xray under it, and a task moves past the epic's
 // block whole: below its last row, never into it.
 func TestMoveJPastEpicBlockInNextUp(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := moveBoard(t, "Alpha", "epic: Gem", "Xray", "Child")
 	a, x, c, gem := ids["Alpha"], ids["Xray"], ids["Child"], ids["epic: Gem"]
 	m = nextUp(m)
@@ -152,6 +153,7 @@ func TestMoveJPastEpicBlockInNextUp(t *testing.T) {
 // Check 2: a grab up moves past the row shown above; at the first or last
 // row shown, nothing is asked and no commit is made.
 func TestMoveKAndEdges(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := moveBoard(t, "Alpha", "epic: Gem", "Xray", "Child")
 	a, x, c := ids["Alpha"], ids["Xray"], ids["Child"]
 	m = selectRow(t, nextUp(m), c)
@@ -184,6 +186,7 @@ func TestMoveKAndEdges(t *testing.T) {
 
 // Check 4: with a filter, a grab moves relative to the rows the filter shows.
 func TestMoveRelativeToFilteredRows(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := moveBoard(t, "Alpha one", "Beta", "Gamma", "Alpha two", "Delta")
 	a1, a2 := ids["Alpha one"], ids["Alpha two"]
 	m.setView("list")
@@ -218,6 +221,7 @@ func TestMoveRelativeToFilteredRows(t *testing.T) {
 // screen. Now every commit changes the order shown, and a press that cannot
 // move says so and commits nothing.
 func TestMoveThreePressesEachVisible(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := moveBoard(t, "Alpha", "epic: Gem", "Gem child", "done: Old", "dropped: Gone", "Xray", "Yoke")
 	a, x, y, g, gem := ids["Alpha"], ids["Xray"], ids["Yoke"], ids["Gem child"], ids["epic: Gem"]
 	m = selectRow(t, nextUp(m), a)

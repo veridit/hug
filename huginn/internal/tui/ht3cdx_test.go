@@ -11,6 +11,7 @@ import (
 // closes it to the rows of the view it was opened over, the overview,
 // not the list (Esc's level, as a view switch closed it before).
 func TestFilterFromATaskKeepsTheView(t *testing.T) {
+	t.Parallel()
 	m := fixture(t) // Alpha task (bug), Beta task (docs), both NEXT UP
 	m.setView("overview")
 	m = press(m, "enter")
@@ -34,6 +35,7 @@ func TestFilterFromATaskKeepsTheView(t *testing.T) {
 // overview; Esc goes back to the overview, says why it has no row and
 // selects no other.
 func TestJumpToHiddenTaskKeepsTheView(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.setView("overview")
 	m = commandLine(m, "type bug")

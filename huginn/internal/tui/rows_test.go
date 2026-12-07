@@ -79,6 +79,7 @@ func viewAt(m model, view string, w int) string {
 // terminal, at 60, 80, 100, 140 and 200 columns; the screen has exactly
 // the terminal's height, so nothing wrapped onto a line of its own.
 func TestRowsFitOneLineAtEveryWidth(t *testing.T) {
+	t.Parallel()
 	m := longBoard(t)
 	m.retireDefault() // every task's row, the done one too (7zg9mf)
 	for _, w := range []int{60, 80, 100, 140, 200} {
@@ -123,6 +124,7 @@ func TestRowsFitOneLineAtEveryWidth(t *testing.T) {
 // cut title fills its cell to the column, never past it, and a wide rune
 // is never split.
 func TestWideTitlesCutByDisplayWidth(t *testing.T) {
+	t.Parallel()
 	m := longBoard(t)
 	for _, w := range []int{60, 80, 100, 140, 200} {
 		screen := ansi.Strip(viewAt(m, "list", w))
@@ -147,6 +149,7 @@ func TestWideTitlesCutByDisplayWidth(t *testing.T) {
 // title, and drops whole columns in the fixed order: type first, then
 // priority, then status.
 func TestNarrowRowsDropColumnsInOrder(t *testing.T) {
+	t.Parallel()
 	m := longBoard(t)
 	m.retireDefault() // every task's id, the done one too (7zg9mf)
 	m.width = 60
@@ -197,6 +200,7 @@ func TestNarrowRowsDropColumnsInOrder(t *testing.T) {
 // The IN PROGRESS owner cell gives way before any column: the branch is
 // cut first, then the owner, and only then do columns drop.
 func TestOwnerCellGivesWayBeforeColumns(t *testing.T) {
+	t.Parallel()
 	m := longBoard(t)
 	names := len("an-agent-with-a-very-long-name-indeed")
 	full := names + len(" · feature/a-very-long-branch-name-for-testing")
@@ -233,6 +237,7 @@ func TestOwnerCellGivesWayBeforeColumns(t *testing.T) {
 // as ######. Rows keep the pie, the id and a cut title; IN PROGRESS cuts
 // the owner's branch and type before the title goes; the list drops type.
 func TestNarrowRowsGolden(t *testing.T) {
+	t.Parallel()
 	m := longBoard(t)
 	var got []string
 	for _, view := range []string{"overview", "list", "board"} {

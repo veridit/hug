@@ -170,6 +170,7 @@ func viewSections(t *testing.T, m model) (cols [][]string, names [][]string) {
 // scrolls IN PROGRESS (overview), the list and DOING (board), so each
 // view shows its arrows. Goldens testdata/v68n82/<view>-<w>x<h>.txt.
 func TestSectionFrameRulesAndArrows(t *testing.T) {
+	t.Parallel()
 	for _, size := range gridSizes {
 		w, h := size[0], size[1]
 		for _, view := range []string{"overview", "list", "board"} {
@@ -199,6 +200,7 @@ func TestSectionFrameRulesAndArrows(t *testing.T) {
 // v68n82 check 3: scrolled to the end of the list, ↑ on the top rule and
 // no ↓ on the end rule; at the top neither ↑ nor a ↓-less end.
 func TestListFrameArrowsAtTheEnds(t *testing.T) {
+	t.Parallel()
 	m := gridModel(t, 100, 30, "list")
 	for _, at := range []struct {
 		keys     []string
@@ -219,6 +221,7 @@ func TestListFrameArrowsAtTheEnds(t *testing.T) {
 // 100x20 DOING (15 tasks) scrolls: at its top ↓ on its end rule only;
 // at its end ↑ on its titled rule only; TODO, all shown, has neither.
 func TestBoardFrameArrows(t *testing.T) {
+	t.Parallel()
 	m := gridModel(t, 100, 20, "board")
 	for _, at := range []struct {
 		keys     []string
@@ -257,6 +260,7 @@ func ruleCell(t *testing.T, line string) cell {
 // fill, no underline. They never pulse: the pulse's off phase leaves
 // them as they were (q3sh69: only the focus sign > pulses).
 func TestFocusedSectionRulesBrighterNotPulsing(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"overview", "board"} {
 		m := gridModel(t, 160, 45, view)
 		m.pulse.live = true

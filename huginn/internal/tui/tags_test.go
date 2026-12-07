@@ -52,6 +52,7 @@ func visibleTitles(m model) []string {
 // txjkrm check 4: : tag compiler keeps the tasks tagged compiler and the
 // chip reads tag:compiler; an unknown tag is refused.
 func TestTagFilter(t *testing.T) {
+	t.Parallel()
 	m, _ := tagBoard(t)
 	m = commandLine(m, "tag compiler")
 	if got := strings.Join(visibleTitles(m), ","); got != "Both,Codegen" && got != "Codegen,Both" {
@@ -83,6 +84,7 @@ func TestTagFilter(t *testing.T) {
 // and Codegen, though hug.toml lists parser first; parser is then left on
 // Lex alone and makes no heading, nor does zzz.
 func TestGroupingByTag(t *testing.T) {
+	t.Parallel()
 	m, ids := tagBoard(t)
 	s := screen(m)
 	lines := strings.Split(s, "\n")

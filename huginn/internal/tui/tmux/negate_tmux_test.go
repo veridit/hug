@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"context"
@@ -34,11 +34,7 @@ func TestTmuxListOpensOnNotDone(t *testing.T) {
 	}
 	defer os.RemoveAll(root)
 	binary := filepath.Join(root, "hug")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "")
 	repo := viewRepo(t, root, binary)
 	env := slotEnv(filepath.Join(root, "home"))
 	for _, args := range [][]string{{"check", "cccccc", "1"}, {"check", "cccccc", "2"}, {"take", "cccccc", "--as", "crab", "--model", "human"}, {"done", "cccccc", "--as", "crab"}} {

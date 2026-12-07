@@ -29,6 +29,7 @@ func manyModel(t *testing.T) model {
 }
 
 func TestUnknownWindowSizeKeepsUsableLayout(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	for _, size := range []tea.WindowSizeMsg{{Width: 0, Height: 0}, {Width: 0, Height: 24}, {Width: 80, Height: 0}, {Width: -1, Height: -1}} {
 		next, _ := m.Update(size)
@@ -45,6 +46,7 @@ func TestUnknownWindowSizeKeepsUsableLayout(t *testing.T) {
 }
 
 func TestKeyTableListNavigation(t *testing.T) {
+	t.Parallel()
 	for _, down := range []string{"j", "down"} {
 		t.Run(down, func(t *testing.T) {
 			m := press(manyModel(t), down)
@@ -95,6 +97,7 @@ func TestKeyTableListNavigation(t *testing.T) {
 	}
 }
 func TestPaneKeysAndBoardSelection(t *testing.T) {
+	t.Parallel()
 	for _, right := range []string{"l", "right"} {
 		for _, left := range []string{"h", "left"} {
 			m := manyModel(t)
@@ -143,6 +146,7 @@ func TestPaneKeysAndBoardSelection(t *testing.T) {
 	}
 }
 func TestDetailAndHelpScrollKeys(t *testing.T) {
+	t.Parallel()
 	for _, overlay := range []string{"enter", "?"} {
 		for _, bottom := range []string{">", "end"} {
 			for _, top := range [][]string{{"<"}, {"home"}} {
@@ -190,6 +194,7 @@ func TestDetailAndHelpScrollKeys(t *testing.T) {
 	}
 }
 func TestEscAtEveryLevel(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m = press(m, "enter", ":", "type b", "f1", "esc") // in text help is F1 (t64v7d)
 	if m.help || m.prompt != ":" || !m.detail {
@@ -256,6 +261,7 @@ func TestEscAtEveryLevel(t *testing.T) {
 // In text ? and q are typed; F1 is help, its text intact underneath
 // (t64v7d).
 func TestInputsNeverSwallowHelpOrQuit(t *testing.T) {
+	t.Parallel()
 	for _, prefix := range [][]string{{":"}, {"/"}, {"#"}, {"N"}, {"f", "l"}} {
 		m := press(manyModel(t), prefix...)
 		m = press(m, "a?q", "f1")
@@ -278,6 +284,7 @@ func TestInputsNeverSwallowHelpOrQuit(t *testing.T) {
 	}
 }
 func TestPaletteCompletionAndCommands(t *testing.T) {
+	t.Parallel()
 	for _, complete := range []string{"tab", "enter"} {
 		m := press(manyModel(t), ":", "bo", complete)
 		if m.input.Value() != "board" || m.prompt != ":" {
@@ -332,6 +339,7 @@ func TestPaletteCompletionAndCommands(t *testing.T) {
 	}
 }
 func TestQuickFilterChipsCountsAndShortcuts(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ letter, field, value string }{{"s", "state", "todo"}, {"t", "type", "bug"}, {"p", "priority", "high"}, {"l", "tag", "compiler"}, {"l", "tag", "terminal"}, {"a", "assignee", "alice"}} {
 		m := press(manyModel(t), "F", "f", tc.letter, tc.value) // the list's default aside (7zg9mf)
 		if len(m.filterChoices()) != 1 || m.valueCount(tc.field, tc.value) == 0 {
@@ -381,6 +389,7 @@ func TestQuickFilterChipsCountsAndShortcuts(t *testing.T) {
 	}
 }
 func TestJumpPrefixesAndImportedAliases(t *testing.T) {
+	t.Parallel()
 	for _, query := range []string{"000003", "00000", "TASK-1785", "1785"} {
 		m := press(manyModel(t), "#", query)
 		if len(m.jumpChoices()) == 0 {
@@ -405,6 +414,7 @@ func TestJumpPrefixesAndImportedAliases(t *testing.T) {
 	}
 }
 func TestEveryEditRequiresConfirmation(t *testing.T) {
+	t.Parallel()
 	// J and K are the exception: one step, undone by the other key (3xcesq);
 	// TestMoveJPastHiddenEpicInNextUp and grab_test.go cover them.
 	for _, k := range []string{"t", "d", "x", " ", "e"} {
@@ -474,6 +484,7 @@ func TestMarkdownDetailFixedHeaderAndEmptySections(t *testing.T) {
 	}
 }
 func TestDependencyFollowAndBack(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	a, b := m.all[0], m.all[1]
 	d, _ := m.store.Get(a.ID)
@@ -498,6 +509,7 @@ func TestDependencyFollowAndBack(t *testing.T) {
 	}
 }
 func TestColorAndNoColorLayout(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
 	colored := m.taskRow(m.visible[0], m.width, false, false) // unselected: cells keep their colours
@@ -511,6 +523,7 @@ func TestColorAndNoColorLayout(t *testing.T) {
 }
 
 func TestCompletedRowsKeepIDAndLintColors(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
 	m.styles.renderer.SetHasDarkBackground(true)
@@ -553,6 +566,7 @@ func TestCompletedRowsKeepIDAndLintColors(t *testing.T) {
 }
 
 func TestJumpRetainsFiltersAndDetailShortcuts(t *testing.T) {
+	t.Parallel()
 	m := press(commandLine(manyModel(t), "doing"), "#", "1785", "enter")
 	selected, _ := m.selected()
 	if selected.ID != "000003" || m.filter.State != "doing" {
@@ -573,6 +587,7 @@ func TestJumpRetainsFiltersAndDetailShortcuts(t *testing.T) {
 }
 
 func TestEmptyMetadataFilters(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	for _, tc := range []struct{ field, value string }{{"assignee", "(unassigned)"}} {
 		if !contains(m.values(tc.field), tc.value) {
@@ -595,6 +610,7 @@ func TestEmptyMetadataFilters(t *testing.T) {
 }
 
 func TestFullHelpFits140AndRepairStaysVisible(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.width, m.height = 140, 40
 	m.resize()

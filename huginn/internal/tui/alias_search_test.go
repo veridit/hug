@@ -14,6 +14,7 @@ import (
 // (an alias, as hug task show accepts), case-insensitively; a row found only
 // through an alias names it, dim, after the title.
 func TestSearchAndJumpFindImportedAlias(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	for _, title := range []string{"Statbus import", "Unrelated"} {
 		if _, err := s.New(task.NewOptions{Title: title, Goal: "G", Purpose: "P", Principle: "Q", Acceptance: []string{"C"}}); err != nil {

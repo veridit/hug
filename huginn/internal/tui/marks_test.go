@@ -56,6 +56,7 @@ func footerText(m model) string {
 // Check 1: Space marks the focused task and steps to the next row; again
 // unmarks it. A marked row shows ◆ in its gutter and nothing else changes.
 func TestSpaceMarksAndSteps(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"list", "overview", "board"} {
 		t.Run(view, func(t *testing.T) {
 			m, o, commits := markBoard(t)
@@ -101,6 +102,7 @@ func TestSpaceMarksAndSteps(t *testing.T) {
 // background on the row, and the cells after the gutter are byte-identical
 // marked and unmarked, in colour.
 func TestMarkIsTheGutterOnly(t *testing.T) {
+	t.Parallel()
 	m, o, _ := markBoard(t)
 	m.styles = newTheme()
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
@@ -125,6 +127,7 @@ func TestMarkIsTheGutterOnly(t *testing.T) {
 // Check 7: the cursor on a marked row shows one sign, cursorOnMark, not >
 // or ◆ alone.
 func TestCursorOnMarkedRow(t *testing.T) {
+	t.Parallel()
 	m, o, _ := markBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, " ", "k")
@@ -143,6 +146,7 @@ func TestCursorOnMarkedRow(t *testing.T) {
 // Check 2: with N marked the footer reads "N marked ·", the actions valid
 // for all of them, "Esc unmark"; the section says it too; Esc clears all.
 func TestMarkedFooterAndEsc(t *testing.T) {
+	t.Parallel()
 	m, o, _ := markBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, " ", "j", " ") // o[0] and o[2]: both todo
@@ -180,6 +184,7 @@ func TestMarkedFooterAndEsc(t *testing.T) {
 // Check 2: the overview's section heading counts the marks, so one
 // scrolled out of sight is not forgotten.
 func TestMarkedCountInTheHeading(t *testing.T) {
+	t.Parallel()
 	m, _, _ := markBoard(t)
 	m = nextUp(m)
 	m.clamp()
@@ -193,6 +198,7 @@ func TestMarkedCountInTheHeading(t *testing.T) {
 // first is taken and the rest are taken with it (doing_with: the first),
 // one commit each. With one marked, t takes it after one confirm.
 func TestTakeMarked(t *testing.T) {
+	t.Parallel()
 	m, o, commits := markBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, " ", " ")
@@ -235,6 +241,7 @@ func TestTakeMarked(t *testing.T) {
 // The first marked task refused (busy: the taker is on another one): the
 // rest are not taken, all stay marked, and the fix: line is the refusal's.
 func TestTakeMarkedFirstRefused(t *testing.T) {
+	t.Parallel()
 	m, o, commits := markBoard(t)
 	if _, err := m.store.Take(o[5], m.me()); err != nil { // tester is on F
 		t.Fatal(err)
@@ -290,6 +297,7 @@ func doingBoard(t *testing.T) (model, []string, *int) {
 // Enter marks 2 done, names the refused one with its fix: line, and only
 // the refused one stays marked.
 func TestDoneMarkedOneRefused(t *testing.T) {
+	t.Parallel()
 	m, o, commits := doingBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, " ", " ", " ")
@@ -336,6 +344,7 @@ func TestDoneMarkedOneRefused(t *testing.T) {
 
 // Check 3: x asks the reason once and drops every marked task with it.
 func TestDropMarked(t *testing.T) {
+	t.Parallel()
 	m, o, commits := markBoard(t)
 	m = selectRow(t, m, o[1])
 	m = press(m, " ", " ")
@@ -360,6 +369,7 @@ func TestDropMarked(t *testing.T) {
 
 // Check 3: w asks what they wait on once and parks every marked task.
 func TestWaitMarked(t *testing.T) {
+	t.Parallel()
 	m, o, _ := doingBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, " ", " ")
@@ -382,6 +392,7 @@ func TestWaitMarked(t *testing.T) {
 // Check 4: m grabs the marked tasks as one block, gathered at the first
 // marked row in their order; j moves the block; Enter writes it in order.
 func TestGrabMarkedBlock(t *testing.T) {
+	t.Parallel()
 	m, o, commits := markBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, " ", "j", " ") // o[0], o[2]
@@ -418,6 +429,7 @@ func TestGrabMarkedBlock(t *testing.T) {
 // Check 8: under 70 columns the footer is "N marked · ? actions · Esc
 // unmark", never bare letters; ? lists the actions with their words.
 func TestNarrowMarkedFooter(t *testing.T) {
+	t.Parallel()
 	m, o, _ := markBoard(t)
 	m.width = 60
 	m.resize()
@@ -440,6 +452,7 @@ func TestNarrowMarkedFooter(t *testing.T) {
 // Golden: the list at 80 and 140 and narrow at 60, three marked, the
 // cursor on one of them, plain.
 func TestMarkedGolden(t *testing.T) {
+	t.Parallel()
 	var b strings.Builder
 	for _, w := range []int{80, 140, 60} {
 		m := manyModel(t)

@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"context"
@@ -42,11 +42,7 @@ func TestTmuxReload(t *testing.T) {
 	defer os.RemoveAll(root)
 	cellar := func(v string) string { return filepath.Join(root, "Cellar", "hug", v, "bin", "hug") }
 	for _, v := range []string{"0.0.1", "0.0.2"} {
-		build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-ldflags", "-X main.Version=v"+v+" -X github.com/veridit/hug/huginn/run.Version=v"+v, "-o", cellar(v), "./cmd/hug")
-		build.Dir = "../../.."
-		if out, err := build.CombinedOutput(); err != nil {
-			t.Fatalf("build %s: %v\n%s", v, err, out)
-		}
+		buildHug(t, cellar(v), "./cmd/hug", "-X main.Version=v"+v+" -X github.com/veridit/hug/huginn/run.Version=v"+v)
 	}
 	link := filepath.Join(root, "bin", "hug")
 	os.MkdirAll(filepath.Dir(link), 0o755)
@@ -271,7 +267,7 @@ func listShown(s string) bool {
 func TestReloadFramesSettle(t *testing.T) {
 	frame := func(name string) string {
 		t.Helper()
-		b, err := os.ReadFile(filepath.Join("testdata", "reload", name))
+		b, err := os.ReadFile(filepath.Join(testdataDir, "reload", name))
 		if err != nil {
 			t.Fatal(err)
 		}

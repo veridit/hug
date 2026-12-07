@@ -9,6 +9,7 @@ import (
 )
 
 func TestTransactionalRaceRefreshesWinner(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.opts.Take = func(ref string) (task.Result, error) {
 		if _, err := m.store.Take(ref, "alice"); err != nil {
@@ -23,6 +24,7 @@ func TestTransactionalRaceRefreshesWinner(t *testing.T) {
 }
 
 func TestTransactionalTakeOwnsCommit(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	id := m.visible[0].ID
 	calls, commits := 0, 0
@@ -48,6 +50,7 @@ func TestTransactionalTakeOwnsCommit(t *testing.T) {
 	}
 }
 func TestTransactionalTakeErrorsStayInline(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.opts.Take = func(string) (task.Result, error) { return task.Result{}, errors.New("taken by alice") }
 	m.opts.Commit = func(string) error { t.Fatal("must not commit failed transaction"); return nil }

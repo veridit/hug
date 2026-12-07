@@ -12,6 +12,7 @@ import (
 // In detail, ] and [ move through every acceptance item, and the pointer
 // follows (2026-11-15: user could only reach item 1).
 func TestDetailAcceptanceNavigation(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	// Long items wrap; the first is checked, as in the user's screenshot.
 	long := strings.Repeat("word ", 40)

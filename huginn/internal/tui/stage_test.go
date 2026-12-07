@@ -193,6 +193,7 @@ func TestRowsShowStage(t *testing.T) {
 // The depends bar: done of total, at most 5 cells (Jørgen 11:44; the look
 // is one function, dependsCell).
 func TestDependsBar(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		done, total int
 		want        string

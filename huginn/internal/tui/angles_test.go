@@ -10,6 +10,7 @@ import (
 // Check 2 of heype5: a note with <dir> and <rev> shows both in the detail
 // view, as written. Glamour read them as raw HTML and dropped them.
 func TestDetailShowsAngleBracketsLiterally(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.width, m.height = 140, 40
 	m.resize()
@@ -34,6 +35,7 @@ func TestDetailShowsAngleBracketsLiterally(t *testing.T) {
 
 // Only "<" that markdown would read as a tag is escaped; code is left alone.
 func TestLiteralAngles(t *testing.T) {
+	t.Parallel()
 	for in, want := range map[string]string{
 		"add <dir> <rev>":         `add \<dir> \<rev>`,
 		"a < b and </x> <!x <?y":  `a < b and \</x> \<!x \<?y`,

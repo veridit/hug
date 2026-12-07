@@ -110,6 +110,7 @@ func TestFindIncludesTitle(t *testing.T) {
 }
 
 func TestFindUsesDisplayCells(t *testing.T) {
+	t.Parallel()
 	hits := findIn("界 row  \nlayout", "row lay")
 	if len(hits) != 1 || len(hits[0].spans) != 2 {
 		t.Fatalf("wrapped wide-character match: %+v", hits)

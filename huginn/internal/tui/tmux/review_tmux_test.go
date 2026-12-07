@@ -1,4 +1,4 @@
-package tui
+package tmux
 
 import (
 	"context"
@@ -30,11 +30,7 @@ func TestTmuxTakeForReviewAndGiveBack(t *testing.T) {
 	}
 	defer os.RemoveAll(root)
 	binary := filepath.Join(root, "huginn")
-	build := exec.Command("nice", "-n", "19", "env", "GOMAXPROCS=2", "GOFLAGS=-p=2", "go", "build", "-o", binary, "./cmd/huginn")
-	build.Dir = "../.."
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
+	buildHug(t, binary, "./huginn/cmd/huginn", "")
 	home, repo := filepath.Join(root, "home"), filepath.Join(root, "repo")
 	for _, p := range []string{home, repo} {
 		if err := os.MkdirAll(p, 0o755); err != nil {

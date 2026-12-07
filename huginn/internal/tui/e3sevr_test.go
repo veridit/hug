@@ -309,6 +309,7 @@ func TestFooterMarksTheKeyInItsWord(t *testing.T) {
 // word are one item: the earlier end in '-', ', ' joins them, ' · '
 // separates items. The file viewer reads 'next-, previous file'.
 func TestFooterGroupsHintsSharingAWord(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	got := plainMarks(ansi.Strip(m.renderHints([]bkey.Binding{hint("j/k", "scroll"), hint("n", "next file"), hint("p", "previous file"), hint("Enter", "edit"), hint("u/Esc", "files")}, 200)))
 	if want := "j/k scroll · next-, previous file · Enter edit · u/Esc files"; got != want {

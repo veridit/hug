@@ -31,6 +31,7 @@ func zhvkmjBoard(t *testing.T, w, h int) model {
 // and Space shows it. Before the fix the stop was reached but the page
 // scrolled to the asked capture's own "> " rows, so Files was never seen.
 func TestZhvkmjFilesReachableOnItself(t *testing.T) {
+	t.Parallel()
 	for _, size := range [][2]int{{140, 40}, {80, 24}} {
 		m := zhvkmjBoard(t, size[0], size[1])
 		m = press(m, "g") // the top of the detail

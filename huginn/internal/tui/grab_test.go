@@ -46,6 +46,7 @@ func rankOrder(t *testing.T, m model) string {
 // Check: m, several j, Enter moves a task far with exactly one commit; the
 // rows move on screen at every press and nothing is written until Enter.
 func TestGrabMovesFarWithOneCommit(t *testing.T) {
+	t.Parallel()
 	m, o, commits := grabBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, "m")
@@ -84,6 +85,7 @@ func TestGrabMovesFarWithOneCommit(t *testing.T) {
 // Check 1, literally: m, five presses of k, Enter moves the last task five
 // rows up with one commit and no confirm.
 func TestGrabFiveUpOneCommit(t *testing.T) {
+	t.Parallel()
 	m, o, commits := grabBoard(t)
 	m = selectRow(t, m, o[5])
 	m = press(m, "m", "k", "k", "k", "k", "k", "enter")
@@ -100,6 +102,7 @@ func TestGrabFiveUpOneCommit(t *testing.T) {
 
 // Check: Esc puts the task back with no commit and says so.
 func TestGrabEscCancels(t *testing.T) {
+	t.Parallel()
 	m, o, commits := grabBoard(t)
 	m = selectRow(t, m, o[4])
 	m = press(m, "m", "k", "k", "k", "esc")
@@ -121,6 +124,7 @@ func TestGrabEscCancels(t *testing.T) {
 
 // Check: a count, < and > move far; moving up lands above the row below.
 func TestGrabCountsAndEnds(t *testing.T) {
+	t.Parallel()
 	m, o, commits := grabBoard(t)
 	m = selectRow(t, m, o[5])
 	m = press(m, "m", "3", "k")
@@ -157,6 +161,7 @@ func TestGrabCountsAndEnds(t *testing.T) {
 // Check: y then P/p moves the yanked task above/below the selected row with
 // one commit; Esc forgets the yank.
 func TestYankAndPaste(t *testing.T) {
+	t.Parallel()
 	m, o, commits := grabBoard(t)
 	m = selectRow(t, m, o[5])
 	m = press(m, "y")
@@ -204,6 +209,7 @@ func TestYankAndPaste(t *testing.T) {
 // Check: a yanked task not shown in this section is not pasted; RECENTLY
 // DONE refuses grab and yank; J and K move with no confirm.
 func TestMoveFarRefusals(t *testing.T) {
+	t.Parallel()
 	m, ids, commits := moveBoard(t, "Alpha one", "Beta", "Alpha two", "done: Old")
 	m.setView("list")
 	m = selectRow(t, m, ids["Beta"])
@@ -231,6 +237,7 @@ func TestMoveFarRefusals(t *testing.T) {
 // Check: a change on disk during a grab waits for the drop, so the rows do
 // not jump under the reader.
 func TestGrabDefersReload(t *testing.T) {
+	t.Parallel()
 	m, o, _ := grabBoard(t)
 	m = selectRow(t, m, o[0])
 	m = press(m, "m", "j")

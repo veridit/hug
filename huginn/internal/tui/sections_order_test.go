@@ -15,6 +15,7 @@ import (
 // to one line each. The whole detail text is the golden, beyond one
 // screen.
 func TestDetailSectionOrderGolden(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 100, 40
 	m.resize()

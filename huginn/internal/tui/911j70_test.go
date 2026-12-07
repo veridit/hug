@@ -38,6 +38,7 @@ func colourModel(t *testing.T, w int, view string) model {
 // colours are stable (v recolours no cell), and there is no cursor after
 // 'view:' (a82j3n).
 func TestViewLineMarksActiveView(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{80, 140} {
 		for _, v := range views {
 			m := colourModel(t, w, v.name)
@@ -193,6 +194,7 @@ func vBlinkTick(t *testing.T, m model) (model, tea.Msg) {
 // no cursor stands after 'view:' in either phase. Chosen or cancelled,
 // the blink stops (TestViewKeysSteadyAfterSecondKey has the look).
 func TestViewCursorBlinksAfterV(t *testing.T) {
+	t.Parallel()
 	m := colourModel(t, 140, "overview")
 	m, cmd := key(m, "v")
 	if cmd == nil {

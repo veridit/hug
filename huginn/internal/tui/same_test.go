@@ -185,6 +185,7 @@ func TestSharedColumnIsDecidedOnTheWholeSection(t *testing.T) {
 // 1bbe96 check 4: H/L skip a hidden column and o never sorts by one; a
 // marker on a column that becomes hidden moves to the next drawn column.
 func TestMarkerSkipsSharedColumns(t *testing.T) {
+	t.Parallel()
 	m := sameBoard(t, 5, 0, nil, map[int]string{0: "high", 1: "low"})
 	m.width, m.height = 140, 30
 	m.resize()

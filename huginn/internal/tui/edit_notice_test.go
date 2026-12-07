@@ -153,6 +153,7 @@ func TestEditNoticeNarrowKeepsKey(t *testing.T) {
 // leave the header count, the lint view, the marks and its own detail, and
 // the overview names nothing hidden, matching hug task lint.
 func TestClosedTaskIsNotJudged(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	m.width, m.height = 160, 30
 	m.resize()

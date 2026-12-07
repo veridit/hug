@@ -72,6 +72,7 @@ func names(ids map[string]string, got []string) string {
 // under a heading naming its epic. The list nests the same way. No
 // grouping is chosen.
 func TestEpicHeadsItsChildrenInNextUpAndList(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{80, 140} {
 		m, ids := launchBoard(t)
 		m.width, m.height = w, 40
@@ -144,6 +145,7 @@ func TestEpicHeadsItsChildrenInNextUpAndList(t *testing.T) {
 // Check 1, the heading is not a task: j/k never stop on the line that
 // names an epic shown elsewhere; Enter on the epic's own row opens it.
 func TestEpicStandInIsNoStop(t *testing.T) {
+	t.Parallel()
 	m, ids := launchBoard(t)
 	m = nextUp(m)
 	m = selectRow(t, m, ids["Beta"])
@@ -171,6 +173,7 @@ func rocketBoard(t *testing.T) (model, map[string]string) {
 // Check 2: / with the epic's title word finds the epic, in the overview
 // and the list.
 func TestSearchFindsEpic(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"overview", "list"} {
 		m, ids := rocketBoard(t)
 		m.setView(view)
@@ -193,6 +196,7 @@ func TestSearchFindsEpic(t *testing.T) {
 // Check 2: / with a child's word shows the child under its epic's
 // heading; its sibling that does not match is not shown.
 func TestSearchShowsChildUnderEpic(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"overview", "list"} {
 		for _, w := range []int{80, 140} {
 			m, ids := rocketBoard(t)
@@ -226,6 +230,7 @@ func TestSearchShowsChildUnderEpic(t *testing.T) {
 // picks the first row that is not an epic: the cursor lands there when
 // the section is opened, after a reload, and when nothing was selected.
 func TestNextUpPickIsNeverAnEpic(t *testing.T) {
+	t.Parallel()
 	m, ids := epicBoard(t,
 		[]string{"Launch", "Launch posts", "Alpha"},
 		map[string]string{"Launch posts": "Launch"})
@@ -308,6 +313,7 @@ func TestEpicViewsGolden(t *testing.T) {
 // on s7yrr1: walk without the stop test). Since 0r39a5 no heading is a
 // stop, so k from the only match, under the stand-in, stays on it.
 func TestSearchWalkSkipsStandInWhenGrouped(t *testing.T) {
+	t.Parallel()
 	m, ids := rocketBoard(t)
 	m.width, m.height = 80, 40
 	m.resize()

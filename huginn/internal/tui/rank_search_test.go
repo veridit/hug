@@ -14,6 +14,7 @@ import (
 // title comes before one that has them in its goal, though it is ranked
 // below it on the board; a word only in the notes still finds its task.
 func TestSearchRanksByIndex(t *testing.T) {
+	t.Parallel()
 	s := &task.Store{Root: t.TempDir()}
 	for _, o := range []task.NewOptions{
 		{Title: "Logging", Goal: "the worker exits 137 when memory runs out", Acceptance: []string{"C"}},

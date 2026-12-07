@@ -222,6 +222,7 @@ func spinnerFree(s string) string {
 // board lands, instead of answering "no matching id" from the empty first
 // frame (the tmux review test typed #aaaaaa Enter before the refresh).
 func TestJumpTypedBeforeBoardOpensWhenItArrives(t *testing.T) {
+	t.Parallel()
 	m := fixture(t)
 	beta := ""
 	for _, tk := range m.all {

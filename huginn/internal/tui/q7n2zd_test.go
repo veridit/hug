@@ -240,6 +240,7 @@ func TestPasteRefusesWithAFix(t *testing.T) {
 // The commands that read the clipboard, by platform: none over SSH, none
 // on Windows, and a fake one a test names in HUG_TEST_CLIPBOARD.
 func TestClipboardSource(t *testing.T) {
+	t.Parallel()
 	has := func(names ...string) func(string) (string, error) {
 		return func(n string) (string, error) {
 			for _, x := range names {
@@ -306,6 +307,7 @@ func TestClipboardSource(t *testing.T) {
 // (no PNG on the clipboard) falls to text; empty text is an empty
 // clipboard; osascript's «data PNGf…» decodes to the PNG.
 func TestClipboardRead(t *testing.T) {
+	t.Parallel()
 	fake := func(outs map[string]string) func([]string) ([]byte, error) {
 		return func(argv []string) ([]byte, error) {
 			out, ok := outs[argv[len(argv)-1]]

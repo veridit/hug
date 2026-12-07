@@ -12,6 +12,7 @@ import (
 
 // d8yx7y check 2: the pie fills by quarters.
 func TestPieSteps(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		done, total int
 		want        string
@@ -69,6 +70,7 @@ func TestProgressColours(t *testing.T) {
 // of a task with checks has its glyph and N/M in its ✓ cell, after the
 // title and the stage (911j70, order B), in overview, list and board.
 func TestRowsShowProgress(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()

@@ -10,6 +10,7 @@ import (
 // x1t1t1 check 4: an IN PROGRESS row names the branch the work is on,
 // unless it is the main branch; the owner's name comes first.
 func TestInProgressRowShowsBranch(t *testing.T) {
+	t.Parallel()
 	m := newModel(&task.Store{Root: t.TempDir()}, Options{User: "tester", MainBranch: "main"})
 	for _, c := range []struct {
 		t    task.Task

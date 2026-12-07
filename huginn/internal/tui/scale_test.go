@@ -17,6 +17,7 @@ import (
 // the reader sees is the same as when every file is parsed: overview, list,
 // board, every task's detail with its sections and files, and the LINT pane.
 func TestCacheLintShowsTheSameBoard(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	if err := testfixture.Seed(root); err != nil {
 		t.Fatal(err)

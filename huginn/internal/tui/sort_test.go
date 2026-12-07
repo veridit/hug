@@ -24,6 +24,7 @@ func sorted(m model, keys ...string) model {
 // mkzcqr check 1: ": sort", p, t, Enter orders by priority (critical
 // first) then type, and the header says so.
 func TestSortBuilderPriorityThenType(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 40
 	m.resize()
@@ -58,6 +59,7 @@ func TestSortBuilderPriorityThenType(t *testing.T) {
 
 // mkzcqr check 2: Esc in the middle of building keeps the order there was.
 func TestSortBuilderEscKeepsOrder(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m = press(sorted(m, "t"), "enter")
 	before := strings.Join(listIDs(m), " ")
@@ -77,6 +79,7 @@ func TestSortBuilderEscKeepsOrder(t *testing.T) {
 // mkzcqr check 3: the same letter again flips that field; Backspace
 // removes the last field.
 func TestSortBuilderFlipAndBackspace(t *testing.T) {
+	t.Parallel()
 	m := sorted(manyModel(t), "p", "t", "p")
 	if got := sortLabel(m.sortDraft); got != "priority ↑ · type" {
 		t.Fatalf("p t p: %q", got)
@@ -103,6 +106,7 @@ func TestSortBuilderFlipAndBackspace(t *testing.T) {
 // mkzcqr check 4: with a sort other than rank, J/K, m, y and P/p are not
 // in the help and say how to get rank order back when pressed.
 func TestSortRefusesMoves(t *testing.T) {
+	t.Parallel()
 	m := manyModel(t)
 	m.width, m.height = 140, 60
 	m.resize()

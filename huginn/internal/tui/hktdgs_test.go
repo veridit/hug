@@ -12,6 +12,7 @@ import (
 // the first land on no column, the marker gone as when the view opens;
 // the next press goes on to the first (L) or the last (H) column.
 func TestColumnMarkerHasANoColumnStop(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{"overview", "list", "board"} {
 		t.Run(view, func(t *testing.T) { noColumnStop(t, view) })
 	}

@@ -12,6 +12,7 @@ import (
 // No rendered line is wider than the terminal, in any view, down to 50
 // columns (measured in cells, not bytes: "·" and "─" are multi-byte).
 func TestNoLineWiderThanTerminal(t *testing.T) {
+	t.Parallel()
 	for _, w := range []int{50, 60, 70, 80} {
 		m := fixture(t)
 		next, _ := m.Update(tea.WindowSizeMsg{Width: w, Height: 20})
