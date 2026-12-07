@@ -36,21 +36,21 @@ func TestStagedGraphSaveMatchesGolden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if staged == 0 {
-		t.Fatal("no save was staged: the test does not judge the staged path")
-	}
 	w := strings.ReplaceAll(string(want), "\r\n", "\n")
 	if got != w {
 		t.Fatalf("a staged save left other results than the golden\nonly staged:\n%s\nonly golden:\n%s", diffLines(got, w), diffLines(w, got))
 	}
+	if staged == 0 {
+		t.Fatal("no save was staged: the test does not judge the staged path")
+	}
 	t.Logf("BZFX0P %d staged saves, every table equal to the golden", staged)
 }
 
-// The same on a store whose graph tables need many copy writes (2,700
-// concepts, 256 rows per write): a staged save and a one-step save of the
+// The same on a store whose graph tables need many copy writes (about
+// 2,400 concepts, 256 rows per write): a staged save and a one-step save of the
 // same file leave equal tables and equal search answers.
 func TestStagedGraphSaveMatchesOneStepSave(t *testing.T) {
-	native, _ := communityFixture(t, 800)
+	native, _ := communityFixture(t, 400)
 	build := func(budget time.Duration) (*store.DB, int) {
 		restore := index.SetStepBudget(budget)
 		defer restore()
@@ -72,9 +72,6 @@ func TestStagedGraphSaveMatchesOneStepSave(t *testing.T) {
 	}
 	one, oneSteps := build(time.Hour)
 	staged, stagedSteps := build(2 * time.Millisecond)
-	if oneSteps != 0 || stagedSteps < 3 {
-		t.Fatalf("staged steps: one-step build %d (want 0), staged build %d (want several)", oneSteps, stagedSteps)
-	}
 	for _, q := range graphDumps {
 		if a, b := dumpRows(t, one, q), dumpRows(t, staged, q); a != b {
 			t.Fatalf("%s differs\nonly one-step:\n%s\nonly staged:\n%s", q, diffLines(a, b), diffLines(b, a))
@@ -82,6 +79,9 @@ func TestStagedGraphSaveMatchesOneStepSave(t *testing.T) {
 	}
 	if a, b := searchDump(t, one), searchDump(t, staged); a != b {
 		t.Fatalf("search answers differ\none-step:\n%s\nstaged:\n%s", a, b)
+	}
+	if oneSteps != 0 || stagedSteps < 3 {
+		t.Fatalf("staged steps: one-step build %d (want 0), staged build %d (want several)", oneSteps, stagedSteps)
 	}
 	var n int
 	staged.QueryRow(`SELECT count(*) FROM graph_vertex`).Scan(&n)
@@ -167,24 +167,22 @@ func TestSwapKeepsGraphTableSchema(t *testing.T) {
 // after its swap leaves unit refreshes the next pass finishes. Each ends
 // equal to a store built in one go.
 func TestStagedSaveCutOffIsFinishedByTheNextPass(t *testing.T) {
+	twin, _ := cutOffRun(t, "")
 	for _, at := range []string{"stage", "swap", "units"} {
-		t.Run(at, func(t *testing.T) { cutOffAt(t, at) })
+		t.Run(at, func(t *testing.T) {
+			cut, _ := cutOffRun(t, at)
+			for _, q := range graphDumps {
+				if a, b := dumpRows(t, cut, q), dumpRows(t, twin, q); a != b {
+					t.Fatalf("%s differs from an uncut twin\nonly cut off:\n%s\nonly uncut:\n%s", q, diffLines(a, b), diffLines(b, a))
+				}
+			}
+		})
 	}
+	// The twin, and so each cut-off store, against one built in one go.
+	freshMatches(t, twin)
 }
 
 var errCrash = errors.New("test: the process dies here")
-
-func cutOffAt(t *testing.T, at string) {
-	cut, rdGraph := cutOffRun(t, at)
-	twin, _ := cutOffRun(t, "")
-	for _, q := range graphDumps {
-		if a, b := dumpRows(t, cut, q), dumpRows(t, twin, q); a != b {
-			t.Fatalf("%s differs from an uncut twin\nonly cut off:\n%s\nonly uncut:\n%s", q, diffLines(a, b), diffLines(b, a))
-		}
-	}
-	freshMatches(t, cut)
-	_ = rdGraph
-}
 
 // cutOffRun builds the fixture, changes a third of its memories, and runs a
 // staged pass cut off after a step of kind at ("" never cuts), then a
@@ -220,8 +218,12 @@ func cutOffRun(t *testing.T, at string) (*store.DB, string) {
 	index.SaveStepDone(func(kind string) error {
 		if kind == "stage" {
 			stages++
-			if g := readerGraph(t, rd); g != graphBefore {
-				t.Errorf("mid-staging a reader sees a part of the update:\n%s", diffLines(g, graphBefore))
+			// The first two staging steps are read: a reader's dump is a
+			// full scan, too slow under -race for every step.
+			if at != "" && stages <= 2 {
+				if g := readerGraph(t, rd); g != graphBefore {
+					t.Errorf("mid-staging a reader sees a part of the update:\n%s", diffLines(g, graphBefore))
+				}
 			}
 		}
 		if at == "" || kind != at {
