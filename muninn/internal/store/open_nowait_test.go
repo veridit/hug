@@ -246,21 +246,36 @@ const openBound = 10 * time.Second
 // Check 2: with a table to add and the database write-locked by another
 // connection, two openers both return within openBound, with a busy error
 // that names a fix, and neither holds the init lock while it waits.
+//
+// An opener takes the init lock for each try (one BEGIN IMMEDIATE with no
+// busy wait) and lets it go before its pause, so a single TryAcquire at an
+// instant can land inside a try: on a slow runner it did (macOS CI
+// 47691099517, rsb08b). The probe waits for the lock from 1.5 s on instead,
+// twice, 100 ms apart: an opener that lets it go between tries gives it up
+// within one try, one that held it while it waited (before 6gtv7a, for the
+// whole 30 s) only as it returned. So the probe must get the lock twice
+// before either opener returns; once could be the moment one let go to
+// return.
 func TestOpenersDoNotQueueBehindALockedSchemaUpdate(t *testing.T) {
 	path := storeMissing(t, "holds_ended")
 	unlock := lockDatabase(t, path)
 	start := time.Now()
 	out := openers(path, 2, start)
-	time.Sleep(1500 * time.Millisecond)
-	rel, free, err := flock.TryAcquire(path + ".init.lock")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if free {
-		rel()
-	} else {
-		t.Errorf("at 1.5 s an opener held muninn.db.init.lock while it waited on the locked database; it must release it before waiting (6gtv7a)")
-	}
+	probed := make(chan [2]time.Duration, 1)
+	go func() {
+		var at [2]time.Duration
+		for i := range at {
+			time.Sleep(time.Duration(1500-1400*i) * time.Millisecond) // 1.5 s, then 100 ms more
+			rel, err := flock.Acquire(path + ".init.lock")
+			at[i] = time.Since(start)
+			if err != nil {
+				t.Errorf("probe the init lock: %v", err)
+				break
+			}
+			rel()
+		}
+		probed <- at
+	}()
 	var got []opened
 	deadline := time.After(openBound - time.Since(start))
 	for len(got) < 2 {
@@ -274,6 +289,11 @@ func TestOpenersDoNotQueueBehindALockedSchemaUpdate(t *testing.T) {
 			}
 			t.Fatalf("with the database write-locked and a table to add, %d of 2 openers had not returned after %v (6gtv7a; once unlocked they returned at %v and %v)", 2-countBefore(got, openBound), openBound, got[0].took.Round(time.Millisecond), got[1].took.Round(time.Millisecond))
 		}
+	}
+	probe := <-probed
+	t.Logf("PROBE took muninn.db.init.lock at %v and %v", probe[0].Round(time.Millisecond), probe[1].Round(time.Millisecond))
+	if first := min(got[0].took, got[1].took); probe[1] >= first {
+		t.Errorf("a probe waiting for muninn.db.init.lock from 1.5 s on got it at %v and %v, the first opener returned at %v: an opener held it while it waited on the locked database; it must release it before waiting (6gtv7a)", probe[0].Round(time.Millisecond), probe[1].Round(time.Millisecond), first.Round(time.Millisecond))
 	}
 	for i, r := range got {
 		t.Logf("OPENER %d, database locked throughout: returned after %v: %v", i+1, r.took.Round(time.Millisecond), r.err)
