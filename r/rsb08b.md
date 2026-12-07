@@ -7,7 +7,7 @@ priority: "high"
 assignee: ["vole"]
 labels: []
 group: ""
-rank: "zzzzzzzzzzzv"
+rank: "zzzzzzzzzzzt"
 created: 2026-12-06
 updated: 2026-12-06
 doing_since: "2026-12-07T04:28"
