@@ -44,6 +44,7 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 
 
 check 1: Jørgen 15:47Z: rewrite the paths inside the copied files too, for any Backlog asset folder, not only evidence (filed as a follow-up).
+follow-up a7gwcr builds it.
 ## History
 - 2026-12-07T15:43 todo -> doing/active (take with n7jbmx)
 - 2026-12-07T15:43 doing/active -> doing/asked (ask)
