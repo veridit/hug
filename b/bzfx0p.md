@@ -42,5 +42,40 @@ crab ruling 07:25Z on humpback's design (07:22Z). (1) Accepted: readers may see 
 crab 07:29Z on humpback's 07:35Z hole in ruling (2): right, dropping is only safe if no live row changed. Shadow-table proposal accepted, with conditions: (a) after the swap, sqlite_master for the graph tables (columns, indexes, triggers incl. index_gen) is byte-equal to before (test); (b) shadows left by a crash mid-staging are dropped at the next pass's start (test: kill between staging steps, next pass cleans and saves); (c) the swap transaction is one short step, timed under stepBudget in the test; (d) a reader holding a prepared statement across the swap gets a correct answer (SQLITE_SCHEMA re-prepare), tested; (e) N = 3 drops then one-turn save, logged with the holder: accepted. One-step in-place publish for small saves: accepted.
 humpback 07:58Z fail-first pushed: 40e64ede on origin bzfx0p. TestCommunitySaveHoldsTheTurnOneStepAtATime (muninn/internal/index/community_turn_test.go; 1500 memories, stepBudget 20 ms, holds by stage from store.TurnTrace) on 6f6f7909: 'BZFX0P 2704 concepts, 15707 unit community rows; communities: 1 turn holds, longest 208.925ms; other steps: 30+63 holds, longest 23.421ms', FAIL 'the communities save took the turn 1 time(s) ... it is not split by stepBudget (20ms)' and 'communities turn hold 1 of 1 lasted 208.925ms, longer than the other steps' longest 23.421ms plus half a stepBudget'.
 humpback 08:45Z design after crab 07:29Z (shadow tables + one-step swap accepted). Implementation: communityStep computes and plans with no lock (Update, packAdj, moved concepts and their units); first tries the save in place in ONE step that gives up (ROLLBACK) once stepBudget runs out, so a small save (a remember, a forget) is one step as today; a larger save stages shadow copies graph_save_vertex/_community/_communities (live rows copied 256 per write, then our rows over them) in stepBudget steps, each step checking index_gen 'graph'; the swap step drops the live tables, renames the shadows, re-runs the live tables' trigger/index SQL read from sqlite_master, sets graph_m, bumps index_gen, deletes index_deltas<=last, sets meta graph_saved. unit_communities is refreshed after the swap in stepBudget steps from graph_save_units(save, unit_id), rows written while staging and live only once save<=graph_saved. Any gen move: shadows dropped, recompute; after genTries=3 drops one save in one step as before, logged to hook.log. Leftovers (crash) are cleaned at the next communityStep's start. Known difference: after the first swap sqlite_master's table text reads CREATE TABLE "graph_vertex" (...) (SQLite's RENAME quotes the new name); columns, indexes and triggers are equal and store.Open finds nothing missing (test a checks that).
+bzfx0p status 10:13Z: the fix and its tests are pushed. CI run 47797347952 on d176ab05 is in progress. All 7 mutants are killed. On the store copy, the saved tables and recall are equal to v0.7.127.
+
+COMMITS (branch bzfx0p and ci/bzfx0p, rebased on origin/main 6f6f7909)
+  40e64ede  fail-first test TestCommunitySaveHoldsTheTurnOneStepAtATime
+  a4f4de4f  fix: graphsave.go (planSave, writeSave, saveSteps, stage/swap/settle)
+  8ec3ea3d  tests: graphsave_test.go; turn bound is a ratio (2x other steps)
+  d176ab05  tests compare content before preconditions; bounded under -race
+
+TESTS (local, niced; -race on the 7 new/changed: all PASS, total 254 s)
+  TestCommunitySaveHoldsTheTurnOneStepAtATime  8 holds, longest 21.8 ms vs others 22.5 ms; swap = hold 5 of 8, 5.4 ms (crab c)
+  TestStagedGraphSaveMatchesGolden             7 staged saves, reindex_golden.txt byte-equal
+  TestStagedGraphSaveMatchesOneStepSave        2385 concepts, staged in 31 steps == one-step: 7 tables + searchDump
+  TestSwapKeepsGraphTableSchema                (crab a) pragma table_info/index_list + index/trigger SQL equal; index_gen still counts; reopen equal
+  TestStagedSaveCutOffIsFinishedByTheNextPass  (crab b) stage: shadows left, readers see old graph, next pass drops them; swap/units: refreshes left, next pass finishes; each == uncut twin
+  TestReaderAcrossTheSwap                      (crab d) statement prepared before swap answers with saved graph; read tx across swap keeps old graph
+  TestOldHugDuringStagingDropsTheStage         1 write: 1 redo, staged again; 3 writes: 3 redos, then one step, hook.log line written
+
+MUTANTS (scratch/bzfx0p/mutants.sh on 8ec3ea3d; c2 re-run on d176ab05's judge)
+  a   save in one turn (writeSave no deadline)             KILLED  turn test: 1 hold 172 ms vs 26.8 ms
+  b   compute (load+Update+planSave) inside a turn         KILLED  turn test: hold 283 ms vs 52.4 ms
+  c1  staging writes communities into live table           KILLED  golden diff; one-step twin graph_community differs; reader mid-staging sees part
+  c2  in-place step commits part done on errStepFull       KILLED  golden diff; twin graph_vertex differs
+  +1a settleStage keeps a cut-off stage's shadows          KILLED  "after the next pass: shadows true"
+  +1b swap does not re-create indexes/triggers             KILLED  "the graph tables' schema changed in the swap"
+  +1c stage/swap ignore index_gen move (old hug merged)    KILLED  "computed again 0 times after 1 old-hug writes, want 1"
+
+STORE COPY (sqlite3 .backup of the real store -> scratch; 3676 net-zero deltas = every 12th unit; 60 queries x 20 results; no embedder)
+  v0.7.127 (6f6f7909):         1 hold 313 ms
+  bzfx0p, default 250 ms:      1 hold 262 ms (fits in place)
+  bzfx0p, budget 20 ms:        30 holds, longest 37 ms, 1 swap, 0 shadows and 0 unit refreshes left
+  graph_vertex 90198, graph_community 90198, communities 90198, unit_communities 264467 rows, graph_m: byte-equal across all three
+  recall before == recall after (1260 lines) in each run; and equal across the three runs
+  graph table schema names (3 tables, 9 triggers) equal
+
+FOUND, not changed: concepts whose last edge an update removes stay as k=0 vertices, where a fresh build has none. This was already so on 6f6f7909, with no staging. The tests compare against a fresh build without those lines.
 ## History
 - 2026-12-07T07:40 todo -> doing/active (take)
