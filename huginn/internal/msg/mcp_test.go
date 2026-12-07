@@ -176,13 +176,24 @@ func TestMCPSenderIsTheCallingSession(t *testing.T) {
 	r, isErr, out = c.call("", "msg_send", map[string]any{"cwd": w.repoA, "to": "bob", "text": "who am I"})
 	mcpRefused(t, r, isErr, out, "no session", "msg_send")
 
+	// bob is busy in another tool (a long bash): he is not the sender of
+	// a call nobody journalled, nor of alice's, which is hers alone.
+	bob := w.sessions["bob"]
+	w.call(bob, "bash", map[string]any{"command": "sleep 600", "intent": "long build"})
+	r, isErr, out = c.call("", "msg_send", map[string]any{"cwd": w.repoA, "to": "alfred", "text": "nobody's call"})
+	mcpRefused(t, r, isErr, out, "no session", "msg_send")
+	r, isErr, out = c.call(alice, "msg_send", map[string]any{"cwd": w.repoA, "to": "alfred", "text": "alice while bob builds"})
+	if isErr || str(r, "from", "session") != alice {
+		t.Errorf("with bob in another tool, the sender must be alice %s:\n%s", alice, out)
+	}
+	w.answerAll(bob)
+
 	// A session of another daemon has it open: not hug mcp's caller.
 	stranger := w.addSession("stranger", w.repoB, deadPID)
 	r, isErr, out = c.call(stranger, "msg_send", map[string]any{"cwd": w.repoB, "to": "bob", "text": "hi"})
 	mcpRefused(t, r, isErr, out, "no session", "msg_send")
 
 	// Two sessions with the same call open: refused, not guessed.
-	bob := w.sessions["bob"]
 	same := map[string]any{"cwd": w.repoB, "to": "alfred", "text": "twin"}
 	w.call(alice, "mcp__hug__msg_send", same)
 	r, isErr, out = c.call(bob, "msg_send", same)
