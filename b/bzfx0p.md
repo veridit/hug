@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-07T07:40"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_since: "2026-12-07T11:23"
+review_by: "crab"
 ---
 
 ## Goal
@@ -31,7 +33,7 @@ Found by vole on rsb08b (report 05:39Z). stepBudget covers the other steps but n
 ## Depends on
 
 ## Acceptance
-- [ ] a test on a store large enough to need several community steps shows no single turn hold in communityStep/saveGraph over stepBudget plus one write
+- [x] a test on a store large enough to need several community steps shows no single turn hold in communityStep/saveGraph over stepBudget plus one write
 - [x] the graph result is identical to before on a store copy (compare saved communities)
 
 ## Notes
@@ -78,5 +80,7 @@ STORE COPY (sqlite3 .backup of the real store -> scratch; 3676 net-zero deltas =
 
 FOUND, not changed: concepts whose last edge an update removes stay as k=0 vertices, where a fresh build has none. This was already so on 6f6f7909, with no staging. The tests compare against a fresh build without those lines.
 check 2: store copy (sqlite3 .backup of the real store, 3676 net-zero deltas): graph_vertex/graph_community/communities 90198 rows, unit_communities 264467 rows and graph_m byte-equal between v0.7.127 one-step (1 hold 313 ms) and bzfx0p staged at 20 ms (30 holds, longest 37 ms, 1 swap); 60 queries x 20 results recall equal before and after, and across versions. Note 10:13Z.
+check 1: TestCommunitySaveHoldsTheTurnOneStepAtATime (2704 concepts, stepBudget 20 ms): locally 8 community holds, longest 21.8 ms vs other steps' 22.5 ms, swap one hold of 5.4 ms; failed on 6f6f7909 with 1 hold of 208.9 ms. CI run 47797347952 on d176ab05: success on every job; ubuntu -race 'ok github.com/veridit/hug/muninn/internal/index 442.258s', macos 'ok ... 66.005s'. Mutants a (one turn) and b (compute in turn) killed by it.
 ## History
 - 2026-12-07T07:40 todo -> doing/active (take)
+- 2026-12-07T11:23 doing/active -> doing/review (review: humpback ticked the last own check)
