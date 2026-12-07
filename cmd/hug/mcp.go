@@ -18,8 +18,9 @@ import (
 
 const mcpHelp = `hug mcp [--jcode-home DIR]: one MCP server over stdio with both parts.
 
-Tools: memory_* (search, remember, forget, recall, related, dream, stats) and
-task_* (list, show, new, update, next, take, done, lint, sync, types).
+Tools: memory_* (search, remember, forget, recall, related, dream, stats),
+task_* (list, show, new, update, next, take, done, lint, sync, types) and
+msg_* (send, inbox, read, reply, who: hug msg help).
 Tasks work on the git repository in the current directory. --jcode-home binds
 memory to one jcode instance, as hug mem mcp --jcode-home does.
 hug mcp answers at once; memory opens in the background. A memory tool
@@ -89,7 +90,7 @@ func newMCPServer(ctx context.Context, jcodeHome string) (*sdk.Server, func(), e
 	} else {
 		instr += memInstr + "\n\n"
 	}
-	instr += huginn.MCPInstructions(taskPrefix)
+	instr += huginn.MCPInstructions(taskPrefix) + "\n\n" + huginn.MsgInstructions
 	s := sdk.NewServer(&sdk.Implementation{Name: "hug", Version: Version}, &sdk.ServerOptions{Instructions: instr})
 	if register != nil {
 		register(s)
@@ -98,6 +99,7 @@ func newMCPServer(ctx context.Context, jcodeHome string) (*sdk.Server, func(), e
 		closeFn()
 		return nil, nil, err
 	}
+	huginn.RegisterMsgMCP(s)
 	s.AddReceivingMiddleware(staleBinaryNotice(), versionMeta(), testHold(os.Getenv("HUG_MCP_TEST_HOLD")))
 	return s, closeFn, nil
 }

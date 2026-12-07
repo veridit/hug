@@ -4,10 +4,19 @@
 package msg
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
 	"time"
 
-	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/veridit/hug/huginn/internal/id"
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // Env is where hug msg runs: the folders and processes it may look at.
@@ -21,11 +30,816 @@ type Env struct {
 	Now        func() time.Time
 }
 
-// Main runs hug msg ARGS.
-func Main(e Env, args []string, out, errw io.Writer) int {
-	io.WriteString(errw, "hug msg: not built yet\nfix: hug msg help\n")
-	return 2
+// Party is one end of a message, as hug verified it: a jcode session (its
+// id, name, real folder and daemon) or a person at a terminal (the OS user
+// and the folder hug ran in). Never a name a caller passed.
+type Party struct {
+	Address string `json:"address,omitempty"` // what the sender wrote (to only)
+	Name    string `json:"name"`
+	Session string `json:"session,omitempty"`
+	Harness string `json:"harness"` // jcode or terminal
+	Folder  string `json:"folder"`
+	Repo    string `json:"repo,omitempty"`
+	Client  string `json:"client,omitempty"`
+	Daemon  int    `json:"daemon_pid,omitempty"`
 }
 
-// Register adds the msg_* tools to s.
-func Register(s *sdk.Server, e Env) {}
+// Message is one file, msg/<id>.json, never rewritten.
+type Message struct {
+	ID          string   `json:"id"`
+	At          string   `json:"at"`
+	From        Party    `json:"from"`
+	To          Party    `json:"to"`
+	Office      Level    `json:"office"`
+	Thread      string   `json:"thread,omitempty"`
+	ReplyTo     string   `json:"reply_to,omitempty"`
+	Task        string   `json:"task,omitempty"`
+	Text        string   `json:"text"`
+	Attachments []string `json:"attachments,omitempty"`
+}
+
+// Receipt is one file, receipt/<id>/read-<reader>.json: the reader read
+// message id (a read mark never edits the message).
+type Receipt struct {
+	ID     string `json:"id"`
+	At     string `json:"at"`
+	Kind   string `json:"kind"` // read
+	Reader Party  `json:"reader"`
+}
+
+// Error is a refusal: what is wrong and the command that fixes it.
+type Error struct {
+	Problem, Fix string
+	Usage        bool // a mistake in the call (exit 2), not in the world (exit 1)
+}
+
+func (e *Error) Error() string { return e.Problem + "\nfix: " + e.Fix }
+
+func refuse(problem, fix string) error { return &Error{Problem: problem, Fix: fix} }
+func usage(problem, fix string) error  { return &Error{Problem: problem, Fix: fix, Usage: true} }
+
+// Reply is a command's result, printed as JSON with --json and over MCP.
+type Reply map[string]any
+
+// me is the verified caller: its party, where it is, and its session.
+type me struct {
+	Party
+	at   place
+	sess *session
+}
+
+// key names the caller in receipt files: its session id, or terminal-USER.
+func (m me) key() string {
+	if m.Session != "" {
+		return m.Session
+	}
+	return "terminal-" + safe(m.Name)
+}
+
+func safe(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '/' || r == '\\' || r == '.' || r == ' ' || r < 32 {
+			return '_'
+		}
+		return r
+	}, s)
+}
+
+// partyOf is a session as a party, with its place.
+func partyOf(s session) (Party, place, error) {
+	p, err := locate(s.Folder)
+	pt := Party{Name: s.Name, Session: s.ID, Harness: "jcode", Folder: s.Folder, Repo: p.Repo, Client: p.Client, Daemon: s.Owner}
+	return pt, p, err
+}
+
+// officeFor is the narrowest post office both a and b share: one
+// repository (its git, branch hug/messages), else one client (the bare
+// repository beside .muninn/client), else both outside every client
+// (~/.hug/messages). Two clients, or a client and outside, share none:
+// phase 1 keeps clients sealed (Jørgen 2026-12-04 20:09Z).
+func (e Env) officeFor(a, b place) (Office, bool) {
+	switch {
+	case a.GitDir != "" && a.GitDir == b.GitDir:
+		return Office{Level: Repo, GitDir: a.GitDir}, true
+	case a.Client != "" && a.ClientRoot == b.ClientRoot:
+		return Office{Level: Client, GitDir: filepath.Join(a.ClientRoot, ".muninn", "messages")}, true
+	case a.Client == "" && b.Client == "":
+		return e.globalOffice(), true
+	}
+	return Office{}, false
+}
+
+func (e Env) globalOffice() Office {
+	return Office{Level: Global, GitDir: filepath.Join(e.Home, ".hug", "messages")}
+}
+
+// offices are the post offices a caller at p receives in: its
+// repository's and its client's, or the global one outside every client.
+func (e Env) offices(p place) []Office {
+	var out []Office
+	if p.GitDir != "" {
+		out = append(out, Office{Level: Repo, GitDir: p.GitDir})
+	}
+	if p.Client != "" {
+		out = append(out, Office{Level: Client, GitDir: filepath.Join(p.ClientRoot, ".muninn", "messages")})
+	} else {
+		out = append(out, e.globalOffice())
+	}
+	return out
+}
+
+func clientLabel(c string) string {
+	if c == "" {
+		return "no client"
+	}
+	return "client " + c
+}
+
+func crossing(to Party, toClient string, from me) error {
+	who := to.Name
+	if to.Session != "" {
+		who += " (" + to.Session + ")"
+	}
+	return refuse(who+" works in another client ("+clientLabel(toClient)+") than you ("+clientLabel(from.Client)+"): clients are sealed in this phase of hug msg, nothing was sent",
+		"hug msg who (the sessions you can reach)")
+}
+
+// sendArgs is one send: the address or the message replied to, the text,
+// and the options.
+type sendArgs struct {
+	To, ReplyTo, Text, Thread, Task string
+	Attach                          []string
+	Base                            string // relative attachments are read from here
+}
+
+// send files one message in the narrowest office it and its addressee
+// share, in one commit.
+func (e Env) send(c me, a sendArgs) (Reply, error) {
+	if strings.TrimSpace(a.Text) == "" {
+		return nil, usage("the text is empty: a message says something", `hug msg send TO "text"`)
+	}
+	var to Party
+	var tp place
+	var orig *Message
+	if a.ReplyTo != "" {
+		m, _, err := e.find(c, a.ReplyTo)
+		if err != nil {
+			return nil, err
+		}
+		orig = m
+		to = m.From
+		to.Address = m.From.Name
+		var err2 error
+		if tp, err2 = locate(to.Folder); err2 != nil {
+			return nil, refuse("cannot place "+to.Name+"'s folder "+to.Folder+": "+err2.Error(), "hug msg who")
+		}
+		if to.Session == c.Session && to.Harness == c.Harness && to.Name == c.Name && c.Session != "" {
+			to = m.To
+			tp, _ = locate(to.Folder)
+		}
+	} else {
+		var err error
+		if to, tp, err = e.resolve(c, a.To); err != nil {
+			return nil, err
+		}
+	}
+	office, ok := e.officeFor(c.at, tp)
+	if !ok {
+		return nil, crossing(to, tp.Client, c)
+	}
+	files := map[string][]byte{}
+	ident, err := id.New(nil)
+	if err != nil {
+		return nil, err
+	}
+	m := Message{ID: ident, At: e.Now().UTC().Format(time.RFC3339), From: c.Party, To: to, Office: office.Level, Thread: a.Thread, Task: a.Task, Text: a.Text}
+	if orig != nil {
+		m.ReplyTo = orig.ID
+		if m.Thread == "" {
+			m.Thread = orig.Thread
+		}
+		if m.Thread == "" {
+			m.Thread = orig.ID
+		}
+		if m.Task == "" {
+			m.Task = orig.Task
+		}
+	}
+	for _, f := range a.Attach {
+		p := f
+		if !filepath.IsAbs(p) {
+			p = filepath.Join(a.Base, p)
+		}
+		b, err := readAttachment(p)
+		if err != nil {
+			return nil, usage("cannot attach "+f+": "+err.Error(), `hug msg send TO "text" --attach FILE (a file that exists, up to 10 MB)`)
+		}
+		name := attachName(filepath.Base(p))
+		if _, dup := files["att/"+ident+"/"+name]; dup {
+			return nil, usage("two attachments are called "+name, `hug msg send TO "text" --attach FILE (each file once, or rename one)`)
+		}
+		files["att/"+ident+"/"+name] = b
+		m.Attachments = append(m.Attachments, name)
+	}
+	body, _ := json.MarshalIndent(m, "", "  ")
+	files["msg/"+ident+".json"] = append(body, '\n')
+	subject := "hug msg " + ident + ": " + c.Name + " to " + to.Name
+	if err := office.add(subject, files); err != nil {
+		return nil, refuse("could not file the message: "+err.Error(), "hug msg send again; hug msg who shows who you can reach")
+	}
+	return Reply{"id": ident, "office": string(office.Level), "post_office": office.GitDir, "from": c.Party, "to": to, "thread": m.Thread, "reply_to": m.ReplyTo,
+		"message": "sent " + ident + " to " + describe(to) + " in the " + string(office.Level) + " post office",
+		"next":    "hug msg inbox"}, nil
+}
+
+const maxAttachment = 10 << 20
+
+// attachName is a file name as it is kept in the office: no separators,
+// control characters or leading dot.
+func attachName(n string) string {
+	n = strings.Map(func(r rune) rune {
+		if r == '/' || r == '\\' || r < 32 {
+			return '_'
+		}
+		return r
+	}, n)
+	if strings.HasPrefix(n, ".") {
+		n = "_" + n[1:]
+	}
+	return n
+}
+
+func readAttachment(p string) ([]byte, error) {
+	fi, err := os.Stat(p)
+	if err != nil {
+		return nil, err
+	}
+	if fi.IsDir() {
+		return nil, errors.New("it is a folder")
+	}
+	if fi.Size() > maxAttachment {
+		return nil, fmt.Errorf("it is %d bytes, over 10 MB", fi.Size())
+	}
+	return os.ReadFile(p)
+}
+
+func describe(p Party) string {
+	if p.Session != "" {
+		return p.Name + " (" + p.Session + ")"
+	}
+	return p.Name + " at a terminal in " + p.Folder
+}
+
+// resolve finds the addressee: a session NAME (the newest live one of
+// that name in my client, else the newest there), or board@coordinator
+// (my board's coordinator) and REPO@coordinator (repository REPO's in my
+// client). #channels and people come in later phases.
+func (e Env) resolve(c me, addr string) (Party, place, error) {
+	addr = strings.TrimSpace(addr)
+	switch {
+	case addr == "":
+		return Party{}, place{}, usage("no addressee", `hug msg send NAME "text" (hug msg who lists them)`)
+	case strings.HasPrefix(addr, "#"):
+		return Party{}, place{}, usage("#channels come in a later phase of hug msg: "+addr+" is not an address yet", `hug msg send NAME "text" (hug msg who lists them)`)
+	}
+	name := strings.ToLower(addr)
+	if left, right, ok := strings.Cut(addr, "@"); ok {
+		if right != "coordinator" {
+			return Party{}, place{}, usage(addr+" is not an address: after @ only coordinator (board@coordinator, REPO@coordinator)", `hug msg send board@coordinator "text"`)
+		}
+		gitdir, label, err := e.board(c, left)
+		if err != nil {
+			return Party{}, place{}, err
+		}
+		coord := coordinatorOf(gitdir)
+		if coord == "" {
+			return Party{}, place{}, refuse(label+" has no coordinator (hug.toml [board] coordinator on hug/tasks)", `hug msg send NAME "text" (hug msg who lists them; a board names one with hug task coordinator NAME)`)
+		}
+		name = strings.ToLower(coord)
+	}
+	if !sessionName(name) {
+		return Party{}, place{}, usage(strconv.Quote(addr)+" is not an address: a session NAME, board@coordinator or REPO@coordinator", `hug msg send NAME "text" (hug msg who lists them)`)
+	}
+	ss := named(e.JcodeHomes, name)
+	if len(ss) > 20 {
+		ss = ss[:20]
+	}
+	var mine []session
+	var elsewhere *session
+	var elsewhereClient string
+	for i, s := range ss {
+		p, err := locate(s.Folder)
+		if err != nil {
+			continue
+		}
+		if p.ClientRoot == c.at.ClientRoot {
+			mine = append(mine, s)
+		} else if elsewhere == nil {
+			elsewhere, elsewhereClient = &ss[i], p.Client
+		}
+	}
+	pick := -1
+	for i, s := range mine {
+		if s.live() {
+			pick = i
+			break
+		}
+	}
+	if pick < 0 && len(mine) > 0 {
+		pick = 0
+	}
+	if pick < 0 {
+		if elsewhere != nil {
+			return Party{}, place{}, crossing(Party{Name: name, Session: elsewhere.ID}, elsewhereClient, c)
+		}
+		return Party{}, place{}, refuse("no jcode session named "+name+" on this machine", "hug msg who")
+	}
+	to, tp, err := partyOf(mine[pick])
+	if err != nil {
+		return Party{}, place{}, refuse("cannot place "+name+"'s folder: "+err.Error(), "hug msg who")
+	}
+	to.Address = addr
+	return to, tp, nil
+}
+
+func sessionName(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9') {
+			return false
+		}
+	}
+	return true
+}
+
+// board is the git dir of board REPO in my client ("board": my own), and
+// how to name it.
+func (e Env) board(c me, repo string) (string, string, error) {
+	if repo == "board" || repo == "" {
+		if c.at.GitDir == "" {
+			return "", "", refuse("you work outside any git repository ("+c.Folder+"), so you have no board", `hug msg send NAME "text" (hug msg who lists them)`)
+		}
+		return c.at.GitDir, "your board (" + c.Repo + ")", nil
+	}
+	if c.at.ClientRoot == "" {
+		return "", "", refuse("you work outside any client, so "+repo+"@coordinator names nothing: only your own board@coordinator", `hug msg send board@coordinator "text"`)
+	}
+	var dirs []string
+	for _, d := range []string{filepath.Join(c.at.ClientRoot, repo)} {
+		dirs = append(dirs, d)
+	}
+	es, _ := os.ReadDir(c.at.ClientRoot)
+	for _, en := range es {
+		if en.IsDir() && !strings.HasPrefix(en.Name(), ".") {
+			dirs = append(dirs, filepath.Join(c.at.ClientRoot, en.Name(), repo))
+		}
+	}
+	for _, s := range owned(e.JcodeHomes, nil) {
+		if p, err := locate(s.Folder); err == nil && p.ClientRoot == c.at.ClientRoot && filepath.Base(p.Repo) == repo {
+			dirs = append(dirs, p.Repo)
+		}
+	}
+	for _, d := range dirs {
+		if _, err := os.Stat(d); err != nil {
+			continue
+		}
+		if p, err := locate(d); err == nil && p.GitDir != "" && filepath.Base(p.Repo) == repo && p.ClientRoot == c.at.ClientRoot {
+			return p.GitDir, "board " + repo + " (" + p.Repo + ")", nil
+		}
+	}
+	return "", "", refuse("no repository "+repo+" in "+clientLabel(c.Client)+" ("+c.at.ClientRoot+")", `hug msg send board@coordinator "text" (hug msg who lists the sessions you can reach)`)
+}
+
+// coordinatorOf is hug.toml [board] coordinator on the task branch of the
+// repository at gitdir, "" when none.
+func coordinatorOf(gitdir string) string {
+	for _, r := range []string{"refs/heads/hug/tasks", "refs/remotes/origin/hug/tasks"} {
+		for _, f := range []string{task.ConfigName, "huginn.toml"} {
+			if out, err := gitDir(gitdir, nil, nil, "cat-file", "blob", r+":"+f); err == nil {
+				return task.ParseCoordinator([]byte(out))
+			}
+		}
+	}
+	return ""
+}
+
+// stored is a message with the office it is in.
+type stored struct {
+	Message
+	office Office
+	read   bool
+}
+
+// mine reports whether message m is for caller c: to c's session, or to
+// c's name in c's repository while the session it was sent to has ended
+// (its successor takes over), or, at a terminal, to c's user.
+func (e Env) mine(c me, m Message) bool {
+	if m.To.Harness == "terminal" {
+		return c.Session == "" && m.To.Name == c.Name
+	}
+	if c.Session == "" || m.To.Session == "" {
+		return false
+	}
+	if m.To.Session == c.Session {
+		return true
+	}
+	if m.To.Name != c.Name || m.To.Repo == "" || m.To.Repo != c.Repo {
+		return false
+	}
+	if s, ok := findSession(e.JcodeHomes, m.To.Session); ok && s.live() {
+		return false
+	}
+	return true
+}
+
+// messages are every message in c's offices, oldest first, each marked
+// read when c has a read receipt for it.
+func (e Env) messages(c me) []stored {
+	var out []stored
+	for _, o := range e.offices(c.at) {
+		files := o.readAll("msg")
+		if len(files) == 0 {
+			continue
+		}
+		receipts := map[string]bool{}
+		for _, p := range o.list("receipt") {
+			receipts[p] = true
+		}
+		for _, b := range files {
+			var m Message
+			if json.Unmarshal(b, &m) != nil || m.ID == "" {
+				continue
+			}
+			out = append(out, stored{Message: m, office: o, read: receipts[receiptPath(m.ID, c.key())]})
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].At < out[j].At || out[i].At == out[j].At && out[i].ID < out[j].ID })
+	return out
+}
+
+func receiptPath(id, reader string) string { return "receipt/" + id + "/read-" + reader + ".json" }
+
+func (s stored) reply() Reply {
+	b, _ := json.Marshal(s.Message)
+	r := Reply{}
+	json.Unmarshal(b, &r)
+	r["read"] = s.read
+	return r
+}
+
+// inbox lists c's unread messages (all of them with all).
+func (e Env) inbox(c me, all bool) (Reply, error) {
+	var ms []Reply
+	unread := 0
+	for _, s := range e.messages(c) {
+		if !e.mine(c, s.Message) {
+			continue
+		}
+		if !s.read {
+			unread++
+		}
+		if s.read && !all {
+			continue
+		}
+		ms = append(ms, s.reply())
+	}
+	if ms == nil {
+		ms = []Reply{}
+	}
+	next := "hug msg who"
+	if unread > 0 {
+		next = "hug msg read ID"
+	}
+	return Reply{"for": c.Party, "messages": ms, "unread": unread, "next": next}, nil
+}
+
+// find is message ident in c's offices.
+func (e Env) find(c me, ident string) (*Message, Office, error) {
+	ident = strings.TrimSpace(ident)
+	if !id.Valid(ident) {
+		return nil, Office{}, usage(strconv.Quote(ident)+" is not a message id (6 letters and digits)", "hug msg inbox --all")
+	}
+	for _, o := range e.offices(c.at) {
+		b, err := o.read("msg/" + ident + ".json")
+		if err != nil {
+			continue
+		}
+		var m Message
+		if err := json.Unmarshal(b, &m); err != nil {
+			return nil, Office{}, refuse("message "+ident+" in the "+string(o.Level)+" post office cannot be read: "+err.Error(), "hug msg inbox --all")
+		}
+		return &m, o, nil
+	}
+	return nil, Office{}, refuse("no message "+ident+" in your post offices", "hug msg inbox --all")
+}
+
+// read shows message ident and, when it is c's, marks it read with a
+// receipt file in its own commit (once).
+func (e Env) read(c me, ident string) (Reply, error) {
+	m, o, err := e.find(c, ident)
+	if err != nil {
+		return nil, err
+	}
+	s := stored{Message: *m, office: o}
+	receipt := receiptPath(m.ID, c.key())
+	if _, err := o.read(receipt); err == nil {
+		s.read = true
+	} else if e.mine(c, *m) {
+		b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "read", Reader: c.Party}, "", "  ")
+		if err := o.add("hug msg read "+m.ID+" by "+c.Name, map[string][]byte{receipt: append(b, '\n')}); err != nil {
+			return nil, refuse("could not mark "+m.ID+" read: "+err.Error(), "hug msg read "+m.ID)
+		}
+		s.read = true
+	}
+	return Reply{"message": s.reply(), "next": "hug msg reply " + m.ID + ` "text"`}, nil
+}
+
+// who lists the live sessions c can reach: in c's client (or, outside
+// every client, outside every client too), each with the office a send
+// would use.
+func (e Env) who(c me) (Reply, error) {
+	var out []Reply
+	seen := map[string]bool{}
+	for _, s := range owned(e.JcodeHomes, nil) {
+		if s.ID == c.Session || seen[s.ID] || !s.live() {
+			continue
+		}
+		seen[s.ID] = true
+		pt, p, err := partyOf(s)
+		if err != nil {
+			continue
+		}
+		o, ok := e.officeFor(c.at, p)
+		if !ok {
+			continue
+		}
+		out = append(out, Reply{"name": pt.Name, "session": pt.Session, "folder": pt.Folder, "repo": pt.Repo, "client": pt.Client, "daemon_pid": pt.Daemon, "office": string(o.Level)})
+	}
+	if out == nil {
+		out = []Reply{}
+	}
+	return Reply{"me": c.Party, "sessions": out, "next": `hug msg send NAME "text"`}, nil
+}
+
+// Main runs hug msg ARGS.
+func Main(e Env, args []string, out, errw io.Writer) int {
+	jsonOut := false
+	var rest []string
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+			continue
+		}
+		rest = append(rest, a)
+	}
+	r, err := e.cli(rest, out)
+	if err == nil && r == nil {
+		return 0 // help, printed
+	}
+	if err != nil {
+		var me *Error
+		if !errors.As(err, &me) {
+			me = &Error{Problem: err.Error(), Fix: "hug msg help"}
+		}
+		code := 1
+		if me.Usage {
+			code = 2
+		}
+		if jsonOut {
+			json.NewEncoder(out).Encode(Reply{"error": me.Problem, "fix": me.Fix, "next": me.Fix, "exit_code": code})
+		} else {
+			fmt.Fprintln(errw, "hug msg: "+strings.ReplaceAll(me.Problem, "\n", "; "))
+			fmt.Fprintln(errw, "fix: "+me.Fix)
+		}
+		return code
+	}
+	if jsonOut {
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", "  ")
+		enc.Encode(r)
+		return 0
+	}
+	printText(out, r)
+	return 0
+}
+
+// cli parses one hug msg command and runs it; nil, nil after help.
+func (e Env) cli(args []string, out io.Writer) (Reply, error) {
+	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
+		io.WriteString(out, Help)
+		return nil, nil
+	}
+	cmd, args := args[0], args[1:]
+	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "read": nil, "who": nil}
+	flags, ok := allowed[cmd]
+	if !ok {
+		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, read, reply and who", "hug msg help")
+	}
+	var pos []string
+	vals := map[string][]string{}
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if a == "--help" || a == "-h" {
+			io.WriteString(out, Help)
+			return nil, nil
+		}
+		if !strings.HasPrefix(a, "--") || a == "--" {
+			pos = append(pos, a)
+			continue
+		}
+		k, v, hasV := strings.Cut(a[2:], "=")
+		known := false
+		for _, f := range flags {
+			known = known || f == k
+		}
+		if !known {
+			why := ""
+			if k == "from" || k == "as" || k == "sender" || k == "session" || k == "agent" {
+				why = ": hug msg never takes a sender, it reads who you are from your session"
+			}
+			return nil, usage("unknown flag --"+k+" for hug msg "+cmd+why, "hug msg "+cmd+" --help")
+		}
+		if k == "all" {
+			vals[k] = append(vals[k], "true")
+			continue
+		}
+		if !hasV {
+			if i+1 >= len(args) {
+				return nil, usage("--"+k+" needs a value", "hug msg "+cmd+" --help")
+			}
+			i++
+			v = args[i]
+		}
+		vals[k] = append(vals[k], v)
+	}
+	one := func(k string) string {
+		if v := vals[k]; len(v) > 0 {
+			return v[len(v)-1]
+		}
+		return ""
+	}
+	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "who": 0}[cmd]
+	if len(pos) != want {
+		shape := map[string]string{"send": `hug msg send TO "text"`, "reply": `hug msg reply ID "text"`, "read": "hug msg read ID", "inbox": "hug msg inbox [--all]", "who": "hug msg who"}[cmd]
+		what := map[string]string{"send": "TO and the text", "reply": "the message ID and the text", "read": "the message ID", "inbox": "nothing", "who": "nothing"}[cmd]
+		return nil, usage("hug msg "+cmd+" takes "+what+", got "+strconv.Itoa(len(pos))+" arguments", shape)
+	}
+	// The address is checked before who sends it: a #channel is refused
+	// without looking for the caller.
+	if cmd == "send" {
+		if a := strings.TrimSpace(pos[0]); strings.HasPrefix(a, "#") {
+			_, _, err := e.resolve(me{}, a)
+			return nil, err
+		}
+	}
+	c, err := e.cliCaller()
+	if err != nil {
+		return nil, err
+	}
+	return e.run(c, cmd, pos, sendArgs{Thread: one("thread"), Task: one("task"), Attach: vals["attach"], Base: e.Cwd}, one("all") == "true")
+}
+
+// run is one command for verified caller c.
+func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, error) {
+	switch cmd {
+	case "send":
+		a.To, a.Text = pos[0], pos[1]
+		return e.send(c, a)
+	case "reply":
+		a.ReplyTo, a.Text = pos[0], pos[1]
+		return e.send(c, a)
+	case "inbox":
+		return e.inbox(c, all)
+	case "read":
+		return e.read(c, pos[0])
+	case "who":
+		return e.who(c)
+	}
+	return nil, usage("unknown command "+cmd, "hug msg help")
+}
+
+// cliCaller is the session running hug msg: JCODE_SESSION_ID names it,
+// and that is only a claim. It holds when the session's daemon (jcode's
+// record: active_pids, else last_pid) is an ancestor of this process and
+// the session is running hug msg now (an open tool call that does). With
+// no jcode daemon above it, hug msg is a person at a terminal: the OS user
+// in the folder hug runs in.
+func (e Env) cliCaller() (me, error) {
+	anc := e.ancestors(e.PID)
+	sid := strings.TrimSpace(e.Getenv("JCODE_SESSION_ID"))
+	if sid == "" {
+		daemons := daemonPIDs(e.JcodeHomes)
+		for _, p := range anc {
+			if daemons[p] {
+				return me{}, refuse("hug msg runs under jcode daemon "+strconv.Itoa(p)+" but JCODE_SESSION_ID is not set, so hug cannot tell which session sends", "hug msg from your jcode session's bash tool, which sets JCODE_SESSION_ID")
+			}
+		}
+		folder := canonical(e.Cwd)
+		p, err := locate(folder)
+		if err != nil {
+			return me{}, refuse("cannot place "+folder+": "+err.Error(), "hug msg from a folder whose .muninn/client is readable")
+		}
+		user := e.Getenv("USER")
+		if user == "" {
+			user = e.Getenv("USERNAME")
+		}
+		if user == "" {
+			user = "unknown"
+		}
+		return me{Party: Party{Name: user, Harness: "terminal", Folder: folder, Repo: p.Repo, Client: p.Client}, at: p}, nil
+	}
+	s, ok := findSession(e.JcodeHomes, sid)
+	if !ok {
+		return me{}, refuse("JCODE_SESSION_ID names "+sid+", which no jcode home here has", "hug msg from your jcode session's bash tool, which sets JCODE_SESSION_ID")
+	}
+	ancestor := false
+	for _, p := range anc {
+		ancestor = ancestor || p == s.Owner
+	}
+	if s.Owner <= 0 || !ancestor {
+		return me{}, refuse("JCODE_SESSION_ID names "+sid+", owned by jcode daemon "+strconv.Itoa(s.Owner)+", which did not start this hug msg", "hug msg from that session's own bash tool")
+	}
+	if !runsHugMsg(s.openCalls()) {
+		return me{}, refuse("JCODE_SESSION_ID names "+sid+", which is not running hug msg now (no open tool call of it does)", "hug msg from that session's own bash tool")
+	}
+	return sessionCaller(s)
+}
+
+func sessionCaller(s session) (me, error) {
+	pt, p, err := partyOf(s)
+	if err != nil {
+		return me{}, refuse("cannot place "+s.ID+"'s folder "+s.Folder+": "+err.Error(), "hug msg from a folder whose .muninn/client is readable")
+	}
+	return me{Party: pt, at: p, sess: &s}, nil
+}
+
+// Help is hug msg help.
+const Help = `hug msg: messages between agent sessions on this machine (hug message is the same).
+
+  hug msg send TO "text" [--thread ID] [--task ID] [--attach FILE]
+                        send to TO: a session NAME (its newest live session in your
+                        client), board@coordinator (your board's coordinator) or
+                        REPO@coordinator (repository REPO's, in your client)
+  hug msg inbox [--all] the messages to you not yet read (--all: read ones too)
+  hug msg read ID       show message ID and mark it read
+  hug msg reply ID "text"
+                        answer message ID's sender, in its thread
+  hug msg who           the live sessions you can reach, and the post office each uses
+
+Who sends is what hug verifies, never a name you pass: your jcode session (the
+one running hug msg, found through its daemon) in the folder it works in, or,
+outside jcode, you at your terminal. A message is one file, filed in one commit
+in the narrowest post office both ends share, each a local git never pushed:
+your repository (branch hug/messages), your client (beside .muninn/client), or
+~/.hug/messages outside any client. Read marks are their own receipt files.
+Clients are sealed: a message to another client is refused.
+MCP: msg_send, msg_inbox, msg_read, msg_reply and msg_who in hug mcp.
+--json prints the result as JSON.
+`
+
+func printText(out io.Writer, r Reply) {
+	if ms, ok := r["messages"].([]Reply); ok {
+		if len(ms) == 0 {
+			fmt.Fprintln(out, "no messages")
+		}
+		for _, m := range ms {
+			printMessage(out, m)
+		}
+	} else if ss, ok := r["sessions"].([]Reply); ok {
+		if len(ss) == 0 {
+			fmt.Fprintln(out, "no live session you can reach")
+		}
+		for _, s := range ss {
+			fmt.Fprintf(out, "%-12s %-7s %s  %s\n", s["name"], s["office"], s["session"], s["folder"])
+		}
+	} else if m, ok := r["message"].(Reply); ok {
+		printMessage(out, m)
+	} else if s, ok := r["message"].(string); ok {
+		fmt.Fprintln(out, s)
+	}
+	if n, ok := r["next"].(string); ok {
+		fmt.Fprintln(out, "next: "+n)
+	}
+}
+
+func printMessage(out io.Writer, m Reply) {
+	from, _ := m["from"].(map[string]any)
+	read := ""
+	if b, _ := m["read"].(bool); b {
+		read = " (read)"
+	}
+	fmt.Fprintf(out, "%v  %v  from %v %v in %v [%v]%s\n", m["id"], m["at"], from["name"], from["session"], from["folder"], m["office"], read)
+	for _, k := range []string{"thread", "reply_to", "task"} {
+		if v, _ := m[k].(string); v != "" {
+			fmt.Fprintf(out, "  %s: %s\n", k, v)
+		}
+	}
+	if a, ok := m["attachments"].([]any); ok && len(a) > 0 {
+		fmt.Fprintf(out, "  attachments: %v\n", a)
+	}
+	for _, l := range strings.Split(fmt.Sprint(m["text"]), "\n") {
+		fmt.Fprintln(out, "  "+l)
+	}
+}

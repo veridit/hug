@@ -32,7 +32,8 @@ Usage:
   hug task <command> ...    tasks on the git branch (next, take, show, done, new, ls, tui, ...)
   hug mem <command> ...     memory (recall, search, remember, forget, show, dream, tui, ...)
   hug tui                   task board (hug mem tui for memories)
-  hug mcp                   one MCP server: memory_* and task_* tools
+  hug msg <command> ...     messages between agent sessions (send, inbox, read, reply, who)
+  hug mcp                   one MCP server: memory_*, task_* and msg_* tools
   hug apps [install]        Claude Desktop, Claude Code, ChatGPT/Codex: start hug mcp
   hug upgrade [--apply [--machine]]
                             what every migration to the current hug would change (exit 5
@@ -115,6 +116,8 @@ func run(name string, args []string) int {
 		return huginn.Main(args[1:])
 	case "mem", "memory", "muninn":
 		return muninn.Main(args[1:])
+	case "msg", "message", "messages":
+		return huginn.MsgMain(args[1:])
 	case "mcp":
 		return runMCP(args[1:])
 	case "apps":

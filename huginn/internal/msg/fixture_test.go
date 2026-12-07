@@ -36,6 +36,8 @@ type world struct {
 	daemon              int
 	sessions            map[string]string // name -> session id (the newest made)
 	folder              map[string]string // session id -> working_dir
+	name                map[string]string // session id -> name
+	owner               map[string]int    // session id -> its daemon
 	callerPID, mcpPID   int
 	getenv              map[string]string
 	clock               time.Time
@@ -55,7 +57,7 @@ func newWorld(t *testing.T) *world {
 		root = p
 	}
 	w := &world{t: t, root: root, home: filepath.Join(root, "home"), daemon: os.Getpid(),
-		sessions: map[string]string{}, folder: map[string]string{}, getenv: map[string]string{},
+		sessions: map[string]string{}, folder: map[string]string{}, name: map[string]string{}, owner: map[string]int{}, getenv: map[string]string{},
 		callerPID: 4000001, mcpPID: 4000002, clock: time.Date(2026, 12, 7, 21, 0, 0, 0, time.UTC)}
 	w.jhome = filepath.Join(w.home, ".jcode")
 	w.acme = filepath.Join(root, "Clients", "acme")
@@ -107,6 +109,8 @@ func (w *world) addSession(name, folder string, pid int) string {
 	os.Chtimes(filepath.Join(w.jhome, "sessions", sid+".json"), mt, mt)
 	w.sessions[name] = sid
 	w.folder[sid] = folder
+	w.name[sid] = name
+	w.owner[sid] = pid
 	return sid
 }
 
@@ -117,6 +121,9 @@ func (w *world) close(sid string) {
 	must(w.t, err)
 	must(w.t, os.WriteFile(f, bytes.Replace(b, []byte(`"status":"Active"`), []byte(`"status":"Closed"`), 1), 0o644))
 	os.Remove(filepath.Join(w.jhome, "active_pids", sid))
+	if _, err := os.Stat(filepath.Join(w.jhome, "sessions", sid+".journal.jsonl")); err == nil {
+		w.appendJournal(sid, map[string]any{"meta": w.meta(sid, "Closed"), "append_messages": []any{}})
+	}
 }
 
 // call appends an unanswered tool_use to session sid's journal, as jcode
@@ -126,12 +133,25 @@ func (w *world) call(sid, name string, input map[string]any) {
 	w.t.Helper()
 	n := w.toolN.Add(1)
 	entry := map[string]any{
-		"meta": map[string]any{"working_dir": w.folder[sid], "original_working_dir": nil, "short_name": "x", "status": "Active", "last_pid": w.daemon},
+		"meta": w.meta(sid, "Active"),
 		"append_messages": []any{map[string]any{"id": fmt.Sprintf("message_%d", n), "role": "assistant", "content": []any{
 			toolUse{"tool_use", fmt.Sprintf("toolu_%d", n), name, input},
 		}}},
 	}
 	w.appendJournal(sid, entry)
+}
+
+// meta is a journal line's meta, with jcode's field order.
+type meta struct {
+	WorkingDir         string  `json:"working_dir"`
+	OriginalWorkingDir *string `json:"original_working_dir"`
+	ShortName          string  `json:"short_name"`
+	Status             string  `json:"status"`
+	LastPID            int     `json:"last_pid"`
+}
+
+func (w *world) meta(sid, status string) meta {
+	return meta{WorkingDir: w.folder[sid], ShortName: w.name[sid], Status: status, LastPID: w.owner[sid]}
 }
 
 // answerAll closes every open tool_use in sid's journal with a result.
