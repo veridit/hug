@@ -4,7 +4,7 @@ title: "TUI package tests near go test's 10 min limit under -race"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["raven-c38qet"]
+assignee: ["hatchling"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-07
