@@ -11,10 +11,15 @@ created: 2026-12-06
 updated: 2026-12-06
 doing_since: "2026-12-07T15:43"
 doing_with: "n7jbmx"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_since: "2026-12-07T15:43"
+asked_by: "crab"
+asked_check: "1"
+asked_what: "When hug task import files moves Backlog evidence into the task, should it also rewrite old .backlog/evidence/ paths written inside those evidence files, or leave the files exactly as written (only the task's own links change)?"
+asked_for: "jhf"
 ---
 
 ## Goal
@@ -34,8 +39,13 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 ## Acceptance
 - [ ] Jørgen answers: leave evidence files as written, or rewrite old paths inside them too
 
+## Questions
+- 2026-12-07T15:43 question 1 by crab to jhf (check 1):
+  When hug task import files moves Backlog evidence into the task, should it also rewrite old .backlog/evidence/ paths written inside those evidence files, or leave the files exactly as written (only the task's own links change)?
+
 ## Notes
 
 
 ## History
 - 2026-12-07T15:43 todo -> doing/active (take with n7jbmx)
+- 2026-12-07T15:43 doing/active -> doing/asked (ask)
