@@ -13,6 +13,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-07T23:18"
+done_release: "v0.7.130"
 ---
 
 ## Goal
@@ -51,6 +52,7 @@ landed: main e7221237 (merge of 3c52683a onto b0d578d6), the exact SHA of CI 479
 Reflection (open, 2026-12-07, crab): The profile first found the cost was model tests, not tmux (421 of 579 s); t.Parallel on share-nothing tests, checked by a scan for writes to package vars, did most of it.
 landed 5169d96 on main 2026-12-07: hug tui tests: tmux tests in their own package, one binary build each…
 landed 3c52683 on main 2026-12-07: hug tui tests: t.Parallel on 164 more model tests that share nothing; pressed…
+shipped in v0.7.130 (5169d96)
 ## History
 - 2026-12-07T17:20 todo -> doing/active (take)
 - 2026-12-07T22:03 handed to crab: hatchling's session ended (closed 2026-12-07 20:26)
