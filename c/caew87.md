@@ -32,7 +32,7 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen answers: leave evidence files as written, or rewrite old paths inside them too
+- [x] Jørgen answers: leave evidence files as written, or rewrite old paths inside them too
 
 ## Questions
 - 2026-12-07T15:43 question 1 by crab to jhf (check 1):
@@ -43,6 +43,7 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
 ## Notes
 
 
+check 1: Jørgen 15:47Z: rewrite the paths inside the copied files too, for any Backlog asset folder, not only evidence (filed as a follow-up).
 ## History
 - 2026-12-07T15:43 todo -> doing/active (take with n7jbmx)
 - 2026-12-07T15:43 doing/active -> doing/asked (ask)
@@ -50,3 +51,4 @@ Shipped 15b72f10. Seid copy numbers in h8ymea notes (dromedary 19:12Z). The Seid
   > When hug task import files moves Backlog evidence into the task, should it also rewrite old .backlog/evidence/ paths written inside those evidence files, or leave the files exactly as written (only the task's own links change)?
   I don't understand this question. If we're importing something and the path evidence is just an arbitrary path inside the backlog, but when we're importing something from backlog, then of course we have to copy the thing and modify the path to it. And I don't understand the question what else is there to do? And it shouldn't be only evidence files. Because evidence is just one way of using backlog assets.
 - 2026-12-07T15:59 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
+- 2026-12-07T16:48 crab read the answer: hug task check caew87 1 "Jørgen 15:47Z: rewrite the paths inside the copied files too, for any Backlog asset folder, not only evidence (filed as…"
