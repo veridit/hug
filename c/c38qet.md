@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["hatchling"]
 labels: []
-rank: "zzzzzzzzzzzw"
+rank: "zzzzzzzzzzzu"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-07T17:20"
