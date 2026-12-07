@@ -43,3 +43,4 @@ Copies (0r39a5 check 5): hug 16 grouped tasks in 9 groups -> 16 tags, files 697 
 - 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
   > Shall I run hug upgrade on your real hug and seid-lang boards now (groups become tags, one revertible commit each, as tested on copies)?
   Jørgen 2026-12-07 14:35Z: hug itself should tell the agent, after hug was upgraded, to run hug upgrade on its board, instead of crab asking him and him telling the agent. Make that so, at least for the future.
+- 2026-12-07T15:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
