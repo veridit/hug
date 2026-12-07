@@ -114,7 +114,13 @@ func inspectApp(t appTarget, bin string) appTarget {
 			}
 			return t
 		}
-		if !bytes.Contains(raw, []byte(bin)) && !bytes.Contains(raw, []byte(`"hug"`)) {
+		// The decoded command, not the raw bytes: JSON escapes a Windows
+		// path's backslashes (CI 47719714214).
+		var entry struct {
+			Command string `json:"command"`
+		}
+		_ = json.Unmarshal(raw, &entry)
+		if entry.Command != bin && entry.Command != "hug" {
 			t.Status, t.Detail = "stale", "hug entry points elsewhere: "+string(raw)
 			return t
 		}
