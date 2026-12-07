@@ -61,6 +61,7 @@ landed ee81f77 on main 2026-12-07: hug apps: fail-first test, an entry with a Wi
 landed c2a384f on main 2026-12-07: hug apps: compare an entry's decoded command, so a Windows path is ok after…
 shipped in v0.7.124 (d9cc0c4)
 poodle 00:30Z: CI 47721426285 on c2a384fa green on all 8 jobs (secrets, bench, test ubuntu/macos/windows, test-windows-cli sync/rest, shards). The windows failure in 47719714214 ('apps_pig_test.go:98: after install: map[detail:hug entry points elsewhere: ... "command": "C:\\Users\\RUNNER~1\\...\\hug.test.exe"') came from inspectApp's raw-bytes compare. Fail-first ee81f77f (TestAppsInstalledBackslashPathIsOK, fails on mac: 'apps_pig_test.go:187: after install with C:\Users\RUNNER~1\AppData\Local\Temp\hug.test.exe: stale'), fix c2a384fa compares the decoded command. That one json case serves Claude Desktop, Claude Code and PiG; Codex (toml) checks only the section. Branch: d9cc0c4b, e5a0d1dd, ee81f77f, c2a384fa on origin/main.
+released: v0.7.124 (main 866c098e = merge of tested c2a384fa + CHANGELOG; CI 47721426285 8/8; release.yml 47722749519 success; brew: hug v0.7.124 running).
 ## History
 - 2026-12-06T21:21 todo -> doing/active (take with rvb3j5)
 - 2026-12-07T00:11 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-06T21:21; doing_with: rvb3j5
