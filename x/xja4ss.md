@@ -64,6 +64,8 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
     Maybe I don't understand what giving a task back means. I need more concept here.
 - 2026-12-07T16:07 question 4 by crab to jhf (check 1):
   Rewritten with a live example (Details, Q1): today 11 old copies of the 'load 10' worker rule still came back after you set 30. When a new memory replaces an old one, should hug retire the old one and its near-copies at once, and mark each recalled row as rule/fact and its source? Measured blind before shipping. Yes or no?
+- 2026-12-07T16:07 question 5 by crab to jhf (check 2):
+  Visual attached: file xja4ss-q2-show-layout.md (hug tui: Files) shows hug task show today and proposed. Put who / next / waits as the three top lines? Yes or no?
 
 ## Notes
 
@@ -93,3 +95,4 @@ file:xja4ss-q2-show-layout.md (2300 bytes, sha256:5128cbe4) Q2 visual: hug task 
 - 2026-12-07T16:06 answer 1 in progress by crab: hug task take xja4ss
 - 2026-12-07T16:06 answer 2 in progress by crab: hug task take xja4ss
 - 2026-12-07T16:07 doing/active -> doing/asked (ask)
+- 2026-12-07T16:07 asked question 5 of jhf, 2 open (doing/asked -> doing/asked)
