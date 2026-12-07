@@ -51,6 +51,7 @@ landed af03414 on main 2026-12-07: hug tui: one reload per write on Windows: the
 landed 183b620 on main 2026-12-07: hug tui: the watch-loop tests run at a quarter of the real timings (tet13b)
 shipped in v0.7.129 (af03414)
 released: v0.7.129. Tested SHA 183b6208, CI 47861444715 8/8 (attempt 3; macOS had no runner on 5 earlier tries), main b0d578d6, release.yml 47870212261 success, brew hug v0.7.129 installed (hug version --running).
+Reflection (open, 2026-12-07, crab): A STARVE amplifier on CI turned a 1-in-75 Windows flake into a trace that named the defect; macOS runner shortage cost an hour, so land rules should say that 'no runner' is a wait, not a failure.
 ## History
 - 2026-12-07T15:04 todo -> doing/active (take)
 - 2026-12-07T17:48 doing/active -> done (done, by release v0.7.129: every check holds); was doing_since: 2026-12-07T15:04
