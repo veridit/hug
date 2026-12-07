@@ -46,6 +46,10 @@ check 1: CI run 47835174203 on 5419ff3e, job test (ubuntu-latest) success: 'ok g
 check 2: go test -race -json pass lines, before (b1c447eb, one package) vs after (5419ff3e, index + index/neighbors + index/scale): 71 names each, diff empty. Moves, no renames: TestScaleIncremental -> index/scale; TestNeighborsMatchBruteForceUnderChurn, TestNeighborsPartialPassesNoDuplicateEdges, TestNeighborsRepeatedDirtyOffersAreIdempotent, TestNeighborsRandomPartialEmbeddingPassesMatchRecompute -> index/neighbors. Checks: none removed (every '-' line of the diff is a fixture size, a comment, a moved helper or a t.Run wrapper); the turn judge's 2x-ratio bound is replaced by crab ruling 13:08Z (order-of-events bound); all 7 bzfx0p mutants + crab's swap-gap mutant killed on 5419ff3e.
 crab review 14:03Z: evidence read (index 474.704s -> 260.175s on CI ubuntu -race, 71 = 71 names, moves only). graphsave.go change read: saveWrite hook nil by default, wraps writes only. crab's mutant (staging ignores stepBudget: graphsave.go:272 condition made false) KILLED by the new judge 'community_turn_test.go:211: communities turn hold 2 of 5 went on after its write 2912 of 7810 ended 20.002625ms after the first began, past stepBudget 20ms' and by TestStagedSaveCutOffIsFinishedByTheNextPass. Lands on CI 47835174203 8/8; it also turns main green (main b1c447eb run 47806952474 red on the two tests fixed here).
 Reflection (unanswered, 2026-12-07, guppy)
+landed f5d4358 on main 2026-12-07: index tests: smaller staged-save stores, parallel seeds, scale test in its own…
+landed 5e8f306 on main 2026-12-07: index tests: neighbour churn in its own package; load-proof turn judge; old hug…
+landed 5e4d2fd on main 2026-12-07: index tests: the turn judge prints the hold's time unrounded (gwgncy)
+landed 5419ff3 on main 2026-12-07: index tests: turn judge on 600 memories (2,601 concepts); cut-off store indexed…
 ## History
 - 2026-12-07T12:18 todo -> doing/active (take)
 - 2026-12-07T15:02 doing/active -> doing/review (review: guppy ticked the last own check)
