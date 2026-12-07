@@ -441,18 +441,47 @@ func TestReaderAcrossTheSwap(t *testing.T) {
 // built in one go from the same file.
 func TestOldHugDuringStagingDropsTheStage(t *testing.T) {
 	for _, writes := range []int{1, 3} {
-		t.Run(fmt.Sprintf("%d writes", writes), func(t *testing.T) { oldHugDuringStaging(t, writes) })
+		t.Run(fmt.Sprintf("%d writes", writes), func(t *testing.T) { oldHugDuringStaging(t, writes, false) })
 	}
 }
 
-func oldHugDuringStaging(t *testing.T, writes int) {
+// crab's mutant on bzfx0p (no index_gen check in the swap step itself)
+// survived the test above, whose old hug writes after the first staging
+// steps, where the next staging step's own check drops the stage. Here the
+// old hug writes once in the gap after the last staging step, so only the
+// swap step's check stands between its write and a swap of a stale graph.
+func TestOldHugJustBeforeTheSwapDropsTheStage(t *testing.T) {
+	oldHugDuringStaging(t, 1, true)
+}
+
+func oldHugDuringStaging(t *testing.T, writes int, last bool) {
 	ctx := context.Background()
-	native, db := communityFixture(t, 120)
+	// at is the staging gap (1-based) where the old hug writes first; with
+	// last, the gap right before the swap, counted on an identical store.
+	at := 1
+	if last {
+		n := 0
+		cnative, cdb := oldHugStore(t)
+		cix := &index.Indexer{DB: cdb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+		index.ControlledGraphOrder(cix)
+		restore := index.SetStepBudget(time.Nanosecond)
+		index.SaveStepDone(func(kind string) error {
+			if kind == "stage" {
+				n++
+			}
+			return nil
+		})
+		_, err := cix.Run(ctx, index.Options{NativePath: cnative})
+		index.SaveStepDone(nil)
+		restore()
+		if err != nil || n < 2 {
+			t.Fatalf("counting staging gaps: %d, %v; want 2 or more", n, err)
+		}
+		at = n
+	}
+	native, db := oldHugStore(t)
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(ix)
-	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
-		t.Fatal(err)
-	}
 	odb, err := store.Open(db.Path)
 	if err != nil {
 		t.Fatal(err)
@@ -460,26 +489,20 @@ func oldHugDuringStaging(t *testing.T, writes int) {
 	defer odb.Close()
 	oix := &index.Indexer{DB: odb, Embedder: &testutil.FakeEmbedder{Dim: 64}}
 	index.ControlledGraphOrder(oix)
-	mems, err := ingest.LoadNative(native)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for i := 0; i < len(mems); i += 4 {
-		mems[i].Content = "edited " + mems[(i+3)%len(mems)].Content
-		mems[i].Updated = time.Now().UTC()
-	}
-	if err := ingest.SaveNative(native, mems); err != nil {
-		t.Fatal(err)
-	}
 	restore := index.SetStepBudget(time.Nanosecond)
 	fired := 0
 	stagesAfter := 0
+	gaps := 0
 	index.SaveStepDone(func(kind string) error {
 		if kind != "stage" {
 			return nil
 		}
+		gaps++
 		if fired == writes {
 			stagesAfter++
+			return nil
+		}
+		if gaps < at {
 			return nil
 		}
 		// The old hug forgets one memory its way (one transaction: units,
@@ -527,4 +550,29 @@ func oldHugDuringStaging(t *testing.T, writes int) {
 	}
 	checkUnitCommunities(t, db, 0)
 	freshMatches(t, db)
+}
+
+// oldHugStore is the store oldHugDuringStaging starts from: indexed once,
+// then a quarter of its memories edited in the file, so the next pass has
+// a graph save big enough to stage.
+func oldHugStore(t *testing.T) (string, *store.DB) {
+	t.Helper()
+	native, db := communityFixture(t, 120)
+	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
+	index.ControlledGraphOrder(ix)
+	if _, err := ix.Run(context.Background(), index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	mems, err := ingest.LoadNative(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < len(mems); i += 4 {
+		mems[i].Content = "edited " + mems[(i+3)%len(mems)].Content
+		mems[i].Updated = time.Now().UTC()
+	}
+	if err := ingest.SaveNative(native, mems); err != nil {
+		t.Fatal(err)
+	}
+	return native, db
 }
