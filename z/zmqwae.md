@@ -1,7 +1,7 @@
 ---
 id: zmqwae
 title: "Release v0.7.123: notifications reach the session's own jcode daemon and PiG"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
-stage: "active"
-doing_since: "2026-12-07T15:38"
-doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T15:38"
 ---
 
 ## Goal
@@ -44,6 +42,7 @@ Worker kitten's question: should hug load the PiG extension for him (hug apps ru
 
 
 check 1: Jørgen 14:35Z: yes, hug apps installs it when pig is present (filed 6stht9).
+Reflection (open, 2026-12-07, crab): nothing: one yes/no question got a one-line answer.
 ## History
 - 2026-12-07T00:11 todo -> todo/design (ask)
 - 2026-12-07T15:35 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -53,3 +52,4 @@ check 1: Jørgen 14:35Z: yes, hug apps installs it when pig is present (filed 6s
 - 2026-12-07T15:35 answer 1 acknowledged by crab
 - 2026-12-07T15:36 crab read the answer: hug task check zmqwae 1 "Jørgen 14:35Z: yes, hug apps installs it when pig is present (filed 6stht9)."
 - 2026-12-07T15:38 todo/ready -> doing/active (take with n7jbmx)
+- 2026-12-07T15:38 doing/active -> done (done); was doing_since: 2026-12-07T15:38; doing_with: n7jbmx
