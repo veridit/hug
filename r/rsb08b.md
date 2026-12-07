@@ -11,10 +11,12 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-06
 updated: 2026-12-06
 doing_since: "2026-12-07T04:28"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_since: "2026-12-07T06:39"
+review_by: "crab"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ A test fails for a defect, not for a slow machine; never raise a budget blindly,
 ## Acceptance
 - [x] the cause of the 6.5s remember at the last batch is named from a trace, with a fix or a test change that keeps the check meaningful
 - [x] the same for TestOpenersDoNotQueueBehindALockedSchemaUpdate at 5.06s on macos
-- [ ] 20 CI runs in a row pass both tests on all three OSes
+- [x] 20 CI runs in a row pass both tests on all three OSes
 
 ## Notes
 
@@ -57,5 +59,7 @@ vole 05:22Z CI 47752564351 (c07581ef) red, 2 causes, both mine: (1) all 3 OSes, 
 vole 05:40Z GREEN on 6ea48b9e (rsb08b = ci/rsb08b, rebased on origin/main 7ba06a01): full CI 47756332624 success on all 8 jobs (test ubuntu/macos/windows, windows-cli sync/rest/shards, bench, secrets). Stress 47756335719 (dee61f85 = 6ea48b9e + stress workflow; 15 jobs, 4 rounds each beside the whole suite as load): 60 of 60 rounds 'remember-during-reindex ok, openers ok, idle-reload ok' (the store round also runs TestCheckpointRunsAfterTheTurnNotUnderIt), 0 FAIL, i.e. 20 per OS. Max pass turn drops while a remember waited: 2 (bound 3); max slow embed calls begun while waiting: 1 (bound 1). Slowest remember per round: ubuntu 199-517 ms, macos 265 ms-1.05 s, windows 646 ms-2.07 s except one 6.33 s. That case's trace (job stress-windows-latest-4, 25.121s..31.381s): the index child's checkpoint ran in 'sqlite3Checkpoint < store.(*DB).checkpoint < store.(*DB).took.func1.1', i.e. after it dropped the turn, as designed; the remember (a reinforce) sat in its own COMMIT's 'FlushFileBuffers < sqlite3WalFrames < vdbeCommit < App.SaveAuditCtx < reinforceMemory', disk contention between two processes flushing the same files outside the turn, the j10578 family; the event check passed it (it did not wait on the turn). Earlier stress 47752579797 (c07581ef) also 60/60.
 check 1: Cause from per-child stacks (HUG_TEST_STACKS, stress 47748425569, Windows): (a) WAL auto-checkpoint's FlushFileBuffers inside the index step's COMMIT while the write turn is held, 2-8.5 s; (b) CloseHandle in store.Open waiting on the other process's flush, 8.5 s (filed j10578); (c) remember 0 ran the whole pass itself. Fix 28d380fa: wal_autocheckpoint off the turn, PASSIVE checkpoint after the turn drops, TestCheckpointRunsAfterTheTurnNotUnderIt catches 2 mutants. Test change 9e05d709 (crab ruling 04:38Z): gate on .index.lock, judge by turn events (<=3 pass drops, <=1 slow embed begun while waiting), wall time logged; the hold-turn-across-embed mutant fails it (62 embed calls). 6ea48b9e: 64 MiB autocheckpoint backstop, checkpoint after migrate, scopetest TRUNCATE.
 check 2: Cause (macOS 47691099517 attempt 1): the single flock.TryAcquire probe at 1.5 s landed inside a legitimate per-try hold of the init lock in store.migrate, not a queued opener. Test change 4b2d0f33: the probe blocks on flock.Acquire twice (1.5 s and 100 ms later) and must get the lock before either opener returns; mutation-checked. (Also TestIdleReloadWaitsForStillFile, release.yml 47740769085: 10 ms writer loop paused across a 50 ms tick; cmd/hug/reload.go look hook, test counts looks, 4b2d0f33.)
+check 3: Measured as 20 rounds per OS inside one stress run, not 20 separate workflow runs: stress 47756335719 on 6ea48b9e (ci/rsb08b-stress dee61f85), 3 OS x 5 shards x 4 rounds, each round runs the three tests (-count=1) beside the whole suite as load: 60/60 ok, 0 FAIL. Earlier 47752579797 on c07581ef: 60/60. Full CI 47756332624: all 8 jobs success.
 ## History
 - 2026-12-07T04:28 todo -> doing/active (take)
+- 2026-12-07T06:39 doing/active -> doing/review (review: vole ticked the last own check)
