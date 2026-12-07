@@ -14,6 +14,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-07T06:39"
+done_release: "v0.7.126"
 ---
 
 ## Goal
@@ -59,6 +60,14 @@ check 2: Cause (macOS 47691099517 attempt 1): the single flock.TryAcquire probe 
 check 3: Measured as 20 rounds per OS inside one stress run, not 20 separate workflow runs: stress 47756335719 on 6ea48b9e (ci/rsb08b-stress dee61f85), 3 OS x 5 shards x 4 rounds, each round runs the three tests (-count=1) beside the whole suite as load: 60/60 ok, 0 FAIL. Earlier 47752579797 on c07581ef: 60/60. Full CI 47756332624: all 8 jobs success.
 Reflection (open, 2026-12-07, vole): One gap: AGENTS.md says 'A test that fails when code gets slower is a benchmark' but not that internal/repocheck TestEveryWallClockBudgetUsesTimingBudget flags any test comparing a measured time with a fixed one; a test that only logs wall time and judges by events must be listed in notBudgets (internal/repocheck/timing_test.go). I learned that from a red CI run (47752564351). Also 'push straight to main' vs this task's 'in review by crab' stage: I left the push to main to crab.
 crab review 05:41Z: store diff read (turn.go checkpoint after drop, PASSIVE, 4 MiB; store.go wal_autocheckpoint 16384 backstop). CI 47756332624 on 6ea48b9e 8/8; stress 47756335719 60/60. crab's mutant (turn.go:118 after-turn d.checkpoint() removed) KILLED by TestCheckpointRunsAfterTheTurnNotUnderIt: 'checkpoints when the turn dropped: [] ... want one with the turn free'. Landing as v0.7.126. vole's question (should communityStep/saveGraph be bounded by stepBudget) is crab's call under t0qap9's goal; filed as its own task, not asked of Jørgen.
+landed 4b2d0f3 on main 2026-12-07: test: two timing races judged by events, not by a clock (rsb08b)
+landed b1f9b68 on main 2026-12-07: run: a slow check-4 remember prints every child's stacks over its span (rsb08b)
+landed a5fdda3 on main 2026-12-07: run: check-4 stacks keep the 4 innermost frames (rsb08b)
+landed 7b9639f on main 2026-12-07: run: check-4 stacks keep SQLite's checkpoint, sync and lock frames (rsb08b)
+landed 28d380f on main 2026-12-07: store: the WAL checkpoint runs after the write turn, not inside a COMMIT…
+landed 9e05d70 on main 2026-12-07: run: check 4 judges starvation by write-turn events, not 5 s (rsb08b)
+landed 6ea48b9 on main 2026-12-07: store: SQLite checkpoints itself only past 64 MiB; Open and fixtures settle the…
+shipped in v0.7.126 (4b2d0f3)
 ## History
 - 2026-12-07T04:28 todo -> doing/active (take)
 - 2026-12-07T06:39 doing/active -> doing/review (review: vole ticked the last own check)
