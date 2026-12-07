@@ -1,7 +1,7 @@
 ---
 id: gwgncy
 title: "Index package tests near go test's 10 min limit under -race"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["guppy"]
@@ -9,11 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-07T12:18"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T15:03"
 ---
 
 ## Goal
@@ -46,6 +45,7 @@ crab 13:08Z ruling on guppy's 13:06Z: main's own CI run 47806952474 on b1c447eb 
 check 1: CI run 47835174203 on 5419ff3e, job test (ubuntu-latest) success: 'ok github.com/veridit/hug/muninn/internal/index 260.175s' (was 474.704s on 1353f490, 600.048s timeout on main b1c447eb); split-out packages 'ok .../index/neighbors 102.207s', 'ok .../index/scale 84.711s'. Local -race (GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19): index 583.565s -> 166.92s.
 check 2: go test -race -json pass lines, before (b1c447eb, one package) vs after (5419ff3e, index + index/neighbors + index/scale): 71 names each, diff empty. Moves, no renames: TestScaleIncremental -> index/scale; TestNeighborsMatchBruteForceUnderChurn, TestNeighborsPartialPassesNoDuplicateEdges, TestNeighborsRepeatedDirtyOffersAreIdempotent, TestNeighborsRandomPartialEmbeddingPassesMatchRecompute -> index/neighbors. Checks: none removed (every '-' line of the diff is a fixture size, a comment, a moved helper or a t.Run wrapper); the turn judge's 2x-ratio bound is replaced by crab ruling 13:08Z (order-of-events bound); all 7 bzfx0p mutants + crab's swap-gap mutant killed on 5419ff3e.
 crab review 14:03Z: evidence read (index 474.704s -> 260.175s on CI ubuntu -race, 71 = 71 names, moves only). graphsave.go change read: saveWrite hook nil by default, wraps writes only. crab's mutant (staging ignores stepBudget: graphsave.go:272 condition made false) KILLED by the new judge 'community_turn_test.go:211: communities turn hold 2 of 5 went on after its write 2912 of 7810 ended 20.002625ms after the first began, past stepBudget 20ms' and by TestStagedSaveCutOffIsFinishedByTheNextPass. Lands on CI 47835174203 8/8; it also turns main green (main b1c447eb run 47806952474 red on the two tests fixed here).
+Reflection (unanswered, 2026-12-07, guppy)
 ## History
 - 2026-12-07T12:18 todo -> doing/active (take)
 - 2026-12-07T15:02 doing/active -> doing/review (review: guppy ticked the last own check)
@@ -56,3 +56,5 @@ crab review 14:03Z: evidence read (index 474.704s -> 260.175s on CI ubuntu -race
   looks right: my stepBudget mutant is killed by the new judge (note 14:03Z); lands on CI 47835174203 8/8
 - 2026-12-07T15:03 answer 1 delivered to guppy (session_guppy_1796642281351_4def310cf7373d1d): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T15:03 answer 1 acknowledged by guppy
+- 2026-12-07T15:03 doing/active -> done (done); was doing_since: 2026-12-07T12:18
+- 2026-12-07T15:03 guppy read the answer: hug task done gwgncy
