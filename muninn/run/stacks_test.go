@@ -7,9 +7,13 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
+	"testing"
 	"time"
+
+	"github.com/veridit/hug/muninn/internal/store"
 )
 
 // Stack samples of a test's child process (rsb08b): with HUG_TEST_STACKS
@@ -28,14 +32,21 @@ type stackSample struct {
 	Stack []string `json:"stack"`
 }
 
-// stackFile is what a child writes: when its Main began and ended, and the
-// samples between.
+// stackFile is what a child writes: when its Main began and ended, the
+// samples between, and its write-turn events (store.TurnTrace).
 type stackFile struct {
 	Args    []string      `json:"args"`
 	PID     int           `json:"pid"`
 	Start   int64         `json:"start"`
 	End     int64         `json:"end"`
 	Samples []stackSample `json:"samples"`
+	Turns   []turnEvent   `json:"turns"`
+}
+
+// turnEvent is one write-turn event of a child: "wait", "take", "drop".
+type turnEvent struct {
+	At    int64  `json:"at"` // unix ns
+	Event string `json:"event"`
 }
 
 // childMain runs Main(args), sampled when HUG_TEST_STACKS is set.
@@ -46,6 +57,12 @@ func childMain(args []string) int {
 	}
 	f := stackFile{Args: args, PID: os.Getpid(), Start: time.Now().UnixNano()}
 	var mu sync.Mutex
+	store.TurnTrace = func(event string) {
+		at := time.Now().UnixNano()
+		mu.Lock()
+		f.Turns = append(f.Turns, turnEvent{at, event})
+		mu.Unlock()
+	}
 	stop := make(chan struct{})
 	done := make(chan struct{})
 	go func() {
@@ -69,8 +86,10 @@ func childMain(args []string) int {
 	code := Main(args)
 	close(stop)
 	<-done
+	mu.Lock()
 	f.End = time.Now().UnixNano()
 	b, _ := json.Marshal(f)
+	mu.Unlock()
 	os.WriteFile(filepath.Join(dir, fmt.Sprintf("%d-%s.json", f.PID, args[0])), b, 0o600)
 	return code
 }
@@ -174,4 +193,71 @@ func stacksBetween(files []stackFile, a, b int64, t0 time.Time) string {
 	}
 	w.Flush()
 	return sb.String()
+}
+
+// maxPassTurns bounds how often the pass lets the write turn go and takes
+// it again while one remember waits for it (rsb08b). flock does not queue
+// its waiters; the pass pauses stepGap between steps so a waiter is woken
+// and gets in. One drop means the remember got the turn at the pass's next
+// step boundary.
+const maxPassTurns = 3
+
+// maxEmbedsWaited bounds the slow embed calls the pass begins while one
+// remember waits for the turn: the pass embeds with no turn held, so none,
+// but for one that began just before its wait was recorded.
+const maxEmbedsWaited = 1
+
+// starvation reads the write-turn events of the index child and of each
+// remember child (in the order they started): how often the pass took the
+// turn, and per remember the most times the pass let the turn go while
+// that remember waited for it (from its "wait" to its next "take"), and
+// how many of calls (unix ns, the pass's slow embed calls) began then.
+func starvation(t *testing.T, files []stackFile, calls []int64) (passTurns int, waits, embeds []int) {
+	t.Helper()
+	var pass []turnEvent
+	var remembers []stackFile
+	for _, f := range files {
+		switch f.Args[0] {
+		case "index":
+			pass = f.Turns
+		case "remember":
+			remembers = append(remembers, f)
+		}
+	}
+	for _, e := range pass {
+		if e.Event == "take" {
+			passTurns++
+		}
+	}
+	sort.Slice(remembers, func(i, j int) bool { return remembers[i].Start < remembers[j].Start })
+	for _, r := range remembers {
+		most, during := 0, 0
+		for i, e := range r.Turns {
+			if e.Event != "wait" {
+				continue
+			}
+			end := r.End
+			for _, f := range r.Turns[i+1:] {
+				if f.Event == "take" {
+					end = f.At
+					break
+				}
+			}
+			n := 0
+			for _, p := range pass {
+				if p.Event == "drop" && p.At > e.At && p.At < end {
+					n++
+				}
+			}
+			most = max(most, n)
+			for _, c := range calls {
+				if c > e.At && c < end {
+					during++
+				}
+			}
+		}
+		waits = append(waits, most)
+		embeds = append(embeds, during)
+	}
+	return passTurns, waits, embeds
 }

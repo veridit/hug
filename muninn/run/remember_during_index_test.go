@@ -9,24 +9,36 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
-	"github.com/veridit/hug/internal/timing"
+	"github.com/veridit/hug/internal/flock"
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/store"
 )
 
-// t0qap9 check 4: a remember from another process during a full reindex
-// succeeds within 5 s. `hug mem index` runs in one child process against
-// a fake Ollama whose batch calls are slow, so the pass takes several
-// seconds; once it is embedding, `hug mem remember` runs in a second child.
-// Before t0qap9 the pass held the write turn from start to end, so the
-// remember waited for all of it.
-func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
+// t0qap9 check 4, as narrowed by crab's rsb08b ruling (2026-12-07 04:38Z):
+// a remember from another process during a full reindex is never starved
+// of the write turn. `hug mem index` runs in one child process against a
+// fake Ollama whose batch calls are slow, so the pass takes several
+// seconds; from the moment it holds the pass lock, `hug mem remember` runs
+// again and again in a second child. Before t0qap9 the pass held the write
+// turn from start to end, so the remember waited for all of it.
+//
+// The judge is the write-turn events each child records (store.TurnTrace),
+// not a wall clock: while a remember waits for the turn, the pass takes it
+// at most maxPassTurns times. On a loaded Windows runner one step's turn
+// hold was 2-8.5 s, all of it SQLite fsyncing the database (a checkpoint
+// inside its COMMIT, moved out of the turn since; stress run 47748425569),
+// and a remember stalled 8.5 s closing a handle to the database while the
+// other process flushed it: a 5 s budget measured the runner's disk. Each
+// remember's wall time is still logged, with both children's stacks when it
+// passes 2 s.
+func TestRememberDuringFullReindexIsNotStarved(t *testing.T) {
 	if os.Getenv("HUG_CHILD_ARGS") != "" {
 		var args []string
 		json.Unmarshal([]byte(os.Getenv("HUG_CHILD_ARGS")), &args)
@@ -37,14 +49,15 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	}
 	if raceEnabled {
 		// The race detector makes each child hug ~2 s to start and run
-		// (measured: 1.85-3.3 s per remember, load 30): the 5 s budget then
-		// measures the detector. The plain test jobs (macOS, Windows) judge it.
-		t.Skip("wall-clock budget: judged without -race")
+		// (measured: 1.85-3.3 s per remember, load 30), so few remembers
+		// land in the pass. The plain test jobs (macOS, Windows) judge it.
+		t.Skip("judged without -race")
 	}
-	timing.Budget(t)
 	home := memHome(t)
 	t.Setenv("HUG_NO_EMBED", "")
 	var batches atomic.Int64
+	var batchMu sync.Mutex
+	var batchAt []int64 // unix ns each slow batch call began
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/tags" {
 			w.Write([]byte(`{"models":[]}`))
@@ -56,6 +69,9 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 		json.NewDecoder(r.Body).Decode(&req)
 		if len(req.Input) > 1 {
 			batches.Add(1)
+			batchMu.Lock()
+			batchAt = append(batchAt, time.Now().UnixNano())
+			batchMu.Unlock()
 			time.Sleep(120 * time.Millisecond) // the pass's batches: slow
 		}
 		out := make([][]float32, len(req.Input))
@@ -99,7 +115,7 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	stacks := t.TempDir()
 	child := func(args ...string) *exec.Cmd {
 		b, _ := json.Marshal(args)
-		c := exec.Command(os.Args[0], "-test.run=^TestRememberDuringFullReindexSucceedsWithin5s$")
+		c := exec.Command(os.Args[0], "-test.run=^TestRememberDuringFullReindexIsNotStarved$")
 		c.Env = append(os.Environ(), "HUG_CHILD_ARGS="+string(b), "GOMAXPROCS=1", stacksEnv+"="+stacks)
 		return c
 	}
@@ -114,6 +130,26 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	}
 	indexDone := make(chan error, 1)
 	go func() { indexDone <- idx.Wait() }()
+	// The first remember waits for the pass to hold its lock: one that
+	// came first found nothing indexed and ran the whole pass itself (stress
+	// run 47748425569, remember 0, 5.1 s), which is not a remember during a
+	// reindex.
+	for {
+		rel, free, err := flock.TryAcquire(config.DBPath() + ".index.lock")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !free {
+			break
+		}
+		rel()
+		select {
+		case err := <-indexDone:
+			t.Fatalf("hug mem index ended before it took the pass lock: %v: %s", err, idxOut.String())
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	t.Logf("CHECK4 the pass holds its lock %s after the index child started", time.Since(t0).Round(time.Millisecond))
 	// Remember, one after another, from the pass's start until it ends:
 	// its sources, embedding and neighbour steps each get some.
 	var took []time.Duration
@@ -160,15 +196,33 @@ func TestRememberDuringFullReindexSucceedsWithin5s(t *testing.T) {
 	}
 	t.Logf("CHECK4 %d remembers finished during a %s full reindex; slowest %s; batches seen at their starts %v; times %v",
 		len(took), pass.Round(time.Millisecond), worst.Round(time.Millisecond), during, took)
+	files := readStacks(stacks)
 	if len(slow) > 0 {
-		files := readStacks(stacks)
 		for _, s := range slow {
 			t.Logf("CHECK4 stacks from %.3fs to %.3fs after the pass began (each child's Main span, then each change of its hug goroutines):\n%s",
 				float64(s.a-t0.UnixNano())/1e9, float64(s.b-t0.UnixNano())/1e9, stacksBetween(files, s.a, s.b, t0))
 		}
 	}
-	if worst > 5*time.Second {
-		t.Fatalf("a remember took %s during a full reindex, want at most 5 s", worst)
+	// Not starved: while a remember waited for the turn, the pass took it
+	// at most maxPassTurns times; and the pass did let it go between steps.
+	// And the pass did no slow work under the turn: it embeds with no turn
+	// held, so an embed call that begins while a remember waits for the
+	// turn means the pass held the turn across embedding.
+	batchMu.Lock()
+	calls := append([]int64(nil), batchAt...)
+	batchMu.Unlock()
+	passTurns, waits, embeds := starvation(t, files, calls)
+	t.Logf("CHECK4 the pass took the write turn %d times; per remember, times the pass let it go while that remember waited: %v (at most %d); slow embed calls begun while it waited: %v (at most %d)", passTurns, waits, maxPassTurns, embeds, maxEmbedsWaited)
+	if passTurns < 10 {
+		t.Fatalf("the pass took the write turn %d times: it should take it once per step and let it go between", passTurns)
+	}
+	for i := range waits {
+		if waits[i] > maxPassTurns {
+			t.Errorf("remember %d waited for the write turn while the pass let it go and took it again %d times, want at most %d: the pass kept a remember from the turn", i, waits[i], maxPassTurns)
+		}
+		if embeds[i] > maxEmbedsWaited {
+			t.Errorf("remember %d waited for the write turn while the pass began %d slow embed calls, want at most %d: the pass held the turn across embedding", i, embeds[i], maxEmbedsWaited)
+		}
 	}
 	// Some remembers ran before the first slow batch (sources), some while
 	// the pass embedded, and the pass itself ran long enough to prove it.
