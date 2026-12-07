@@ -9,11 +9,7 @@ labels: []
 rank: "zzzzzzzzzzys"
 created: 2026-11-27
 updated: 2026-11-27
-design_asked_by: "crab"
-design_question: "Recall: when a newer memory replaces an older one, should hug retire the older one at once, and label each recalled row as a standing rule or a note from one run, with its source? It would be measured on replayed messages before shipping. Yes or no?"
-design_for: "jhf"
-design_since: "2026-11-27T13:37"
-stage: "design"
+stage: "ready"
 ---
 
 ## Goal
@@ -38,6 +34,8 @@ The report (Seid agent, 2026-11-27): its todos had become a second activity log;
 ## Questions
 - 2026-11-27T13:37 question 1 by crab to jhf (check 1):
   Recall: when a newer memory replaces an older one, should hug retire the older one at once, and label each recalled row as a standing rule or a note from one run, with its source? It would be measured on replayed messages before shipping. Yes or no?
+  answered 2026-12-07T16:02 by jhf:
+    Please, some more context and clarity in this ticket.
 - 2026-11-27T13:37 question 2 by crab to jhf (check 2):
   Should hug task show (and the TUI detail) start with three lines: who has it, the next step, and what it waits on, before the notes? Yes or no?
   answered 2026-12-07T16:01 by jhf:
@@ -63,3 +61,6 @@ The report (Seid agent, 2026-11-27): its todos had become a second activity log;
   > Should giving a task back be one command, hug task give ID "where it stands", instead of set --state todo plus a note? Yes or no?
   Maybe I don't understand what giving a task back means. I need more concept here.
 - 2026-12-07T16:02 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-07T16:02 answered design (question 1, check 1), by jhf, for crab (todo/design -> todo/ready):
+  > Recall: when a newer memory replaces an older one, should hug retire the older one at once, and label each recalled row as a standing rule or a note from one run, with its source? It would be measured on replayed messages before shipping. Yes or no?
+  Please, some more context and clarity in this ticket.
