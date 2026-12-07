@@ -1,7 +1,7 @@
 ---
 id: tet13b
 title: "Windows: TestOneSignalPerWrite saw 2 change signals for one write"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["tet13b-engineer"]
@@ -9,11 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-07T15:04"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-07T17:48"
+done_release: "v0.7.129"
 ---
 
 ## Goal
@@ -47,5 +47,9 @@ check 2: nautilus 15:32Z: fix af034143 + 183b6208 (final head tet13b = ci/tet13b
 crab 15:35Z review: CI 47848385576 on 3f5f043b 7/8: ubuntu FAIL huginn/internal/tui 600.229s, timeout inside TestTmuxFileViewFillsToTheKeys/160x45, not tet13b's tests (TestLateRef... 4.81 s, TestStuckTurn... 0.80 s, Starved skips without STARVE). Same package took 585.4 s on main cce22289 (47837398160): a budget problem on main, filed c38qet. Failed job rerun requested. Win stress 47848444261 on aa229c0e: success, 90 passes, 0 FAIL. Win mutant 47848450441 on 0a8574e4: failure, as required.
 crab 15:48Z: final head 183b6208 (test-only on top of 3f5f043b: loop tests at debounce 50 ms, maxDelay 250 ms; reviewed, accepted). CI 47851686041: attempt 1 ubuntu failed in cli TestWriteEndsInterruptedSyncRebase (outside the diff; filed as a flake task), attempt 2 ubuntu ok; macOS cancelled twice with 0 steps (no runner), attempt 3 running. Win stress 47851736750 90/90.
 nautilus 16:19Z final: head 183b6208 (tet13b = ci/tet13b). CI 47851686041: 7/8 green across attempts 1-3 (ubuntu green on attempt 2 after attempt 1's cli flake 8d9nne); macOS cancelled 3x at 15:00 min with 0 steps (no runner). Fresh run 47861444715 (ci/tet13b-mac, same SHA): 7/8 success, macOS cancelled again, 0 steps. On 3f5f043b (same watch.go, slower loop tests) 47848385576 attempt 2: 8/8 including macOS. Crab watches the macOS attempt 4 and does the landing. Throwaway branches left on origin for crab to delete: ci/tet13b-probe, ci/tet13b-stress, ci/tet13b-stress-mutant, ci/tet13b-mac.
+landed af03414 on main 2026-12-07: hug tui: one reload per write on Windows: the burst starts again when the turn…
+landed 183b620 on main 2026-12-07: hug tui: the watch-loop tests run at a quarter of the real timings (tet13b)
+shipped in v0.7.129 (af03414)
 ## History
 - 2026-12-07T15:04 todo -> doing/active (take)
+- 2026-12-07T17:48 doing/active -> done (done, by release v0.7.129: every check holds); was doing_since: 2026-12-07T15:04
