@@ -32,7 +32,7 @@ Shipped: 5yh7hr (flamingo b762d3ff..1994a83a, CI 45955815297 8/8; main b5e4450c;
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen chooses: an item for an agent that is not live goes to both (as today) or waits for that agent alone
+- [x] Jørgen chooses: an item for an agent that is not live goes to both (as today) or waits for that agent alone
 
 ## Questions
 - 2026-11-27T08:28 question 1 by crab to jhf (check 1):
@@ -43,6 +43,7 @@ Shipped: 5yh7hr (flamingo b762d3ff..1994a83a, CI 45955815297 8/8; main b5e4450c;
 ## Notes
 
 
+check 1: Jørgen 15:31Z: the relevant agent gets it; if none is live, the coordinator gets it (one recipient, not both). Today's double delivery differs, so follow-up anrxa8 builds it.
 ## History
 - 2026-11-27T08:28 todo -> todo/design (ask)
 - 2026-11-27T08:28 todo/design -> doing/asked (take with rvb3j5, 1 open question(s) kept); was design_asked_by: crab; design_for: jhf; design_question: v0.7.118 is installed. When you write a request or answer on a task, it now goes first to the agent doing that task. If that agent is not running, today you get it twice over: I (the coordinator) get it now, and the agent gets it again when it next starts. Keep that (reply 'both'), or should I only hear that it is waiting, and the agent alone act on it (reply 'agent')?; design_since: 2026-11-27T08:28
@@ -51,3 +52,4 @@ Shipped: 5yh7hr (flamingo b762d3ff..1994a83a, CI 45955815297 8/8; main b5e4450c;
   Confusion, the relevant agent get's it, and if none, the coordinater gets it?
 - 2026-12-07T16:31 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-07T16:31 answer 1 acknowledged by crab
+- 2026-12-07T16:32 crab read the answer: hug task check pf2d0r 1 "Jørgen 15:31Z: the relevant agent gets it; if none is live, the coordinator gets it (one recipient, not both). Today's …"
