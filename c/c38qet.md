@@ -1,7 +1,7 @@
 ---
 id: c38qet
 title: "TUI package tests near go test's 10 min limit under -race"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-07T17:20"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-07T23:18"
+done_at: "2026-12-07T23:18"
 ---
 
 ## Goal
@@ -51,7 +48,9 @@ crab 19:27Z ruling on hatchling's question (fixtures pass NO_COLOR and hooks int
 check 1: hatchling: before/after table of 15 slowest (local -race) in the report; test names 604=604 incl subtests, 473=473 top-level, diff empty.
 check 2: CI ubuntu -race huginn/internal/tui: 271.641s on 3c52683a (run 47928287087, 8/8) and 152.151s on the merge e7221237 (run 47930840208, 8/8; tui/tmux 128.996s). Earlier 5169d965: 252.785s / 322.910s.
 landed: main e7221237 (merge of 3c52683a onto b0d578d6), the exact SHA of CI 47930840208 8/8. Tests only, no release. ci/c38qet* branches deleted.
+Reflection (open, 2026-12-07, crab): The profile first found the cost was model tests, not tmux (421 of 579 s); t.Parallel on share-nothing tests, checked by a scan for writes to package vars, did most of it.
 ## History
 - 2026-12-07T17:20 todo -> doing/active (take)
 - 2026-12-07T22:03 handed to crab: hatchling's session ended (closed 2026-12-07 20:26)
 - 2026-12-07T23:18 doing/active -> doing/review (review)
+- 2026-12-07T23:18 doing/review -> done (done); was doing_since: 2026-12-07T17:20; review_by: crab; review_since: 2026-12-07T23:18
