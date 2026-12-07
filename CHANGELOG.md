@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.129 - 2026-12-07
 
 - An open `hug tui` reloads the board once per write on Windows too, not twice (tet13b). A write holds the board turn from its task file to its commit, and the TUI waits for the turn before it reloads; Windows could tell it about the commit just after the turn was let go, and the first of those events reloaded alone, the rest a second time. The wait now ends one short pause after the turn is free, so the commit's late events join the one reload.
 
