@@ -91,6 +91,7 @@ var Known = []Var{
 	{"HUG_REQUIRE_SHELLS", Test, "1", "the completion test fails, not skips, when bash, zsh or fish is missing (5mmqjk)"},
 	{"HUG_SKIP_TIMING", Test, "1", "1: skip the wall-clock budget tests (release.yml; CI judges them, khq1fq)"},
 	{"HUG_TEST_STACKS", Test, "", "a folder a muninn/run test child writes its sampled goroutine stacks to (rsb08b)"},
+	{"HUG_TEST_SPLIT_PAUSE", Test, "", "a file a forget or capture creates between its muninn.db write and its index write, then waits to be killed (1qe1xk)"},
 }
 
 // IsKnown reports whether name is on Known.

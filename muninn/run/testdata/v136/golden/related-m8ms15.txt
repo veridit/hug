@@ -1,0 +1,11 @@
+[9yqcn5] vacuum journal cache lock checkpoint commit review item 6 (memory, global) score 0.78
+[tdwayd] vacuum cache lock journal busy test fix item 11 (memory, global) score 0.74
+[8p22hz] pragma vacuum journal lock timeout note review item 22 (memory, global) score 0.71
+[hdtanw] pragma vacuum journal lock timeout note review item 22 again (memory, global) score 0.68
+[kje8cj] pragma busy lock wal checkpoint rule fix item 2 (memory, global) score 0.67
+[j6nrk0] timeout journal lock busy sqlite commit note item 20 (memory, global) score 0.67
+[r8w7j9] checkpoint journal busy cache sqlite note rule item 25 (memory, global) score 0.67
+[kp3x8z] journal pragma timeout cache checkpoint rule note item 14 (memory, global) score 0.65
+[qr3xkp] pragma busy lock wal checkpoint rule fix item 2 again (memory, global) score 0.64
+[vc84f3] lock busy cache vacuum checkpoint always commit item 42 again (memory, global) score 0.64
+next: hug mem show ID
