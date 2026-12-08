@@ -31,8 +31,11 @@ type FilesReport struct {
 	Conflicts []string `json:"conflicts,omitempty"`
 	// CitationsLeft are citations left as written: their file has no copy
 	// in the task's folder (never in DIR, refused, or a conflict).
-	CitationsLeft int  `json:"citations_left,omitempty"`
-	DryRun        bool `json:"dry_run,omitempty"`
+	CitationsLeft int `json:"citations_left,omitempty"`
+	// FilesRewritten are copied text files whose citations were rewritten
+	// (a7gwcr); their citations are counted in Citations and CitationsLeft.
+	FilesRewritten int  `json:"files_rewritten,omitempty"`
+	DryRun         bool `json:"dry_run,omitempty"`
 }
 
 // ImportFiles copies a folder of per-task folders into the tasks' own file
