@@ -16,6 +16,7 @@ import (
 	"sync"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/veridit/hug/huginn/board"
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cli"
 )
@@ -24,6 +25,42 @@ const Instructions = "Huginn keeps project tasks on a dedicated Git branch.\nUse
 
 type Executor interface {
 	Execute(context.Context, []string) (cli.Reply, error)
+}
+
+// boardAt is an Executor that works on one repository's board (cli.App):
+// its replies can say once that the board has hug upgrade work (19z3db).
+type boardAt interface{ BoardCwd() string }
+
+// upgradeTold remembers the boards this server named the pending upgrade
+// for: once per server (an agent session's MCP connection) per board.
+type upgradeTold struct {
+	mu   sync.Mutex
+	told map[string]bool
+}
+
+// line returns the pending-upgrade line for the board at cwd the first time
+// it is pending, "" after (19z3db). A board this server told costs no read
+// at all; another costs board.Upgrade, one ref and one small file on a
+// board that has not moved. This machine's part is never read.
+func (u *upgradeTold) line(ctx context.Context, cwd string) string {
+	repo := board.Repo(cwd)
+	if repo == "" {
+		return ""
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.told[repo] {
+		return ""
+	}
+	w, err := board.Upgrade(ctx, cwd)
+	if err != nil || !w.Pending() {
+		return ""
+	}
+	if u.told == nil {
+		u.told = map[string]bool{}
+	}
+	u.told[repo] = true
+	return w.Line()
 }
 
 // New creates ten flat tools with the CLI's canonical JSON contract and errors.
@@ -42,6 +79,7 @@ func PrefixedInstructions(prefix string) string {
 // Register adds the task tools to s, each named prefix+name.
 func Register(s *sdk.Server, e Executor, prefix string) {
 	var mu sync.Mutex
+	var upgrade upgradeTold
 	str := func(desc string) map[string]any { return map[string]any{"type": "string", "description": desc} }
 	enum := func(values ...string) map[string]any { return map[string]any{"type": "string", "enum": values} }
 	// negatable is a filter's enum with each value's ! form too (7zg9mf):
@@ -113,11 +151,23 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 					reply["waiting"] = waiting
 				}
 			}
+			// A board behind this hug (19z3db): said once, beside the reply.
+			var content []sdk.Content
+			if ba, ok := e.(boardAt); ok {
+				if l := upgrade.line(ctx, ba.BoardCwd()); l != "" {
+					if reply == nil {
+						reply = cli.Reply{}
+					}
+					reply["upgrade"] = l
+					content = append(content, &sdk.TextContent{Text: l})
+				}
+			}
 			b, err := json.Marshal(reply)
 			if err != nil {
 				return nil, err
 			}
-			return &sdk.CallToolResult{IsError: failed, Content: []sdk.Content{&sdk.TextContent{Text: string(b)}}, StructuredContent: reply}, nil
+			content = append([]sdk.Content{&sdk.TextContent{Text: string(b)}}, content...)
+			return &sdk.CallToolResult{IsError: failed, Content: content, StructuredContent: reply}, nil
 		})
 	}
 	get := func(m map[string]any, k string) string { v, _ := m[k].(string); return v }

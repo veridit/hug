@@ -73,6 +73,15 @@ func usage(problem, fix string) error { return &UsageError{problem, fix} }
 // takes (y8we58): 'x' or 'ok' says nothing about what shows a check holds.
 const MinEvidence = 8
 
+// BoardCwd is the folder whose repository's board the App works on (the MCP
+// server says once that it has hug upgrade work, 19z3db).
+func (a *App) BoardCwd() string {
+	if a.Cwd == "" {
+		return "."
+	}
+	return a.Cwd
+}
+
 type App struct {
 	Cwd      string
 	In       io.Reader

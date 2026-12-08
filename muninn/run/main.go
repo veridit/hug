@@ -782,6 +782,8 @@ func runHook(name string, budget time.Duration) error {
 		// session (the app this hook runs under).
 		if in.SessionID != "" {
 			resp.Block = withStaleMCP(staleMCPOnce(ctx, name+"-"+in.SessionID, ""), resp.Block)
+			// A board behind this hug (19z3db), once per session per board.
+			resp.Block = withStaleMCP(upgradeOnce(ctx, name+"-"+in.SessionID, in.Cwd), resp.Block)
 		}
 		os.Stdout.Write(harness.PromptHookOutput(resp.Block))
 		return nil
@@ -797,6 +799,9 @@ func runHook(name string, budget time.Duration) error {
 		logHook("pig %s: msg=%q hits=%d skipped=%q elapsed=%s err=%v", short(in.SessionID), recall.Truncate(in.Prompt, 60), len(resp.Hits), resp.Skipped, resp.Elapsed, err)
 		if err != nil {
 			return err
+		}
+		if in.SessionID != "" {
+			resp.Block = withStaleMCP(upgradeOnce(ctx, "pig-"+in.SessionID, in.Cwd), resp.Block)
 		}
 		if resp.Block != "" {
 			fmt.Fprintln(os.Stdout, resp.Block)
@@ -916,7 +921,8 @@ func antigravityHook(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return withStaleMCP(staleMCPOnce(ctx, "antigravity-"+in.ConversationID, ""), resp.Block), nil
+	block := withStaleMCP(upgradeOnce(ctx, "antigravity-"+in.ConversationID, in.Cwd), resp.Block)
+	return withStaleMCP(staleMCPOnce(ctx, "antigravity-"+in.ConversationID, ""), block), nil
 }
 
 // jcodeRecall recalls for one message of jcode session sid: the turn's first
@@ -942,6 +948,7 @@ func jcodeRecall(ctx context.Context, a *app.App, jh, sid, msg string) (recall.R
 	// per session, said with the session's first block at a tool result,
 	// only for the server of this session's jcode home.
 	if err == nil {
+		resp.Block = withStaleMCP(upgradeOnce(ctx, sid, cwd), resp.Block)
 		resp.Block = withStaleMCP(staleMCPOnce(ctx, sid, jh), resp.Block)
 	}
 	return resp, inst, err
