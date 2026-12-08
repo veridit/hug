@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.131 - 2026-12-08
 
 - After hug upgrades, hug tells the agent on a board with `hug upgrade` work pending (an old layout line, an older board layout, the old huginn or muninn-notes branch) in one line with `fix: hug upgrade, then hug upgrade --apply`: in the recall hook (Claude Code, Codex, PiG, Antigravity, jcode) once per session per board, and in the first `task_*` MCP reply per board (19z3db). No setting; nothing is applied; this machine's part (`--apply --machine`) is not counted; an unchanged board costs one ref and one small file read.
 
