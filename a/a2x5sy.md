@@ -58,6 +58,7 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
 
 check 1: Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticket itself (ticks a check, edits, notes), and a person answers in words as today. So there is no hug task approve; the approval words stay as v0.7.117 shipped them (huginn/internal/task/step.go:220).
 check 1: Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticket itself (ticks a check, edits, notes), and a person answers in words as today. So there is no hug task approve; the approval words stay as v0.7.117 shipped them (huginn/internal/task/step.go:220).
+check 1: Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticket itself (ticks a check, edits, notes), and a person answers in words as today. So there is no hug task approve; the approval words stay as v0.7.117 shipped them (huginn/internal/task/step.go:220).
 ## History
 - 2026-11-27T06:43 todo -> todo/design (ask)
 - 2026-12-08T10:57 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
