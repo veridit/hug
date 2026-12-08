@@ -4,7 +4,7 @@ title: "Index in its own database, rebuilt beside the old one and swapped in"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["jcode-1qe1xk"]
+assignee: ["piglet"]
 labels: []
 rank: "0000005"
 created: 2026-11-26
