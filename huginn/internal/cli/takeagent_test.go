@@ -1,0 +1,158 @@
+package cli
+
+import (
+	"context"
+	"strings"
+	"testing"
+)
+
+// grw097, crab ruling (a): an Antigravity or PiG agent with no name that
+// runs hug task take (task_take) without --as (MCP: agent) is refused with
+// a fix: line; with --as NAME it names itself NAME when that name is free.
+// The model-name fallback ends for them; jcode and a person at a terminal
+// are unchanged.
+
+type fakeAgents struct {
+	caller *Agent
+	held   map[string]string // name -> the fix a refusal names
+	named  []string
+	ctxs   []context.Context
+}
+
+func (f *fakeAgents) Caller(ctx context.Context) (Agent, bool, error) {
+	f.ctxs = append(f.ctxs, ctx)
+	if f.caller == nil {
+		return Agent{}, false, nil
+	}
+	return *f.caller, true, nil
+}
+
+func (f *fakeAgents) Name(_ context.Context, a Agent, nick string) error {
+	if fix, ok := f.held[nick]; ok {
+		return &OperationError{Problem: nick + " is the name of a live Antigravity conversation; nothing changed", Fix: fix}
+	}
+	f.named = append(f.named, nick)
+	f.caller.Name = nick
+	return nil
+}
+
+func agentBoard(t *testing.T, ag *fakeAgents) (*App, string) {
+	t.Helper()
+	a := app(t)
+	a.Env["HUG_USER"] = ""
+	a.Agents = ag
+	execute(t, a, "init")
+	id := execute(t, a, "new", "Agent work", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one holds")["task"].(Reply)["id"].(string)
+	return a, id
+}
+
+func assigneeOf(t *testing.T, a *App, id string) string {
+	t.Helper()
+	r := execute(t, a, "show", id, "--json")
+	if tk, ok := r["task"].(Reply); ok {
+		if s, _ := tk["assignee"].(string); s != "" {
+			return s
+		}
+	}
+	code, out := runText(a, "show", id)
+	if code != 0 {
+		t.Fatalf("show %s: %d\n%s", id, code, out)
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if rest, ok := strings.CutPrefix(l, "taken by: "); ok {
+			return strings.TrimSpace(strings.Split(rest, " · ")[0])
+		}
+	}
+	return ""
+}
+
+func TestTakeUnnamedAgyAgentRefused(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{caller: &Agent{Harness: "antigravity", ID: "2a281348-e49c-428c-95d3-eb47f934860d"}}
+	a, id := agentBoard(t, ag)
+	code, out := runText(a, "take", id, "--model", "gemini-4")
+	if code == 0 || !strings.Contains(out, "no name") || !strings.Contains(out, "fix: hug msg name ") {
+		t.Fatalf("unnamed agy take without --as: want refused with fix: hug msg name NICK, exit %d\n%s", code, out)
+	}
+	if s := assigneeOf(t, a, id); s != "" {
+		t.Fatalf("refused take still assigned %s to %q", id, s)
+	}
+	// --as owl names the conversation owl and takes as owl.
+	if code, out := runText(a, "take", id, "--as", "owl", "--model", "gemini-4"); code != 0 {
+		t.Fatalf("take --as owl: %d\n%s", code, out)
+	}
+	if len(ag.named) != 1 || ag.named[0] != "owl" {
+		t.Errorf("take --as owl named the conversation %v, want [owl]", ag.named)
+	}
+	if s := assigneeOf(t, a, id); s != "owl" {
+		t.Errorf("assignee %q, want owl", s)
+	}
+}
+
+// A named agent takes as its name, never the model; a leaked
+// JCODE_SESSION_ID does not name it either (the nearest harness decides).
+func TestTakeNamedPigAgentTakesAsItsName(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{caller: &Agent{Harness: "pig", ID: "019b0000-0000-7000-8000-000000000001", Name: "fox"}}
+	a, id := agentBoard(t, ag)
+	a.Env["JCODE_SESSION_ID"] = "session_alice_1796753816856_098c8db14df89e7f"
+	if code, out := runText(a, "take", id, "--model", "claude-fable-5-2"); code != 0 {
+		t.Fatalf("named pig take: %d\n%s", code, out)
+	}
+	if s := assigneeOf(t, a, id); s != "fox" {
+		t.Errorf("assignee %q, want fox (its name; not the model, not the leaked jcode session)", s)
+	}
+	if len(ag.named) != 0 {
+		t.Errorf("take without --as renamed it: %v", ag.named)
+	}
+}
+
+// --as a name another live agent holds: refused with the fix that names a
+// free one.
+func TestTakeAsHeldNameRefused(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{caller: &Agent{Harness: "antigravity", ID: "2a281348-e49c-428c-95d3-eb47f934860d"}, held: map[string]string{"owl": "hug msg name owl2"}}
+	a, id := agentBoard(t, ag)
+	code, out := runText(a, "take", id, "--as", "owl", "--model", "gemini-4")
+	if code == 0 || !strings.Contains(out, "fix: hug msg name owl2") {
+		t.Fatalf("take --as owl (held): want refused, fix: hug msg name owl2, exit %d\n%s", code, out)
+	}
+	if s := assigneeOf(t, a, id); s != "" {
+		t.Errorf("refused take assigned %q", s)
+	}
+}
+
+// jcode and a person at a terminal are unchanged: no agent, the model
+// still names the taker.
+func TestTakeNoAgentUnchanged(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{}
+	a, id := agentBoard(t, ag)
+	if code, out := runText(a, "take", id); code != 0 {
+		t.Fatalf("terminal take: %d\n%s", code, out)
+	}
+	if s := assigneeOf(t, a, id); s != "test-model" {
+		t.Errorf("assignee %q, want test-model (the model fallback stays outside agy and PiG)", s)
+	}
+}
+
+// Over MCP, take asks Agents with the call in its context, so hug can
+// find the conversation whose open task_take this is.
+func TestTakeAgentsSeesTheMCPCall(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{}
+	a, id := agentBoard(t, ag)
+	ctx := WithMCPCall(context.Background(), "task_take", map[string]any{"id": id, "model": "m", "cwd": a.Cwd})
+	if _, err := a.Execute(ctx, []string{"take", id, "--model", "m"}); err != nil {
+		t.Fatal(err)
+	}
+	var found bool
+	for _, c := range ag.ctxs {
+		if tool, args, ok := MCPCallOf(c); ok && tool == "task_take" && args["id"] == id {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("Agents.Caller never saw the task_take call in its context")
+	}
+}

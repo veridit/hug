@@ -45,7 +45,81 @@ type Binding struct {
 	CSRFToken    string    `json:"csrfToken,omitempty"`
 	AgentAPI     string    `json:"agentapiExe,omitempty"`
 	AppDataDir   string    `json:"appDataDir,omitempty"`
-	Updated      time.Time `json:"updatedAt"`
+	// What hug's hook saw (grw097): the agy process running the
+	// conversation (the hook's parent), its transcript and its folder.
+	AgyPID     int       `json:"agyPid,omitempty"`
+	Transcript string    `json:"transcriptPath,omitempty"`
+	Cwd        string    `json:"cwd,omitempty"`
+	Updated    time.Time `json:"updatedAt"`
+}
+
+// Seen records what hug's hook in conversation conv knows of it: the agy
+// process running it (the hook's parent), its transcript and its folder
+// (grw097). It writes nothing when nothing changed.
+func Seen(base, conv string, agyPID int, transcript, cwd string) error {
+	if !ValidID(conv) {
+		return badID(conv)
+	}
+	cur, had := Load(base, conv)
+	if had && cur.AgyPID == agyPID && cur.Transcript == transcript && cur.Cwd == cwd {
+		return nil
+	}
+	cur.Conversation = conv
+	cur.AgyPID, cur.Transcript, cur.Cwd = agyPID, transcript, cwd
+	cur.Updated = time.Now().UTC()
+	out, _ := json.Marshal(cur)
+	return writePrivate(liveFile(base, conv), out)
+}
+
+// All are every conversation hug has a binding for, the newest first.
+func All(base string) []Binding {
+	ents, err := os.ReadDir(filepath.Join(base, "live"))
+	if err != nil {
+		return nil
+	}
+	var out []Binding
+	for _, e := range ents {
+		conv, ok := strings.CutSuffix(e.Name(), ".json")
+		if !ok || strings.HasPrefix(e.Name(), ".") {
+			continue
+		}
+		if b, ok := Load(base, conv); ok {
+			out = append(out, b)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Updated.After(out[j].Updated) })
+	return out
+}
+
+// Rename makes nick conv's only hug msg name among its names: old, a
+// name hug msg gave it before, is taken out (grw097). Names from hug task
+// (--as, HUG_USER) stay.
+func Rename(base, conv, old, nick string) error {
+	b, ok := Load(base, conv)
+	if !ok {
+		b = Binding{Conversation: conv}
+	}
+	old, nick = normName(old), normName(nick)
+	var names []string
+	for _, n := range b.Names {
+		if n != old || old == nick {
+			names = append(names, n)
+		}
+	}
+	b.Names = names
+	if err := writeBinding(base, b); err != nil {
+		return err
+	}
+	return Bind(base, Binding{Conversation: conv}, nick)
+}
+
+func writeBinding(base string, b Binding) error {
+	if !ValidID(b.Conversation) {
+		return badID(b.Conversation)
+	}
+	b.Updated = time.Now().UTC()
+	out, _ := json.Marshal(b)
+	return writePrivate(liveFile(base, b.Conversation), out)
 }
 
 // Bound reports whether hug knows b's Language Server.

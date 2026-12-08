@@ -148,11 +148,13 @@ func agyBase() string { return filepath.Join(config.DataDir(), "antigravity") }
 // The bind hint (crab ruling, 05:31Z): at SessionStart, a conversation
 // with a name (HUG_USER) and no bound server gets one line, once, that
 // guides itself and ends "fix: run hug task next in your shell once"; a
-// bound conversation, and one with no name, get nothing.
+// bound conversation gets nothing. One with no name gets no bind hint:
+// since grw097 (superseding "no name, nothing") it is told once to take a
+// name instead (TestAgyHookTellsUnnamedConversation).
 func TestAgyHookBindHint(t *testing.T) {
 	r := newAgyHookRig(t)
-	if got := r.hook("", "SessionStart", hookConv2, ""); len(got) != 0 {
-		t.Fatalf("SessionStart with no name injected %q, want nothing", got)
+	if got := r.hook("", "SessionStart", hookConv2, ""); len(got) != 1 || strings.Contains(got[0], "hug task next") || !strings.Contains(got[0], "fix: hug msg name NICK") {
+		t.Fatalf("SessionStart with no name injected %q, want only the name hint (grw097), no bind hint", got)
 	}
 	got := r.hook("wolf", "SessionStart", hookConv, "")
 	if len(got) != 1 || !strings.Contains(got[0], "wolf") || !strings.HasSuffix(strings.TrimSpace(got[0]), "fix: run hug task next in your shell once") {

@@ -184,6 +184,17 @@ type Delivery struct {
 // daemon proves nothing. Otherwise each of s's sockets is asked in turn.
 // err only when the inbox cannot be written.
 func DeliverTo(s Session, getenv func(string) string, message string, it InboxItem) (Delivery, error) {
+	return deliverTo(s, getenv, message, &it)
+}
+
+// Push hands message to session s through its own daemon, as DeliverTo
+// does, with no inbox item: a hug msg message (grw097), whose record is
+// its post office.
+func Push(s Session, getenv func(string) string, message string) (Delivery, error) {
+	return deliverTo(s, getenv, message, nil)
+}
+
+func deliverTo(s Session, getenv func(string) string, message string, it *InboxItem) (Delivery, error) {
 	candidates := Sockets(s.Home, getenv)
 	owner := OwnerPID(s.Home, s.ID)
 	sockets := candidates
@@ -201,8 +212,10 @@ func DeliverTo(s Session, getenv func(string) string, message string, it InboxIt
 	}
 	var refused string
 	for _, sock := range sockets {
-		if err := AddInbox(s.Home, s.ID, it); err != nil {
-			return Delivery{}, err
+		if it != nil {
+			if err := AddInbox(s.Home, s.ID, *it); err != nil {
+				return Delivery{}, err
+			}
 		}
 		if Notify(sock, s.ID, message, 5*time.Second) == nil {
 			d := Delivery{OK: true}
@@ -211,7 +224,9 @@ func DeliverTo(s Session, getenv func(string) string, message string, it InboxIt
 			}
 			return d, nil
 		}
-		RemoveInbox(s.Home, s.ID, it)
+		if it != nil {
+			RemoveInbox(s.Home, s.ID, *it)
+		}
 		if refused == "" {
 			refused = sock
 		}

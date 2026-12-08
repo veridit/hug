@@ -133,7 +133,9 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 			}
 			var reply cli.Reply
 			if err == nil {
-				reply, err = e.Execute(ctx, args)
+				// Which conversation made this call is found by its open
+				// call (grw097): the call goes with the command.
+				reply, err = e.Execute(cli.WithMCPCall(ctx, prefix+name, input), args)
 			}
 			failed := err != nil
 			if failed {

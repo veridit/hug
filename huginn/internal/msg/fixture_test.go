@@ -42,6 +42,20 @@ type world struct {
 	getenv              map[string]string
 	clock               time.Time
 	toolN               atomic.Int64
+	// grw097: Antigravity conversations and pig runs. parents overrides a
+	// pid's parent (callerPID: the agy or pig run hug msg runs under);
+	// running are the fake pids that run.
+	parents   map[int]int
+	running   map[int]bool
+	agentsDir string
+	agyBase   string
+	pigDir    string
+	agyExe    string
+	agyLog    string
+	agySent   string
+	nextPID   int
+	listener  map[string]int // LS address -> the pid listening on it
+	socket    string         // the jcode daemon's socket (jcodeDaemon), as JCODE_SOCKET
 }
 
 const deadPID = 99999999
@@ -58,7 +72,11 @@ func newWorld(t *testing.T) *world {
 	}
 	w := &world{t: t, root: root, home: filepath.Join(root, "home"), daemon: os.Getpid(),
 		sessions: map[string]string{}, folder: map[string]string{}, name: map[string]string{}, owner: map[string]int{}, getenv: map[string]string{},
-		callerPID: 4000001, mcpPID: 4000002, clock: time.Date(2026, 12, 7, 21, 0, 0, 0, time.UTC)}
+		callerPID: 4000001, mcpPID: 4000002, clock: time.Date(2026, 12, 7, 21, 0, 0, 0, time.UTC),
+		parents: map[int]int{}, running: map[int]bool{}, nextPID: 4100000, listener: map[string]int{}}
+	w.agentsDir = filepath.Join(root, "data", "agents")
+	w.agyBase = filepath.Join(root, "data", "antigravity")
+	w.pigDir = filepath.Join(root, "home", ".pig", "agent")
 	w.jhome = filepath.Join(w.home, ".jcode")
 	w.acme = filepath.Join(root, "Clients", "acme")
 	w.repoA = filepath.Join(w.acme, "repoA")
@@ -213,16 +231,31 @@ func (w *world) env(cwd string) Env {
 	return Env{
 		Home:       w.home,
 		JcodeHomes: []string{w.jhome},
-		Getenv:     func(k string) string { return w.getenv[k] },
+		Getenv: func(k string) string {
+			if k == "JCODE_SOCKET" && w.getenv[k] == "" {
+				return w.socket
+			}
+			return w.getenv[k]
+		},
 		Cwd:        cwd,
 		PID:        w.callerPID,
 		ParentPID: func(pid int) int {
+			if p, ok := w.parents[pid]; ok {
+				return p
+			}
 			if pid == w.callerPID || pid == w.mcpPID {
 				return w.daemon
 			}
 			return 0
 		},
-		Now: func() time.Time { w.clock = w.clock.Add(time.Second); return w.clock },
+		Now:       func() time.Time { w.clock = w.clock.Add(time.Second); return w.clock },
+		AgentsDir: w.agentsDir,
+		AgyBase:   w.agyBase,
+		PigDirs:   []string{w.pigDir},
+		Running: func(pid int) bool {
+			return w.running[pid] || pid == w.daemon
+		},
+		Listener: func(addr string) int { return w.listener[addr] },
 	}
 }
 

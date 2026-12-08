@@ -4,6 +4,7 @@
 package msg
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/internal/id"
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -28,6 +30,17 @@ type Env struct {
 	PID        int                 // this process: hug msg's, or hug mcp's
 	ParentPID  func(int) int       // a process's parent, 0 when unknown
 	Now        func() time.Time
+	// Antigravity and PiG agents (grw097). AgentsDir keeps the names they
+	// chose (<hug data dir>/agents); AgyBase is hug's Antigravity state
+	// (agylive bindings); PigDirs are the PiG agent folders (piginbox).
+	AgentsDir string
+	AgyBase   string
+	PigDirs   []string
+	// Running reports whether a process runs (agy's, pig's); Listener is
+	// the pid listening on an Antigravity server's host:port, 0 when
+	// unknown (lsof: only for a conversation hug's hook has not seen).
+	Running  func(int) bool
+	Listener func(addr string) int
 }
 
 // Party is one end of a message, as hug verified it: a jcode session (its
@@ -37,7 +50,7 @@ type Party struct {
 	Address string `json:"address,omitempty"` // what the sender wrote (to only)
 	Name    string `json:"name"`
 	Session string `json:"session,omitempty"`
-	Harness string `json:"harness"` // jcode or terminal
+	Harness string `json:"harness"` // jcode, antigravity, pig or terminal
 	Folder  string `json:"folder"`
 	Repo    string `json:"repo,omitempty"`
 	Client  string `json:"client,omitempty"`
@@ -84,8 +97,9 @@ type Reply map[string]any
 // me is the verified caller: its party, where it is, and its session.
 type me struct {
 	Party
-	at   place
-	sess *session
+	at    place
+	sess  *session
+	agent *agentRef // an Antigravity conversation or PiG session (grw097)
 }
 
 // key names the caller in receipt files: its session id, or terminal-USER.
@@ -178,6 +192,9 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	if strings.TrimSpace(a.Text) == "" {
 		return nil, usage("the text is empty: a message says something", `hug msg send TO "text"`)
 	}
+	if err := c.needsName(); err != nil {
+		return nil, err
+	}
 	var to Party
 	var tp place
 	var orig *Message
@@ -247,9 +264,33 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	if err := office.add(subject, files); err != nil {
 		return nil, refuse("could not file the message: "+err.Error(), "hug msg send again; hug msg who shows who you can reach")
 	}
-	return Reply{"id": ident, "office": string(office.Level), "post_office": office.GitDir, "from": c.Party, "to": to, "thread": m.Thread, "reply_to": m.ReplyTo,
+	r := Reply{"id": ident, "office": string(office.Level), "post_office": office.GitDir, "from": c.Party, "to": to, "thread": m.Thread, "reply_to": m.ReplyTo,
 		"message": "sent " + ident + " to " + describe(to) + " in the " + string(office.Level) + " post office",
-		"next":    "hug msg inbox"}, nil
+		"next":    "hug msg inbox"}
+	// Pushed to the addressee's live session now (crab ruling b), with one
+	// delivered receipt; a push that fails leaves it filed and unread.
+	if tried, ok, via, reason := e.push(m); tried {
+		r["pushed"] = ok
+		if ok {
+			r["via"] = via
+			r["message"] = r["message"].(string) + ", and pushed to its session (" + via + ")"
+			b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: to}, "", "  ")
+			office.add("hug msg delivered "+m.ID+" to "+to.Name, map[string][]byte{deliveredPath(m.ID, to): append(b, '\n')})
+		} else {
+			r["message"] = r["message"].(string) + "; filed, not pushed: " + reason + " (" + to.Name + " sees it with hug msg inbox)"
+		}
+	}
+	return r, nil
+}
+
+// deliveredPath is the receipt a push files, once per message and
+// addressee.
+func deliveredPath(id string, to Party) string {
+	key := to.Session
+	if key == "" {
+		key = "terminal-" + safe(to.Name)
+	}
+	return "receipt/" + id + "/delivered-" + safe(key) + ".json"
 }
 
 const maxAttachment = 10 << 20
@@ -324,6 +365,24 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	if len(ss) > 20 {
 		ss = ss[:20]
 	}
+	// An Antigravity or PiG agent that named itself name (grw097): while
+	// a live jcode session is called name too, the address is two
+	// sessions, and hug never guesses (crab ruling e).
+	ag, agOK := agents.Load(e.AgentsDir, name)
+	if agOK && e.agentLive(context.Background(), ag) {
+		if s, live := e.liveJcode(name); live {
+			return Party{}, place{}, refuse(name+" names two live sessions: jcode session "+s.ID+inFolder(s.Folder)+" and "+harnessLabel(ag.Harness)+" "+ag.ID+inFolder(ag.Folder)+"; nothing was sent",
+				"hug msg who (then ask the "+harnessLabel(ag.Harness)+" to take another name: hug msg name NICK)")
+		}
+		to, tp, err := agentParty(ag, addr)
+		if err != nil {
+			return Party{}, place{}, refuse("cannot place "+name+"'s folder: "+err.Error(), "hug msg who")
+		}
+		if tp.ClientRoot != c.at.ClientRoot {
+			return Party{}, place{}, crossing(to, tp.Client, c)
+		}
+		return to, tp, nil
+	}
 	var mine []session
 	var elsewhere *session
 	var elsewhereClient string
@@ -349,10 +408,20 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		pick = 0
 	}
 	if pick < 0 {
+		// An agent that named itself name and is not live now: it waits in
+		// its inbox, as for a jcode session no daemon has live.
+		if agOK {
+			if to, tp, err := agentParty(ag, addr); err == nil {
+				if tp.ClientRoot != c.at.ClientRoot {
+					return Party{}, place{}, crossing(to, tp.Client, c)
+				}
+				return to, tp, nil
+			}
+		}
 		if elsewhere != nil {
 			return Party{}, place{}, crossing(Party{Name: name, Session: elsewhere.ID}, elsewhereClient, c)
 		}
-		return Party{}, place{}, refuse("no jcode session named "+name+" on this machine", "hug msg who")
+		return Party{}, place{}, refuse("no jcode session, Antigravity conversation or PiG session named "+name+" on this machine", "hug msg who")
 	}
 	to, tp, err := partyOf(mine[pick])
 	if err != nil {
@@ -445,7 +514,7 @@ func (e Env) mine(c me, m Message) bool {
 	if m.To.Session == c.Session {
 		return true
 	}
-	if m.To.Name != c.Name || m.To.Repo == "" || m.To.Repo != c.Repo {
+	if m.To.Name == "" || m.To.Name != c.Name || m.To.Harness != c.Harness || m.To.Repo == "" || m.To.Repo != c.Repo {
 		return false
 	}
 	if s, ok := findSession(e.JcodeHomes, m.To.Session); ok && s.live() {
@@ -575,8 +644,10 @@ func (e Env) who(c me) (Reply, error) {
 		if !ok {
 			continue
 		}
-		out = append(out, Reply{"name": pt.Name, "session": pt.Session, "folder": pt.Folder, "repo": pt.Repo, "client": pt.Client, "daemon_pid": pt.Daemon, "office": string(o.Level)})
+		out = append(out, Reply{"name": pt.Name, "harness": pt.Harness, "session": pt.Session, "folder": pt.Folder, "repo": pt.Repo, "client": pt.Client, "daemon_pid": pt.Daemon, "office": string(o.Level)})
 	}
+	// Antigravity conversations and PiG sessions (grw097), asked at once.
+	out = append(out, e.whoAgents(c)...)
 	if out == nil {
 		out = []Reply{}
 	}
@@ -632,10 +703,10 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		return nil, nil
 	}
 	cmd, args := args[0], args[1:]
-	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "read": nil, "who": nil}
+	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "read": nil, "who": nil, "name": nil}
 	flags, ok := allowed[cmd]
 	if !ok {
-		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, read, reply and who", "hug msg help")
+		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, read, reply, who and name", "hug msg help")
 	}
 	var pos []string
 	vals := map[string][]string{}
@@ -680,10 +751,10 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		}
 		return ""
 	}
-	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "who": 0}[cmd]
+	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "who": 0, "name": 1}[cmd]
 	if len(pos) != want {
-		shape := map[string]string{"send": `hug msg send TO "text"`, "reply": `hug msg reply ID "text"`, "read": "hug msg read ID", "inbox": "hug msg inbox [--all]", "who": "hug msg who"}[cmd]
-		what := map[string]string{"send": "TO and the text", "reply": "the message ID and the text", "read": "the message ID", "inbox": "nothing", "who": "nothing"}[cmd]
+		shape := map[string]string{"send": `hug msg send TO "text"`, "reply": `hug msg reply ID "text"`, "read": "hug msg read ID", "inbox": "hug msg inbox [--all]", "who": "hug msg who", "name": "hug msg name NICK"}[cmd]
+		what := map[string]string{"send": "TO and the text", "reply": "the message ID and the text", "read": "the message ID", "inbox": "nothing", "who": "nothing", "name": "the name you choose"}[cmd]
 		return nil, usage("hug msg "+cmd+" takes "+what+", got "+strconv.Itoa(len(pos))+" arguments", shape)
 	}
 	// The address is checked before who sends it: a #channel is refused
@@ -716,6 +787,8 @@ func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, e
 		return e.read(c, pos[0])
 	case "who":
 		return e.who(c)
+	case "name":
+		return e.name(c, pos[0])
 	}
 	return nil, usage("unknown command "+cmd, "hug msg help")
 }
@@ -728,6 +801,24 @@ func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, e
 // in the folder hug runs in.
 func (e Env) cliCaller() (me, error) {
 	anc := e.ancestors(e.PID)
+	// The nearest harness above hug decides (grw097): an agy or pig shell
+	// started from a jcode bash inherits that session's JCODE_SESSION_ID,
+	// which names someone else.
+	claim, _ := e.agyClaim()
+	switch n := e.nearest(anc, claim.LSAddress, claim.Conversation); n.kind {
+	case hAgy:
+		ref, err := e.verifyAgy(n, runsHugMsg, "runs hug msg")
+		if err != nil {
+			return me{}, err
+		}
+		return e.agentMe(ref)
+	case hPig:
+		ref, err := e.verifyPig(n, runsHugMsg)
+		if err != nil {
+			return me{}, err
+		}
+		return e.agentMe(ref)
+	}
 	sid := strings.TrimSpace(e.Getenv("JCODE_SESSION_ID"))
 	if sid == "" {
 		daemons := daemonPIDs(e.JcodeHomes)
@@ -748,7 +839,7 @@ func (e Env) cliCaller() (me, error) {
 		if user == "" {
 			user = "unknown"
 		}
-		return me{Party: Party{Name: user, Harness: "terminal", Folder: folder, Repo: p.Repo, Client: p.Client}, at: p}, nil
+		return me{Party: Party{Name: user, Harness: hTerminal, Folder: folder, Repo: p.Repo, Client: p.Client}, at: p}, nil
 	}
 	s, ok := findSession(e.JcodeHomes, sid)
 	if !ok {
@@ -787,16 +878,22 @@ const Help = `hug msg: messages between agent sessions on this machine (hug mess
   hug msg read ID       show message ID and mark it read
   hug msg reply ID "text"
                         answer message ID's sender, in its thread
-  hug msg who           the live sessions you can reach, and the post office each uses
+  hug msg who           the live agents you can reach (jcode, Antigravity, PiG), and the
+                        post office each uses
+  hug msg name NICK     name yourself, in an Antigravity conversation or a PiG session:
+                        agents reach you by NICK; until you have one you cannot send
 
 Who sends is what hug verifies, never a name you pass: your jcode session (the
-one running hug msg, found through its daemon) in the folder it works in, or,
-outside jcode, you at your terminal. A message is one file, filed in one commit
+one running hug msg, found through its daemon), your Antigravity conversation
+(found through agy and its server) or your PiG session (through hug's PiG
+extension), in the folder it works in, or, outside them, you at your terminal.
+The nearest of them above hug msg decides. A message is one file, filed in one commit
 in the narrowest post office both ends share, each a local git never pushed:
 your repository (branch hug/messages), your client (beside .muninn/client), or
 ~/.hug/messages outside any client. Read marks are their own receipt files.
-Clients are sealed: a message to another client is refused.
-MCP: msg_send, msg_inbox, msg_read, msg_reply and msg_who in hug mcp.
+Clients are sealed: a message to another client is refused. A message is also
+pushed to the addressee's live session at once; if that fails it waits, filed.
+MCP: msg_send, msg_inbox, msg_read, msg_reply, msg_who and msg_name in hug mcp.
 --json prints the result as JSON.
 `
 
@@ -813,7 +910,7 @@ func printText(out io.Writer, r Reply) {
 			fmt.Fprintln(out, "no live session you can reach")
 		}
 		for _, s := range ss {
-			fmt.Fprintf(out, "%-12s %-7s %s  %s\n", s["name"], s["office"], s["session"], s["folder"])
+			fmt.Fprintf(out, "%-12s %-11s %-7s %s  %s\n", s["name"], s["harness"], s["office"], s["session"], s["folder"])
 		}
 	} else if m, ok := r["message"].(Reply); ok {
 		printMessage(out, m)

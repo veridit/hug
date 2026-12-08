@@ -38,7 +38,101 @@ type Presence struct {
 	Name    string    `json:"name"`
 	Cwd     string    `json:"cwd,omitempty"`
 	Started time.Time `json:"started"`
-	Dir     string    `json:"-"` // the PiG agent folder it is in
+	// PPID is the pig process (the extension's parent): an ancestor of
+	// every shell and hug mcp the run starts (grw097). SessionFile is
+	// the run's session JSONL, where its open tool calls are.
+	PPID        int    `json:"ppid,omitempty"`
+	SessionFile string `json:"sessionFile,omitempty"`
+	Dir         string `json:"-"` // the PiG agent folder it is in
+}
+
+// Every pig run with hug's extension says it is there, named or not
+// (grw097), so hug msg can tell who runs it:
+//
+//	hug/runs/PID.json   the run's presence (Name: HUG_USER, may be "")
+//
+// A name the run gives itself (hug msg name) adds hug/live/NAME/PID.json.
+
+func runsDir(agentDir string) string { return filepath.Join(agentDir, "hug", "runs") }
+
+// RegisterRun writes p's run presence under agentDir; remove takes it
+// away.
+func RegisterRun(agentDir string, p Presence) (remove func(), err error) {
+	dir := runsDir(agentDir)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	b, _ := json.Marshal(p)
+	f := filepath.Join(dir, strconv.Itoa(p.PID)+".json")
+	if err := writeAtomic(f, b); err != nil {
+		return nil, err
+	}
+	return func() { os.Remove(f) }, nil
+}
+
+// Runs are the live pig runs in dirs, named or not, the newest first. A
+// run whose process is gone is removed.
+func Runs(dirs []string) []Presence {
+	var out []Presence
+	for _, d := range dirs {
+		dir := runsDir(d)
+		ents, err := os.ReadDir(dir)
+		if err != nil {
+			continue
+		}
+		for _, e := range ents {
+			if strings.HasPrefix(e.Name(), ".") || !strings.HasSuffix(e.Name(), ".json") {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+			var p Presence
+			if err != nil || json.Unmarshal(b, &p) != nil || p.PID <= 0 {
+				continue
+			}
+			if !pidRunning(p.PID) {
+				os.Remove(filepath.Join(dir, e.Name()))
+				continue
+			}
+			p.Dir = d
+			out = append(out, p)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Started.After(out[j].Started) })
+	return out
+}
+
+// RunOf is the live run of PiG session session in dirs.
+func RunOf(dirs []string, session string) (Presence, bool) {
+	if session == "" {
+		return Presence{}, false
+	}
+	for _, p := range Runs(dirs) {
+		if p.Session == session {
+			return p, true
+		}
+	}
+	return Presence{}, false
+}
+
+// Name gives run p the name name, so hug delivers to it under that name
+// (live/NAME/PID.json); old, a name hug gave it before, is taken away.
+func Name(p Presence, old, name string) error {
+	if old = strings.ToLower(strings.TrimSpace(old)); old != "" && old != strings.ToLower(name) {
+		os.Remove(filepath.Join(pigLiveDir(p.Dir, old), strconv.Itoa(p.PID)+".json"))
+	}
+	p.Name = name
+	_, err := Register(p.Dir, p)
+	return err
+}
+
+// Unname takes every name of pig process pid under agentDir away: its run
+// ends.
+func Unname(agentDir string, pid int) {
+	live := filepath.Join(agentDir, "hug", "live")
+	ents, _ := os.ReadDir(live)
+	for _, e := range ents {
+		os.Remove(filepath.Join(live, e.Name(), strconv.Itoa(pid)+".json"))
+	}
 }
 
 // pigItem is one inbox file: the item hug tracks (opaque here) and the
@@ -146,7 +240,20 @@ func Deliver(dirs []string, name, file, message string, item any, wait time.Dura
 	if len(ps) == 0 {
 		return false, "", "", ""
 	}
-	p := ps[0]
+	session, via, reason = DeliverTo(ps[0], name, file, message, item, wait)
+	return true, session, via, reason
+}
+
+// DeliverTo hands message to pig run p (name is what to call it in a
+// reason), as Deliver does: the PiG session that took it and how, or why
+// not.
+func DeliverTo(p Presence, name, file, message string, item any, wait time.Duration) (session, via, reason string) {
+	_, session, via, reason = deliverTo(p, name, file, message, item, wait)
+	return session, via, reason
+}
+
+// deliverTo is DeliverTo's body; found is always true.
+func deliverTo(p Presence, name, file, message string, item any, wait time.Duration) (found bool, session, via, reason string) {
 	who := name + "'s PiG session " + p.Session + " (hug's PiG extension, pid " + strconv.Itoa(p.PID) + ")"
 	inbox := InboxDir(p.Dir, p.PID)
 	if err := os.MkdirAll(inbox, 0o700); err != nil {

@@ -646,6 +646,18 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		}
 	}
 	part("names", names)
+	// hug's PiG extension (grw097, crab ruling f): a newer hug carries a
+	// newer one, so after an upgrade hug apps says the installed one is
+	// stale. upgrade says so; installing it is hug apps install's.
+	if a.PigExtension != nil {
+		if st, d := a.PigExtension(); st == "stale" {
+			line := "hug's PiG extension is stale"
+			if d != "" {
+				line += " (" + d + ")"
+			}
+			machineParts = append(machineParts, "pig: "+line+"; pig runs keep the old one until it is installed (fix: hug apps install, then restart pig)")
+		}
+	}
 	// Memory: a legacy .muninn/memories.jsonl moves off the code branch with
 	// its own command, which talks to the remote; upgrade names it.
 	var mem []string

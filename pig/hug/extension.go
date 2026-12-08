@@ -5,13 +5,15 @@
 //     (local search, no model call) and hands what hug remembers for that
 //     message to the run, as Claude Code's UserPromptSubmit hook does.
 //     Always on; a hug that is not on PATH or finds nothing adds nothing.
-//   - Delivery (1n8qd7): in a pig run whose HUG_USER is NAME it is NAME's
-//     live session for hug, as a jcode session called NAME is. It writes
-//     its presence where hug looks (huginn/piginbox), and every second
-//     takes what hug put in its inbox and hands it to the session with
-//     sendUserMessage: at once when the agent is idle (a turn starts, as
-//     jcode's notify_session does), steered into the running turn when it
-//     is busy. Without HUG_USER it does not deliver.
+//   - Delivery (1n8qd7, grw097): every pig run says it is there
+//     (huginn/piginbox runs/PID.json: the pig process, the session and
+//     its file), so hug msg can verify the run and the run can name
+//     itself (hug msg name NICK). With HUG_USER=NAME it is NAME's live
+//     session for hug from the start, as a jcode session called NAME is.
+//     Every second it takes what hug put in its inbox and hands it to the
+//     session with sendUserMessage: at once when the agent is idle (a
+//     turn starts, as jcode's notify_session does), steered into the
+//     running turn when it is busy.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -61,15 +63,16 @@ func Extension() *sdk.Extension {
 			remove()
 			remove = nil
 		}
+		// A name the session gave itself (hug msg name) goes with it.
+		if dir, err := sdk.AgentDir(); err == nil {
+			piginbox.Unname(dir, os.Getpid())
+		}
 	}
 	e.OnLoaded(func(ctx sdk.Context) {
 		name := strings.TrimSpace(os.Getenv("HUG_USER"))
-		if name == "" {
-			return
-		}
 		dir, err := sdk.AgentDir()
 		if err != nil {
-			ctx.Notify("hug: no PiG agent folder, so hug cannot deliver to "+name+": "+err.Error(), "warn")
+			ctx.Notify("hug: no PiG agent folder, so hug cannot reach this session: "+err.Error(), "warn")
 			return
 		}
 		// The session id is not known yet while the extension loads: the
@@ -77,16 +80,35 @@ func Extension() *sdk.Extension {
 		pid := os.Getpid()
 		started := time.Now()
 		sid, _ := ctx.GetSessionID()
-		rm, err := piginbox.Register(dir, piginbox.Presence{PID: pid, Session: sid, Name: name, Cwd: ctx.Cwd(), Started: started})
+		presence := func() piginbox.Presence {
+			p := piginbox.Presence{PID: pid, PPID: os.Getppid(), Session: sid, Name: name, Cwd: ctx.Cwd(), Started: started}
+			if f, err := ctx.GetSessionFile(); err == nil && f != nil {
+				p.SessionFile = *f
+			}
+			return p
+		}
+		register := func() (func(), error) {
+			rmRun, err := piginbox.RegisterRun(dir, presence())
+			if err != nil || name == "" {
+				return rmRun, err
+			}
+			rmName, err := piginbox.Register(dir, presence())
+			if err != nil {
+				rmRun()
+				return nil, err
+			}
+			return func() { rmRun(); rmName() }, nil
+		}
+		rm, err := register()
 		if err != nil {
-			ctx.Notify("hug: cannot say "+name+" is here: "+err.Error(), "warn")
+			ctx.Notify("hug: cannot say this session is here: "+err.Error(), "warn")
 			return
 		}
 		sessionID := func() string {
 			if sid == "" {
 				if id, err := ctx.GetSessionID(); err == nil && id != "" {
 					sid = id
-					piginbox.Register(dir, piginbox.Presence{PID: pid, Session: sid, Name: name, Cwd: ctx.Cwd(), Started: started})
+					register()
 				}
 			}
 			return sid

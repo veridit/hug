@@ -45,7 +45,7 @@ func Main(args []string) int {
 		fmt.Fprintln(os.Stderr, e)
 		return 1
 	}
-	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade, PigExtension: PigExtension, AgyHooks: AgyHooks}
+	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade, PigExtension: PigExtension, AgyHooks: AgyHooks, Agents: Agents()}
 	if len(args) > 0 && args[0] == "mcp" && !slices.Contains(args, "--help") {
 		if len(args) > 2 || (len(args) == 2 && args[1] != "--json") {
 			return a.Run(ctx, []string{"mcp", "--invalid"})
@@ -69,7 +69,7 @@ func RegisterMCP(s *sdk.Server, prefix string) error {
 		return err
 	}
 	cli.SpawnSelf()
-	mcp.Register(s, &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stderr, Err: os.Stderr}, prefix)
+	mcp.Register(s, &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stderr, Err: os.Stderr, Agents: Agents()}, prefix)
 	return nil
 }
 

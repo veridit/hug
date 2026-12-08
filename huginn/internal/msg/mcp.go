@@ -54,9 +54,12 @@ var tools = []tool{
 	{"reply", "Answer message id: to its sender, in its thread.",
 		map[string]any{"cwd": cwdProp, "id": strProp("The message id"), "text": strProp("The answer"), "task": strProp("A hug task id it is about"), "attach": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Files to attach"}},
 		[]string{"cwd", "id", "text"}},
-	{"who", "The live agent sessions you can reach (in your client), each with the post office a message to it would use.",
+	{"who", "The live agent sessions you can reach (in your client): jcode sessions, Antigravity conversations and PiG sessions, each with its harness and the post office a message to it would use.",
 		map[string]any{"cwd": cwdProp},
 		[]string{"cwd"}},
+	{"name", "Name yourself, in an Antigravity conversation or a PiG session: name is a short name you choose (2 to 24 of a-z and 0-9, e.g. owl), so agents reach you with msg_send to NAME. Until you have one, msg_send and msg_reply are refused. A name another live agent holds is refused, naming a free one. jcode names its own sessions.",
+		map[string]any{"cwd": cwdProp, "name": strProp("The name you choose: 2 to 24 of a-z and 0-9")},
+		[]string{"cwd", "name"}},
 }
 
 // Register adds the msg_* tools to s.
@@ -150,7 +153,7 @@ func (e Env) callTool(t tool, args map[string]any) (Reply, error) {
 		}
 		if _, ok := t.props[k]; !ok {
 			why := ""
-			if k == "from" || k == "as" || k == "sender" || k == "session" || k == "agent" || k == "name" {
+			if k == "from" || k == "as" || k == "sender" || k == "session" || k == "agent" || k == "name" && t.name != "name" {
 				why = ": hug never takes a sender, it finds your session"
 			}
 			return nil, usage(name+" takes no argument "+strconv.Quote(k)+why, name+" with "+example(t))
@@ -206,6 +209,8 @@ func (e Env) callTool(t tool, args map[string]any) (Reply, error) {
 		pos = []string{get("id"), get("text")}
 	case "read":
 		pos = []string{get("id")}
+	case "name":
+		pos = []string{get("name")}
 	}
 	return e.run(c, t.name, pos, a, all)
 }
@@ -214,8 +219,27 @@ func (e Env) callTool(t tool, args map[string]any) (Reply, error) {
 // a daemon above hug mcp owns, the one with an open call of tool with
 // these arguments. None or several: refused.
 func (e Env) mcpCaller(tool string, args map[string]any) (me, error) {
+	anc := e.ancestors(e.PID)
+	// One hug mcp per app (grw097): under agy or pig, the conversation or
+	// session whose open call this is.
+	if n := e.nearest(anc, "", ""); n.kind == hAgy || n.kind == hPig {
+		refs := e.mcpAgents(anc, tool, args)
+		switch len(refs) {
+		case 1:
+			return e.agentMe(refs[0])
+		case 0:
+			return me{}, refuse("no "+harnessLabel(n.kind)+" of the "+map[string]string{hAgy: "agy", hPig: "pig"}[n.kind]+" that runs this hug mcp (pid "+strconv.Itoa(n.pid)+") has this "+tool+" call open, so hug cannot verify who sends",
+				tool+" again from your conversation; or hug msg in its shell")
+		}
+		var ids []string
+		for _, r := range refs {
+			ids = append(ids, r.ID)
+		}
+		return me{}, refuse(strconv.Itoa(len(refs))+" conversations have this same "+tool+" call open ("+strings.Join(ids, ", ")+"), so hug cannot tell which one sends; nothing was done",
+			tool+" again with different text (a word more), so the call is yours alone")
+	}
 	daemons := map[int]bool{}
-	for _, p := range e.ancestors(e.PID) {
+	for _, p := range anc {
 		daemons[p] = true
 	}
 	var found []session

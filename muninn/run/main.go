@@ -803,6 +803,9 @@ func runHook(name string, budget time.Duration) error {
 		}
 		if in.SessionID != "" {
 			resp.Block = withStaleMCP(upgradeOnce(ctx, "pig-"+in.SessionID, in.Cwd), resp.Block)
+			// grw097: an unnamed PiG session is told once, at its first
+			// message, how to take a name (after the recall block).
+			resp.Block = withStaleMCP(resp.Block, agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), true))
 		}
 		if resp.Block != "" {
 			fmt.Fprintln(os.Stdout, resp.Block)
@@ -953,10 +956,9 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 		logHook("antigravity %s %s: acknowledged %s", short(conv), in.HookEventName, strings.Join(acked, ", "))
 	}
 	if tc := in.ToolCall; in.HookEventName == "PostToolUse" && tc != nil && tc.Name == "call_mcp_tool" && tc.Args.ServerName == "hug" && strings.HasSuffix(tc.Args.ToolName, "task_take") {
+		// The agent's name, never the model: every conversation of a model
+		// shares that (grw097, crab ruling a).
 		name, _ := tc.Args.Arguments["agent"].(string)
-		if strings.TrimSpace(name) == "" {
-			name, _ = tc.Args.Arguments["model"].(string)
-		}
 		if strings.TrimSpace(name) != "" {
 			errs = append(errs, agylive.Bind(base, agylive.Binding{Conversation: conv}, name))
 		}
@@ -965,12 +967,20 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 		return nil, errors.Join(errs...)
 	}
 	user := strings.TrimSpace(os.Getenv("HUG_USER"))
+	// grw097: what hug msg verifies the conversation by later: the agy
+	// running it (this hook's parent), its transcript and its folder.
+	if in.HookEventName == "SessionStart" || !agentSeen(base, conv) {
+		errs = append(errs, agylive.Seen(base, conv, os.Getppid(), in.TranscriptPath, in.Cwd))
+	}
+	var steps []string
+	if nameStep := agentNameStep("antigravity", conv, user, in.HookEventName == "SessionStart"); nameStep != "" {
+		steps = append(steps, nameStep)
+	}
 	b, _ := agylive.Load(base, conv)
 	names := append([]string(nil), b.Names...)
 	if user != "" {
 		names = append(names, user)
 	}
-	var steps []string
 	if len(names) > 0 {
 		items, err := huginn.DeliverPendingAgy(ctx, conv, names)
 		errs = append(errs, err)
