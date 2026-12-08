@@ -775,16 +775,18 @@ func Next(tasks []Task, f Filter) (Result, error) {
 	// the cue is not its only path. Oldest first.
 	var req *Task
 	var reqAt string
+	var reqN Request
 	for i := range ts {
-		if !RequestFor(ts[i], f.Me, f.Coordinator) {
+		rs := RequestsFor(ts[i], f.Me, f.Coordinator)
+		if len(rs) == 0 {
 			continue
 		}
-		if at := OpenRequests(ts[i])[0].At; req == nil || at < reqAt {
-			req, reqAt = &ts[i], at
+		if at := rs[0].At; req == nil || at < reqAt {
+			req, reqAt, reqN = &ts[i], at, rs[0]
 		}
 	}
 	if req != nil {
-		r := OpenRequests(*req)[0]
+		r := reqN
 		return Result{Task: *req, Next: "hug task show " + req.ID + ", act on request " + strconv.Itoa(r.N) + " by " + r.By + ", then: hug task resolve " + req.ID + " " + strconv.Itoa(r.N) + ` "what changed"`}, nil
 	}
 	if f.Mine != "" {

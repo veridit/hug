@@ -70,8 +70,8 @@ func TestRequestReceipt(t *testing.T) {
 		t.Fatal(e)
 	}
 	tk, raw := readTask(t, s, id)
-	if r := tk.Requests[0].Receipt; r.State != ReceiptAnswered || r.Label() != "answered" {
-		t.Fatalf("answered: %+v", r)
+	if r := tk.Requests[0].Receipt; r.State != ReceiptAnswered || r.Label() != "answered (went to crab)" {
+		t.Fatalf("answered: %+v %q", r, r.Label())
 	}
 	for _, want := range []string{
 		"- 2026-11-17T13:30 request 1 not delivered to crab: no live jcode session named crab\n",

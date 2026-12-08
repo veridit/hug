@@ -58,6 +58,10 @@ type Receipt struct {
 	At string `json:"at,omitempty"`
 	// Progress is the acknowledger's first write after the ack.
 	Progress string `json:"progress,omitempty"`
+	// Got is who received it (anrxa8: one recipient per item): the first
+	// name History says it was delivered to or acknowledged by; "" while
+	// nobody has. Whoever got it owns acting on it.
+	Got string `json:"got,omitempty"`
 }
 
 // Label is the receipt in a few words, as hug task requests and the TUI
@@ -75,6 +79,10 @@ func (r Receipt) Label() string {
 		return "pending, not sent"
 	case ReceiptAcknowledged, ReceiptInProgress:
 		return r.State + " by " + r.By
+	}
+	if r.Got != "" {
+		// Answered: who it went to stays on the task (anrxa8 check 3).
+		return r.State + " (went to " + r.Got + ")"
 	}
 	return r.State
 }
@@ -100,9 +108,17 @@ func receipts(history []string) map[string]*Receipt {
 		switch m[3] {
 		case "delivered to":
 			r.To, r.Session, r.Delivered, r.NotDelivered = m[4], m[5], m[1], ""
+			if r.Got == "" {
+				r.Got = m[4]
+			}
 		case "not delivered to", "not delivered":
-			r.To, r.NotDelivered = m[4], m[6]
+			if r.Delivered == "" {
+				r.To, r.NotDelivered = m[4], m[6]
+			}
 		case "acknowledged by":
+			if r.Got == "" {
+				r.Got = m[4]
+			}
 			if r.State == ReceiptPending {
 				r.State, r.By, r.At = ReceiptAcknowledged, m[4], m[1]
 			}

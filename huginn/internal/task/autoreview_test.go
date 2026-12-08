@@ -91,29 +91,38 @@ func TestOwedTo(t *testing.T) {
 		return Parse("a/abc123.md", []byte(src))
 	}
 	req := Item{Kind: "request", N: 1}
+	// anrxa8 (one recipient): what crab got is owed to nobody else, wolf
+	// (doing it) included; with neither delivered, both are owed it until
+	// the first takes it.
+	neither := "- 2026-11-27T10:00 request 1 not delivered to wolf: no jcode session named wolf on this machine\n- 2026-11-27T10:00 request 1 not delivered to crab: no jcode session named crab on this machine\n"
 	notDelivered := "- 2026-11-27T10:00 request 1 not delivered to wolf: no jcode session named wolf on this machine\n- 2026-11-27T10:00 request 1 delivered to crab (session_crab_1_00ab)\n"
 	d := doc(notDelivered)
 	if len(d.Task.Requests) != 1 {
 		t.Fatalf("requests: %+v", d.Task.Requests)
 	}
-	if !d.OwedTo(req, "wolf") {
-		t.Errorf("wolf, doing it and not delivered: not owed")
+	if d.OwedTo(req, "wolf") {
+		t.Errorf("wolf, doing it, after crab got it: owed")
 	}
 	if d.OwedTo(req, "crab") {
 		t.Errorf("crab, delivered: owed")
 	}
+	if r := d.Task.Requests[0].Receipt; r.Got != "crab" || r.Label() != "pending, delivered to crab" {
+		t.Errorf("receipt after crab got it: %+v %q", r, r.Label())
+	}
 	acked := doc(notDelivered + "- 2026-11-27T10:01 request 1 acknowledged by crab\n")
-	if !acked.OwedTo(req, "wolf") {
-		t.Errorf("wolf after crab's ack: not owed (the doer is owed it until it is resolved)")
+	if acked.OwedTo(req, "wolf") || acked.OwedTo(req, "otter") {
+		t.Errorf("after crab's ack: owed wolf %v, otter %v", acked.OwedTo(req, "wolf"), acked.OwedTo(req, "otter"))
 	}
-	if acked.OwedTo(req, "otter") {
-		t.Errorf("otter, not doing it, after crab's ack: owed")
+	n := doc(neither)
+	if !n.OwedTo(req, "wolf") || !n.OwedTo(req, "crab") {
+		t.Errorf("neither delivered: owed wolf %v, crab %v", n.OwedTo(req, "wolf"), n.OwedTo(req, "crab"))
 	}
-	if doc(notDelivered+"- 2026-11-27T10:02 request 1 delivered to wolf (session_wolf_2_00ab)\n").OwedTo(req, "wolf") {
-		t.Errorf("wolf after its delivery: owed")
+	first := doc(neither + "- 2026-11-27T10:02 request 1 delivered to wolf (session_wolf_2_00ab)\n")
+	if first.OwedTo(req, "wolf") || first.OwedTo(req, "crab") {
+		t.Errorf("after wolf took it first: owed wolf %v, crab %v", first.OwedTo(req, "wolf"), first.OwedTo(req, "crab"))
 	}
-	if doc(notDelivered+"- 2026-11-27T10:02 request 1 acknowledged by wolf\n").OwedTo(req, "wolf") {
-		t.Errorf("wolf after its own ack: owed")
+	if doc(neither+"- 2026-11-27T10:02 request 1 acknowledged by wolf\n").OwedTo(req, "crab") {
+		t.Errorf("crab after wolf's ack: owed")
 	}
 	if d.OwedTo(Item{Kind: "request", N: 2}, "wolf") {
 		t.Errorf("a request the task does not have: owed")

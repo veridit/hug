@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A request or answer has one recipient (anrxa8). The agent doing the task gets it when it is live. Otherwise the coordinator gets it, once, with the line "it is yours alone; AGENT's next session does not get it", and the agent's next start no longer hands it over again. With neither live, the first of their next sessions to start gets it. The agent sees where it went (`hug task show` prints each request's `receipt:`, `answered (went to crab)` once resolved; `hug task next` and the board cue say `request N on ID went to crab` with nothing to act on).
+
 ## v0.7.132 - 2026-12-08
 
 - `hug apps` shows hug's PiG extension (recall and delivery in pig runs) as ok, missing or stale where pig is on PATH, and `hug apps install` writes the copy this hug carries to `<hug data dir>/pig-extension/<version>/` and installs it with `pig install -na`, replacing an older hug's copy and keeping your other pig packages; without pig it touches nothing and says so (6stht9). Where pig is on PATH, `hug setup` has a `PiG extension` row, done when `hug apps` says ok, with `do: hug apps install --dry-run && hug apps install, then restart pig`.

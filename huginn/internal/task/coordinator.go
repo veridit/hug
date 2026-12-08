@@ -94,14 +94,62 @@ func SetCoordinator(root, name string) error {
 	return os.WriteFile(path, []byte(strings.Join(out, "\n")+"\n"), 0o644)
 }
 
-// RequestFor says whether an open request on t reaches who: the task's
-// assignee; on a task nobody holds, the coordinator; with no coordinator,
-// everyone (crab 00:58).
+// RequestFor says whether an open request on t reaches who (RequestsFor).
 func RequestFor(t Task, who, coordinator string) bool {
+	return len(RequestsFor(t, who, coordinator)) > 0
+}
+
+// RequestsFor are the open requests on t that who acts on, in file order.
+// A request a session received (Receipt.Got, anrxa8: one recipient) is
+// that session's alone. One nobody has received yet routes as before: to
+// the task's assignee; on a task nobody holds, to the coordinator; with no
+// coordinator, to everyone (crab 00:58).
+func RequestsFor(t Task, who, coordinator string) []Request {
 	who = strings.TrimSpace(who)
-	if who == "" || len(OpenRequests(t)) == 0 {
-		return false
+	if who == "" {
+		return nil
 	}
+	var out []Request
+	for _, r := range OpenRequests(t) {
+		if got := r.Receipt.Got; got != "" {
+			if SameName(got, receiptName(who)) {
+				out = append(out, r)
+			}
+			continue
+		}
+		if routesTo(t, who, coordinator) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// WentElsewhere are the open requests on t that would route to who but
+// another session received (anrxa8): who sees them as information, with
+// nothing to act on.
+func WentElsewhere(t Task, who, coordinator string) []Request {
+	who = strings.TrimSpace(who)
+	if who == "" || !routesTo(t, who, coordinator) {
+		return nil
+	}
+	var out []Request
+	for _, r := range OpenRequests(t) {
+		if got := r.Receipt.Got; got != "" && !SameName(got, receiptName(who)) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// WentLine says where request r on id went (anrxa8), for the session it
+// did not go to.
+func WentLine(id string, r Request) string {
+	return "request " + strconv.Itoa(r.N) + " on " + id + " went to " + r.Receipt.Got + ", who acts on it; nothing for you to do (hug task show " + id + ")"
+}
+
+// routesTo: a request on t nobody has received is who's: the assignee's;
+// on a task nobody holds, the coordinator's; with none set, everyone's.
+func routesTo(t Task, who, coordinator string) bool {
 	for _, a := range t.Assignee {
 		if strings.EqualFold(strings.TrimSpace(a), who) {
 			return true

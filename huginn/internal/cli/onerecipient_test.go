@@ -142,12 +142,16 @@ func TestOneRecipientAgentSeesWhoGotIt(t *testing.T) {
 	if f := taskFile(t, a, id); !strings.Contains(f, " request 1 delivered to crab ("+crab+")") {
 		t.Fatalf("crab was not tried:\n%s", f)
 	}
-	r := execute(t, a, "next", "--as", "wolf")
+	r := execute(t, a, "next", "--mine", "--as", "wolf")
 	if nx, _ := r["next"].(string); strings.Contains(nx, "hug task resolve "+id) || strings.Contains(nx, "act on request") {
 		t.Fatalf("wolf is told to act on it: next %q", nx)
 	}
 	if m, _ := r["message"].(string); !strings.Contains(m, "request 1 on "+id+" went to crab") {
 		t.Fatalf("wolf's next does not say where it went: %v", r)
+	}
+	// With nothing else for wolf, next still says where it went.
+	if code, out := runText(a, "next", "--as", "wolf"); code != 4 || !strings.Contains(out, "request 1 on "+id+" went to crab") || strings.Contains(out, "hug task resolve") {
+		t.Fatalf("wolf's next with nothing to do: exit %d\n%s", code, out)
 	}
 	if r := execute(t, a, "next", "--as", "crab"); r["task"].(Reply)["id"] != id || !strings.Contains(r["next"].(string), "hug task resolve "+id+" 1") {
 		t.Fatalf("crab's next: %v", r)
@@ -171,6 +175,10 @@ func TestOneRecipientAgentSeesWhoGotIt(t *testing.T) {
 // History holds one "delivered to" line. Mutant (d): it is not dropped.
 func TestOneRecipientNeitherLive(t *testing.T) {
 	t.Parallel()
+	neitherLive(t)
+}
+
+func neitherLive(t *testing.T) {
 	jc := newFakeJcode(t)
 	a, id := reviewBoard(t, jc)
 	none := func(string) string { return "" }

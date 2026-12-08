@@ -28,7 +28,7 @@ import (
 // AGENTS.md section hug setup writes, the MCP tool descriptions) carry
 // exactly these words, and TestDeliveryInstructionsMatchCode drives the
 // code through each of its claims.
-const DeliveryFlow = `Requests and answers reach the agent doing the task, else the board coordinator (hug task coordinator NAME), by hug itself: when a person writes hug task request or hug task answer (or r and a in hug tui), or ticks the check a question to them is about (that tick is their answer), hug hands it at once to the live session of the agent doing it (an idle session starts a turn, a busy one gets it at its next step); when that agent has none (or nobody does the task) to the coordinator's, saying it was not delivered live to that agent, and History says delivered or not delivered with the reason. The receiving session acknowledges it on receipt (hug's hook), its first write on the task marks it in progress, and hug task resolve ID N answers a request (an answer: the asker's next write, its outcome, which hug hands to the coordinator the same way in one line: "NAME acted on PERSON's answer on ID: WRITE"). hug task requests shows each state: pending, acknowledged, in progress, answered. Not delivered (no coordinator set, no live session, a harness hug cannot reach yet such as Claude Code or Codex) stays "pending, not delivered: REASON" and the request still comes first in hug task next. What no live session could take goes to that name's next session when it starts, once (hug's hook), the agent's doing the task too; a coordinator renamed before then gets it under the old name. A worker's last own tick (every open check left is a person's, or none) puts its task in review by the coordinator (doing/review), whose session hug tells in one line the same way; earlier ticks tell nobody. No agent polls.`
+const DeliveryFlow = `Requests and answers reach the agent doing the task, else the board coordinator (hug task coordinator NAME), by hug itself: when a person writes hug task request or hug task answer (or r and a in hug tui), or ticks the check a question to them is about (that tick is their answer), hug hands it at once to the live session of the agent doing it (an idle session starts a turn, a busy one gets it at its next step); when that agent has none (or nobody does the task) to the coordinator's, saying it was not delivered live to that agent and is the coordinator's alone, and History says delivered or not delivered with the reason. The receiving session acknowledges it on receipt (hug's hook), its first write on the task marks it in progress, and hug task resolve ID N answers a request (an answer: the asker's next write, its outcome, which hug hands to the coordinator the same way in one line: "NAME acted on PERSON's answer on ID: WRITE"). hug task requests shows each state: pending, acknowledged, in progress, answered. Not delivered (no coordinator set, no live session, a harness hug cannot reach yet such as Claude Code or Codex) stays "pending, not delivered: REASON" and the request still comes first in hug task next. One recipient: whoever gets it owns acting on it, and the agent doing the task does not get at its next start what the coordinator got; it sees on the task who got it (hug task show, and hug task next says where it went). What no live session could take goes to that name's next session when it starts, once (hug's hook); with neither the agent doing it nor the coordinator live, the first of their next sessions to start; a coordinator renamed before then gets it under the old name. A worker's last own tick (every open check left is a person's, or none) puts its task in review by the coordinator (doing/review), whose session hug tells in one line the same way; earlier ticks tell nobody. No agent polls.`
 
 // deliverMessage is what the receiving session reads: who, the task, the
 // text verbatim, the asker and the command that closes it. to is who
@@ -78,7 +78,9 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 		}
 		b.WriteString("If it is unclear: hug task ask " + t.ID + " --to " + by + ` "question"` + "\n")
 	case "answer":
-		if answer != nil && answer.For != "" && !strings.EqualFold(answer.For, by) && !task.SameName(answer.For, to) {
+		// The asker is the agent doing it, who did not have it live: it is
+		// the coordinator's alone to act on (anrxa8), not to route.
+		if answer != nil && answer.For != "" && !strings.EqualFold(answer.For, by) && !task.SameName(answer.For, to) && !(missed != "" && task.IsAssignee(t, answer.For)) {
 			b.WriteString("Route it to " + answer.For + ", who asked, or act on it: hug task show " + t.ID + "\n")
 		} else {
 			b.WriteString("Act on it: hug task show " + t.ID + "\n")
@@ -92,9 +94,10 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 }
 
 // missedLine tells the coordinator the agent doing the task could not take
-// the item live (5yh7hr check 9): it waits for that agent's next session.
+// the item live (5yh7hr check 9), and that it is the coordinator's alone
+// (anrxa8: one recipient; the agent's next session does not get it).
 func missedLine(agent, reason string) string {
-	return "Not delivered live to " + agent + ", who is doing it (" + oneLineText(reason) + "): hug hands it to " + agent + "'s next session when it starts."
+	return "Not delivered live to " + agent + ", who is doing it (" + oneLineText(reason) + "): it is yours alone; " + agent + "'s next session does not get it."
 }
 
 // reviewMessage is the one line the reviewer's session reads when a task
@@ -195,13 +198,15 @@ func inboxFile(it harness.InboxItem) string {
 // returns the receipt label for the reply. A failed delivery is no error:
 // it is the receipt, kept on the task.
 //
-// Who hears it (5yh7hr, Jørgen 2026-11-26 22:01): a request or answer on a
-// task an agent is doing goes to that agent's live session first, and to
-// the board coordinator only when that agent has none; History says
-// which. What the agent's session could not take waits for its next
-// session, and the coordinator's message says it was not delivered live.
-// A review goes to its reviewer (review_by), an outcome to the
-// coordinator.
+// Who hears it (5yh7hr, Jørgen 2026-11-26 22:01; anrxa8, 2026-12-07
+// 15:31Z: one recipient): a request or answer on a task an agent is doing
+// goes to that agent's live session, and to the board coordinator's only
+// when that agent has none; History says which. The coordinator's message
+// says it was not delivered live to the agent and is the coordinator's
+// alone: the agent's next session does not get it. With neither live it
+// waits for both names' next sessions, and the first to start takes it. A
+// review goes to its reviewer (review_by), an outcome to the coordinator;
+// either waits for that name's next session when it is not live.
 func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commit func(string) error) (string, error) {
 	d, err := store.Get(id)
 	if err != nil {
@@ -257,39 +262,63 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 				reason += "; " + why
 			}
 		}
-		if reason != "" {
-			// Not delivered: it waits for to's next session, in every
-			// jcode home hug knows (bbxdd7). That session's hook hands it
-			// over at its start; History decides it is still owed.
-			for _, h := range homes {
-				if err := harness.AddPending(h, to, it); err != nil {
-					reason += "; cannot keep it for " + to + "'s next session: " + err.Error()
-					break
-				}
+		return attempt{to, s, via, reason}
+	}
+	// pend keeps the item for to's next session, in every jcode home hug
+	// knows (bbxdd7): that session's hook hands it over at its start, if
+	// History still says nobody has it (Document.OwedTo). It is written
+	// only when no live session took the item (anrxa8): what one session
+	// has is owed to nobody else.
+	pend := func(at *attempt, missed string) {
+		it := harness.InboxItem{Board: board, Task: d.Task.ID, Kind: item.Kind, N: item.N, To: at.to, Missed: missed}
+		for _, h := range homes {
+			if err := harness.AddPending(h, at.to, it); err != nil {
+				at.reason += "; cannot keep it for " + at.to + "'s next session: " + err.Error()
+				break
 			}
 		}
-		return attempt{to, s, via, reason}
 	}
 	var tries []attempt
 	missed := ""
-	if agent := a.doer(root, d.Task, kind, by, coord); agent != "" {
+	agent := a.doer(root, d.Task, kind, by, coord)
+	if agent != "" {
 		at := try(agent, "")
 		tries = append(tries, at)
 		if at.reason != "" {
 			missed = missedLine(agent, at.reason)
 		}
 	}
-	// The agent doing it has it live: nobody else is told.
+	// One recipient (anrxa8, Jørgen 2026-12-07 15:31Z: the relevant agent
+	// gets it, and if none, the coordinator): the agent doing it has it
+	// live, so nobody else is told.
+	waitsForBoth := false
 	if len(tries) == 0 || tries[0].reason != "" {
 		switch {
 		case coord != "" && strings.EqualFold(coord, strings.TrimSpace(by)):
 			// The coordinator wrote it itself: nothing to deliver to it.
+			// The agent doing it, not live, gets it at its next start.
 			if len(tries) == 0 {
 				return "", nil
 			}
+			pend(&tries[0], "")
 		case coord != "":
-			tries = append(tries, try(coord, missed))
+			at := try(coord, missed)
+			if at.reason != "" {
+				// Neither live (crab's ruling B, 02:17Z): it waits for
+				// both names' next sessions, and the first to start takes
+				// it; History makes it owed to nobody else.
+				pend(&at, missed)
+				if len(tries) > 0 {
+					pend(&tries[0], "")
+					waitsForBoth = true
+				}
+			}
+			tries = append(tries, at)
 		default:
+			if len(tries) > 0 {
+				// No coordinator: the agent doing it, at its next start.
+				pend(&tries[0], "")
+			}
 			tries = append(tries, attempt{reason: "no coordinator set (hug task coordinator NAME)"})
 		}
 	}
@@ -321,6 +350,9 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	}
 	if len(tries) > 1 && tries[0].reason != "" {
 		label += "; not delivered live to " + tries[0].to + ", who is doing it: " + tries[0].reason
+	}
+	if waitsForBoth {
+		label += "; the first of " + tries[0].to + "'s and " + last.to + "'s next sessions gets it"
 	}
 	return label, nil
 }

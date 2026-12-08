@@ -1,5 +1,7 @@
 package task
 
+import "strings"
+
 // TypeInfo is the short, agent-readable description used by `hug task types`.
 type TypeInfo struct {
 	Value       string `json:"value"`
@@ -34,6 +36,21 @@ func (s *Store) Next(f Filter) (Result, error) {
 	r, e := Next(ts, f)
 	if e == nil && r.Task.ID != "" && r.Next == hint(r.Task) {
 		r.Next = StepAt(r.Task, s.Root).NextFor(f.Me)
+	}
+	// A request on my task that another session received (anrxa8: one
+	// recipient) is said, as information: nothing in next: acts on it.
+	var went []string
+	for _, t := range ts {
+		for _, q := range WentElsewhere(t, f.Me, f.Coordinator) {
+			went = append(went, WentLine(t.ID, q))
+		}
+	}
+	if len(went) > 0 {
+		if ne, ok := e.(*Error); ok && ne.Kind == "nothing-matches" {
+			ne.Went = went
+		} else if e == nil && r.Said == "" {
+			r.Said = strings.Join(went, "\n")
+		}
 	}
 	return r, e
 }

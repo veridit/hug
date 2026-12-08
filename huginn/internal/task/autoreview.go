@@ -126,34 +126,39 @@ func (d *Document) NewestItem(kind string) (Item, bool) {
 }
 
 // OwedTo reports whether item on d is still owed to name's session (a
-// pending delivery waiting for name's next session, bbxdd7): no line says
-// it was delivered to name, or that name acknowledged it, and it is still
-// open for name. The agent doing the task (5yh7hr) is owed a request
-// until it is resolved and an answer until its asker acted on it, even
-// when the coordinator took it meanwhile; anyone else (the coordinator)
-// only while nobody has acknowledged it. A review is owed to its reviewer
-// while the task is still in that review.
+// pending delivery waiting for name's next session, bbxdd7). One recipient
+// per item (anrxa8, Jørgen 2026-12-07 15:31Z: the relevant agent gets it,
+// and if none, the coordinator): once any session took it (a "delivered
+// to" or "acknowledged by" line, whoever's), it is owed to nobody else,
+// so the agent doing the task does not get at its next start what the
+// coordinator already has, and with both waiting the first session to
+// start takes it. A request or answer is owed while still open; a review
+// to its reviewer while the task is still in that review.
 func (d *Document) OwedTo(item Item, name string) bool {
 	if !hasItem(d, item) {
 		return false
 	}
-	for _, l := range d.historyLines() {
+	if GotBy(d.historyLines(), item) != "" {
+		return false
+	}
+	r, _ := d.ItemReceipt(item)
+	if item.Kind == "review" {
+		return item.N == reviewCount(d.historyLines()) && ownHolds(d.Task, "review") && SameName(d.Task.Fields["review_by"], name)
+	}
+	return r.State == ReceiptPending
+}
+
+// GotBy is who received item, from History: the first session it was
+// delivered to, or that acknowledged it; "" while nobody has (anrxa8).
+func GotBy(history []string, item Item) string {
+	for _, l := range history {
 		m := receiptLine.FindStringSubmatch(strings.TrimRight(l, "\r\n"))
 		if m == nil || m[2] != item.Name() {
 			continue
 		}
-		if (m[3] == "delivered to" || m[3] == "acknowledged by") && SameName(m[4], receiptName(name)) {
-			return false
+		if m[3] == "delivered to" || m[3] == "acknowledged by" {
+			return m[4]
 		}
 	}
-	r, _ := d.ItemReceipt(item)
-	switch item.Kind {
-	case "review":
-		return item.N == reviewCount(d.historyLines()) && ownHolds(d.Task, "review") && SameName(d.Task.Fields["review_by"], name)
-	case "request", "answer":
-		if d.Task.State == "doing" && IsAssignee(d.Task, name) {
-			return r.State != ReceiptAnswered
-		}
-	}
-	return r.State == ReceiptPending
+	return ""
 }
