@@ -78,7 +78,7 @@ Former Principle: A design decision first, written down, no code in this task. K
 - [ ] Decision 1 (client of an imported memory): Jørgen picks 1A, 1B or 1C
 - [x] Decision 2 (jcode memories): Jørgen picks 2A, 2B or 2C
 - [ ] The decision is written in docs/DESIGN.md and the build tasks are filed
-- [ ] Decision 3 (import and export): Jørgen agrees with the proposal in Details, or changes it
+- [x] Decision 3 (import and export): Jørgen agrees with the proposal in Details, or changes it
 
 ## Questions
 - 2026-11-18T23:30 question 1 by piglet to jhf (check 1):
@@ -151,6 +151,7 @@ file:screen-1140.ans (53232 bytes, sha256:7c1b06a7) screen capture from hug tui
 file:screen-1140-2.ans (47336 bytes, sha256:19bfc305) screen capture from hug tui
 check 3: Jørgen picked 2D on 2026-12-08 (question 7). hug mem import jcode --apply copies every jcode memory into hug, then moves jcode's memory files to an archive folder (~/.jcode/memory.imported-DATE/). hug mem export jcode writes them back in jcode's format. About 3 days.
 crab 2026-12-08: Decision 2 = 2D (Jørgen, question 7). It also fits Decision 3's shape (import --apply then clean up the source; export never deletes from hug). Still open: check 2 (Decision 1: 1A/1B/1C, question 4) and check 5 (Decision 3 shape, question 6). Check 4 (DESIGN.md plus build tasks) waits for both.
+check 5: Jørgen 2026-12-08: yes, with idempotence as part of the design. It is: (1) import is keyed by each memory's origin. A second import of the same source changes nothing, and the file stays byte-identical (TestMergeImportIsIdempotent, muninn/internal/ingest/importer_test.go:11). (2) A memory forgotten or edited in hug is never brought back or overwritten by a re-import (MergeImport counts it as a kept local edit, importer.go:160-163). (3) With 2D, a second --apply finds jcode's files already archived and imports nothing. (4) Export writes the same file from the same memories, so a second export changes nothing. The build tasks carry each of these as a test.
 ## History
 - 2026-11-18T23:18 todo -> doing/active (take)
 - 2026-11-18T23:30 doing/active -> doing/asked (ask)
@@ -221,3 +222,5 @@ crab 2026-12-08: Decision 2 = 2D (Jørgen, question 7). It also fits Decision 3'
   1B - If it comes form a project it still belongs to the same project? Not enough details in to determine if that is the case?
 - 2026-12-08T10:53 answer 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T10:54 answer 4 acknowledged by crab
+- 2026-12-08T11:02 crab read the answer: hug task check hpqt99 5 "Jørgen 2026-12-08: yes, with idempotence as part of the design. It is: (1) import is keyed by each memory's origin. A s…"
+- 2026-12-08T11:02 answer 3 in progress by crab: hug task check hpqt99 5 "Jørgen 2026-12-08: yes, with idempotence as part of the design. It is: (1) import is keyed by each memory's origin. A s…"
