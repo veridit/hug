@@ -31,6 +31,7 @@ func TestCaptureKilledBetweenFilesNextPassDeactivates(t *testing.T) {
 	cmd.Env = append(os.Environ(), "HUG_CAPTURE_KILL_CHILD=split", "HUG_CAPTURE_KILL_CWD="+f.Cwd,
 		"HUG_CAPTURE_KILL_HOME="+filepath.Join(f.Root, "alpha", ".jcode"), "HUG_TEST_SPLIT_PAUSE="+gap)
 	out, _ := os.CreateTemp(t.TempDir(), "child")
+	t.Cleanup(func() { out.Close() }) // before TempDir's RemoveAll (cleanups run last-first)
 	cmd.Stdout, cmd.Stderr = out, out
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
@@ -52,6 +53,8 @@ func TestCaptureKilledBetweenFilesNextPassDeactivates(t *testing.T) {
 		t.Fatal(err)
 	}
 	<-done
+	// Windows cannot delete the TempDir while this handle is open.
+	out.Close()
 	if !f.App.DB.IsSuppressed(old.SID) {
 		t.Logf("%s is not suppressed: a native target is retired in memories.json only", old.SID)
 	}
