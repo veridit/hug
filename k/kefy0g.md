@@ -32,12 +32,13 @@ Walk: search.go:231-260; stop: group.go:259 (!isHead(r)). Fixture: rocketBoard /
 
 ## Acceptance
 - [x] a new test walks between two matches across an epic's line and a tag heading in overview and board
-- [ ] the mutant at search.go:241 fails it; unmutated passes
+- [x] the mutant at search.go:241 fails it; unmutated passes
 
 ## Notes
 
 
 256e272b on kefy0g (from 5ca998ee): huginn/internal/tui/kefy0g_test.go TestSearchWalkNeverStopsOnEpicLineOrTagHeading. walkBoard: / zz shows rows [0 -2 1 -3 2 3] = Alpha zz, epic line (Rocket · not shown), Fuel zz, #docs [2], Doc one zz, Doc two zz. Overview and board: j,n,j down; k x3 up; Enter then n x3, p x3 inside. Unmutated: run alone PASS 0.13s; full tui 'ok github.com/veridit/hug/huginn/internal/tui 76.294s'. Mutants via go test -overlay (no source edits): (A) search.go:241 'if false && !m.stop(p, r)' KILLED kefy0g_test.go:83 'overview: j from Alpha zz: pane 3 cursor 0 selected "Alpha zz" (true), want Fuel zz, a match, never a heading'. (B) group.go:259 stop true for a tag heading KILLED kefy0g_test.go:83 'overview: n from Fuel zz: pane 3 cursor 0 selected "Alpha zz" (true), want Doc one zz, a match, never a heading'. (C) search.go:238 detail rows=m.paneRows(p) SURVIVED the whole tui package ('ok ... 76.620s'): equivalent, since m.stop already drops every head row that paneRows adds; paneRows and paneIndices differ only by heads (group.go:176-181).
 check 1: 256e272b kefy0g_test.go TestSearchWalkNeverStopsOnEpicLineOrTagHeading: overview and board, j/n/k and in-task n/p across the epic's line and #docs heading; PASS, full tui ok 76.294s
+check 2: mutant search.go:241 fails kefy0g_test.go:83 'overview: j from Alpha zz: pane 3 cursor 0 selected "Alpha zz" (true), want Fuel zz, a match, never a heading'; unmutated PASS
 ## History
 - 2026-12-08T08:33 todo -> doing/active (take)
