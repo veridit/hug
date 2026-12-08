@@ -237,3 +237,68 @@ func neitherLive(t *testing.T) {
 		}
 	}
 }
+
+// pendingOnce: wolf's next session start gets want, once: a second start
+// of that session gets nothing.
+func pendingOnce(t *testing.T, jc *fakeJcode, ms int64, want string) {
+	t.Helper()
+	none := func(string) string { return "" }
+	sid := jc.session(t, "wolf", ms, true)
+	if got, err := DeliverPending(context.Background(), jc.home, sid, none); err != nil || len(got) != 1 || got[0] != want {
+		t.Fatalf("wolf's next start: %v (err %v), want [%s]", got, err, want)
+	}
+	if got, _ := DeliverPending(context.Background(), jc.home, sid, none); len(got) != 0 {
+		t.Fatalf("wolf's second start delivered again: %v", got)
+	}
+	jc.mu.Lock()
+	jc.live[sid] = false
+	jc.mu.Unlock()
+}
+
+// Mutant coordwrote (deliver.go, the coordinator wrote it itself): crab
+// writes a request, and answers wolf's question, on wolf's doing task while
+// wolf is not live. Nothing is delivered to crab, who wrote it; wolf's next
+// start gets each once.
+func TestOneRecipientCoordinatorWroteIt(t *testing.T) {
+	t.Parallel()
+	jc := newFakeJcode(t)
+	a, id := reviewBoard(t, jc)
+	execute(t, a, "request", id, "split the TUI part", "--as", "crab")
+	pendingOnce(t, jc, 3000, id+" request 1")
+	execute(t, a, "ask", id, "--to", "crab", "keep the alias?", "--as", "wolf")
+	execute(t, a, "answer", id, "no", "--as", "crab")
+	pendingOnce(t, jc, 4000, id+" answer 1")
+	for _, m := range jc.messages() {
+		if sid, _, _ := strings.Cut(m, "\x00"); !strings.HasPrefix(sid, "session_wolf_") {
+			t.Fatalf("a message went to %s, not wolf: %q", sid, m)
+		}
+	}
+	if n := len(jc.messages()); n != 2 {
+		t.Fatalf("daemon got %d messages, want 2 (both to wolf)", n)
+	}
+}
+
+// Mutant nocoord (deliver.go, no coordinator set): jhf's request and answer
+// on wolf's doing task, wolf not live, reach wolf's next start, once each.
+func TestOneRecipientNoCoordinator(t *testing.T) {
+	t.Parallel()
+	jc := newFakeJcode(t)
+	a := app(t)
+	a.JcodeHomes = []string{jc.home}
+	execute(t, a, "init")
+	if code, out := runText(a, "people", "add", "jhf", "jorgen@veridit.no"); code != 0 {
+		t.Fatalf("people add: %d\n%s", code, out)
+	}
+	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	execute(t, a, "take", id, "--as", "wolf", "--model", "m")
+	if r := execute(t, a, "request", id, "split the TUI part", "--as", "jhf"); !strings.Contains(r["receipt"].(string), "no coordinator set") {
+		t.Fatalf("receipt %v", r["receipt"])
+	}
+	pendingOnce(t, jc, 3000, id+" request 1")
+	execute(t, a, "ask", id, "--to", "jhf", "keep the alias?", "--as", "wolf")
+	execute(t, a, "answer", id, "no", "--as", "jhf")
+	pendingOnce(t, jc, 4000, id+" answer 1")
+	if n := len(jc.messages()); n != 2 {
+		t.Fatalf("daemon got %d messages, want 2 (both to wolf)", n)
+	}
+}
