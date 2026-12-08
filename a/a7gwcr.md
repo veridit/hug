@@ -1,7 +1,7 @@
 ---
 id: a7gwcr
 title: "import files rewrites old Backlog paths inside the copied files too"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["iwazaru"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-08T08:52"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T09:50"
+done_at: "2026-12-08T10:14"
 ---
 
 ## Goal
@@ -47,8 +44,10 @@ check 1: TestImportFilesRewritesCopiedFiles (importer/files_copied_test.go:78), 
 check 2: TestImportFilesRerunFixesCopiedFilesOnce (files_copied_test.go:165), held old copies (the seid case) and fresh: first run rewrites in place, then dry run + 2 real runs each Copied 0, Unchanged 4, Citations 0, FilesRewritten 0, every board file hash identical. TestImportFilesEditedCopyIsConflict: an edit other than links stays a conflict, never overwritten. Seid copy: second run citations_rewritten 0, board HEAD f89e41675 unchanged, worktree clean. Mutants c1 (bytes.Equal only), c2 (boundary off), c3 (in-place not rewritten) killed at :182/:173/:97.
 check 3: Seid copy /Users/jhf/.jcode/scratch/a7gwcr/seid-copy (clone of seid-lang 3efc41410 ^ before a71qfj deleted .backlog, 4741 files in .backlog/evidence; hug/tasks b19125d22; push URL /dev/null, both syncs failed 'the remote is unreachable'). Numbers differ from the task's 48-in-4: by grep, BEFORE 91 mentions of .backlog/evidence/<folder>/ in 43 non-task files under task folders (42 copies + r/rjnhw7/sqrwp4-source-correction-result.json, no copy, untouched). Binary a88f7096 dry run: copied 0, unchanged 4738, citations_rewritten 2819 (v0.7.134: 2756), citations_left 16 (v0.7.134: 12), files_rewritten 22. Real run: commit f89e41675, 344 files, 2770+/2770-, 22 copied files changed; 63 links added in them, 1 a folder, 0 unresolved (script over git diff -U0 with ids+aliases of 2701 tasks); 2819 = 2756 task-file + 63 copied-file. AFTER 28 mentions in 19 files: 15 inside another path (/Users/.../seid-lang/.backlog/..., $ROOT/.backlog/...: not citations), 8 folder only with no file name, 4 citations left with no copy (TASK-1844/rerun-2026-10-25/swift_addr.swift, TASK-1858/rev2-, TASK-1868/rev-, TASK-1468/r3-), 1 in the non-copy json. lint missing-file 3 before, the same 3 after. Second run: citations_rewritten 0, HEAD unchanged f89e41675.
 crab: my 5 mutants on a88f7096 all killed (inpathcolon files_copied_test.go:182, inpathslash :97, imagetext :97, normlinks :182, nocite panic). Real seid-lang untouched by this task (only untracked p.sd from 31 Oct). The 91-in-43 vs task's 48-in-4: the task's count was from a narrower grep; the seid copy run is the evidence. released: v0.7.135. Tested SHA a88f7096, CI 48021393936 8/8, main 2c2fbe0a, release.yml 48026285273 success, brew hug v0.7.135 (hug version --running).
+Reflection (open, 2026-12-08, crab): Asking Jørgen from the outcome ('copy and fix the path') instead of the code's terms got a clear rule; the worker found the in-path boundary case the spec missed by running on a real copy.
 ## History
 - 2026-12-08T08:52 todo -> doing/active (take)
 - 2026-12-08T09:50 doing/active -> doing/review (review: iwazaru ticked the last own check)
 - 2026-12-08T09:50 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T09:50 review 1 acknowledged by crab
+- 2026-12-08T10:14 doing/review -> done (done); was doing_since: 2026-12-08T08:52; review_by: crab; review_since: 2026-12-08T09:50
