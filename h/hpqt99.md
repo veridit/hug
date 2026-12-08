@@ -217,3 +217,4 @@ crab 2026-12-08: Decision 2 = 2D (Jørgen, question 7). It also fits Decision 3'
 - 2026-12-08T10:53 answered asked (question 6, check 5), by jhf, for crab (doing/asked -> doing/asked):
   > Import and export (Decision 3 in Details): import previews by default, --apply imports, records what came in so old states never return, and offers to archive the source; export writes everything out for moving away and never deletes from hug; sync is kept only for the repo branch. Is that the shape you want?
   Yes, if idempotent is part of the design, else run it by me again.
+- 2026-12-08T10:53 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
