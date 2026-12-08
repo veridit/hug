@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/internal/flock"
+	"github.com/veridit/hug/internal/timing"
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/store"
 )
@@ -556,6 +557,7 @@ func TestRebuildBesideRememberAndSearch(t *testing.T) {
 	if raceEnabled {
 		t.Skip("judged without -race: a child hug takes ~2 s to start under the race detector")
 	}
+	timing.Budget(t) // 1 s per remember and search
 	memHome(t)
 	bowEmbedder(t, nil, 150*time.Millisecond)
 	seedNative(t, 600, "bulk")

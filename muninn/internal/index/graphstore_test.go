@@ -68,13 +68,14 @@ func asLegacy(t *testing.T, db *store.DB) index.LegacyGraph {
 	if err := gob.NewEncoder(&buf).Encode(old); err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []string{`DROP VIEW graph_state`, `DELETE FROM graph_vertex`, `DELETE FROM graph_community`, `DELETE FROM meta WHERE key='graph_m'`,
-		`CREATE TABLE graph_state (id INTEGER PRIMARY KEY CHECK (id = 1), state BLOB NOT NULL)`} {
+	// graph_state lives in muninn.db (mem); graph_m in the index (1qe1xk).
+	for _, q := range []string{`DROP VIEW mem.graph_state`, `DELETE FROM graph_vertex`, `DELETE FROM graph_community`, `DELETE FROM index_meta WHERE key='graph_m'`,
+		`CREATE TABLE mem.graph_state (id INTEGER PRIMARY KEY CHECK (id = 1), state BLOB NOT NULL)`} {
 		if _, err := db.Exec(q); err != nil {
 			t.Fatal(q, err)
 		}
 	}
-	if _, err := db.Exec(`INSERT INTO graph_state(id, state) VALUES(1, ?)`, buf.Bytes()); err != nil {
+	if _, err := db.Exec(`INSERT INTO mem.graph_state(id, state) VALUES(1, ?)`, buf.Bytes()); err != nil {
 		t.Fatal(err)
 	}
 	return old
@@ -323,7 +324,7 @@ func TestOldHugIsToldToRestart(t *testing.T) {
 	}
 	plain := filepath.Join(dir, "plain.db")
 	_, p, _ := graphFixture(t, dir, "plain.db", 20)
-	for _, q := range []string{`DROP VIEW graph_state`, `CREATE VIEW graph_state(id, state) AS SELECT 1, NULL WHERE 0`} {
+	for _, q := range []string{`DROP VIEW mem.graph_state`, `CREATE VIEW mem.graph_state(id, state) AS SELECT 1, NULL WHERE 0`} {
 		if _, err := p.Exec(q); err != nil {
 			t.Fatal(q, err)
 		}

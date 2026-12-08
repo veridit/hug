@@ -251,7 +251,7 @@ func dumpIndex(t *testing.T, db *store.DB, dir string) string {
 		  JOIN units u ON u.id=y.unit_id JOIN sources s ON s.id=u.source_id GROUP BY u.id ORDER BY 1`},
 		{"anchors", `SELECT ` + unit + ` || ' ' || group_concat(a.anchor, ',') FROM (SELECT unit_id, anchor FROM unit_anchors ORDER BY anchor) a
 		  JOIN units u ON u.id=a.unit_id JOIN sources s ON s.id=u.source_id GROUP BY u.id ORDER BY 1`},
-		{"meta", `SELECT key || ' ' || value FROM meta WHERE key IN ('pipeline_hash','pipeline_query_prefix','graph_m','source_recipe','anchor_recipe') ORDER BY 1`},
+		{"meta", `SELECT key || ' ' || value FROM index_meta WHERE key IN ('pipeline_hash','pipeline_query_prefix','graph_m','source_recipe','anchor_recipe') ORDER BY 1`},
 		{"vectors", `SELECT count(*) || ' ' || pipeline_hash FROM qvecs GROUP BY pipeline_hash ORDER BY 1`},
 	} {
 		fmt.Fprintf(&sb, "-- %s\n", q.name)
