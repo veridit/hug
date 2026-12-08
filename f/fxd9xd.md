@@ -31,7 +31,7 @@ Lint split (Jørgen 2026-12-08 21:57Z, yes): hug task lint checks only that task
 - [ ] In a temp board, an agent holding a task untouched for 24 h is refused by hug task take (and task_take) with exit 3, one line per stale task and its fix: (done / act on the answer / note or leave); --with does not get past it (test)
 - [ ] A task with a question open to a person does not count as stale, and a note, check or commit by the holder resets the clock (test)
 - [ ] hug task next --mine lists the agent's own stale tasks first with the same steps (test)
-- [ ] Lint flags a doing task's open check naming a [people] person when no question to that person is open, with fix: hug task ask ID --to NAME; asking clears it (test)
+- [ ] ~~Lint flags a doing task's open check naming a [people] person when no question to that person is open, with fix: hug task ask ID --to NAME; asking clears it (test)~~ (not relevant: replaced by check 8: the unasked person check is a step, not lint (lint split), crab, 2026-12-08)
 - [ ] A week after release, no agent on the hug board holds a doing task untouched for over 2 days (crab checks with hug task ls; noted with the date)
 - [ ] hug task lint on the hug board reports no board-state finding (the 6 codes above are gone from lint and its code list), and a broken file is still reported (test)
 - [ ] A part-shipped task with only plain open checks gets no finding and no step; one with a check naming a person gets the ask step (test)
