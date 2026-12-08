@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T05:51"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-08T07:28"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ Automatic over configured (zmqwae, 6stht9): bind conversationId and its local An
 ## Depends on
 
 ## Acceptance
-- [ ] hug apps and hug setup report Antigravity MCP (~/.gemini/config/mcp_config.json) and hook (~/.gemini/config/hooks.json) status (ok/missing/stale/absent); hug apps install [--dry-run] creates or updates both with timestamped backups, preserving other servers and hooks, idempotently on a second run (test with temp HOME)
+- [x] hug apps and hug setup report Antigravity MCP (~/.gemini/config/mcp_config.json) and hook (~/.gemini/config/hooks.json) status (ok/missing/stale/absent); hug apps install [--dry-run] creates or updates both with timestamped backups, preserving other servers and hooks, idempotently on a second run (test with temp HOME)
 - [x] Session binding records conversationId, agent handle (from HUG_USER or hug task take / MCP task_take), transcriptPath, and local Antigravity server endpoint in 0600 runtime state without leaking ANTIGRAVITY_CSRF_TOKEN to hug/tasks, receipts, stdout, or hook.log, and rejects path-traversal conversationIds (test + mutant)
 - [x] Deliver pushes request, answer, outcome, and doing/review notifications to a live Antigravity conversation (including when board coordinator is an agy agent) after verifying liveness via Connect HTTP+JSON ConversationService/GetConversation, waking RUN_STATE_IDLE or queueing on RUN_STATE_RUNNING, and records pending, not delivered: REASON when the server is down or the conversation is missing or archived (test against mock HTTP ConversationService + fake agentapi)
 - [x] hug mem hook antigravity acknowledges a delivered item once its token appears in a SYSTEM_MESSAGE step of transcriptPath even when lastUserInput is unchanged on a reactive wakeup (ignoring tokens in PLANNER_RESPONSE or GENERIC steps), and drains owed offline pending items once at next session or turn start via injectSteps without duplicate delivery across harnesses (test)
@@ -56,5 +58,7 @@ check 2: 44c4fb30: agylive_test TestConversationIDIsNeverAPath (mutant c KILLED,
 check 3: 44c4fb30: cli TestRequestReachesLiveAgyConversation (receipt 'pending, delivered to wolf (agy:C) through Antigravity LS at ADDR (RUN_STATE_IDLE)', agentapi send-message token in env only, crab told nothing: mutant d KILLED agydeliver_test.go:177), TestOutcomeAndReviewReachAgyCoordinator (answer, outcome, review to agy coordinator crab), TestAgyNotLiveIsNotDelivered (refused / archived / not found / not bound; agentapi never runs; mutant a KILLED agydeliver_test.go:271 and agylive_test.go:202 TestDeliverOnlyToALiveConversation). Fake ConversationService + fake agentapi in huginn/agylive/agytest. RUNNING-queueing is agy's own behaviour (probe: messages/undelivered/ then delivered next step); hug sends the same way in both states.
 check 4: 44c4fb30: cli TestAcknowledgeAgyFromTheTranscript (PLANNER_RESPONSE token does not ack; SYSTEM_MESSAGE does; once; inbox emptied), TestAgyPendingReachesTheConversationsNextTurn (neutral pending, delivered once at turn start, then nobody else); muninn TestAgyHookDeliversAcknowledgesAndCatchesUp (ack on PreInvocation with the old lastUserInput, offline answer injected once via injectSteps, crab's conversation gets nothing), TestAgyHookBindHint (once, silent when bound and when nameless). Live: Stop hook logged 'acknowledged 9xze60 request 1'; offline request 2 injected once by PreInvocation (History 'delivered to agyworker (agy:77dc0480-...): at its turn's start' then 'acknowledged by agyworker').
 check 5: Live, agy 1.5.26 (auto-updated from 1.5.25), build 44c4fb30 at scratch/sqrsna-live/bin/hug, temp HUG_HOME, temp board (coordinator crabby, task 9xze60), workspace .agents/hooks.json = this build's hug apps install output in a temp HOME. agyworker ran 'hug task take 9xze60 --as agyworker' in its shell. From outside: receipt 'pending, delivered to agyworker (agy:77dc0480-6694-43c9-8cff-488401f1988a) through Antigravity LS at localhost:60488 (RUN_STATE_IDLE)'. Transcript: SYSTEM_MESSAGE '[Message] timestamp=2026-12-08T06:25:41Z sender=system priority=MESSAGE_PRIORITY_HIGH content=hug: jhf wrote request 1 on 9xze60 ...', then PLANNER_RESPONSE 'received "Please say the word pomegranate"'. hug task requests: 'receipt: acknowledged by agyworker'. Offline: agy quit; request 2 'not delivered ... refused the connection (agy has quit)'; agy --conversation=77dc0480-...: PreInvocation injected it once; model 'received "Please say the word tangerine"'. Real ~/.gemini/config sha256 before = after: config.json 7d2ed9f2..., mcp_config.json 093d1614..., no hooks.json. Logs: scratch/sqrsna-live/{live1,evidence1,offline}.out
+check 1: 44c4fb30: hug apps keeps the Antigravity MCP row (6g9cec) and adds row 'Antigravity hooks' ~/.gemini/config/hooks.json ok/missing/stale/absent (cmd/hug TestAppsAntigravityHooks, TestAppsAntigravityHooksOpenLeadsToInstall); hug setup row only where ~/.gemini/config exists (TestSetupAntigravityHooksRow); install [--dry-run] writes hug's SessionStart/PreInvocation/Stop + PostToolUse matcher group, with .bak-TS, every other key and handler kept, a second run a no-op (internal/agyhooks TestEditKeepsEveryOtherHookAndKey, TestEditFreshAndAbsent; mutant e KILLED twice: agyhooks_test.go:93 and :112); hug mem install antigravity writes the same set (muninn TestAntigravityInstallHook, TestAntigravityInstallFreshAndClean); hug upgrade --apply --machine refreshes only an entry that is there and stale. All with a temp HOME. Live: hug apps install into a temp HOME printed 'Antigravity hooks missing created; start a new agy session'.
 ## History
 - 2026-12-08T05:51 todo -> doing/active (take)
+- 2026-12-08T07:28 doing/active -> doing/review (review: mizaru ticked the last own check)
