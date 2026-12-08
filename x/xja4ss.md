@@ -9,17 +9,12 @@ labels: []
 rank: "zzzzzzzzzzys"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "asked"
+stage: "active"
 doing_since: "2026-12-07T16:06"
 doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_what: "Rewritten with a live example (Details, Q1): today 11 old copies of the 'load 10' worker rule still came back after you set 30. When a new memory replaces an old one, should hug retire the old one and its near-copies at once, and mark each recalled row as rule/fact and its source? Measured blind before shipping. Yes or no?"
-asked_for: "jhf"
-asked_since: "2026-12-07T16:07"
-asked_by: "crab"
-asked_check: "1"
 ---
 
 ## Goal
@@ -64,6 +59,8 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
     Maybe I don't understand what giving a task back means. I need more concept here.
 - 2026-12-07T16:07 question 4 by crab to jhf (check 1):
   Rewritten with a live example (Details, Q1): today 11 old copies of the 'load 10' worker rule still came back after you set 30. When a new memory replaces an old one, should hug retire the old one and its near-copies at once, and mark each recalled row as rule/fact and its source? Measured blind before shipping. Yes or no?
+  answered 2026-12-08T11:44 by jhf:
+    I don't understand this. Yes if we replace something the all the obsolete things should be retired but the other one mark each recalled. I don't understand the rest of this thing. Mark each at its source measured blind before shipping. I don't understand what that means when a new memory should replace old memories after you have saved the new memory. And we see that, oh, this overlaps, Then Hug presents the AI with this memory seems to interact with these older memories. Maybe you should clean them up as appropriate and then the AI does the changes or obsolete or rewrites or whatever is appropriate. Right? Isn't that a better strategy? I can't figure out what strategy you are thinking at from this question.
 - 2026-12-07T16:07 question 5 by crab to jhf (check 2):
   Visual attached: file xja4ss-q2-show-layout.md (hug tui: Files) shows hug task show today and proposed. Put who / next / waits as the three top lines? Yes or no?
   answered 2026-12-08T11:42 by jhf:
@@ -118,3 +115,6 @@ check 3: Jørgen 2026-12-08: yes, and 'giving back' reads more like giving up. F
 - 2026-12-08T11:43 answer 5 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T11:43 answer 5 acknowledged by crab
 - 2026-12-08T11:43 crab read the answer: hug task check xja4ss 3 "Jørgen 2026-12-08: yes, and 'giving back' reads more like giving up. Filed as cgxch3. crab ruling on the name: hug task…"
+- 2026-12-08T11:44 answered asked (question 4, check 1), by jhf, for crab (doing/asked -> doing/active):
+  > Rewritten with a live example (Details, Q1): today 11 old copies of the 'load 10' worker rule still came back after you set 30. When a new memory replaces an old one, should hug retire the old one and its near-copies at once, and mark each recalled row as rule/fact and its source? Measured blind before shipping. Yes or no?
+  I don't understand this. Yes if we replace something the all the obsolete things should be retired but the other one mark each recalled. I don't understand the rest of this thing. Mark each at its source measured blind before shipping. I don't understand what that means when a new memory should replace old memories after you have saved the new memory. And we see that, oh, this overlaps, Then Hug presents the AI with this memory seems to interact with these older memories. Maybe you should clean them up as appropriate and then the AI does the changes or obsolete or rewrites or whatever is appropriate. Right? Isn't that a better strategy? I can't figure out what strategy you are thinking at from this question.
