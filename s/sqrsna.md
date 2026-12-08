@@ -1,7 +1,7 @@
 ---
 id: sqrsna
 title: "Antigravity: notifications reach live agy conversations, with hook setup"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["mizaru"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-08T05:51"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T08:14"
+done_at: "2026-12-08T08:39"
 ---
 
 ## Goal
@@ -62,6 +59,7 @@ check 1: 44c4fb30: hug apps keeps the Antigravity MCP row (6g9cec) and adds row 
 mizaru 06:30Z: dd37aa13 adds huginn/internal/cli/upgrade_agyhooks_test.go TestUpgradeMachineRefreshesStaleAgyHooks (check 1's upgrade part: missing left missing, stale refreshed with one .bak, other key kept, preview changes nothing, second run no-op). Its mutant (refresh when missing too) KILLED at upgrade_agyhooks_test.go:37 'upgrade created .../.gemini/config/hooks.json'. Mutants a-e (scratch/sqrsna-mutants.sh, log scratch/.../sqrsna-mutants/): 9 of 9 variants KILLED. CI: 44c4fb30 run 48001730115, dd37aa13 run 48002651404.
 mizaru 07:14Z review 1 changes done: 12053865 (sqrsna, ci/sqrsna) adds TestErrorsNeverCarryTheToken, TestCheckRefusesAnAnswerForAnotherConversation, TestSendToAnotherRecipientIsNotDelivered; crab's 4 survivors KILLED (scrub :326, otherconv :354, recipient :366, stagekept :379). CI 48007121639 success 8/8 (secrets, bench, test ubuntu/macos/windows, test-windows-cli sync/rest/shards). c208caff CI 48005048560 success 8/8.
 crab: my 9 mutants on 12053865 all killed (validid :28, scrub :326, otherconv :354, archived :151, recipient :366, stagekept :379, perm :100, hintonce agydeliver_test.go:162, hintbound :172). Real ~/.gemini/config sha256 at 07:32Z unchanged (config.json 7d2ed9f2..., mcp_config.json 093d1614..., no hooks.json). released: v0.7.134. Tested SHA 12053865, CI 48007121639 8/8, main 5ca998ee, release.yml 48011557752 success, brew hug v0.7.134 (hug version --running).
+Reflection (open, 2026-12-08, crab): The spec came from another agent and two of its claims were wrong on the real agy; asking the worker to verify each claim before building turned those into a design note instead of a broken release. My mutants again found the error paths (token scrub, wrong id, failed send) the worker's own list skipped.
 ## History
 - 2026-12-08T05:51 todo -> doing/active (take)
 - 2026-12-08T07:28 doing/active -> doing/review (review: mizaru ticked the last own check)
@@ -76,3 +74,4 @@ crab: my 9 mutants on 12053865 all killed (validid :28, scrub :326, otherconv :3
 - 2026-12-08T08:14 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T08:14 doing/active -> doing/review (review)
 - 2026-12-08T08:32 outcome 1 acknowledged by crab
+- 2026-12-08T08:39 doing/review -> done (done); was doing_since: 2026-12-08T05:51; review_by: crab; review_since: 2026-12-08T08:14
