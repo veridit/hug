@@ -60,5 +60,6 @@ piglet 22:23Z: 50fa4fb9 on 1qe1xk/ci/1qe1xk. Ruling 6, real v0.7.136 (bin built 
 crab 22:32Z: 22:30Z report accepted. Rebuild arms done (mutant i killed by both). Open: mutants a (rerun), b (leftover .new survives: test gap on check 2), c (mutant inert), h (target must exist); tui-pty.py reads units from muninn.db; Windows failed on 5dd17acf (CI 48175106034); real-store check 3 on a scratch copy; CHANGELOG. Deadlines 23:15Z (mutants, TUI) and 23:45Z (CI 8/8 on the exact SHA, real-store numbers, checks).
 file:realcheck.sh (4526 bytes, sha256:cce97c5b)
 file:realcheck-run1.log (738 bytes, sha256:9e789623)
+piglet 22:42Z check 3 on a scratch copy of the real store (realcheck.sh + realcheck-run1.log attached; store-copy/data copied twice, never in place). Move: 'exit 0', 'move took 18.8 s; embed requests during the move: 0' (counting proxy on Ollama), index-000001.db 45752 units, 44544 active, 45253 vectors = v0.7.136 muninn.db. Probes: 'CHECK3-REAL: 29 of 30 probes (20 searches top 10, 8 related, tidy scan and dupes) byte-equal'. The 1 diff, tidy scan, came from the setup: v0.7.136's catch-up hug mem index rewrote its copy's legacy-folders.json (sha c13700ce -> 9e2578b5), the moved copy kept the old one; with the same file both scans are byte-equal (8842634 bytes): 30 of 30.
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
