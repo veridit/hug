@@ -4,7 +4,7 @@ title: "Antigravity: notifications reach live agy conversations, with hook setup
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["sqrsna-engineer"]
+assignee: ["mizaru"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-07
