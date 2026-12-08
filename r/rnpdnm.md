@@ -145,6 +145,8 @@ OPTIONS: /Users/jhf/.jcode/scratch/gav9nw/OPTIONS.md (scripts, labels, logs alon
     Went through the 8 one by one (memory-qualifiers.md in Files, summary at the top of Details): 5 should never have been memories (swarm role rules naming crab, one-assignment coordination, a rule the agent's instructions already state, the installed version), and the 3 that should be are global, not this project's. Compared hug's capture prompt and remember tool with jcode's extractor (it excludes what the system prompt already says), engram (the agent saves by hand, with a judge step) and mem0 (few-shot examples): hug lacks four things, listed. That gives option D: tighten what hug writes, measured on fresh captures; it fixes the local database too. Question 5 asks D, D then A, or A/B/C.
 - 2026-12-08T10:54 request 7 by jhf:
   The premise is wrong - we can force push to replace memories, if required, there is not need for all history.
+  resolved 2026-12-08T11:08 by crab:
+    Premise changed. Purpose now says a wrong memory lasts until the next sync, not forever. Details open with the mechanism: each sync pushes hug/memory as one parentless commit with --force-with-lease, after merging other clones' lines. A forgotten line is then gone from the branch. What a force push does not reach is stated: copies already imported by another clone (fixed here: sync drops branch-origin lines the branch no longer has) and what anyone fetched from the public repo. Two checks added (6, 7), one for each.
 
 ## Notes
 
@@ -233,3 +235,4 @@ file:memory-qualifiers.md (4546 bytes, sha256:a5e8de9b) request 6: the 8 judged 
 - 2026-12-08T10:56 answer 5 acknowledged by crab
 - 2026-12-08T11:08 crab read the answer: hug task set rnpdnm
 - 2026-12-08T11:08 request 7 in progress by crab: hug task set rnpdnm
+- 2026-12-08T11:08 resolved request 7 by crab
