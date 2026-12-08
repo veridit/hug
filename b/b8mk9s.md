@@ -94,6 +94,8 @@ Earlier version, kept as record: the six layouts A-F with day and week sizes mea
     Added as option E (today folder with one small file per memory; dream rolls finished days into a dated JSON Lines file, and changes to old memories wait in today as newer copies until dream folds them in) and F (the same by week: 24 files, median 351 KB, busiest 3.9 MB). Title, Goal and Purpose now name the real gain: small writes. Check 5 is the A-F pick, check 6 the retired-days setting for any layout. My pick is E (question 3).
 - 2026-11-26T08:20 request 5 by jhf:
   I wonder if we can do something crazy. And by crazy, I mean somehow group the memories so that we get an SQ light database committed with the memories so that instead of having one big SQLite database for all and then you have to scan everything, you can, when things are not changing, just read the SQLite database and it synchronizes with its subdirectory. Bit like a fan-out tree. And then you open a reduced set of SQLite databases and aggregate from them. I'm not sure that even makes sense
+  resolved 2026-12-08T12:39 by crab:
+    Your own pick on 2026-11-26 09:17 answers this one: C, one file per memory in subfolders, plus two databases. The memories database takes many short writes; the index database has one writer and is rebuilt beside the old one and swapped in. That is the fan-out without one big SQLite file to scan. The build is split into fr2205 (one file per memory, in id subfolders) and 1qe1xk (index in its own database, rebuilt and swapped in). Nothing on b8mk9s changed.
 
 ## Questions
 - 2026-11-20T13:12 question 1 by crab to jhf (check 2):
@@ -163,3 +165,4 @@ Reflection (open, 2026-11-26, crab): nothing: asking one decision per check with
 - 2026-11-26T09:17 crab read the answer: hug task check b8mk9s 7
 - 2026-11-26T09:31 todo/ready -> doing/active (take with rvb3j5)
 - 2026-11-26T09:31 doing/active -> done (done); was doing_since: 2026-11-26T09:31; doing_with: rvb3j5
+- 2026-12-08T12:39 resolved request 5 by crab
