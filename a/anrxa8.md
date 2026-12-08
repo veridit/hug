@@ -1,7 +1,7 @@
 ---
 id: anrxa8
 title: "A request for an agent that is not live goes to the coordinator only"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["puppy"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-08T02:59"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T05:51"
+done_at: "2026-12-08T05:51"
 ---
 
 ## Goal
@@ -48,6 +45,7 @@ check 2: TestOneRecipientCoordinatorOnly (onerecipient_test.go:73): wolf not liv
 check 3: TestOneRecipientAgentSeesWhoGotIt (onerecipient_test.go:136): show prints the request, its text and '  receipt: pending, delivered to crab', after resolve '  receipt: answered (went to crab)', requests --all the same; wolf's next says 'request 1 on ID went to crab, who acts on it; nothing for you to do (hug task show ID)' with no resolve fix (also on exit 4 with nothing else to do); board cue TestBoardCueRequestWentToCoordinator (muninn/run/board_test.go). Mutants e, e2 KILLED. Hands-on scratch build: show prints '  receipt: pending, not delivered: no jcode session named crab on this machine' under request 1. 8275b71a, CI 47979928453.
 mutant tests (duckling, 04:31Z): f0f5eb52 on anrxa8 and ci/anrxa8, CI 47985425322 success 8/8 jobs; local GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test ./... no FAIL. Test-only, no code change. All three pass on 8275b71a code. coordwrote (deliver.go:303 pend removed) KILLED: TestOneRecipientCoordinatorWroteIt onerecipient_test.go:267 'wolf's next start: [] (err <nil>), want [ID request 1]' (crab writes a request and answers wolf's question, wolf not live; wolf's next start gets each once, second start nothing, no message to crab). nocoord (deliver.go:320 pend removed) KILLED: TestOneRecipientNoCoordinator onerecipient_test.go:297 same message (no coordinator; jhf's request and answer reach wolf's next start once each). wentall (coordinator.go:132 !routesTo dropped) KILLED: muninn/run TestWentToOnlyForTheAssignee board_test.go:376 'fox, not on the task, is told where it went' (wolf's next says 'request 1 on abc123 went to crab'; fox's next and board cue do not).
 crab: my 7 mutants on f0f5eb52: 6 killed (coordwrote :267, nocoord :297, wentall board_test.go:376, ownhidden :156, routeback :123, bothlabel pending_test.go:127); ackonly survives, accepted (acknowledged-by is written only after a token delivery, acknowledge.go:71). released: v0.7.133. Tested SHA f0f5eb52, CI 47985425322 8/8, main 5c6fffb7, release.yml 47988636129 success, brew hug v0.7.133 (hug version --running).
+Reflection (open, 2026-12-08, crab): Two rulings mid-flight (neither-live, the stale act-on-it cue) were the real scope; asking them on the design note kept the build single-pass. My mutants on the branches the worker didn't list (coordinator wrote it, no coordinator, went-line scope) caught three untested paths.
 ## History
 - 2026-12-08T02:59 todo -> doing/active (take)
 - 2026-12-08T04:45 doing/active -> doing/review (review: puppy ticked the last own check)
@@ -58,3 +56,4 @@ crab: my 7 mutants on f0f5eb52: 6 killed (coordwrote :267, nocoord :297, wentall
   Change, then it looks right. Design and rulings are built as agreed; the wording 'it is yours alone; wolf's next session does not get it.' is right, keep it. My 7 mutants on 8275b71a (scratch/mut-anrxa8, /tmp/ma.py, logs /tmp/ma-*.log): 3 killed (ownhidden :156, routeback :123, bothlabel pending_test.go:127), 4 survived. Three are real gaps that need a test each: (1) coordwrote: deliver.go:303 'pend(&tries[0], "")' removed in the case where the coordinator wrote the item itself: the agent doing it, not live, then NEVER gets the coordinator's own request or answer. Test: crab writes a request on wolf's doing task with wolf offline, then wolf's next start delivers it once. (2) nocoord: deliver.go:320 pend removed when no coordinator is set: the agent's next start never gets it. Test the same with no coordinator. (3) wentall: coordinator.go:132 '!routesTo(...)' dropped from WentElsewhere: then every session's hug task next lists 'request N on ID went to crab' for tasks it has nothing to do with. Test that an unrelated name (not assignee, not coordinator) sees no went-line. The fourth, ackonly (GotBy counting only 'delivered to'), I accept without a test: 'acknowledged by' is written only after a token delivery (acknowledge.go:71). Push, CI id, then I land.
 - 2026-12-08T05:09 answer 1 delivered to puppy (session_puppy_1796695163499_e92f59cd00baf278): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T05:51 doing/active -> doing/review (review)
+- 2026-12-08T05:51 doing/review -> done (done); was doing_since: 2026-12-08T02:59; review_by: crab; review_since: 2026-12-08T05:51
