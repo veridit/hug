@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T08:52"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-08T09:50"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ Today (v0.7.121, h8ymea, huginn/internal/importer/files.go:134-170): --cite rewr
 ## Acceptance
 - [x] a copied text file citing PREFIX/<task>/<path> gets file:/task: links like task files; a binary file is untouched (test)
 - [x] re-running on a board that already imported rewrites the old paths in files in place, and a second re-run changes nothing (test)
-- [ ] on a seid copy, the 48 mentions in 4 files become links; count of citations left reported
+- [x] on a seid copy, the 48 mentions in 4 files become links; count of citations left reported
 
 ## Notes
 
@@ -43,5 +45,7 @@ iwazaru 08:40Z: fail-first f6772444 pushed to a7gwcr + ci/a7gwcr, CI 48018385015
 design amend (iwazaru 08:41Z), RE-RUN as built: instead of retrying against rewrite(source), a text copy is in place when the held file and the source are the same text once every citation and every file:/task: link counts as one word (sameModuloLinks, importer/files.go). The in-place file is then rewritten itself: old citations still in it become links, links stay. So a re-run fixes seid's 4738 old copies and a run after that finds nothing to rewrite. An edit other than a link is still a conflict (TestImportFilesEditedCopyIsConflict). Exact bytes are tried first over all candidates, so h8ymea's rule wins where it applies.
 check 1: TestImportFilesRewritesCopiedFiles (importer/files_copied_test.go:78), layouts top-level, backlog-evidence/<T>/ and ev/<T>/: notes.md in DEMO-001 gets file:<at> for its own run/a.log and task:DEMO-002/<at> for DEMO-002's b.log; b.log in DEMO-002 gets file: for itself and task:DEMO-001/ for a.log (owner = task whose folder holds the copy); gone.log (no copy) and /home/x/repo/ev/... and $ROOT/ev/... stay as written; shot.png (PNG with an old path) byte-exact; Citations 6, CitationsLeft 2, FilesRewritten 2, dry run = run and writes nothing; every link resolves via task.FileRefs; lint missing-file empty. Fail-first CI 48018385015 failed at :97 on 3 OSes; code a88f7096 CI 48021393936 success 8/8. Mutants a (binary rewritten) and b (copies skipped) killed at :97.
 check 2: TestImportFilesRerunFixesCopiedFilesOnce (files_copied_test.go:165), held old copies (the seid case) and fresh: first run rewrites in place, then dry run + 2 real runs each Copied 0, Unchanged 4, Citations 0, FilesRewritten 0, every board file hash identical. TestImportFilesEditedCopyIsConflict: an edit other than links stays a conflict, never overwritten. Seid copy: second run citations_rewritten 0, board HEAD f89e41675 unchanged, worktree clean. Mutants c1 (bytes.Equal only), c2 (boundary off), c3 (in-place not rewritten) killed at :182/:173/:97.
+check 3: Seid copy /Users/jhf/.jcode/scratch/a7gwcr/seid-copy (clone of seid-lang 3efc41410 ^ before a71qfj deleted .backlog, 4741 files in .backlog/evidence; hug/tasks b19125d22; push URL /dev/null, both syncs failed 'the remote is unreachable'). Numbers differ from the task's 48-in-4: by grep, BEFORE 91 mentions of .backlog/evidence/<folder>/ in 43 non-task files under task folders (42 copies + r/rjnhw7/sqrwp4-source-correction-result.json, no copy, untouched). Binary a88f7096 dry run: copied 0, unchanged 4738, citations_rewritten 2819 (v0.7.134: 2756), citations_left 16 (v0.7.134: 12), files_rewritten 22. Real run: commit f89e41675, 344 files, 2770+/2770-, 22 copied files changed; 63 links added in them, 1 a folder, 0 unresolved (script over git diff -U0 with ids+aliases of 2701 tasks); 2819 = 2756 task-file + 63 copied-file. AFTER 28 mentions in 19 files: 15 inside another path (/Users/.../seid-lang/.backlog/..., $ROOT/.backlog/...: not citations), 8 folder only with no file name, 4 citations left with no copy (TASK-1844/rerun-2026-10-25/swift_addr.swift, TASK-1858/rev2-, TASK-1868/rev-, TASK-1468/r3-), 1 in the non-copy json. lint missing-file 3 before, the same 3 after. Second run: citations_rewritten 0, HEAD unchanged f89e41675.
 ## History
 - 2026-12-08T08:52 todo -> doing/active (take)
+- 2026-12-08T09:50 doing/active -> doing/review (review: iwazaru ticked the last own check)
