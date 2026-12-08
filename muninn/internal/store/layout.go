@@ -537,6 +537,12 @@ func cleanup(memPath string) {
 			if !rebuilding {
 				removeDB(l.path(name))
 			}
+		case buildLeftover(l, name):
+			// A dead build's turn and pass locks (LockPath): nobody holds them
+			// once no rebuild runs.
+			if !rebuilding {
+				os.Remove(l.path(name))
+			}
 		case l.genNumber(name) > 0 && name != cur:
 			rel, ok, err := flock.TryAcquire(l.path(name) + ".use")
 			if err != nil || !ok {
@@ -1039,4 +1045,15 @@ func (d *DB) CopyTo(dst string) error {
 		return err
 	}
 	return Swap(dst, name)
+}
+
+// buildLeftover reports a lock file of a build (index-NNNNNN.db.new.*): its
+// write turn, writer note and pass lock.
+func buildLeftover(l layout, name string) bool {
+	for _, s := range []string{".new.write.lock", ".new.writer", ".new.index.lock"} {
+		if strings.HasSuffix(name, s) && l.genNumber(strings.TrimSuffix(name, s)) > 0 {
+			return true
+		}
+	}
+	return false
 }

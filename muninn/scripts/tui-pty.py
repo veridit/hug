@@ -109,10 +109,15 @@ def fixture(root, binary):
     (muninn / "data" / "memories.json").write_text(json.dumps({"version": 1, "memories": memories}))
     command("nice", "-n", "19", binary, "index", env=env, cwd=project)
     db = sqlite3.connect(muninn / "data" / "muninn.db")
-    unit, content_hash = db.execute("SELECT id,content_hash FROM units WHERE key='fixture_banana'").fetchone()
-    db.execute("INSERT INTO injections(session,unit_id,content_hash,harness,at_ns) VALUES(?,?,?,?,?)", ("crab", unit, content_hash, "jcode", 1794227400000000000))
-    ids = dict(db.execute("SELECT key,sid FROM units"))
+    # The index lives in the generation index.current names (1qe1xk);
+    # muninn.db keeps the memory (injections).
+    generation = (muninn / "data" / "index.current").read_text().strip()
+    db.execute("ATTACH DATABASE ? AS ix", (str(muninn / "data" / generation),))
+    unit, content_hash = db.execute("SELECT id,content_hash FROM ix.units WHERE key='fixture_banana'").fetchone()
+    db.execute("INSERT INTO main.injections(session,unit_id,content_hash,harness,at_ns) VALUES(?,?,?,?,?)", ("crab", unit, content_hash, "jcode", 1794227400000000000))
+    ids = dict(db.execute("SELECT key,sid FROM ix.units"))
     db.commit()
+    db.execute("DETACH DATABASE ix")
     db.close()
     command("nice", "-n", "19", binary, "tidy", "dupes", "--out", str(muninn / "data" / "tidy" / "dupes-fixture.json"), env=env, cwd=project)
     return env, project, ids

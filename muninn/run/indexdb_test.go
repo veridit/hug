@@ -454,19 +454,37 @@ func TestIndexPointerHoldsANameOnly(t *testing.T) {
 	if _, errOut, code := runCLI(t, "", "stats"); code != 0 {
 		t.Fatalf("hug mem stats: exit %d: %s", code, errOut)
 	}
-	currentIndex(t)
+	cur := currentIndex(t)
+	dir := config.DataDir()
+	// Every path below names a real generation file (crab 22:32Z): a refusal
+	// for "does not exist" would hide a pointer that follows paths (mutant h).
+	b, err := os.ReadFile(filepath.Join(dir, cur))
+	if err != nil {
+		t.Fatal(err)
+	}
 	outside := filepath.Join(t.TempDir(), "index-000009.db")
-	for _, bad := range []string{
-		outside,
-		"../index-000001.db",
-		"sub/index-000001.db",
-		`sub\index-000001.db`,
-		"muninn.db",
-		"index-1.db",
-		"index-000001.db.new",
-		"",
+	for _, p := range []string{outside, filepath.Join(dir, "..", "index-000001.db"), filepath.Join(dir, "sub", "index-000001.db")} {
+		os.MkdirAll(filepath.Dir(p), 0o700)
+		if err := os.WriteFile(p, b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const shapeRule = "not an index generation name"
+	for _, c := range []struct {
+		bad   string
+		shape bool // the refusal must name the shape rule
+	}{
+		{outside, true},
+		{"../index-000001.db", true},
+		{"sub/index-000001.db", true},
+		{`sub\index-000001.db`, true},
+		{"muninn.db", true},
+		{"index-1.db", true},
+		{"index-000001.db.new", true},
+		{"", false},
 	} {
-		if err := os.WriteFile(filepath.Join(config.DataDir(), "index.current"), []byte(bad+"\n"), 0o600); err != nil {
+		bad := c.bad
+		if err := os.WriteFile(filepath.Join(dir, "index.current"), []byte(bad+"\n"), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		_, errOut, code := runCLI(t, "", "stats")
@@ -477,9 +495,12 @@ func TestIndexPointerHoldsANameOnly(t *testing.T) {
 		if !strings.Contains(errOut, "index.current") || !strings.Contains(errOut, "fix: ") {
 			t.Errorf("index.current %q: the refusal names neither the pointer nor a fix: %s", bad, errOut)
 		}
+		if c.shape && !strings.Contains(errOut, shapeRule) {
+			t.Errorf("index.current %q: the refusal does not name the shape rule (%q): %s", bad, shapeRule, errOut)
+		}
 	}
-	if _, err := os.Stat(outside); err == nil {
-		t.Errorf("Open created %s, outside the data dir", outside)
+	if b2, err := os.ReadFile(outside); err != nil || len(b2) != len(b) {
+		t.Errorf("Open changed %s, outside the data dir", outside)
 	}
 }
 
@@ -691,6 +712,32 @@ func TestRebuildKilledLeavesOldIndex(t *testing.T) {
 		t.Fatalf("search after the killed rebuild differs (exit %d, %s):\n got: %s\nwant: %s", code, errOut, after, before)
 	}
 	t.Logf("CHECK2 rebuild killed while writing %s; index.current still %s; search unchanged; files: %v", leftover, g0, indexFiles(t))
+	// What the dead build left: the file, its journals and its locks.
+	dead, _ := filepath.Glob(filepath.Join(config.DataDir(), leftover+"*"))
+	var deadNames []string
+	for _, f := range dead {
+		deadNames = append(deadNames, filepath.Base(f))
+	}
+	if len(dead) < 2 {
+		t.Fatalf("the killed rebuild left %v: want %s with its journal or locks", deadNames, leftover)
+	}
+	// Starting clean (crab 22:32Z): any open of the store, before any new
+	// build, deletes every leftover and keeps reading the old generation.
+	if _, errOut, code := runCLI(t, "", "stats"); code != 0 {
+		t.Fatalf("hug mem stats after the killed rebuild: exit %d: %s", code, errOut)
+	}
+	if _, errOut, code := runCLI(t, "", "index"); code != 0 {
+		t.Fatalf("hug mem index after the killed rebuild: exit %d: %s", code, errOut)
+	}
+	for _, f := range dead {
+		if _, err := os.Stat(f); err == nil {
+			t.Errorf("after the killed rebuild a pass left %s in place (mutant b): a dead build's files must go", filepath.Base(f))
+		}
+	}
+	if g := currentIndex(t); g != g0 {
+		t.Fatalf("after the pass index.current names %s, want %s still", g, g0)
+	}
+	t.Logf("CHECK2 the next pass deleted the dead build's %v; %s still in use", deadNames, g0)
 	// A leftover holding a planted row: the next run must not build on it.
 	lf := filepath.Join(config.DataDir(), leftover)
 	if db, err := sql.Open("sqlite", store.FileURI(lf)); err == nil {
@@ -704,6 +751,9 @@ func TestRebuildKilledLeavesOldIndex(t *testing.T) {
 	g1 := currentIndex(t)
 	if g1 == g0 {
 		t.Fatalf("the next rebuild did not swap: index.current %s", g1)
+	}
+	if want := strings.TrimSuffix(leftover, ".new"); g1 != want {
+		t.Errorf("the next rebuild swapped in %s, want %s: it did not delete the leftover and start clean (mutant b)", g1, want)
 	}
 	if _, err := os.Stat(lf); err == nil {
 		t.Errorf("the next run left %s in place", leftover)
