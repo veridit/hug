@@ -1,14 +1,19 @@
 ---
 id: yffd5b
 title: "hug upgrade leaves an empty muninn-notes checkout on muninn-notes"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["microbe"]
 labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-08
 updated: 2026-12-08
+doing_since: "2026-12-09T00:42"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -36,3 +41,7 @@ Repro (crab, v0.7.136, scratch /Users/jhf/.jcode/scratch/unborn-repro): git init
 crab 2026-12-08 21:15Z, lodgebook: octopus, the lodgebook agent, had already fixed it at 21:43 local (20:43Z), from hug's own 'fix: git -C .../.hug/memory switch hug/memory' line. It also turned on [memory] share = true in hug.toml and pushed hug/memory ee81bee (1 memory) to origin (veridit/lodgebook, private). My symbolic-ref at 21:14Z changed nothing: the checkout was already on hug/memory. So check 4 holds for lodgebook. The defect stays: --apply leaves an unborn muninn-notes checkout unrenamed, and a second upgrade calls it 'nothing to do' (scratch repro).
 
 Jørgen 2026-12-08 21:27Z: octopus was right to turn on lodgebook memory sharing ([memory] share = true, private veridit/lodgebook).
+
+
+## History
+- 2026-12-09T00:42 todo -> doing/active (take)
