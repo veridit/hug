@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A command run while a background sync finished its rebase no longer fails with "is not a working checkout of hug/tasks (git no longer knows it as a worktree)" and a fix that moves the board away (8d9nne). It waits for hug's own rebase to end, then opens the board; a rebase you started yourself is handled as before.
+
 ## v0.7.135 - 2026-12-08
 
 - `hug task import files DIR --cite PREFIX` rewrites old `PREFIX/<task>/<path>` citations inside the copied text files too, not only in task files: `file:` to a file of the task that holds the copy, `task:<task>/` to another's. Images are copied byte-exact, a citation of a file with no copy stays as written, and a re-run fixes copies already on the board and then changes nothing; the reply counts the files in `files_rewritten` (a7gwcr).

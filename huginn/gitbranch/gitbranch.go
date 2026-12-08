@@ -466,6 +466,14 @@ func (l *Location) Open(branch, dir string, options ...Option) (*Repository, err
 	}
 	if _, e := os.Stat(filepath.Join(r.Dir, ".git")); e == nil {
 		actual, e := r.git("symbolic-ref", "--short", "HEAD")
+		if e != nil && !r.rebasing(branch) {
+			// A hug rebase (a background pass) may have ended between
+			// symbolic-ref and that check: git puts HEAD back before it
+			// removes rebase-merge (8d9nne, CI 47851686041). Wait for hug's
+			// rebase lock to be free, then look at HEAD again.
+			r.afterHugRebase()
+			actual, e = r.git("symbolic-ref", "--short", "HEAD")
+		}
 		if e != nil && r.rebasing(branch) {
 			// A rebase (a background pass integrating) detaches HEAD for its
 			// length, so git lists no branch here: the checkout is still
