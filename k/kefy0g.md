@@ -1,14 +1,19 @@
 ---
 id: kefy0g
 title: "Test: a search walk never stops on an epic's line or a tag heading"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["kefy0g-engineer"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-08T08:33"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +35,7 @@ Walk: search.go:231-260; stop: group.go:259 (!isHead(r)). Fixture: rocketBoard /
 - [ ] the mutant at search.go:241 fails it; unmutated passes
 
 ## Notes
+
+
+## History
+- 2026-12-08T08:33 todo -> doing/active (take)
