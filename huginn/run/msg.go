@@ -1,18 +1,27 @@
 package run
 
 import (
+	"context"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/veridit/hug/huginn/internal/cli"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/msg"
+	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/datadir"
 )
 
 // msgEnv is hug msg's view of this machine: the user's home (the global
 // post office), every jcode home (DiscoverJcode, as delivery finds
-// sessions), this process and its parents.
+// sessions), hug's Antigravity and PiG state, this process and its
+// parents.
 func msgEnv() msg.Env {
 	home, _ := os.UserHomeDir()
 	var extra []string
@@ -24,7 +33,35 @@ func msgEnv() msg.Env {
 		homes = append(homes, i.Home)
 	}
 	cwd, _ := os.Getwd()
-	return msg.Env{Home: home, JcodeHomes: homes, Getenv: os.Getenv, Cwd: cwd, PID: os.Getpid(), ParentPID: harness.ParentPID, Now: time.Now}
+	data := datadir.Dir(nil)
+	return msg.Env{Home: home, JcodeHomes: homes, Getenv: os.Getenv, Cwd: cwd, PID: os.Getpid(), ParentPID: harness.ParentPID, Now: time.Now,
+		AgentsDir: filepath.Join(data, "agents"), AgyBase: filepath.Join(data, "antigravity"), PigDirs: piginbox.AgentDirs(os.Getenv),
+		Running: harness.PIDRunning, Listener: lsofListener}
+}
+
+// lsofListener is the pid listening on addr (host:port), 0 when unknown:
+// only for an Antigravity conversation hug's hook has not seen (~0.5 s).
+func lsofListener(addr string) int {
+	i := strings.LastIndex(addr, ":")
+	if i < 0 {
+		return 0
+	}
+	port := addr[i+1:]
+	if _, err := strconv.Atoi(port); err != nil {
+		return 0
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "lsof", "-nP", "-iTCP:"+port, "-sTCP:LISTEN", "-t").Output()
+	if err != nil {
+		return 0
+	}
+	f := strings.Fields(string(out))
+	if len(f) != 1 {
+		return 0
+	}
+	pid, _ := strconv.Atoi(f[0])
+	return pid
 }
 
 // MsgMain runs hug msg ARGS (hug message is the same).
@@ -33,9 +70,46 @@ func MsgMain(args []string) int { return msg.Main(msgEnv(), args, os.Stdout, os.
 // MsgHelp is hug msg's help.
 const MsgHelp = msg.Help
 
-// RegisterMsgMCP adds msg_send, msg_inbox, msg_read, msg_reply and
-// msg_who to s.
+// RegisterMsgMCP adds msg_send, msg_inbox, msg_read, msg_reply, msg_who
+// and msg_name to s.
 func RegisterMsgMCP(s *sdk.Server) { msg.Register(s, msgEnv()) }
 
 // MsgInstructions describe the msg_* tools.
 const MsgInstructions = msg.Instructions
+
+// msgAgents is cli.Agents over hug msg (grw097): hug task take finds the
+// Antigravity or PiG agent running it, and names it. The environment is
+// read only when a take asks (DiscoverJcode is not free).
+type msgAgents struct{ env func() msg.Env }
+
+func (m msgAgents) Caller(ctx context.Context) (cli.Agent, bool, error) {
+	tool, args, _ := cli.MCPCallOf(ctx)
+	h, id, name, ok := m.env().AgentCaller(tool, args)
+	return cli.Agent{Harness: h, ID: id, Name: name}, ok, nil
+}
+
+func (m msgAgents) Name(_ context.Context, a cli.Agent, nick string) error {
+	_, err := m.env().NameAgent(a.Harness, a.ID, nick)
+	if me, ok := err.(*msg.Error); ok {
+		return &cli.OperationError{Problem: me.Problem, Fix: me.Fix}
+	}
+	return err
+}
+
+// Agents is hug task's view of Antigravity and PiG agents.
+func Agents() cli.Agents { return msgAgents{msgEnv} }
+
+// NameAgent names Antigravity conversation or PiG session id nick (hug's
+// hook, for a HUG_USER set at its start), refused when another live
+// agent holds it.
+func NameAgent(harnessName, id, nick string) error {
+	_, err := msgEnv().NameAgent(harnessName, id, nick)
+	return err
+}
+
+// AgentName is the name Antigravity conversation or PiG session id
+// chose, "" for none.
+func AgentName(harnessName, id string) string { return msgEnv().AgentName(harnessName, id) }
+
+// AgentsDir is where hug keeps agent names.
+func AgentsDir() string { return filepath.Join(datadir.Dir(nil), "agents") }

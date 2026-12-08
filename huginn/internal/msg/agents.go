@@ -1,0 +1,753 @@
+package msg
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/veridit/hug/huginn/agents"
+	"github.com/veridit/hug/huginn/agylive"
+	"github.com/veridit/hug/huginn/internal/harness"
+	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/piginbox"
+)
+
+// grw097: Antigravity conversations and PiG sessions are agents hug msg
+// knows, beside jcode sessions. Who runs hug is the nearest harness above
+// it (agy, pig, a jcode daemon), never a variable another harness left in
+// the environment; each claim is verified as jcode's is: the process
+// tree, the harness's own record, and an open tool call running hug.
+
+const (
+	hJcode    = "jcode"
+	hTerminal = "terminal"
+	hAgy      = agents.Antigravity
+	hPig      = agents.Pig
+)
+
+func harnessLabel(h string) string {
+	switch h {
+	case hAgy:
+		return "Antigravity conversation"
+	case hPig:
+		return "PiG session"
+	}
+	return h + " session"
+}
+
+// agentRef is a verified Antigravity conversation or PiG session.
+type agentRef struct {
+	Harness, ID, Folder, Transcript string
+	// PID runs it: agy (Antigravity), hug's PiG extension (PiG).
+	PID int
+	run piginbox.Presence
+}
+
+func (e Env) running(pid int) bool {
+	if pid <= 0 {
+		return false
+	}
+	if e.Running != nil {
+		return e.Running(pid)
+	}
+	return harness.PIDRunning(pid)
+}
+
+func (e Env) listener(addr string) int {
+	if e.Listener == nil || addr == "" {
+		return 0
+	}
+	return e.Listener(addr)
+}
+
+// near is the nearest harness process above hug.
+type near struct {
+	kind string // hAgy, hPig, hJcode or "" (none)
+	pid  int
+	run  piginbox.Presence
+}
+
+// nearest is the first of anc that runs a harness: a jcode daemon (jcode's
+// own record), a pig run (hug's PiG extension's record of its parent), or
+// agy (the process hug's hook recorded for a conversation; for the
+// conversation claimed, the process listening on its server).
+func (e Env) nearest(anc []int, claimLS string, claimConv string) near {
+	agy := map[int]bool{}
+	for _, b := range agylive.All(e.AgyBase) {
+		if b.AgyPID > 0 {
+			agy[b.AgyPID] = true
+		}
+	}
+	if claimConv != "" {
+		if b, ok := agylive.Load(e.AgyBase, claimConv); !ok || b.AgyPID == 0 {
+			if p := e.listener(claimLS); p > 0 {
+				agy[p] = true
+			}
+		}
+	}
+	pig := map[int]piginbox.Presence{}
+	for _, r := range piginbox.Runs(e.PigDirs) {
+		if r.PPID > 0 {
+			pig[r.PPID] = r
+		}
+	}
+	jc := daemonPIDs(e.JcodeHomes)
+	for _, p := range anc {
+		// jcode's record is current; an agy pid a binding remembers may
+		// have been reused since.
+		switch {
+		case jc[p]:
+			return near{kind: hJcode, pid: p}
+		case pig[p].PID > 0:
+			return near{kind: hPig, pid: p, run: pig[p]}
+		case agy[p]:
+			return near{kind: hAgy, pid: p}
+		}
+	}
+	return near{}
+}
+
+// claim is what an agy shell's environment says.
+func (e Env) agyClaim() (agylive.Binding, bool) {
+	return agylive.FromEnv(e.Getenv)
+}
+
+// verifyAgy checks the conversation the shell's environment names against
+// n, the agy process above hug: hug's record of the conversation's agy
+// (else the listener on its server) is n, and its server answers for it
+// with the token. openCall, when not nil, must hold for its open calls.
+func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what string) (agentRef, error) {
+	claim, ok := e.agyClaim()
+	if !ok {
+		return agentRef{}, refuse("hug msg runs under Antigravity (agy pid "+strconv.Itoa(n.pid)+"), but ANTIGRAVITY_CONVERSATION_ID, ANTIGRAVITY_LS_ADDRESS and ANTIGRAVITY_CSRF_TOKEN are not all set, so hug cannot tell which conversation "+what,
+			"hug msg from your Antigravity conversation's own shell (run_command)")
+	}
+	conv := claim.Conversation
+	b, _ := agylive.Load(e.AgyBase, conv)
+	agyPID := b.AgyPID
+	if agyPID == 0 {
+		agyPID = e.listener(claim.LSAddress)
+	}
+	if agyPID != n.pid {
+		who := "an agy hug cannot find"
+		if agyPID > 0 {
+			who = "agy " + strconv.Itoa(agyPID)
+		}
+		return agentRef{}, refuse("ANTIGRAVITY_CONVERSATION_ID names "+conv+", which "+who+" runs, not agy "+strconv.Itoa(n.pid)+", which started this hug msg",
+			"hug msg from that conversation's own shell")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if l := agylive.Check(ctx, claim, 3*time.Second); !l.Live {
+		return agentRef{}, refuse("Antigravity conversation "+conv+" is not verified by its server: "+l.Reason,
+			"hug msg from that conversation's own shell")
+	}
+	transcript := b.Transcript
+	if transcript == "" && claim.AppDataDir != "" {
+		transcript = filepath.Join(claim.AppDataDir, "brain", conv, ".system_generated", "logs", "transcript_full.jsonl")
+	}
+	if openCall != nil && !openCall(agyOpenCalls(transcript)) {
+		return agentRef{}, refuse("Antigravity conversation "+conv+" is not running hug msg now (no open run_command of it does)",
+			"hug msg as its own command in that conversation's shell")
+	}
+	folder := b.Cwd
+	if folder == "" {
+		folder = e.Cwd
+	}
+	folder = canonical(folder)
+	// What hug task commands record too (sqrsna), and what hug's hook
+	// would have recorded at SessionStart.
+	agylive.Bind(e.AgyBase, claim)
+	if b.AgyPID == 0 {
+		agylive.Seen(e.AgyBase, conv, n.pid, transcript, folder)
+	}
+	return agentRef{Harness: hAgy, ID: conv, Folder: folder, Transcript: transcript, PID: n.pid}, nil
+}
+
+// verifyPig checks the pig run n is: PI_SESSION_ID (when set) is its
+// session, and its session file's header says so. openCall, when not nil,
+// must hold for its open calls.
+func (e Env) verifyPig(n near, openCall func([]toolCall) bool) (agentRef, error) {
+	r := n.run
+	sid := strings.TrimSpace(e.Getenv("PI_SESSION_ID"))
+	if sid != "" && r.Session != "" && sid != r.Session {
+		return agentRef{}, refuse("PI_SESSION_ID names "+sid+", but the pig run that started this hug msg (pig pid "+strconv.Itoa(n.pid)+") is session "+r.Session,
+			"hug msg from that pig session's own bash tool")
+	}
+	if r.Session == "" {
+		r.Session = sid
+	}
+	file := r.SessionFile
+	if file == "" {
+		if f := strings.TrimSpace(e.Getenv("PI_SESSION_FILE")); f != "" && filepath.Dir(filepath.Dir(f)) == filepath.Join(r.Dir, "sessions") {
+			file = f
+		}
+	}
+	id, cwd := pigHeader(file)
+	if r.Session == "" || id != r.Session {
+		return agentRef{}, refuse("hug cannot verify the pig session running this hug msg (pig pid "+strconv.Itoa(n.pid)+"): its session file does not name it",
+			"hug msg from your pig session's own bash tool, with hug's PiG extension installed (hug apps install)")
+	}
+	if openCall != nil && !openCall(pigOpenCalls(file)) {
+		return agentRef{}, refuse("PiG session "+r.Session+" is not running hug msg now (no open tool call of it does)",
+			"hug msg as its own command in that session's bash tool")
+	}
+	if cwd == "" {
+		cwd = r.Cwd
+	}
+	if cwd == "" {
+		cwd = e.Cwd
+	}
+	return agentRef{Harness: hPig, ID: r.Session, Folder: canonical(cwd), Transcript: file, PID: r.PID, run: r}, nil
+}
+
+// agentMe is ref as the caller: its name is the one it chose, "" when it
+// has none.
+func (e Env) agentMe(ref agentRef) (me, error) {
+	p, err := locate(ref.Folder)
+	if err != nil {
+		return me{}, refuse("cannot place "+ref.Folder+": "+err.Error(), "hug msg from a folder whose .muninn/client is readable")
+	}
+	name := ""
+	if a, ok := agents.Of(e.AgentsDir, ref.Harness, ref.ID); ok {
+		name = a.Name
+	}
+	r := ref
+	return me{Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}, nil
+}
+
+// needsName refuses a send from an agent with no name: nobody could
+// answer it.
+func (c me) needsName() error {
+	if c.agent == nil || c.Name != "" {
+		return nil
+	}
+	return refuse("this "+harnessLabel(c.Harness)+" ("+c.Session+") has no name, so nobody could answer you; nothing was sent",
+		"hug msg name NICK (a short name you choose, a-z and 0-9, e.g. owl), then send again")
+}
+
+// agyOpenCalls are the calls of the newest model step in an Antigravity
+// transcript while fewer results than calls follow it: agy writes the
+// PLANNER_RESPONSE with its tool_calls before it runs them, and one
+// GENERIC step per result after.
+func agyOpenCalls(transcript string) []toolCall {
+	if transcript == "" {
+		return nil
+	}
+	b := tail(transcript)
+	var calls []toolCall
+	results := 0
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	sc.Buffer(make([]byte, 0, 64<<10), tailBytes+1)
+	for sc.Scan() {
+		var s struct {
+			Type      string `json:"type"`
+			ToolCalls []struct {
+				Name string         `json:"name"`
+				Args map[string]any `json:"args"`
+			} `json:"tool_calls"`
+		}
+		if json.Unmarshal(sc.Bytes(), &s) != nil {
+			continue
+		}
+		switch {
+		case s.Type == "PLANNER_RESPONSE" && len(s.ToolCalls) > 0:
+			calls, results = nil, 0
+			for i, c := range s.ToolCalls {
+				tc := toolCall{Type: "tool_use", ID: "agy-" + strconv.Itoa(i), Name: c.Name, Input: c.Args}
+				if c.Name == "call_mcp_tool" {
+					server, _ := c.Args["ServerName"].(string)
+					tool, _ := c.Args["ToolName"].(string)
+					in, _ := c.Args["Arguments"].(map[string]any)
+					tc.Name, tc.Input = "mcp__"+server+"__"+tool, in
+				}
+				calls = append(calls, tc)
+			}
+		case s.Type == "PLANNER_RESPONSE":
+			calls, results = nil, 0
+		case s.Type == "GENERIC":
+			results++
+		}
+	}
+	if results >= len(calls) {
+		return nil
+	}
+	return calls
+}
+
+// pigHeader is a PiG session file's first line: {type: session, id, cwd}.
+func pigHeader(file string) (id, cwd string) {
+	if file == "" {
+		return "", ""
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		return "", ""
+	}
+	defer f.Close()
+	line, _ := bufio.NewReader(io.LimitReader(f, 64<<10)).ReadBytes('\n')
+	var h struct{ Type, ID, Cwd string }
+	if json.Unmarshal(line, &h) != nil || h.Type != "session" {
+		return "", ""
+	}
+	return h.ID, h.Cwd
+}
+
+// pigOpenCalls are the toolCalls in a PiG session file with no toolResult
+// yet: pig writes the assistant message before it runs its calls.
+func pigOpenCalls(file string) []toolCall {
+	if file == "" {
+		return nil
+	}
+	b := tail(file)
+	var calls []toolCall
+	answered := map[string]bool{}
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	sc.Buffer(make([]byte, 0, 64<<10), tailBytes+1)
+	for sc.Scan() {
+		var l struct {
+			Message struct {
+				Role       string `json:"role"`
+				ToolCallID string `json:"toolCallId"`
+				Content    []struct {
+					Type      string         `json:"type"`
+					ID        string         `json:"id"`
+					Name      string         `json:"name"`
+					Arguments map[string]any `json:"arguments"`
+				} `json:"content"`
+			} `json:"message"`
+		}
+		if json.Unmarshal(sc.Bytes(), &l) != nil {
+			continue
+		}
+		switch l.Message.Role {
+		case "assistant":
+			for _, c := range l.Message.Content {
+				if c.Type == "toolCall" && c.ID != "" {
+					calls = append(calls, toolCall{Type: "tool_use", ID: c.ID, Name: c.Name, Input: c.Arguments})
+				}
+			}
+		case "toolResult":
+			answered[l.Message.ToolCallID] = true
+		}
+	}
+	var open []toolCall
+	for _, c := range calls {
+		if !answered[c.ID] {
+			open = append(open, c)
+		}
+	}
+	return open
+}
+
+// runs is a test for open calls that run a command containing one of
+// needles.
+func runs(needles ...string) func([]toolCall) bool {
+	return func(calls []toolCall) bool {
+		for _, c := range calls {
+			if anyString(c.Input, func(s string) bool {
+				for _, n := range needles {
+					if strings.Contains(s, n) {
+						return true
+					}
+				}
+				return false
+			}) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// agentLive reports whether a's holder runs: agy's process and its
+// server's answer (when hug knows the server); a pig run hug's extension
+// says is there.
+func (e Env) agentLive(ctx context.Context, a agents.Agent) bool {
+	switch a.Harness {
+	case hAgy:
+		if !e.running(a.PID) {
+			return false
+		}
+		b, ok := agylive.Load(e.AgyBase, a.ID)
+		if !ok || !b.Bound() {
+			return true // named at its start, no hug command run yet: its agy runs
+		}
+		return agylive.Check(ctx, b, 2*time.Second).Live
+	case hPig:
+		_, ok := piginbox.RunOf(e.PigDirs, a.ID)
+		return ok
+	}
+	return false
+}
+
+// liveJcode is a live jcode session called name, if any.
+func (e Env) liveJcode(name string) (session, bool) {
+	for _, s := range named(e.JcodeHomes, name) {
+		if s.live() {
+			return s, true
+		}
+	}
+	return session{}, false
+}
+
+// free is the first of NAME2..NAME99 no live agent or jcode session
+// holds, "" when none is.
+func (e Env) free(name string, self agentRef) string {
+	for i := 2; i <= 99; i++ {
+		n := name + strconv.Itoa(i)
+		if len(n) > 24 {
+			n = name[:24-len(strconv.Itoa(i))] + strconv.Itoa(i)
+		}
+		if _, ok := e.liveJcode(n); ok {
+			continue
+		}
+		if h, ok := agents.Load(e.AgentsDir, n); ok && !(h.Harness == self.Harness && h.ID == self.ID) && e.agentLive(context.Background(), h) {
+			continue
+		}
+		return n
+	}
+	return ""
+}
+
+func freeFix(n string) string {
+	if n == "" {
+		return "hug msg name NICK (another name: hug msg who shows the ones in use)"
+	}
+	return "hug msg name " + n
+}
+
+// peopleOn are the short names and aliases of hug.toml [people] on the
+// board of the repository at gitdir.
+func peopleOn(gitdir string) map[string]bool {
+	out := map[string]bool{}
+	if gitdir == "" {
+		return out
+	}
+	for _, r := range []string{"refs/heads/hug/tasks", "refs/remotes/origin/hug/tasks"} {
+		if b, err := gitDir(gitdir, nil, nil, "cat-file", "blob", r+":"+task.ConfigName); err == nil {
+			for _, p := range task.ParsePeople([]byte(b)) {
+				out[strings.ToLower(p.Short)] = true
+				for _, a := range p.Alias {
+					out[strings.ToLower(a)] = true
+				}
+			}
+			break
+		}
+	}
+	return out
+}
+
+// name is hug msg name NICK for caller c.
+func (e Env) name(c me, nick string) (Reply, error) {
+	nick = strings.TrimSpace(nick)
+	if c.agent == nil {
+		if c.Harness == hJcode {
+			if strings.EqualFold(nick, c.Name) {
+				return Reply{"name": c.Name, "harness": c.Harness, "session": c.Session, "message": "you are " + c.Name + ": jcode names its sessions", "next": "hug msg who"}, nil
+			}
+			return nil, refuse("you are "+c.Name+" ("+c.Session+"): jcode names its sessions, so hug msg name cannot rename a jcode session; nothing changed", "hug msg who")
+		}
+		return nil, refuse("you are "+c.Name+" at a terminal: a person's name is the OS user; hug msg name names an Antigravity or PiG agent", "hug msg who")
+	}
+	return e.nameAgent(*c.agent, nick)
+}
+
+// nameAgent gives ref the name nick, machine-wide, unless another live
+// agent or a live jcode session holds it.
+func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
+	shape := "hug msg name NICK (2 to 24 of a-z and 0-9, e.g. owl)"
+	switch {
+	case !agents.ValidName(nick):
+		return nil, usage(strconv.Quote(nick)+" is not a name: 2 to 24 of a-z and 0-9", shape)
+	case nick == "board" || nick == "coordinator":
+		return nil, usage(nick+" is part of an address (board@coordinator), not a name", shape)
+	}
+	if p, err := locate(ref.Folder); err == nil && peopleOn(p.GitDir)[nick] {
+		return nil, usage(nick+" is a person on this board (hug.toml [people]); an agent takes a name of its own", shape)
+	}
+	release, err := agents.Lock(e.AgentsDir)
+	if err != nil {
+		return nil, refuse("cannot lock hug's agent names: "+err.Error(), "hug msg name "+nick)
+	}
+	defer release()
+	cur, had := agents.Of(e.AgentsDir, ref.Harness, ref.ID)
+	if had && cur.Name == nick {
+		return Reply{"name": nick, "was": nick, "harness": ref.Harness, "session": ref.ID, "message": "you are " + nick + " already", "next": "hug msg who"}, nil
+	}
+	if s, ok := e.liveJcode(nick); ok {
+		return nil, refuse(nick+" is the name of a live jcode session "+s.ID+" (in "+s.Folder+"); nothing changed", freeFix(e.free(nick, ref)))
+	}
+	replaced := ""
+	if h, ok := agents.Load(e.AgentsDir, nick); ok && !(h.Harness == ref.Harness && h.ID == ref.ID) {
+		if e.agentLive(context.Background(), h) {
+			return nil, refuse(nick+" is the name of a live "+harnessLabel(h.Harness)+" "+h.ID+" (in "+h.Folder+", since "+h.At.UTC().Format(time.RFC3339)+"); nothing changed", freeFix(e.free(nick, ref)))
+		}
+		replaced = harnessLabel(h.Harness) + " " + h.ID
+	}
+	if had {
+		agents.Remove(e.AgentsDir, cur.Name)
+	}
+	now := time.Now().UTC()
+	if e.Now != nil {
+		now = e.Now().UTC()
+	}
+	if err := agents.Save(e.AgentsDir, agents.Agent{Name: nick, Harness: ref.Harness, ID: ref.ID, Folder: ref.Folder, PID: ref.PID, Transcript: ref.Transcript, At: now}); err != nil {
+		return nil, refuse("cannot write hug's agent names: "+err.Error(), "hug msg name "+nick)
+	}
+	// So what hug task delivers to nick reaches it too (sqrsna, 1n8qd7).
+	switch ref.Harness {
+	case hAgy:
+		agylive.Rename(e.AgyBase, ref.ID, cur.Name, nick)
+	case hPig:
+		if ref.run.PID > 0 {
+			piginbox.Name(ref.run, cur.Name, nick)
+		}
+	}
+	msg := "you are " + nick + " now: agents reach you with hug msg send " + nick + ` "text"`
+	if had {
+		msg += " (you were " + cur.Name + ")"
+	}
+	if replaced != "" {
+		msg += "; " + nick + " was the name of " + replaced + ", which has ended"
+	}
+	return Reply{"name": nick, "was": cur.Name, "harness": ref.Harness, "session": ref.ID, "message": msg, "next": "hug msg who"}, nil
+}
+
+// agentParty is the agent called name as an addressee.
+func agentParty(a agents.Agent, addr string) (Party, place, error) {
+	p, err := locate(a.Folder)
+	return Party{Address: addr, Name: a.Name, Session: a.ID, Harness: a.Harness, Folder: a.Folder, Repo: p.Repo, Client: p.Client}, p, err
+}
+
+// pushText is a message as a live session gets it.
+func pushText(m Message) string {
+	from := m.From.Name
+	if from == "" {
+		from = m.From.Session
+	}
+	return "hug msg from " + from + " (" + m.From.Harness + ", " + m.From.Folder + ") [" + m.ID + "]:\n" + m.Text +
+		"\nreply: hug msg reply " + m.ID + ` "text"` + " (hug msg read " + m.ID + " marks it read)"
+}
+
+// push hands m to its addressee's live session now: an Antigravity
+// conversation through its server (agentapi, to that conversation id
+// only), a PiG session through hug's extension in that run, a jcode
+// session through its own daemon (1n8qd7). tried is false for a person at
+// a terminal, who reads with hug msg inbox.
+func (e Env) push(m Message) (tried, ok bool, via, reason string) {
+	to := m.To
+	switch to.Harness {
+	case hAgy:
+		b, found := agylive.Load(e.AgyBase, to.Session)
+		if !found || !b.Bound() {
+			return true, false, "", "hug does not know the server of Antigravity conversation " + to.Session + " (no hug command has run in its shell)"
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+		l := agylive.Check(ctx, b, 3*time.Second)
+		if !l.Live {
+			return true, false, "", l.Reason
+		}
+		if err := agylive.Send(ctx, b, "hug msg", pushText(m)); err != nil {
+			return true, false, "", err.Error()
+		}
+		return true, true, "Antigravity LS at " + b.LSAddress + " (" + l.RunState + ")", ""
+	case hPig:
+		r, found := piginbox.RunOf(e.PigDirs, to.Session)
+		if !found {
+			return true, false, "", "no live pig run has PiG session " + to.Session
+		}
+		_, via, reason := piginbox.DeliverTo(r, to.Name, "msg-"+m.ID, pushText(m), m, 5*time.Second)
+		return true, reason == "", via, reason
+	case hJcode:
+		s, found := findSession(e.JcodeHomes, to.Session)
+		if !found {
+			return true, false, "", "no jcode home here has session " + to.Session
+		}
+		getenv := e.Getenv
+		if getenv == nil {
+			getenv = func(string) string { return "" }
+		}
+		d, err := harness.Push(harness.Session{ID: s.ID, Home: s.Home}, getenv, pushText(m))
+		if err != nil {
+			return true, false, "", err.Error()
+		}
+		return true, d.OK, d.Via, d.Reason
+	}
+	return false, false, "", ""
+}
+
+// whoAgents are the live Antigravity and PiG agents c can reach, named
+// or not; their servers are asked at once, so who stays fast.
+func (e Env) whoAgents(c me) []Reply {
+	type cand struct {
+		a       agents.Agent
+		unnamed bool
+	}
+	var cs []cand
+	seen := map[string]bool{}
+	for _, a := range agents.All(e.AgentsDir) {
+		seen[a.Harness+" "+a.ID] = true
+		cs = append(cs, cand{a: a})
+	}
+	for _, b := range agylive.All(e.AgyBase) {
+		if b.AgyPID > 0 && !seen[hAgy+" "+b.Conversation] && e.running(b.AgyPID) {
+			seen[hAgy+" "+b.Conversation] = true
+			cs = append(cs, cand{a: agents.Agent{Harness: hAgy, ID: b.Conversation, Folder: b.Cwd, PID: b.AgyPID}, unnamed: true})
+		}
+	}
+	for _, r := range piginbox.Runs(e.PigDirs) {
+		if r.Session != "" && !seen[hPig+" "+r.Session] {
+			seen[hPig+" "+r.Session] = true
+			cs = append(cs, cand{a: agents.Agent{Harness: hPig, ID: r.Session, Folder: r.Cwd, PID: r.PID}, unnamed: true})
+		}
+	}
+	live := make([]bool, len(cs))
+	var wg sync.WaitGroup
+	for i, x := range cs {
+		if x.a.Harness == c.Harness && x.a.ID == c.Session {
+			continue
+		}
+		wg.Add(1)
+		go func(i int, a agents.Agent) {
+			defer wg.Done()
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			live[i] = e.agentLive(ctx, a)
+		}(i, x.a)
+	}
+	wg.Wait()
+	var out []Reply
+	for i, x := range cs {
+		if !live[i] || x.a.Folder == "" {
+			continue
+		}
+		pt, p, err := agentParty(x.a, "")
+		if err != nil {
+			continue
+		}
+		o, ok := e.officeFor(c.at, p)
+		if !ok {
+			continue
+		}
+		r := Reply{"name": pt.Name, "harness": pt.Harness, "session": pt.Session, "folder": pt.Folder, "repo": pt.Repo, "client": pt.Client, "office": string(o.Level)}
+		if x.unnamed {
+			r["name"] = "-"
+			r["unnamed"] = "not reachable until it runs hug msg name NICK"
+		}
+		out = append(out, r)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i]["name"].(string) < out[j]["name"].(string) })
+	return out
+}
+
+// AgentCaller is the Antigravity conversation or PiG session running a
+// hug task command (cli.Agents, grw097): over MCP (tool set), the one
+// whose open call is tool with args; from a shell, the nearest harness
+// above hug and the conversation its environment names, verified by its
+// server. ok is false for jcode, a terminal, or what hug cannot verify.
+func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, name string, ok bool) {
+	anc := e.ancestors(e.PID)
+	var ref agentRef
+	if tool != "" {
+		refs := e.mcpAgents(anc, tool, args)
+		if len(refs) != 1 {
+			return "", "", "", false
+		}
+		ref = refs[0]
+	} else {
+		claim, _ := e.agyClaim()
+		n := e.nearest(anc, claim.LSAddress, claim.Conversation)
+		var err error
+		switch n.kind {
+		case hAgy:
+			ref, err = e.verifyAgy(n, nil, "runs hug")
+		case hPig:
+			ref, err = e.verifyPig(n, nil)
+		default:
+			return "", "", "", false
+		}
+		if err != nil {
+			return "", "", "", false
+		}
+	}
+	if a, has := agents.Of(e.AgentsDir, ref.Harness, ref.ID); has {
+		name = a.Name
+	}
+	return ref.Harness, ref.ID, name, true
+}
+
+// NameAgent gives the Antigravity conversation or PiG session id the
+// name nick, as hug msg name does: for hug task take --as NAME and for a
+// HUG_USER set when the agent starts. A refusal is an *Error.
+func (e Env) NameAgent(harnessName, id, nick string) (Reply, error) {
+	ref := agentRef{Harness: harnessName, ID: id}
+	switch harnessName {
+	case hAgy:
+		b, _ := agylive.Load(e.AgyBase, id)
+		ref.PID, ref.Transcript, ref.Folder = b.AgyPID, b.Transcript, b.Cwd
+	case hPig:
+		r, ok := piginbox.RunOf(e.PigDirs, id)
+		if !ok {
+			return nil, refuse("no live pig run has PiG session "+id, "hug msg who")
+		}
+		ref.run, ref.PID, ref.Folder, ref.Transcript = r, r.PID, r.Cwd, r.SessionFile
+		if _, cwd := pigHeader(r.SessionFile); cwd != "" {
+			ref.Folder = cwd
+		}
+	default:
+		return nil, refuse("hug names Antigravity and PiG agents, not "+harnessName, "hug msg who")
+	}
+	if ref.Folder == "" {
+		ref.Folder = e.Cwd
+	}
+	ref.Folder = canonical(ref.Folder)
+	return e.nameAgent(ref, strings.ToLower(strings.TrimSpace(nick)))
+}
+
+// AgentName is the name the agent id of harnessName chose, "" for none.
+func (e Env) AgentName(harnessName, id string) string {
+	a, _ := agents.Of(e.AgentsDir, harnessName, id)
+	return a.Name
+}
+
+// mcpAgents are the agents of the nearest agy or pig above hug mcp whose
+// open call is tool with args.
+func (e Env) mcpAgents(anc []int, tool string, args map[string]any) []agentRef {
+	n := e.nearest(anc, "", "")
+	var out []agentRef
+	hour := time.Now().Add(-time.Hour)
+	switch n.kind {
+	case hAgy:
+		for _, b := range agylive.All(e.AgyBase) {
+			if b.AgyPID != n.pid || b.Transcript == "" {
+				continue
+			}
+			if fi, err := os.Stat(b.Transcript); err != nil || fi.ModTime().Before(hour) {
+				continue
+			}
+			if callsTool(agyOpenCalls(b.Transcript), tool, args) {
+				out = append(out, agentRef{Harness: hAgy, ID: b.Conversation, Folder: canonical(b.Cwd), Transcript: b.Transcript, PID: b.AgyPID})
+			}
+		}
+	case hPig:
+		r := n.run
+		if id, cwd := pigHeader(r.SessionFile); id != "" && id == r.Session && callsTool(pigOpenCalls(r.SessionFile), tool, args) {
+			if cwd == "" {
+				cwd = r.Cwd
+			}
+			out = append(out, agentRef{Harness: hPig, ID: r.Session, Folder: canonical(cwd), Transcript: r.SessionFile, PID: r.PID, run: r})
+		}
+	}
+	return out
+}

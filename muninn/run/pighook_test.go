@@ -3,9 +3,13 @@ package run
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/huginn/agents"
+	"github.com/veridit/hug/muninn/internal/config"
 )
 
 // ajfy9q check 2: hug mem hook pig is what hug's PiG extension runs at
@@ -13,8 +17,15 @@ import (
 // shaped payload ({"session_id","prompt","cwd"}) and prints the bare recall
 // block for the extension to hand to the run (no JSON around it, no next:
 // line); nothing when no memory matches. Local only: no model call.
+// The sessions here are named (grw097: an unnamed one is also told once
+// to take a name, TestPigHookTellsUnnamedSession).
 func TestPigHookPrintsTheRecallBlock(t *testing.T) {
 	memHome(t)
+	for _, sid := range []string{"p1", "p2"} {
+		if err := agents.Save(filepath.Join(config.DataDir(), "agents"), agents.Agent{Name: "pig" + sid, Harness: agents.Pig, ID: sid}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if out, errOut, code := runCLI(t, "", "remember", "Synthetic fact: the Oslo office kettle boils at ninety degrees."); code != 0 {
 		t.Fatalf("remember: %s%s", out, errOut)
 	}

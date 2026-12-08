@@ -12,6 +12,7 @@ import (
 	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/agylive"
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/timing"
 )
 
 // grw097: every agent has a name hug msg can reach, in jcode, Antigravity
@@ -380,8 +381,10 @@ func TestMCPNameAndSendFromAgyAndPig(t *testing.T) {
 }
 
 // crab (d): who stays fast. Five conversations whose servers accept and
-// never answer: who returns within 3 s, since it asks them at once.
+// never answer: who returns within 3 s, since it asks them at once (one
+// after another it takes 5 x 2 s). A bound that proves a non-wait.
 func TestWhoFastWithStaleAgyServers(t *testing.T) {
+	timing.Budget(t)
 	w := newWorld(t)
 	var mu sync.Mutex
 	var conns []net.Conn

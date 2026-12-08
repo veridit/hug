@@ -1307,6 +1307,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		who := a.whoTakes(f)
+		// An Antigravity or PiG agent takes as the name it chose (grw097,
+		// crab ruling a): never the model every conversation of it shares.
+		if who, e = a.agentTaker(ctx, f, who, f.args[0]); e != nil {
+			return nil, e
+		}
 		// Where the take happens (x1t1t1): asked of git for take only, not
 		// for every command that needs a name (three git processes: 0sbvnq).
 		who.At = a.takePlace(f)

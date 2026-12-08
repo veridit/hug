@@ -59,7 +59,14 @@ func (a *App) bindAgy(f flags) {
 	if !ok {
 		return
 	}
-	agylive.Bind(base, b, a.actor(f))
+	// The name it runs as, never the model: every conversation of a model
+	// shares that (grw097, crab ruling a). A command with no name binds
+	// the server only.
+	name := strings.TrimSpace(f.get("as"))
+	if name == "" {
+		name = strings.TrimSpace(a.getenv(env.User))
+	}
+	agylive.Bind(base, b, name)
 }
 
 // deliverAgy hands msg to name's live Antigravity conversation: found is
