@@ -13,6 +13,7 @@ model: "claude-opus-5-5"
 branch: "hpqt99"
 worktree: "/Users/jhf/.jcode/scratch/hpqt99"
 done_at: "2026-12-08T11:28"
+done_release: "v0.7.136"
 ---
 
 ## Goal
@@ -155,6 +156,7 @@ check 2: Jørgen 2026-12-08: 1B. His question: does a memory from a project stil
 Decision written: docs/DESIGN.md 'Imported data (hpqt99, decided 2026-12-08)', commit 7ced34ba on ci/hpqt99-doc (lands with the next merge to main). Build tasks: gkq9bh (import preview, --apply, archive jcode's files, 1B placement, idempotent) and 9c6m9t (export jcode, depends on gkq9bh).
 check 4: docs/DESIGN.md 'Imported data (hpqt99, decided 2026-12-08)' landed: 7ced34ba, CI 48036864072 8/8, fast-forwarded to main (2c2fbe0a..7ced34ba). Build tasks filed: gkq9bh (import preview/--apply/archive, 1B placement, idempotent), 9c6m9t (export jcode, depends on gkq9bh).
 landed 7ced34b on main 2026-12-08: DESIGN.md: imported data decided (hpqt99)
+shipped in v0.7.136 (7ced34b)
 ## History
 - 2026-11-18T23:18 todo -> doing/active (take)
 - 2026-11-18T23:30 doing/active -> doing/asked (ask)
