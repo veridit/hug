@@ -169,6 +169,34 @@ behind both. Evidence: rnpdnm notes (pre-registration, sealed hand labels,
 What to do with the 58 already on the public branch is its own question
 (q0a8rx). The build is rnpdnm.
 
+## Imported data (hpqt99, decided 2026-12-08)
+
+**Import and export, never sync.** `hug mem import SOURCE` previews by
+default: how many memories are new, already imported, by scope. `--apply`
+imports, records each memory's origin with its date, then cleans up the
+source. `hug mem export TARGET` writes everything hug holds in that system's
+format, previews by default, and never deletes from hug. "sync" names only
+the repo's `hug/memory` branch, which goes both ways.
+
+**Idempotent.** Jørgen made this a condition. Import is keyed by each
+memory's origin. A second import of the same source changes nothing
+(`TestMergeImportIsIdempotent`). A memory forgotten or edited in hug is never
+brought back or overwritten by a re-import. A second export from the same
+memories writes the same file.
+
+**Which client owns an imported memory (1B).** A scope the source states is
+kept: engram `personal` stays personal. Otherwise the memory is placed by the
+folder it was written in, as hug would have placed it: the git project there,
+or that client when the folder is under a client root. Engram records the
+folder of every memory (`sessions.directory`). When that folder no longer
+exists, engram's project name is used if exactly one hug project has it;
+otherwise the memory stays in `engram:NAME` for a `rescope`.
+
+**jcode memories (2D).** `hug mem import jcode --apply` copies every jcode
+memory into hug, then moves jcode's memory files to
+`~/.jcode/memory.imported-DATE/` and stops reading them live. Only one copy is
+then live. `hug mem export jcode` writes them back in jcode's format.
+
 ## Migration
 
 - huginn: branch `huginn` -> `hug/tasks`, folder `.huginn/` -> `.hug/tasks/`.
