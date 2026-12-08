@@ -2,6 +2,9 @@ package agylive
 
 import (
 	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -294,5 +297,88 @@ func TestHintedOnce(t *testing.T) {
 	}
 	if Hinted(base, "other-1") {
 		t.Fatal("another conversation counted as told")
+	}
+}
+
+// fakeAgy writes an agy whose agentapi prints answer (exit 0), as a
+// misbehaving or erroring agy would.
+func fakeAgy(t *testing.T, answer string) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake agentapi is a shell script")
+	}
+	exe := filepath.Join(t.TempDir(), "agy")
+	script := "#!/bin/sh\ncat <<'JSON'\n" + answer + "\nJSON\n"
+	if err := os.WriteFile(exe, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return exe
+}
+
+// crab's review (mutant scrub): an error from the server or from agentapi
+// that echoes the CSRF token reaches the reason and the receipt as
+// "[token]", never as the token.
+func TestErrorsNeverCarryTheToken(t *testing.T) {
+	const tok = "tok-echoed-7f3a"
+	exe := fakeAgy(t, `{"response":{},"error":"rpc error: invalid CSRF token `+tok+` for this server"}`)
+	err := Send(context.Background(), Binding{Conversation: conv, LSAddress: "127.0.0.1:9", CSRFToken: tok, AgentAPI: exe}, "hug", "m")
+	if err == nil || strings.Contains(err.Error(), tok) || !strings.Contains(err.Error(), "[token]") {
+		t.Fatalf("Send: %v, want agentapi's error with [token] in place of the token", err)
+	}
+	// A server that hangs up mid-answer: the client error names the
+	// request, which never holds the token; scrub still runs on it.
+	if s := scrub("x "+tok+" y", tok); s != "x [token] y" {
+		t.Fatalf("scrub: %q", s)
+	}
+	base := filepath.Join(t.TempDir(), "antigravity")
+	ls := agytest.NewLS(t, tok)
+	ls.Set(conv, "RUN_STATE_IDLE", false)
+	if err := Bind(base, Binding{Conversation: conv, LSAddress: ls.Addr(), CSRFToken: tok, AgentAPI: exe}, "wolf"); err != nil {
+		t.Fatal(err)
+	}
+	found, got, _, reason := Deliver(context.Background(), base, "wolf", "abc123-request-1", "m", map[string]any{"task": "abc123"})
+	if !found || got != "" || strings.Contains(reason, tok) || !strings.Contains(reason, "[token]") {
+		t.Fatalf("Deliver: found=%v conv=%q reason=%q, want not delivered with [token]", found, got, reason)
+	}
+}
+
+// crab's review (mutant otherconv): a 200 for another conversation is not
+// this one live.
+func TestCheckRefusesAnAnswerForAnotherConversation(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"id":"someone-else","annotations":{},"state":{"runState":"RUN_STATE_IDLE"}}`)
+	}))
+	t.Cleanup(srv.Close)
+	b := Binding{Conversation: conv, LSAddress: strings.TrimPrefix(srv.URL, "http://"), CSRFToken: "tok"}
+	if l := Check(context.Background(), b, 2*time.Second); l.Live || !strings.Contains(l.Reason, "answered for another conversation") {
+		t.Fatalf("Check: %+v, want not live: answered for another conversation", l)
+	}
+}
+
+// crab's review (mutants recipient, stagekept): agentapi saying it sent to
+// another recipient is a failed send; Deliver then records nothing as
+// delivered and takes the staged item out of the inbox, so no later
+// transcript scan can acknowledge what was never sent.
+func TestSendToAnotherRecipientIsNotDelivered(t *testing.T) {
+	exe := fakeAgy(t, `{"response":{"sendMessage":{"recipientId":"someone-else","content":"x"}}}`)
+	err := Send(context.Background(), Binding{Conversation: conv, LSAddress: "127.0.0.1:9", CSRFToken: "tok", AgentAPI: exe}, "hug", "m")
+	if err == nil || !strings.Contains(err.Error(), "someone-else") {
+		t.Fatalf("Send: %v, want an error naming the other recipient", err)
+	}
+	base := filepath.Join(t.TempDir(), "antigravity")
+	ls := agytest.NewLS(t, "tok")
+	ls.Set(conv, "RUN_STATE_IDLE", false)
+	if err := Bind(base, Binding{Conversation: conv, LSAddress: ls.Addr(), CSRFToken: "tok", AgentAPI: exe}, "wolf"); err != nil {
+		t.Fatal(err)
+	}
+	found, got, _, reason := Deliver(context.Background(), base, "wolf", "abc123-request-1", "m", map[string]any{"task": "abc123"})
+	if !found || got != "" || !strings.Contains(reason, "someone-else") {
+		t.Fatalf("Deliver: found=%v conv=%q reason=%q, want not delivered", found, got, reason)
+	}
+	if ents, _ := os.ReadDir(InboxDir(base, conv)); len(ents) != 0 {
+		t.Fatalf("the inbox kept %d staged items after the send failed", len(ents))
+	}
+	if len(Inbox(base, conv)) != 0 {
+		t.Fatal("Inbox lists an item that was never sent")
 	}
 }
