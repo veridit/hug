@@ -207,3 +207,4 @@ file:screen-1140-2.ans (47336 bytes, sha256:19bfc305) screen capture from hug tu
 - 2026-12-08T10:52 answered asked (question 7, check 3), by jhf, for crab (doing/asked -> doing/asked):
   > Decision 2, jcode memories: 2A keep reading jcode's files live, 2B import once and stop reading them (files stay), or 2D import, move jcode's files to an archive, and add hug mem export jcode to get them back (your proposal, about 3 days)?
   2D
+- 2026-12-08T10:52 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
