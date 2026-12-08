@@ -1,6 +1,6 @@
 ---
 id: a2x5sy
-title: "Release v0.7.117: hug names the step due now, for each role"
+title: "How a reviewer approves: plain words or hug task approve"
 state: todo
 type: feature
 priority: ""
@@ -13,16 +13,25 @@ stage: "ready"
 ---
 
 ## Goal
-Jørgen confirms the step hug names after a review answer is the right one, and how an approval is given.
+Jørgen decides how a reviewer tells hug a task is approved: plain words in the answer, or a command.
 
 ## Purpose
-One release, one question: erv680 (self-guiding board) shipped alone.
+After an approval hug tells the coordinator to ship, so a wrong reading ships unreviewed work or stalls approved work.
 
 ## Principle
-One question per shipped release, asked here only; erv680's design question is settled from this answer.
+The question is about review, not releasing; the release grouping is 75mxf3.
 
 ## Details
-Shipped: erv680 (raccoon ebebcaab; crab review fix bb1518d1: 'looks right, but rename X' had counted as approval; CI 45945304510 8/8; main c54b3324; release.yml 45946502724; brew hug v0.7.117). What changed: CLI next:, MCP next and the board cue name one step from the task's state: write checks (task with none), tick check N, reviewer answers, after approval 'ship it, as hug.toml says: LINE' ([board] ship) else 'as your AGENTS.md says', then done. An approval today is a review answer whose every clause is one of: looks right, looks good, approved, approve, lgtm, ok, okay, yes, ship it. 5yh7hr (review starts on the last tick) is in progress.
+WHAT THIS IS ABOUT (Jørgen 2026-12-08: unclear)
+It is about review, not about releasing hug. When a reviewer answers a task, hug reads the answer and decides: approved (it then tells the coordinator 'ship it') or changes wanted.
+Today: an answer is an approval only when every part of it is one of: looks right, looks good, approved, approve, lgtm, ok, okay, yes, ship it.
+Example: 'looks right' approves. 'looks right, but rename X' asks for a change. 'fine by me' asks for a change, because 'fine' is not on the list.
+The alternative: the reviewer runs hug task approve ID to approve; any written answer is a change request.
+
+WHY THIS TICKET IS CALLED A RELEASE TICKET
+Until 75mxf3 lands, crab asks one question per release on a ticket named after the release. Jørgen's point (a release should be an automatic group of its done tickets) is recorded on 75mxf3: hug already stamps done_release on each done ticket from the git tag (103 tickets have it), and 75mxf3 now shows that as the group instead of a hand-made ticket.
+
+Shipped: erv680 in v0.7.117 (main c54b3324).
 
 ## Depends on
 
@@ -45,3 +54,4 @@ Shipped: erv680 (raccoon ebebcaab; crab review fix bb1518d1: 'looks right, but r
   I don't understand this ticket entirely - this is about the process of releasing hug? And are you suggesting a changelog of sorts, in a ticket, in addition to the done tickets? Isn't this truly a tag on the doen items of a release, so it becomes an auto group?
 - 2026-12-08T10:57 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T10:57 answer 1 acknowledged by crab
+- 2026-12-08T11:09 crab read the answer: hug task set a2x5sy
