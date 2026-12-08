@@ -4,7 +4,7 @@ title: "hug upgrade leaves an empty muninn-notes checkout on muninn-notes"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["microbe"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-08
@@ -51,3 +51,4 @@ TESTS (fail-first, alone): cli unborn .muninn-notes apply -> [hug/memory] + seco
 MUTANTS (go test -overlay): M1 the unborn rename guard 'if false && unborn'; M2 unborn detection removed in board oldMemory (HEAD check deleted); M3 symbolic-ref targets refs/heads/<fromBranch> instead of <toBranch>; M4 error path: the has-commits-elsewhere refusal returns nil (falls through); M5 the half-move allowance at :1056 removed; M6 the preview HEAD check removed. Each must be killed by a named test.
 ## History
 - 2026-12-09T00:42 todo -> doing/active (take)
+- 2026-12-09T00:52 handed to crab: microbe's session went silent (last seen 2026-12-01 23:26)
