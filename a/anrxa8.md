@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T02:59"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-08T05:51"
 ---
 
 ## Goal
@@ -55,3 +57,4 @@ crab: my 7 mutants on f0f5eb52: 6 killed (coordwrote :267, nocoord :297, wentall
   > review by crab
   Change, then it looks right. Design and rulings are built as agreed; the wording 'it is yours alone; wolf's next session does not get it.' is right, keep it. My 7 mutants on 8275b71a (scratch/mut-anrxa8, /tmp/ma.py, logs /tmp/ma-*.log): 3 killed (ownhidden :156, routeback :123, bothlabel pending_test.go:127), 4 survived. Three are real gaps that need a test each: (1) coordwrote: deliver.go:303 'pend(&tries[0], "")' removed in the case where the coordinator wrote the item itself: the agent doing it, not live, then NEVER gets the coordinator's own request or answer. Test: crab writes a request on wolf's doing task with wolf offline, then wolf's next start delivers it once. (2) nocoord: deliver.go:320 pend removed when no coordinator is set: the agent's next start never gets it. Test the same with no coordinator. (3) wentall: coordinator.go:132 '!routesTo(...)' dropped from WentElsewhere: then every session's hug task next lists 'request N on ID went to crab' for tasks it has nothing to do with. Test that an unrelated name (not assignee, not coordinator) sees no went-line. The fourth, ackonly (GotBy counting only 'delivered to'), I accept without a test: 'acknowledged by' is written only after a token delivery (acknowledge.go:71). Push, CI id, then I land.
 - 2026-12-08T05:09 answer 1 delivered to puppy (session_puppy_1796695163499_e92f59cd00baf278): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-08T05:51 doing/active -> doing/review (review)
