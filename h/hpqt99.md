@@ -154,6 +154,7 @@ check 5: Jørgen 2026-12-08: yes, with idempotence as part of the design. It is:
 check 2: Jørgen 2026-12-08: 1B. His question: does a memory from a project still land in that project? Yes. Engram keeps the folder of every memory (3,717 of 3,717 rows, sessions.directory). The import places it by that folder as hug itself would: the git project there becomes project:<id>, and with 1B a client folder becomes that client's scope. One folder is gone: ~/ssb/statbus_speed (143 memories). For those, the build uses engram's project name (statbus) when exactly one hug project has that name, else leaves them in engram:statbus for a rescope. jcode project files are named by a hash of their folder, which hug maps back the same way.
 Decision written: docs/DESIGN.md 'Imported data (hpqt99, decided 2026-12-08)', commit 7ced34ba on ci/hpqt99-doc (lands with the next merge to main). Build tasks: gkq9bh (import preview, --apply, archive jcode's files, 1B placement, idempotent) and 9c6m9t (export jcode, depends on gkq9bh).
 check 4: docs/DESIGN.md 'Imported data (hpqt99, decided 2026-12-08)' landed: 7ced34ba, CI 48036864072 8/8, fast-forwarded to main (2c2fbe0a..7ced34ba). Build tasks filed: gkq9bh (import preview/--apply/archive, 1B placement, idempotent), 9c6m9t (export jcode, depends on gkq9bh).
+landed 7ced34b on main 2026-12-08: DESIGN.md: imported data decided (hpqt99)
 ## History
 - 2026-11-18T23:18 todo -> doing/active (take)
 - 2026-11-18T23:30 doing/active -> doing/asked (ask)
