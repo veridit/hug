@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.134 - 2026-12-08
 
 - Requests, answers, outcomes and reviews reach live Antigravity conversations (sqrsna). Any `hug task` command run in an agy shell binds its conversation, and hug pushes items through `agy agentapi send-message` only after the conversation's server confirms it is there. The agy hooks acknowledge each item and hand over what waited at the next turn. `hug apps install` and `hug setup` now also set up `~/.gemini/config/hooks.json`.
 
