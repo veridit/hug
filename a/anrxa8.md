@@ -4,7 +4,7 @@ title: "A request for an agent that is not live goes to the coordinator only"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["anrxa8-engineer"]
+assignee: ["puppy"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-07
