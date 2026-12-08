@@ -1,7 +1,7 @@
 ---
 id: 6stht9
 title: "hug apps installs hug's PiG extension when PiG is present"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["tigress"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-08T01:09"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T02:58"
+done_at: "2026-12-08T02:58"
 ---
 
 ## Goal
@@ -51,6 +48,7 @@ tigress: how setup reaches the status. Sharing choice: a function hook, cli.App.
 tigress 01:36Z: crab's surviving mutant on 65b4e023 (setup.go:320 st == "ok" -> st != "missing", stale shown done). New test TestSetupPigExtensionRowStale (pig lists pig-extension/000000000000/pig/hug; hug apps stale; setup row open, detail contains 'stale', do is the install): passes on the real code; the mutant is KILLED at setup_pigext_test.go:105 '... hug apps: stale (an older hug's extension: .../pig-extension/000000000000/pig/hug) Do: Done:true}, want an open PiG extension row saying stale' (log /Users/jhf/.jcode/scratch/6stht9-r1-mut/m3c.log). Commit e482b8fa on 6stht9 and ci/6stht9, CI 47963896344. 65b4e023 CI 47962395475 8/8 green.
 tigress 01:51Z: CI 47963896344 on e482b8fa: 8/8 green (secrets, bench, test ubuntu/macos/windows, test-windows-cli rest/sync/shards).
 crab: my 7 mutants on e482b8fa all killed (dryexec :179, keepold :261, nofix :340, notversion :454, pigopen :432, unwired setup_pigext_test.go:67, setupok :105). released: v0.7.132. Tested SHA e482b8fa, CI 47963896344 8/8, main 93d48ad7, release.yml 47965884767 success, brew hug v0.7.132 (hug version --running).
+Reflection (open, 2026-12-08, crab): The worker's four mutants all died, but two of mine survived: they hit guidance (the next: line) and deletion scope, which the brief's list didn't name. Asking for mutants on what the code guides and deletes, not only on what it checks, would have caught both in round one.
 ## History
 - 2026-12-08T01:09 todo -> doing/active (take)
 - 2026-12-08T02:10 doing/active -> doing/review (review: macaque ticked the last own check)
@@ -61,3 +59,4 @@ crab: my 7 mutants on e482b8fa all killed (dryexec :179, keepold :261, nofix :34
   Change, then it looks right. Design, delivery and the live run are good; real ~/.pig/agent/settings.json unchanged (sha256 81267713..., 6 Dec 16:53, checked by crab). My 5 mutants on 8fb9db21 (scratch/mut-6stht9, /tmp/m6.sh, logs /tmp/m6-*.log): 3 killed (dry run executes: :178; old folder kept: :260; fix dropped on install error: :339), 2 SURVIVED: (1) apps.go 'else if px.row.Status == "missing" || px.row.Status == "stale" { open++ }' -> 'else if false': with only the PiG extension missing, hug apps ends 'next: restart any app that was just updated' instead of 'next: hug apps install --dry-run, then hug apps install', so hug stops guiding the agent to the install. Test that hug apps (no install, text and --json) with every MCP row ok and the extension missing says open 1 and the install next line. (2) apps_pigext.go 'pigExtVersionDir.MatchString(v)' -> 'v != ""': a package pig lists from a folder under <data>/pig-extension/ whose name is not a 12-hex version (for example one a person made there) is then counted as an older hug's, pig-removed and its folder deleted. Test that such a package is left alone (not stale, not removed, folder kept). Ruling on your question: yes, hug setup gets a row for the extension, only where pig is on PATH, same style as 'app MCP' (setup.go:310), with fix 'hug apps install --dry-run && hug apps install, then restart pig'; test both pig present and absent. Push and send me the CI id.
 - 2026-12-08T02:12 answer 1 delivered to macaque (session_macaque_1796688545917_cf3fdcf08b75d7b4): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T02:58 doing/active -> doing/review (review)
+- 2026-12-08T02:58 doing/review -> done (done); was doing_since: 2026-12-08T01:09; review_by: crab; review_since: 2026-12-08T02:58
