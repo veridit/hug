@@ -19,6 +19,14 @@ Make current SECTION go into the line above
 ## Acceptance
 - [ ] Verify Make current SECTION go into the line above
 
+## Requests
+- 2026-12-08T22:32 request 1 by jhf:
+  When I scroll down and for instance I have a very long section such as acceptance or files or notes or details or something. When I scroll down I would like for the section header to stay somehow to kind of go up into the line above. As long as I'm as long as what I'm seeing or as long as what is on the screen is part of that section. So I kind of understand which section I'm inside at all times. Maybe you would like to make a screenshot to understand what I mean so I can improve that.
+
 ## Notes
 
 file:screen-2231.ans (31180 bytes, sha256:55dd8a32) screen capture from hug tui
+
+
+## History
+- 2026-12-08T22:32 request 1 by jhf
