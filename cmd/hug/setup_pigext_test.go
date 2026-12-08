@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -85,6 +86,26 @@ func TestSetupPigExtensionRow(t *testing.T) {
 	}
 	if text := setupIn(t); !strings.Contains(text, "\n[x] "+pigExtRow+": ") {
 		t.Fatalf("hug setup after hug apps install:\n%s\nwant [x] %s", text, pigExtRow)
+	}
+}
+
+// Stale (pig lists an older hug's version folder): the row is open and
+// says stale, as hug apps does; never done (crab's mutant st != "missing").
+func TestSetupPigExtensionRowStale(t *testing.T) {
+	r := pigExtHome(t)
+	oldPkg := filepath.Join(r.data, "pig-extension", "000000000000", "pig", "hug")
+	os.MkdirAll(oldPkg, 0o755)
+	os.WriteFile(filepath.Join(oldPkg, "extension.go"), []byte("package hug\n"), 0o644)
+	withFakePigAt(t, r, "npm:pi-web-access", oldPkg)
+	if got := appsLine(t, pigExtRow); got["status"] != "stale" {
+		t.Fatalf("hug apps with an older hug's extension: %v, want stale", got)
+	}
+	s := setupPigExt(t)
+	if s == nil || s.Done || s.Do != setupPigExtFix || !strings.Contains(s.Detail, "stale") {
+		t.Fatalf("hug setup, an older hug's extension: %+v, want an open %s row saying stale with do %q", s, pigExtRow, setupPigExtFix)
+	}
+	if text := setupIn(t); !strings.Contains(text, "\n[ ] "+pigExtRow+": ") {
+		t.Fatalf("hug setup, an older hug's extension:\n%s\nwant [ ] %s", text, pigExtRow)
 	}
 }
 
