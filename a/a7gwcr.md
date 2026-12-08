@@ -1,14 +1,19 @@
 ---
 id: a7gwcr
 title: "import files rewrites old Backlog paths inside the copied files too"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["jcode-a7gwcr"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-08T08:52"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Today (v0.7.121, h8ymea, huginn/internal/importer/files.go:134-170): --cite rewr
 - [ ] on a seid copy, the 48 mentions in 4 files become links; count of citations left reported
 
 ## Notes
+
+
+## History
+- 2026-12-08T08:52 todo -> doing/active (take)
