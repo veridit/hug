@@ -9,11 +9,7 @@ labels: []
 rank: "zzzzzzzzzzx3"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "design"
-design_for: "jhf"
-design_since: "2026-12-08T11:09"
-design_asked_by: "crab"
-design_question: "When a reviewer answers a task, should plain words approve it (today: 'looks right', 'ok', 'lgtm' approve; 'looks right, but rename X' asks for a change), or only an explicit command, hug task approve ID? Reply 'words' or 'command'."
+stage: "ready"
 ---
 
 ## Goal
@@ -49,6 +45,8 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
     I don't understand this ticket entirely - this is about the process of releasing hug? And are you suggesting a changelog of sorts, in a ticket, in addition to the done tickets? Isn't this truly a tag on the doen items of a release, so it becomes an auto group?
 - 2026-12-08T11:09 question 2 by crab to jhf (check 1):
   When a reviewer answers a task, should plain words approve it (today: 'looks right', 'ok', 'lgtm' approve; 'looks right, but rename X' asks for a change), or only an explicit command, hug task approve ID? Reply 'words' or 'command'.
+  answered 2026-12-08T21:34 by jhf:
+    Who is this for - agents or humans - an AI reviewer probably changes the whole ticket appropriately, i.e. check of the review acceptance test? Don't need a special concept for that?
 
 ## Notes
 
@@ -62,3 +60,6 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
 - 2026-12-08T10:57 answer 1 acknowledged by crab
 - 2026-12-08T11:09 crab read the answer: hug task set a2x5sy
 - 2026-12-08T11:09 todo/ready -> todo/design (ask)
+- 2026-12-08T21:34 answered design (question 2, check 1), by jhf, for crab (todo/design -> todo/ready):
+  > When a reviewer answers a task, should plain words approve it (today: 'looks right', 'ok', 'lgtm' approve; 'looks right, but rename X' asks for a change), or only an explicit command, hug task approve ID? Reply 'words' or 'command'.
+  Who is this for - agents or humans - an AI reviewer probably changes the whole ticket appropriately, i.e. check of the review acceptance test? Don't need a special concept for that?
