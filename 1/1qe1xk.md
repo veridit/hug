@@ -50,5 +50,6 @@ crab rulings 2026-12-08 13:45Z on DESIGN-1qe1xk.md.
 (5) The forget and capture_batch split across files: a test kills the process between the two writes, and the next pass deactivates the unit (your stated recovery).
 (6) Migration: the old-hug guard view is good. Add a test that today's v0.7.136 code path (an old binary, simulated by its schema calls) cannot create an empty index in muninn.db after migration.
 Mutants (a)-(e) as briefed, plus: (f) the .use lock is not taken by Open, (g) the cleanup deletes a generation while a reader holds it, (h) the pointer accepts a path with a slash. Deadlines unchanged.
+piglet 16:40Z fail-first tests 34931345 pushed to 1qe1xk and ci/1qe1xk; CI run 48108726833 (expected red). Local on base: 10 of 10 new tests FAIL, each at the missing index.current or (capture split) 'the capture ended without stopping between the muninn.db write and the index write'. Check 3 fixture testdata/v136: 250 synthetic memories indexed by v0.7.136 with a bag-of-words fake embedder; its goldens reproduce 15 of 15 on v0.7.136 itself ('CHECK3 after the move: 15 of 15 probes ... equal v0.7.136's' on base). New test env var HUG_TEST_SPLIT_PAUSE on the Known list.
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
