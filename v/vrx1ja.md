@@ -69,3 +69,5 @@ Released in v0.7.113 (main 971d0acb, brew verified 14:07Z). Check 3's question n
 - 2026-12-08T10:55 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
   > Jørgen sees no 'kunne ikke startes' popup for a week of releases
   not seen
+- 2026-12-08T10:55 answer 1 not delivered to vrx1ja-engineer: no jcode session named vrx1ja-engineer on this machine
+- 2026-12-08T10:55 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
