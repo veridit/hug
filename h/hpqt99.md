@@ -81,7 +81,7 @@ Former Principle: A design decision first, written down, no code in this task. K
 ## Acceptance
 - [ ] ~~decision in DESIGN.md~~ (not relevant: split into checks 2 and 3, one decision each, asked on the ticket (Jørgen request 3, 2026-11-20), crab, 2026-11-20)
 - [ ] Decision 1 (client of an imported memory): Jørgen picks 1A, 1B or 1C
-- [ ] Decision 2 (jcode memories): Jørgen picks 2A, 2B or 2C
+- [x] Decision 2 (jcode memories): Jørgen picks 2A, 2B or 2C
 - [ ] The decision is written in docs/DESIGN.md and the build tasks are filed
 - [ ] Decision 3 (import and export): Jørgen agrees with the proposal in Details, or changes it
 
@@ -150,6 +150,7 @@ Amended before answer (crab review): 1B now keeps a scope the source states (eng
 file:design.md (7506 bytes, sha256:2480b561)
 file:screen-1140.ans (53232 bytes, sha256:7c1b06a7) screen capture from hug tui
 file:screen-1140-2.ans (47336 bytes, sha256:19bfc305) screen capture from hug tui
+check 3: Jørgen picked 2D on 2026-12-08 (question 7). hug mem import jcode --apply copies every jcode memory into hug, then moves jcode's memory files to an archive folder (~/.jcode/memory.imported-DATE/). hug mem export jcode writes them back in jcode's format. About 3 days.
 ## History
 - 2026-11-18T23:18 todo -> doing/active (take)
 - 2026-11-18T23:30 doing/active -> doing/asked (ask)
@@ -209,3 +210,4 @@ file:screen-1140-2.ans (47336 bytes, sha256:19bfc305) screen capture from hug tu
   2D
 - 2026-12-08T10:52 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T10:52 answer 2 acknowledged by crab
+- 2026-12-08T10:52 crab read the answer: hug task check hpqt99 3 "Jørgen picked 2D on 2026-12-08 (question 7). hug mem import jcode --apply copies every jcode memory into hug, then move…"
