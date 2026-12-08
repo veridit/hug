@@ -62,3 +62,4 @@ check 1: 44c4fb30: hug apps keeps the Antigravity MCP row (6g9cec) and adds row 
 ## History
 - 2026-12-08T05:51 todo -> doing/active (take)
 - 2026-12-08T07:28 doing/active -> doing/review (review: mizaru ticked the last own check)
+- 2026-12-08T07:28 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
