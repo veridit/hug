@@ -32,3 +32,5 @@ Repro (crab, v0.7.136, scratch /Users/jhf/.jcode/scratch/unborn-repro): git init
 - [ ] After release: lodgebook's .hug/memory is on hug/memory after hug upgrade --apply, and nothing else changed there (note with git worktree list before and after)
 
 ## Notes
+
+crab 2026-12-08 21:15Z, lodgebook: octopus, the lodgebook agent, had already fixed it at 21:43 local (20:43Z), from hug's own 'fix: git -C .../.hug/memory switch hug/memory' line. It also turned on [memory] share = true in hug.toml and pushed hug/memory ee81bee (1 memory) to origin (veridit/lodgebook, private). My symbolic-ref at 21:14Z changed nothing: the checkout was already on hug/memory. So check 4 holds for lodgebook. The defect stays: --apply leaves an unborn muninn-notes checkout unrenamed, and a second upgrade calls it 'nothing to do' (scratch repro).
