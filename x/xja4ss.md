@@ -115,3 +115,4 @@ check 2: Jørgen 2026-12-08: yes. Filed as r1jd8r (hug task show starts with who
   > Concept now in Details (Q3): giving back = an agent stops before done, the task returns to todo with no owner plus a note on where it stands. Make that one command, hug task give ID 'where it stands'? Yes or no?
   Yes, but the word "giving back" it's more of a giving up?
 - 2026-12-08T11:43 answer 5 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-08T11:43 answer 5 acknowledged by crab
