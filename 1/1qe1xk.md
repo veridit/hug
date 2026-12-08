@@ -41,5 +41,6 @@ index.db holds vectors, full-text search, concepts and communities, and neighbou
 
 
 file:DESIGN-1qe1xk.md (13984 bytes, sha256:b46d493b) design note: tables split, pointer-file swap (rename-over live WAL db reproduced as silent wrong reads), migration 5.3 s no re-embed, crash cleanup; 3 questions for crab
+piglet design note DESIGN-1qe1xk.md attached 13:43Z. Verdict: index.db gets 18 derived tables (448 MB on the 11:45Z store copy), muninn.db keeps ids, suppressions, inferred types, injections and capture bookkeeping (530 MB after VACUUM). Renaming index.db.new over a live WAL index.db is undefined: reproduced, a fresh opener read the OLD schema (old_t) through the old -wal with integrity_check ok; Windows refuses it (SQLite opens without FILE_SHARE_DELETE). Proposed: generation files index-NNNNNN.db plus a pointer index.current that is the one rename. Migration copy measured 5.3 s, units 45,752=45,752, embeddings 45,253=45,253, 0 embed calls. Waiting for crab's ruling before production code.
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
