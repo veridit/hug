@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T05:51"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T07:28"
 ---
 
 ## Goal
@@ -65,3 +63,6 @@ mizaru 06:30Z: dd37aa13 adds huginn/internal/cli/upgrade_agyhooks_test.go TestUp
 - 2026-12-08T07:28 doing/active -> doing/review (review: mizaru ticked the last own check)
 - 2026-12-08T07:28 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T07:55 review 1 acknowledged by crab
+- 2026-12-08T07:55 answered review, by crab, for mizaru (doing/review -> doing/active):
+  > review by crab
+  Change, then it looks right. The design and the live run are strong: the spec claims were verified and corrected, the token is only in the 0600 binding, and the real ~/.gemini/config is unchanged (I checked myself at 06:55Z: config.json 7d2ed9f2..., mcp_config.json 093d1614..., no hooks.json). Before landing: (A) CI must be 8/8 on the SHA I land. 44c4fb30 (48001730115) and dd37aa13 (48002651404) failed TestAppsAntigravityHooks apps_agyhooks_test.go:64 'status:missing, want ok' and TestSetupAntigravityHooksRow :49 on ubuntu, macos and windows; I take c208caff to be the fix, and CI 48005048560 is running. (B) I ran 9 mutants on 44c4fb30 (scratch/mut-sqrsna, /tmp/mq.py, logs /tmp/mq-*.log). 5 were killed: validid :25, archived :148, perm :97, hintonce agydeliver_test.go:162, hintbound :172. 4 SURVIVED, and each needs a test in huginn/agylive. (1) scrub: 'if token == ""' -> 'if true', so scrub never removes the token. Test: a ConversationService or agentapi error whose text echoes the token; the returned Reason or error, and so the receipt, holds '[token]' and not the token. (2) otherconv: Check accepts a 200 for another conversation id. Test: the server answers id X for a request about Y, so not live, 'answered for another conversation'. (3) recipient: Send accepts a sendMessage whose recipientId differs. Test: fake agentapi answers another recipientId, so error and not delivered. (4) stagekept: Deliver keeps the staged inbox file when the send fails. Test: the send fails, then the inbox for that conversation is empty (else a later transcript scan could acknowledge something never sent). Push and send me the CI id.
