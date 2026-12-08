@@ -1,0 +1,46 @@
+== reread: store
+    hold_test.go:45: Open after a swap and cleanup between the pointer read and the lock: hug: /Users/jhf/.jcode/scratch/TestOpenRereadsThePointerUnderTheLock1534505543/001/index.current names index-000001.db, which does
+--- FAIL: TestOpenRereadsThePointerUnderTheLock (0.04s)
+--- PASS: TestOpenRefusesAPointerToAMissingGeneration (0.02s)
+--- PASS: TestOpenFillsEveryKindOfGap (0.38s)
+--- PASS: TestOpenNewStoreThenNoWrites (0.03s)
+--- PASS: TestOpenWritesNothingWhenNothingIsMissing (0.03s)
+    open_nowait_test.go:173: OPEN with the init lock held elsewhere, nothing missing: 3ms
+--- PASS: TestOpenSkipsTheInitLockWhenNothingIsMissing (0.03s)
+    open_nowait_test.go:298: PROBE took muninn.db.init.lock at 1.502s and 1.604s
+    open_nowait_test.go:303: OPENER 1, database locked throughout: returned after 5.029s: schema: memory store busy: this hug has schema to add and gave up after 5.027s: database is locked (5) (SQLITE_BUSY)
+== reread: run
+--- PASS: TestAgyHookBindHint (0.56s)
+--- PASS: TestAgyHookDeliversAcknowledgesAndCatchesUp (1.49s)
+--- PASS: TestAgyHookBindsMCPTake (0.23s)
+--- PASS: TestAntigravityHookInjectsTheRecallBlock (0.56s)
+--- PASS: TestAntigravityHookOncePerUserMessage (0.64s)
+--- PASS: TestAntigravityInstallHook (0.00s)
+--- PASS: TestAntigravityInstallFreshAndClean (0.00s)
+--- PASS: TestMemUpgradeRecordsAnchors (0.12s)
+--- PASS: TestMemIndexRecordsAnchors (0.08s)
+--- PASS: TestBoardAnswerReachesAsker (0.15s)
+== statgen: store
+--- PASS: TestOpenRereadsThePointerUnderTheLock (0.05s)
+    hold_test.go:79: Open's error: schema: open index-000009.db: unable to open database file (14)
+--- FAIL: TestOpenRefusesAPointerToAMissingGeneration (0.03s)
+--- PASS: TestOpenFillsEveryKindOfGap (0.36s)
+--- PASS: TestOpenNewStoreThenNoWrites (0.03s)
+--- PASS: TestOpenWritesNothingWhenNothingIsMissing (0.04s)
+    open_nowait_test.go:173: OPEN with the init lock held elsewhere, nothing missing: 4ms
+--- PASS: TestOpenSkipsTheInitLockWhenNothingIsMissing (0.03s)
+    open_nowait_test.go:298: PROBE took muninn.db.init.lock at 1.501s and 1.601s
+    open_nowait_test.go:303: OPENER 1, database locked throughout: returned after 5.047s: schema: memory store busy: this hug has schema to add and gave up after 5.045s: database is locked (5) (SQLITE_BUSY)
+== statgen: run
+--- PASS: TestAgyHookBindHint (0.60s)
+--- PASS: TestAgyHookDeliversAcknowledgesAndCatchesUp (1.82s)
+--- PASS: TestAgyHookBindsMCPTake (0.24s)
+--- PASS: TestAntigravityHookInjectsTheRecallBlock (0.64s)
+--- PASS: TestAntigravityHookOncePerUserMessage (0.66s)
+--- PASS: TestAntigravityInstallHook (0.00s)
+--- PASS: TestAntigravityInstallFreshAndClean (0.00s)
+--- PASS: TestMemUpgradeRecordsAnchors (0.13s)
+--- PASS: TestMemIndexRecordsAnchors (0.08s)
+--- PASS: TestBoardAnswerReachesAsker (0.18s)
+ muninn/internal/store/layout.go | 7 +++++++
+ 1 file changed, 7 insertions(+)

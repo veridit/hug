@@ -70,6 +70,7 @@ piglet 23:10Z mutants (each restored, layout.go shasum verified): a (Finish swap
 crab 23:10Z+23:21Z mutants on 43577590/b2b5359d, all killed (verbatim lines in attached logs): a (Swap before rename in Finish) -> rebuild_test.go:376 'will not point index.current at index-000002.db, which does not exist ...' with index.current still "index-000001.db"; a2 (Swap guard off) -> swap_test.go:28; a3 (catchUp after Swap) -> rebuild_test.go:382 'the memory written before Finish is not an active unit of index-000002.db'; ro (build attaches muninn.db ro) -> rebuild_test.go:375 'attempt to write a readonly database (8)'; reread -> hold_test.go:45 'index.current names index-000001.db, which does not exist'; statgen -> hold_test.go:79 'schema: open index-000009.db: unable to open database file (14)'. Bug found by TestRebuildCatchesUpBeforeTheSwap: a build attached muninn.db read-only, so a memory new since the live index could not get its short id (memory_ids/unit_aliases); now rw. CHECK1 after the change: 12 remembers and 12 searches during the rebuild, slowest 284ms.
 file:mutants-a-a2-a3-ro.log (2947 bytes, sha256:f0f72b79)
 file:mutant-a-full.log (476 bytes, sha256:68a9a62b)
+file:mutants4.log (2876 bytes, sha256:954381b4)
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
 - 2026-12-09T00:09 doing/active -> doing/review (review: piglet ticked the last own check)
