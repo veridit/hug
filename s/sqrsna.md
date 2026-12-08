@@ -1,14 +1,19 @@
 ---
 id: sqrsna
 title: "Antigravity: notifications reach live agy conversations, with hook setup"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["sqrsna-engineer"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-08T05:51"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -41,3 +46,7 @@ Automatic over configured (zmqwae, 6stht9): bind conversationId and its local An
 ## Notes
 
 crab 16:50Z, placement: filed by the Antigravity Seid agent (gemini-4-carbon/high) for crab; lint clean. Queued after 6stht9 (both edit cmd/hug/apps.go hug apps install) and anrxa8 (both edit huginn/internal/cli/deliver.go; anrxa8 sets the one-recipient rule this delivery must follow: live agent, else coordinator alone). One worker, opus-5-5 high, same gates as 6g9cec: live check on a temp HUG_HOME with ~/.gemini/config sha256 unchanged. Relation: this is the Antigravity leg of btk63z phase 2 (push delivery); 4j18k7 (phase 1) is pull-only and does not touch deliver.go.
+
+
+## History
+- 2026-12-08T05:51 todo -> doing/active (take)
