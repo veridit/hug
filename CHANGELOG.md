@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.137 - 2026-12-09
 
 - `hug msg` reaches Antigravity and PiG agents, not only jcode sessions (grw097). An agy conversation or pig session names itself with `hug msg name NICK` (MCP `msg_name`), 2 to 24 of a-z and 0-9. Until it has a name, `hug msg send` and `reply` are refused with `fix: hug msg name NICK`, and hug tells it so once when it starts (agy SessionStart, pig's first message). A name another live agent or jcode session holds is refused, naming the first free one (`owl2`). `hug msg who` lists jcode, Antigravity and PiG agents with a harness column, asking agy servers in parallel. A message is filed as before, then pushed at once to the addressee's own session: an agy conversation through its server, a pig run through hug's PiG extension, a jcode session through its own daemon. One `delivered` receipt is filed per push. A push that fails leaves the message filed and unread, and the reply says `filed, not pushed`. A name held by both a live jcode session and an agent is refused, naming both. hug's PiG extension changed: `hug upgrade` and `hug setup` report the installed one stale (`fix: hug apps install`).
 - An Antigravity or PiG agent with no name is refused by `hug task take` (`task_take`) without `--as` (MCP `agent`), with `fix: hug msg name NICK` (grw097). `--as NAME` names it when the name is free. The model name, which every conversation of that model shares, no longer names an agy conversation; jcode and terminal takes are unchanged.
