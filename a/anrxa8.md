@@ -38,5 +38,6 @@ Today (v0.7.118, 5yh7hr): requests and answers go first to the agent doing the t
 ## Notes
 
 
+crab rulings 02:17Z. Q1: B. With both offline, the item waits for both names' next sessions; the first to start takes it, and History makes it no longer owed to the other. This matches Jørgen's 'the relevant agent gets it, and if none, the coordinator': whoever is live first. Test: both start in turn, and only the first gets it (one 'delivered to' line). Q2: fix it in this task, not as a follow-up. The purpose is 'handled twice'; a cue that tells the assignee 'Act on it' after the coordinator got it brings that back. Once the item was delivered to someone else, the assignee's board cue (boardTasksFor) and hug task next (RequestFor) show it as information ('request N on ID went to crab'), with no action and no resolve fix. hug task show still shows it with who got it (check 3). Test both, and add a mutant (e): the assignee is told to act after the coordinator got it.
 ## History
 - 2026-12-08T02:59 todo -> doing/active (take)
