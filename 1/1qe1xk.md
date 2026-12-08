@@ -1,15 +1,20 @@
 ---
 id: 1qe1xk
 title: "Index in its own database, rebuilt beside the old one and swapped in"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["jcode-1qe1xk"]
 labels: []
 rank: "0000005"
 created: 2026-11-26
 updated: 2026-11-26
 parent: "9taa9d"
+doing_since: "2026-12-08T12:40"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -33,3 +38,7 @@ index.db holds vectors, full-text search, concepts and communities, and neighbou
 - [ ] Search, related memories and tidy give the same results from index.db as from today's muninn.db on a store copy (test)
 
 ## Notes
+
+
+## History
+- 2026-12-08T12:40 todo -> doing/active (take)
