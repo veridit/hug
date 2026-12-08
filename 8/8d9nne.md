@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzc"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T10:08"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-08T12:45"
 ---
 
 ## Goal
@@ -47,3 +49,4 @@ crab 11:26Z: added TestOpenWaitsForHugRebaseLock (0043d980, open_wait_test.go): 
 released: v0.7.136. Tested 8cfe5400, CI 48049709961 8/8; main 4d5d1a25; release.yml 48051646574 success; brew: hug version --running = v0.7.136.
 ## History
 - 2026-12-08T10:08 todo -> doing/active (take)
+- 2026-12-08T12:45 doing/active -> doing/review (review)
