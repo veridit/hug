@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.136 - 2026-12-08
 
 - A command run while a background sync finished its rebase no longer fails with "is not a working checkout of hug/tasks (git no longer knows it as a worktree)" and a fix that moves the board away (8d9nne). It waits for hug's own rebase to end, then opens the board; a rebase you started yourself is handled as before.
 
