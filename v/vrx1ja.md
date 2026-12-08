@@ -34,7 +34,7 @@ Claude's mcp-server-hug.log: 7 starts from 11-14 to 11-22; 4 never got an initia
 ## Acceptance
 - [x] A test holds the memory database write-locked (and makes the embedder slow) and hug mcp still answers initialize within 1 s; tools/list lists the task tools; a memory tool says memory is still opening, with a fix: line
 - [x] The cause of the 46 s and >120 s starts is named with evidence (which step waited, how long)
-- [ ] Jørgen sees no 'kunne ikke startes' popup for a week of releases
+- [x] Jørgen sees no 'kunne ikke startes' popup for a week of releases
 
 ## Questions
 - 2026-11-25T14:50 question 1 by crab to jhf (check 3):
@@ -63,6 +63,7 @@ landed 841b272 on main 2026-11-25: hug mcp: failing test, initialize waits for a
 landed 0d47af6 on main 2026-11-25: hug mcp: answer initialize before memory opens; memory opens in the background…
 shipped in v0.7.113 (841b272)
 Released in v0.7.113 (main 971d0acb, brew verified 14:07Z). Check 3's question now lives on release ticket f3k227 check 1 (one question per release); tick check 3 from that answer.
+check 3: Jørgen 2026-12-08: not seen. Releases v0.7.113 to v0.7.135 shipped since the fix. Claude's mcp-server-hug.log has its last 'Request timed out' on 2026-11-21 16:29Z, before v0.7.113, and none in later lines up to 2026-11-26 23:24.
 ## History
 - 2026-11-25T12:54 todo -> doing/active (take)
 - 2026-11-25T14:50 doing/active -> doing/asked (ask)
@@ -72,3 +73,4 @@ Released in v0.7.113 (main 971d0acb, brew verified 14:07Z). Check 3's question n
 - 2026-12-08T10:55 answer 1 not delivered to vrx1ja-engineer: no jcode session named vrx1ja-engineer on this machine
 - 2026-12-08T10:55 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T10:56 answer 1 acknowledged by crab
+- 2026-12-08T10:56 crab read the answer: hug task check vrx1ja 3 "Jørgen 2026-12-08: not seen. Releases v0.7.113 to v0.7.135 shipped since the fix. Claude's mcp-server-hug.log has its l…"
