@@ -1,7 +1,7 @@
 ---
 id: kefy0g
 title: "Test: a search walk never stops on an epic's line or a tag heading"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["kefy0g-engineer"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-08T08:33"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T08:51"
+done_at: "2026-12-08T08:51"
 ---
 
 ## Goal
@@ -44,6 +41,8 @@ check 1: 256e272b kefy0g_test.go TestSearchWalkNeverStopsOnEpicLineOrTagHeading:
 check 2: mutant search.go:241 fails kefy0g_test.go:83 'overview: j from Alpha zz: pane 3 cursor 0 selected "Alpha zz" (true), want Fuel zz, a match, never a heading'; unmutated PASS
 CI run 48012566644 on ci/kefy0g @ 256e272b: completed success, all 8 jobs (test macos/ubuntu/windows, windows-cli x3, bench, secrets). Not merged; for review by crab.
 crab: reproduced the kill with an overlay: kefy0g_test.go:83 'overview: j from Alpha zz: ... want Fuel zz' on search.go:241 'if false && !m.stop', passes unmutated. Neighbour (b) paneRows in detail is equivalent (paneRows only adds headings, stop drops them): accepted. landed: main 256e272b (fast-forward, test only, no release), CI 48012566644 8/8.
+Reflection (open, 2026-12-08, crab): A surviving mutant on main found during another task's review became its own small test task; a precise brief (line, mutant, fixture) made it a 20-minute lane.
 ## History
 - 2026-12-08T08:33 todo -> doing/active (take)
 - 2026-12-08T08:51 doing/active -> doing/review (review)
+- 2026-12-08T08:51 doing/review -> done (done); was doing_since: 2026-12-08T08:33; review_by: crab; review_since: 2026-12-08T08:51
