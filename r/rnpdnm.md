@@ -206,3 +206,4 @@ file:memory-qualifiers.md (4546 bytes, sha256:a5e8de9b) request 6: the 8 judged 
 - 2026-12-08T10:55 answered asked (question 5, check 3), by jhf, for crab (doing/asked -> doing/active):
   > 5 of the 8 should never have been memories (memory-qualifiers.md). Option D: tighten what hug writes (no how-the-agent-works rules, no agent or session names, examples of what yields nothing, a check for 'installed version'), measured on fresh captures. D alone, D then A when you turn sharing on, or still A, B or C?
   How do you suggest to "tighten" I can not judge without mechanism and consequence.
+- 2026-12-08T10:55 answer 5 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
