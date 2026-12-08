@@ -1,8 +1,8 @@
 ---
 id: mm2pq4
-title: "Make current SECTION go into the line above"
+title: "Task page: the section you are in shows on the rule above the page"
 state: todo
-type: feature
+type: "feature"
 priority: ""
 assignee: []
 labels: []
@@ -12,7 +12,7 @@ updated: 2026-12-08
 ---
 
 ## Goal
-Make current SECTION go into the line above
+On a task's page, the rule under the title names the section on screen while that section's heading is scrolled away.
 
 ## Depends on
 
@@ -32,3 +32,4 @@ file:screen-2231.ans (31180 bytes, sha256:55dd8a32) screen capture from hug tui
 - 2026-12-08T22:32 request 1 by jhf
 - 2026-12-08T22:32 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T22:32 request 1 acknowledged by crab
+- 2026-12-08T22:33 request 1 in progress by crab: hug task set mm2pq4
