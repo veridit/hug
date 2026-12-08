@@ -1,15 +1,20 @@
 ---
 id: a2x5sy
 title: "How a reviewer approves: plain words or hug task approve"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzx3"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "ready"
+stage: "active"
+doing_since: "2026-12-08T21:34"
+doing_with: "n7jbmx"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -68,3 +73,4 @@ check 1: Jørgen 2026-12-08: no special concept. The question was for both human
 - 2026-12-08T21:34 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T21:34 answer 2 acknowledged by crab
 - 2026-12-08T21:34 crab read the answer: hug task check a2x5sy 1 "Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticke…"
+- 2026-12-08T21:34 todo/ready -> doing/active (take with n7jbmx)
