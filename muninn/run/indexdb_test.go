@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -229,7 +230,7 @@ func probeV136(t *testing.T, label string) {
 		total++
 		out, errOut, code := runCLI(t, "", "search", "--all", "--json", "-n", "10", query)
 		want := goldenFile(t, filepath.Join(golden, fmt.Sprintf("search%d.json", i+1)))
-		if code != 0 || out != string(want) {
+		if code != 0 || !sameSearch(out, string(want)) {
 			t.Errorf("%s: hug mem search %q differs from v0.7.136 (exit %d, %s):\n got: %s\nwant: %s", label, query, code, errOut, out, want)
 			continue
 		}
@@ -266,6 +267,36 @@ func probeV136(t *testing.T, label string) {
 		same++
 	}
 	t.Logf("CHECK3 %s: %d of %d probes (search top 10, related, tidy scan and dupes plans) equal v0.7.136's", label, same, total)
+}
+
+// sameSearch: two hug mem search --json answers name the same memories in
+// the same order with the same fields, and scores equal to 1e-5 relative.
+// The goldens were printed on arm64, whose fused multiply-add moves the last
+// float bits of a score on amd64 (CI ubuntu: 41.378145472733536 against
+// 41.378146068779984), as reindex_golden_test.go rounds similarities for.
+func sameSearch(got, want string) bool {
+	if got == want {
+		return true
+	}
+	var g, w struct{ Memories []map[string]any }
+	if json.Unmarshal([]byte(got), &g) != nil || json.Unmarshal([]byte(want), &w) != nil || len(g.Memories) != len(w.Memories) {
+		return false
+	}
+	for i := range g.Memories {
+		gs, _ := g.Memories[i]["score"].(float64)
+		ws, _ := w.Memories[i]["score"].(float64)
+		if math.Abs(gs-ws) > 1e-5*math.Max(1, math.Abs(ws)) {
+			return false
+		}
+		delete(g.Memories[i], "score")
+		delete(w.Memories[i], "score")
+		gb, _ := json.Marshal(g.Memories[i])
+		wb, _ := json.Marshal(w.Memories[i])
+		if string(gb) != string(wb) {
+			return false
+		}
+	}
+	return true
 }
 
 // goldenFile reads a golden with LF line ends whatever the checkout did.
