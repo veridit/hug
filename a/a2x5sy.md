@@ -63,3 +63,4 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
 - 2026-12-08T21:34 answered design (question 2, check 1), by jhf, for crab (todo/design -> todo/ready):
   > When a reviewer answers a task, should plain words approve it (today: 'looks right', 'ok', 'lgtm' approve; 'looks right, but rename X' asks for a change), or only an explicit command, hug task approve ID? Reply 'words' or 'command'.
   Who is this for - agents or humans - an AI reviewer probably changes the whole ticket appropriately, i.e. check of the review acceptance test? Don't need a special concept for that?
+- 2026-12-08T21:34 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
