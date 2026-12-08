@@ -71,6 +71,7 @@ crab 23:10Z+23:21Z mutants on 43577590/b2b5359d, all killed (verbatim lines in a
 file:mutants-a-a2-a3-ro.log (2947 bytes, sha256:f0f72b79)
 file:mutant-a-full.log (476 bytes, sha256:68a9a62b)
 file:mutants4.log (2876 bytes, sha256:954381b4)
+file:reread-full.log (503 bytes, sha256:d11bd40d)
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
 - 2026-12-09T00:09 doing/active -> doing/review (review: piglet ticked the last own check)
