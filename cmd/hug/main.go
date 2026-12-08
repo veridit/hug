@@ -69,7 +69,10 @@ func memUpgrade(args []string) (int, string) {
 	return 0, string(out)
 }
 
-func init() { huginn.MemUpgrade = memUpgrade }
+func init() {
+	huginn.MemUpgrade = memUpgrade
+	huginn.PigExtension = pigExtStatus
+}
 
 func run(name string, args []string) int {
 	// Shell completion (5mmqjk) answers on every TAB, before anything else:

@@ -23,6 +23,14 @@ func pigHome(t *testing.T) (home, mcp string) {
 	for _, k := range []string{"PIG_HOME", "PIG_CODING_AGENT_DIR", "XDG_CONFIG_HOME"} {
 		t.Setenv(k, "")
 	}
+	// No real pig: hug apps install would run it (6stht9).
+	var keep []string
+	for _, d := range filepath.SplitList(os.Getenv("PATH")) {
+		if _, err := os.Stat(filepath.Join(d, "pig")); err != nil {
+			keep = append(keep, d)
+		}
+	}
+	t.Setenv("PATH", strings.Join(keep, string(os.PathListSeparator)))
 	return home, filepath.Join(home, ".pig", "agent", "mcp.json")
 }
 

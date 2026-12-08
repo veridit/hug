@@ -309,6 +309,17 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 		}
 		add("app MCP", len(missing) == 0, detail, "hug apps install --dry-run && hug apps install, then restart those apps")
 	}
+	// hug's PiG extension (6stht9): only where pig is on PATH; done when
+	// hug apps says ok.
+	if a.PigExtension != nil {
+		if st, d := a.PigExtension(); st != "absent" {
+			detail := "pig runs get hug's recall and delivery; hug apps: " + st
+			if d != "" {
+				detail += " (" + d + ")"
+			}
+			add("PiG extension", st == "ok", detail, "hug apps install --dry-run && hug apps install, then restart pig")
+		}
+	}
 
 	open := 0
 	// 3mavpt: an interrupted setup (^C) reports that, never a checklist

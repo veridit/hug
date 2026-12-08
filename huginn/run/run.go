@@ -22,6 +22,11 @@ var Version = "dev"
 // cmd/hug sets it, so huginn does not import muninn.
 var MemUpgrade func(args []string) (int, string)
 
+// PigExtension is hug apps' status of hug's PiG extension, for hug
+// setup's row (6stht9); cmd/hug sets it, since the extension it carries and
+// muninn's data dir live there.
+var PigExtension func() (status, detail string)
+
 // Main runs huginn with args (without the program name) and returns the exit code.
 func Main(args []string) int {
 	if len(args) == 1 && args[0] == "version" {
@@ -36,7 +41,7 @@ func Main(args []string) int {
 		fmt.Fprintln(os.Stderr, e)
 		return 1
 	}
-	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade}
+	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade, PigExtension: PigExtension}
 	if len(args) > 0 && args[0] == "mcp" && !slices.Contains(args, "--help") {
 		if len(args) > 2 || (len(args) == 2 && args[1] != "--json") {
 			return a.Run(ctx, []string{"mcp", "--invalid"})
