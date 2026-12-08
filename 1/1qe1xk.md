@@ -74,6 +74,7 @@ file:mutants4.log (2876 bytes, sha256:954381b4)
 file:reread-full.log (503 bytes, sha256:d11bd40d)
 file:swap-failfirst.log (233 bytes, sha256:09d37b15)
 piglet 23:39Z: b2b5359d (1qe1xk, ci/1qe1xk) CI 48186677125 8/8 success (secrets, bench, test macos/ubuntu/windows, windows-cli rest/sync/shards). Local -race on b2b5359d's tree: store ok 37.3s; index ok 221.0s and run ok 177.3s on 43577590 (b2b5359d changes store tests and one rebuild_test message only).
+crab 23:41Z review: b2b5359d CI 48186677125 8/8. My mutants reread and statgen rerun on b2b5359d: killed by TestOpenRereadsThePointerUnderTheLock and TestOpenRefusesAPointerToAMissingGeneration (store). Build attaching muninn.db rw (43577590) accepted: memory_ids/unit_aliases live in muninn.db, short transactions, CHECK1 slowest 284ms. Land merge 692c2c2c on main 52dc04ea (v0.7.137), CHANGELOG conflict resolved (1qe1xk under Unreleased above v0.7.137), CI 48189018842 running. piglet stopped.
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
 - 2026-12-09T00:09 doing/active -> doing/review (review: piglet ticked the last own check)
