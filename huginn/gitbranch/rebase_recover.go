@@ -51,6 +51,25 @@ func (r *Repository) startRebase(head string) (func(keep bool), error) {
 	}, nil
 }
 
+// afterHugRebase returns once no hug rebase runs on this checkout: it takes
+// hug's rebase lock and lets it go. Without a lock file hug never rebased
+// here and it returns at once; a person's rebase never holds the lock.
+// Nothing that holds the lock opens a board (integrate between startRebase
+// and end, recoverRebase), so it never waits on its own process (8d9nne).
+func (r *Repository) afterHugRebase() {
+	dir, _, e := gitDir(r.Dir)
+	if e != nil {
+		return
+	}
+	lock := filepath.Join(dir, rebaseMarker+".lock")
+	if _, e := os.Stat(lock); e != nil {
+		return
+	}
+	if release, e := flock.Acquire(lock); e == nil {
+		release()
+	}
+}
+
 // startWindow is how long after hug's marker git may begin its rebase
 // state for the rebase to count as hug's: a loaded Windows runner takes
 // seconds to start git, never a minute.
