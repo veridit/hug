@@ -35,6 +35,8 @@ Today (v0.7.136): the page's top rule shows only ↑ when scrolled (huginn/inter
 ## Requests
 - 2026-12-08T22:32 request 1 by jhf:
   When I scroll down and for instance I have a very long section such as acceptance or files or notes or details or something. When I scroll down I would like for the section header to stay somehow to kind of go up into the line above. As long as I'm as long as what I'm seeing or as long as what is on the screen is part of that section. So I kind of understand which section I'm inside at all times. Maybe you would like to make a screenshot to understand what I mean so I can improve that.
+  resolved 2026-12-08T22:33 by crab:
+    Turned into a ticket: on a task's page, the rule under the title names the section you are in, e.g. '↑── NOTES (14) ──', while that section's heading is scrolled off the top. With the heading on screen, the rule is as today. No new row: it uses the rule that already carries the ↑. Check 2 is your pick from two 100x30 frames of v68n82's page scrolled into NOTES, before it is built; then goldens, a scroll test, and your look after release. Your screenshot is kept on the ticket.
 
 ## Notes
 
@@ -46,3 +48,4 @@ file:screen-2231.ans (31180 bytes, sha256:55dd8a32) screen capture from hug tui
 - 2026-12-08T22:32 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T22:32 request 1 acknowledged by crab
 - 2026-12-08T22:33 request 1 in progress by crab: hug task set mm2pq4
+- 2026-12-08T22:33 resolved request 1 by crab
