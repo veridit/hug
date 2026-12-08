@@ -20,12 +20,33 @@ worktree: "/Users/jhf/Projects/hug"
 Jørgen picks how hug decides which of a project's memories may be copied to its shared branch, before any repo turns sharing on.
 
 ## Purpose
-Once a memory is pushed to a shared branch it cannot be taken back, so a wrong one is a lasting mistake.
+A wrong memory on a shared branch reaches everyone who clones the repo until the next sync removes it, and it stays in each clone's database.
 
 ## Principle
 Choose from what was measured; change nothing for any repo until Jørgen picks.
 
 ## Relevant details
+A WRONG MEMORY IS FIXED BY THE NEXT SYNC (Jørgen 2026-12-08, request 7: force push, no history needed)
+- Mechanism: each hug mem sync writes hug/memory as one fresh commit with no parent and pushes it with --force-with-lease against the tip it read. It still merges the other clones' lines first, as sync does today, so no one's line is lost.
+- Consequence: a memory you forget or hold back is gone from the branch at the next sync. A wrong one is a mistake until that sync, not forever.
+- What a force push does not reach: (1) a clone that synced in between already has the line in its own database, because an import is a copy, not a mirror (muninn/internal/ingest/importer.go:90). Fix in this task: a sync drops from the local database the branch lines the branch no longer has, but only lines that came from the branch. (2) Anyone who fetched a public repo keeps what they fetched, and GitHub can still serve an old commit by its id for a while.
+- Today: hug/memory on veridit/hug (public) has 50 commits and 827 lines. The first history-free sync replaces all 50 commits with 1.
+
+OPTION D, MECHANISM AND CONSEQUENCE (Jørgen 2026-12-08, answer to question 5)
+"Tighten" means two changes to hug mem capture, the step that turns a finished session into memories:
+- D1, the prompt. Add three rules to the capture prompt (muninn/internal/extract/extract.go, const prompt):
+  a. "A rule for how agents work (which tool to use, who runs a step, time limits, roles in a team) is an instruction, not a memory: omit it."
+  b. "Omit a memory that names an agent or session (crab, this investigation). If it is true without the name, write it without the name."
+  c. Worked examples: the 8 below, each with its right output: nothing for 1, 3, 4, 6 and 7, and a global memory for 2, 5 and 8.
+- D2, a check after the model answers, with no model call: drop a candidate whose text says what is installed or which version runs ("installed", "is v0."), names this session ("this investigation", "this session", "this review"), or names a live agent. Each drop is printed with its reason by hug mem capture --dry-run.
+- Consequence: fewer memories are written, in the local database too, because these 8 are also wrong there. Risk: a good memory is dropped, e.g. "jcode is installed in ~/.local/bin" fails D2. The measurement counts both.
+- Measured before it ships: fresh sessions captured with and without D, each memory labelled blind; report how many wrong ones were written and how many good ones were lost. About 75 cheap model calls and a day. It ships only if wrong ones go down and no more than 1 in 50 good ones is lost.
+- Cost: about 1 day to build, plus the measuring day.
+
+With a wrong line removable at the next sync, A (read what sync would push once, strike by hand) costs little. D still matters because these memories are also wrong in the local database.
+
+Earlier measurement reports (rnpdnm-c3, rnpdnm-step2 under scratch) were removed in a cleanup; their numbers are in Notes.
+
 SHOULD THE 8 BE MEMORIES AT ALL? (request 6; full table and sources in memory-qualifiers.md, Files)
 - 5 of 8 should not exist: 1 and 4 are rules for one swarm's roles (crab), 3 is one-assignment coordination, 6 is already in the agent's instructions, 7 is the installed version. hug's capture prompt already excludes 3 and 7; the model ignored it.
 - 3 of 8 should exist, as global: 2 (absolute patch paths), 5 (600 s job cap), 8 (git stash shared across worktrees).
@@ -72,6 +93,8 @@ OPTIONS: /Users/jhf/.jcode/scratch/gav9nw/OPTIONS.md (scripts, labels, logs alon
 - [x] A+: the extractor's place field accepts personal, project:<other>, client:<name>; a captured personal memory is never in memories.jsonl (test with a recorded extraction)
 - [ ] On fresh captures (not the 868 used to choose), A+ and B leak at most 1 in 200 pushed, judged blind; withheld rate reported with its interval
 - [x] hug mem sync prints how many were held, by reason, and how to release one (fix: line)
+- [ ] hug mem sync writes hug/memory as one parentless commit and pushes with --force-with-lease; a forgotten line is gone from the remote after one sync, and another clone's new line survives a concurrent sync (test)
+- [ ] A clone's sync drops from its local database a line that came from the branch and is no longer on it; a local memory never on the branch is kept (test)
 
 ## Questions
 - 2026-11-19T15:23 question 1 by crab to jhf:
@@ -208,3 +231,5 @@ file:memory-qualifiers.md (4546 bytes, sha256:a5e8de9b) request 6: the 8 judged 
   How do you suggest to "tighten" I can not judge without mechanism and consequence.
 - 2026-12-08T10:55 answer 5 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T10:56 answer 5 acknowledged by crab
+- 2026-12-08T11:08 crab read the answer: hug task set rnpdnm
+- 2026-12-08T11:08 request 7 in progress by crab: hug task set rnpdnm
