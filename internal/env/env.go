@@ -24,6 +24,8 @@ const (
 	BinDir     = "HUG_BIN_DIR"    // install.sh's target folder
 	TUIState   = "HUG_TUI_STATE"  // the TUI's reload hand-off file
 	TestRoot   = "HUG_TUI_TEST_ROOT"
+	// TestSplitPause: a forget or capture stops between its two files (1qe1xk).
+	TestSplitPause = "HUG_TEST_SPLIT_PAUSE"
 )
 
 // Get is os.Getenv for a HUG_ name.

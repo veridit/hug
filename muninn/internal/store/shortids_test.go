@@ -74,8 +74,8 @@ func TestSIDOldSchemaMigration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// schema intentionally remains the pre-sid CREATE IF NOT EXISTS schema.
-	if _, err := raw.Exec(schema); err != nil {
+	// The pre-sid, pre-1qe1xk store: one file, units without sid and origin.
+	if _, err := raw.Exec(legacySchema()); err != nil {
 		t.Fatal(err)
 	}
 	native := filepath.Join(t.TempDir(), "memories.json")

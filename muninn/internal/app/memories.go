@@ -107,7 +107,27 @@ func (a *App) forgetMany(ctx context.Context, refs []string) ([]ForgetResult, ma
 			saved[path] = f.After
 		}
 	}
+	// Two files, two transactions (1qe1xk ruling 5): the suppression in
+	// muninn.db first, then the units inactive in the index. A process
+	// killed between them leaves the memory suppressed and the unit active;
+	// the next pass reads the retired memory from the file and deactivates it.
 	tx, err := a.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer tx.Rollback()
+	for _, p := range plans {
+		if p.suppress {
+			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO suppressed(sid) VALUES(?)`, p.out.ID); err != nil {
+				return nil, nil, err
+			}
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, nil, err
+	}
+	store.SplitPause()
+	tx, err = a.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -115,13 +135,6 @@ func (a *App) forgetMany(ctx context.Context, refs []string) ([]ForgetResult, ma
 	for path, keys := range byPath {
 		for _, key := range keys {
 			if _, err := tx.ExecContext(ctx, `UPDATE units SET active=0 WHERE key=? AND source_id=(SELECT id FROM sources WHERE path=?)`, key, path); err != nil {
-				return nil, nil, err
-			}
-		}
-	}
-	for _, p := range plans {
-		if p.suppress {
-			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO suppressed(sid) VALUES(?)`, p.out.ID); err != nil {
 				return nil, nil, err
 			}
 		}

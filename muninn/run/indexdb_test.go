@@ -288,7 +288,12 @@ func planJSON(t *testing.T, path string) string {
 // the vectors: the embedder sees no call (mutant e).
 func TestIndexDBMigrationKeepsAnswers(t *testing.T) {
 	memHome(t)
+	// The goldens print times in UTC. runCLI runs in this process, whose
+	// time.Local was read at start: TZ alone would not reach it.
 	t.Setenv("TZ", "UTC")
+	local := time.Local
+	time.Local = time.UTC
+	t.Cleanup(func() { time.Local = local })
 	var calls atomic.Int64
 	bowEmbedder(t, &calls, 0)
 	v136Store(t)
@@ -320,20 +325,13 @@ func TestIndexDBMigrationKeepsAnswers(t *testing.T) {
 			t.Errorf("muninn.db: no table %s", name)
 		}
 	}
-	for _, name := range indexTables {
-		if mt[name] == "table" {
-			t.Errorf("muninn.db still has table %s after the move", name)
-		}
-	}
+	// The moved names stay in muninn.db as guards only (ruling 6): each
+	// read of one fails with the fix (assertMovedGuards).
+	assertMovedGuards(t, mem, "after the move", false)
 	t.Logf("CHECK3 %s holds %d units and %d vectors; embedder calls during the move: %d", cur, units, vecs, moveCalls)
-	// A rebuild gives the same answers too.
-	if out, errOut, code := runCLI(t, "", "index", "--rebuild"); code != 0 {
-		t.Fatalf("hug mem index --rebuild: exit %d: %s%s", code, out, errOut)
-	}
-	if next := currentIndex(t); next == cur {
-		t.Fatalf("after --rebuild index.current still names %s", cur)
-	}
-	probeV136(t, "after a rebuild")
+	// The goldens judge the move only. A rebuild is judged in
+	// internal/index/rebuild_test.go (crab 22:11Z): against the from-scratch
+	// index under one injected visit order, and across production rebuilds.
 }
 
 // Ruling 6: after the move, the schema calls of a hug from before it (an
@@ -367,12 +365,11 @@ func TestOldHugCannotIndexMuninnDBAfterMove(t *testing.T) {
 		if before[name] != after[name] {
 			t.Errorf("v0.7.136's schema turned muninn.db's %s from %q into %q", name, before[name], after[name])
 		}
-		if after[name] == "table" {
-			var n int
-			old.QueryRow(`SELECT count(*) FROM ` + name).Scan(&n)
-			t.Errorf("muninn.db has a table %s (%d rows) after the move: an old hug would index into it", name, n)
-		}
 	}
+	// The five tables v0.7.136 creates indexes on stay tables (a view would
+	// fail its CREATE INDEX, so its Open could not even warn): each holds one
+	// guard row and reading it fails with the fix. The rest are views.
+	assertMovedGuards(t, old, "after v0.7.136's schema", true)
 	for _, q := range []string{
 		`SELECT id FROM units LIMIT 1`,
 		`INSERT INTO sources(kind, path) VALUES('native', '/x')`,
@@ -389,6 +386,64 @@ func TestOldHugCannotIndexMuninnDBAfterMove(t *testing.T) {
 			t.Errorf("v0.7.136's %q failed without a fix: %v", q, err)
 		}
 	}
+}
+
+// assertMovedGuards: in muninn.db every moved name is a guard: SELECT *
+// fails naming the fix, an INSERT fails naming the fix, and nothing an old
+// hug writes lands (the row count is unchanged: 1 for a stub table, the
+// view's fixed answer otherwise).
+func assertMovedGuards(t *testing.T, db *sql.DB, label string, writes bool) {
+	t.Helper()
+	for _, name := range indexTables {
+		var n0 int
+		errCount := db.QueryRow(`SELECT count(*) FROM ` + name).Scan(&n0)
+		rows, err := db.Query(`SELECT * FROM ` + name)
+		if err == nil {
+			for rows.Next() {
+			}
+			err = rows.Err()
+			rows.Close()
+		}
+		if err == nil || !strings.Contains(err.Error(), "fix:") {
+			t.Errorf("%s: SELECT * FROM %s in muninn.db: %v, want an error naming the fix", label, name, err)
+		}
+		cols := guardColumns(t, db, name)
+		if len(cols) == 0 {
+			t.Errorf("%s: muninn.db has no %s: an old hug's CREATE ... IF NOT EXISTS would make an empty index", label, name)
+			continue
+		}
+		if !writes {
+			continue
+		}
+		_, err = db.Exec(`INSERT INTO ` + name + `(` + cols[0] + `) VALUES(NULL)`)
+		if err == nil || !strings.Contains(err.Error(), "fix:") {
+			t.Errorf("%s: INSERT INTO %s in muninn.db: %v, want an error naming the fix", label, name, err)
+		}
+		var n1 int
+		if errCount == nil {
+			db.QueryRow(`SELECT count(*) FROM ` + name).Scan(&n1)
+			if n1 != n0 {
+				t.Errorf("%s: muninn.db's %s went from %d to %d rows", label, name, n0, n1)
+			}
+		}
+	}
+}
+
+// guardColumns are a muninn.db object's columns (pragma_table_info).
+func guardColumns(t *testing.T, db *sql.DB, name string) []string {
+	t.Helper()
+	rows, err := db.Query(`SELECT name FROM pragma_table_info(?)`, name)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var cols []string
+	for rows.Next() {
+		var c string
+		rows.Scan(&c)
+		cols = append(cols, c)
+	}
+	return cols
 }
 
 // Ruling 1c: the pointer holds a name only. Open refuses anything but

@@ -208,3 +208,9 @@ func (a *App) RecallOptions() search.Options {
 	o.BM25Scale = a.Cfg.BM25Scale
 	return o
 }
+
+// Rebuild builds the whole index again beside the live one and swaps it in
+// (hug mem index --rebuild, 1qe1xk; index.Rebuild).
+func (a *App) Rebuild(ctx context.Context) (string, index.Stats, error) {
+	return index.Rebuild(ctx, a.DB, &index.Indexer{Embedder: a.Embedder}, a.IndexOptions())
+}

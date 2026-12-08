@@ -231,15 +231,15 @@ func (c *captureBatch) save(ctx context.Context, a *App) error {
 	}
 	// No reindex here: graph/community work belongs to the next recall/index pass.
 	// Suppress retired units immediately, so a stale index cannot recall them.
+	// Two files, two transactions (1qe1xk ruling 5): suppressions and
+	// reinforcements in muninn.db, then the retired units inactive in the
+	// index; a capture killed between them is finished by the next pass.
 	tx, err := a.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 	for sid, mirrors := range c.retire {
-		if _, err = tx.ExecContext(ctx, `UPDATE units SET active=0 WHERE sid=?`, sid); err != nil {
-			return err
-		}
 		if mirrors {
 			if _, err = tx.ExecContext(ctx, `INSERT OR IGNORE INTO suppressed(sid) VALUES(?)`, sid); err != nil {
 				return err
@@ -248,6 +248,23 @@ func (c *captureBatch) save(ctx context.Context, a *App) error {
 	}
 	for receipt, sid := range c.reinforce {
 		if _, err = tx.ExecContext(ctx, `INSERT OR IGNORE INTO capture_reinforcements(event,sid,at_ns) VALUES(?,?,?)`, receipt, sid, time.Now().UnixNano()); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	if len(c.retire) == 0 {
+		return nil
+	}
+	store.SplitPause()
+	tx, err = a.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for sid := range c.retire {
+		if _, err = tx.ExecContext(ctx, `UPDATE units SET active=0 WHERE sid=?`, sid); err != nil {
 			return err
 		}
 	}

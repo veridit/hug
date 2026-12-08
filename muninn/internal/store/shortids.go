@@ -104,10 +104,10 @@ func unitIdentity(kind, path, scope, key, origin string) string {
 func (d *DB) migrateShortIDs() error {
 	tx := d.DB
 	var version string
-	if err := tx.QueryRow(`SELECT value FROM meta WHERE key='shortids_schema'`).Scan(&version); err == nil && version == "2" {
+	if err := tx.QueryRow(`SELECT value FROM mem.meta WHERE key='shortids_schema'`).Scan(&version); err == nil && version == "2" {
 		return nil
 	}
-	rows, err := tx.Query(`PRAGMA table_info(units)`)
+	rows, err := tx.Query(`PRAGMA main.table_info(units)`)
 	if err != nil {
 		return err
 	}
@@ -129,7 +129,7 @@ func (d *DB) migrateShortIDs() error {
 	rows.Close()
 	for _, col := range []string{"sid", "origin"} {
 		if !columns[col] {
-			if _, err := tx.Exec(`ALTER TABLE units ADD COLUMN ` + col + ` TEXT`); err != nil {
+			if _, err := tx.Exec(`ALTER TABLE main.units ADD COLUMN ` + col + ` TEXT`); err != nil {
 				return err
 			}
 		}
@@ -137,19 +137,17 @@ func (d *DB) migrateShortIDs() error {
 	// A sid names a memory, not a row. Live harness and imported native rows
 	// may share it. Uniqueness belongs in memory_ids (sid <-> identity).
 	var unique int
-	if err := tx.QueryRow(`SELECT COUNT(*) FROM pragma_index_list('units') WHERE name='units_sid' AND "unique"=1`).Scan(&unique); err != nil {
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM pragma_index_list('units', 'main') WHERE name='units_sid' AND "unique"=1`).Scan(&unique); err != nil {
 		return err
 	}
 	if unique > 0 {
-		if _, err := tx.Exec(`DROP INDEX units_sid`); err != nil {
+		if _, err := tx.Exec(`DROP INDEX main.units_sid`); err != nil {
 			return err
 		}
 	}
-	if _, err := tx.Exec(`CREATE INDEX IF NOT EXISTS units_sid ON units(sid);
- CREATE INDEX IF NOT EXISTS units_origin ON units(origin);
- CREATE TABLE IF NOT EXISTS memory_ids (sid TEXT PRIMARY KEY, identity TEXT NOT NULL UNIQUE);
- CREATE TABLE IF NOT EXISTS suppressed (sid TEXT PRIMARY KEY);
- CREATE TABLE IF NOT EXISTS unit_aliases (alias TEXT NOT NULL,source_id INTEGER NOT NULL,key TEXT NOT NULL,PRIMARY KEY(alias,source_id,key));`); err != nil {
+	// memory_ids, suppressed and unit_aliases are in memSchema (muninn.db).
+	if _, err := tx.Exec(`CREATE INDEX IF NOT EXISTS main.units_sid ON units(sid);
+ CREATE INDEX IF NOT EXISTS main.units_origin ON units(origin);`); err != nil {
 		return err
 	}
 	rows, err = tx.Query(`SELECT u.id,u.key,u.scope,s.kind,s.path,COALESCE(u.sid,''),COALESCE(u.origin,'') FROM units u JOIN sources s ON s.id=u.source_id
@@ -208,7 +206,7 @@ func (d *DB) migrateShortIDs() error {
 			return err
 		}
 	}
-	_, err = tx.Exec(`INSERT INTO meta(key,value) VALUES('shortids_schema','2') ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
+	_, err = tx.Exec(`INSERT INTO mem.meta(key,value) VALUES('shortids_schema','2') ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
 	return err
 }
 

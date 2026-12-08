@@ -20,7 +20,7 @@ import (
 func BruteNeighbors(t testing.TB, db *store.DB) map[int64][]float32 {
 	t.Helper()
 	rows, err := db.Query(`SELECT u.id, e.qvec FROM units u JOIN embeddings e
-	  ON e.content_hash=u.content_hash AND e.pipeline_hash=(SELECT value FROM meta WHERE key='pipeline_hash')
+	  ON e.content_hash=u.content_hash AND e.pipeline_hash=(SELECT value FROM index_meta WHERE key='pipeline_hash')
 	  WHERE u.active=1`)
 	if err != nil {
 		t.Fatal(err)

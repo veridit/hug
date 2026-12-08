@@ -218,7 +218,7 @@ func copyIndexed(t *testing.T, cold [2]string) (string, *store.DB) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(dir, "m.db")
-	_, err = src.Exec(`VACUUM INTO ?`, path)
+	err = src.CopyTo(path)
 	src.Close()
 	if err != nil {
 		t.Fatal(err)

@@ -34,7 +34,7 @@ func TestOwnerCorrectionBindingAndRollback(t *testing.T) {
 	}
 	// Fail after the native append but before the suppression transaction. Both
 	// original file bytes and the index's active historical row must recover.
-	if _, err = f.App.DB.Exec(`CREATE TRIGGER fail_owner_correction BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic suppression failure'); END`); err != nil {
+	if _, err = f.App.DB.Exec(`CREATE TRIGGER mem.fail_owner_correction BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic suppression failure'); END`); err != nil {
 		t.Fatal(err)
 	}
 	_, backup, err := b.Correct(context.Background(), f.App, f.Units["Alpha"].SID, "A corrected synthetic quartz deployment policy.")

@@ -1,0 +1,349 @@
+package index_test
+
+import (
+	"compress/gzip"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"hash/fnv"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/veridit/hug/muninn/internal/index"
+	"github.com/veridit/hug/muninn/internal/index/indextest"
+	"github.com/veridit/hug/muninn/internal/search"
+	"github.com/veridit/hug/muninn/internal/store"
+	"github.com/veridit/hug/muninn/internal/tidy"
+)
+
+// v136 is the synthetic store v0.7.136 built (run/testdata/v136).
+var v136 = filepath.Join("..", "..", "run", "testdata", "v136")
+
+// bowEmbedder is run/indexdb_test.go's fake Ollama in process: the model
+// name the v136 vectors were stored under, so they are reused, and a
+// bag-of-words vector for each query.
+type bowEmbedder struct{}
+
+func (bowEmbedder) Model() string { return "fake-bow" }
+func (bowEmbedder) Embed(_ context.Context, texts []string) ([][]float32, error) {
+	out := make([][]float32, len(texts))
+	for i, text := range texts {
+		v := make([]float32, 64)
+		for _, w := range strings.Fields(strings.ToLower(text)) {
+			h := fnv.New32a()
+			h.Write([]byte(strings.Trim(w, ".,;:!?\"'()")))
+			v[h.Sum32()%64]++
+		}
+		v[0] += 0.01
+		out[i] = v
+	}
+	return out, nil
+}
+
+// v136Copy puts the v136 store in a new folder and opens it there (the
+// open moves its index to index-000001.db). It returns the store and its
+// native file.
+func v136Copy(t *testing.T) (*store.DB, string) {
+	t.Helper()
+	dir := t.TempDir()
+	b, err := os.ReadFile(filepath.Join(v136, "memories.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := filepath.Join(dir, "memories.json")
+	if err := os.WriteFile(native, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(filepath.Join(v136, "muninn.db.gz"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	z, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "muninn.db")
+	out, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.Copy(out, z); err != nil {
+		t.Fatal(err)
+	}
+	out.Close()
+	raw := legacyOpen(t, path)
+	if _, err := raw.Exec(`UPDATE sources SET path=? WHERE kind='native'`, native); err != nil {
+		t.Fatal(err)
+	}
+	raw.Close()
+	db, err := store.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	return db, native
+}
+
+// emptyIndex empties the derived tables of db's generation, keeping the
+// vectors: what is left is the memory, and the next pass indexes it from
+// scratch, as v0.7.136's pass does on emptied tables.
+func emptyIndex(t *testing.T, db *store.DB) {
+	t.Helper()
+	for _, tb := range []string{"neighbors", "unit_concepts", "unit_communities", "concepts", "communities", "unit_anchors",
+		"index_pending", "index_deltas", "index_gen", "graph_vertex", "graph_community", "graph_save_units", "units", "sources"} {
+		if _, err := db.Exec(`DELETE FROM main.` + tb); err != nil {
+			t.Fatal(tb, err)
+		}
+	}
+	if _, err := db.Exec(`DELETE FROM main.index_meta WHERE key IN ('graph_m','graph_moved')`); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// probes are check 3's 15 answers on db: the 7 searches (top 10), related
+// memories of the 6 listed ids, the tidy scan and dupes plans.
+func probes(t *testing.T, db *store.DB) []string {
+	t.Helper()
+	ctx := context.Background()
+	s := &search.Searcher{DB: db, Embedder: bowEmbedder{}}
+	var out []string
+	for _, q := range lines(t, filepath.Join(v136, "queries.txt")) {
+		o := search.DefaultOptions()
+		o.Limit = 10
+		rs, err := s.Search(ctx, q, o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, "search "+q+"\n"+results(rs))
+	}
+	for _, sid := range lines(t, filepath.Join(v136, "related.txt")) {
+		var id int64
+		if err := db.QueryRow(`SELECT id FROM units WHERE sid=?`, sid).Scan(&id); err != nil {
+			t.Fatalf("related %s: %v", sid, err)
+		}
+		rs, err := s.RelatedIn(ctx, id, 10, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, "related "+sid+"\n"+results(rs))
+	}
+	g, err := tidy.ReadGraph(ctx, db.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := tidy.Defaults()
+	o.Majority, o.MinSim, o.OwnMax = 4, 0.5, 6
+	scan, err := tidy.Scan(g, o, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dupes, err := tidy.ScanDuplicates(g, .95, .88)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []tidy.Plan{scan, dupes} {
+		b, _ := json.Marshal(p)
+		var m map[string]any
+		json.Unmarshal(b, &m)
+		delete(m, "created")
+		delete(m, "database")
+		b, _ = json.Marshal(m)
+		out = append(out, "tidy "+string(b))
+	}
+	return out
+}
+
+// results names each result by its stable id and text, with its scores.
+func results(rs []search.Result) string {
+	var b strings.Builder
+	for _, r := range rs {
+		fmt.Fprintf(&b, "%s %q %s\n", r.Unit.SID, r.Unit.Body, r.Explain())
+	}
+	return b.String()
+}
+
+func lines(t *testing.T, path string) []string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, l := range strings.Split(string(b), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// dump is a table's rows in a stable order, named by sid where they name
+// a unit (a rebuild keeps unit ids; an index from scratch numbers them
+// anew).
+func dump(t *testing.T, db *store.DB, q string) string {
+	t.Helper()
+	rows, err := db.Query(q)
+	if err != nil {
+		t.Fatal(q, err)
+	}
+	defer rows.Close()
+	cols, _ := rows.Columns()
+	var b strings.Builder
+	for rows.Next() {
+		v := make([]any, len(cols))
+		p := make([]any, len(cols))
+		for i := range v {
+			p[i] = &v[i]
+		}
+		if err := rows.Scan(p...); err != nil {
+			t.Fatal(err)
+		}
+		for i, x := range v {
+			if i > 0 {
+				b.WriteByte('|')
+			}
+			if bs, ok := x.([]byte); ok {
+				fmt.Fprintf(&b, "%x", bs)
+			} else {
+				fmt.Fprint(&b, x)
+			}
+		}
+		b.WriteByte('\n')
+	}
+	return b.String()
+}
+
+const unitCommunitiesBySID = `SELECT u.sid, cc.term, uc.n FROM unit_communities uc JOIN units u ON u.id=uc.unit_id
+  JOIN concepts cc ON cc.id=uc.community_id ORDER BY 1, 2`
+
+// 1qe1xk, crab 22:11Z, arm 1 (equality): with one visit order injected
+// into both, `hug mem index --rebuild` builds the index the from-scratch
+// pass builds (the code v0.7.136 runs on emptied index tables): check 3's
+// 15 probes and unit_communities byte-equal.
+func TestRebuildEqualsIndexFromScratch(t *testing.T) {
+	ctx := context.Background()
+	scratch, native := v136Copy(t)
+	emptyIndex(t, scratch)
+	ix := &index.Indexer{DB: scratch, Embedder: bowEmbedder{}}
+	index.ControlledGraphOrder(ix)
+	if _, err := ix.Run(ctx, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	want := probes(t, scratch)
+	wantUC := dump(t, scratch, unitCommunitiesBySID)
+
+	live, native2 := v136Copy(t)
+	tmpl := &index.Indexer{Embedder: bowEmbedder{}}
+	index.ControlledGraphOrder(tmpl)
+	name, _, err := index.Rebuild(ctx, live, tmpl, index.Options{NativePath: native2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if name != "index-000002.db" || live.Generation() != name {
+		t.Fatalf("rebuild made %q, the store reads %q: want index-000002.db", name, live.Generation())
+	}
+	got := probes(t, live)
+	same := 0
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("probe %d differs after the rebuild:\n got: %s\nwant: %s", i+1, got[i], want[i])
+			continue
+		}
+		same++
+	}
+	if gotUC := dump(t, live, unitCommunitiesBySID); gotUC != wantUC {
+		t.Errorf("unit_communities after the rebuild differ from the index from scratch (%d vs %d bytes)", len(gotUC), len(wantUC))
+	}
+	t.Logf("ARM1 one injected visit order: %d of %d probes (7 searches, 6 related, tidy scan and dupes) and unit_communities byte-equal between the rebuild and the index from scratch", same, len(want))
+}
+
+// 1qe1xk, crab 22:11Z, arm 2 (production order): three rebuilds, each of a
+// fresh copy, keep every memory with its id, sid and text, and build the
+// same concepts, unit concepts, graph vertices and full-text index; the
+// communities (map order, 4vd1mz) only hold their invariants.
+func TestRebuildProductionOrderKeepsMemoriesAndStructure(t *testing.T) {
+	ctx := context.Background()
+	// The tables the visit order does not touch, from an index built from
+	// scratch in production order: each rebuild must build exactly these.
+	structure := func(db *store.DB) map[string]string {
+		return map[string]string{
+			"concepts":      dump(t, db, `SELECT term FROM concepts ORDER BY term`),
+			"unit_concepts": dump(t, db, `SELECT u.sid, c.term FROM unit_concepts uc JOIN units u ON u.id=uc.unit_id JOIN concepts c ON c.id=uc.concept_id ORDER BY 1, 2`),
+			"graph_vertex":  dump(t, db, `SELECT c.term, v.k FROM graph_vertex v JOIN concepts c ON c.id=v.concept_id ORDER BY 1`),
+			"units_fts":     dump(t, db, `SELECT u.sid, f.title, f.body, f.tags FROM units_fts f JOIN units u ON u.id=f.rowid ORDER BY 1`),
+		}
+	}
+	scratch, native := v136Copy(t)
+	emptyIndex(t, scratch)
+	if _, err := (&index.Indexer{DB: scratch, Embedder: bowEmbedder{}}).Run(ctx, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	first := structure(scratch)
+	for k, v := range first {
+		if v == "" {
+			t.Fatalf("the index from scratch has no %s", k)
+		}
+	}
+	for run := 1; run <= 3; run++ {
+		live, native := v136Copy(t)
+		before := dump(t, live, `SELECT id, sid, key, body, active FROM units ORDER BY id`)
+		tmpl := &index.Indexer{Embedder: bowEmbedder{}}
+		if _, _, err := index.Rebuild(ctx, live, tmpl, index.Options{NativePath: native}); err != nil {
+			t.Fatal(err)
+		}
+		if !index.ProductionGraphOrder(&index.Indexer{DB: live}) {
+			t.Fatal("the rebuild's store does not load the graph in production order")
+		}
+		after := dump(t, live, `SELECT id, sid, key, body, active FROM units ORDER BY id`)
+		if after != before {
+			t.Errorf("run %d: the rebuild changed the units' ids, sids, text or activity", run)
+		}
+		var units, active int
+		live.QueryRow(`SELECT count(*), sum(active) FROM units`).Scan(&units, &active)
+		if units != 250 || active != 239 {
+			t.Errorf("run %d: %d units, %d active: want 250 and 239", run, units, active)
+		}
+		got := structure(live)
+		for _, k := range []string{"concepts", "unit_concepts", "graph_vertex", "units_fts"} {
+			if got[k] != first[k] {
+				t.Errorf("run %d: %s differs from the index from scratch (%d vs %d bytes)", run, k, len(got[k]), len(first[k]))
+			}
+		}
+		indextest.CheckUnitCommunities(t, live, run)
+		var orphan, missing int
+		live.QueryRow(`SELECT count(*) FROM concepts WHERE id NOT IN (SELECT concept_id FROM communities)`).Scan(&missing)
+		live.QueryRow(`SELECT count(*) FROM communities WHERE concept_id NOT IN (SELECT id FROM concepts)`).Scan(&orphan)
+		if missing != 0 || orphan != 0 {
+			t.Errorf("run %d: %d concepts in no community, %d community rows of no concept", run, missing, orphan)
+		}
+		var sizes []int
+		rows, _ := live.Query(`SELECT count(*) FROM communities GROUP BY community_id`)
+		for rows.Next() {
+			var n int
+			rows.Scan(&n)
+			sizes = append(sizes, n)
+		}
+		rows.Close()
+		sort.Sort(sort.Reverse(sort.IntSlice(sizes)))
+		if len(sizes) == 0 {
+			t.Errorf("run %d: no communities", run)
+		}
+		t.Logf("ARM2 run %d: 250 units, 239 active, ids/sids/text kept; community sizes %v", run, sizes)
+	}
+}
+
+// legacyOpen opens a v0.7.136 muninn.db as it is, before store.Open moves it.
+func legacyOpen(t *testing.T, path string) *sql.DB {
+	t.Helper()
+	db, err := sql.Open("sqlite", store.FileURI(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return db
+}
