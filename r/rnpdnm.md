@@ -10,10 +10,15 @@ rank: "zzzzzzzzzzr1"
 created: 2026-11-18
 updated: 2026-11-18
 doing_since: "2026-11-18T21:36"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_since: "2026-12-08T11:08"
+asked_by: "crab"
+asked_check: "3"
+asked_what: "Option D, as now laid out at the top of Details:\n- D1 adds three rules to the capture prompt: omit agent working rules, omit anything naming an agent or session, plus the 8 as worked examples.\n- D2 is a check with no model call that drops 'installed', 'is vN', 'this investigation' and live agent names.\n- Consequence: fewer wrong memories everywhere, at the risk of dropping a good one. It ships only if a blind count on fresh sessions shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day.\nAnd since the next sync can now remove a wrong line, A (read the sync preview once) is cheap.\nD then A, A alone, or D alone?"
+asked_for: "jhf"
 ---
 
 ## Goal
@@ -117,6 +122,13 @@ OPTIONS: /Users/jhf/.jcode/scratch/gav9nw/OPTIONS.md (scripts, labels, logs alon
   5 of the 8 should never have been memories (memory-qualifiers.md). Option D: tighten what hug writes (no how-the-agent-works rules, no agent or session names, examples of what yields nothing, a check for 'installed version'), measured on fresh captures. D alone, D then A when you turn sharing on, or still A, B or C?
   answered 2026-12-08T10:55 by jhf:
     How do you suggest to "tighten" I can not judge without mechanism and consequence.
+- 2026-12-08T11:08 question 6 by crab to jhf (check 3):
+  Option D, as now laid out at the top of Details:
+  - D1 adds three rules to the capture prompt: omit agent working rules, omit anything naming an agent or session, plus the 8 as worked examples.
+  - D2 is a check with no model call that drops 'installed', 'is vN', 'this investigation' and live agent names.
+  - Consequence: fewer wrong memories everywhere, at the risk of dropping a good one. It ships only if a blind count on fresh sessions shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day.
+  And since the next sync can now remove a wrong line, A (read the sync preview once) is cheap.
+  D then A, A alone, or D alone?
 
 ## Requests
 - 2026-11-20T11:21 request 1 by jhf:
@@ -237,3 +249,4 @@ crab correction: request 7's resolve says checks (6, 7); they are checks 5 and 6
 - 2026-12-08T11:08 crab read the answer: hug task set rnpdnm
 - 2026-12-08T11:08 request 7 in progress by crab: hug task set rnpdnm
 - 2026-12-08T11:08 resolved request 7 by crab
+- 2026-12-08T11:08 doing/active -> doing/asked (ask)
