@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.135 - 2026-12-08
 
 - `hug task import files DIR --cite PREFIX` rewrites old `PREFIX/<task>/<path>` citations inside the copied text files too, not only in task files: `file:` to a file of the task that holds the copy, `task:<task>/` to another's. Images are copied byte-exact, a citation of a file with no copy stays as written, and a re-run fixes copies already on the board and then changes nothing; the reply counts the files in `files_rewritten` (a7gwcr).
 
