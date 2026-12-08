@@ -105,3 +105,4 @@ crab 15:07Z evidence for Q1: hug mem remember '...30...' --supersedes 0z5kpf --c
 - 2026-12-08T11:42 answered asked (question 5, check 2), by jhf, for crab (doing/asked -> doing/asked):
   > Visual attached: file xja4ss-q2-show-layout.md (hug tui: Files) shows hug task show today and proposed. Put who / next / waits as the three top lines? Yes or no?
   Yes
+- 2026-12-08T11:42 answer 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
