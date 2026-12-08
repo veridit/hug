@@ -28,6 +28,17 @@ type Env struct {
 	PID        int                 // this process: hug msg's, or hug mcp's
 	ParentPID  func(int) int       // a process's parent, 0 when unknown
 	Now        func() time.Time
+	// Antigravity and PiG agents (grw097). AgentsDir keeps the names they
+	// chose (<hug data dir>/agents); AgyBase is hug's Antigravity state
+	// (agylive bindings); PigDirs are the PiG agent folders (piginbox).
+	AgentsDir string
+	AgyBase   string
+	PigDirs   []string
+	// Running reports whether a process runs (agy's, pig's); Listener is
+	// the pid listening on an Antigravity server's host:port, 0 when
+	// unknown (lsof: only for a conversation hug's hook has not seen).
+	Running  func(int) bool
+	Listener func(addr string) int
 }
 
 // Party is one end of a message, as hug verified it: a jcode session (its

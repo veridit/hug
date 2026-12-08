@@ -123,6 +123,10 @@ type App struct {
 	// jcode session takes it; nil: every one on this machine (none in a
 	// test binary).
 	PigAgentDirs []string
+	// Agents finds an Antigravity or PiG agent running a command and names
+	// it (grw097): hug task take from one with no name is refused. Nil:
+	// none is found.
+	Agents Agents
 	// AgyDir is hug's Antigravity state folder (sqrsna: the conversations
 	// bound to names, their inboxes); "": <hug data dir>/antigravity (none
 	// in a test binary).

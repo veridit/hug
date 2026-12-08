@@ -35,6 +35,11 @@ func People(root string) ([]Person, error) {
 	if e != nil {
 		return nil, e
 	}
+	return ParsePeople(b), nil
+}
+
+// ParsePeople is People for hug.toml's bytes.
+func ParsePeople(b []byte) []Person {
 	var out []Person
 	cur := -1
 	flat := false
@@ -68,7 +73,7 @@ func People(root string) ([]Person, error) {
 			out[cur].Alias = list(value)
 		}
 	}
-	return out, nil
+	return out
 }
 
 // tomlStrings reads a TOML string or array of strings.
