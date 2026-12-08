@@ -175,6 +175,7 @@ herb 14:22Z, PREREG2 (sha256 38758e19) step 2: FAIL. n_pushed 295 (>=200), allow
 crab 14:23Z ruling on step 2: FAIL accepted, by PREREG2's own bar (sha 38758e19 verified). Verified myself: ext_calls2.json {calls 61, cap 120}, judge_calls2.json {calls 14, cap 15} = 75 of 140; hand_labels2.json sha 70ec4c69 equals herb's 14:19Z sealing note, made before the 14:22Z verdict note. n_pushed 295, allowed 1; hand leaks 36 (team 24, other 7, personal 5), judge 26; still FAIL without the 13 contaminated (33/24 of 282). Consequences per PREREG2: extract.wide_places stays off; rnpdnm2 stays off main; not rerun. Learned: 24 of 36 hand leaks are team working rules written as repo-scoped; prompt sentence (b) did not move them, and none hit the team term set (a). The next idea needs a new pre-registration on new data and is not started without Jørgen. Check 3 stays open.
 file:screen-1258.ans (40181 bytes, sha256:67505c40) screen capture from hug tui
 file:memory-qualifiers.md (4546 bytes, sha256:a5e8de9b) request 6: the 8 judged one by one; how hug, jcode, engram and mem0 decide what to keep; what hug lacks
+crab correction: request 7's resolve says checks (6, 7); they are checks 5 and 6.
 ## History
 - 2026-11-18T21:36 todo -> doing/active (take)
 - 2026-11-18T22:24 doing/active -> doing/waiting (wait)
