@@ -76,7 +76,7 @@ func readAt(t *testing.T, folder, rel string) string {
 // a citation with no copy and a path that only ends in CITE/... stay as
 // written; an image is copied byte-exact and never rewritten.
 func TestImportFilesRewritesCopiedFiles(t *testing.T) {
-	for _, held := range []string{"", "backlog-evidence"} {
+	for _, held := range []string{"", "backlog-evidence", "ev"} {
 		t.Run("held="+held, func(t *testing.T) {
 			dst, one, two, ev := copiedBoard(t, held)
 			copied, unchanged := 4, 0
@@ -163,13 +163,13 @@ func linksResolve(t *testing.T, dst *task.Store, self, text string, want int) {
 // the old paths, the seid-lang case, or this rule's own earlier run) fixes
 // the files in place and copies nothing; the run after that changes nothing.
 func TestImportFilesRerunFixesCopiedFilesOnce(t *testing.T) {
-	for _, held := range []string{"", "backlog-evidence"} {
+	for _, held := range []string{"", "backlog-evidence", "ev"} {
 		t.Run("held="+held, func(t *testing.T) {
 			dst, one, _, ev := copiedBoard(t, held)
 			if _, e := ImportFiles(ev, "ev", dst, false); e != nil {
 				t.Fatal(e)
 			}
-			if got := readAt(t, one, at(held, "DEMO-001", "notes.md")); strings.Contains(got, "ev/DEMO-001/run/a.log;") {
+			if got := readAt(t, one, at(held, "DEMO-001", "notes.md")); strings.HasPrefix(got, "Ran ev/") {
 				t.Fatalf("first run left notes.md as written:\n%s", got)
 			}
 			files := hashes(t, dst.Root)
@@ -225,5 +225,26 @@ func TestImportFilesNoCiteCopiesAsIs(t *testing.T) {
 	}
 	if readAt(t, one, "notes.md") != copiedNotes || readAt(t, two, "b.log") != copiedB || readAt(t, one, "shot.png") != copiedPNG {
 		t.Fatal("rewrote a file without --cite")
+	}
+}
+
+// Two folders in DIR naming one task (its id and its alias) hold the same
+// file: it is copied once and found in place the second time, in the dry
+// run as in the run, though nothing is written until all are placed.
+func TestImportFilesTwoFoldersOneTask(t *testing.T) {
+	dst, one, _, ev := copiedBoard(t, "")
+	d, e := dst.Get("DEMO-001")
+	if e != nil {
+		t.Fatal(e)
+	}
+	write(t, filepath.Join(ev, d.Task.ID, "run", "a.log"), []byte("ok\n"))
+	for _, dry := range []bool{true, false} {
+		r, e := ImportFiles(ev, "ev", dst, dry)
+		if e != nil || r.Copied != 4 || r.Unchanged != 1 || len(r.Conflicts) != 0 {
+			t.Fatalf("dry %v: %+v %v", dry, r, e)
+		}
+	}
+	if got := readAt(t, one, "run/a.log"); got != "ok\n" {
+		t.Fatalf("a.log: %q", got)
 	}
 }
