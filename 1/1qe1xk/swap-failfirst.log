@@ -1,0 +1,5 @@
+    swap_test.go:28: Swap to index-000002.db, which does not exist, succeeded: index.current names a missing file
+--- FAIL: TestSwapRefusesAMissingGeneration (0.04s)
+FAIL
+FAIL	github.com/veridit/hug/muninn/internal/store	0.274s
+FAIL
