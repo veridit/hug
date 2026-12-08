@@ -1,0 +1,39 @@
+== a: Finish swaps before the rename (mutated line: Swap(b.memPath, b.name) before os.Rename)
+    rebuild_test.go:248: rebuild: hug: will not point index.current at index-000002.db, which does not exist (stat /Users/jhf/.jcode/scratch/TestRebuildEqualsIndexFromScratch2619929088/002/index-000002.db: no such file o
+--- FAIL: TestRebuildEqualsIndexFromScratch (0.49s)
+    rebuild_test.go:300: rebuild: hug: will not point index.current at index-000002.db, which does not exist (stat /Users/jhf/.jcode/scratch/TestRebuildProductionOrderKeepsMemoriesAndStructure1395833693/002/index-000002.
+--- FAIL: TestRebuildProductionOrderKeepsMemoriesAndStructure (0.35s)
+    rebuild_test.go:375: rebuild: hug: will not point index.current at index-000002.db, which does not exist (stat /Users/jhf/.jcode/scratch/TestRebuildCatchesUpBeforeTheSwap1796480377/001/index-000002.db: no such file o
+--- FAIL: TestRebuildCatchesUpBeforeTheSwap (0.21s)
+FAIL
+FAIL	github.com/veridit/hug/muninn/internal/index	1.296s
+FAIL
+== a2: the guard disabled (if false && ...)
+    swap_test.go:28: Swap to index-000002.db, which does not exist, succeeded: index.current names a missing file
+--- FAIL: TestSwapRefusesAMissingGeneration (0.05s)
+FAIL
+FAIL	github.com/veridit/hug/muninn/internal/store	0.276s
+FAIL
+== a3: Finish catches up after the swap
+1004:		catchUp() // MUTANT a3: after the swap, on a closed build
+    rebuild_test.go:265: ARM1 one injected visit order: 15 of 15 probes (7 searches, 6 related, tidy scan and dupes) and unit_communities byte-equal between the rebuild and the index from scratch
+--- PASS: TestRebuildEqualsIndexFromScratch (0.55s)
+    rebuild_test.go:339: ARM2 run 1: 250 units, 239 active, ids/sids/text kept; community sizes [14 13 9 9 8]
+    rebuild_test.go:339: ARM2 run 2: 250 units, 239 active, ids/sids/text kept; community sizes [12 12 10 10 9]
+    rebuild_test.go:339: ARM2 run 3: 250 units, 239 active, ids/sids/text kept; community sizes [12 12 11 9 9]
+--- PASS: TestRebuildProductionOrderKeepsMemoriesAndStructure (0.73s)
+    rebuild_test.go:382: the memory written before Finish is not an active unit of index-000002.db (active=0, sql: no rows in result set): the swap came before the catch-up (mutant a3)
+--- FAIL: TestRebuildCatchesUpBeforeTheSwap (0.18s)
+FAIL
+FAIL	github.com/veridit/hug/muninn/internal/index	1.708s
+== ro: the build attaches muninn.db read-only again
+    rebuild_test.go:375: rebuild: attempt to write a readonly database (8)
+--- FAIL: TestRebuildCatchesUpBeforeTheSwap (0.20s)
+FAIL
+FAIL	github.com/veridit/hug/muninn/internal/index	0.451s
+FAIL
+layout.go restored (git diff empty)
+    rebuild_test.go:376: rebuild: hug: will not point index.current at index-000002.db, which does not exist (stat /Users/jhf/.jcode/scratch/TestRebuildCatchesUpBeforeTheSwap1987485933/001/index-000002.db: no such file o
+--- FAIL: TestRebuildCatchesUpBeforeTheSwap (0.22s)
+FAIL
+FAIL	github.com/veridit/hug/muninn/internal/index	0.474s
