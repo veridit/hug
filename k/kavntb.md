@@ -1,0 +1,33 @@
+---
+id: kavntb
+title: "Concept communities differ between runs on the same memories"
+state: todo
+type: bug
+priority: "medium"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-08
+updated: 2026-12-08
+---
+
+## Goal
+Building the index twice from the same memories gives the same concept communities and the same recall.
+
+## Purpose
+piglet 2026-12-08 22:10Z on 1qe1xk: real v0.7.136 'hug mem index' from emptied tables, 10 runs on one fixture, gave a different unit_communities partition in 9 of 9 runs against run 1, and different search results (2, 5, 6) in 2 of 9. Recall then depends on chance, and no test can pin it.
+
+## Principle
+A recall change: ship only with a measured, blind-judged result on replayed messages (AGENTS.md Recall changes, muninn/docs/RECALL4.md). Same data, same answer.
+
+## Details
+Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current := visitKeys(g, frontier)' and :253 'for _, c := range visitKeys(g, ncomms)'; visitKeys (louvain.go:77-88) returns Go map order when the test seam visitOrder is nil. 4vd1mz (38638f8d, 2026-11-18) kept map order on purpose and parked sorted Louvain on wy/4vd1mz-sorted-experimental; export_test.go rejects a sorted-default mutant. Candidate: sort.Ints in visitKeys when nil (ascending id), measured against today on the frozen and fresh replay sets. Evidence scripts: /Users/jhf/.jcode/scratch/1qe1xk/detold.sh, detrb.sh.
+
+## Depends on
+
+## Acceptance
+- [ ] A test builds the index 3 times from the same memories in production order and gets byte-identical unit_communities and search results; it fails on v0.7.136
+- [ ] Recall with the deterministic order measured against today's on the frozen and fresh replay sets, judged blind; no regression beyond the stated interval (numbers in a note)
+- [ ] export_test.go's sorted-default mutant guard updated to the new default, with a mutant that restores map order killed
+
+## Notes
