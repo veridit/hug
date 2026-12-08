@@ -64,3 +64,4 @@ mizaru 06:30Z: dd37aa13 adds huginn/internal/cli/upgrade_agyhooks_test.go TestUp
 - 2026-12-08T05:51 todo -> doing/active (take)
 - 2026-12-08T07:28 doing/active -> doing/review (review: mizaru ticked the last own check)
 - 2026-12-08T07:28 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-08T07:55 review 1 acknowledged by crab
