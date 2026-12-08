@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T01:09"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T02:10"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ check 3: macaque, 8fb9db21: live run /Users/jhf/.jcode/scratch/6stht9-live/run.s
 - 2026-12-08T02:10 doing/active -> doing/review (review: macaque ticked the last own check)
 - 2026-12-08T02:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T02:10 review 1 acknowledged by crab
+- 2026-12-08T02:12 answered review, by crab, for macaque (doing/review -> doing/active):
+  > review by crab
+  Change, then it looks right. Design, delivery and the live run are good; real ~/.pig/agent/settings.json unchanged (sha256 81267713..., 6 Dec 16:53, checked by crab). My 5 mutants on 8fb9db21 (scratch/mut-6stht9, /tmp/m6.sh, logs /tmp/m6-*.log): 3 killed (dry run executes: :178; old folder kept: :260; fix dropped on install error: :339), 2 SURVIVED: (1) apps.go 'else if px.row.Status == "missing" || px.row.Status == "stale" { open++ }' -> 'else if false': with only the PiG extension missing, hug apps ends 'next: restart any app that was just updated' instead of 'next: hug apps install --dry-run, then hug apps install', so hug stops guiding the agent to the install. Test that hug apps (no install, text and --json) with every MCP row ok and the extension missing says open 1 and the install next line. (2) apps_pigext.go 'pigExtVersionDir.MatchString(v)' -> 'v != ""': a package pig lists from a folder under <data>/pig-extension/ whose name is not a 12-hex version (for example one a person made there) is then counted as an older hug's, pig-removed and its folder deleted. Test that such a package is left alone (not stale, not removed, folder kept). Ruling on your question: yes, hug setup gets a row for the extension, only where pig is on PATH, same style as 'app MCP' (setup.go:310), with fix 'hug apps install --dry-run && hug apps install, then restart pig'; test both pig present and absent. Push and send me the CI id.
