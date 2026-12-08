@@ -66,6 +66,8 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
   Rewritten with a live example (Details, Q1): today 11 old copies of the 'load 10' worker rule still came back after you set 30. When a new memory replaces an old one, should hug retire the old one and its near-copies at once, and mark each recalled row as rule/fact and its source? Measured blind before shipping. Yes or no?
 - 2026-12-07T16:07 question 5 by crab to jhf (check 2):
   Visual attached: file xja4ss-q2-show-layout.md (hug tui: Files) shows hug task show today and proposed. Put who / next / waits as the three top lines? Yes or no?
+  answered 2026-12-08T11:42 by jhf:
+    Yes
 - 2026-12-07T16:07 question 6 by crab to jhf (check 3):
   Concept now in Details (Q3): giving back = an agent stops before done, the task returns to todo with no owner plus a note on where it stands. Make that one command, hug task give ID 'where it stands'? Yes or no?
 
@@ -100,3 +102,6 @@ crab 15:07Z evidence for Q1: hug mem remember '...30...' --supersedes 0z5kpf --c
 - 2026-12-07T16:07 doing/active -> doing/asked (ask)
 - 2026-12-07T16:07 asked question 5 of jhf, 2 open (doing/asked -> doing/asked)
 - 2026-12-07T16:07 asked question 6 of jhf, 3 open (doing/asked -> doing/asked)
+- 2026-12-08T11:42 answered asked (question 5, check 2), by jhf, for crab (doing/asked -> doing/asked):
+  > Visual attached: file xja4ss-q2-show-layout.md (hug tui: Files) shows hug task show today and proposed. Put who / next / waits as the three top lines? Yes or no?
+  Yes
