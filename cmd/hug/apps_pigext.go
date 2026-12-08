@@ -215,6 +215,13 @@ func inspectPigExt() pigExtState {
 	return s
 }
 
+// pigExtStatus is hug apps' PiG extension row, for hug setup: status and
+// detail, "absent" when pig is not on PATH.
+func pigExtStatus() (status, detail string) {
+	s := inspectPigExt()
+	return s.row.Status, s.row.Detail
+}
+
 // installPigExt writes this hug's version folder (only files that differ),
 // runs `pig install -na PKG` unless pig already lists it, then removes
 // each older version from pig (`pig remove -na`) and from disk.

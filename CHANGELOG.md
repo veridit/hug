@@ -6,7 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
-- `hug apps` shows hug's PiG extension (recall and delivery in pig runs) as ok, missing or stale where pig is on PATH, and `hug apps install` writes the copy this hug carries to `<hug data dir>/pig-extension/<version>/` and installs it with `pig install -na`, replacing an older hug's copy and keeping your other pig packages; without pig it touches nothing and says so (6stht9).
+- `hug apps` shows hug's PiG extension (recall and delivery in pig runs) as ok, missing or stale where pig is on PATH, and `hug apps install` writes the copy this hug carries to `<hug data dir>/pig-extension/<version>/` and installs it with `pig install -na`, replacing an older hug's copy and keeping your other pig packages; without pig it touches nothing and says so (6stht9). Where pig is on PATH, `hug setup` has a `PiG extension` row, done when `hug apps` says ok, with `do: hug apps install --dry-run && hug apps install, then restart pig`.
 
 ## v0.7.131 - 2026-12-08
 
