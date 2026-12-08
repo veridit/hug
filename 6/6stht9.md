@@ -1,14 +1,19 @@
 ---
 id: 6stht9
 title: "hug apps installs hug's PiG extension when PiG is present"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["jcode-6stht9"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-08T01:09"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ The extension source is pig/hug in the repo (1n8qd7, ajfy9q); brew ships only th
 - [ ] a real pig run after hug apps install in a temp HOME gets recall from the extension (excerpt noted)
 
 ## Notes
+
+
+## History
+- 2026-12-08T01:09 todo -> doing/active (take)
