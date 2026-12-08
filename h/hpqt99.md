@@ -151,6 +151,7 @@ file:design.md (7506 bytes, sha256:2480b561)
 file:screen-1140.ans (53232 bytes, sha256:7c1b06a7) screen capture from hug tui
 file:screen-1140-2.ans (47336 bytes, sha256:19bfc305) screen capture from hug tui
 check 3: Jørgen picked 2D on 2026-12-08 (question 7). hug mem import jcode --apply copies every jcode memory into hug, then moves jcode's memory files to an archive folder (~/.jcode/memory.imported-DATE/). hug mem export jcode writes them back in jcode's format. About 3 days.
+crab 2026-12-08: Decision 2 = 2D (Jørgen, question 7). It also fits Decision 3's shape (import --apply then clean up the source; export never deletes from hug). Still open: check 2 (Decision 1: 1A/1B/1C, question 4) and check 5 (Decision 3 shape, question 6). Check 4 (DESIGN.md plus build tasks) waits for both.
 ## History
 - 2026-11-18T23:18 todo -> doing/active (take)
 - 2026-11-18T23:30 doing/active -> doing/asked (ask)
