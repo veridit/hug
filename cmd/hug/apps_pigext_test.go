@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -385,4 +386,88 @@ func embedName(rel string) string {
 		return rel + ".embed"
 	}
 	return rel
+}
+
+// allAppsOK gives every MCP app target in HOME a hug server, so hug apps
+// counts only the PiG extension (review round 1 of 6stht9).
+func allAppsOK(t *testing.T, home string) {
+	t.Helper()
+	for _, a := range appTargets(home) {
+		body := `{"mcpServers":{"hug":{"command":"hug","args":["mcp"]}}}`
+		if a.kind == "toml" {
+			body = "[mcp_servers.hug]\ncommand = \"hug\"\nargs = [\"mcp\"]\n"
+		}
+		os.MkdirAll(filepath.Dir(a.Path), 0o755)
+		if err := os.WriteFile(a.Path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// Round 1, change 1: every MCP app ok and only the PiG extension missing:
+// hug apps counts it open, and its next line leads to the install.
+func TestAppsPigExtensionOnlyOpenRowLeadsToInstall(t *testing.T) {
+	r := withFakePig(t, "npm:pi-web-access")
+	allAppsOK(t, r.home)
+	var code int
+	out := capture(t, &os.Stdout, func() { code = runApps([]string{"--json"}) })
+	var doc struct {
+		Apps []map[string]any `json:"apps"`
+		Open int              `json:"open"`
+		Next string           `json:"next"`
+	}
+	if err := json.Unmarshal([]byte(out), &doc); err != nil || code != 0 {
+		t.Fatalf("hug apps --json: exit %d, %v\n%s", code, err, out)
+	}
+	for _, a := range doc.Apps {
+		want := "ok"
+		if a["name"] == pigExtRow {
+			want = "missing"
+		}
+		if a["status"] != want {
+			t.Fatalf("hug apps --json: %s is %v, want %s\n%s", a["name"], a["status"], want, out)
+		}
+	}
+	if doc.Open != 1 || doc.Next != "hug apps install" {
+		t.Fatalf("hug apps --json with only the PiG extension missing: open %d, next %q; want open 1, next \"hug apps install\"\n%s", doc.Open, doc.Next, out)
+	}
+	text := capture(t, &os.Stdout, func() { code = runApps(nil) })
+	if code != 0 || !strings.HasSuffix(text, "\nnext: hug apps install --dry-run, then hug apps install\n") {
+		t.Fatalf("hug apps with only the PiG extension missing: exit %d\n%s\nwant it to end: next: hug apps install --dry-run, then hug apps install", code, text)
+	}
+}
+
+// Round 1, change 2: a package pig lists from a folder under
+// <data>/pig-extension/ whose name is not a 12-hex version is not an
+// older hug's: not stale, not pig-removed, its folder kept.
+func TestAppsPigExtensionLeavesNonVersionFolder(t *testing.T) {
+	r := pigExtHome(t)
+	mine := filepath.Join(r.data, "pig-extension", "mine")
+	minePkg := filepath.Join(mine, "pig", "hug")
+	os.MkdirAll(minePkg, 0o755)
+	os.WriteFile(filepath.Join(minePkg, "extension.go"), []byte("package hug // mine\n"), 0o644)
+	r = withFakePigAt(t, r, "npm:pi-web-access", minePkg)
+
+	got := appsLine(t, pigExtRow)
+	path := toString(got["path"])
+	if got["status"] != "missing" {
+		t.Fatalf("a package in pig-extension/mine: %v, want missing (not an older hug's)", got)
+	}
+	r.calls(t)
+	got = appsLine(t, pigExtRow, "install")
+	if !strings.HasPrefix(toString(got["action"]), "installed") || strings.Contains(toString(got["action"]), "removed") {
+		t.Fatalf("install beside pig-extension/mine: %v, want installed and nothing removed", got)
+	}
+	if c := r.calls(t); len(c) != 1 || c[0] != "install -na "+path {
+		t.Fatalf("pig calls %q, want only install -na %s", c, path)
+	}
+	if p := r.packages(t); len(p) != 3 || p[1] != minePkg || p[2] != path {
+		t.Fatalf("pig packages %q, want npm:pi-web-access, %s and %s", p, minePkg, path)
+	}
+	if b, err := os.ReadFile(filepath.Join(minePkg, "extension.go")); err != nil || string(b) != "package hug // mine\n" {
+		t.Fatalf("%s after install: %v %q, want it kept", minePkg, err, b)
+	}
+	if got := appsLine(t, pigExtRow); got["status"] != "ok" {
+		t.Fatalf("after install beside pig-extension/mine: %v, want ok", got)
+	}
 }
