@@ -138,6 +138,12 @@ func Swap(memPath, name string) error {
 	if l.genNumber(name) == 0 {
 		return fmt.Errorf("swap: %q is not an index generation name", name)
 	}
+	// index.current never names a missing file, whatever the caller does
+	// (crab 23:10Z): a build is renamed to its name before it is swapped in.
+	if _, err := os.Stat(l.path(name)); err != nil {
+		return fmt.Errorf("hug: will not point %s at %s, which does not exist (%v); the index in use is unchanged\nfix: hug mem index --rebuild",
+			filepath.Base(l.pointer()), name, err)
+	}
 	tmp := l.pointer() + ".tmp"
 	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
@@ -213,7 +219,7 @@ type genConnector struct {
 	memPath string
 	file    func(name string) string // the file a generation name opens
 	txlock  string
-	memMode string // "rwc"; "ro" for a rebuild, which never writes muninn.db
+	memMode string // "rwc" for the live pool, "rw" for a build, "ro" for ReadOnly
 	mu      sync.Mutex
 	cur     *genRef
 }
@@ -389,11 +395,12 @@ func openPool(memPath, name string, release func(), build string) (*sql.DB, *gen
 	l := layoutOf(memPath)
 	c := &genConnector{memPath: memPath, txlock: "immediate", memMode: "rwc", file: l.path}
 	if build != "" {
-		// A rebuild attaches muninn.db read-only: BEGIN IMMEDIATE takes a
-		// read transaction on a read-only attachment, so the build's
-		// steps never hold muninn.db's write lock against remember.
+		// A rebuild attaches muninn.db read-write: a memory new since the
+		// live index gets its short id in memory_ids (muninn.db) from the
+		// build's pass. Each build step is one short transaction on both
+		// files, like a live pass's (TestRebuildCatchesUpBeforeTheSwap).
 		c.file = func(string) string { return build }
-		c.memMode = "ro"
+		c.memMode = "rw"
 	}
 	c.cur = &genRef{name: name, release: release}
 	db := sql.OpenDB(c)

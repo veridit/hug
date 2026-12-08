@@ -7,6 +7,10 @@ import (
 	"github.com/veridit/hug/muninn/internal/store"
 )
 
+// beforeFinish, when set (tests), runs after the build's passes and before
+// the final step takes the live write turn: a writer's moment.
+var beforeFinish func()
+
 // Rebuild builds the whole index again beside the live one and swaps it in
 // (hug mem index --rebuild, 1qe1xk): a new generation, seeded with the
 // vectors of the current pipeline and the units' ids, filled by full passes
@@ -42,6 +46,9 @@ func Rebuild(ctx context.Context, live *store.DB, tmpl *Indexer, o Options) (str
 		if pass > 0 && s.Added+s.Changed+s.Removed == 0 && s.EmbedPending == 0 {
 			break
 		}
+	}
+	if beforeFinish != nil {
+		beforeFinish()
 	}
 	var name string
 	err = store.TurnOf(ctx, live, func(tctx context.Context) error {

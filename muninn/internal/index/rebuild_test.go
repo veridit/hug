@@ -13,9 +13,11 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/index/indextest"
+	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/search"
 	"github.com/veridit/hug/muninn/internal/store"
 	"github.com/veridit/hug/muninn/internal/tidy"
@@ -346,4 +348,47 @@ func legacyOpen(t *testing.T, path string) *sql.DB {
 		t.Fatal(err)
 	}
 	return db
+}
+
+// crab 23:10Z, mutant a3: a memory written after the build's passes and
+// before Finish is in the new generation when Rebuild returns: Finish
+// catches the build up under the live write turn, then swaps. Swapping
+// first would leave it out of the index in use.
+func TestRebuildCatchesUpBeforeTheSwap(t *testing.T) {
+	ctx := context.Background()
+	live, native := v136Copy(t)
+	t.Cleanup(func() { index.BeforeFinish(nil) })
+	index.BeforeFinish(func() {
+		mems, err := ingest.LoadNative(native)
+		if err != nil {
+			t.Fatal(err)
+		}
+		now := time.Now().UTC()
+		mems = append(mems, ingest.NativeMemory{ID: "late_one", SID: "late01", Content: "zephyr obsidian lantern written before the swap",
+			Category: "fact", Scope: "global", Active: true, Strength: 1, Created: now, Updated: now})
+		if err := ingest.SaveNative(native, mems); err != nil {
+			t.Fatal(err)
+		}
+	})
+	name, _, err := index.Rebuild(ctx, live, &index.Indexer{Embedder: bowEmbedder{}}, index.Options{NativePath: native})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if live.Generation() != name {
+		t.Fatalf("the store reads %s after the rebuild, want %s", live.Generation(), name)
+	}
+	var active int
+	if err := live.QueryRow(`SELECT active FROM units WHERE key='late_one'`).Scan(&active); err != nil || active != 1 {
+		t.Fatalf("the memory written before Finish is not an active unit of %s (active=%d, %v): the swap came before the catch-up (mutant a3)", name, active, err)
+	}
+	o := search.DefaultOptions()
+	o.Limit = 3
+	rs, err := (&search.Searcher{DB: live, Embedder: bowEmbedder{}}).Search(ctx, "zephyr obsidian lantern", o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rs) == 0 || rs[0].Unit.Key != "late_one" {
+		t.Fatalf("searching the late memory right after the rebuild: %s", results(rs))
+	}
+	t.Logf("CATCHUP the memory written before Finish is active and found first in %s right after the rebuild", name)
 }
