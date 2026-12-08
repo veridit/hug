@@ -1,7 +1,7 @@
 ---
 id: a2x5sy
 title: "How a reviewer approves: plain words or hug task approve"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,14 +9,10 @@ labels: []
 rank: "zzzzzzzzzzx3"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "review"
-doing_since: "2026-12-08T21:34"
-doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T21:34"
+done_at: "2026-12-08T21:34"
 ---
 
 ## Goal
@@ -61,6 +57,7 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
 check 1: Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticket itself (ticks a check, edits, notes), and a person answers in words as today. So there is no hug task approve; the approval words stay as v0.7.117 shipped them (huginn/internal/task/step.go:220).
 check 1: Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticket itself (ticks a check, edits, notes), and a person answers in words as today. So there is no hug task approve; the approval words stay as v0.7.117 shipped them (huginn/internal/task/step.go:220).
 check 1: Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticket itself (ticks a check, edits, notes), and a person answers in words as today. So there is no hug task approve; the approval words stay as v0.7.117 shipped them (huginn/internal/task/step.go:220).
+Reflection (open, 2026-12-08, crab): Asking 'words or command' hid the real question of who reviews. Jørgen answered by rejecting the new concept: ask from the outcome, not the mechanism.
 ## History
 - 2026-11-27T06:43 todo -> todo/design (ask)
 - 2026-12-08T10:57 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -78,3 +75,4 @@ check 1: Jørgen 2026-12-08: no special concept. The question was for both human
 - 2026-12-08T21:34 crab read the answer: hug task check a2x5sy 1 "Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticke…"
 - 2026-12-08T21:34 todo/ready -> doing/active (take with n7jbmx)
 - 2026-12-08T21:34 doing/active -> doing/review (review)
+- 2026-12-08T21:34 doing/review -> done (done); was doing_since: 2026-12-08T21:34; doing_with: n7jbmx; review_by: crab; review_since: 2026-12-08T21:34
