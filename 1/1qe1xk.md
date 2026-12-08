@@ -40,5 +40,6 @@ index.db holds vectors, full-text search, concepts and communities, and neighbou
 ## Notes
 
 
+file:DESIGN-1qe1xk.md (13984 bytes, sha256:b46d493b) design note: tables split, pointer-file swap (rename-over live WAL db reproduced as silent wrong reads), migration 5.3 s no re-embed, crash cleanup; 3 questions for crab
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
