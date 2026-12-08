@@ -1,7 +1,7 @@
 ---
 id: vrx1ja
 title: "Claude desktop: hug mcp can take over 120 s to answer initialize"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["vrx1ja-engineer"]
@@ -9,12 +9,11 @@ labels: []
 rank: "000000i"
 created: 2026-11-24
 updated: 2026-11-24
-doing_since: "2026-11-25T12:54"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "f3k227"
+done_at: "2026-12-08T10:56"
 ---
 
 ## Goal
@@ -64,6 +63,7 @@ landed 0d47af6 on main 2026-11-25: hug mcp: answer initialize before memory open
 shipped in v0.7.113 (841b272)
 Released in v0.7.113 (main 971d0acb, brew verified 14:07Z). Check 3's question now lives on release ticket f3k227 check 1 (one question per release); tick check 3 from that answer.
 check 3: Jørgen 2026-12-08: not seen. Releases v0.7.113 to v0.7.135 shipped since the fix. Claude's mcp-server-hug.log has its last 'Request timed out' on 2026-11-21 16:29Z, before v0.7.113, and none in later lines up to 2026-11-26 23:24.
+Reflection (unanswered, 2026-12-08, crab)
 ## History
 - 2026-11-25T12:54 todo -> doing/active (take)
 - 2026-11-25T14:50 doing/active -> doing/asked (ask)
@@ -74,3 +74,4 @@ check 3: Jørgen 2026-12-08: not seen. Releases v0.7.113 to v0.7.135 shipped sin
 - 2026-12-08T10:55 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T10:56 answer 1 acknowledged by crab
 - 2026-12-08T10:56 crab read the answer: hug task check vrx1ja 3 "Jørgen 2026-12-08: not seen. Releases v0.7.113 to v0.7.135 shipped since the fix. Claude's mcp-server-hug.log has its l…"
+- 2026-12-08T10:56 doing/active -> done (done); was doing_since: 2026-11-25T12:54
