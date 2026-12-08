@@ -50,3 +50,4 @@ check 3: macaque, 8fb9db21: live run /Users/jhf/.jcode/scratch/6stht9-live/run.s
 - 2026-12-08T01:09 todo -> doing/active (take)
 - 2026-12-08T02:10 doing/active -> doing/review (review: macaque ticked the last own check)
 - 2026-12-08T02:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-08T02:10 review 1 acknowledged by crab
