@@ -372,7 +372,8 @@ func TestRebuildCatchesUpBeforeTheSwap(t *testing.T) {
 	})
 	name, _, err := index.Rebuild(ctx, live, &index.Indexer{Embedder: bowEmbedder{}}, index.Options{NativePath: native})
 	if err != nil {
-		t.Fatal(err)
+		cur, cerr := store.Current(live.Path)
+		t.Fatalf("%v (index.current: %q %v; a failed rebuild must leave index-000001.db current)", err, cur, cerr)
 	}
 	if live.Generation() != name {
 		t.Fatalf("the store reads %s after the rebuild, want %s", live.Generation(), name)

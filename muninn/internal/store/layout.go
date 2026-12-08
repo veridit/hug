@@ -163,6 +163,10 @@ func Swap(memPath, name string) error {
 	return sharefile.Rename(tmp, l.pointer())
 }
 
+// afterPointerRead runs between holdGeneration's first read of the pointer
+// and its lock: a test swaps and cleans up there. nil in production.
+var afterPointerRead func(name string)
+
 // holdGeneration takes the shared lock on the current generation's .use
 // file and returns its name: the pointer is read again under the lock, so a
 // swap and cleanup between the read and the lock cannot hand out a
@@ -173,6 +177,9 @@ func holdGeneration(memPath string) (name string, release func(), err error) {
 		name, err := Current(memPath)
 		if err != nil || name == "" {
 			return name, nil, err
+		}
+		if afterPointerRead != nil {
+			afterPointerRead(name)
 		}
 		release, err := flock.AcquireShared(l.path(name) + ".use")
 		if err != nil {
