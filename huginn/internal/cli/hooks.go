@@ -15,6 +15,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/importer"
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/internal/tui"
+	"github.com/veridit/hug/internal/agyhooks"
 	"github.com/veridit/hug/internal/hugconf"
 )
 
@@ -625,6 +626,23 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 			// The old names are links to this hug: what is not moved, and a
 			// server still running under them, keeps working.
 			names = append(names, "the muninn and huginn links stay, so anything not moved keeps working; an MCP server started under the old name runs until reloaded (jcode: mcp action=reload server=hug; Claude, Codex: restart the app)")
+		}
+	}
+	// Antigravity's hooks (sqrsna): an older hug wired PreInvocation only,
+	// or another hug; refresh hug's hook where it is there and stale. A
+	// machine without it is hug apps install's to add, not upgrade's.
+	if homeErr == nil {
+		path := agyhooks.Path(home)
+		if st, detail := agyhooks.Inspect(path, hugconf.HugPath()); st == "stale" {
+			_, backup, e := agyhooks.Edit(path, hugconf.HookCommand(hugconf.HugPath(), "antigravity"), true, machineDry)
+			switch {
+			case e != nil:
+				names = append(names, "skipped "+path+": "+e.Error()+" (fix: hug apps install)")
+			case machineDry:
+				names = append(names, wouldMachine("hug's Antigravity hook in "+path+" runs this hug on every event ("+detail+")"))
+			default:
+				names = append(names, "hug's Antigravity hook in "+path+" runs this hug on every event (backup "+filepath.Base(backup)+"); start a new agy session")
+			}
 		}
 	}
 	part("names", names)

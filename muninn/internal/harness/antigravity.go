@@ -1,11 +1,9 @@
 package harness
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -13,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/agyhooks"
 	"github.com/veridit/hug/internal/hugconf"
 )
 
@@ -30,6 +29,22 @@ type AntigravityHookInput struct {
 	WorkspacePaths []string `json:"workspacePaths"`
 	HookEventName  string   `json:"hookEventName"`
 	InvocationNum  int      `json:"invocationNum"`
+	// TranscriptPath is the conversation's transcript_full.jsonl: hug's
+	// hook looks there for what it delivered (sqrsna).
+	TranscriptPath string `json:"transcriptPath"`
+	// ToolCall is PostToolUse's call: name, and args (call_mcp_tool:
+	// ServerName, ToolName, Arguments).
+	ToolCall *AntigravityToolCall `json:"toolCall,omitempty"`
+}
+
+// AntigravityToolCall is a PostToolUse payload's toolCall.
+type AntigravityToolCall struct {
+	Name string `json:"name"`
+	Args struct {
+		ServerName string         `json:"ServerName"`
+		ToolName   string         `json:"ToolName"`
+		Arguments  map[string]any `json:"Arguments"`
+	} `json:"args"`
 }
 
 // ReadAntigravityHook parses agy's hook payload from r. Cwd falls back to
@@ -53,12 +68,23 @@ func ReadAntigravityHook(r io.Reader) (AntigravityHookInput, error) {
 // system message, or {} when there is none. agy reads a JSON object either
 // way.
 func AntigravityHookOutput(block string) []byte {
-	if block == "" {
+	return AntigravityHookSteps([]string{block})
+}
+
+// AntigravityHookSteps is the hook's output for several blocks: one
+// injected system message each, in order, the empty ones left out; {}
+// when none is left.
+func AntigravityHookSteps(blocks []string) []byte {
+	var steps []any
+	for _, b := range blocks {
+		if b != "" {
+			steps = append(steps, map[string]any{"systemMessage": map[string]string{"systemMessage": b}})
+		}
+	}
+	if len(steps) == 0 {
 		return []byte("{}\n")
 	}
-	b, _ := json.Marshal(map[string]any{
-		"injectSteps": []any{map[string]any{"systemMessage": map[string]string{"systemMessage": block}}},
-	})
+	b, _ := json.Marshal(map[string]any{"injectSteps": steps})
 	return append(b, '\n')
 }
 
@@ -100,98 +126,18 @@ func ClaimAntigravityTurn(dir, conv, input string) bool {
 	return true
 }
 
-// antigravityHookName is the named hook hug owns in hooks.json.
-const antigravityHookName = "hug"
-
-// isAntigravityHandler reports whether a PreInvocation handler is hug's
-// recall hook.
-func isAntigravityHandler(x any) bool {
-	m, ok := x.(map[string]any)
-	if !ok {
-		return false
-	}
-	c, _ := m["command"].(string)
-	return hugconf.IsRecallHook(c, "antigravity")
-}
-
 // InstallAntigravity wires `hug mem hook antigravity` into the global
-// ~/.gemini/config/hooks.json as the hook named "hug", PreInvocation.
+// ~/.gemini/config/hooks.json as the hook named "hug" (internal/agyhooks:
+// SessionStart, PreInvocation, Stop and PostToolUse, sqrsna), or takes
+// hug's handlers off it, keeping every other hook and handler.
 func InstallAntigravity(bin string, install, dry bool) (InstallResult, error) {
 	home, _ := os.UserHomeDir()
-	r, err := editAntigravityHook(filepath.Join(home, ".gemini", "config", "hooks.json"), hugconf.HookCommand(bin, "antigravity"), 15, install, dry)
-	r.Harness = "antigravity"
+	path := agyhooks.Path(home)
+	r := InstallResult{Harness: "antigravity", File: path}
+	changed, backup, err := agyhooks.Edit(path, hugconf.HookCommand(bin, "antigravity"), install, dry)
+	r.Changed, r.Backup = changed, backup
 	if install && r.Changed && err == nil {
 		r.Note = "agy reads hooks.json at a session's start: start a new one."
 	}
 	return r, err
-}
-
-// editAntigravityHook adds (install) or removes (uninstall) hug's recall
-// handler in the "hug" hook of an agy hooks.json, keeping every other hook
-// and every other handler and key of "hug".
-func editAntigravityHook(path, command string, timeout int, install, dry bool) (InstallResult, error) {
-	res := InstallResult{File: path}
-	root := map[string]any{}
-	if b, err := os.ReadFile(path); err == nil && len(bytes.TrimSpace(b)) > 0 {
-		if err := json.Unmarshal(b, &root); err != nil {
-			return res, fmt.Errorf("%s is not valid JSON: %w", path, err)
-		}
-	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return res, err
-	}
-	hook, _ := root[antigravityHookName].(map[string]any)
-	if hook == nil {
-		if _, taken := root[antigravityHookName]; taken {
-			return res, fmt.Errorf("%s: %q is not a hook object; rename it", path, antigravityHookName)
-		}
-		hook = map[string]any{}
-	}
-	handlers, _ := hook["PreInvocation"].([]any)
-	want := map[string]any{"type": "command", "command": command, "timeout": timeout}
-	var kept []any
-	found, same := false, false
-	for _, h := range handlers {
-		if isAntigravityHandler(h) {
-			if !found {
-				old, _ := json.Marshal(h)
-				nw, _ := json.Marshal(want)
-				same = bytes.Equal(old, nw)
-			} else {
-				same = false // a second copy goes
-			}
-			found = true
-			continue
-		}
-		kept = append(kept, h)
-	}
-	switch {
-	case install && found && same:
-		return res, nil
-	case !install && !found:
-		return res, nil
-	}
-	if install {
-		kept = append(kept, want)
-	}
-	if len(kept) == 0 {
-		delete(hook, "PreInvocation")
-	} else {
-		hook["PreInvocation"] = kept
-	}
-	if len(hook) == 0 {
-		delete(root, antigravityHookName)
-	} else {
-		root[antigravityHookName] = hook
-	}
-	out, _ := json.MarshalIndent(root, "", "  ")
-	out = append(out, '\n')
-	res.Changed = true
-	var err error
-	if res.Backup, err = backup(path, dry); err != nil {
-		return res, err
-	}
-	if dry {
-		return res, nil
-	}
-	return res, writeAtomic(path, out)
 }

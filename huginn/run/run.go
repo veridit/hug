@@ -27,6 +27,10 @@ var MemUpgrade func(args []string) (int, string)
 // muninn's data dir live there.
 var PigExtension func() (status, detail string)
 
+// AgyHooks is hug apps' status of hug's hook in Antigravity's hooks.json
+// (sqrsna), for hug setup's row; cmd/hug sets it.
+var AgyHooks func() (status, detail string)
+
 // Main runs huginn with args (without the program name) and returns the exit code.
 func Main(args []string) int {
 	if len(args) == 1 && args[0] == "version" {
@@ -41,7 +45,7 @@ func Main(args []string) int {
 		fmt.Fprintln(os.Stderr, e)
 		return 1
 	}
-	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade, PigExtension: PigExtension}
+	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade, PigExtension: PigExtension, AgyHooks: AgyHooks}
 	if len(args) > 0 && args[0] == "mcp" && !slices.Contains(args, "--help") {
 		if len(args) > 2 || (len(args) == 2 && args[1] != "--json") {
 			return a.Run(ctx, []string{"mcp", "--invalid"})
@@ -85,6 +89,30 @@ func Acknowledge(ctx context.Context, home, sid string) ([]string, error) {
 // delivered, "ID request N" each.
 func DeliverPending(ctx context.Context, home, sid string, getenv func(string) string) ([]string, error) {
 	return cli.DeliverPending(ctx, home, sid, getenv)
+}
+
+// AgyItem is one item an Antigravity conversation picks up at its turn's
+// start: "ID kind N" and the message hug's hook injects (sqrsna).
+type AgyItem = cli.AgyItem
+
+// AgyBase is hug's Antigravity state folder (<hug data dir>/antigravity).
+func AgyBase() string { return cli.AgyBase(nil) }
+
+// JcodeHomes are this machine's jcode homes (none in a test binary).
+func JcodeHomes() []string { return cli.JcodeHomes() }
+
+// AcknowledgeAgy is hug's hook in Antigravity conversation conv: what hug
+// delivered to it live, once transcript (transcriptPath) holds it in a
+// SYSTEM_MESSAGE or USER_INPUT step, is acknowledged (sqrsna).
+func AcknowledgeAgy(ctx context.Context, conv, transcript string) ([]string, error) {
+	return cli.AcknowledgeAgy(ctx, AgyBase(), conv, transcript)
+}
+
+// DeliverPendingAgy is hug's hook at an Antigravity conversation's turn
+// start: what waits for names (not live when it was sent) is recorded
+// delivered to conv and returned for the hook to inject, once (sqrsna).
+func DeliverPendingAgy(ctx context.Context, conv string, names []string) ([]AgyItem, error) {
+	return cli.DeliverPendingAgy(ctx, AgyBase(), conv, names, JcodeHomes())
 }
 
 // Complete answers shell completion for hug task: words after "hug task",

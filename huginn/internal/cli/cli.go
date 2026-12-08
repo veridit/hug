@@ -109,6 +109,11 @@ type App struct {
 	// with hug apps' detail. hug setup shows it as a row where pig is on
 	// PATH. Nil: no row (cmd/hug sets it; the extension lives there).
 	PigExtension func() (status, detail string)
+	// AgyHooks is hug apps' status of hug's hook in Antigravity's
+	// hooks.json (sqrsna): "absent" without ~/.gemini/config, else ok,
+	// missing, stale or error. hug setup shows it as a row where
+	// Antigravity is set up. Nil: no row.
+	AgyHooks func() (status, detail string)
 	// JcodeHomes are the jcode homes whose sessions a request or answer is
 	// delivered in (gmzd87); nil: every jcode instance on this machine (none
 	// in a test binary).
@@ -761,6 +766,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		f.values["help"] = []string{"true"}
 	}
 	bareRefs(cmd, &f)
+	// In an agy shell, any command binds its conversation to its server
+	// under the name it runs as (sqrsna), so requests reach it live.
+	a.bindAgy(f)
 	if f.has("help") || cmd == "help" {
 		if e = a.refreshExisting(ctx); e != nil {
 			return nil, e

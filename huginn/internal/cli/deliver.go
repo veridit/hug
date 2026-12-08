@@ -262,6 +262,16 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 				reason += "; " + why
 			}
 		}
+		if reason != "" {
+			// Nor a pig run: an Antigravity conversation bound to to, once
+			// its server says it is live (sqrsna).
+			if found, sid, avia, why := a.deliverAgy(to, msg, it); found {
+				if why == "" {
+					return attempt{to, harness.Session{ID: sid}, avia, ""}
+				}
+				reason += "; " + why
+			}
+		}
 		return attempt{to, s, via, reason}
 	}
 	// pend keeps the item for to's next session, in every jcode home hug
@@ -271,7 +281,12 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	// has is owed to nobody else.
 	pend := func(at *attempt, missed string) {
 		it := harness.InboxItem{Board: board, Task: d.Task.ID, Kind: item.Kind, N: item.N, To: at.to, Missed: missed}
-		for _, h := range homes {
+		// The harness-neutral folder too (sqrsna): to's next Antigravity
+		// conversation picks it up there.
+		for _, h := range append(append([]string(nil), homes...), harness.NeutralPendingHome(a.agyDir())) {
+			if h == "" {
+				continue
+			}
 			if err := harness.AddPending(h, at.to, it); err != nil {
 				at.reason += "; cannot keep it for " + at.to + "'s next session: " + err.Error()
 				break

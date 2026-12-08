@@ -23,7 +23,7 @@ func hugEvents(t *testing.T, doc map[string]any) map[string]any {
 	return h
 }
 
-func read(t *testing.T, path string) map[string]any {
+func readDoc(t *testing.T, path string) map[string]any {
 	t.Helper()
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -46,8 +46,6 @@ func flatHas(list any, command string) int {
 	}
 	return n
 }
-
-func asList(x any) []any { l, _ := x.([]any); return l }
 
 // sqrsna check 1 / mutant (e): hug apps install writes hug's hook on
 // SessionStart, PreInvocation, Stop and PostToolUse (matcher
@@ -89,7 +87,7 @@ func TestEditKeepsEveryOtherHookAndKey(t *testing.T) {
 	if b, _ := os.ReadFile(backup); string(b) != start {
 		t.Fatalf("backup %s is not the file before:\n%s", backup, b)
 	}
-	doc := read(t, path)
+	doc := readDoc(t, path)
 	for _, k := range []string{"lint-checker", "reminder"} {
 		if !reflect.DeepEqual(doc[k], before[k]) {
 			t.Fatalf("install changed hook %q:\n%v", k, doc[k])
@@ -146,7 +144,7 @@ func TestEditKeepsEveryOtherHookAndKey(t *testing.T) {
 	if changed, _, err := Edit(path, cmd(bin), false, false); err != nil || !changed {
 		t.Fatalf("uninstall: %v %v", changed, err)
 	}
-	doc = read(t, path)
+	doc = readDoc(t, path)
 	for _, k := range []string{"lint-checker", "reminder"} {
 		if !reflect.DeepEqual(doc[k], before[k]) {
 			t.Fatalf("uninstall changed hook %q", k)

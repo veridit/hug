@@ -231,8 +231,8 @@ func TestAgyHookDeliversAcknowledgesAndCatchesUp(t *testing.T) {
 	if again := r.hook("crab", "SessionStart", "c-crab-1", ""); len(strings.Join(again, "")) > 0 && strings.Contains(strings.Join(again, ""), "no, drop it") {
 		t.Fatalf("crab's conversation got the answer too: %q", again)
 	}
-	if o := r.hug("", "show", id[1]); !strings.Contains(o, "delivered to wolf (agy:"+hookConv+")") {
-		t.Fatalf("show: %s", o)
+	if o := r.hug("", "show", id[1], "--json"); strings.Count(o, `"session":"agy:`+hookConv+`"`) != 2 || strings.Count(o, `"to":"wolf"`) != 2 {
+		t.Fatalf("show: the request and the answer should both be received in wolf's conversation: %s", o)
 	}
 	log, _ := os.ReadFile(filepath.Join(config.DataDir(), "hook.log"))
 	if strings.Contains(string(log), hookToken) {

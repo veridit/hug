@@ -8,6 +8,9 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/agyhooks"
+	"github.com/veridit/hug/internal/hugconf"
 )
 
 // 6stht9: hug apps shows hug's PiG extension (pig/hug) as ok, missing or
@@ -401,6 +404,10 @@ func allAppsOK(t *testing.T, home string) {
 		if err := os.WriteFile(a.Path, []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
+	}
+	// hug's Antigravity hook too (sqrsna): its own row in hug apps.
+	if _, _, err := agyhooks.Edit(agyhooks.Path(home), hugconf.HookCommand(hugBin(), "antigravity"), true, false); err != nil {
+		t.Fatal(err)
 	}
 }
 

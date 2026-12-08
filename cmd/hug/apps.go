@@ -26,7 +26,11 @@ delivery in pig runs): ok, missing, or stale (another hug's version). Install
 writes this hug's copy to <hug data dir>/pig-extension/<version>/ and runs
 "pig install -na <that>/pig/hug", then "pig remove -na" for an older hug's
 copy; pig's other packages stay. Without pig it touches nothing.
-It does not install Antigravity's recall hook (hug mem install antigravity).
+Where ~/.gemini/config is (Antigravity: agy, the IDE and the app) it also
+checks hug's hook in ~/.gemini/config/hooks.json (recall, and requests and
+answers reaching live agy conversations): ok, missing, or stale (another
+hug, or not on every event). Install adds it with a timestamped backup,
+keeping every other hook; start a new agy session after.
 Restart an app after installing so it starts the new server.
 jcode instances are handled by "hug mem install jcode --all-instances".
 `
@@ -293,6 +297,11 @@ func runApps(args []string) int {
 		open++
 	}
 	results = append(results, r)
+	// Antigravity's hooks (sqrsna): delivery, receipt and catch-up in agy
+	// conversations, beside its MCP entry; only where ~/.gemini/config is.
+	hr, hopen := agyHooksRow(home, bin, install, dry)
+	results = append(results, hr)
+	open += hopen
 	if jsonOut {
 		next := "hug apps install"
 		if open == 0 {

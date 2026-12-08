@@ -320,6 +320,17 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 			add("PiG extension", st == "ok", detail, "hug apps install --dry-run && hug apps install, then restart pig")
 		}
 	}
+	// hug's hook in Antigravity's hooks.json (sqrsna): only where
+	// ~/.gemini/config is; done when hug apps says ok.
+	if a.AgyHooks != nil {
+		if st, d := a.AgyHooks(); st != "absent" {
+			detail := "agy conversations get hug's recall, requests and answers live; hug apps: " + st
+			if d != "" {
+				detail += " (" + d + ")"
+			}
+			add("Antigravity hooks", st == "ok", detail, "hug apps install --dry-run && hug apps install, then start a new agy session")
+		}
+	}
 
 	open := 0
 	// 3mavpt: an interrupted setup (^C) reports that, never a checklist
