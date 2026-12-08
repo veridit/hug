@@ -4,7 +4,7 @@ title: "hug apps installs hug's PiG extension when PiG is present"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["macaque"]
+assignee: ["tigress"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-07
