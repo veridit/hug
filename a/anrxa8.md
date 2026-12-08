@@ -1,14 +1,19 @@
 ---
 id: anrxa8
 title: "A request for an agent that is not live goes to the coordinator only"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["anrxa8-engineer"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-08T02:59"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Today (v0.7.118, 5yh7hr): requests and answers go first to the agent doing the t
 - [ ] the task still shows the request and who got it
 
 ## Notes
+
+
+## History
+- 2026-12-08T02:59 todo -> doing/active (take)
