@@ -13,6 +13,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-08T08:51"
+done_release: "v0.7.135"
 ---
 
 ## Goal
@@ -43,6 +44,7 @@ CI run 48012566644 on ci/kefy0g @ 256e272b: completed success, all 8 jobs (test 
 crab: reproduced the kill with an overlay: kefy0g_test.go:83 'overview: j from Alpha zz: ... want Fuel zz' on search.go:241 'if false && !m.stop', passes unmutated. Neighbour (b) paneRows in detail is equivalent (paneRows only adds headings, stop drops them): accepted. landed: main 256e272b (fast-forward, test only, no release), CI 48012566644 8/8.
 Reflection (open, 2026-12-08, crab): A surviving mutant on main found during another task's review became its own small test task; a precise brief (line, mutant, fixture) made it a 20-minute lane.
 landed 256e272 on main 2026-12-08: test(tui): a search walk never stops on an epic's line or a tag heading (kefy0g)
+shipped in v0.7.135 (256e272)
 ## History
 - 2026-12-08T08:33 todo -> doing/active (take)
 - 2026-12-08T08:51 doing/active -> doing/review (review)
