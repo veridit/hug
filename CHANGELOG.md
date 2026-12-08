@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- The memory index moves out of muninn.db into its own file, `index-NNNNNN.db`, which `index.current` names (1qe1xk). The first open moves it with its vectors, so nothing is embedded again and search, related memories and tidy answer as before. `hug mem index --rebuild` builds a new index beside the live one while remember, forget and search go on, then swaps it in; a rebuild killed midway leaves the old index in use, and the next run deletes what it left. A hug from before this release refuses the moved store and says to restart or upgrade it, without writing anything.
+
 ## v0.7.136 - 2026-12-08
 
 - A command run while a background sync finished its rebase no longer fails with "is not a working checkout of hug/tasks (git no longer knows it as a worktree)" and a fix that moves the board away (8d9nne). It waits for hug's own rebase to end, then opens the board; a rebase you started yourself is handled as before.

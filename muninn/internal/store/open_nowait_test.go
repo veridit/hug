@@ -49,7 +49,11 @@ func watchWrites(t *testing.T, path string) func() []string {
 			authWatch.Lock()
 			defer authWatch.Unlock()
 			for p, log := range authWatch.logs {
-				if !strings.Contains(dsn, "file:"+p+"?") && !strings.Contains(dsn, "file:"+p+".index-") {
+				// The pool opens FileURI(path) (slashes on Windows too), the
+				// index generation beside it (1qe1xk).
+				u := FileURI(p)
+				if !strings.Contains(dsn, u+"?") && !strings.Contains(dsn, u+".index-") &&
+					!strings.Contains(dsn, FileURI(filepath.Dir(p))+"/index-") {
 					continue
 				}
 				r, ok := c.(sqlite.AuthorizerRegisterer)

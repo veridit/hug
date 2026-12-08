@@ -223,10 +223,12 @@ func probeV136(t *testing.T, label string) {
 		t.Fatal(err)
 	}
 	same, total := 0, 0
+	// A Windows checkout may turn LF into CRLF in testdata.
+	q = bytes.ReplaceAll(q, []byte("\r\n"), []byte("\n"))
 	for i, query := range strings.Split(strings.TrimSpace(string(q)), "\n") {
 		total++
 		out, errOut, code := runCLI(t, "", "search", "--all", "--json", "-n", "10", query)
-		want, _ := os.ReadFile(filepath.Join(golden, fmt.Sprintf("search%d.json", i+1)))
+		want := goldenFile(t, filepath.Join(golden, fmt.Sprintf("search%d.json", i+1)))
 		if code != 0 || out != string(want) {
 			t.Errorf("%s: hug mem search %q differs from v0.7.136 (exit %d, %s):\n got: %s\nwant: %s", label, query, code, errOut, out, want)
 			continue
@@ -236,7 +238,7 @@ func probeV136(t *testing.T, label string) {
 	for _, id := range lines(t, filepath.Join(v136Dir, "related.txt")) {
 		total++
 		out, errOut, code := runCLI(t, "", "related", "--all", id)
-		want, _ := os.ReadFile(filepath.Join(golden, "related-"+id+".txt"))
+		want := goldenFile(t, filepath.Join(golden, "related-"+id+".txt"))
 		if code != 0 || out != string(want) {
 			t.Errorf("%s: hug mem related %s differs from v0.7.136 (exit %d, %s):\n got: %s\nwant: %s", label, id, code, errOut, out, want)
 			continue
@@ -264,6 +266,16 @@ func probeV136(t *testing.T, label string) {
 		same++
 	}
 	t.Logf("CHECK3 %s: %d of %d probes (search top 10, related, tidy scan and dupes plans) equal v0.7.136's", label, same, total)
+}
+
+// goldenFile reads a golden with LF line ends whatever the checkout did.
+func goldenFile(t *testing.T, path string) []byte {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n"))
 }
 
 // planJSON is a tidy plan without the fields that name when and where it
