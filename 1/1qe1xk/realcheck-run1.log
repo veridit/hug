@@ -1,0 +1,11 @@
+== v0.7.136 catches up on its copy first (hug mem index), so both stores start from the same memories
+sources scanned=1 skipped=0 | units added=0 changed=0 removed=0 unchanged=28663 | embedded=0 reused=45248 | 2.728s sources=2.597s embed=67ms neighbors=0s
+== the move (new code, first open: hug mem stats)
+exit 0
+move took 18.8 s; embed requests during the move: 0
+index.current: index-000001.db
+v0.7.136 muninn.db: 45752 units, 44544 active 45253 vectors 
+new index-000001.db: 45752 units, 44544 active 45253 vectors 
+   tidy scan differs
+CHECK3-REAL: 29 of 30 probes (20 searches top 10, 8 related, tidy scan and dupes) byte-equal between v0.7.136 and the moved store
+embed requests during the probes (query vectors, both binaries): 40
