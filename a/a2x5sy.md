@@ -36,7 +36,7 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen chooses how a reviewer approves: the answer words as today, or an explicit hug task approve ID
+- [x] Jørgen chooses how a reviewer approves: the answer words as today, or an explicit hug task approve ID
 
 ## Questions
 - 2026-11-27T06:43 question 1 by crab to jhf (check 1):
@@ -51,6 +51,7 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
 ## Notes
 
 
+check 1: Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticket itself (ticks a check, edits, notes), and a person answers in words as today. So there is no hug task approve; the approval words stay as v0.7.117 shipped them (huginn/internal/task/step.go:220).
 ## History
 - 2026-11-27T06:43 todo -> todo/design (ask)
 - 2026-12-08T10:57 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -65,3 +66,4 @@ Shipped: erv680 in v0.7.117 (main c54b3324).
   Who is this for - agents or humans - an AI reviewer probably changes the whole ticket appropriately, i.e. check of the review acceptance test? Don't need a special concept for that?
 - 2026-12-08T21:34 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T21:34 answer 2 acknowledged by crab
+- 2026-12-08T21:34 crab read the answer: hug task check a2x5sy 1 "Jørgen 2026-12-08: no special concept. The question was for both humans and agents. An agent reviewer changes the ticke…"
