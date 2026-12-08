@@ -10,10 +10,12 @@ rank: "zz"
 created: 2026-11-10
 updated: 2026-11-10
 doing_since: "2026-11-18T23:18"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "hpqt99"
 worktree: "/Users/jhf/.jcode/scratch/hpqt99"
+review_by: "crab"
+review_since: "2026-12-08T11:28"
 ---
 
 ## Goal
@@ -227,3 +229,4 @@ check 4: docs/DESIGN.md 'Imported data (hpqt99, decided 2026-12-08)' landed: 7ce
 - 2026-12-08T10:54 answer 4 acknowledged by crab
 - 2026-12-08T11:02 crab read the answer: hug task check hpqt99 5 "Jørgen 2026-12-08: yes, with idempotence as part of the design. It is: (1) import is keyed by each memory's origin. A s…"
 - 2026-12-08T11:02 answer 3 in progress by crab: hug task check hpqt99 5 "Jørgen 2026-12-08: yes, with idempotence as part of the design. It is: (1) import is keyed by each memory's origin. A s…"
+- 2026-12-08T11:28 doing/active -> doing/review (review)
