@@ -204,3 +204,4 @@ file:memory-qualifiers.md (4546 bytes, sha256:a5e8de9b) request 6: the 8 judged 
 - 2026-11-20T17:04 doing/active -> doing/asked (ask)
 - 2026-11-20T17:04 resolved request 6 by crab
 - 2026-12-08T10:54 request 7 by jhf
+- 2026-12-08T10:54 request 7 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
