@@ -1,14 +1,19 @@
 ---
 id: 8d9nne
 title: "Flake: TestWriteEndsInterruptedSyncRebase sees a worktree git no longer knows"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["8d9nne-engineer"]
 labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-07
 updated: 2026-12-07
+doing_since: "2026-12-08T10:08"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +35,7 @@ huginn/internal/cli/rebase_recover_test.go:23. Seen once so far. Check whether a
 - [ ] fix or test change; 20 runs of the package's -race test pass
 
 ## Notes
+
+
+## History
+- 2026-12-08T10:08 todo -> doing/active (take)
