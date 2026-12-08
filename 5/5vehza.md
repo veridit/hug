@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["dove"]
 labels: []
-rank: "zzzzzzzzzzx3"
+rank: "zzzzzzzzzzue"
 created: 2026-11-20
 updated: 2026-11-20
 model: "claude-opus-5-5"

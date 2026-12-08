@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["giraffe"]
 labels: []
-rank: "zzzzzzzzzzxd"
+rank: "zzzzzzzzzzv3"
 created: 2026-11-21
 updated: 2026-11-21
 model: "claude-opus-5-5"

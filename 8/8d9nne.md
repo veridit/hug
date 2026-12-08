@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["8d9nne-engineer"]
 labels: []
-rank: "zzzzzzzzzzzs"
+rank: "zzzzzzzzzzzc"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T10:08"

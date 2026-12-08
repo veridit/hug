@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["mizaru"]
 labels: []
-rank: "zzzzzzzzzzsl"
+rank: "zzzzzzzzzzpa"
 created: 2026-11-18
 updated: 2026-11-18
 parent: "gem59b"

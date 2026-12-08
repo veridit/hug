@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["macaque"]
 labels: []
-rank: "zzzzzzzzzzma"
+rank: "zzzzzzzzzzlh"
 created: 2026-11-18
 updated: 2026-11-18
 model: "claude-opus-5-5"

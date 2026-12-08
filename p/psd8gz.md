@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["crab"]
 labels: []
-rank: "zzzzzzzzzzxy"
+rank: "zzzzzzzzzzwh"
 created: 2026-11-23
 updated: 2026-11-23
 model: "claude-opus-5-5"
