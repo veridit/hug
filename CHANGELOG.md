@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.133 - 2026-12-08
 
 - A request or answer has one recipient (anrxa8). The agent doing the task gets it when it is live. Otherwise the coordinator gets it, once, with the line "it is yours alone; AGENT's next session does not get it", and the agent's next start no longer hands it over again. With neither live, the first of their next sessions to start gets it. The agent sees where it went (`hug task show` prints each request's `receipt:`, `answered (went to crab)` once resolved; `hug task next` and the board cue say `request N on ID went to crab` with nothing to act on).
 
