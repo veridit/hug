@@ -20,9 +20,13 @@ PIG_CODING_AGENT_DIR, PIG_HOME or XDG_CONFIG_HOME put it) and Antigravity
 (~/.gemini/config/mcp_config.json, for agy, the IDE and the app): whether
 each has a "hug" MCP server and whether it points at this hug. "hug apps
 install" adds or updates the entry, keeping a timestamped backup and every
-other server; --dry-run shows what would change. It does not install hug's
-PiG extension (pig -e PATH/TO/hug/pig/hug) or Antigravity's recall hook
-(hug mem install antigravity).
+other server; --dry-run shows what would change.
+Where pig is on PATH it also checks hug's PiG extension (recall and
+delivery in pig runs): ok, missing, or stale (another hug's version). Install
+writes this hug's copy to <hug data dir>/pig-extension/<version>/ and runs
+"pig install -na <that>/pig/hug", then "pig remove -na" for an older hug's
+copy; pig's other packages stay. Without pig it touches nothing.
+It does not install Antigravity's recall hook (hug mem install antigravity).
 Restart an app after installing so it starts the new server.
 jcode instances are handled by "hug mem install jcode --all-instances".
 `
@@ -260,7 +264,7 @@ func runApps(args []string) int {
 		if install && (t.Status == "missing" || t.Status == "stale") {
 			msg, err := installApp(t, bin, dry)
 			if err != nil {
-				r["error"] = err.Error()
+				r["error"], r["fix"] = err.Error(), "check "+t.Path+", then hug apps install"
 			} else {
 				r["action"] = msg
 			}
@@ -269,6 +273,26 @@ func runApps(args []string) int {
 		}
 		results = append(results, r)
 	}
+	// hug's PiG extension: only where pig is on PATH (6stht9).
+	px := inspectPigExt()
+	r := map[string]any{"name": px.row.Name, "path": px.row.Path, "status": px.row.Status}
+	if px.row.Detail != "" {
+		r["detail"] = px.row.Detail
+	}
+	if px.fix != "" {
+		r["fix"] = px.fix
+	}
+	if install && (px.row.Status == "missing" || px.row.Status == "stale") {
+		msg, err, fix := installPigExt(px, dry)
+		if err != nil {
+			r["error"], r["fix"] = err.Error(), fix
+		} else {
+			r["action"] = msg
+		}
+	} else if px.row.Status == "missing" || px.row.Status == "stale" {
+		open++
+	}
+	results = append(results, r)
 	if jsonOut {
 		next := "hug apps install"
 		if open == 0 {
@@ -287,6 +311,9 @@ func runApps(args []string) int {
 		}
 		if er, ok := r["error"]; ok {
 			line += "  error: " + er.(string)
+		}
+		if f, ok := r["fix"]; ok {
+			line += "\n  fix: " + f.(string)
 		}
 		fmt.Println(line)
 	}
