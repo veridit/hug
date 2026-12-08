@@ -36,5 +36,6 @@ Lint split (Jørgen 2026-12-08 21:57Z, yes): hug task lint checks only that task
 - [ ] hug task lint on the hug board reports no board-state finding (the 6 codes above are gone from lint and its code list), and a broken file is still reported (test)
 - [ ] A part-shipped task with only plain open checks gets no finding and no step; one with a check naming a person gets the ask step (test)
 - [ ] An open check naming a [people] person with no question open to them gives the holder the step hug task ask ID --to NAME in take and next; asking clears it (test)
+- [ ] Live check after release: crab's own stale tasks today (ta6fy6, 6njp77, 0s652z, a2k4r5, ypfrp3, hya1st, 32ym01 and the parked ones) are left as they are until then; crab's next hug task take is refused listing them with their steps, and crab clears each by the step given (output and the cleared list noted)
 
 ## Notes
