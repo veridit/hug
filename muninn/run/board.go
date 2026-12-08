@@ -87,9 +87,16 @@ func boardTasksFor(ts []board.Task, name string) []recall.BoardTask {
 	for i, t := range ts {
 		var keep []recall.BoardRequest
 		for j, r := range t.Requests {
-			if !board.DeliveredTo(r, name) {
-				keep = append(keep, out[i].Requests[j])
+			if board.DeliveredTo(r, name) {
+				continue
 			}
+			// One recipient (anrxa8): a request another session received
+			// is that session's; this one hears where it went.
+			br := out[i].Requests[j]
+			if got := r.Receipt.Got; got != "" && !strings.EqualFold(got, strings.TrimSpace(name)) {
+				br.WentTo = got
+			}
+			keep = append(keep, br)
 		}
 		out[i].Requests = keep
 		// An outcome hug delivered to name is in its transcript too (41hhgn

@@ -122,10 +122,10 @@ func TestDeliveryInstructionsMatchCode(t *testing.T) {
 				t.Fatalf("History:\n%s", f)
 			}
 		}},
-		{"saying it was not delivered live to that agent", func(t *testing.T) {
+		{"saying it was not delivered live to that agent and is the coordinator's alone", func(t *testing.T) {
 			msgs := jc.messages()
 			_, msg, _ := strings.Cut(msgs[len(msgs)-1], "\x00")
-			if !strings.Contains(msg, "Not delivered live to nautilus, who is doing it (no jcode session named nautilus on this machine)") {
+			if !strings.Contains(msg, "Not delivered live to nautilus, who is doing it (no jcode session named nautilus on this machine): it is yours alone; nautilus's next session does not get it.") {
 				t.Fatalf("crab's message:\n%s", msg)
 			}
 		}},
@@ -242,12 +242,31 @@ func TestDeliveryInstructionsMatchCode(t *testing.T) {
 			jc.live[lobster], jc.live[crab] = false, false
 			jc.mu.Unlock()
 		}},
-		{", the agent's doing the task too", func(t *testing.T) {
-			// nautilus's answer (above) waits for nautilus's next session:
-			// TestDoerGetsItAtNextSession follows it there.
-			if ents, _ := os.ReadDir(filepath.Join(jc.home, "hug-inbox", "pending", "nautilus")); len(ents) == 0 {
-				t.Fatalf("nothing waits for nautilus's next session")
+		{"One recipient: whoever gets it owns acting on it, and the agent doing the task does not get at its next start what the coordinator got", func(t *testing.T) {
+			// nautilus's answer 1 (above) went to crab, and requests 3 and
+			// 4 (neither live) to crab's next sessions: nautilus's next
+			// start gets none of them (anrxa8; TestOneRecipientCoordinatorOnly
+			// follows it further).
+			naut := jc.session(t, "nautilus", 6500, true)
+			if got, err := DeliverPending(context.Background(), jc.home, naut, func(string) string { return "" }); err != nil || len(got) != 0 {
+				t.Fatalf("nautilus's next start got %v (err %v)", got, err)
 			}
+			if ents, _ := os.ReadDir(filepath.Join(jc.home, "hug-inbox", "pending", "nautilus")); len(ents) != 0 {
+				t.Fatalf("%d items still wait for nautilus's next session", len(ents))
+			}
+			jc.mu.Lock()
+			jc.live[naut] = false
+			jc.mu.Unlock()
+		}},
+		{"; it sees on the task who got it (hug task show, and hug task next says where it went).", func(t *testing.T) {
+			// TestOneRecipientAgentSeesWhoGotIt drives show and next.
+			if _, out := runText(a, "show", id); !strings.Contains(out, "  receipt: ") {
+				t.Fatalf("show has no receipt:\n%s", out)
+			}
+		}},
+		{"; with neither the agent doing it nor the coordinator live, the first of their next sessions to start", func(t *testing.T) {
+			// Both orders, on a board of its own.
+			neitherLive(t)
 		}},
 		{"No agent polls.", func(t *testing.T) {
 			// Delivery is in the write: every message above reached the

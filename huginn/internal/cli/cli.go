@@ -684,7 +684,11 @@ func stageObjects(out Reply, t task.Task) {
 
 func resultJSON(r task.Result, s *session) (Reply, error) {
 	if r.Task.ID == "" {
-		return Reply{"changed": r.Changed, "next": r.Next, "renamed": r.Renamed}, nil
+		out := Reply{"changed": r.Changed, "next": r.Next, "renamed": r.Renamed}
+		if r.Said != "" {
+			out["message"] = r.Said
+		}
+		return out, nil
 	}
 	ts, e := s.s.Tasks()
 	if e != nil {
@@ -1829,8 +1833,9 @@ func ErrorFixes(err error) []string {
 // next --mine with nothing to work on, my waits (4tycwd); nil otherwise.
 func ErrorWaiting(err error) []string {
 	var t *task.Error
-	if errors.As(err, &t) {
-		return t.Waiting
+	if errors.As(err, &t) && len(t.Waiting)+len(t.Went) > 0 {
+		// And where requests on my tasks went (anrxa8).
+		return append(append([]string(nil), t.Waiting...), t.Went...)
 	}
 	return nil
 }
@@ -2115,7 +2120,12 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				if r.Open() {
 					head += " (open)"
 				}
-				fmt.Fprint(a.Out, head+linkSuffix(r)+":\n"+requestBody(r))
+				fmt.Fprint(a.Out, head+linkSuffix(r)+":\n")
+				// Who got it (anrxa8 check 3): the one session that owns it.
+				if r.Home == nil {
+					fmt.Fprint(a.Out, "  receipt: "+r.Receipt.Label()+"\n")
+				}
+				fmt.Fprint(a.Out, requestBody(r))
 				if r.Open() {
 					fmt.Fprintf(a.Out, "  fix: hug task resolve %s %d \"what changed\"\n", t["id"], r.N)
 				}

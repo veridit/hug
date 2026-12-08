@@ -73,7 +73,7 @@ func TestRequestForSeveralTasksCLI(t *testing.T) {
 	}
 	execute(t, a, "resolve", z, "1", "fixed on Header", "--as", "crab")
 	_, out = runText(a, "requests", x, "--all")
-	if !strings.Contains(out, "  targets: "+x+" resolved, "+y+" resolved, "+z+" resolved\n") || !strings.Contains(out, "  receipt: answered\n") {
+	if !strings.Contains(out, "  targets: "+x+" resolved, "+y+" resolved, "+z+" resolved\n") || !strings.Contains(out, "  receipt: answered (went to crab)\n") {
 		t.Fatalf("requests after the last:\n%s", out)
 	}
 	if f := taskFile(t, a, x); !strings.Contains(f, " request 1 closed: all targets resolved\n") {

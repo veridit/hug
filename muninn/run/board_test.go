@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/huginn/board"
+	huginn "github.com/veridit/hug/huginn/run"
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/harness"
 	"github.com/veridit/hug/muninn/internal/recall"
@@ -256,6 +257,139 @@ func TestBoardCueSkipsDeliveredReview(t *testing.T) {
 		s.Close()
 		if said := strings.Contains(line, "asks you to review abc123"); said != tc.said {
 			t.Fatalf("receipt %q: review said %v, want %v: %q", tc.receipt, said, tc.said, line)
+		}
+	}
+}
+
+// anrxa8 (mutant e): a request on a task wolf does that hug delivered to
+// crab (wolf was not live) is crab's alone. wolf's board cue says where it
+// went, once, with nothing to act on and no resolve; crab's cue does not
+// name it again (it is in crab's transcript). Not delivered to anyone, it
+// is still wolf's to act on.
+func TestBoardCueRequestWentToCoordinator(t *testing.T) {
+	for _, tc := range []struct {
+		receipt string
+		wentTo  string
+	}{
+		{"- 2026-12-08T03:00 request 1 not delivered to wolf: no jcode session named wolf on this machine\n- 2026-12-08T03:00 request 1 delivered to crab (session_crab_1_aa)\n", "crab"},
+		{"- 2026-12-08T03:00 request 1 not delivered to wolf: no jcode session named wolf on this machine\n- 2026-12-08T03:00 request 1 not delivered to crab: no jcode session named crab on this machine\n", ""},
+	} {
+		repo := t.TempDir()
+		git := func(dir string, args ...string) {
+			t.Helper()
+			c := exec.Command("git", append([]string{"-C", dir}, args...)...)
+			c.Env = append(os.Environ(), "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@e", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@e")
+			if out, err := c.CombinedOutput(); err != nil {
+				t.Fatalf("git %v: %v\n%s", args, err, out)
+			}
+		}
+		git(repo, "init", "-q", "-b", "main")
+		git(repo, "commit", "-q", "--allow-empty", "-m", "init")
+		git(repo, "worktree", "add", "-q", "--orphan", "-b", "hug/tasks", ".hug/tasks")
+		md := "---\nid: \"abc123\"\ntitle: \"Tags\"\nstate: \"doing\"\nassignee: [\"wolf\"]\n---\n\n## Goal\nG\n\n## Acceptance\n- [ ] one\n\n" +
+			"## Requests\n- 2026-12-08T03:00 request 1 by jhf:\n  split the TUI part\n\n## History\n" + tc.receipt
+		if err := os.WriteFile(filepath.Join(repo, ".hug/tasks/a.abc123.tags.md"), []byte(md), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		git(filepath.Join(repo, ".hug/tasks"), "add", "-A")
+		git(filepath.Join(repo, ".hug/tasks"), "commit", "-q", "-m", "t")
+		s, err := board.Open(context.Background(), repo)
+		if err != nil || s == nil {
+			t.Fatalf("open: %v %v", s, err)
+		}
+		cue := func(name string) string {
+			t.Helper()
+			in := recall.BoardInput{Tasks: boardTasksFor(s.Tasks, name), Coordinator: "crab", Self: recall.BoardSelf{Name: name}}
+			db, err := store.Open(filepath.Join(t.TempDir(), "m.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			e := &recall.Engine{DB: db}
+			var lines []string
+			for i := 0; i < 3; i++ {
+				line, _ := e.BoardCue("s", "go on", "", time.Now(), func(time.Time, bool) *recall.BoardInput { c := in; return &c })
+				lines = append(lines, line)
+			}
+			return strings.Join(lines, "\n")
+		}
+		wolf, crab := cue("wolf"), cue("crab")
+		s.Close()
+		if tc.wentTo == "" {
+			if !strings.Contains(wolf, "hug task resolve abc123 1") || strings.Contains(wolf, "went to") {
+				t.Fatalf("not delivered to anyone: wolf's cue should ask it to act:\n%s", wolf)
+			}
+			continue
+		}
+		if strings.Contains(wolf, "hug task resolve") || strings.Contains(wolf, "Act on it") {
+			t.Fatalf("wolf is told to act on a request crab got:\n%s", wolf)
+		}
+		if strings.Count(wolf, "request 1 on abc123 went to crab") != 1 {
+			t.Fatalf("wolf's cue does not say once where it went:\n%s", wolf)
+		}
+		if strings.Contains(crab, "split the TUI part") || strings.Contains(crab, "request 1") {
+			t.Fatalf("crab, who has it, is cued again:\n%s", crab)
+		}
+	}
+}
+
+// anrxa8 (mutant wentall): a request on wolf's doing task that crab got is
+// said, as information, only to wolf, whose task it is. fox, neither the
+// assignee nor the coordinator, sees no "went to" line in hug task next
+// and nothing about it in its board cue.
+func TestWentToOnlyForTheAssignee(t *testing.T) {
+	memHome(t)
+	for k, v := range map[string]string{"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@e", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@e", "HUG_USER": "", "HUG_MODEL": "m", "JCODE_SESSION_ID": "", "HUG_SYNC": "off"} {
+		t.Setenv(k, v)
+	}
+	repo := t.TempDir()
+	git := func(dir string, args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	git(repo, "init", "-q", "-b", "main")
+	git(repo, "commit", "-q", "--allow-empty", "-m", "init")
+	t.Chdir(repo)
+	hug := func(args ...string) string {
+		t.Helper()
+		out, _ := captureSurface(t, func() error { huginn.Main(args); return nil })
+		return out
+	}
+	hug("init")
+	hug("coordinator", "crab")
+	md := "---\nid: \"abc123\"\ntitle: \"Tags\"\nstate: \"doing\"\nassignee: [\"wolf\"]\n---\n\n## Goal\nG\n\n## Acceptance\n- [ ] one\n\n" +
+		"## Requests\n- 2026-12-08T03:00 request 1 by jhf:\n  split the TUI part\n\n## History\n" +
+		"- 2026-12-08T03:00 request 1 not delivered to wolf: no jcode session named wolf on this machine\n- 2026-12-08T03:00 request 1 delivered to crab (session_crab_1_aa)\n"
+	tasks := filepath.Join(repo, ".hug", "tasks")
+	if err := os.WriteFile(filepath.Join(tasks, "a.abc123.tags.md"), []byte(md), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git(tasks, "add", "-A")
+	git(tasks, "commit", "-q", "-m", "t")
+	const went = "request 1 on abc123 went to crab"
+	if out := hug("next", "--as", "wolf", "--json"); !strings.Contains(out, went) {
+		t.Fatalf("wolf's next does not say where it went:\n%s", out)
+	}
+	if out := hug("next", "--as", "fox", "--json"); strings.Contains(out, "went to") {
+		t.Fatalf("fox, not on the task, is told where it went:\n%s", out)
+	}
+	s, err := board.Open(context.Background(), repo)
+	if err != nil || s == nil {
+		t.Fatalf("open: %v %v", s, err)
+	}
+	defer s.Close()
+	in := recall.BoardInput{Tasks: boardTasksFor(s.Tasks, "fox"), Coordinator: "crab", Self: recall.BoardSelf{Name: "fox"}}
+	db, err := store.Open(filepath.Join(t.TempDir(), "m.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	e := &recall.Engine{DB: db}
+	for i := 0; i < 3; i++ {
+		if line, _ := e.BoardCue("s", "go on", "", time.Now(), func(time.Time, bool) *recall.BoardInput { c := in; return &c }); strings.Contains(line, "abc123") {
+			t.Fatalf("fox's board cue names the request crab got: %s", line)
 		}
 	}
 }

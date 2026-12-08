@@ -205,7 +205,7 @@ func TestRequestReachesCoordinator(t *testing.T) {
 		t.Fatalf("requests after crab's write:\n%s", out)
 	}
 	execute(t, a, "resolve", id, "2", "goal per board", "--as", "crab")
-	if _, out := runText(a, "requests", id, "--all"); !strings.Contains(out, "  receipt: answered\n") {
+	if _, out := runText(a, "requests", id, "--all"); !strings.Contains(out, "  receipt: answered (went to crab)\n") {
 		t.Fatalf("requests after resolve:\n%s", out)
 	}
 	f := taskFile(t, a, id)
@@ -261,7 +261,7 @@ func TestAnswerReachesCoordinator(t *testing.T) {
 		"hug: jhf answered on " + id + " (Tags), check 2, the question nautilus asked on board " + filepath.Base(board) + " (" + board + "), to you as the board coordinator:\n",
 		"> type stays, or drop?\n",
 		"  drop it\n  the column says it\n",
-		"Route it to nautilus, who asked, or act on it: hug task show " + id + "\n",
+		"Act on it: hug task show " + id + "\n", // nautilus, who asked, did not have it live: crab owns it (anrxa8)
 	} {
 		if !strings.Contains(msg, want) {
 			t.Fatalf("message lacks %q:\n%s", want, msg)
@@ -322,7 +322,7 @@ func TestTickAnswerReachesCoordinator(t *testing.T) {
 		"hug: jhf answered on " + id + " (Tags), check 2, the question nautilus asked on board " + filepath.Base(board) + " (" + board + "), to you as the board coordinator:\n",
 		"> type stays, or drop?\n",
 		"  answered by ticking check 2\n",
-		"Route it to nautilus, who asked, or act on it: hug task show " + id + "\n",
+		"Act on it: hug task show " + id + "\n", // nautilus, who asked, did not have it live: crab owns it (anrxa8)
 	} {
 		if !strings.Contains(msg, want) {
 			t.Fatalf("message lacks %q:\n%s", want, msg)

@@ -82,6 +82,10 @@ type BoardOutcome struct {
 type BoardRequest struct {
 	N            int
 	By, At, Text string
+	// WentTo is the session that received it, when that is not this
+	// session (anrxa8: one recipient): this session is told where it went,
+	// with nothing to act on.
+	WentTo string
 }
 
 // BoardAnswer is the newest unread answer on a task: Stage is design,
@@ -366,6 +370,11 @@ func (d detection) candidates(editTurns int64, model string) []candidate {
 	// request (the id carries its number), oldest first.
 	for _, t := range d.asks {
 		for _, r := range t.Requests {
+			if r.WentTo != "" {
+				// Another session received it and owns it (anrxa8).
+				out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: request %d on %s went to %s, who acts on it; nothing for you to do. hug task show %s", r.N, t.ID, r.WentTo, t.ID)})
+				continue
+			}
 			out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: %s asks on %s: \"%s\" (request %d). Act on it, then: hug task resolve %s %d \"what changed\"", r.By, t.ID, Truncate(oneLine(r.Text), 300), r.N, t.ID, r.N)})
 		}
 	}

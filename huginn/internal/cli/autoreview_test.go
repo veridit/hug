@@ -231,7 +231,7 @@ func TestRequestGoesToDoerFirst(t *testing.T) {
 	}
 	msgs = jc.messages()
 	sid, msg, _ = strings.Cut(msgs[len(msgs)-1], "\x00")
-	if sid != crab || !strings.Contains(msg, ", to you as the board coordinator:\n  and the help text\n") || !strings.Contains(msg, "\nNot delivered live to wolf, who is doing it ("+reason+"): hug hands it to wolf's next session when it starts.\n") {
+	if sid != crab || !strings.Contains(msg, ", to you as the board coordinator:\n  and the help text\n") || !strings.Contains(msg, "\nNot delivered live to wolf, who is doing it ("+reason+"): it is yours alone; wolf's next session does not get it.\n") {
 		t.Fatalf("message to %s:\n%s", sid, msg)
 	}
 	f := taskFile(t, a, id)
@@ -253,11 +253,12 @@ func TestRequestGoesToDoerFirst(t *testing.T) {
 	}
 }
 
-// TestDoerGetsItAtNextSession: check 9. wolf has no live session: the
-// request waits for wolf's next session, and crab (live) gets it now with
-// the line saying it was not delivered live to wolf. wolf's next session
-// gets it at its start, once, even though crab already acknowledged it;
-// a request resolved before wolf's session starts is not handed over.
+// TestDoerGetsItAtNextSession: 5yh7hr check 9 as anrxa8 changed it (one
+// recipient). wolf has no live session: crab (live) gets it now, with the
+// line saying it was not delivered live to wolf and is crab's alone.
+// Nothing waits for wolf, and wolf's next session start does not get it,
+// before or after crab's ack. wolf, offline with crab offline too, gets
+// it at its own next start when that comes first.
 func TestDoerGetsItAtNextSession(t *testing.T) {
 	t.Parallel()
 	jc := newFakeJcode(t)
@@ -268,50 +269,56 @@ func TestDoerGetsItAtNextSession(t *testing.T) {
 		t.Fatalf("receipt %v", r["receipt"])
 	}
 	msgs := jc.messages()
-	if len(msgs) != 1 || !strings.Contains(msgs[0], "Not delivered live to wolf, who is doing it (no jcode session named wolf on this machine)") {
+	if len(msgs) != 1 || !strings.Contains(msgs[0], "Not delivered live to wolf, who is doing it (no jcode session named wolf on this machine): it is yours alone; wolf's next session does not get it.") {
 		t.Fatalf("crab's message: %q", msgs)
 	}
-	if ents, _ := os.ReadDir(filepath.Join(jc.home, "hug-inbox", "pending", "wolf")); len(ents) != 1 {
-		t.Fatalf("wolf's pending folder holds %d items, want 1", len(ents))
+	if ents, _ := os.ReadDir(filepath.Join(jc.home, "hug-inbox", "pending", "wolf")); len(ents) != 0 {
+		t.Fatalf("wolf's pending folder holds %d items, want 0", len(ents))
 	}
-	// crab acknowledges it: it is still wolf's.
+	none := func(string) string { return "" }
+	if got, _ := DeliverPending(context.Background(), jc.home, jc.session(t, "wolf", 2500, true), none); len(got) != 0 {
+		t.Fatalf("wolf's next start before crab's ack got %v", got)
+	}
 	if got, err := Acknowledge(context.Background(), jc.home, crab); err != nil || len(got) != 1 {
 		t.Fatalf("crab's ack: %v %v", got, err)
 	}
-	none := func(string) string { return "" }
-	// crab's next session owes nothing (crab had it).
-	if got, _ := DeliverPending(context.Background(), jc.home, jc.session(t, "crab", 2500, true), none); len(got) != 0 {
+	if got, _ := DeliverPending(context.Background(), jc.home, jc.session(t, "crab", 2600, true), none); len(got) != 0 {
 		t.Fatalf("crab got it again: %v", got)
 	}
+	// Both offline: wolf's next session, first to start, gets it as the
+	// agent doing it.
+	jc.mu.Lock()
+	for s := range jc.live {
+		jc.live[s] = false
+	}
+	jc.mu.Unlock()
+	execute(t, a, "request", id, "second", "--as", "jhf")
 	next := jc.session(t, "wolf", 3000, true)
 	got, err := DeliverPending(context.Background(), jc.home, next, none)
-	if err != nil || len(got) != 1 || got[0] != id+" request 1" {
+	if err != nil || len(got) != 1 || got[0] != id+" request 2" {
 		t.Fatalf("wolf's next session start: %v %v", got, err)
 	}
 	msgs = jc.messages()
 	sid, msg, _ := strings.Cut(msgs[len(msgs)-1], "\x00")
-	if sid != next || !strings.Contains(msg, ", to you as the agent doing it:\n  split the TUI part\n") || strings.Contains(msg, "Not delivered live") {
+	if sid != next || !strings.Contains(msg, ", to you as the agent doing it:\n  second\n") || strings.Contains(msg, "Not delivered live") {
 		t.Fatalf("message to %s:\n%s", sid, msg)
 	}
-	if f := taskFile(t, a, id); !strings.Contains(f, " request 1 delivered to wolf ("+next+")") {
+	if f := taskFile(t, a, id); !strings.Contains(f, " request 2 delivered to wolf ("+next+")") {
 		t.Fatalf("History:\n%s", f)
 	}
 	if got, _ := DeliverPending(context.Background(), jc.home, next, none); len(got) != 0 {
 		t.Fatalf("delivered twice: %v", got)
 	}
-	// Resolved before wolf's session starts: nothing is owed.
+	// Resolved before anyone's session starts: nothing is owed.
 	jc.mu.Lock()
 	jc.live[next] = false
 	jc.mu.Unlock()
-	execute(t, a, "request", id, "second", "--as", "jhf")
-	if ents, _ := os.ReadDir(filepath.Join(jc.home, "hug-inbox", "pending", "wolf")); len(ents) != 1 {
-		t.Fatalf("wolf's pending folder holds %d items, want request 2", len(ents))
-	}
-	execute(t, a, "resolve", id, "2", "done already", "--as", "crab")
+	execute(t, a, "request", id, "third", "--as", "jhf")
+	execute(t, a, "resolve", id, "3", "done already", "--as", "crab")
 	if got, _ := DeliverPending(context.Background(), jc.home, jc.session(t, "wolf", 4000, true), none); len(got) != 0 {
 		t.Fatalf("a resolved request was handed over: %v", got)
 	}
-	if d, _ := (&task.Store{Root: a.Cwd + "/" + TaskDir}).Get(id); d == nil || len(d.Task.Requests) != 2 {
+	if d, _ := (&task.Store{Root: a.Cwd + "/" + TaskDir}).Get(id); d == nil || len(d.Task.Requests) != 3 {
 		t.Fatalf("requests: %+v", d)
 	}
 }

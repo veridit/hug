@@ -38,6 +38,9 @@ type Error struct {
 	// Waiting: next --mine with nothing to work on lists my waits, one
 	// line each (4tycwd).
 	Waiting []string `json:"waiting,omitempty"`
+	// Went: requests on the asker's tasks another session received
+	// (anrxa8), said so nothing is mistaken for lost.
+	Went []string `json:"went,omitempty"`
 }
 
 func (e *Error) Error() string {
@@ -61,6 +64,9 @@ func (e *Error) Error() string {
 		msg += "\n" + d.ID + " " + d.Title
 	}
 	for _, w := range e.Waiting {
+		msg += "\n" + w
+	}
+	for _, w := range e.Went {
 		msg += "\n" + w
 	}
 	for _, a := range e.Unchecked {
