@@ -4,7 +4,7 @@ title: "Flake: TestWriteEndsInterruptedSyncRebase sees a worktree git no longer 
 state: "doing"
 type: feature
 priority: ""
-assignee: ["8d9nne-engineer"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzc"
 created: 2026-12-07
