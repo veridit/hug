@@ -15,6 +15,7 @@ const agyHooksName = "Antigravity hooks"
 // (sqrsna), installing it with install (dry: saying so); open is 1 when
 // it is missing or stale and was not installed.
 func agyHooksRow(home, bin string, install, dry bool) (r map[string]any, open int) {
+	bin = agyHookBin(bin)
 	path := agyhooks.Path(home)
 	st, detail := agyhooks.Inspect(path, bin)
 	r = map[string]any{"name": agyHooksName, "path": path, "status": st}
@@ -54,5 +55,18 @@ func agyHooksStatus() (string, string) {
 	if err != nil {
 		return "absent", err.Error()
 	}
-	return agyhooks.Inspect(agyhooks.Path(home), hugBin())
+	return agyhooks.Inspect(agyhooks.Path(home), agyHookBin(hugBin()))
+}
+
+// agyHookBin is the hug a hook runs: bin when it is hug (or an old link),
+// else hugconf.HugPath when that is, else plain "hug" (bin is a test
+// binary, whose handler would not read as hug's: CI has no brew hug).
+func agyHookBin(bin string) string {
+	if hugconf.Ours(bin) {
+		return bin
+	}
+	if p := hugconf.HugPath(); hugconf.Ours(p) {
+		return p
+	}
+	return "hug"
 }

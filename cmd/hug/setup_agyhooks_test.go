@@ -35,6 +35,7 @@ func setupRowNamed(t *testing.T, name string) *setupRow {
 }
 
 func TestSetupAntigravityHooksRow(t *testing.T) {
+	noBrew(t)
 	home, mcp := agyHome(t)
 	if s := setupRowNamed(t, "Antigravity hooks"); s != nil {
 		t.Fatalf("hug setup without Antigravity: %+v, want no row", s)

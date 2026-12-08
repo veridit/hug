@@ -85,10 +85,14 @@ func pigAgentDir(home string) string {
 	return filepath.Join(home, ".pig", "agent")
 }
 
+// brewHugs are Homebrew's stable hug links, the first present wins; a
+// test sets none to run as a machine without brew (as CI is).
+var brewHugs = []string{"/opt/homebrew/bin/hug", "/usr/local/bin/hug", "/home/linuxbrew/.linuxbrew/bin/hug"}
+
 // hugBin is the path apps should run: the stable link (e.g.
 // /opt/homebrew/bin/hug), never a versioned Cellar path.
 func hugBin() string {
-	for _, p := range []string{"/opt/homebrew/bin/hug", "/usr/local/bin/hug", "/home/linuxbrew/.linuxbrew/bin/hug"} {
+	for _, p := range brewHugs {
 		if _, e := os.Stat(p); e == nil {
 			return p
 		}

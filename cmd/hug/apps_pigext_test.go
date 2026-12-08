@@ -406,7 +406,7 @@ func allAppsOK(t *testing.T, home string) {
 		}
 	}
 	// hug's Antigravity hook too (sqrsna): its own row in hug apps.
-	if _, _, err := agyhooks.Edit(agyhooks.Path(home), hugconf.HookCommand(hugBin(), "antigravity"), true, false); err != nil {
+	if _, _, err := agyhooks.Edit(agyhooks.Path(home), hugconf.HookCommand(agyHookBin(hugBin()), "antigravity"), true, false); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -414,6 +414,7 @@ func allAppsOK(t *testing.T, home string) {
 // Round 1, change 1: every MCP app ok and only the PiG extension missing:
 // hug apps counts it open, and its next line leads to the install.
 func TestAppsPigExtensionOnlyOpenRowLeadsToInstall(t *testing.T) {
+	noBrew(t)
 	r := withFakePig(t, "npm:pi-web-access")
 	allAppsOK(t, r.home)
 	var code int

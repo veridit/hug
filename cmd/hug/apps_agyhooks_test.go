@@ -14,6 +14,7 @@ import (
 // install [--dry-run] writes hug's hook there with a timestamped backup,
 // keeping every other hook, idempotent on a second run.
 func TestAppsAntigravityHooks(t *testing.T) {
+	noBrew(t)
 	home, mcp := agyHome(t)
 	hooks := filepath.Join(home, ".gemini", "config", "hooks.json")
 	if got := appsLine(t, "Antigravity hooks", "install"); got["status"] != "absent" || got["action"] != nil {
@@ -78,6 +79,7 @@ func TestAppsAntigravityHooks(t *testing.T) {
 // With only the hooks open, hug apps guides to the install (open 1), as
 // for the PiG extension (6stht9).
 func TestAppsAntigravityHooksOpenLeadsToInstall(t *testing.T) {
+	noBrew(t)
 	home, mcp := agyHome(t)
 	os.MkdirAll(filepath.Dir(mcp), 0o755)
 	entry, _ := json.Marshal(map[string]any{"mcpServers": map[string]any{"hug": map[string]any{"command": hugBin(), "args": []string{"mcp"}}}})
@@ -98,3 +100,12 @@ func TestAppsAntigravityHooksOpenLeadsToInstall(t *testing.T) {
 }
 
 func mustJSONApps(x any) string { b, _ := json.Marshal(x); return string(b) }
+
+// noBrew runs a test as a machine without Homebrew's hug (CI's): hugBin is
+// then the test binary, which a hook must not name (agyHookBin).
+func noBrew(t *testing.T) {
+	t.Helper()
+	prev := brewHugs
+	brewHugs = nil
+	t.Cleanup(func() { brewHugs = prev })
+}
