@@ -1,7 +1,7 @@
 ---
 id: xja4ss
 title: "Questions from the Seid agent's report on tasks and memory"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,14 +9,10 @@ labels: []
 rank: "zzzzzzzzzzxc"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "review"
-doing_since: "2026-12-07T16:06"
-doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T11:46"
+done_at: "2026-12-08T11:46"
 ---
 
 ## Goal
@@ -80,6 +76,7 @@ crab 15:07Z evidence for Q1: hug mem remember '...30...' --supersedes 0z5kpf --c
 check 2: Jørgen 2026-12-08: yes. Filed as r1jd8r (hug task show starts with who, next and waits), with the visual's layout as its spec.
 check 3: Jørgen 2026-12-08: yes, and 'giving back' reads more like giving up. Filed as cgxch3. crab ruling on the name: hug task leave ID 'where it stands', with giveup as an alias, because the agent leaves the task whatever the reason (gave up, session ended, moved elsewhere).
 check 1: Jørgen 2026-12-08: yes, obsolete memories must be retired, by his strategy: after a save, hug shows the agent the older memories that overlap, and the agent retires or rewrites them. Filed as e7221n. The labelling part (rule/fact and source on each recalled row) was unclear and is dropped; it is not built.
+Reflection (open, 2026-12-08, crab): My Q1 bundled two proposals with jargon ('measured blind'); Jørgen could not tell the strategy. One proposal per question, in his terms.
 ## History
 - 2026-11-27T13:37 todo -> todo/design (ask)
 - 2026-11-27T13:37 asked question 2 of jhf, 2 open (todo/design -> todo/design)
@@ -125,3 +122,4 @@ check 1: Jørgen 2026-12-08: yes, obsolete memories must be retired, by his stra
 - 2026-12-08T11:44 answer 6 acknowledged by crab
 - 2026-12-08T11:46 crab read the answer: hug task check xja4ss 1 "Jørgen 2026-12-08: yes, obsolete memories must be retired, by his strategy: after a save, hug shows the agent the older…"
 - 2026-12-08T11:46 doing/active -> doing/review (review)
+- 2026-12-08T11:46 doing/review -> done (done); was doing_since: 2026-12-07T16:06; doing_with: n7jbmx; review_by: crab; review_since: 2026-12-08T11:46
