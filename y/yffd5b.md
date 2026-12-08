@@ -1,0 +1,34 @@
+---
+id: yffd5b
+title: "hug upgrade leaves an empty muninn-notes checkout on muninn-notes"
+state: todo
+type: bug
+priority: "high"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-08
+updated: 2026-12-08
+---
+
+## Goal
+hug upgrade renames an empty (unborn) muninn-notes memory checkout to hug/memory, as its preview says, or says plainly why not.
+
+## Purpose
+Jørgen 2026-12-08: lodgebook's .hug/memory is still on muninn-notes after upgrade, though the preview said the branch becomes hug/memory.
+
+## Principle
+The preview and the apply say the same thing, and the apply does what both said. A rename that cannot happen is an error with a fix: line, never a silent half-move.
+
+## Details
+Repro (crab, v0.7.136, scratch /Users/jhf/.jcode/scratch/unborn-repro): git init; git worktree add --orphan -b muninn-notes .muninn-notes (no commit: the branch is unborn, so refs/heads/muninn-notes does not exist). hug upgrade previews 'would: .muninn-notes/ moves to .hug/memory/, branch muninn-notes becomes hug/memory'. hug upgrade --apply prints '.muninn-notes/ moved to .hug/memory/' and exits 0. After it, git worktree list shows '.hug/memory 0000000 [muninn-notes]': moved, not renamed. A second hug upgrade says 'nothing to do', because oldMemory (huginn/board/upgrade.go:128-149) looks for the ref refs/heads/muninn-notes, which an unborn branch does not have. So the half-move is invisible from then on. Live: /Users/jhf/Projects/Hermon/lodgebook, created 2026-11-11 17:51, never committed to; worktree HEAD 'ref: refs/heads/muninn-notes'. 4 other repos (hug, Brovs/DevOps, seid-lang, statbus) are on hug/memory with commits. Fix: Upgrade (huginn/gitbranch/gitbranch.go about :1043) and the detector must handle an unborn branch: point the worktree HEAD at refs/heads/hug/memory (git symbolic-ref in that worktree), and detect a checkout whose HEAD names muninn-notes even without the ref. Also check the sibling: an unborn huginn tasks branch.
+
+## Depends on
+
+## Acceptance
+- [ ] On an unborn muninn-notes checkout, hug upgrade --apply leaves .hug/memory on hug/memory; git worktree list shows [hug/memory] (test)
+- [ ] A .hug/memory checkout whose HEAD names muninn-notes (unborn) is reported by hug upgrade's preview and by the board's pending-upgrade notice (test)
+- [ ] The same for an unborn huginn tasks branch, or a note that it cannot occur, with the reason (test or note)
+- [ ] After release: lodgebook's .hug/memory is on hug/memory after hug upgrade --apply, and nothing else changed there (note with git worktree list before and after)
+
+## Notes
