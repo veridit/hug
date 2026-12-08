@@ -103,6 +103,8 @@ Former Principle: A design decision first, written down, no code in this task. K
     Withdrawn by crab 2026-11-20: Decision 2 gained option 2D (request 8); question 7 asks again with it.
 - 2026-11-20T13:02 question 6 by crab to jhf (check 5):
   Import and export (Decision 3 in Details): import previews by default, --apply imports, records what came in so old states never return, and offers to archive the source; export writes everything out for moving away and never deletes from hug; sync is kept only for the repo branch. Is that the shape you want?
+  answered 2026-12-08T10:53 by jhf:
+    Yes, if idempotent is part of the design, else run it by me again.
 - 2026-11-20T13:44 question 7 by crab to jhf (check 3):
   Decision 2, jcode memories: 2A keep reading jcode's files live, 2B import once and stop reading them (files stay), or 2D import, move jcode's files to an archive, and add hug mem export jcode to get them back (your proposal, about 3 days)?
   answered 2026-12-08T10:52 by jhf:
@@ -212,3 +214,6 @@ crab 2026-12-08: Decision 2 = 2D (Jørgen, question 7). It also fits Decision 3'
 - 2026-12-08T10:52 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T10:52 answer 2 acknowledged by crab
 - 2026-12-08T10:52 crab read the answer: hug task check hpqt99 3 "Jørgen picked 2D on 2026-12-08 (question 7). hug mem import jcode --apply copies every jcode memory into hug, then move…"
+- 2026-12-08T10:53 answered asked (question 6, check 5), by jhf, for crab (doing/asked -> doing/asked):
+  > Import and export (Decision 3 in Details): import previews by default, --apply imports, records what came in so old states never return, and offers to archive the source; export writes everything out for moving away and never deletes from hug; sync is kept only for the repo branch. Is that the shape you want?
+  Yes, if idempotent is part of the design, else run it by me again.
