@@ -39,3 +39,5 @@ Lint split (Jørgen 2026-12-08 21:57Z, yes): hug task lint checks only that task
 - [ ] Live check after release: crab's own stale tasks today (ta6fy6, 6njp77, 0s652z, a2k4r5, ypfrp3, hya1st, 32ym01 and the parked ones) are left as they are until then; crab's next hug task take is refused listing them with their steps, and crab clears each by the step given (output and the cleared list noted)
 
 ## Notes
+
+crab 2026-12-08 21:59Z: Jørgen: crab does not clean up its stale doing tasks by hand; they stay as the live fixture, and crab clears them when the released take refuses with their steps, which verifies the feature on real data.
