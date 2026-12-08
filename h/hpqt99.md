@@ -77,7 +77,7 @@ Former Principle: A design decision first, written down, no code in this task. K
 - [ ] ~~decision in DESIGN.md~~ (not relevant: split into checks 2 and 3, one decision each, asked on the ticket (Jørgen request 3, 2026-11-20), crab, 2026-11-20)
 - [x] Decision 1 (client of an imported memory): Jørgen picks 1A, 1B or 1C
 - [x] Decision 2 (jcode memories): Jørgen picks 2A, 2B or 2C
-- [ ] The decision is written in docs/DESIGN.md and the build tasks are filed
+- [x] The decision is written in docs/DESIGN.md and the build tasks are filed
 - [x] Decision 3 (import and export): Jørgen agrees with the proposal in Details, or changes it
 
 ## Questions
@@ -154,6 +154,7 @@ crab 2026-12-08: Decision 2 = 2D (Jørgen, question 7). It also fits Decision 3'
 check 5: Jørgen 2026-12-08: yes, with idempotence as part of the design. It is: (1) import is keyed by each memory's origin. A second import of the same source changes nothing, and the file stays byte-identical (TestMergeImportIsIdempotent, muninn/internal/ingest/importer_test.go:11). (2) A memory forgotten or edited in hug is never brought back or overwritten by a re-import (MergeImport counts it as a kept local edit, importer.go:160-163). (3) With 2D, a second --apply finds jcode's files already archived and imports nothing. (4) Export writes the same file from the same memories, so a second export changes nothing. The build tasks carry each of these as a test.
 check 2: Jørgen 2026-12-08: 1B. His question: does a memory from a project still land in that project? Yes. Engram keeps the folder of every memory (3,717 of 3,717 rows, sessions.directory). The import places it by that folder as hug itself would: the git project there becomes project:<id>, and with 1B a client folder becomes that client's scope. One folder is gone: ~/ssb/statbus_speed (143 memories). For those, the build uses engram's project name (statbus) when exactly one hug project has that name, else leaves them in engram:statbus for a rescope. jcode project files are named by a hash of their folder, which hug maps back the same way.
 Decision written: docs/DESIGN.md 'Imported data (hpqt99, decided 2026-12-08)', commit 7ced34ba on ci/hpqt99-doc (lands with the next merge to main). Build tasks: gkq9bh (import preview, --apply, archive jcode's files, 1B placement, idempotent) and 9c6m9t (export jcode, depends on gkq9bh).
+check 4: docs/DESIGN.md 'Imported data (hpqt99, decided 2026-12-08)' landed: 7ced34ba, CI 48036864072 8/8, fast-forwarded to main (2c2fbe0a..7ced34ba). Build tasks filed: gkq9bh (import preview/--apply/archive, 1B placement, idempotent), 9c6m9t (export jcode, depends on gkq9bh).
 ## History
 - 2026-11-18T23:18 todo -> doing/active (take)
 - 2026-11-18T23:30 doing/active -> doing/asked (ask)
