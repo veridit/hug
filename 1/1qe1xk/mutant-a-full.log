@@ -1,0 +1,5 @@
+    rebuild_test.go:376: rebuild: hug: will not point index.current at index-000002.db, which does not exist (stat /Users/jhf/.jcode/scratch/TestRebuildCatchesUpBeforeTheSwap1792653056/001/index-000002.db: no such file or directory); the index in use is unchanged
+        fix: hug mem index --rebuild (index.current: "index-000001.db" <nil>; a failed rebuild must leave index-000001.db current)
+FAIL
+FAIL	github.com/veridit/hug/muninn/internal/index	0.385s
+layout.go restored
