@@ -10,15 +10,10 @@ rank: "000000i"
 created: 2026-11-24
 updated: 2026-11-24
 doing_since: "2026-11-25T12:54"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_for: "jhf"
-asked_since: "2026-11-25T14:50"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "Jørgen sees no 'kunne ikke startes' popup for a week of releases"
 parent: "f3k227"
 ---
 
@@ -44,6 +39,8 @@ Claude's mcp-server-hug.log: 7 starts from 11-14 to 11-22; 4 never got an initia
 ## Questions
 - 2026-11-25T14:50 question 1 by crab to jhf (check 3):
   Jørgen sees no 'kunne ikke startes' popup for a week of releases
+  answered 2026-12-08T10:55 by jhf:
+    not seen
 
 ## Notes
 
@@ -69,3 +66,6 @@ Released in v0.7.113 (main 971d0acb, brew verified 14:07Z). Check 3's question n
 ## History
 - 2026-11-25T12:54 todo -> doing/active (take)
 - 2026-11-25T14:50 doing/active -> doing/asked (ask)
+- 2026-12-08T10:55 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen sees no 'kunne ikke startes' popup for a week of releases
+  not seen
