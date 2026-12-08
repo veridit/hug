@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-
+	"strings"
 	"time"
 )
 
@@ -302,7 +302,7 @@ func runApps(args []string) int {
 		return 0
 	}
 	for _, r := range results {
-		line := fmt.Sprintf("%-16s %-8s %s", r["name"], r["status"], r["path"])
+		line := strings.TrimRight(fmt.Sprintf("%-16s %-8s %s", r["name"], r["status"], r["path"]), " ")
 		if d, ok := r["detail"]; ok {
 			line += "  (" + d.(string) + ")"
 		}
