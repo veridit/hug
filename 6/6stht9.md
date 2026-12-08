@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T01:09"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-08T02:10"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ The extension source is pig/hug in the repo (1n8qd7, ajfy9q); brew ships only th
 ## Acceptance
 - [x] hug apps lists the PiG extension with status ok/missing/stale; hug apps install installs it via pig's own install, once, keeping other extensions (test with a temp HOME and a fake pig)
 - [x] with pig not on PATH, hug apps install leaves PiG alone and says why
-- [ ] a real pig run after hug apps install in a temp HOME gets recall from the extension (excerpt noted)
+- [x] a real pig run after hug apps install in a temp HOME gets recall from the extension (excerpt noted)
 
 ## Notes
 
@@ -43,5 +45,7 @@ macaque 00:50Z fail-first pushed: 60a5bb0d on 6stht9 and ci/6stht9, CI run 47957
 macaque 01:00Z implementation pushed: 3f0faac1 (code) + 8fb9db21 (row trailing blanks) on 6stht9 and ci/6stht9; CI runs 47958221078 (3f0faac1), 47958532439 (8fb9db21). Mutants, each applied to 8fb9db21, run, reverted (patches and outputs in /Users/jhf/.jcode/scratch/6stht9-live/mutants/): (a) pig-on-PATH check skipped ('if err != nil && false'): KILLED 'apps_pigext_test.go:315: no pig: map[detail:pig list -na: exec: no command fix:pig list -na ... status:error], want absent with the reason and no action'. (b) stale reported ok: KILLED 'apps_pigext_test.go:246: an older hug's extension installed: map[... status:ok], want stale' and ':298: edited extension.go: map[detail:its files differ from this hug's ... status:ok], want stale'. (c) install also when ok: KILLED 'apps_pigext_test.go:206: second install: map[action:installed (pig install -na .../pig-extension/bbbe81671ea9/pig/hug); restart pig ... status:ok], want ok and no action' and e2e 'pig_ext_e2e_test.go:80: second hug apps install:'. (d) every other listed package counted as hug's (removed): KILLED 'apps_pigext_test.go:171: before install: map[detail:an older hug's extension: npm:pi-web-access ... status:stale], want missing', ':254: pig calls ["install -na ..." "remove -na npm:pi-web-access" ...]', ':306: pig packages [.../pig-extension/bbbe81671ea9/pig/hug]'.
 check 1: macaque, 8fb9db21 (CI 47958532439 8/8). Fake pig on a temp PATH, temp HOME/HUG_HOME: TestAppsPigExtensionInstallsOnceKeepsOthers (missing, one 'install -na <data>/pig-extension/bbbe81671ea9/pig/hug', packages after = npm:pi-web-access, a hand-made checkout, hug's; then ok; second install: no pig call, no file rewritten), TestAppsPigExtensionStaleOtherVersion (older version folder listed: stale; install = 'install -na NEW' then 'remove -na OLD', old folder deleted, npm:pi-web-access kept; then ok), TestAppsPigExtensionStaleEditedFiles, TestAppsPigExtensionErrorHasFix ('fix: pig install -na PATH'). Real pig in a temp PIG_HOME (/Users/jhf/.jcode/scratch/6stht9-live/live.out): 'PiG extension    missing  .../mem/data/pig-extension/bbbe81671ea9/pig/hug' -> 'installed (pig install -na .../bbbe81671ea9/pig/hug); restart pig'; pig list -na lists the user's .../userext and hug's; second install 'PiG extension    ok'. Mutants a-d killed (note 01:00Z).
 check 2: macaque, 8fb9db21: TestAppsPigExtensionLeftAloneWithoutPig (no pig on PATH: status absent, detail 'pig is not on PATH; hug leaves PiG alone', no action, no pig-extension folder written, exactly one 'PiG extension' line). Live (real hug, PATH without pig): 'PiG extension    absent     (pig is not on PATH; hug leaves PiG alone)'. Mutant (a) killed.
+check 3: macaque, 8fb9db21: live run /Users/jhf/.jcode/scratch/6stht9-live/run.sh (built hug, HOME/PIG_HOME/HUG_HOME under mktemp, real pig /Users/jhf/.local/bin/pig 1.7.0) -> live.out. After hug apps install, settings.json packages: ['.../run.ff53/userext', '.../run.ff53/mem/data/pig-extension/bbbe81671ea9/pig/hug']. 'pig -p --model fake/m --no-session --no-mcp -nc -ns -np' (no -e) against a local scripted endpoint: 1 model request: '[user] When does the Tromsø office coffee machine need descaling?' then '[user] -- AI memory (muninn): not the user; newer wins; verify. Fix: memory_forget <id>, memory_remember' / ':.Memory .date@0:Day .id@1:Unique .note@2:Markdown' / '.0:2026-12-08 .1:084hsk .2:`Synthetic fact: the Tromsø office coffee machine needs descaling every Friday.`'. Same as Go test TestPigExtensionInstalledByAppsRecalls (passes locally, skips in CI without pig). Real ~/.pig/agent/settings.json sha256 81267713... and mtime 6 des 16:53 unchanged; real pig list -na still only npm:pi-web-access.
 ## History
 - 2026-12-08T01:09 todo -> doing/active (take)
+- 2026-12-08T02:10 doing/active -> doing/review (review: macaque ticked the last own check)
