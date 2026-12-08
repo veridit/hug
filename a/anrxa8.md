@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-07
 updated: 2026-12-07
 doing_since: "2026-12-08T02:59"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-08T04:45"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ Today (v0.7.118, 5yh7hr): requests and answers go first to the agent doing the t
 ## Acceptance
 - [x] with the doing agent live, only that agent gets the item (test)
 - [x] with no live agent, the coordinator gets it once and the agent's next start does not deliver it again (test)
-- [ ] the task still shows the request and who got it
+- [x] the task still shows the request and who got it
 
 ## Notes
 
@@ -43,5 +45,7 @@ design (puppy, 02:25Z). WHERE the second delivery stops: task.Document.OwedTo (a
 mutants (puppy, script $JCODE_SCRATCH_DIR/anrxa8-mutate.py, niced, on 8275b71a): (a) AddPending for wolf put back when crab got it KILLED: TestOneRecipientCoordinatorOnly onerecipient_test.go:93 'wolf's pending folder holds 1 items, want 0', TestDoerGetsItAtNextSession autoreview_test.go:276. (a2) OwedTo back to the old doer-owed rule KILLED: TestOneRecipientNeitherLive :226 'wolf got it after crab', TestOwedTo task/autoreview_test.go:104. (b) coordinator not tried when wolf not live KILLED: TestOneRecipientCoordinatorOnly :81, TestRequestGoesToDoerFirst :230, TestPendingAnswerReachesCoordinatorsNextSession pending_test.go:127. (c) both told when wolf live KILLED: TestOneRecipientDoerLive :42, TestRequestGoesToDoerFirst :206. (d) neither-live dropped KILLED: TestOneRecipientNeitherLive :192 'crab's pending folder holds 0 items, want 1', TestDoerGetsItAtNextSession :299, TestDeliveryInstructionsMatchCode :207. (e) next tells wolf to act after crab got it KILLED: TestOneRecipientAgentSeesWhoGotIt :147. (e2) board cue tells wolf to act KILLED: muninn/run TestBoardCueRequestWentToCoordinator board_test.go:324.
 check 1: TestOneRecipientDoerLive (huginn/internal/cli/onerecipient_test.go:35): wolf live -> request and answer receipts 'pending, delivered to wolf (SID)', daemon got exactly 2 messages both to wolf, History never names crab, no pending for crab or wolf; TestRequestGoesToDoerFirst too. Mutant (c) both told KILLED (:42, autoreview_test.go:206). 8275b71a, CI 47979928453 success 8/8 jobs; local GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test ./... no FAIL.
 check 2: TestOneRecipientCoordinatorOnly (onerecipient_test.go:73): wolf not live -> crab gets it once, message 'Not delivered live to wolf, who is doing it (REASON): it is yours alone; wolf's next session does not get it.', nothing pending for wolf, wolf's next start (DeliverPending) delivers nothing even with a stale v0.7.118 pending file, which is removed; History has one 'request 1 delivered to' (crab); an answer to wolf's question says 'Act on it', not 'Route it to wolf'. Stop point: task.Document.OwedTo (autoreview.go:137) owes nothing once any session got it, plus Deliver no longer writes the doer's pending file. Neither live: TestOneRecipientNeitherLive (:176) both orders, one 'delivered to' line. Mutants a, a2, b, d KILLED. 8275b71a, CI 47979928453 success.
+check 3: TestOneRecipientAgentSeesWhoGotIt (onerecipient_test.go:136): show prints the request, its text and '  receipt: pending, delivered to crab', after resolve '  receipt: answered (went to crab)', requests --all the same; wolf's next says 'request 1 on ID went to crab, who acts on it; nothing for you to do (hug task show ID)' with no resolve fix (also on exit 4 with nothing else to do); board cue TestBoardCueRequestWentToCoordinator (muninn/run/board_test.go). Mutants e, e2 KILLED. Hands-on scratch build: show prints '  receipt: pending, not delivered: no jcode session named crab on this machine' under request 1. 8275b71a, CI 47979928453.
 ## History
 - 2026-12-08T02:59 todo -> doing/active (take)
+- 2026-12-08T04:45 doing/active -> doing/review (review: puppy ticked the last own check)
