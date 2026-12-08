@@ -75,8 +75,10 @@ func TestAntigravityInstallHook(t *testing.T) {
 	if again, _ := os.ReadFile(hooks); string(again) != string(b) {
 		t.Fatalf("second install rewrote hooks.json:\n%s", again)
 	}
-	if strings.Count(string(b), "hook antigravity") != 1 {
-		t.Fatalf("the hook is there more than once:\n%s", b)
+	// One handler per event hug hooks (sqrsna): SessionStart,
+	// PreInvocation, Stop and PostToolUse.
+	if strings.Count(string(b), "hook antigravity") != 4 {
+		t.Fatalf("want hug's hook once on each of 4 events:\n%s", b)
 	}
 
 	// A hand handler added to hug's own hook stays through uninstall.

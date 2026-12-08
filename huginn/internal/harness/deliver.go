@@ -235,6 +235,17 @@ func PendingDir(home, name string) string {
 	return filepath.Join(home, "hug-inbox", "pending", safeName(strings.ToLower(name)))
 }
 
+// NeutralPendingHome is the home of the harness-neutral pending folder
+// (sqrsna): what waits for a name whatever harness its next session runs
+// in, beside hug's Antigravity state (agyBase). PendingDir and Pending
+// read it like a jcode home.
+func NeutralPendingHome(agyBase string) string {
+	if agyBase == "" {
+		return ""
+	}
+	return filepath.Dir(agyBase)
+}
+
 // AddPending writes it into name's pending folder in home.
 func AddPending(home, name string, it InboxItem) error {
 	name = strings.ToLower(strings.TrimSpace(name))

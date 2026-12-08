@@ -8,6 +8,9 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/agyhooks"
+	"github.com/veridit/hug/internal/hugconf"
 )
 
 // 6stht9: hug apps shows hug's PiG extension (pig/hug) as ok, missing or
@@ -402,11 +405,16 @@ func allAppsOK(t *testing.T, home string) {
 			t.Fatal(err)
 		}
 	}
+	// hug's Antigravity hook too (sqrsna): its own row in hug apps.
+	if _, _, err := agyhooks.Edit(agyhooks.Path(home), hugconf.HookCommand(agyHookBin(hugBin()), "antigravity"), true, false); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // Round 1, change 1: every MCP app ok and only the PiG extension missing:
 // hug apps counts it open, and its next line leads to the install.
 func TestAppsPigExtensionOnlyOpenRowLeadsToInstall(t *testing.T) {
+	noBrew(t)
 	r := withFakePig(t, "npm:pi-web-access")
 	allAppsOK(t, r.home)
 	var code int

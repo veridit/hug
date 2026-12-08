@@ -8,10 +8,10 @@ package config
 import (
 	"encoding/json"
 	"errors"
+	"github.com/veridit/hug/internal/datadir"
 	"github.com/veridit/hug/internal/env"
 	"os"
 	"path/filepath"
-	"runtime"
 
 	"github.com/veridit/hug/muninn/internal/extract"
 )
@@ -146,25 +146,9 @@ func Defaults() Config {
 // Home returns the HUG_HOME override, if set.
 func Home() string { return env.Get(env.Home) }
 
-// DataDir holds the database.
-func DataDir() string {
-	if h := Home(); h != "" {
-		return filepath.Join(h, "data")
-	}
-	if x := os.Getenv("XDG_DATA_HOME"); x != "" {
-		return filepath.Join(x, "muninn")
-	}
-	home, _ := os.UserHomeDir()
-	switch runtime.GOOS {
-	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "muninn")
-	case "windows":
-		if a := os.Getenv("LOCALAPPDATA"); a != "" {
-			return filepath.Join(a, "muninn")
-		}
-	}
-	return filepath.Join(home, ".local", "share", "muninn")
-}
+// DataDir holds the database: HUG_HOME/data, else $XDG_DATA_HOME/muninn,
+// else the platform's (internal/datadir, shared with hug task).
+func DataDir() string { return datadir.Dir(nil) }
 
 // ConfigDir holds config.json.
 func ConfigDir() string {

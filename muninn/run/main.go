@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/veridit/hug/huginn/agylive"
 	huginn "github.com/veridit/hug/huginn/run"
 	"github.com/veridit/hug/internal/env"
 	"io"
@@ -810,9 +811,20 @@ func runHook(name string, budget time.Duration) error {
 	case "antigravity":
 		// agy's PreInvocation hook (6g9cec): agy always gets one JSON
 		// object, {} when there is nothing to say or anything failed.
-		block, err := antigravityHook(ctx)
-		os.Stdout.Write(harness.AntigravityHookOutput(block))
-		return err
+		// sqrsna: it is on SessionStart, PreInvocation, PostToolUse and
+		// Stop too, for what hug delivers to the conversation.
+		in, err := harness.ReadAntigravityHook(os.Stdin)
+		if err != nil {
+			os.Stdout.Write(harness.AntigravityHookOutput(""))
+			return err
+		}
+		steps, derr := antigravityDelivery(ctx, in)
+		block := ""
+		if in.HookEventName == "" || in.HookEventName == "PreInvocation" {
+			block, err = antigravityHook(ctx, in)
+		}
+		os.Stdout.Write(harness.AntigravityHookSteps(append(steps, block)))
+		return errors.Join(derr, err)
 	case "jcode":
 		sid := os.Getenv("JCODE_HOOK_SESSION_ID")
 		if sid == "" {
@@ -908,11 +920,7 @@ func runHook(name string, budget time.Duration) error {
 // runs it before every model call, so only the first call for a user
 // message (lastUserInput) in a conversation recalls; the others cost one
 // file read and return "".
-func antigravityHook(ctx context.Context) (string, error) {
-	in, err := harness.ReadAntigravityHook(os.Stdin)
-	if err != nil {
-		return "", err
-	}
+func antigravityHook(ctx context.Context, in harness.AntigravityHookInput) (string, error) {
 	if !harness.ClaimAntigravityTurn(filepath.Join(config.DataDir(), "antigravity-turns"), in.ConversationID, in.LastUserInput) {
 		return "", nil
 	}
@@ -923,6 +931,60 @@ func antigravityHook(ctx context.Context) (string, error) {
 	}
 	block := withStaleMCP(upgradeOnce(ctx, "antigravity-"+in.ConversationID, in.Cwd), resp.Block)
 	return withStaleMCP(staleMCPOnce(ctx, "antigravity-"+in.ConversationID, ""), block), nil
+}
+
+// antigravityDelivery is hug's hook's delivery half in an Antigravity
+// conversation (sqrsna). Every event acknowledges what hug delivered live
+// once the transcript holds it. PostToolUse on hug's MCP task_take binds
+// the taker's name to the conversation. At a turn's start (SessionStart,
+// PreInvocation) what waits for the conversation's names is injected,
+// once; at SessionStart a named conversation hug cannot reach yet is told,
+// once, how to fix that. It returns the steps to inject.
+func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) ([]string, error) {
+	conv := in.ConversationID
+	if !agylive.ValidID(conv) {
+		return nil, nil
+	}
+	base := huginn.AgyBase()
+	var errs []error
+	acked, err := huginn.AcknowledgeAgy(ctx, conv, in.TranscriptPath)
+	errs = append(errs, err)
+	if len(acked) > 0 {
+		logHook("antigravity %s %s: acknowledged %s", short(conv), in.HookEventName, strings.Join(acked, ", "))
+	}
+	if tc := in.ToolCall; in.HookEventName == "PostToolUse" && tc != nil && tc.Name == "call_mcp_tool" && tc.Args.ServerName == "hug" && strings.HasSuffix(tc.Args.ToolName, "task_take") {
+		name, _ := tc.Args.Arguments["agent"].(string)
+		if strings.TrimSpace(name) == "" {
+			name, _ = tc.Args.Arguments["model"].(string)
+		}
+		if strings.TrimSpace(name) != "" {
+			errs = append(errs, agylive.Bind(base, agylive.Binding{Conversation: conv}, name))
+		}
+	}
+	if in.HookEventName != "SessionStart" && in.HookEventName != "PreInvocation" {
+		return nil, errors.Join(errs...)
+	}
+	user := strings.TrimSpace(os.Getenv("HUG_USER"))
+	b, _ := agylive.Load(base, conv)
+	names := append([]string(nil), b.Names...)
+	if user != "" {
+		names = append(names, user)
+	}
+	var steps []string
+	if len(names) > 0 {
+		items, err := huginn.DeliverPendingAgy(ctx, conv, names)
+		errs = append(errs, err)
+		for _, it := range items {
+			steps = append(steps, it.Message)
+		}
+		if len(items) > 0 {
+			logHook("antigravity %s %s: delivered %d waiting", short(conv), in.HookEventName, len(items))
+		}
+	}
+	if in.HookEventName == "SessionStart" && user != "" && !b.Bound() && !agylive.Hinted(base, conv) {
+		steps = append(steps, "hug: requests and answers for "+user+" reach this conversation live only once hug knows its Antigravity server, from a hug command run in its shell; until then they wait for its next turn.\nfix: run hug task next in your shell once")
+	}
+	return steps, errors.Join(errs...)
 }
 
 // jcodeRecall recalls for one message of jcode session sid: the turn's first
