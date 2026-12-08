@@ -1,7 +1,7 @@
 ---
 id: 8d9nne
 title: "Flake: TestWriteEndsInterruptedSyncRebase sees a worktree git no longer knows"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzc"
 created: 2026-12-07
 updated: 2026-12-07
-doing_since: "2026-12-08T10:08"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-08T12:45"
+done_at: "2026-12-08T12:45"
 ---
 
 ## Goal
@@ -47,6 +44,8 @@ check 2: Fix 64d26084 (8d9nne, ci/8d9nne). Local: 'fixed: pass=20 fail=0 of 20' 
 crab review 2026-12-08 11:24Z. (1) Cause accepted. My git 2.54 trace (reference-transaction hook): with the merge backend, rebase-merge exists before HEAD detaches and HEAD is reattached before rebase-merge goes, so 'detached and no state' is only seen across two reads. With rebase.backend=apply, HEAD is DETACHED while no rebase-apply exists yet, at the start. That is the window only the lock wait covers. (2) My mutants on 64d26084: nolock (drop afterHugRebase call) passes TestOpenWhileARebaseEnds; noreread killed; gate (if false && ...) killed; noacq (afterHugRebase without flock.Acquire) SURVIVES the whole gitbranch package (47.3 s ok). The lock wait is untested. (3) Land merge 8199fbd5 (8d9nne on main 7ced34ba) pushed to ci/8d9nne-land. Needs one more test before landing: hug's lock held, HEAD detached with no rebase state, Open must wait for the release and open the board.
 crab 11:26Z: added TestOpenWaitsForHugRebaseLock (0043d980, open_wait_test.go): hug's lock held, board detached with no rebase state, Open must not return until the lock is let go. Passes on the fix (3 -race runs). Fails on noacq, nolock and on 2c2fbe0a's code, each at open_wait_test.go:39 with the CI message. Land merge rebuilt: 8cfe5400 (8d9nne 0043d980 on main 7ced34ba), pushed to ci/8d9nne-land; the stale run 48048839777 on 8199fbd5 was cancelled.
 released: v0.7.136. Tested 8cfe5400, CI 48049709961 8/8; main 4d5d1a25; release.yml 48051646574 success; brew: hug version --running = v0.7.136.
+Reflection (open, 2026-12-08, crab): The brief made the worker DM before touching production code, and that caught the design early. My own mutants still found the lock wait untested; the worker's own mutant list covered only the reread.
 ## History
 - 2026-12-08T10:08 todo -> doing/active (take)
 - 2026-12-08T12:45 doing/active -> doing/review (review)
+- 2026-12-08T12:45 doing/review -> done (done); was doing_since: 2026-12-08T10:08; review_by: crab; review_since: 2026-12-08T12:45
