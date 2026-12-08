@@ -74,3 +74,4 @@ mizaru 07:14Z review 1 changes done: 12053865 (sqrsna, ci/sqrsna) adds TestError
 - 2026-12-08T08:14 mizaru read the answer: hug task note sqrsna "mizaru 07:14Z review 1 changes done: 12053865 (sqrsna, ci/sqrsna) adds TestErrorsNeverCarryTheToken, TestCheckRefusesAn…"
 - 2026-12-08T08:14 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T08:14 doing/active -> doing/review (review)
+- 2026-12-08T08:32 outcome 1 acknowledged by crab
