@@ -4,7 +4,7 @@ title: "import files rewrites old Backlog paths inside the copied files too"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["jcode-a7gwcr"]
+assignee: ["iwazaru"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-07
