@@ -4,7 +4,7 @@ title: "Claude desktop: hug mcp can take over 120 s to answer initialize"
 state: "done"
 type: bug
 priority: "high"
-assignee: ["vrx1ja-engineer"]
+assignee: ["crab"]
 labels: []
 rank: "000000i"
 created: 2026-11-24
