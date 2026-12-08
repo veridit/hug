@@ -34,7 +34,7 @@ index.db holds vectors, full-text search, concepts and communities, and neighbou
 - t0qap9
 ## Acceptance
 - [x] A full rebuild runs while another process remembers and searches, and neither waits more than 1 s (test)
-- [ ] A crash mid-rebuild leaves the old index in use and the next run starts clean (test)
+- [x] A crash mid-rebuild leaves the old index in use and the next run starts clean (test)
 - [ ] Search, related memories and tidy give the same results from index.db as from today's muninn.db on a store copy (test)
 
 ## Notes
@@ -62,5 +62,6 @@ file:realcheck.sh (4526 bytes, sha256:cce97c5b)
 file:realcheck-run1.log (738 bytes, sha256:9e789623)
 piglet 22:42Z check 3 on a scratch copy of the real store (realcheck.sh + realcheck-run1.log attached; store-copy/data copied twice, never in place). Move: 'exit 0', 'move took 18.8 s; embed requests during the move: 0' (counting proxy on Ollama), index-000001.db 45752 units, 44544 active, 45253 vectors = v0.7.136 muninn.db. Probes: 'CHECK3-REAL: 29 of 30 probes (20 searches top 10, 8 related, tidy scan and dupes) byte-equal'. The 1 diff, tidy scan, came from the setup: v0.7.136's catch-up hug mem index rewrote its copy's legacy-folders.json (sha c13700ce -> 9e2578b5), the moved copy kept the old one; with the same file both scans are byte-equal (8842634 bytes): 30 of 30.
 check 1: a2404cc4, CI 48181192727 8/8 green. muninn/run TestRebuildBesideRememberAndSearch (separate processes, timing.Budget): 'CHECK1 12 remembers and 12 searches during the rebuild, slowest 140ms; index-000002.db swapped in for index-000001.db with 612 active units'.
+check 2: a2404cc4, CI 48181192727 green. TestRebuildKilledLeavesOldIndex (SIGKILL): index.current stays index-000001.db, search byte-unchanged; 'the next pass deleted the dead build's [index-000002.db.new index-000002.db.new-shm index-000002.db.new-wal index-000002.db.new.index.lock index-000002.db.new.write.lock index-000002.db.new.writer]; index-000001.db still in use'; the next rebuild reuses index-000002.db without the planted table. Mutants b1, b2, c killed (mutants2.log).
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
