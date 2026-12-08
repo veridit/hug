@@ -9,12 +9,14 @@ labels: []
 rank: "zzzzzzzzzzxc"
 created: 2026-11-27
 updated: 2026-11-27
-stage: "active"
+stage: "review"
 doing_since: "2026-12-07T16:06"
 doing_with: "n7jbmx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-08T11:46"
 ---
 
 ## Goal
@@ -122,3 +124,4 @@ check 1: Jørgen 2026-12-08: yes, obsolete memories must be retired, by his stra
 - 2026-12-08T11:44 answer 6 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T11:44 answer 6 acknowledged by crab
 - 2026-12-08T11:46 crab read the answer: hug task check xja4ss 1 "Jørgen 2026-12-08: yes, obsolete memories must be retired, by his strategy: after a save, hug shows the agent the older…"
+- 2026-12-08T11:46 doing/active -> doing/review (review)
