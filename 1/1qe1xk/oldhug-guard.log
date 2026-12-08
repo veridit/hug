@@ -1,0 +1,23 @@
+== migrate with the new code: hug mem stats
+exit 0
+index.current: index-000001.db
+== v0.7.136: hug mem stats (startup schema path, store.Open)
+   | hug mem: schema: SQL logic error: bad JSON path: 'hug: this hug is older than v0.7.137 and cannot use this memory store: its index moved out of muninn.db into its own file (index.current names it); fix: restart it (jcode: mcp action=reload server=hug; Cla
+   -> exit 1, ends with the moved-store fix line: OK
+== v0.7.136: hug mem search x
+   | hug mem: schema: SQL logic error: bad JSON path: 'hug: this hug is older than v0.7.137 and cannot use this memory store: its index moved out of muninn.db into its own file (index.current names it); fix: restart it (jcode: mcp action=reload server=hug; Cla
+   -> exit 1, ends with the moved-store fix line: OK
+== v0.7.136: hug mem remember
+   | hug mem: schema: SQL logic error: bad JSON path: 'hug: this hug is older than v0.7.137 and cannot use this memory store: its index moved out of muninn.db into its own file (index.current names it); fix: restart it (jcode: mcp action=reload server=hug; Cla
+   -> exit 1, ends with the moved-store fix line: OK
+== v0.7.136: hug mem index
+   | hug mem: schema: SQL logic error: bad JSON path: 'hug: this hug is older than v0.7.137 and cannot use this memory store: its index moved out of muninn.db into its own file (index.current names it); fix: restart it (jcode: mcp action=reload server=hug; Cla
+   -> exit 1, ends with the moved-store fix line: OK
+== master: identical before and after (155 lines, sha1 d6dfe141d47c)
+== rows: identical before and after (30 lines, sha1 fa389942e56d)
+== files: identical before and after (10 lines, sha1 8b6289d9cdd1)
+== memories.json untouched: f0fc2c8d1625 vs f0fc2c8d1625
+== new code reads the store after the old binary ran:
+no results
+next: hug mem show ID (read one), hug mem forget ID (wrong or outdated)
+RESULT: 0 failures
