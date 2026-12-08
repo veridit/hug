@@ -118,6 +118,10 @@ type App struct {
 	// jcode session takes it; nil: every one on this machine (none in a
 	// test binary).
 	PigAgentDirs []string
+	// AgyDir is hug's Antigravity state folder (sqrsna: the conversations
+	// bound to names, their inboxes); "": <hug data dir>/antigravity (none
+	// in a test binary).
+	AgyDir string
 }
 
 // boardNewer is the error a hug older than its board gives on a write
