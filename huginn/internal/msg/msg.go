@@ -371,7 +371,7 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	ag, agOK := agents.Load(e.AgentsDir, name)
 	if agOK && e.agentLive(context.Background(), ag) {
 		if s, live := e.liveJcode(name); live {
-			return Party{}, place{}, refuse(name+" names two live sessions: jcode session "+s.ID+" (in "+s.Folder+") and "+harnessLabel(ag.Harness)+" "+ag.ID+" (in "+ag.Folder+"); nothing was sent",
+			return Party{}, place{}, refuse(name+" names two live sessions: jcode session "+s.ID+inFolder(s.Folder)+" and "+harnessLabel(ag.Harness)+" "+ag.ID+inFolder(ag.Folder)+"; nothing was sent",
 				"hug msg who (then ask the "+harnessLabel(ag.Harness)+" to take another name: hug msg name NICK)")
 		}
 		to, tp, err := agentParty(ag, addr)

@@ -44,6 +44,15 @@ func harnessLabel(h string) string {
 	return h + " session"
 }
 
+// inFolder is " (in FOLDER)", or nothing when hug does not know the
+// folder (a jcode session whose working folder its daemon did not say).
+func inFolder(f string) string {
+	if f == "" {
+		return ""
+	}
+	return " (in " + f + ")"
+}
+
 // agentRef is a verified Antigravity conversation or PiG session.
 type agentRef struct {
 	Harness, ID, Folder, Transcript string
@@ -485,7 +494,7 @@ func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 		return Reply{"name": nick, "was": nick, "harness": ref.Harness, "session": ref.ID, "message": "you are " + nick + " already", "next": "hug msg who"}, nil
 	}
 	if s, ok := e.liveJcode(nick); ok {
-		return nil, refuse(nick+" is the name of a live jcode session "+s.ID+" (in "+s.Folder+"); nothing changed", freeFix(e.free(nick, ref)))
+		return nil, refuse(nick+" is the name of a live jcode session "+s.ID+inFolder(s.Folder)+"; nothing changed", freeFix(e.free(nick, ref)))
 	}
 	replaced := ""
 	if h, ok := agents.Load(e.AgentsDir, nick); ok && !(h.Harness == ref.Harness && h.ID == ref.ID) {

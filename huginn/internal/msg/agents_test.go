@@ -109,6 +109,17 @@ func TestNameRules(t *testing.T) {
 	}
 }
 
+// Live 22:07Z: fox's jcode holder had no folder and the refusal said
+// "(in )". An unknown folder is left out.
+func TestInFolderLeavesOutAnUnknownFolder(t *testing.T) {
+	if got := inFolder(""); got != "" {
+		t.Errorf("inFolder(\"\") = %q, want nothing", got)
+	}
+	if got := inFolder("/w"); got != " (in /w)" {
+		t.Errorf("inFolder(/w) = %q", got)
+	}
+}
+
 // Check 2: hug msg send owl from a jcode session lands in owl's
 // Antigravity conversation through agentapi, once, and owl's reply comes
 // back to the jcode session, pushed through its own daemon. Each push
