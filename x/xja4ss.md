@@ -46,7 +46,7 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
 
 ## Acceptance
 - [ ] Q1: measure recall that retires a replaced memory at once and labels each row with kind and source (yes/no)
-- [ ] Q2: hug task show starts with owner, next step and what it waits on (yes/no)
+- [x] Q2: hug task show starts with owner, next step and what it waits on (yes/no)
 - [ ] Q3: hug task give ID 'where it stands' gives a task back in one command (yes/no)
 
 ## Questions
@@ -76,6 +76,7 @@ Q3 (check 3), giving a task back. Concept: an agent takes a task (hug task take 
 
 file:xja4ss-q2-show-layout.md (2300 bytes, sha256:5128cbe4) Q2 visual: hug task show today vs proposed, on real task tet13b
 crab 15:07Z evidence for Q1: hug mem remember '...30...' --supersedes 0z5kpf --category preference stored td20rd, but hug mem search 'worker gate load' still listed 0z5kpf right after, and hug mem show td20rd has no supersedes line. Retired 11 copies by hand: 0z5kpf fkbk61 nz8ffc 9jbq11 bbbj3w c9dvtc pprxd9 q0esb4 q3h7qf z5w15s w75myj; the search now shows only td20rd for the gate.
+check 2: Jørgen 2026-12-08: yes. Filed as r1jd8r (hug task show starts with who, next and waits), with the visual's layout as its spec.
 ## History
 - 2026-11-27T13:37 todo -> todo/design (ask)
 - 2026-11-27T13:37 asked question 2 of jhf, 2 open (todo/design -> todo/design)
@@ -107,3 +108,4 @@ crab 15:07Z evidence for Q1: hug mem remember '...30...' --supersedes 0z5kpf --c
   Yes
 - 2026-12-08T11:42 answer 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-08T11:42 answer 4 acknowledged by crab
+- 2026-12-08T11:43 crab read the answer: hug task check xja4ss 2 "Jørgen 2026-12-08: yes. Filed as r1jd8r (hug task show starts with who, next and waits), with the visual's layout as it…"
