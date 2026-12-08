@@ -26,7 +26,7 @@ Today (v0.7.136): the page's top rule shows only ↑ when scrolled (huginn/inter
 ## Depends on
 
 ## Acceptance
-- [ ] Verify Make current SECTION go into the line above
+- [ ] ~~Verify Make current SECTION go into the line above~~ (not relevant: placeholder from the request; replaced by checks 2-5, crab, 2026-12-08)
 - [ ] Jørgen picks from two frames at 100x30 on v68n82's page scrolled into NOTES: '↑── NOTES (14) ──' on the top rule, or today's rule (frames attached)
 - [ ] With a section's heading above the screen, the top rule names that section with its count; with the heading on screen the rule is unchanged (goldens at 100x30 and 160x45)
 - [ ] j/k and PgUp/PgDn across a section boundary switch the name on the rule as the next heading leaves the screen (test)
