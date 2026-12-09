@@ -1,14 +1,19 @@
 ---
 id: w3kxm2
 title: "Windows: cache reads fail 'cannot find the file' while setup rewrites it"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["opus-w3kxm2"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-09T20:17"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Failure: cachewrite_test.go:78 '59999 of 67536 reads failed (first: open C:\User
 - [ ] CI 8/8 on the fix; mutants of the fix killed
 
 ## Notes
+
+
+## History
+- 2026-12-09T20:17 todo -> doing/active (take)
