@@ -31,7 +31,7 @@ Red today: (1) muninn/internal/store turn_test.go TestWriteTurnQueueOutlastsPerH
 ## Depends on
 
 ## Acceptance
-- [ ] The test's pass or fail no longer depends on how fast the runner is: holder work time is not compared against the stuck deadline (code reading in a note)
+- [x] The test's pass or fail no longer depends on how fast the runner is: holder work time is not compared against the stuck deadline (code reading in a note)
 - [ ] Breaking the per-holder clock (the waiter's deadline counts the whole queue) still fails the test (mutant, go test -overlay, full package)
 - [ ] CI 8/8 on the change
 
@@ -50,5 +50,6 @@ chipmunk 20:12Z verdicts, commit 7658f3a0 (branches 5tnm5e, ci/5tnm5e; CI 483947
 (6) embed ollama_test.go:131/147 TestOllamaUnavailableIsFast: CHANGE. :131 compared a refused connect to 2 s; :147 bounded the hung server by the 1.5 s timeout with only 1 s of margin (2.5 s), not a wide one. Now on synctest's clock: a hung transport answers only at cancel, and Available gives up after exactly 1.5 s of bubble time; the closed port keeps only its false answer. Mutant (no context.WithTimeout): 'ollama_test.go:148: Available gave up on a hung server after 2m0s, want its own 1.5s timeout'.
 (7) tui 1tjq11_test.go TestBigTaskKeys: CHANGE (p50 <= 50 ms or 10x the whole-page key). Now counts the bytes a key works out instead of taking them from the memo (pagememo.go pageWorked hook): at most 2 x wrapChunk excluding 'lines'; measured 0 on all 7 keys (box keys: lines only). The -race skip stays for job time (169 s alone under -race locally). Mutant (markdown memo bypassed): '1tjq11_test.go:199: j, Notes open on a 700 KB task worked out 679966 bytes of the page again (map[md:679966]), want at most 16384: the memo must keep what the key did not change'; only TestBigTaskKeys failed.
 Not audited (outside Details, still timing.Budget): cmd/hug TestMCPAnswersBeforeMemoryOpens, gitbranch TestGitAnswerOnceGitExits, app TestCaptureHookDefersWhenBudgetCannotCoverCall / TestCaptureFinalObserverWaitsForLeaseWithinBudget / TestCaptureDryRunPeriodicAndTimeout, extract TestTimeoutAndOff, index TestNoWaitReturnsBusyImmediately / community_turn_test, project TestMigrationCommitRunsNoRepoHooks, store TestWriteTurnNestsAndTryDoesNotWait. Also seen: store TestWriteTurnStuckHolderIsNamed wants >= 2 waiting notices in 300 ms of real ticks, which a runner that drops ticks can miss; the repocheck scan does not flag it. CHANGELOG: none, no user-visible behaviour changes.
+check 1: 7658f3a0: turn_test.go TestWriteTurnQueueOutlastsPerHolderDeadline sets turnNow/turnPoll; the waiter judges each look by the time the test sends (case now := <-look in turn.go WriteTurn); no time.Now/Since/Sleep is compared in the test. Holder work is not timed: holders are holder-file entries changed between looks (note 20:12Z).
 ## History
 - 2026-12-09T20:39 todo -> doing/active (take)
