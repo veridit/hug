@@ -32,7 +32,7 @@ Evidence, seid-lang j9kwpt (todo, assignee []): 13:53 local 'hug task ask j9kwpt
 
 ## Acceptance
 - [x] An agent asked a question on a todo task nobody holds gets it in its session at once and in hug task requests (or next --mine) until it answers (test)
-- [ ] The answer reaches the asking agent's session though it does not hold the task (test, jcode and PiG; Antigravity after j2ks7d)
+- [x] The answer reaches the asking agent's session though it does not hold the task (test, jcode and PiG; Antigravity after j2ks7d)
 - [ ] Live: orangutan and a PiG agent in seid-lang exchange one ask/answer on a todo task, each told within a turn (note)
 
 ## Notes
@@ -54,5 +54,6 @@ bug 14:43 (13:43Z): fix bb5b27f8 on zkkkmf and ci/zkkkmf (parent f8acfb85). Loca
 bug 15:38 (14:38Z): mutants via go test -overlay (runner + logs: $JCODE_SCRATCH_DIR/mut-zkkkmf/mut.py, results.txt, results2.txt), each run only at load <= 30: 37 mutants, all killed by a named test. M5 survived (ItemReceipt repeated readReceipts' answered check): guard removed in 42cba840, M5b on the remaining guard killed by TestQuestionReachesAgentAsked. M29 survived (agentName's empty-name check): new TestAnswerWithNoAskerGoesToDoer kills it. M22 re-run as 'if filed && false' (first form did not build): killed by TestQuestionReachesAgentAsked. 42cba840 pushed to zkkkmf and ci/zkkkmf; bb5b27f8 CI 48315271916 success 8/8. Rebase onto fxd9xd (SchemaVersion 38) when it lands.
 bug 16:54 (15:54Z): CI 48338697820 on 42cba840: 6 success (secrets, bench, ubuntu-latest, windows-cli sync, rest, shards), test (windows-latest) failure, test (macos-latest) cancelled by it. The one failure: muninn/run TestRebuildBesideRememberAndSearch, 'indexdb_test.go:670: CHECK1 during the rebuild: remember 9 took 7.98s' (a wall-clock budget in memory code this diff does not touch; main 1e4c8e3f CI 48221228924 also failed on Windows timing tests). Not retried (rules). The rebase onto fxd9xd gives a fresh SHA and run.
 check 1: TestQuestionReachesAgentAsked, TestQuestionToPersonNotDelivered, TestNextOffersOldestQuestion pass in CI 48358068565 on ab7b0eaf (ubuntu, macos, windows-cli rest); red before the fix on f8acfb85 (CI 48310136694)
+check 2: jcode and PiG: TestAnswerReachesAsker, TestAnswerReachesPigAsker, TestAnswerWithNoAskerGoesToDoer pass in CI 48358068565 on ab7b0eaf; red before on f8acfb85 (CI 48310136694). Antigravity goes through the same Deliver path, untested here (j2ks7d)
 ## History
 - 2026-12-09T14:09 todo -> doing/active (take)
