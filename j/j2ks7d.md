@@ -1,14 +1,19 @@
 ---
 id: j2ks7d
 title: "hug msg in Antigravity: sandbox can't reach agy, unsandboxed looks like jhf"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["j2ks7d-opus"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-09T13:52"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Verbatim from the agy agent (seid-lang, 2026-12-09): 'inside the default sandbox
 - [ ] Jørgen sends hug msg from Antigravity once after release (person check)
 
 ## Notes
+
+
+## History
+- 2026-12-09T13:52 todo -> doing/active (take)
