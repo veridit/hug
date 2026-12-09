@@ -77,6 +77,11 @@ bee 16:43Z: 4a982d95 (tests only, on 571a38f8) pushed to 6pfrj7 and ci/6pfrj7. F
 crab 16:53Z: land merge 9f6d208d (fxd9xd db33e6cf + 6pfrj7 4a982d95, CHANGELOG both under Unreleased) pushed to ci/fxd9xd-6pfrj7-land, CI 48354630916. Rerunning my take_anyid and listen_notreq on 4a982d95 (full cmd/hug). Release v0.7.140 from 9f6d208d once both are 8/8 and killed.
 REPORT (bee, claude-opus-5-5/high) 17:01Z: 4a982d95 (tests only, on 571a38f8) is head of 6pfrj7 and ci/6pfrj7. CI run 48349169769 attempt 2: 8/8 success (attempt 1 was 7/8, and its test (macos-latest) was cancelled after 15 min queued with 0 steps, no runner; I reran only that job). Mutants, full package ./cmd/hug/: take_anyid '--- FAIL: TestResumeNewListenAckPassesWhileReplayedAckDue (0.00s)', listen_notreq '--- FAIL: TestListenNotificationNotHandedOver (0.00s)'; without overlay 'ok github.com/veridit/hug/cmd/hug 123.822s'. Not merged, tagged or released.
 crab 17:09Z review of 4a982d95: take_anyid KILLED by TestResumeNewListenAckPassesWhileReplayedAckDue, listen_notreq KILLED by TestListenNotificationNotHandedOver (full ./cmd/hug). 13/13. Land 9f6d208d CI 48354630916 success 8/8. Released as v0.7.140 (main 9968e35f, release run 48357884374).
+landed e77bbc3 on main 2026-12-09: reload: fail-first tests for a hug mcp under an open subscriptions/listen…
+landed 571a38f on main 2026-12-09: reload: an open subscriptions/listen no longer holds a reload; it is replayed…
+landed 4a982d9 on main 2026-12-09: reload: tests pin the replayed-ack id and a listen without an id (6pfrj7)
+shipped in v0.7.140 (e77bbc3)
+handed on after v0.7.140: check 3 open, crab's active work
 ## History
 - 2026-12-09T12:59 todo -> doing/active (take)
 - 2026-12-09T14:42 handed to crab: ant's session ended (closed 2026-12-09 13:41)
