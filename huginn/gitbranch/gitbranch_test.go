@@ -53,11 +53,20 @@ func fixture(t *testing.T, remote bool) (string, string) {
 	root := filepath.Join(base, "one")
 	must(t, os.MkdirAll(root, 0755))
 	command(t, root, "init", "-b", "main")
+	// maintenance.auto=false before the first commit, as gitInit does in
+	// muninn/internal/project (ybbfsa): a setup commit, fetch or push here
+	// starts `git maintenance run --auto --detach`, which can outlive the
+	// test and write into t.TempDir while it is removed (9w3vzy: 1 of 6
+	// amplified failures was ".../001/two/.git/objects: directory not
+	// empty"). Fixtures only; a test of hug's own guard turns it back on
+	// (TestCatchUpStartsNoMaintenance).
+	command(t, root, "config", "maintenance.auto", "false")
 	command(t, root, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-m", "main")
 	bare := ""
 	if remote {
 		bare = filepath.Join(base, "remote.git")
 		command(t, base, "init", "--bare", bare)
+		command(t, bare, "config", "maintenance.auto", "false")
 		command(t, root, "remote", "add", "origin", bare)
 		command(t, root, "push", "origin", "main")
 		command(t, bare, "symbolic-ref", "HEAD", "refs/heads/main")
@@ -72,6 +81,7 @@ func pair(t *testing.T) (*Repository, *Repository) {
 	must(t, a.Sync())
 	two := filepath.Join(filepath.Dir(root), "two")
 	command(t, filepath.Dir(root), "clone", bare, two)
+	command(t, two, "config", "maintenance.auto", "false")
 	b := openRepo(t, two, "huginn", ".huginn")
 	clean(t, root)
 	clean(t, two)
