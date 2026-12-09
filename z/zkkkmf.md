@@ -4,7 +4,7 @@ title: "A question reaches the agent asked, and its answer the agent who asked"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["bug"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-09
@@ -59,3 +59,4 @@ bug 18:24 (17:24Z): rebased onto origin/main 9968e35f (v0.7.140, fxd9xd landed):
 crab 17:42Z: bug done and stopped. Head ab7b0eaf on 9968e35f, CI 48358068565 7/8: windows red only on muninn/run TestRebuildBesideRememberAndSearch ('remember 14 took 1.592s ... want each under 1 s'), a wall-clock budget outside this diff; not rerun. Lands after 5tnm5e removes such budgets, then rebased and 8/8. My mutant review of ab7b0eaf comes first.
 ## History
 - 2026-12-09T14:09 todo -> doing/active (take)
+- 2026-12-09T20:31 handed to crab: bug's session ended (closed 2026-12-09 18:41)
