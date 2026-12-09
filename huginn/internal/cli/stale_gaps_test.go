@@ -1,0 +1,109 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/veridit/hug/huginn/internal/task"
+)
+
+// fxd9xd test gaps (crab's mutants regate, namefb, dedupe, gitnil): the
+// stale gate's own rules in cli, each pinned.
+
+// A repeated take of a task already the taker's (doing) adds nothing and
+// passes, even while the taker holds stale tasks, that one among them.
+func TestStaleGateLetsARetakeOfYourOwnDoingTask(t *testing.T) {
+	f := staleBoard(t)
+	for _, id := range []string{f.done, f.plain} {
+		code, out := runText(f.a, "take", id, "--as", "crab", "--model", "m")
+		if code != 0 || strings.Contains(out, "untouched") {
+			t.Errorf("re-take of crab's own doing %s while crab holds stale tasks: exit %d\n%s", id, code, out)
+		}
+	}
+	// New work is still refused.
+	if code, _ := runText(f.a, "take", f.todo, "--as", "crab", "--model", "m"); code != 3 {
+		t.Errorf("new work after the re-takes: exit %d, want 3", code)
+	}
+}
+
+// A take with a model and no agent name (no --as, no HUG_USER, no harness
+// session: the MCP task_take without agent) is gated as the model, the name
+// hug records it under. Unpinned, that is a way round the gate.
+func TestStaleGateWithoutAnAgentName(t *testing.T) {
+	now := time.Now().Truncate(time.Minute)
+	staleClock(t, now.Add(-48*time.Hour))
+	a := app(t)
+	a.Env["HUG_USER"] = ""
+	a.Env["HUG_MODEL"] = "gpt-6.1-sol"
+	execute(t, a, "init")
+	old := newStaleTask(t, a, "Old work", "built")
+	execute(t, a, "take", old)
+	// waiting, so the one-active-ticket rule does not refuse the next take
+	execute(t, a, "wait", old, "CI run 7")
+	if tk := stateOf(t, a, old); tk.State != "doing" || len(tk.Assignee) != 1 || tk.Assignee[0] != "gpt-6.1-sol" {
+		t.Fatalf("fixture: %s %v, want doing by gpt-6.1-sol", tk.State, tk.Assignee)
+	}
+	staleClock(t, now)
+	todo := newStaleTask(t, a, "New work", "built")
+	code, out := runText(a, "take", todo, "--model", "gpt-6.1-sol")
+	if code != 3 || !strings.Contains(out, "gpt-6.1-sol holds 1 doing task untouched") || !strings.Contains(out, "\n"+old+" (") {
+		t.Fatalf("a nameless take by gpt-6.1-sol, which holds %s untouched 48 hours: exit %d, want 3 naming it\n%s", old, code, out)
+	}
+	if tk := stateOf(t, a, todo); tk.State != "todo" {
+		t.Fatalf("refused take moved %s to %s", todo, tk.State)
+	}
+}
+
+// An epic whose step is its child's shares the child's fix: two task
+// lines, the fix: once (text and JSON).
+func TestStaleRefusalSaysASharedFixOnce(t *testing.T) {
+	now := time.Now().Truncate(time.Minute)
+	staleClock(t, now.Add(-48*time.Hour))
+	a := app(t)
+	execute(t, a, "init")
+	epic := newStaleTask(t, a, "Epic", "built")
+	kid := newStaleTask(t, a, "Child", "built")
+	execute(t, a, "set", kid, "--parent", epic)
+	execute(t, a, "take", epic, "--as", "crab", "--model", "m")
+	execute(t, a, "take", kid, "--with", epic, "--as", "crab", "--model", "m")
+	staleClock(t, now)
+	todo := newStaleTask(t, a, "New work", "built")
+	code, out := runText(a, "take", todo, "--as", "crab", "--model", "m")
+	fix := "hug task note " + kid + ` "where it stands"`
+	var fixes []string
+	for _, m := range staleFixLine.FindAllStringSubmatch(out, -1) {
+		fixes = append(fixes, m[1])
+	}
+	if code != 3 || len(fixes) != 1 || fixes[0] != fix || !strings.Contains(out, "\n"+epic+" (") || !strings.Contains(out, "\n"+kid+" (") {
+		t.Fatalf("epic %s and child %s share %q: exit %d, fix: lines %q, want both tasks and that fix once\n%s", epic, kid, fix, code, fixes, out)
+	}
+	_, stdout, _ := runJSON(a, "take", todo, "--as", "crab", "--model", "m", "--json")
+	// One fix is the reply's fix; fixes lists them only when there are more.
+	var r struct {
+		Fix     string   `json:"fix"`
+		Fixes   []string `json:"fixes"`
+		Waiting []string `json:"waiting"`
+	}
+	if e := json.Unmarshal([]byte(stdout), &r); e != nil || r.Fix != fix || len(r.Fixes) > 1 || len(r.Waiting) != 2 {
+		t.Fatalf("JSON: %v fix %q fixes %q waiting %d, want the one fix and 2 waiting\n%s", e, r.Fix, r.Fixes, len(r.Waiting), stdout)
+	}
+}
+
+// When git cannot read the board, hug cannot say what was touched:
+// workTouched is nil (not an empty history, which would make every doing
+// task stale), and nothing is stale.
+func TestStaleNothingWhenGitCannotRead(t *testing.T) {
+	gone := filepath.Join(t.TempDir(), "no-such-board")
+	ts := []task.Task{{ID: "abc123", Title: "Old", State: "doing", Assignee: []string{"crab"}, Fields: map[string]string{"doing_since": "2026-11-01T09:00"}, Acceptance: []task.Acceptance{{Text: "c"}}}}
+	last := workTouched(context.Background(), gone, gone, "crab", ts)
+	if last != nil {
+		t.Errorf("git unreadable: workTouched %v, want nil (hug cannot say)", last)
+	}
+	if st := task.StaleTasks(ts, "crab", last, task.StepConfig{}, time.Date(2026, 12, 9, 12, 0, 0, 0, time.Local)); len(st) != 0 {
+		t.Errorf("git unreadable: %d stale, want none: %+v", len(st), st)
+	}
+}
