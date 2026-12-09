@@ -1,22 +1,18 @@
 ---
 id: p87ngv
 title: "Inline marks on a task's text; resolved dialogue moves to a history file"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzra"
 created: 2026-11-19
 updated: 2026-11-19
-stage: "waiting"
-doing_since: "2026-11-19T10:36"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "a worker for build lane A; starts when the machine load is under 10"
-waiting_since: "2026-11-20T11:43"
-waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -287,3 +283,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Jørgen approved the mark look 11-20;
 - 2026-11-20T11:43 request 6 in progress by crab: hug task attach p87ngv /Users/jhf/.jcode/scratch/p87/design.md
 - 2026-11-20T11:43 doing/active -> doing/waiting (wait)
 - 2026-11-20T11:44 resolved request 6 by crab
+- 2026-12-09T18:19 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-19T10:36; waiting_asked_by: crab; waiting_on: a worker for build lane A; starts when the machine load is under 10; waiting_since: 2026-11-20T11:43
