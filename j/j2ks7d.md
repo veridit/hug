@@ -38,5 +38,6 @@ Verbatim from the agy agent (seid-lang, 2026-12-09): 'inside the default sandbox
 ## Notes
 
 
+crab 12:56Z, from jhf's live agy in seid-lang (2 screenshots): three seams. (1) MCP path: agy's hug mcp msg_* fail 'no session of the jcode daemon that runs this hug mcp ... has this msg_who call open' (the MCP caller check knows only jcode). (2) sandboxed CLI: 'dial tcp [::1]:60740: connect: operation not permitted'. (3) unsandboxed CLI: outer helper, hug sees 'you are jhf at a terminal'. All three in scope; bird told. PiG side (same session): pig 74549 in seid-lang started 2026-12-08 11:27 local, before hug's PiG extension was installed (~/.pig/agent/hug created 12-08 23:06; settings.json loads pig-extension/985c686099a8); ~/.pig/agent/hug/runs is empty, so no pig run has the extension: PiG needs a restart, not a fix.
 ## History
 - 2026-12-09T13:52 todo -> doing/active (take)
