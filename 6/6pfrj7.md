@@ -1,14 +1,19 @@
 ---
 id: 6pfrj7
 title: "An agy-started hug mcp never reloads into a new hug while idle"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["ant"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-09T12:59"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Leads: idleCheck returns early when len(r.inflight) > 0 or partial is non-empty,
 - [ ] After the next release, hug version --running shows no agy-started mcp on an older hug after 2 minutes (crab, noted)
 
 ## Notes
+
+
+## History
+- 2026-12-09T12:59 todo -> doing/active (take)
