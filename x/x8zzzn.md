@@ -1,23 +1,19 @@
 ---
 id: x8zzzn
 title: "Prototype: recall memories delivered into the dialogue by harness notify"
-state: "doing"
+state: "todo"
 type: spike
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzrh"
 created: 2026-11-19
 updated: 2026-11-19
-doing_since: "2026-11-19T15:02"
-stage: "waiting"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: ""
-waiting_on: "a worker for check 3 (per-harness push table); queued after 72n8m4 and 0m8tsb"
-waiting_since: "2026-11-20T09:25"
-waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -66,3 +62,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Mid-turn recall prototype landed behi
 ## History
 - 2026-11-19T15:02 todo -> doing/active (take)
 - 2026-11-20T09:25 doing/active -> doing/waiting (wait)
+- 2026-12-09T18:19 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-19T15:02; waiting_asked_by: crab; waiting_on: a worker for check 3 (per-harness push table); queued after 72n8m4 and 0m8tsb; waiting_since: 2026-11-20T09:25
