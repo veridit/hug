@@ -1,14 +1,19 @@
 ---
 id: fxd9xd
 title: "Take refuses new work while you hold a stale task, and says each one's step"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["hibiscus"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-08
 updated: 2026-12-08
+doing_since: "2026-12-09T10:03"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -41,3 +46,7 @@ Lint split (Jørgen 2026-12-08 21:57Z, yes): hug task lint checks only that task
 ## Notes
 
 crab 2026-12-08 21:59Z: Jørgen: crab does not clean up its stale doing tasks by hand; they stay as the live fixture, and crab clears them when the released take refuses with their steps, which verifies the feature on real data.
+
+
+## History
+- 2026-12-09T10:03 todo -> doing/active (take)
