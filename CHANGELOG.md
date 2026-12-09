@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.138 - 2026-12-09
 
 - The memory index moves out of muninn.db into its own file, `index-NNNNNN.db`, which `index.current` names (1qe1xk). The first open moves it with its vectors, so nothing is embedded again and search, related memories and tidy answer as before. `hug mem index --rebuild` builds a new index beside the live one while remember, forget and search go on, then swaps it in; a rebuild killed midway leaves the old index in use, and the next run deletes what it left. A hug from before this release refuses the moved store and says to restart or upgrade it, without writing anything.
 - `hug upgrade --apply` renames an empty (never committed) `muninn-notes` memory checkout to `hug/memory`, as its preview says, instead of moving it to `.hug/memory/` and leaving it on `muninn-notes` (yffd5b). A `.hug/memory` an older hug left that way is shown by `hug upgrade` and the board's upgrade notice, and `--apply` renames it in place; the same holds for an empty `huginn` tasks checkout. Where the rename would put the empty checkout on memories that have commits (a `hug/memory` branch, or the remote's), upgrade refuses and changes nothing, with `fix: git -C REPO worktree remove CHECKOUT && hug upgrade`; with memory files not yet committed in it, the fix commits them first.
