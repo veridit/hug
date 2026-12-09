@@ -1,14 +1,20 @@
 ---
 id: 1kgdex
 title: "hug task delivery to PiG and agy by name can pick another repo's session"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-10T00:15"
+stage: "active"
+model: "claude-opus-5-5"
+effort: "high"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -49,3 +55,7 @@ GREEN locally on the fix: huginn/agylive ok; cli -run 'TestPig|TestAgy|TestJcode
 UNRESOLVED: a full local 'go test ./huginn/internal/cli/' on 8e9eb575 hit go test's default 10m package timeout ('panic: test timed out after 10m0s', running then: TestAgyInBoardRepoBeatsNewerElsewhere (1s), TestJcodeTwoLiveStopsOtherHarnesses (1s)). The same package took 477-565s locally on 85a5ht on this busy, niced machine, so this may be the package's total time, not a hang, but that is not proven: read CI run 48426924850 (c0ccd1f0) for the cli jobs before trusting it. 48426666534 (8e9eb575) was cancelled by me as superseded, not for a failure.
 NEXT: (1) CI 48426924850 on c0ccd1f0: 8/8 or read the failures. (2) Mutants, written but not run: /Users/jhf/.jcode/scratch/mut1k/mutants.py (N1 pig any repo, N2 pig two guessed, N3 agy any repo, N4 agy two guessed, N5 agy pending any repo, N6 jcode refusal falls through, N7 no folder counts as in repo, N8 PiG refusal falls to agy); run: python3 /Users/jhf/.jcode/scratch/mut1k/mutants.py /Users/jhf/.jcode/scratch/wt-1kgdex /Users/jhf/.jcode/scratch/mut1k (each a full cli package with -overlay, ~5-9 min, niced). (3) Tick checks 1-3 with the evidence.
 TRAPS: fake pig runs and agy conversations must record their folder (newFakePig now takes cwd; agyBoard calls r.seen(t, agyConv, a.Cwd)), or the repo rule refuses them. agylive unit tests pass 'anywhere' (always in repo) since they test liveness only. Any change to huginn/piginbox/piginbox.go must be copied to cmd/hug/_pigext/huginn/piginbox/piginbox.go. huginn/agylive/agylive.go is not gofmt-clean on main already (Binding struct tags); not mine. Cross-harness precedence is unchanged: jcode first, then PiG, then agy; one live in the repo in an earlier harness wins over a later one; only a two-live refusal stops the chain.
+
+
+## History
+- 2026-12-10T00:15 todo -> doing/active (take)
