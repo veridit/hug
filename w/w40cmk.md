@@ -10,13 +10,15 @@ rank: "zzzzzzzzzzl1"
 created: 2026-11-18
 updated: 2026-11-18
 doing_since: "2026-11-18T01:48"
-stage: "waiting"
+stage: "asked"
 model: "openai"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "All implementation acceptance complete, exact ead1be4c CI44277147694 all6 green. Coordinator is cutting standalone layout release, then own-board preview/apply; owner check7 remains after install."
-waiting_since: "2026-11-18T10:46"
-waiting_asked_by: "crab"
+asked_what: "Jørgen links to a task by its path from outside hug and the link survives a reorder"
+asked_for: "jhf"
+asked_since: "2026-12-09T18:19"
+asked_by: "crab"
+asked_check: "7"
 ---
 
 ## Goal
@@ -47,6 +49,10 @@ Front matter, grouped: identity (id, title, type, priority, labels, group, paren
 - [x] Sync still works across the move: two clones, one upgraded and one not yet, are refused with a fix: line naming hug upgrade (never a silent merge of two layouts); after both upgrade, concurrent writes from both sync with no conflict (test)
 - [x] Every existing test passes on the new layout with no test skipped and no limit raised; tests that named old paths are rewritten, not deleted (CI green on all 5 jobs, count of rewritten tests in a note)
 - [x] Speed does not regress: ls, show, next, a write, and TUI start on a 2,500-task board are no slower than before the move (before/after numbers, measured on the same machine, in a note)
+
+## Questions
+- 2026-12-09T18:19 question 1 by crab to jhf (check 7):
+  Jørgen links to a task by its path from outside hug and the link survives a reorder
 
 ## Notes
 
@@ -153,3 +159,4 @@ Flake seen by mizaru 2026-11-18 ~15:05 local in the full niced suite after the g
 - 2026-11-18T05:18 doing/active -> doing/waiting (wait)
 - 2026-11-18T05:28 doing/waiting -> doing/active (resume); was waiting_asked_by: kestrel; waiting_on: f5vx4x first (crab 04:04: after check 1, small fix lands on its own); then checks 9 and 6 on kestrel/w40cmk ad854bd2; waiting_since: 2026-11-18T05:18
 - 2026-11-18T10:46 doing/active -> doing/waiting (wait)
+- 2026-12-09T18:19 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: All implementation acceptance complete, exact ead1be4c CI44277147694 all6 green. Coordinator is cutting standalone layout release, then own-board preview/apply; owner check7 remains after install.; waiting_since: 2026-11-18T10:46
