@@ -43,11 +43,14 @@ func (a *App) take(ctx context.Context, s *session, ref string, who taker) (task
 	// that adds a task to the taker's doing, --with included (no bypass),
 	// over the CLI and MCP alike. A repeated take of one's own doing task
 	// adds nothing and passes. hug moves none of the stale tasks.
-	if e := a.staleGate(ctx, s, ref, who); e != nil {
+	// When git cannot read the history, nothing is stale and the take goes
+	// through, saying the check was skipped (design section 2).
+	skipped, skipFix, e := a.staleGate(ctx, s, ref, who)
+	if e != nil {
 		return task.Result{}, e
 	}
 	var result task.Result
-	e := s.r.UpdateMessage("hug task take "+ref, func(_ *gitbranch.Repository) error {
+	e = s.r.UpdateMessage("hug task take "+ref, func(_ *gitbranch.Repository) error {
 		// Update has pulled already. Read authoritative files without invoking Git
 		// inside its callback, then refresh the disposable cache after the lock.
 		local := *s.s
@@ -99,6 +102,10 @@ func (a *App) take(ctx context.Context, s *session, ref string, who taker) (task
 		if st := task.StepOf(result.Task, task.StepConfig{}); st.Kind == task.StepChecks {
 			result.Next = st.Next
 		}
+	}
+	if e == nil && skipped != "" {
+		result.Warnings = append(result.Warnings, skipped)
+		s.takeFix = skipFix
 	}
 	// The board says who is working (v3k6cp): a name other than the
 	// harness session's is taken as given, and said, so a coordinator's

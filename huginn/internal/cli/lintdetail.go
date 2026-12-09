@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -62,8 +63,10 @@ func (s *session) boardFindings(ctx context.Context, cwd string) ([]task.Finding
 // workTouched maps each doing task of who to the newest commit that is
 // the holder's work on it (task.WorkTouched): on the task branch hug's own
 // writes naming it, on main a subject naming it, since the oldest doing
-// task was taken. Nil when git cannot say: then nothing is stale.
-func workTouched(ctx context.Context, board, cwd, who string, ts []task.Task) map[string]time.Time {
+// task was taken. Nil when git cannot read the task branch: then nothing
+// is stale, and why is git's reason (its first error line), for take to
+// say so (fxd9xd design section 2).
+func workTouched(ctx context.Context, board, cwd, who string, ts []task.Task) (last map[string]time.Time, why string) {
 	oldest := time.Time{}
 	for _, t := range ts {
 		if t.State != "doing" || !task.IsAssignee(t, who) {
@@ -74,28 +77,34 @@ func workTouched(ctx context.Context, board, cwd, who string, ts []task.Task) ma
 		}
 	}
 	if oldest.IsZero() {
-		return map[string]time.Time{}
+		return map[string]time.Time{}, ""
 	}
 	since := "--since=" + oldest.Add(-time.Minute).Format(time.RFC3339)
-	log := func(dir string, args ...string) ([]string, bool) {
+	log := func(dir string, args ...string) ([]string, string) {
 		c := exec.CommandContext(ctx, "git", append([]string{"-C", dir, "log", since, "--format=%ct%x09%s%x09%(trailers:key=Model,valueonly,separator=%x2C)"}, args...)...)
 		c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0")
+		var stderr bytes.Buffer
+		c.Stderr = &stderr
 		b, err := c.Output()
 		if err != nil {
-			return nil, false
+			why, _, _ := strings.Cut(strings.TrimSpace(stderr.String()), "\n")
+			if why = strings.TrimSpace(why); why == "" {
+				why = err.Error()
+			}
+			return nil, why
 		}
-		return strings.Split(strings.TrimSpace(string(b)), "\n"), true
+		return strings.Split(strings.TrimSpace(string(b)), "\n"), ""
 	}
-	mine, ok := log(board, "HEAD")
-	if !ok {
-		return nil
+	mine, why := log(board, "HEAD")
+	if why != "" {
+		return nil, why
 	}
 	if main := gitbranch.DefaultBranch(cwd); main != "" {
-		if more, ok := log(cwd, main); ok {
+		if more, w := log(cwd, main); w == "" {
 			mine = append(mine, more...)
 		}
 	}
-	return task.WorkTouched(mine)
+	return task.WorkTouched(mine), ""
 }
 
 // forTask keeps the findings on t's file or its attached files.

@@ -131,9 +131,9 @@ func TestStaleCheckSkippedWarnsWhenGitCannotRead(t *testing.T) {
 func TestStaleNothingWhenGitCannotRead(t *testing.T) {
 	gone := filepath.Join(t.TempDir(), "no-such-board")
 	ts := []task.Task{{ID: "abc123", Title: "Old", State: "doing", Assignee: []string{"crab"}, Fields: map[string]string{"doing_since": "2026-11-01T09:00"}, Acceptance: []task.Acceptance{{Text: "c"}}}}
-	last := workTouched(context.Background(), gone, gone, "crab", ts)
-	if last != nil {
-		t.Errorf("git unreadable: workTouched %v, want nil (hug cannot say)", last)
+	last, why := workTouched(context.Background(), gone, gone, "crab", ts)
+	if last != nil || why == "" {
+		t.Errorf("git unreadable: workTouched %v, why %q; want nil (hug cannot say) and git's reason", last, why)
 	}
 	if st := task.StaleTasks(ts, "crab", last, task.StepConfig{}, time.Date(2026, 12, 9, 12, 0, 0, 0, time.Local)); len(st) != 0 {
 		t.Errorf("git unreadable: %d stale, want none: %+v", len(st), st)

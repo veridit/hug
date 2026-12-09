@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"strconv"
 	"strings"
 	"time"
 
@@ -14,20 +15,34 @@ import (
 // them first. hug moves none of them. The rule is task.StaleTasks; what
 // counts as touched is task.WorkTouched over the task branch and main.
 
-// staleOf are who's stale doing tasks on the board.
-func (s *session) staleOf(ctx context.Context, cwd, who string) ([]task.Stale, error) {
+// staleOf are who's stale doing tasks on the board. skipped is git's
+// reason when it could not read the task branch's history: then hug cannot
+// say what is stale, and nothing is.
+func (s *session) staleOf(ctx context.Context, cwd, who string) (st []task.Stale, skipped string, err error) {
 	ts, e := s.s.Tasks()
 	if e != nil {
-		return nil, e
+		return nil, "", e
 	}
 	held := false
 	for _, t := range ts {
 		held = held || t.State == "doing" && task.IsAssignee(t, who)
 	}
 	if !held {
-		return nil, nil
+		return nil, "", nil
 	}
-	return task.StaleTasks(ts, who, workTouched(ctx, s.r.Dir, cwd, who, ts), task.StepConfigOf(s.r.Dir), task.Now()), nil
+	last, why := workTouched(ctx, s.r.Dir, cwd, who, ts)
+	if last == nil {
+		return nil, why, nil
+	}
+	return task.StaleTasks(ts, who, last, task.StepConfigOf(s.r.Dir), task.Now()), "", nil
+}
+
+// staleSkipped is take's warning when git could not read the history, so
+// the stale check did not run (fxd9xd design section 2: take warns, it
+// does not refuse), and its fix: who's doing tasks, to decide on them.
+func staleSkipped(who, why string) (warning, fix string) {
+	return "stale check skipped: git could not read the task branch's history (" + why + "), so hug cannot say which of " + who + "'s doing tasks are untouched for " + strconv.Itoa(int(task.StaleAfter.Hours())) + " hours; the take went through",
+		"hug task ls --state doing --mine --as " + who
 }
 
 // staleError is take's refusal: exit 3, one line per stale task (the
@@ -67,23 +82,32 @@ func staleReply(who string, st []task.Stale) Reply {
 
 // staleGate refuses the take of ref by who while who holds stale tasks,
 // unless ref is already who's doing task (a repeated take adds nothing).
-func (a *App) staleGate(ctx context.Context, s *session, ref string, who taker) error {
+// When git cannot read the history it does not refuse: warning and fix
+// say the check was skipped (staleSkipped).
+func (a *App) staleGate(ctx context.Context, s *session, ref string, who taker) (warning, fix string, err error) {
 	name := who.Name
 	if name == "" {
 		name, _ = task.SplitModel(who.Model)
 	}
 	if d, err := s.s.Get(ref); err == nil && d.Task.State == "doing" && task.IsAssignee(d.Task, name) {
-		return nil
+		return "", "", nil
 	}
-	st, e := s.staleOf(ctx, a.Cwd, name)
-	if e != nil || len(st) == 0 {
-		return e
+	st, skipped, e := s.staleOf(ctx, a.Cwd, name)
+	if e != nil {
+		return "", "", e
+	}
+	if skipped != "" {
+		warning, fix = staleSkipped(name, skipped)
+		return warning, fix, nil
+	}
+	if len(st) == 0 {
+		return "", "", nil
 	}
 	id := ref
 	if d, err := s.s.Get(ref); err == nil {
 		id = d.Task.ID
 	}
-	return staleError(id, name, st)
+	return "", "", staleError(id, name, st)
 }
 
 // goneOwners is the coordinator's next when doing tasks have owners with

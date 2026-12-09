@@ -242,6 +242,9 @@ type session struct {
 	nudged bool
 	// sync is how this command starts background passes.
 	sync SyncSettings
+	// takeFix is a fix the take itself gives on success: hug task ls of the
+	// taker's doing tasks when the stale check was skipped (fxd9xd).
+	takeFix string
 }
 
 // Task branch layout (2026-11-15): hug keeps each kind of data on its own
@@ -1190,7 +1193,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		// My stale tasks come first, each with its step (fxd9xd check 3);
 		// with none, next --mine reads as before.
 		if filter.Mine != "" {
-			st, e := s.staleOf(ctx, a.Cwd, filter.Mine)
+			st, _, e := s.staleOf(ctx, a.Cwd, filter.Mine)
 			if e != nil {
 				return nil, e
 			}
@@ -1765,6 +1768,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 	}
 	reply, e = resultJSON(r, s)
+	if e == nil && cmd == "take" && s.takeFix != "" {
+		reply["fix"] = s.takeFix
+	}
 	if e == nil && cmd == "set" && setBefore != nil {
 		if d, err := s.s.Get(r.Task.ID); err == nil {
 			reply["wrote"] = setWrote(*setBefore, snapshotForSet(d), d.Task.Acceptance)
