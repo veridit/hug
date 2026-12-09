@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -56,6 +57,24 @@ func allocateSID(q sidQueries, identity, full string, preferred ...string) (stri
 	return "", fmt.Errorf("short id hash exhausted for %q", identity)
 }
 
+// ErrSIDDeferred: a rebuild's pass attaches muninn.db read-only, and this
+// unit's short id needs a write there (a new identity in memory_ids, or an
+// alias of its old sid). The pass leaves the unit unwritten, as if raced,
+// and Build.Finish's catch-up, under the live write turn and attaching
+// muninn.db read-write, writes it (crab 23:55Z).
+var ErrSIDDeferred = errors.New("hug: this unit's short id is written when the rebuild finishes")
+
+// memReadOnly reports a build pool before Finish: muninn.db attached
+// read-only.
+func (d *DB) memReadOnly() bool {
+	if d.build == "" || d.gen == nil {
+		return false
+	}
+	d.gen.mu.Lock()
+	defer d.gen.mu.Unlock()
+	return d.gen.memMode == "ro"
+}
+
 func (d *DB) prepareSID(u *Unit) error {
 	if u.Origin == "" {
 		var kind, path string
@@ -72,6 +91,17 @@ func (d *DB) prepareSID(u *Unit) error {
 	if err == nil && origin == u.Origin {
 		u.SID = existing
 		return nil
+	}
+	if d.memReadOnly() {
+		// Read what muninn.db holds; anything to write waits for Finish.
+		if existing != "" {
+			return ErrSIDDeferred
+		}
+		err := d.QueryRow(`SELECT sid FROM memory_ids WHERE identity=?`, u.Origin).Scan(&u.SID)
+		if err == sql.ErrNoRows {
+			return ErrSIDDeferred
+		}
+		return err
 	}
 	if existing != "" {
 		if _, err := d.Exec(`INSERT OR IGNORE INTO unit_aliases(alias,source_id,key) VALUES(?,?,?)`, existing, u.SourceID, u.Key); err != nil {
@@ -104,10 +134,10 @@ func unitIdentity(kind, path, scope, key, origin string) string {
 func (d *DB) migrateShortIDs() error {
 	tx := d.DB
 	var version string
-	if err := tx.QueryRow(`SELECT value FROM meta WHERE key='shortids_schema'`).Scan(&version); err == nil && version == "2" {
+	if err := tx.QueryRow(`SELECT value FROM mem.meta WHERE key='shortids_schema'`).Scan(&version); err == nil && version == "2" {
 		return nil
 	}
-	rows, err := tx.Query(`PRAGMA table_info(units)`)
+	rows, err := tx.Query(`PRAGMA main.table_info(units)`)
 	if err != nil {
 		return err
 	}
@@ -129,7 +159,7 @@ func (d *DB) migrateShortIDs() error {
 	rows.Close()
 	for _, col := range []string{"sid", "origin"} {
 		if !columns[col] {
-			if _, err := tx.Exec(`ALTER TABLE units ADD COLUMN ` + col + ` TEXT`); err != nil {
+			if _, err := tx.Exec(`ALTER TABLE main.units ADD COLUMN ` + col + ` TEXT`); err != nil {
 				return err
 			}
 		}
@@ -137,19 +167,17 @@ func (d *DB) migrateShortIDs() error {
 	// A sid names a memory, not a row. Live harness and imported native rows
 	// may share it. Uniqueness belongs in memory_ids (sid <-> identity).
 	var unique int
-	if err := tx.QueryRow(`SELECT COUNT(*) FROM pragma_index_list('units') WHERE name='units_sid' AND "unique"=1`).Scan(&unique); err != nil {
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM pragma_index_list('units', 'main') WHERE name='units_sid' AND "unique"=1`).Scan(&unique); err != nil {
 		return err
 	}
 	if unique > 0 {
-		if _, err := tx.Exec(`DROP INDEX units_sid`); err != nil {
+		if _, err := tx.Exec(`DROP INDEX main.units_sid`); err != nil {
 			return err
 		}
 	}
-	if _, err := tx.Exec(`CREATE INDEX IF NOT EXISTS units_sid ON units(sid);
- CREATE INDEX IF NOT EXISTS units_origin ON units(origin);
- CREATE TABLE IF NOT EXISTS memory_ids (sid TEXT PRIMARY KEY, identity TEXT NOT NULL UNIQUE);
- CREATE TABLE IF NOT EXISTS suppressed (sid TEXT PRIMARY KEY);
- CREATE TABLE IF NOT EXISTS unit_aliases (alias TEXT NOT NULL,source_id INTEGER NOT NULL,key TEXT NOT NULL,PRIMARY KEY(alias,source_id,key));`); err != nil {
+	// memory_ids, suppressed and unit_aliases are in memSchema (muninn.db).
+	if _, err := tx.Exec(`CREATE INDEX IF NOT EXISTS main.units_sid ON units(sid);
+ CREATE INDEX IF NOT EXISTS main.units_origin ON units(origin);`); err != nil {
 		return err
 	}
 	rows, err = tx.Query(`SELECT u.id,u.key,u.scope,s.kind,s.path,COALESCE(u.sid,''),COALESCE(u.origin,'') FROM units u JOIN sources s ON s.id=u.source_id
@@ -208,7 +236,7 @@ func (d *DB) migrateShortIDs() error {
 			return err
 		}
 	}
-	_, err = tx.Exec(`INSERT INTO meta(key,value) VALUES('shortids_schema','2') ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
+	_, err = tx.Exec(`INSERT INTO mem.meta(key,value) VALUES('shortids_schema','2') ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
 	return err
 }
 

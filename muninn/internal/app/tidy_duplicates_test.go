@@ -131,7 +131,7 @@ func TestTidyDuplicateFailuresAndUndoConflict(t *testing.T) {
 		f := scopetest.New(t)
 		p := duplicatePlanFixture(t, f, false)
 		before, _ := os.ReadFile(app.NativePath())
-		if _, err := f.App.DB.Exec(`CREATE TRIGGER duplicate_failure BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic duplicate suppression failure'); END`); err != nil {
+		if _, err := f.App.DB.Exec(`CREATE TRIGGER mem.duplicate_failure BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic duplicate suppression failure'); END`); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := f.App.ApplyTidy(context.Background(), p, "", false); err == nil {

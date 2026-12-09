@@ -1,4 +1,5 @@
-// Package flock takes exclusive cross-process locks on lock files.
+// Package flock takes cross-process locks on lock files: exclusive, or
+// shared with other shared holders.
 package flock
 
 import (
@@ -50,6 +51,45 @@ func TryAcquire(path string) (release func(), ok bool, err error) {
 		return nil, false, err
 	}
 	return releaser(f), true, nil
+}
+
+// AcquireShared blocks until it holds a shared lock on path (created if
+// missing): any number of shared holders at once, none while an exclusive
+// one holds it. muninn's index generations use it: every process that has
+// a generation open holds its .use file shared, and cleanup deletes a
+// generation only once it takes the exclusive lock without waiting.
+func AcquireShared(path string) (func(), error) {
+	f, err := open(path)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := take(f, true, true); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return releaser(f), nil
+}
+
+// TryAcquireShared is AcquireShared without waiting: ok is false, with no
+// error, when an exclusive holder has it.
+func TryAcquireShared(path string) (release func(), ok bool, err error) {
+	f, err := open(path)
+	if err != nil {
+		return nil, false, err
+	}
+	held, err := take(f, true, false)
+	if err != nil || !held {
+		f.Close()
+		return nil, false, err
+	}
+	return releaser(f), true, nil
+}
+
+func open(path string) (*os.File, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, err
+	}
+	return os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 }
 
 // releaser unlocks f, then closes it (see Acquire).

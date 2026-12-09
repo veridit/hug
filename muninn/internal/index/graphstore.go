@@ -157,7 +157,7 @@ type legacyGraph struct {
 // GraphNeedsMove reports a store whose concept graph is still the gob.
 func (ix *Indexer) GraphNeedsMove() bool {
 	var typ string
-	ix.DB.QueryRow(`SELECT type FROM sqlite_master WHERE name='graph_state'`).Scan(&typ)
+	ix.DB.QueryRow(`SELECT type FROM mem.sqlite_master WHERE name='graph_state'`).Scan(&typ)
 	return typ == "table"
 }
 
@@ -176,7 +176,7 @@ func (ix *Indexer) moveGraph() error {
 	t0 := time.Now()
 	var old legacyGraph
 	var blob []byte
-	err := ix.DB.QueryRow(`SELECT state FROM graph_state WHERE id=1`).Scan(&blob)
+	err := ix.DB.QueryRow(`SELECT state FROM mem.graph_state WHERE id=1`).Scan(&blob)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		old = legacyGraph{}
@@ -243,10 +243,10 @@ func (ix *Indexer) moveGraph() error {
 	if err := ix.DB.SetMeta("graph_m", strconv.FormatFloat(old.M, 'g', -1, 64)); err != nil {
 		return err
 	}
-	if _, err := ix.DB.Exec(`DROP TABLE graph_state`); err != nil {
+	if _, err := ix.DB.Exec(`DROP TABLE mem.graph_state`); err != nil {
 		return err
 	}
-	if _, err := ix.DB.Exec(store.OldHugView); err != nil {
+	if _, err := ix.DB.Exec(store.OldHugViewMem); err != nil {
 		return err
 	}
 	msg := fmt.Sprintf("concept graph moved to tables, %d vertices, %.1f s", len(old.Community), time.Since(t0).Seconds())

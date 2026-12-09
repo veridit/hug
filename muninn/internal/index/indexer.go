@@ -263,7 +263,8 @@ func (ix *Indexer) removeUnit(id int64, w unitWrite, st *Stats) error {
 // writePlanned writes one planned change unless another writer changed the
 // unit since the plan read it (raced): then it writes nothing, and the
 // caller leaves the source's stat unrecorded so the next pass reads it
-// again.
+// again. A unit whose short id a rebuild's pass cannot write
+// (store.ErrSIDDeferred) is left the same way.
 func (ix *Indexer) writePlanned(sourceID int64, w unitWrite, st *Stats) (id int64, raced bool, err error) {
 	var curID int64
 	var curIdent string
@@ -279,6 +280,11 @@ func (ix *Indexer) writePlanned(sourceID int64, w unitWrite, st *Stats) (id int6
 		return curID, false, ix.removeUnit(curID, w, st)
 	}
 	id, err = ix.writeUnit(sourceID, w, st)
+	if errors.Is(err, store.ErrSIDDeferred) {
+		// A rebuild's pass cannot give this unit its short id: the catch-up
+		// in Finish writes it, and the source is read again until then.
+		return 0, true, nil
+	}
 	return id, false, err
 }
 

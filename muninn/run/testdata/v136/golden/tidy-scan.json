@@ -1,0 +1,61 @@
+{
+  "dropped_ambiguous_target": 0,
+  "dropped_boundary": 1,
+  "dropped_invalid_target": 0,
+  "client_groups": [
+    {
+      "id": 53,
+      "scope": "client:meadow",
+      "label": [
+        "rule",
+        "calendar",
+        "newsletter",
+        "booking",
+        "email"
+      ],
+      "members": 58,
+      "total_members": 86
+    },
+    {
+      "id": 24,
+      "scope": "project",
+      "label": [
+        "canvas",
+        "texture",
+        "shader",
+        "falcon",
+        "pipeline"
+      ],
+      "members": 56,
+      "total_members": 56
+    }
+  ],
+  "class_counts": {
+    "group-only": 0,
+    "strong": 0,
+    "vote-only": 0
+  },
+  "class_transitions": [],
+  "version": 1,
+  "created": "2026-12-08T15:59:20.666692Z",
+  "database": "/Users/jhf/.jcode/scratch/1qe1xk/fx/h1/data/muninn.db",
+  "options": {
+    "group_purity": 0.6666666666666666,
+    "group_min": 5,
+    "group_floor": 0.0024,
+    "group_score": 3,
+    "min_sim": 0.5,
+    "majority": 4,
+    "own_max": 6
+  },
+  "units": 239,
+  "entries": [],
+  "maybe_general": [],
+  "scopes": [
+    "client:meadow",
+    "client:meadow:web",
+    "global",
+    "project:falcon",
+    "project:harbor"
+  ]
+}

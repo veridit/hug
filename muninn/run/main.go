@@ -165,9 +165,20 @@ func versionCmd() *cobra.Command {
 }
 
 func indexCmd() *cobra.Command {
-	return &cobra.Command{Use: "index", Short: "Incrementally index all configured sources", RunE: func(*cobra.Command, []string) error {
+	var rebuild bool
+	c := &cobra.Command{Use: "index", Short: "Incrementally index all configured sources", RunE: func(*cobra.Command, []string) error {
 		return withApp(func(ctx context.Context, a *app.App) error {
 			fmt.Fprintln(os.Stderr, "embedder:", a.EmbedNote)
+			if rebuild {
+				was := a.DB.Generation()
+				name, st, err := a.Rebuild(ctx)
+				if err != nil {
+					return err
+				}
+				fmt.Println(st)
+				fmt.Printf("rebuilt the index as %s (was %s)\n", name, was)
+				return nil
+			}
 			st, err := a.Reindex(ctx)
 			if err != nil {
 				return err
@@ -185,6 +196,8 @@ func indexCmd() *cobra.Command {
 			return nil
 		})
 	}}
+	c.Flags().BoolVar(&rebuild, "rebuild", false, "build the whole index again in a new file beside the live one, then swap it in; memory writes and searches go on meanwhile")
+	return c
 }
 
 func printResults(res []search.Result, explain bool) {

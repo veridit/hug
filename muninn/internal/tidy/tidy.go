@@ -137,13 +137,12 @@ func Fingerprint(u store.Unit) string {
 // embedder loading or native-file repair. One read transaction is a snapshot.
 func ReadGraph(ctx context.Context, path string) (Graph, error) {
 	var g Graph
-	dsn := store.FileURI(path) + "?mode=ro&_pragma=query_only(1)&_pragma=busy_timeout(30000)"
-	db, err := sql.Open("sqlite", dsn)
+	// The index generation index.current names, muninn.db attached (1qe1xk).
+	db, closeDB, err := store.ReadOnly(path)
 	if err != nil {
 		return g, err
 	}
-	defer db.Close()
-	db.SetMaxOpenConns(1)
+	defer closeDB()
 	tx, err := db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		return g, err

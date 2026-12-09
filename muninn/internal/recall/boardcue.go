@@ -154,12 +154,12 @@ func (e *Engine) NoteTurn(session, msg string, now time.Time) string {
 }
 
 func (e *Engine) boardTables() {
-	e.DB.Exec(`CREATE TABLE IF NOT EXISTS board_cues(session TEXT NOT NULL, kind TEXT NOT NULL, at_ns INTEGER NOT NULL, PRIMARY KEY(session, kind))`)
-	e.DB.Exec(`CREATE TABLE IF NOT EXISTS board_seen(session TEXT PRIMARY KEY, seen_ns INTEGER NOT NULL, edit_turns INTEGER NOT NULL DEFAULT 0)`)
-	e.DB.Exec(`CREATE TABLE IF NOT EXISTS board_taken(session TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(session, id))`)
+	e.DB.Exec(`CREATE TABLE IF NOT EXISTS mem.board_cues(session TEXT NOT NULL, kind TEXT NOT NULL, at_ns INTEGER NOT NULL, PRIMARY KEY(session, kind))`)
+	e.DB.Exec(`CREATE TABLE IF NOT EXISTS mem.board_seen(session TEXT PRIMARY KEY, seen_ns INTEGER NOT NULL, edit_turns INTEGER NOT NULL DEFAULT 0)`)
+	e.DB.Exec(`CREATE TABLE IF NOT EXISTS mem.board_taken(session TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(session, id))`)
 	// Lint findings handed out, across sessions: one finding goes to one
 	// agent, then the next (as dream items are handed out once).
-	e.DB.Exec(`CREATE TABLE IF NOT EXISTS board_lint(key TEXT PRIMARY KEY, at_ns INTEGER NOT NULL)`)
+	e.DB.Exec(`CREATE TABLE IF NOT EXISTS mem.board_lint(key TEXT PRIMARY KEY, at_ns INTEGER NOT NULL)`)
 }
 
 // BoardCue returns the board line for this turn ("" for none) and its kind.

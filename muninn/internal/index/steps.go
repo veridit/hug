@@ -31,13 +31,13 @@ var passLocks sync.Map
 
 // passLock takes the pass lock: wait, or with noWait report ok=false at once.
 func (ix *Indexer) passLock(noWait bool) (release func(), ok bool, err error) {
-	v, _ := passLocks.LoadOrStore(ix.DB.Path, &sync.Mutex{})
+	v, _ := passLocks.LoadOrStore(ix.DB.LockPath(), &sync.Mutex{})
 	mu := v.(*sync.Mutex)
 	if noWait {
 		if !mu.TryLock() {
 			return nil, false, nil
 		}
-		unlock, held, err := flock.TryAcquire(ix.DB.Path + ".index.lock")
+		unlock, held, err := flock.TryAcquire(ix.DB.LockPath() + ".index.lock")
 		if err != nil || !held {
 			mu.Unlock()
 			return nil, false, err
@@ -45,7 +45,7 @@ func (ix *Indexer) passLock(noWait bool) (release func(), ok bool, err error) {
 		return func() { unlock(); mu.Unlock() }, true, nil
 	}
 	mu.Lock()
-	unlock, err := flock.Acquire(ix.DB.Path + ".index.lock")
+	unlock, err := flock.Acquire(ix.DB.LockPath() + ".index.lock")
 	if err != nil {
 		mu.Unlock()
 		return nil, false, err
@@ -107,6 +107,9 @@ func (ix *Indexer) step(ctx context.Context, f func() error) error {
 	} else if _, err := ix.DB.Exec(`BEGIN IMMEDIATE`); err != nil {
 		return err
 	}
+	if inStep != nil {
+		inStep(ix.DB)
+	}
 	if err := f(); err != nil {
 		ix.DB.Exec(`ROLLBACK`)
 		return err
@@ -117,6 +120,10 @@ func (ix *Indexer) step(ctx context.Context, f func() error) error {
 	}
 	return nil
 }
+
+// inStep, when set (tests), runs inside every write step, after its BEGIN
+// IMMEDIATE: the moment the step holds its write locks.
+var inStep func(db *store.DB)
 
 // stepBudget bounds one write step of a batched write: a step stops taking
 // items once it has run this long, commits, and lets the turn go, so a
@@ -461,6 +468,10 @@ type embedJob struct{ hash, text string }
 // work they make. The step that completes a new pipeline switches to it.
 func (ix *Indexer) embedSteps(ctx context.Context, st *Stats) error {
 	if ix.Embedder == nil {
+		return nil
+	}
+	if ix.DB.Rebuilding() {
+		// The rebuild embeds for the generation that replaces this one (1qe1xk).
 		return nil
 	}
 	pipeline := PipelineHash(ix.Embedder.Model())
