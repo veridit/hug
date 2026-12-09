@@ -1,18 +1,16 @@
 ---
 id: w4qmr1
 title: "Recall skips jcode image notices: exact prefixes from jcode's source"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzqe"
 created: 2026-11-19
 updated: 2026-11-19
 parent: "d634kr"
-doing_since: "2026-11-19T02:24"
-doing_with: "p277bp"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -58,3 +56,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Ready since 11-25 but the measurement
 - 2026-11-19T04:22 handed to crab: mizaru's session ended (closed 2026-11-19 03:11)
 - 2026-11-20T09:24 doing/active -> doing/waiting (wait until 2026-11-26)
 - 2026-11-24T15:12 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: fresh notice data: daily count at 01:45Z needs >= 40 notices from >= 8 sessions (1 in 1 on 11-20); on 11-26 crab asks jhf about the floor; waiting_since: 2026-11-20T09:24; waiting_until: 2026-11-26
+- 2026-12-09T18:19 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-19T02:24; doing_with: p277bp
