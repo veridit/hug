@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A stale task's step no longer asks for what is already done (edevmf, Jørgen: don't ask the same question in two tickets). A person's answer the holder wrote on after (a note, check or other hug write naming the task, in a later minute than the answer and than the take) is no longer "act on it": the step is the next one. The take itself still counts as only reading the answer. A child whose one open check is a person's (with two or more it is asked as before), when that person answered a question on a ticked check of its parent (`hug task ask PARENT --check N`) after the child was last worked, is not asked again: its step is `hug task check CHILD K "NAME on PARENT check N, DATE"`. Before, hya1st and 32ym01 asked jhf again what he had confirmed on their release ticket a2k4r5, and ta6fy6 said act on an answer crab had noted on.
+
 ## v0.7.142 - 2026-12-09
 
 - A question to an agent reaches that agent, and its answer the agent who asked, though neither holds the task (zkkkmf, seid-lang j9kwpt). `hug task ask ID --to NAME` hands the question at once to NAME's live session (jcode or PiG; Antigravity through the same path) when NAME is not a person in hug.toml, never to the coordinator; with no live session it waits for NAME's next session. `hug task requests` lists it beside the requests with its receipt, and `hug task next` offers NAME its oldest open question right after its requests. The answer goes to the asker first, then as before. A question or answer that only a next session can take says `filed, not delivered: REASON; it reaches NAME's next session` (with `fix: hug task show ID`), never delivered, and every request, answer and ask now prints its receipt.
