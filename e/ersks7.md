@@ -54,3 +54,4 @@ Reflection (open, 2026-11-25, crab): nothing; confirmed by Jørgen 2026-11-25
 - 2026-11-25T14:09 crab read the answer: hug task check ersks7 1 "Jørgen 2026-11-25 13:25: the date-first wait is fine; he wants the date written as people say it, filed as its own task"
 - 2026-11-25T14:09 todo/ready -> doing/active (take with bpvevz)
 - 2026-11-25T14:09 doing/active -> done (done); was doing_since: 2026-11-25T14:09; doing_with: bpvevz
+- 2026-12-09T12:54 answer 1 acknowledged by crab
