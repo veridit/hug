@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T20:39"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-09T21:47"
 ---
 
 ## Goal
@@ -63,3 +61,6 @@ crab 20:49Z: reviewed d7262abf (CI 48398534116 8/8, chipmunk's 8 kill lines in i
 - 2026-12-09T21:47 doing/active -> doing/review (review: chipmunk ticked the last own check)
 - 2026-12-09T21:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T21:47 review 1 acknowledged by crab
+- 2026-12-09T21:49 answered review, by crab, for chipmunk (doing/review -> doing/active):
+  > review by crab
+  looks right: landed 57ec5cb1; the rest of the audit and the counter's positive control are 967881
