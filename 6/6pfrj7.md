@@ -38,5 +38,32 @@ Leads: idleCheck returns early when len(r.inflight) > 0 or partial is non-empty,
 ## Notes
 
 
+DESIGN NOTE (ant, claude-opus-5-5/high, 2026-12-09 ~12:10Z). Production code waits for crab's ruling.
+
+CAUSE: agy speaks MCP 2026-07-28 (SEP-2575, stateless). It sends no initialize; it opens with server/discover (id 1) and then `subscriptions/listen` (id 3), a request the server answers only when it ends the subscription (go-sdk v1.8.0 mcp/server.go:1313 parks on <-ctx.Done() after the ack). The reloader counts every request as running until a reply (cmd/hug/reload.go:300-303 adds it to r.inflight, only Write at :205-208 or notifications/cancelled at :311 remove it). So id 3 stays in r.inflight for the whole session:
+- idle path: idleCheck returns at reload.go:353 (busy > 0) every tick, forever.
+- request path: serve -> reload -> drained(drainWait) at reload.go:444 waits 30 s, logs 'requests are still running after 30s; this hug serves on', and serves the call on the old hug. So after an upgrade EVERY agy tool call also stalls 30 s.
+jcode (and the go-sdk client with no list-changed handler) uses initialize and never opens a listen, which is why jcode-started mcps reload.
+
+EVIDENCE (scratch agy, own HOME /Users/jhf/.jcode/scratch/agyrepro/home, bin/hug -> Cellar 0.0.1 symlink, stderr captured by a wrapper that execs bin/hug mcp; repro.sh there; only my processes):
+before (origin/main 1e4c8e3f): 12:03:37 swapped bin/hug -> 0.0.2; 12:04:49 'mcp binary at end: .../Cellar/hug/0.0.1/bin/hug' (72 s idle, no reload); stderr: 'hug mcp: .../bin/hug changed, but requests are still running after 30s; this hug serves on and reloads at a later request' (turn 2 took 45 s).
+traced build (overlay logging lines): 'TRACE in 372: {"jsonrpc":"2.0","id":3,"method":"subscriptions/listen",...}', 'TRACE out 176: {"jsonrpc":"2.0","method":"notifications/subscriptions/acknowledged","params":{"_meta":{"io.modelcontextprotocol/subscriptionId":3},"notifications":{"toolsListChanged":true}}}', then every tick 'TRACE idle busy=1 inflight=map[3:true] partial=""', and after turn 2 'inflight=map[3:true 5:true]'. Not a partial line, not a rejected probe.
+
+FIX (reload.go only):
+1. serve: a subscriptions/listen request is a standing stream, not running work: it is kept in r.listens (key -> line), never in r.inflight. drained/idleCheck then see agy idle.
+2. A listen leaves r.listens when the client cancels it (notifications/cancelled with its id) or the server answers it (Write sees a response with its id: a listen with nothing to subscribe is answered at once).
+3. Hand-over: resumeState gets Listens [][]byte; the new hug's replay writes them to its server (after the initialize replay, same ids), records them in its own r.listens (so the next reload carries them too), and Write drops the server's notifications/subscriptions/acknowledged whose _meta subscriptionId is a replayed id (the client has its ack, as the replayed initialize reply is dropped today). The subscription survives the exec, so a later tools/list_changed still reaches agy on id 3.
+No timeouts, no retries, no change to drainWait.
+
+TESTS (fail-first commit compiles against today's code: only behaviour, no new identifiers):
+T1 TestIdleReloadWithOpenSubscription (unit, no sleeps: serve + idleCheck called directly): discover + listen open, brew upgrade, two idleChecks -> exec happens, resume Pending empty, resume JSON carries the listen line. Today: no exec.
+T2 TestReloadAtRequestWithOpenSubscription (unit): listen open, upgrade, serve tools/call -> exec at once with the call in Pending, no 'still running'. drainWait set to 0 in the test so today's code fails at once instead of after 30 s.
+T3 TestResumeReplaysSubscription (unit): the resume file T1's exec wrote is fed to a second reloader's pump; its server reads the listen line before a sentinel line the client sends; the ack for id 3 is not forwarded, an ack for another id is; an upgrade under it hands the listen on again.
+T4 TestCancelledSubscriptionNotHandedOver / answered listen not handed over (unit).
+T5 TestMCPReloadsWhileIdleWithSubscription (e2e, real binaries, brew layout): go-sdk client with ToolListChangedHandler (so it does server/discover + subscriptions/listen exactly like agy), upgrade, no request sent: 'reloaded as hug 0.0.2-new' within 60 s (check 1 bound), then a call answers 0.0.2-new and stderr has no 'still running'.
+
+MUTANTS (go test -overlay, each must be killed by a named test): M1 listen counted in inflight again -> T1,T2,T5; M2 listens not written to resume -> T3 (and T1 resume check); M3 replay does not write the listen -> T3; M4 replay does not record listens (second hand-over) -> T3; M5 ack never dropped -> T3; M6 every ack dropped -> T3 (other-id ack); M7 cancel does not forget the listen -> T4; M8 response does not forget the listen -> T4.
+
+Follow-up (not in this task, for crab): after a reload the new hug could send tools/list_changed when its tool set differs, so agy re-lists tools; today it keeps the old tool list.
 ## History
 - 2026-12-09T12:59 todo -> doing/active (take)
