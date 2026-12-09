@@ -37,6 +37,12 @@ func upgradeMemoryLayout(cwd string, dry bool) ([]string, error) {
 			remoteRefs = append(remoteRefs, ref)
 		}
 	}
+	// An unborn muninn-notes checkout (yffd5b): preview and apply refuse
+	// alike, or both say the rename, also where an older hug moved it.
+	unbornAt, halfMoved, err := gitbranch.Unborn(root, layout.OldMemoryBranch, layout.OldMemoryDir, layout.MemoryBranch, layout.MemoryDir)
+	if err != nil {
+		return nil, err
+	}
 	if !hasOld && !hasNew && len(remoteRefs) != 0 {
 		ref := remoteRefs[0]
 		origin := false
@@ -72,7 +78,7 @@ func upgradeMemoryLayout(cwd string, dry bool) ([]string, error) {
 		if mountErr == nil {
 			return []string{"would: " + layout.OldMemoryDir + "/ moves to " + layout.MemoryDir + "/, branch " + layout.OldMemoryBranch + " becomes " + layout.MemoryBranch}, nil
 		}
-		if hasOld {
+		if hasOld || (unbornAt != "" && halfMoved) {
 			return []string{"would: branch " + layout.OldMemoryBranch + " becomes " + layout.MemoryBranch}, nil
 		}
 		return nil, nil

@@ -1016,6 +1016,13 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 	if oldBranch && newBranch {
 		return m, &Error{Op: "upgrade", Detail: "both branches " + fromBranch + " and " + toBranch + " exist", Fix: "git -C " + quote(root) + " log --oneline -3 " + fromBranch + " " + toBranch}
 	}
+	// An unborn fromBranch (no commit, so no ref for branch -m) is renamed
+	// in its checkout's HEAD instead, at fromDir or where an older hug moved
+	// it (yffd5b). Unborn refuses what an empty checkout must not become.
+	unbornAt, _, err := Unborn(root, fromBranch, fromDir, toBranch, toDir)
+	if err != nil {
+		return m, err
+	}
 	_, oldGitErr := os.Lstat(filepath.Join(oldPath, ".git"))
 	oldCheckout := oldGitErr == nil
 	if oldGitErr != nil && !os.IsNotExist(oldGitErr) {
@@ -1053,7 +1060,10 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 			return m, &Error{Op: "upgrade", Detail: fromDir + " has uncommitted changes", Fix: "git -C " + quote(oldPath) + " add --all && git -C " + quote(oldPath) + " commit -m " + strconv.Quote("Save before upgrade")}
 		}
 	}
-	if w, ok := checkout(list, fromBranch); ok && (!oldCheckout || !within(w.Path, oldPath) || !within(oldPath, w.Path)) {
+	// Checked out at toDir already, with nothing at fromDir: an older hug
+	// moved it and left its name (yffd5b). Only the name changes: branch -m
+	// rewrites the checkout's HEAD, or symbolic-ref for an unborn one.
+	if w, ok := checkout(list, fromBranch); ok && !(!oldCheckout && within(w.Path, newPath) && within(newPath, w.Path)) && (!oldCheckout || !within(w.Path, oldPath) || !within(oldPath, w.Path)) {
 		return m, &Error{Op: "upgrade", Detail: fromBranch + " is checked out at " + w.Path + ", not " + oldPath, Fix: "git -C " + quote(root) + " worktree list"}
 	}
 	// Probe before touching local refs, config or paths. A network failure
@@ -1083,6 +1093,9 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 			if len(fields) == 2 && fields[1] == "refs/heads/"+toBranch {
 				remoteNew = fields[0]
 			}
+		}
+		if unbornAt != "" && (remoteOld != "" || remoteNew != "") {
+			return m, &Error{Op: "upgrade", Detail: "the remote " + rem + " has commits on " + fromBranch + " or " + toBranch + ", which the empty checkout " + unbornAt + " would show as deleted; nothing changed", Fix: "git -C " + quote(root) + " fetch " + quote(rem) + " && hug upgrade"}
 		}
 		if remoteOld != "" && remoteNew != "" {
 			return m, &Error{Op: "upgrade", Detail: "both remote branches " + fromBranch + " and " + toBranch + " exist; neither was changed", Fix: "git -C " + quote(root) + " ls-remote --heads " + quote(remote) + " " + quote(fromBranch) + " " + quote(toBranch)}
@@ -1178,6 +1191,14 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 			return m, err
 		}
 		m.Worktree = true
+	}
+	if unbornAt != "" {
+		// The checkout is at newPath now. With no ref there is nothing for
+		// branch -m, upstream or push: its HEAD is the whole branch.
+		if _, err = r.runAt(newPath, "symbolic-ref", "HEAD", "refs/heads/"+toBranch); err != nil {
+			return m, err
+		}
+		m.LocalBranch = true
 	}
 	if r.localOnly {
 		// Nothing on the remote changes, and no upstream is set: the old
