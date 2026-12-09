@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A stale task's step no longer asks for what is already done (edevmf, Jørgen: don't ask the same question in two tickets). A person's answer the holder wrote on after (a note, check or other hug write naming the task, in a later minute than the answer and than the take) is no longer "act on it": the step is the next one. The take itself still counts as only reading the answer. A child whose open check is a person's, when that person answered a question on a ticked check of its parent (`hug task ask PARENT --check N`) after the child was last worked, is not asked again: its step is `hug task check CHILD K "NAME on PARENT check N, DATE"`. Before, hya1st and 32ym01 asked jhf again what he had confirmed on their release ticket a2k4r5, and ta6fy6 said act on an answer crab had noted on.
+
 ## v0.7.141 - 2026-12-09
 
 - On Windows a hug command that reads a file while another hug command replaces it (setup's remembered checks, task files, memory's pointer files) now always gets one whole version, never "The system cannot find the file specified" (w3kxm2). Windows' replacing rename takes the old name away a moment before it puts the new file there, and an open in that moment found no file (CI 48367650580: 59999 of 67536 reads in TestCacheWriteRacesReads). Now opens and replaces in one folder take turns on a lock every hug process shares; each holds it only for the open or the rename, never for the read after it.

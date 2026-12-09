@@ -63,7 +63,7 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 	type kid struct{ id, parent string }
 	kids := map[string]kid{}
 	first := ""
-	for _, name := range []string{"confirmed", "unticked", "nocheck", "otherperson", "agent", "touchedafter"} {
+	for _, name := range []string{"confirmed", "unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute"} {
 		p := newTaskIn(t, s, "Release "+name, "Jørgen confirms the page", "the notes are written")
 		c := newTaskIn(t, s, "Page "+name, "built", "Jørgen confirms on his board after release")
 		if _, e := s.Set(c, "parent", p); e != nil {
@@ -106,7 +106,8 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	last := map[string]time.Time{kids["touchedafter"].id: answered.Add(time.Hour)}
+	// sameminute: worked in the answer's own minute, so not before it.
+	last := map[string]time.Time{kids["touchedafter"].id: answered.Add(time.Hour), kids["sameminute"].id: answered}
 	got := map[string]Stale{}
 	for _, x := range StaleTasks(ts, "crab", last, StepConfig{People: people}, Now()) {
 		got[x.Task.ID] = x
@@ -116,7 +117,7 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 	if x := got[c]; x.Why != "check 2 is jhf's; jhf confirmed it on parent "+p+" check 1 ("+day+")" || x.Fix != "hug task check "+c+` 2 "jhf on `+p+" check 1, "+day+`"` {
 		t.Errorf("confirmed on the parent: why %q fix %q", x.Why, x.Fix)
 	}
-	for _, name := range []string{"unticked", "nocheck", "otherperson", "agent", "touchedafter"} {
+	for _, name := range []string{"unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute"} {
 		k := kids[name]
 		if x := got[k.id]; x.Fix != "hug task ask "+k.id+` --to jhf --check 2 "Jørgen confirms on his board after release"` {
 			t.Errorf("%s: not confirmed on the parent, want the ask: why %q fix %q", name, x.Why, x.Fix)
