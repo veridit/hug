@@ -1,7 +1,7 @@
 ---
 id: 0sw0dd
 title: "TUI navigation, search and sort"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,14 +9,10 @@ labels: ["needs-discussion"]
 rank: "zzzzzzh"
 created: 2026-11-16
 updated: 2026-11-16
-doing_since: "2026-11-18T16:37"
-stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 1 (status line keys; tab and status share one line) is 911j70's work: 911j70 c3 sits in ci/4tycwd-rebased 9163f102, not on main a74ba787; verify on main after it lands"
-waiting_since: "2026-11-18T20:43"
-waiting_asked_by: "iwazaru"
+done_at: "2026-12-09T18:19"
 ---
 
 ## Goal
@@ -73,7 +69,9 @@ landed 8ee3737 on main 2026-11-18: tui goldens: check-ids and picture-framed say
 shipped in v0.7.67 (5050b97)
 crab 2026-11-20 12:04Z: the wait is over: 911j70 (view line, check 3) shipped in v0.7.90. Check 1 is now Jørgen's look on release ticket mxj0zn.
 check 1: Jørgen 2026-11-20 13:35 on mxj0zn (v0.7.90, 911j70 calm spreadsheet with the status line): 'This is approved.'
+Reflection (open, 2026-12-09, crab): The last check waited on a release look that had already happened.
 ## History
 - 2026-11-18T16:37 todo -> doing/active (take)
 - 2026-11-18T20:43 doing/active -> doing/waiting (wait)
 - 2026-11-19T04:01 handed to crab: iwazaru's session ended (closed 2026-11-19 02:27)
+- 2026-12-09T18:19 doing/waiting -> done (done); was doing_since: 2026-11-18T16:37; waiting_asked_by: iwazaru; waiting_on: check 1 (status line keys; tab and status share one line) is 911j70's work: 911j70 c3 sits in ci/4tycwd-rebased 9163f102, not on main a74ba787; verify on main after it lands; waiting_since: 2026-11-18T20:43
