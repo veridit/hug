@@ -39,14 +39,28 @@ func (a *App) runRequests(s *session, f flags) (Reply, error) {
 			if !listed && !f.has("all") {
 				continue
 			}
-			x := RequestRow{ID: t.ID, Title: t.Title, Owner: t.Assignee, Req: r}
+			r := r
+			x := RequestRow{ID: t.ID, Title: t.Title, Owner: t.Assignee, Req: &r}
 			if r.Open() {
 				x.Fix = "hug task resolve " + t.ID + " " + strconv.Itoa(r.N) + ` "what changed"`
 			}
 			rows = append(rows, x)
 		}
+		// The questions hug handed to an agent (zkkkmf, crab 13:13Z: one
+		// list): open ones, and with --all the answered ones too.
+		for _, q := range t.Questions {
+			if q.Receipt == nil || !q.Open() && !f.has("all") {
+				continue
+			}
+			q := q
+			x := RequestRow{ID: t.ID, Title: t.Title, Owner: t.Assignee, Question: &q}
+			if q.Open() {
+				x.Fix = "hug task answer " + t.ID + " " + strconv.Itoa(q.N) + ` "the answer"`
+			}
+			rows = append(rows, x)
+		}
 	}
-	sort.SliceStable(rows, func(i, j int) bool { return rows[i].Req.At < rows[j].Req.At })
+	sort.SliceStable(rows, func(i, j int) bool { return rows[i].at() < rows[j].at() })
 	next := "hug task next"
 	if len(rows) > 0 && rows[0].Fix != "" {
 		next = "hug task show " + rows[0].ID + ", then: " + rows[0].Fix
@@ -54,13 +68,23 @@ func (a *App) runRequests(s *session, f flags) (Reply, error) {
 	return Reply{"requests": rows, "next": next}, nil
 }
 
-// RequestRow is one request hug task requests lists.
+// RequestRow is one request hug task requests lists, or one question hug
+// handed to the agent asked (zkkkmf): Req or Question.
 type RequestRow struct {
-	ID    string       `json:"id"`
-	Title string       `json:"title"`
-	Owner []string     `json:"assignee"`
-	Req   task.Request `json:"request"`
-	Fix   string       `json:"fix,omitempty"`
+	ID       string              `json:"id"`
+	Title    string              `json:"title"`
+	Owner    []string            `json:"assignee"`
+	Req      *task.Request       `json:"request,omitempty"`
+	Question *task.AskedQuestion `json:"question,omitempty"`
+	Fix      string              `json:"fix,omitempty"`
+}
+
+// at is when the row's request or question was written.
+func (x RequestRow) at() string {
+	if x.Question != nil {
+		return x.Question.At
+	}
+	return x.Req.At
 }
 
 // requestsText is hug task requests as text: one block per request, its
@@ -68,17 +92,38 @@ type RequestRow struct {
 func requestsText(rows []RequestRow) string {
 	var b strings.Builder
 	if len(rows) == 0 {
-		b.WriteString("no open requests\n")
+		b.WriteString("no open requests or questions\n")
 	}
 	for _, x := range rows {
+		if q := x.Question; q != nil {
+			head := fmt.Sprintf("%s question %d by %s to %s, %s", x.ID, q.N, q.By, q.To, strings.Replace(q.At, "T", " ", 1))
+			if q.Check > 0 {
+				head += fmt.Sprintf(", check %d", q.Check)
+			}
+			b.WriteString(head + ": " + x.Title + "\n")
+			b.WriteString("  receipt: " + q.Receipt.Label() + "\n")
+			for _, l := range strings.Split(q.Text, "\n") {
+				b.WriteString("  " + l + "\n")
+			}
+			if q.Answer != nil {
+				b.WriteString("  answered by " + q.Answer.By + ", " + strings.Replace(q.Answer.At, "T", " ", 1) + ":\n")
+				for _, l := range strings.Split(q.Answer.Text, "\n") {
+					b.WriteString("    " + l + "\n")
+				}
+			}
+			if x.Fix != "" {
+				b.WriteString("  fix: " + x.Fix + "\n")
+			}
+			continue
+		}
 		head := fmt.Sprintf("%s request %d by %s, %s", x.ID, x.Req.N, x.Req.By, strings.Replace(x.Req.At, "T", " ", 1))
 		if x.Req.Resolved != nil {
 			head += ", resolved by " + x.Req.Resolved.By
 		}
-		b.WriteString(head + ": " + x.Title + linkSuffix(x.Req) + "\n")
+		b.WriteString(head + ": " + x.Title + linkSuffix(*x.Req) + "\n")
 		// Its receipt (gmzd87): how far it has reached the coordinator.
 		b.WriteString("  receipt: " + x.Req.Receipt.Label() + "\n")
-		b.WriteString(requestBody(x.Req))
+		b.WriteString(requestBody(*x.Req))
 		if x.Fix != "" {
 			b.WriteString("  fix: " + x.Fix + "\n")
 		}

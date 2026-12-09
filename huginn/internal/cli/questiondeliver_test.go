@@ -2,7 +2,10 @@ package cli
 
 import (
 	"context"
+	"fmt"
+	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -94,6 +97,7 @@ func TestQuestionReachesAgentAsked(t *testing.T) {
 		t.Fatalf("requests after orangutan's write:\n%s", out)
 	}
 	execute(t, a, "answer", id, "1", "yes", "--as", "orangutan")
+	<-acked // antigravity's session took the answer
 	if _, out = runText(a, "requests"); strings.Contains(out, "question 1") {
 		t.Fatalf("an answered question is still listed:\n%s", out)
 	}
@@ -104,14 +108,17 @@ func TestQuestionReachesAgentAsked(t *testing.T) {
 	before := len(jc.messages())
 	// An agent with no live session: filed, not delivered, kept for its
 	// next session; the coordinator gets nothing.
-	code, text := runText(a, "ask", id, "--to", "wolf", "and j78tjm?", "--as", "antigravity")
+	code, text := runText(a, "ask", id, "--to", "wolf", "--check", "1", "and j78tjm?", "--as", "antigravity")
 	want := "receipt: filed, not delivered: no jcode session named wolf on this machine; it reaches wolf's next session\n"
 	if code != 0 || !strings.Contains(text, want) || !strings.Contains(text, "fix: hug task show "+id+"\n") {
 		t.Fatalf("ask of wolf: exit %d, want %q and a fix:\n%s", code, want, text)
 	}
-	if got := jc.messages(); len(got) != before {
+	if got := jc.messages(); len(got) != before+1 || !strings.Contains(got[before], " outcome 1 ") {
+		// The one message is antigravity's outcome of answer 1 (its ask
+		// is its first write after reading it), to the coordinator.
 		t.Fatalf("a question nobody could take went to someone: %q", got[before:])
 	}
+	<-acked // crab's session took the outcome
 	if f = taskFile(t, a, id); !strings.Contains(f, " question 2 not delivered to wolf: no jcode session named wolf on this machine\n") {
 		t.Fatalf("History:\n%s", f)
 	}
@@ -121,8 +128,66 @@ func TestQuestionReachesAgentAsked(t *testing.T) {
 	if items, _ := harness.Pending(jc.home, "crab"); len(items) != 0 {
 		t.Fatalf("the coordinator's next session keeps %+v", items)
 	}
-	if _, out = runText(a, "requests"); !strings.Contains(out, id+" question 2 by antigravity to wolf, ") || !strings.Contains(out, "  receipt: pending, not delivered: no jcode session named wolf on this machine\n") {
+	if _, out = runText(a, "requests"); !strings.Contains(out, id+" question 2 by antigravity to wolf, ") || !strings.Contains(out, ", check 1: Fix three reds\n") || !strings.Contains(out, "  receipt: pending, not delivered: no jcode session named wolf on this machine\n") {
 		t.Fatalf("requests for wolf's question:\n%s", out)
+	}
+	// A question to wolf is not orangutan's.
+	a.Env["HUG_USER"] = "orangutan"
+	if n, _ := a.Execute(context.Background(), []string{"next", "--mine"}); n != nil && n["task"] != nil && n["task"].(Reply)["id"] == id {
+		t.Fatalf("next --mine offers orangutan wolf's question: %v", n)
+	}
+	a.Env["HUG_USER"] = "tester"
+	// --all lists the answered one too, with its answer and no fix.
+	_, out = runText(a, "requests", "--all")
+	q1, _, _ := strings.Cut(out[strings.Index(out, id+" question 1 "):], id+" question 2 ")
+	for _, want := range []string{"  receipt: answered (went to orangutan)\n", "  answered by orangutan, "} {
+		if !strings.Contains(q1, want) || strings.Contains(q1, "fix:") {
+			t.Fatalf("requests --all, question 1 lacks %q or has a fix:\n%s", want, q1)
+		}
+	}
+	// wolf's next session gets question 2, with its check; not question 3,
+	// answered before wolf came (an answered question is owed to nobody).
+	execute(t, a, "ask", id, "--to", "wolf", "and the ceiling?", "--as", "antigravity")
+	execute(t, a, "answer", id, "3", "never mind", "--as", "orangutan")
+	<-acked // antigravity's session took that answer
+	n := len(jc.messages())
+	wolf := jc.session(t, "wolf", 3000, true)
+	got, err := DeliverPending(context.Background(), jc.home, wolf, func(string) string { return "" })
+	if err != nil || len(got) != 1 || got[0] != id+" question 2" {
+		t.Fatalf("wolf's next session got %v (err %v)", got, err)
+	}
+	<-acked
+	msgs = jc.messages()
+	if len(msgs) != n+1 || !strings.HasPrefix(msgs[n], wolf+"\x00hug: antigravity asked you question 2 on "+id+" (Fix three reds), check 1 on board ") {
+		t.Fatalf("wolf's session got %q", msgs[n:])
+	}
+}
+
+// zkkkmf check 1: with questions to one agent on two tasks, hug task next
+// offers the oldest first, whatever the tasks' order.
+func TestNextOffersOldestQuestion(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	a.JcodeHomes = []string{}
+	execute(t, a, "init")
+	older := execute(t, a, "new", "Older", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	newer := execute(t, a, "new", "Newer", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--top")["task"].(Reply)["id"].(string)
+	execute(t, a, "ask", newer, "--to", "owl", "newer?", "--as", "kiwi")
+	execute(t, a, "ask", older, "--to", "owl", "older?", "--as", "kiwi")
+	// The older task's question was asked long ago (by hand: the minute
+	// stamps of one test are the same).
+	m, _ := globID(filepath.Join(a.Cwd, TaskDir), older)
+	b, _ := os.ReadFile(m[0])
+	stamped := regexp.MustCompile(`- \S+ question 1 by`).ReplaceAllString(string(b), "- 2000-01-01T00:00 question 1 by")
+	if stamped == string(b) {
+		t.Fatalf("no question head in:\n%s", b)
+	}
+	if err := os.WriteFile(m[0], []byte(stamped), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := execute(t, a, "next", "--as", "owl")
+	if r["task"].(Reply)["id"] != older || r["next"] != "hug task show "+older+", answer question 1 by kiwi: hug task answer "+older+` 1 "the answer"` {
+		t.Fatalf("next for owl: %v %v (want %s first; %s is on top)", r["task"].(Reply)["id"], r["next"], older, newer)
 	}
 }
 
@@ -134,6 +199,8 @@ func TestQuestionToPersonNotDelivered(t *testing.T) {
 	jc := newFakeJcode(t)
 	jc.session(t, "jhf", 2000, true)
 	jc.session(t, "crab", 2000, true)
+	rabbit := jc.session(t, "rabbit", 2000, true)
+	owl := jc.session(t, "owl", 2000, true)
 	a, id := personBoard(t)
 	a.JcodeHomes = []string{jc.home}
 	execute(t, a, "coordinator", "crab")
@@ -143,6 +210,24 @@ func TestQuestionToPersonNotDelivered(t *testing.T) {
 	}
 	if f := taskFile(t, a, id); strings.Contains(f, "question 1 delivered") || strings.Contains(f, "question 1 not delivered") {
 		t.Fatalf("History:\n%s", f)
+	}
+	if _, out := runText(a, "requests"); !strings.Contains(out, "no open requests or questions\n") {
+		t.Fatalf("requests lists a question to a person:\n%s", out)
+	}
+	// Nor a question an agent asks itself.
+	if r = execute(t, a, "ask", id, "--to", "rabbit", "note to self?", "--as", "rabbit"); r["receipt"] != nil || len(jc.messages()) != 0 {
+		t.Fatalf("a question to oneself was delivered: receipt %v, messages %q", r["receipt"], jc.messages())
+	}
+	// A person's question to an agent is delivered; its answer is not the
+	// person's to get live (hug tui is theirs): the agent doing it hears.
+	// owl works on this board (a board with [people] knows its agents).
+	other := execute(t, a, "new", "Other", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	execute(t, a, "take", other, "--as", "owl", "--model", "m")
+	if r = execute(t, a, "ask", id, "--to", "owl", "which colours?", "--as", "jhf"); r["receipt"] != "pending, delivered to owl ("+owl+")" {
+		t.Fatalf("jhf's question to owl: receipt %v", r["receipt"])
+	}
+	if r = execute(t, a, "answer", id, "3", "blue", "--as", "owl"); r["receipt"] != "pending, delivered to rabbit ("+rabbit+")" {
+		t.Fatalf("owl's answer to jhf: receipt %v", r["receipt"])
 	}
 }
 
@@ -210,6 +295,41 @@ func TestAnswerReachesAsker(t *testing.T) {
 	}
 	if items, _ := harness.Pending(jc.home, "antigravity"); len(items) != 1 || items[0].Kind != "answer" || items[0].N != 2 {
 		t.Fatalf("antigravity's next session keeps %+v", items)
+	}
+	// An asker who answers its own question is not told it.
+	execute(t, a, "ask", id, "--to", "orangutan", "the gate?", "--as", "antigravity")
+	jc.mu.Lock()
+	jc.live[agy] = true
+	jc.mu.Unlock()
+	before = len(jc.messages())
+	if r = execute(t, a, "answer", id, "found it myself", "--as", "antigravity"); strings.Contains(fmt.Sprint(r["receipt"]), "antigravity") || len(jc.messages()) != before+1 || !strings.HasPrefix(jc.messages()[before], orangutan+"\x00") {
+		t.Fatalf("own answer: receipt %v, messages %q", r["receipt"], jc.messages()[before:])
+	}
+	// The coordinator asked, and is not live: filed for its next session,
+	// not tried twice.
+	execute(t, a, "ask", id, "--to", "antigravity", "status?", "--as", "orangutan")
+	jc.mu.Lock()
+	jc.live[orangutan] = false
+	jc.mu.Unlock()
+	if r = execute(t, a, "answer", id, "green", "--as", "antigravity"); r["receipt"] != "filed, not delivered: orangutan's jcode session "+orangutan+" is not live in a jcode daemon; it reaches orangutan's next session" {
+		t.Fatalf("answer to the coordinator who asked: receipt %v", r["receipt"])
+	}
+	// Another coordinator, live, gets an answer its asker could not take,
+	// as its own: "who asked", and act on it, not route it.
+	crab := jc.session(t, "crab", 2000, true)
+	execute(t, a, "coordinator", "crab")
+	jc.mu.Lock()
+	jc.live[agy] = false
+	jc.mu.Unlock()
+	execute(t, a, "ask", id, "--to", "orangutan", "last one?", "--as", "antigravity")
+	reason := "antigravity's jcode session " + agy + " is not live in a jcode daemon"
+	if r = execute(t, a, "answer", id, "yes", "--as", "orangutan"); r["receipt"] != "pending, delivered to crab ("+crab+"); not delivered live to antigravity, who asked: "+reason {
+		t.Fatalf("answer via the coordinator: receipt %v", r["receipt"])
+	}
+	msgs = jc.messages()
+	_, msg, _ = strings.Cut(msgs[len(msgs)-1], "\x00")
+	if !strings.Contains(msg, "Not delivered live to antigravity, who asked ("+reason+"): it is yours alone;") || !strings.Contains(msg, "Act on it: hug task show "+id+"\n") {
+		t.Fatalf("crab's message:\n%s", msg)
 	}
 }
 

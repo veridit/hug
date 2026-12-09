@@ -88,7 +88,7 @@ func (r Receipt) Label() string {
 }
 
 var (
-	receiptLine   = regexp.MustCompile(`^- (\S+) ((?:request|answer|outcome|review) \d+) (delivered to|not delivered to|not delivered|acknowledged by|in progress by)(?: ([^\s:()]+))?(?: \((\S+)\))?(?:: (.*))?$`)
+	receiptLine   = regexp.MustCompile(`^- (\S+) ((?:request|answer|outcome|review|question) \d+) (delivered to|not delivered to|not delivered|acknowledged by|in progress by)(?: ([^\s:()]+))?(?: \((\S+)\))?(?:: (.*))?$`)
 	answerHeadAny = regexp.MustCompile(`^- \S+ answered \w+`)
 )
 
@@ -223,6 +223,19 @@ func readReceipts(t *Task, history []string) {
 	if n := reviewCount(history); n > 0 && ownHolds(*t, "review") {
 		t.Review = &Item{Kind: "review", N: n, Receipt: get("review " + strconv.Itoa(n))}
 	}
+	// A question hug handed to the agent asked (zkkkmf): its receipt, once
+	// a delivery was tried; answered (or withdrawn) closes it.
+	for i := range t.Questions {
+		q := &t.Questions[i]
+		q.Receipt = nil
+		if r := rs["question "+strconv.Itoa(q.N)]; r != nil {
+			c := *r
+			if !q.Open() {
+				c.State = ReceiptAnswered
+			}
+			q.Receipt = &c
+		}
+	}
 	// An outcome is told, not acted on: acknowledged is as far as it goes.
 	if o := t.Outcome; o != nil && o.N > 0 {
 		if r := rs["outcome "+strconv.Itoa(o.N)]; r != nil {
@@ -253,6 +266,17 @@ func NewestItem(t Task, kind string) (Item, bool) {
 	case "outcome":
 		if o := t.Outcome; o != nil && o.N > 0 {
 			return Item{Kind: "outcome", N: o.N}, true
+		}
+	case "question":
+		// The newest question (zkkkmf): the one an ask just wrote.
+		best := -1
+		for i, q := range t.Questions {
+			if best < 0 || q.N > t.Questions[best].N {
+				best = i
+			}
+		}
+		if best >= 0 {
+			return Item{Kind: "question", N: t.Questions[best].N}, true
 		}
 	}
 	return Item{}, false
@@ -339,6 +363,9 @@ func markProgress(d *Document, actor, action string) {
 	for n := 1; n <= answerCount(d.historyLines()); n++ {
 		open["answer "+strconv.Itoa(n)] = !reads[n]
 	}
+	for _, q := range d.Task.Questions {
+		open["question "+strconv.Itoa(q.N)] = q.Open()
+	}
 	sort.Strings(names)
 	write := strings.Join(strings.Fields(action), " ")
 	for _, name := range names {
@@ -397,6 +424,10 @@ func hasItem(d *Document, item Item) bool {
 	case "review":
 		// The Nth move into review (5yh7hr).
 		return item.N >= 1 && item.N <= reviewCount(d.historyLines())
+	case "question":
+		// Question N in ## Questions (zkkkmf).
+		_, ok := QuestionN(d.Task, item.N)
+		return ok
 	}
 	return false
 }
@@ -431,6 +462,18 @@ func (d *Document) ItemReceipt(item Item) (Receipt, bool) {
 			return *r, true
 		}
 		return Receipt{State: ReceiptPending}, true
+	case "question":
+		// Owed while open (zkkkmf): an answered or withdrawn question is
+		// owed to nobody.
+		q, _ := QuestionN(d.Task, item.N)
+		r := Receipt{State: ReceiptPending}
+		if q.Receipt != nil {
+			r = *q.Receipt
+		}
+		if !q.Open() {
+			r.State = ReceiptAnswered
+		}
+		return r, true
 	}
 	return Receipt{}, false
 }
