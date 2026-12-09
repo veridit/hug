@@ -192,6 +192,10 @@ func TestAgyHookDeliversAcknowledgesAndCatchesUp(t *testing.T) {
 	if id == nil {
 		t.Fatalf("new gave no id: %s", out)
 	}
+	// agy fires SessionStart before the agent's first command: hug's hook
+	// records the agy (this hook's parent), which hug task take then
+	// verifies above it (j2ks7d: an agent hug cannot verify is refused).
+	r.hook("", "SessionStart", hookConv, "")
 	r.t.Setenv("HUG_USER", "")
 	r.hug(hookConv, "take", id[1], "--as", "wolf", "--model", "gemini-4")
 	r.t.Setenv("HUG_USER", "jhf")
@@ -217,9 +221,13 @@ func TestAgyHookDeliversAcknowledgesAndCatchesUp(t *testing.T) {
 		t.Fatalf("hug task requests after the wakeup: %s", o)
 	}
 
-	// Offline: the server is gone; an answer waits.
-	r.hug("", "ask", id[1], "--to", "jhf", "alias the old name?", "--as", "wolf")
+	// Offline: wolf asks from its shell; then its agy quits with its
+	// server, and an answer from jhf's terminal waits.
+	r.hug(hookConv, "ask", id[1], "--to", "jhf", "alias the old name?", "--as", "wolf")
 	r.ls.Close()
+	if err := agylive.Seen(agyBase(), hookConv, 1<<30, r.transcriptOf(hookConv), r.repo); err != nil {
+		t.Fatal(err)
+	}
 	if o := r.hug("", "answer", id[1], "no, drop it", "--json"); !strings.Contains(o, "pending, not delivered") {
 		t.Fatalf("answer with wolf's conversation gone: %s", o)
 	}

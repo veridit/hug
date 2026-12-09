@@ -56,20 +56,39 @@ func TestAgyResumedConversationIsItself(t *testing.T) {
 	if b, _ := agylive.Load(w.agyBase, c.id); b.AgyPID != c.pid {
 		t.Errorf("hug's record of %s names agy %d, want the agy that runs it now, %d (not %d, which quit)", c.id, b.AgyPID, c.pid, old)
 	}
+	// Resumed once more after it took its name: once it has run hug in its
+	// new agy, owl is live and reachable again.
+	c.resume()
+	if _, code, out := c.cli("inbox"); code != 0 {
+		t.Fatalf("owl's inbox after a second resume: exit %d\n%s", code, out)
+	}
+	r, _, out = w.cli(w.sessions["alice"], "who")
+	if s := whoHas(r, "owl"); s == nil || str(s, "harness") != "antigravity" {
+		t.Errorf("alice's who after owl's second resume: want owl (antigravity) listed\n%s", out)
+	}
 }
 
 // Seam 1 (jhf's 'no session of the jcode daemon that runs this hug mcp'):
 // a hug mcp that the resumed agy started finds the conversation by its
-// open call and its server, whose listener is that agy. Another resumed
-// conversation with the same call open, under another agy, is not it.
+// open call, once hug's hook has recorded that agy. Another resumed
+// conversation with the same call open, under another agy, is not it, nor
+// is one in a running agy that is not above this hug mcp.
 func TestMCPFromResumedAgyConversation(t *testing.T) {
 	w := newWorld(t)
 	c := w.agy(w.repoA)
 	c.resume()
+	// agy's PreInvocation, which precedes every call, runs hug's hook in
+	// the new agy: it records the agy that runs c now
+	// (TestAgyHookRecordsResumedAgy). hug mcp has no ANTIGRAVITY_* and so
+	// no server to ask; that record is how it knows c's agy.
+	must(t, agylive.Seen(w.agyBase, c.id, c.pid, c.transcript, w.repoA))
 	d := w.agy(w.repoA)
 	d.resume()
 	args := map[string]any{"cwd": w.repoA, "name": "owl"}
 	d.calls(map[string]any{"name": "call_mcp_tool", "args": map[string]any{"ServerName": "hug", "ToolName": "msg_name", "Arguments": args}})
+	// And one in a running agy hug has a record of, not above this hug mcp.
+	f := w.agy(w.repoA)
+	f.calls(map[string]any{"name": "call_mcp_tool", "args": map[string]any{"ServerName": "hug", "ToolName": "msg_name", "Arguments": args}})
 	m := w.mcpUnder(c.pid)
 	r, isErr, out := c.mcp(m, "msg_name", args)
 	if isErr || str(r, "name") != "owl" {
@@ -78,8 +97,50 @@ func TestMCPFromResumedAgyConversation(t *testing.T) {
 	if a, ok := agents.Of(w.agentsDir, "antigravity", c.id); !ok || a.Name != "owl" {
 		t.Errorf("owl is %+v %v, want conversation %s (not %s, under another agy)", a, ok, c.id, d.id)
 	}
-	if _, ok := agents.Of(w.agentsDir, "antigravity", d.id); ok {
-		t.Errorf("conversation %s, under another agy, was named", d.id)
+	for _, o := range []*agyConv{d, f} {
+		if _, ok := agents.Of(w.agentsDir, "antigravity", o.id); ok {
+			t.Errorf("conversation %s, under another agy, was named", o.id)
+		}
+	}
+}
+
+// hug task's view (AgentCaller, crab ruling F5): an agy shell whose claim
+// fails, and a hug mcp under agy with no conversation that has the call
+// open, are errors, never "no agent" (which takes as the model).
+func TestAgentCallerRefusesUnverifiedAgy(t *testing.T) {
+	w := newWorld(t)
+	c := w.agy(w.repoA)
+	c.resume()
+	saved := w.getenv
+	w.getenv = c.env(map[string]string{"ANTIGRAVITY_CSRF_TOKEN": "forged"})
+	e := w.env(w.repoA)
+	e.PID = w.newPID()
+	w.parents[e.PID] = c.pid
+	_, _, _, ok, err := e.AgentCaller("", nil)
+	w.getenv = saved
+	if ok || err == nil {
+		t.Errorf("agy shell with a forged token: AgentCaller ok %v err %v, want an error", ok, err)
+	}
+	w.getenv = c.env(nil)
+	_, id, _, ok, err := e.AgentCaller("", nil)
+	w.getenv = saved
+	if !ok || err != nil || id != c.id {
+		t.Errorf("agy shell of the resumed conversation: AgentCaller %q ok %v err %v, want %s", id, ok, err, c.id)
+	}
+	b, _ := agylive.Load(w.agyBase, c.id)
+	if b.AgyPID != c.pid {
+		t.Fatalf("record not refreshed: %+v", b)
+	}
+	m := e
+	m.PID = w.newPID()
+	w.parents[m.PID] = c.pid
+	m.Getenv = func(string) string { return "" }
+	if _, _, _, ok, err := m.AgentCaller("task_take", map[string]any{"id": "x"}); ok || err == nil {
+		t.Errorf("hug mcp under agy, no conversation with task_take open: AgentCaller ok %v err %v, want an error", ok, err)
+	}
+	c.calls(map[string]any{"name": "call_mcp_tool", "args": map[string]any{"ServerName": "hug", "ToolName": "task_take", "Arguments": map[string]any{"id": "x"}}})
+	if _, id, _, ok, err := m.AgentCaller("task_take", map[string]any{"id": "x"}); !ok || err != nil || id != c.id {
+		t.Errorf("hug mcp under agy, its conversation's task_take open: AgentCaller %q ok %v err %v, want %s", id, ok, err, c.id)
 	}
 }
 

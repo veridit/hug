@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug msg` in an Antigravity conversation resumed with `agy --conversation` is that conversation again (j2ks7d). hug's record still named the agy that started it, which had quit (agy fires no SessionStart on resume), so a `run_command` with `BypassSandbox: true` was "you at a terminal" and the MCP `msg_*` tools were refused as if from jcode. The agy that runs the conversation now decides (the process listening on its server, from the shell); hug's hook re-records it at the next turn (PreInvocation), so hug mcp, which has no `ANTIGRAVITY_*` to ask by, finds the conversation by its open call again.
+- In agy's sandbox, which lets hug reach neither agy's server nor its own data, `hug msg` says so and gives the two ways that work: hug's MCP tool (`msg_send`, `msg_name`, ...), or the same command again with `BypassSandbox: true` (j2ks7d). It was "not verified by its server ... connect: operation not permitted".
+- With an agent's variables (`ANTIGRAVITY_*`, `PI_SESSION_ID`, `PI_SESSION_FILE`) and no agy or pig that hug can verify above it, `hug msg` and `hug task take`, `ask`, `answer` and `note` (and their MCP tools) are refused with a fix naming hug's MCP tool first; they never act as the person at the terminal or as the model (j2ks7d).
+
 ## v0.7.139 - 2026-12-09
 
 - hug no longer starts git's background maintenance while it replays a board in its private worktree (`hug upgrade --apply` catch-up, and a sync whose clone and remote diverged) (9w3vzy). Each replayed commit and the catch-up fetch used to leave `git maintenance run --auto` running after hug returned. It ran from the private worktree hug had just removed and could prune worktrees while hug was still adding or removing its own. Your repository's own maintenance runs as before on your next commit or fetch.

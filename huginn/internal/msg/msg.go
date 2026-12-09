@@ -769,7 +769,7 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 			return nil, err
 		}
 	}
-	c, err := e.cliCaller()
+	c, err := e.cliCaller(cmd, args)
 	if err != nil {
 		return nil, err
 	}
@@ -803,15 +803,18 @@ func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, e
 // the session is running hug msg now (an open tool call that does). With
 // no jcode daemon above it, hug msg is a person at a terminal: the OS user
 // in the folder hug runs in.
-func (e Env) cliCaller() (me, error) {
+//
+// cmd and args are the command, for a fix that runs it again.
+func (e Env) cliCaller(cmd string, args []string) (me, error) {
 	anc := e.ancestors(e.PID)
+	again := commandLine("hug msg "+cmd, args)
 	// The nearest harness above hug decides (grw097): an agy or pig shell
 	// started from a jcode bash inherits that session's JCODE_SESSION_ID,
 	// which names someone else.
 	claim, _ := e.agyClaim()
 	switch n := e.nearest(anc, claim.LSAddress, claim.Conversation); n.kind {
 	case hAgy:
-		ref, err := e.verifyAgy(n, runsHugMsg, "runs hug msg")
+		ref, err := e.verifyAgy(n, runsHugMsg, "runs hug msg", "msg_"+cmd+" (hug's MCP tool, which runs outside agy's sandbox); or "+again+" again with BypassSandbox: true on its run_command")
 		if err != nil {
 			return me{}, err
 		}
@@ -830,6 +833,12 @@ func (e Env) cliCaller() (me, error) {
 			if daemons[p] {
 				return me{}, refuse("hug msg runs under jcode daemon "+strconv.Itoa(p)+" but JCODE_SESSION_ID is not set, so hug cannot tell which session sends", "hug msg from your jcode session's bash tool, which sets JCODE_SESSION_ID")
 			}
+		}
+		// An agent's variables with no agent hug verified above it: never
+		// the person at the terminal (j2ks7d).
+		if v := agentMarker(e.Getenv); v != "" {
+			return me{}, refuse("this hug msg runs with "+v+" (an Antigravity or PiG agent's shell), but no agy or pig that hug can verify started it, so hug cannot tell who sends; it never sends as the person at the terminal",
+				"msg_"+cmd+" (hug's MCP tool) from your conversation; or "+again+" from its own shell (run_command; in agy's sandbox with BypassSandbox: true)")
 		}
 		folder := canonical(e.Cwd)
 		p, err := locate(folder)
@@ -861,6 +870,41 @@ func (e Env) cliCaller() (me, error) {
 			"hug msg as its own bash command in that session, not after a slow one")
 	}
 	return sessionCaller(s)
+}
+
+// agentMarkers are the variables an agent's shell carries: agy's
+// run_command (agy 1.5.27) and pig's bash tool.
+var agentMarkers = []string{"ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_LS_ADDRESS", "ANTIGRAVITY_CSRF_TOKEN",
+	"ANTIGRAVITY_APP_DATA_DIR", "ANTIGRAVITY_AGENTAPI_EXE", "ANTIGRAVITY_SOURCE_METADATA", "ANTIGRAVITY_TRAJECTORY_ID",
+	"ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_LS_VERSION", "PI_SESSION_ID", "PI_SESSION_FILE"}
+
+// agentMarker is the first agent variable set, as NAME=value ("" for
+// none); a token's value is left out.
+func agentMarker(getenv func(string) string) string {
+	for _, k := range agentMarkers {
+		v := strings.TrimSpace(getenv(k))
+		if v == "" {
+			continue
+		}
+		if k == "ANTIGRAVITY_CSRF_TOKEN" || len(v) > 80 {
+			return k
+		}
+		return k + "=" + v
+	}
+	return ""
+}
+
+// commandLine is prefix with args, each single-quoted when a shell would
+// split or expand it.
+func commandLine(prefix string, args []string) string {
+	out := prefix
+	for _, a := range args {
+		if a == "" || strings.ContainsAny(a, " \t\n'\"$`\\;&|<>()*?![]{}#~") {
+			a = "'" + strings.ReplaceAll(a, "'", `'\''`) + "'"
+		}
+		out += " " + a
+	}
+	return out
 }
 
 func sessionCaller(s session) (me, error) {

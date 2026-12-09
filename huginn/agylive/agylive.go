@@ -27,6 +27,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -278,12 +279,24 @@ type Liveness struct {
 	Reason   string // why not live, for a receipt; never holds the token
 	Gone     bool   // the server or conversation is gone: forget it
 	All      bool   // with Gone: the conversation itself (not found, archived)
+	// Blocked: this process may not connect to the server at all (the OS
+	// refused the dial: EPERM, EACCES), as in agy's sandbox (j2ks7d). Says
+	// nothing about the server.
+	Blocked bool
 }
+
+// Dial dials a Language Server; nil is a plain TCP dial.
+type Dial func(ctx context.Context, network, addr string) (net.Conn, error)
 
 // Check asks b's Language Server for its conversation
 // (ConversationService/GetConversation): live when it answers 200 for the
 // same id, not archived.
 func Check(ctx context.Context, b Binding, timeout time.Duration) Liveness {
+	return CheckDial(ctx, b, timeout, nil)
+}
+
+// CheckDial is Check, dialling the server with dial.
+func CheckDial(ctx context.Context, b Binding, timeout time.Duration, dial Dial) Liveness {
 	if !b.Bound() {
 		return Liveness{Reason: "not bound: no hug command has run in that conversation's shell yet, so hug does not know its Antigravity server"}
 	}
@@ -297,8 +310,15 @@ func Check(ctx context.Context, b Binding, timeout time.Duration) Liveness {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Connect-Protocol-Version", "1")
 	req.Header.Set("x-antigravity-csrf-token", b.CSRFToken)
-	resp, err := (&http.Client{}).Do(req)
+	client := &http.Client{}
+	if dial != nil {
+		client.Transport = &http.Transport{DialContext: dial}
+	}
+	resp, err := client.Do(req)
 	if err != nil {
+		if errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
+			return Liveness{Reason: "this process may not connect to its Antigravity server at " + b.LSAddress + ": " + scrub(err.Error(), b.CSRFToken), Blocked: true}
+		}
 		if errors.Is(err, syscall.ECONNREFUSED) || strings.Contains(err.Error(), "connection refused") {
 			return Liveness{Reason: "its Antigravity server at " + b.LSAddress + " refused the connection (agy has quit)", Gone: true}
 		}
