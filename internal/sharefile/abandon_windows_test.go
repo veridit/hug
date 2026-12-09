@@ -59,7 +59,8 @@ func child(t *testing.T, mode, dir string) string {
 // TestAbandonedFolderLock (w3kxm2): a hug process that dies holding a
 // folder's lock (killed between taking it and releasing it) must not stop
 // the next one. Windows hands an abandoned mutex to the next waiter with
-// WAIT_ABANDONED; lockFolder takes that as the lock. Here a child process
+// WAIT_ABANDONED; lockFolder takes that as the lock. Here, with this
+// process holding the mutex open, a child process
 // takes the lock and exits without releasing it, a second child sees it
 // abandoned (and leaves it abandoned again), then this process reads in the
 // folder, and afterwards the lock is free for another process: the read
@@ -72,6 +73,13 @@ func TestAbandonedFolderLock(t *testing.T) {
 	path := filepath.Join(dir, "setup-files-x.json")
 	if err := os.WriteFile(path, []byte("whole"), 0o644); err != nil {
 		t.Fatal(err)
+	}
+	// This process holds the folder's mutex open, as other hug processes
+	// would: a named mutex with no handle left goes away with its last
+	// owner, and the next process makes a fresh, free one (the control of CI
+	// 48393778208 found it "free" without this).
+	if folderMutex(dir) == 0 {
+		t.Fatal("no folder mutex")
 	}
 	if got := child(t, "take", dir); got != "took" {
 		t.Fatalf("child take said %q", got)
