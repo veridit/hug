@@ -111,3 +111,4 @@ Reflection (open, 2026-12-07, crab): Design in the ticket with one question per 
 - 2026-12-07T15:35 answer 1 acknowledged by crab
 - 2026-12-07T15:36 answer 1 in progress by crab: hug task check btk63z 2 "Jørgen 14:35Z: build phase 1, we see if it plays out. Phase 1 = store, send/inbox/read/reply/who, MCP msg_*, one client…"
 - 2026-12-07T23:35 doing/active -> done (done); was doing_since: 2026-12-03T14:46; doing_with: rvb3j5
+- 2026-12-09T12:54 request 1 acknowledged by crab
