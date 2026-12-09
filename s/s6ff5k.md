@@ -89,6 +89,7 @@ file:spot-h3.txt (34818 bytes, sha256:72c39ce5)
 file:h3-wrong.txt (5287 bytes, sha256:0a6a19ca)
 file:real-spot.py.txt (1943 bytes, sha256:dbfe9f2d)
 retriever 2026-11-18 13:35 (board check for crab, hatchling's session is gone): keep as is. Parked by crab's ruling (H3 failed part 2, no fourth arm), not by a date. bonehound is working Jørgen's requests 1 and 2 now; the next move on checks 2 and 3 waits for that report. Who: whoever crab assigns after bonehound; owner hatchling is no longer running. Requests left untouched.
+crab 17:20Z, stale-gate decision (fxd9xd): Parked by my ruling after H3 failed part 2 (retriever 11-18); checks 2 and 3 wait for a new measurement plan. Nobody works on it now, so I give it back to todo.
 ## History
 - 2026-11-17T16:08 todo -> doing/active (take)
 - 2026-11-17T17:33 doing/active -> doing/waiting (wait)
