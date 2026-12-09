@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T22:43"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-09T23:24"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ Rule 2 (confirmed on the parent), crab's conservative rule 21:43Z, limit 21:48Z:
 ## Acceptance
 - [x] A task whose holder noted after a person's answer gets 'say where it stands', not 'act on it' (test)
 - [x] A child whose person-check is confirmed on its parent's ticked check is not asked again (test, and the rule for which parent checks count written in Details)
-- [ ] CI 8/8; mutants of both rules killed
+- [x] CI 8/8; mutants of both rules killed
 
 ## Notes
 
@@ -46,5 +48,7 @@ crocodile 21:52Z: crab 21:48Z ruled both calls: (a) the take is not acting on an
 crocodile 22:09Z: fail-first fd94b32e (on main 4cccc09c), CI 48412872534 failure: test (ubuntu, macos, windows-latest) fail on exactly TestStaleAnswerActedOnFallsThrough and TestStaleChildConfirmedOnParent (3 each); other 5 jobs success. Fix 576acac2 + 923c76d8 (crab 21:48Z one-open-check limit; cases twoopen, openq) pushed to edevmf and ci/edevmf. Mutants (/Users/jhf/.jcode/scratch/mut-edevmf, mk.py, results2.txt): 13 over the full task package, base ok, 13 killed: rule 1 acted_off, acted_noanswer, acted_notake, minute_same, step_ignores_acted by TestStaleAnswerActedOnFallsThrough; rule 2 parent_off, parent_unticked, parent_anyperson, parent_anytime, parent_manyopen, parent_sameminute, parent_nocheck (panic), parent_open_q (panic) by TestStaleChildConfirmedOnParent. Local go test -count=1 ./huginn/... on 923c76d8: 16 packages ok.
 check 1: TestStaleAnswerActedOnFallsThrough: red on fd94b32e (CI 48412872534, ubuntu/macos/windows), green on 923c76d8 (CI 48416930335 8/8); a note in a later minute than the answer and the take gives 'where it stands'; same minute and take-only still 'act on it' (crab 21:48Z)
 check 2: TestStaleChildConfirmedOnParent: red on fd94b32e (CI 48412872534), green on 923c76d8 (CI 48416930335 8/8); confirmed child gets 'hug task check CHILD 2 "jhf on P check 1, DATE"'; unticked, nocheck, otherperson, agent, touchedafter, sameminute, openq, twoopen still ask. Rule in Details (crab 21:43Z, limit 21:48Z)
+check 3: CI 48416930335 on 923c76d8: 8/8 success, no reruns. Mutants: 13 over the full task package, 13 killed (5 rule 1 by TestStaleAnswerActedOnFallsThrough, 8 rule 2 by TestStaleChildConfirmedOnParent), /Users/jhf/.jcode/scratch/mut-edevmf/results2.txt
 ## History
 - 2026-12-09T22:43 todo -> doing/active (take)
+- 2026-12-09T23:24 doing/active -> doing/review (review: crocodile ticked the last own check)
