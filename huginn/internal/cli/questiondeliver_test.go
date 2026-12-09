@@ -191,6 +191,61 @@ func TestNextOffersOldestQuestion(t *testing.T) {
 	}
 }
 
+// zkkkmf check 1 (crab 19:39Z, mutant req_sort): hug task requests is one
+// list, oldest first across the board: requests and questions mixed by
+// when they were written, not by task, nor requests before questions.
+func TestRequestsListOldestFirstAcrossTasks(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	a.JcodeHomes = []string{}
+	execute(t, a, "init")
+	one := execute(t, a, "new", "One", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	two := execute(t, a, "new", "Two", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	for _, id := range []string{one, two} {
+		execute(t, a, "request", id, "request on "+id, "--as", "jhf")
+		execute(t, a, "ask", id, "--to", "owl", "question on "+id+"?", "--as", "kiwi")
+	}
+	// The minute stamps of one test are the same: stamp them by hand so
+	// that neither task order nor kind order is time order.
+	stamp := func(id, item, at string) {
+		t.Helper()
+		m, _ := globID(filepath.Join(a.Cwd, TaskDir), id)
+		b, _ := os.ReadFile(m[0])
+		re := regexp.MustCompile(`(?m)^- \S+ ` + item + ` 1 by`)
+		stamped := re.ReplaceAllString(string(b), "- "+at+" "+item+" 1 by")
+		if stamped == string(b) {
+			t.Fatalf("no %s head in:\n%s", item, b)
+		}
+		if err := os.WriteFile(m[0], []byte(stamped), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stamp(one, "question", "2000-01-01T01:00")
+	stamp(two, "request", "2000-01-01T02:00")
+	stamp(one, "request", "2000-01-01T03:00")
+	stamp(two, "question", "2000-01-01T04:00")
+	want := []string{
+		one + " question 1 by kiwi to owl, 2000-01-01 01:00",
+		two + " request 1 by jhf, 2000-01-01 02:00",
+		one + " request 1 by jhf, 2000-01-01 03:00",
+		two + " question 1 by kiwi to owl, 2000-01-01 04:00",
+	}
+	code, out := runText(a, "requests")
+	var heads []string
+	for _, l := range strings.Split(out, "\n") {
+		if strings.HasPrefix(l, one+" ") || strings.HasPrefix(l, two+" ") {
+			head, _, _ := strings.Cut(l, ": ")
+			heads = append(heads, head)
+		}
+	}
+	if code != 0 || strings.Join(heads, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("requests order (exit %d):\n%s\nwant:\n%s\nout:\n%s", code, strings.Join(heads, "\n"), strings.Join(want, "\n"), out)
+	}
+	if r := execute(t, a, "requests"); r["next"] != "hug task show "+one+`, then: hug task answer `+one+` 1 "the answer"` {
+		t.Fatalf("requests next: %v", r["next"])
+	}
+}
+
 // zkkkmf check 1, the rest of "an agent asked": a question to a person
 // (hug.toml [people]) is not delivered: hug tui's ASKED and hug task ls
 // --asked are theirs, as before.
