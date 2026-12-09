@@ -1,0 +1,33 @@
+---
+id: j2ks7d
+title: "hug msg in Antigravity: sandbox can't reach agy, unsandboxed looks like jhf"
+state: todo
+type: bug
+priority: "high"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-09
+updated: 2026-12-09
+---
+
+## Goal
+An agent in Antigravity can send hug msg as itself, sandboxed or not, and hug never names it as the person at the terminal.
+
+## Purpose
+Jørgen 2026-12-09 12:03Z relayed an agy agent: in the default sandbox hug msg finds the conversation but cannot dial the agy server; unsandboxed, it is jhf.
+
+## Principle
+Verify the caller, never guess: when hug cannot verify an agent it refuses with a fix: line that works; it never falls back to the person.
+
+## Details
+Verbatim from the agy agent (seid-lang, 2026-12-09): 'inside the default sandbox hug msg detects the agy conversation ID f78bf129-... via env/ancestry but cannot dial localhost:60740, while unsandboxed runs execute via an external helper without that ancestry so hug msg identifies the caller as jhf at a terminal — so I avoided sending via hug msg not to spoof you.' Code: huginn/internal/msg/agents.go verifyAgy (:140, :154) needs ANTIGRAVITY_LS_ADDRESS and the agy process ancestry. grw097 (v0.7.137) shipped agy nicknames; bonehound's live check owl2 ran outside the default sandbox. Questions for the design: what the sandbox allows (files? a unix socket? the transcript dir?), and how an unsandboxed helper run can be recognised as agy's (env ANTIGRAVITY_* present but no agy ancestor: refuse, never the person).
+
+## Depends on
+
+## Acceptance
+- [ ] Reproduced with a scratch agy in its default sandbox: hug msg send fails today; after the fix it sends as the conversation's nickname (note with transcript)
+- [ ] An unsandboxed agy run (external helper, no agy ancestor, ANTIGRAVITY_* set) is never identified as the person: it is verified as the agent or refused with a working fix: line (test)
+- [ ] Jørgen sends hug msg from Antigravity once after release (person check)
+
+## Notes
