@@ -3,7 +3,7 @@ id: a9tgz1
 title: "hug mcp exits when the app that started it is gone"
 state: todo
 type: bug
-priority: "normal"
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
