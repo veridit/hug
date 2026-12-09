@@ -84,6 +84,7 @@ shipped in v0.7.140 (e77bbc3)
 handed on after v0.7.140: check 3 open, crab's active work
 crab 19:41Z on v0.7.140: hug version --running lists one agy-started mcp, pid 37840 (parent agy 37693), on 0.7.140, but it started at 18:45 after the release, so it proves nothing about reloading yet. All 10 other mcps run 0.7.140; pid 1402 (jcode 54786) runs a removed hug that predates the fix. Check 3 is ticked when v0.7.141 ships, if 37840 (or a later agy mcp) shows 0.7.141 within 2 minutes.
 check 3: v0.7.141 (release run 48405832157, brew upgraded 21:18Z): hug version --running ~150 s later lists pid 37840 (parent agy 37693, started 2026-12-09 18:45:55 on 0.7.140) as 'mcp 0.7.141 /opt/homebrew/Cellar/hug/0.7.141/bin/hug': the idle agy-started hug mcp reloaded itself, same pid
+Reflection (open, 2026-12-09, crab): Reload proof needed an agy mcp started on the fixed release, so check 3 waited one release; the live pid staying the same while its version moved is the evidence.
 ## History
 - 2026-12-09T12:59 todo -> doing/active (take)
 - 2026-12-09T14:42 handed to crab: ant's session ended (closed 2026-12-09 13:41)
