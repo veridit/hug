@@ -1,14 +1,19 @@
 ---
 id: zkkkmf
 title: "A question reaches the agent asked, and its answer the agent who asked"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["bug"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-09T14:09"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Evidence, seid-lang j9kwpt (todo, assignee []): 13:53 local 'hug task ask j9kwpt
 - [ ] Live: orangutan and a PiG agent in seid-lang exchange one ask/answer on a todo task, each told within a turn (note)
 
 ## Notes
+
+
+## History
+- 2026-12-09T14:09 todo -> doing/active (take)
