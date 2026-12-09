@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["opus-w3kxm2"]
 labels: []
-rank: "zzzzzzzzzzzz"
+rank: "zzzzzzzzzzzy"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T21:41"

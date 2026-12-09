@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["chipmunk"]
 labels: []
-rank: "zzzzzzzzzzzw"
+rank: "zzzzzzzzzzzv"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T20:39"
