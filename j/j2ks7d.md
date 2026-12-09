@@ -10,15 +10,10 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T13:52"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_what: "v0.7.141 is out and your Antigravity's hug mcp already reloaded into it, so no restart is needed. In that Antigravity conversation, ask the agent to run msg_name through MCP, then hug msg send orangutan. Does it name itself and send as itself (not as you)?"
-asked_for: "jhf"
-asked_since: "2026-12-09T22:20"
-asked_by: "crab"
-asked_check: "3"
 ---
 
 ## Goal
@@ -43,6 +38,7 @@ Verbatim from the agy agent (seid-lang, 2026-12-09): 'inside the default sandbox
 ## Questions
 - 2026-12-09T22:20 question 1 by crab to jhf (check 3):
   v0.7.141 is out and your Antigravity's hug mcp already reloaded into it, so no restart is needed. In that Antigravity conversation, ask the agent to run msg_name through MCP, then hug msg send orangutan. Does it name itself and send as itself (not as you)?
+  withdrawn 2026-12-09T23:15 (doing/asked -> doing/active)
 
 ## Notes
 
@@ -112,3 +108,4 @@ check 3: Jørgen 2026-12-09 22:15Z relay from agy in seid-lang (conversation f78
   > review by crab
   not yet: two changes, see my 16:19Z note: a test pinning the MCP fix wording (mutant refusal_mcpfix survives), and Seen drops the quit agy's server address on a new pid so a resumed conversation is reachable by name before its next hug command. Fail-first, fix, CI 8/8.
 - 2026-12-09T22:20 doing/active -> doing/asked (ask)
+- 2026-12-09T23:15 doing/asked -> doing/active (resume); was asked_by: crab; asked_check: 3; asked_for: jhf; asked_since: 2026-12-09T22:20; asked_what: v0.7.141 is out and your Antigravity's hug mcp already reloaded into it, so no restart is needed. In that Antigravity conversation, ask the agent to run msg_name through MCP, then hug msg send orangutan. Does it name itself and send as itself (not as you)?
