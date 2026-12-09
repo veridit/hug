@@ -34,7 +34,7 @@ Picked by Jørgen 18:23Z: GOAL, PURPOSE, PRINCIPLE, DETAILS, then ACCEPTANCE, th
 ## Acceptance
 - [x] Jørgen picks the order from ANSI frames of kkj0mn and 8a0ybb at 100x30 (variants A and B, a short Details open, a long one folded)
 - [x] The page shows the picked order; Details is open when it fits in the threshold and folded with its count when longer (golden 100x30 and 160x45, test at the threshold)
-- [ ] Jørgen confirms on his board after release
+- [x] Jørgen confirms on his board after release
 
 ## Questions
 - 2026-11-25T11:19 question 1 by crab to jhf (check 3):
@@ -62,6 +62,7 @@ shipped in v0.7.112 (e033dee)
 crab: shipped in v0.7.112 (main c1056b46, merge of c8b22551, CI 45591665551 8/8, release.yml 45593553415, brew hug v0.7.112). Release ticket a2k4r5.
 crab 2026-11-25: the last check is confirmed through the release ticket's one question; crab ticks it from that answer.
 crab: check 3 holds; asked once on release ticket a2k4r5 check 1 (one question per release); tick from that answer.
+check 3: Jørgen 2026-12-07 15:32Z on a2k4r5 check 1: yes (Goal, Purpose, Principle, short Details open)
 ## History
 - 2026-11-25T09:31 todo -> doing/active (take)
 - 2026-11-25T11:19 doing/active -> doing/asked (ask)
