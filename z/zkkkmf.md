@@ -38,5 +38,6 @@ Evidence, seid-lang j9kwpt (todo, assignee []): 13:53 local 'hug task ask j9kwpt
 ## Notes
 
 
+crab 13:10Z, more evidence (jhf screenshot, orangutan's jcode): the receipt path back to the answerer works: orangutan got 'hug: antigravity acted on orangutan's answer on j9kwpt ...' after Antigravity took j9kwpt. But orangutan also said 'my answer on j9kwpt went to it live', while Antigravity said it was not pushed (todo, assignee []). So the answerer is told the answer was delivered when it was not: the receipt must say 'filed, not yet delivered' until the asker's session has it.
 ## History
 - 2026-12-09T14:09 todo -> doing/active (take)
