@@ -62,6 +62,7 @@ check 2: fix 9073b532 (tests first 26ce3295) on branch x8zzzn, ci/x8zzzn; CI run
 crab 20:53Z: reviewed (midturn.go reads the journal from the park's offset by jcode's model_usage_turn_id; parked block delivered first, no stale drop on a paste; gated by Cfg.JcodeMidturn(), default off; injections.delivered_ns via addIntColumn migration; byte-identical test 902 bytes). CI 44610132775 attempt 2 8/8 at 9073b532 (attempt 1: bubbles runeutil data race in huginn/internal/cli, filed 5xaxd6). Main unmoved: fast-forwarded to 9073b532. Release v0.7.85: CHANGELOG ccf8641f, merge 97d2de73, release.yml 44613144851. Check 4 (Jørgen runs with the switch a day) goes to the v0.7.85 release ticket.
 landed 9073b53 on main 2026-11-19: muninn: jcode mid-turn recall behind recall.jcode_midturn, delivered_ns and hook…
 shipped in v0.7.85 (9073b53)
+crab 17:20Z, stale-gate decision (fxd9xd): Mid-turn recall prototype landed behind recall.jcode_midturn (9073b53); check 3 (per-harness push table) open. Nobody works on it now, so I give it back to todo.
 ## History
 - 2026-11-19T15:02 todo -> doing/active (take)
 - 2026-11-20T09:25 doing/active -> doing/waiting (wait)
