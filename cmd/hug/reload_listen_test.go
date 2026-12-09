@@ -350,8 +350,15 @@ func TestMCPReloadsWhileIdleWithSubscription(t *testing.T) {
 	case <-r.ctx.Done():
 		t.Fatalf("no tools/list_changed on the listen after the upgrade, with no request sent; stderr:\n%s", r.stderr)
 	}
-	if !strings.Contains(r.stderr.String(), "reloaded as hug 0.0.2-new (was 0.0.1-old), same connection") {
-		t.Fatalf("tools/list_changed without a reload; stderr:\n%s", r.stderr)
+	// The new hug says it reloaded on stderr, a pipe of its own: the
+	// tools/list_changed on stdout can come first (CI 48394720081, ubuntu).
+	// Wait for the line; a reload that never happened is the rig's 120 s.
+	for !strings.Contains(r.stderr.String(), "reloaded as hug 0.0.2-new (was 0.0.1-old), same connection") {
+		select {
+		case <-r.ctx.Done():
+			t.Fatalf("tools/list_changed without a reload; stderr:\n%s", r.stderr)
+		case <-time.After(10 * time.Millisecond):
+		}
 	}
 	if v, err := callVersion(r.ctx, r.cs, "task_list"); err != nil || v != "0.0.2-new" {
 		t.Fatalf("after the idle reload: version %q, err %v; stderr:\n%s", v, err, r.stderr)
