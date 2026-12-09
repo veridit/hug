@@ -56,7 +56,10 @@ type Binding struct {
 
 // Seen records what hug's hook in conversation conv knows of it: the agy
 // process running it (the hook's parent), its transcript and its folder
-// (grw097). It writes nothing when nothing changed.
+// (grw097). It writes nothing when nothing changed. When another agy runs
+// the conversation than the one hug saw (a resume), the server hug knows
+// was the quit agy's, on a port of its own: Seen forgets it, and the next
+// hug command in the conversation's shell binds the new one (j2ks7d).
 func Seen(base, conv string, agyPID int, transcript, cwd string) error {
 	if !ValidID(conv) {
 		return badID(conv)
@@ -64,6 +67,9 @@ func Seen(base, conv string, agyPID int, transcript, cwd string) error {
 	cur, had := Load(base, conv)
 	if had && cur.AgyPID == agyPID && cur.Transcript == transcript && cur.Cwd == cwd {
 		return nil
+	}
+	if cur.AgyPID > 0 && cur.AgyPID != agyPID {
+		cur.LSAddress, cur.CSRFToken = "", ""
 	}
 	cur.Conversation = conv
 	cur.AgyPID, cur.Transcript, cur.Cwd = agyPID, transcript, cwd

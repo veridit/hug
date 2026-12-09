@@ -204,11 +204,12 @@ func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what, sandboxFix 
 	}
 	folder = canonical(folder)
 	// What hug task commands record too (sqrsna), and what hug's hook
-	// would have recorded at SessionStart.
-	agylive.Bind(e.AgyBase, claim)
+	// would have recorded at SessionStart. The agy first: a new one
+	// forgets the server it replaced, then this one's is bound.
 	if b.AgyPID != n.pid {
 		agylive.Seen(e.AgyBase, conv, n.pid, transcript, folder)
 	}
+	agylive.Bind(e.AgyBase, claim)
 	return agentRef{Harness: hAgy, ID: conv, Folder: folder, Transcript: transcript, PID: n.pid}, nil
 }
 
@@ -426,7 +427,7 @@ func (e Env) agentLive(ctx context.Context, a agents.Agent) bool {
 			return false
 		}
 		if !ok || !b.Bound() {
-			return true // named at its start, no hug command run yet: its agy runs
+			return true // no hug command run yet in this agy (at its start, or resumed): its agy runs
 		}
 		return e.checkAgy(ctx, b, 2*time.Second).Live
 	case hPig:
