@@ -81,6 +81,7 @@ released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug ve
 check 3: v0.7.139 release.yml 48221228936 success; brew upgrade; hug version v0.7.139
 landed 1cbeceb on main 2026-12-09: gitbranch: a replay starts no git auto maintenance (9w3vzy)
 shipped in v0.7.139 (1cbeceb)
+Reflection (open, 2026-12-09, crab): Guided well: the rule 'never retry or rerun to get green' made the worker find git's detached maintenance, which also hit real use.
 ## History
 - 2026-12-09T02:54 todo -> doing/active (take)
 - 2026-12-09T04:04 handed to crab: sunflower's session went silent (last seen 2026-12-02 01:40)
