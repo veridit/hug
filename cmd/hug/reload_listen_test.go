@@ -470,3 +470,48 @@ func TestResumeAckSwapOnlyForAckAlone(t *testing.T) {
 		t.Errorf("the client got\n%s\nwant\n%s", got, want)
 	}
 }
+
+// An ack is the replay's only when it is for a replayed listen whose ack
+// is still due: the ack of a listen the client opens after the reload
+// passes as is, even while a replayed ack is still due.
+func TestResumeNewListenAckPassesWhileReplayedAckDue(t *testing.T) {
+	g := newListenRig(t)
+	var out lockedBuf
+	r2, client := g.resumeWith(t, &resumeState{Listens: [][]byte{[]byte(listenLine("3"))}, From: "0.0.1"}, &out)
+	client.Write([]byte(listenLine("9")))
+	for _, want := range []string{listenLine("3"), listenLine("9")} {
+		if got := <-g.server; got != want {
+			t.Fatalf("server read %q, want %q", got, want)
+		}
+	}
+	r2.Write([]byte(ackLine("9", true))) // listen 3's ack is still due
+	r2.Write([]byte(ackLine("3", true)))
+	if got, want := out.String(), ackLine("9", true)+listChangedLine("3"); got != want {
+		t.Errorf("the client got\n%s\nwant\n%s", got, want)
+	}
+}
+
+// A subscriptions/listen with no id (or a null one) is a notification, not
+// a request: it opens nothing, so it is not kept and a reload does not
+// hand it on to be replayed.
+func TestListenNotificationNotHandedOver(t *testing.T) {
+	g := newListenRig(t)
+	noID := `{"jsonrpc":"2.0","method":"subscriptions/listen","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"},"notifications":{"toolsListChanged":true}}}` + "\n"
+	nullID := `{"jsonrpc":"2.0","id":null,"method":"subscriptions/listen","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"},"notifications":{"toolsListChanged":true}}}` + "\n"
+	g.send(discoverLine("1"))
+	g.r.Write([]byte(resultLine("1")))
+	g.send(noID)
+	g.send(nullID)
+	g.send(listenLine("3"))
+	g.r.Write([]byte(ackLine("3", true)))
+	g.upgrade("0.0.2")
+	g.r.idleCheck(nil, false)
+	g.r.idleCheck(nil, false)
+	h, _, ok := g.execd()
+	if !ok {
+		t.Fatalf("no idle reload; log:\n%s", g.log.String())
+	}
+	if got, want := strings.Join(h.listens(), ""), listenLine("3"); got != want {
+		t.Errorf("handed-over listens %q, want only the request %q", got, want)
+	}
+}
