@@ -32,7 +32,7 @@ Failure: cachewrite_test.go:78 '59999 of 67536 reads failed (first: open C:\User
 
 ## Acceptance
 - [x] The cause is named with the code line and why Windows differs (note)
-- [ ] A Windows-only reproduction fails first on a ci/ branch (run id), then passes with the fix
+- [x] A Windows-only reproduction fails first on a ci/ branch (run id), then passes with the fix
 - [ ] CI 8/8 on the fix; mutants of the fix killed
 
 ## Notes
@@ -45,5 +45,6 @@ Fail-first 499ec132 (deterministic Windows test internal/sharefile/gap_windows_t
 Mutants of the fix, go test -overlay over the whole ./internal/sharefile/ package on windows-latest, CI 48388233468 (mutants of 48719c6f): 7 of 7 killed, control (no overlay) ok. m1 open unlocked (3 subtests fail), m2 replace unlocked (2), m3 unlock before replace (2), m4 open keys the file not the folder (3), m5 wait gives up at once (3), m6 other-folder rename unlocked (1), m7 folder key not lower-cased (1). Kill line e.g. m7: 'gap_windows_test.go:88: a read while the replace had the name away got "", open C:\USERS\RUNNER~1\...\setup-files-x.json: The system cannot find the file specified.; want "new"'. First mutant run 48387518921 (on ab7ee4a4) left m6 and m7 alive; 48719c6f added the move seam and two subtests.
 Fail-first red: CI 48387140531 on 499ec132 (ci/w3kxm2): 7 of 8 jobs green, test (windows-latest) red with '--- FAIL: TestReadDuringReplaceGap (0.00s)' / 'gap_windows_test.go:58: a read while the replace had the name away got "", open C:\Users\RUNNER~1\AppData\Local\Temp\TestReadDuringReplaceGap828958850\001\setup-files-x.json: The system cannot find the file specified.; want "new"' / 'FAIL	github.com/veridit/hug/internal/sharefile	0.056s'. Runs 48387411756 (ab7ee4a4) and 48388191750 (48719c6f) cancelled by me as superseded, never judged. Final SHA 92716e90 (48719c6f + comment/CHANGELOG wording only, 0 non-comment Go lines), run 48388991134 pending.
 CI 48388991134 on 92716e90 attempt 1: 7 of 8 jobs success; test (macos-latest) cancelled with no runner and no steps (runner_name empty, annotation: 'The job was not acquired by Runner of type hosted even after multiple attempts'). Rerun of that job only (allowed: cancelled with no runner).
+check 2: Fail-first 499ec132 CI 48387140531: test (windows-latest) red, 'gap_windows_test.go:58: a read while the replace had the name away got "", open ...setup-files-x.json: The system cannot find the file specified.; want "new"'; other 7 jobs green. Passes with the fix: 92716e90 CI 48388991134 8/8.
 ## History
 - 2026-12-09T20:17 todo -> doing/active (take)
