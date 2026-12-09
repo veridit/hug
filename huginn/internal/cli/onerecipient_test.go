@@ -284,7 +284,7 @@ func TestOneRecipientNoCoordinator(t *testing.T) {
 	t.Parallel()
 	jc := newFakeJcode(t)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	if code, out := runText(a, "people", "add", "jhf", "jorgen@veridit.no"); code != 0 {
 		t.Fatalf("people add: %d\n%s", code, out)

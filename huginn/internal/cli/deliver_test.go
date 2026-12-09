@@ -22,6 +22,7 @@ import (
 // is what the session's hug hook does at the turn the message starts.
 type fakeJcode struct {
 	home string
+	wd   string // the folder its sessions work in (at), "" until set
 	live map[string]bool
 	hook func(sid string)
 	mu   sync.Mutex
@@ -59,13 +60,63 @@ func newFakeJcode(t *testing.T, live ...string) *fakeJcode {
 	return f
 }
 
-// session makes a session file named name in the fake's home.
+// session makes a session file named name in the fake's home, working in
+// the fake's folder (at) once it has one.
 func (f *fakeJcode) session(t *testing.T, name string, ms int64, live bool) string {
 	t.Helper()
 	sid := "session_" + name + "_" + itoaTest(ms) + "_00ab"
-	if err := os.WriteFile(filepath.Join(f.home, "sessions", sid+".json"), []byte(`{"id":"`+sid+`","messages":[]}`), 0o600); err != nil {
+	f.sessionIn(t, sid, f.wd)
+	f.mu.Lock()
+	f.live[sid] = live
+	f.mu.Unlock()
+	return sid
+}
+
+// sessionIn writes session sid's file, working in wd (none when ""), as
+// jcode records it: working_dir, short_name and status, in that order.
+func (f *fakeJcode) sessionIn(t *testing.T, sid, wd string) {
+	t.Helper()
+	body := `{"id":"` + sid + `","messages":[]}`
+	if wd != "" {
+		q, _ := json.Marshal(wd)
+		body = `{"id":"` + sid + `","messages":[],"working_dir":` + string(q) + `,"short_name":"` + harnessName(sid) + `","status":"Active"}`
+	}
+	if err := os.WriteFile(filepath.Join(f.home, "sessions", sid+".json"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// at makes the fake's sessions work in a's board, those made before (with
+// no folder yet) and after (85a5ht: hug delivers only to a session in the
+// board's repository), keeping each file's time; it returns the fake's
+// home, for App.JcodeHomes.
+func (f *fakeJcode) at(t *testing.T, a *App) string {
+	t.Helper()
+	f.wd = a.Cwd
+	ents, _ := os.ReadDir(filepath.Join(f.home, "sessions"))
+	for _, e := range ents {
+		sid, ok := strings.CutSuffix(e.Name(), ".json")
+		if !ok {
+			continue
+		}
+		fi, err := e.Info()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b, _ := os.ReadFile(filepath.Join(f.home, "sessions", e.Name())); strings.Contains(string(b), `"working_dir"`) {
+			continue // made working somewhere already (sessionAt)
+		}
+		f.sessionIn(t, sid, f.wd)
+		os.Chtimes(filepath.Join(f.home, "sessions", e.Name()), fi.ModTime(), fi.ModTime())
+	}
+	return f.home
+}
+
+// sessionAt makes a session named name working in wd, live or not.
+func (f *fakeJcode) sessionAt(t *testing.T, name string, ms int64, live bool, wd string) string {
+	t.Helper()
+	sid := "session_" + name + "_" + itoaTest(ms) + "_00ab"
+	f.sessionIn(t, sid, wd)
 	f.mu.Lock()
 	f.live[sid] = live
 	f.mu.Unlock()
@@ -152,7 +203,7 @@ func TestRequestReachesCoordinator(t *testing.T) {
 		acked <- got
 	}
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	// No coordinator: not delivered, and it says why.
@@ -241,7 +292,7 @@ func TestAnswerReachesCoordinator(t *testing.T) {
 	jc := newFakeJcode(t)
 	crab := jc.session(t, "crab", 2000, true)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
@@ -291,7 +342,7 @@ func TestTickAnswerReachesCoordinator(t *testing.T) {
 	jc := newFakeJcode(t)
 	crab := jc.session(t, "crab", 2000, true)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)

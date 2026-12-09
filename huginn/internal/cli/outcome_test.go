@@ -20,7 +20,7 @@ func TestOutcomeReachesCoordinator(t *testing.T) {
 	jc := newFakeJcode(t)
 	crab := jc.session(t, "crab", 2000, true)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
@@ -75,7 +75,7 @@ func TestOutcomeOfTickAnswerReachesCoordinator(t *testing.T) {
 	jc := newFakeJcode(t)
 	crab := jc.session(t, "crab", 2000, true)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
@@ -111,7 +111,7 @@ func TestOutcomeReachesCoordinatorsNextSession(t *testing.T) {
 	t.Parallel()
 	jc := newFakeJcode(t)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)

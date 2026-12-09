@@ -22,7 +22,7 @@ func reviewBoard(t *testing.T, jc *fakeJcode) (*App, string) {
 	t.Helper()
 	a := app(t)
 	if jc != nil {
-		a.JcodeHomes = []string{jc.home}
+		a.JcodeHomes = []string{jc.at(t, a)}
 	} else {
 		a.JcodeHomes = []string{t.TempDir()}
 	}

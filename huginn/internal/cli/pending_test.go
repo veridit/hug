@@ -21,7 +21,7 @@ func TestPendingReachesCoordinatorsNextSession(t *testing.T) {
 	jc2 := newFakeJcode(t)
 	gone := jc.session(t, "crab", 1000, false)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home, jc2.home}
+	a.JcodeHomes = []string{jc.at(t, a), jc2.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
@@ -88,7 +88,7 @@ func TestPendingOnlyForItsCoordinator(t *testing.T) {
 	t.Parallel()
 	jc := newFakeJcode(t)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
@@ -114,7 +114,7 @@ func TestPendingAnswerReachesCoordinatorsNextSession(t *testing.T) {
 	t.Parallel()
 	jc := newFakeJcode(t)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)

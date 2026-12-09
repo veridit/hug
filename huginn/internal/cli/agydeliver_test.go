@@ -86,7 +86,7 @@ func agyBoard(t *testing.T, r *agyRig, jc *fakeJcode) (*App, string) {
 	a := app(t)
 	a.AgyDir = r.base
 	if jc != nil {
-		a.JcodeHomes = []string{jc.home}
+		a.JcodeHomes = []string{jc.at(t, a)}
 	} else {
 		a.JcodeHomes = []string{t.TempDir()}
 	}

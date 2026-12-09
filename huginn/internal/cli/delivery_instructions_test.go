@@ -31,7 +31,7 @@ func TestDeliveryInstructionsMatchCode(t *testing.T) {
 		acked <- got
 	}
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	// Each wait follows a receipt that says delivered, and the hook answers

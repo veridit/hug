@@ -157,7 +157,7 @@ func TestOwnDaemonTakesDelivery(t *testing.T) {
 	own(t, jc.home, crab, owner.pid)
 	a := app(t)
 	noRuntimeEnv(a)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
@@ -196,7 +196,7 @@ func TestOwnDaemonRefusesNotDelivered(t *testing.T) {
 	own(t, jc.home, crab, owner.pid)
 	a := app(t)
 	noRuntimeEnv(a)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
@@ -250,7 +250,7 @@ func TestOwnDaemonFromLastPID(t *testing.T) {
 	}
 	a := app(t)
 	noRuntimeEnv(a)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)

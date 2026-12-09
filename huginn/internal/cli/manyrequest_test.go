@@ -18,7 +18,7 @@ func TestRequestForSeveralTasksCLI(t *testing.T) {
 	jc := newFakeJcode(t)
 	crab := jc.session(t, "crab", 2000, true)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	var ids []string
@@ -109,7 +109,7 @@ func TestPendingRequestForSeveralTasks(t *testing.T) {
 	jc := newFakeJcode(t)
 	jc.session(t, "crab", 1000, false)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	var ids []string
