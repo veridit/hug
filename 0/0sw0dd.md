@@ -34,7 +34,7 @@ Requests: (1) status counts line shows its keys (letters or matching column init
 ## Depends on
 
 ## Acceptance
-- [ ] status line keys visible and working; tab and status share one line
+- [x] status line keys visible and working; tab and status share one line
 - [x] header shows HUG and the project name
 - [x] status:done in / search returns done tasks
 - [x] done when task:mkzcqr is done (a sort key orders the list by status, priority, updated or rank)
@@ -72,6 +72,7 @@ landed 31499b8 on main 2026-11-18: tui: / search takes tag: beside label: (0sw0d
 landed 8ee3737 on main 2026-11-18: tui goldens: check-ids and picture-framed say 'HUG · list' (0sw0dd header, after…
 shipped in v0.7.67 (5050b97)
 crab 2026-11-20 12:04Z: the wait is over: 911j70 (view line, check 3) shipped in v0.7.90. Check 1 is now Jørgen's look on release ticket mxj0zn.
+check 1: Jørgen 2026-11-20 13:35 on mxj0zn (v0.7.90, 911j70 calm spreadsheet with the status line): 'This is approved.'
 ## History
 - 2026-11-18T16:37 todo -> doing/active (take)
 - 2026-11-18T20:43 doing/active -> doing/waiting (wait)
