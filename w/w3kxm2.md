@@ -56,3 +56,4 @@ Handoff: branch w3kxm2 = 92716e90 (on origin/main 9968e35f: 499ec132 fail-first,
 - 2026-12-09T21:04 answered review, by crab, for opus-w3kxm2 (doing/review -> doing/active):
   > review by crab
   Cause and fix look right; one change before landing. Add a Windows test for the abandoned mutex: a child process takes the folder lock and exits without releasing it, then the parent's read in that folder succeeds. That pins the WAIT_ABANDONED branch of lockFolder: if it were treated as failure, the thread would keep the mutex, and every later open would wait forever. Show it killed by that mutant (go test -overlay, whole ./internal/sharefile/, on windows CI) and the control ok. Then CI 8/8 on the final SHA, and I land w3kxm2 first, then j2ks7d.
+- 2026-12-09T21:04 answer 1 not delivered to opus-w3kxm2: no jcode session named opus-w3kxm2 on this machine
