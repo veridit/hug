@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Release main as vX.Y.Z in one command.
+#
+#   MODEL=NAME/EFFORT scripts/release vX.Y.Z [SHA]
+#
+# SHA (default origin/main) is the commit already on main that CI passed.
+# Refuses unless: the version is new, origin/main is still SHA (main did not
+# move), one ci run on SHA is 8/8 success, CHANGELOG.md has a non-empty
+# `## Unreleased`. Then: `## Unreleased` becomes `## vX.Y.Z - DATE`
+# (commit "CHANGELOG: vX.Y.Z"), merge --no-ff onto origin/main ("Release
+# vX.Y.Z"), tag, push main and the tag together, watch release.yml, brew
+# upgrade, and `hug version` must print X.Y.Z. Run in the operator's own
+# clean detached worktree. Never reruns a job, never forces.
+set -euo pipefail
+. "$(dirname "$0")/lib-land.sh"
+
+ver="${1:-}"; want="${2:-}"
+[[ "$ver" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version '$ver' is not vX.Y.Z" "MODEL=NAME/EFFORT scripts/release v0.7.143"
+need_model "$ver"
+need_clean_detached
+fetch
+if git rev-parse -q --verify "refs/tags/$ver" >/dev/null || git ls-remote --exit-code --tags "$REMOTE" "$ver" >/dev/null 2>&1; then
+  die "tag $ver already exists" "scripts/release $(echo "$ver" | awk -F. '{printf "%s.%s.%d", $1,$2,$3+1}')   (the next one)"
+fi
+main="$(git rev-parse "$REMOTE/main")"
+sha="$main"
+if [ -n "$want" ]; then
+  sha="$(git rev-parse --verify -q "$want^{commit}")" || die "no commit $want here" "git fetch $REMOTE"
+  [ "$sha" = "$main" ] || die "main moved: $REMOTE/main is $main, not $sha" \
+    "git log --oneline $sha..$REMOTE/main   (CI must be 8/8 on the new main, then scripts/release $ver)"
+fi
+ci_green "$sha" || die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
+  "gh run list --repo $REPO --commit $sha   (wait for 8/8; never rerun a red job)"
+
+git checkout -q --detach "$sha"
+body="$(awk '/^## Unreleased$/{f=1;next} /^## /{f=0} f&&NF{n++} END{print n+0}' CHANGELOG.md)"
+[ "$(grep -c '^## Unreleased$' CHANGELOG.md || true)" = 1 ] && [ "$body" -gt 0 ] || \
+  die "CHANGELOG.md has no single non-empty '## Unreleased' on $sha" "hug task show ID   (what shipped?) and add its entry under ## Unreleased via a landed branch"
+date="${RELEASE_DATE:-$(date -u +%F)}"
+sed -i.bak "s/^## Unreleased\$/## $ver - $date/" CHANGELOG.md && rm -f CHANGELOG.md.bak
+git commit -q -am "CHANGELOG: $ver" -m "Model: $MODEL"
+rel="$(git rev-parse HEAD)"
+git checkout -q --detach "$REMOTE/main"
+git merge -q --no-ff -m "Release $ver" -m "Model: $MODEL" "$rel" || { git merge --abort 2>/dev/null || true; die "merge of the CHANGELOG commit failed" "git status"; }
+git tag "$ver"
+fetch
+[ "$(git rev-parse "$REMOTE/main")" = "$main" ] || { git tag -d "$ver" >/dev/null; die "main moved while releasing: now $(git rev-parse "$REMOTE/main")" "scripts/release $ver   (after CI is 8/8 on the new main)"; }
+git push --atomic "$REMOTE" "HEAD:refs/heads/main" "refs/tags/$ver" || { git tag -d "$ver" >/dev/null; die "push of main and $ver was refused; nothing pushed" "git fetch $REMOTE; scripts/release $ver"; }
+echo "released $ver at $(git rev-parse HEAD) (main and tag pushed)"
+
+run=""
+for _ in $(seq "$POLL_TRIES"); do
+  run="$(gh run list --repo "$REPO" --workflow release.yml --branch "$ver" --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)"
+  [ -n "$run" ] && break
+  sleep "$POLL_SLEEP"
+done
+[ -n "$run" ] || die "no release.yml run for $ver appeared" "gh run list --repo $REPO --workflow release.yml"
+echo "release.yml run: $run"
+gh run watch "$run" --repo "$REPO" --exit-status || die "release.yml run $run did not succeed" "gh run view $run --repo $REPO --log-failed   (fix the defect, release the next version)"
+brew update
+brew upgrade veridit/tap/hug
+out="$(hug version)"; echo "$out"
+case "$out" in *"${ver#v}"*) echo "hug version prints ${ver#v}: released" ;;
+  *) die "hug version does not print ${ver#v}" "brew update; brew upgrade veridit/tap/hug   (the formula may lag the tag; wait, then run it again)" ;; esac

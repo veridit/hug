@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Land a tested branch onto main as one command, or promote a landed SHA.
+#
+#   MODEL=NAME/EFFORT scripts/land BRANCH      merge origin/BRANCH onto origin/main
+#                                               on a detached HEAD, push it to
+#                                               ci/BRANCH-land, print the run id
+#   scripts/land --promote SHA                 push SHA to main, only when one ci run
+#                                               on SHA is 8/8 success and origin/main
+#                                               is its ancestor
+#
+# Run in the operator's own clean detached worktree. Refuses (every refusal
+# ends with a `fix:` line): a dirty or branch-checked-out worktree, a missing
+# branch, any conflict but CHANGELOG.md, conflict markers left anywhere, a
+# CHANGELOG that is not one `## Unreleased` above every version, a ci that is
+# not 8/8 on that exact SHA, a main that moved. It never reruns CI, never
+# forces a push, never pushes main without the 8/8.
+set -euo pipefail
+. "$(dirname "$0")/lib-land.sh"
+
+promote() {
+  local sha="$1"
+  need_clean_detached
+  fetch
+  sha="$(git rev-parse --verify -q "$sha^{commit}")" || die "no commit $1 here" \
+    "git fetch $REMOTE; scripts/land --promote FULL-SHA   (the land SHA scripts/land printed)"
+  if ! git merge-base --is-ancestor "$REMOTE/main" "$sha"; then
+    die "main moved: $REMOTE/main $(git rev-parse --short "$REMOTE/main") is not an ancestor of $(git rev-parse --short "$sha")" \
+      "scripts/land BRANCH   (land again on the new main; CI must run on that new SHA)"
+  fi
+  if [ "$(git rev-parse "$REMOTE/main")" = "$sha" ]; then
+    die "$REMOTE/main is already $sha" "scripts/release vX.Y.Z   (nothing to promote)"
+  fi
+  if ! ci_green "$sha"; then
+    die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
+      "gh run list --repo $REPO --commit $sha   (wait for it; never rerun a red job, fix the defect and land again)"
+  fi
+  git push "$REMOTE" "$sha:refs/heads/main" || die "git push of main was refused (main moved since the check?)" \
+    "git fetch $REMOTE; scripts/land --promote $sha"
+  echo "promoted $sha to main; ci run $CI_RUN: $EXPECT_JOBS/$EXPECT_JOBS success"
+}
+
+land() {
+  local branch="$1" sha unmerged others f rc=0 tmp
+  need_model "$branch"
+  need_clean_detached
+  fetch
+  git rev-parse --verify -q "$REMOTE/$branch^{commit}" >/dev/null || die "no branch $branch on $REMOTE" \
+    "git push $REMOTE $branch   (from the worker's worktree), then scripts/land $branch"
+  git checkout -q --detach "$REMOTE/main"
+  git merge --no-ff --no-commit "$REMOTE/$branch" >/dev/null 2>&1 || rc=$?
+  if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+    die "nothing to merge: $REMOTE/$branch is already in $REMOTE/main (git said exit $rc)" \
+      "hug task show ID   (is it landed? then nothing to do)"
+  fi
+  unmerged="$(git diff --name-only --diff-filter=U)"
+  others="$(printf '%s\n' "$unmerged" | grep -vx 'CHANGELOG.md' | grep . || true)"
+  if [ -n "$others" ]; then
+    git merge --abort
+    die "conflict in $(echo $others | tr ' ' ',') (only CHANGELOG.md is resolved here); nothing committed, nothing pushed" \
+      "hug msg reply to crab: $branch needs a rebase onto $REMOTE/main by its worker; then scripts/land $branch"
+  fi
+  if [ -n "$unmerged" ]; then
+    tmp="$(mktemp)"
+    # Both sides stay, markers go; one `## Unreleased` heading (the first) stays.
+    awk '/^<<<<<<< /||/^=======$/||/^>>>>>>> /{next} /^## Unreleased$/{if(seen++)next} {print}' CHANGELOG.md | cat -s > "$tmp"
+    cat "$tmp" > CHANGELOG.md; rm -f "$tmp"
+    git add CHANGELOG.md
+  fi
+  # Whatever the merge touched: no marker may reach a commit.
+  for f in $(git diff --cached --name-only); do
+    [ -f "$f" ] || continue
+    if grep -nE '^(<<<<<<<|>>>>>>>) ' "$f" >/dev/null || { [ "$f" = CHANGELOG.md ] && grep -nE '^=======$' "$f" >/dev/null; }; then
+      git merge --abort
+      die "conflict markers in $f; nothing committed, nothing pushed" "git grep -nE '^(<<<<<<<|=======|>>>>>>>)' $REMOTE/$branch -- $f   (fix on the branch, then scripts/land $branch)"
+    fi
+  done
+  if [ -n "$unmerged" ]; then
+    n="$(grep -c '^## Unreleased$' CHANGELOG.md || true)"
+    first_ver="$(grep -n '^## v' CHANGELOG.md | head -1 | cut -d: -f1)"
+    un="$(grep -n '^## Unreleased$' CHANGELOG.md | head -1 | cut -d: -f1)"
+    dup="$(grep '^## v' CHANGELOG.md | sort | uniq -d | head -1 || true)"
+    if [ "$n" != 1 ] || [ -z "$first_ver" ] || [ "$un" -gt "$first_ver" ] || [ -n "$dup" ]; then
+      git merge --abort
+      die "CHANGELOG.md did not merge into one '## Unreleased' above the newest version (unreleased: $n, repeated version: ${dup:-none}); nothing committed, nothing pushed" \
+        "hug msg reply to crab: CHANGELOG of $branch needs resolving by hand against $REMOTE/main"
+    fi
+  fi
+  git commit -q -m "Land $branch on main" -m "Model: $MODEL"
+  sha="$(git rev-parse HEAD)"
+  git push "$REMOTE" "$sha:refs/heads/ci/$branch-land" || die "push to ci/$branch-land was refused (it exists from an earlier land?)" \
+    "git push $REMOTE --delete ci/$branch-land; scripts/land $branch"
+  echo "landed $branch as $sha on ci/$branch-land"
+  local run="" i
+  for i in $(seq "$POLL_TRIES"); do
+    run="$(gh run list --repo "$REPO" --branch "ci/$branch-land" --commit "$sha" --workflow ci.yml --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)"
+    [ -n "$run" ] && break
+    sleep "$POLL_SLEEP"
+  done
+  [ -n "$run" ] || die "pushed $sha but no ci run appeared on ci/$branch-land" \
+    "gh run list --repo $REPO --branch ci/$branch-land   (then scripts/land --promote $sha once 8/8)"
+  echo "ci run: $run   (gh run watch $run --repo $REPO)"
+  echo "next: scripts/land --promote $sha   (after 8/8)"
+}
+
+case "${1:-}" in
+  --promote) [ $# = 2 ] || die "usage: scripts/land --promote SHA" "scripts/land --promote FULL-SHA"; promote "$2" ;;
+  ""|-h|--help|-*) die "usage: MODEL=NAME/EFFORT scripts/land BRANCH | scripts/land --promote SHA" "scripts/land BRANCH   (BRANCH as pushed to $REMOTE)" ;;
+  *) [ $# = 1 ] || die "one BRANCH only" "scripts/land BRANCH"; land "$1" ;;
+esac

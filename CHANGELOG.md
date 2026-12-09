@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `scripts/land BRANCH` and `scripts/release vX.Y.Z` are the operator's procedure as two commands (4j46pw). `land` merges origin/BRANCH onto origin/main on a detached HEAD, resolves a CHANGELOG-only conflict by keeping both sides under one `## Unreleased`, refuses any other conflict and any conflict marker before it commits, pushes `ci/BRANCH-land` and prints the run id; `land --promote SHA` pushes main only when one ci run on that exact SHA has 8 of 8 jobs success and origin/main is its ancestor. `release` refuses a moved main, a ci that is not 8/8 on the SHA, a tag that exists or an empty Unreleased, then commits the version, merges, tags, pushes main and the tag together, watches release.yml, runs brew upgrade and needs `hug version` to print the version. Every refusal ends with a `fix:` line; neither reruns a job nor forces a push. `scripts/test-land.sh` tests both against a scratch remote with a fake gh.
+
 ## v0.7.144 - 2026-12-10
 
 - `hug mcp` holds far less memory after a call (jpt1cq). Measured as physical footprint (what the machine pays) on a copy of a 2.4 GB memory store, 60 s after the call: after one `memory_remember` 43-47 MB instead of 322 MB, after a `memory_recall` 36-41 MB instead of 48 MB; about 17 MB at start; recall as fast as before. Three causes fixed: a process hug started (git, to name the project) while the server's heap was large kept that heap in the footprint, so a remember or recall in an unchanged checkout no longer starts git, and the rest start at the call's start; an idle server gives freed memory back after 5 s, and a call that finds much memory still held gives it back first; and a remember reads the memories file once, not three times. A write to a shared project starts its background sync once the server has given its memory back (or when it ends), never dropped.
