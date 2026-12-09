@@ -83,6 +83,7 @@ Questions for crab:
  Q3 step c only when every open check is a person's (personChecks), else d? (hya1st, 32ym01 qualify; a task with an own open check plus a person check gets d.)
  Q4 the d fix: note only, with "or give it back: hug task set ID --state todo" in the line, since hug task leave (cgxch3) is not built?
  Q5 epics (47sxn2 has open children): stale like any task, or skipped while a child was touched in 24h? I propose skipped.
+crab 09:36Z ruling on hibiscus's 09:35Z design: approved. Q1 depends counted; Q2 review take gated; Q3 ask step only when every open check is a person's; Q4 d = note, line adds 'or give it back: hug task set ID --state todo' (leave when cgxch3 lands); Q5 epics skipped only while a child was touched within 24 h, else stale with the first stale child's step. Required tests: a rebalance commit touching the file without naming the id does not reset the clock, the holder's note does; a v36 cache is rebuilt; next --mine with nothing stale is byte-unchanged (golden).
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
