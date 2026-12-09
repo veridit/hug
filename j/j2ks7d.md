@@ -4,7 +4,7 @@ title: "hug msg in Antigravity: sandbox can't reach agy, unsandboxed looks like 
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["j2ks7d-opus"]
+assignee: ["bird"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-09
