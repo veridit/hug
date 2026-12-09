@@ -1789,14 +1789,23 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// (gmzd87), after its commit, by the one function the TUI uses too.
 	// A tick by the person asked on the check the question is about is
 	// their answer (qsqhpe) and goes the same way.
+	// A question to an agent goes to that agent the same way (zkkkmf).
 	var receipt string
-	if kind := cmd; e == nil && r.Changed && (cmd == "request" || cmd == "answer" || r.Answered) {
-		if r.Answered {
+	if kind := cmd; e == nil && r.Changed && (cmd == "request" || cmd == "answer" || r.Answered || cmd == "ask") {
+		switch {
+		case r.Answered:
 			kind = "answer"
+		case cmd == "ask":
+			kind = "question"
 		}
 		receipt, e = a.Deliver(s.s, s.r.Dir, s.r.Root, r.Task.ID, kind, a.actor(f), s.commit)
 		if e == nil && receipt != "" {
 			reply["receipt"] = receipt
+			// Filed for a next session only: what the writer can read
+			// meanwhile (crab 13:13Z).
+			if strings.HasPrefix(receipt, "filed, not delivered: ") {
+				reply["fix"] = "hug task show " + r.Task.ID
+			}
 		}
 	}
 	// A tick that handed the task to review tells its reviewer, once
@@ -2387,6 +2396,13 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	if sy, ok := reply["sync"].(Reply); ok {
 		fmt.Fprintln(a.Out, "sync: "+sy["message"].(string))
 		fmt.Fprintln(a.Out, "fix: "+sy["fix"].(string))
+	}
+	// Where a request, answer or question went (zkkkmf: a writer who is
+	// not told guesses "it went live").
+	for _, k := range []string{"receipt", "review_receipt", "outcome_receipt"} {
+		if rc, ok := reply[k].(string); ok && rc != "" {
+			fmt.Fprintln(a.Out, strings.ReplaceAll(k, "_", " ")+": "+rc)
+		}
 	}
 	if msg, ok := reply["message"].(string); ok {
 		fmt.Fprintln(a.Out, msg)
