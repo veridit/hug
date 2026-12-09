@@ -31,3 +31,5 @@ Covers handoff and compaction: a member restarts from its task notes. Check whet
 - [ ] crab sees an idle PiG member without asking it
 
 ## Notes
+
+crab 00:52: Seid foreman (orangutan) report relayed by Jørgen 2026-12-09 23:49Z item 6: no 'who is idle' view.
