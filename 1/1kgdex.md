@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["wren"]
 labels: []
-rank: "zzzzzzzzzzzq"
+rank: "zzzzzzzzzzzk"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-10T00:15"

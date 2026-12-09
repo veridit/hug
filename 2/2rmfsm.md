@@ -1,0 +1,32 @@
+---
+id: 2rmfsm
+title: "hug msg send refused after earlier hug msg in the same bash command"
+state: todo
+type: bug
+priority: "normal"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+## Goal
+Several hug msg send in one shell command each verify the sender and send; none is refused for running after another.
+
+## Purpose
+crab 2026-12-09 23:15Z: four sends chained in one bash; the 3rd and 4th printed 'fix: hug msg as its own bash command in that session, not after a slow one' and were not sent (hugr, tern); each alone went through.
+
+## Principle
+Verify the caller by what is true of it, not by timing; no raised timeouts.
+
+## Details
+Reproduce in a scratch jcode home with chained sends; find which check reads 'slow' (sender verification) and why the second-later sends fail it.
+
+## Depends on
+
+## Acceptance
+- [ ] Cause note with file:line
+- [ ] Test: four chained sends in one shell all go through, fail-first on CI
+
+## Notes
