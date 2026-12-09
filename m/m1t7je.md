@@ -1,0 +1,32 @@
+---
+id: m1t7je
+title: "hug msg send reads the message body from stdin or a file"
+state: todo
+type: feature
+priority: "high"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+## Goal
+hug msg send NAME - (stdin) or --file PATH sends the text as given, so shell quoting never changes it; MCP is unaffected.
+
+## Purpose
+Seid foreman (orangutan) report relayed by Jørgen 2026-12-09 23:49Z: backticks in message text were executed by the shell (orangutan and kimi).
+
+## Principle
+The text is bytes from the file or stdin, never re-parsed; the help names the safe form.
+
+## Details
+Same for hug msg reply and hug task note/ask if cheap.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: a body with backticks, $( ) and quotes arrives byte-identical
+- [ ] hug msg help shows the stdin form, with a fix line on a quoting error where detectable
+
+## Notes
