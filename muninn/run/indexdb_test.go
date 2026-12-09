@@ -654,6 +654,21 @@ func (g *batchGate) letAllGo() {
 	}
 }
 
+// waitPath waits for path to exist, while the child (done) runs.
+func waitPath(t *testing.T, done <-chan error, out *bytes.Buffer, path, what string) {
+	t.Helper()
+	for {
+		if _, err := os.Stat(path); err == nil {
+			return
+		}
+		select {
+		case err := <-done:
+			t.Fatalf("hug mem index --rebuild ended while the test waited for %s (%s): %v: %s", what, filepath.Base(path), err, out.String())
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+}
+
 // Check 1: a full rebuild runs in one process while another remembers and
 // searches, and neither waits for it. Judged by order (5tnm5e), not by how
 // long each took: before each remember and search the rebuild is held
@@ -796,6 +811,16 @@ func TestRebuildKilledLeavesOldIndex(t *testing.T) {
 		t.Fatal(err)
 	}
 	rb := indexChild("TestRebuildKilledLeavesOldIndex", "index", "--rebuild")
+	// The child stops where its new file has no journal or lock yet, as a
+	// slow runner does (CI 48397417512: ubuntu -race, GOMAXPROCS=1), until
+	// a byte arrives on its stdin (4qxnpt).
+	paused := filepath.Join(t.TempDir(), "build-paused")
+	rb.Env = append(rb.Env, "HUG_TEST_BUILD_PAUSE="+paused)
+	release, err := rb.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release.Close()
 	var rbOut bytes.Buffer
 	rb.Stdout, rb.Stderr = &rbOut, &rbOut
 	if err := rb.Start(); err != nil {
@@ -804,8 +829,17 @@ func TestRebuildKilledLeavesOldIndex(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- rb.Wait() }()
 	leftover := waitBuild(t, done, &rbOut)
-	// Let it write some of the new file, then kill it.
-	time.Sleep(300 * time.Millisecond)
+	// Kill it once it is writing the new file: its pass has taken the
+	// build's lock, so the file has company (4qxnpt). Never on a timer: a
+	// kill 300 ms after the file appeared landed while it was still bare.
+	waitPath(t, done, &rbOut, paused, "the rebuild to stop at its bare file")
+	if bare, _ := filepath.Glob(filepath.Join(config.DataDir(), leftover+"*")); len(bare) != 1 {
+		t.Fatalf("where the rebuild stopped its file is not bare: %v (want only %s)", bare, leftover)
+	}
+	if _, err := release.Write([]byte{1}); err != nil {
+		t.Fatal(err)
+	}
+	waitPath(t, done, &rbOut, filepath.Join(config.DataDir(), leftover+".index.lock"), "the rebuild's pass to take its lock")
 	if err := rb.Process.Kill(); err != nil {
 		t.Fatal(err)
 	}

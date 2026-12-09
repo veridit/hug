@@ -24,6 +24,7 @@ func Rebuild(ctx context.Context, live *store.DB, tmpl *Indexer, o Options) (str
 	if err != nil {
 		return "", Stats{}, err
 	}
+	store.BuildPause()
 	pipeline := ""
 	if tmpl.Embedder != nil {
 		pipeline = PipelineHash(tmpl.Embedder.Model())

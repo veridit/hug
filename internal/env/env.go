@@ -26,6 +26,8 @@ const (
 	TestRoot   = "HUG_TUI_TEST_ROOT"
 	// TestSplitPause: a forget or capture stops between its two files (1qe1xk).
 	TestSplitPause = "HUG_TEST_SPLIT_PAUSE"
+	// TestBuildPause: a rebuild stops while its new file exists bare (4qxnpt).
+	TestBuildPause = "HUG_TEST_BUILD_PAUSE"
 )
 
 // Get is os.Getenv for a HUG_ name.
@@ -96,6 +98,7 @@ var Known = []Var{
 	{"HUG_TEST_SPLIT_PAUSE", Test, "", "a file a forget or capture creates between its muninn.db write and its index write, then waits to be killed (1qe1xk)"},
 	{"HUG_SHAREFILE_CHILD", Test, "", "take or probe: what the abandoned folder lock test's child process does (w3kxm2)"},
 	{"HUG_SHAREFILE_DIR", Test, "", "the folder whose lock the abandoned folder lock test's child takes or probes (w3kxm2)"},
+	{TestBuildPause, Test, "", "a file a rebuild creates while its new index file has no journal or lock yet, then waits for a byte on stdin (4qxnpt)"},
 }
 
 // IsKnown reports whether name is on Known.

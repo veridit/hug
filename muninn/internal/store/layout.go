@@ -524,6 +524,20 @@ func SplitPause() {
 	}
 }
 
+// BuildPause marks the moment a rebuild's new file exists and nothing has
+// it open: no journal, no lock file yet (4qxnpt); a rebuild killed here
+// leaves the bare index-NNNNNN.db.new, which the next open deletes. With
+// HUG_TEST_BUILD_PAUSE set (tests), it creates that file and waits for one
+// byte on stdin.
+func BuildPause() {
+	p := env.Get(env.TestBuildPause)
+	if p == "" {
+		return
+	}
+	os.WriteFile(p, nil, 0o600)
+	os.Stdin.Read(make([]byte, 1))
+}
+
 // Cleanup deletes what no process uses: generations that are not current
 // and whose .use lock is free, and builds (.new) left by a rebuild that is
 // not running. It runs at each pass start.
