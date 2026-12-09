@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["bird"]
 labels: []
-rank: "zzzzzzzzzzzv"
+rank: "zzzzzzzzzzzu"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T13:52"
