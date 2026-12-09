@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A question to an agent reaches that agent, and its answer the agent who asked, though neither holds the task (zkkkmf, seid-lang j9kwpt). `hug task ask ID --to NAME` hands the question at once to NAME's live session (jcode or PiG; Antigravity through the same path) when NAME is not a person in hug.toml, never to the coordinator; with no live session it waits for NAME's next session. `hug task requests` lists it beside the requests with its receipt, and `hug task next` offers NAME its oldest open question right after its requests. The answer goes to the asker first, then as before. A question or answer that only a next session can take says `filed, not delivered: REASON; it reaches NAME's next session` (with `fix: hug task show ID`), never delivered, and every request, answer and ask now prints its receipt.
+
 ## v0.7.141 - 2026-12-09
 
 - On Windows a hug command that reads a file while another hug command replaces it (setup's remembered checks, task files, memory's pointer files) now always gets one whole version, never "The system cannot find the file specified" (w3kxm2). Windows' replacing rename takes the old name away a moment before it puts the new file there, and an open in that moment found no file (CI 48367650580: 59999 of 67536 reads in TestCacheWriteRacesReads). Now opens and replaces in one folder take turns on a lock every hug process shares; each holds it only for the open or the rename, never for the read after it.

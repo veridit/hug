@@ -32,6 +32,7 @@ var schemaFingerprints = map[string]string{
 	"35": "3ca237cd0e1f23ac839582af6ec81086699d7275ef33e795bbd536659eddc73f",
 	"36": "6797fd130f9d66b15b1dcb0818d816a87718f604da88cf2fc2b1f3e8fbd4bd0e",
 	"37": "d9ce34f8509455117a30498f0f09d6dd3d8ab2b5f6c195f4352301ea9f45bdea",
+	"38": "7c08f236e1eed0d12032bbb517db2305a32b88d2407dc2bf20780c3b17c1b652",
 }
 
 // schemaCorpus holds the task files whose parse the fingerprint covers.

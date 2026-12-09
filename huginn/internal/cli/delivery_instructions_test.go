@@ -41,6 +41,12 @@ func TestDeliveryInstructionsMatchCode(t *testing.T) {
 	// reviewMsgs: what the tick that started a review sent (5yh7hr).
 	var reviewMsgs int
 	naut7000 := "session_nautilus_7000_00ab"
+	// The question claims' board (zkkkmf), made here: a subtest's TempDir
+	// goes when the subtest ends.
+	qb := app(t)
+	qb.JcodeHomes = []string{jc.home}
+	var qid, owl, kiwi string
+	var qr Reply
 	// Each claim: a phrase DeliveryFlow must contain, and the check that
 	// the code does it. They run in order on one board.
 	claims := []struct {
@@ -334,6 +340,55 @@ func TestDeliveryInstructionsMatchCode(t *testing.T) {
 				t.Fatalf("tick receipt %v", r["receipt"])
 			}
 			waitAck()
+		}},
+		{"A question to an agent (hug task ask ID --to NAME, NAME not a person in hug.toml [people]) goes the same way to NAME alone", func(t *testing.T) {
+			// zkkkmf, on a board of its own; the full messages:
+			// TestQuestionReachesAgentAsked, TestAnswerReachesAsker.
+			owl = jc.session(t, "owl", 8000, true)
+			kiwi = jc.session(t, "kiwi", 8000, true)
+			execute(t, qb, "init")
+			execute(t, qb, "coordinator", "crab")
+			qid = execute(t, qb, "new", "Q", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+			n := len(jc.messages())
+			r := execute(t, qb, "ask", qid, "--to", "owl", "clear?", "--as", "kiwi")
+			msgs := jc.messages()
+			if r["receipt"] != "pending, delivered to owl ("+owl+")" || len(msgs) != n+1 || !strings.HasPrefix(msgs[n], owl+"\x00hug: kiwi asked you question 1 on "+qid) {
+				t.Fatalf("receipt %v, messages %q", r["receipt"], msgs[n:])
+			}
+			waitAck()
+		}},
+		{"its answer first to the agent who asked, though neither holds the task;", func(t *testing.T) {
+			n := len(jc.messages())
+			r := execute(t, qb, "answer", qid, "yes", "--as", "owl")
+			msgs := jc.messages()
+			if r["receipt"] != "pending, delivered to kiwi ("+kiwi+")" || len(msgs) != n+1 || !strings.HasPrefix(msgs[n], kiwi+"\x00hug: owl answered on "+qid) {
+				t.Fatalf("receipt %v, messages %q", r["receipt"], msgs[n:])
+			}
+			waitAck()
+		}},
+		{"what that session cannot take live is filed for its next session", func(t *testing.T) {
+			n := len(jc.messages())
+			qr = execute(t, qb, "ask", qid, "--to", "emu", "and you?", "--as", "kiwi")
+			// One message: kiwi's outcome of answer 1, to crab; none to emu.
+			if items, _ := harness.Pending(jc.home, "emu"); len(items) != 1 || items[0].Kind != "question" || len(jc.messages()) != n+1 {
+				t.Fatalf("emu's next session keeps %+v; messages %q", items, jc.messages()[n:])
+			}
+			waitAck()
+		}},
+		{`the reply says "filed, not delivered", never delivered.`, func(t *testing.T) {
+			if rc, _ := qr["receipt"].(string); !strings.HasPrefix(rc, "filed, not delivered: ") || strings.Contains(rc, "delivered to") || qr["fix"] != "hug task show "+qid {
+				t.Fatalf("receipt %q, fix %v", rc, qr["fix"])
+			}
+		}},
+		{"hug task requests lists every open question hug handed to an agent beside the requests", func(t *testing.T) {
+			if _, out := runText(qb, "requests"); !strings.Contains(out, qid+" question 2 by kiwi to emu, ") || strings.Contains(out, "question 1 ") {
+				t.Fatalf("requests:\n%s", out)
+			}
+		}},
+		{"hug task next offers NAME its oldest open question right after its requests.", func(t *testing.T) {
+			if r := execute(t, qb, "next", "--as", "emu"); r["task"].(Reply)["id"] != qid || !strings.HasSuffix(r["next"].(string), "hug task answer "+qid+` 2 "the answer"`) {
+				t.Fatalf("next for emu: %v", r)
+			}
 		}},
 	}
 	rest := DeliveryFlow
