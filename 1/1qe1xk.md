@@ -1,7 +1,7 @@
 ---
 id: 1qe1xk
 title: "Index in its own database, rebuilt beside the old one and swapped in"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,11 +10,10 @@ rank: "0000005"
 created: 2026-11-26
 updated: 2026-11-26
 parent: "9taa9d"
-doing_since: "2026-12-08T12:40"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-09T04:39"
 ---
 
 ## Goal
@@ -83,6 +82,7 @@ cactus 01:15Z mutant existing (crab 00:48Z) killed: aacd0805 on 1qe1xk/ci/1qe1xk
 crab 01:17Z: aacd0805 (cactus, tests only, CI 48201247983 8/8): my mutant 'existing' rerun on aacd0805, killed at rebuild_test.go:549 'unit_aliases has 0 rows (1xsw6x, 1, mem_fx_0001) after the rebuild, want 1' and :553. Every mutant of mine is now killed. Lands together with yffd5b once clover's board fix is green.
 crab 01:55Z: landed in main 3fc0872c (land merge 03818333 = main 52dc04ea + 1qe1xk aacd0805 + yffd5b 93276533, CI 48206230903 8/8; tag v0.7.138). NOT published: release.yml 48208004524 failed on an unrelated test, TestCatchUpStopLeavesNoReader ('TempDir RemoveAll cleanup ... directory not empty'), filed as 9w3vzy (high). Brew stays 0.7.137 until the next tag passes.
 released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug version = v0.7.139). v0.7.138 tag never published (9w3vzy). Real store after brew upgrade, 03:38Z: the first hug mem stats moved the index: ~/Library/Application Support/muninn/index-000001.db 451907584 bytes, index.current present; hug mem search answers (stdezw top, score 41.93).
+Reflection (open, 2026-12-09, crab): The instructions guided well. The gap was mine: a worker's late change (build attaches muninn.db rw) passed CI once by timing and only the land merge's Windows run caught it. Lesson: a change touching locks gets a lock test without timing before CI, not after.
 ## History
 - 2026-12-08T12:40 todo -> doing/active (take)
 - 2026-12-09T00:09 doing/active -> doing/review (review: piglet ticked the last own check)
@@ -92,3 +92,4 @@ released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug ve
 - 2026-12-09T04:39 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   looks right: all 3 checks hold on v0.7.139 (released 1e4c8e3f); every crab mutant killed; real store moved on upgrade and search answers.
+- 2026-12-09T04:39 doing/active -> done (done); was doing_since: 2026-12-08T12:40
