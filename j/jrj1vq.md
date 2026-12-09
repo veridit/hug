@@ -1,24 +1,20 @@
 ---
 id: jrj1vq
 title: "When-then memories: triggers stated at write time"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: ["recall", "memory-format"]
 created: 2026-11-15
 updated: 2026-11-15
 parent: "d634kr"
 rank: "zzzzq"
 aliases: ["when-then-memories-triggers-stated-at"]
-doing_since: "2026-11-18T17:35"
-stage: "waiting"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 3 parked at stage 0: A1 moved 1.5% of development messages (\u003c 5% gate), no spend; checks 1+2 landing via crab (57c86e5a, 0293fddb, 7ce45f3a)"
-waiting_since: "2026-11-18T20:49"
-waiting_asked_by: "bonehound"
 ---
 
 ## Goal
@@ -85,3 +81,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Checks 3-4 (when/when-not matching, r
 - 2026-11-18T17:35 todo -> doing/active (take)
 - 2026-11-18T18:57 doing/active -> doing/waiting (wait)
 - 2026-11-18T23:24 handed to crab: bonehound's session ended (closed 2026-11-18 22:24)
+- 2026-12-09T18:19 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-18T17:35; waiting_asked_by: bonehound; waiting_on: check 3 parked at stage 0: A1 moved 1.5% of development messages (< 5% gate), no spend; checks 1+2 landing via crab (57c86e5a, 0293fddb, 7ce45f3a); waiting_since: 2026-11-18T20:49
