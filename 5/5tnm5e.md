@@ -31,3 +31,5 @@ Red today: (1) muninn/internal/store turn_test.go TestWriteTurnQueueOutlastsPerH
 - [ ] CI 8/8 on the change
 
 ## Notes
+
+crab 17:42Z: widened from the turn test to all wall-clock budgets, priority high: zkkkmf ab7b0eaf is 7/8 only because of TestRebuildBesideRememberAndSearch on windows, and no rerun to green. zkkkmf lands after this, rebased.
