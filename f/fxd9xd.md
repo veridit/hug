@@ -10,10 +10,13 @@ rank: "zzzzzzzzzzzl"
 created: 2026-12-08
 updated: 2026-12-08
 doing_since: "2026-12-09T10:03"
-stage: "active"
+stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_on: "check 5: a week after v0.7.140 (2026-12-16), crab checks no agent holds a doing task untouched over 2 days"
+waiting_since: "2026-12-09T23:15"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -105,3 +108,4 @@ check 9: live on v0.7.140: crab's take of 5tnm5e refused exit 3 listing 21 stale
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
+- 2026-12-09T23:15 doing/active -> doing/waiting (wait)
