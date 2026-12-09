@@ -6,7 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
-- On Windows a hug command that reads a file while another hug command replaces it (setup's remembered checks, task files, memory's pointer files) now always gets one whole version, never "The system cannot find the file specified" (w3kxm2). Windows' replacing rename takes the old name away a moment before it puts the new file there, and an open in that moment found no file (CI 48367650580: 59999 of 67536 reads in TestCacheWriteRacesReads). Now an open and a replace in the same folder take turns on a lock every hug process shares; an open waits at most for the rename under way, and the read after it does not hold the lock.
+- On Windows a hug command that reads a file while another hug command replaces it (setup's remembered checks, task files, memory's pointer files) now always gets one whole version, never "The system cannot find the file specified" (w3kxm2). Windows' replacing rename takes the old name away a moment before it puts the new file there, and an open in that moment found no file (CI 48367650580: 59999 of 67536 reads in TestCacheWriteRacesReads). Now opens and replaces in one folder take turns on a lock every hug process shares; each holds it only for the open or the rename, never for the read after it.
 
 ## v0.7.140 - 2026-12-09
 

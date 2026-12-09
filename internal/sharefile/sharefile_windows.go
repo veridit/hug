@@ -72,14 +72,14 @@ func rename(oldpath, newpath string) error {
 }
 
 // lockFolder keeps opens and replaces in dir from overlapping (w3kxm2).
-// Windows' replacing rename, POSIX semantics or not, takes the old name
-// away before it links the new file: a few microseconds, on a loaded
-// runner milliseconds, and an open in between finds no file (probe CI
-// 48385982995: 9 not-found reads, each while a rename ran, the folder then
-// holding only the temp files). Unix renames never leave the name empty.
+// Windows' replacing rename (os.Root.Rename, Go's Renameat) takes the old
+// name away before it links the new file, and an open in between finds no
+// file (probe CI 48385982995: 9 not-found reads, each while a rename ran,
+// the folder then holding only the temp files; gaps up to 7.09 ms). Unix
+// renames never leave the name empty.
 // The lock is a named mutex per folder in this login session (Local\), so
-// every hug process shares it; an open waits for at most the rename under
-// way, a rename for the opens under way (an open, not the read after it).
+// every hug process shares it. Opens and renames in one folder take turns,
+// each holding it only for the open or the rename, never the read after.
 // A process that dies holding it abandons it, and the next waiter owns it.
 // Without the mutex (it cannot be made) the open or rename runs unlocked,
 // as before.
