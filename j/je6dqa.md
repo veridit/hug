@@ -25,6 +25,7 @@ Today (grw097, v0.7.137): an unnamed Antigravity or PiG agent is refused until i
 
 ## Depends on
 
+- j2ks7d
 ## Acceptance
 - [ ] An Antigravity conversation and a PiG session with no name each get a distinct free name at first contact and are told it with the rename fix (test)
 - [ ] Two conversations of the same model get two different names; a model or app name (gemini, antigravity, pig) is never used (test)
