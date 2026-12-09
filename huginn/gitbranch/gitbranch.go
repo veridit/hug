@@ -66,6 +66,10 @@ type Repository struct {
 	OnRepaired func(string)
 	// localOnly: Upgrade changes nothing on the remote (LocalOnly).
 	localOnly bool
+	// noMaintenance: every git this handle runs starts no auto
+	// maintenance (9w3vzy). Set on a copy while hug owns a private
+	// worktree (a replay), never on the caller's handle.
+	noMaintenance bool
 }
 
 // LayoutError is a sync stopped because this clone's unpushed commits and
@@ -181,6 +185,13 @@ func (r *Repository) runAt(dir string, args ...string) (string, error) {
 	// huginn's commits in seid-lang, 2026-11-09. Never run them on this branch.
 	if dir == r.Dir && len(args) > 0 && (args[0] == "commit" || args[0] == "rebase" || args[0] == "merge") {
 		args = append([]string{"-c", "core.hooksPath=" + os.DevNull}, args...)
+	}
+	// A commit or fetch starts `git maintenance run --auto --detach`, a
+	// daemon that outlives this call. During a replay it would start in
+	// the private worktree hug removes on return and run `git worktree
+	// prune` while hug adds or removes that worktree (9w3vzy).
+	if r.noMaintenance {
+		args = append([]string{"-c", "maintenance.auto=false"}, args...)
 	}
 	net := isNet(args)
 	full := args

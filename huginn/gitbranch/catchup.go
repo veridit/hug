@@ -350,6 +350,8 @@ func (r *Repository) CatchUp(t Translator) (replayed []Replayed, err error) {
 	if e != nil || len(list) == 0 {
 		return list, e
 	}
+	// Its fetch and its replay start no auto maintenance (9w3vzy).
+	r = r.quiet()
 	if r.Remote != "" {
 		if _, e := r.fetch(); e != nil {
 			return nil, &Error{Op: "catch-up", Detail: "remote could not be fetched; HEAD and local commits are unchanged", Fix: "hug upgrade --apply", Cause: e}
@@ -365,6 +367,17 @@ func (r *Repository) CatchUp(t Translator) (replayed []Replayed, err error) {
 		return list, e
 	}
 	return r.replay(list, t)
+}
+
+// quiet is a copy of r whose git starts no auto maintenance (9w3vzy): a
+// commit or fetch would leave `git maintenance run --auto --detach`
+// running after the replay, from the private worktree hug removes, and
+// its worktree-prune would run while hug adds or removes that worktree.
+// The caller's handle keeps git's own maintenance.
+func (r *Repository) quiet() *Repository {
+	q := *r
+	q.noMaintenance = true
+	return &q
 }
 
 // resolveDiverged uses semantic replay for ordinary same-layout sync too.
@@ -406,7 +419,7 @@ func (r *Repository) resolveDiverged() (bool, error) {
 	if e != nil {
 		return true, e
 	}
-	list, e = r.replay(list, *r.Resolver)
+	list, e = r.quiet().replay(list, *r.Resolver)
 	if e != nil {
 		var stopped *CatchUpError
 		if errors.As(e, &stopped) {
@@ -440,6 +453,8 @@ func (r *Repository) replay(list []Replayed, t Translator) (replayed []Replayed,
 	// Never replay against the live board. A failure after writing a new
 	// path must not leave untracked files behind, and an interrupted run
 	// must not strand HEAD halfway through the replay.
+	// Callers pass a quiet() handle: no git started while hug owns the
+	// private worktree may leave auto maintenance behind (9w3vzy).
 	live := r
 	// One object reader for the whole replay (0n4rnx); the private
 	// worktree shares live's object store. It reads objects by id or by

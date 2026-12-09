@@ -186,3 +186,111 @@ func TestCatchUpStopLeavesNoReader(t *testing.T) {
 		t.Fatalf("%d of %d object readers did not exit after a stopped replay", open, readers)
 	}
 }
+
+// maintenanceStarts lists the `git maintenance run` processes the trace
+// in dir saw start.
+func maintenanceStarts(t *testing.T, dir string) []string {
+	t.Helper()
+	var out []string
+	ents, _ := os.ReadDir(dir)
+	for _, f := range ents {
+		raw, e := os.ReadFile(filepath.Join(dir, f.Name()))
+		must(t, e)
+		for _, l := range strings.Split(string(raw), "\n") {
+			if strings.Contains(l, `"event":"start"`) && strings.Contains(l, `"maintenance","run"`) {
+				out = append(out, l[strings.Index(l, `"argv":`):])
+			}
+		}
+	}
+	return out
+}
+
+// loudMaintenance turns git's auto maintenance back on in r's repository
+// (fixture() turns it off): a test of hug's own guard must see the
+// daemon git starts without it.
+func loudMaintenance(t *testing.T, r *Repository) {
+	t.Helper()
+	command(t, r.Dir, "config", "maintenance.auto", "true")
+}
+
+// 9w3vzy: a replay starts no git auto maintenance. Each replay commit
+// and the catch-up fetch used to start `git maintenance run --auto
+// --detach`, a daemon that outlives the replay: started in the private
+// worktree hug removes on return, it ran `git worktree prune` on the
+// user's repository while hug added or removed that worktree, and a late
+// one wrote its trace into TestCatchUpStopLeavesNoReader's folder after
+// the test ended (release v0.7.138, run 48208004524).
+func TestCatchUpStartsNoMaintenance(t *testing.T) {
+	for _, stops := range []bool{true, false} {
+		r, tr := replayPair(t, 4)
+		loudMaintenance(t, r)
+		if stops {
+			raw, e := os.ReadFile(filepath.Join(r.Dir, "a", "t1.md"))
+			must(t, e)
+			writeFile(t, r, "a/t1.md", string(raw)+"unreadable\n")
+			must(t, r.Commit(nil, "a file the merge cannot read"))
+		}
+		trace := t.TempDir()
+		t.Setenv("GIT_TRACE2_EVENT", trace)
+		list, e := r.CatchUp(tr)
+		t.Setenv("GIT_TRACE2_EVENT", "")
+		var stopped *CatchUpError
+		if stops != errors.As(e, &stopped) || (!stops && (e != nil || len(list) != 4)) {
+			t.Fatalf("stops=%v: catch-up returned %d commits, %v", stops, len(list), e)
+		}
+		if got := maintenanceStarts(t, trace); len(got) != 0 {
+			t.Errorf("stops=%v: the replay started git auto maintenance %d times, want 0:\n%s", stops, len(got), strings.Join(got, "\n"))
+		}
+	}
+}
+
+// 9w3vzy: an ordinary sync whose clone and remote diverged replays its
+// commits in a private worktree too (resolveDiverged), and that replay
+// starts no git auto maintenance either. The fetch before it stays an
+// ordinary fetch: hug does not yet know it will replay.
+func TestDivergedSyncReplayStartsNoMaintenance(t *testing.T) {
+	a, b := pair(t)
+	writeFile(t, a, "t.md", "task\n")
+	must(t, a.Sync())
+	must(t, b.Sync())
+	writeFile(t, a, "t.md", "task\nremote note\n")
+	must(t, a.Sync())
+	for i := 0; i < 3; i++ {
+		writeFile(t, b, fmt.Sprintf("local%d.md", i), "local\n")
+		must(t, b.Commit(nil, "local "+strconv.Itoa(i)))
+	}
+	same := func(text string) (int, error) { return 1, nil }
+	b.Resolver = &Translator{
+		Names: func(paths []string) map[string]string {
+			out := map[string]string{}
+			for _, p := range paths {
+				out[p] = p
+			}
+			return out
+		},
+		Content: func(_, _ string, b []byte) []byte { return b },
+		Merge: func(_ string, _, ours, _ []byte, _ Replayed) ([]byte, []string, error) {
+			return ours, nil, nil
+		},
+		Layout: same,
+	}
+	loudMaintenance(t, b)
+	must(t, b.fetchOnly())
+	trace := t.TempDir()
+	t.Setenv("GIT_TRACE2_EVENT", trace)
+	e := b.integrate()
+	t.Setenv("GIT_TRACE2_EVENT", "")
+	must(t, e)
+	if got, e := os.ReadFile(filepath.Join(b.Dir, "t.md")); e != nil || string(got) != "task\nremote note\n" {
+		t.Fatalf("t.md after the replay: %q %v, want the remote's note", got, e)
+	}
+	if _, e := os.Stat(filepath.Join(b.Dir, "local2.md")); e != nil {
+		t.Fatalf("local commits were not replayed: %v", e)
+	}
+	if worktrees := command(t, b.Dir, "worktree", "list", "--porcelain"); strings.Contains(worktrees, "hug-catchup-") {
+		t.Fatalf("the private worktree is still listed:\n%s", worktrees)
+	}
+	if got := maintenanceStarts(t, trace); len(got) != 0 {
+		t.Errorf("the diverged sync's replay started git auto maintenance %d times, want 0:\n%s", len(got), strings.Join(got, "\n"))
+	}
+}
