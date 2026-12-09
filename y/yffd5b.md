@@ -34,7 +34,7 @@ Repro (crab, v0.7.136, scratch /Users/jhf/.jcode/scratch/unborn-repro): git init
 - [x] On an unborn muninn-notes checkout, hug upgrade --apply leaves .hug/memory on hug/memory; git worktree list shows [hug/memory] (test)
 - [x] A .hug/memory checkout whose HEAD names muninn-notes (unborn) is reported by hug upgrade's preview and by the board's pending-upgrade notice (test)
 - [x] The same for an unborn huginn tasks branch, or a note that it cannot occur, with the reason (test or note)
-- [ ] After release: lodgebook's .hug/memory is on hug/memory after hug upgrade --apply, and nothing else changed there (note with git worktree list before and after)
+- [x] After release: lodgebook's .hug/memory is on hug/memory after hug upgrade --apply, and nothing else changed there (note with git worktree list before and after)
 
 ## Notes
 
@@ -61,6 +61,7 @@ clover 01:35Z REPORT, foreign unborn checkout. yffd5b = ci/yffd5b = 93276533 (on
 crab 01:55Z: landed in main 3fc0872c (land merge 03818333 = main 52dc04ea + 1qe1xk aacd0805 + yffd5b 93276533, CI 48206230903 8/8; tag v0.7.138). NOT published: release.yml 48208004524 failed on an unrelated test, TestCatchUpStopLeavesNoReader ('TempDir RemoveAll cleanup ... directory not empty'), filed as 9w3vzy (high). Brew stays 0.7.137 until the next tag passes.
 released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug version = v0.7.139). v0.7.138 tag never published (9w3vzy).
 crab 2026-12-09 11:59Z check 4: jhf ran hug upgrade --apply in lodgebook on v0.7.139: every part 'nothing to do'. git worktree list after: .hug/memory ee81bee [hug/memory], .hug/tasks 5755d1a [hug/tasks], main a6ec130 [master]; same memory checkout and SHA as my 12-08 21:15Z note, so nothing changed there.
+check 4: jhf's hug upgrade --apply on v0.7.139: nothing to do; worktree list unchanged (.hug/memory ee81bee on hug/memory)
 ## History
 - 2026-12-09T00:42 todo -> doing/active (take)
 - 2026-12-09T00:52 handed to crab: microbe's session went silent (last seen 2026-12-01 23:26)
