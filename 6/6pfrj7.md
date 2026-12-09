@@ -1,7 +1,7 @@
 ---
 id: 6pfrj7
 title: "An agy-started hug mcp never reloads into a new hug while idle"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,11 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzo"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-09T12:59"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-09T22:20"
+done_release: "v0.7.140"
 ---
 
 ## Goal
@@ -33,7 +33,7 @@ Leads: idleCheck returns early when len(r.inflight) > 0 or partial is non-empty,
 ## Acceptance
 - [x] A scratch agy -p session's hug mcp, after its binary is replaced, runs the new hug within 60 s (test or scripted repro, output in a note)
 - [x] The cause is named with file:line and a test that fails first on it
-- [ ] After the next release, hug version --running shows no agy-started mcp on an older hug after 2 minutes (crab, noted)
+- [x] After the next release, hug version --running shows no agy-started mcp on an older hug after 2 minutes (crab, noted)
 
 ## Notes
 
@@ -83,6 +83,8 @@ landed 4a982d9 on main 2026-12-09: reload: tests pin the replayed-ack id and a l
 shipped in v0.7.140 (e77bbc3)
 handed on after v0.7.140: check 3 open, crab's active work
 crab 19:41Z on v0.7.140: hug version --running lists one agy-started mcp, pid 37840 (parent agy 37693), on 0.7.140, but it started at 18:45 after the release, so it proves nothing about reloading yet. All 10 other mcps run 0.7.140; pid 1402 (jcode 54786) runs a removed hug that predates the fix. Check 3 is ticked when v0.7.141 ships, if 37840 (or a later agy mcp) shows 0.7.141 within 2 minutes.
+check 3: v0.7.141 (release run 48405832157, brew upgraded 21:18Z): hug version --running ~150 s later lists pid 37840 (parent agy 37693, started 2026-12-09 18:45:55 on 0.7.140) as 'mcp 0.7.141 /opt/homebrew/Cellar/hug/0.7.141/bin/hug': the idle agy-started hug mcp reloaded itself, same pid
 ## History
 - 2026-12-09T12:59 todo -> doing/active (take)
 - 2026-12-09T14:42 handed to crab: ant's session ended (closed 2026-12-09 13:41)
+- 2026-12-09T22:20 doing/active -> done (done after crab ticked check 3 (release v0.7.140)); was doing_since: 2026-12-09T12:59
