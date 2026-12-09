@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["tigress"]
 labels: []
-rank: "zzzzzzzzzzz3"
+rank: "zzzzzzzzzzxx"
 created: 2026-12-07
 updated: 2026-12-07
 model: "claude-opus-5-5"
