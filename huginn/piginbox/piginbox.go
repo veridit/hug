@@ -230,18 +230,47 @@ func Named(dirs []string, name string) []Presence {
 	return out
 }
 
-// Deliver hands message (with item, for the record) to the newest live
-// pig run called name in dirs, as file file.json, and waits up to wait
-// for its extension to say it sent it. found is false when no pig run is
-// called name (nothing to say then); otherwise it returns the PiG session
-// that took it and how (via), or why not.
-func Deliver(dirs []string, name, file, message string, item any, wait time.Duration) (found bool, session, via, reason string) {
+// Deliver hands message (with item, for the record) to the one live pig
+// run called name in dirs that works in the board's repository (in, given
+// the folder its extension records: 1kgdex, 85a5ht's rule), as file
+// file.json, and waits up to wait for its extension to say it sent it.
+// Every run of the name counts; two in the repository are refused, never
+// guessed, and one in another repository never gets it. found is false
+// when no pig run is called name (nothing to say then); otherwise it
+// returns the PiG session that took it and how (via), or why not.
+func Deliver(dirs []string, name, file, message string, item any, wait time.Duration, in func(cwd string) bool) (found bool, session, via, reason string) {
 	ps := Named(dirs, name)
 	if len(ps) == 0 {
 		return false, "", "", ""
 	}
-	session, via, reason = DeliverTo(ps[0], name, file, message, item, wait)
-	return true, session, via, reason
+	var here, elsewhere []Presence
+	for _, p := range ps {
+		if in(p.Cwd) {
+			here = append(here, p)
+		} else {
+			elsewhere = append(elsewhere, p)
+		}
+	}
+	switch {
+	case len(here) > 1:
+		var ss []string
+		for _, p := range here {
+			ss = append(ss, p.Session)
+		}
+		return true, "", "", "two live PiG sessions named " + name + " in the board's repository (" + strings.Join(ss, ", ") + "): hug cannot tell which, so neither got it"
+	case len(here) == 1:
+		session, via, reason = DeliverTo(here[0], name, file, message, item, wait)
+		return true, session, via, reason
+	}
+	var at []string
+	for _, p := range elsewhere {
+		f := p.Cwd
+		if f == "" {
+			f = "a folder hug's extension did not record"
+		}
+		at = append(at, p.Session+" in "+f)
+	}
+	return true, "", "", name + "'s PiG session " + strings.Join(at, ", ") + " works in another repository, which never gets the board's items"
 }
 
 // DeliverTo hands message to pig run p (name is what to call it in a

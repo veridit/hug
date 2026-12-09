@@ -251,6 +251,9 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 		coord = strings.TrimSpace(d.Task.Fields["review_by"])
 	}
 	homes := a.jcodeHomes()
+	// A PiG run or Antigravity conversation is the board's when the folder
+	// it works in is in the board's repository (1kgdex, 85a5ht's rule).
+	inBoard := func(cwd string) bool { return harness.InRepo(cwd, board) }
 	var targets []targetRef
 	if kind == "request" {
 		if ts, e := store.Tasks(); e == nil {
@@ -269,20 +272,24 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 		it := harness.InboxItem{Board: board, Task: d.Task.ID, Kind: item.Kind, N: item.N, To: to, Token: token, Missed: missed}
 		msg := itemMessage(board, d.Task, item, by, text, answer, token, targets, to, missed)
 		s, via, reason := harness.Deliver(homes, a.getenv, to, board, msg, it)
-		if reason != "" {
+		// Another harness never undoes a refusal of two live sessions in
+		// the board's repository (1kgdex: two candidates, never guessed).
+		refused := twoLive(reason)
+		if reason != "" && !refused {
 			// No jcode session took it: a pig run called to, with hug's
 			// PiG extension, may (1n8qd7).
-			if found, sid, pvia, why := piginbox.Deliver(a.pigDirs(), to, inboxFile(it), msg, it, pigWait); found {
+			if found, sid, pvia, why := piginbox.Deliver(a.pigDirs(), to, inboxFile(it), msg, it, pigWait, inBoard); found {
 				if why == "" {
 					return attempt{to, harness.Session{ID: sid}, pvia, ""}
 				}
 				reason += "; " + why
+				refused = twoLive(why)
 			}
 		}
-		if reason != "" {
+		if reason != "" && !refused {
 			// Nor a pig run: an Antigravity conversation bound to to, once
 			// its server says it is live (sqrsna).
-			if found, sid, avia, why := a.deliverAgy(to, msg, it); found {
+			if found, sid, avia, why := a.deliverAgy(to, msg, it, inBoard); found {
 				if why == "" {
 					return attempt{to, harness.Session{ID: sid}, avia, ""}
 				}
@@ -441,6 +448,10 @@ func (a *App) firstHearer(root string, t task.Task, item task.Item, by, coord st
 	}
 	return "", ""
 }
+
+// twoLive: why is a refusal of two live sessions of a name in the board's
+// repository (harness.Deliver, piginbox.Deliver, agylive.Deliver).
+func twoLive(why string) bool { return strings.HasPrefix(why, "two live ") }
 
 // doer is the agent doing t who hears a request or answer first (5yh7hr):
 // its first assignee that is not a person on the board (hug.toml

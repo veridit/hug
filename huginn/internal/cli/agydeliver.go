@@ -69,14 +69,15 @@ func (a *App) bindAgy(f flags) {
 	agylive.Bind(base, b, name)
 }
 
-// deliverAgy hands msg to name's live Antigravity conversation: found is
-// false when no conversation is bound to name.
-func (a *App) deliverAgy(name, msg string, it harness.InboxItem) (found bool, session, via, reason string) {
+// deliverAgy hands msg to name's live Antigravity conversation in the
+// board's repository (in, 1kgdex): found is false when no conversation is
+// bound to name.
+func (a *App) deliverAgy(name, msg string, it harness.InboxItem, in func(string) bool) (found bool, session, via, reason string) {
 	base := a.agyDir()
 	if base == "" {
 		return false, "", "", ""
 	}
-	found, conv, via, reason := agylive.Deliver(context.Background(), base, name, inboxFile(it), msg, it)
+	found, conv, via, reason := agylive.Deliver(context.Background(), base, name, inboxFile(it), msg, it, in)
 	if found && reason == "" {
 		return true, "agy:" + conv, via, ""
 	}
@@ -109,6 +110,9 @@ func DeliverPendingAgy(ctx context.Context, base, conv string, names, jcodeHomes
 		return nil, nil
 	}
 	homes := append([]string{harness.NeutralPendingHome(base)}, jcodeHomes...)
+	// Only an item of a board this conversation works in (1kgdex): the
+	// folder hug's hook saw, recorded before this runs at a turn's start.
+	b, _ := agylive.Load(base, conv)
 	var out []AgyItem
 	seen := map[string]bool{}
 	for _, name := range names {
@@ -123,6 +127,9 @@ func DeliverPendingAgy(ctx context.Context, base, conv string, names, jcodeHomes
 			}
 			items, files := harness.Pending(home, name)
 			for i, it := range items {
+				if !harness.InRepo(b.Cwd, it.Board) {
+					continue // for the name's session in that board's repository
+				}
 				got, err := deliverPendingAgyItem(ctx, conv, it)
 				if err != nil {
 					return out, err

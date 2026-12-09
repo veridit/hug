@@ -171,3 +171,13 @@ func WorksIn(home, sid, cwd, repo string) bool {
 	g := GitCommonDir(repo)
 	return g != "" && c.Folder != "" && GitCommonDir(c.Folder) == g
 }
+
+// InRepo reports whether folder is in repository repo or a worktree of it
+// (their git common dirs are one); a folder nobody recorded is in none.
+func InRepo(folder, repo string) bool {
+	if folder == "" {
+		return false
+	}
+	g := GitCommonDir(repo)
+	return g != "" && GitCommonDir(folder) == g
+}

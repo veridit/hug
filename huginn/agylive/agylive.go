@@ -426,43 +426,74 @@ func Send(ctx context.Context, b Binding, title, message string) error {
 
 func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
 
-// Deliver hands message to the newest live conversation bound to name:
-// found is false when none is bound to name. A conversation is live only
-// when its server answers for it (Check) before the send. item is staged
-// in its inbox as file first and taken out again when the send fails.
-// A conversation the server says is gone is forgotten (refused: its
-// server; not found or archived: the conversation).
-func Deliver(ctx context.Context, base, name, file, message string, item any) (found bool, conv, via, reason string) {
+// Deliver hands message to the one live conversation bound to name that
+// works in the board's repository (in, given the folder hug's hook saw:
+// 1kgdex, 85a5ht's rule): found is false when none is bound to name. Every
+// conversation of the name in the repository counts; one is live only
+// when its server answers for it (Check) before the send; two live there
+// are refused, never guessed; one in another repository is never asked.
+// item is staged in its inbox as file first and taken out again when the
+// send fails. A conversation the server says is gone is forgotten
+// (refused: its server; not found or archived: the conversation).
+func Deliver(ctx context.Context, base, name, file, message string, item any, in func(cwd string) bool) (found bool, conv, via, reason string) {
 	bs := Named(base, name)
 	if len(bs) == 0 {
 		return false, "", "", ""
 	}
-	if len(bs) > 3 {
-		bs = bs[:3]
-	}
+	var live, elsewhere []Binding
+	state := map[string]string{}
 	for _, b := range bs {
-		who := name + "'s Antigravity conversation " + b.Conversation
+		if !in(b.Cwd) {
+			elsewhere = append(elsewhere, b)
+			continue
+		}
 		l := Check(ctx, b, 3*time.Second)
 		if !l.Live {
 			if l.Gone {
 				Unbind(base, b.Conversation, l.All)
 			}
 			if reason == "" {
-				reason = who + ": " + l.Reason
+				reason = name + "'s Antigravity conversation " + b.Conversation + ": " + l.Reason
 			}
 			continue
 		}
+		live = append(live, b)
+		state[b.Conversation] = l.RunState
+	}
+	if len(live) > 1 {
+		var ids []string
+		for _, b := range live {
+			ids = append(ids, b.Conversation)
+		}
+		return true, "", "", "two live Antigravity conversations named " + name + " in the board's repository (" + strings.Join(ids, ", ") + "): hug cannot tell which, so neither got it"
+	}
+	if len(live) == 1 {
+		b := live[0]
+		who := name + "'s Antigravity conversation " + b.Conversation
 		if err := Stage(base, b.Conversation, file, item); err != nil {
 			return true, "", "", "cannot write " + who + "'s hug inbox: " + err.Error()
 		}
 		if err := Send(ctx, b, "hug", message); err != nil {
 			os.Remove(filepath.Join(InboxDir(base, b.Conversation), safeFile(file)+".json"))
-			if reason == "" {
-				reason = who + ": " + err.Error()
-			}
-			continue
+			return true, "", "", who + ": " + err.Error()
 		}
-		return true, b.Conversation, "Antigravity LS at " + b.LSAddress + " (" + l.RunState + ")", ""
+		return true, b.Conversation, "Antigravity LS at " + b.LSAddress + " (" + state[b.Conversation] + ")", ""
+	}
+	if len(elsewhere) > 0 {
+		var at []string
+		for _, b := range elsewhere {
+			f := b.Cwd
+			if f == "" {
+				f = "a folder hug's hook did not record"
+			}
+			at = append(at, b.Conversation+" in "+f)
+		}
+		why := name + "'s Antigravity conversation " + strings.Join(at, ", ") + " works in another repository, which never gets the board's items"
+		if reason == "" {
+			reason = why
+		} else {
+			reason += "; " + why
+		}
 	}
 	return true, "", "", reason
 }

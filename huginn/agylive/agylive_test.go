@@ -180,7 +180,7 @@ func TestDeliverOnlyToALiveConversation(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if found, _, _, _ := Deliver(ctx, base, "wolf", "abc123-request-1", "hello [tok1]", item); found {
+	if found, _, _, _ := Deliver(ctx, base, "wolf", "abc123-request-1", "hello [tok1]", item, anywhere); found {
 		t.Fatal("found a conversation for wolf with none bound")
 	}
 	for _, c := range []struct {
@@ -200,7 +200,7 @@ func TestDeliverOnlyToALiveConversation(t *testing.T) {
 				ls.Set(c.conv, "RUN_STATE_IDLE", c.archived)
 			}
 			bind(c.conv, c.token)
-			found, got, _, reason := Deliver(ctx, base, "wolf", "abc123-request-1", "hello [tok1]", item)
+			found, got, _, reason := Deliver(ctx, base, "wolf", "abc123-request-1", "hello [tok1]", item, anywhere)
 			if !found || got != "" || !strings.Contains(reason, c.why) || !strings.Contains(reason, c.conv) {
 				t.Fatalf("Deliver: found=%v conv=%q reason=%q, want not delivered naming %s and %q", found, got, reason, c.conv, c.why)
 			}
@@ -218,7 +218,7 @@ func TestDeliverOnlyToALiveConversation(t *testing.T) {
 	}
 	ls.Set(conv, "RUN_STATE_IDLE", false)
 	bind(conv, "tok-live")
-	found, got, via, reason := Deliver(ctx, base, "wolf", "abc123-request-1", "hello [tok1]", item)
+	found, got, via, reason := Deliver(ctx, base, "wolf", "abc123-request-1", "hello [tok1]", item, anywhere)
 	if !found || got != conv || reason != "" || !strings.Contains(via, ls.Addr()) || !strings.Contains(via, "RUN_STATE_IDLE") {
 		t.Fatalf("live: found=%v conv=%q via=%q reason=%q", found, got, via, reason)
 	}
@@ -234,7 +234,7 @@ func TestDeliverOnlyToALiveConversation(t *testing.T) {
 	}
 	// Gone: refused forgets the server, keeps the conversation's names.
 	ls.Close()
-	found, _, _, reason = Deliver(ctx, base, "wolf", "abc123-request-2", "again [tok2]", item)
+	found, _, _, reason = Deliver(ctx, base, "wolf", "abc123-request-2", "again [tok2]", item, anywhere)
 	if !found || !strings.Contains(reason, "refused") {
 		t.Fatalf("server gone: found=%v reason=%q", found, reason)
 	}
@@ -336,7 +336,7 @@ func TestErrorsNeverCarryTheToken(t *testing.T) {
 	if err := Bind(base, Binding{Conversation: conv, LSAddress: ls.Addr(), CSRFToken: tok, AgentAPI: exe}, "wolf"); err != nil {
 		t.Fatal(err)
 	}
-	found, got, _, reason := Deliver(context.Background(), base, "wolf", "abc123-request-1", "m", map[string]any{"task": "abc123"})
+	found, got, _, reason := Deliver(context.Background(), base, "wolf", "abc123-request-1", "m", map[string]any{"task": "abc123"}, anywhere)
 	if !found || got != "" || strings.Contains(reason, tok) || !strings.Contains(reason, "[token]") {
 		t.Fatalf("Deliver: found=%v conv=%q reason=%q, want not delivered with [token]", found, got, reason)
 	}
@@ -371,7 +371,7 @@ func TestSendToAnotherRecipientIsNotDelivered(t *testing.T) {
 	if err := Bind(base, Binding{Conversation: conv, LSAddress: ls.Addr(), CSRFToken: "tok", AgentAPI: exe}, "wolf"); err != nil {
 		t.Fatal(err)
 	}
-	found, got, _, reason := Deliver(context.Background(), base, "wolf", "abc123-request-1", "m", map[string]any{"task": "abc123"})
+	found, got, _, reason := Deliver(context.Background(), base, "wolf", "abc123-request-1", "m", map[string]any{"task": "abc123"}, anywhere)
 	if !found || got != "" || !strings.Contains(reason, "someone-else") {
 		t.Fatalf("Deliver: found=%v conv=%q reason=%q, want not delivered", found, got, reason)
 	}
@@ -429,3 +429,7 @@ func TestSeenForgetsTheQuitAgysServer(t *testing.T) {
 		t.Fatalf("agy 200 after its hug command: %+v, want server localhost:62748 kept", b)
 	}
 }
+
+// anywhere: every folder is the board's (these tests are about liveness,
+// not the repository: 1kgdex's tests are in huginn/internal/cli).
+func anywhere(string) bool { return true }
