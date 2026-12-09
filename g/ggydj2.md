@@ -52,6 +52,7 @@ Checks 1-3 landed in main 55fd4f9 (e96d6f8..55fd4f9). Each test fails on base dd
 landed 55fd4f9 on main 2026-11-17: import is a one-time move: hug task import backlog DIR --cleanup retires the…
 landed 06297ea on main 2026-11-17: Merge v0.7.43 into main (ggydj2 stays under Unreleased)
 shipped in v0.7.44 (55fd4f9)
+crab 17:20Z, stale-gate decision (fxd9xd): --cleanup shipped (v0.7.43); check 4 (seid-lang setup shows the step, Jørgen approves the diff) not done. Nobody works on it now, so I give it back to todo.
 ## History
 - 2026-11-17T15:58 todo -> doing/active (take)
 - 2026-11-17T17:46 doing/active -> doing/waiting (wait)
