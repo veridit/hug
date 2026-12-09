@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -56,6 +57,24 @@ func allocateSID(q sidQueries, identity, full string, preferred ...string) (stri
 	return "", fmt.Errorf("short id hash exhausted for %q", identity)
 }
 
+// ErrSIDDeferred: a rebuild's pass attaches muninn.db read-only, and this
+// unit's short id needs a write there (a new identity in memory_ids, or an
+// alias of its old sid). The pass leaves the unit unwritten, as if raced,
+// and Build.Finish's catch-up, under the live write turn and attaching
+// muninn.db read-write, writes it (crab 23:55Z).
+var ErrSIDDeferred = errors.New("hug: this unit's short id is written when the rebuild finishes")
+
+// memReadOnly reports a build pool before Finish: muninn.db attached
+// read-only.
+func (d *DB) memReadOnly() bool {
+	if d.build == "" || d.gen == nil {
+		return false
+	}
+	d.gen.mu.Lock()
+	defer d.gen.mu.Unlock()
+	return d.gen.memMode == "ro"
+}
+
 func (d *DB) prepareSID(u *Unit) error {
 	if u.Origin == "" {
 		var kind, path string
@@ -72,6 +91,17 @@ func (d *DB) prepareSID(u *Unit) error {
 	if err == nil && origin == u.Origin {
 		u.SID = existing
 		return nil
+	}
+	if d.memReadOnly() {
+		// Read what muninn.db holds; anything to write waits for Finish.
+		if existing != "" {
+			return ErrSIDDeferred
+		}
+		err := d.QueryRow(`SELECT sid FROM memory_ids WHERE identity=?`, u.Origin).Scan(&u.SID)
+		if err == sql.ErrNoRows {
+			return ErrSIDDeferred
+		}
+		return err
 	}
 	if existing != "" {
 		if _, err := d.Exec(`INSERT OR IGNORE INTO unit_aliases(alias,source_id,key) VALUES(?,?,?)`, existing, u.SourceID, u.Key); err != nil {

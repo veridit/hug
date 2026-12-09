@@ -382,6 +382,8 @@ func TestRebuildCatchesUpBeforeTheSwap(t *testing.T) {
 	if err := live.QueryRow(`SELECT active FROM units WHERE key='late_one'`).Scan(&active); err != nil || active != 1 {
 		t.Fatalf("the memory written before Finish is not an active unit of %s (active=%d, %v): the swap came before the catch-up (mutant a3)", name, active, err)
 	}
+	sid := unitSID(t, live, "late_one")
+	t.Logf("CATCHUP late_one has sid %s in %s and in memory_ids", sid, name)
 	o := search.DefaultOptions()
 	o.Limit = 3
 	rs, err := (&search.Searcher{DB: live, Embedder: bowEmbedder{}}).Search(ctx, "zephyr obsidian lantern", o)
@@ -392,6 +394,22 @@ func TestRebuildCatchesUpBeforeTheSwap(t *testing.T) {
 		t.Fatalf("searching the late memory right after the rebuild: %s", results(rs))
 	}
 	t.Logf("CATCHUP the memory written before Finish is active and found first in %s right after the rebuild", name)
+}
+
+// unitSID is key's short id in the generation db reads, checked against
+// memory_ids (muninn.db): the unit has one, and it is its identity's.
+func unitSID(t *testing.T, db *store.DB, key string) string {
+	t.Helper()
+	var sid, origin string
+	if err := db.QueryRow(`SELECT COALESCE(sid,''), COALESCE(origin,'') FROM units WHERE key=?`, key).Scan(&sid, &origin); err != nil {
+		t.Fatalf("%s: %v", key, err)
+	}
+	var owner string
+	err := db.QueryRow(`SELECT identity FROM mem.memory_ids WHERE sid=?`, sid).Scan(&owner)
+	if sid == "" || err != nil || owner != origin {
+		t.Fatalf("%s has sid %q (origin %q) in %s, and memory_ids gives that sid to %q (%v): its short id was never allocated", key, sid, origin, db.Generation(), owner, err)
+	}
+	return sid
 }
 
 // crab 23:55Z (land CI 48189018842, remember 3.185 s during a rebuild): a
@@ -431,6 +449,18 @@ func TestRebuildPassesLeaveMuninnDBWriteLockFree(t *testing.T) {
 		}
 	})
 	emptyIndex(t, live) // every unit is written again by the build's passes
+	// A memory the live index never saw has no short id yet: the passes
+	// must leave it to Finish, which may write muninn.db.
+	mems, err := ingest.LoadNative(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	mems = append(mems, ingest.NativeMemory{ID: "unseen_one", Content: "quartz heron ledger the live index never saw",
+		Category: "fact", Scope: "global", Active: true, Strength: 1, Created: now, Updated: now})
+	if err := ingest.SaveNative(native, mems); err != nil {
+		t.Fatal(err)
+	}
 	if _, _, err := index.Rebuild(ctx, live, &index.Indexer{Embedder: bowEmbedder{}}, index.Options{NativePath: native}); err != nil {
 		t.Fatal(err)
 	}
@@ -440,5 +470,6 @@ func TestRebuildPassesLeaveMuninnDBWriteLockFree(t *testing.T) {
 	if blocked > 0 {
 		t.Fatalf("%d of %d build steps held muninn.db's write lock: BEGIN IMMEDIATE on muninn.db with busy_timeout 0 failed (first: %v)", blocked, steps, first)
 	}
-	t.Logf("LOCKFREE %d build steps, muninn.db's write lock free in each", steps)
+	sid := unitSID(t, live, "unseen_one")
+	t.Logf("LOCKFREE %d build steps, muninn.db's write lock free in each; unseen_one got sid %s at Finish", steps, sid)
 }

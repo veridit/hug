@@ -226,7 +226,7 @@ type genConnector struct {
 	memPath string
 	file    func(name string) string // the file a generation name opens
 	txlock  string
-	memMode string // "rwc" for the live pool, "rw" for a build, "ro" for ReadOnly
+	memMode string // "rwc" for the live pool, "ro" for a build until Finish, then "rw"
 	mu      sync.Mutex
 	cur     *genRef
 }
@@ -277,12 +277,13 @@ func (c *genConnector) Connect(ctx context.Context) (driver.Conn, error) {
 	c.mu.Lock()
 	g := c.cur
 	g.refs++
+	memMode := c.memMode
 	c.mu.Unlock()
 	if g.name == "" {
 		c.unref(g)
 		return nil, errors.New("hug: the memory store is closed")
 	}
-	conn, err := openAttached(ctx, c.file(g.name), "rw", c.txlock, c.memPath, c.memMode)
+	conn, err := openAttached(ctx, c.file(g.name), "rw", c.txlock, c.memPath, memMode)
 	if err != nil {
 		c.unref(g)
 		return nil, err
@@ -402,12 +403,13 @@ func openPool(memPath, name string, release func(), build string) (*sql.DB, *gen
 	l := layoutOf(memPath)
 	c := &genConnector{memPath: memPath, txlock: "immediate", memMode: "rwc", file: l.path}
 	if build != "" {
-		// A rebuild attaches muninn.db read-write: a memory new since the
-		// live index gets its short id in memory_ids (muninn.db) from the
-		// build's pass. Each build step is one short transaction on both
-		// files, like a live pass's (TestRebuildCatchesUpBeforeTheSwap).
+		// A rebuild attaches muninn.db read-only: BEGIN IMMEDIATE takes a
+		// read transaction on a read-only attachment, so the build's steps
+		// never hold muninn.db's write lock against remember (crab 23:55Z,
+		// TestRebuildPassesLeaveMuninnDBWriteLockFree). A unit whose short
+		// id needs a muninn.db write waits for Finish (ErrSIDDeferred).
 		c.file = func(string) string { return build }
-		c.memMode = "rw"
+		c.memMode = "ro"
 	}
 	c.cur = &genRef{name: name, release: release}
 	db := sql.OpenDB(c)
@@ -986,10 +988,19 @@ func (b *Build) Abort() {
 // Finish closes the build, renames it to its generation name and makes it
 // current (Swap). ctx must carry the write turn of the live store, so no
 // write lands on the old generation after the swap; catchUp runs under it
-// on the build first (the last writes since the build's own passes).
+// on the build first (the last writes since the build's own passes). Only
+// catchUp's connections attach muninn.db read-write: it gives the units
+// the passes left for it (ErrSIDDeferred) their short ids, while the live
+// turn keeps remember, forget and capture out.
 func (b *Build) Finish(catchUp func() error) (string, error) {
 	defer b.release()
 	if catchUp != nil {
+		b.gen.mu.Lock()
+		b.gen.memMode = "rw"
+		b.gen.mu.Unlock()
+		// The idle connection attaches muninn.db read-only: drop it.
+		b.DB.DB.SetMaxIdleConns(0)
+		b.DB.DB.SetMaxIdleConns(2)
 		if err := catchUp(); err != nil {
 			b.DB.Close()
 			removeDB(b.build)
