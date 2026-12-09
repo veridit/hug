@@ -84,3 +84,21 @@ func TestPigHookTellsUnnamedSession(t *testing.T) {
 		t.Errorf("named pig session told to pick a name:\n%s", out)
 	}
 }
+
+// j2ks7d: agy fires no SessionStart when a conversation is resumed (agy
+// --conversation=C runs it in a new agy process), so hug's record still
+// names the agy that started it, which has quit. The next PreInvocation,
+// which precedes every model call, records the agy that runs it now (the
+// hook's parent).
+func TestAgyHookRecordsResumedAgy(t *testing.T) {
+	r := newAgyHookRig(t)
+	const quit = 99999999
+	if err := agylive.Seen(agyBase(), hookConv, quit, r.transcriptOf(hookConv), r.repo); err != nil {
+		t.Fatal(err)
+	}
+	r.hook("", "PreInvocation", hookConv, "")
+	b, _ := agylive.Load(agyBase(), hookConv)
+	if b.AgyPID != os.Getppid() || b.Transcript != r.transcriptOf(hookConv) || b.Cwd != r.repo {
+		t.Errorf("PreInvocation after a resume recorded %+v, want agy pid %d (the hook's parent; not %d, which quit), the transcript and cwd %s", b, os.Getppid(), quit, r.repo)
+	}
+}

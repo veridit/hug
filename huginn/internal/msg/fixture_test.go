@@ -2,8 +2,10 @@ package msg
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -56,6 +58,9 @@ type world struct {
 	nextPID   int
 	listener  map[string]int // LS address -> the pid listening on it
 	socket    string         // the jcode daemon's socket (jcodeDaemon), as JCODE_SOCKET
+	// dialAgy is how hug dials an Antigravity server (j2ks7d: agy's
+	// sandbox refuses it); nil: a plain dial.
+	dialAgy func(ctx context.Context, network, addr string) (net.Conn, error)
 }
 
 const deadPID = 99999999
@@ -237,8 +242,8 @@ func (w *world) env(cwd string) Env {
 			}
 			return w.getenv[k]
 		},
-		Cwd:        cwd,
-		PID:        w.callerPID,
+		Cwd: cwd,
+		PID: w.callerPID,
 		ParentPID: func(pid int) int {
 			if p, ok := w.parents[pid]; ok {
 				return p
@@ -256,6 +261,7 @@ func (w *world) env(cwd string) Env {
 			return w.running[pid] || pid == w.daemon
 		},
 		Listener: func(addr string) int { return w.listener[addr] },
+		DialAgy:  w.dialAgy,
 	}
 }
 

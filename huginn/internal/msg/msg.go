@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"path/filepath"
 	"sort"
@@ -41,6 +42,9 @@ type Env struct {
 	// unknown (lsof: only for a conversation hug's hook has not seen).
 	Running  func(int) bool
 	Listener func(addr string) int
+	// DialAgy dials an Antigravity server (nil: a plain TCP dial). Tests
+	// make it fail as agy's sandbox does (j2ks7d).
+	DialAgy func(ctx context.Context, network, addr string) (net.Conn, error)
 }
 
 // Party is one end of a message, as hug verified it: a jcode session (its

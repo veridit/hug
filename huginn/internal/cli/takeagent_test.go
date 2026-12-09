@@ -14,6 +14,7 @@ import (
 
 type fakeAgents struct {
 	caller *Agent
+	err    error             // Caller's: an agent's variables, no agent verified (j2ks7d)
 	held   map[string]string // name -> the fix a refusal names
 	named  []string
 	ctxs   []context.Context
@@ -21,6 +22,9 @@ type fakeAgents struct {
 
 func (f *fakeAgents) Caller(ctx context.Context) (Agent, bool, error) {
 	f.ctxs = append(f.ctxs, ctx)
+	if f.err != nil {
+		return Agent{}, false, f.err
+	}
 	if f.caller == nil {
 		return Agent{}, false, nil
 	}
@@ -154,5 +158,35 @@ func TestTakeAgentsSeesTheMCPCall(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("Agents.Caller never saw the task_take call in its context")
+	}
+}
+
+// j2ks7d, crab ruling F5: a command run with an agent's variables (an
+// Antigravity or PiG shell) when hug cannot verify that agent is refused:
+// never taken, asked, answered or noted as the person or the model. The
+// fix names hug's MCP tool first. Reading is unchanged.
+func TestUnverifiedAgentRefusedByTaskCommands(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{err: &OperationError{Problem: "hug cannot verify the Antigravity conversation running this (j2ks7d probe)", Fix: "unused"}}
+	a, id := agentBoard(t, ag)
+	for _, tc := range []struct {
+		args []string
+		tool string
+	}{
+		{[]string{"take", id, "--model", "gemini-4"}, "task_take"},
+		{[]string{"note", id, "a note"}, "task_update"},
+		{[]string{"ask", id, "--to", "jhf", "which rows?"}, "task_update"},
+		{[]string{"answer", id, "these rows"}, "task_update"},
+	} {
+		code, out := runText(a, tc.args...)
+		if code == 0 || !strings.Contains(out, "(j2ks7d probe)") || !strings.Contains(out, "fix: "+tc.tool) {
+			t.Errorf("hug task %s with an unverified agent: want refused with hug's problem and fix: %s first, exit %d\n%s", tc.args[0], tc.tool, code, out)
+		}
+	}
+	if s := assigneeOf(t, a, id); s != "" {
+		t.Errorf("refused take assigned %s to %q", id, s)
+	}
+	if code, out := runText(a, "show", id); code != 0 || strings.Contains(out, "a note") {
+		t.Errorf("show: exit %d, want it shown without the refused note\n%s", code, out)
 	}
 }
