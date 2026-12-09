@@ -1,0 +1,32 @@
+---
+id: p3jy2y
+title: "hug msg send to several names, and to everyone on the board"
+state: todo
+type: feature
+priority: "normal"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+## Goal
+One hug msg send reaches several named agents (a,b,c) or every live member of the board, one message each, one receipt line each.
+
+## Purpose
+Seid foreman (orangutan) report relayed by Jørgen 2026-12-09 23:49Z: no broadcast; looping sends in a shell fails (2rmfsm).
+
+## Principle
+One message per recipient, filed and pushed as a single send; refusals per recipient, never all-or-nothing silently.
+
+## Details
+Pairs with 2rmfsm and the team roster (01z2j0: board members).
+
+## Depends on
+
+## Acceptance
+- [ ] Test: send a,b,c gives three receipts, one per recipient
+- [ ] Test: send to the board reaches each live member once
+
+## Notes
