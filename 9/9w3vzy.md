@@ -1,7 +1,7 @@
 ---
 id: 9w3vzy
 title: "Release v0.7.138 failed: a git process outlives TestCatchUpStopLeavesNoReader"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,11 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-09T02:54"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-09T04:39"
+done_release: "v0.7.139"
 ---
 
 ## Goal
@@ -79,6 +79,9 @@ CHANGELOG Unreleased: the maintenance fix, and that v0.7.138 was tagged but not 
 Check 3 (release v0.7.139 + brew) is open: not merged, tagged or released, per the assignment.
 released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug version = v0.7.139). v0.7.138 tag never published (9w3vzy). 1cbecebc CI 48218980152 8/8.
 check 3: v0.7.139 release.yml 48221228936 success; brew upgrade; hug version v0.7.139
+landed 1cbeceb on main 2026-12-09: gitbranch: a replay starts no git auto maintenance (9w3vzy)
+shipped in v0.7.139 (1cbeceb)
 ## History
 - 2026-12-09T02:54 todo -> doing/active (take)
 - 2026-12-09T04:04 handed to crab: sunflower's session went silent (last seen 2026-12-02 01:40)
+- 2026-12-09T04:39 doing/active -> done (done, by release v0.7.139: every check holds); was doing_since: 2026-12-09T02:54
