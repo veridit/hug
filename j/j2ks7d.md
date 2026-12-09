@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T13:52"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-09T15:22"
 ---
 
 ## Goal
@@ -91,3 +89,6 @@ crab 16:19Z review of f6a629a1: my 20 mutants (rv-j2ks7d-mut, full packages agyl
 - 2026-12-09T15:22 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T15:22 review 1 acknowledged by crab
 - 2026-12-09T16:37 handed to crab: bird's session ended (closed 2026-12-09 15:22)
+- 2026-12-09T17:19 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  not yet: two changes, see my 16:19Z note: a test pinning the MCP fix wording (mutant refusal_mcpfix survives), and Seen drops the quit agy's server address on a new pid so a resumed conversation is reachable by name before its next hug command. Fail-first, fix, CI 8/8.
