@@ -38,7 +38,7 @@ Verbatim from the agy agent (seid-lang, 2026-12-09): 'inside the default sandbox
 ## Acceptance
 - [x] Reproduced with a scratch agy in its default sandbox: hug msg send fails today; after the fix it sends as the conversation's nickname (note with transcript)
 - [x] An unsandboxed agy run (external helper, no agy ancestor, ANTIGRAVITY_* set) is never identified as the person: it is verified as the agent or refused with a working fix: line (test)
-- [ ] Jørgen sends hug msg from Antigravity once after release (person check)
+- [x] Jørgen sends hug msg from Antigravity once after release (person check)
 
 ## Questions
 - 2026-12-09T22:20 question 1 by crab to jhf (check 3):
@@ -101,6 +101,7 @@ crab 20:56Z, Jørgen's relay from agy in seid-lang (conversation f78bf129, agy 1
 crab 21:21Z: released in v0.7.141 (main 55e404aa, land b9ee5c4d CI 48401980434 8/8, release run 48405832157); brew hug v0.7.141.
 landed f6a629a on main 2026-12-09: hug msg and hug task from Antigravity: resumed conversation, sandbox, never the…
 shipped in v0.7.141 (f6a629a)
+check 3: Jørgen 2026-12-09 22:15Z relay from agy in seid-lang (conversation f78bf129, resumed, v0.7.142): MCP msg_name returned {"harness":"antigravity","name":"antigravity","session":"f78bf129-c123-4e01-af8b-590f7e10a281"}; msg_who and msg_inbox identify it as antigravity in /Users/jhf/Veridit/src/seid-lang; msg_send went out from it (not as jhf). Its send to orangutan filed to the dead daemon-68257 session: that is 85a5ht.
 ## History
 - 2026-12-09T13:52 todo -> doing/active (take)
 - 2026-12-09T15:22 doing/active -> doing/review (review: bird ticked the last own check)
