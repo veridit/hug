@@ -1,10 +1,10 @@
 ---
 id: s6ff5k
 title: "Measure amortized cleanup: forgets and corrections after recall"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: []
 created: 2026-11-12
 updated: 2026-11-12
@@ -13,11 +13,7 @@ rank: "zzzx"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-doing_since: "2026-11-17T16:08"
-stage: "waiting"
-waiting_asked_by: "hatchling"
-waiting_on: "parked: H3 failed Part 2 (10 wrong vs bar 6); no fourth arm (crab ruling 2026-11-17 20:20)"
-waiting_since: "2026-11-18T02:10"
+stage: "ready"
 aliases: ["measure-amortized-cleanup-forgets-and-corrections"]
 ---
 
@@ -106,3 +102,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Parked by my ruling after H3 failed p
 - 2026-11-18T12:23 request 2 by jhf
 - 2026-11-18T13:34 resolved request 1 by bonehound
 - 2026-11-18T13:34 resolved request 2 by bonehound
+- 2026-12-09T18:19 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-17T16:08; waiting_asked_by: hatchling; waiting_on: parked: H3 failed Part 2 (10 wrong vs bar 6); no fourth arm (crab ruling 2026-11-17 20:20); waiting_since: 2026-11-18T02:10
