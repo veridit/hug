@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T21:41"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-09T22:02"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ Failure: indexdb_test.go:765 'the killed rebuild left [index-000002.db.new]: wan
 ## Acceptance
 - [x] Cause named with file:line and the failing runs explained (note)
 - [x] A deterministic test fails first on the cause (run id), then passes with the fix
-- [ ] CI 8/8; mutants of the fix killed
+- [x] CI 8/8; mutants of the fix killed
 
 ## Notes
 
@@ -42,5 +44,7 @@ Cause (code reading; reproduced next by a fail-first): test defect, not hug's. h
 Line fix to the cause note: Seed's first connection is layout.go:948 (b.Conn), not 950. Fail-first 9a13e21c (store.BuildPause, HUG_TEST_BUILD_PAUSE on env.Known, test stops the child in the bare window and keeps its 300 ms timer): local 'indexdb_test.go:775: the killed rebuild left [index-000002.db.new]: want index-000002.db.new with its journal or locks', files list identical to CI 48397417512's. Fix fa801808 (test only: checks the file is bare at the pause, releases the child via stdin, waits for index-000002.db.new.index.lock, then kills): local muninn/run 'ok github.com/veridit/hug/muninn/run 80.879s'; the dead build now has -wal, -shm, .index.lock. Both pushed to 4qxnpt + ci/4qxnpt. Mutants n1-n4 on ci/4qxnpt-mutants (fc57a888), ubuntu -race whole ./muninn/run/.
 check 1: Test defect: BeginBuild leaves index-NNNNNN.db.new bare between createIndex's close (store/layout.go:917, 927-936) and Seed's first connection (layout.go:948); the pass lock (index/steps.go:40/48) comes later. The test killed 300 ms after first seeing the file (run/indexdb_test.go:600, :739); on ubuntu -race with the child at GOMAXPROCS=1 (indexdb_test.go:554) that landed in the bare window: CI 48397417512, 48108726833 'the killed rebuild left [index-000002.db.new]'. hug's guarantee held in both runs (CHECK2: index.current unchanged, search unchanged).
 check 2: Fail-first 9a13e21c CI 48401173950: TestRebuildKilledLeavesOldIndex red on ubuntu, windows and macos: 'indexdb_test.go:775: the killed rebuild left [index-000002.db.new]: want index-000002.db.new with its journal or locks' (macos also failed cmd/hug TestMCPReloadsWhileIdleWithSubscription, outside this change; green on fa801808). Fix fa801808 passes: CI 48401742134 8/8.
+check 3: CI 48401742134 on fa801808: 8/8, attempt 1. Mutants CI 48401789646 (ubuntu, go test -race -overlay, whole ./muninn/run/): control ok 123.092s; n1 kill on release KILLED 'indexdb_test.go:798: the killed rebuild left [index-000002.db.new]...'; n2 BuildPause no-op KILLED 'indexdb_test.go:766: hug mem index --rebuild ended while the test waited for the rebuild to stop at its bare file'; n3 pause after Seed KILLED 'indexdb_test.go:768: where the rebuild stopped its file is not bare: [...db.new ...db.new-shm ...]'; n4 300 ms timer after release SURVIVED (ok 172.547s): it differs from the fix only when the child is slow after release, which no test can force without a hold the fixed test would also wait on.
 ## History
 - 2026-12-09T21:41 todo -> doing/active (take)
+- 2026-12-09T22:02 doing/active -> doing/review (review: opus-w3kxm2 ticked the last own check)
