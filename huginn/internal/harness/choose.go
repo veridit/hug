@@ -159,10 +159,15 @@ func Canonical(p string) string {
 
 // WorksIn reports whether jcode session sid in home works in repository
 // repo or a worktree of it: what waits for a name on a board is only for
-// that name's sessions there (85a5ht).
-func WorksIn(home, sid, repo string) bool {
+// that name's sessions there (85a5ht). cwd is the folder jcode's hook
+// says the session works in, for a session whose file does not say yet
+// (its first turn).
+func WorksIn(home, sid, cwd, repo string) bool {
 	c := Candidate{Session: Session{ID: sid, Home: home}}
 	c.load()
+	if c.Folder == "" {
+		c.Folder = cwd
+	}
 	g := GitCommonDir(repo)
 	return g != "" && c.Folder != "" && GitCommonDir(c.Folder) == g
 }

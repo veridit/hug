@@ -171,7 +171,9 @@ func transcriptHas(base string, items []harness.InboxItem, since time.Time) map[
 // It runs under the board's turn and re-reads History there, so one item
 // is delivered once however many sessions or homes hold a copy. With
 // nothing waiting, it costs one ReadDir of a missing folder. getenv is the
-// hook's environment, for the daemon's socket.
+// hook's environment, for the daemon's socket and, when the session's file
+// does not say yet, its folder (JCODE_HOOK_CWD). Only a session working in
+// an item's board repository takes it (85a5ht).
 func DeliverPending(ctx context.Context, home, sid string, getenv func(string) string) (delivered []string, err error) {
 	name := harness.SessionName(sid)
 	if name == "" {
@@ -181,7 +183,7 @@ func DeliverPending(ctx context.Context, home, sid string, getenv func(string) s
 	for i, it := range items {
 		// A same-named session in another repository never takes a
 		// board's item (85a5ht): it waits for name's session there.
-		if !harness.WorksIn(home, sid, it.Board) {
+		if !harness.WorksIn(home, sid, getenv("JCODE_HOOK_CWD"), it.Board) {
 			continue
 		}
 		done, err := deliverPendingItem(ctx, home, sid, getenv, it)

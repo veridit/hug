@@ -45,6 +45,9 @@ func TestAnswerReachesDoerInBoardRepo(t *testing.T) {
 	a, id, lane, lodgebook := repoBoard(t, global, seid)
 	mine := seid.sessionAt(t, "octopus", 2000, true, lane)
 	other := global.sessionAt(t, "octopus", 3000, true, lodgebook)
+	// lodgebook's octopus is live as jcode records it: its daemon runs
+	// (pid 1 always does).
+	own(t, global.home, other, 1)
 	r := execute(t, a, "answer", id, "yes, in the caller", "--as", "jhf")
 	if want := "pending, delivered to octopus (" + mine + ")"; r["receipt"] != want {
 		t.Fatalf("receipt:\n got %v\nwant %s", r["receipt"], want)
@@ -66,6 +69,7 @@ func TestAnswerNeverToSameNameInAnotherRepo(t *testing.T) {
 	global := newFakeJcode(t)
 	a, id, lane, lodgebook := repoBoard(t, global, seid)
 	other := global.sessionAt(t, "octopus", 3000, true, lodgebook)
+	own(t, global.home, other, 1) // live: its daemon runs
 	r := execute(t, a, "answer", id, "yes, in the caller", "--as", "jhf")
 	got, _ := r["receipt"].(string)
 	if !strings.HasPrefix(got, "pending, not delivered: ") || !strings.Contains(got, other) || !strings.Contains(got, "another repository") {
@@ -81,6 +85,19 @@ func TestAnswerNeverToSameNameInAnotherRepo(t *testing.T) {
 	}
 	if m := global.messages(); len(m) != 0 {
 		t.Fatalf("octopus in another repository got %q at its start", m)
+	}
+	// A new lodgebook octopus whose file does not say its folder yet (its
+	// first turn): the hook's folder decides, and it is lodgebook.
+	fresh := "session_octopus_3500_00ab"
+	global.sessionIn(t, fresh, "")
+	inLodgebook := func(k string) string {
+		if k == "JCODE_HOOK_CWD" {
+			return lodgebook
+		}
+		return ""
+	}
+	if d, err := DeliverPending(context.Background(), global.home, fresh, inLodgebook); err != nil || len(d) != 0 {
+		t.Fatalf("a new octopus in another repository picked up %v (err %v)", d, err)
 	}
 	// octopus's next session in the board's repository takes it.
 	next := seid.sessionAt(t, "octopus", 4000, true, lane)
