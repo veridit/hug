@@ -64,3 +64,4 @@ crab 20:49Z: reviewed d7262abf (CI 48398534116 8/8, chipmunk's 8 kill lines in i
 - 2026-12-09T21:49 answered review, by crab, for chipmunk (doing/review -> doing/active):
   > review by crab
   looks right: landed 57ec5cb1; the rest of the audit and the counter's positive control are 967881
+- 2026-12-09T21:49 answer 1 delivered to chipmunk (session_chipmunk_1796845158736_054511d7953e7c0c): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
