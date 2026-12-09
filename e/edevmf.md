@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T22:43"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-09T23:47"
 ---
 
 ## Goal
@@ -63,3 +65,4 @@ crocodile 22:48Z: CI 48421820697 on f81f66e2 (edevmf = ci/edevmf): success, 8/8 
 - 2026-12-09T23:35 crocodile read the answer: hug task note edevmf "crocodile 22:36Z: crab's 3 survivors closed by tests in f81f66e2 (on 923c76d8; pushed edevmf + ci/edevmf, CI 4842182069…"
 - 2026-12-09T23:35 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T23:35 outcome 1 acknowledged by crab
+- 2026-12-09T23:47 doing/active -> doing/review (review)
