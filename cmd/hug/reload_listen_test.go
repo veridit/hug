@@ -373,3 +373,100 @@ func TestMCPRequestAfterUpgradeWithSubscription(t *testing.T) {
 		t.Fatalf("the open listen was drained as a running request; stderr:\n%s", r.stderr)
 	}
 }
+
+// resumeWith starts a second reloader on the rig from st, as the new hug
+// does, with its client output in out; client writes the client's lines.
+func (g *listenRig) resumeWith(t *testing.T, st *resumeState, out io.Writer) (*reloader, *io.PipeWriter) {
+	t.Helper()
+	r2 := g.reloader(out)
+	src, client := io.Pipe()
+	t.Cleanup(func() { client.Close() })
+	go r2.pump(src, st)
+	return r2, client
+}
+
+// A session from before 2026-07-28 (jcode: initialize, no listen) resumes
+// as it did: the initialize and initialized are replayed, nothing else,
+// and no message to the client is dropped or added, a tools/list_changed
+// and an ack included.
+func TestResumeWithoutListensUnchanged(t *testing.T) {
+	g := newListenRig(t)
+	var out lockedBuf
+	r2, client := g.resumeWith(t, &resumeState{Init: []byte(initLine), Initialized: true, From: "0.0.1"}, &out)
+	client.Write([]byte(callLine("2")))
+	var got []string
+	for len(got) < 3 {
+		got = append(got, <-g.server)
+	}
+	replayedInit := `{"id":` + replayID + `,"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-06-18"}}` + "\n"
+	if got[0] != replayedInit || got[1] != initedLine || got[2] != callLine("2") {
+		t.Fatalf("the server read %q", got)
+	}
+	r2.Write([]byte(`{"jsonrpc":"2.0","id":` + replayID + `,"result":{}}` + "\n"))
+	r2.Write([]byte(resultLine("2")))
+	r2.Write([]byte(`{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}` + "\n"))
+	r2.Write([]byte(ackLine("3", true)))
+	if got, want := out.String(), resultLine("2")+`{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}`+"\n"+ackLine("3", true); got != want {
+		t.Errorf("the client got\n%s\nwant\n%s", got, want)
+	}
+}
+
+// A replayed listen whose ack does not grant toolsListChanged: the ack is
+// dropped and nothing is sent in its place.
+func TestResumeUngrantedListenSendsNothing(t *testing.T) {
+	g := newListenRig(t)
+	var out lockedBuf
+	r2, client := g.resumeWith(t, &resumeState{Listens: [][]byte{[]byte(listenLine("3"))}, From: "0.0.1"}, &out)
+	client.Write([]byte(callLine("4")))
+	for _, want := range []string{listenLine("3"), callLine("4")} {
+		if got := <-g.server; got != want {
+			t.Fatalf("server read %q, want %q", got, want)
+		}
+	}
+	r2.Write([]byte(ackLine("3", false)))
+	r2.Write([]byte(resultLine("4")))
+	if got, want := out.String(), resultLine("4"); got != want {
+		t.Errorf("the client got %q, want %q", got, want)
+	}
+}
+
+// A listen in a batch is kept as itself: the hand-over carries the listen
+// alone, not the call beside it.
+func TestBatchedListenHandedOverAlone(t *testing.T) {
+	g := newListenRig(t)
+	batch := `[` + strings.TrimSpace(listenLine("3")) + `,` + strings.TrimSpace(callLine("4")) + `]` + "\n"
+	g.send(batch)
+	g.r.Write([]byte(ackLine("3", true)))
+	g.r.Write([]byte(resultLine("4")))
+	g.upgrade("0.0.2")
+	g.r.idleCheck(nil, false)
+	g.r.idleCheck(nil, false)
+	h, _, ok := g.execd()
+	if !ok {
+		t.Fatalf("no idle reload with a batched listen open; log:\n%s", g.log.String())
+	}
+	if got, want := strings.Join(h.listens(), ""), listenLine("3"); got != want {
+		t.Errorf("handed-over listens %q, want %q", got, want)
+	}
+}
+
+// Only an ack alone is the replay's: a notification on the replayed
+// listen before it, or an ack inside a batch, passes as is.
+func TestResumeAckSwapOnlyForAckAlone(t *testing.T) {
+	g := newListenRig(t)
+	var out lockedBuf
+	r2, client := g.resumeWith(t, &resumeState{Listens: [][]byte{[]byte(listenLine("3"))}, From: "0.0.1"}, &out)
+	client.Write([]byte(callLine("4")))
+	for _, want := range []string{listenLine("3"), callLine("4")} {
+		if got := <-g.server; got != want {
+			t.Fatalf("server read %q, want %q", got, want)
+		}
+	}
+	batch := `[` + strings.TrimSpace(ackLine("3", true)) + `,` + strings.TrimSpace(resultLine("4")) + `]` + "\n"
+	r2.Write([]byte(listChangedLine("3")))
+	r2.Write([]byte(batch))
+	r2.Write([]byte(ackLine("3", true)))
+	if got, want := out.String(), listChangedLine("3")+batch+listChangedLine("3"); got != want {
+		t.Errorf("the client got\n%s\nwant\n%s", got, want)
+	}
+}

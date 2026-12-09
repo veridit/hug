@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A hug mcp started by Antigravity (agy) now reloads into the new hug after an upgrade, even when idle (6pfrj7). Before, it kept running the old hug, and after an upgrade each agy tool call waited 30 s and was then answered by the old hug. agy uses MCP 2026-07-28, which keeps a `subscriptions/listen` request open for the whole session, and hug counted that request as still running. Now hug passes the open listen on to the new hug on the same id, and agy gets `notifications/tools/list_changed` there so it reads the new hug's tools. jcode sessions reload as before.
+
 ## v0.7.139 - 2026-12-09
 
 - hug no longer starts git's background maintenance while it replays a board in its private worktree (`hug upgrade --apply` catch-up, and a sync whose clone and remote diverged) (9w3vzy). Each replayed commit and the catch-up fetch used to leave `git maintenance run --auto` running after hug returned. It ran from the private worktree hug had just removed and could prune worktrees while hug was still adding or removing its own. Your repository's own maintenance runs as before on your next commit or fetch.
