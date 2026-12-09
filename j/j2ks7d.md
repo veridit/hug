@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T13:52"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-09T15:22"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ Verbatim from the agy agent (seid-lang, 2026-12-09): 'inside the default sandbox
 
 ## Acceptance
 - [x] Reproduced with a scratch agy in its default sandbox: hug msg send fails today; after the fix it sends as the conversation's nickname (note with transcript)
-- [ ] An unsandboxed agy run (external helper, no agy ancestor, ANTIGRAVITY_* set) is never identified as the person: it is verified as the agent or refused with a working fix: line (test)
+- [x] An unsandboxed agy run (external helper, no agy ancestor, ANTIGRAVITY_* set) is never identified as the person: it is verified as the agent or refused with a working fix: line (test)
 - [ ] Jørgen sends hug msg from Antigravity once after release (person check)
 
 ## Notes
@@ -80,5 +82,7 @@ bird 14:22Z fix f6a629a15f21c81489c5edc78e7fa90c814e3773 on j2ks7d + ci/j2ks7d (
 bird 14:22Z LIVE (scratch agy, resumed conversation afdfd2ac, default permissions, production-shaped hook '.../hug mem hook antigravity'). Record before: agyPid 49585 (dead). Step 1 sandboxed 'hug msg name lynx' (hug dev): 'hug msg: hug runs in Antigravity's sandbox here, which lets it reach neither agy's server (this process may not connect to its Antigravity server at localhost:63419: ... connect: operation not permitted) nor hug's own data, so hug cannot verify Antigravity conversation afdfd2ac-...; nothing was done' / 'fix: msg_name (hug's MCP tool, which runs outside agy's sandbox); or hug msg name lynx again with BypassSandbox: true on its run_command'. Step 2 MCP msg_name: {"harness":"antigravity","name":"lynx",...}. Step 3 BypassSandbox true: agy=$PPID 21283. Step 4 BypassSandbox true send: 'sent syd9hh to lynx (afdfd2ac-...) in the repo post office, and pushed to its session'; arrived as 'hug msg from lynx (antigravity, .../proj) [syd9hh]'. Step 5 MCP msg_inbox: from.name lynx. Record after: agyPid 21283. Transcript: scratch/j2ks7d/live2-transcript.jsonl steps 38-52. (live1 was void: its sandbox ran /opt/homebrew/bin/hug v0.7.139 and my hookwrap pipeline made the hook's parent the wrapper.)
 bird 14:23Z deviation from approved F3 (MCP without a fresh record via the listener on the binding's LSAddress): dropped. Evidence: a resumed conversation gets a new server port each time, so the recorded LSAddress names the old agy's server: afdfd2ac's record read lsAddress localhost:55470 before live1, the resumed agy served localhost:62748 (live1) and localhost:63419 (live2). hug mcp has no ANTIGRAVITY_* to learn the new one, so F3 could never match; the PreInvocation hook re-record (F2) is what makes MCP work, verified live (step 2 msg_name lynx after record 49585 dead -> 21283). Also not done: F3's 'error names Antigravity, not jcode' when no record exists (hug mcp cannot tell an unrecorded agy ancestor from any other process without matching process names); the jcode-worded refusal remains only for an agy whose hook has never run.
 check 1: live: scratch agy resumed conversation afdfd2ac, default sandbox: before fix (live1, hug v0.7.139 in sandbox) 'not verified by its server ... operation not permitted' and MCP msg_name refused as jcode; after (f6a629a1) sandboxed refusal names msg_name first + BypassSandbox, MCP msg_name -> lynx, BypassSandbox send 'sent syd9hh to lynx', arrived 'hug msg from lynx (antigravity ...)'; transcripts scratch/j2ks7d/live1-transcript.jsonl, live2-transcript.jsonl
+check 2: tests TestAgentMarkersNeverThePerson (5 marker cases + full claim with agy not above: refused, 0 commits), TestAgentsRefuseUnverifiedAgentMarkers, TestUnverifiedAgentRefusedByTaskCommands; red on e30ab7c0 (CI 48311294953), green on f6a629a1 (CI 48320275591 8/8); mutants m10-m14, m17, m18 KILLED
 ## History
 - 2026-12-09T13:52 todo -> doing/active (take)
+- 2026-12-09T15:22 doing/active -> doing/review (review: bird ticked the last own check)
