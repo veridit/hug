@@ -1,7 +1,7 @@
 ---
 id: 5tnm5e
 title: "Tests fail on defects, never on a slow runner: remove wall-clock budgets"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["chipmunk"]
@@ -9,11 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-09T20:39"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-09T21:49"
 ---
 
 ## Goal
@@ -58,6 +57,7 @@ check 3: CI 48398534116 on d7262abf (ci/5tnm5e): conclusion=success, 8/8 jobs su
 crab 20:49Z: reviewed d7262abf (CI 48398534116 8/8, chipmunk's 8 kill lines in its notes). Landed on main as 57ec5cb1 (--no-ff, tree identical to d7262abf). Test-only: no release of its own; ships with v0.7.141. Follow-ups filed: unaudited budgets, a positive control for the TestBigTaskKeys work counter, the capture work counter, TestWriteTurnStuckHolderIsNamed.
 landed 7658f3a on main 2026-12-09: tests: prove timing claims by order, a held fake or a test clock, never a…
 landed d7262ab on main 2026-12-09: cmd/hug: TestMCPReloadsWhileIdleWithSubscription waits for the reload line…
+Reflection (open, 2026-12-09, crab): Landed as test-only change 57ec5cb1; the worker's per-test verdicts with kill lines made review quick. Follow-up 967881 holds the unaudited rest.
 ## History
 - 2026-12-09T20:39 todo -> doing/active (take)
 - 2026-12-09T21:47 doing/active -> doing/review (review: chipmunk ticked the last own check)
@@ -67,3 +67,4 @@ landed d7262ab on main 2026-12-09: cmd/hug: TestMCPReloadsWhileIdleWithSubscript
   > review by crab
   looks right: landed 57ec5cb1; the rest of the audit and the counter's positive control are 967881
 - 2026-12-09T21:49 answer 1 delivered to chipmunk (session_chipmunk_1796845158736_054511d7953e7c0c): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-09T21:49 doing/active -> done (done); was doing_since: 2026-12-09T20:39
