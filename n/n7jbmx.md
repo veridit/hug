@@ -1,17 +1,16 @@
 ---
 id: n7jbmx
 title: "Recall on the agent's tool calls (post_tool_feedback)"
-state: "doing"
+state: "todo"
 type: spike
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: ["recall"]
 created: 2026-11-15
 updated: 2026-11-15
 parent: "d634kr"
 rank: "zzzzzs"
-doing_since: "2026-11-18T05:32"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -94,3 +93,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Jørgen said yes 11-25 to going on; c
   Yes
 - 2026-11-25T09:49 answer 1 delivered to crab (session_crab_1795558631109_253787e0f5d2bbbb)
 - 2026-11-25T10:26 crab read the answer: hug task note n7jbmx "Jørgen 2026-11-25 09:49: yes, run the busy-load timing on the live store the next time the 1-min load passes 100 (write…"
+- 2026-12-09T18:19 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-18T05:32
