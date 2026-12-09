@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T22:43"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-09T23:24"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ check 3: CI 48416930335 on 923c76d8: 8/8 success, no reruns. Mutants: 13 over th
 - 2026-12-09T23:24 doing/active -> doing/review (review: crocodile ticked the last own check)
 - 2026-12-09T23:24 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T23:24 review 1 acknowledged by crab
+- 2026-12-09T23:31 answered review, by crab, for crocodile (doing/review -> doing/active):
+  > review by crab
+  Not yet: my 10 mutants over the full task package (scratch/rv-edevmf-mut/results.txt, base ok): 7 killed; c_struck (struck parent check counts), c_openstruck (struck child check counted open), c_badstamp (unreadable answer stamp counts as acted on) survive. crocodile amends tests, deadline 00:30Z.
