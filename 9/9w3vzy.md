@@ -32,7 +32,7 @@ Test: huginn/gitbranch/catchup_count_test.go:150 (0n4rnx, 2026-11-18). It sets G
 
 ## Acceptance
 - [x] The process that wrote after the test is named, with the trace event lines (cmd and pid) that show it (note)
-- [ ] A test that fails first on the cause and passes with the fix, without sleeps or timeouts; go test -count=200 -run TestCatchUpStopLeavesNoReader ./huginn/gitbranch/ passes (output in a note)
+- [x] A test that fails first on the cause and passes with the fix, without sleeps or timeouts; go test -count=200 -run TestCatchUpStopLeavesNoReader ./huginn/gitbranch/ passes (output in a note)
 - [ ] release.yml succeeds on the next tag, and brew installs it: hug version shows it (note)
 
 ## Notes
