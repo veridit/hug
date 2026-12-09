@@ -402,7 +402,7 @@ func unitSID(t *testing.T, db *store.DB, key string) string {
 	t.Helper()
 	var sid, origin string
 	if err := db.QueryRow(`SELECT COALESCE(sid,''), COALESCE(origin,'') FROM units WHERE key=?`, key).Scan(&sid, &origin); err != nil {
-		t.Fatalf("%s: %v", key, err)
+		t.Fatalf("%s is not a unit of %s (%v): the build left its short id to Finish, and Finish never wrote it", key, db.Generation(), err)
 	}
 	var owner string
 	err := db.QueryRow(`SELECT identity FROM mem.memory_ids WHERE sid=?`, sid).Scan(&owner)
