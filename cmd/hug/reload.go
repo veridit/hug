@@ -37,6 +37,17 @@ const resumeProbe = "hug mcp resume 1"
 // replayID is the id of the replayed initialize; its reply is not sent on.
 const replayID = `"hug-reload-initialize"`
 
+// A client on MCP 2026-07-28 (agy) sends no initialize: it keeps a
+// subscriptions/listen request open for the whole session, answered only
+// when the subscription ends (6pfrj7). It is a standing stream, not a
+// running request: it never holds a reload, and the new hug replays it.
+const (
+	methodListen  = "subscriptions/listen"
+	methodAcked   = "notifications/subscriptions/acknowledged"
+	metaSubID     = "io.modelcontextprotocol/subscriptionId"
+	methodToolsCh = "notifications/tools/list_changed"
+)
+
 // drainWait bounds the wait for running requests before a reload; past it the
 // request is served by this binary and the reload is tried at the next one.
 var drainWait = 30 * time.Second
@@ -55,6 +66,9 @@ type resumeState struct {
 	Initialized bool   `json:"initialized,omitempty"` // notifications/initialized was sent
 	Pending     []byte `json:"pending,omitempty"`     // bytes read from stdin, not yet served
 	From        string `json:"from,omitempty"`        // the version that handed over
+	// Listens are the client's open subscriptions/listen requests, one
+	// message per line, in the order they came (6pfrj7).
+	Listens [][]byte `json:"listens,omitempty"`
 }
 
 type fileID struct {
@@ -80,6 +94,8 @@ type reloader struct {
 	mu       sync.Mutex
 	cond     *sync.Cond
 	inflight map[string]bool
+	listens  []openListen    // open subscriptions/listen requests, in order
+	replayed map[string]bool // listens this hug replayed whose ack is still due
 
 	writeMu     sync.Mutex
 	init        []byte
@@ -97,8 +113,14 @@ type reloader struct {
 	look     func(path string) fileID // the idle check's stat (statID; a test copies between looks)
 }
 
+// openListen is a subscriptions/listen request the client holds open.
+type openListen struct {
+	key  string
+	line []byte // the request alone, one line
+}
+
 func newReloader(launch string, out, logw io.Writer) *reloader {
-	r := &reloader{launch: launch, out: out, logw: logw, inflight: map[string]bool{}, exec: execHug, exit: os.Exit, probe: probe, tick: idleTick, look: statID}
+	r := &reloader{launch: launch, out: out, logw: logw, inflight: map[string]bool{}, replayed: map[string]bool{}, exec: execHug, exit: os.Exit, probe: probe, tick: idleTick, look: statID}
 	r.cond = sync.NewCond(&r.mu)
 	r.pr, r.pw = io.Pipe()
 	if launch != "" {
@@ -158,12 +180,20 @@ type msg struct {
 	Method *string         `json:"method"`
 	Params struct {
 		RequestID json.RawMessage `json:"requestId"`
+		Meta      struct {
+			SubscriptionID json.RawMessage `json:"io.modelcontextprotocol/subscriptionId"`
+		} `json:"_meta"`
+		Notifications struct {
+			ToolsListChanged bool `json:"toolsListChanged"`
+		} `json:"notifications"`
 	} `json:"params"`
+	raw []byte // the message alone
 }
 
-func (m msg) request() bool  { return m.Method != nil && len(m.ID) > 0 && string(m.ID) != "null" }
-func (m msg) response() bool { return m.Method == nil && len(m.ID) > 0 && string(m.ID) != "null" }
-func (m msg) key() string    { return idKey(m.ID) }
+func (m msg) request() bool         { return m.Method != nil && len(m.ID) > 0 && string(m.ID) != "null" }
+func (m msg) response() bool        { return m.Method == nil && len(m.ID) > 0 && string(m.ID) != "null" }
+func (m msg) key() string           { return idKey(m.ID) }
+func (m msg) is(method string) bool { return m.Method != nil && *m.Method == method }
 
 func idKey(id json.RawMessage) string {
 	var b bytes.Buffer
@@ -179,9 +209,18 @@ func parseMsgs(line []byte) []msg {
 		return nil
 	}
 	if t[0] == '[' {
-		var ms []msg
-		if json.Unmarshal(t, &ms) != nil {
+		var raws []json.RawMessage
+		if json.Unmarshal(t, &raws) != nil {
 			return nil
+		}
+		ms := make([]msg, 0, len(raws))
+		for _, raw := range raws {
+			var m msg
+			if json.Unmarshal(raw, &m) != nil {
+				return nil
+			}
+			m.raw = raw
+			ms = append(ms, m)
 		}
 		return ms
 	}
@@ -189,6 +228,7 @@ func parseMsgs(line []byte) []msg {
 	if json.Unmarshal(t, &m) != nil {
 		return nil
 	}
+	m.raw = t
 	return []msg{m}
 }
 
@@ -198,6 +238,17 @@ func (r *reloader) Write(p []byte) (int, error) {
 	if len(ms) == 1 && ms[0].response() && ms[0].key() == replayID {
 		return len(p), nil // the replayed initialize: the client has its reply
 	}
+	if len(ms) == 1 && ms[0].is(methodAcked) && r.takeReplayed(ms[0].Params.Meta.SubscriptionID) {
+		// The ack of a replayed listen: the client has its ack. A new hug
+		// may serve other tools, so a listen for tool changes hears so.
+		if !ms[0].Params.Notifications.ToolsListChanged {
+			return len(p), nil
+		}
+		r.writeMu.Lock()
+		_, err := r.out.Write(toolsChanged(ms[0].Params.Meta.SubscriptionID))
+		r.writeMu.Unlock()
+		return len(p), err
+	}
 	r.writeMu.Lock()
 	n, err := r.out.Write(p)
 	r.writeMu.Unlock()
@@ -205,11 +256,47 @@ func (r *reloader) Write(p []byte) (int, error) {
 	for _, m := range ms {
 		if m.response() {
 			delete(r.inflight, m.key())
+			r.dropListen(m.key())
 		}
 	}
 	r.cond.Broadcast()
 	r.mu.Unlock()
 	return n, err
+}
+
+// takeReplayed says sub is a listen this hug replayed and not yet acked,
+// and marks it acked: exactly one ack per replayed listen is the replay's.
+func (r *reloader) takeReplayed(sub json.RawMessage) bool {
+	k := idKey(sub)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.replayed[k] {
+		return false
+	}
+	delete(r.replayed, k)
+	return true
+}
+
+// toolsChanged is notifications/tools/list_changed on the listen sub.
+func toolsChanged(sub json.RawMessage) []byte {
+	b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "method": methodToolsCh,
+		"params": map[string]any{"_meta": map[string]any{metaSubID: sub}}})
+	return append(b, '\n')
+}
+
+// dropListen forgets the listen with key k; r.mu is held.
+func (r *reloader) dropListen(k string) {
+	for i, l := range r.listens {
+		if l.key == k {
+			r.listens = append(r.listens[:i:i], r.listens[i+1:]...)
+			return
+		}
+	}
+}
+
+// addListen keeps m, a listen request, as open; r.mu is held.
+func (r *reloader) addListen(m msg) {
+	r.listens = append(r.listens, openListen{key: m.key(), line: append(append([]byte(nil), m.raw...), '\n')})
 }
 
 func (r *reloader) Close() error { return nil }
@@ -298,7 +385,10 @@ func (r *reloader) serve(line, held []byte) bool {
 	}
 	r.mu.Lock()
 	for _, m := range ms {
-		if m.request() {
+		switch {
+		case m.request() && m.is(methodListen):
+			r.addListen(m) // open for the session: not running
+		case m.request():
 			r.inflight[m.key()] = true
 		}
 		if m.Method != nil && *m.Method == "initialize" && len(ms) == 1 {
@@ -307,9 +397,11 @@ func (r *reloader) serve(line, held []byte) bool {
 		if m.Method != nil && *m.Method == "notifications/initialized" {
 			r.initialized = true
 		}
-		// A cancelled request gets no reply: it is not running.
+		// A cancelled request gets no reply: it is not running, and a
+		// cancelled listen is closed.
 		if m.Method != nil && *m.Method == "notifications/cancelled" && len(m.Params.RequestID) > 0 {
 			delete(r.inflight, idKey(m.Params.RequestID))
+			r.dropListen(idKey(m.Params.RequestID))
 			r.cond.Broadcast()
 		}
 	}
@@ -381,6 +473,17 @@ func (r *reloader) replay(st *resumeState) {
 	}
 	if st.Initialized {
 		r.pw.Write([]byte(`{"jsonrpc":"2.0","method":"notifications/initialized"}` + "\n"))
+	}
+	// The client's open listens, on the same ids: their acks are dropped
+	// (Write), and the next reload hands them on again.
+	for _, l := range st.Listens {
+		r.mu.Lock()
+		for _, m := range parseMsgs(l) {
+			r.addListen(m)
+			r.replayed[m.key()] = true
+		}
+		r.mu.Unlock()
+		r.pw.Write(l)
 	}
 	fmt.Fprintf(r.logw, "hug mcp: reloaded as hug %s (was %s), same connection\n", Version, st.From)
 }
@@ -457,6 +560,9 @@ func (r *reloader) reload(held []byte) {
 	}
 	r.mu.Lock()
 	st := resumeState{Init: r.init, Initialized: r.initialized, Pending: append([]byte(nil), held...), From: Version}
+	for _, l := range r.listens {
+		st.Listens = append(st.Listens, l.line)
+	}
 	r.mu.Unlock()
 	b, _ := json.Marshal(st)
 	f, err := os.CreateTemp("", "hug-mcp-resume-*.json")

@@ -25,6 +25,7 @@ const (
 	StepDone   = "done"   // every check holds: the owner closes it, or hands it to the coordinator for review (5yh7hr)
 	StepShip   = "ship"   // a reviewer approved: ship it, the project's way
 	StepAnswer = "answer" // every check holds, a question is open: its answer comes first
+	StepAsk    = "ask"    // every open check is a person's and no question is open to them: ask them (fxd9xd)
 	StepNone   = "next"   // done or dropped: the next task
 )
 
@@ -39,20 +40,24 @@ type Step struct {
 	Cue  string `json:"cue,omitempty"`
 }
 
-// StepConfig is what a step reads from the project's hug.toml [board]:
-// the coordinator (who ships an approved task) and the ship line (how).
+// StepConfig is what a step reads from the project's hug.toml: the
+// [board] coordinator (who ships an approved task), the ship line (how)
+// and [people] (whose check is a person's, for the ask step, fxd9xd).
 type StepConfig struct {
 	Coordinator, Ship string
+	People            []Person
 }
 
-// StepConfigOf reads root's hug.toml [board] coordinator and ship.
+// StepConfigOf reads root's hug.toml [board] coordinator and ship, and
+// [people].
 func StepConfigOf(root string) StepConfig {
 	if root == "" {
 		return StepConfig{}
 	}
 	c, _ := Coordinator(root)
 	s, _ := ShipLine(root)
-	return StepConfig{Coordinator: strings.TrimSpace(c), Ship: s}
+	p, _ := People(root)
+	return StepConfig{Coordinator: strings.TrimSpace(c), Ship: s, People: p}
 }
 
 // ShipLine is hug.toml [board] ship, or "" when unset (erv680 check 5):
@@ -115,7 +120,9 @@ func (s Step) NextFor(who string) string {
 // done, 5yh7hr): every write's next: goes through here.
 func StepAt(t Task, root string) Step {
 	var c StepConfig
-	if t.Approval != nil || t.State == "doing" && len(t.Acceptance) > 0 && allSettled(t) {
+	if t.State == "doing" && len(t.Acceptance) > 0 {
+		c = StepConfigOf(root)
+	} else if t.Approval != nil {
 		c = StepConfigOf(root)
 	}
 	return StepOf(t, c)
@@ -164,6 +171,15 @@ func StepOf(t Task, c StepConfig) Step {
 		}
 		return Step{Kind: StepReview, For: by, Next: next,
 			Cue: who + " asks you to review " + t.ID + " (" + title + "): read it, then answer looks right, or what to change: " + next}
+	}
+	// Every open check a person's (a [people] name, personChecks) and no
+	// question open to them (fxd9xd check 8; hya1st and 32ym01 sat 13
+	// days that way): ask them. An open check of the owner's own comes
+	// first (crab's ruling Q3).
+	if q, ok := personCheck(t, c.People); ok {
+		next := PersonWait{For: q.For, What: q.What, Check: q.Check}.AskCommand(t.ID)
+		return Step{Kind: StepAsk, For: owner, Next: next,
+			Cue: "check " + itoa(q.Check) + " of " + t.ID + " (" + title + ") is " + q.For + "'s and nobody asked: " + next}
 	}
 	for n, a := range t.Acceptance {
 		if !a.Settled() {

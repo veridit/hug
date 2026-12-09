@@ -7,8 +7,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // sessionWriter writes jcode session files into a's JCODE_HOME, as
@@ -37,10 +35,10 @@ func sessionWriter(t *testing.T, a *App) func(file, status string, ago time.Dura
 
 // yf39ya check 4: hug task sync gives a doing task whose worker's session
 // ended to the live coordinator, stage kept, with one History line; lint
-// never writes, and until the sync its stale-owner fix is hug task sync. A
+// never says it (stale-owner left lint, fxd9xd): the coordinator's
+// next --mine names the gone owner's task with the step hug task sync. A
 // live worker's task, a person's, a name no session knows, and every task
-// when the coordinator has gone too, stay where they are, and stale-owner
-// keeps reporting the ones that are stale.
+// when the coordinator has gone too, stay where they are.
 func TestGoneWorkerHandsToCoordinator(t *testing.T) {
 	t.Parallel()
 	a := app(t)
@@ -62,15 +60,19 @@ func TestGoneWorkerHandsToCoordinator(t *testing.T) {
 	}
 	execute(t, a, "wait", ids["orca"], "CI run 7", "--as", "orca")
 
-	// Lint reports and does not write; its fix is the sync.
+	// The coordinator's next names it and does not write; the step is the
+	// sync. Lint has no stale-owner code.
 	before := taskFile(t, a, ids["orca"])
-	r := execute(t, a, "lint", "--code", "stale-owner")
-	fs := r["findings"].([]task.Finding)
-	if len(fs) != 1 || fs[0].Fix != "hug task sync" || !strings.Contains(fs[0].Problem, "hug task sync hands it to the coordinator crab") {
-		t.Fatalf("stale-owner before the sync: %+v", fs)
+	r := execute(t, a, "next", "--mine", "--as", "crab")
+	rows, _ := r["gone_owners"].([]Reply)
+	if len(rows) != 1 || rows[0]["id"] != ids["orca"] || r["next"] != "hug task sync" || !strings.Contains(r["message"].(string), "owner orca of "+ids["orca"]+" has had no live session") {
+		t.Fatalf("crab's next before the sync: %v", r)
 	}
 	if taskFile(t, a, ids["orca"]) != before {
-		t.Fatal("lint wrote the task")
+		t.Fatal("next wrote the task")
+	}
+	if _, out := runText(a, "lint", "--code", "stale-owner"); !strings.Contains(out, "unknown code stale-owner") {
+		t.Fatalf("lint still knows stale-owner:\n%s", out)
 	}
 
 	r = execute(t, a, "sync")
@@ -89,28 +91,28 @@ func TestGoneWorkerHandsToCoordinator(t *testing.T) {
 			t.Fatalf("%s's task moved to %v", who, tk.Assignee)
 		}
 	}
-	if fs := execute(t, a, "lint", "--code", "stale-owner")["findings"].([]task.Finding); len(fs) != 0 {
-		t.Fatalf("stale-owner after the handover: %+v", fs)
+	if _, out := runText(a, "next", "--mine", "--as", "crab"); strings.Contains(out, "no live session") {
+		t.Fatalf("gone owners after the handover:\n%s", out)
 	}
 	// Again: nothing new.
 	if r := execute(t, a, "sync"); r["handovers"] != nil {
 		t.Fatalf("second sync handed over %v", r["handovers"])
 	}
 
-	// The coordinator gone too: nothing is handed over, stale-owner stands
-	// with its old fix.
+	// The coordinator gone too: nothing is handed over; its next names
+	// seal's task with the old fix, take the assignee.
 	session("session_crab_1795000000001_bbbb.json", "Closed", 2*time.Hour)
 	session("session_seal_1795000000000_aaaa.json", "Closed", 2*time.Hour)
 	if r := execute(t, a, "sync"); r["handovers"] != nil {
 		t.Fatalf("handed to a gone coordinator: %v", r["handovers"])
 	}
-	got := map[string]task.Finding{}
-	for _, f := range execute(t, a, "lint", "--code", "stale-owner")["findings"].([]task.Finding) {
-		id, _ := task.IDOf(f.Path)
-		got[id] = f
+	got := map[string]string{}
+	rows, _ = execute(t, a, "next", "--mine", "--as", "crab")["gone_owners"].([]Reply)
+	for _, r := range rows {
+		got[r["id"].(string)] = r["fix"].(string)
 	}
-	if f, ok := got[ids["seal"]]; !ok || f.Fix != "hug task set "+ids["seal"]+" --assignee NAME" {
-		t.Fatalf("seal's stale-owner with a gone coordinator: %+v", got)
+	if got[ids["seal"]] != "hug task set "+ids["seal"]+" --assignee NAME" {
+		t.Fatalf("seal's task with a gone coordinator: %+v", got)
 	}
 }
 

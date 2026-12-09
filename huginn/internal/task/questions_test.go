@@ -1,8 +1,6 @@
 package task
 
 import (
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -11,351 +9,222 @@ import (
 
 func strconvItoa(n int64) string { return strconv.FormatInt(n, 10) }
 
-// question returns the question finding (code) Lint gives task id on the
-// store's board, or nil.
-func questionOf(t *testing.T, s *Store, id string) *Finding {
+// The at3qep questions left lint (fxd9xd, Jørgen 2026-12-08 21:57Z): what
+// they asked a task's owner is the step of a stale task now (StaleTasks).
+// These are the same cases, as steps.
+
+var jhf = []Person{{Short: "jhf", Name: "Jørgen H. Fjeld", Email: []string{"jorgen@veridit.no"}}}
+
+// staleStore is a store whose clock is start; later moves it on by d.
+func staleStore(t *testing.T, start time.Time) (*Store, func(time.Duration)) {
+	t.Helper()
+	old := Now
+	t.Cleanup(func() { Now = old })
+	Now = func() time.Time { return start }
+	s := &Store{Root: t.TempDir(), DepsMode: "warn"}
+	return s, func(d time.Duration) { Now = func() time.Time { return start.Add(d) } }
+}
+
+func newTaskIn(t *testing.T, s *Store, title string, checks ...string) string {
+	t.Helper()
+	r, err := s.New(NewOptions{Title: title, Goal: "g", Purpose: "p", Principle: "q", Acceptance: checks})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r.Task.ID
+}
+
+func mustOK(t *testing.T) func(Result, error) {
+	return func(_ Result, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func staleByID(t *testing.T, s *Store, who string, last map[string]time.Time) map[string]Stale {
 	t.Helper()
 	ts, err := s.Tasks()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var docs []*Document
-	for _, tk := range ts {
-		b, err := os.ReadFile(filepath.Join(s.Root, filepath.FromSlash(tk.Path)))
-		if err != nil {
-			t.Fatal(err)
-		}
-		docs = append(docs, Parse(tk.Path, b))
+	out := map[string]Stale{}
+	for _, x := range StaleTasks(ts, who, last, StepConfig{People: jhf}, Now()) {
+		out[x.Task.ID] = x
 	}
-	for _, f := range TopQuestions(Lint(docs)) {
-		if fid, _ := IDOf(f.Path); fid == id && QuestionCode(FindingCode(f.Problem)) {
-			return &f
-		}
-	}
-	return nil
+	return out
 }
 
-// TestQuestionsFromNotes (at3qep check 1, cases a, c, d): each state gives
-// one question naming what was observed and from what, with a fix that
-// clears it; a ticket raising two asks only the first.
-func TestQuestionsFromNotes(t *testing.T) {
-	s := &Store{Root: t.TempDir(), DepsMode: "warn"}
-	newTask := func(title string) string {
-		r, err := s.New(NewOptions{Title: title, Goal: "g", Purpose: "p", Principle: "q", Acceptance: []string{"one", "two"}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		return r.Task.ID
+// fxd9xd: the threshold is StaleAfter (24 hours) from the last of
+// doing_since and the holder's touch; a minute under is not stale, at it
+// is; an unreadable history (nil) says nothing; another holder's task is
+// not listed.
+func TestStaleAfterThreshold(t *testing.T) {
+	start := time.Date(2026, 12, 7, 9, 0, 0, 0, time.Local)
+	s, later := staleStore(t, start)
+	id := newTaskIn(t, s, "Work", "c")
+	other := newTaskIn(t, s, "Other's", "c")
+	mustOK(t)(s.Take(id, "crab"))
+	mustOK(t)(s.Take(other, "wyvern"))
+	later(StaleAfter - time.Minute)
+	if got := staleByID(t, s, "crab", map[string]time.Time{}); len(got) != 0 {
+		t.Fatalf("a minute under %v: %v", StaleAfter, got)
 	}
-	want := func(id, code string, parts ...string) *Finding {
-		t.Helper()
-		q := questionOf(t, s, id)
-		if q == nil || FindingCode(q.Problem) != code {
-			t.Fatalf("%s: want a %s question, got %+v", id, code, q)
-		}
-		for _, p := range append(parts, id) {
-			if !strings.Contains(q.Problem+" | "+q.FixLine(), p) {
-				t.Fatalf("%s question %q (fix %q) lacks %q", id, q.Problem, q.FixLine(), p)
-			}
-		}
-		return q
+	later(StaleAfter)
+	got := staleByID(t, s, "crab", map[string]time.Time{})
+	if len(got) != 1 || got[id].Fix != "hug task note "+id+` "where it stands"` || !strings.Contains(got[id].Line(Now()), id+" (Work) untouched 24 hours: ") {
+		t.Fatalf("at %v: %+v", StaleAfter, got)
 	}
-	none := func(id, why string) {
-		t.Helper()
-		if q := questionOf(t, s, id); q != nil {
-			t.Fatalf("%s: %s, but asked %q", id, why, q.Problem)
-		}
+	if got := staleByID(t, s, "crab", nil); len(got) != 0 {
+		t.Fatalf("no history: %v", got)
 	}
-
-	// (a) doing, a commit naming it reached main, 0 of 2 checks ticked.
-	a := newTask("Landed unchecked")
-	if _, err := s.Take(a, "kestrel"); err != nil {
+	// A touch an hour ago resets it.
+	if got := staleByID(t, s, "crab", map[string]time.Time{id: Now().Add(-time.Hour)}); len(got) != 0 {
+		t.Fatalf("touched an hour ago: %v", got)
+	}
+	later(3 * 24 * time.Hour)
+	if got := staleByID(t, s, "crab", map[string]time.Time{}); !strings.Contains(got[id].Line(Now()), "untouched 3 days") {
+		t.Fatalf("3 days: %q", got[id].Line(Now()))
+	}
+	// A person's take (model human) is theirs to pace: never stale.
+	mine := newTaskIn(t, s, "Jørgen's", "c")
+	if _, err := s.TakeAt(mine, "jhf", "human", Place{}); err != nil {
 		t.Fatal(err)
 	}
-	none(a, "nothing landed yet")
-	s.Note(a, LandedNote(Commit{Hash: "61bfb21aaaa", Subject: "hug: a fix (" + a + ")", Date: "2026-11-17"}, "main"))
-	q := want(a, "landed-unchecked", "commit 61bfb21", "reached main", "0 of 2", "kestrel", "hug task check "+a+" 1")
-	if !strings.Contains(q.Problem, "note says so") {
-		t.Fatalf("question does not say where it was seen: %q", q.Problem)
-	}
-	if _, err := s.Check(a, 1); err != nil {
-		t.Fatal(err)
-	}
-	none(a, "a check is ticked")
-
-	// (c) shipped in a release, still doing; it outranks (a) on one ticket.
-	c := newTask("Shipped open")
-	if _, err := s.Take(c, "wyvern"); err != nil {
-		t.Fatal(err)
-	}
-	s.Note(c, LandedNote(Commit{Hash: "d74af5daaaa", Subject: "x (" + c + ")", Date: "2026-11-17"}, "main"))
-	s.Note(c, ShippedNote("v0.7.38", Commit{Hash: "d74af5daaaa"}))
-	want(c, "landed-unchecked", "d74af5d") // (a) first: 0 checks ticked
-	for _, n := range []int{1, 2} {
-		if _, err := s.Check(c, n); err != nil {
-			t.Fatal(err)
-		}
-	}
-	want(c, "shipped-not-done", "release v0.7.38", "commit d74af5d", "wyvern", "hug task done "+c)
-	if _, err := s.Done(c); err != nil {
-		t.Fatal(err)
-	}
-	none(c, "it is done")
-
-	// (d) todo, but a commit naming it reached main.
-	d := newTask("Todo with commit")
-	none(d, "no commit")
-	s.Note(d, LandedNote(Commit{Hash: "2c27e42aaaa", Subject: "y (" + d + ")", Date: "2026-11-17"}, "main"))
-	want(d, "todo-has-commit", "commit 2c27e42", "hug task take "+d)
-	if _, err := s.Take(d, "dragon"); err != nil {
-		t.Fatal(err)
-	}
-	// Taken: now doing with 0 checks and a landed note, which is (a).
-	want(d, "landed-unchecked")
-}
-
-// TestIdleQuestion (at3qep check 1, case b): a doing, active ticket with
-// no commit touching it for IdleAfter is asked about; a later commit on its
-// file or a main subject naming it clears it, and a ticket that already has
-// a question is not asked twice.
-func TestIdleQuestion(t *testing.T) {
-	now := time.Date(2026, 11, 17, 18, 0, 0, 0, time.Local)
-	tk := Task{ID: "b1b1b1", Path: "x.b1b1b1.idle.md", State: "doing", Stage: "active", Assignee: []string{"kestrel"},
-		Fields: map[string]string{"doing_since": now.Add(-5 * time.Hour).Format("2006-01-02T15:04")}}
-	ask := func(last map[string]time.Time, asked map[string]bool) []Finding {
-		return IdleFindings([]Task{tk}, last, asked, now)
-	}
-	if fs := ask(nil, nil); len(fs) != 0 {
-		t.Fatalf("no history readable: want nothing, got %v", fs)
-	}
-	lines := []string{
-		strconvItoa(now.Add(-4*time.Hour).Unix()) + "\thug task note b1b1b1\tzz.b1b1b1.idle.md",
-		strconvItoa(now.Add(-3*time.Hour).Unix()) + "\thug task take c2c2c2",
-	}
-	fs := ask(TouchedSince(lines), nil)
-	if len(fs) != 1 || FindingCode(fs[0].Problem) != "doing-idle" || !strings.Contains(fs[0].Problem, "4 hours") || !strings.Contains(fs[0].Problem, "kestrel") || fs[0].FixLine() != `hug task note b1b1b1 "where it stands"` {
-		t.Fatalf("idle question: %+v", fs)
-	}
-	// A commit on main naming it an hour ago clears it.
-	lines = append(lines, strconvItoa(now.Add(-time.Hour).Unix())+"\thug mem: something (b1b1b1)")
-	if fs := ask(TouchedSince(lines), nil); len(fs) != 0 {
-		t.Fatalf("a commit an hour ago: want nothing, got %v", fs)
-	}
-	// Waiting is not idle; already asked is not asked twice.
-	if fs := ask(TouchedSince(lines[:1]), map[string]bool{"b1b1b1": true}); len(fs) != 0 {
-		t.Fatalf("already asked: %v", fs)
-	}
-	tk.Stage = "waiting"
-	if fs := ask(TouchedSince(lines[:1]), nil); len(fs) != 0 {
-		t.Fatalf("waiting: %v", fs)
+	later(3 * 24 * time.Hour)
+	if got := staleByID(t, s, "jhf", map[string]time.Time{}); len(got) != 0 {
+		t.Fatalf("a person's take: %v", got)
 	}
 }
 
-// TestTopQuestionsOnePerTicket: of several questions on one ticket only the
-// highest ranked stays (a > c > e > d > b); other findings stay.
-func TestTopQuestionsOnePerTicket(t *testing.T) {
-	fs := []Finding{
-		{Path: "p.aaaaaa.x.md", Problem: "doing, but nothing on it for 3 hours"},
-		{Path: "p.aaaaaa.x.md", Problem: "branch x is deleted, but aaaaaa is still doing", Code: "branch-gone"},
-		{Path: "p.aaaaaa.x.md", Problem: "missing Goal"},
-		{Path: "p.bbbbbb.y.md", Problem: "doing, but nothing on it for 3 hours"},
+// fxd9xd: one step per task, in order: every check holds -> done; a
+// person answered -> act on it; every open check a person's, none asked
+// -> ask; else note (or give it back). A question open to a person, a
+// review, and a dated wait still ahead are not stale; waiting and depends
+// are (crab's ruling Q1).
+func TestStaleSteps(t *testing.T) {
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	s, later := staleStore(t, start)
+	done := newTaskIn(t, s, "All hold", "one")
+	person := newTaskIn(t, s, "Person", "built", "Jørgen confirms on his board after release")
+	mixed := newTaskIn(t, s, "Mixed", "built", "a tmux test drives it", "Jørgen confirms on his board after release")
+	asked := newTaskIn(t, s, "Asked", "c")
+	answered := newTaskIn(t, s, "Answered", "c")
+	waiting := newTaskIn(t, s, "Waiting", "c")
+	dated := newTaskIn(t, s, "Dated", "c")
+	dep := newTaskIn(t, s, "Depends", "c")
+	blocker := newTaskIn(t, s, "Blocker", "c")
+	mustOK(t)(s.Take(done, "crab"))
+	for _, id := range []string{person, mixed, asked, answered, waiting, dated, dep} {
+		mustOK(t)(s.TakeWith(id, done, "crab"))
 	}
-	got := TopQuestions(fs)
-	var s []string
-	for _, f := range got {
-		s = append(s, f.Path[2:8]+":"+FindingCode(f.Problem))
+	mustOK(t)(s.Check(done, 1))
+	mustOK(t)(s.Wait(done, "landing slot", "crab"))
+	mustOK(t)(s.Check(person, 1))
+	mustOK(t)(s.Check(mixed, 1))
+	mustOK(t)(s.Ask(asked, Question{What: "which?", For: "jhf"}, "crab"))
+	mustOK(t)(s.Ask(answered, Question{What: "shall I?", For: "jhf"}, "crab"))
+	s.Actor = "jhf"
+	mustOK(t)(s.Answer(answered, "yes, go ahead", "jhf"))
+	s.Actor = ""
+	mustOK(t)(s.Wait(waiting, "CI run 7", "crab"))
+	mustOK(t)(s.WaitUntil(dated, "the release", start.Add(10*24*time.Hour).Format("2006-01-02"), "crab"))
+	mustOK(t)(changeDeps(s, dep, blocker))
+	later(2 * 24 * time.Hour)
+	got := staleByID(t, s, "crab", map[string]time.Time{})
+	want := map[string]string{
+		done:     "hug task done " + done,
+		person:   "hug task ask " + person + ` --to jhf --check 2 "Jørgen confirms on his board after release"`,
+		mixed:    "hug task note " + mixed + ` "where it stands"`,
+		answered: "hug task note " + answered + ` "what I did on jhf's answer"`,
+		waiting:  "hug task note " + waiting + ` "where it stands"`,
+		dep:      "hug task note " + dep + ` "where it stands"`,
 	}
-	if strings.Join(s, " ") != "aaaaaa:branch-gone aaaaaa:missing-goal bbbbbb:doing-idle" {
-		t.Fatalf("top questions: %v", s)
+	for id, fix := range want {
+		if got[id].Fix != fix {
+			t.Errorf("%s: fix %q, want %q (%s)", id, got[id].Fix, fix, got[id].Why)
+		}
+	}
+	for what, id := range map[string]string{"question open to jhf": asked, "dated wait ahead": dated} {
+		if x, ok := got[id]; ok {
+			t.Errorf("%s (%s) is stale: %+v", what, id, x)
+		}
+	}
+	if len(got) != len(want) {
+		t.Errorf("%d stale, want %d: %v", len(got), len(want), got)
+	}
+	for id, why := range map[string]string{done: "every check holds", answered: `jhf answered ` + Now().Format("2006-01-02")[:4], person: "check 2 is jhf's", mixed: "or give it back: hug task set " + mixed + " --state todo"} {
+		if !strings.Contains(got[id].Why, why) {
+			t.Errorf("%s: why %q lacks %q", id, got[id].Why, why)
+		}
+	}
+	// The dated wait's day comes: stale like any.
+	later(11 * 24 * time.Hour)
+	if _, ok := staleByID(t, s, "crab", map[string]time.Time{})[dated]; !ok {
+		t.Errorf("dated wait past its day: not stale")
 	}
 }
 
-// TestShippedQuestionFixIsAccepted (wdkqzx check 3, Jørgen 23:48 on
-// 6ephqk: its fix 'hug task done 6ephqk' is refused, check 9 is open):
-// with open checks, shipped-not-done names the first open one and its fix
-// ticks it; with every check settled, the fix is done.
-func TestShippedQuestionFixIsAccepted(t *testing.T) {
-	s := &Store{Root: t.TempDir(), DepsMode: "warn"}
-	checks := []string{"one", "two", "three", "four", "five", "six", "seven", "eight", "nine"}
-	r, err := s.New(NewOptions{Title: "Shipped with check 9 open", Goal: "g", Purpose: "p", Principle: "q", Acceptance: checks})
-	if err != nil {
-		t.Fatal(err)
+// changeDeps adds dep to id's Depends on.
+func changeDeps(s *Store, id, dep string) (Result, error) {
+	return s.AddDependencies(id, []string{dep})
+}
+
+// fxd9xd Q5 (crab's ruling): an epic is not stale while a child was touched
+// within StaleAfter; once all are idle, it is, with its first open child's
+// step.
+func TestStaleEpic(t *testing.T) {
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	s, later := staleStore(t, start)
+	epic := newTaskIn(t, s, "Epic", "c")
+	kid := newTaskIn(t, s, "Child", "c")
+	mustOK(t)(s.Set(kid, "parent", epic))
+	mustOK(t)(s.Take(epic, "crab"))
+	mustOK(t)(s.TakeWith(kid, epic, "crab"))
+	later(2 * 24 * time.Hour)
+	if got := staleByID(t, s, "crab", map[string]time.Time{kid: Now().Add(-time.Hour)}); len(got) != 0 {
+		t.Fatalf("child touched an hour ago: %v", got)
 	}
-	id := r.Task.ID
-	if _, err := s.Take(id, "nautilus"); err != nil {
-		t.Fatal(err)
+	got := staleByID(t, s, "crab", map[string]time.Time{})
+	if x := got[epic]; !strings.HasPrefix(x.Why, "its child "+kid+": ") || x.Fix != "hug task note "+kid+` "where it stands"` {
+		t.Fatalf("idle epic: %+v", x)
 	}
-	s.Note(id, LandedNote(Commit{Hash: "f4ee48baaaa", Subject: "x (" + id + ")", Date: "2026-11-17"}, "main"))
-	s.Note(id, ShippedNote("v0.7.45", Commit{Hash: "f4ee48baaaa"}))
-	for n := 1; n <= 7; n++ {
-		if _, err := s.Check(id, n); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if _, err := s.Strike(id, 8, "not relevant", "nautilus", false); err != nil {
-		t.Fatal(err)
-	}
-	q := questionOf(t, s, id)
-	want := "shipped, but doing: release v0.7.45 contains commit f4ee48b naming " + id + " (its note says so) and check 9 is open; nautilus: does it hold, or strike it?"
-	if q == nil || q.Problem != want || q.FixLine() != "hug task check "+id+" 9" {
-		t.Fatalf("8 of 9 settled:\n got %+v\nwant %q, fix hug task check %s 9", q, want, id)
-	}
-	if _, err := s.Check(id, 9); err != nil {
-		t.Fatal(err)
-	}
-	q = questionOf(t, s, id)
-	if q == nil || !strings.HasSuffix(q.Problem, "nautilus: is it done?") || q.FixLine() != "hug task done "+id {
-		t.Fatalf("9 of 9 settled: %+v", q)
-	}
-	// The fix it names is one hug takes: done now goes through.
-	if _, err := s.Done(id); err != nil {
-		t.Fatalf("the fix %q is refused: %v", q.FixLine(), err)
+	// A todo child nobody holds (ta6fy6's hktdgs) gives no step: the
+	// epic's own (every check holds but a child is open, so a note).
+	mustOK(t)(s.Transition(kid, "todo", ""))
+	got = staleByID(t, s, "crab", map[string]time.Time{})
+	if x := got[epic]; strings.Contains(x.Why, kid) || x.Fix != "hug task note "+epic+` "where it stands"` {
+		t.Fatalf("epic with a todo child: %+v", x)
 	}
 }
 
-// TestShippedQuestionNotWhileStageSaysWhy (wdkqzx, kestrel's ggydj2
-// finding via crab 00:49): a stage that already says why the task is not
-// done (doing/waiting, doing/asked, review) gets no shipped-not-done;
-// doing/active and todo still do.
-func TestShippedQuestionNotWhileStageSaysWhy(t *testing.T) {
-	s := &Store{Root: t.TempDir(), DepsMode: "warn"}
-	shipped := func(title, who string) string {
-		r, err := s.New(NewOptions{Title: title, Goal: "g", Purpose: "p", Principle: "q", Acceptance: []string{"one", "two"}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := s.Take(r.Task.ID, who); err != nil {
-			t.Fatal(err)
-		}
-		s.Note(r.Task.ID, LandedNote(Commit{Hash: "f4ee48baaaa", Subject: "x (" + r.Task.ID + ")", Date: "2026-11-17"}, "main"))
-		s.Note(r.Task.ID, ShippedNote("v0.7.45", Commit{Hash: "f4ee48baaaa"}))
-		if _, err := s.Check(r.Task.ID, 1); err != nil {
-			t.Fatal(err)
-		}
-		return r.Task.ID
-	}
-	code := func(id string) string {
-		t.Helper()
-		if q := questionOf(t, s, id); q != nil {
-			return FindingCode(q.Problem)
-		}
-		return ""
-	}
-	a := shipped("Asks jhf", "nautilus")
-	if got := code(a); got != "shipped-not-done" {
-		t.Fatalf("doing/active: want shipped-not-done, got %q", got)
-	}
-	if _, err := s.Ask(a, Question{What: "look at the rows", For: "jhf", Check: 2}, "nautilus"); err != nil {
-		t.Fatal(err)
-	}
-	if got := code(a); got != "" {
-		t.Fatalf("doing/asked of jhf: want no question, got %q", got)
-	}
-	b := shipped("Waits on CI", "kestrel")
-	if _, err := s.Wait(b, "CI run 44188866860", "kestrel"); err != nil {
-		t.Fatal(err)
-	}
-	if got := code(b); got != "" {
-		t.Fatalf("doing/waiting on CI: want no question, got %q", got)
-	}
-	c := shipped("In review", "wyvern")
-	if _, err := s.Review(c, "crab", ""); err != nil {
-		t.Fatal(err)
-	}
-	if got := code(c); got != "" {
-		t.Fatalf("doing/review: want no question, got %q", got)
-	}
-	if _, err := s.Resume(a); err != nil {
-		t.Fatal(err)
-	}
-	if got := code(a); got != "shipped-not-done" {
-		t.Fatalf("resumed to doing/active: want shipped-not-done again, got %q", got)
-	}
-}
-
-// TestWaitingTaskWhoseChecksAllHold (bg1rd8 checks 1 and 3; Jørgen on
-// 44w1ev: every check ticked, every child done, a day in waiting on a
-// long-landed "landing slot", and nothing told anyone): a doing/waiting task
-// whose checks all hold and whose children are all done is asked to finish,
-// with a fix hug takes. With an open check, or an open child, it is not.
-func TestWaitingTaskWhoseChecksAllHold(t *testing.T) {
-	old := Now
-	t.Cleanup(func() { Now = old })
-	start := time.Date(2026, 11, 17, 9, 0, 0, 0, time.Local)
-	Now = func() time.Time { return start }
-	later := func() { Now = func() time.Time { return start.Add(25 * time.Hour) } }
-	s := &Store{Root: t.TempDir(), DepsMode: "warn"}
-	newTask := func(title string, checks ...string) string {
-		r, err := s.New(NewOptions{Title: title, Goal: "g", Purpose: "p", Principle: "q", Acceptance: checks})
-		if err != nil {
-			t.Fatal(err)
-		}
-		return r.Task.ID
-	}
-	must := func(_ Result, err error) {
-		t.Helper()
-		if err != nil {
-			t.Fatal(err)
+// fxd9xd check 2 (crab's ruling, ta6fy6): the holder's work is hug's own
+// write naming the task or a main commit naming it; a commit that only
+// changed the file (a rebalance) or a person's write (Model: human) is not.
+func TestWorkTouched(t *testing.T) {
+	at := func(h int) string { return strconvItoa(time.Date(2026, 12, 8, h, 0, 0, 0, time.UTC).Unix()) }
+	got := WorkTouched([]string{
+		at(1) + "\thug task note aaaaaa\t",
+		at(2) + "\thug task new zzzzzz\t",
+		at(3) + "\thug task answer bbbbbb\thuman",
+		at(4) + "\thug task check cccccc\tclaude-opus-5-5",
+		at(5) + "\tgitbranch: a replay starts no git auto maintenance (dddddd)\tclaude-opus-5-5/high",
+		at(6) + "\teeeeee: board notice skips another checkout\t",
+		at(7) + "\thug task deduce: ffffff\t",
+		at(8) + "\thug task answer 1 on gggggg delivered to crab\t",
+	})
+	want := map[string]int{"aaaaaa": 1, "zzzzzz": 2, "cccccc": 4, "dddddd": 5, "eeeeee": 6}
+	for id, h := range want {
+		if w := time.Date(2026, 12, 8, h, 0, 0, 0, time.UTC); !got[id].Equal(w) {
+			t.Errorf("%s: %v, want %v", id, got[id], w)
 		}
 	}
-	epic := newTask("Epic", "one", "two")
-	kids := []string{newTask("Child 1", "c"), newTask("Child 2", "c")}
-	for _, k := range kids {
-		must(s.Set(k, "parent", epic))
-	}
-	must(s.Take(epic, "wyvern"))
-	must(s.Check(epic, 1))
-	must(s.Wait(epic, "landing slot", "wyvern"))
-	if q := questionOf(t, s, epic); q != nil {
-		t.Fatalf("waiting with check 2 open: want no question, got %+v", q)
-	}
-	must(s.Check(epic, 2))
-	if q := questionOf(t, s, epic); q != nil {
-		t.Fatalf("waiting, every check ticked, 2 children open: want no question (done would refuse), got %+v", q)
-	}
-	for _, k := range kids {
-		must(s.Take(k, "wyvern"))
-		must(s.Check(k, 1))
-		must(s.Done(k))
-	}
-	// Parked a moment ago (a review, a CI run): not yet a question.
-	if q := questionOf(t, s, epic); q != nil {
-		t.Fatalf("waiting under IdleAfter, every check and child done: want no question yet, got %+v", q)
-	}
-	later()
-	q := questionOf(t, s, epic)
-	want := "every check holds, but doing/waiting on landing slot for 25 hours: 2 of 2 checks are ticked or struck and 2 of 2 children are done; wyvern: is it done?"
-	if q == nil || q.Problem != want || FindingCode(q.Problem) != "checks-all-hold" || q.FixLine() != "hug task done "+epic {
-		t.Fatalf("waiting, every check and child done:\n got %+v\nwant %q, fix hug task done %s", q, want, epic)
-	}
-	if Severity("checks-all-hold") != Broken || !QuestionCode("checks-all-hold") {
-		t.Fatalf("checks-all-hold is not a broken question code")
-	}
-	// The fix is one hug takes.
-	must(s.Done(epic))
-	if q := questionOf(t, s, epic); q != nil {
-		t.Fatalf("done: want no question, got %+v", q)
-	}
-
-	// No children: the checks alone. A struck check holds too, as done
-	// accepts it.
-	Now = func() time.Time { return start }
-	solo := newTask("Solo", "one", "two")
-	must(s.Take(solo, "kestrel"))
-	must(s.Check(solo, 1))
-	must(s.Wait(solo, "CI run 1", "kestrel"))
-	if q := questionOf(t, s, solo); q != nil {
-		t.Fatalf("bg1rd8 check 3: waiting with an open check: want no question, got %+v", q)
-	}
-	later()
-	if q := questionOf(t, s, solo); q != nil {
-		t.Fatalf("bg1rd8 check 3: a day in waiting with an open check: want no question, got %+v", q)
-	}
-	if _, err := s.Strike(solo, 2, "not relevant", "kestrel", false); err != nil {
-		t.Fatal(err)
-	}
-	q = questionOf(t, s, solo)
-	if q == nil || q.Problem != "every check holds, but doing/waiting on CI run 1 for 25 hours: 2 of 2 checks are ticked or struck; kestrel: is it done?" || q.FixLine() != "hug task done "+solo {
-		t.Fatalf("waiting, one ticked and one struck: %+v", q)
+	// hug's own passes and receipts are not the holder's work: an answer
+	// delivered or acknowledged (ypfrp3: acknowledged 11-20, then 19 days).
+	for _, id := range []string{"bbbbbb", "ffffff", "gggggg"} {
+		if _, ok := got[id]; ok {
+			t.Errorf("%s marked: %v", id, got[id])
+		}
 	}
 }

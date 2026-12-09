@@ -16,6 +16,16 @@ import (
 // task. A text answer closes nothing: it may say the work is broken. The
 // ask code itself is not touched (q2adr8 owns it).
 
+// personCheck is personChecks for the ask step (fxd9xd check 8): a doing
+// task, any stage, whose every open check is a person's and no question
+// is open on it.
+func personCheck(t Task, people []Person) (Question, bool) {
+	if t.State != "doing" || len(people) == 0 || HasOpenQuestion(t) {
+		return Question{}, false
+	}
+	return firstPersonCheck(t, people)
+}
+
 // personChecks returns, for a doing task (active or waiting) whose every
 // open check addresses a person on the board, the first such check and who
 // it is for. ok is false when any open check is not a person's, or none is
@@ -24,6 +34,12 @@ func personChecks(t Task, people []Person) (q Question, ok bool) {
 	if t.State != "doing" || (t.Stage != "active" && t.Stage != "waiting") {
 		return Question{}, false
 	}
+	return firstPersonCheck(t, people)
+}
+
+// firstPersonCheck is the first open check of t and its person, when every
+// open check addresses a person on the board.
+func firstPersonCheck(t Task, people []Person) (q Question, ok bool) {
 	for i, a := range t.Acceptance {
 		if a.Settled() {
 			continue

@@ -241,7 +241,7 @@ func (e *Engine) BoardCue(session, msg, brk string, now time.Time, src BoardSour
 			e.boardMark(session, "lint", now)
 			e.DB.Exec(`INSERT INTO board_lint(key, at_ns) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET at_ns=excluded.at_ns`, f.key(), now.UnixNano())
 			return fmt.Sprintf("Task board (%s): %s: %s. fix: %s", brk, f.TaskID, Truncate(oneLine(f.Problem), 160), f.Fix), "lint"
-		} else if f, who, ok := e.pickGone(fs, in, unrelated, now); ok {
+		} else if f, who, ok := e.pickGone(in, unrelated, now); ok {
 			// The owner of a finished task is gone: the coordinator closes it
 			// (agh2h7; 44w1ev sat a day waiting after wyvern's session ended).
 			e.boardMark(session, "lint", now)
@@ -749,13 +749,9 @@ func ownerOnly(f BoardFinding) bool {
 }
 
 // ownerOnlyPrefixes start the problems of ownerOnly findings (hug task
-// lint's missing-section and the at3qep question codes).
-var ownerOnlyPrefixes = []string{"missing section", "landed, but no check", "shipped, but ", "todo, but commit ", "doing, but nothing on it", checksHold}
-
-// checksHold starts the problem of a checks-all-hold finding (bg1rd8): a
-// waiting task with every check and child done. Its owner closes it, or,
-// with the owner gone, the board's coordinator (agh2h7).
-const checksHold = "every check holds, but "
+// lint's missing-section). The at3qep question codes left lint (fxd9xd):
+// they are the steps of a stale task now, in take and next --mine.
+var ownerOnlyPrefixes = []string{"missing section"}
 
 // ownerGone returns the assignees of task id when every one of them is a
 // harness session name that has gone (BoardInput.Gone, the stale-owner
@@ -786,16 +782,22 @@ func ownerGone(in *BoardInput, id string, now time.Time) []string {
 	return nil
 }
 
-// pickGone returns a checks-all-hold finding whose owner is gone, for the
-// board's coordinator only (closing another's task is the coordinator's
-// call; with no coordinator set nobody is told), at a break where an
-// unrelated finding may be said.
-func (e *Engine) pickGone(fs []BoardFinding, in *BoardInput, any bool, now time.Time) (BoardFinding, string, bool) {
+// pickGone returns a task whose step is done (every check holds, fxd9xd:
+// the step, no longer the checks-all-hold finding) and whose owner is
+// gone, for the board's coordinator only (closing another's task is the
+// coordinator's call; with no coordinator set nobody is told), at a break
+// where an unrelated finding may be said. The line is said as a finding:
+// the task, what holds, and the step's command.
+func (e *Engine) pickGone(in *BoardInput, any bool, now time.Time) (BoardFinding, string, bool) {
 	if !any || !isCoordinator(in) {
 		return BoardFinding{}, "", false
 	}
-	for _, f := range fs {
-		if !runnable(f) || !strings.HasPrefix(f.Problem, checksHold) {
+	for _, t := range in.Tasks {
+		if t.State != "doing" || t.Step.Kind != "done" || t.Asked {
+			continue
+		}
+		f := BoardFinding{TaskID: t.ID, TaskState: t.State, Problem: "every check holds (" + short(t.Title) + ")", Fix: t.Step.Next}
+		if !runnable(f) {
 			continue
 		}
 		var at int64
@@ -803,7 +805,7 @@ func (e *Engine) pickGone(fs []BoardFinding, in *BoardInput, any bool, now time.
 		if at > 0 && now.Sub(time.Unix(0, at)) < LintRepeat {
 			continue
 		}
-		if who := ownerGone(in, f.TaskID, now); who != nil {
+		if who := ownerGone(in, t.ID, now); who != nil {
 			return f, strings.Join(who, ", "), true
 		}
 	}

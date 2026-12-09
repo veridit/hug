@@ -7,14 +7,19 @@ import (
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
-// questionCodes maps each task id to its question finding code (at3qep).
+// questionCodes maps each task id to a board-state code lint reports on
+// it (at3qep's questions). None since fxd9xd: lint checks files, and a
+// stale task's step is in take and next --mine.
 func questionCodes(t *testing.T, a *App) map[string]string {
 	t.Helper()
 	got := map[string]string{}
 	for _, f := range execute(t, a, "lint")["findings"].([]task.Finding) {
 		id, _ := task.IDOf(f.Path)
-		if c := task.FindingCode(f.Problem); task.QuestionCode(c) {
-			got[id] = c
+		c := task.FindingCode(f.Problem)
+		for _, b := range boardStateCodes {
+			if c == b {
+				got[id] = c
+			}
 		}
 	}
 	return got
@@ -23,8 +28,8 @@ func questionCodes(t *testing.T, a *App) map[string]string {
 // yf39ya check 7 (txjkrm 2026-11-20: todo, question 1 to jhf open since
 // 11-18, shipped in v0.7.71, still shipped-not-done on Jørgen's board): a
 // task with an open question to a person never shows shipped-not-done,
-// todo or doing. Its question says why it is not done. Once the question
-// is answered, the finding is back.
+// todo or doing. Since fxd9xd no task does: shipped-not-done left lint
+// (Jørgen 2026-12-08 21:57Z), before the ask, with it open, and after.
 func TestShippedWithOpenQuestionIsNotBroken(t *testing.T) {
 	t.Parallel()
 	a := app(t)
@@ -37,7 +42,7 @@ func TestShippedWithOpenQuestionIsNotBroken(t *testing.T) {
 	git(t, a.Cwd, "commit", "--allow-empty", "-m", "Tags ("+todo+")")
 	git(t, a.Cwd, "tag", "v0.1.1")
 	deduced(t, a)
-	if got := questionCodes(t, a); got[todo] != "shipped-not-done" {
+	if got := questionCodes(t, a); got[todo] != "" {
 		t.Fatalf("before the ask: %v", got)
 	}
 	execute(t, a, "ask", todo, "--to", "jhf", "--check", "2", "Do the tags read right?", "--as", "crab")
@@ -48,7 +53,7 @@ func TestShippedWithOpenQuestionIsNotBroken(t *testing.T) {
 		t.Fatalf("%s has a question open to jhf, but lint says %s:\n%s", todo, got[todo], taskFile(t, a, todo))
 	}
 	execute(t, a, "answer", todo, "they do, but check 1 is not built", "--as", "jhf")
-	if got := questionCodes(t, a); got[todo] != "shipped-not-done" {
+	if got := questionCodes(t, a); got[todo] != "" {
 		t.Fatalf("after the answer: %v\n%s", got, taskFile(t, a, todo))
 	}
 	if f := taskFile(t, a, todo); !strings.Contains(f, "answered") {
