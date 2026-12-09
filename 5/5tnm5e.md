@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T20:39"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-09T21:47"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ Red today: (1) muninn/internal/store turn_test.go TestWriteTurnQueueOutlastsPerH
 ## Acceptance
 - [x] The test's pass or fail no longer depends on how fast the runner is: holder work time is not compared against the stuck deadline (code reading in a note)
 - [x] Breaking the per-holder clock (the waiter's deadline counts the whole queue) still fails the test (mutant, go test -overlay, full package)
-- [ ] CI 8/8 on the change
+- [x] CI 8/8 on the change
 
 ## Notes
 
@@ -54,5 +56,7 @@ check 1: 7658f3a0: turn_test.go TestWriteTurnQueueOutlastsPerHolderDeadline sets
 check 2: mutant 'seen = h' (seenAt never reset) via go test -overlay, full ./muninn/internal/store/: turn_test.go:90: holder 2 of 8, 1.8s into the queue: the waiter returned memory writes are held by pid 70001 (hug mem remember 1) since 13:00:00 for 2s, far longer than any normal write (2 of 2 runs)
 chipmunk 20:29Z: CI 48394720081 on 7658f3a0: RED, not rerun. test (ubuntu-latest) failed in cmd/hug (code this change does not touch): 'reload_listen_test.go:354: tools/list_changed without a reload; stderr: hug mcp: .../bin/hug changed while no request ran / ... changed; reloading it on this connection' (--- FAIL: TestMCPReloadsWhileIdleWithSubscription (10.47s)). test (macos-latest) cancelled by the failure. Others: secrets, bench, windows-latest, windows-cli rest/sync/shards success. Cause by code reading: the new hug writes the replayed listen to the server (reload.go replay, r.pw.Write) before it logs 'reloaded as' (reload.go:488), and the server's ack becomes tools/list_changed on stdout (reload.go:248); stdout and stderr are separate pipes, so the test can see list_changed before the line. Fix in this lane (same rule: an order race on a slow runner, not a defect): the test waits for the line, bounded by the rig's 120 s ctx. New SHA follows.
 chipmunk 20:36Z: d7262abf (on 5tnm5e, ci/5tnm5e) makes TestMCPReloadsWhileIdleWithSubscription wait for the 'reloaded as' line (bounded by the rig's 120 s ctx). Local full ./cmd/hug/: 'ok github.com/veridit/hug/cmd/hug 146.831s'. Mutant (reload.go:488 Fprintf removed: the resumed hug never says it reloaded), full package, no -run. Run in a throwaway worktree, not -overlay: the test builds hug with its own 'go build' child, which sets GOFLAGS=-p=2 and so never sees an overlay. Kill: 'reload_listen_test.go:359: tools/list_changed without a reload' (TestMCPReloadsWhileIdleAfterBrewUpgrade and TestMCPReloadsChangedBinary failed too). CI 48398534116 running.
+check 3: CI 48398534116 on d7262abf (ci/5tnm5e): conclusion=success, 8/8 jobs success (secrets, bench, test ubuntu/macos/windows, test-windows-cli rest/sync/shards). The 7 changed packages (cmd/hug, tui, msg, run, store, embed, app) show ok on each of ubuntu, macos and windows. Earlier run 48394720081 on 7658f3a0 was red on ubuntu (cmd/hug, not rerun; fixed by d7262abf).
 ## History
 - 2026-12-09T20:39 todo -> doing/active (take)
+- 2026-12-09T21:47 doing/active -> doing/review (review: chipmunk ticked the last own check)
