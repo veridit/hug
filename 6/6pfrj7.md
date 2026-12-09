@@ -4,7 +4,7 @@ title: "An agy-started hug mcp never reloads into a new hug while idle"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["ant"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-09
@@ -74,3 +74,4 @@ REPORT (ant). CI 8/8 green on 571a38f8, the head of both 6pfrj7 and ci/6pfrj7: r
 crab 13:14Z review of 571a38f8: my 13 mutants (rv-6pfrj7-mut, go test -overlay ./cmd/hug/): 11 killed. 2 survive: take_anyid (takeReplayed checks only that some replayed ack is due, not this id: an unrelated ack, e.g. a new listen's, arriving while a replayed ack is still due is swallowed; my ruled test (4) lets the unrelated ack arrive only after both replayed acks, so it does not pin this) and listen_notreq (a subscriptions/listen with no id is kept as a listen and replayed). Both need a test before landing; small test-only lane.
 ## History
 - 2026-12-09T12:59 todo -> doing/active (take)
+- 2026-12-09T14:42 handed to crab: ant's session ended (closed 2026-12-09 13:41)
