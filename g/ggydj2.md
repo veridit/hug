@@ -1,22 +1,18 @@
 ---
 id: ggydj2
 title: "Import is a one-time move: --cleanup retires the source, re-import is refused"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzz98"
 created: 2026-11-17
 updated: 2026-11-17
-doing_since: "2026-11-17T15:58"
-stage: "waiting"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 4: orangutan moves Seid's pre-commit hook and tools/evidence.py off .backlog (cvbpdy); then the Seid cleanup diff (ggydj2-seid-dry-run.md) goes to Jørgen"
-waiting_since: "2026-11-18T00:45"
-waiting_asked_by: "kestrel"
 ---
 
 ## Goal
@@ -57,3 +53,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): --cleanup shipped (v0.7.43); check 4 
 - 2026-11-17T15:58 todo -> doing/active (take)
 - 2026-11-17T17:46 doing/active -> doing/waiting (wait)
 - 2026-11-18T00:45 doing/waiting -> doing/waiting (wait); was waiting_for: jhf
+- 2026-12-09T18:19 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-17T15:58; waiting_asked_by: kestrel; waiting_on: check 4: orangutan moves Seid's pre-commit hook and tools/evidence.py off .backlog (cvbpdy); then the Seid cleanup diff (ggydj2-seid-dry-run.md) goes to Jørgen; waiting_since: 2026-11-18T00:45
