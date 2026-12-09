@@ -42,5 +42,6 @@ Rule 2 (confirmed on the parent), crab's conservative rule 21:43Z: a child's ope
 ## Notes
 
 
+crocodile 21:52Z: crab 21:48Z ruled both calls: (a) the take is not acting on an answer; (b) the parent rule only when the child has exactly ONE open check, that person's; with two or more the ask step stays (test case twoopen). Fail-first fd94b32e on ci/edevmf: CI 48412872534 (running). Fix 576acac2 plus the one-open-check limit (to commit).
 ## History
 - 2026-12-09T22:43 todo -> doing/active (take)
