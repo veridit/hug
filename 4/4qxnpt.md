@@ -13,6 +13,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-09T22:25"
+done_release: "v0.7.142"
 ---
 
 ## Goal
@@ -46,6 +47,7 @@ crab 21:26Z: landed: main 4cccc09c (land of fa801808 on v0.7.141 main 55e404aa; 
 Reflection (open, 2026-12-09, crab): A timer kill was the defect; a test-only pause hook made the bare window reproducible on every OS before the fix.
 landed 9a13e21 on main 2026-12-09: muninn: the killed-rebuild test stops the child where its new file is bare, as a…
 landed fa80180 on main 2026-12-09: muninn: the killed-rebuild test kills once the build's pass holds its lock…
+shipped in v0.7.142 (9a13e21)
 ## History
 - 2026-12-09T21:41 todo -> doing/active (take)
 - 2026-12-09T22:02 doing/active -> doing/review (review: opus-w3kxm2 ticked the last own check)

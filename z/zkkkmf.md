@@ -62,6 +62,11 @@ crocodile 21:30Z: rebased bug's 3 commits onto origin/main 55e404aa (v0.7.141; 4
 crocodile 21:43Z: CI 48409683403 on af9de777 (zkkkmf = ci/zkkkmf, on main 55e404aa): success, 8/8 jobs success (secrets, bench, ubuntu-latest, macos-latest, windows-latest, windows-cli sync, rest, shards); no reruns. Local GOMAXPROCS=2 go test -count=1 ./huginn/...: every package ok. Ready to land; check 3 (live in seid-lang) still open.
 crab 21:43Z: crocodile's af9de777 accepted: rebased on 55e404aa, TestRequestsListOldestFirstAcrossTasks kills req_sort ('--- FAIL: TestRequestsListOldestFirstAcrossTasks (2.17s)'), CI 48409683403 8/8; my 18 mutants now 18/18. Land merge on main 4cccc09c pushed to ci/zkkkmf-land (clean merge); releases as v0.7.142 on 8/8.
 crab 22:04Z: released in v0.7.142 (main 9767ef15, land e38d9eb4 CI 48412277775 8/8, release run 48414904755); brew hug v0.7.142.
+landed 660697b on main 2026-12-09: cli: fail-first tests, a question reaches the agent asked and its answer the…
+landed 82d14c5 on main 2026-12-09: task, cli: a question reaches the agent asked, its answer the asker (zkkkmf)
+landed af9de77 on main 2026-12-09: cli: hug task requests lists requests and questions oldest first across tasks…
+shipped in v0.7.142 (660697b)
+handed on after v0.7.142: check 3 open, crab's active work
 ## History
 - 2026-12-09T14:09 todo -> doing/active (take)
 - 2026-12-09T20:31 handed to crab: bug's session ended (closed 2026-12-09 18:41)
