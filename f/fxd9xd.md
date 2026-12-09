@@ -95,6 +95,7 @@ check 3: TestNextMineListsStaleTasksFirst, TestNextMineUnchangedWithoutStaleTask
 check 6: TestLintReportsFilesNotBoardState, TestBoardStateIsNotLint; board copy lint 16 findings -> 2 (branch-gone); bbead252, CI 48289600950 8/8
 check 7: TestShippedPersonCheckIsAsked, shippedasked_test.go and afterrelease_test.go (plain open checks: no finding, no step); bbead252, CI 48289600950 8/8
 check 8: TestPersonCheckStepIsAsk, TestStaleSteps (ask step in take and next; asking clears it); bbead252, CI 48289600950 8/8
+crab 12:52Z review of bbead252: 33 mutants (rv-fxd9xd-mut, cli run with a -run filter). 15 killed. 18 survived: human, review, epicbusy1, epicbusy2, fin_kids, fin_blocked, ans_person, ans_newest, wt_cont, sort, regate, dedupe, namefb, held, gitnil, since, pg_asked, pg_kind. held and since accepted as equivalent (held only skips a git call with no doing tasks; since moves the log window by 2 min on minute-resolution doing_since). namefb matters most: a take with a model and no agent name may skip the gate. Assigned to bat (fxd9xd-gaps): full-suite rerun first, then a test per survivor, by 16:30Z.
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
