@@ -12,6 +12,7 @@ import (
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cache"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/internal/layout"
 )
 
 // UpgradeWork is the board part of hug upgrade still to do in a repository
@@ -94,8 +95,11 @@ func Upgrade(ctx context.Context, cwd string) (UpgradeWork, error) {
 	}
 	exists := func(p string) bool { _, e := os.Lstat(p); return e == nil }
 	refFound := func(ref string) bool { _, found, _ := gitbranch.RefAt(common, ref); return found }
-	w.Branch = exists(filepath.Join(w.Repo, ".huginn", ".git")) || refFound("refs/heads/huginn")
-	w.Memory = oldMemory(w.Repo, common)
+	// A checkout whose HEAD names the old branch counts though that branch
+	// is unborn and has no ref: an older hug upgrade moved it and left its
+	// name (yffd5b).
+	w.Branch = exists(filepath.Join(w.Repo, ".huginn", ".git")) || refFound("refs/heads/huginn") || gitbranch.HeadBranch(filepath.Join(w.Repo, filepath.FromSlash(dir))) == "huginn"
+	w.Memory = oldMemory(w.Repo, common) || gitbranch.HeadBranch(filepath.Join(w.Repo, filepath.FromSlash(layout.MemoryDir))) == layout.OldMemoryBranch
 	root := filepath.Join(w.Repo, filepath.FromSlash(dir))
 	if fi, err := os.Stat(root); err != nil || !fi.IsDir() {
 		return w, nil // no board here

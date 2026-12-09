@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug upgrade --apply` renames an empty (never committed) `muninn-notes` memory checkout to `hug/memory`, as its preview says, instead of moving it to `.hug/memory/` and leaving it on `muninn-notes` (yffd5b). A `.hug/memory` an older hug left that way is shown by `hug upgrade` and the board's upgrade notice, and `--apply` renames it in place; the same holds for an empty `huginn` tasks checkout. Where the rename would put the empty checkout on memories that have commits (a `hug/memory` branch, or the remote's), upgrade refuses and changes nothing, with `fix: git -C REPO worktree remove CHECKOUT && hug upgrade`; with memory files not yet committed in it, the fix commits them first.
+
 ## v0.7.137 - 2026-12-09
 
 - `hug msg` reaches Antigravity and PiG agents, not only jcode sessions (grw097). An agy conversation or pig session names itself with `hug msg name NICK` (MCP `msg_name`), 2 to 24 of a-z and 0-9. Until it has a name, `hug msg send` and `reply` are refused with `fix: hug msg name NICK`, and hug tells it so once when it starts (agy SessionStart, pig's first message). A name another live agent or jcode session holds is refused, naming the first free one (`owl2`). `hug msg who` lists jcode, Antigravity and PiG agents with a harness column, asking agy servers in parallel. A message is filed as before, then pushed at once to the addressee's own session: an agy conversation through its server, a pig run through hug's PiG extension, a jcode session through its own daemon. One `delivered` receipt is filed per push. A push that fails leaves the message filed and unread, and the reply says `filed, not pushed`. A name held by both a live jcode session and an agent is refused, naming both. hug's PiG extension changed: `hug upgrade` and `hug setup` report the installed one stale (`fix: hug apps install`).

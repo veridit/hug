@@ -215,6 +215,38 @@ func TestMemoryLayoutUnbornUncommittedFileKept(t *testing.T) {
 	}
 }
 
+// The remote has memories this clone has not fetched: upgrade's existing
+// ls-remote sees them (no new network call), and the unborn checkout is
+// not renamed over them. The fix fetches, then upgrade's local refusal
+// takes over.
+func TestMemoryLayoutUnbornRefusesUnfetchedRemote(t *testing.T) {
+	a := unbornApp(t, true)
+	remote := filepath.Join(t.TempDir(), "remote.git")
+	git(t, a.Cwd, "init", "--bare", "-b", "main", remote)
+	git(t, a.Cwd, "remote", "add", "origin", remote)
+	git(t, a.Cwd, "push", "origin", "main")
+	git(t, a.Cwd, "push", "origin", "HEAD:refs/heads/muninn-notes")
+	git(t, a.Cwd, "update-ref", "-d", "refs/remotes/origin/muninn-notes")
+	git(t, a.Cwd, "worktree", "add", "--orphan", "-b", "muninn-notes", ".muninn-notes")
+	refs := git(t, a.Cwd, "show-ref")
+	trees := git(t, a.Cwd, "worktree", "list", "--porcelain")
+	code, out := runText(a, "upgrade", "--apply")
+	fix := fixLine(out)
+	if code != 1 || !strings.Contains(out, "would show as deleted") || !strings.Contains(fix, " fetch ") || !strings.HasSuffix(fix, "&& hug upgrade") {
+		t.Fatalf("apply: exit %d, want a refusal whose fix fetches:\n%s", code, out)
+	}
+	if got := git(t, a.Cwd, "show-ref"); got != refs {
+		t.Fatalf("refusal changed refs:\n%s\n%s", refs, got)
+	}
+	if got := git(t, a.Cwd, "worktree", "list", "--porcelain"); got != trees {
+		t.Fatalf("refusal changed worktrees:\n%s\n%s", trees, got)
+	}
+	git(t, a.Cwd, "fetch", "origin")
+	if code, out = runText(a, "upgrade", "--apply"); code != 1 || !strings.Contains(fixLine(out), "worktree remove") {
+		t.Fatalf("after fetch: exit %d, want the local refusal:\n%s", code, out)
+	}
+}
+
 // Check 3: an unborn huginn tasks checkout, moved or half-moved, is renamed
 // to hug/tasks like the memory one.
 func TestUpgradeUnbornTasksCheckoutIsRenamed(t *testing.T) {
