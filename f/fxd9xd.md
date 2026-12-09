@@ -41,7 +41,7 @@ Lint split (Jørgen 2026-12-08 21:57Z, yes): hug task lint checks only that task
 - [x] hug task lint on the hug board reports no board-state finding (the 6 codes above are gone from lint and its code list), and a broken file is still reported (test)
 - [x] A part-shipped task with only plain open checks gets no finding and no step; one with a check naming a person gets the ask step (test)
 - [x] An open check naming a [people] person with no question open to them gives the holder the step hug task ask ID --to NAME in take and next; asking clears it (test)
-- [ ] Live check after release: crab's own stale tasks today (ta6fy6, 6njp77, 0s652z, a2k4r5, ypfrp3, hya1st, 32ym01 and the parked ones) are left as they are until then; crab's next hug task take is refused listing them with their steps, and crab clears each by the step given (output and the cleared list noted)
+- [x] Live check after release: crab's own stale tasks today (ta6fy6, 6njp77, 0s652z, a2k4r5, ypfrp3, hya1st, 32ym01 and the parked ones) are left as they are until then; crab's next hug task take is refused listing them with their steps, and crab clears each by the step given (output and the cleared list noted)
 
 ## Notes
 
@@ -101,6 +101,7 @@ bat 14:25Z report (mutant gaps): FULL-package rerun of the 16 on bbead252 (task+
 crab 14:25Z: bat done and stopped. Head db33e6cf (2ba9934e tests, fb44c65b fail-first red CI 48310404118 on TestStaleCheckSkippedWarnsWhenGitCannotRead only, db33e6cf fix, CI 48311199436). Review: rerunning my 16 survivors plus gitnil_silent (warning dropped) re-anchored on db33e6cf, full packages, no -run filter (rv-fxd9xd-mut/rerun2.txt). SchemaVersion 37 is fxd9xd's; zkkkmf takes 38.
 crab 16:53Z review of db33e6cf: my 16 earlier survivors plus gitnil_silent (warning dropped), re-anchored on db33e6cf, full packages task, mcp, cli, recall with no -run filter (rv-fxd9xd-mut/rerun2.txt): 17/17 killed, e.g. regate by TestStaleGateLetsARetakeOfYourOwnDoingTask, namefb by TestStaleGateWithoutAnAgentName, gitnil_silent by TestStaleCheckSkippedWarnsWhenGitCannotRead. held and since remain accepted as equivalent. Approved to land with 6pfrj7 as v0.7.140.
 crab 17:18Z check 9 live on v0.7.140 (brew): 'HUG_USER=crab hug task take 5tnm5e --model claude-opus-5-5 --as crab' exit 3, 40 lines (scratch/fxd9xd-live9.txt): 'not taking 5tnm5e: crab holds 21 doing tasks untouched for 24 hours or more; decide on each first, hug moves none of them', 21 task lines with steps, 18 fix lines (3 epics share a child's fix, said once). Next: clear each by its step.
+check 9: live on v0.7.140: crab's take of 5tnm5e refused exit 3 listing 21 stale tasks with 18 fix lines (scratch/fxd9xd-live9.txt); cleared each by its step 17:19Z: 9 done (hya1st, 32ym01 on Jørgen's a2k4r5 yes; 0sw0dd on his mxj0zn approval; 5 release tickets closed with follow-ups unparented), 12 given back to todo with where they stand, 1 ask (w40cmk check 7) (scratch/fxd9xd-clear*.txt); then 'hug task next --mine --as crab' lists no stale task of crab's
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
