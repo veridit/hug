@@ -393,3 +393,52 @@ func TestRebuildCatchesUpBeforeTheSwap(t *testing.T) {
 	}
 	t.Logf("CATCHUP the memory written before Finish is active and found first in %s right after the rebuild", name)
 }
+
+// crab 23:55Z (land CI 48189018842, remember 3.185 s during a rebuild): a
+// build step never holds muninn.db's write lock. Inside every write step of
+// the build's passes (index.InStep, after its BEGIN IMMEDIATE), another
+// connection takes muninn.db's write lock with busy_timeout 0: it must get
+// it at once. Only Finish's catch-up, under the live write turn, may write
+// muninn.db; the probe stops at BeforeFinish.
+func TestRebuildPassesLeaveMuninnDBWriteLockFree(t *testing.T) {
+	ctx := context.Background()
+	live, native := v136Copy(t)
+	probe, err := sql.Open("sqlite", store.FileURI(live.Path)+"?_pragma=busy_timeout(0)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer probe.Close()
+	probe.SetMaxOpenConns(1)
+	var steps, blocked int
+	var first error
+	passes := true
+	t.Cleanup(func() { index.InStep(nil); index.BeforeFinish(nil) })
+	index.BeforeFinish(func() { passes = false })
+	index.InStep(func(db *store.DB) {
+		if !passes || db.LockPath() == db.Path {
+			return // the catch-up under the live turn, or a live step
+		}
+		steps++
+		if _, err := probe.Exec(`BEGIN IMMEDIATE`); err != nil {
+			blocked++
+			if first == nil {
+				first = err
+			}
+			return
+		}
+		if _, err := probe.Exec(`ROLLBACK`); err != nil {
+			t.Error(err)
+		}
+	})
+	emptyIndex(t, live) // every unit is written again by the build's passes
+	if _, _, err := index.Rebuild(ctx, live, &index.Indexer{Embedder: bowEmbedder{}}, index.Options{NativePath: native}); err != nil {
+		t.Fatal(err)
+	}
+	if steps == 0 {
+		t.Fatal("no write step of the build's passes was probed")
+	}
+	if blocked > 0 {
+		t.Fatalf("%d of %d build steps held muninn.db's write lock: BEGIN IMMEDIATE on muninn.db with busy_timeout 0 failed (first: %v)", blocked, steps, first)
+	}
+	t.Logf("LOCKFREE %d build steps, muninn.db's write lock free in each", steps)
+}

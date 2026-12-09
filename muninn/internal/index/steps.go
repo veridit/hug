@@ -107,6 +107,9 @@ func (ix *Indexer) step(ctx context.Context, f func() error) error {
 	} else if _, err := ix.DB.Exec(`BEGIN IMMEDIATE`); err != nil {
 		return err
 	}
+	if inStep != nil {
+		inStep(ix.DB)
+	}
 	if err := f(); err != nil {
 		ix.DB.Exec(`ROLLBACK`)
 		return err
@@ -117,6 +120,10 @@ func (ix *Indexer) step(ctx context.Context, f func() error) error {
 	}
 	return nil
 }
+
+// inStep, when set (tests), runs inside every write step, after its BEGIN
+// IMMEDIATE: the moment the step holds its write locks.
+var inStep func(db *store.DB)
 
 // stepBudget bounds one write step of a batched write: a step stops taking
 // items once it has run this long, commits, and lets the turn go, so a

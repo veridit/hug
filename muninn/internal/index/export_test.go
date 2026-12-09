@@ -87,6 +87,10 @@ func AfterCompute(f func(stage string)) { afterCompute = f }
 // the live write turn to catch up and swap (nil clears it).
 func BeforeFinish(f func()) { beforeFinish = f }
 
+// InStep sets the hook that runs inside each write step, after its BEGIN
+// IMMEDIATE (nil clears it).
+func InStep(f func(db *store.DB)) { inStep = f }
+
 // SetStepBudget sets stepBudget for a test and returns the restore.
 func SetStepBudget(d time.Duration) func() {
 	old := stepBudget
