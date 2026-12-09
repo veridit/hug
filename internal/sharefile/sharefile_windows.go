@@ -25,6 +25,14 @@ func open(path string) (*os.File, error) {
 	return os.NewFile(uintptr(h), path), nil
 }
 
+// replace is the rename itself. A test puts Windows' gap into it on purpose
+// (w3kxm2): the name gone, the new file not linked yet.
+var replace = func(r *os.Root, oldname, newname string) error { return r.Rename(oldname, newname) }
+
+// waiting, when a test sets it, is called when an open or a replace has to
+// wait for another in the same folder (w3kxm2).
+var waiting func()
+
 // rename replaces newpath with FILE_RENAME_POSIX_SEMANTICS, as os.Root does
 // on Windows (Go's internal/syscall/windows Renameat): it succeeds while
 // others hold newpath open with delete sharing, and they keep the old bytes.
@@ -38,7 +46,7 @@ func rename(oldpath, newpath string) error {
 		return err
 	}
 	defer r.Close()
-	if err = r.Rename(filepath.Base(oldpath), filepath.Base(newpath)); err != nil {
+	if err = replace(r, filepath.Base(oldpath), filepath.Base(newpath)); err != nil {
 		if le, ok := err.(*os.LinkError); ok {
 			err = le.Err
 		}
