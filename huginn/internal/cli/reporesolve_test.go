@@ -87,9 +87,9 @@ func TestAnswerNeverToSameNameInAnotherRepo(t *testing.T) {
 		t.Fatalf("octopus in another repository got %q at its start", m)
 	}
 	// A new lodgebook octopus whose file does not say its folder yet (its
-	// first turn): the hook's folder decides, and it is lodgebook.
-	fresh := "session_octopus_3500_00ab"
-	global.sessionIn(t, fresh, "")
+	// first turn), live in its daemon: the hook's folder decides, and it
+	// is lodgebook.
+	fresh := global.sessionAt(t, "octopus", 3500, true, "")
 	inLodgebook := func(k string) string {
 		if k == "JCODE_HOOK_CWD" {
 			return lodgebook
@@ -98,6 +98,9 @@ func TestAnswerNeverToSameNameInAnotherRepo(t *testing.T) {
 	}
 	if d, err := DeliverPending(context.Background(), global.home, fresh, inLodgebook); err != nil || len(d) != 0 {
 		t.Fatalf("a new octopus in another repository picked up %v (err %v)", d, err)
+	}
+	if m := global.messages(); len(m) != 0 {
+		t.Fatalf("a new octopus in another repository got %q at its start", m)
 	}
 	// octopus's next session in the board's repository takes it.
 	next := seid.sessionAt(t, "octopus", 4000, true, lane)
