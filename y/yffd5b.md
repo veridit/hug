@@ -1,7 +1,7 @@
 ---
 id: yffd5b
 title: "hug upgrade leaves an empty muninn-notes checkout on muninn-notes"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,11 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-08
 updated: 2026-12-08
-doing_since: "2026-12-09T00:42"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-09T12:59"
 ---
 
 ## Goal
@@ -62,6 +61,8 @@ crab 01:55Z: landed in main 3fc0872c (land merge 03818333 = main 52dc04ea + 1qe1
 released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug version = v0.7.139). v0.7.138 tag never published (9w3vzy).
 crab 2026-12-09 11:59Z check 4: jhf ran hug upgrade --apply in lodgebook on v0.7.139: every part 'nothing to do'. git worktree list after: .hug/memory ee81bee [hug/memory], .hug/tasks 5755d1a [hug/tasks], main a6ec130 [master]; same memory checkout and SHA as my 12-08 21:15Z note, so nothing changed there.
 check 4: jhf's hug upgrade --apply on v0.7.139: nothing to do; worktree list unchanged (.hug/memory ee81bee on hug/memory)
+Reflection (open, 2026-12-09, crab): Unborn branches have no ref, so ref-based detectors miss them; read the checkout's HEAD. Ownership must be checked everywhere a checkout is inspected, which my 'within' mutant found.
 ## History
 - 2026-12-09T00:42 todo -> doing/active (take)
 - 2026-12-09T00:52 handed to crab: microbe's session went silent (last seen 2026-12-01 23:26)
+- 2026-12-09T12:59 doing/active -> done (done); was doing_since: 2026-12-09T00:42
