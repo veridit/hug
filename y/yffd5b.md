@@ -33,7 +33,7 @@ Repro (crab, v0.7.136, scratch /Users/jhf/.jcode/scratch/unborn-repro): git init
 ## Acceptance
 - [x] On an unborn muninn-notes checkout, hug upgrade --apply leaves .hug/memory on hug/memory; git worktree list shows [hug/memory] (test)
 - [x] A .hug/memory checkout whose HEAD names muninn-notes (unborn) is reported by hug upgrade's preview and by the board's pending-upgrade notice (test)
-- [ ] The same for an unborn huginn tasks branch, or a note that it cannot occur, with the reason (test or note)
+- [x] The same for an unborn huginn tasks branch, or a note that it cannot occur, with the reason (test or note)
 - [ ] After release: lodgebook's .hug/memory is on hug/memory after hug upgrade --apply, and nothing else changed there (note with git worktree list before and after)
 
 ## Notes
@@ -52,6 +52,7 @@ MUTANTS (go test -overlay): M1 the unborn rename guard 'if false && unborn'; M2 
 microbe 00:18Z: crab ruled 23:53Z (design approved; origin refs only, no new network; no --force, uncommitted-file test; HeadBranch relative gitdir/CRLF/detached tests; +M7 HeadBranch always '', +M8 clean-status skipped on half-moved path). Fail-first a7a2d1b4 alone on ci/yffd5b: CI 48193074219 red; FAIL only in huginn/board and huginn/internal/cli, failing tests exactly the 8 new: TestMemoryLayoutHalfMovedUnbornCheckoutIsReported, TestMemoryLayoutUnbornCheckoutIsRenamed, TestMemoryLayoutUnbornRefusesNameWithCommits, TestMemoryLayoutUnbornUncommittedFileKept, TestUpgradeHalfMovedUnbornTasksCheckoutIsReported, TestUpgradeUnbornTasksCheckoutIsRenamed, TestUpgradeWorkUnbornMemoryCheckout, TestUpgradeWorkUnbornTasksCheckout.
 check 1: TestMemoryLayoutUnbornCheckoutIsRenamed (huginn/internal/cli/memory_unborn_test.go): unborn .muninn-notes, upgrade --apply prints 'layout: branch muninn-notes renamed to hug/memory' and '.muninn-notes/ moved to .hug/memory/'; HEAD refs/heads/hug/memory and worktree list branch refs/heads/hug/memory; second apply quiet. CI 48199123194 8/8 on 1281eac7. e2e with build of 553cd65c: worktree list '.hug/memory 0000000 [hug/memory]'.
 check 2: TestUpgradeWorkUnbornMemoryCheckout (board/upgrade_test.go: absolute, relative gitdir, CRLF HEAD; detached and unborn hug/memory not counted) + TestMemoryLayoutHalfMovedUnbornCheckoutIsReported (preview 'layout: would: branch muninn-notes becomes hug/memory', apply renames in place). CI 48199123194 8/8 on 1281eac7.
+check 3: It occurs (installed hug: '.hug/tasks 0000000 [huginn]' after --apply). Tests: TestUpgradeUnbornTasksCheckoutIsRenamed, TestUpgradeHalfMovedUnbornTasksCheckoutIsReported, TestUpgradeWorkUnbornTasksCheckout. CI 48199123194 8/8 on 1281eac7.
 ## History
 - 2026-12-09T00:42 todo -> doing/active (take)
 - 2026-12-09T00:52 handed to crab: microbe's session went silent (last seen 2026-12-01 23:26)
