@@ -10,10 +10,15 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T13:52"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_what: "v0.7.141 is out and your Antigravity's hug mcp already reloaded into it, so no restart is needed. In that Antigravity conversation, ask the agent to run msg_name through MCP, then hug msg send orangutan. Does it name itself and send as itself (not as you)?"
+asked_for: "jhf"
+asked_since: "2026-12-09T22:20"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -34,6 +39,10 @@ Verbatim from the agy agent (seid-lang, 2026-12-09): 'inside the default sandbox
 - [x] Reproduced with a scratch agy in its default sandbox: hug msg send fails today; after the fix it sends as the conversation's nickname (note with transcript)
 - [x] An unsandboxed agy run (external helper, no agy ancestor, ANTIGRAVITY_* set) is never identified as the person: it is verified as the agent or refused with a working fix: line (test)
 - [ ] Jørgen sends hug msg from Antigravity once after release (person check)
+
+## Questions
+- 2026-12-09T22:20 question 1 by crab to jhf (check 3):
+  v0.7.141 is out and your Antigravity's hug mcp already reloaded into it, so no restart is needed. In that Antigravity conversation, ask the agent to run msg_name through MCP, then hug msg send orangutan. Does it name itself and send as itself (not as you)?
 
 ## Notes
 
@@ -99,3 +108,4 @@ crab 21:21Z: released in v0.7.141 (main 55e404aa, land b9ee5c4d CI 48401980434 8
 - 2026-12-09T17:19 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   not yet: two changes, see my 16:19Z note: a test pinning the MCP fix wording (mutant refusal_mcpfix survives), and Seen drops the quit agy's server address on a new pid so a resumed conversation is reachable by name before its next hug command. Fail-first, fix, CI 8/8.
+- 2026-12-09T22:20 doing/active -> doing/asked (ask)
