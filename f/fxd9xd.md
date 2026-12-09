@@ -48,5 +48,40 @@ Lint split (Jørgen 2026-12-08 21:57Z, yes): hug task lint checks only that task
 crab 2026-12-08 21:59Z: Jørgen: crab does not clean up its stale doing tasks by hand; they stay as the live fixture, and crab clears them when the released take refuses with their steps, which verifies the feature on real data.
 
 
+hibiscus 2026-12-09 design (fxd9xd), before production code. Base origin/main 1e4c8e3f v0.7.139, worktree branch fxd9xd.
+
+1 Where stale is computed. New task.StaleFindings(ts, last map[id]time, who, people, now) []Stale in huginn/internal/task/stale.go, the one rule for take, next and MCP. It is IdleFindings widened, not a copy: IdleFindings gets the stage set and threshold as parameters (doing, held by who; stages active, waiting and depends; StaleAfter = 24h; seen = max(doing_since, last touch); stale when now-seen >= StaleAfter). Skipped: any open question (HasOpenQuestion: asked stage, or an open ## Questions entry; the person holds it), review stage (the reviewer holds it), a dated wait whose waiting_until is still ahead (the agent chose a day). The step per stale task: task.StepOf, with StepConfig gaining People:
+ a every check (and child) holds: StepOf as today: hug task done ID, or hug task review ID --by COORD on a board whose coordinator is someone else (5yh7hr). ChecksHoldFindings' condition (no open dep, children done) is reused, not copied.
+ b a [people] person answered a question on it (newest answered entry in ## Questions, by someone in [people]): act on it, the line quotes the answer and its date; fix: hug task note ID "what I did on NAME's answer".
+ c every open check names a [people] person (personChecks, afterrelease.go) and no question is open to them: new StepAsk in StepOf: hug task ask ID --to NAME --check N "CHECK TEXT". StepOf returns it for any doing task, so the board cue and every next: line say it too (check 8).
+ d else: hug task note ID "where it stands" (or give it back; hug task leave ID once cgxch3 lands, until then hug task set ID --state todo).
+ OwnerFindings is reused for the coordinator's next (stale owner, see 5).
+
+2 What counts as touched. git, read by the existing touched() (lintdetail.go:79) over the task branch and main, now with --since 24h+: TouchedSince keeps main subjects naming the id (SubjectIDs) and task-branch subjects "hug task VERB ID" where ID is this task; it stops counting a task-branch commit only because it changed the file (hug task new rebalance da991d90 changed ta6fy6 and 407 others on 12-08: that reset every clock). A commit with a Model: human trailer is a person's (answer, request) and does not count: only the holder's note, check, strike, wait, ask, attach, set, answer, and a main commit naming the id. No git readable: nothing is stale (as today, nil map), and take says so in a warning rather than refusing.
+
+3 --with. The gate runs in cli.(*App).take after the pre-take sync and before UpdateMessage, for every take that adds a task to the taker's doing (todo -> doing, with or without --with, and todo/review). A re-take of a task already yours is a no-op and passes. MCP task_take goes through the same a.take, so no second path.
+
+4 Refusal (exit 3, task.Error Kind "stale"; ErrorWaiting prints the task lines, ErrorFixes one fix: per task):
+ not taking k7m2qx: crab holds 3 doing tasks untouched for 24 hours or more; decide on each first, hug moves none of them:
+ ta6fy6 (Release v0.7.99: H and L stop on no column past either end) untouched 14 days: every check holds
+ ypfrp3 (Release v0.7.85: ...) untouched 19 days: jhf answered 2026-11-20 "Yes, clearly. I wanted to activate it right now..."
+ hya1st (...) untouched 13 days: check 3 is jhf's ("Jørgen confirms on his board after release") and no question is open to jhf
+ fix: hug task done ta6fy6
+ fix: hug task note ypfrp3 "what I did on jhf's answer"
+ fix: hug task ask hya1st --to jhf --check 3 "Jørgen confirms on his board after release"
+ next --mine (CLI and task_next): same lines first, its next: the first task's fix, exit 0.
+
+5 Lint split. The 6 codes leave: codes.go:78-83 rows, questionRank (questions.go:37, branch-gone stays and stays in lint), noteQuestion's findings in Parse (document.go:635; cache SchemaVersion 36 -> 37 so cached findings go), FindingCode prefixes (document.go:63-67,83), query.go:342 ChecksHoldFindings, lintdetail.go:59 OwnerFindings and :71 IdleFindings, withIdle on show (lintdetail.go:219), handoverFix and unreadSessions' stale-owner wording, help.go lint text naming stale-owner. Lint keeps file correctness (format, links, ids, sections) and branch-gone, unknown-condition, wait-on-person, unknown-person (not in the 6). shipped-not-done splits as Jørgen said: a person's open check -> step c; plain open checks -> nothing. landed-unchecked -> nothing beyond the stale gate (note/check). todo-has-commit -> nothing (no holder; the landed note stays on the task). Stale owner -> the coordinator's next --mine lists the gone owner's doing tasks (OwnerFindings) with fix: hug task sync (handover), not a take gate.
+
+6 Hook nudges (muninn/internal/recall/boardcue.go:243-266, :743-803). ownerOnlyPrefixes loses the 5 problem prefixes; pickGone stops reading checks-all-hold findings and reads in.Tasks: a waiting task with Step.Kind done whose owner is gone (ownerGone), same line to the coordinator (agh2h7 kept). No new hourly line for stale tasks: the gate is the reminder.
+
+7 MCP. task_take: same a.take, error JSON carries exit_code 3, fixes[] and waiting[] (server.go:143-152 already). Descriptions of task_take and task_next say the gate. task_lint text drops the board-state words.
+
+Questions for crab:
+ Q1 depends stage counted (a detour whose dependency is done or idle)? I count it.
+ Q2 a review-stage take (coordinator reviewing) is gated too? I gate it: it is new work.
+ Q3 step c only when every open check is a person's (personChecks), else d? (hya1st, 32ym01 qualify; a task with an own open check plus a person check gets d.)
+ Q4 the d fix: note only, with "or give it back: hug task set ID --state todo" in the line, since hug task leave (cgxch3) is not built?
+ Q5 epics (47sxn2 has open children): stale like any task, or skipped while a child was touched in 24h? I propose skipped.
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
