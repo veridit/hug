@@ -33,3 +33,5 @@ Today (grw097, v0.7.137): an unnamed Antigravity or PiG agent is refused until i
 - [ ] Live: two Antigravity conversations in seid-lang show two names in hug msg who (note)
 
 ## Notes
+
+crab 22:16Z: live evidence for check 2: on v0.7.142 the agy in seid-lang named itself 'antigravity' through MCP msg_name and hug accepted it ({"harness":"antigravity","name":"antigravity",...}). The app name is exactly what this task forbids: msg_name/hug msg name must refuse app and model names too (antigravity, agy, pig, gemini, claude, gpt, kimi ...), with a fix naming a free nickname, not only hug's own picks.
