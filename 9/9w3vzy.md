@@ -4,7 +4,7 @@ title: "Release v0.7.138 failed: a git process outlives TestCatchUpStopLeavesNoR
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["sunflower"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-09
@@ -62,3 +62,4 @@ Test that fails first: TestCatchUpStartsNoMaintenance in catchup_count_test.go. 
 Not included, for crab to rule: (a) ordinary Sync's pull->fetch (gitbranch.go:815) before resolveDiverged's replay also starts a daemon. Narrow: leave it. Broad: flag that fetch too. (b) The fixture's own setup commits (replayPair) start daemons without the trace env. They can still write into 001/two/.git/objects, which happened only under the delay amplifier: 1 of 6 failures was '.../001/two/.git/objects: directory not empty'. Fixture quieting (maintenance.auto=false in fixture(), as ybbfsa did elsewhere) would close that too.
 ## History
 - 2026-12-09T02:54 todo -> doing/active (take)
+- 2026-12-09T04:04 handed to crab: sunflower's session went silent (last seen 2026-12-02 01:40)
