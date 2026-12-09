@@ -19,6 +19,7 @@ import (
 	"github.com/veridit/hug/muninn/internal/index/indextest"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/search"
+	"github.com/veridit/hug/muninn/internal/shortid"
 	"github.com/veridit/hug/muninn/internal/store"
 	"github.com/veridit/hug/muninn/internal/tidy"
 )
@@ -472,4 +473,84 @@ func TestRebuildPassesLeaveMuninnDBWriteLockFree(t *testing.T) {
 	}
 	sid := unitSID(t, live, "unseen_one")
 	t.Logf("LOCKFREE %d build steps, muninn.db's write lock free in each; unseen_one got sid %s at Finish", steps, sid)
+}
+
+// crab 00:48Z, mutant existing: a unit already in the build whose identity
+// changes during the rebuild keeps its old short id as an alias. Inside the
+// build's first write step (index.InStep) mem_fx_0001 is linked to an
+// import, whose identity already has its own sid in memory_ids. The live
+// path writes the old sid to unit_aliases; a build pass, which attaches
+// muninn.db read-only, must leave the unit to Finish (store.ErrSIDDeferred)
+// rather than take the new identity's sid without the alias. After the
+// swap, the old sid still resolves to the memory.
+func TestRebuildKeepsTheOldSIDOfAnIdentityChange(t *testing.T) {
+	ctx := context.Background()
+	live, native := v136Copy(t)
+	const key, origin = "mem_fx_0001", "engram:sync-linked-0001"
+	var oldSID string
+	if err := live.QueryRow(`SELECT sid FROM units WHERE key=?`, key).Scan(&oldSID); err != nil || oldSID == "" {
+		t.Fatalf("%s has no sid in the live index (%q, %v)", key, oldSID, err)
+	}
+	// An earlier import gave the identity its short id (memory_ids is in
+	// muninn.db), so a build pass can read it without any write.
+	newSID := shortid.Full(origin)[:6]
+	if _, err := live.Exec(`INSERT INTO mem.memory_ids(sid, identity) VALUES(?, ?)`, newSID, origin); err != nil {
+		t.Fatal(err)
+	}
+	linked := false
+	t.Cleanup(func() { index.InStep(nil) })
+	index.InStep(func(db *store.DB) {
+		if linked || db.LockPath() == db.Path {
+			return // done, or a live step
+		}
+		linked = true
+		mems, err := ingest.LoadNative(native)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		found := false
+		for i := range mems {
+			if mems[i].ID == key {
+				mems[i].Origin, found = origin, true
+			}
+		}
+		if !found {
+			t.Errorf("%s is not in %s", key, native)
+			return
+		}
+		if err := ingest.SaveNative(native, mems); err != nil {
+			t.Error(err)
+		}
+	})
+	name, _, err := index.Rebuild(ctx, live, &index.Indexer{Embedder: bowEmbedder{}}, index.Options{NativePath: native})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !linked {
+		t.Fatal("no write step of the build's passes ran: the identity never changed during the rebuild")
+	}
+	if live.Generation() != name {
+		t.Fatalf("the store reads %s after the rebuild, want %s", live.Generation(), name)
+	}
+	var sid, gotOrigin string
+	var sourceID int64
+	if err := live.QueryRow(`SELECT COALESCE(sid,''), COALESCE(origin,''), source_id FROM units WHERE key=?`, key).Scan(&sid, &gotOrigin, &sourceID); err != nil {
+		t.Fatalf("%s is not a unit of %s: %v", key, name, err)
+	}
+	if gotOrigin != origin || sid != newSID {
+		t.Fatalf("%s in %s has origin %q sid %q: want %q and the import's sid %q", key, name, gotOrigin, sid, origin, newSID)
+	}
+	var n int
+	if err := live.QueryRow(`SELECT count(*) FROM mem.unit_aliases WHERE alias=? AND source_id=? AND key=?`, oldSID, sourceID, key).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 1 {
+		t.Errorf("unit_aliases has %d rows (%s, %d, %s) after the rebuild, want 1: the build took the new identity's sid %s and never wrote the old one's alias (mutant existing)", n, oldSID, sourceID, key, sid)
+	}
+	u, err := live.Resolve(oldSID)
+	if err != nil || u.Key != key {
+		t.Fatalf("resolving the old sid %s after the rebuild: key %q, %v: want %s", oldSID, u.Key, err, key)
+	}
+	t.Logf("ALIAS %s became %s (origin %s) during the rebuild; in %s the old sid %s is in unit_aliases and resolves to %s", key, sid, origin, name, oldSID, u.Key)
 }
