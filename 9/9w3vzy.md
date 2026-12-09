@@ -33,7 +33,7 @@ Test: huginn/gitbranch/catchup_count_test.go:150 (0n4rnx, 2026-11-18). It sets G
 ## Acceptance
 - [x] The process that wrote after the test is named, with the trace event lines (cmd and pid) that show it (note)
 - [x] A test that fails first on the cause and passes with the fix, without sleeps or timeouts; go test -count=200 -run TestCatchUpStopLeavesNoReader ./huginn/gitbranch/ passes (output in a note)
-- [ ] release.yml succeeds on the next tag, and brew installs it: hug version shows it (note)
+- [x] release.yml succeeds on the next tag, and brew installs it: hug version shows it (note)
 
 ## Notes
 
@@ -78,6 +78,7 @@ Container full packages, git 2.56.1: 'ok  	github.com/veridit/hug/huginn/gitbran
 CHANGELOG Unreleased: the maintenance fix, and that v0.7.138 was tagged but not published.
 Check 3 (release v0.7.139 + brew) is open: not merged, tagged or released, per the assignment.
 released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug version = v0.7.139). v0.7.138 tag never published (9w3vzy). 1cbecebc CI 48218980152 8/8.
+check 3: v0.7.139 release.yml 48221228936 success; brew upgrade; hug version v0.7.139
 ## History
 - 2026-12-09T02:54 todo -> doing/active (take)
 - 2026-12-09T04:04 handed to crab: sunflower's session went silent (last seen 2026-12-02 01:40)
