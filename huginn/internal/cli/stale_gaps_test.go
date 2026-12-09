@@ -93,6 +93,38 @@ func TestStaleRefusalSaysASharedFixOnce(t *testing.T) {
 	}
 }
 
+// fxd9xd design section 2 (crab's ruling 13:10Z): when git cannot read the
+// board's history, hug cannot say what is stale, so take goes through and
+// says so: one warning naming why the stale check was skipped, and a fix:
+// line that runs. A bad log.date breaks git log and nothing else take does.
+func TestStaleCheckSkippedWarnsWhenGitCannotRead(t *testing.T) {
+	f := staleBoard(t)
+	git(t, f.a.Cwd, "config", "log.date", "no-such-format")
+	code, out := runText(f.a, "take", f.todo, "--with", f.done, "--as", "crab", "--model", "m")
+	if code != 0 {
+		t.Fatalf("git unreadable: take exit %d, want 0 (nothing is stale when hug cannot say)\n%s", code, out)
+	}
+	var warns []string
+	for _, l := range strings.Split(out, "\n") {
+		if strings.HasPrefix(l, "warning: ") {
+			warns = append(warns, l)
+		}
+	}
+	if len(warns) != 1 || !strings.Contains(warns[0], "stale check skipped") || !strings.Contains(warns[0], "unknown date format") {
+		t.Fatalf("git unreadable: warnings %q, want one saying the stale check was skipped and git's reason\n%s", warns, out)
+	}
+	fix := "hug task ls --state doing --mine --as crab"
+	if !strings.Contains(out, "\nfix: "+fix+"\n") {
+		t.Fatalf("git unreadable: no fix: %s line\n%s", fix, out)
+	}
+	if code, ls := runText(f.a, strings.Fields(strings.TrimPrefix(fix, "hug task "))...); code != 0 || !strings.Contains(ls, f.plain) {
+		t.Fatalf("the fix does not run: exit %d\n%s", code, ls)
+	}
+	if tk := stateOf(t, f.a, f.todo); tk.State != "doing" {
+		t.Fatalf("git unreadable: %s is %s, want taken", f.todo, tk.State)
+	}
+}
+
 // When git cannot read the board, hug cannot say what was touched:
 // workTouched is nil (not an empty history, which would make every doing
 // task stale), and nothing is stale.
