@@ -82,8 +82,10 @@ func (e *TurnStuckError) Error() string {
 	return fmt.Sprintf("memory writes are held by %s for %s, far longer than any normal write\n%s", e.Holder, e.Held.Round(time.Second), fix)
 }
 
-func (d *DB) turnPath() string   { return d.Path + ".write.lock" }
-func (d *DB) holderPath() string { return d.Path + ".writer" }
+// A rebuild writes its own file only: it takes its own turn (LockPath), and
+// remember never waits on it.
+func (d *DB) turnPath() string   { return d.LockPath() + ".write.lock" }
+func (d *DB) holderPath() string { return d.LockPath() + ".writer" }
 
 // TurnHolder reads who holds the write turn of the database at path, if anyone wrote it down.
 func TurnHolder(dbPath string) (Holder, bool) {
@@ -136,8 +138,14 @@ var checkpointing func(d *DB)
 // the turn with a transaction still open must not deadlock on itself; the
 // next drop checkpoints then.
 func (d *DB) checkpoint() {
-	fi, err := os.Stat(d.Path + "-wal")
-	if err != nil || fi.Size() < CheckpointAfter {
+	// Both files' WALs: muninn.db and the index generation (1qe1xk).
+	var big bool
+	for _, p := range []string{d.Path, d.IndexPath()} {
+		if fi, err := os.Stat(p + "-wal"); err == nil && fi.Size() >= CheckpointAfter {
+			big = true
+		}
+	}
+	if !big {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
@@ -159,7 +167,7 @@ type turnKey struct{}
 // HasTurn reports whether ctx carries this process's write turn on d. Pass
 // that context (or context.WithoutCancel of it) to nested write flows: a
 // second wait on the turn from inside it would block forever.
-func (d *DB) HasTurn(ctx context.Context) bool { return ctx.Value(turnKey{}) == d.Path }
+func (d *DB) HasTurn(ctx context.Context) bool { return ctx.Value(turnKey{}) == d.LockPath() }
 
 // TryWriteTurn takes the turn only if it is free (hooks never queue).
 func (d *DB) TryWriteTurn(ctx context.Context) (context.Context, func(), bool, error) {
@@ -170,7 +178,12 @@ func (d *DB) TryWriteTurn(ctx context.Context) (context.Context, func(), bool, e
 	if err != nil || !ok {
 		return ctx, func() {}, false, err
 	}
-	return context.WithValue(ctx, turnKey{}, d.Path), d.took(release), true, nil
+	// Under the turn the generation cannot be swapped: write to the current one.
+	if err := d.Refresh(); err != nil {
+		release()
+		return ctx, func() {}, false, err
+	}
+	return context.WithValue(ctx, turnKey{}, d.LockPath()), d.took(release), true, nil
 }
 
 // WriteTurn waits for the write turn and returns a context that carries it.
@@ -225,7 +238,11 @@ func (d *DB) WriteTurn(ctx context.Context) (context.Context, func(), error) {
 			if r.err != nil {
 				return ctx, func() {}, r.err
 			}
-			return context.WithValue(ctx, turnKey{}, d.Path), d.took(r.release), nil
+			if err := d.Refresh(); err != nil {
+				r.release()
+				return ctx, func() {}, err
+			}
+			return context.WithValue(ctx, turnKey{}, d.LockPath()), d.took(r.release), nil
 		case <-ctx.Done():
 			abandon()
 			return ctx, func() {}, ctx.Err()
@@ -234,7 +251,7 @@ func (d *DB) WriteTurn(ctx context.Context) (context.Context, func(), error) {
 			// watched: a queue that moves never times out, and a holder file
 			// left by a killed process (the kernel already freed its lock)
 			// cannot make a fresh waiter give up.
-			h, _ := TurnHolder(d.Path)
+			h, _ := TurnHolder(d.LockPath())
 			if h != seen {
 				seen, seenAt = h, time.Now()
 			}

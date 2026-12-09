@@ -1,0 +1,11 @@
+[y5wdbc] texture frame canvas pixel pipeline before deploy item 112 (memory, project:falcon) score 0.84
+[kfdbvd] pixel canvas texture pipeline frame note fix item 117 (memory, project:falcon) score 0.83
+[87decx] pixel frame shader texture pipeline deploy note item 131 (memory, project:falcon) score 0.83
+[bfhqfg] texture pipeline pixel shader frame before review item 136 (memory, project:falcon) score 0.73
+[wbd6rh] pixel texture pipeline shader render note review item 118 (memory, project:falcon) score 0.64
+[w2envt] pipeline frame vertex pixel canvas gpu render item 56 (memory, project:harbor) score 0.64
+[jnzwwz] frame shader texture render pipeline vertex canvas item 58 (memory, project:harbor) score 0.64
+[f7ymrd] falcon canvas vertex texture frame always deploy item 114 (memory, project:falcon) score 0.64
+[vrpjn4] pixel falcon frame texture pipeline test rule item 127 (memory, project:falcon) score 0.64
+[q1nt8f] canvas frame gpu vertex pixel always rule item 132 (memory, project:falcon) score 0.64
+next: hug mem show ID

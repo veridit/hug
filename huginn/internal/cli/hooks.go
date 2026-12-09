@@ -337,6 +337,15 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 			if _, e := os.Stat(filepath.Join(top, OldTaskDir)); e == nil {
 				layout = append(layout, would(OldTaskDir+"/ moves to "+TaskDir+"/, branch "+OldTaskBranch+" becomes "+TaskBranch))
 			}
+			// An unborn huginn checkout an older hug moved to .hug/tasks and
+			// left on huginn (yffd5b); a refusal here is the apply's too.
+			_, halfMoved, e := gitbranch.Unborn(top, OldTaskBranch, OldTaskDir, TaskBranch, TaskDir)
+			if e != nil {
+				return nil, e
+			}
+			if halfMoved {
+				layout = append(layout, would("branch "+OldTaskBranch+" becomes "+TaskBranch))
+			}
 		}
 	} else {
 		m, e := gitbranch.Upgrade(cwd, OldTaskBranch, OldTaskDir, TaskBranch, TaskDir)

@@ -1,7 +1,6 @@
 package store
 
 import (
-	"database/sql"
 	"path/filepath"
 	"testing"
 )
@@ -19,14 +18,15 @@ func TestOpenFillsEveryKindOfGap(t *testing.T) {
 		}
 		return n
 	}
-	object := `SELECT count(*) FROM sqlite_master WHERE name=?`
+	object := `SELECT count(*) FROM main.sqlite_master WHERE name=?`
+	memObject := `SELECT count(*) FROM mem.sqlite_master WHERE name=?`
 	for _, c := range []struct {
 		name   string
 		break_ []string
 		check  func(t *testing.T, d *DB)
 	}{
 		{"a table", []string{`DROP TABLE holds_ended`}, func(t *testing.T, d *DB) {
-			if count(t, d, object, "holds_ended") != 1 {
+			if count(t, d, memObject, "holds_ended") != 1 {
 				t.Fatal("holds_ended not added")
 			}
 		}},
@@ -45,9 +45,9 @@ func TestOpenFillsEveryKindOfGap(t *testing.T) {
 				t.Fatal("units.mtrigger not added")
 			}
 		}},
-		{"the old-hug view", []string{`DROP VIEW graph_state`, `CREATE VIEW graph_state(id, state) AS SELECT 1, NULL WHERE 0`}, func(t *testing.T, d *DB) {
+		{"the old-hug view", []string{`DROP VIEW mem.graph_state`, `CREATE VIEW mem.graph_state(id, state) AS SELECT 1, NULL WHERE 0`}, func(t *testing.T, d *DB) {
 			var def string
-			d.QueryRow(`SELECT sql FROM sqlite_master WHERE name='graph_state'`).Scan(&def)
+			d.QueryRow(`SELECT sql FROM mem.sqlite_master WHERE name='graph_state'`).Scan(&def)
 			if def != OldHugView {
 				t.Fatalf("graph_state is %q, want OldHugView", def)
 			}
@@ -62,7 +62,7 @@ func TestOpenFillsEveryKindOfGap(t *testing.T) {
 				t.Fatal("unit_communities not backfilled")
 			}
 		}},
-		{"short ids", []string{`DELETE FROM meta WHERE key='shortids_schema'`}, func(t *testing.T, d *DB) {
+		{"short ids", []string{`DELETE FROM mem.meta WHERE key='shortids_schema'`}, func(t *testing.T, d *DB) {
 			if d.GetMeta("shortids_schema") != "2" {
 				t.Fatal("shortids_schema not set again")
 			}
@@ -81,11 +81,8 @@ func TestOpenFillsEveryKindOfGap(t *testing.T) {
 			}
 			d.Close()
 			// What Open saw as missing, before it filled it.
-			raw, err := sql.Open("sqlite", "file:"+path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			missing, err := (&DB{DB: raw, Path: path}).missingSchema()
+			raw := rawStore(t, path)
+			missing, err := raw.missingSchema()
 			raw.Close()
 			if err != nil || len(missing) == 0 {
 				t.Fatalf("missingSchema after breaking %s: %v %v, want it named", c.name, missing, err)
@@ -123,7 +120,7 @@ func TestOpenNewStoreThenNoWrites(t *testing.T) {
 		t.Fatal(err)
 	}
 	var n int
-	d.QueryRow(`SELECT count(*) FROM sqlite_master WHERE name IN ('units','units_fts','units_ai','memory_ids','graph_state')`).Scan(&n)
+	d.QueryRow(`SELECT (SELECT count(*) FROM main.sqlite_master WHERE name IN ('units','units_fts','units_ai')) + (SELECT count(*) FROM mem.sqlite_master WHERE name IN ('memory_ids','graph_state'))`).Scan(&n)
 	d.Close()
 	if n != 5 {
 		t.Fatalf("new store has %d of 5 checked objects", n)

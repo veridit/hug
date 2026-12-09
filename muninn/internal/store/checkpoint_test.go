@@ -22,7 +22,7 @@ func TestCheckpointRunsAfterTheTurnNotUnderIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer d.Close()
-	if _, err := d.Exec(`CREATE TABLE IF NOT EXISTS ckpt_probe(x TEXT)`); err != nil {
+	if _, err := d.Exec(`CREATE TABLE IF NOT EXISTS mem.ckpt_probe(x TEXT)`); err != nil {
 		t.Fatal(err)
 	}
 	old := CheckpointAfter

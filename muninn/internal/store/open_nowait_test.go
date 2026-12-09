@@ -49,7 +49,11 @@ func watchWrites(t *testing.T, path string) func() []string {
 			authWatch.Lock()
 			defer authWatch.Unlock()
 			for p, log := range authWatch.logs {
-				if !strings.Contains(dsn, "file:"+p+"?") {
+				// The pool opens FileURI(path) (slashes on Windows too), the
+				// index generation beside it (1qe1xk).
+				u := FileURI(p)
+				if !strings.Contains(dsn, u+"?") && !strings.Contains(dsn, u+".index-") &&
+					!strings.Contains(dsn, FileURI(filepath.Dir(p))+"/index-") {
 					continue
 				}
 				r, ok := c.(sqlite.AuthorizerRegisterer)
@@ -130,7 +134,7 @@ func TestOpenWritesNothingWhenNothingIsMissing(t *testing.T) {
 	}
 	// The watcher sees writes: a store missing a table gets it back, by writing.
 	d, _ = Open(path)
-	d.Exec(`DROP TABLE holds_ended`)
+	d.Exec(`DROP TABLE mem.holds_ended`)
 	d.Close()
 	before := len(writes())
 	d, err = Open(path)
@@ -209,7 +213,7 @@ func storeMissing(t *testing.T, table string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.Exec(`DROP TABLE ` + table); err != nil {
+	if _, err := d.Exec(`DROP TABLE mem.` + table); err != nil {
 		t.Fatal(err)
 	}
 	d.Close()
@@ -312,7 +316,7 @@ func TestOpenersDoNotQueueBehindALockedSchemaUpdate(t *testing.T) {
 	}
 	defer d.Close()
 	var n int
-	d.QueryRow(`SELECT count(*) FROM sqlite_master WHERE name='holds_ended'`).Scan(&n)
+	d.QueryRow(`SELECT count(*) FROM mem.sqlite_master WHERE name='holds_ended'`).Scan(&n)
 	if n != 1 {
 		t.Fatal("holds_ended was not added once the database was free")
 	}
@@ -353,7 +357,7 @@ func TestOpenersUpdateTheSchemaOnceTheLockGoes(t *testing.T) {
 	}
 	defer d.Close()
 	var n int
-	d.QueryRow(`SELECT count(*) FROM sqlite_master WHERE name='holds_ended'`).Scan(&n)
+	d.QueryRow(`SELECT count(*) FROM mem.sqlite_master WHERE name='holds_ended'`).Scan(&n)
 	if n != 1 {
 		t.Fatal("holds_ended missing after both openers returned")
 	}

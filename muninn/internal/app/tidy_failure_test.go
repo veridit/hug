@@ -19,7 +19,7 @@ func TestTidyRollsBackFailedSuppression(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = f.App.DB.Exec(`CREATE TRIGGER tidy_test_failure BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic suppression failure'); END`); err != nil {
+	if _, err = f.App.DB.Exec(`CREATE TRIGGER mem.tidy_test_failure BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic suppression failure'); END`); err != nil {
 		t.Fatal(err)
 	}
 	result, err := f.App.ApplyTidy(context.Background(), p, "", false)

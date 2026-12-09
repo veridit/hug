@@ -112,7 +112,7 @@ func TestCaptureRetryAfterNativeSaveCheckpointInterruption(t *testing.T) {
 			b := f.Bind(t, "alpha")
 			model := fakeCapture(t, f, line("decision", "high", "Original synthetic quartz capture proposal remains durable.", ""))
 			before, _ := ingest.LoadNative(app.NativePath())
-			if _, err := f.App.DB.Exec(`CREATE TRIGGER interrupt_checkpoint BEFORE INSERT ON capture_seen BEGIN SELECT RAISE(FAIL,'synthetic interruption after native save'); END;`); err != nil {
+			if _, err := f.App.DB.Exec(`CREATE TRIGGER mem.interrupt_checkpoint BEFORE INSERT ON capture_seen BEGIN SELECT RAISE(FAIL,'synthetic interruption after native save'); END;`); err != nil {
 				t.Fatal(err)
 			}
 			o := captureOpts("interrupted-after-save")

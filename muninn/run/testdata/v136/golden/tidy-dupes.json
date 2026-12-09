@@ -1,0 +1,195 @@
+{
+  "kind": "dupes",
+  "duplicate_threshold": 0.95,
+  "review_threshold": 0.88,
+  "duplicate_pairs": [
+    {
+      "a": "67t0pp",
+      "b": "7y9qkm",
+      "cosine": 0.9670728445053101,
+      "decision": "same",
+      "reason": "cosine meets automatic duplicate threshold",
+      "judged": false
+    },
+    {
+      "a": "8p22hz",
+      "b": "hdtanw",
+      "cosine": 0.9670728445053101,
+      "decision": "same",
+      "reason": "cosine meets automatic duplicate threshold",
+      "judged": false
+    },
+    {
+      "a": "eyxb5v",
+      "b": "vqrcyg",
+      "cosine": 0.9522380232810974,
+      "decision": "same",
+      "reason": "cosine meets automatic duplicate threshold",
+      "judged": false
+    },
+    {
+      "a": "kje8cj",
+      "b": "qr3xkp",
+      "cosine": 0.9522380232810974,
+      "decision": "same",
+      "reason": "cosine meets automatic duplicate threshold",
+      "judged": false
+    },
+    {
+      "a": "5gczvh",
+      "b": "jf6m2m",
+      "cosine": 0.910076916217804,
+      "decision": "unsure",
+      "reason": "same-fact judgment required",
+      "judged": false
+    },
+    {
+      "a": "9k694s",
+      "b": "rwed30",
+      "cosine": 0.890593409538269,
+      "decision": "unsure",
+      "reason": "same-fact judgment required",
+      "judged": false
+    }
+  ],
+  "duplicates": [
+    {
+      "keeper": {
+        "sid": "7y9qkm",
+        "origin": "mem_fx_0013",
+        "scope": "global",
+        "effective_scope": "global",
+        "fingerprint": "395d6190820af0e7ffc90c725292e1c1a9d4b0a2bd27c75c654931e1b4721443",
+        "text": "cache vacuum sqlite journal pragma note check item 12 again",
+        "updated": "2026-11-05T00:00:00Z",
+        "strength": 1,
+        "native": true
+      },
+      "retire": [
+        {
+          "sid": "67t0pp",
+          "origin": "mem_fx_0012",
+          "scope": "global",
+          "effective_scope": "global",
+          "fingerprint": "0d19520a23f37dbf1422afd6c0acc544112eb028b78a71893d0e48254c482d13",
+          "text": "cache vacuum sqlite journal pragma note check item 12",
+          "updated": "2026-11-04T00:00:00Z",
+          "strength": 1,
+          "native": true
+        }
+      ],
+      "decision": "merge",
+      "reason": "same-fact connected component; keeper prefers native, then most recent, then highest strength; text unchanged",
+      "band": "automatic"
+    },
+    {
+      "keeper": {
+        "sid": "hdtanw",
+        "origin": "mem_fx_0023",
+        "scope": "global",
+        "effective_scope": "global",
+        "fingerprint": "ac75fd1b6a578f3798fe61b3ed00510079c0022dde3d942488f1fd461061cc56",
+        "text": "pragma vacuum journal lock timeout note review item 22 again",
+        "updated": "2026-11-06T00:00:00Z",
+        "strength": 1,
+        "native": true
+      },
+      "retire": [
+        {
+          "sid": "8p22hz",
+          "origin": "mem_fx_0022",
+          "scope": "global",
+          "effective_scope": "global",
+          "fingerprint": "54e3235bf7b27bc03b0a2bccbc885799a2f9fb1796ac3496487b57ece4c2e761",
+          "text": "pragma vacuum journal lock timeout note review item 22",
+          "updated": "2026-11-05T00:00:00Z",
+          "strength": 1,
+          "native": true
+        }
+      ],
+      "decision": "merge",
+      "reason": "same-fact connected component; keeper prefers native, then most recent, then highest strength; text unchanged",
+      "band": "automatic"
+    },
+    {
+      "keeper": {
+        "sid": "qr3xkp",
+        "origin": "mem_fx_0003",
+        "scope": "global",
+        "effective_scope": "global",
+        "fingerprint": "47e60fe36d4660a43781424e0894ce452028991720717bddbfe344074a62aa1f",
+        "text": "pragma busy lock wal checkpoint rule fix item 2 again",
+        "updated": "2026-11-04T00:00:00Z",
+        "strength": 1,
+        "native": true
+      },
+      "retire": [
+        {
+          "sid": "kje8cj",
+          "origin": "mem_fx_0002",
+          "scope": "global",
+          "effective_scope": "global",
+          "fingerprint": "ab796d3b6239333ba96df3b5631d67d725284a98cd1096c86f423ae2224dcfdc",
+          "text": "pragma busy lock wal checkpoint rule fix item 2",
+          "updated": "2026-11-03T00:00:00Z",
+          "strength": 1,
+          "native": true
+        }
+      ],
+      "decision": "merge",
+      "reason": "same-fact connected component; keeper prefers native, then most recent, then highest strength; text unchanged",
+      "band": "automatic"
+    },
+    {
+      "keeper": {
+        "sid": "vqrcyg",
+        "origin": "mem_fx_0033",
+        "scope": "global",
+        "effective_scope": "global",
+        "fingerprint": "941c10d6498ba4f3c4f03f4ff10668e48bf8ee13bb36b6d94e733207e0f17c9a",
+        "text": "timeout cache wal busy vacuum fix review item 32 again",
+        "updated": "2026-11-07T00:00:00Z",
+        "strength": 1,
+        "native": true
+      },
+      "retire": [
+        {
+          "sid": "eyxb5v",
+          "origin": "mem_fx_0032",
+          "scope": "global",
+          "effective_scope": "global",
+          "fingerprint": "8acb72083b44fcc8fdb459ad5b44cafeada055cdd934d4f50349bead9d07dc78",
+          "text": "timeout cache wal busy vacuum fix review item 32",
+          "updated": "2026-11-06T00:00:00Z",
+          "strength": 1,
+          "native": true
+        }
+      ],
+      "decision": "merge",
+      "reason": "same-fact connected component; keeper prefers native, then most recent, then highest strength; text unchanged",
+      "band": "automatic"
+    }
+  ],
+  "dropped_ambiguous_target": 0,
+  "dropped_boundary": 0,
+  "dropped_invalid_target": 0,
+  "client_groups": null,
+  "class_counts": null,
+  "class_transitions": null,
+  "version": 1,
+  "created": "2026-12-08T15:59:20.726632Z",
+  "database": "/Users/jhf/.jcode/scratch/1qe1xk/fx/h1/data/muninn.db",
+  "options": {
+    "group_purity": 0,
+    "group_min": 0,
+    "group_floor": 0,
+    "group_score": 0,
+    "min_sim": 0,
+    "majority": 0,
+    "own_max": 0
+  },
+  "units": 239,
+  "entries": null,
+  "maybe_general": null,
+  "scopes": null
+}

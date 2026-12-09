@@ -42,7 +42,9 @@ type Unit struct {
 // DB wraps the database handle.
 type DB struct {
 	*sql.DB
-	Path string
+	Path  string        // muninn.db
+	gen   *genConnector // the index generation the pool opens
+	build string        // a rebuild's .new file, when this pool writes one
 }
 
 // OldHugView is graph_state since 4vd1mz: an empty view in place of the
@@ -55,6 +57,10 @@ type DB struct {
 // verbatim ("bad JSON path: '<text>'"). Nothing current reads state.
 const OldHugView = `CREATE VIEW graph_state(id, state) AS SELECT 1, json_extract('{}', '` + OldHugFix + `') WHERE 1`
 
+// OldHugViewMem creates OldHugView in muninn.db (attached as mem); SQLite
+// stores it as OldHugView.
+const OldHugViewMem = `CREATE VIEW mem.graph_state(id, state) AS SELECT 1, json_extract('{}', '` + OldHugFix + `') WHERE 1`
+
 // OldHugFix is what a hug older than v0.7.59 says when it tries to index.
 const OldHugFix = "hug: this hug mcp server is older than v0.7.59 and cannot write this memory store; " +
 	"fix: restart it (jcode: mcp action=reload server=hug; Claude/Codex: quit and reopen the app). " +
@@ -65,13 +71,13 @@ const OldHugFix = "hug: this hug mcp server is older than v0.7.59 and cannot wri
 // until its first writer moves it (index.moveGraph).
 func oldHugView(db *sql.DB) error {
 	var typ, def string
-	if err := db.QueryRow(`SELECT type, sql FROM sqlite_master WHERE name='graph_state'`).Scan(&typ, &def); err != nil {
+	if err := db.QueryRow(`SELECT type, sql FROM mem.sqlite_master WHERE name='graph_state'`).Scan(&typ, &def); err != nil {
 		return err
 	}
 	if typ != "view" || def == OldHugView {
 		return nil
 	}
-	for _, q := range []string{`DROP VIEW graph_state`, OldHugView} {
+	for _, q := range []string{`DROP VIEW mem.graph_state`, OldHugViewMem} {
 		if _, err := db.Exec(q); err != nil {
 			return err
 		}
@@ -79,20 +85,23 @@ func oldHugView(db *sql.DB) error {
 	return nil
 }
 
-const schema = `
-CREATE TABLE IF NOT EXISTS capture_backlog (session TEXT NOT NULL, message TEXT NOT NULL, PRIMARY KEY(session,message));
+// memSchema is muninn.db's: what cannot be rebuilt from the memory files.
+// Every name is qualified (mem.): the pool opens the index generation as
+// main and attaches muninn.db as mem (layout.go).
+const memSchema = `
+CREATE TABLE IF NOT EXISTS mem.capture_backlog (session TEXT NOT NULL, message TEXT NOT NULL, PRIMARY KEY(session,message));
 -- A hook chunk whose reply was still cut at max_tokens after the retry
 -- (nmn6wf): seen, so capture goes on, and drained by a later hook at the
 -- full cap. harness/home/harness_session say which transcript to read.
-CREATE TABLE IF NOT EXISTS capture_deferred (session TEXT NOT NULL, message TEXT NOT NULL, original TEXT NOT NULL DEFAULT '', harness TEXT NOT NULL, home TEXT NOT NULL, harness_session TEXT NOT NULL, at_ns INTEGER NOT NULL, PRIMARY KEY(session,message));
+CREATE TABLE IF NOT EXISTS mem.capture_deferred (session TEXT NOT NULL, message TEXT NOT NULL, original TEXT NOT NULL DEFAULT '', harness TEXT NOT NULL, home TEXT NOT NULL, harness_session TEXT NOT NULL, at_ns INTEGER NOT NULL, PRIMARY KEY(session,message));
 -- Memories whose stated condition (units.holds) has ended: recall skips
 -- them, a dream item asks an agent to retire or keep them (ez50rb).
-CREATE TABLE IF NOT EXISTS holds_ended (sid TEXT PRIMARY KEY, holds TEXT NOT NULL, reason TEXT NOT NULL, at_ns INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS mem.holds_ended (sid TEXT PRIMARY KEY, holds TEXT NOT NULL, reason TEXT NOT NULL, at_ns INTEGER NOT NULL);
 -- Memory fixes (rjk44w): one row per forget, and per remember that names
 -- an old memory (reinforce, supersedes), with who, whether recall showed
 -- it to that session first, and an optional reason. Recall never reads it.
 -- A rescope (j13xs0) also fills old_scope, new_scope and mode (single|batch).
-CREATE TABLE IF NOT EXISTS memory_fixes (
+CREATE TABLE IF NOT EXISTS mem.memory_fixes (
   at_ns INTEGER NOT NULL, action TEXT NOT NULL, sid TEXT NOT NULL,
   new_sid TEXT NOT NULL DEFAULT '', session TEXT NOT NULL DEFAULT '',
   harness TEXT NOT NULL DEFAULT '', instance TEXT NOT NULL DEFAULT '',
@@ -101,24 +110,24 @@ CREATE TABLE IF NOT EXISTS memory_fixes (
   content_hash TEXT NOT NULL DEFAULT '',
   old_scope TEXT NOT NULL DEFAULT '', new_scope TEXT NOT NULL DEFAULT '',
   mode TEXT NOT NULL DEFAULT '');
-CREATE INDEX IF NOT EXISTS memory_fixes_at ON memory_fixes(at_ns);
-CREATE INDEX IF NOT EXISTS memory_fixes_sid ON memory_fixes(sid, at_ns);
-CREATE TABLE IF NOT EXISTS capture_bindings (session TEXT PRIMARY KEY, scope TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS capture_seen (
+CREATE INDEX IF NOT EXISTS mem.memory_fixes_at ON memory_fixes(at_ns);
+CREATE INDEX IF NOT EXISTS mem.memory_fixes_sid ON memory_fixes(sid, at_ns);
+CREATE TABLE IF NOT EXISTS mem.capture_bindings (session TEXT PRIMARY KEY, scope TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS mem.capture_seen (
  session TEXT NOT NULL, message TEXT NOT NULL, PRIMARY KEY(session,message)
 );
-CREATE TABLE IF NOT EXISTS capture_state (
+CREATE TABLE IF NOT EXISTS mem.capture_state (
  session TEXT PRIMARY KEY, high_water INTEGER NOT NULL DEFAULT 0
 );
-CREATE TABLE IF NOT EXISTS capture_lock (id INTEGER PRIMARY KEY, token TEXT NOT NULL, expires_ns INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS capture_reinforcements (
+CREATE TABLE IF NOT EXISTS mem.capture_lock (id INTEGER PRIMARY KEY, token TEXT NOT NULL, expires_ns INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS mem.capture_reinforcements (
  event TEXT PRIMARY KEY, sid TEXT NOT NULL, at_ns INTEGER NOT NULL
 );
-CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS mem.meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 -- Judgement items queued by "hug mem dream" for the driving agent (2026-11-12).
 -- kind: dupes (keep which), place (where it belongs), ...; sids are space
 -- separated; scope is the effective scope a session must see to get the item.
-CREATE TABLE IF NOT EXISTS dream_items (
+CREATE TABLE IF NOT EXISTS mem.dream_items (
   id INTEGER PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL UNIQUE,
   sids TEXT NOT NULL, scope TEXT NOT NULL, instruction TEXT NOT NULL,
   created_ns INTEGER NOT NULL, handed_ns INTEGER NOT NULL DEFAULT 0,
@@ -126,12 +135,47 @@ CREATE TABLE IF NOT EXISTS dream_items (
   resolution TEXT NOT NULL DEFAULT '');
 -- Last user turn per harness session, to notice breaks (start, return after
 -- an absence, wrap-up) for handing out dream items.
-CREATE TABLE IF NOT EXISTS session_turns (
+CREATE TABLE IF NOT EXISTS mem.session_turns (
   session TEXT PRIMARY KEY, last_ns INTEGER NOT NULL, turns INTEGER NOT NULL,
   dream_cued_ns INTEGER NOT NULL DEFAULT 0);
 -- The person's turns per clock hour (hour = unix seconds / 3600), for the
 -- hour-of-week histogram that places the dream pass (vk9td0). Kept 8 weeks.
-CREATE TABLE IF NOT EXISTS activity_hours (hour INTEGER PRIMARY KEY, turns INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS mem.activity_hours (hour INTEGER PRIMARY KEY, turns INTEGER NOT NULL);
+-- Memory types inferred for memories whose source has no type field (jcode
+-- memory files, untyped native memories): keyed by content hash, so a type
+-- follows the text and survives re-indexing. A type stated on the memory
+-- itself always wins. Written by "hug mem types".
+CREATE TABLE IF NOT EXISTS mem.inferred_types (
+  content_hash TEXT PRIMARY KEY, mtype TEXT NOT NULL, model TEXT NOT NULL, at_ns INTEGER NOT NULL
+) WITHOUT ROWID;
+-- Recall injections, for per-session dedupe and the web/TUI log. at_ns is
+-- when recall chose the memory; delivered_ns when hug handed it to the agent
+-- (jcode: the tool result that carried its block, x8zzzn), 0 until then and
+-- for a block dropped with no tool call.
+CREATE TABLE IF NOT EXISTS mem.injections (
+  session TEXT NOT NULL, unit_id INTEGER NOT NULL, content_hash TEXT NOT NULL,
+  harness TEXT NOT NULL, at_ns INTEGER NOT NULL, delivered_ns INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (session, content_hash)
+);
+-- Short ids (shortids.go): a sid names a memory, not a row.
+CREATE TABLE IF NOT EXISTS mem.memory_ids (sid TEXT PRIMARY KEY, identity TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS mem.suppressed (sid TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS mem.unit_aliases (alias TEXT NOT NULL,source_id INTEGER NOT NULL,key TEXT NOT NULL,PRIMARY KEY(alias,source_id,key));
+-- Capture audit (capture_audit.go) and the board cues (recall/boardcue.go).
+CREATE TABLE IF NOT EXISTS mem.capture_runs(id INTEGER PRIMARY KEY, at_ns INTEGER NOT NULL, session TEXT NOT NULL, record TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS mem.capture_runs_time ON capture_runs(at_ns);
+CREATE TABLE IF NOT EXISTS mem.capture_actions(run_id INTEGER NOT NULL, position INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY(run_id,position));
+CREATE TABLE IF NOT EXISTS mem.board_cues(session TEXT NOT NULL, kind TEXT NOT NULL, at_ns INTEGER NOT NULL, PRIMARY KEY(session, kind));
+CREATE TABLE IF NOT EXISTS mem.board_seen(session TEXT PRIMARY KEY, seen_ns INTEGER NOT NULL, edit_turns INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS mem.board_taken(session TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(session, id));
+CREATE TABLE IF NOT EXISTS mem.board_lint(key TEXT PRIMARY KEY, at_ns INTEGER NOT NULL);
+`
+
+// indexSchema is an index generation's (main): everything derived from
+// the memory files, rebuilt by hug mem index --rebuild.
+const indexSchema = `
+-- The meta keys that describe this index (layout.go indexMetaKeys).
+CREATE TABLE IF NOT EXISTS index_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sources (
   id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL,          -- jcode | markdown | native
@@ -154,9 +198,13 @@ CREATE TABLE IF NOT EXISTS units (
   scope TEXT NOT NULL DEFAULT 'global',
   active INTEGER NOT NULL DEFAULT 1,
   updated_ns INTEGER NOT NULL DEFAULT 0,
+  sid TEXT, origin TEXT,
+  mtype TEXT NOT NULL DEFAULT '', holds TEXT NOT NULL DEFAULT '', mtrigger TEXT NOT NULL DEFAULT '',
   UNIQUE(source_id, key)
 );
 CREATE INDEX IF NOT EXISTS units_hash ON units(content_hash);
+CREATE INDEX IF NOT EXISTS units_sid ON units(sid);
+CREATE INDEX IF NOT EXISTS units_origin ON units(origin);
 -- Covering index for scoped candidate scans (search never reads unit bodies
 -- until the final few results).
 CREATE INDEX IF NOT EXISTS units_scope ON units(scope, active, kind, content_hash);
@@ -295,16 +343,6 @@ END;
 CREATE TRIGGER IF NOT EXISTS communities_gen_d AFTER DELETE ON communities BEGIN
   INSERT INTO index_gen(name, n) VALUES('graph', 1) ON CONFLICT(name) DO UPDATE SET n=n+1;
 END;
--- On a new store this is the plain view; Open then makes it the one that
--- tells a hug older than v0.7.59 to restart (OldHugView, mbdfzs).
-CREATE VIEW IF NOT EXISTS graph_state(id, state) AS SELECT 1, NULL WHERE 0;
--- Memory types inferred for memories whose source has no type field (jcode
--- memory files, untyped native memories): keyed by content hash, so a type
--- follows the text and survives re-indexing. A type stated on the memory
--- itself always wins. Written by "hug mem types".
-CREATE TABLE IF NOT EXISTS inferred_types (
-  content_hash TEXT PRIMARY KEY, mtype TEXT NOT NULL, model TEXT NOT NULL, at_ns INTEGER NOT NULL
-) WITHOUT ROWID;
 -- Anchors a memory names (n7jbmx, package anchor): "path:a/b.go",
 -- "file:b.go", "cmd:go test". Tool-call recall matches a call's anchors
 -- here exactly. Written at index time, active units only.
@@ -312,34 +350,39 @@ CREATE TABLE IF NOT EXISTS unit_anchors (
   unit_id INTEGER NOT NULL, anchor TEXT NOT NULL, PRIMARY KEY (unit_id, anchor)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS unit_anchors_anchor ON unit_anchors(anchor, unit_id);
--- Recall injections, for per-session dedupe and the web/TUI log. at_ns is
--- when recall chose the memory; delivered_ns when hug handed it to the agent
--- (jcode: the tool result that carried its block, x8zzzn), 0 until then and
--- for a block dropped with no tool call.
-CREATE TABLE IF NOT EXISTS injections (
-  session TEXT NOT NULL, unit_id INTEGER NOT NULL, content_hash TEXT NOT NULL,
-  harness TEXT NOT NULL, at_ns INTEGER NOT NULL, delivered_ns INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (session, content_hash)
-);
 `
 
-// Open opens (creating if needed) the database at path.
+// Open opens (creating if needed) the memory store at path (muninn.db) and
+// the index generation index.current names (layout.go). A store from before
+// 1qe1xk has no pointer yet: Open moves its index out first
+// (firstGeneration), and a new store starts an empty one.
 func Open(path string) (*DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
 	// Memories are private: create the database owner-only before SQLite does
 	// (SQLite would apply the umask, typically 0644), and tighten existing files.
-	fresh := false
 	if f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600); err == nil {
-		if fi, err := f.Stat(); err == nil && fi.Size() == 0 {
-			fresh = true
-		}
 		f.Close()
 	}
 	for _, p := range []string{path, path + "-wal", path + "-shm"} {
 		if fi, err := os.Stat(p); err == nil && fi.Mode().Perm()&0o077 != 0 {
 			os.Chmod(p, 0o600)
+		}
+	}
+	name, release, err := holdGeneration(path)
+	if err != nil {
+		return nil, err
+	}
+	if name == "" {
+		if err := firstGeneration(path); err != nil {
+			return nil, err
+		}
+		if name, release, err = holdGeneration(path); err != nil {
+			return nil, err
+		}
+		if name == "" {
+			return nil, fmt.Errorf("hug: %s was not written\nfix: retry (hug mem stats)", layoutOf(path).pointer())
 		}
 	}
 	// mmap: search scans the narrow tables; through the default pager every
@@ -359,34 +402,20 @@ func Open(path string) (*DB, error) {
 	// loaded Windows runner). A dropped turn checkpoints from 4 MiB instead
 	// (turn.go checkpoint); 64 MiB is the backstop for writes outside the
 	// turn. The WAL file is cut back once it starts over.
-	dsn := "file:" + path + "?_pragma=busy_timeout(" + strconv.Itoa(BusyTimeout) + ")&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)" +
-		"&_pragma=wal_autocheckpoint(16384)&_pragma=journal_size_limit(0)" +
-		"&_pragma=mmap_size(1073741824)&_pragma=cache_size(-32768)&_txlock=immediate"
-	db, err := sql.Open("sqlite", dsn)
-	if err != nil {
-		return nil, err
-	}
-	db.SetMaxOpenConns(1) // single writer; WAL lets other processes read
-	d := &DB{DB: db, Path: path}
+	db, c := openPool(path, name, release, "")
+	d := &DB{DB: db, Path: path, gen: c}
 	// Read first, write only what is missing (6gtv7a). A store this hug has
 	// opened before needs nothing: Open then runs reads only, takes no lock,
 	// and a writer elsewhere (an index pass holds the write lock for minutes)
 	// cannot hold it up, since WAL readers never wait on a writer.
-	//
-	// A new, empty file goes straight to migrate: its first connection switches
-	// it to WAL, and two first runs switching at once got SQLITE_BUSY without
-	// the busy handler (2026-11-10), so that happens under the init lock.
-	missing := []string{"everything (new store)"}
-	if !fresh {
-		missing, err = d.readMissing()
-	}
+	missing, err := d.readMissing()
 	if err != nil {
-		db.Close()
+		d.Close()
 		return nil, fmt.Errorf("schema: %w", ExplainBusy(path, err))
 	}
 	if len(missing) > 0 {
 		if err := d.migrate(); err != nil {
-			db.Close()
+			d.Close()
 			return nil, err
 		}
 		// What the schema wrote stays in the WAL until a turn drops; Open
@@ -396,14 +425,19 @@ func Open(path string) (*DB, error) {
 	return d, nil
 }
 
-// schemaObjects are the names schema creates, in its order.
-var schemaObjects = func() []string {
+// schemaNames are the names a schema creates, in its order.
+func schemaNames(s string) []string {
 	var names []string
-	for _, m := range regexp.MustCompile(`CREATE (?:VIRTUAL )?(?:TABLE|INDEX|TRIGGER|VIEW) IF NOT EXISTS (\w+)`).FindAllStringSubmatch(schema, -1) {
+	for _, m := range regexp.MustCompile(`CREATE (?:VIRTUAL )?(?:TABLE|INDEX|TRIGGER|VIEW) IF NOT EXISTS (?:mem\.)?(\w+)`).FindAllStringSubmatch(s, -1) {
 		names = append(names, m[1])
 	}
 	return names
-}()
+}
+
+var (
+	memObjects   = schemaNames(memSchema)
+	indexObjects = schemaNames(indexSchema)
+)
 
 const (
 	textColumn = `TEXT NOT NULL DEFAULT ''`
@@ -411,7 +445,19 @@ const (
 )
 
 // columnMigrations are the columns added to tables after they first shipped.
-var columnMigrations = []struct{ table, col, decl string }{
+type columnMigration struct{ table, col, decl string }
+
+// schema is the attached database the table lives in.
+func (c columnMigration) schema() string {
+	for _, t := range IndexTables {
+		if t == c.table {
+			return "main"
+		}
+	}
+	return "mem"
+}
+
+var columnMigrations = []columnMigration{
 	{"units", "mtype", textColumn}, // memory type (2026-11-15)
 	{"units", "holds", textColumn}, // 2026-11-16
 	// mtrigger (jrj1vq): the when-then trigger; "trigger" is an SQL keyword.
@@ -456,39 +502,48 @@ func (d *DB) readMissing() ([]string, error) {
 	}
 }
 
-// missingSchema lists what Open must still write: schema objects, the
-// view that names the fix to an old hug, columns, backfills, short ids.
-// It only reads. Empty means the store is current.
+// missingSchema lists what Open must still write: schema objects in each
+// file, the guards in muninn.db, the view that names the fix to a hug from
+// before v0.7.59, columns, backfills, short ids. It only reads. Empty means
+// the store is current.
 func (d *DB) missingSchema() ([]string, error) {
-	rows, err := d.Query(`SELECT name, type, COALESCE(sql, '') FROM sqlite_master`)
-	if err != nil {
-		return nil, err
-	}
-	type object struct{ typ, sql string }
-	have := map[string]object{}
-	for rows.Next() {
-		var name string
-		var o object
-		if err := rows.Scan(&name, &o.typ, &o.sql); err != nil {
-			rows.Close()
+	var missing []string
+	for _, f := range []struct {
+		schema string
+		names  []string
+	}{{"mem", memObjects}, {"main", indexObjects}} {
+		rows, err := d.Query(`SELECT name FROM ` + f.schema + `.sqlite_master`)
+		if err != nil {
 			return nil, err
 		}
-		have[name] = o
-	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return nil, err
-	}
-	var missing []string
-	for _, name := range schemaObjects {
-		if _, ok := have[name]; !ok {
-			missing = append(missing, name)
+		have := map[string]bool{}
+		for rows.Next() {
+			var name string
+			if err := rows.Scan(&name); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			have[name] = true
+		}
+		err = rows.Err()
+		rows.Close()
+		if err != nil {
+			return nil, err
+		}
+		for _, name := range f.names {
+			if !have[name] {
+				missing = append(missing, f.schema+"."+name)
+			}
 		}
 	}
-	// graph_state still the gob table waits for its first writer
-	// (index.moveGraph); a plain view becomes OldHugView.
-	if g, ok := have["graph_state"]; ok && g.typ == "view" && g.sql != OldHugView {
+	for _, t := range IndexTables {
+		if !isGuard(d, t) {
+			missing = append(missing, "guard "+t)
+		}
+	}
+	var typ, def string
+	if d.QueryRow(`SELECT type, sql FROM mem.sqlite_master WHERE name='graph_state'`).Scan(&typ, &def) != nil ||
+		(typ == "view" && def != OldHugView) {
 		missing = append(missing, "graph_state view for old hugs")
 	}
 	if len(missing) > 0 {
@@ -496,7 +551,7 @@ func (d *DB) missingSchema() ([]string, error) {
 	}
 	for _, c := range columnMigrations {
 		var n int
-		if err := d.QueryRow(`SELECT count(*) FROM pragma_table_info(?) WHERE name=?`, c.table, c.col).Scan(&n); err != nil {
+		if err := d.QueryRow(`SELECT count(*) FROM pragma_table_info(?, ?) WHERE name=?`, c.table, c.schema(), c.col).Scan(&n); err != nil {
 			return nil, err
 		}
 		if n == 0 {
@@ -607,10 +662,25 @@ func (d *DB) migrateOnce() (err error) {
 		_, err = d.Exec(`COMMIT`)
 		return err
 	}
-	if _, err := d.Exec(schema); err != nil {
+	if _, err := d.Exec(memSchema); err != nil {
 		return fmt.Errorf("schema: %w", err)
 	}
+	// graph_state: a store from before 4vd1mz still has the gob table; its
+	// graph is in the generation the move copied it to (as graph_state was
+	// never copied, a gob is moved by the next pass from here: it stays).
+	var typ string
+	if d.QueryRow(`SELECT type FROM mem.sqlite_master WHERE name='graph_state'`).Scan(&typ) != nil {
+		if _, err := d.Exec(`CREATE VIEW mem.graph_state(id, state) AS SELECT 1, NULL WHERE 0`); err != nil {
+			return fmt.Errorf("schema: %w", err)
+		}
+	}
 	if err := oldHugView(d.DB); err != nil {
+		return fmt.Errorf("schema: %w", err)
+	}
+	if _, err := d.Exec(indexSchema); err != nil {
+		return fmt.Errorf("index schema: %w", err)
+	}
+	if err := d.installGuards(); err != nil {
 		return fmt.Errorf("schema: %w", err)
 	}
 	for _, b := range backfills {
@@ -625,7 +695,7 @@ func (d *DB) migrateOnce() (err error) {
 		}
 	}
 	for _, c := range columnMigrations {
-		if err := d.addTypedColumn(c.table, c.col, c.decl); err != nil {
+		if err := d.addTypedColumn(c.schema()+"."+c.table, c.col, c.decl); err != nil {
 			return err
 		}
 	}
@@ -782,14 +852,23 @@ func (d *DB) GC(pipeline string) (int64, error) {
 }
 
 // Meta helpers.
+// The keys that describe the index live in its index_meta, the rest in
+// muninn.db's meta (layout.go indexMetaKeys).
+func metaTable(k string) string {
+	if indexMetaKeys[k] {
+		return "main.index_meta"
+	}
+	return "mem.meta"
+}
+
 func (d *DB) GetMeta(k string) string {
 	var v string
-	_ = d.QueryRow(`SELECT value FROM meta WHERE key=?`, k).Scan(&v)
+	_ = d.QueryRow(`SELECT value FROM `+metaTable(k)+` WHERE key=?`, k).Scan(&v)
 	return v
 }
 
 func (d *DB) SetMeta(k, v string) error {
-	_, err := d.Exec(`INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, k, v)
+	_, err := d.Exec(`INSERT INTO `+metaTable(k)+`(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, k, v)
 	return err
 }
 
@@ -837,7 +916,8 @@ func (d *DB) UntypedUnits(limit int) ([]Unit, error) {
 // lacks it (columnMigrations). table, col and decl are constants. Open runs
 // it inside its write transaction.
 func (d *DB) addTypedColumn(table, col, decl string) error {
-	rows, err := d.Query(`PRAGMA table_info(` + table + `)`)
+	schema, name, _ := strings.Cut(table, ".")
+	rows, err := d.Query(`PRAGMA ` + schema + `.table_info(` + name + `)`)
 	if err != nil {
 		return err
 	}

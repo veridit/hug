@@ -232,7 +232,7 @@ func TestCaptureRetryKeepsPersistedPlace(t *testing.T) {
 	candidate := extract.Candidate{Category: "decision", Trust: "high", Content: "Synthetic portable capture rule applies across projects.", Place: "global", PlaceReason: "Synthetic cross-project preference."}
 	raw, _ := json.Marshal(candidate)
 	model := fakeCapture(t, f, string(raw))
-	if _, err := f.App.DB.Exec(`CREATE TRIGGER interrupt_place_checkpoint BEFORE INSERT ON capture_seen BEGIN SELECT RAISE(FAIL,'synthetic interruption'); END;`); err != nil {
+	if _, err := f.App.DB.Exec(`CREATE TRIGGER mem.interrupt_place_checkpoint BEFORE INSERT ON capture_seen BEGIN SELECT RAISE(FAIL,'synthetic interruption'); END;`); err != nil {
 		t.Fatal(err)
 	}
 	opts := captureOpts("synthetic-placement-retry")

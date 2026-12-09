@@ -99,7 +99,7 @@ var graphDumps = []string{
 	`SELECT community_id || ' ' || sum_tot FROM graph_community ORDER BY community_id`,
 	`SELECT concept_id || ' ' || community_id FROM communities ORDER BY concept_id`,
 	`SELECT community_id || ' ' || unit_id || ' ' || n FROM unit_communities ORDER BY community_id, unit_id`,
-	`SELECT key || ' ' || value FROM meta WHERE key='graph_m'`,
+	`SELECT key || ' ' || value FROM index_meta WHERE key='graph_m'`,
 	`SELECT count(*) FROM index_deltas`,
 	`SELECT count(*) FROM graph_save_units`,
 }
@@ -218,7 +218,7 @@ func copyIndexed(t *testing.T, cold [2]string) (string, *store.DB) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(dir, "m.db")
-	_, err = src.Exec(`VACUUM INTO ?`, path)
+	err = src.CopyTo(path)
 	src.Close()
 	if err != nil {
 		t.Fatal(err)
@@ -265,11 +265,12 @@ func cutOffRun(t *testing.T, cold [2]string, at string) (*store.DB, string) {
 	}
 	graphBefore := dumpGraph(t, db)
 	// A reader on its own connection, as search and tidy read.
-	rd, err := sql.Open("sqlite", store.FileURI(db.Path)+"?mode=ro")
+	// A reader of the current index generation, muninn.db attached (1qe1xk).
+	rd, closeRd, err := store.ReadOnly(db.Path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rd.Close()
+	defer closeRd()
 	restore := index.SetStepBudget(time.Millisecond)
 	seen, stages := 0, 0
 	index.SaveStepDone(func(kind string) error {
@@ -425,11 +426,12 @@ func TestReaderAcrossTheSwap(t *testing.T) {
 	qv := `SELECT group_concat(concept_id || ':' || k, ',') FROM (SELECT * FROM graph_vertex ORDER BY concept_id)`
 	old := dumpRows(t, db, q) + "|" + dumpRows(t, db, qv)
 
-	rd, err := sql.Open("sqlite", store.FileURI(db.Path)+"?mode=ro")
+	// A reader of the current index generation, muninn.db attached (1qe1xk).
+	rd, closeRd, err := store.ReadOnly(db.Path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rd.Close()
+	defer closeRd()
 	rd.SetMaxOpenConns(2)
 	prepared, err := rd.Prepare(q)
 	if err != nil {

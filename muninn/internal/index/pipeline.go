@@ -299,6 +299,14 @@ func (ix *Indexer) Run(ctx context.Context, o Options) (Stats, error) {
 	ix.Passes++
 	ix.mu.Unlock()
 	held := ix.DB.HasTurn(ctx)
+	if !held {
+		// A rebuild may have swapped in a new generation (1qe1xk): read
+		// it, and delete the ones no process holds any more.
+		if err := ix.DB.Refresh(); err != nil {
+			return Stats{}, err
+		}
+		ix.DB.Cleanup()
+	}
 	var release func()
 	if !held {
 		r, ok, err := ix.passLock(ix.NoWait)

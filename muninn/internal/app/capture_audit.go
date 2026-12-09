@@ -54,9 +54,9 @@ type AuditMessage struct {
 // auditSafe masks credential-shaped tokens and keeps the rest readable.
 func auditSafe(s string) string { return project.MaskCredentials(s) }
 func (a *App) auditSchema() error {
-	_, err := a.DB.Exec(`CREATE TABLE IF NOT EXISTS capture_runs(id INTEGER PRIMARY KEY, at_ns INTEGER NOT NULL, session TEXT NOT NULL, record TEXT NOT NULL);
-CREATE INDEX IF NOT EXISTS capture_runs_time ON capture_runs(at_ns);
-CREATE TABLE IF NOT EXISTS capture_actions(run_id INTEGER NOT NULL, position INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY(run_id,position));`)
+	_, err := a.DB.Exec(`CREATE TABLE IF NOT EXISTS mem.capture_runs(id INTEGER PRIMARY KEY, at_ns INTEGER NOT NULL, session TEXT NOT NULL, record TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS mem.capture_runs_time ON capture_runs(at_ns);
+CREATE TABLE IF NOT EXISTS mem.capture_actions(run_id INTEGER NOT NULL, position INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY(run_id,position));`)
 	return err
 }
 func (a *App) SaveAudit(r AuditRun) error { return a.SaveAuditCtx(context.Background(), r) }

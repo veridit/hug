@@ -42,13 +42,13 @@ func asGobStore(t *testing.T) {
 	if err := gob.NewEncoder(&buf).Encode(g); err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []string{`DROP VIEW graph_state`, `DELETE FROM graph_vertex`, `DELETE FROM graph_community`,
-		`CREATE TABLE graph_state (id INTEGER PRIMARY KEY CHECK (id = 1), state BLOB NOT NULL)`} {
+	for _, q := range []string{`DROP VIEW mem.graph_state`, `DELETE FROM graph_vertex`, `DELETE FROM graph_community`,
+		`CREATE TABLE mem.graph_state (id INTEGER PRIMARY KEY CHECK (id = 1), state BLOB NOT NULL)`} {
 		if _, err := db.Exec(q); err != nil {
 			t.Fatal(q, err)
 		}
 	}
-	if _, err := db.Exec(`INSERT INTO graph_state(id, state) VALUES(1, ?)`, buf.Bytes()); err != nil {
+	if _, err := db.Exec(`INSERT INTO mem.graph_state(id, state) VALUES(1, ?)`, buf.Bytes()); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -61,7 +61,7 @@ func graphStateIsTable(t *testing.T) bool {
 	}
 	defer db.Close()
 	var typ string
-	db.QueryRow(`SELECT type FROM sqlite_master WHERE name='graph_state'`).Scan(&typ)
+	db.QueryRow(`SELECT type FROM mem.sqlite_master WHERE name='graph_state'`).Scan(&typ)
 	return typ == "table"
 }
 
