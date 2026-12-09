@@ -272,4 +272,19 @@ func TestAgyResumedBeforeAnyHugCommandIsLive(t *testing.T) {
 	if got := w.agySentTo(c.id); len(got) != 1 || !strings.Contains(got[0], "ping after resume") {
 		t.Errorf("agentapi calls to lynx: %v, want the one push after its hug command", got)
 	}
+
+	// Resumed again, and its hug command runs before hug's hook has seen
+	// the new agy: hug msg records that agy and keeps the server it just
+	// verified, so sends are pushed there.
+	c.resumeOnNewServer()
+	if _, code, out := c.cli("inbox"); code != 0 {
+		t.Fatalf("lynx's inbox in a third agy, unseen by the hook: exit %d\n%s", code, out)
+	}
+	if b, _ := agylive.Load(w.agyBase, c.id); b.LSAddress != c.ls.Addr() || b.AgyPID != c.pid {
+		t.Errorf("lynx's record after hug msg in agy %d, unseen by the hook: %+v, want agy %d and server %s", c.pid, b, c.pid, c.ls.Addr())
+	}
+	r, code, out = w.cli(alice, "send", "lynx", "ping after second resume")
+	if code != 0 || str(r, "pushed") != "true" {
+		t.Errorf("alice -> lynx after its second resume and hug command: want pushed, exit %d\n%s", code, out)
+	}
 }
