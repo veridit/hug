@@ -32,7 +32,7 @@ Stacked on 85a5ht (branch 85a5ht at 0ef0777c). Paths: huginn/internal/cli/delive
 ## Depends on
 
 ## Acceptance
-- [ ] Fail-first tests: a PiG and an Antigravity agent of the same name in another repo do not get the item; red on CI before the fix
+- [x] Fail-first tests: a PiG and an Antigravity agent of the same name in another repo do not get the item; red on CI before the fix
 - [ ] Fix: both go through the 85a5ht rule; two live in the repo refused naming both; CI 8/8; mutants killed
 - [ ] Pending items for PiG and Antigravity are picked up only in the item's board repo (test)
 
@@ -57,5 +57,6 @@ NEXT: (1) CI 48426924850 on c0ccd1f0: 8/8 or read the failures. (2) Mutants, wri
 TRAPS: fake pig runs and agy conversations must record their folder (newFakePig now takes cwd; agyBoard calls r.seen(t, agyConv, a.Cwd)), or the repo rule refuses them. agylive unit tests pass 'anywhere' (always in repo) since they test liveness only. Any change to huginn/piginbox/piginbox.go must be copied to cmd/hug/_pigext/huginn/piginbox/piginbox.go. huginn/agylive/agylive.go is not gofmt-clean on main already (Binding struct tags); not mine. Cross-harness precedence is unchanged: jcode first, then PiG, then agy; one live in the repo in an earlier harness wins over a later one; only a two-live refusal stops the chain.
 
 
+check 1: CI run 48426254230 on 7bcdcb71 (fail-first, before the fix): job 148740644482 test (macos-latest) FAIL on all 7 new tests: TestAgyTwoInBoardRepoRefused, TestAgyPendingOnlyInBoardRepo, TestAgyInBoardRepoBeatsNewerElsewhere, TestJcodeTwoLiveStopsOtherHarnesses, TestPigTwoInBoardRepoRefused, TestPigInBoardRepoBeatsNewerElsewhere, TestPigSameNameInAnotherRepoWaits; e.g. agentrepo_test.go:61: receipt "pending, delivered to octopus (pig-octopus-lodgebook) through hug's PiG extension, pid 6900": want not delivered, naming pig-octopus-lodgebook in another repository; agentrepo_test.go:199: the conversation in another repository took [{Item:nbmqnz ...]. Job 148740644120 test-windows-cli (rest): the 3 TestPig* FAIL (agy ones skip on Windows: fake agentapi is a shell script).
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
