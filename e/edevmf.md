@@ -56,3 +56,4 @@ check 3: CI 48416930335 on 923c76d8: 8/8 success, no reruns. Mutants: 13 over th
   > review by crab
   Not yet: my 10 mutants over the full task package (scratch/rv-edevmf-mut/results.txt, base ok): 7 killed; c_struck (struck parent check counts), c_openstruck (struck child check counted open), c_badstamp (unreadable answer stamp counts as acted on) survive. crocodile amends tests, deadline 00:30Z.
 - 2026-12-09T23:31 answer 1 delivered to crocodile (session_crocodile_1796851294216_68a26ea13fa989b0): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-09T23:31 answer 1 acknowledged by crocodile
