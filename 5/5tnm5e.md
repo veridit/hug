@@ -1,9 +1,9 @@
 ---
 id: 5tnm5e
-title: "Write-turn queue test fails on a slow Windows runner, not on a defect"
+title: "Tests fail on defects, never on a slow runner: remove wall-clock budgets"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
@@ -12,16 +12,16 @@ updated: 2026-12-09
 ---
 
 ## Goal
-TestWriteTurnQueueOutlastsPerHolderDeadline fails only when the per-holder rule is broken, never because a runner is slow.
+No hug test fails because a runner is slow: every timing claim is proven by order or a controlled clock, not a wall-clock budget.
 
 ## Purpose
-Tests fail for defects, never for slowness (Jørgen). CI 48349536250 (j2ks7d-amend fail-first, windows-latest) failed it on code it does not cover.
+Jørgen: tests fail for defects, never for slowness. Two such tests went red on windows-latest today on code they do not cover, and the no-rerun rule now blocks landing zkkkmf.
 
 ## Principle
-Prove the rule (the clock runs per holder, the queue outlasts one deadline) with a margin the holder's own work cannot eat, or a controlled clock; no raised timeouts, retries or reruns.
+Prove what the timing stood for (it does not wait for X, the clock runs per holder) by order, a blocked fake or an injected clock; no raised timeouts, retries or reruns. A hang is still caught by go test's own timeout.
 
 ## Details
-Failure: turn_test.go:73 'child 1: exit status 1 / turn: memory writes are held by pid 2844 (store.test.exe ...) since 16:37:36 for 1s, far longer than any normal write'. The child sleeps 400 ms inside a 1 s TurnStuckAfter, plus Open, WriteTurn and an INSERT on a Windows runner; a holder that exceeds 1 s makes the waiter give up. muninn/internal/store/turn_test.go:22-90, turn.go:71-82.
+Red today: (1) muninn/internal/store turn_test.go TestWriteTurnQueueOutlastsPerHolderDeadline (CI 48349536250 windows: 'memory writes are held by pid 2844 ... for 1s'); (2) muninn/run indexdb_test.go:673 TestRebuildBesideRememberAndSearch (CI 48338697820 'remember 9 took 7.98s', CI 48358068565 'remember 14 took 1.592s and search 112ms: want each under 1 s'). Audit the rest (git grep on main 17:41Z): msg agents_test.go:435 'want under 3s', app capture_timing_test.go:64 'require <10s', gitbranch net_test.go:35, embed ollama_test.go:131/147, tui 1tjq11_test.go budget. List each with its verdict (keep: it proves a hang is bounded by the code's own timeout with a wide margin; change: it compares work time against a budget).
 
 ## Depends on
 
