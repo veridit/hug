@@ -1,0 +1,125 @@
+package task
+
+import (
+	"testing"
+	"time"
+)
+
+// edevmf check 1 (fxd9xd live check 9: ta6fy6 said "jhf answered
+// 11-25; act on it" though crab noted after it, 13:02 vs 10:23): a
+// person's answer the holder wrote on after, in a later minute, was acted
+// on; the step falls through. The take itself reads the answer (History
+// "crab read the answer: hug task take ID"), it does not act on it, and a
+// write in the answer's own minute is not after it.
+func TestStaleAnswerActedOnFallsThrough(t *testing.T) {
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	s, later := staleStore(t, start)
+	id := newTaskIn(t, s, "Release", "c")
+	taken := newTaskIn(t, s, "Taken after", "c")
+	mustOK(t)(s.Take(id, "crab"))
+	mustOK(t)(s.Ask(id, Question{What: "right?", For: "jhf"}, "crab"))
+	mustOK(t)(s.Ask(taken, Question{What: "right too?", For: "jhf"}, "crab"))
+	later(time.Hour)
+	s.Actor = "jhf"
+	mustOK(t)(s.Answer(id, "yes", "jhf"))
+	mustOK(t)(s.Answer(taken, "yes too", "jhf"))
+	s.Actor = ""
+	later(2 * time.Hour)
+	mustOK(t)(s.TakeWith(taken, id, "crab"))
+	answered, took := start.Add(time.Hour), start.Add(2*time.Hour)
+	later(5 * 24 * time.Hour)
+	act := func(x string) string { return "hug task note " + x + ` "what I did on jhf's answer"` }
+	where := func(x string) string { return "hug task note " + x + ` "where it stands"` }
+	for _, c := range []struct {
+		name string
+		last map[string]time.Time
+		want map[string]string
+	}{
+		{"no write after", map[string]time.Time{}, map[string]string{id: act(id), taken: act(taken)}},
+		{"a note an hour after the answer", map[string]time.Time{id: answered.Add(time.Hour)}, map[string]string{id: where(id)}},
+		{"a write in the answer's minute", map[string]time.Time{id: answered.Add(30 * time.Second)}, map[string]string{id: act(id)}},
+		{"the take after the answer", map[string]time.Time{taken: took.Add(30 * time.Second)}, map[string]string{taken: act(taken)}},
+		{"a note after the take", map[string]time.Time{taken: took.Add(2 * time.Minute)}, map[string]string{taken: where(taken)}},
+	} {
+		got := staleByID(t, s, "crab", c.last)
+		for x, fix := range c.want {
+			if got[x].Fix != fix {
+				t.Errorf("%s: %s fix %q, want %q (why %q)", c.name, x, got[x].Fix, fix, got[x].Why)
+			}
+		}
+	}
+}
+
+// edevmf check 2 (fxd9xd live check 9: hya1st and 32ym01 said "ask jhf
+// check 3" though Jørgen said yes to the same on parent a2k4r5 check 1;
+// Jørgen: don't ask the same question in two tickets). The rule (crab
+// 21:43Z, conservative): the parent's ticked check has a question on it
+// (ask --check N) answered by the same person in a later minute than the
+// child's last seen. Then the step is to tick it from that answer.
+func TestStaleChildConfirmedOnParent(t *testing.T) {
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	s, later := staleStore(t, start)
+	people := append([]Person{{Short: "kari", Name: "Kari Nordmann"}}, jhf...)
+	type kid struct{ id, parent string }
+	kids := map[string]kid{}
+	first := ""
+	for _, name := range []string{"confirmed", "unticked", "nocheck", "otherperson", "agent", "touchedafter"} {
+		p := newTaskIn(t, s, "Release "+name, "Jørgen confirms the page", "the notes are written")
+		c := newTaskIn(t, s, "Page "+name, "built", "Jørgen confirms on his board after release")
+		if _, e := s.Set(c, "parent", p); e != nil {
+			t.Fatal(e)
+		}
+		if first == "" {
+			first = c
+			mustOK(t)(s.Take(c, "crab"))
+		} else {
+			mustOK(t)(s.TakeWith(c, first, "crab"))
+		}
+		mustOK(t)(s.CheckWith(c, 1, ""))
+		kids[name] = kid{c, p}
+	}
+	later(2 * 24 * time.Hour)
+	answered := Now()
+	for name, k := range kids {
+		q, by := Question{What: "the page?", For: "jhf", Check: 1}, "jhf"
+		switch name {
+		case "nocheck":
+			q.Check = 0
+		case "otherperson":
+			q.For, by = "kari", "kari"
+		case "agent":
+			q.For, by = "wyvern", "wyvern"
+		}
+		mustOK(t)(s.Ask(k.parent, q, "crab"))
+		s.Actor = by
+		mustOK(t)(s.Answer(k.parent, "yes", by))
+		s.Actor = ""
+		if name != "unticked" {
+			mustOK(t)(s.CheckWith(k.parent, 1, ""))
+		}
+		// The parent's other check is ticked with no question on it, so
+		// "nocheck" has a ticked check, just not the asked one.
+		mustOK(t)(s.CheckWith(k.parent, 2, ""))
+	}
+	later(5 * 24 * time.Hour)
+	ts, err := s.Tasks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := map[string]time.Time{kids["touchedafter"].id: answered.Add(time.Hour)}
+	got := map[string]Stale{}
+	for _, x := range StaleTasks(ts, "crab", last, StepConfig{People: people}, Now()) {
+		got[x.Task.ID] = x
+	}
+	day := answered.Format("2006-01-02")
+	c, p := kids["confirmed"].id, kids["confirmed"].parent
+	if x := got[c]; x.Why != "check 2 is jhf's; jhf confirmed it on parent "+p+" check 1 ("+day+")" || x.Fix != "hug task check "+c+` 2 "jhf on `+p+" check 1, "+day+`"` {
+		t.Errorf("confirmed on the parent: why %q fix %q", x.Why, x.Fix)
+	}
+	for _, name := range []string{"unticked", "nocheck", "otherperson", "agent", "touchedafter"} {
+		k := kids[name]
+		if x := got[k.id]; x.Fix != "hug task ask "+k.id+` --to jhf --check 2 "Jørgen confirms on his board after release"` {
+			t.Errorf("%s: not confirmed on the parent, want the ask: why %q fix %q", name, x.Why, x.Fix)
+		}
+	}
+}
