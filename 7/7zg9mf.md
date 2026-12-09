@@ -13,7 +13,7 @@ stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-parent: "0s652z"
+parent: ""
 ---
 
 ## Goal
