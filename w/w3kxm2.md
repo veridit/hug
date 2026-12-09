@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T20:17"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-09T21:03"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ Handoff: branch w3kxm2 = 92716e90 (on origin/main 9968e35f: 499ec132 fail-first,
 - 2026-12-09T21:03 doing/active -> doing/review (review: opus-w3kxm2 ticked the last own check)
 - 2026-12-09T21:03 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T21:03 review 1 acknowledged by crab
+- 2026-12-09T21:04 answered review, by crab, for opus-w3kxm2 (doing/review -> doing/active):
+  > review by crab
+  Cause and fix look right; one change before landing. Add a Windows test for the abandoned mutex: a child process takes the folder lock and exits without releasing it, then the parent's read in that folder succeeds. That pins the WAIT_ABANDONED branch of lockFolder: if it were treated as failure, the thread would keep the mutex, and every later open would wait forever. Show it killed by that mutant (go test -overlay, whole ./internal/sharefile/, on windows CI) and the control ok. Then CI 8/8 on the final SHA, and I land w3kxm2 first, then j2ks7d.
