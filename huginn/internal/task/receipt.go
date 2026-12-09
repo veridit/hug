@@ -463,17 +463,13 @@ func (d *Document) ItemReceipt(item Item) (Receipt, bool) {
 		}
 		return Receipt{State: ReceiptPending}, true
 	case "question":
-		// Owed while open (zkkkmf): an answered or withdrawn question is
-		// owed to nobody.
-		q, _ := QuestionN(d.Task, item.N)
-		r := Receipt{State: ReceiptPending}
-		if q.Receipt != nil {
-			r = *q.Receipt
+		// Owed while open (zkkkmf): readReceipts says answered once the
+		// question is answered or withdrawn, and a question with no
+		// receipt line was never handed to anyone.
+		if q, _ := QuestionN(d.Task, item.N); q.Receipt != nil {
+			return *q.Receipt, true
 		}
-		if !q.Open() {
-			r.State = ReceiptAnswered
-		}
-		return r, true
+		return Receipt{State: ReceiptPending}, true
 	}
 	return Receipt{}, false
 }

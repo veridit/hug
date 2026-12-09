@@ -354,3 +354,34 @@ func TestAnswerReachesPigAsker(t *testing.T) {
 		t.Fatalf("the pig session got %q", msgs)
 	}
 }
+
+// zkkkmf: an answer that names no asker (a question asked before hug
+// recorded asked_by, by hand) goes as before: to the agent doing the
+// task, not to a nameless asker and on to the coordinator.
+func TestAnswerWithNoAskerGoesToDoer(t *testing.T) {
+	t.Parallel()
+	jc := newFakeJcode(t)
+	naut := jc.session(t, "nautilus", 2000, true)
+	jc.session(t, "crab", 2000, true)
+	a := app(t)
+	a.JcodeHomes = []string{jc.home}
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
+	execute(t, a, "ask", id, "--to", "jhf", "ok?", "--as", "nautilus")
+	m, _ := globID(filepath.Join(a.Cwd, TaskDir), id)
+	b, _ := os.ReadFile(m[0])
+	old := regexp.MustCompile(`(?m)^asked_by: .*\n`).ReplaceAllString(string(b), "")
+	old = regexp.MustCompile(`(?s)## Questions\n.*?\n## `).ReplaceAllString(old, "## ")
+	if old == string(b) || strings.Contains(old, "asked_by") || strings.Contains(old, "## Questions") {
+		t.Fatalf("could not make an old ask of:\n%s", b)
+	}
+	if err := os.WriteFile(m[0], []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := execute(t, a, "answer", id, "yes", "--as", "jhf")
+	if r["receipt"] != "pending, delivered to nautilus ("+naut+")" {
+		t.Fatalf("receipt %v\n%s", r["receipt"], taskFile(t, a, id))
+	}
+}
