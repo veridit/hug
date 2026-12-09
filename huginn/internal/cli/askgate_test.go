@@ -1,10 +1,10 @@
 package cli
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // wdkqzx check 5 (Jørgen 23:51, crab 00:05): a person is never handed a
@@ -69,8 +69,8 @@ func TestAskingAPersonRefusesABrokenTask(t *testing.T) {
 }
 
 // wdkqzx check 6: 6ephqk's shape, 8 of 9 checks settled and shipped, asked
-// about check 9: the ask holds the release question, so lint has none and
-// the ask goes through.
+// about check 9: the ask goes through, and lint has no release question
+// (none since fxd9xd: board state is not lint).
 func TestAskAboutTheOpenCheckOfAShippedTask(t *testing.T) {
 	t.Parallel()
 	a := app(t)
@@ -85,7 +85,7 @@ func TestAskAboutTheOpenCheckOfAShippedTask(t *testing.T) {
 	for n := 1; n <= 8; n++ {
 		execute(t, a, "check", id, strconv.Itoa(n))
 	}
-	if _, out := runText(a, "show", id); !strings.Contains(out, "[shipped-not-done]") || !strings.Contains(out, "fix: hug task check "+id+" 9") {
+	if _, out := runText(a, "show", id); strings.Contains(out, "[shipped-not-done]") || !strings.Contains(out, "next: hug task check "+id+" 9") {
 		t.Fatalf("active and shipped with check 9 open:\n%s", out)
 	}
 	code, out := runText(a, "ask", id, "look at the rows after v0.7.45", "--to", "jhf", "--check", "9", "--as", "nautilus")
@@ -99,8 +99,8 @@ func TestAskAboutTheOpenCheckOfAShippedTask(t *testing.T) {
 
 // gpyqq9 check 1 (crab on 4vd1mz, 2026-11-18 11:56Z): a shipped task with
 // every check ticked has one question left, is it done, and only its owner
-// decides. Asking that person is how it is settled: ask goes through, the
-// stage is asked, and lint no longer reports shipped-not-done.
+// decides. Asking that person goes through and the stage is asked; lint
+// never reports shipped-not-done (fxd9xd).
 func TestAskSettlesShippedNotDone(t *testing.T) {
 	t.Parallel()
 	a := app(t)
@@ -110,8 +110,8 @@ func TestAskSettlesShippedNotDone(t *testing.T) {
 	execute(t, a, "note", id, "shipped in v0.7.59 (9349d00aaaa)")
 	execute(t, a, "check", id, "1")
 	execute(t, a, "check", id, "2")
-	if _, out := runText(a, "show", id); !strings.Contains(out, "[shipped-not-done]") || !strings.Contains(out, "fix: hug task done "+id) {
-		t.Fatalf("shipped with every check ticked, want shipped-not-done:\n%s", out)
+	if _, out := runText(a, "show", id); strings.Contains(out, "[shipped-not-done]") || !strings.Contains(out, "next: hug task done "+id) {
+		t.Fatalf("shipped with every check ticked, want next: done and no lint:\n%s", out)
 	}
 	code, out := runText(a, "ask", id, "is it done?", "--to", "jhf", "--as", "crab")
 	if code != 0 || strings.Contains(out, "not ready to hand") {
@@ -177,8 +177,8 @@ func TestAskAboutOpenChecksOfAShippedTask(t *testing.T) {
 		for n := 1; n <= 3; n++ {
 			execute(t, a, "check", id, strconv.Itoa(n))
 		}
-		if _, out := runText(a, "show", id); !strings.Contains(out, "[shipped-not-done]") || !strings.Contains(out, "checks 4 and 5 are open") {
-			t.Fatalf("shipped with checks 4 and 5 open, want shipped-not-done:\n%s", out)
+		if _, out := runText(a, "show", id); strings.Contains(out, "[shipped-not-done]") {
+			t.Fatalf("shipped with checks 4 and 5 open, lint is not for board state:\n%s", out)
 		}
 		code, out := runText(a, append([]string{"ask", id}, append(ask, "--as", "crab")...)...)
 		if code != 0 || strings.Contains(out, "not ready to hand") {
@@ -193,32 +193,29 @@ func TestAskAboutOpenChecksOfAShippedTask(t *testing.T) {
 	}
 }
 
-// bg1rd8 check 1, end to end (44w1ev's shape): a task parked in waiting a
-// day ago with every check ticked is a broken checks-all-hold finding in
-// hug task lint ID, with the fix hug task done ID, and that fix goes
-// through.
-func TestLintAsksAWaitingTaskWithEveryCheckToFinish(t *testing.T) {
-	t.Parallel()
+// bg1rd8 check 1, end to end (44w1ev's shape), since fxd9xd: a task parked
+// in waiting with every check ticked is no lint finding; once its holder
+// has not touched it for a day, its step is hug task done ID, in the
+// refusal of the holder's next take, and that step goes through.
+func TestWaitingTaskWithEveryCheckIsAStaleStep(t *testing.T) {
+	start := time.Now().Truncate(time.Minute)
+	staleClock(t, start.Add(-30*time.Hour))
 	a := app(t)
 	execute(t, a, "init")
 	id := execute(t, a, "new", "Parked", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "wyvern")
-	execute(t, a, "check", id, "1")
+	execute(t, a, "check", id, "1", "--as", "wyvern")
 	execute(t, a, "wait", id, "landing slot", "--as", "wyvern")
+	staleClock(t, start)
 	if _, out := runText(a, "lint", id); strings.Contains(out, "checks-all-hold") {
-		t.Fatalf("parked just now: want no checks-all-hold yet:\n%s", out)
+		t.Fatalf("checks-all-hold is not lint:\n%s", out)
 	}
-	since := regexp.MustCompile(`waiting_since: "?[0-9T:-]+"?`).FindString(taskFile(t, a, id))
-	if since == "" {
-		t.Fatalf("no waiting_since:\n%s", taskFile(t, a, id))
+	other := newTicket(t, a, "Other")
+	code, out := runText(a, "take", other, "--model", "test-model", "--as", "wyvern")
+	if code != 3 || !strings.Contains(out, id+" (Parked) untouched 30 hours: every check holds") || !strings.Contains(out, "fix: hug task done "+id) {
+		t.Fatalf("take while %s is parked a day, finished: exit %d\n%s", id, code, out)
 	}
-	useEditor(t, a, since, `waiting_since: "2026-01-01T09:00"`)
-	execute(t, a, "edit", id)
-	_, out := runText(a, "lint", id)
-	if !strings.Contains(out, "broken [checks-all-hold] every check holds, but doing/waiting on landing slot for ") || !strings.Contains(out, "1 of 1 checks are ticked or struck; wyvern: is it done?") || !strings.Contains(out, "hug task done "+id) {
-		t.Fatalf("a day in waiting with every check ticked:\n%s", out)
-	}
-	if code, out := runText(a, "done", id); code != 0 {
-		t.Fatalf("the fix hug task done %s is refused: exit %d\n%s", id, code, out)
+	if code, out := runText(a, "done", id, "--as", "wyvern"); code != 0 {
+		t.Fatalf("the step hug task done %s is refused: exit %d\n%s", id, code, out)
 	}
 }

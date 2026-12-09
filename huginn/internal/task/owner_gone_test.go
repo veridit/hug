@@ -84,8 +84,8 @@ func TestOwnerFindingsGoneSessions(t *testing.T) {
 	for _, f := range OwnerFindings(live, ts, now) {
 		id, _ := IDOf(f.Path)
 		got[id] = f.Problem
-		if FindingCode(f.Problem) != "stale-owner" || f.Fix != "hug task set "+id+" --assignee NAME" {
-			t.Errorf("%s: code %q fix %q", id, FindingCode(f.Problem), f.Fix)
+		if f.Code != "stale-owner" || f.Fix != "hug task set "+id+" --assignee NAME" {
+			t.Errorf("%s: code %q fix %q", id, f.Code, f.Fix)
 		}
 	}
 	for _, id := range []string{"zhvkmj", "tb0dra", "bxqtkt", "jr55s8"} {

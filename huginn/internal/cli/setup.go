@@ -390,6 +390,10 @@ A ruling that supersedes a check on another task: strike that check there,
 naming the ruling task's id (hug task strike ID N --reason "superseded by RULING-ID").
 Two tasks that ship together (one change or release): take the second with the
 first, hug task take B --with A --model MODEL; both are doing.
+A doing task you leave untouched for 24 hours blocks your next take: take lists
+each with its one step (done, act on the answer, ask the person, or a note on
+where it stands); hug moves none of them, you decide. hug task next --mine lists
+them first.
 Finish: hug task done ID when every acceptance check is ticked. Done asks whether
 the instructions guided you well; answer honestly with --reflect "...": quote the
 instruction that misled you or left a gap and say what happened, or "nothing".

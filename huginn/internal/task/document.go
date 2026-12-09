@@ -60,11 +60,6 @@ var findingCodes = []struct{ prefix, code string }{
 	{"missing section", "missing-section"},
 	{"sections out of order", "section-order"},
 	{"Acceptance requires", "no-acceptance"},
-	{"landed, but no check", "landed-unchecked"},
-	{"shipped, but ", "shipped-not-done"},
-	{"every check holds, but ", "checks-all-hold"},
-	{"todo, but commit ", "todo-has-commit"},
-	{"doing, but nothing on it", "doing-idle"},
 	{"case-insensitive filename collision", "filename-collision"},
 	{"duplicate id", "duplicate-id"},
 	{"depends on ", "dangling-dependency"},
@@ -80,7 +75,6 @@ var findingCodes = []struct{ prefix, code string }{
 	{"duplicate origin", "duplicate-origin"},
 	{"branch ", "branch-gone"},
 	{"unknown condition", "unknown-condition"},
-	{"owner ", "stale-owner"},
 	{"nobody known: ", "unknown-person"},
 	{"a question waits as a wait: ", "wait-on-person"},
 	{"unlisted tag: ", "unlisted-tag"},
@@ -628,13 +622,6 @@ func Parse(path string, data []byte) *Document {
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)
 	d.Task.Requests = parseRequests(d.requestLines())
 	d.Task.Questions = parseQuestions(d.questionLines())
-	// A question only the owner can settle, from the ticket's own notes
-	// (at3qep): landed with no check ticked, shipped but open, todo with a
-	// commit on main. After the questions are read: one open to a person
-	// says why the task is not done (yf39ya check 7).
-	if q := noteQuestion(d.Task, notesText(data)); q != nil {
-		d.Findings = append(d.Findings, *q)
-	}
 	readTargets(&d.Task, d.historyLines())
 	d.Task.AnswerCount = answerCount(d.historyLines())
 	readReceipts(&d.Task, d.historyLines())

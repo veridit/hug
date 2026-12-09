@@ -39,6 +39,13 @@ func (a *App) take(ctx context.Context, s *session, ref string, who taker) (task
 			}
 		}
 	}
+	// New work waits while the taker holds stale tasks (fxd9xd): every take
+	// that adds a task to the taker's doing, --with included (no bypass),
+	// over the CLI and MCP alike. A repeated take of one's own doing task
+	// adds nothing and passes. hug moves none of the stale tasks.
+	if e := a.staleGate(ctx, s, ref, who); e != nil {
+		return task.Result{}, e
+	}
 	var result task.Result
 	e := s.r.UpdateMessage("hug task take "+ref, func(_ *gitbranch.Repository) error {
 		// Update has pulled already. Read authoritative files without invoking Git

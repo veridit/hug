@@ -1118,7 +1118,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if files == nil {
 			files = []task.File{}
 		}
-		return Reply{"task": taskJSON(d.Task, s.r.Dir, ts), "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task).withIdle(s, d.Task), nil
+		return Reply{"task": taskJSON(d.Task, s.r.Dir, ts), "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
 	case "attach":
 		if len(f.args) < 2 && !(len(f.args) == 1 && f.has("content")) {
 			return nil, usage("attach needs a task and at least one file", `hug task attach ID FILE... [--name NAME] [--note "what this shows"] [--replace]`)
@@ -1187,6 +1187,24 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		filter.Me = a.actor(f)
 		filter.Coordinator, _ = task.Coordinator(s.r.Dir)
+		// My stale tasks come first, each with its step (fxd9xd check 3);
+		// with none, next --mine reads as before.
+		if filter.Mine != "" {
+			st, e := s.staleOf(ctx, a.Cwd, filter.Mine)
+			if e != nil {
+				return nil, e
+			}
+			if len(st) > 0 {
+				return staleReply(filter.Mine, st), nil
+			}
+			// The coordinator's next names the tasks of owners who are gone
+			// (stale-owner left lint, fxd9xd): hug task sync hands them over.
+			if filter.Coordinator != "" && strings.EqualFold(filter.Coordinator, filter.Mine) {
+				if r := s.goneOwners(a, filter.Coordinator); r != nil {
+					return r, nil
+				}
+			}
+		}
 		r, e = s.s.Next(filter)
 	case "lint":
 		if len(f.args) > 1 {
@@ -1196,8 +1214,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e != nil {
 			return nil, e
 		}
-		live := s.liveness(a)
-		fs, e := s.boardFindings(ctx, a.Cwd, live)
+		fs, e := s.boardFindings(ctx, a.Cwd)
 		if e != nil {
 			return nil, e
 		}
@@ -1241,11 +1258,6 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		reply = lintReply(reply, fs, mode, code)
-		// 9ahvgt: when hug cannot see sessions, say so once, rather than
-		// a silent "no findings with code stale-owner".
-		if w := unreadSessions(live); w != "" {
-			reply["warnings"] = []string{w}
-		}
 		return reply, nil
 	case "deduce":
 		if e = f.count(0); e != nil {
@@ -1268,7 +1280,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		release := s.turn()
 		ds, e := s.deduce(ctx, s.r.Root, "")
 		// Tasks of workers whose sessions ended go to the coordinator
-		// (yf39ya check 4); stale-owner's fix names this command.
+		// (yf39ya check 4); the coordinator's next --mine names this command.
 		var hs []task.Handover
 		if e == nil {
 			hs, e = s.handover(a)
@@ -1878,6 +1890,10 @@ func ErrorDetails(err error) (int, string, string) {
 			return 1, "taken by " + t.Value + " (" + t.ID + ")", "hug task next"
 		}
 		if t.Kind == "busy" {
+			return code, "not taking " + t.ID + ": " + t.Value, t.Fix
+		}
+		// fxd9xd: held stale tasks; each is a waiting line, each step a fix:.
+		if t.Kind == "stale" {
 			return code, "not taking " + t.ID + ": " + t.Value, t.Fix
 		}
 		fix = t.Fix

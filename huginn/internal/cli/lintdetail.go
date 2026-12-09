@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"time"
 
@@ -22,9 +21,8 @@ import (
 // line. The same block everywhere, so an agent fixes a task in one round.
 
 // boardFindings is every finding lint knows: file content (cached),
-// attached files and citations, git branch state and harness sessions
-// (live is the harness's sessions, from (a *App) liveness).
-func (s *session) boardFindings(ctx context.Context, cwd string, live *task.Liveness) ([]task.Finding, error) {
+// attached files and citations, git branch state, waits and people.
+func (s *session) boardFindings(ctx context.Context, cwd string) ([]task.Finding, error) {
 	fs, e := s.c.Lint(ctx)
 	if e != nil {
 		return nil, e
@@ -54,62 +52,41 @@ func (s *session) boardFindings(ctx context.Context, cwd string, live *task.Live
 		if tags, e := task.Tags(s.r.Dir); e == nil {
 			fs = append(fs, task.TagFindings(tags, ts)...)
 		}
-		// Harness session state, not file content (v3k6cp, 9ahvgt): a
-		// person in [people] is never judged.
-		fs = append(fs, handoverFix(task.OwnerFindings(live, ts, time.Now(), people...), live, ts, s.r.Dir, people)...)
-		// A doing ticket nothing has touched for 2 hours is a question to its
-		// owner (at3qep), unless it already has one; then one question per
-		// ticket, the most important.
-		asked := map[string]bool{}
-		for _, f := range fs {
-			if task.QuestionCode(task.FindingCode(f.Problem)) {
-				if id, ok := task.IDOf(f.Path); ok {
-					asked[id] = true
-				}
-			}
-		}
-		fs = append(fs, task.IdleFindings(ts, touched(ctx, s.r.Dir, cwd, ts), asked, time.Now())...)
-		fs = task.TopQuestions(fs)
+		// Who holds a task and whether its owner is gone are board state,
+		// not file content: they are steps (take, next --mine and the
+		// coordinator's next), not lint (fxd9xd, Jørgen 2026-12-08 21:57Z).
 	}
 	return fs, nil
 }
 
-// touched maps each ticket to its newest commit: on the task branch (files
-// changed) and on main (subjects naming it), over the last day. Nil when
-// no doing ticket is active or git cannot say: then nothing is asked.
-func touched(ctx context.Context, board, cwd string, ts []task.Task) map[string]time.Time {
-	active := false
+// workTouched maps each doing task of who to the newest commit that is
+// the holder's work on it (task.WorkTouched): on the task branch hug's own
+// writes naming it, on main a subject naming it, since the oldest doing
+// task was taken. Nil when git cannot say: then nothing is stale.
+func workTouched(ctx context.Context, board, cwd, who string, ts []task.Task) map[string]time.Time {
+	oldest := time.Time{}
 	for _, t := range ts {
-		active = active || t.State == "doing" && t.Stage == "active"
+		if t.State != "doing" || !task.IsAssignee(t, who) {
+			continue
+		}
+		if at, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(t.Fields["doing_since"]), time.Local); err == nil && (oldest.IsZero() || at.Before(oldest)) {
+			oldest = at
+		}
 	}
-	if !active {
-		return nil
+	if oldest.IsZero() {
+		return map[string]time.Time{}
 	}
-	since := "--since=" + time.Now().Add(-24*time.Hour).Format(time.RFC3339)
+	since := "--since=" + oldest.Add(-time.Minute).Format(time.RFC3339)
 	log := func(dir string, args ...string) ([]string, bool) {
-		c := exec.CommandContext(ctx, "git", append([]string{"-C", dir, "log", since, "--format=%x00%ct%x09%s"}, args...)...)
+		c := exec.CommandContext(ctx, "git", append([]string{"-C", dir, "log", since, "--format=%ct%x09%s%x09%(trailers:key=Model,valueonly,separator=%x2C)"}, args...)...)
 		c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0")
 		b, err := c.Output()
 		if err != nil {
 			return nil, false
 		}
-		var out []string
-		for _, rec := range strings.Split(string(b), "\x00") {
-			parts := strings.Split(strings.TrimSpace(rec), "\n")
-			if parts[0] == "" {
-				continue
-			}
-			line := parts[0]
-			for _, f := range parts[1:] {
-				if f = strings.TrimSpace(f); f != "" {
-					line += "\t" + f
-				}
-			}
-			out = append(out, line)
-		}
-		return out, true
+		return strings.Split(strings.TrimSpace(string(b)), "\n"), true
 	}
-	mine, ok := log(board, "--name-only", "HEAD")
+	mine, ok := log(board, "HEAD")
 	if !ok {
 		return nil
 	}
@@ -118,7 +95,7 @@ func touched(ctx context.Context, board, cwd string, ts []task.Task) map[string]
 			mine = append(mine, more...)
 		}
 	}
-	return task.TouchedSince(mine)
+	return task.WorkTouched(mine)
 }
 
 // forTask keeps the findings on t's file or its attached files.
@@ -149,15 +126,12 @@ func (s *session) readyToHand(cmd, ref, person string, draft bool) error {
 		return nil
 	}
 	var broken []task.Finding
-	// The ask is the question the finding puts to the owner (wdkqzx check
-	// 6, 6ephqk's shape: the one open check of a shipped task; gpyqq9,
-	// 4vd1mz's: shipped, every check ticked, is it done?): ask moves the
-	// task to a stage that settles it, so lint has none after the ask, and
-	// the ask is not held back by it. Every other broken finding is.
-	settles := cmd == "ask"
+	// Every broken finding holds the hand-over back. (A shipped task's
+	// open check was a shipped-not-done finding the ask settled, gpyqq9;
+	// that code left lint with fxd9xd, so there is nothing to settle.)
 	for _, f := range l.Findings {
 		code := task.FindingCode(f.Problem)
-		if f.Severity() != task.Broken || (draft && (code == "missing-goal" || code == "no-acceptance")) || (settles && task.StageSettles(code)) {
+		if f.Severity() != task.Broken || (draft && (code == "missing-goal" || code == "no-acceptance")) {
 			continue
 		}
 		broken = append(broken, f)
@@ -208,60 +182,6 @@ func (s *session) taskLint(t task.Task) *TaskLint {
 		return nil
 	}
 	return &TaskLint{Findings: mine, Fix: task.CombinedFix(t.ID, mine)}
-}
-
-// withIdle adds the idle question (at3qep b) to show's lint block: git, not
-// file content, so one bounded log of the ticket's file, and only on show
-// (a write has just touched the ticket, so it is never idle there), for a
-// doing, active ticket without another question.
-func (reply Reply) withIdle(s *session, t task.Task) Reply {
-	if t.State != "doing" || t.Stage != "active" {
-		return reply
-	}
-	l, _ := reply["lint"].(*TaskLint)
-	if l != nil && hasQuestion(l.Findings) {
-		return reply
-	}
-	last, ok := lastTouched(s.r.Dir, t)
-	if !ok {
-		return reply
-	}
-	idle := task.IdleFindings([]task.Task{t}, map[string]time.Time{t.ID: last}, nil, time.Now())
-	if len(idle) == 0 {
-		return reply
-	}
-	var fs []task.Finding
-	if l != nil {
-		fs = l.Findings
-	}
-	fs = append(fs, idle...)
-	reply["lint"] = &TaskLint{Findings: fs, Fix: task.CombinedFix(t.ID, fs)}
-	return reply
-}
-
-func hasQuestion(fs []task.Finding) bool {
-	for _, f := range fs {
-		if task.QuestionCode(task.FindingCode(f.Problem)) {
-			return true
-		}
-	}
-	return false
-}
-
-// lastTouched is the time of the newest commit on the task branch that
-// changed t's file.
-func lastTouched(board string, t task.Task) (time.Time, bool) {
-	c := exec.Command("git", "-C", board, "log", "-1", "--format=%ct", "--", t.Path)
-	c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0")
-	b, err := c.Output()
-	if err != nil {
-		return time.Time{}, false
-	}
-	sec, err := strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64)
-	if err != nil {
-		return time.Time{}, false
-	}
-	return time.Unix(sec, 0), true
 }
 
 // withLint puts t's lint block on a reply (show, take, new, set) and
@@ -341,37 +261,4 @@ func (s *session) liveness(a *App) *task.Liveness {
 		}
 	}
 	return task.JcodeLivenessAt(jh, task.RepoRoots(s.r.Root, s.r.Common), more...)
-}
-
-// unreadSessions says, once, that a session folder exists but cannot be
-// read, so stale-owner may miss owners (9ahvgt), with what to run.
-func unreadSessions(l *task.Liveness) string {
-	if l == nil || len(l.Unread) == 0 {
-		return ""
-	}
-	return "stale-owner cannot read " + strings.Join(l.Unread, ", ") + ": owners there are not judged\nfix: ls -ld " + l.Unread[0]
-}
-
-// handoverFix points a stale-owner finding at hug task sync when that
-// command would hand the task to the coordinator (yf39ya check 4, crab
-// 20:09): lint itself never writes. The finding stands until a sync or
-// the background pass hands it over; with no live coordinator the fix is
-// unchanged.
-func handoverFix(fs []task.Finding, live *task.Liveness, ts []task.Task, dir string, people []task.Person) []task.Finding {
-	coordinator, _ := task.Coordinator(dir)
-	plan := task.PlanHandover(live, ts, coordinator, time.Now(), people...)
-	if len(plan) == 0 {
-		return fs
-	}
-	to := map[string]bool{}
-	for _, h := range plan {
-		to[h.ID] = true
-	}
-	for i, f := range fs {
-		if id, ok := task.IDOf(f.Path); ok && to[id] && f.Code == "stale-owner" {
-			fs[i].Problem = strings.Replace(f.Problem, "; whoever works it now takes the assignee", "; hug task sync hands it to the coordinator "+coordinator, 1)
-			fs[i].Fix = "hug task sync"
-		}
-	}
-	return fs
 }

@@ -30,6 +30,20 @@ func TestBoardGoneOwnerDoneStepToCoordinator(t *testing.T) {
 	if kind != "lint" || !strings.Contains(line, "44w1ev") || !strings.Contains(line, "Its owner wyvern has no live session, so it is yours as coordinator") || !strings.HasSuffix(line, "fix: hug task done 44w1ev") {
 		t.Fatalf("coordinator, owner gone, no finding: %q (%s)", line, kind)
 	}
+	// Said once: the next break within LintRepeat is quiet.
+	e := boardEngine(t)
+	if line, _ := e.BoardCue("crab", "back", "return", now, src(in("crab"))); line == "" {
+		t.Fatal("first break: no line")
+	}
+	if line, _ := e.BoardCue("crab", "back", "return", now.Add(7*time.Hour), src(in("crab"))); line != "" {
+		t.Errorf("said again: %q", line)
+	}
+	// A person's task (a name the harness does not know) is never gone.
+	person := in("crab")
+	person.Tasks[0].Assignee = []string{"jhf"}
+	if line, _ := boardEngine(t).BoardCue("crab", "back", "return", now, src(person)); line != "" {
+		t.Errorf("a person's task to the coordinator: %q", line)
+	}
 	if line, _ := boardEngine(t).BoardCue("kestrel", "back", "return", now, src(in("kestrel"))); line != "" {
 		t.Errorf("a passer-by is told: %q", line)
 	}

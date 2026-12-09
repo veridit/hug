@@ -47,8 +47,10 @@ func TestOwnerFindings(t *testing.T) {
 		!strings.HasPrefix(f.Problem, "owner humpback of 44w1ev has had no live session since "+now.Add(-40*time.Hour).Local().Format("2006-01-02 15:04")) {
 		t.Fatalf("%+v", f)
 	}
-	if FindingCode(f.Problem) != "stale-owner" {
-		t.Fatal(FindingCode(f.Problem))
+	// The line is the coordinator's next step, not lint (fxd9xd): no
+	// file finding maps to it.
+	if FindingCode(f.Problem) == "stale-owner" {
+		t.Fatal("stale-owner is board state, not a file finding")
 	}
 	// No readable session list: nothing is said.
 	if fs := OwnerFindings(LivenessFrom(filepath.Join(dir, "missing")), ts, now); fs != nil {

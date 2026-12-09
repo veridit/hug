@@ -56,8 +56,10 @@ func TestShippedPersonCheckIsAsked(t *testing.T) {
 	codes := map[string]string{}
 	for _, f := range r["findings"].([]task.Finding) {
 		id, _ := task.IDOf(f.Path)
-		if c := task.FindingCode(f.Problem); task.QuestionCode(c) {
-			codes[id] = c
+		for _, b := range boardStateCodes {
+			if c := task.FindingCode(f.Problem); c == b {
+				codes[id] = c
+			}
 		}
 	}
 	if codes[person] != "" || codes[agent] != "" {

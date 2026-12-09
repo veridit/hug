@@ -4,23 +4,22 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/veridit/hug/huginn/internal/task"
 )
 
-// 9ahvgt: hug task lint --code stale-owner on a board whose owners are
+// 9ahvgt, since fxd9xd the coordinator's next --mine (stale-owner left
+// lint) on a board whose owners are
 // jcode sessions shaped as on 2026-11-18: a reaped worker (Closed, hours
 // ago, in this repository), a live one (Active, just now), a name taken
 // with --as by a session told "You are NAME" (kestrel by calf), and a
 // session of another repository with the same name that is live there.
-func TestLintStaleOwnerSessions(t *testing.T) {
+func TestCoordinatorNextStaleOwnerSessions(t *testing.T) {
 	t.Parallel()
 	a := app(t)
 	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
 	jh := a.Env["JCODE_HOME"]
 	sessions := filepath.Join(jh, "sessions")
 	if err := os.MkdirAll(sessions, 0o700); err != nil {
@@ -56,11 +55,11 @@ func TestLintStaleOwnerSessions(t *testing.T) {
 		execute(t, a, "take", id, "--as", who, "--model", model)
 		ids[who] = id
 	}
-	r := execute(t, a, "lint", "--code", "stale-owner")
+	r := execute(t, a, "next", "--mine", "--as", "crab")
 	got := map[string]string{}
-	for _, f := range r["findings"].([]task.Finding) {
-		id, _ := task.IDOf(f.Path)
-		got[id] = f.Problem
+	rows, _ := r["gone_owners"].([]Reply)
+	for _, x := range rows {
+		got[x["id"].(string)] = x["line"].(string)
 	}
 	for _, who := range []string{"nautilus", "kestrel", "wyvern"} {
 		if got[ids[who]] == "" {
@@ -75,21 +74,9 @@ func TestLintStaleOwnerSessions(t *testing.T) {
 	if p := got[ids["kestrel"]]; !strings.Contains(p, "(kestrel was session calf)") {
 		t.Errorf("kestrel: %s", p)
 	}
-	if r["warnings"] != nil {
-		t.Errorf("warnings with readable sessions: %v", r["warnings"])
-	}
-	// A session folder hug cannot read is said once, with what to run.
-	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
-		return
-	}
-	if err := os.Chmod(sessions, 0); err != nil {
-		t.Fatal(err)
-	}
-	defer os.Chmod(sessions, 0o700)
-	r = execute(t, a, "lint", "--code", "stale-owner")
-	ws, _ := r["warnings"].([]string)
-	if len(ws) != 1 || !strings.Contains(ws[0], "stale-owner cannot read "+sessions) || !strings.Contains(ws[0], "\nfix: ls -ld "+sessions) {
-		t.Fatalf("unreadable sessions: warnings %q", ws)
+	// Another session's next --mine does not list them.
+	if r := execute(t, a, "next", "--mine", "--as", "macaque"); r["gone_owners"] != nil {
+		t.Errorf("macaque told of gone owners: %v", r["gone_owners"])
 	}
 }
 

@@ -72,21 +72,12 @@ func TestReleaseClosesShippedTasks(t *testing.T) {
 	if s := stateOf(t, a, todo); s.State != "todo" {
 		t.Fatalf("todo task moved: %s", s.State)
 	}
-	// Nothing silenced: the open task keeps its question (landed-unchecked
-	// ranks first while none of its checks is ticked), the todo keeps
-	// shipped-not-done, the closed one has none. The refused one is in
-	// depends: its open dependency says why, and the release step runs
-	// when it is done (yf39ya check 9).
-	r := execute(t, a, "lint")
-	got := map[string]string{}
-	for _, f := range r["findings"].([]task.Finding) {
-		id, _ := task.IDOf(f.Path)
-		if c := task.FindingCode(f.Problem); task.QuestionCode(c) {
-			got[id] = c
-		}
-	}
-	if got[open] == "" || got[todo] != "shipped-not-done" || got[dep] != "" || got[held] != "" {
-		t.Fatalf("question findings %v (open %s todo %s dep %s held %s)", got, open, todo, dep, held)
+	// Lint says nothing of release state (fxd9xd: the at3qep questions
+	// left lint; an open task left untouched is a step of its holder's
+	// next take). The refused one is in depends: its open dependency says
+	// why, and the release step runs when it is done (yf39ya check 9).
+	if got := questionCodes(t, a); len(got) != 0 {
+		t.Fatalf("board-state findings %v (open %s todo %s dep %s held %s)", got, open, todo, dep, held)
 	}
 	// Again: nothing new, nothing written twice.
 	deduced(t, a)
