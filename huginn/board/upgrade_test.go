@@ -268,3 +268,82 @@ func gitOut(t *testing.T, dir string, args ...string) string {
 	}
 	return string(out)
 }
+
+// yffd5b check 2 (board half): a .hug/memory checkout whose HEAD names
+// muninn-notes, unborn (no ref), is the half-move an older hug upgrade left:
+// board work, said in the line. HEAD is read from the files, so a relative
+// gitdir in .git and a CRLF in HEAD count the same; a detached HEAD or one
+// on hug/memory is no work.
+func TestUpgradeWorkUnbornMemoryCheckout(t *testing.T) {
+	for _, kind := range []string{"absolute", "relative-gitdir", "crlf-head"} {
+		t.Run(kind, func(t *testing.T) {
+			repo, _ := upgradeBoard(t)
+			mem := filepath.Join(repo, ".hug", "memory")
+			git(t, repo, "worktree", "add", "-q", "--orphan", "-b", "muninn-notes", mem)
+			adjustCheckout(t, repo, mem, kind)
+			if w := upgradeOf(t, repo); !w.Memory || !strings.Contains(w.Line(), "project memories on the old muninn-notes branch") {
+				t.Fatalf("unborn muninn-notes at .hug/memory (%s): %+v %q", kind, w, w.Line())
+			}
+		})
+	}
+	t.Run("detached", func(t *testing.T) {
+		repo, _ := upgradeBoard(t)
+		git(t, repo, "worktree", "add", "-q", "--detach", filepath.Join(repo, ".hug", "memory"), "HEAD")
+		if w := upgradeOf(t, repo); w.Memory || w.Pending() {
+			t.Fatalf("detached .hug/memory counted: %+v", w)
+		}
+	})
+	t.Run("unborn hug/memory", func(t *testing.T) {
+		repo, _ := upgradeBoard(t)
+		git(t, repo, "worktree", "add", "-q", "--orphan", "-b", "hug/memory", filepath.Join(repo, ".hug", "memory"))
+		if w := upgradeOf(t, repo); w.Memory || w.Pending() {
+			t.Fatalf("unborn hug/memory counted: %+v", w)
+		}
+	})
+}
+
+// yffd5b check 3 (board half): the same for an unborn huginn tasks
+// checkout an older hug moved to .hug/tasks.
+func TestUpgradeWorkUnbornTasksCheckout(t *testing.T) {
+	for _, kind := range []string{"absolute", "relative-gitdir", "crlf-head"} {
+		t.Run(kind, func(t *testing.T) {
+			repo := t.TempDir()
+			git(t, repo, "init", "-q", "-b", "main")
+			git(t, repo, "commit", "-q", "--allow-empty", "-m", "init")
+			tasks := filepath.Join(repo, ".hug", "tasks")
+			git(t, repo, "worktree", "add", "-q", "--orphan", "-b", "huginn", tasks)
+			adjustCheckout(t, repo, tasks, kind)
+			if w := upgradeOf(t, repo); !w.Branch || !strings.Contains(w.Line(), "tasks on the old huginn branch") {
+				t.Fatalf("unborn huginn at .hug/tasks (%s): %+v %q", kind, w, w.Line())
+			}
+		})
+	}
+}
+
+// adjustCheckout rewrites a linked checkout's .git to a relative gitdir, or
+// its HEAD with a CRLF ending, as other git versions and editors leave them.
+func adjustCheckout(t *testing.T, repo, dir, kind string) {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(dir, ".git"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gitdir := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(string(b)), "gitdir:"))
+	switch kind {
+	case "relative-gitdir":
+		rel, err := filepath.Rel(dir, gitdir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, filepath.Join(dir, ".git"), "gitdir: "+filepath.ToSlash(rel)+"\n")
+		if out := strings.TrimSpace(gitOut(t, dir, "rev-parse", "--absolute-git-dir")); out == "" {
+			t.Fatalf("relative gitdir unusable")
+		}
+	case "crlf-head":
+		head, err := os.ReadFile(filepath.Join(gitdir, "HEAD"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, filepath.Join(gitdir, "HEAD"), strings.TrimSpace(string(head))+"\r\n")
+	}
+}
