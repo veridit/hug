@@ -1,14 +1,19 @@
 ---
 id: 4qxnpt
 title: "Killed index rebuild leaves index .new without journal or locks (ubuntu CI)"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["opus-w3kxm2"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-09T21:41"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Failure: indexdb_test.go:765 'the killed rebuild left [index-000002.db.new]: wan
 - [ ] CI 8/8; mutants of the fix killed
 
 ## Notes
+
+
+## History
+- 2026-12-09T21:41 todo -> doing/active (take)
