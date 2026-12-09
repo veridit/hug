@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A name reaches its live session in the board's repository (85a5ht). `hug msg send NAME` and `board@coordinator` read only the 20 newest sessions of a name, so a live session older than 20 others of its name was never found and the newest, on a daemon that had gone, got the message (filed, not pushed). `hug task` delivery took the most recently written session of the name on the machine, so a seid-lang answer for octopus reached Jørgen's lodgebook octopus. Now every session of the name counts and only one in the board's repository (its folder or a worktree of it) is chosen: one live there gets it, two live there are refused with both named, and with none live it waits for the name's next session there, which a same-named session in another repository never takes. `hug msg send NAME` stays cross-project: with no NAME in your repository, the one live NAME in your reach gets it and the reply names its repository; two are refused.
+
 ## v0.7.141 - 2026-12-09
 
 - On Windows a hug command that reads a file while another hug command replaces it (setup's remembered checks, task files, memory's pointer files) now always gets one whole version, never "The system cannot find the file specified" (w3kxm2). Windows' replacing rename takes the old name away a moment before it puts the new file there, and an open in that moment found no file (CI 48367650580: 59999 of 67536 reads in TestCacheWriteRacesReads). Now opens and replaces in one folder take turns on a lock every hug process shares; each holds it only for the open or the rename, never for the read after it.

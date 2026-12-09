@@ -179,6 +179,11 @@ func DeliverPending(ctx context.Context, home, sid string, getenv func(string) s
 	}
 	items, files := harness.Pending(home, name)
 	for i, it := range items {
+		// A same-named session in another repository never takes a
+		// board's item (85a5ht): it waits for name's session there.
+		if !harness.WorksIn(home, sid, it.Board) {
+			continue
+		}
 		done, err := deliverPendingItem(ctx, home, sid, getenv, it)
 		if err != nil {
 			return delivered, err

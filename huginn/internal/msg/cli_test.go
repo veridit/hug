@@ -226,9 +226,10 @@ func TestWho(t *testing.T) {
 	}
 }
 
-// TestNameNewestLiveFirst: a NAME is the newest live session of that name
-// in my client; a newer closed one is passed over; with none live, the
-// newest gets it and it waits in its inbox.
+// TestNameNewestLiveFirst: a NAME is the live session of that name; a
+// newer closed one is passed over. A second live bob, both outside my
+// repository, makes the name two sessions: refused, each named (85a5ht,
+// crab's ruling 21:26Z: never guessed).
 func TestNameNewestLiveFirst(t *testing.T) {
 	w := newWorld(t)
 	old := w.sessions["bob"]
@@ -238,11 +239,12 @@ func TestNameNewestLiveFirst(t *testing.T) {
 		t.Errorf("to %q, want the live bob %q (a newer one is closed)\n%s", str(r, "to", "session"), old, out)
 	}
 	newer := w.addSession("bob", w.repoB, w.daemon)
-	r, _, out = w.cli(w.sessions["alice"], "send", "bob", "to the newest live bob")
-	if str(r, "to", "session") != newer {
-		t.Errorf("to %q, want the newest live bob %q\n%s", str(r, "to", "session"), newer, out)
+	r, code, out := w.cli(w.sessions["alice"], "send", "bob", "to which bob?")
+	refused(t, w, r, code, out, "bob")
+	if e := str(r, "error"); !strings.Contains(e, old) || !strings.Contains(e, newer) {
+		t.Errorf("two live bobs: the refusal does not name %s and %s\n%s", old, newer, out)
 	}
-	r, code, out := w.cli(w.sessions["alice"], "send", "nobody", "x")
+	r, code, out = w.cli(w.sessions["alice"], "send", "nobody", "x")
 	refused(t, w, r, code, out, "nobody")
 	if str(r, "fix") != "hug msg who" {
 		t.Errorf("unknown name: fix %q, want hug msg who", str(r, "fix"))
@@ -251,19 +253,25 @@ func TestNameNewestLiveFirst(t *testing.T) {
 
 // TestBoardCoordinator: board@coordinator is the coordinator of my own
 // board (hug.toml [board] coordinator on hug/tasks); REPO@coordinator is
-// the coordinator of repository REPO in my client.
+// the coordinator of repository REPO in my client. Either is that name's
+// session in that board's repository (85a5ht): alfred works in a worktree
+// of repoA, so he is repoA's; repoB's coordinator alfred has no session in
+// repoB, so it is refused, never alfred in repoA.
 func TestBoardCoordinator(t *testing.T) {
 	w := newWorld(t)
-	setCoordinator(t, w.repoA, "bob")
-	setCoordinator(t, w.repoB, "alfred")
+	setCoordinator(t, w.repoA, "alfred")
+	setCoordinator(t, w.repoB, "bob")
 	r, code, out := w.cli(w.sessions["alice"], "send", "board@coordinator", "status?")
-	if code != 0 || str(r, "to", "session") != w.sessions["bob"] {
-		t.Errorf("board@coordinator from repoA: want bob, got exit %d\n%s", code, out)
+	if code != 0 || str(r, "to", "session") != w.sessions["alfred"] || str(r, "office") != "repo" {
+		t.Errorf("board@coordinator from repoA: want alfred (a worktree of repoA) in the repo office, got exit %d\n%s", code, out)
 	}
 	r, code, out = w.cli(w.sessions["alice"], "send", "repoB@coordinator", "status?")
-	if code != 0 || str(r, "to", "session") != w.sessions["alfred"] || str(r, "office") != "repo" {
-		t.Errorf("repoB@coordinator: want alfred in the repo office, got exit %d\n%s", code, out)
+	if code != 0 || str(r, "to", "session") != w.sessions["bob"] || str(r, "office") != "client" {
+		t.Errorf("repoB@coordinator: want bob in the client office, got exit %d\n%s", code, out)
 	}
+	setCoordinator(t, w.repoB, "alfred")
+	r, code, out = w.cli(w.sessions["alice"], "send", "repoB@coordinator", "status?")
+	refused(t, w, r, code, out, "repoB")
 	r, code, out = w.cli(w.sessions["bob"], "send", "repoC@coordinator", "x")
 	refused(t, w, r, code, out, "repoC")
 }

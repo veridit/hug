@@ -103,11 +103,21 @@ func (f *fakeJcode) at(t *testing.T, a *App) string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if b, _ := os.ReadFile(filepath.Join(f.home, "sessions", e.Name())); strings.Contains(string(b), `"working_dir"`) {
+		p := filepath.Join(f.home, "sessions", e.Name())
+		b, _ := os.ReadFile(p)
+		switch {
+		case strings.Contains(string(b), `"working_dir"`):
 			continue // made working somewhere already (sessionAt)
+		case strings.Contains(string(b), `"short_name":`):
+			// A test's own body (last_pid, status): only the folder is added.
+			q, _ := json.Marshal(f.wd)
+			if err := os.WriteFile(p, []byte(strings.Replace(string(b), `"short_name":`, `"working_dir":`+string(q)+`,"short_name":`, 1)), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		default:
+			f.sessionIn(t, sid, f.wd)
 		}
-		f.sessionIn(t, sid, f.wd)
-		os.Chtimes(filepath.Join(f.home, "sessions", e.Name()), fi.ModTime(), fi.ModTime())
+		os.Chtimes(p, fi.ModTime(), fi.ModTime())
 	}
 	return f.home
 }

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/huginn/agents"
+	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/id"
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -329,16 +330,25 @@ func readAttachment(p string) ([]byte, error) {
 }
 
 func describe(p Party) string {
+	if p.Session != "" && p.Repo != "" {
+		return p.Name + " (" + p.Session + ") in " + p.Repo
+	}
 	if p.Session != "" {
 		return p.Name + " (" + p.Session + ")"
 	}
 	return p.Name + " at a terminal in " + p.Folder
 }
 
-// resolve finds the addressee: a session NAME (the newest live one of
-// that name in my client, else the newest there), or board@coordinator
-// (my board's coordinator) and REPO@coordinator (repository REPO's in my
-// client). #channels and people come in later phases.
+// resolve finds the addressee (85a5ht, crab's ruling 2026-12-09 21:26Z):
+// a session NAME is NAME's one live jcode session in my repository, else
+// the one live NAME in my reach (my client, or outside every client);
+// board@coordinator (my board's coordinator) and REPO@coordinator
+// (repository REPO's in my client) are the coordinator's one live session
+// in that board's repository, never one in another. Every session of the
+// name counts, however many are newer: a dead one never shadows a live
+// one, and two live ones are refused, never guessed. With none live, it
+// waits for the newest session of the name there (filed, not pushed).
+// #channels and people come in later phases.
 func (e Env) resolve(c me, addr string) (Party, place, error) {
 	addr = strings.TrimSpace(addr)
 	switch {
@@ -348,26 +358,24 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		return Party{}, place{}, usage("#channels come in a later phase of hug msg: "+addr+" is not an address yet", `hug msg send NAME "text" (hug msg who lists them)`)
 	}
 	name := strings.ToLower(addr)
+	gitdir, strict := c.at.GitDir, false
 	if left, right, ok := strings.Cut(addr, "@"); ok {
 		if right != "coordinator" {
 			return Party{}, place{}, usage(addr+" is not an address: after @ only coordinator (board@coordinator, REPO@coordinator)", `hug msg send board@coordinator "text"`)
 		}
-		gitdir, label, err := e.board(c, left)
+		g, label, err := e.board(c, left)
 		if err != nil {
 			return Party{}, place{}, err
 		}
-		coord := coordinatorOf(gitdir)
+		coord := coordinatorOf(g)
 		if coord == "" {
 			return Party{}, place{}, refuse(label+" has no coordinator (hug.toml [board] coordinator on hug/tasks)", `hug msg send NAME "text" (hug msg who lists them; a board names one with hug task coordinator NAME)`)
 		}
 		name = strings.ToLower(coord)
+		gitdir, strict = g, true
 	}
 	if !sessionName(name) {
 		return Party{}, place{}, usage(strconv.Quote(addr)+" is not an address: a session NAME, board@coordinator or REPO@coordinator", `hug msg send NAME "text" (hug msg who lists them)`)
-	}
-	ss := named(e.JcodeHomes, name)
-	if len(ss) > 20 {
-		ss = ss[:20]
 	}
 	// An Antigravity or PiG agent that named itself name (grw097): while
 	// a live jcode session is called name too, the address is two
@@ -387,34 +395,65 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		}
 		return to, tp, nil
 	}
-	var mine []session
-	var elsewhere *session
+	repo := repoOf(gitdir)
+	cands := harness.Candidates(e.JcodeHomes, name)
+	ch := harness.Choose(cands, gitdir)
+	if len(ch.Live) > 1 {
+		return Party{}, place{}, refuse(name+" names "+strconv.Itoa(len(ch.Live))+" live jcode sessions in "+repo+": "+listed(ch.Live)+"; nothing was sent",
+			"hug msg who (then ask all but one of them to take another name, or reply to one: hug msg reply ID)")
+	}
+	var pick *harness.Candidate
+	if len(ch.Live) == 1 {
+		pick = &ch.Live[0]
+	}
+	// Not strict (send NAME, cross-project by design): the one live NAME
+	// in my reach when my repository has none.
+	var elsewhere *harness.Candidate
 	var elsewhereClient string
-	for i, s := range ss {
-		p, err := locate(s.Folder)
-		if err != nil {
-			continue
+	if pick == nil && !strict {
+		var reach []harness.Candidate
+		for i, x := range ch.Elsewhere {
+			if !x.Live() {
+				continue
+			}
+			p, err := locate(x.Folder)
+			if err != nil {
+				continue
+			}
+			if p.ClientRoot == c.at.ClientRoot {
+				reach = append(reach, x)
+			} else if elsewhere == nil {
+				elsewhere, elsewhereClient = &ch.Elsewhere[i], p.Client
+			}
 		}
-		if p.ClientRoot == c.at.ClientRoot {
-			mine = append(mine, s)
-		} else if elsewhere == nil {
-			elsewhere, elsewhereClient = &ss[i], p.Client
+		if len(reach) > 1 {
+			return Party{}, place{}, refuse(name+" names "+strconv.Itoa(len(reach))+" live jcode sessions, none in "+orNone(repo)+": "+listed(reach)+"; nothing was sent",
+				"hug msg who (then ask all but one of them to take another name, or reply to one: hug msg reply ID)")
+		}
+		if len(reach) == 1 {
+			pick = &reach[0]
 		}
 	}
-	pick := -1
-	for i, s := range mine {
-		if s.live() {
-			pick = i
-			break
+	if pick == nil && ch.Ended != nil {
+		pick = ch.Ended // none live in the repository: it waits for the next session there
+	}
+	if pick == nil && len(ch.Unknown) > 0 {
+		pick = &ch.Unknown[0] // jcode recorded no daemon for it: filed, as for one not live
+	}
+	if pick == nil && !strict {
+		// None of the name in my repository: the newest in my reach, which
+		// waits in its inbox.
+		for i := range cands {
+			if p, err := locate(cands[i].Folder); err == nil && cands[i].Folder != "" && p.ClientRoot == c.at.ClientRoot {
+				pick = &cands[i]
+				break
+			}
 		}
 	}
-	if pick < 0 && len(mine) > 0 {
-		pick = 0
-	}
-	if pick < 0 {
+	if pick == nil {
 		// An agent that named itself name and is not live now: it waits in
 		// its inbox, as for a jcode session no daemon has live.
-		if agOK {
+		if agOK && !strict {
 			if to, tp, err := agentParty(ag, addr); err == nil {
 				if tp.ClientRoot != c.at.ClientRoot {
 					return Party{}, place{}, crossing(to, tp.Client, c)
@@ -422,17 +461,56 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 				return to, tp, nil
 			}
 		}
+		if strict {
+			why := name + " has no jcode session in " + repo
+			if len(ch.Elsewhere) > 0 {
+				why += " (" + listed(ch.Elsewhere) + " works in another repository, which board@coordinator never reaches)"
+			}
+			return Party{}, place{}, refuse(why+"; nothing was sent", "hug msg who (the coordinator's next session in "+repo+" can be reached; until then: hug msg send NAME \"text\")")
+		}
 		if elsewhere != nil {
 			return Party{}, place{}, crossing(Party{Name: name, Session: elsewhere.ID}, elsewhereClient, c)
 		}
 		return Party{}, place{}, refuse("no jcode session, Antigravity conversation or PiG session named "+name+" on this machine", "hug msg who")
 	}
-	to, tp, err := partyOf(mine[pick])
+	s, ok := loadSession(pick.Home, pick.ID)
+	if !ok {
+		return Party{}, place{}, refuse("cannot read "+name+"'s session "+pick.ID, "hug msg who")
+	}
+	to, tp, err := partyOf(s)
 	if err != nil {
 		return Party{}, place{}, refuse("cannot place "+name+"'s folder: "+err.Error(), "hug msg who")
 	}
 	to.Address = addr
 	return to, tp, nil
+}
+
+// repoOf is the main worktree of the repository whose git common dir is
+// gitdir, "" for none.
+func repoOf(gitdir string) string {
+	if gitdir == "" {
+		return ""
+	}
+	if filepath.Base(gitdir) == ".git" {
+		return filepath.Dir(gitdir)
+	}
+	return strings.TrimSuffix(gitdir, ".git")
+}
+
+func orNone(repo string) string {
+	if repo == "" {
+		return "your folder (no repository)"
+	}
+	return repo
+}
+
+// listed names sessions and where each works.
+func listed(cs []harness.Candidate) string {
+	var out []string
+	for _, c := range cs {
+		out = append(out, c.ID+inFolder(c.Folder))
+	}
+	return strings.Join(out, ", ")
 }
 
 func sessionName(s string) bool {
@@ -919,9 +997,11 @@ func sessionCaller(s session) (me, error) {
 const Help = `hug msg: messages between agent sessions on this machine (hug message is the same).
 
   hug msg send TO "text" [--thread ID] [--task ID] [--attach FILE]
-                        send to TO: a session NAME (its newest live session in your
-                        client), board@coordinator (your board's coordinator) or
-                        REPO@coordinator (repository REPO's, in your client)
+                        send to TO: a session NAME (its live session in your
+                        repository, else the one live NAME in your client; two
+                        are refused), board@coordinator (your board's
+                        coordinator) or REPO@coordinator (repository REPO's, in
+                        your client), always its session in that repository
   hug msg inbox [--all] the messages to you not yet read (--all: read ones too)
   hug msg read ID       show message ID and mark it read
   hug msg reply ID "text"

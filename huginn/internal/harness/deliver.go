@@ -138,34 +138,73 @@ func Notify(socket, session, message string, timeout time.Duration) error {
 	return errors.New("the jcode daemon closed the socket without an answer")
 }
 
-// Deliver hands message to the newest live session called name in homes,
-// trying its three newest sessions. It returns the session that took it
+// Deliver hands message to name's one live session in the board's
+// repository (85a5ht): repo is the board's main worktree, the sessions
+// working in it or a worktree of it are the board's (Choose). Two live
+// ones there are refused, never guessed; one in another repository never
+// gets it. Sessions whose owner jcode did not record are asked in turn,
+// the most recently written first. It returns the session that took it
 // and the daemon that did (via, "" when jcode recorded no owner), or why
 // none did, in words for a receipt line. it goes into a session's inbox
 // before the daemon is asked: an idle session starts its turn (and hug's
 // hook in it looks) before Notify returns; a session that did not take it
 // gets it out again.
-func Deliver(homes []string, getenv func(string) string, name, message string, it InboxItem) (s Session, via, reason string) {
-	ss := SessionsNamed(homes, name)
-	if len(ss) == 0 {
+func Deliver(homes []string, getenv func(string) string, name, repo, message string, it InboxItem) (s Session, via, reason string) {
+	cands := Candidates(homes, name)
+	if len(cands) == 0 {
 		return Session{}, "", "no jcode session named " + name + " on this machine"
 	}
-	if len(ss) > 3 {
-		ss = ss[:3]
+	ch := Choose(cands, GitCommonDir(repo))
+	if len(ch.Live) > 1 {
+		return Session{}, "", "two live jcode sessions named " + name + " in " + repo + " (" + IDs(ch.Live) + "): hug cannot tell which, so neither got it"
 	}
-	for _, s := range ss {
-		d, err := DeliverTo(s, getenv, message, it)
+	try := ch.Live
+	if len(try) == 0 {
+		try = ch.Unknown
+	}
+	for _, c := range try {
+		d, err := DeliverTo(c.Session, getenv, message, it)
 		if err != nil {
 			return Session{}, "", "cannot write " + name + "'s hug inbox: " + err.Error()
 		}
 		if d.OK {
-			return s, d.Via, ""
+			return c.Session, d.Via, ""
 		}
 		if reason == "" {
 			reason = d.Reason
 		}
 	}
+	if reason == "" {
+		reason = notHere(ch, name, repo)
+	}
 	return Session{}, "", strings.Replace(reason, "the session ", name+"'s jcode session ", 1)
+}
+
+// notHere is why no session of name in repo could be asked: the newest
+// there is closed or its daemon gone, or the only ones live work in
+// another repository.
+func notHere(ch Choice, name, repo string) string {
+	var why string
+	switch e := ch.Ended; {
+	case e == nil:
+		why = "no jcode session named " + name + " works in " + repo
+	case e.Closed():
+		why = "the session " + e.ID + " is closed"
+	default:
+		why = "the session " + e.ID + " is owned by jcode daemon " + strconv.Itoa(e.Owner) + ", which is not running"
+	}
+	if len(ch.Elsewhere) > 0 {
+		var at []string
+		for _, c := range ch.Elsewhere {
+			f := c.Folder
+			if f == "" {
+				f = "a folder jcode did not record"
+			}
+			at = append(at, c.ID+" in "+f)
+		}
+		why += "; " + name + "'s session " + strings.Join(at, ", ") + " works in another repository, which never gets the board's items"
+	}
+	return why
 }
 
 // Delivery is what DeliverTo did: OK once the session's daemon took it,

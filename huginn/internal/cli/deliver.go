@@ -251,7 +251,7 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 		token := newToken(d.Task.ID, item)
 		it := harness.InboxItem{Board: board, Task: d.Task.ID, Kind: item.Kind, N: item.N, To: to, Token: token, Missed: missed}
 		msg := itemMessage(board, d.Task, item, by, text, answer, token, targets, to, missed)
-		s, via, reason := harness.Deliver(homes, a.getenv, to, msg, it)
+		s, via, reason := harness.Deliver(homes, a.getenv, to, board, msg, it)
 		if reason != "" {
 			// No jcode session took it: a pig run called to, with hug's
 			// PiG extension, may (1n8qd7).

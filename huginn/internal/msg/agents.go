@@ -621,6 +621,15 @@ func (e Env) push(m Message) (tried, ok bool, via, reason string) {
 		if !found {
 			return true, false, "", "no jcode home here has session " + to.Session
 		}
+		// Only a live session is pushed to (85a5ht): a closed one, or one
+		// whose daemon is gone, waits for its name's next session.
+		if !s.live() {
+			why := "its session " + s.ID + " is closed"
+			if s.Status != "Closed" {
+				why = "its session " + s.ID + " is owned by jcode daemon " + strconv.Itoa(s.Owner) + ", which is not running"
+			}
+			return true, false, "", why + "; it waits for " + to.Name + "'s next session"
+		}
 		getenv := e.Getenv
 		if getenv == nil {
 			getenv = func(string) string { return "" }

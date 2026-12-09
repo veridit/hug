@@ -10,16 +10,22 @@ import (
 // one in another repository; two candidates are refused, and the sender
 // is told which it chose.
 
-// manyDead makes n orangutan sessions newer than every session before
-// them, working outside any repository and owned by a daemon that does
-// not run (as jcode left them when daemon 68257 went away); every other
-// one is closed too. It returns the newest.
+// manyDead makes n sessions of name newer than every session before them,
+// owned by a daemon that does not run (as jcode left them when daemon
+// 68257 went away): a third closed outside any repository, a third still
+// Active in repoD, a third still Active outside any repository. It
+// returns the newest.
 func (w *world) manyDead(name string, n int) string {
 	var newest string
 	for i := 0; i < n; i++ {
-		newest = w.addSession(name, w.loose, deadPID)
-		if i%2 == 0 {
+		switch i % 3 {
+		case 0:
+			newest = w.addSession(name, w.loose, deadPID)
 			w.close(newest)
+		case 1:
+			newest = w.addSession(name, w.repoD, deadPID)
+		default:
+			newest = w.addSession(name, w.loose, deadPID)
 		}
 	}
 	return newest
