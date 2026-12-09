@@ -203,10 +203,12 @@ func actedOn(t Task, a Resolution, last map[string]time.Time) bool {
 // ruling 21:43Z; Jørgen: don't ask the same question in two tickets): a
 // ticked check N of the parent with a question on it (ask --check N)
 // answered by q's person (personCheck: a [people] name) in a later
-// minute than t was last seen. It returns the parent's id, N and the answer.
+// minute than t was last seen. Only when q is t's one open check (crab
+// 21:48Z): with two or more, which one the parent covered is a guess, so
+// they are asked. It returns the parent's id, N and the answer.
 func parentConfirmed(t Task, q Question, ts []Task, last map[string]time.Time) (string, int, Resolution, bool) {
 	p, err := ResolveDependency(ts, t.Parent)
-	if t.Parent == "" || err != nil {
+	if t.Parent == "" || err != nil || openChecks(t) != 1 {
 		return "", 0, Resolution{}, false
 	}
 	seen, ok := lastSeen(t, last)
@@ -223,6 +225,17 @@ func parentConfirmed(t Task, q Question, ts []Task, last map[string]time.Time) (
 		}
 	}
 	return "", 0, Resolution{}, false
+}
+
+// openChecks counts t's checks neither ticked nor struck.
+func openChecks(t Task) int {
+	n := 0
+	for _, a := range t.Acceptance {
+		if !a.Settled() {
+			n++
+		}
+	}
+	return n
 }
 
 // personAnswer is the newest answer a person in people gave to a question

@@ -63,9 +63,13 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 	type kid struct{ id, parent string }
 	kids := map[string]kid{}
 	first := ""
-	for _, name := range []string{"confirmed", "unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute"} {
+	for _, name := range []string{"confirmed", "unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute", "twoopen", "openq"} {
 		p := newTaskIn(t, s, "Release "+name, "Jørgen confirms the page", "the notes are written")
-		c := newTaskIn(t, s, "Page "+name, "built", "Jørgen confirms on his board after release")
+		firstCheck := "built"
+		if name == "twoopen" {
+			firstCheck = "Jørgen confirms the colours"
+		}
+		c := newTaskIn(t, s, "Page "+name, firstCheck, "Jørgen confirms on his board after release")
 		if _, e := s.Set(c, "parent", p); e != nil {
 			t.Fatal(e)
 		}
@@ -75,7 +79,9 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 		} else {
 			mustOK(t)(s.TakeWith(c, first, "crab"))
 		}
-		mustOK(t)(s.CheckWith(c, 1, ""))
+		if name != "twoopen" {
+			mustOK(t)(s.CheckWith(c, 1, ""))
+		}
 		kids[name] = kid{c, p}
 	}
 	later(2 * 24 * time.Hour)
@@ -91,9 +97,12 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 			q.For, by = "wyvern", "wyvern"
 		}
 		mustOK(t)(s.Ask(k.parent, q, "crab"))
-		s.Actor = by
-		mustOK(t)(s.Answer(k.parent, "yes", by))
-		s.Actor = ""
+		// openq: the parent's check is ticked with its question still open.
+		if name != "openq" {
+			s.Actor = by
+			mustOK(t)(s.Answer(k.parent, "yes", by))
+			s.Actor = ""
+		}
 		if name != "unticked" {
 			mustOK(t)(s.CheckWith(k.parent, 1, ""))
 		}
@@ -117,10 +126,15 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 	if x := got[c]; x.Why != "check 2 is jhf's; jhf confirmed it on parent "+p+" check 1 ("+day+")" || x.Fix != "hug task check "+c+` 2 "jhf on `+p+" check 1, "+day+`"` {
 		t.Errorf("confirmed on the parent: why %q fix %q", x.Why, x.Fix)
 	}
-	for _, name := range []string{"unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute"} {
+	for _, name := range []string{"unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute", "openq"} {
 		k := kids[name]
 		if x := got[k.id]; x.Fix != "hug task ask "+k.id+` --to jhf --check 2 "Jørgen confirms on his board after release"` {
 			t.Errorf("%s: not confirmed on the parent, want the ask: why %q fix %q", name, x.Why, x.Fix)
 		}
+	}
+	// Two open checks of jhf's (crab 21:48Z): which one the parent covered
+	// is a guess, so the first is asked as before.
+	if k := kids["twoopen"]; got[k.id].Fix != "hug task ask "+k.id+` --to jhf --check 1 "Jørgen confirms the colours"` {
+		t.Errorf("twoopen: want the ask of check 1: why %q fix %q", got[k.id].Why, got[k.id].Fix)
 	}
 }
