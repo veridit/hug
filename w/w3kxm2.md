@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T20:17"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-09T21:03"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ Failure: cachewrite_test.go:78 '59999 of 67536 reads failed (first: open C:\User
 ## Acceptance
 - [x] The cause is named with the code line and why Windows differs (note)
 - [x] A Windows-only reproduction fails first on a ci/ branch (run id), then passes with the fix
-- [ ] CI 8/8 on the fix; mutants of the fix killed
+- [x] CI 8/8 on the fix; mutants of the fix killed
 
 ## Notes
 
@@ -46,5 +48,7 @@ Mutants of the fix, go test -overlay over the whole ./internal/sharefile/ packag
 Fail-first red: CI 48387140531 on 499ec132 (ci/w3kxm2): 7 of 8 jobs green, test (windows-latest) red with '--- FAIL: TestReadDuringReplaceGap (0.00s)' / 'gap_windows_test.go:58: a read while the replace had the name away got "", open C:\Users\RUNNER~1\AppData\Local\Temp\TestReadDuringReplaceGap828958850\001\setup-files-x.json: The system cannot find the file specified.; want "new"' / 'FAIL	github.com/veridit/hug/internal/sharefile	0.056s'. Runs 48387411756 (ab7ee4a4) and 48388191750 (48719c6f) cancelled by me as superseded, never judged. Final SHA 92716e90 (48719c6f + comment/CHANGELOG wording only, 0 non-comment Go lines), run 48388991134 pending.
 CI 48388991134 on 92716e90 attempt 1: 7 of 8 jobs success; test (macos-latest) cancelled with no runner and no steps (runner_name empty, annotation: 'The job was not acquired by Runner of type hosted even after multiple attempts'). Rerun of that job only (allowed: cancelled with no runner).
 check 2: Fail-first 499ec132 CI 48387140531: test (windows-latest) red, 'gap_windows_test.go:58: a read while the replace had the name away got "", open ...setup-files-x.json: The system cannot find the file specified.; want "new"'; other 7 jobs green. Passes with the fix: 92716e90 CI 48388991134 8/8.
+check 3: CI 48388991134 on 92716e90: 8/8 success (attempt 2: only test (macos-latest) rerun, attempt 1 it was cancelled with no runner and no steps). Mutants: CI 48388233468, go test -overlay over whole ./internal/sharefile/ on windows, 7 of 7 killed, control ok (m1 open unlocked, m2 replace unlocked, m3 unlock before replace, m4 open keys file not folder, m5 wait gives up, m6 other-folder rename unlocked, m7 key not lower-cased).
 ## History
 - 2026-12-09T20:17 todo -> doing/active (take)
+- 2026-12-09T21:03 doing/active -> doing/review (review: opus-w3kxm2 ticked the last own check)
