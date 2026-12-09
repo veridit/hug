@@ -35,3 +35,59 @@ Today (grw097, v0.7.137): an unnamed Antigravity or PiG agent is refused until i
 ## Notes
 
 crab 22:16Z: live evidence for check 2: on v0.7.142 the agy in seid-lang named itself 'antigravity' through MCP msg_name and hug accepted it ({"harness":"antigravity","name":"antigravity",...}). The app name is exactly what this task forbids: msg_name/hug msg name must refuse app and model names too (antigravity, agy, pig, gemini, claude, gpt, kimi ...), with a fix naming a free nickname, not only hug's own picks.
+
+finch design: one function names an unnamed agent at its first hug contact; one predicate refuses app and model names. for: engineer. Build on main after 85a5ht lands (it touches msg/agents.go and msg.go). Lines below are origin/85a5ht 0ef0777c.
+
+CAUSE (four places, one gap each):
+1. hug only tells, never names. muninn/run/agentname.go:25 agentNameStep ends at :46 "has no name yet ... fix: hug msg name NICK" (called for pig at muninn/run/main.go:821, for agy at :989, start only).
+2. hug msg leaves the name empty: huginn/internal/msg/agents.go:255 agentMe sets name "" when agents.Of finds none, and :270 needsName refuses the send.
+3. hug task: msg/agents.go:752 AgentCaller returns name "" for an unnamed agent; huginn/internal/cli/agents.go:78 agentTaker then refuses the take. For ask, answer and note, cli/agents.go:96 agentCheck verifies the agent and throws it away; the writer is then cli.go:442 actor / :390 whoTakes = --as, HUG_USER, the name in JCODE_SESSION_ID (cli.go:415 envName), else the model. So even a NAMED agent's ask is recorded as the model, or as the jcode session whose bash started it (the leak msg.go cliCaller's comment describes). cli.go:1423 AskAfter(..., a.whoTakes(f).assignee()).
+4. Any well-formed name is accepted: msg/agents.go:514 nameAgent checks shape (:517), board/coordinator (:519) and [people] (:522) only. Live: v0.7.142 accepted msg_name antigravity (crab's note 22:16Z); a PiG session in seid-lang is named kimi tonight (hug msg who).
+
+THE RULE
+R1 Every verified Antigravity conversation or PiG session has a name from its first hug contact. Contact = hug's hook at its start (pig first message, agy SessionStart), any hug msg command or msg_* tool, any hug task command or task_* tool that verifies the caller (take, ask, answer, note).
+R2 A name set at start wins (crab ruling b): HUG_USER, when it is a valid, allowed and free name, is the name. hug picks only when HUG_USER is empty or refused, and then says why HUG_USER was not used.
+R3 hug's pick: a fixed list in huginn/agents (new names.go) of about 60 short bird names (owl, wren, finch, heron, tern, ...; birds because jcode's names are other animals, so the two lists rarely meet; each 2 to 24 of a-z). Start at fnv32(session id) mod len and take the first that is free; when the whole list is held, the first free NAME2..NAME99 of the start name (today's free(), agents.go:452). Free for a pick is stricter than for a chosen name: no agents file of that name at all (a name whose holder ended is not reused by a pick: messages may wait for it), no live jcode session, not a person on the board. No randomness, so tests are exact.
+R4 Pick and save happen under one agents.Lock (today nameAgent takes the lock itself at :525: split it into the locked body and the entry). Two agents never get one name.
+R5 The name stays with the session and may be changed: hug msg name NICK renames as today (agents.go:540-562 unchanged). Agent gets one new field, given (json "given", true when hug picked it), cleared by a rename.
+R6 Told once, with the rename fix, wherever the name was given: the hook block and the reply of the command that caused it carry "hug named you NAME: agents reach you with hug msg send NAME. rename: hug msg name NICK" (over MCP the fix reads msg_name NICK, as mcp.go already rewrites fixes). agents.Told (agents/agents.go:150) stays the once-marker for the hook; the hook says it when the holder's name is given and Told is new.
+R7 Reserved names, refused by nameAgent for every caller (msg name, msg_name, take --as, HUG_USER) and absent from the list:
+  apps, exact or followed only by digits: antigravity, agy, pig, jcode, hug, huginn, muninn, claudecode, cursor, terminal, human, agent, assistant, model, user, ai.
+  model families, as a prefix: claude, gpt, gemini, opus, sonnet, haiku, fable, kimi, qwen, llama, grok, mistral, deepseek, codex, copilot.
+  Apps are exact so that pigeon and hugo stay names; models are prefixes so that claudeopus and gpt5 are not. The refusal says which it is ("antigravity is the app's name, which every conversation in it shares") and its fix names the caller's own pick: hug msg name FINCH-LIKE (R3's pick for this session), or "you stay NAME" when it already has one.
+R8 hug task records the agent: for a verified agent with no --as, take, ask, answer and note write as its name, ahead of HUG_USER, JCODE_SESSION_ID and the model. agentCheck returns the agent and the command uses it; the refusal at cli/agents.go:78-86 goes (an agent hug verified always has a name; when naming fails, AgentCaller returns that error with its fix).
+Not in this task: names already held (kimi, antigravity) are not taken away; hug msg who does not mark them. The other task commands (check, design, wait, request, resolve, strike) do not verify the caller today and stay so; file a follow-up if wanted. jcode sessions and terminals are untouched.
+
+WHERE (one place each)
+- huginn/agents: names.go (the list, Pick(id string, free func(string) bool) string, Reserved(name) (kind string, ok bool)); Agent.Given.
+- msg: func (e Env) ensureName(ref agentRef) (agents.Agent, bool given, error) = Of, else HUG_USER (R2), else pick (R3), saved by the same code nameAgent saves with (agylive.Rename, piginbox.Name included, agents.go:549-556). Called by agentMe (:255) and AgentCaller (:752); exported EnsureAgentName(harness, id) for the hook, building the ref as NameAgent does (:765). needsName (:270) and its call at msg.go:200 go.
+- muninn/run/agentname.go: agentNameStep calls huginn.EnsureAgentName and returns R6's line; the HUG_USER branch (:38-45) moves into ensureName.
+- cli: agents.go agentTaker/agentCheck per R8.
+
+TESTS THAT MUST FAIL FIRST (red on CI before the fix commit)
+T1 msg, TestUnnamedAgentsGetDistinctNames: fixture with one unnamed agy conversation and one unnamed PiG session (agents_fixture_test.go has both); each runs msg who. Each reply's me.name is a list name, the two differ, each reply has the "hug named you" line with "hug msg name", and agents.Of holds each with given true. Replaces TestAgyUnnamedRefusedUntilNamed (agents_test.go:43). Today: name "".
+T2 msg, TestUnnamedAgentSendsAtOnce: an unnamed PiG session's first command is msg send to a jcode session: sent, From.Name is its given name. Today: refused by needsName.
+T3 msg, TestTwoConversationsOfOneAgyGetTwoNames: two conversations of the same agy pid and model, over MCP (msg_who each): two names, neither antigravity nor the model. Then a third whose id hashes to an index already held (construct it by holding that name first): it gets the next free list name.
+T4 msg, TestReservedNamesRefused, table over nameAgent: antigravity, agy, pig, pig2, jcode, hug, claude, claudeopus, gpt5, gemini, kimi refused, each with a fix naming a free list name; pigeon, hugo, owl, agent7x accepted. Extend TestNameRules (:84). Today: all accepted.
+T5 msg, TestHUGUserNamesBeforeThePick: HUG_USER=lark and free: the name is lark, given false, no pick. HUG_USER=claude: a list name, and the told line says claude was refused. HUG_USER=owl while a live agent holds owl: a list name that is not owl.
+T6 msg, TestPickSkipsHeldNames: the start name held by (a) a live jcode session, (b) an agents file whose holder ended, (c) a person in hug.toml [people]: each time the pick is the next list name. And with every list name held: START2.
+T7 msg, TestAgentCallerNamesAnUnnamedAgent: AgentCaller for an unnamed PiG session returns a list name and ok; a second call returns the same name (the name stays).
+T8 cli, TestAskRecordsTheAgentNotTheSessionOrModel (takeagent_test.go): a verified PiG agent named owl, no --as, JCODE_SESSION_ID of jcode session crab in the environment, --model claude-opus-5-5: after ask, asked_by is owl; same for note's author and answer's. Today: crab (or the model without the variable). And TestTakeUnnamedAgyAgentRefused (:74) becomes: the take succeeds with the given name as assignee.
+T9 muninn/run, agentname_test.go:25 and :50 become: the hook block says "hug named you NAME" with the rename fix, once; the second start says nothing; the agents file exists. HUG_USER set and free: nothing said, named HUG_USER (as today).
+T10 msg, TestRenameAGivenName: a given finch runs msg name lark: lark, was finch, given false; finch's file is gone; a later contact does not pick again.
+
+MUTANTS THAT MUST DIE (each by a named test above)
+M1 ensureName returns the model or the harness name instead of a pick: T1, T3.
+M2 the pick ignores the session id (always list[0]) without the free check: T3; with the free check kept it must still die on T3's third case only if the walk is dropped: drop the walk (return list[start] even when held): T3, T6.
+M3 free-for-pick loses one clause (live jcode / ended agent's file / person): T6 a, b, c, one each.
+M4 list exhausted returns "" or list[start]: T6 last case.
+M5 Reserved: app rule made a prefix (pigeon refused): T4; model rule made exact (claudeopus accepted): T4; digit suffix not stripped (pig2 accepted): T4; Reserved not applied to HUG_USER: T5; not applied to take --as: add one --as claude row to T8.
+M6 HUG_USER ignored (always pick): T5 first case; HUG_USER taken though held: T5 third.
+M7 ensureName not called in agentMe: T1, T2; not called in AgentCaller: T7, T8.
+M8 the told line dropped from the reply or from the hook: T1, T9; told every time: T9.
+M9 given not cleared on rename, or a named agent picked again: T10.
+M10 cli uses envName before the agent's name: T8.
+M11 pick outside the lock: no deterministic test kills it; say so in the note rather than add a timing test. Review it by reading.
+
+ACCEPTANCE MAP: check 1 = T1, T2, T9. check 2 = T3, T4, T5. check 3 = T7, T8. check 4 is live, for the operator after release: two agy conversations in seid-lang, hug msg who.
+Every refusal keeps a fix: line that runs; CHANGELOG entry under Unreleased; hug apps install need not change (the PiG extension only prints the hook block).
