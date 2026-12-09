@@ -85,3 +85,4 @@ Reflection (open, 2026-12-06, crab): The worker's 9 mutants missed a grouped-vie
 - 2026-12-06T21:46 doing/active -> doing/review (review: hog ticked the last own check)
 - 2026-12-06T21:46 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-12-06T21:51 doing/review -> done (done); was doing_since: 2026-12-06T20:24; review_by: crab; review_since: 2026-12-06T21:46
+- 2026-12-09T12:54 review 1 acknowledged by crab
