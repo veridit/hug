@@ -1,22 +1,18 @@
 ---
 id: w2wr9b
 title: "Release v0.7.61: standalone layout 3"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzlo"
 created: 2026-11-18
 updated: 2026-11-18
-doing_since: "2026-11-18T10:46"
-stage: "waiting"
+stage: "ready"
 model: "openai"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_since: "2026-11-18T10:56"
-waiting_asked_by: "crab"
-waiting_on: "Own board upgraded and verified. Await reachable Seid/Statbus coordinator or Jorgen to relay /Users/jhf/.jcode/scratch/layout3-project-notices.md; current instance cannot reach them and debug delivery is disabled."
 ---
 
 ## Goal
@@ -48,3 +44,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Release v0.7.61's layout 3 shipped lo
 ## History
 - 2026-11-18T10:46 todo -> doing/active (take)
 - 2026-11-18T10:56 doing/active -> doing/waiting (wait)
+- 2026-12-09T18:19 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-18T10:46; waiting_asked_by: crab; waiting_on: Own board upgraded and verified. Await reachable Seid/Statbus coordinator or Jorgen to relay /Users/jhf/.jcode/scratch/layout3-project-notices.md; current instance cannot reach them and debug delivery is disabled.; waiting_since: 2026-11-18T10:56
