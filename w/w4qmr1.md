@@ -52,6 +52,7 @@ crab 2026-11-22 01:46Z daily count: 42 notices in 5 top-level sessions (child 0,
 crab 2026-11-23 02:15Z daily count (since 2026-11-19T00:00Z): top-level 77 notices in 6 sessions; child 0; deduped away 2; ready=False (needs 8 sessions). Per session: statbus hibiscus 42, statbus rabbit 19, brovs fox 7, brovs kikazaru 6, crab 2, brovs sheep 1. Two statbus sessions give 61 of 77. Next count 11-24 01:45Z; if still under 8 sessions on 11-26, ask Jørgen about the floor.
 crab 14:12Z 11-24 (the 01:45Z run never fired): 228 notices in 8 sessions since 2026-11-19T00:00Z, 2 deduped away, ready=True. Per session: statbus hibiscus 124, brovs sheep 34, statbus rabbit 24, brovs bear 20, brovs fox 13, brovs kikazaru 10, crab 2, blowfish 1. hibiscus is 54% of the set. Threshold met (>= 40 from >= 8 sessions). The measurement worker waits for load <= 10 (212 at 14:12Z), after vrx1ja.
 crab 18:16Z: ready since 14:12Z, measurement worker waits for 1-min load <= 10 (150 at 18:15Z); vrx1ja goes first.
+crab 17:20Z, stale-gate decision (fxd9xd): Ready since 11-25 but the measurement waits for a quiet machine; check 3 (PREREG, fresh set) not started. Nobody works on it now, so I give it back to todo.
 ## History
 - 2026-11-19T02:24 todo -> doing/active (take with p277bp)
 - 2026-11-19T04:22 handed to crab: mizaru's session ended (closed 2026-11-19 03:11)
