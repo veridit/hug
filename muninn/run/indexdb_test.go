@@ -727,6 +727,16 @@ func TestRebuildKilledLeavesOldIndex(t *testing.T) {
 		t.Fatal(err)
 	}
 	rb := indexChild("TestRebuildKilledLeavesOldIndex", "index", "--rebuild")
+	// The child stops where its new file has no journal or lock yet, as a
+	// slow runner does (CI 48397417512: ubuntu -race, GOMAXPROCS=1), until
+	// a byte arrives on its stdin (4qxnpt).
+	paused := filepath.Join(t.TempDir(), "build-paused")
+	rb.Env = append(rb.Env, "HUG_TEST_BUILD_PAUSE="+paused)
+	release, err := rb.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release.Close()
 	var rbOut bytes.Buffer
 	rb.Stdout, rb.Stderr = &rbOut, &rbOut
 	if err := rb.Start(); err != nil {

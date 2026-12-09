@@ -26,6 +26,8 @@ const (
 	TestRoot   = "HUG_TUI_TEST_ROOT"
 	// TestSplitPause: a forget or capture stops between its two files (1qe1xk).
 	TestSplitPause = "HUG_TEST_SPLIT_PAUSE"
+	// TestBuildPause: a rebuild stops while its new file exists bare (4qxnpt).
+	TestBuildPause = "HUG_TEST_BUILD_PAUSE"
 )
 
 // Get is os.Getenv for a HUG_ name.
@@ -94,6 +96,7 @@ var Known = []Var{
 	{"HUG_SKIP_TIMING", Test, "1", "1: skip the wall-clock budget tests (release.yml; CI judges them, khq1fq)"},
 	{"HUG_TEST_STACKS", Test, "", "a folder a muninn/run test child writes its sampled goroutine stacks to (rsb08b)"},
 	{"HUG_TEST_SPLIT_PAUSE", Test, "", "a file a forget or capture creates between its muninn.db write and its index write, then waits to be killed (1qe1xk)"},
+	{TestBuildPause, Test, "", "a file a rebuild creates while its new index file has no journal or lock yet, then waits for a byte on stdin (4qxnpt)"},
 }
 
 // IsKnown reports whether name is on Known.
