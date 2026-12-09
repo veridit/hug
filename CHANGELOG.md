@@ -7,6 +7,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 ## Unreleased
 
 - `hug upgrade --apply` renames an empty (never committed) `muninn-notes` memory checkout to `hug/memory`, as its preview says, instead of moving it to `.hug/memory/` and leaving it on `muninn-notes` (yffd5b). A `.hug/memory` an older hug left that way is shown by `hug upgrade` and the board's upgrade notice, and `--apply` renames it in place; the same holds for an empty `huginn` tasks checkout. Where the rename would put the empty checkout on memories that have commits (a `hug/memory` branch, or the remote's), upgrade refuses and changes nothing, with `fix: git -C REPO worktree remove CHECKOUT && hug upgrade`; with memory files not yet committed in it, the fix commits them first.
+- The board's upgrade notice no longer counts a `.hug/memory` or `.hug/tasks` folder that is another repository's checkout (its own `git init`, or a `.git` file naming another repository's git dir) on an empty `muninn-notes` or `huginn` branch (yffd5b). `hug upgrade` leaves such a checkout alone and says nothing to do, so the notice kept asking for an upgrade that changed nothing. Both now use one ownership rule.
 
 ## v0.7.137 - 2026-12-09
 

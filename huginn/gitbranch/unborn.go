@@ -32,6 +32,17 @@ func HeadBranch(dir string) string {
 	return name
 }
 
+// Owns says whether the checkout at dir is this repository's: its gitdir
+// (dir/.git, or the gitdir its .git file names) is inside common, this
+// repository's git common dir. A checkout of another repository, its own
+// git init or another repository's worktree, is not, though its HEAD names
+// an old hug branch: hug upgrade never renames it, and the board's upgrade
+// notice never counts it (yffd5b). Files only, no git process.
+func Owns(common, dir string) bool {
+	gitdir, _, e := gitDir(dir)
+	return e == nil && within(gitdir, common)
+}
+
 // Unborn finds the checkout of fromBranch that an upgrade renames though
 // fromBranch has no commit and so no ref (yffd5b: git worktree add --orphan,
 // never committed to). It is at fromDir, or at toDir when an older hug
@@ -59,7 +70,7 @@ func Unborn(root, fromBranch, fromDir, toBranch, toDir string) (at string, halfM
 		return "", false, err
 	}
 	has := func(ref string) bool { _, e := r.runAt(root, "show-ref", "--verify", "--quiet", ref); return e == nil }
-	if gitdir, _, e := gitDir(at); e != nil || !within(gitdir, common) {
+	if !Owns(common, at) {
 		return "", false, nil // another repository's checkout: Upgrade says so
 	}
 	if has("refs/heads/" + fromBranch) {
