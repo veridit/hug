@@ -49,6 +49,7 @@ check 1: release.yml 44613144851 success; brew upgrade: hug v0.7.85, hug/muninn/
 
 
 Jørgen 2026-11-20 10:22Z (answer 1): 'Yes, clearly. I wanted to activate it right now...make a follow-up ticket then.' Done at 10:22Z: recall.jcode_midturn true in his muninn config.json (backup config.json.bak-20261120-ypfrp3; hug mem config shows it). Follow-up bpvevz counts a day and asks for the default.
+crab 17:19Z: Jørgen approved this release; its follow-up x8zzzn is now a task of its own, not a child holding the release open.
 ## History
 - 2026-11-19T22:00 todo -> todo/design (ask)
 - 2026-11-20T11:21 answered design, by jhf, for crab (todo/design -> todo/ready):
