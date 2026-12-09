@@ -10,10 +10,15 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-09T14:09"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_what: "v0.7.142 is out. When it suits you, ask orangutan in seid-lang to ask your PiG agent one question on a todo task (hug task ask ID --to kimi) and the PiG agent to answer it. Did each get it within a turn?"
+asked_for: "jhf"
+asked_since: "2026-12-09T23:04"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -34,6 +39,10 @@ Evidence, seid-lang j9kwpt (todo, assignee []): 13:53 local 'hug task ask j9kwpt
 - [x] An agent asked a question on a todo task nobody holds gets it in its session at once and in hug task requests (or next --mine) until it answers (test)
 - [x] The answer reaches the asking agent's session though it does not hold the task (test, jcode and PiG; Antigravity after j2ks7d)
 - [ ] Live: orangutan and a PiG agent in seid-lang exchange one ask/answer on a todo task, each told within a turn (note)
+
+## Questions
+- 2026-12-09T23:04 question 1 by crab to jhf (check 3):
+  v0.7.142 is out. When it suits you, ask orangutan in seid-lang to ask your PiG agent one question on a todo task (hug task ask ID --to kimi) and the PiG agent to answer it. Did each get it within a turn?
 
 ## Notes
 
@@ -70,3 +79,4 @@ handed on after v0.7.142: check 3 open, crab's active work
 ## History
 - 2026-12-09T14:09 todo -> doing/active (take)
 - 2026-12-09T20:31 handed to crab: bug's session ended (closed 2026-12-09 18:41)
+- 2026-12-09T23:04 doing/active -> doing/asked (ask)
