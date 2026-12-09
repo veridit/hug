@@ -2,12 +2,14 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -17,9 +19,87 @@ import (
 
 // 2026-11-16 (me51r2): waiters behind a long holder got SQLITE_BUSY once
 // busy_timeout's 30 s ran out for the queue as a whole. Through the write
-// turn, a queue of processes whose combined time is several times a deadline
-// all succeed, one at a time: the clock only runs per holder.
+// turn the stuck clock runs per holder: a queue whose combined time is
+// several times the deadline never makes a waiter give up, as long as it
+// moves. The waiter runs on a clock the test moves (5tnm5e): eight holders
+// of 0.9 s each, 7.2 s of queue against a 1 s deadline, judged by what the
+// waiter saw, never by how long the runner took.
 func TestWriteTurnQueueOutlastsPerHolderDeadline(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "m.db")
+	first, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer first.Close()
+	waiter, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer waiter.Close()
+	var mu sync.Mutex
+	clock := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	look := make(chan time.Time)
+	oldStuck, oldNow, oldPoll := TurnStuckAfter, turnNow, turnPoll
+	TurnStuckAfter = time.Second
+	turnNow = func() time.Time { mu.Lock(); defer mu.Unlock(); return clock }
+	turnPoll = func(time.Duration) (<-chan time.Time, func()) { return look, func() {} }
+	defer func() { TurnStuckAfter, turnNow, turnPoll = oldStuck, oldNow, oldPoll }()
+
+	// The real lock stays taken until the queue has passed; the queue the
+	// waiter watches is the holder file, which each holder writes down.
+	_, release, ok, err := first.TryWriteTurn(context.Background())
+	if err != nil || !ok {
+		t.Fatalf("first holder: ok=%v err=%v", ok, err)
+	}
+	defer release()
+	got := make(chan error, 1)
+	go func() {
+		_, drop, err := waiter.WriteTurn(context.Background())
+		if err == nil {
+			drop()
+		}
+		got <- err
+	}()
+	// One look of the waiter at the clock moved by step, sent twice: the
+	// second send returns only once the waiter judged the first, so the
+	// holder file changes only between looks.
+	queued := time.Duration(0)
+	lookAt := func(holder int, step time.Duration) {
+		t.Helper()
+		mu.Lock()
+		clock = clock.Add(step)
+		now := clock
+		mu.Unlock()
+		queued += step
+		for range 2 {
+			select {
+			case look <- now:
+			case err := <-got:
+				t.Fatalf("holder %d of 8, %s into the queue: the waiter returned %v; the stuck clock must run per holder (1 s each), not for the whole queue", holder+1, queued, err)
+			}
+		}
+	}
+	lookAt(-1, 0) // the waiter waits, its clock begun
+	const holders = 8
+	for i := 0; i < holders; i++ {
+		b, _ := json.Marshal(Holder{PID: 70000 + i, Cmd: "hug mem remember " + strconv.Itoa(i), Since: clock})
+		if err := os.WriteFile(waiter.holderPath(), b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		lookAt(i, 100*time.Millisecond) // a new holder: its clock starts
+		lookAt(i, 800*time.Millisecond) // 0.8 s held, under the 1 s deadline
+	}
+	// The queue has passed: the turn is let go and the waiter takes it.
+	release()
+	if err := <-got; err != nil {
+		t.Fatalf("after a moving queue of %s the waiter failed: %v", queued, err)
+	}
+}
+
+// The turn lets one process in at a time: children of other processes each
+// write inside it, and none finds another inside. TurnStuckAfter is the
+// default (20 min), so no deadline is in play; a hang is go test's timeout.
+func TestWriteTurnOneHolderAtATimeAcrossProcesses(t *testing.T) {
 	if p := os.Getenv("TURN_CHILD_DB"); p != "" {
 		db, err := Open(p)
 		if err != nil {
@@ -27,7 +107,6 @@ func TestWriteTurnQueueOutlastsPerHolderDeadline(t *testing.T) {
 			os.Exit(1)
 		}
 		defer db.Close()
-		TurnStuckAfter, TurnPoll = time.Second, 20*time.Millisecond
 		_, release, err := db.WriteTurn(context.Background())
 		if err != nil {
 			os.Stdout.WriteString("turn: " + err.Error())
@@ -40,7 +119,8 @@ func TestWriteTurnQueueOutlastsPerHolderDeadline(t *testing.T) {
 			os.Exit(1)
 		}
 		os.WriteFile(marker, nil, 0o600)
-		time.Sleep(400 * time.Millisecond)
+		// Stay inside a moment, so a second holder would find the marker.
+		time.Sleep(100 * time.Millisecond)
 		if _, err := db.Exec(`INSERT INTO meta(key,value) VALUES(?, 'x')`, os.Getenv("TURN_CHILD_ID")); err != nil {
 			os.Stdout.WriteString("write: " + err.Error())
 			os.Exit(1)
@@ -55,12 +135,11 @@ func TestWriteTurnQueueOutlastsPerHolderDeadline(t *testing.T) {
 		t.Fatal(err)
 	}
 	db.Close()
-	// 8 x 0.4 s = 3.2 s of queue, against a 1 s per-holder deadline.
 	const children = 8
 	cmds := make([]*exec.Cmd, children)
 	outs := make([]*strings.Builder, children)
 	for i := range cmds {
-		cmds[i] = exec.Command(os.Args[0], "-test.run=^TestWriteTurnQueueOutlastsPerHolderDeadline$")
+		cmds[i] = exec.Command(os.Args[0], "-test.run=^TestWriteTurnOneHolderAtATimeAcrossProcesses$")
 		cmds[i].Env = append(os.Environ(), "TURN_CHILD_DB="+path, "TURN_CHILD_ID=c"+strconv.Itoa(i))
 		outs[i] = &strings.Builder{}
 		cmds[i].Stdout, cmds[i].Stderr = outs[i], outs[i]

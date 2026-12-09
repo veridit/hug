@@ -1,6 +1,7 @@
 package msg
 
 import (
+	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -12,7 +13,6 @@ import (
 	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/agylive"
 	"github.com/veridit/hug/huginn/piginbox"
-	"github.com/veridit/hug/internal/timing"
 )
 
 // grw097: every agent has a name hug msg can reach, in jcode, Antigravity
@@ -392,13 +392,17 @@ func TestMCPNameAndSendFromAgyAndPig(t *testing.T) {
 }
 
 // crab (d): who stays fast. Five conversations whose servers accept and
-// never answer: who returns within 3 s, since it asks them at once (one
-// after another it takes 5 x 2 s). A bound that proves a non-wait.
-func TestWhoFastWithStaleAgyServers(t *testing.T) {
-	timing.Budget(t)
+// never answer: who asks them at once, not one after another (5 x 2 s).
+// Judged by order (5tnm5e), not by how long who took: each server counts
+// the connections open on it, and all five are open at the same moment.
+// One after another, who closes each (its 2 s timeout) before it opens the
+// next, so at most one is. A hang is go test's timeout.
+func TestWhoAsksStaleAgyServersAtOnce(t *testing.T) {
 	w := newWorld(t)
 	var mu sync.Mutex
 	var conns []net.Conn
+	open := make([]int, 5) // connections open on each server
+	most := 0              // the most servers with an open connection at one moment
 	t.Cleanup(func() {
 		mu.Lock()
 		for _, c := range conns {
@@ -418,21 +422,36 @@ func TestWhoFastWithStaleAgyServers(t *testing.T) {
 				}
 				mu.Lock()
 				conns = append(conns, c) // accepted, never answered
+				open[i]++
+				n := 0
+				for _, o := range open {
+					if o > 0 {
+						n++
+					}
+				}
+				most = max(most, n)
 				mu.Unlock()
+				go func() {
+					io.Copy(io.Discard, c) // returns when who hangs up
+					mu.Lock()
+					open[i]--
+					mu.Unlock()
+				}()
 			}
 		}()
 		c := w.agy(w.repoA)
 		must(t, agylive.Bind(w.agyBase, agylive.Binding{Conversation: c.id, LSAddress: l.Addr().String(), CSRFToken: c.token}))
 		must(t, agents.Save(w.agentsDir, agents.Agent{Name: "stale" + string(rune('a'+i)), Harness: agents.Antigravity, ID: c.id, PID: c.pid, Folder: w.repoA}))
 	}
-	start := time.Now()
 	r, code, out := w.cli(w.sessions["alice"], "who")
-	took := time.Since(start)
 	if code != 0 {
 		t.Fatalf("who: %s", out)
 	}
-	if took > 3*time.Second {
-		t.Errorf("who took %s with 5 silent Antigravity servers, want under 3s (asked at once)", took)
+	mu.Lock()
+	n := most
+	mu.Unlock()
+	if n != 5 {
+		t.Errorf("who had %d of 5 silent Antigravity servers open at once, want 5: it must ask them at once, not one after another", n)
 	}
 	if whoHas(r, "bob") == nil {
 		t.Errorf("who lost the jcode sessions\n%s", out)

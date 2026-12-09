@@ -40,6 +40,17 @@ var (
 // TurnPoll is how often a waiter looks at who holds the turn.
 var TurnPoll = 250 * time.Millisecond
 
+// The waiter's clock when it begins, and its look every TurnPoll, which
+// brings the time of the look. Tests set both to prove the stuck clock
+// runs per holder on a clock they move, not the runner's.
+var (
+	turnNow  = time.Now
+	turnPoll = func(d time.Duration) (<-chan time.Time, func()) {
+		t := time.NewTicker(d)
+		return t.C, t.Stop
+	}
+)
+
 // TurnTrace, when set (tests), is told each write-turn event of this
 // process: "wait" (WriteTurn begins to wait), "take" and "drop".
 var TurnTrace func(event string)
@@ -225,13 +236,13 @@ func (d *DB) WriteTurn(ctx context.Context) (context.Context, func(), error) {
 		default:
 		}
 	}
-	start := time.Now()
+	start := turnNow()
 	var seen Holder
 	seenAt := start
 	var noticedAt time.Time
 	var noticedHolder Holder
-	tick := time.NewTicker(TurnPoll)
-	defer tick.Stop()
+	look, stop := turnPoll(TurnPoll)
+	defer stop()
 	for {
 		select {
 		case r := <-got:
@@ -246,21 +257,21 @@ func (d *DB) WriteTurn(ctx context.Context) (context.Context, func(), error) {
 		case <-ctx.Done():
 			abandon()
 			return ctx, func() {}, ctx.Err()
-		case <-tick.C:
+		case now := <-look:
 			// The stuck clock is per holder and counts only what this waiter
 			// watched: a queue that moves never times out, and a holder file
 			// left by a killed process (the kernel already freed its lock)
 			// cannot make a fresh waiter give up.
 			h, _ := TurnHolder(d.LockPath())
 			if h != seen {
-				seen, seenAt = h, time.Now()
+				seen, seenAt = h, now
 			}
-			if TurnNotice != nil && time.Since(start) >= TurnNoticeAfter &&
-				(noticedAt.IsZero() || time.Since(noticedAt) >= TurnNoticeEvery || (h != noticedHolder && time.Since(noticedAt) >= TurnNoticeAfter)) {
-				noticedAt, noticedHolder = time.Now(), h
-				TurnNotice(h.String(), time.Since(start))
+			if TurnNotice != nil && now.Sub(start) >= TurnNoticeAfter &&
+				(noticedAt.IsZero() || now.Sub(noticedAt) >= TurnNoticeEvery || (h != noticedHolder && now.Sub(noticedAt) >= TurnNoticeAfter)) {
+				noticedAt, noticedHolder = now, h
+				TurnNotice(h.String(), now.Sub(start))
 			}
-			if held := time.Since(seenAt); held > TurnStuckAfter {
+			if held := now.Sub(seenAt); held > TurnStuckAfter {
 				abandon()
 				return ctx, func() {}, &TurnStuckError{Holder: h, Held: held}
 			}
