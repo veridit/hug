@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.140 - 2026-12-09
 
 - `hug task take` refuses new work while you hold a doing task you have not touched for 24 hours (fxd9xd). It exits 3, says up front that hug moves none of them, and lists each stale task on its own line with one `fix:` line: `hug task done ID` when every check holds, `hug task note ID "what I did on NAME's answer"` when a person answered, `hug task ask ID --to NAME --check N "..."` when every open check is a `[people]` person's and nobody asked them, else `hug task note ID "where it stands"` (the line also says how to give it back: `hug task set ID --state todo`). `--with` is no way past it, and MCP `task_take` refuses the same way (`exit_code` 3, the tasks in `waiting`, the steps in `fixes`). Touched means your own note, check, ask, wait or other hug write naming the task, or a commit on main naming it; a person's answer and a rebalance that rewrote many task files do not count. A task with a question open to a person, in review, or waiting until a date still ahead is not stale; an epic is not while one of its children was touched in the last day. A person's own take (`--model human`) is never stale. Your next take after a release may be refused for tasks you left open: each line says what to run.
 - When git cannot read the task branch's history, `hug task take` cannot tell which of your doing tasks are stale, so it takes the task and says so: one warning naming git's reason, and `fix: hug task ls --state doing --mine --as NAME` to see them (fxd9xd). Before, the check was skipped without a word.
