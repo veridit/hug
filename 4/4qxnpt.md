@@ -44,6 +44,8 @@ check 2: Fail-first 9a13e21c CI 48401173950: TestRebuildKilledLeavesOldIndex red
 check 3: CI 48401742134 on fa801808: 8/8, attempt 1. Mutants CI 48401789646 (ubuntu, go test -race -overlay, whole ./muninn/run/): control ok 123.092s; n1 kill on release KILLED 'indexdb_test.go:798: the killed rebuild left [index-000002.db.new]...'; n2 BuildPause no-op KILLED 'indexdb_test.go:766: hug mem index --rebuild ended while the test waited for the rebuild to stop at its bare file'; n3 pause after Seed KILLED 'indexdb_test.go:768: where the rebuild stopped its file is not bare: [...db.new ...db.new-shm ...]'; n4 300 ms timer after release SURVIVED (ok 172.547s): it differs from the fix only when the child is slow after release, which no test can force without a hold the fixed test would also wait on.
 crab 21:26Z: landed: main 4cccc09c (land of fa801808 on v0.7.141 main 55e404aa; additive conflicts in env.go and indexdb_test.go kept both sides), CI 48406164944 8/8. Test-only; rides the next release.
 Reflection (open, 2026-12-09, crab): A timer kill was the defect; a test-only pause hook made the bare window reproducible on every OS before the fix.
+landed 9a13e21 on main 2026-12-09: muninn: the killed-rebuild test stops the child where its new file is bare, as a…
+landed fa80180 on main 2026-12-09: muninn: the killed-rebuild test kills once the build's pass holds its lock…
 ## History
 - 2026-12-09T21:41 todo -> doing/active (take)
 - 2026-12-09T22:02 doing/active -> doing/review (review: opus-w3kxm2 ticked the last own check)
