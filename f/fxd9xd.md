@@ -40,7 +40,7 @@ Lint split (Jørgen 2026-12-08 21:57Z, yes): hug task lint checks only that task
 - [ ] A week after release, no agent on the hug board holds a doing task untouched for over 2 days (crab checks with hug task ls; noted with the date)
 - [x] hug task lint on the hug board reports no board-state finding (the 6 codes above are gone from lint and its code list), and a broken file is still reported (test)
 - [x] A part-shipped task with only plain open checks gets no finding and no step; one with a check naming a person gets the ask step (test)
-- [ ] An open check naming a [people] person with no question open to them gives the holder the step hug task ask ID --to NAME in take and next; asking clears it (test)
+- [x] An open check naming a [people] person with no question open to them gives the holder the step hug task ask ID --to NAME in take and next; asking clears it (test)
 - [ ] Live check after release: crab's own stale tasks today (ta6fy6, 6njp77, 0s652z, a2k4r5, ypfrp3, hya1st, 32ym01 and the parked ones) are left as they are until then; crab's next hug task take is refused listing them with their steps, and crab clears each by the step given (output and the cleared list noted)
 
 ## Notes
@@ -94,6 +94,7 @@ check 2: TestStaleSteps (question open to jhf not stale), TestStaleClockResetsOn
 check 3: TestNextMineListsStaleTasksFirst, TestNextMineUnchangedWithoutStaleTasks; bbead252, CI 48289600950 8/8
 check 6: TestLintReportsFilesNotBoardState, TestBoardStateIsNotLint; board copy lint 16 findings -> 2 (branch-gone); bbead252, CI 48289600950 8/8
 check 7: TestShippedPersonCheckIsAsked, shippedasked_test.go and afterrelease_test.go (plain open checks: no finding, no step); bbead252, CI 48289600950 8/8
+check 8: TestPersonCheckStepIsAsk, TestStaleSteps (ask step in take and next; asking clears it); bbead252, CI 48289600950 8/8
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
