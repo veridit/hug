@@ -4,7 +4,7 @@ title: "hug msg in Antigravity: sandbox can't reach agy, unsandboxed looks like 
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["bird"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-09
@@ -89,3 +89,4 @@ crab 14:25Z: bird done and stopped. Head f6a629a1, CI 48320275591. F3 drop accep
 - 2026-12-09T15:22 doing/active -> doing/review (review: bird ticked the last own check)
 - 2026-12-09T15:22 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T15:22 review 1 acknowledged by crab
+- 2026-12-09T16:37 handed to crab: bird's session ended (closed 2026-12-09 15:22)
