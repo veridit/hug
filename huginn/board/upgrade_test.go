@@ -331,7 +331,17 @@ func adjustCheckout(t *testing.T, repo, dir, kind string) {
 	gitdir := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(string(b)), "gitdir:"))
 	switch kind {
 	case "relative-gitdir":
-		rel, err := filepath.Rel(dir, gitdir)
+		// Relative from the real path, as git reads it: macOS's temp dir
+		// is under /var, a symlink to /private/var (CI 48196922756).
+		realDir, err := filepath.EvalSymlinks(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		realGitdir, err := filepath.EvalSymlinks(gitdir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rel, err := filepath.Rel(realDir, realGitdir)
 		if err != nil {
 			t.Fatal(err)
 		}

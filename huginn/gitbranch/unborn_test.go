@@ -24,7 +24,17 @@ func TestHeadBranchFromFiles(t *testing.T) {
 	}
 	gitdir := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(headFile(t, filepath.Join(unborn, ".git"))), "gitdir:"))
 
-	rel, err := filepath.Rel(unborn, gitdir)
+	// Relative from the real path, as git reads it: macOS's temp dir is
+	// under /var, a symlink to /private/var (CI 48196922756).
+	realDir, err := filepath.EvalSymlinks(unborn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	realGitdir, err := filepath.EvalSymlinks(gitdir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(realDir, realGitdir)
 	if err != nil {
 		t.Fatal(err)
 	}
