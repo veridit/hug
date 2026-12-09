@@ -1,14 +1,19 @@
 ---
 id: jpt1cq
 title: "Drive hug's memory down: an idle hug mcp holds 48-261 MB"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
 updated: 2026-12-10
+doing_since: "2026-12-10T00:28"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Start: go tool pprof on a hug mcp after msg_who and after a recall call; RSS of 
 - [ ] On Jørgen's machine a day after release: every hug mcp under 20 MB idle (ps survey in a note)
 
 ## Notes
+
+
+## History
+- 2026-12-10T00:28 todo -> doing/active (take)
