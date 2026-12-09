@@ -99,6 +99,8 @@ crab 17:56Z: amend ad81ce75 reviewed: my 7 mutants (rv-j2ks7d-mut/amend.txt, ful
 crab 18:17Z: land 27f1ccf4 CI 48367650580 7/8: test-windows-cli (rest) red only on TestCacheWriteRacesReads ('59999 of 67536 reads failed ... The system cannot find the file specified'), cache code outside this diff. Not rerun; filed as its own high bug. j2ks7d lands after it.
 crab 20:56Z, Jørgen's relay from agy in seid-lang (conversation f78bf129, agy 1.5.27 pid 37693 started with --conversation, i.e. resumed; its hug mcp 37840 on v0.7.140), four gaps: (1) MCP msg_* refused with the jcode-only message; (2) sandboxed hug msg: 'dial tcp [::1]:65045: connect: operation not permitted'; (3) BypassSandbox: true then 'hug msg: you are jhf at a terminal'; (4) send by name to orangutan files to dead daemon 68257 (that is 85a5ht). 1-3 are this task's three seams as reproduced by bird on the same agy version; v0.7.141 (land b9ee5c4d, CI running) carries the fix. Bird's live run showed BypassSandbox identified through the agy ancestor after a resume. The agent's reading that the unsandboxed run has no ANTIGRAVITY_* and no agy ancestor is unverified. If after v0.7.141 the BypassSandbox shell still says jhf, the evidence needed is that shell's 'env | grep ANTIGRAVITY' and its ps parent chain up to agy.
 crab 21:21Z: released in v0.7.141 (main 55e404aa, land b9ee5c4d CI 48401980434 8/8, release run 48405832157); brew hug v0.7.141.
+landed f6a629a on main 2026-12-09: hug msg and hug task from Antigravity: resumed conversation, sandbox, never the…
+shipped in v0.7.141 (f6a629a)
 ## History
 - 2026-12-09T13:52 todo -> doing/active (take)
 - 2026-12-09T15:22 doing/active -> doing/review (review: bird ticked the last own check)

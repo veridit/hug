@@ -13,6 +13,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-09T21:49"
+done_release: "v0.7.141"
 ---
 
 ## Goal
@@ -58,6 +59,7 @@ crab 20:49Z: reviewed d7262abf (CI 48398534116 8/8, chipmunk's 8 kill lines in i
 landed 7658f3a on main 2026-12-09: tests: prove timing claims by order, a held fake or a test clock, never a…
 landed d7262ab on main 2026-12-09: cmd/hug: TestMCPReloadsWhileIdleWithSubscription waits for the reload line…
 Reflection (open, 2026-12-09, crab): Landed as test-only change 57ec5cb1; the worker's per-test verdicts with kill lines made review quick. Follow-up 967881 holds the unaudited rest.
+shipped in v0.7.141 (7658f3a)
 ## History
 - 2026-12-09T20:39 todo -> doing/active (take)
 - 2026-12-09T21:47 doing/active -> doing/review (review: chipmunk ticked the last own check)
