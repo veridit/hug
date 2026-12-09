@@ -28,6 +28,10 @@ Use what the board already records: the holder's own write after an answer means
 ## Details
 huginn/internal/task/stale.go staleStep: personAnswer takes the newest answer regardless of the holder's later writes; the ask step reads only the task's own checks. Evidence: scratch/fxd9xd-live9.txt lines for ta6fy6, hya1st, 32ym01.
 
+Rule 1 (acted on): a person's answer is acted on when the holder's newest work on the task (the take's touch map, WorkTouched: a hug write by the holder naming it, or a commit on main naming it) is in a later minute than the answer, and in a later minute than doing_since (the take itself reads the answer, it does not act on it: History 'crab read the answer: hug task take ID'). Then the step falls through to the next one (ask, else say where it stands). Same minute counts as not acted: hiding an answer is worse than one more note.
+
+Rule 2 (confirmed on the parent), crab's conservative rule 21:43Z: a child's open person-check (every open check a person's, firstPersonCheck) for NAME is confirmed on its parent when the parent (the task's parent: field) has a ticked check (not struck) with a question on it (hug task ask --check N; a person's tick answers that question, qsqhpe) answered by NAME (a [people] person, the same name) in a later minute than the child's last seen (doing_since or the holder's newest work). No text matching of the two checks. Then the step is not ask but tick it from that answer: 'check K is NAME's; NAME confirmed it on parent P check N (DATE)', fix: hug task check CHILD K "NAME on P check N, DATE". Scope: the stale step only (StepOf has no board; show's next: is unchanged).
+
 ## Depends on
 
 ## Acceptance
