@@ -10,6 +10,7 @@ import (
 
 	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/agylive"
+	"github.com/veridit/hug/huginn/agylive/agytest"
 )
 
 // j2ks7d: hug msg from Antigravity, as jhf's agy runs it (agy 1.5.27,
@@ -202,5 +203,73 @@ func TestAgentMarkersNeverThePerson(t *testing.T) {
 	r, code, out := w.runAs(w.newPID(), w.repoB, map[string]string{"USER": "jhf"}, "send", "alice", "x")
 	if code != 0 || str(r, "from", "harness") != "terminal" || str(r, "from", "name") != "jhf" {
 		t.Errorf("no agent variables: want sent as jhf at a terminal, exit %d\n%s", code, out)
+	}
+}
+
+// resumeOnNewServer is agy --conversation=C as agy 1.5.27 does it: the
+// quit agy's server is gone and the new agy serves C on a new port
+// (bird's probes: localhost:55470, then 62748, then 63419).
+func (c *agyConv) resumeOnNewServer() {
+	c.w.t.Helper()
+	delete(c.w.listener, c.ls.Addr())
+	c.ls.Close()
+	c.ls = agytest.NewLS(c.w.t, c.token)
+	c.ls.Set(c.id, "RUN_STATE_IDLE", false)
+	c.resume()
+}
+
+// crab 16:19Z: a named conversation resumed in a new agy, which hug's
+// hook has seen (PreInvocation, agylive.Seen) but in which no hug command
+// has run yet, is live: hug does not probe the quit agy's server. A send
+// by name reaches it (filed for its next turn), who lists it, and another
+// agent cannot take its name. Its next hug command binds the new server,
+// and sends are pushed there.
+func TestAgyResumedBeforeAnyHugCommandIsLive(t *testing.T) {
+	w := newWorld(t)
+	alice := w.sessions["alice"]
+	c := w.agy(w.repoA)
+	r, code, out := c.cli("name", "lynx")
+	isNamed(t, r, code, out, "lynx")
+	if b, _ := agylive.Load(w.agyBase, c.id); b.LSAddress != c.ls.Addr() {
+		t.Fatalf("lynx's record: server %q, want %s (bound by hug msg name)", b.LSAddress, c.ls.Addr())
+	}
+	oldServer := c.ls.Addr()
+	c.resumeOnNewServer()
+	// agy's PreInvocation runs hug's hook in the new agy: it records it.
+	must(t, agylive.Seen(w.agyBase, c.id, c.pid, c.transcript, w.repoA))
+
+	r, code, out = w.cli(alice, "send", "lynx", "are you back")
+	if code != 0 || str(r, "to", "harness") != "antigravity" || str(r, "to", "session") != c.id {
+		t.Fatalf("alice -> lynx, resumed, no hug command since: want filed to antigravity %s, exit %d\n%s", c.id, code, out)
+	}
+	if msg := str(r, "message"); strings.Contains(msg, oldServer) || !strings.Contains(msg, "no hug command has run in its shell") {
+		t.Errorf("alice -> lynx: want filed for its next turn (hug knows no server of the new agy yet), not a probe of the quit agy's server %s\n%s", oldServer, out)
+	}
+	r, _, out = w.cli(alice, "who")
+	if s := whoHas(r, "lynx"); s == nil || str(s, "session") != c.id {
+		t.Errorf("alice's who: want lynx (antigravity %s), its agy runs\n%s", c.id, out)
+	}
+	d := w.agy(w.repoA)
+	r, code, out = d.cli("name", "lynx")
+	if code == 0 || !strings.Contains(str(r, "error"), "lynx is the name of a live Antigravity conversation "+c.id) {
+		t.Errorf("another conversation's hug msg name lynx: want refused, held by live %s; exit %d\n%s", c.id, code, out)
+	}
+	if a, ok := agents.Load(w.agentsDir, "lynx"); !ok || a.ID != c.id {
+		t.Errorf("lynx is %+v %v, want conversation %s still", a, ok, c.id)
+	}
+
+	// Its next hug command, in the new agy's shell, binds the new server.
+	if _, code, out := c.cli("inbox"); code != 0 {
+		t.Fatalf("lynx's inbox in the new agy: exit %d\n%s", code, out)
+	}
+	if b, _ := agylive.Load(w.agyBase, c.id); b.LSAddress != c.ls.Addr() || b.AgyPID != c.pid {
+		t.Errorf("lynx's record after a hug command in agy %d: %+v, want server %s", c.pid, b, c.ls.Addr())
+	}
+	r, code, out = w.cli(alice, "send", "lynx", "ping after resume")
+	if code != 0 || str(r, "pushed") != "true" {
+		t.Errorf("alice -> lynx after its hug command: want pushed to its new server, exit %d\n%s", code, out)
+	}
+	if got := w.agySentTo(c.id); len(got) != 1 || !strings.Contains(got[0], "ping after resume") {
+		t.Errorf("agentapi calls to lynx: %v, want the one push after its hug command", got)
 	}
 }

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -181,6 +182,42 @@ func TestUnverifiedAgentRefusedByTaskCommands(t *testing.T) {
 		code, out := runText(a, tc.args...)
 		if code == 0 || !strings.Contains(out, "(j2ks7d probe)") || !strings.Contains(out, "fix: "+tc.tool) {
 			t.Errorf("hug task %s with an unverified agent: want refused with hug's problem and fix: %s first, exit %d\n%s", tc.args[0], tc.tool, code, out)
+		}
+	}
+	if s := assigneeOf(t, a, id); s != "" {
+		t.Errorf("refused take assigned %s to %q", id, s)
+	}
+	if code, out := runText(a, "show", id); code != 0 || strings.Contains(out, "a note") {
+		t.Errorf("show: exit %d, want it shown without the refused note\n%s", code, out)
+	}
+}
+
+// The same refusals over hug mcp (j2ks7d, crab 16:19Z): the call already
+// is hug's MCP tool, so the fix is that call again in the agent's own
+// conversation, not hug's MCP tool "first" nor a shell with BypassSandbox.
+func TestUnverifiedAgentRefusedOverMCP(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{err: &OperationError{Problem: "hug cannot verify the Antigravity conversation running this (j2ks7d probe)", Fix: "unused"}}
+	a, id := agentBoard(t, ag)
+	for _, tc := range []struct {
+		args  []string
+		tool  string
+		input map[string]any
+	}{
+		{[]string{"take", id, "--model", "gemini-4"}, "task_take", map[string]any{"id": id, "model": "gemini-4", "cwd": a.Cwd}},
+		{[]string{"note", id, "a note"}, "task_update", map[string]any{"id": id, "action": "note", "text": "a note", "cwd": a.Cwd}},
+		{[]string{"ask", id, "--to", "jhf", "which rows?"}, "task_update", map[string]any{"id": id, "action": "ask", "to": "jhf", "text": "which rows?", "cwd": a.Cwd}},
+		{[]string{"answer", id, "these rows"}, "task_update", map[string]any{"id": id, "action": "answer", "text": "these rows", "cwd": a.Cwd}},
+	} {
+		tool := tc.tool
+		if tc.args[0] != "take" {
+			tool += " (action " + tc.args[0] + ")"
+		}
+		want := tool + " for " + id + " again, as its own call in your conversation (hug finds you by that open call)"
+		_, err := a.Execute(WithMCPCall(context.Background(), tc.tool, tc.input), tc.args)
+		var oe *OperationError
+		if !errors.As(err, &oe) || !strings.Contains(oe.Problem, "(j2ks7d probe)") || oe.Fix != want {
+			t.Errorf("%s over hug mcp with an unverified agent: want refused with hug's problem and fix %q, got %#v", tc.args[0], want, err)
 		}
 	}
 	if s := assigneeOf(t, a, id); s != "" {

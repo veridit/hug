@@ -382,3 +382,50 @@ func TestSendToAnotherRecipientIsNotDelivered(t *testing.T) {
 		t.Fatal("Inbox lists an item that was never sent")
 	}
 }
+
+// j2ks7d (crab 16:19Z): a resumed conversation runs in a new agy, whose
+// server has a new port; the server hug knows was the quit agy's. When
+// the hook sees another agy run the conversation, Seen forgets that
+// server (address and token), so hug does not probe a dead port and calls
+// the conversation dead; the next hug command in its shell binds the new
+// one. Its names stay. The same agy, or the first agy hug's hook sees of a
+// conversation a hug command bound, keeps the server.
+func TestSeenForgetsTheQuitAgysServer(t *testing.T) {
+	base := filepath.Join(t.TempDir(), "antigravity")
+	srv := Binding{Conversation: conv, LSAddress: "localhost:55470", CSRFToken: "tok-1", AgentAPI: "/x/agy", AppDataDir: "/x/app"}
+	if err := Bind(base, srv, "lynx"); err != nil {
+		t.Fatal(err)
+	}
+	if err := Seen(base, conv, 100, "/x/t1.jsonl", "/repo"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := Load(base, conv); b.AgyPID != 100 || b.LSAddress != srv.LSAddress || b.CSRFToken != srv.CSRFToken {
+		t.Fatalf("first agy seen of a bound conversation: %+v, want agy 100 and server %s kept", b, srv.LSAddress)
+	}
+	if err := Seen(base, conv, 100, "/x/t2.jsonl", "/repo2"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := Load(base, conv); b.AgyPID != 100 || b.Transcript != "/x/t2.jsonl" || b.LSAddress != srv.LSAddress || b.CSRFToken != srv.CSRFToken {
+		t.Fatalf("same agy, new transcript: %+v, want the server kept", b)
+	}
+	if err := Seen(base, conv, 200, "/x/t2.jsonl", "/repo2"); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := Load(base, conv)
+	if b.AgyPID != 200 || b.LSAddress != "" || b.CSRFToken != "" || b.Bound() {
+		t.Fatalf("resumed in agy 200: %+v, want agy 200 and no server (localhost:55470 was agy 100's)", b)
+	}
+	if len(b.Names) != 1 || b.Names[0] != "lynx" {
+		t.Errorf("resumed in agy 200: names %v, want [lynx] kept", b.Names)
+	}
+	// Its next hug command binds the new server, and the same agy keeps it.
+	if err := Bind(base, Binding{Conversation: conv, LSAddress: "localhost:62748", CSRFToken: "tok-2"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := Seen(base, conv, 200, "/x/t2.jsonl", "/repo3"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := Load(base, conv); b.LSAddress != "localhost:62748" || b.CSRFToken != "tok-2" {
+		t.Fatalf("agy 200 after its hug command: %+v, want server localhost:62748 kept", b)
+	}
+}
