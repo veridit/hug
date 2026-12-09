@@ -11,12 +11,10 @@ created: 2026-11-26
 updated: 2026-11-26
 parent: "9taa9d"
 doing_since: "2026-12-08T12:40"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-09T00:09"
 ---
 
 ## Goal
@@ -91,3 +89,6 @@ released: v0.7.139 (main 1e4c8e3f; release.yml 48221228936 success; brew: hug ve
 - 2026-12-09T00:09 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T00:09 review 1 acknowledged by crab
 - 2026-12-09T01:45 handed to crab: piglet's session ended (closed 2026-12-09 00:41)
+- 2026-12-09T04:39 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  looks right: all 3 checks hold on v0.7.139 (released 1e4c8e3f); every crab mutant killed; real store moved on upgrade and search answers.
