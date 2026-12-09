@@ -31,3 +31,5 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
 - [ ] Jørgen starts and attaches to a member from hug
 
 ## Notes
+
+crab 23:23Z, Jørgen: members need not all run; shut down to spare cache/cost but keep context. Found: pig has --fork <session> (fork a session into the current dir), --session <id> and --continue; jcode's swarm spawn has no fork option (crab's tool), jcode /btw makes a child session with history for an interactive user. Idea for round two: a primed base session per role (read AGENTS.md, BRIEF, the role's code areas), never worked in; each task forks it (pig --fork BASE), and the fork is stopped after its report. A fork started within the provider's cache window reuses the cached prefix.
