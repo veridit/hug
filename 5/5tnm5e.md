@@ -40,5 +40,6 @@ Red today: (1) muninn/internal/store turn_test.go TestWriteTurnQueueOutlastsPerH
 crab 17:42Z: widened from the turn test to all wall-clock budgets, priority high: zkkkmf ab7b0eaf is 7/8 only because of TestRebuildBesideRememberAndSearch on windows, and no rerun to green. zkkkmf lands after this, rebased.
 
 
+chipmunk 19:53Z: worktree wt-5tnm5e from origin/main 9968e35f. Rewritten (uncommitted, local green): store TestWriteTurnQueueOutlastsPerHolderDeadline on an injected waiter clock (turnNow/turnPoll in turn.go) + exclusivity kept as TestWriteTurnOneHolderAtATimeAcrossProcesses (no deadline in play); msg TestWhoFastWithStaleAgyServers -> TestWhoAsksStaleAgyServersAtOnce (5 servers open at one moment); embed TestOllamaUnavailableIsFast on synctest clock; run TestRebuildBesideRememberAndSearch with a gated embedder (rebuild held in its build during each remember/search). Mutant kills so far: store 'turn_test.go:76: holder 2 of 8, 1.8s into the queue: the waiter returned memory writes are held by pid 70001'; msg 'agents_test.go:454: who had 1 of 5 silent Antigravity servers open at once, want 5'; embed 'ollama_test.go:148: Available gave up on a hung server after 2m0s, want its own 1.5s timeout'. Next: muninn/run local + mutant, tui BigTaskKeys, app capture_timing.
 ## History
 - 2026-12-09T20:39 todo -> doing/active (take)
