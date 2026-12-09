@@ -61,3 +61,4 @@ check 3: CI 48398534116 on d7262abf (ci/5tnm5e): conclusion=success, 8/8 jobs su
 - 2026-12-09T20:39 todo -> doing/active (take)
 - 2026-12-09T21:47 doing/active -> doing/review (review: chipmunk ticked the last own check)
 - 2026-12-09T21:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-09T21:47 review 1 acknowledged by crab
