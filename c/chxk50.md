@@ -53,3 +53,4 @@ Reflection (open, 2026-11-25, crab): My question asked Jørgen to restart proces
 - 2026-11-25T13:03 todo/ready -> doing/active (take with hktdgs)
 - 2026-11-25T13:03 crab read the answer: hug task take chxk50
 - 2026-11-25T13:03 doing/active -> done (done); was doing_since: 2026-11-25T13:03; doing_with: hktdgs
+- 2026-12-09T12:54 answer 1 acknowledged by crab
