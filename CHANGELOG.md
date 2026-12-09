@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.139 - 2026-12-09
 
 - hug no longer starts git's background maintenance while it replays a board in its private worktree (`hug upgrade --apply` catch-up, and a sync whose clone and remote diverged) (9w3vzy). Each replayed commit and the catch-up fetch used to leave `git maintenance run --auto` running after hug returned. It ran from the private worktree hug had just removed and could prune worktrees while hug was still adding or removing its own. Your repository's own maintenance runs as before on your next commit or fetch.
 - v0.7.138 was tagged but not published: its release build stopped on this bug (a test saw a background git still writing after the catch-up ended).
