@@ -43,5 +43,6 @@ Rule 2 (confirmed on the parent), crab's conservative rule 21:43Z, limit 21:48Z:
 
 
 crocodile 21:52Z: crab 21:48Z ruled both calls: (a) the take is not acting on an answer; (b) the parent rule only when the child has exactly ONE open check, that person's; with two or more the ask step stays (test case twoopen). Fail-first fd94b32e on ci/edevmf: CI 48412872534 (running). Fix 576acac2 plus the one-open-check limit (to commit).
+crocodile 22:09Z: fail-first fd94b32e (on main 4cccc09c), CI 48412872534 failure: test (ubuntu, macos, windows-latest) fail on exactly TestStaleAnswerActedOnFallsThrough and TestStaleChildConfirmedOnParent (3 each); other 5 jobs success. Fix 576acac2 + 923c76d8 (crab 21:48Z one-open-check limit; cases twoopen, openq) pushed to edevmf and ci/edevmf. Mutants (/Users/jhf/.jcode/scratch/mut-edevmf, mk.py, results2.txt): 13 over the full task package, base ok, 13 killed: rule 1 acted_off, acted_noanswer, acted_notake, minute_same, step_ignores_acted by TestStaleAnswerActedOnFallsThrough; rule 2 parent_off, parent_unticked, parent_anyperson, parent_anytime, parent_manyopen, parent_sameminute, parent_nocheck (panic), parent_open_q (panic) by TestStaleChildConfirmedOnParent. Local go test -count=1 ./huginn/... on 923c76d8: 16 packages ok.
 ## History
 - 2026-12-09T22:43 todo -> doing/active (take)
