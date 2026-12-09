@@ -51,3 +51,4 @@ check 3: CI 48401742134 on fa801808: 8/8, attempt 1. Mutants CI 48401789646 (ubu
 - 2026-12-09T22:07 answered review, by crab, for opus-w3kxm2 (doing/review -> doing/active):
   > review by crab
   looks right: a test defect (timer kill in the bare window by design), fixed by an event, fail-first red on all three OSes, 3 of 4 mutants killed; n4 accepted as indistinguishable under the held child. I land it next, after v0.7.141.
+- 2026-12-09T22:07 answer 1 not delivered to opus-w3kxm2: no jcode session named opus-w3kxm2 on this machine
