@@ -3,15 +3,13 @@ package tui
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/veridit/hug/huginn/internal/task"
-	"github.com/veridit/hug/internal/timing"
 )
 
 // 1tjq11 (Jørgen 2026-11-22 21:37Z, 21:49Z): on a big task's page every
@@ -20,16 +18,10 @@ import (
 // task as big: about 700 KB with 750 notes, ids, task:ID links and file
 // names in its text, a question asked of the reader and open requests.
 
-// bigTaskKeyBudget is how long one key and the frame after it may take.
-// A runner busy enough to miss it (CI, khq1fq; 111 ms on macOS, run
-// 46192908897) still passes when the key is bigTaskKeyRatio times faster
-// than the same key with the page worked out whole, measured beside it:
-// the memo is what 1tjq11 added (1.5 ms against 351 ms at load 7).
-const bigTaskKeyBudget = 50 * time.Millisecond
-
-// bigTaskKeyRatio is how much faster than the whole-page key a key must be
-// when the runner misses bigTaskKeyBudget.
-const bigTaskKeyRatio = 10
+// bigTaskKeyPiece is the most of the page a key may work out again: the
+// piece of it the key changed (a focus mark, a line of the box), one
+// wrap piece (wrapChunk) and its line.
+const bigTaskKeyPiece = 2 * wrapChunk
 
 // bigBoard is a board with a few small tasks and one big one (its id
 // returned), the big task asked of jhf, opened at 180x50.
@@ -126,28 +118,45 @@ func bigNotes(n int, ids []string) string {
 	return b.String()
 }
 
-// keyTimes presses k on m n times (from the same m each time, so the
-// page stays where it was) and returns how long each key and the frame
-// after it took, sorted.
-func keyTimes(m model, n int, k string) []time.Duration {
-	var out []time.Duration
-	for i := 0; i < n; i++ {
-		start := time.Now()
-		next := press(m, k)
-		_ = next.View()
-		out = append(out, time.Since(start))
+// workOf presses k on m once to fill the memo, then again (from the same
+// m, so the page stays where it was), and returns what the second key and
+// the frame after it worked out rather than took from the memo, by slot.
+func workOf(m model, k string) map[string]int {
+	_ = press(m, k).View()
+	var mu sync.Mutex
+	work := map[string]int{}
+	count := func(slot string, n int) {
+		mu.Lock()
+		work[slot] += n
+		mu.Unlock()
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
-	return out
+	pageWorked.Store(&count)
+	_ = press(m, k).View()
+	pageWorked.Store(nil)
+	mu.Lock()
+	defer mu.Unlock()
+	return work
 }
 
 // TestBigTaskKeys: j, k, Tab and a character typed in the request and
-// the answer box each answer within bigTaskKeyBudget at the median.
+// the answer box each work out at most the piece of the page they changed,
+// never the page again: its sections, markdown, ids, file names and wraps
+// come from the memo (1tjq11). Judged by the bytes each key works out
+// (5tnm5e), not by how long it took: a busy runner (CI, khq1fq; 111 ms on
+// macOS, run 46192908897) slows a key, it does not make it work more.
 func TestBigTaskKeys(t *testing.T) {
 	if raceEnabled {
-		t.Skip("timing under -race measures the race detector")
+		// Not a time: the race detector makes the 700 KB page and its
+		// whole-page oracle take minutes (go test -race -run of it alone:
+		// 169 s on a loaded Mac), beside the package's 205 s on ubuntu.
+		// macOS and Windows judge it.
+		t.Skip("judged without -race: the big page takes minutes under the race detector")
 	}
-	timing.Budget(t)
+	// A file name's answer from the checkout holds 3 s; here it holds, so
+	// a slow runner does not ask again between the two keys.
+	old := repoFileFor
+	repoFileFor = time.Hour
+	t.Cleanup(func() { repoFileFor = old })
 	page, _ := bigBoard(t)
 	request := press(page, "r")
 	if request.prompt != requestPrompt {
@@ -183,20 +192,24 @@ func TestBigTaskKeys(t *testing.T) {
 		{"request box", press(request, "w"), "x"},
 		{"answer box", press(answer, "w"), "x"},
 	} {
-		times := keyTimes(c.m, 9, c.key)
-		med := times[len(times)/2]
-		t.Logf("%s: p50 %v max %v (load %s)", c.name, med, times[len(times)-1], loadAvg())
-		if med <= bigTaskKeyBudget {
-			continue
+		work := workOf(c.m, c.key)
+		t.Logf("%s: worked out %v", c.name, work)
+		// The page as plain lines follows the page drawn, a split of it
+		// with no scan: every focus mark makes it again.
+		total := 0
+		for slot, n := range work {
+			if slot != "lines" {
+				total += n
+			}
 		}
-		// Over budget: is this runner slow, or the key? The same key with
-		// the page worked out whole (no memo), on this runner, now, is what
-		// the key cost before 1tjq11; one sample, seconds long.
-		base := keyTimes(unmemoed(c.m), 1, c.key)[0]
-		t.Logf("%s: over %v; the whole-page key took %v here (%.0fx)", c.name, bigTaskKeyBudget, base, float64(base)/float64(med))
-		if med*bigTaskKeyRatio > base {
-			t.Errorf("%s on a 700 KB task: p50 %v, want under %v or under 1/%d of the whole-page key (%v here)", c.name, med, bigTaskKeyBudget, bigTaskKeyRatio, base)
+		if total > bigTaskKeyPiece {
+			t.Errorf("%s on a 700 KB task worked out %d bytes of the page again (%v), want at most %d: the memo must keep what the key did not change", c.name, total, work, bigTaskKeyPiece)
 		}
+	}
+	// The same keys without the memo work the page out whole: what the
+	// check above would see if the memo kept nothing.
+	if work := workOf(unmemoed(notes), "j"); work["md"]+work["wraps"] < 100_000 {
+		t.Fatalf("j without the memo worked out only %v: the check cannot see a page worked out again", work)
 	}
 }
 
@@ -218,15 +231,4 @@ func BenchmarkBigTaskRequestChar(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		_ = press(m, "x").View()
 	}
-}
-
-// loadAvg is the machine's load, for the log next to a time.
-func loadAvg() string {
-	if out, err := os.ReadFile("/proc/loadavg"); err == nil {
-		return strings.Join(strings.Fields(string(out))[:3], " ")
-	}
-	if out, err := exec.Command("sysctl", "-n", "vm.loadavg").Output(); err == nil {
-		return strings.Trim(strings.TrimSpace(string(out)), "{} ")
-	}
-	return "unknown"
 }

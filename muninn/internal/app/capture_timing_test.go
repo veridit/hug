@@ -9,18 +9,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/veridit/hug/internal/timing"
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/scopetest"
 	"github.com/veridit/hug/muninn/internal/store"
 )
 
-// This is a production wall-clock acceptance, run explicitly on all CI OSes.
-// Race-instrumented modernc SQLite is not a production performance measurement.
-// Functional capture/crash/scope tests still run with -race in the normal suite.
+// Eight candidates captured beside 20,000 units: the capture adds its
+// eight memories and leaves the index alone (no eager reindex, which would
+// grow with the store), and audits one run. Judged by what the capture did
+// (5tnm5e), not by a wall-clock budget: it held "under 10 s" (0.5 s on
+// the runners), which a busy runner can miss with nothing wrong. Its time
+// is logged. Race-instrumented modernc SQLite makes the seed slow, so the
+// test runs without -race; functional capture tests run with it.
 func TestCaptureEightCandidatesOnTwentyThousandUnits(t *testing.T) {
-	timing.Budget(t)
 	f := scopetest.New(t)
 	source, _, _, err := f.App.DB.Source("jcode", f.Root+"/alpha/.jcode/memory/bulk.json")
 	if err != nil {
@@ -59,9 +61,6 @@ func TestCaptureEightCandidatesOnTwentyThousandUnits(t *testing.T) {
 	elapsed := time.Since(start)
 	if err != nil || len(r.Actions) != 8 || r.Processed != 1 {
 		t.Fatalf("report=%+v err=%v", r, err)
-	}
-	if elapsed >= 10*time.Second {
-		t.Fatalf("8 candidates took %s, require <10s", elapsed)
 	}
 	after, err := ingest.LoadNative(app.NativePath())
 	if err != nil || len(after) != len(before)+8 {

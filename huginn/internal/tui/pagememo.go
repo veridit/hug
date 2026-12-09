@@ -66,6 +66,18 @@ type pageMemo struct {
 
 func newPageMemo() *pageMemo { return &pageMemo{} }
 
+// pageWorked, when set (tests), is told each piece of a page worked out
+// rather than taken from the memo: its slot and the bytes of text it was
+// worked out from. A key on a big page is judged by what it works out
+// (5tnm5e), not by how long the runner took.
+var pageWorked atomic.Pointer[func(slot string, bytes int)]
+
+func worked(slot string, bytes int) {
+	if f := pageWorked.Load(); f != nil {
+		(*f)(slot, bytes)
+	}
+}
+
 // boardSerial numbers the loads: apply gives each its own, so a memo
 // keyed on it never mistakes one load's board for another's, in this
 // model or a copy of it.
@@ -145,6 +157,7 @@ func (m model) workFacts(t task.Task, d *task.Document) *pageFacts {
 	f.links = m.linksOf(t, f.sections)
 	text := func(name string) string { return strings.TrimSpace(sectionText(f.sections, name)) }
 	f.details, f.notes, f.history = text("details"), text("notes"), text("history")
+	worked("facts", len(f.details)+len(f.notes)+len(f.history))
 	f.detailsParagraphs, f.notesEntries, f.historyEntries = paragraphs(f.details), entries(f.notes), entries(f.history)
 	return f
 }
@@ -153,6 +166,7 @@ func (m model) workFacts(t task.Task, d *task.Document) *pageFacts {
 func (m model) markdown(s string) string {
 	dark, profile := m.styles.renderer.HasDarkBackground(), m.styles.renderer.ColorProfile()
 	if m.page == nil {
+		worked("md", len(s))
 		return renderMarkdown(s, m.width, dark, profile)
 	}
 	key := mdKey{text: s, width: m.width, dark: dark, profile: profile}
@@ -162,6 +176,7 @@ func (m model) markdown(s string) string {
 	if ok {
 		return out
 	}
+	worked("md", len(s))
 	out = renderMarkdown(s, m.width, dark, profile)
 	m.page.mu.Lock()
 	key.text = strings.Clone(key.text)
@@ -176,6 +191,7 @@ func (m model) markdown(s string) string {
 // it returns is the memo's: read it, never change it.
 func (m model) idsIn(t task.Task, text string, linked bool) []idStop {
 	if m.page == nil {
+		worked("ids", len(text))
 		return m.scanIDs(t, text, linked)
 	}
 	key := idsKey{text: text, linked: linked, id: t.ID, board: m.board}
@@ -183,6 +199,7 @@ func (m model) idsIn(t task.Task, text string, linked bool) []idStop {
 	out, ok := m.page.ids.get(key)
 	m.page.mu.Unlock()
 	if !ok {
+		worked("ids", len(text))
 		out = m.scanIDs(t, text, linked)
 		m.page.mu.Lock()
 		key.text = strings.Clone(key.text)
@@ -199,12 +216,14 @@ func (m model) idsIn(t task.Task, text string, linked bool) []idStop {
 // first time: fileLinksIn, which keeps each link once, asks once.
 func (m model) fileWordsOf(s string) []fileWord {
 	if m.page == nil {
+		worked("words", len(s))
 		return fileWords(s) // as before the memo: the tests' oracle
 	}
 	m.page.mu.Lock()
 	out, ok := m.page.words.get(s)
 	m.page.mu.Unlock()
 	if !ok {
+		worked("words", len(s))
 		out = firstFileWords(s)
 		m.page.mu.Lock()
 		m.page.words.put(strings.Clone(s), len(s), out)
@@ -236,6 +255,7 @@ func firstFileWords(s string) []fileWord {
 func (m model) pageLines(t task.Task) []string {
 	page := m.detailText(t)
 	if m.page == nil {
+		worked("lines", len(page))
 		return strings.Split(ansi.Strip(page), "\n")
 	}
 	m.page.mu.Lock()
@@ -245,6 +265,7 @@ func (m model) pageLines(t task.Task) []string {
 		return v
 	}
 	m.page.mu.Unlock()
+	worked("lines", len(page))
 	v := strings.Split(ansi.Strip(page), "\n")
 	m.page.mu.Lock()
 	m.page.lines.page, m.page.lines.v = page, v
@@ -260,12 +281,14 @@ func (m model) markSpanOf(s, w string, linked bool) (at, n int, shown string) {
 		return -1, 0, ""
 	}
 	if m.page == nil {
+		worked("scans", len(s))
 		return markSpan(s, w, linked)
 	}
 	m.page.mu.Lock()
 	x, ok := m.page.scans.get(s)
 	m.page.mu.Unlock()
 	if !ok {
+		worked("scans", len(s))
 		x = scanVisible(s)
 		m.page.mu.Lock()
 		m.page.scans.put(strings.Clone(s), 10*len(s), x) // the text, and an offset a byte
@@ -282,8 +305,12 @@ const wrapChunk = 8 << 10
 // it measures), so the pieces joined are the page wrapped whole, and a
 // key that changes one line (the focus mark, the box) wraps one piece.
 func (m model) wrapPage(s string, width int) string {
-	if m.page == nil || len(s) <= wrapChunk {
+	if m.page == nil {
+		worked("wraps", len(s))
 		return wrap(s, width)
+	}
+	if len(s) <= wrapChunk {
+		return wrap(s, width) // a small page, wrapped fresh each frame
 	}
 	var b strings.Builder
 	b.Grow(len(s) + len(s)/8)
@@ -300,6 +327,7 @@ func (m model) wrapPage(s string, width int) string {
 		out, ok := m.page.wraps.get(key)
 		m.page.mu.Unlock()
 		if !ok {
+			worked("wraps", len(piece))
 			out = wrap(piece, width)
 			m.page.mu.Lock()
 			key.text = strings.Clone(piece)
@@ -333,6 +361,7 @@ type fileLinks struct {
 // returns is the memo's: read it, never change it.
 func (m model) fileLinksOf(folder string, files []string, text string) []idStop {
 	if m.page == nil {
+		worked("files", len(text))
 		out, _ := m.scanFileLinks(folder, files, text)
 		return out
 	}
@@ -341,6 +370,7 @@ func (m model) fileLinksOf(folder string, files []string, text string) []idStop 
 	v, ok := m.page.files.get(key)
 	m.page.mu.Unlock()
 	if !ok || !v.until.IsZero() && !time.Now().Before(v.until) {
+		worked("files", len(text))
 		v.stops, v.until = m.scanFileLinks(folder, files, text)
 		m.page.mu.Lock()
 		key.text = strings.Clone(text)

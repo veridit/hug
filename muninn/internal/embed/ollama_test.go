@@ -3,16 +3,14 @@ package embed
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"math"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
-
-	"github.com/veridit/hug/internal/timing"
 )
 
 type fakeOllama struct {
@@ -119,31 +117,38 @@ func TestOllamaLegacyFallbackAndErrors(t *testing.T) {
 	}
 }
 
+// roundTrip is an http.RoundTripper made of a func.
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// Available says no for a server that is not there, and gives up on one
+// that never answers at its own 1.5 s timeout, so hooks degrade. Judged on
+// synctest's clock (5tnm5e): the hung server answers nothing until the
+// request is cancelled, and the clock moves only while everything waits, so
+// the time Available took is its timeout exactly, however slow the runner.
 func TestOllamaUnavailableIsFast(t *testing.T) {
-	timing.Budget(t)
-	// Nothing listens here: Available must say no quickly so hooks degrade.
-	o := NewOllama("http://127.0.0.1:1", "m", 0)
-	t0 := time.Now()
-	if o.Available(context.Background()) {
+	// Nothing listens here: Available says no.
+	if NewOllama("http://127.0.0.1:1", "m", 0).Available(context.Background()) {
 		t.Fatal("Available = true for a closed port")
 	}
-	if d := time.Since(t0); d > 2*time.Second {
-		t.Fatalf("Available took %v", d)
-	}
-	// A hung server is bounded by Available's 1.5 s timeout.
-	hung := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		select {
-		case <-r.Context().Done():
-		case <-time.After(5 * time.Second):
+	synctest.Test(t, func(t *testing.T) {
+		var asked string
+		o := NewOllama("http://ollama.invalid", "m", 0)
+		o.HTTP.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
+			asked = r.URL.Path
+			<-r.Context().Done() // hung: never answers
+			return nil, r.Context().Err()
+		})
+		start := time.Now()
+		if o.Available(context.Background()) {
+			t.Fatal("hung server reported available")
 		}
-		io.WriteString(w, "{}")
-	}))
-	defer hung.Close()
-	t0 = time.Now()
-	if NewOllama(hung.URL, "m", 0).Available(context.Background()) {
-		t.Fatal("hung server reported available")
-	}
-	if d := time.Since(t0); d > 2500*time.Millisecond {
-		t.Fatalf("hung Available took %v", d)
-	}
+		if took := time.Since(start); took != 1500*time.Millisecond {
+			t.Fatalf("Available gave up on a hung server after %v, want its own 1.5s timeout", took)
+		}
+		if asked != "/api/tags" {
+			t.Fatalf("Available asked %q, want /api/tags", asked)
+		}
+	})
 }

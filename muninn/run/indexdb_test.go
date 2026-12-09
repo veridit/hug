@@ -18,12 +18,12 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/veridit/hug/internal/flock"
-	"github.com/veridit/hug/internal/timing"
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/store"
 )
@@ -114,6 +114,17 @@ var memoryTables = []string{"memory_ids", "unit_aliases", "suppressed", "inferre
 // testdata/v136 was built with. calls counts /api/embed requests.
 func bowEmbedder(t *testing.T, calls *atomic.Int64, slow time.Duration) string {
 	t.Helper()
+	return bowEmbedderWith(t, calls, func() {
+		if slow > 0 {
+			time.Sleep(slow)
+		}
+	})
+}
+
+// bowEmbedderWith is bowEmbedder whose batch calls (more than one text, a
+// pass's) run batch first.
+func bowEmbedderWith(t *testing.T, calls *atomic.Int64, batch func()) string {
+	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/tags" {
 			w.Write([]byte(`{"models":[]}`))
@@ -126,8 +137,8 @@ func bowEmbedder(t *testing.T, calls *atomic.Int64, slow time.Duration) string {
 			Input []string `json:"input"`
 		}
 		json.NewDecoder(r.Body).Decode(&req)
-		if slow > 0 && len(req.Input) > 1 {
-			time.Sleep(slow)
+		if len(req.Input) > 1 {
+			batch()
 		}
 		out := make([][]float32, len(req.Input))
 		for i, text := range req.Input {
@@ -609,46 +620,111 @@ func waitBuild(t *testing.T, done <-chan error, out *bytes.Buffer) string {
 	}
 }
 
+// batchGate holds a pass's batch embed call while armed: the first one to
+// come waits until the test lets it go, so a rebuild provably sits inside
+// its build while the test works beside it.
+type batchGate struct {
+	armed atomic.Bool
+	held  chan chan struct{}
+	mu    sync.Mutex
+	open  []chan struct{}
+}
+
+func (g *batchGate) hold() {
+	if !g.armed.CompareAndSwap(true, false) {
+		return
+	}
+	open := make(chan struct{})
+	g.mu.Lock()
+	g.open = append(g.open, open)
+	g.mu.Unlock()
+	g.held <- open
+	<-open
+}
+
+func (g *batchGate) letAllGo() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	for _, o := range g.open {
+		select {
+		case <-o:
+		default:
+			close(o)
+		}
+	}
+}
+
 // Check 1: a full rebuild runs in one process while another remembers and
-// searches; neither waits more than 1 s. The rebuild embeds against a slow
-// embedder, so it runs for seconds. After the swap, the new generation has
-// every memory remembered during the build.
+// searches, and neither waits for it. Judged by order (5tnm5e), not by how
+// long each took: before each remember and search the rebuild is held
+// inside its build, one of its embed calls kept unanswered, and both finish
+// before that call is let go. A remember that waited for the rebuild would
+// never finish (a hang is go test's timeout); one that waits on the live
+// write turn is named at once, since the rebuild must not hold it while it
+// builds. After the swap, the new generation has every memory remembered
+// during the build.
 func TestRebuildBesideRememberAndSearch(t *testing.T) {
 	childEntry()
 	if testing.Short() {
-		t.Skip("spawns processes and a multi-second rebuild")
+		t.Skip("spawns processes and a rebuild")
 	}
 	if raceEnabled {
 		t.Skip("judged without -race: a child hug takes ~2 s to start under the race detector")
 	}
-	timing.Budget(t) // 1 s per remember and search
 	memHome(t)
-	bowEmbedder(t, nil, 150*time.Millisecond)
+	gate := &batchGate{held: make(chan chan struct{}, 1)}
+	bowEmbedderWith(t, nil, gate.hold)
+	// After the server's Close, so it runs first: a held call returns and
+	// Close does not wait on it.
+	t.Cleanup(gate.letAllGo)
 	seedNative(t, 600, "bulk")
 	if out, errOut, code := runCLI(t, "", "index"); code != 0 {
 		t.Fatalf("hug mem index: exit %d: %s%s", code, out, errOut)
 	}
 	g0 := currentIndex(t)
 	// The rebuild re-embeds nothing it can copy: a new pipeline makes it
-	// embed everything, slowly.
+	// embed everything, 600 memories in batches of 32.
 	cfg, _ := config.Load()
 	cfg.EmbedModel = "fake-bow-2"
 	if err := config.Save(cfg); err != nil {
 		t.Fatal(err)
 	}
+	// From here the first batch call is the rebuild's: nothing else embeds.
+	gate.armed.Store(true)
 	rb := indexChild("TestRebuildBesideRememberAndSearch", "index", "--rebuild")
 	var rbOut bytes.Buffer
 	rb.Stdout, rb.Stderr = &rbOut, &rbOut
 	if err := rb.Start(); err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { rb.Process.Kill() })
 	done := make(chan error, 1)
 	go func() { done <- rb.Wait() }()
-	building := waitBuild(t, done, &rbOut)
-	t.Logf("CHECK1 rebuild writing %s beside %s", building, g0)
 	var remembered []string
-	worst := time.Duration(0)
-	for i := 0; ; i++ {
+	const rounds = 3
+	for i := 0; i < rounds; i++ {
+		gate.armed.Store(true)
+		var open chan struct{}
+		select {
+		case open = <-gate.held:
+		case err := <-done:
+			t.Fatalf("hug mem index --rebuild ended before round %d of %d held it in its build: %v: %s", i+1, rounds, err, rbOut.String())
+		}
+		if i == 0 {
+			news, _ := filepath.Glob(filepath.Join(config.DataDir(), "index-*.db.new"))
+			t.Logf("CHECK1 rebuild held in its build, writing %v beside %s", news, g0)
+		}
+		// The rebuild is in its build: the live write turn is free, or a
+		// remember would wait for the whole build.
+		release, free, err := flock.TryAcquire(config.DBPath() + ".write.lock")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !free {
+			h, _ := store.TurnHolder(config.DBPath())
+			t.Fatalf("round %d: the rebuild, held in its build, holds the live write turn (%s): a remember would wait for the whole build", i+1, h)
+		}
+		release()
 		r0 := time.Now()
 		out, err := indexChild("TestRebuildBesideRememberAndSearch", "remember", "--new-reason", "a distinct test memory",
 			fmt.Sprintf("1qe1xk kestrel firmware handshake rule number %d during a rebuild", i)).CombinedOutput()
@@ -667,24 +743,17 @@ func TestRebuildBesideRememberAndSearch(t *testing.T) {
 		if err != nil || !strings.Contains(string(out), "bulk") {
 			t.Fatalf("search %d during the rebuild: %v: %s", i, err, out)
 		}
-		t.Logf("CHECK1 during the rebuild: remember %d took %s, search %s", i, dr.Round(time.Millisecond), ds.Round(time.Millisecond))
-		worst = max(worst, dr, ds)
-		if dr > time.Second || ds > time.Second {
-			t.Errorf("during the rebuild, remember %d took %s and search %s: want each under 1 s", i, dr.Round(time.Millisecond), ds.Round(time.Millisecond))
-		}
+		// Both finished while the rebuild's call was still held.
 		select {
 		case err := <-done:
-			if err != nil {
-				t.Fatalf("hug mem index --rebuild: %v: %s", err, rbOut.String())
-			}
+			t.Fatalf("hug mem index --rebuild ended while its embed call was held: %v: %s", err, rbOut.String())
 		default:
-			time.Sleep(200 * time.Millisecond)
-			continue
 		}
-		break
+		t.Logf("CHECK1 with the rebuild held in its build: remember %d took %s, search %s", i, dr.Round(time.Millisecond), ds.Round(time.Millisecond))
+		close(open)
 	}
-	if len(remembered) < 3 {
-		t.Fatalf("only %d remembers ran during the rebuild: it was too short to show anything", len(remembered))
+	if err := <-done; err != nil {
+		t.Fatalf("hug mem index --rebuild: %v: %s", err, rbOut.String())
 	}
 	g1 := currentIndex(t)
 	if g1 == g0 {
@@ -702,7 +771,7 @@ func TestRebuildBesideRememberAndSearch(t *testing.T) {
 	if units != 600+len(remembered) {
 		t.Errorf("%s has %d active units, want %d", g1, units, 600+len(remembered))
 	}
-	t.Logf("CHECK1 %d remembers and %d searches during the rebuild, slowest %s; %s swapped in for %s with %d active units", len(remembered), len(remembered), worst.Round(time.Millisecond), g1, g0, units)
+	t.Logf("CHECK1 %d remembers and %d searches with the rebuild held in its build; %s swapped in for %s with %d active units", len(remembered), len(remembered), g1, g0, units)
 }
 
 // Check 2: a rebuild killed mid-way (SIGKILL, not a timeout) leaves the old
