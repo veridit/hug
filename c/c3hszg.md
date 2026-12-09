@@ -55,6 +55,7 @@ crab 18:35 local, ruling: null result accepted (no gain on dev/held-out/fresh, 4
 landed on main 8c26ec51 (CI 44363087479 6/6, windows-cli 549.357s)
 landed 8c26ec5 on main 2026-11-18: RECALL4.md: best-passage scoring measured on real memories, not shipped (c3hszg)
 shipped in v0.7.68 (8c26ec5)
+crab 17:20Z, stale-gate decision (fxd9xd): Best-passage scoring was measured and not shipped (8c26ec5, RECALL4.md); check 2 waits for a measured gain under AGENTS.md's recall rule. Nobody works on it now, so I give it back to todo.
 ## History
 - 2026-11-18T17:19 todo -> doing/active (take)
 - 2026-11-18T18:34 doing/active -> doing/waiting (wait)
