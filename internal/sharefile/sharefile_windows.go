@@ -37,6 +37,9 @@ func open(path string) (*os.File, error) {
 // (w3kxm2): the name gone, the new file not linked yet.
 var replace = func(r *os.Root, oldname, newname string) error { return r.Rename(oldname, newname) }
 
+// move is the rename from another folder; a test puts the gap into it too.
+var move = os.Rename
+
 // waiting, when a test sets it, is called when an open or a replace has to
 // wait for another in the same folder (w3kxm2).
 var waiting func()
@@ -49,7 +52,7 @@ func rename(oldpath, newpath string) error {
 	dir := filepath.Dir(newpath)
 	if filepath.Dir(oldpath) != dir {
 		defer lockFolder(dir)()
-		return os.Rename(oldpath, newpath)
+		return move(oldpath, newpath)
 	}
 	r, err := os.OpenRoot(dir)
 	if err != nil {
