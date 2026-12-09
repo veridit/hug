@@ -92,3 +92,4 @@ crab 2026-11-25: C picked; build C as the default (branch hd74ct 7f94a9dd has it
 - 2026-11-25T13:22 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-11-25T13:29 crab read the answer: hug task check hd74ct 2 "Jørgen 2026-11-25 10:38 on v68n82: 'an option between them, where there are only lines for the currently active section…"
 - 2026-11-25T13:29 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-23T09:00
+- 2026-12-09T12:54 answer 1 acknowledged by crab
