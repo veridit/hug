@@ -30,3 +30,5 @@ Reproduce in a scratch jcode home with chained sends; find which check reads 'sl
 - [ ] Test: four chained sends in one shell all go through, fail-first on CI
 
 ## Notes
+
+crab 00:52: Seid foreman (orangutan) report relayed by Jørgen 2026-12-09 23:49Z item 2: a 7-agent shell loop failed the same way ('hug msg as its own bash command, not after a slow one').
