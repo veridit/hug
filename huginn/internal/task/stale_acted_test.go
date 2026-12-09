@@ -1,6 +1,8 @@
 package task
 
 import (
+	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -63,7 +65,7 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 	type kid struct{ id, parent string }
 	kids := map[string]kid{}
 	first := ""
-	for _, name := range []string{"confirmed", "unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute", "twoopen", "openq"} {
+	for _, name := range []string{"confirmed", "unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute", "twoopen", "openq", "struck", "childstruck"} {
 		p := newTaskIn(t, s, "Release "+name, "Jørgen confirms the page", "the notes are written")
 		firstCheck := "built"
 		if name == "twoopen" {
@@ -79,7 +81,12 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 		} else {
 			mustOK(t)(s.TakeWith(c, first, "crab"))
 		}
-		if name != "twoopen" {
+		switch name {
+		case "twoopen":
+		// childstruck: its one open check is jhf's, the other struck, not ticked.
+		case "childstruck":
+			mustOK(t)(s.Strike(c, 1, "not this release", "crab", false))
+		default:
 			mustOK(t)(s.CheckWith(c, 1, ""))
 		}
 		kids[name] = kid{c, p}
@@ -103,7 +110,12 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 			mustOK(t)(s.Answer(k.parent, "yes", by))
 			s.Actor = ""
 		}
-		if name != "unticked" {
+		switch name {
+		case "unticked":
+		// struck: the parent check jhf answered on is struck, not ticked.
+		case "struck":
+			mustOK(t)(s.Strike(k.parent, 1, "not this release", "crab", false))
+		default:
 			mustOK(t)(s.CheckWith(k.parent, 1, ""))
 		}
 		// The parent's other check is ticked with no question on it, so
@@ -122,11 +134,13 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 		got[x.Task.ID] = x
 	}
 	day := answered.Format("2006-01-02")
-	c, p := kids["confirmed"].id, kids["confirmed"].parent
-	if x := got[c]; x.Why != "check 2 is jhf's; jhf confirmed it on parent "+p+" check 1 ("+day+")" || x.Fix != "hug task check "+c+` 2 "jhf on `+p+" check 1, "+day+`"` {
-		t.Errorf("confirmed on the parent: why %q fix %q", x.Why, x.Fix)
+	for _, name := range []string{"confirmed", "childstruck"} {
+		c, p := kids[name].id, kids[name].parent
+		if x := got[c]; x.Why != "check 2 is jhf's; jhf confirmed it on parent "+p+" check 1 ("+day+")" || x.Fix != "hug task check "+c+` 2 "jhf on `+p+" check 1, "+day+`"` {
+			t.Errorf("%s: confirmed on the parent: why %q fix %q", name, x.Why, x.Fix)
+		}
 	}
-	for _, name := range []string{"unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute", "openq"} {
+	for _, name := range []string{"unticked", "nocheck", "otherperson", "agent", "touchedafter", "sameminute", "openq", "struck"} {
 		k := kids[name]
 		if x := got[k.id]; x.Fix != "hug task ask "+k.id+` --to jhf --check 2 "Jørgen confirms on his board after release"` {
 			t.Errorf("%s: not confirmed on the parent, want the ask: why %q fix %q", name, x.Why, x.Fix)
@@ -136,5 +150,40 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 	// is a guess, so the first is asked as before.
 	if k := kids["twoopen"]; got[k.id].Fix != "hug task ask "+k.id+` --to jhf --check 1 "Jørgen confirms the colours"` {
 		t.Errorf("twoopen: want the ask of check 1: why %q fix %q", got[k.id].Why, got[k.id].Fix)
+	}
+}
+
+// edevmf (crab 22:31Z, mutant c_badstamp): an answer whose stamp hug
+// cannot read (a hand-edited date) is never hidden: the holder's later
+// work does not count as acting on it, so the step stays "act on it".
+func TestStaleAnswerUnreadableStampNotHidden(t *testing.T) {
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	s, later := staleStore(t, start)
+	id := newTaskIn(t, s, "Release", "c")
+	mustOK(t)(s.Take(id, "crab"))
+	mustOK(t)(s.Ask(id, Question{What: "right?", For: "jhf"}, "crab"))
+	later(time.Hour)
+	s.Actor = "jhf"
+	mustOK(t)(s.Answer(id, "yes", "jhf"))
+	s.Actor = ""
+	path, err := s.diskPath(taskPath(t, s, id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	edited := strings.Replace(string(b), "  answered "+start.Add(time.Hour).Format("2006-01-02T15:04")+" by jhf:", "  answered 2026-12-01 by jhf:", 1)
+	if edited == string(b) {
+		t.Fatalf("no answer line in:\n%s", b)
+	}
+	if err := os.WriteFile(path, []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	later(5 * 24 * time.Hour)
+	got := staleByID(t, s, "crab", map[string]time.Time{id: start.Add(3 * time.Hour)})
+	if x := got[id]; x.Fix != "hug task note "+id+` "what I did on jhf's answer"` || !strings.Contains(x.Why, `jhf answered 2026-12-01 "yes"`) {
+		t.Errorf("unreadable answer stamp: why %q fix %q, want act on it", x.Why, x.Fix)
 	}
 }
