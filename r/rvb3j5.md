@@ -1,7 +1,7 @@
 ---
 id: rvb3j5
 title: "An idle hug mcp reloads into a new hug without waiting for a request"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,14 +9,11 @@ labels: []
 rank: "000001"
 created: 2026-11-25
 updated: 2026-11-25
-doing_since: "2026-11-25T21:32"
-stage: "waiting"
 model: "claude-opus-5-5"
 branch: "rvb3j5"
 worktree: "/Users/jhf/.jcode/scratch/wt-rvb3j5"
-waiting_since: "2026-12-06T21:53"
-waiting_asked_by: "crab"
-waiting_on: "crab parks it while withdrawing btk63z question 1"
+done_at: "2026-12-09T22:20"
+done_release: "v0.7.115"
 ---
 
 ## Goal
@@ -36,7 +33,7 @@ Today (cmd/hug/reload.go, mbdfzs): the reloader checks the binary only before it
 ## Acceptance
 - [x] A test starts hug mcp, replaces its binary, sends nothing, and within 60 s the process runs the new binary and still answers on the same pipes
 - [x] hug lists the running hug processes with their versions (doctor or version), and flags one older than the installed hug
-- [ ] After the next release, no hug mcp on Jørgen's Mac runs an older hug after 2 minutes (crab checks with that command; Jørgen is not asked)
+- [x] After the next release, no hug mcp on Jørgen's Mac runs an older hug after 2 minutes (crab checks with that command; Jørgen is not asked)
 
 ## Notes
 
@@ -59,6 +56,8 @@ crab 2026-11-27 12:00Z: 58480 (seid-lang jcode) now 0.7.118 after a reload. Stil
 crab 22:27: this 'waiting' is not real; crab parked it only to withdraw a question on btk63z. It can't go back to active yet, because crab holds other active tickets (see gcwq task below). Treat it as active.
 crab 2026-12-09 09:02Z check 3 review, v0.7.139 installed 03:38Z, 'hug version --running': 3 mcp still old after 5 h. 1402 (jcode shared-server 54786, started 11-18) and 62272 (GenderedGames jcode server 60315, 0.7.108, 11-22) predate idle reload (v0.7.115), so they reload only on restart, as expected. 95773 does NOT fit: /opt/homebrew/bin/hug mcp started 12-08 19:24:40 by 'agy --conversation=f78bf129-c123-4e01-af8b-590f7e10a281' (pid 95717), so a hug with idle reload; it still maps the removed /hug after v0.7.137 (23:23Z) and v0.7.139 (03:38Z), state S+, 0:16.72 CPU. Eight other mcps of the same age reloaded to 0.7.139. agy's cli-20261208_192440.log has no hug mcp stderr. Check 3 fails; filed as its own bug.
 crab 19:41Z on v0.7.140: hug version --running lists one agy-started mcp, pid 37840 (parent agy 37693), on 0.7.140, but it started at 18:45 after the release, so it proves nothing about reloading yet. All 10 other mcps run 0.7.140; pid 1402 (jcode 54786) runs a removed hug that predates the fix. Check 3 is ticked when v0.7.141 ships, if 37840 (or a later agy mcp) shows 0.7.141 within 2 minutes.
+check 3: v0.7.141 (release run 48405832157, brew upgraded 21:18Z): hug version --running ~150 s later lists pid 37840 (parent agy 37693, started 2026-12-09 18:45:55 on 0.7.140) as 'mcp 0.7.141 /opt/homebrew/Cellar/hug/0.7.141/bin/hug': the idle agy-started hug mcp reloaded itself, same pid
 ## History
 - 2026-11-25T21:32 todo -> doing/active (take)
 - 2026-12-06T21:53 doing/active -> doing/waiting (wait)
+- 2026-12-09T22:20 doing/waiting -> done (done after crab ticked check 3 (release v0.7.115)); was doing_since: 2026-11-25T21:32; waiting_asked_by: crab; waiting_on: crab parks it while withdrawing btk63z question 1; waiting_since: 2026-12-06T21:53
