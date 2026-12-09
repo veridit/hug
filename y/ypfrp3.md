@@ -1,7 +1,7 @@
 ---
 id: ypfrp3
 title: "Release v0.7.85"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["crab"]
@@ -9,15 +9,10 @@ labels: []
 rank: "zzzzzzzzzzsl"
 created: 2026-11-19
 updated: 2026-11-19
-stage: "waiting"
-doing_since: "2026-11-20T11:23"
-doing_with: "p87ngv"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "x8zzzn check 3 (per-harness push table), its last open child"
-waiting_since: "2026-11-20T11:23"
-waiting_asked_by: "crab"
+done_at: "2026-12-09T18:19"
 ---
 
 ## Goal
@@ -50,6 +45,7 @@ check 1: release.yml 44613144851 success; brew upgrade: hug v0.7.85, hug/muninn/
 
 Jørgen 2026-11-20 10:22Z (answer 1): 'Yes, clearly. I wanted to activate it right now...make a follow-up ticket then.' Done at 10:22Z: recall.jcode_midturn true in his muninn config.json (backup config.json.bak-20261120-ypfrp3; hug mem config shows it). Follow-up bpvevz counts a day and asks for the default.
 crab 17:19Z: Jørgen approved this release; its follow-up x8zzzn is now a task of its own, not a child holding the release open.
+Reflection (open, 2026-12-09, crab): Closing a release ticket once Jørgen approved it: the follow-up stays a todo task of its own instead of holding the release open.
 ## History
 - 2026-11-19T22:00 todo -> todo/design (ask)
 - 2026-11-20T11:21 answered design, by jhf, for crab (todo/design -> todo/ready):
@@ -60,3 +56,4 @@ crab 17:19Z: Jørgen approved this release; its follow-up x8zzzn is now a task o
 - 2026-11-20T11:22 crab read the answer: hug task note ypfrp3 "Jørgen 2026-11-20 10:22Z (answer 1): 'Yes, clearly. I wanted to activate it right now...make a follow-up ticket then.' …"
 - 2026-11-20T11:23 todo/ready -> doing/active (take with p87ngv)
 - 2026-11-20T11:23 doing/active -> doing/waiting (wait)
+- 2026-12-09T18:19 doing/waiting -> done (done); was doing_since: 2026-11-20T11:23; doing_with: p87ngv; waiting_asked_by: crab; waiting_on: x8zzzn check 3 (per-harness push table), its last open child; waiting_since: 2026-11-20T11:23
