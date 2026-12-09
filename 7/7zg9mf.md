@@ -86,3 +86,4 @@ crab 2026-11-25: back to todo for a worker (open build checks); it stays near th
 - 2026-11-25T10:40 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-11-25T11:23 crab read the answer: hug task set 7zg9mf
 - 2026-11-25T13:22 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-22T03:13
+- 2026-12-09T12:54 answer 1 acknowledged by crab
