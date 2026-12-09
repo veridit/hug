@@ -1,14 +1,19 @@
 ---
 id: 9w3vzy
 title: "Release v0.7.138 failed: a git process outlives TestCatchUpStopLeavesNoReader"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["sunflower"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-09T02:54"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Test: huginn/gitbranch/catchup_count_test.go:150 (0n4rnx, 2026-11-18). It sets G
 - [ ] release.yml succeeds on the next tag, and brew installs it: hug version shows it (note)
 
 ## Notes
+
+
+## History
+- 2026-12-09T02:54 todo -> doing/active (take)
