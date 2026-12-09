@@ -23,10 +23,18 @@ type fakePig struct {
 	stop chan struct{}
 }
 
-func newFakePig(t *testing.T, name string, take bool) *fakePig {
+func newFakePig(t *testing.T, name, cwd string, take bool) *fakePig {
+	t.Helper()
+	return newFakePigAs(t, name, "pig-"+name+"-1", cwd, take)
+}
+
+// newFakePigAs is a pig run called name with PiG session session, working
+// in cwd (the folder its extension records, 1kgdex: hug delivers a board's
+// item only to a run in the board's repository).
+func newFakePigAs(t *testing.T, name, session, cwd string, take bool) *fakePig {
 	t.Helper()
 	p := &fakePig{dir: t.TempDir(), pid: os.Getpid(), stop: make(chan struct{})}
-	if _, err := piginbox.Register(p.dir, piginbox.Presence{PID: p.pid, Session: "pig-" + name + "-1", Name: name, Started: time.Now()}); err != nil {
+	if _, err := piginbox.Register(p.dir, piginbox.Presence{PID: p.pid, Session: session, Name: name, Cwd: cwd, Started: time.Now()}); err != nil {
 		t.Fatal(err)
 	}
 	done := make(chan struct{})
@@ -35,7 +43,7 @@ func newFakePig(t *testing.T, name string, take bool) *fakePig {
 		defer close(done)
 		for {
 			if take {
-				piginbox.Take(p.dir, p.pid, "pig-"+name+"-1", func(m string) error {
+				piginbox.Take(p.dir, p.pid, session, func(m string) error {
 					p.mu.Lock()
 					p.got = append(p.got, m)
 					p.mu.Unlock()
@@ -64,8 +72,8 @@ func (p *fakePig) messages() []string {
 // not delivered, with why, and nothing stays in its inbox.
 func TestRequestReachesPigSession(t *testing.T) {
 	t.Parallel()
-	pig := newFakePig(t, "crab", true)
 	a := app(t)
+	pig := newFakePig(t, "crab", a.Cwd, true)
 	a.JcodeHomes = []string{}
 	a.PigAgentDirs = []string{pig.dir}
 	execute(t, a, "init")
@@ -83,7 +91,7 @@ func TestRequestReachesPigSession(t *testing.T) {
 		t.Fatalf("History:\n%s", f)
 	}
 	// A pig run that does not take it: not delivered, and why.
-	deaf := newFakePig(t, "wolf", false)
+	deaf := newFakePig(t, "wolf", a.Cwd, false)
 	a.PigAgentDirs = []string{deaf.dir}
 	execute(t, a, "coordinator", "wolf")
 	r = execute(t, a, "request", id, "second", "--as", "jhf")

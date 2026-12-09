@@ -99,7 +99,18 @@ func agyBoard(t *testing.T, r *agyRig, jc *fakeJcode) (*App, string) {
 	id := execute(t, a, "new", "Agy work", "--goal", "g", "--purpose", "p", "--principle", "q",
 		"--accept", "one holds", "--accept", "two holds", "--accept", "jhf confirms")["task"].(Reply)["id"].(string)
 	r.inShell(t, a, "", "take", id, "--as", "wolf", "--model", "gemini-4")
+	r.seen(t, agyConv, a.Cwd)
 	return a, id
+}
+
+// seen records what hug's hook in conversation conv sees: it works in cwd
+// (1kgdex: hug delivers a board's item only to a conversation in the
+// board's repository).
+func (r *agyRig) seen(t *testing.T, conv, cwd string) {
+	t.Helper()
+	if err := agylive.Seen(r.base, conv, 0, "", cwd); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // noToken fails when the CSRF token is anywhere hug writes for people or
@@ -218,6 +229,7 @@ func TestOutcomeAndReviewReachAgyCoordinator(t *testing.T) {
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	r.inShell(t, a, "crab", "ls")
+	r.seen(t, agyConv, a.Cwd)
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "2", "which rows?", "--as", "nautilus")
