@@ -206,3 +206,44 @@ func TestAgyPendingOnlyInBoardRepo(t *testing.T) {
 		t.Fatalf("wolf's conversation in the board's repository: %+v %v", got, err)
 	}
 }
+
+// A pig run that recorded no folder is in no repository: it never gets a
+// board's item (1kgdex, crab's ruling 23:01Z: no cwd, not in the repo).
+func TestPigWithNoFolderWaits(t *testing.T) {
+	t.Parallel()
+	a, id, home := pigBoard(t)
+	nowhere := newFakePigAs(t, "octopus", "pig-octopus-nowhere", "", true)
+	a.PigAgentDirs = pigDirs(nowhere)
+	r := execute(t, a, "answer", id, "yes", "--as", "jhf")
+	if got, _ := r["receipt"].(string); !strings.HasPrefix(got, "pending, not delivered: ") || !strings.Contains(got, "pig-octopus-nowhere") {
+		t.Fatalf("receipt %q: want not delivered, naming pig-octopus-nowhere", got)
+	}
+	if m := nowhere.messages(); len(m) != 0 {
+		t.Fatalf("the pig run with no folder got %q", m)
+	}
+	if items, _ := harness.Pending(home, "octopus"); len(items) != 1 {
+		t.Fatalf("pending for octopus holds %d items, want 1", len(items))
+	}
+}
+
+// Two live pig runs called wolf in the board's repository are refused,
+// and wolf's live Antigravity conversation there does not get it either:
+// another harness never undoes the refusal.
+func TestPigTwoLiveStopsAgy(t *testing.T) {
+	t.Parallel()
+	r := newAgyRig(t)
+	a, id := agyBoard(t, r, nil)
+	one := newFakePigAs(t, "wolf", "pig-wolf-one", a.Cwd, true)
+	two := newFakePigAs(t, "wolf", "pig-wolf-two", a.Cwd, true)
+	a.PigAgentDirs = pigDirs(one, two)
+	req := execute(t, a, "request", id, "rename the flag", "--as", "jhf")
+	if rc := toStringAny(req["receipt"]); !strings.Contains(rc, "two live PiG sessions") || strings.Contains(rc, "delivered to wolf (") {
+		t.Fatalf("receipt %q: want wolf not delivered, two live PiG sessions", rc)
+	}
+	if n := agytest.Calls(r.log); len(n) != 0 {
+		t.Fatalf("agentapi ran after two pig runs were refused: %q", n)
+	}
+	if n := len(one.messages()) + len(two.messages()); n != 0 {
+		t.Fatalf("a pig run got it: %d messages", n)
+	}
+}
