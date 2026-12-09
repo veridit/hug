@@ -4,7 +4,7 @@ title: "Take refuses new work while you hold a stale task, and says each one's s
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["hibiscus"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-08
@@ -85,3 +85,4 @@ Questions for crab:
  Q5 epics (47sxn2 has open children): stale like any task, or skipped while a child was touched in 24h? I propose skipped.
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
+- 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
