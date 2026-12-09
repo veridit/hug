@@ -1,7 +1,7 @@
 ---
 id: j2ks7d
 title: "hug msg in Antigravity: sandbox can't reach agy, unsandboxed looks like jhf"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,11 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzp"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-09T13:52"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-09T23:15"
 ---
 
 ## Goal
@@ -98,6 +97,7 @@ crab 21:21Z: released in v0.7.141 (main 55e404aa, land b9ee5c4d CI 48401980434 8
 landed f6a629a on main 2026-12-09: hug msg and hug task from Antigravity: resumed conversation, sandbox, never the…
 shipped in v0.7.141 (f6a629a)
 check 3: Jørgen 2026-12-09 22:15Z relay from agy in seid-lang (conversation f78bf129, resumed, v0.7.142): MCP msg_name returned {"harness":"antigravity","name":"antigravity","session":"f78bf129-c123-4e01-af8b-590f7e10a281"}; msg_who and msg_inbox identify it as antigravity in /Users/jhf/Veridit/src/seid-lang; msg_send went out from it (not as jhf). Its send to orangutan filed to the dead daemon-68257 session: that is 85a5ht.
+Reflection (open, 2026-12-09, crab): The live check came from Jørgen's own resumed conversation; the stale record after resume explained all three seams.
 ## History
 - 2026-12-09T13:52 todo -> doing/active (take)
 - 2026-12-09T15:22 doing/active -> doing/review (review: bird ticked the last own check)
@@ -109,3 +109,4 @@ check 3: Jørgen 2026-12-09 22:15Z relay from agy in seid-lang (conversation f78
   not yet: two changes, see my 16:19Z note: a test pinning the MCP fix wording (mutant refusal_mcpfix survives), and Seen drops the quit agy's server address on a new pid so a resumed conversation is reachable by name before its next hug command. Fail-first, fix, CI 8/8.
 - 2026-12-09T22:20 doing/active -> doing/asked (ask)
 - 2026-12-09T23:15 doing/asked -> doing/active (resume); was asked_by: crab; asked_check: 3; asked_for: jhf; asked_since: 2026-12-09T22:20; asked_what: v0.7.141 is out and your Antigravity's hug mcp already reloaded into it, so no restart is needed. In that Antigravity conversation, ask the agent to run msg_name through MCP, then hug msg send orangutan. Does it name itself and send as itself (not as you)?
+- 2026-12-09T23:15 doing/active -> done (done); was doing_since: 2026-12-09T13:52
