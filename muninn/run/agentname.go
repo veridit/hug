@@ -8,10 +8,12 @@ import (
 	huginn "github.com/veridit/hug/huginn/run"
 )
 
-// agentSeen reports whether hug's hook has recorded conv's agy process.
-func agentSeen(base, conv string) bool {
+// agentSeen reports whether hug's hook has recorded agy, the process that
+// runs conv now. A record of another agy is stale: agy --conversation=C
+// resumes C in a new agy and fires no SessionStart then (j2ks7d).
+func agentSeen(base, conv string, agy int) bool {
 	b, ok := agylive.Load(base, conv)
-	return ok && b.AgyPID > 0
+	return ok && b.AgyPID == agy
 }
 
 // agentNameStep is what hug says, once, at the start of an Antigravity

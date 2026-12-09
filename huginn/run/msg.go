@@ -84,8 +84,11 @@ type msgAgents struct{ env func() msg.Env }
 
 func (m msgAgents) Caller(ctx context.Context) (cli.Agent, bool, error) {
 	tool, args, _ := cli.MCPCallOf(ctx)
-	h, id, name, ok := m.env().AgentCaller(tool, args)
-	return cli.Agent{Harness: h, ID: id, Name: name}, ok, nil
+	h, id, name, ok, err := m.env().AgentCaller(tool, args)
+	if me, isMsg := err.(*msg.Error); isMsg {
+		return cli.Agent{}, false, &cli.OperationError{Problem: me.Problem, Fix: me.Fix}
+	}
+	return cli.Agent{Harness: h, ID: id, Name: name}, ok, err
 }
 
 func (m msgAgents) Name(_ context.Context, a cli.Agent, nick string) error {

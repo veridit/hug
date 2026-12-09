@@ -97,7 +97,10 @@ func (e Env) nearest(anc []int, claimLS string, claimConv string) near {
 		}
 	}
 	if claimConv != "" {
-		if b, ok := agylive.Load(e.AgyBase, claimConv); !ok || b.AgyPID == 0 {
+		// The agy that runs the conversation now decides; hug's record is
+		// a hint: a resumed conversation runs in a new agy, and agy fires
+		// no SessionStart then (j2ks7d).
+		if b, _ := agylive.Load(e.AgyBase, claimConv); !e.recordedAbove(b, anc) {
 			if p := e.listener(claimLS); p > 0 {
 				agy[p] = true
 			}
@@ -125,6 +128,26 @@ func (e Env) nearest(anc []int, claimLS string, claimConv string) near {
 	return near{}
 }
 
+// recordedAbove reports whether hug's record of b's agy is an ancestor
+// (anc): only then does it stand without asking who listens on the
+// conversation's server.
+func (e Env) recordedAbove(b agylive.Binding, anc []int) bool {
+	if b.AgyPID <= 0 {
+		return false
+	}
+	for _, p := range anc {
+		if p == b.AgyPID {
+			return true
+		}
+	}
+	return false
+}
+
+// checkAgy asks b's server for its conversation, dialling as e does.
+func (e Env) checkAgy(ctx context.Context, b agylive.Binding, timeout time.Duration) agylive.Liveness {
+	return agylive.CheckDial(ctx, b, timeout, e.DialAgy)
+}
+
 // claim is what an agy shell's environment says.
 func (e Env) agyClaim() (agylive.Binding, bool) {
 	return agylive.FromEnv(e.Getenv)
@@ -134,7 +157,10 @@ func (e Env) agyClaim() (agylive.Binding, bool) {
 // n, the agy process above hug: hug's record of the conversation's agy
 // (else the listener on its server) is n, and its server answers for it
 // with the token. openCall, when not nil, must hold for its open calls.
-func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what string) (agentRef, error) {
+//
+// sandboxFix is the fix when agy's sandbox keeps hug from its server
+// (j2ks7d): hug's MCP tool first, then the same command outside it.
+func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what, sandboxFix string) (agentRef, error) {
 	claim, ok := e.agyClaim()
 	if !ok {
 		return agentRef{}, refuse("hug msg runs under Antigravity (agy pid "+strconv.Itoa(n.pid)+"), but ANTIGRAVITY_CONVERSATION_ID, ANTIGRAVITY_LS_ADDRESS and ANTIGRAVITY_CSRF_TOKEN are not all set, so hug cannot tell which conversation "+what,
@@ -143,7 +169,8 @@ func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what string) (age
 	conv := claim.Conversation
 	b, _ := agylive.Load(e.AgyBase, conv)
 	agyPID := b.AgyPID
-	if agyPID == 0 {
+	if agyPID != n.pid {
+		// The record is a hint; who listens on the server decides.
 		agyPID = e.listener(claim.LSAddress)
 	}
 	if agyPID != n.pid {
@@ -156,7 +183,10 @@ func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what string) (age
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	if l := agylive.Check(ctx, claim, 3*time.Second); !l.Live {
+	if l := e.checkAgy(ctx, claim, 3*time.Second); l.Blocked {
+		return agentRef{}, refuse("hug runs in Antigravity's sandbox here, which lets it reach neither agy's server ("+l.Reason+") nor hug's own data, so hug cannot verify Antigravity conversation "+conv+"; nothing was done",
+			sandboxFix)
+	} else if !l.Live {
 		return agentRef{}, refuse("Antigravity conversation "+conv+" is not verified by its server: "+l.Reason,
 			"hug msg from that conversation's own shell")
 	}
@@ -174,11 +204,12 @@ func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what string) (age
 	}
 	folder = canonical(folder)
 	// What hug task commands record too (sqrsna), and what hug's hook
-	// would have recorded at SessionStart.
-	agylive.Bind(e.AgyBase, claim)
-	if b.AgyPID == 0 {
+	// would have recorded at SessionStart. The agy first: a new one
+	// forgets the server it replaced, then this one's is bound.
+	if b.AgyPID != n.pid {
 		agylive.Seen(e.AgyBase, conv, n.pid, transcript, folder)
 	}
+	agylive.Bind(e.AgyBase, claim)
 	return agentRef{Harness: hAgy, ID: conv, Folder: folder, Transcript: transcript, PID: n.pid}, nil
 }
 
@@ -384,14 +415,21 @@ func runs(needles ...string) func([]toolCall) bool {
 func (e Env) agentLive(ctx context.Context, a agents.Agent) bool {
 	switch a.Harness {
 	case hAgy:
-		if !e.running(a.PID) {
+		// hug's record of the agy that runs it now, which its hook and
+		// hug msg keep current: a resumed conversation runs in a new agy
+		// (j2ks7d); else the agy it was named in.
+		b, ok := agylive.Load(e.AgyBase, a.ID)
+		pid := a.PID
+		if ok && b.AgyPID > 0 {
+			pid = b.AgyPID
+		}
+		if !e.running(pid) {
 			return false
 		}
-		b, ok := agylive.Load(e.AgyBase, a.ID)
 		if !ok || !b.Bound() {
-			return true // named at its start, no hug command run yet: its agy runs
+			return true // no hug command run yet in this agy (at its start, or resumed): its agy runs
 		}
-		return agylive.Check(ctx, b, 2*time.Second).Live
+		return e.checkAgy(ctx, b, 2*time.Second).Live
 	case hPig:
 		_, ok := piginbox.RunOf(e.PigDirs, a.ID)
 		return ok
@@ -563,7 +601,7 @@ func (e Env) push(m Message) (tried, ok bool, via, reason string) {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()
-		l := agylive.Check(ctx, b, 3*time.Second)
+		l := e.checkAgy(ctx, b, 3*time.Second)
 		if !l.Live {
 			return true, false, "", l.Reason
 		}
@@ -664,37 +702,53 @@ func (e Env) whoAgents(c me) []Reply {
 // hug task command (cli.Agents, grw097): over MCP (tool set), the one
 // whose open call is tool with args; from a shell, the nearest harness
 // above hug and the conversation its environment names, verified by its
-// server. ok is false for jcode, a terminal, or what hug cannot verify.
-func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, name string, ok bool) {
+// server. ok is false for jcode or a terminal. An agent hug cannot verify
+// is an error, never the person or the model (j2ks7d, crab ruling F5): an
+// agy or pig above hug mcp with no such open call, a claim that fails, or
+// an agent's variables with no agent above hug.
+func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, name string, ok bool, err error) {
 	anc := e.ancestors(e.PID)
 	var ref agentRef
 	if tool != "" {
-		refs := e.mcpAgents(anc, tool, args)
-		if len(refs) != 1 {
-			return "", "", "", false
+		n, refs := e.mcpAgents(anc, tool, args)
+		switch {
+		case len(refs) == 1:
+			ref = refs[0]
+		case n.kind == hAgy || n.kind == hPig:
+			return "", "", "", false, refuse("hug cannot verify which "+harnessLabel(n.kind)+" makes this "+tool+" call ("+strconv.Itoa(len(refs))+" of the "+map[string]string{hAgy: "agy", hPig: "pig"}[n.kind]+" that runs this hug mcp, pid "+strconv.Itoa(n.pid)+", have it open); nothing was done",
+				tool+" again, as its own call in your conversation")
+		default:
+			return "", "", "", false, nil
 		}
-		ref = refs[0]
 	} else {
 		claim, _ := e.agyClaim()
 		n := e.nearest(anc, claim.LSAddress, claim.Conversation)
-		var err error
 		switch n.kind {
 		case hAgy:
-			ref, err = e.verifyAgy(n, nil, "runs hug")
+			ref, err = e.verifyAgy(n, nil, "runs hug", taskAgentFix)
 		case hPig:
 			ref, err = e.verifyPig(n, nil)
+		case hJcode:
+			return "", "", "", false, nil
 		default:
-			return "", "", "", false
+			if v := agentMarker(e.Getenv); v != "" {
+				return "", "", "", false, refuse("this hug command runs with "+v+" (an Antigravity or PiG agent's shell), but no agy or pig that hug can verify started it, so hug cannot tell who runs it; nothing was done", taskAgentFix)
+			}
+			return "", "", "", false, nil
 		}
 		if err != nil {
-			return "", "", "", false
+			return "", "", "", false, err
 		}
 	}
 	if a, has := agents.Of(e.AgentsDir, ref.Harness, ref.ID); has {
 		name = a.Name
 	}
-	return ref.Harness, ref.ID, name, true
+	return ref.Harness, ref.ID, name, true, nil
 }
+
+// taskAgentFix is the fix when hug task cannot verify the agent running
+// it: hug's MCP tools, which run outside agy's sandbox, first.
+const taskAgentFix = "task_take or task_update (hug's MCP tools, which run outside agy's sandbox); or the same hug task command again from your conversation's own shell (in agy's sandbox with BypassSandbox: true)"
 
 // NameAgent gives the Antigravity conversation or PiG session id the
 // name nick, as hug msg name does: for hug task take --as NAME and for a
@@ -731,8 +785,10 @@ func (e Env) AgentName(harnessName, id string) string {
 }
 
 // mcpAgents are the agents of the nearest agy or pig above hug mcp whose
-// open call is tool with args.
-func (e Env) mcpAgents(anc []int, tool string, args map[string]any) []agentRef {
+// open call is tool with args, and n that harness. A resumed Antigravity
+// conversation runs in a new agy: hug's hook records it at the
+// PreInvocation that precedes the call (j2ks7d).
+func (e Env) mcpAgents(anc []int, tool string, args map[string]any) (near, []agentRef) {
 	n := e.nearest(anc, "", "")
 	var out []agentRef
 	hour := time.Now().Add(-time.Hour)
@@ -758,5 +814,5 @@ func (e Env) mcpAgents(anc []int, tool string, args map[string]any) []agentRef {
 			out = append(out, agentRef{Harness: hPig, ID: r.Session, Folder: canonical(cwd), Transcript: r.SessionFile, PID: r.PID, run: r})
 		}
 	}
-	return out
+	return n, out
 }
