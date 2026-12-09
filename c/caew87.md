@@ -53,3 +53,4 @@ Reflection (open, 2026-12-07, crab): I asked about a design choice in the old co
 - 2026-12-07T15:59 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-12-07T16:48 crab read the answer: hug task check caew87 1 "Jørgen 15:47Z: rewrite the paths inside the copied files too, for any Backlog asset folder, not only evidence (filed as…"
 - 2026-12-07T16:48 doing/active -> done (done); was doing_since: 2026-12-07T15:43; doing_with: n7jbmx
+- 2026-12-09T12:54 answer 1 acknowledged by crab
