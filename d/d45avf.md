@@ -55,3 +55,4 @@ check 1: Jørgen 2026-11-25: 'It works. But notice that control left and control
   It works But notice that control left and control right don't do anything because they are tied to switching spaces
 - 2026-11-25T11:16 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-11-25T13:02 crab read the answer: hug task set d45avf
+- 2026-12-09T12:54 answer 1 acknowledged by crab
