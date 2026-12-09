@@ -1,7 +1,7 @@
 ---
 id: hya1st
 title: "Task page reads small to large: Goal first, a short Details shown open"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,11 +10,10 @@ rank: "zzzzzzzzzzwn"
 created: 2026-11-24
 updated: 2026-11-24
 parent: "a2k4r5"
-doing_since: "2026-11-25T09:31"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-09T18:19"
 ---
 
 ## Goal
@@ -63,6 +62,7 @@ crab: shipped in v0.7.112 (main c1056b46, merge of c8b22551, CI 45591665551 8/8,
 crab 2026-11-25: the last check is confirmed through the release ticket's one question; crab ticks it from that answer.
 crab: check 3 holds; asked once on release ticket a2k4r5 check 1 (one question per release); tick from that answer.
 check 3: Jørgen 2026-12-07 15:32Z on a2k4r5 check 1: yes (Goal, Purpose, Principle, short Details open)
+Reflection (open, 2026-12-09, crab): Confirmed on the parent release ticket a2k4r5; the stale gate asked for the same confirmation again here.
 ## History
 - 2026-11-25T09:31 todo -> doing/active (take)
 - 2026-11-25T11:19 doing/active -> doing/asked (ask)
@@ -70,3 +70,4 @@ check 3: Jørgen 2026-12-07 15:32Z on a2k4r5 check 1: yes (Goal, Purpose, Princi
 - 2026-11-25T13:01 answered asked (check 3), by crab, for crab (doing/asked -> doing/active):
   > Jørgen confirms on his board after release
   Withdrawn by crab 2026-11-25: asked once, on release ticket a2k4r5.
+- 2026-12-09T18:19 doing/active -> done (done); was doing_since: 2026-11-25T09:31
