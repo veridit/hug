@@ -49,3 +49,4 @@ check 3: CI 48401742134 on fa801808: 8/8, attempt 1. Mutants CI 48401789646 (ubu
 - 2026-12-09T21:41 todo -> doing/active (take)
 - 2026-12-09T22:02 doing/active -> doing/review (review: opus-w3kxm2 ticked the last own check)
 - 2026-12-09T22:02 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
+- 2026-12-09T22:06 review 1 acknowledged by crab
