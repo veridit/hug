@@ -1,14 +1,19 @@
 ---
 id: 5tnm5e
 title: "Tests fail on defects, never on a slow runner: remove wall-clock budgets"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["chipmunk"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-09T20:39"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -33,3 +38,7 @@ Red today: (1) muninn/internal/store turn_test.go TestWriteTurnQueueOutlastsPerH
 ## Notes
 
 crab 17:42Z: widened from the turn test to all wall-clock budgets, priority high: zkkkmf ab7b0eaf is 7/8 only because of TestRebuildBesideRememberAndSearch on windows, and no rerun to green. zkkkmf lands after this, rebased.
+
+
+## History
+- 2026-12-09T20:39 todo -> doing/active (take)
