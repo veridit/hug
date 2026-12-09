@@ -1,24 +1,20 @@
 ---
 id: c3hszg
 title: "Recall: user-weighted BM25F and best-passage scoring in muninn search"
-state: "doing"
+state: "todo"
 type: spike
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: ["recall"]
 created: 2026-11-13
 updated: 2026-11-13
 parent: "d634kr"
 rank: "zzzz"
 aliases: ["recall-user-weighted-bm25f-and-best"]
-doing_since: "2026-11-18T17:19"
-stage: "waiting"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "c3hszg"
 worktree: "/Users/jhf/.jcode/scratch/c3hszg"
-waiting_on: "memories with a captured source (user weighting cannot be measured until then; best-passage ruled out 11-18 18:35 local, doc landed v0.7.68)"
-waiting_since: "2026-11-20T04:25"
-waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -60,3 +56,4 @@ crab 17:20Z, stale-gate decision (fxd9xd): Best-passage scoring was measured and
 - 2026-11-18T17:19 todo -> doing/active (take)
 - 2026-11-18T18:34 doing/active -> doing/waiting (wait)
 - 2026-11-20T02:45 handed to crab: piglet's session went silent (last seen 2026-11-19 02:41)
+- 2026-12-09T18:19 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-18T17:19; waiting_asked_by: crab; waiting_on: memories with a captured source (user weighting cannot be measured until then; best-passage ruled out 11-18 18:35 local, doc landed v0.7.68); waiting_since: 2026-11-20T04:25
