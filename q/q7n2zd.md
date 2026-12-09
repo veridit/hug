@@ -86,3 +86,4 @@ Reflection (open, 2026-11-25, crab): nothing; confirmed by Jørgen 11-25
 - 2026-11-25T10:44 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-11-25T11:21 crab read the answer: hug task check q7n2zd 5 "Jørgen 2026-11-25: 'That worked beautifully. Thank you'"
 - 2026-11-25T11:21 doing/active -> done (done); was doing_since: 2026-11-22T08:46
+- 2026-12-09T12:54 answer 2 acknowledged by crab
