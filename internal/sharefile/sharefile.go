@@ -5,7 +5,9 @@
 // file because it is being used by another process" and "Access is
 // denied" (CI run 44086864807: 6 of 11646 reads, 165 of 169 renames). Here a
 // read lets the file be replaced under it, and a replace is POSIX: readers
-// keep the old bytes, the name points at the new ones at once.
+// keep the old bytes, the name points at the new ones at once. Windows' rename
+// still leaves the name empty for a moment, so there an open and a replace
+// in one folder take turns (w3kxm2).
 package sharefile
 
 import (

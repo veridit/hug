@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"strings"
 )
 
@@ -55,7 +56,10 @@ func (a *App) agentTaker(ctx context.Context, f flags, who taker, ref string) (t
 		return who, nil
 	}
 	ag, ok, err := a.Agents.Caller(ctx)
-	if err != nil || !ok {
+	if err != nil {
+		return who, agentRefusal(ctx, "take", ref, err)
+	}
+	if !ok {
 		return who, nil
 	}
 	what := map[string]string{"antigravity": "Antigravity conversation", "pig": "PiG session"}[ag.Harness]
@@ -83,4 +87,37 @@ func (a *App) agentTaker(ctx context.Context, f flags, who taker, ref string) (t
 	}
 	who.Name = ag.Name
 	return who, nil
+}
+
+// agentCheck refuses cmd on ref when it runs with an agent's variables
+// (an Antigravity or PiG shell) or under hug mcp in agy or pig and hug
+// cannot verify that agent (j2ks7d, crab ruling F5): never as the person
+// or the model.
+func (a *App) agentCheck(ctx context.Context, cmd, ref string) error {
+	if a.Agents == nil {
+		return nil
+	}
+	if _, _, err := a.Agents.Caller(ctx); err != nil {
+		return agentRefusal(ctx, cmd, ref, err)
+	}
+	return nil
+}
+
+// agentRefusal is err (hug's problem) with the fix for cmd: hug's MCP
+// tool first, which runs outside agy's sandbox.
+func agentRefusal(ctx context.Context, cmd, ref string, err error) error {
+	problem := err.Error()
+	var oe *OperationError
+	if errors.As(err, &oe) {
+		problem = oe.Problem
+	}
+	tool := "task_update (action " + cmd + ")"
+	if cmd == "take" {
+		tool = "task_take"
+	}
+	fix := tool + " for " + ref + " (hug's MCP tool, which runs outside agy's sandbox); or hug task " + cmd + " " + ref + " again from your conversation's own shell (in agy's sandbox with BypassSandbox: true)"
+	if _, _, mcp := MCPCallOf(ctx); mcp {
+		fix = tool + " for " + ref + " again, as its own call in your conversation (hug finds you by that open call)"
+	}
+	return &OperationError{Problem: problem, Fix: fix}
 }

@@ -1401,6 +1401,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = f.count(2); e != nil {
 			return nil, e
 		}
+		if e = a.agentCheck(ctx, "ask", f.args[0]); e != nil {
+			return nil, e
+		}
 		q := task.Question{What: f.args[1], For: f.get("to"), Show: f.get("show")}
 		if v := strings.TrimSpace(f.get("check")); v != "" {
 			n, err := strconv.Atoi(v)
@@ -1450,6 +1453,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			}
 			qn, at = n, 2
 		} else if e = f.count(2); e != nil {
+			return nil, e
+		}
+		if e = a.agentCheck(ctx, "answer", f.args[0]); e != nil {
 			return nil, e
 		}
 		text, err := a.textArg(f.args[at])
@@ -1605,6 +1611,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 	case "note":
 		if e = f.count(2); e != nil {
+			return nil, e
+		}
+		if e = a.agentCheck(ctx, "note", f.args[0]); e != nil {
 			return nil, e
 		}
 		r, e = s.s.Note(f.args[0], f.args[1])

@@ -222,8 +222,7 @@ func (e Env) mcpCaller(tool string, args map[string]any) (me, error) {
 	anc := e.ancestors(e.PID)
 	// One hug mcp per app (grw097): under agy or pig, the conversation or
 	// session whose open call this is.
-	if n := e.nearest(anc, "", ""); n.kind == hAgy || n.kind == hPig {
-		refs := e.mcpAgents(anc, tool, args)
+	if n, refs := e.mcpAgents(anc, tool, args); n.kind == hAgy || n.kind == hPig {
 		switch len(refs) {
 		case 1:
 			return e.agentMe(refs[0])

@@ -982,7 +982,7 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 	user := strings.TrimSpace(os.Getenv("HUG_USER"))
 	// grw097: what hug msg verifies the conversation by later: the agy
 	// running it (this hook's parent), its transcript and its folder.
-	if in.HookEventName == "SessionStart" || !agentSeen(base, conv) {
+	if in.HookEventName == "SessionStart" || !agentSeen(base, conv, os.Getppid()) {
 		errs = append(errs, agylive.Seen(base, conv, os.Getppid(), in.TranscriptPath, in.Cwd))
 	}
 	var steps []string

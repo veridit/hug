@@ -27,6 +27,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -55,7 +56,10 @@ type Binding struct {
 
 // Seen records what hug's hook in conversation conv knows of it: the agy
 // process running it (the hook's parent), its transcript and its folder
-// (grw097). It writes nothing when nothing changed.
+// (grw097). It writes nothing when nothing changed. When another agy runs
+// the conversation than the one hug saw (a resume), the server hug knows
+// was the quit agy's, on a port of its own: Seen forgets it, and the next
+// hug command in the conversation's shell binds the new one (j2ks7d).
 func Seen(base, conv string, agyPID int, transcript, cwd string) error {
 	if !ValidID(conv) {
 		return badID(conv)
@@ -63,6 +67,9 @@ func Seen(base, conv string, agyPID int, transcript, cwd string) error {
 	cur, had := Load(base, conv)
 	if had && cur.AgyPID == agyPID && cur.Transcript == transcript && cur.Cwd == cwd {
 		return nil
+	}
+	if cur.AgyPID > 0 && cur.AgyPID != agyPID {
+		cur.LSAddress, cur.CSRFToken = "", ""
 	}
 	cur.Conversation = conv
 	cur.AgyPID, cur.Transcript, cur.Cwd = agyPID, transcript, cwd
@@ -278,12 +285,24 @@ type Liveness struct {
 	Reason   string // why not live, for a receipt; never holds the token
 	Gone     bool   // the server or conversation is gone: forget it
 	All      bool   // with Gone: the conversation itself (not found, archived)
+	// Blocked: this process may not connect to the server at all (the OS
+	// refused the dial: EPERM, EACCES), as in agy's sandbox (j2ks7d). Says
+	// nothing about the server.
+	Blocked bool
 }
+
+// Dial dials a Language Server; nil is a plain TCP dial.
+type Dial func(ctx context.Context, network, addr string) (net.Conn, error)
 
 // Check asks b's Language Server for its conversation
 // (ConversationService/GetConversation): live when it answers 200 for the
 // same id, not archived.
 func Check(ctx context.Context, b Binding, timeout time.Duration) Liveness {
+	return CheckDial(ctx, b, timeout, nil)
+}
+
+// CheckDial is Check, dialling the server with dial.
+func CheckDial(ctx context.Context, b Binding, timeout time.Duration, dial Dial) Liveness {
 	if !b.Bound() {
 		return Liveness{Reason: "not bound: no hug command has run in that conversation's shell yet, so hug does not know its Antigravity server"}
 	}
@@ -297,8 +316,15 @@ func Check(ctx context.Context, b Binding, timeout time.Duration) Liveness {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Connect-Protocol-Version", "1")
 	req.Header.Set("x-antigravity-csrf-token", b.CSRFToken)
-	resp, err := (&http.Client{}).Do(req)
+	client := &http.Client{}
+	if dial != nil {
+		client.Transport = &http.Transport{DialContext: dial}
+	}
+	resp, err := client.Do(req)
 	if err != nil {
+		if errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
+			return Liveness{Reason: "this process may not connect to its Antigravity server at " + b.LSAddress + ": " + scrub(err.Error(), b.CSRFToken), Blocked: true}
+		}
 		if errors.Is(err, syscall.ECONNREFUSED) || strings.Contains(err.Error(), "connection refused") {
 			return Liveness{Reason: "its Antigravity server at " + b.LSAddress + " refused the connection (agy has quit)", Gone: true}
 		}
