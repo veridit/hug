@@ -1,7 +1,7 @@
 ---
 id: w3kxm2
 title: "Windows: cache reads fail 'cannot find the file' while setup rewrites it"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["opus-w3kxm2"]
@@ -9,13 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-09T20:17"
-stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-09T21:41"
+done_at: "2026-12-09T22:20"
 ---
 
 ## Goal
@@ -55,6 +52,7 @@ CI 48394221754 on 1e19e58c: red, my defect: TestEveryHUGNameIsKnown on windows a
 CI 48397417512 on da755117: 6 of 8. Red, both in muninn/run, not rerun: (a) test (windows-latest) TestRebuildBesideRememberAndSearch: 'indexdb_test.go:661: remember 12: "hug mem: waiting 2s for the write turn, held by pid 8776 (run.test.exe -test.run=^TestRebuildBesideRememberAndSearch$) since 20:35:14...' -- the same test failed on windows without this change in CI 48189018842, 48338697820, 48358068565 and is task 5tnm5e (wall-clock budgets, doing, chipmunk). (b) test (ubuntu-latest) TestRebuildKilledLeavesOldIndex: 'indexdb_test.go:765: the killed rebuild left [index-000002.db.new]: want index-000002.db.new with its journal or locks' -- ubuntu runs sharefile_other.go, which this branch does not change (diff vs origin/main: CHANGELOG, env.go, sharefile tests, sharefile.go doc, sharefile_windows.go); the same test failed on ubuntu in CI 48108726833 (ci/1qe1xk); no task found for it. Other 6 jobs green incl. both windows-cli shards and test (macos-latest).
 crab 20:42Z: amend accepted at da755117: TestAbandonedFolderLock, m8 killed on CI 48394230959 ('abandon_windows_test.go:95: after the read took the abandoned lock another process found it "held", want free: the read kept it'), control ok. CI 48397417512 6/8: windows TestRebuildBesideRememberAndSearch (5tnm5e) and ubuntu TestRebuildKilledLeavesOldIndex (filed 4qxnpt, given to the same worker); both outside this diff, not rerun. Lands in one land merge after 5tnm5e and 4qxnpt, with j2ks7d, CI 8/8 judged on that merge.
 crab 21:21Z: released in v0.7.141 (main 55e404aa, land b9ee5c4d CI 48401980434 8/8, release run 48405832157); brew hug v0.7.141.
+Reflection (open, 2026-12-09, crab): A Windows-only gap was found by a probe on CI runners before any fix; the abandoned-lock test came from review.
 ## History
 - 2026-12-09T20:17 todo -> doing/active (take)
 - 2026-12-09T21:03 doing/active -> doing/review (review: opus-w3kxm2 ticked the last own check)
@@ -68,3 +66,4 @@ crab 21:21Z: released in v0.7.141 (main 55e404aa, land b9ee5c4d CI 48401980434 8
 - 2026-12-09T21:10 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T21:10 outcome 1 acknowledged by crab
 - 2026-12-09T21:41 doing/active -> doing/review (review)
+- 2026-12-09T22:20 doing/review -> done (done); was doing_since: 2026-12-09T20:17; review_by: crab; review_since: 2026-12-09T21:41
