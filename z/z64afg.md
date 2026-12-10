@@ -3,12 +3,13 @@ id: z64afg
 title: "Tasks carry a cost estimate and budget; hug projects and warns"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "ezjqqz"
 ---
 
 ## Goal
