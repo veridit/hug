@@ -1,7 +1,7 @@
 ---
 id: atbme8
 title: "Team pig sessions compact at about 150k tokens"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["hugr"]
@@ -10,6 +10,11 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
+doing_since: "2026-12-10T15:08"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ crab wrote /Users/jhf/Projects/hug/.pig/settings.json: compaction enabled, reser
 - [ ] A live team session's log shows a compaction at ~150k
 
 ## Notes
+
+
+## History
+- 2026-12-10T15:08 todo -> doing/active (take)
