@@ -185,6 +185,7 @@ crab 14:23Z ruling on step 2: FAIL accepted, by PREREG2's own bar (sha 38758e19 
 file:screen-1258.ans (40181 bytes, sha256:67505c40) screen capture from hug tui
 file:memory-qualifiers.md (4546 bytes, sha256:a5e8de9b) request 6: the 8 judged one by one; how hug, jcode, engram and mem0 decide what to keep; what hug lacks
 crab correction: request 7's resolve says checks (6, 7); they are checks 5 and 6.
+Jørgen answer 6 (2026-12-10): don't fix after the fact; detect bad cases at write time and push back to the writer ('is this memory? is it generic?') so it redecides or re-files. crab: proposed as option E (question 7): push back, not silent drop, at both writers. Agent remember: the D2 check runs at write time; on a hit nothing is stored and the reply names the hit and the fixes (rewrite generic, --global, or --keep if right). Capture (the extractor reading a finished session; the 8 came mostly from here per memory-qualifiers.md): no agent is there, so the hit goes back to the extractor once with the same question, an extra cheap call only on hits; D1's rules are its education. Every push back is logged with its outcome (rewritten, re-filed global, kept, dropped). Same bar: blind count on fresh sessions, fewer wrong, at most 1 in 50 good lost.
 ## History
 - 2026-11-18T21:36 todo -> doing/active (take)
 - 2026-11-18T22:24 doing/active -> doing/waiting (wait)
@@ -257,3 +258,4 @@ crab correction: request 7's resolve says checks (6, 7); they are checks 5 and 6
   So if we're going to reject something, it has to be told. So I think we have to educate. So we can for option D alone. So I'm not sure. So how do we educate agents so they don't make problems? So I wonder if we're trying to fix it after the fact. What we should detect are the bad cases and push back saying, hey, is this supposed to be memory? Is it properly generic? And then the agent... Either redecides or re-files correctly. So it's a different architecture all alone, maybe.
 - 2026-12-10T12:16 answer 6 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:16 answer 6 acknowledged by crab
+- 2026-12-10T12:16 crab read the answer: hug task note rnpdnm "Jørgen answer 6 (2026-12-10): don't fix after the fact; detect bad cases at write time and push back to the writer ('is…"
