@@ -1,7 +1,7 @@
 ---
 id: tq8m3c
 title: "CI runs tests with agent session env vars set"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["hugr"]
@@ -10,6 +10,11 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-10
 updated: 2026-12-10
 parent: ""
+doing_since: "2026-12-10T13:30"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ finch's SHOULD on nce5kz be9e8770, 2026-12-10.
 - [ ] A mutant that breaks the TestMain env clearing fails in CI
 
 ## Notes
+
+
+## History
+- 2026-12-10T13:30 todo -> doing/active (take)
