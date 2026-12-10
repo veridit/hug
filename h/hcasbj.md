@@ -10,10 +10,12 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T11:20"
-stage: "active"
+stage: "review"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-10T11:21"
 ---
 
 ## Goal
@@ -31,7 +33,7 @@ Candidates for the core: message delivery and live presence (0971dm, qagp9p), li
 ## Depends on
 
 ## Acceptance
-- [ ] A design note on this task: what the core owns, what each client does when it is down, the first step, and the measured memory and process count it would save
+- [x] A design note on this task: what the core owns, what each client does when it is down, the first step, and the measured memory and process count it would save
 - [ ] Jørgen decides go or no-go on the note
 
 ## Notes
@@ -70,5 +72,7 @@ finch: two corrections to my design note, and one fact that changes the first st
 (1) Wrong: 'each hug mcp runs its own source watcher'. The watcher (muninn/internal/daemon/watch.go) is started only by hug mem serve (muninn/run/surfaces.go:54). What each hug mcp does itself is the start-up index pass (surfaces.go:357).
 (2) Wrong: 'wren measured ~350 ms cold'. That number (crab's 07:10 note on jpt1cq) was the cold start of the planned worker child, not the first recall of a hug mcp. I have no measurement of a cold first recall; take point 3 of 'what a core would still buy' as unmeasured.
 (3) The fact: hug already has the seed of a core. hug mem serve is a long-lived process with the watcher, the web UI and an HTTP endpoint other hug processes use when it is there and do without when it is not: hooks ask it for embeddings (muninn/internal/embed/remote.go: GET and POST /api/embed on the configured address; web.go:208-215), and 'serve is the process that holds the built-in model for hooks' (surfaces.go:43-45). No hug mem serve runs on this machine now (pgrep: none). So blocks B1 and B4 exist in small: a helper that is optional, asked first, done without when absent. The first step is then smaller than I wrote: do not add 'hug core'; let hug mem serve be started on demand by the first hug mcp (it is not started by anything today), and add the hello and the status to it (B3). One long-lived hug process, the one that already exists, not two.
+check 1: finch design note and its correction note on this task: what a core owns (nothing: truth stays in files), what each client does when it is down (works as v0.7.144), the first step (hug mem serve started on demand + hello + status), measured: 16 hug mcp, 354 MB, floor 17 MB each, saving about 80 MB and no processes
 ## History
 - 2026-12-10T11:20 todo -> doing/active (take)
+- 2026-12-10T11:21 doing/active -> doing/review (review: finch ticked the last own check)
