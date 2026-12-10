@@ -32,3 +32,5 @@ Today role texts are go:embed hug roles with a DATA/team override; Seid needs it
 - [ ] Cost per member reported for the Seid folder by hug, not a scratch script
 
 ## Notes
+
+Design proposal (crab, from orangutan's questions bcwg04; finch to review): roles in the repo, .hug/team/: common.md (every member), ROLE.md (role text; front matter model, thinking), members.json {name: {role, model?, thinking?}}. Precedence repo > DATA/team > built-in. hug team fork/run NAME looks up the role, model and thinking, so launch shrinks to a name. The first message comes from the project's files, not hug's hard-coded 'on the hug team... hug task next' (team.go:155): Seid may not track in hug tasks. Handover: the role text names it; snn616's restart record stays. Skills: named in role text. Plain pig --name gets no role: only hug team fork/run injects it (Jørgen: no special pig invocations). Seid members: heron, antigravity, kimi, marten (engineer), kestrel (integrator), lynx (reviewer), osprey (operator), ravenarch (architect), orangutan (foreman, jcode).
