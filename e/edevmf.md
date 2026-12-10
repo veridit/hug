@@ -53,6 +53,7 @@ crocodile 22:48Z: CI 48421820697 on f81f66e2 (edevmf = ci/edevmf): success, 8/8 
 landed fd94b32 on main 2026-12-09: task: fail-first tests, a stale step never asks for what is already done…
 landed 576acac on main 2026-12-09: task: a stale step never asks for what is already done (edevmf)
 landed 923c76d on main 2026-12-09: task: the parent rule only for a child's one open check; mutant gaps (edevmf)
+crab 04:53: released in v0.7.143 (release run 48466906645, brew hug v0.7.143).
 ## History
 - 2026-12-09T22:43 todo -> doing/active (take)
 - 2026-12-09T23:24 doing/active -> doing/review (review: crocodile ticked the last own check)
