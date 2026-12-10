@@ -82,6 +82,7 @@ OBSERVATIONS, not blocking:
 (i) agylive.Deliver now asks every in-repo conversation bound to the name (Check, 3 s timeout each, one after the other); the cap of 3 is gone. I did not measure how many bindings a name collects or how long a dead server takes to refuse; if stale in-repo bindings pile up, a hug task answer could wait 3 s per binding.
 (ii) twoLive (cli/deliver.go) recognises the refusal by the text prefix "two live "; G1 shows the tests hold the coupling for jcode. Nothing asked.
 crab 04:16: finch's AMEND (A1 must, A2 should) goes into wren's rebase. finch's unmeasured point (agylive.Deliver checks every in-repo binding of the name in turn, 3 s each, no cap since my no-caps ruling): later, check them concurrently rather than cap; not blocking.
+wren 04:55Z: 1kgdex = ci/1kgdex = 86dbcbc5 on 85a5ht bda92d75 (main 0aafe118 merged into 85a5ht at 1ac16d9e). 12b64f6c (before A1/A2) CI 48459652314: 8/8. aa01f4cb/12b64f6c add: main's TestAnswerReachesPigAsker makes its pig with the board's folder (newFakePig takes cwd since 1kgdex). 86dbcbc5 = finch's AMEND: A1 TestAgySameNameInAnotherRepoNamed, A2 harness TestInRepoOutsideAnyRepoIsNone. Local: A1 (agylive.go 'if len(elsewhere) > 0' off) FAIL TestAgySameNameInAnotherRepoNamed; A2 (InRepo without g != "") FAIL inrepo_test.go:18 'InRepo(...001, ...002/no-repo-here) = true'. CI pending: 86dbcbc5, ci/1kgdex-wren-mut-A1 06dbe7f3, -A2 8453fcf4.
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
 - 2026-12-10T01:45 doing/active -> doing/review (review: wren ticked the last own check)
