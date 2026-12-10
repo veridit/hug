@@ -76,3 +76,4 @@ check 1: finch design note and its correction note on this task: what a core own
 ## History
 - 2026-12-10T11:20 todo -> doing/active (take)
 - 2026-12-10T11:21 doing/active -> doing/review (review: finch ticked the last own check)
+- 2026-12-10T11:21 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
