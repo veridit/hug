@@ -37,5 +37,6 @@ Main 86a3a5d0 run 48528330003: rest shard 'ok ... huginn/internal/cli 513.521s'.
 ## Notes
 
 
+hugr: aba9be3b on yjaqpa and ci/yjaqpa (off main 69a5dea0), ci run 48557286989: 8/8 success. Change (ci.yml only): the Windows cli 'rest' shard now runs its 270 tests in THREE go test runs of 90 (a test's run = its place in the sorted 'go test -list' mod 3, so TestMemoryLayout* spreads over all three: 5/4/5), each with go test's own 600 s limit; a failed run does not stop the others; ran-rest.txt is the union. The job count stays 8 (the operator scripts and 'CI 8/8' need no change; the alternative, three parallel shard jobs, would make it 10). Measured on that run, go test time per run: 168.251 s, 148.026 s, 215.800 s (the whole rest job 12 min 6 s of which setup ~1 min; before: one run of 513.521 s on 86a3a5d0 run 48528330003, 600 s timeout on run 48532826392). Slowest run 215.8 s = 36% of the cap, under half. sync shard unchanged (54 tests, ~4 min). test-windows-cli-shards: 'all 324 tests ran, each in one shard'. Check 1 asks for three MAIN runs: this is one run on the branch; the other two come after landing (I note them then). Check 2 mutant: ci/yjaqpa-mutant (never to land) run 48560088530 drops one test from run 2: must turn test-windows-cli-shards red.
 ## History
 - 2026-12-10T14:30 todo -> doing/active (take)
