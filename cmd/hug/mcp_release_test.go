@@ -63,3 +63,30 @@ func TestIdleReleaseFreesThenStartsQueuedSyncs(t *testing.T) {
 		t.Fatalf("idle release did %v, want free then flush", order)
 	}
 }
+
+// crab 09:20: a call that starts while the Go heap is above releaseAbove
+// (the last call's garbage, calls less than idleWait apart) gives memory
+// back before its handler runs, so no child it starts shares that heap; a
+// call on a small heap does not pay for it.
+func TestCallStartsWithReleaseWhenHeapLarge(t *testing.T) {
+	realFree, realHeap := freeOSMemory, heapObjects
+	t.Cleanup(func() { freeOSMemory, heapObjects = realFree, realHeap })
+	var events []string
+	freeOSMemory = func() { events = append(events, "release") }
+	mw := releaseIdle(time.Hour, func() {})
+	h := mw(func(ctx context.Context, method string, req sdk.Request) (sdk.Result, error) {
+		events = append(events, "handler")
+		return nil, nil
+	})
+	for _, c := range []struct {
+		heap uint64
+		want string
+	}{{releaseAbove + 1, "release,handler"}, {releaseAbove, "handler"}, {8 << 20, "handler"}} {
+		events = nil
+		heapObjects = func() uint64 { return c.heap }
+		h(context.Background(), "tools/call", nil)
+		if got := strings.Join(events, ","); got != c.want {
+			t.Errorf("heap %d bytes: %s, want %s", c.heap, got, c.want)
+		}
+	}
+}

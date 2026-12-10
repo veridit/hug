@@ -4,6 +4,7 @@ import (
 	"context"
 	muninn "github.com/veridit/hug/muninn/run"
 	"runtime/debug"
+	"runtime/metrics"
 	"sync"
 	"time"
 
@@ -21,6 +22,13 @@ func releaseIdle(wait time.Duration, release func()) sdk.Middleware {
 	inFlight := 0
 	return func(next sdk.MethodHandler) sdk.MethodHandler {
 		return func(ctx context.Context, method string, req sdk.Request) (sdk.Result, error) {
+			// A call that starts while the last one's garbage is still on
+			// the heap (calls less than wait apart) gives it back first: a
+			// child process the call starts (git, ps) would keep it in hug
+			// mcp's footprint (jpt1cq, crab 09:20).
+			if heapObjects() > releaseAbove {
+				freeOSMemory()
+			}
 			mu.Lock()
 			inFlight++
 			if timer != nil {
@@ -54,4 +62,24 @@ var flushNudges = muninn.FlushNudges
 func idleRelease() {
 	freeOSMemory()
 	flushNudges()
+}
+
+// releaseAbove is the Go heap (objects, live and not yet collected) above
+// which a call starts by giving memory back. Measured (Go 1.26, Apple M,
+// /tmp/hugmem/relcost): debug.FreeOSMemory takes 1.5 ms with ~20 MB of heap
+// objects and 44 ms with ~390 MB, what a remember leaves on Jørgen's 2.4 GB
+// store; an idle hug mcp holds 7-8 MB and one after a recall ~16 MB, so a
+// recall's call is not slowed and a remember's garbage never outlives the
+// next call's start.
+const releaseAbove = 32 << 20
+
+// heapObjects is the Go heap's objects, live and not yet collected
+// (runtime/metrics, ~0.3 µs a read).
+var heapObjects = func() uint64 {
+	s := []metrics.Sample{{Name: "/memory/classes/heap/objects:bytes"}}
+	metrics.Read(s)
+	if s[0].Value.Kind() != metrics.KindUint64 {
+		return 0
+	}
+	return s[0].Value.Uint64()
 }
