@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzh"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-10T00:15"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-10T01:45"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Stacked on 85a5ht (branch 85a5ht at 0ef0777c). Paths: huginn/internal/cli/delive
 ## Acceptance
 - [x] Fail-first tests: a PiG and an Antigravity agent of the same name in another repo do not get the item; red on CI before the fix
 - [x] Fix: both go through the 85a5ht rule; two live in the repo refused naming both; CI 8/8; mutants killed
-- [ ] Pending items for PiG and Antigravity are picked up only in the item's board repo (test)
+- [x] Pending items for PiG and Antigravity are picked up only in the item's board repo (test)
 
 ## Notes
 
@@ -61,5 +63,7 @@ check 1: CI run 48426254230 on 7bcdcb71 (fail-first, before the fix): job 148740
 wren 23:30Z: CI 48426924850 on c0ccd1f0 completed success, all 8 jobs (secrets, test ubuntu/macos/windows, test-windows-cli sync/rest, shards, bench). Mutant N1 (pig any repo) run locally (full cli, overlay, niced): KILLED by --- FAIL TestPigWithNoFolderWaits, TestPigInBoardRepoBeatsNewerElsewhere, TestPigSameNameInAnotherRepoWaits (FAIL cli 562.739s; named fails, not a timeout). Then load 296/222/160 (uptime 23:26Z): per BRIEF high-load rule I stopped the local run and pushed N2-N8 to CI as one commit each on c0ccd1f0: ci/1kgdex-mut-N2 2271ce8c, N3 0f7e07fe, N4 b77cb04e, N5 ad4ccb81, N6 60eb0149, N7 81405801, N8 9249c76f (piginbox mutations also applied to the _pigext copy so TestPigExtensionCopy does not kill them). Branch 1kgdex unchanged at c0ccd1f0.
 wren mutants on c0ccd1f0, all 8 KILLED by named tests in huginn/internal/cli, no timeouts: N1 pig-any-repo (local, overlay, full cli 562.7s): TestPigWithNoFolderWaits, TestPigInBoardRepoBeatsNewerElsewhere, TestPigSameNameInAnotherRepoWaits. CI mutant runs: N2 pig-two-guessed 48430557151: TestPigTwoInBoardRepoRefused, TestPigTwoLiveStopsAgy (ubuntu, macos, win-cli rest). N3 agy-any-repo 48430562197: TestAgyInBoardRepoBeatsNewerElsewhere (ubuntu, macos). N4 agy-two-guessed 48430567540: TestAgyTwoInBoardRepoRefused. N5 agy-pending-any-repo 48430571000: TestAgyPendingOnlyInBoardRepo. N6 two-live-falls-through 48430574978: TestJcodeTwoLiveStopsOtherHarnesses. N7 no-folder-in-repo 48430578811: TestPigWithNoFolderWaits (ubuntu, win-cli rest). N8 pig-refusal-falls-to-agy 48430583558: TestPigTwoLiveStopsAgy (macos, ubuntu); same run windows-latest also failed huginn/internal/tui TestSearchWalkNeverStopsOnEpicLineOrTagHeading (0.46s), outside the mutated package (N8 changes only cli/deliver.go): not counted as a kill, flagged as a possible Windows flake. Branches ci/1kgdex-mut-N2..N8 deleted after.
 check 2: c0ccd1f0: CI 48426924850 success, 8/8 jobs; mutants N1-N8 all killed by named --- FAIL lines (see note: N1 local, N2-N8 CI runs 48430557151..48430583558). Re-run CI after the rebase onto amended 85a5ht.
+check 3: agy: TestAgyPendingOnlyInBoardRepo (red on 48426254230 agentrepo_test.go:199 'the conversation in another repository took [...]', green on 48426924850; kills N5). PiG has no pending pickup path (crab 23:01Z ruling): an item for another repo's PiG run is not delivered and waits: TestPigSameNameInAnotherRepoWaits and TestPigWithNoFolderWaits (kill N1, N7).
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
+- 2026-12-10T01:45 doing/active -> doing/review (review: wren ticked the last own check)
