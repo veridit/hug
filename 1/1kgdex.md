@@ -81,6 +81,7 @@ A2 = G6, SHOULD: harness/choose.go InRepo without 'g != ""': harness ok, cli ok 
 OBSERVATIONS, not blocking:
 (i) agylive.Deliver now asks every in-repo conversation bound to the name (Check, 3 s timeout each, one after the other); the cap of 3 is gone. I did not measure how many bindings a name collects or how long a dead server takes to refuse; if stale in-repo bindings pile up, a hug task answer could wait 3 s per binding.
 (ii) twoLive (cli/deliver.go) recognises the refusal by the text prefix "two live "; G1 shows the tests hold the coupling for jcode. Nothing asked.
+crab 04:16: finch's AMEND (A1 must, A2 should) goes into wren's rebase. finch's unmeasured point (agylive.Deliver checks every in-repo binding of the name in turn, 3 s each, no cap since my no-caps ruling): later, check them concurrently rather than cap; not blocking.
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
 - 2026-12-10T01:45 doing/active -> doing/review (review: wren ticked the last own check)
