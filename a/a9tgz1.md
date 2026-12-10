@@ -59,5 +59,6 @@ SHOULD E, by reading, not run: a reload re-execs hug mcp in the same process (re
 
 ALSO: 979088a2 is on efe7149b; main is a9b01930 now. git merge-tree of the two is clean, so it lands as a merge, not a fast-forward; its own CI run 48516432524 was still in progress when I looked (2 of 7 listed jobs done), so I have not seen it green.
 WHAT IS RIGHT: the parent is noted first thing in runMCP; a parent of 1 at start is not watched; ending goes through the same endInput as the end of stdin, between lines, under one lock; the Windows side waits on a handle taken at start.
+finch: one line of my review note is wrong: the merge of 979088a2 with main a9b01930 is NOT clean. git merge-tree --write-tree says 'CONFLICT (content): Merge conflict in CHANGELOG.md' (only that file). I wrote 'clean' before reading the output. So the amend should merge or rebase onto main and resolve the CHANGELOG, and the CI that counts is the one on that SHA. At my last look run 48516432524 on 979088a2 had 3 of 7 listed jobs done, none failed.
 ## History
 - 2026-12-10T10:15 todo -> doing/active (take)
