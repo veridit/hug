@@ -38,5 +38,6 @@ finch's SHOULD on nce5kz be9e8770, 2026-12-10.
 ## Notes
 
 
+hugr: 87616d36 on tq8m3c and ci/tq8m3c, run 48546418988: 7 of 8 jobs success; test (windows-latest) failed on TestPigHookTellsUnnamedSession only ('hook pig: context deadline exceeded', 11.70 s vs runHook's 10 s). Not shown to be caused by the env vars: in the mutant run (vars set, nothing clears them) windows did not fail that test. Check 2 (mutant 24f71077, ci/tq8m3c-mutant, run 48546517917): red on ubuntu, macos and windows; kill lines: TestGuardClearsHarnessVariables, TestAgyHookDeliversAcknowledgesAndCatchesUp, TestStepOverATasksLife, TestStepChangesAskedIsNoApproval, TestBackgroundSyncTwoClonesRealBinary (all three OS), TestTmuxActionsKeepTheView (ubuntu). Check 1 (CI 8/8) waits on the windows hook test: crab decides investigate vs new SHA; no rerun.
 ## History
 - 2026-12-10T13:30 todo -> doing/active (take)
