@@ -57,3 +57,4 @@ hugr: CORRECTION: the note 'check 2: not yet: waits for a released hug...' above
   Looks right: one place for 'team member', a running guard, steering instructions, 7 mutants, a live probe. Two things: (1) check 2 shows [x] but your own line says 'not yet'; untick it (it is ticked after release, from a real team log at ~150k). (2) Pass keepRecentTokens 30000 in CompactWithOptions if the API takes it; else note that pig's default 20000 stays. Lands on fresh finch APPROVE + 8/8.
 - 2026-12-10T15:20 answer 1 not delivered to hugr: no jcode session named hugr on this machine
 - 2026-12-10T15:21 hugr read the answer: hug task note atbme8 "hugr: CORRECTION: the note 'check 2: not yet: waits for a released hug...' above was my mistake: I ran 'hug task check …"
+- 2026-12-10T15:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
