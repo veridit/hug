@@ -5,7 +5,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 )
 
 // agyHook runs hug mem hook antigravity with payload on stdin, as agy's
@@ -26,7 +25,7 @@ func agyHook(t *testing.T, payload any) string {
 	defer func() { os.Stdin = prev }()
 	// The command agy runs: errors go to hook.log, stdout is all agy reads.
 	c := hookCmd()
-	c.SetArgs([]string{"antigravity", "--budget", (10 * time.Second).String()})
+	c.SetArgs([]string{"antigravity", "--budget", hookBudget.String()})
 	out, err := captureSurface(t, c.Execute)
 	if err != nil {
 		t.Fatalf("hug mem hook antigravity returned %v; a hook never fails", err)

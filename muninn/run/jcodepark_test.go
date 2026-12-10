@@ -6,7 +6,6 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/harness"
@@ -69,7 +68,7 @@ func (j *jcodeTurns) event(name string) string {
 	j.t.Helper()
 	j.t.Setenv("JCODE_HOOK_EVENT", name)
 	j.t.Setenv("JCODE_HOOK_TOOL_NAME", "bash")
-	out, err := captureSurface(j.t, func() error { return runHook("jcode", 5*time.Second) })
+	out, err := captureSurface(j.t, func() error { return runHook("jcode", hookBudget) })
 	if err != nil {
 		j.t.Fatalf("%s: %v", name, err)
 	}

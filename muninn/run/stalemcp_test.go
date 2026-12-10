@@ -196,7 +196,7 @@ func TestPromptHookNamesItsOwnStaleMCPServerOnce(t *testing.T) {
 		prev := os.Stdin
 		os.Stdin = r
 		defer func() { os.Stdin = prev }()
-		out, _ := captureSurface(t, func() error { return runHook("claude", 10*time.Second) })
+		out, _ := captureSurface(t, func() error { return runHook("claude", hookBudget) })
 		return out
 	}
 	out := run("c1")

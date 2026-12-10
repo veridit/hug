@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
 // 19z3db: after hug upgrades, hug itself tells the agent on a board with
@@ -63,7 +62,7 @@ func promptHook(t *testing.T, name, sid, cwd, msg string) string {
 	prev := os.Stdin
 	os.Stdin = r
 	defer func() { os.Stdin = prev }()
-	out, err := captureSurface(t, func() error { return runHook(name, 10*time.Second) })
+	out, err := captureSurface(t, func() error { return runHook(name, hookBudget) })
 	if err != nil {
 		t.Fatalf("%s hook: %v", name, err)
 	}
@@ -80,7 +79,7 @@ func antigravityTurn(t *testing.T, conv, cwd, msg string) string {
 	prev := os.Stdin
 	os.Stdin = r
 	defer func() { os.Stdin = prev }()
-	out, err := captureSurface(t, func() error { return runHook("antigravity", 10*time.Second) })
+	out, err := captureSurface(t, func() error { return runHook("antigravity", hookBudget) })
 	if err != nil {
 		t.Fatalf("antigravity hook: %v", err)
 	}

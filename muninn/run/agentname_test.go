@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/agylive"
@@ -49,6 +48,13 @@ func TestAgyHookTellsUnnamedConversation(t *testing.T) {
 
 func TestPigHookTellsUnnamedSession(t *testing.T) {
 	memHome(t)
+	// What the hook did and how long each step took, when this fails (5kzcvf).
+	t.Cleanup(func() {
+		if t.Failed() {
+			b, _ := os.ReadFile(filepath.Join(config.DataDir(), "hook.log"))
+			t.Logf("hook.log:\n%s", b)
+		}
+	})
 	t.Setenv("HUG_USER", "")
 	cwd, _ := os.Getwd()
 	run := func(sid, prompt string) string {
@@ -60,7 +66,7 @@ func TestPigHookTellsUnnamedSession(t *testing.T) {
 		prev := os.Stdin
 		os.Stdin = r
 		defer func() { os.Stdin = prev }()
-		out, err := captureSurface(t, func() error { return runHook("pig", 10*time.Second) })
+		out, err := captureSurface(t, func() error { return runHook("pig", hookBudget) })
 		if err != nil {
 			t.Fatalf("hook pig: %v\n%s", err, out)
 		}

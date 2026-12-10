@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/spf13/cobra"
 	"github.com/veridit/hug/muninn/internal/scopetest"
@@ -163,7 +162,7 @@ func TestScopeMatrixCLIAndHooks(t *testing.T) {
 				payload.Seek(0, 0)
 				prev := os.Stdin
 				os.Stdin = payload
-				out, err := captureSurface(t, func() error { return runHook(hook, 5*time.Second) })
+				out, err := captureSurface(t, func() error { return runHook(hook, hookBudget) })
 				os.Stdin = prev
 				payload.Close()
 				if err != nil {
@@ -192,11 +191,11 @@ func TestScopeMatrixCLIAndHooks(t *testing.T) {
 				t.Setenv("JCODE_HOOK_SESSION_ID", "matrix-jcode")
 				t.Setenv("JCODE_HOOK_CWD", cwd)
 				t.Setenv("JCODE_HOOK_EVENT", "turn_start")
-				if err := runHook("jcode", 5*time.Second); err != nil {
+				if err := runHook("jcode", hookBudget); err != nil {
 					t.Fatal(err)
 				}
 				t.Setenv("JCODE_HOOK_EVENT", "post_tool_feedback")
-				injected, err := captureSurface(t, func() error { return runHook("jcode", 5*time.Second) })
+				injected, err := captureSurface(t, func() error { return runHook("jcode", hookBudget) })
 				if err != nil {
 					t.Fatal(err)
 				}

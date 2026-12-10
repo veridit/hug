@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	huginn "github.com/veridit/hug/huginn/run"
 )
@@ -137,7 +136,7 @@ func TestJcodeHookDeliversPendingAndAcknowledges(t *testing.T) {
 		t.Helper()
 		t.Setenv("JCODE_HOOK_EVENT", name)
 		t.Setenv("JCODE_HOOK_TOOL_NAME", "bash")
-		out, _ := captureSurface(t, func() error { return runHook("jcode", 10*time.Second) })
+		out, _ := captureSurface(t, func() error { return runHook("jcode", hookBudget) })
 		return out
 	}
 

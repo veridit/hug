@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/config"
@@ -50,7 +49,7 @@ func TestJcodeToolRecall(t *testing.T) {
 		t.Setenv("JCODE_HOOK_TOOL_NAME", "edit")
 		t.Setenv("JCODE_HOOK_TOOL_INPUT", `{"file_path":"huginn/internal/task/questions.go"}`)
 		t.Setenv("JCODE_HOOK_TOUCHED_PATHS", filepath.Join(f.Cwd, "huginn", "internal", "task", "questions.go"))
-		out, err := captureSurface(t, func() error { return runHook("jcode", 5*time.Second) })
+		out, err := captureSurface(t, func() error { return runHook("jcode", hookBudget) })
 		if err != nil {
 			t.Fatal(err)
 		}
