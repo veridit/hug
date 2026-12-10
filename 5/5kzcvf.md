@@ -14,8 +14,8 @@ stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "CI 48552912700 on a7849346 and the fresh finch's review"
-waiting_since: "2026-12-10T14:08"
+waiting_on: "CI 48552912700; fresh finch"
+waiting_since: "2026-12-10T14:13"
 waiting_asked_by: "hugr"
 ---
 
