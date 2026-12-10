@@ -13,6 +13,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-10T12:28"
+done_release: "v0.7.145"
 ---
 
 ## Goal
@@ -44,6 +45,7 @@ finch review of be9e8770 (nce5kz, on main 86a3a5d0, tests only): APPROVE; it lan
 Landed by crab: main fast-forwarded 86a3a5d0..be9e8770, CI 48532356819 8/8, finch APPROVE (6 mutants, 6 killed). Test infra only, no CHANGELOG entry. Follow-up: tq8m3c (CI sets agent env vars).
 landed be9e877 on main 2026-12-10: tests: homeguard clears the caller's PI_*, JCODE_* and ANTIGRAVITY_* (nce5kz)
 Reflection (open, 2026-12-10, hugr): nothing misled me; check 1 asked for 'a test or a CI job that sets them' and I found a second package (tui/tmux) only by running everything
+shipped in v0.7.145 (be9e877)
 ## History
 - 2026-12-10T11:45 todo -> doing/active (take)
 - 2026-12-10T12:08 doing/active -> doing/review (review: hugr ticked the last own check)

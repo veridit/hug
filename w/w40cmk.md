@@ -13,6 +13,7 @@ model: "openai"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-10T12:45"
+done_release: "v0.7.145"
 ---
 
 ## Goal
@@ -155,6 +156,7 @@ Check 12 test landed by crab: main fast-forwarded be9e8770..dfb8265a (09a52dd6 +
 landed 09a52dd on main 2026-12-10: tests: a task's path and files folder never change across moves, J/K, tags and…
 landed dfb8265 on main 2026-12-10: tests: every step of the path test makes a commit (w40cmk check 12, finch AMEND)
 Reflection (open, 2026-12-10, crab): One gap: check 7 named 'mv to another group', but groups are tags now (0r39a5) and 'hug task mv' is refused; hugr caught it. Checks written months ago should be re-read against current commands before handing out.
+shipped in v0.7.145 (09a52dd)
 ## History
 - 2026-11-18T01:48 todo -> doing/active (take)
 - 2026-11-18T02:26 doing/active -> doing/waiting (wait)
