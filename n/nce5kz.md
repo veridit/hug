@@ -31,12 +31,13 @@ Found by finch while reviewing jpt1cq on main 808f5257. Check the other packages
 ## Depends on
 
 ## Acceptance
-- [ ] go test ./muninn/run passes with PI_SESSION_ID and PI_* set as in a PiG shell (shown by a test or a CI job that sets them)
+- [x] go test ./muninn/run passes with PI_SESSION_ID and PI_* set as in a PiG shell (shown by a test or a CI job that sets them)
 - [ ] the same holds for JCODE_* and ANTIGRAVITY_* set, for every package that runs hug as a subprocess
 
 ## Notes
 
 
 hugr plan: (1) fail-first: internal/homeguard TestGuardClearsHarnessVariables (PI_*, JCODE_*, ANTIGRAVITY_* set -> Guard's tests must see none, JCODE_HOME stays the temp folder, all restored after); red now. Reproduced the 3 named tests failing in my PiG shell (muninn/run, 'PI_SESSION_ID=... no agy or pig that hug can verify'). (2) fix in one place: homeguard.Guard unsets every variable with those prefixes before tests and restores after; it already wraps cmd/hug, muninn/run, muninn/internal/harness, huginn/internal/{msg,harness,cli}. (3) packages whose TestMain skips homeguard (muninn/internal/project, huginn/internal/tui, tui/tmux): run them in a PiG shell with PI_* set, and wrap any that fail. (4) check 2 for JCODE_*/ANTIGRAVITY_*: the same Guard test sets them; plus a run of the affected packages with all three families set.
+check 1: be9e8770: in my PiG shell (PI_SESSION_ID set) the 3 named tests failed before (muninn/run: 'PI_SESSION_ID=... no agy or pig that hug can verify'), pass after; go test ./... 55 ok, 0 FAIL; the first full run also found tmux (huginn/internal/tui/tmux, own TestMain) failing 5 tests the same way, now wrapped
 ## History
 - 2026-12-10T11:45 todo -> doing/active (take)
