@@ -379,21 +379,37 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	}
 	// An Antigravity or PiG agent that named itself name (grw097): while
 	// a live jcode session is called name too, the address is two
-	// sessions, and hug never guesses (crab ruling e).
+	// sessions, and hug never guesses (crab ruling e). board@coordinator
+	// is strict to the board's repository for every harness (85a5ht): an
+	// agent working elsewhere is not it, and only a jcode session live in
+	// the board's repository makes the address two.
 	ag, agOK := agents.Load(e.AgentsDir, name)
+	var agElsewhere string // strict: the live agent of the name outside the board's repository
 	if agOK && e.agentLive(context.Background(), ag) {
-		if s, live := e.liveJcode(name); live {
-			return Party{}, place{}, refuse(name+" names two live sessions: jcode session "+s.ID+inFolder(s.Folder)+" and "+harnessLabel(ag.Harness)+" "+ag.ID+inFolder(ag.Folder)+"; nothing was sent",
-				"hug msg who (then ask the "+harnessLabel(ag.Harness)+" to take another name: hug msg name NICK)")
-		}
 		to, tp, err := agentParty(ag, addr)
-		if err != nil {
-			return Party{}, place{}, refuse("cannot place "+name+"'s folder: "+err.Error(), "hug msg who")
+		if strict && (err != nil || gitdir == "" || tp.GitDir != gitdir) {
+			agElsewhere = harnessLabel(ag.Harness) + " " + ag.ID + inFolder(ag.Folder)
+		} else {
+			s, live := e.liveJcode(name)
+			if strict {
+				if in := harness.Choose(harness.Candidates(e.JcodeHomes, name), gitdir).Live; len(in) > 0 {
+					s, live = session{ID: in[0].ID, Folder: in[0].Folder}, true
+				} else {
+					live = false
+				}
+			}
+			if live {
+				return Party{}, place{}, refuse(name+" names two live sessions: jcode session "+s.ID+inFolder(s.Folder)+" and "+harnessLabel(ag.Harness)+" "+ag.ID+inFolder(ag.Folder)+"; nothing was sent",
+					"hug msg who (then ask the "+harnessLabel(ag.Harness)+" to take another name: hug msg name NICK)")
+			}
+			if err != nil {
+				return Party{}, place{}, refuse("cannot place "+name+"'s folder: "+err.Error(), "hug msg who")
+			}
+			if tp.ClientRoot != c.at.ClientRoot {
+				return Party{}, place{}, crossing(to, tp.Client, c)
+			}
+			return to, tp, nil
 		}
-		if tp.ClientRoot != c.at.ClientRoot {
-			return Party{}, place{}, crossing(to, tp.Client, c)
-		}
-		return to, tp, nil
 	}
 	repo := repoOf(gitdir)
 	cands := harness.Candidates(e.JcodeHomes, name)
@@ -463,8 +479,15 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		}
 		if strict {
 			why := name + " has no jcode session in " + repo
+			var away []string
 			if len(ch.Elsewhere) > 0 {
-				why += " (" + listed(ch.Elsewhere) + " works in another repository, which board@coordinator never reaches)"
+				away = append(away, listed(ch.Elsewhere))
+			}
+			if agElsewhere != "" {
+				away = append(away, agElsewhere)
+			}
+			if len(away) > 0 {
+				why += " (" + strings.Join(away, ", ") + " works in another repository, which board@coordinator never reaches)"
 			}
 			return Party{}, place{}, refuse(why+"; nothing was sent", "hug msg who (the coordinator's next session in "+repo+" can be reached; until then: hug msg send NAME \"text\")")
 		}
