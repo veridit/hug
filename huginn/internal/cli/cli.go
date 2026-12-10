@@ -59,7 +59,7 @@ Exit: 0 success, 1 error, 2 usage, 3 blocked, 4 no next task, 5 upgrade has chan
 next: hug task next
 `
 
-var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "reflections", "help"}
+var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "uncheck", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "reflections", "help"}
 
 type UsageError struct{ Problem, Fix string }
 type OperationError struct{ Problem, Fix string }
@@ -483,7 +483,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "uncheck": "reason as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
@@ -543,7 +543,7 @@ func (f flags) has(k string) bool { _, ok := f.values[k]; return ok }
 // as their value. Both accept task:ID, the form running text uses, and are
 // turned into the bare id here so every reply and printed command shows
 // the bare id and runs when pasted into a shell (xxvm6t).
-var refCommands = []string{"show", "edit", "move", "take", "done", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "check", "strike", "promote", "note", "dep", "set", "attach", "detach"}
+var refCommands = []string{"show", "edit", "move", "take", "done", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "check", "uncheck", "strike", "promote", "note", "dep", "set", "attach", "detach"}
 var refFlags = []string{"before", "after", "dep", "add", "remove", "parent", "epic"}
 
 func bareRefs(cmd string, f *flags) {
@@ -1547,6 +1547,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			// y8we58 (tb0dra r1): evidence 'x' ticked a check. Evidence says
 			// what shows the check holds; under MinEvidence characters it
 			// cannot, so it is refused and nothing is written.
+			if said := saysNotDone(evidence); said {
+				return nil, usage(fmt.Sprintf("the text %q says the check is not done, and check ticks it", strings.TrimSpace(evidence)), "hug task note "+f.args[0]+` "`+strings.TrimSpace(evidence)+`"`)
+			}
 			if ev := strings.TrimSpace(evidence); ev == "" {
 				return nil, usage("the evidence is empty", "hug task check "+f.args[0]+" "+f.args[1]+` "what shows it holds"`)
 			} else if n := utf8.RuneCountInString(ev); n < MinEvidence {
@@ -1577,6 +1580,18 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				reviewStarted = true
 			}
 		}
+	case "uncheck":
+		if e = f.count(2); e != nil {
+			return nil, e
+		}
+		n, err := strconv.Atoi(f.args[1])
+		if err != nil || n < 1 {
+			return nil, usage("acceptance index must be a positive integer", "hug task show "+f.args[0])
+		}
+		if strings.TrimSpace(f.get("reason")) == "" {
+			return nil, usage("unticking a check needs a reason: why it does not hold", "hug task uncheck "+f.args[0]+" "+f.args[1]+" --reason \"why it does not hold\"")
+		}
+		r, e = s.s.Uncheck(f.args[0], n, f.get("reason"), a.whoTakes(f).assignee())
 	case "strike":
 		if e = f.count(2); e != nil {
 			return nil, e
@@ -2574,4 +2589,17 @@ func stageLine(t Reply) string {
 		return line
 	}
 	return stage
+}
+
+// saysNotDone is a check's text that says the check does not hold yet ("not
+// yet ...", "not done ..."): check ticks, so it is refused and the text is for
+// hug task note (bgkfat: a "not yet" text ticked atbme8's check 2).
+func saysNotDone(text string) bool {
+	t := strings.ToLower(strings.TrimSpace(text))
+	for _, p := range []string{"not yet", "not done", "not ticked", "not complete", "not finished"} {
+		if strings.HasPrefix(t, p) {
+			return true
+		}
+	}
+	return false
 }

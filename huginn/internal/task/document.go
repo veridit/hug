@@ -815,6 +815,32 @@ func (d *Document) Check(n int) error {
 	return nil
 }
 
+// Uncheck unticks item n: the tick of a check that does not hold (bgkfat). The
+// reason is required and goes with who into a note, so the history says who
+// took the tick back and why; unticking an item that is open is a no-op.
+func (d *Document) Uncheck(n int, reason, who string) error {
+	if n < 1 || n > len(d.Task.Acceptance) {
+		return &Error{Kind: "acceptance-index", ID: d.Task.ID, Value: fmt.Sprint(n), Fix: fmt.Sprintf("hug task show %s", d.Task.ID)}
+	}
+	reason = strings.TrimSpace(strings.Join(strings.Fields(reason), " "))
+	if reason == "" {
+		return &Error{Kind: "no-reason", ID: d.Task.ID, Value: fmt.Sprintf("unticking item %d needs a reason: why it does not hold", n), Fix: fmt.Sprintf("hug task uncheck %s %d --reason \"why it does not hold\"", d.Task.ID, n)}
+	}
+	a := d.Task.Acceptance[n-1]
+	if !a.Checked {
+		return nil
+	}
+	lines := append([]string(nil), d.lines...)
+	lines[a.Line-1] = strings.Replace(lines[a.Line-1], "[x]", "[ ]", 1)
+	d.replace(lines)
+	who = strings.TrimSpace(who)
+	if who == "" {
+		who = "someone"
+	}
+	d.Note(fmt.Sprintf("uncheck %d: %s (%s)", n, reason, who))
+	return nil
+}
+
 // Strike strikes item n out as not relevant, keeping its text and box and
 // recording reason, who and day (sfa8w4). Striking a struck item again with
 // the same reason is a no-op; a ticked item is refused (it was done).

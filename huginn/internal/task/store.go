@@ -448,6 +448,20 @@ func (s *Store) CheckWith(ref string, n int, evidence string) (Result, error) {
 	return r, e
 }
 
+// Uncheck takes the tick of acceptance item n of ref back, with the reason and
+// who did it noted (bgkfat).
+func (s *Store) Uncheck(ref string, n int, reason, who string) (Result, error) {
+	d, _, e := s.load(ref)
+	if e != nil {
+		return Result{}, e
+	}
+	before := string(d.Bytes())
+	if e = d.Uncheck(n, reason, who); e != nil {
+		return Result{}, e
+	}
+	return s.finish(d, before != string(d.Bytes()))
+}
+
 // Strike strikes acceptance item n of ref out as not relevant, with the
 // reason and who decided, dated today (sfa8w4); undo restores it.
 func (s *Store) Strike(ref string, n int, reason, who string, undo bool) (Result, error) {

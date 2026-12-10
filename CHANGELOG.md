@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug task uncheck ID N --reason "why"` takes the tick of a check that does not hold back (bgkfat; MCP `task_update` action `uncheck`, reason in `reason` or `text`); the reason and who are noted as `uncheck N: REASON (NAME)`, an open item is left as it is. `hug task check ID N "text"` now refuses a text that starts `not yet`, `not done`, `not ticked`, `not complete` or `not finished` (it ticks): `fix: hug task note ID "text"`. On 2026-12-10 a `not yet` text ticked atbme8's check 2 and undoing it took `hug task edit` with a sed editor.
+
 ## v0.7.145 - 2026-12-10
 
 - `scripts/land BRANCH` and `scripts/release vX.Y.Z` are the operator's procedure as two commands (4j46pw). `land` merges origin/BRANCH onto origin/main on a detached HEAD, resolves a CHANGELOG-only conflict by keeping both sides under one `## Unreleased`, refuses any other conflict and any conflict marker before it commits, pushes `ci/BRANCH-land` and prints the run id; `land --promote SHA` pushes main only when one ci run on that exact SHA has 8 of 8 jobs success and origin/main is its ancestor. `release` refuses a moved main, a ci that is not 8/8 on the SHA, a tag that exists or an empty Unreleased, then commits the version, merges, tags, pushes main and the tag together, watches release.yml, runs brew upgrade and needs `hug version` to print the version. Every refusal ends with a `fix:` line; neither reruns a job nor forces a push. `scripts/test-land.sh` tests both against a scratch remote with a fake gh.
