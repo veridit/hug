@@ -16,8 +16,8 @@
 //     running turn when it is busy.
 //   - Compaction (atbme8): a team member's session (HUG_USER set,
 //     piginbox.TeamMember) compacts at the end of a run when its context is
-//     over piginbox.CompactAt (150k tokens, HUG_COMPACT_AT), so every call
-//     re-reads 150k, not the 600-980k a long session reached. Other pig
+//     over its threshold (hug settings team.compact, built in 256k tokens,
+//     HUG_COMPACT_AT), so every call re-reads 256k at most, not the 600-980k a long session reached. Other pig
 //     sessions are not touched, and pig's own compaction settings stay as
 //     they are.
 //

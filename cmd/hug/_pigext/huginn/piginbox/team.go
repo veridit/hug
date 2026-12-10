@@ -29,9 +29,10 @@ func TeamMember(getenv func(string) string) (name string, ok bool) {
 func TeamRole(getenv func(string) string) string { return strings.TrimSpace(getenv("HUG_TEAM_ROLE")) }
 
 // DefaultCompactAt is the context size, in tokens, above which a team
-// member's session compacts: at about 150k a call re-reads 150k, not the
-// 600-980k a long session reached (ezjqqz: those calls were 78% of the cost).
-const DefaultCompactAt = 150_000
+// member's session compacts: at about 256k a call re-reads 256k at most, not
+// the 600-980k a long session reached (ezjqqz: those calls were 78% of the
+// cost; Jørgen 2026-12-10 14:33Z set 256k, 150k was the first guess).
+const DefaultCompactAt = 256_000
 
 // CompactSettings are the compaction thresholds in hug's settings file
 // (config.json, key team.compact): a default, and the thresholds of single

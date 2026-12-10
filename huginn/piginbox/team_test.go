@@ -78,8 +78,8 @@ func TestThresholdFromSettings(t *testing.T) {
 			t.Errorf("%s: %d (%s), want %d (%s)", c.name, got, src, c.want, c.source)
 		}
 	}
-	if DefaultCompactAt != 150000 {
-		t.Errorf("the built-in default is %d, want 150000", DefaultCompactAt)
+	if DefaultCompactAt != 256000 {
+		t.Errorf("the built-in default is %d, want 256000", DefaultCompactAt)
 	}
 }
 
