@@ -3,7 +3,8 @@
 // live jcode and Claude configs). Run wraps a package's tests: it points
 // HOME, USERPROFILE, JCODE_HOME, XDG_CONFIG_HOME and CODEX_HOME at a temp
 // folder before any test runs, hashes the real configs hug installs into
-// before and after, and fails the run, naming the files and never their
+// before and after, unsets the caller's PI_*, JCODE_* and ANTIGRAVITY_*
+// variables (nce5kz), and fails the run, naming the files and never their
 // contents, if one changed.
 package homeguard
 
@@ -120,6 +121,31 @@ func goDirs(home string) {
 	}
 }
 
+// ClearHarnessVars unsets the caller's own harness variables (PI_SESSION_ID in a PiG shell,
+// JCODE_* in jcode, ANTIGRAVITY_* in agy) and returns the function that sets them back. They
+// are not the tests': hug refuses a command that runs with one and no agent it can verify, so
+// each test sets what it needs itself (nce5kz). For a TestMain that does not use Run.
+func ClearHarnessVars() (restore func()) {
+	saved := map[string]string{}
+	for _, kv := range os.Environ() {
+		k, v, _ := strings.Cut(kv, "=")
+		if harnessVar(k) {
+			saved[k] = v
+			os.Unsetenv(k)
+		}
+	}
+	return func() {
+		for k, v := range saved {
+			os.Setenv(k, v)
+		}
+	}
+}
+
+// harnessVar says k is a variable an agent harness sets for its shell.
+func harnessVar(k string) bool {
+	return strings.HasPrefix(k, "PI_") || strings.HasPrefix(k, "JCODE_") || strings.HasPrefix(k, "ANTIGRAVITY_")
+}
+
 // Run is a package's TestMain body: os.Exit(homeguard.Run(m)).
 func Run(m *testing.M) int { return Guard(m.Run) }
 
@@ -151,6 +177,7 @@ func Guard(tests func() int) int {
 			defer os.Unsetenv(k)
 		}
 	}
+	defer ClearHarnessVars()()
 	// Tests that build hug keep the real Go caches: under a fresh HOME a
 	// go build starts cold (minutes on a loaded machine).
 	goDirs(real)

@@ -68,3 +68,33 @@ func TestGuardMovesHomeAndCatchesWrites(t *testing.T) {
 		return 0
 	})
 }
+
+// nce5kz: a test run by an agent inherits the agent's own variables (PI_SESSION_ID in a PiG
+// shell, JCODE_* in jcode, ANTIGRAVITY_* in agy); hug then refuses the test's hug commands as
+// from that agent. Tests run without them and get them back afterwards.
+func TestGuardClearsHarnessVariables(t *testing.T) {
+	fakeHome(t)
+	set := map[string]string{"PI_SESSION_ID": "s1", "PI_MODEL": "m1", "JCODE_SESSION_ID": "j1", "ANTIGRAVITY_CONVERSATION_ID": "a1"}
+	for k, v := range set {
+		t.Setenv(k, v)
+	}
+	code := Guard(func() int {
+		for k := range set {
+			if v := os.Getenv(k); v != "" {
+				t.Errorf("%s = %q during tests, want it unset", k, v)
+			}
+		}
+		if h := os.Getenv("JCODE_HOME"); h == "" {
+			t.Errorf("JCODE_HOME is empty during tests, want the temp folder")
+		}
+		return 0
+	})
+	if code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	for k, v := range set {
+		if os.Getenv(k) != v {
+			t.Errorf("%s = %q after the run, want %q back", k, os.Getenv(k), v)
+		}
+	}
+}

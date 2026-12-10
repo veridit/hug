@@ -21,6 +21,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"github.com/veridit/hug/internal/homeguard"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -37,7 +38,10 @@ func TestMain(m *testing.M) {
 			fmt.Fprintf(os.Stderr, "tmux orphan sweep: SIGTERM to %v\n", reaped)
 		}
 	}
+	// The caller's PI_*, JCODE_* and ANTIGRAVITY_* are not the tests' (nce5kz).
+	restore := homeguard.ClearHarnessVars()
 	code := m.Run()
+	restore()
 	builds.Lock()
 	if builds.dir != "" {
 		os.RemoveAll(builds.dir)
