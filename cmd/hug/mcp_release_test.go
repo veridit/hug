@@ -90,3 +90,20 @@ func TestCallStartsWithReleaseWhenHeapLarge(t *testing.T) {
 		}
 	}
 }
+
+// finch's review of efe7149b (R2): the real heapObjects reads the heap (a
+// misspelt metric name reads nothing): it rises by about what is allocated
+// and kept.
+var keptForHeapTest [][]byte
+
+func TestHeapObjectsReadsTheHeap(t *testing.T) {
+	before := heapObjects()
+	for i := 0; i < 64; i++ {
+		keptForHeapTest = append(keptForHeapTest, make([]byte, 1<<20))
+	}
+	after := heapObjects()
+	keptForHeapTest = nil
+	if rise := int64(after) - int64(before); rise < 48<<20 || rise > 128<<20 {
+		t.Fatalf("heap objects rose by %d bytes after 64 MiB was allocated and kept, want about 64 MiB (%d -> %d)", rise, before, after)
+	}
+}
