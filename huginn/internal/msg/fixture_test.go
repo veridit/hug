@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/veridit/hug/huginn/piginbox"
 	"net"
 	"os"
 	"os/exec"
@@ -21,7 +22,10 @@ import (
 
 // No test reaches this machine's real harness configs, sessions or
 // post offices (ynh84t): HOME and JCODE_HOME are temp folders.
-func TestMain(m *testing.M) { os.Exit(homeguard.Run(m)) }
+func TestMain(m *testing.M) {
+	piginbox.Procs = listFakeProcs // the fake pigs' process table (0971dm)
+	os.Exit(homeguard.Run(m))
+}
 
 // world is a temp machine: one client (acme) with two repositories and a
 // linked worktree, a second client (other), a repository outside any

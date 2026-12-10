@@ -43,7 +43,15 @@ type Presence struct {
 	// the run's session JSONL, where its open tool calls are.
 	PPID        int    `json:"ppid,omitempty"`
 	SessionFile string `json:"sessionFile,omitempty"`
+	// PigStart and RunnerStart are when the pig process and the
+	// extension's own process started (Procs), so a later process that
+	// takes either pid is not taken for them (0971dm).
+	PigStart    string `json:"pigStart,omitempty"`
+	RunnerStart string `json:"runnerStart,omitempty"`
 	Dir         string `json:"-"` // the PiG agent folder it is in
+	// ExtensionGone: hug's extension in this run stopped while the pig run
+	// goes on (0971dm). Fail-first: never set yet.
+	ExtensionGone bool `json:"-"`
 }
 
 // Every pig run with hug's extension says it is there, named or not
