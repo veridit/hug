@@ -1,0 +1,33 @@
+---
+id: z64afg
+title: "Tasks carry a cost estimate and budget; hug projects and warns"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+## Goal
+Each task has a cost estimate and budget; hug projects the total from progress and stops the agent to discuss when it runs over.
+
+## Purpose
+Jørgen 2026-12-10 13:01Z: AI is bad at cost estimates; record them so we learn what things and strategies cost, then give budgets and stop early when a task drifts.
+
+## Principle
+Estimate at take (agent's own guess, kept unchanged); actual from fg2ngt; projection is linear: spent / checks ticked x checks total. Over budget or projection over 1.5x estimate: the agent stops and asks, it does not grind on.
+
+## Details
+Builds on fg2ngt (actual cost per task). Memory 47rw3m (2026-11-11): budget per problem, e.g. $20. Later: estimate error per member, model and task kind, shown so estimates improve.
+
+## Depends on
+
+## Acceptance
+- [ ] take --estimate $N records it; show prints estimate, spent, projection and budget
+- [ ] Test: a task over its budget makes the agent's next hug call answer 'over budget: stop and ask' with a fix: line
+- [ ] A week of landed tasks: estimate vs actual listed per member, noted
+
+## Notes
