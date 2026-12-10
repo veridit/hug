@@ -3,12 +3,13 @@ id: 5wpha8
 title: "Compact a team session when it goes idle while the cache is warm"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "ezjqqz"
 ---
 
 ## Goal
