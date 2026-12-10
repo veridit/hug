@@ -30,3 +30,5 @@ Pairs with 2rmfsm and the team roster (01z2j0: board members).
 - [ ] Test: send to the board reaches each live member once
 
 ## Notes
+
+crab 11:13: Jørgen asked 2026-12-10 10:12Z for messaging the whole team. Priority high; wren's msg queue: 0971dm, then p3jy2y, then y363q4 (send to a role, needs the roster 01z2j0), then je6dqa.
