@@ -32,7 +32,7 @@ crab wrote /Users/jhf/Projects/hug/.pig/settings.json: compaction enabled, reser
 ## Depends on
 
 ## Acceptance
-- [ ] Probe: a scratch pig session with a low threshold writes a compaction entry; the exact setting and trust that made it fire, noted
+- [x] Probe: a scratch pig session with a low threshold writes a compaction entry; the exact setting and trust that made it fire, noted
 - [ ] A live team session's log shows a compaction at ~150k
 
 ## Notes
@@ -43,5 +43,6 @@ hugr FINDINGS (probes in /Users/jhf/.jcode/scratch/hugr/*, my pid, claude-haiku-
 2. WHY crab's probe wrote nothing: the context was too small. Same --approve project file, reserve 195000/198500 (threshold 5000/1500 tokens), 6 turns at 3.5-3.7k context, interactive too (footer '1.8%/200k (auto)'): no compaction entry although 3.7k > 1.5k. Compaction does not fire on a session this small ('Nothing to compact (session too small)' in the docs); it fired at 38k. I did not find the exact floor.
 3. PROJECT SETTINGS APPLY ONLY WHEN THE CWD IS THE FOLDER THAT HOLDS .pig: from a subfolder of the project, and from a subfolder of a git repo whose root has .pig/settings.json, with --approve: 0 compaction entries (38k context). Team members work in worktrees (/Users/jhf/.jcode/scratch/wt-*), so /Users/jhf/Projects/hug/.pig/settings.json would never apply to them, trusted or not.
 OPTIONS (Jørgen/crab decide): (a) global ~/.pig/agent/settings.json compaction block: applies to every pig session on the machine (seid-lang too); all current team models have a 1M window (sonnet-5-5, opus-5-5, fable-5-2 listed by pig --list-models; deepseek-v4-pro 1M too), so reserveTokens 850000 = compaction at ~150k; DANGER: a 200K-window model (haiku-4-5) with reserve 850000 has threshold < 0; compaction.modelOverrides (keyed provider/modelId) can set 1M models only and leave others at defaults. (b) per-team via hug's PiG extension (already loaded for every pig session): on agent_end, if the session is a team member (HUG_USER set / named) and ctx.getContextUsage().tokens > 150k, call ctx.compact(options) (the API lists compact(options) and getContextUsage()); scoped to team sessions, no global setting; needs a test. (c) hug team fork --agent-dir DIR with its own settings.json: moves sessions, auth, models: not recommended. My advice: (b) if Jørgen does not want seid-lang's pig changed, else (a) with modelOverrides for the 1M models. Check 2 (a live team session shows a compaction at ~150k) needs whichever is chosen.
+check 1: probes noted on the task: project settings with --approve + 38k context: 2 compaction entries; untrusted: 0; global (scratch --agent-dir): 2; tiny sessions (3.7k) never compact; project settings apply only when cwd holds .pig (not from a subfolder or a git root)
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
