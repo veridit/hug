@@ -45,3 +45,4 @@ check 2: be9e8770: go test ./... with PI_SESSION_ID, PI_MODEL, JCODE_SESSION_ID,
 ## History
 - 2026-12-10T11:45 todo -> doing/active (take)
 - 2026-12-10T12:08 doing/active -> doing/review (review: hugr ticked the last own check)
+- 2026-12-10T12:08 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
