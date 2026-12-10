@@ -19,21 +19,31 @@ func systemProcs() map[int]Proc {
 		if err != nil {
 			continue
 		}
-		b, err := os.ReadFile("/proc/" + e.Name() + "/stat")
-		if err != nil {
-			continue
+		if p, ok := statProc(pid); ok {
+			out[pid] = p
 		}
-		s := string(b)
-		i := strings.LastIndexByte(s, ')')
-		if i < 0 {
-			continue
-		}
-		f := strings.Fields(s[i+1:]) // state ppid ... starttime is the 20th after ')'
-		if len(f) < 20 {
-			continue
-		}
-		ppid, _ := strconv.Atoi(f[1])
-		out[pid] = Proc{PPID: ppid, Start: f[19]}
 	}
 	return out
+}
+
+func systemProcOf(pid int) (Proc, bool) { return statProc(pid) }
+
+// statProc reads /proc/PID/stat: the parent, and the start in clock ticks
+// since boot (the same whoever reads it).
+func statProc(pid int) (Proc, bool) {
+	b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
+	if err != nil {
+		return Proc{}, false
+	}
+	s := string(b)
+	i := strings.LastIndexByte(s, ')')
+	if i < 0 {
+		return Proc{}, false
+	}
+	f := strings.Fields(s[i+1:]) // state ppid ... starttime is the 20th after ')'
+	if len(f) < 20 {
+		return Proc{}, false
+	}
+	ppid, _ := strconv.Atoi(f[1])
+	return Proc{PPID: ppid, Start: f[19]}, true
 }

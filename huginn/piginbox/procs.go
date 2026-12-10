@@ -12,8 +12,6 @@ type Proc struct {
 // one ps elsewhere); nil when it cannot. Tests replace it.
 var Procs = systemProcs
 
-// ProcOf is what the system says of process pid alone. Tests replace it.
-var ProcOf = func(pid int) (Proc, bool) {
-	p, ok := Procs()[pid]
-	return p, ok
-}
+// ProcOf is what the system says of process pid alone (one ps -p, or one
+// /proc file): cheap enough for every hug tool call. Tests replace it.
+var ProcOf = systemProcOf

@@ -24,6 +24,7 @@ import (
 // post offices (ynh84t): HOME and JCODE_HOME are temp folders.
 func TestMain(m *testing.M) {
 	piginbox.Procs = listFakeProcs // the fake pigs' process table (0971dm)
+	piginbox.ProcOf = func(pid int) (piginbox.Proc, bool) { p, ok := listFakeProcs()[pid]; return p, ok }
 	os.Exit(homeguard.Run(m))
 }
 

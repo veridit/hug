@@ -133,7 +133,7 @@ func RegisterRun(agentDir string, p Presence) (remove func(), err error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	replaced(agentDir, dir, p)
+	replaced(agentDir, dir, p, true)
 	b, _ := json.Marshal(p)
 	f := filepath.Join(dir, strconv.Itoa(p.PID)+".json")
 	if err := writeAtomic(f, b); err != nil {
@@ -256,7 +256,7 @@ func Register(agentDir string, p Presence) (remove func(), err error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	replaced(agentDir, dir, p)
+	replaced(agentDir, dir, p, false)
 	b, _ := json.Marshal(p)
 	f := filepath.Join(dir, strconv.Itoa(p.PID)+".json")
 	if err := writeAtomic(f, b); err != nil {
@@ -453,14 +453,18 @@ func safeName(s string) string {
 
 // replaced removes, from dir, the records an earlier extension of p's pig
 // left (a /reload starts hug's extension again in the same pig, as a new
-// process: finch's H2), and hands what waits in their inboxes to p's.
-func replaced(agentDir, dir string, p Presence) {
+// process: finch's H2), and hands what waits in their inboxes to p's. The
+// same pig is the same pid AND start (finch's M3): a record of a dead pig
+// whose pid a new pig took is removed and hands over nothing. With names
+// (RegisterRun), a name the old extension's run had (hug msg name) goes to
+// p's (finch's M2): the name is the pig's, not its extension process's.
+func replaced(agentDir, dir string, p Presence, names bool) {
 	if p.PPID <= 0 {
 		return
 	}
 	ents, _ := os.ReadDir(dir)
 	for _, e := range ents {
-		if !strings.HasSuffix(e.Name(), ".json") || e.Name() == strconv.Itoa(p.PID)+".json" {
+		if strings.HasPrefix(e.Name(), ".") || !strings.HasSuffix(e.Name(), ".json") || e.Name() == strconv.Itoa(p.PID)+".json" {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
@@ -468,7 +472,14 @@ func replaced(agentDir, dir string, p Presence) {
 		if err != nil || json.Unmarshal(b, &old) != nil || old.PPID != p.PPID || old.PID == p.PID {
 			continue
 		}
+		samePig := p.PigStart != "" && old.PigStart == p.PigStart
+		if !samePig && (p.PigStart == "" || old.PigStart == "") {
+			continue // cannot tell: the record keeps the old rule
+		}
 		os.Remove(filepath.Join(dir, e.Name()))
+		if !samePig {
+			continue // a dead pig's record: nothing of it is p's
+		}
 		from, to := InboxDir(agentDir, old.PID), InboxDir(agentDir, p.PID)
 		items, _ := os.ReadDir(from)
 		if len(items) > 0 {
@@ -478,6 +489,32 @@ func replaced(agentDir, dir string, p Presence) {
 			os.Rename(filepath.Join(from, it.Name()), filepath.Join(to, it.Name()))
 		}
 		os.Remove(from)
+		if names {
+			rename(agentDir, old.PID, p)
+		}
+	}
+}
+
+// rename moves every name of extension process pid under agentDir to run
+// p (live/NAME/PID.json becomes live/NAME/P.json, with p's fields).
+func rename(agentDir string, pid int, p Presence) {
+	live := filepath.Join(agentDir, "hug", "live")
+	ents, _ := os.ReadDir(live)
+	for _, e := range ents {
+		f := filepath.Join(live, e.Name(), strconv.Itoa(pid)+".json")
+		b, err := os.ReadFile(f)
+		var old Presence
+		if err != nil || json.Unmarshal(b, &old) != nil {
+			continue
+		}
+		n := p
+		if n.Name = old.Name; n.Name == "" {
+			n.Name = e.Name()
+		}
+		nb, _ := json.Marshal(n)
+		if writeAtomic(filepath.Join(live, e.Name(), strconv.Itoa(p.PID)+".json"), nb) == nil {
+			os.Remove(f)
+		}
 	}
 }
 
@@ -495,20 +532,31 @@ func GoneReason(name string, p Presence) string {
 
 // Stopped is the run of pig process pig in dirs whose hug extension stopped
 // while pig runs on (0971dm), so the session can be told on its next hug
-// tool result (finch's H4). Cheap while the extension runs: the system's
-// process list is read only when no extension of pig's has a running pid.
+// tool result (finch's H4). Cheap while the extension runs: one process
+// is looked at (ProcOf); the system's process list is read only when no
+// extension of pig's runs.
 func Stopped(dirs []string, pig int) (Presence, bool) {
 	mine := false
 	for _, d := range dirs {
 		ents, _ := os.ReadDir(runsDir(d))
 		for _, e := range ents {
+			if strings.HasPrefix(e.Name(), ".") || !strings.HasSuffix(e.Name(), ".json") {
+				continue // a write under way (writeAtomic's dot file), not a record
+			}
 			b, err := os.ReadFile(filepath.Join(runsDir(d), e.Name()))
 			var p Presence
 			if err != nil || json.Unmarshal(b, &p) != nil || p.PPID != pig || p.PID <= 0 {
 				continue
 			}
 			if pidRunning(p.PID) {
-				return Presence{}, false
+				// Its pid runs: the extension, unless another process
+				// took the pid since (finch's S1). One process looked at.
+				if p.RunnerStart == "" {
+					return Presence{}, false
+				}
+				if r, ok := ProcOf(p.PID); !ok || (r.Start == p.RunnerStart && r.PPID == pig) {
+					return Presence{}, false
+				}
 			}
 			mine = true
 		}

@@ -23,9 +23,10 @@ func TestPigExtensionNoticeOnToolResults(t *testing.T) {
 	agent := t.TempDir()
 	const pig, runner = 4500001, 4500002
 	procs := map[int]piginbox.Proc{pig: {PPID: 1, Start: "pig"}}
-	real := piginbox.Procs
-	t.Cleanup(func() { piginbox.Procs = real })
+	real, realOf := piginbox.Procs, piginbox.ProcOf
+	t.Cleanup(func() { piginbox.Procs, piginbox.ProcOf = real, realOf })
 	piginbox.Procs = func() map[int]piginbox.Proc { return procs }
+	piginbox.ProcOf = func(pid int) (piginbox.Proc, bool) { p, ok := procs[pid]; return p, ok }
 	// runner is a pid no process has: the extension stopped.
 	if _, err := piginbox.RegisterRun(agent, piginbox.Presence{PID: runner, PPID: pig, Session: "s7", PigStart: "pig", RunnerStart: "runner", Started: time.Now()}); err != nil {
 		t.Fatal(err)
