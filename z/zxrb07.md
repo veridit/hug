@@ -94,3 +94,4 @@ FOR Jørgen TO DECIDE: (a) the home key (F12, or a tmux prefix); (b) whether sto
 - 2026-12-10T12:13 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
   > finch's one-window design: tmux keeps every member running, window 0 is hug's team view (Space peeks, Enter jumps in, a key goes home), hug team up restores all after a crash. Three choices, crab's proposal in brackets: home key (tmux prefix + 0); stop asks the member to note its state first (yes); foreman in window 1 of the same session (yes). Agree?
   I wonder if Tmux is the right thing. We can use it, but if we might need to do something else that is more integrated into Go, so we can eventually use it in our own TUI. So, I can connect to the different agents even if I don't have a separate terminal or a separate tab.
+- 2026-12-10T12:13 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
