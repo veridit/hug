@@ -265,6 +265,9 @@ func TestAnotherPigWithTheSamePidGetsNothingOfTheOld(t *testing.T) {
 // finch's F3, F4 and S1, S2: Stopped is about the asking pig only, and a
 // runner pid another process took is no running extension.
 func TestStoppedIsAboutThisPigOnly(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("PiG runs on macOS and Linux; on Windows every pid counts as running (pid_other.go) and records have no start times")
+	}
 	dir := t.TempDir()
 	const pigA, runnerA, pigB, pigC, runnerC, pigD, pigG = 4800001, 4800002, 4800003, 4800005, 4800006, 4800007, 4800010
 	me := os.Getpid() // a pid that runs: pig B's extension
