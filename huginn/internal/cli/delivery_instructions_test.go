@@ -44,7 +44,6 @@ func TestDeliveryInstructionsMatchCode(t *testing.T) {
 	// The question claims' board (zkkkmf), made here: a subtest's TempDir
 	// goes when the subtest ends.
 	qb := app(t)
-	qb.JcodeHomes = []string{jc.home}
 	var qid, owl, kiwi string
 	var qr Reply
 	// Each claim: a phrase DeliveryFlow must contain, and the check that
@@ -344,8 +343,12 @@ func TestDeliveryInstructionsMatchCode(t *testing.T) {
 		{"A question to an agent (hug task ask ID --to NAME, NAME not a person in hug.toml [people]) goes the same way to NAME alone", func(t *testing.T) {
 			// zkkkmf, on a board of its own; the full messages:
 			// TestQuestionReachesAgentAsked, TestAnswerReachesAsker.
+			// Its sessions work in its own repository (85a5ht: hug
+			// delivers only to a session in the board's), crab too.
+			qb.JcodeHomes = []string{jc.at(t, qb)}
 			owl = jc.session(t, "owl", 8000, true)
 			kiwi = jc.session(t, "kiwi", 8000, true)
+			jc.session(t, "crab", 8000, true)
 			execute(t, qb, "init")
 			execute(t, qb, "coordinator", "crab")
 			qid = execute(t, qb, "new", "Q", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)

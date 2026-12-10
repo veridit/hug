@@ -38,7 +38,7 @@ func TestQuestionReachesAgentAsked(t *testing.T) {
 		acked <- got
 	}
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Fix three reds", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
@@ -257,7 +257,7 @@ func TestQuestionToPersonNotDelivered(t *testing.T) {
 	rabbit := jc.session(t, "rabbit", 2000, true)
 	owl := jc.session(t, "owl", 2000, true)
 	a, id := personBoard(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "coordinator", "crab")
 	r := execute(t, a, "ask", id, "--to", "jhf", "the colours?", "--as", "rabbit")
 	if _, ok := r["receipt"]; ok || len(jc.messages()) != 0 {
@@ -298,7 +298,7 @@ func TestAnswerReachesAsker(t *testing.T) {
 	orangutan := jc.session(t, "orangutan", 2000, true)
 	agy := jc.session(t, "antigravity", 2000, true)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "orangutan")
 	id := execute(t, a, "new", "Fix three reds", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
@@ -419,7 +419,7 @@ func TestAnswerWithNoAskerGoesToDoer(t *testing.T) {
 	naut := jc.session(t, "nautilus", 2000, true)
 	jc.session(t, "crab", 2000, true)
 	a := app(t)
-	a.JcodeHomes = []string{jc.home}
+	a.JcodeHomes = []string{jc.at(t, a)}
 	execute(t, a, "init")
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
