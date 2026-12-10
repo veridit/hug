@@ -1,0 +1,136 @@
+package msg
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/veridit/hug/huginn/agents"
+)
+
+// 85a5ht, crab's review 01:45: the rest of the resolve rule, each case a
+// mutant of crab's survived (k3, k5, k10, k12, k13, k14, k17, k19).
+
+// With no live session of the name, what is sent waits for the newest one
+// in the sender's (or the board's) repository, never for a newer ended one
+// in another repository, and the reply says that session is closed (k3,
+// k19).
+func TestEndedOnlyFromTheRepo(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "orangutan")
+	here := w.addSession("orangutan", w.repoD, w.daemon)
+	w.close(here)
+	there := w.addSession("orangutan", w.repoE, w.daemon)
+	w.close(there)
+	for _, to := range []string{"orangutan", "board@coordinator"} {
+		r, code, out := w.cli(w.sessions["dave"], "send", to, "status?")
+		if code != 0 || str(r, "to", "session") != here || str(r, "office") != "repo" || str(r, "pushed") != "false" {
+			t.Fatalf("send %s: to %q office %q pushed %q, want filed for the ended orangutan in repoD %s (not %s in repoE), repo office, not pushed (exit %d)\n%s",
+				to, str(r, "to", "session"), str(r, "office"), str(r, "pushed"), here, there, code, out)
+		}
+		if m := str(r, "message"); !strings.Contains(m, here+" is closed") {
+			t.Errorf("send %s: the reply does not say %s is closed:\n%s", to, here, out)
+		}
+	}
+}
+
+// send NAME with only an ended NAME in the sender's repository and one
+// live NAME in reach in another: the live one gets it, pushed; the ended
+// one does not keep it from being looked for (k10).
+func TestNameLiveInReachBeatsEndedInRepo(t *testing.T) {
+	w := newWorld(t)
+	d := w.jcodeDaemon()
+	ended := w.addSession("orangutan", w.repoD, w.daemon)
+	w.close(ended)
+	live := w.addSession("orangutan", w.repoE, w.daemon)
+	r, code, out := w.cli(w.sessions["dave"], "send", "orangutan", "status?")
+	if code != 0 || str(r, "to", "session") != live || str(r, "pushed") != "true" {
+		t.Fatalf("send orangutan: to %q pushed %q, want the live orangutan in repoE %s, pushed, not the ended %s (exit %d)\n%s",
+			str(r, "to", "session"), str(r, "pushed"), live, ended, code, out)
+	}
+	if got := d.to(live); len(got) != 1 {
+		t.Errorf("the live orangutan's daemon got %d messages, want 1", len(got))
+	}
+}
+
+// A session of the name in the repository whose owner jcode did not record
+// (not closed): it is the address there, filed for it, before the newest
+// session of the name elsewhere in reach (k13).
+func TestUnknownOwnerInRepoBeatsNewestElsewhere(t *testing.T) {
+	w := newWorld(t)
+	unknown := w.addSession("orangutan", w.repoD, 0)
+	newer := w.addSession("orangutan", w.loose, w.daemon)
+	w.close(newer)
+	r, code, out := w.cli(w.sessions["dave"], "send", "orangutan", "status?")
+	if code != 0 || str(r, "to", "session") != unknown || str(r, "office") != "repo" {
+		t.Fatalf("send orangutan: to %q office %q, want the orangutan in repoD with no recorded owner %s, repo office, not the newer %s outside it (exit %d)\n%s",
+			str(r, "to", "session"), str(r, "office"), unknown, newer, code, out)
+	}
+}
+
+// board@coordinator with no session of the coordinator in the board's
+// repository, only a live one in another: refused, and the refusal names
+// that one and says board@coordinator never reaches it (k14).
+func TestBoardCoordinatorRefusalNamesOtherRepo(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "orangutan")
+	there := w.addSession("orangutan", w.repoE, w.daemon)
+	r, code, out := w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	refused(t, w, r, code, out, "orangutan has no jcode session in "+w.repoD)
+	if e := str(r, "error"); !strings.Contains(e, there) || !strings.Contains(e, "another repository") {
+		t.Errorf("the refusal does not name %s in another repository:\n%s", there, out)
+	}
+	noneFiled(t, w)
+}
+
+// send NAME with no session of the name in the sender's repository and
+// none live in reach: it waits for the newest session of the name in
+// reach, filed in the office both share; a newer one in another client is
+// never it (k17).
+func TestNameNewestInReachWhenNoneLive(t *testing.T) {
+	w := newWorld(t)
+	inReach := w.addSession("orangutan", w.repoE, w.daemon)
+	w.close(inReach)
+	otherClient := w.addSession("orangutan", w.repoC, w.daemon)
+	w.close(otherClient)
+	r, code, out := w.cli(w.sessions["dave"], "send", "orangutan", "status?")
+	if code != 0 || str(r, "to", "session") != inReach || str(r, "office") != "global" || str(r, "pushed") != "false" {
+		t.Fatalf("send orangutan: to %q office %q pushed %q, want filed for %s in repoE (not %s in client other), global office, not pushed (exit %d)\n%s",
+			str(r, "to", "session"), str(r, "office"), str(r, "pushed"), inReach, otherClient, code, out)
+	}
+}
+
+// A PiG agent that named itself the coordinator's name and is not live
+// now: send NAME files for it, but board@coordinator is the coordinator's
+// session in the board's repository only, so it is refused (k12).
+func TestBoardCoordinatorNeverASelfNamedAgent(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "wolf")
+	must(t, agents.Save(w.agentsDir, agents.Agent{Name: "wolf", Harness: agents.Pig, ID: "pig-wolf-gone", PID: deadPID, Folder: w.repoE, At: w.clock}))
+	r, code, out := w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	refused(t, w, r, code, out, "wolf has no jcode session in "+w.repoD)
+	noneFiled(t, w)
+	r, code, out = w.cli(w.sessions["dave"], "send", "wolf", "status?")
+	if code != 0 || str(r, "to", "session") != "pig-wolf-gone" {
+		t.Errorf("send wolf: to %q, want the PiG agent wolf (pig-wolf-gone), filed (exit %d)\n%s", str(r, "to", "session"), code, out)
+	}
+}
+
+// A session whose recorded folder is a symlink into the repository works
+// in it, and replies name its folder as git does, the same as the
+// repository they name (k5: Canonical resolves symlinks).
+func TestSessionFolderNamedAsGitDoes(t *testing.T) {
+	w := newWorld(t)
+	link := filepath.Join(w.root, "link-to-repoD")
+	must(t, os.Symlink(w.repoD, link))
+	a := w.addSession("orangutan", w.repoD, w.daemon)
+	b := w.addSession("orangutan", link, w.daemon)
+	r, code, out := w.cli(w.sessions["dave"], "send", "orangutan", "x")
+	refused(t, w, r, code, out, "in "+w.repoD)
+	e := str(r, "error")
+	if !strings.Contains(e, a) || !strings.Contains(e, b+" (in "+w.repoD+")") || strings.Contains(e, link) {
+		t.Errorf("the refusal should name both %s and %s in %s, never the symlink %s:\n%s", a, b, w.repoD, link, out)
+	}
+	noneFiled(t, w)
+}
