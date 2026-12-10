@@ -247,3 +247,23 @@ func TestPigTwoLiveStopsAgy(t *testing.T) {
 		t.Fatalf("a pig run got it: %d messages", n)
 	}
 }
+
+// finch's review of eb1c01d0, A1: wolf's only Antigravity conversation
+// works in another repository: nothing is sent to it, and the receipt
+// names the conversation and its folder as working in another repository.
+func TestAgySameNameInAnotherRepoNamed(t *testing.T) {
+	t.Parallel()
+	r := newAgyRig(t)
+	a, id := agyBoard(t, r, nil)
+	there := otherRepo(t)
+	r.seen(t, agyConv, there)
+	before := len(agytest.Calls(r.log))
+	req := execute(t, a, "request", id, "rename the flag", "--as", "jhf")
+	rc := toStringAny(req["receipt"])
+	if !strings.HasPrefix(rc, "pending, not delivered: ") || !strings.Contains(rc, agyConv+" in "+there) || !strings.Contains(rc, "another repository") {
+		t.Fatalf("receipt %q: want not delivered, naming wolf's conversation %s in %s, another repository", rc, agyConv, there)
+	}
+	if calls := agytest.Calls(r.log)[before:]; len(calls) != 0 {
+		t.Fatalf("agentapi was called for the conversation in another repository: %q", calls)
+	}
+}
