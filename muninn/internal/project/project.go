@@ -162,16 +162,21 @@ func find(dir string, create bool) (Project, error) {
 		return Project{}, err
 	}
 	key := findKey{abs, create}
+	state, valid := gitState(abs)
 	findMu.Lock()
 	c, ok := findMemo[key]
 	findMu.Unlock()
-	if ok && time.Since(c.at) < findFor {
+	if ok && (valid && c.state == state || !valid && c.state == "" && time.Since(c.at) < findFor) {
 		return c.p, nil
 	}
 	p, err := findUncached(abs, create)
 	if err == nil {
+		f := foundAt{p: p, at: time.Now()}
+		if valid {
+			f.state = state
+		}
 		findMu.Lock()
-		findMemo[key] = foundAt{p, time.Now()}
+		findMemo[key] = f
 		findMu.Unlock()
 	}
 	return p, err
@@ -179,9 +184,11 @@ func find(dir string, create bool) (Project, error) {
 
 // One command asks for the same folder's project several times (4vd1mz: a
 // forget resolved its binding three times, two git processes each, ~150 ms
-// of ~1.6 s). A found project is kept for findFor: long enough for a
-// command, short enough that a long-lived server sees a new repository or
-// its first commit. Failures are never kept.
+// of ~1.6 s). In a git checkout a found project is kept while gitState, read
+// without starting git, is unchanged (jpt1cq: hug mcp forked 6 git per
+// remember, and a fork while its heap is large keeps that heap in the
+// footprint). Anywhere else, where finding starts no git, it is kept for
+// findFor. Failures are never kept.
 const findFor = 2 * time.Second
 
 type findKey struct {
@@ -190,8 +197,81 @@ type findKey struct {
 }
 
 type foundAt struct {
-	p  Project
-	at time.Time
+	p     Project
+	at    time.Time
+	state string // gitState when it was found, "" outside a readable checkout
+}
+
+// gitState is what a git checkout's project depends on, read from files
+// without starting git: the .git entry above dir (path and stat), what HEAD
+// says and the commit it names (from the ref file or packed-refs; none for
+// a branch with no commits yet), and the stat of .muninn/project beside
+// .git. A new commit, a checkout of another branch, a repository made or
+// replaced, or an id file written all change it, so the project is found
+// again. ok is false when it cannot be read (GIT_DIR set, no .git above,
+// an unreadable HEAD or .git file).
+func gitState(dir string) (state string, ok bool) {
+	if os.Getenv("GIT_DIR") != "" {
+		return "", false
+	}
+	var gp string
+	var gi os.FileInfo
+	for d := dir; ; d = filepath.Dir(d) {
+		if fi, err := os.Lstat(filepath.Join(d, ".git")); err == nil {
+			gp, gi = filepath.Join(d, ".git"), fi
+			break
+		}
+		if filepath.Dir(d) == d {
+			return "", false
+		}
+	}
+	gitdir := gp
+	if !gi.IsDir() { // a linked worktree or submodule: "gitdir: PATH"
+		b, err := os.ReadFile(gp)
+		if err != nil {
+			return "", false
+		}
+		rest, found := strings.CutPrefix(strings.TrimSpace(string(b)), "gitdir: ")
+		if !found {
+			return "", false
+		}
+		if !filepath.IsAbs(rest) {
+			rest = filepath.Join(filepath.Dir(gp), rest)
+		}
+		gitdir = rest
+	}
+	common := gitdir
+	if b, err := os.ReadFile(filepath.Join(gitdir, "commondir")); err == nil {
+		c := strings.TrimSpace(string(b))
+		if !filepath.IsAbs(c) {
+			c = filepath.Join(gitdir, c)
+		}
+		common = c
+	}
+	hb, err := os.ReadFile(filepath.Join(gitdir, "HEAD"))
+	if err != nil {
+		return "", false
+	}
+	head := strings.TrimSpace(string(hb))
+	commit := head // detached: HEAD is the commit
+	if ref, isRef := strings.CutPrefix(head, "ref: "); isRef {
+		commit = ""
+		if b, err := os.ReadFile(filepath.Join(common, filepath.FromSlash(ref))); err == nil {
+			commit = strings.TrimSpace(string(b))
+		} else if b, err := os.ReadFile(filepath.Join(common, "packed-refs")); err == nil {
+			for _, line := range strings.Split(string(b), "\n") {
+				if f := strings.Fields(line); len(f) == 2 && f[1] == ref {
+					commit = f[0]
+					break
+				}
+			}
+		}
+	}
+	id := "none"
+	if fi, err := os.Stat(filepath.Join(filepath.Dir(gp), ".muninn", "project")); err == nil {
+		id = fmt.Sprint(fi.ModTime().UnixNano(), " ", fi.Size())
+	}
+	return fmt.Sprint(gp, " ", gi.ModTime().UnixNano(), " ", gi.Size(), " ", gi.IsDir(), "|", head, "|", commit, "|", id), true
 }
 
 var (
