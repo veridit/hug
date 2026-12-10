@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -93,16 +94,19 @@ func TestCallStartsWithReleaseWhenHeapLarge(t *testing.T) {
 
 // finch's review of efe7149b (R2): the real heapObjects reads the heap (a
 // misspelt metric name reads nothing): it rises by about what is allocated
-// and kept.
-var keptForHeapTest [][]byte
-
+// and kept. It counts garbage not yet collected too, so the test collects
+// first (garbage an earlier test left would otherwise be collected between
+// the readings, finch's review of 02e443b1) and keeps the 64 MiB alive
+// until the second reading.
 func TestHeapObjectsReadsTheHeap(t *testing.T) {
+	runtime.GC()
 	before := heapObjects()
+	kept := make([][]byte, 0, 64)
 	for i := 0; i < 64; i++ {
-		keptForHeapTest = append(keptForHeapTest, make([]byte, 1<<20))
+		kept = append(kept, make([]byte, 1<<20))
 	}
 	after := heapObjects()
-	keptForHeapTest = nil
+	runtime.KeepAlive(kept)
 	if rise := int64(after) - int64(before); rise < 48<<20 || rise > 128<<20 {
 		t.Fatalf("heap objects rose by %d bytes after 64 MiB was allocated and kept, want about 64 MiB (%d -> %d)", rise, before, after)
 	}
