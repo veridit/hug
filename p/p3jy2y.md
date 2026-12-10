@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["wren"]
 labels: []
-rank: "zzzzzzzzzzz8"
+rank: "0000000d"
 created: 2026-12-10
 updated: 2026-12-10
 ---
