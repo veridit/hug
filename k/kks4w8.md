@@ -2,13 +2,14 @@
 id: kks4w8
 title: "hug wakes a PiG agent when the CI run it waits on ends"
 state: todo
-type: feature
-priority: ""
-assignee: []
+type: "feature"
+priority: "high"
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "g681hf"
 ---
 
 ## Goal
