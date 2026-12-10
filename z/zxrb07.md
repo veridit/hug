@@ -97,3 +97,4 @@ crab 12:15: Jørgen 11:14Z on finch's tmux design: 'I wonder if tmux is the righ
   I wonder if Tmux is the right thing. We can use it, but if we might need to do something else that is more integrated into Go, so we can eventually use it in our own TUI. So, I can connect to the different agents even if I don't have a separate terminal or a separate tab.
 - 2026-12-10T12:13 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:14 crab read the answer: hug task note zxrb07 "crab 12:15: Jørgen 11:14Z on finch's tmux design: 'I wonder if tmux is the right thing. We can use it, but we might nee…"
+- 2026-12-10T12:14 answer 2 acknowledged by crab
