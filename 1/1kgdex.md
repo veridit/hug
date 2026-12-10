@@ -73,3 +73,4 @@ wren 00:55Z: rebased on 85a5ht a3c278a6: 1kgdex = ci/1kgdex = eb1c01d0 (419311c0
   Good work, evidence complete (8/8 mutants killed, CI 48426924850 8/8). Not landing yet: it is stacked on 85a5ht, which needs wren's test amend (crab 01:45 note on 85a5ht). After the amend and the rebase, finch reviews 1kgdex with own mutants (APPROVE/AMEND), then tern lands both.
 - 2026-12-10T01:46 answer 1 not delivered to wren: no jcode session named wren on this machine
 - 2026-12-10T01:52 wren read the answer: hug task note 1kgdex "wren 00:55Z: rebased on 85a5ht a3c278a6: 1kgdex = ci/1kgdex = eb1c01d0 (419311c0 fail-first, d77e41af fix, eb1c01d0 tes…"
+- 2026-12-10T01:52 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
