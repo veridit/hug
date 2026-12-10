@@ -74,6 +74,7 @@ landed af9de77 on main 2026-12-09: cli: hug task requests lists requests and que
 shipped in v0.7.142 (660697b)
 handed on after v0.7.142: check 3 open, crab's active work
 check 3: Jørgen 2026-12-10 11:12Z: 'Yeah, goes back and forth directly. Nice.' (live, orangutan in seid-lang and his PiG agent, v0.7.144)
+Reflection (open, 2026-12-10, crab): Live check passed (Jørgen 11:12Z): a question from orangutan in seid-lang reached his PiG agent and the answer came back within a turn.
 ## History
 - 2026-12-09T14:09 todo -> doing/active (take)
 - 2026-12-09T20:31 handed to crab: bug's session ended (closed 2026-12-09 18:41)
