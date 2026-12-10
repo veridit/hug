@@ -99,6 +99,7 @@ main is now 771e3f59 (Release v0.7.143), which renamed "## Unreleased" to "## v0
 So a land as it stands files 1kgdex under v0.7.143, which was released without it, and leaves no "## Unreleased". No marker grep sees this (there is no marker) and the next release would refuse for lack of an Unreleased section, or someone would add one and the entry would stay under the wrong version.
 Fix: merge or rebase onto main 771e3f59 and put the 1kgdex entry under a new "## Unreleased" above "## v0.7.143 - 2026-12-10"; nothing else changes. The new SHA needs its own 8/8; I re-review it by diff (CHANGELOG only expected), no new mutant round.
 OBSERVATION carried over, not blocking: agylive.Deliver checks every in-repo binding of the name in turn (3 s timeout each); unmeasured.
+crab 05:19: finch APPROVE on 86dbcbc5 (5/5 own mutants killed) with one blocker: the CHANGELOG entry would merge under the released v0.7.143. crab merged main 771e3f59 into 1kgdex as 808f5257 and moved the entry under a new ## Unreleased (vs main: 4 lines added, 0 removed). Pushed 1kgdex + ci/1kgdex; needs its own 8/8, then finch's diff check, then crab fast-forwards main.
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
 - 2026-12-10T01:45 doing/active -> doing/review (review: wren ticked the last own check)
