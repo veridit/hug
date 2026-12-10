@@ -81,6 +81,7 @@ func runMCP(args []string) int {
 // newMCPServer builds the combined server. Memory failing to open is not
 // fatal: tasks still work, and the instructions say why memory is missing.
 func newMCPServer(ctx context.Context, jcodeHome string) (*sdk.Server, func(), error) {
+	limitMemory(os.Getenv)
 	instr := "hug: memory and tasks for this project.\n\n"
 	memInstr, register, closeFn, err := muninn.OpenMCP(ctx, jcodeHome)
 	if err != nil {

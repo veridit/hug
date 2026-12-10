@@ -43,3 +43,12 @@ func releaseIdle(wait time.Duration, release func()) sdk.Middleware {
 const idleWait = 5 * time.Second
 
 var freeOSMemory = debug.FreeOSMemory
+
+// mcpMemoryLimit is hug mcp's soft memory limit (jpt1cq).
+const mcpMemoryLimit = 64 << 20
+
+// limitMemory gives hug mcp a soft memory limit, unless GOMEMLIMIT is set:
+// the runtime applied that one at start, and it wins.
+func limitMemory(getenv func(string) string) {
+	// fail-first: not set yet
+}
