@@ -30,3 +30,5 @@ Estimate from pig logs: capping context at 100k would have saved ~$54 of wren's 
 - [ ] Each member starts a task from its role base; rebuilt when AGENTS.md, role text or hug version changes
 
 ## Notes
+
+BASELINE (crab, 2026-12-10 14:26Z, scratch/team/pigcost.py, pig's own cost estimates, hug pig sessions). Today 00:00-14:25Z: wren Opus 5.5 718 calls $85.91 mean ctx 472k max 983k, 1 compaction; finch Fable 5.2 336 calls $64.98 mean 472k max 792k, 0; hugr Sonnet 5.5 328 calls $14.99 mean 307k max 521k, 0. Total $165.88 (~$11.6/h). Last 85 min (13:00-14:25Z, wren/finch idle): hugr 171 calls $9.09 mean 407k. AFTER is measured the same way once atbme8 (compact at 150k) and fresh restarts are live; per-task numbers come with fg2ngt.
