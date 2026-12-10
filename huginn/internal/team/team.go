@@ -61,6 +61,8 @@ type Config struct {
 	Version  string    // this hug's version
 	Name     string    // the member's name
 	Task     string    // a task to start on, optional
+	Next     bool      // a restart under hug team run: the member takes the next task queued for it
+	Restart  string    // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
 	Model    string    // pig --model, same for base and fork
 	Thinking string    // pig --thinking, same for base and fork
 	Env      []string  // the environment pig runs in
@@ -149,10 +151,13 @@ func buildPrompt(common, roleText string) string {
 
 // startMessage is the fork's first message: what every session does first
 // (it runs now, in the fork, never frozen into the base), then the task.
-func startMessage(name, role, task string) string {
+func startMessage(name, role, task string, next bool) string {
 	s := "You are " + name + ", the " + role + " on the hug team. Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
 	if task != "" {
 		s += " Your task: " + task + ". Take it (hug task take " + task + " --model MODEL --as " + name + ") when its notes say it is yours."
+	}
+	if next && task == "" {
+		s += " The task you finished is over and its handover is in its notes: take the next one queued for you (hug task next --mine). Nothing queued: say so in one line and stop; crab will message you."
 	}
 	return s
 }
@@ -201,8 +206,11 @@ func (c Config) Fork(role string) error {
 		rec = Base{Session: session}
 	}
 	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
-	args = append(args, "--", startMessage(c.Name, role, c.Task))
+	args = append(args, "--", startMessage(c.Name, role, c.Task, c.Next))
 	env := append(append([]string{}, c.Env...), "HUG_USER="+c.Name, "HUG_TEAM_ROLE="+role)
+	if c.Restart != "" {
+		env = append(env, "HUG_TEAM_RESTART="+c.Restart)
+	}
 	return c.Exec(c.Pig, args, c.Cwd, env)
 }
 

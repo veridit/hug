@@ -10,7 +10,13 @@ import (
 	"github.com/veridit/hug/internal/datadir"
 )
 
-const help = `hug team fork ROLE [--name NAME] [--task ID] [--cwd DIR] [--model M] [--thinking L] [--pig PATH]
+const help = `hug team run ROLE [same flags]: like fork, but keeps the member working in this
+terminal: when it runs hug task done, hug's PiG extension ends that pig and
+this command forks a fresh one from the base, which takes the next task. It
+stops when pig ends without a finished task (you quit). Load the extension
+(pig -e or pig install, hug apps) for the restart to happen.
+
+hug team fork ROLE [--name NAME] [--task ID] [--cwd DIR] [--model M] [--thinking L] [--pig PATH]
 
 Starts a team member as a pig session forked from its role's base session
 (ROLE: architect, engineer or mechanic), so it starts at the base's few
@@ -28,13 +34,16 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		fmt.Fprint(out, help)
 		return 0
 	}
-	if args[0] != "fork" {
+	if args[0] != "fork" && args[0] != "run" {
 		fmt.Fprintf(errOut, "hug team: unknown command %q\nfix: hug team help\n", args[0])
 		return 2
 	}
 	cwd, _ := os.Getwd()
 	c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Version: version, Name: os.Getenv("HUG_USER"), Env: os.Environ(), Out: out, Exec: execPig}
 	c.Pig, _ = exec.LookPath("pig")
+	if args[0] == "run" {
+		c.Exec = childExec
+	}
 	var role string
 	rest := args[1:]
 	for i := 0; i < len(rest); i++ {
@@ -80,10 +89,14 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		}
 	}
 	if role == "" {
-		fmt.Fprintf(errOut, "hug team: fork needs a ROLE\nfix: hug team fork %s --name NAME\n", strings.Join(Roles, "|"))
+		fmt.Fprintf(errOut, "hug team: %s needs a ROLE\nfix: hug team %s %s --name NAME\n", args[0], args[0], strings.Join(Roles, "|"))
 		return 2
 	}
-	if err := c.Fork(role); err != nil {
+	do := c.Fork
+	if args[0] == "run" {
+		do = c.Run
+	}
+	if err := do(role); err != nil {
 		fmt.Fprintln(errOut, err)
 		return 1
 	}

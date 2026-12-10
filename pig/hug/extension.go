@@ -20,6 +20,12 @@
 //     HUG_COMPACT_AT), so every call re-reads 256k at most, not the 600-980k a long session reached. Other pig
 //     sessions are not touched, and pig's own compaction settings stay as
 //     they are.
+//   - Restart (snn616): under `hug team run` (HUG_TEAM_RESTART names a marker
+//     file), a team member whose bash ran `hug task done ID` successfully (or
+//     whose task_done tool did) writes the marker at the end of that run and
+//     shuts pig down; the supervisor forks a fresh session from the role's
+//     base. pig lets an extension shut a session down but not switch it. A
+//     session without HUG_TEAM_RESTART is never shut down.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -53,10 +59,48 @@ func Extension() *sdk.Extension {
 		}
 		return nil, nil
 	})
+	var (
+		doneMu   sync.Mutex
+		doneTask string
+	)
+	e.OnToolResult(func(ctx sdk.Context, data map[string]any) (any, error) {
+		if os.Getenv(piginbox.RestartEnv) == "" {
+			return nil, nil
+		}
+		if _, ok := piginbox.TeamMember(os.Getenv); !ok {
+			return nil, nil
+		}
+		if failed, _ := data["isError"].(bool); failed {
+			return nil, nil
+		}
+		name, _ := data["toolName"].(string)
+		input, _ := data["input"].(map[string]any)
+		if id, ok := piginbox.TaskDone(name, input); ok {
+			doneMu.Lock()
+			doneTask = id
+			doneMu.Unlock()
+		}
+		return nil, nil
+	})
 	compactor := &piginbox.Compactor{}
 	e.OnEvent("agent_end", func(ctx sdk.Context, _ map[string]any) (any, error) {
 		member, ok := piginbox.TeamMember(os.Getenv)
 		if !ok {
+			return nil, nil
+		}
+		// A task ended in this run: leave the marker, then end pig. This
+		// run's last message has been delivered; the supervisor forks next.
+		doneMu.Lock()
+		task := doneTask
+		doneTask = ""
+		doneMu.Unlock()
+		if marker := os.Getenv(piginbox.RestartEnv); marker != "" && task != "" {
+			if err := piginbox.WriteRestart(marker, piginbox.Restart{Member: member, Task: task, At: time.Now().UTC()}); err != nil {
+				ctx.Notify("hug: cannot leave the restart marker ("+err.Error()+"): this session stays", "warn")
+				return nil, nil
+			}
+			ctx.Notify("hug: task "+task+" is done: ending this session; hug team run starts a fresh one", "info")
+			ctx.Shutdown()
 			return nil, nil
 		}
 		usage, err := ctx.GetContextUsage()
