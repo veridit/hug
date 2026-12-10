@@ -39,5 +39,6 @@ muninn/run took 155 s on that run, 133 s on be9e8770's 8/8. The mutant run 48546
 hugr: on macOS the whole pig hook takes ~50 ms here (first call: app.Open 36 ms, ensureFresh 2 ms, recall 5-40 ms, upgradeOnce 8 ms; 3 calls, test 0.08 s), so on Windows one call sat until runHook's 10 s deadline: a block, not slowness of work. I cannot reproduce Windows here. Diagnostic run: ffa29426 on ci/5kzcvf-diag only (per-stage timings printed to stderr + hook.log dumped at the end of the test, which fails on purpose), run 48549343006. Never to land.
 
 
+hugr: on macOS the whole pig hook takes ~50 ms here (first call: app.Open 36 ms, ensureFresh 2 ms, recall 5-40 ms, upgradeOnce 8 ms; 3 calls, test 0.08 s), so on Windows one call sat until runHook's 10 s deadline: a block, not slow work. Cannot reproduce Windows here. Diagnostic: ffa29426 on ci/5kzcvf-diag only (per-stage timings to stderr, hook.log dumped at the end of the test which fails on purpose), run 48549343006. Never to land.
 ## History
 - 2026-12-10T13:48 todo -> doing/active (take)
