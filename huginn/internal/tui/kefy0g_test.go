@@ -4,15 +4,30 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
+	"github.com/veridit/hug/huginn/internal/id"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
-// walkBoard: every title but Rocket's holds "zz". Rocket is a todo epic
-// of Fuel zz; Doc one zz and Doc two zz share the tag docs. A search for
-// zz shows, top to bottom: Alpha zz, Rocket's line (the epic does not
-// match), Fuel zz, the #docs heading, Doc one zz, Doc two zz.
+// walkWord is what the walk searches for. The search matches ids too
+// (textMatches), so a word an id can hold makes Rocket a match whenever
+// its random id holds it (979dpp: 5 in 1024 fixtures).
+const walkWord = "zz"
+
+// 979dpp: the walk's word can never be in a task id: some letter of it is
+// not in id.Alphabet.
+func TestWalkWordNeverInAnID(t *testing.T) {
+	if strings.Trim(walkWord, id.Alphabet) == "" {
+		t.Fatalf("the search word %q is made of id letters (%s): a task whose random id holds it matches the search, so the walk's rows depend on chance", walkWord, id.Alphabet)
+	}
+}
+
+// walkBoard: every title but Rocket's holds walkWord. Rocket is a todo epic
+// of Fuel; Doc one and Doc two share the tag docs. A search for walkWord
+// shows, top to bottom: Alpha, Rocket's line (the epic does not match),
+// Fuel, the #docs heading, Doc one, Doc two.
 func walkBoard(t *testing.T) (model, map[string]string) {
 	t.Helper()
 	s := &task.Store{Root: t.TempDir()}
@@ -24,11 +39,11 @@ func walkBoard(t *testing.T) (model, map[string]string) {
 		title string
 		tags  []string
 	}{
-		{"Alpha zz", nil},
+		{"Alpha " + walkWord, nil},
 		{"Rocket", nil},
-		{"Fuel zz", nil},
-		{"Doc one zz", []string{"docs"}},
-		{"Doc two zz", []string{"docs"}},
+		{"Fuel " + walkWord, nil},
+		{"Doc one " + walkWord, []string{"docs"}},
+		{"Doc two " + walkWord, []string{"docs"}},
 	} {
 		r, err := s.New(task.NewOptions{Title: c.title, Goal: "G", Acceptance: []string{"C"}, Labels: c.tags})
 		if err != nil {
@@ -36,7 +51,7 @@ func walkBoard(t *testing.T) (model, map[string]string) {
 		}
 		ids[c.title] = r.Task.ID
 	}
-	if _, err := s.Set(ids["Fuel zz"], "parent", ids["Rocket"]); err != nil {
+	if _, err := s.Set(ids["Fuel "+walkWord], "parent", ids["Rocket"]); err != nil {
 		t.Fatal(err)
 	}
 	m := newModel(s, Options{User: "tester"})
@@ -52,11 +67,11 @@ func walkBoard(t *testing.T) (model, map[string]string) {
 // (search.go:241), and stop true for a tag heading (group.go:259).
 func TestSearchWalkNeverStopsOnEpicLineOrTagHeading(t *testing.T) {
 	t.Parallel()
-	down := []string{"Alpha zz", "Fuel zz", "Doc one zz", "Doc two zz"}
+	down := []string{"Alpha " + walkWord, "Fuel " + walkWord, "Doc one " + walkWord, "Doc two " + walkWord}
 	for _, view := range []string{"overview", "board"} {
 		m, ids := walkBoard(t)
 		m.setView(view)
-		m = press(m, "/", "zz", "enter")
+		m = press(m, "/", walkWord, "enter")
 		pane := m.pane
 		rows := m.paneRows(pane)
 		heads := 0
@@ -65,7 +80,7 @@ func TestSearchWalkNeverStopsOnEpicLineOrTagHeading(t *testing.T) {
 				heads++
 			}
 		}
-		want := []int{m.visibleIndex(ids["Alpha zz"]), headRow(0), m.visibleIndex(ids["Fuel zz"]), headRow(1), m.visibleIndex(ids["Doc one zz"]), m.visibleIndex(ids["Doc two zz"])}
+		want := []int{m.visibleIndex(ids["Alpha "+walkWord]), headRow(0), m.visibleIndex(ids["Fuel "+walkWord]), headRow(1), m.visibleIndex(ids["Doc one "+walkWord]), m.visibleIndex(ids["Doc two "+walkWord])}
 		if !slices.Equal(rows, want) || heads != 2 || m.grouped(pane).heads[0].epic == "" || m.grouped(pane).heads[1].tag != "docs" {
 			t.Fatalf("%s: the rows are not Alpha, the epic's line, Fuel, #docs, Doc one, Doc two: %v\n%s", view, rows, screen(m))
 		}
@@ -76,7 +91,7 @@ func TestSearchWalkNeverStopsOnEpicLineOrTagHeading(t *testing.T) {
 				t.Fatalf("%s: %s: pane %d cursor %d selected %q (%v), want %s, a match, never a heading\n%s", view, step, m.pane, m.cursor, names(ids, []string{sel.ID}), ok, title, screen(m))
 			}
 		}
-		at(m, "the search", "Alpha zz")
+		at(m, "the search", "Alpha "+walkWord)
 		// Down with j and n in turn, up with k: each step is the next match.
 		for i, key := range []string{"j", "n", "j"} {
 			m = press(m, key)
@@ -89,7 +104,7 @@ func TestSearchWalkNeverStopsOnEpicLineOrTagHeading(t *testing.T) {
 		// Inside a task n and p step the matches too, no heading between.
 		m = press(m, "enter")
 		if !m.detail {
-			t.Fatalf("%s: Enter on Alpha zz did not open it", view)
+			t.Fatalf("%s: Enter on Alpha did not open it", view)
 		}
 		for i, key := range []string{"n", "n", "n"} {
 			m = press(m, key)
