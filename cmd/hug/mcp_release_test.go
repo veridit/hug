@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -45,5 +46,20 @@ func TestReleaseIdleAfterLastRequestOnly(t *testing.T) {
 	time.Sleep(10 * wait)
 	if n := released.Load(); n != 1 {
 		t.Fatalf("released %d times with no request since, want 1", n)
+	}
+}
+
+// The idle release gives the memory back first and then starts the project
+// syncs writes queued (jpt1cq, crab 08:43): a child started after the
+// release shares no large heap with hug mcp.
+func TestIdleReleaseFreesThenStartsQueuedSyncs(t *testing.T) {
+	var order []string
+	realFree, realFlush := freeOSMemory, flushNudges
+	t.Cleanup(func() { freeOSMemory, flushNudges = realFree, realFlush })
+	freeOSMemory = func() { order = append(order, "free") }
+	flushNudges = func() { order = append(order, "flush") }
+	idleRelease()
+	if strings.Join(order, ",") != "free,flush" {
+		t.Fatalf("idle release did %v, want free then flush", order)
 	}
 }

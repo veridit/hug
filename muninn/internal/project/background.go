@@ -71,19 +71,50 @@ func readPass(b gitbranch.Background, nativePath string) bool {
 }
 
 func nudge(dir string, stale bool) {
-	if len(Spawn) == 0 {
+	n := PrepareNudge(dir)
+	if n == nil || (stale && !n.b.Stale(FetchAfter)) {
 		return
+	}
+	n.Fire()
+}
+
+// A PreparedNudge is a nudge whose questions were asked (PrepareNudge), to
+// be started later with no git process (jpt1cq: hug mcp asks at the start
+// of a write and starts the pass once it gave its memory back, so the child
+// shares no large heap with it).
+type PreparedNudge struct {
+	top string
+	b   gitbranch.Background
+}
+
+// PrepareNudge asks what Nudge asks (the checkout's top level, a remote,
+// whether it shares memories, the pass's state files): nil when no pass is
+// wanted there.
+func PrepareNudge(dir string) *PreparedNudge {
+	if len(Spawn) == 0 {
+		return nil
 	}
 	top, e := git(dir, "rev-parse", "--show-toplevel")
 	if e != nil || top == "" || !nudgeWanted(top) {
-		return
+		return nil
 	}
 	b, ok := background(top)
-	if !ok || (stale && !b.Stale(FetchAfter)) {
-		return
+	if !ok {
+		return nil
 	}
-	_ = b.Nudge(top, Spawn)
+	return &PreparedNudge{top: top, b: b}
 }
+
+// Fire starts the pass (a detached child) unless one is queued already.
+func (n *PreparedNudge) Fire() {
+	if n != nil {
+		_ = n.b.Nudge(n.top, Spawn)
+	}
+}
+
+// Queued reports whether a pass for this checkout is queued (its pending
+// file is written before the child starts).
+func (n *PreparedNudge) Queued() bool { return n != nil && n.b.Queued() }
 
 // nudgeWanted: a pass at top could do something. It needs a remote, and a
 // repository that shares its memories (34r1ft): in one that keeps them

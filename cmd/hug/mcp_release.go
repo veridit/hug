@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	muninn "github.com/veridit/hug/muninn/run"
 	"runtime/debug"
 	"sync"
 	"time"
@@ -43,3 +44,14 @@ func releaseIdle(wait time.Duration, release func()) sdk.Middleware {
 const idleWait = 5 * time.Second
 
 var freeOSMemory = debug.FreeOSMemory
+
+// flushNudges starts the project syncs writes queued (muninn.FlushNudges).
+var flushNudges = muninn.FlushNudges
+
+// idleRelease is what hug mcp does once idle: give the memory back, then
+// start the project syncs writes queued, so no child shares a large heap
+// with hug mcp (jpt1cq).
+func idleRelease() {
+	freeOSMemory()
+	flushNudges()
+}

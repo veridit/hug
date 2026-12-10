@@ -152,6 +152,12 @@ func InstructionsFor(opt Options) string {
 // wait.
 var OnWrite = func(scope, cwd string) {}
 
+// BeforeWrite is called as memory_remember and memory_forget start, with the
+// caller's folder, before the store is read: what OnWrite will need from
+// git is asked then (jpt1cq: a child started while the store's parse is on
+// the heap keeps that heap in hug mcp's footprint). It must not wait long.
+var BeforeWrite = func(cwd string) {}
+
 // Register adds the memory_* tools to s (used alone by muninn mcp, and next
 // to the task tools by hug mcp). opt must already be bound (see Bind).
 func Register(s *mcp.Server, a *app.App, opt Options) {
@@ -215,6 +221,7 @@ func RegisterLazy(s *mcp.Server, open Opener) {
 			if err != nil {
 				return nil, idOut{}, err
 			}
+			BeforeWrite(dir)
 			ctx = app.WithFix(ctx, a.HarnessFix("mcp", in.Reason))
 			u, re, err := opt.RememberPlaced(ctx, a, in.Content, in.Category, in.Scope, in.Tags, in.SafeReason, in.Place, in.PlaceReason, app.RememberDecision{NewReason: in.NewReason, Reinforce: in.Reinforce, Type: in.Type, Holds: in.Holds, Supersedes: in.Supersedes, Trigger: in.triggerOf(), ClearTrigger: in.ClearTrigger})
 			if err != nil {
@@ -248,6 +255,7 @@ func RegisterLazy(s *mcp.Server, open Opener) {
 			if s := strings.TrimSpace(in.Session); s != "" {
 				sessions = append(sessions, "mcp:"+s)
 			}
+			BeforeWrite(dir)
 			ctx = app.WithFix(ctx, a.HarnessFix("mcp", in.Reason))
 			result, err := opt.Forget(ctx, a, in.ID, sessions...)
 			if err != nil {

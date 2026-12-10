@@ -339,9 +339,10 @@ func openMemory(ctx context.Context, jcodeHome, cwd string) *mcpMemory {
 		// Set before the tools can see memory: a tool reads OnWrite.
 		project.SpawnSelf()
 		// The caller's project, never the server's folder (5kn3n7).
+		mcpserver.BeforeWrite = nudges.prepare
 		mcpserver.OnWrite = func(scope, dir string) {
 			if dir != "" && (scope == "" || shared(scope)) {
-				project.Nudge(dir)
+				nudges.queue(dir)
 			}
 		}
 		m.mu.Lock()
@@ -396,11 +397,55 @@ func (m *mcpMemory) get(ctx context.Context) (*app.App, app.Binding, error) {
 }
 
 func (m *mcpMemory) close() {
+	FlushNudges() // a sync a write queued is started, never dropped at exit
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.closed = true
 	if m.a != nil {
 		m.a.Close()
 		m.a = nil
+	}
+}
+
+// The project sync a write in hug mcp starts (0hkaa5) is asked about at the
+// start of the call (BeforeWrite: its git questions), queued by the write
+// (OnWrite) and started by FlushNudges: once hug mcp gave the call's memory
+// back (cmd/hug's idle release), or when hug mcp ends (close). jpt1cq: a
+// child started while the store's parse is on the heap keeps that heap in
+// hug mcp's footprint.
+type pendingNudges struct {
+	mu       sync.Mutex
+	prepared map[string]*project.PreparedNudge
+	queued   map[string]*project.PreparedNudge
+}
+
+var nudges = &pendingNudges{prepared: map[string]*project.PreparedNudge{}, queued: map[string]*project.PreparedNudge{}}
+
+func (p *pendingNudges) prepare(dir string) {
+	if dir == "" {
+		return
+	}
+	n := project.PrepareNudge(dir)
+	p.mu.Lock()
+	p.prepared[dir] = n
+	p.mu.Unlock()
+}
+
+func (p *pendingNudges) queue(dir string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if n := p.prepared[dir]; n != nil {
+		p.queued[dir] = n
+	}
+}
+
+// FlushNudges starts every project sync a write queued.
+func FlushNudges() {
+	nudges.mu.Lock()
+	q := nudges.queued
+	nudges.queued = map[string]*project.PreparedNudge{}
+	nudges.mu.Unlock()
+	for _, n := range q {
+		n.Fire()
 	}
 }

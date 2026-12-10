@@ -100,7 +100,7 @@ func newMCPServer(ctx context.Context, jcodeHome string) (*sdk.Server, func(), e
 		return nil, nil, err
 	}
 	huginn.RegisterMsgMCP(s)
-	s.AddReceivingMiddleware(staleBinaryNotice(), versionMeta(), testHold(os.Getenv("HUG_MCP_TEST_HOLD")), releaseIdle(idleWait, freeOSMemory))
+	s.AddReceivingMiddleware(staleBinaryNotice(), versionMeta(), testHold(os.Getenv("HUG_MCP_TEST_HOLD")), releaseIdle(idleWait, idleRelease))
 	return s, closeFn, nil
 }
 
