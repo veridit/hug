@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/veridit/hug/muninn/internal/app"
+	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/project"
 	"github.com/veridit/hug/muninn/internal/recall"
 )
@@ -103,9 +103,12 @@ func TestRememberStartsChildrenOnlyBeforeTheStoreIsRead(t *testing.T) {
 	t.Chdir(repo)
 	t.Setenv("GIT_DIR", filepath.Join(repo, ".git"))
 	children, mark := childLogMarked(t)
-	real := app.MatchesRead
-	t.Cleanup(func() { app.MatchesRead = real })
-	app.MatchesRead = func() { mark("--- the store is read") }
+	// Marked where the read begins, before the duplicate check parses the
+	// store (finch's review of dbf631a2: a mark after the parse let a child
+	// between the parse and the mark pass).
+	real := ingest.SnapshotStarts
+	t.Cleanup(func() { ingest.SnapshotStarts = real })
+	ingest.SnapshotStarts = func() { mark("--- the store is read") }
 	if out, errOut, code := runCLI(t, "", "remember", "jpt1cq: remembered with GIT_DIR set"); code != 0 {
 		t.Fatalf("remember: %d %s%s", code, out, errOut)
 	}

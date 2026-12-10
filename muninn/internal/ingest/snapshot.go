@@ -21,8 +21,13 @@ type Snapshot struct {
 // put another writer there.
 var snapshotRead = func() {}
 
+// SnapshotStarts runs as LoadSnapshot begins, before the store is read;
+// tests mark it (jpt1cq: a remember starts no child from here on).
+var SnapshotStarts = func() {}
+
 // LoadSnapshot reads the store at path as LoadNative does, and its stat.
 func LoadSnapshot(path string) (*Snapshot, error) {
+	SnapshotStarts()
 	before, errBefore := statNow(path)
 	mems, err := LoadNative(path)
 	if err != nil {

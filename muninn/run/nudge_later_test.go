@@ -72,6 +72,19 @@ func TestSharedWriteSyncStartsLaterNeverDropped(t *testing.T) {
 			if !n.Queued() {
 				t.Fatalf("after %s the write's sync was not started", end)
 			}
+			// The syncer finished (its pending mark gone): with no write
+			// since, a second flush starts nothing (the queue was emptied).
+			marks, _ := filepath.Glob(filepath.Join(repo, ".git", "hug", "sync", "*.pending"))
+			if len(marks) == 0 {
+				t.Fatal("precondition: the started sync left a pending mark")
+			}
+			for _, m := range marks {
+				os.Remove(m)
+			}
+			FlushNudges()
+			if n.Queued() {
+				t.Fatal("a second flush with no write since started the sync again")
+			}
 		})
 	}
 }

@@ -91,3 +91,70 @@ func workBranchByGit(cwd string) string {
 	}
 	return ""
 }
+
+// finch's review of dbf631a2: the layouts ReadPlace leaves to git (a
+// reftable repository, a submodule, a worktree of a bare repository) are
+// not read from files (ok false), and the branch WorkBranch records there is
+// still what git says; a repository with both main and master and no
+// origin/HEAD defaults to main, as git's lookup does.
+func TestBranchFallsBackToGitWhereFilesCannotTell(t *testing.T) {
+	base := t.TempDir()
+	declines := func(what, dir string) {
+		t.Helper()
+		if p, ok := project.ReadPlace(dir); ok {
+			t.Errorf("%s: ReadPlace read it from files (%+v), want git asked", what, p)
+		}
+		want, err := gitbranch.Where(dir)
+		if err != nil {
+			t.Fatalf("%s: gitbranch.Where: %v", what, err)
+		}
+		if d, ok := project.ReadDefaultBranch(want.Main); ok && d != gitbranch.DefaultBranch(want.Main) {
+			t.Errorf("%s: default branch from files %q, git says %q", what, d, gitbranch.DefaultBranch(want.Main))
+		}
+		got, err := where(dir)
+		if err != nil || got != want {
+			t.Errorf("%s: where %+v (%v), git says %+v", what, got, err, want)
+		}
+		if w, g := WorkBranch(dir), workBranchByGit(dir); w != g {
+			t.Errorf("%s: WorkBranch %q, by git %q", what, w, g)
+		}
+	}
+	// A reftable repository: HEAD names refs/heads/.invalid and no ref file exists.
+	rt := filepath.Join(base, "reftable")
+	os.MkdirAll(rt, 0o755)
+	if out, err := exec.Command("git", "-C", rt, "init", "-q", "-b", "main", "--ref-format=reftable").CombinedOutput(); err == nil {
+		gitAt(t, rt, "commit", "-q", "--allow-empty", "-m", "one")
+		gitAt(t, rt, "checkout", "-q", "-b", "topic")
+		declines("a reftable repository on topic", rt)
+		if d, ok := project.ReadDefaultBranch(rt); ok {
+			t.Errorf("a reftable repository: default branch read from files (%q), want git asked", d)
+		}
+	} else {
+		t.Logf("this git has no reftable (%v %s); that case is not run", err, out)
+	}
+	// A submodule: its .git file points into the superproject's .git/modules.
+	sub, super := filepath.Join(base, "subsrc"), filepath.Join(base, "super")
+	os.MkdirAll(sub, 0o755)
+	os.MkdirAll(super, 0o755)
+	gitAt(t, sub, "init", "-q", "-b", "main")
+	gitAt(t, sub, "commit", "-q", "--allow-empty", "-m", "sub")
+	gitAt(t, super, "init", "-q", "-b", "main")
+	gitAt(t, super, "commit", "-q", "--allow-empty", "-m", "super")
+	gitAt(t, super, "submodule", "add", "-q", "file://"+sub, "mod")
+	declines("a submodule", filepath.Join(super, "mod"))
+	// A worktree of a bare repository: the common git dir is the bare one.
+	bare := filepath.Join(base, "bare.git")
+	gitAt(t, base, "clone", "-q", "--bare", "file://"+sub, bare)
+	bwt := filepath.Join(base, "bare-wt")
+	gitAt(t, bare, "worktree", "add", "-q", "-b", "feat/y", bwt)
+	declines("a worktree of a bare repository", bwt)
+	// main and master both, no origin/HEAD: main.
+	both := filepath.Join(base, "both")
+	os.MkdirAll(both, 0o755)
+	gitAt(t, both, "init", "-q", "-b", "master")
+	gitAt(t, both, "commit", "-q", "--allow-empty", "-m", "one")
+	gitAt(t, both, "branch", "main")
+	if d, ok := project.ReadDefaultBranch(both); !ok || d != "main" || gitbranch.DefaultBranch(both) != "main" {
+		t.Errorf("main and master, no origin/HEAD: from files %q (%v), git %q, want main", d, ok, gitbranch.DefaultBranch(both))
+	}
+}
