@@ -39,7 +39,7 @@ Front matter, grouped: identity (id, title, type, priority, labels, group, paren
 - [x] An old file name or slug still resolves as a ref: hug task show 00i.6ephqk.task-state-stage-hard finds 6ephqk (test)
 - [x] Memories live on branch hug/memory at .hug/memory/; hug upgrade moves muninn-notes there, and hug mem search finds the same memories before and after (test, plus counts on Jørgen's store)
 - [x] Seid's board upgrades on a copy with the same order before and after (2,500 tasks, numbers in a note), before Seid's agent runs it for real
-- [ ] Jørgen links to a task by its path from outside hug and the link survives a reorder
+- [ ] ~~Jørgen links to a task by its path from outside hug and the link survives a reorder~~ (not relevant: Jørgen 2026-12-10 11:14Z: 'I don't need to do this. You can just do an automated test. I like the design.' Replaced by an automated test check., crab, 2026-12-10)
 - [x] Paths follow from the id alone: every task is at .hug/tasks/C/ID.md (C = first character of the id) with its files in .hug/tasks/C/ID/; no group folders remain; hug upgrade on hug's and Statbus's boards (copies) previews it, exits 5, and --apply does it in one commit (test plus counts)
 - [x] Sync still works across the move: two clones, one upgraded and one not yet, are refused with a fix: line naming hug upgrade (never a silent merge of two layouts); after both upgrade, concurrent writes from both sync with no conflict (test)
 - [x] Every existing test passes on the new layout with no test skipped and no limit raised; tests that named old paths are rewritten, not deleted (CI green on all 5 jobs, count of rewritten tests in a note)
@@ -162,3 +162,4 @@ Flake seen by mizaru 2026-11-18 ~15:05 local in the full niced suite after the g
   I don't need to do this. You can just do an automated test. I like the design. Thank you.
 - 2026-12-10T12:14 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:14 answer 1 acknowledged by crab
+- 2026-12-10T12:14 crab read the answer: hug task strike w40cmk 7
