@@ -185,3 +185,68 @@ func TestBoardCoordinatorAgentInRepoBeatsJcodeElsewhere(t *testing.T) {
 			str(r, "to", "session"), str(r, "office"), p.id, there, code, out)
 	}
 }
+
+// finch's review of 68795dfb, S1: a session of the coordinator's name
+// whose owner jcode did not record, working in another repository, is not
+// the board's: board@coordinator is refused, naming it.
+func TestBoardCoordinatorNeverUnknownOwnerInAnotherRepo(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "orangutan")
+	there := w.addSession("orangutan", w.repoE, 0)
+	r, code, out := w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	refused(t, w, r, code, out, "orangutan has no jcode session in "+w.repoD)
+	if e := str(r, "error"); !strings.Contains(e, there) || !strings.Contains(e, "another repository") {
+		t.Errorf("the refusal does not name %s (owner unknown) in another repository:\n%s", there, out)
+	}
+	noneFiled(t, w)
+}
+
+// S2: the coordinator's name is a live PiG agent and a live jcode session,
+// both in the board's repository: two sessions, refused, both named,
+// nothing filed or pushed.
+func TestBoardCoordinatorAgentAndJcodeInRepoRefused(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "wolf")
+	p := w.pig(w.repoD)
+	r, code, out := p.cli("name", "wolf")
+	isNamed(t, r, code, out, "wolf")
+	j := w.addSession("wolf", w.repoD, w.daemon)
+	r, code, out = w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	refused(t, w, r, code, out, "wolf names two live sessions")
+	if e := str(r, "error"); !strings.Contains(e, j) || !strings.Contains(e, p.id) {
+		t.Errorf("the refusal does not name both the jcode wolf %s and the PiG wolf %s:\n%s", j, p.id, out)
+	}
+	noneFiled(t, w)
+	if got := p.received(); len(got) != 0 {
+		t.Errorf("the PiG wolf got %d messages, want none: %v", len(got), got)
+	}
+}
+
+// S3: send NAME to a live PiG agent working under another client's root:
+// clients are sealed, so it is refused as crossing, nothing filed.
+func TestSendNameAgentInAnotherClientRefused(t *testing.T) {
+	w := newWorld(t)
+	p := w.pig(w.repoC)
+	r, code, out := p.cli("name", "wolf")
+	isNamed(t, r, code, out, "wolf")
+	r, code, out = w.cli(w.sessions["alice"], "send", "wolf", "hi")
+	refused(t, w, r, code, out, "another client")
+	noneFiled(t, w)
+	if got := p.received(); len(got) != 0 {
+		t.Errorf("the PiG wolf in client other got %d messages, want none: %v", len(got), got)
+	}
+}
+
+// crab's ruling 03:44: board@coordinator whose coordinator is a PiG agent
+// that is not live now, working in the board's repository, is filed for
+// it there (it waits, as for an ended jcode coordinator), not refused.
+func TestBoardCoordinatorAgentNotLiveInRepoFiled(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "wolf")
+	must(t, agents.Save(w.agentsDir, agents.Agent{Name: "wolf", Harness: agents.Pig, ID: "pig-wolf-gone", PID: deadPID, Folder: w.repoD, At: w.clock}))
+	r, code, out := w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	if code != 0 || str(r, "to", "session") != "pig-wolf-gone" || str(r, "office") != "repo" || str(r, "pushed") != "false" {
+		t.Fatalf("board@coordinator: to %q office %q pushed %q, want filed for the PiG wolf (pig-wolf-gone) in repoD, repo office, not pushed (exit %d)\n%s",
+			str(r, "to", "session"), str(r, "office"), str(r, "pushed"), code, out)
+	}
+}

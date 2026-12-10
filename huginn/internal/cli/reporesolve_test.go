@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -131,5 +132,58 @@ func TestAnswerTwoLiveInBoardRepoRefused(t *testing.T) {
 	}
 	if m := seid.messages(); len(m) != 0 {
 		t.Fatalf("a guess was delivered: %q", m)
+	}
+}
+
+// finch's review of 68795dfb, S1: an octopus whose owner jcode did not
+// record, in another repository, its daemon willing to take it, and none
+// in the board's: the answer is not handed to it, and the receipt names it
+// as working in another repository.
+func TestAnswerNeverToUnknownOwnerInAnotherRepo(t *testing.T) {
+	t.Parallel()
+	seid := newFakeJcode(t)
+	global := newFakeJcode(t)
+	a, id, _, lodgebook := repoBoard(t, global, seid)
+	other := global.sessionAt(t, "octopus", 3000, true, lodgebook) // no owner recorded
+	r := execute(t, a, "answer", id, "yes, in the caller", "--as", "jhf")
+	got, _ := r["receipt"].(string)
+	if !strings.HasPrefix(got, "pending, not delivered: ") || !strings.Contains(got, other) || !strings.Contains(got, "another repository") {
+		t.Fatalf("receipt %q: want not delivered, naming %s in another repository", got, other)
+	}
+	if m := global.messages(); len(m) != 0 {
+		t.Fatalf("octopus in another repository (owner unknown) got %q", m)
+	}
+}
+
+// finch's SHOULD: octopus's session in the board's repository is closed,
+// its daemon still running (a shared daemon outlives its sessions): the
+// answer is not handed to it, the receipt says it is closed, and
+// octopus's next session there takes it.
+func TestAnswerNeverToClosedSessionOnRunningDaemon(t *testing.T) {
+	t.Parallel()
+	seid := newFakeJcode(t)
+	a, id, lane, _ := repoBoard(t, seid)
+	closed := seid.sessionAt(t, "octopus", 2000, true, lane) // its daemon would still take it
+	f := filepath.Join(seid.home, "sessions", closed+".json")
+	b, err := os.ReadFile(f)
+	if err != nil || !strings.Contains(string(b), `"status":"Active"`) {
+		t.Fatalf("session file %s: %v\n%s", f, err, b)
+	}
+	if err := os.WriteFile(f, []byte(strings.Replace(string(b), `"status":"Active"`, `"status":"Closed"`, 1)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	own(t, seid.home, closed, 1) // its daemon runs (pid 1 always does)
+	r := execute(t, a, "answer", id, "yes", "--as", "jhf")
+	got, _ := r["receipt"].(string)
+	if !strings.HasPrefix(got, "pending, not delivered: ") || !strings.Contains(got, closed+" is closed") {
+		t.Fatalf("receipt %q: want not delivered, %s is closed", got, closed)
+	}
+	if m := seid.messages(); len(m) != 0 {
+		t.Fatalf("the closed octopus got %q", m)
+	}
+	none := func(string) string { return "" }
+	next := seid.sessionAt(t, "octopus", 3000, true, lane)
+	if d, err := DeliverPending(context.Background(), seid.home, next, none); err != nil || len(d) != 1 || d[0] != id+" answer 1" {
+		t.Fatalf("octopus's next session delivered %v (err %v), want [%s answer 1]", d, err, id)
 	}
 }
