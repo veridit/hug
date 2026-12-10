@@ -23,6 +23,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # Every package's tests run as under an agent (tq8m3c): a test that does not clear
+      # the caller's harness variables (nce5kz) fails here, not only in an agent's shell.
+      PI_SESSION_ID: ci-dummy-session
+      JCODE_SESSION_ID: ci-dummy-session
+      ANTIGRAVITY_CONVERSATION_ID: ci-dummy-conversation
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -87,6 +93,9 @@ jobs:
         shard: [sync, rest]
     runs-on: windows-latest
     env:
+      PI_SESSION_ID: ci-dummy-session
+      JCODE_SESSION_ID: ci-dummy-session
+      ANTIGRAVITY_CONVERSATION_ID: ci-dummy-conversation
       SYNC_TESTS: "^(TestCatchUp|TestOrdinarySync|TestBackgroundSync|TestReadOnlyClone|TestSyncMerges|TestSyncBothSides|TestWriteEndsInterruptedSyncRebase|TestDeduce|TestSettled|TestUpgrade)"
     steps:
       - uses: actions/checkout@v4
