@@ -14,6 +14,7 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
 	huginn "github.com/veridit/hug/huginn/run"
+	"github.com/veridit/hug/internal/env"
 	muninn "github.com/veridit/hug/muninn/run"
 )
 
@@ -77,6 +78,12 @@ func runMCP(args []string) int {
 		return 1
 	}
 	testPingWait(os.Getenv)
+	// Say hello to hug's serve, starting one if none runs (y61j85). Started
+	// here, when hug mcp starts, never inside a tool call; every failure is
+	// only logged, and every tool works with no serve.
+	if os.Getenv(env.Core) != "off" {
+		go joinServe(ctx, jcodeHome)
+	}
 	r := newReloader(launchPath(), os.Stdout, os.Stderr)
 	go r.pump(stdin, resumed)
 	r.end = func() { closeAll(); r.exit(0) } // through the close, as at the end of input

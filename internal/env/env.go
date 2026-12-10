@@ -21,6 +21,7 @@ const (
 	FullSpeed  = "HUG_FULL_SPEED" // background work is not throttled
 	Serve      = "HUG_SERVE"      // set inside hug mem serve
 	CPUProfile = "HUG_CPUPROFILE" // write a CPU profile to this file
+	Core       = "HUG_CORE"       // off: hug mcp neither starts nor joins hug's serve
 	BinDir     = "HUG_BIN_DIR"    // install.sh's target folder
 	TUIState   = "HUG_TUI_STATE"  // the TUI's reload hand-off file
 	TestRoot   = "HUG_TUI_TEST_ROOT"
@@ -62,6 +63,7 @@ var Known = []Var{
 	{Sync, UserSet, "off", "off: no background sync of tasks or memories with the remote"},
 	{NoEmbed, UserSet, "1", "any value: no embedding model, keyword recall only"},
 	{FullSpeed, UserSet, "1", "any value: background work is not throttled"},
+	{Core, UserSet, "off", "off: hug mcp neither starts nor joins hug mem serve (hug core status)"},
 	{CPUProfile, UserSet, "/tmp/hug.prof", "write a CPU profile of hug mem commands to this file"},
 	{BinDir, UserSet, "$HOME/.local/bin", "install.sh: where to put hug"},
 	{"HUG_VERSION", UserSet, "v0.7.0", "install.sh: the release to install (default: the latest)"},

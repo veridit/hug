@@ -16,6 +16,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/spf13/cobra"
 
+	"github.com/veridit/hug/internal/core"
 	"github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/hugconf"
 	"github.com/veridit/hug/muninn/internal/app"
@@ -34,12 +35,19 @@ func ioReadAll(r io.Reader) ([]byte, error) { return io.ReadAll(io.LimitReader(r
 
 func serveCmd() *cobra.Command {
 	var addr string
-	var noWatch bool
+	var noWatch, onDemand, child bool
+	var idleExit time.Duration
 	var view viewFlags
 	c := &cobra.Command{Use: "serve", Short: "Run the watcher (incremental reindex on change) and the local web UI",
 		RunE: func(*cobra.Command, []string) error {
 			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
+			if onDemand {
+				return serveOnDemand(ctx, child, idleExit)
+			}
+			// A serve started by hand keeps everything and gains the socket
+			// hug mcp clients say hello on (y61j85).
+			go serveSocket(ctx, 0)
 			// serve is the process that holds the built-in model for hooks;
 			// it must load it itself, never ask another serve.
 			os.Setenv(env.Serve, "1")
@@ -62,6 +70,10 @@ func serveCmd() *cobra.Command {
 		}}
 	c.Flags().StringVar(&addr, "addr", "", "loopback listen address (default from config, 127.0.0.1:7431)")
 	c.Flags().BoolVar(&noWatch, "no-watch", false, "do not watch sources")
+	c.Flags().BoolVar(&onDemand, "on-demand", false, "only the socket hug mcp clients say hello on (no web UI, no embedding, memory not opened); started by hug mcp, exits when no client has been there for --idle-exit")
+	c.Flags().BoolVar(&child, "child", false, "")
+	c.Flags().MarkHidden("child")
+	c.Flags().DurationVar(&idleExit, "idle-exit", core.DefaultIdleExit, "with --on-demand: exit after this long with no client")
 	view.flags(c)
 	return c
 }
