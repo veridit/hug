@@ -1,7 +1,7 @@
 ---
 id: edevmf
 title: "Stale step: an acted-on answer or a parent's answer is not asked again"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,11 +9,10 @@ labels: []
 rank: "zzzzzzzzzzxj"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-09T22:43"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-10T04:53"
 ---
 
 ## Goal
@@ -54,6 +53,7 @@ landed fd94b32 on main 2026-12-09: task: fail-first tests, a stale step never as
 landed 576acac on main 2026-12-09: task: a stale step never asks for what is already done (edevmf)
 landed 923c76d on main 2026-12-09: task: the parent rule only for a child's one open check; mutant gaps (edevmf)
 crab 04:53: released in v0.7.143 (release run 48466906645, brew hug v0.7.143).
+Reflection (open, 2026-12-10, crab): Mutants found 3 gaps on a CI-green branch; the second round of tests was cheap and the rule is now pinned.
 ## History
 - 2026-12-09T22:43 todo -> doing/active (take)
 - 2026-12-09T23:24 doing/active -> doing/review (review: crocodile ticked the last own check)
@@ -74,3 +74,4 @@ crab 04:53: released in v0.7.143 (release run 48466906645, brew hug v0.7.143).
 - 2026-12-09T23:57 answer 2 delivered to crocodile (session_crocodile_1796851294216_68a26ea13fa989b0): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T23:58 answer 2 acknowledged by crocodile
 - 2026-12-10T01:45 handed to crab: crocodile's session ended (closed 2026-12-10 00:15)
+- 2026-12-10T04:53 doing/active -> done (done); was doing_since: 2026-12-09T22:43
