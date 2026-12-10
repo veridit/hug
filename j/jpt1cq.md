@@ -34,6 +34,8 @@ Start: go tool pprof on a hug mcp after msg_who and after a recall call; RSS of 
 - [x] Measurement note: heap profile of an idle and a used hug mcp, top 5 holders with sizes
 - [ ] ~~Test: hug mcp RSS after start and after a recall call, back under 20 MB within a minute idle (fail-first)~~ (not relevant: crab ruling 05:08: the number is physical footprint (what the machine pays, what swaps), not RSS, which counts clean shared pages (binary, libs, SQLite mmap) every hug mcp shares and the OS drops first; replaced by a footprint check, crab, 2026-12-10)
 - [ ] ~~On Jørgen's machine a day after release: every hug mcp under 20 MB idle (ps survey in a note)~~ (not relevant: crab ruling 05:08: same, measured as footprint; replaced, crab, 2026-12-10)
+- [ ] Test: a hug mcp's physical footprint after start, and one minute idle after a recall call, is under 20 MB (fail-first); recall latency on Jørgen-sized data no worse than before (measured before and after)
+- [ ] On Jørgen's machine a day after release: every idle hug mcp under 20 MB footprint (footprint or vmmap survey in a note), and the startup reindex costs nothing when nothing changed
 
 ## Notes
 
