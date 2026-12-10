@@ -12,7 +12,7 @@ updated: 2026-12-09
 ---
 
 ## Goal
-A message to an Antigravity conversation reaches it live after agy restarts or resumes, without the agent running any shell command.
+A message to a restarted Antigravity conversation reaches it at its next turn with no shell command, and the sender is told why and when.
 
 ## Purpose
 Jørgen 2026-12-09 22:29Z relay from agy in seid-lang (f78bf129, agy restarted 23:13 local): push needs the conversation's server address and token; only its shell has them, and no shell path can give them to hug.
@@ -30,6 +30,7 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 - [ ] ~~Test: a restarted agy conversation (new port) gets a hug msg pushed live, without a shell command~~ (not relevant: cannot be met: finch's cause note 2026-12-10 00:49Z and crocodile's 23:15Z: a restarted agy hands its server token only to run_command shells; not on disk, not to hug mcp or hooks; crab ruling, Jørgen to confirm, crab, 2026-12-10)
 - [ ] If it cannot be learned: the send says 'filed for its next turn' and why, with a fix line that works
 - [ ] Jørgen: orangutan's hug msg send to the agy in seid-lang arrives live after an agy restart
+- [ ] Test: a restarted agy conversation (new port) gets a filed hug msg at its next turn (PreInvocation hook), no shell command; the sender's receipt says why and when
 
 ## Notes
 
