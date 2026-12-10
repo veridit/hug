@@ -204,12 +204,13 @@ type foundAt struct {
 
 // gitState is what a git checkout's project depends on, read from files
 // without starting git: the .git entry above dir (path and stat), what HEAD
-// says and the commit it names (from the ref file or packed-refs; none for
-// a branch with no commits yet), and the stat of .muninn/project beside
-// .git. A new commit, a checkout of another branch, a repository made or
-// replaced, or an id file written all change it, so the project is found
-// again. ok is false when it cannot be read (GIT_DIR set, no .git above,
-// an unreadable HEAD or .git file).
+// says and the commit it names (from the ref file or packed-refs), the
+// common git dir's stat and its shallow file's, and the stat of
+// .muninn/project beside .git. A new commit, a checkout of another branch,
+// a repository made or replaced, a shallow clone deepened, or an id file
+// written all change it, so the project is found again. ok is false when
+// it cannot be read (GIT_DIR set, no .git above, an unreadable HEAD or .git
+// file, a ref whose commit is in neither a ref file nor packed-refs).
 func gitState(dir string) (state string, ok bool) {
 	if os.Getenv("GIT_DIR") != "" {
 		return "", false
@@ -266,12 +267,28 @@ func gitState(dir string) (state string, ok bool) {
 				}
 			}
 		}
+		// Not in a ref file or packed-refs (a reftable repository, a
+		// branch with no commit yet): not read here, so git is asked
+		// (finch's review of 40d2d948).
+		if commit == "" {
+			return "", false
+		}
+	}
+	// The common git dir's stat (refs packed, a worktree added) and its
+	// shallow file's (a shallow clone deepened: another root, same HEAD).
+	cs, err := os.Stat(common)
+	if err != nil {
+		return "", false
+	}
+	shallow := "none"
+	if fi, err := os.Stat(filepath.Join(common, "shallow")); err == nil {
+		shallow = fmt.Sprint(fi.ModTime().UnixNano(), " ", fi.Size())
 	}
 	id := "none"
 	if fi, err := os.Stat(filepath.Join(filepath.Dir(gp), ".muninn", "project")); err == nil {
 		id = fmt.Sprint(fi.ModTime().UnixNano(), " ", fi.Size())
 	}
-	return fmt.Sprint(gp, " ", gi.ModTime().UnixNano(), " ", gi.Size(), " ", gi.IsDir(), "|", head, "|", commit, "|", id), true
+	return fmt.Sprint(gp, " ", gi.ModTime().UnixNano(), " ", gi.Size(), " ", gi.IsDir(), "|", head, "|", commit, "|", common, " ", cs.ModTime().UnixNano(), "|", shallow, "|", id), true
 }
 
 var (
