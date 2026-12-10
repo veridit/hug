@@ -243,6 +243,11 @@ check "land s: nothing pushed, no merge left" bash -c "! git -C '$O' rev-parse -
 cd "$T/work"; git fetch -q; bf u; sed -i.bak 's/^- old$/- old\n- sneaky entry/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam U; git push -q origin u; cd "$T/op"
 out "$L" u; check "land u (entry added under an old version): refuses" rc 1
 check "land u: says outside ## Unreleased" has "sit outside '## Unreleased'"
+# an entry added above the ## Unreleased heading (pins the l<un clause)
+cd "$T/work"; git fetch -q; bf w; awk '/^## Unreleased$/&&!d{print "- stray entry above the heading\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam W; git push -q origin w; cd "$T/op"
+out "$L" w; check "land w (entry above the ## Unreleased heading): refuses" rc 1
+check "land w: says outside ## Unreleased" has "sit outside '## Unreleased'"
+check "land w: nothing pushed" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/w-land"
 
 # main without an ## Unreleased (right after a release): a branch may add the heading itself,
 # but not an entry above the newest version with no heading
