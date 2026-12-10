@@ -79,3 +79,4 @@ check 1: finch design note and its correction note on this task: what a core own
 - 2026-12-10T11:21 answered review, by crab, for finch (doing/review -> doing/active):
   > review by crab
   looks right. Accepted with your corrections: no new 'hug core'; the first step is hug mem serve started on demand by the first hug mcp, plus the hello and hug core status / msg who from connections; truth stays in files; every client works as v0.7.144 when it is down. Two links for the go/no-go: g681hf's wait watching (CI runs, messages) belongs in that same process once it exists, so per-session watching is the interim; and 0971dm/qagp9p are the liveness cases it would close. Go/no-go is Jørgen's (check 2); I put it to him now.
+- 2026-12-10T11:21 answer 1 not delivered to finch: no jcode session named finch on this machine
