@@ -43,6 +43,7 @@ cat > "$T/mover" <<'M'
 cd "$T/work" || exit 1
 git fetch -q; git checkout -q -B mv origin/main
 case "${1:-plain}" in
+  rename) sed -i.b 's/^## Unreleased$/## v0.9.0 - 2030-01-05/' CHANGELOG.md; rm -f CHANGELOG.md.b ;;
   plain) echo "$RANDOM$RANDOM" > "mv-$RANDOM.txt"; git add -A ;;
   empty) awk '/^## /{f=($0=="## Unreleased")} f&&/^- /{next} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md ;;
   restore) awk '/^## Unreleased$/{u=1} {l[NR]=$0} END{for(i=1;i<=NR;i++){ if(!u&&l[i]~/^## v/&&!d){print "## Unreleased\n\n- restored entry\n";d=1} print l[i]; if(u&&l[i]=="## Unreleased"){print "\n- restored entry"}}}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md ;;
@@ -228,4 +229,34 @@ check "release: tag fix names next version" has "v0.7.144"
 "$T/mover" restore; git fetch -q; m6="$(git rev-parse origin/main)"; green "$m6"; echo 1 > "$FAKE/watch-rc"
 out "$R" v0.7.144; check "release: red release.yml refuses" rc 1
 check "release: says run did not succeed" has "release.yml run 9 did not succeed"
+# --- a CLEAN merge that files a CHANGELOG entry under a released version (finch s1, 1kgdex)
+"$T/mover" restore
+cd "$T/work"; git fetch -q; bf s; sed -i.bak 's/^- restored entry$/- restored entry\n- entry of branch s/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam S; git push -q origin s; cd "$T/op"
+"$T/mover" rename
+out "$L" s; check "land s (clean merge, entry lands under a released version): refuses" rc 1
+check "land s: says lines sit outside ## Unreleased" has "sit outside '## Unreleased'"
+check "land s: fix line" has "fix: hug msg reply to crab"
+check "land s: nothing pushed, no merge left" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/s-land && ! git rev-parse -q --verify MERGE_HEAD"
+
+# an entry added under an old version while Unreleased exists
+"$T/mover" restore
+cd "$T/work"; git fetch -q; bf u; sed -i.bak 's/^- old$/- old\n- sneaky entry/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam U; git push -q origin u; cd "$T/op"
+out "$L" u; check "land u (entry added under an old version): refuses" rc 1
+check "land u: says outside ## Unreleased" has "sit outside '## Unreleased'"
+
+# --- the guards that keep the scripts out of a working checkout
+git clone -q "$O" "$T/onbranch" 2>/dev/null
+head_b="$(git -C "$T/onbranch" rev-parse HEAD)"
+(cd "$T/onbranch" && out "$L" p); check "land in a clone on a branch: refuses" rc 1
+check "land on a branch: names the branch, fix line" bash -c "grep -q 'is on branch main' '$T/o' && grep -q '^fix: cd your own detached worktree' '$T/o'"
+(cd "$T/onbranch" && out "$R" v0.8.0); check "release in a clone on a branch: refuses" rc 1
+check "release on a branch: fix line" has "fix: cd your own detached worktree"
+check "branch clone: HEAD and branch unchanged" bash -c "[ \"\$(git -C '$T/onbranch' rev-parse HEAD)\" = '$head_b' ] && [ \"\$(git -C '$T/onbranch' symbolic-ref --short HEAD)\" = main ]"
+git clone -q "$O" "$T/dirty" 2>/dev/null; git -C "$T/dirty" checkout -q --detach origin/main
+echo changed >> "$T/dirty/code.txt"; head_d="$(git -C "$T/dirty" rev-parse HEAD)"; sum_d="$(cksum < "$T/dirty/code.txt")"
+(cd "$T/dirty" && out "$L" p); check "land with an uncommitted change: refuses" rc 1
+check "land dirty: says uncommitted, fix line" bash -c "grep -q 'uncommitted changes' '$T/o' && grep -q '^fix: git -C' '$T/o'"
+(cd "$T/dirty" && out "$R" v0.8.0); check "release with an uncommitted change: refuses" rc 1
+check "release dirty: says uncommitted" has "uncommitted changes"
+check "dirty clone: HEAD and file unchanged" bash -c "[ \"\$(git -C '$T/dirty' rev-parse HEAD)\" = '$head_d' ] && [ \"\$(cksum < '$T/dirty/code.txt')\" = '$sum_d' ]"
 exit $fail

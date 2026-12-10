@@ -87,6 +87,21 @@ land() {
         "hug msg reply to crab: CHANGELOG of $branch needs resolving by hand against $REMOTE/main"
     fi
   fi
+  # Whatever the merge changed in CHANGELOG.md, clean or resolved: every line it
+  # added against origin/main must sit under `## Unreleased`, above the newest
+  # version (1kgdex: a clean merge filed an entry under a released version).
+  if ! git diff --cached --quiet -- CHANGELOG.md; then
+    un="$(grep -n '^## Unreleased$' CHANGELOG.md | head -1 | cut -d: -f1 || true)"
+    first_ver="$(grep -n '^## v' CHANGELOG.md | head -1 | cut -d: -f1 || true)"
+    bad="$(git diff --cached -U0 -- CHANGELOG.md | awk -v un="${un:-0}" -v fv="${first_ver:-999999999}" '
+      /^@@/ { split($3, a, ","); sub(/^\+/, "", a[1]); start=a[1]+0; cnt=(a[2]==""?1:a[2]+0)
+              for (i=0;i<cnt;i++) { l=start+i; if (un==0 || l<=un || l>=fv) printf "%d ", l } }')"
+    if [ -n "$bad" ]; then
+      git merge --abort
+      die "line(s) ${bad% } of CHANGELOG.md, added by $REMOTE/$branch, sit outside '## Unreleased' (Unreleased at line ${un:-none}, newest version at line ${first_ver:-none}); nothing committed, nothing pushed" \
+        "hug msg reply to crab: the owner of $branch rebases it onto $REMOTE/main and re-adds its CHANGELOG line under ## Unreleased; then scripts/land $branch"
+    fi
+  fi
   git commit -q -m "Land $branch on main" -m "Model: $MODEL"
   sha="$(git rev-parse HEAD)"
   git push "$REMOTE" "$sha:refs/heads/ci/$branch-land" || die "push to ci/$branch-land was refused (it exists from an earlier land?)" \
