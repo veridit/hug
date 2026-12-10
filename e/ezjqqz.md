@@ -3,7 +3,7 @@ id: ezjqqz
 title: "Cut the team's running cost per landed task"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
