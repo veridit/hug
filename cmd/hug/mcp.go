@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -67,7 +68,9 @@ func runMCP(args []string) int {
 		fmt.Fprintln(os.Stderr, "hug mcp:", err)
 		return 1
 	}
-	defer closeFn()
+	var closeOnce sync.Once
+	closeAll := func() { closeOnce.Do(closeFn) }
+	defer closeAll()
 	resumed, err := takeResume()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hug mcp: the session handed over by the old hug is lost:", err)
@@ -75,6 +78,7 @@ func runMCP(args []string) int {
 	}
 	r := newReloader(launchPath(), os.Stdout, os.Stderr)
 	go r.pump(stdin, resumed)
+	r.end = func() { closeAll(); r.exit(0) } // through the close, as at the end of input
 	go func() { <-appGone; r.parentGone() }()
 	if err := s.Run(ctx, &sdk.IOTransport{Reader: r, Writer: r}); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, "hug mcp:", err)

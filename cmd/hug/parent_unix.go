@@ -4,11 +4,15 @@ package main
 
 import (
 	"os"
+	"strconv"
 	"time"
 )
 
 // parentTick is how often hug mcp looks whether its app is still there.
 var parentTick = 5 * time.Second
+
+// starterEnv carries the starter's pid across a reload's exec.
+const starterEnv = "HUG_MCP_STARTER"
 
 // getppid is os.Getppid (tests replace it).
 var getppid = os.Getppid
@@ -20,9 +24,16 @@ var getppid = os.Getppid
 // reports whether it watches.
 func watchParent(gone func()) bool {
 	start := getppid()
+	// A hug mcp that reloaded (an exec of the new hug, mbdfzs) is the same
+	// process: it watches the starter its first image noted, even if that
+	// starter ended before the reload (then its parent is 1 already).
+	if c, err := strconv.Atoi(os.Getenv(starterEnv)); err == nil && c > 1 && (start == c || start == 1) {
+		start = c
+	}
 	if start <= 1 {
 		return false
 	}
+	os.Setenv(starterEnv, strconv.Itoa(start)) // carried across a reload's exec
 	go func() {
 		for {
 			time.Sleep(parentTick)

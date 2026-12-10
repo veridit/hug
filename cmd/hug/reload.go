@@ -98,8 +98,10 @@ type reloader struct {
 	replayed map[string]bool // listens this hug replayed whose ack is still due
 
 	writeMu     sync.Mutex
-	inMu        sync.Mutex // held while a line goes to the server, and to end its input
-	inClosed    bool       // the server's input ended (end of stdin, or the app gone)
+	inMu        sync.Mutex    // held while a line goes to the server, and to end its input
+	inClosed    bool          // the server's input ended (end of stdin, or the app gone)
+	pinged      chan struct{} // the starter gone: closed when the client answers hug's ping
+	end         func()        // ends hug mcp through its close (runMCP sets it); nil: none
 	init        []byte
 	initialized bool
 
@@ -382,6 +384,17 @@ func (r *reloader) pump(src io.Reader, resumed *resumeState) {
 // after it, which a reload hands on. false: the server is gone.
 func (r *reloader) serve(line, held []byte) bool {
 	ms := parseMsgs(line)
+	if len(ms) == 1 && ms[0].response() && ms[0].key() == starterPingKey {
+		// The client's answer to hug's own ping (parentGone): not the
+		// server's to see.
+		r.mu.Lock()
+		if r.pinged != nil {
+			close(r.pinged)
+			r.pinged = nil
+		}
+		r.mu.Unlock()
+		return true
+	}
 	if r.newRequest(ms) && r.changed() {
 		r.reload(held)
 	}
@@ -428,18 +441,36 @@ func (r *reloader) endInput() {
 	}
 }
 
-// parentDrain is how long hug mcp, its app gone, waits for the calls in
-// flight to answer before it ends its input: the app cannot read the
-// answers, so this only bounds a write into a pipe nobody reads.
-var parentDrain = 60 * time.Second
+// starterPingKey is the id of the ping hug mcp sends its client when the
+// process that started it is gone (as msg.key() spells it).
+const starterPingKey = `"hug-starter-gone"`
 
-// parentGone ends hug mcp as the end of its input would (a9tgz1): its app
-// is gone though its stdin pipe may stay open (another process of the app
-// holds it), so no EOF comes. The calls in flight finish first (up to
-// parentDrain); then the input ends between lines, and runMCP's close runs
-// (queued project syncs start, the store and its locks are let go).
-func (r *reloader) parentGone() {
-	fmt.Fprintln(r.logw, "hug mcp: the app that started this server is gone; ending as at the end of its input")
+// When the process that started hug mcp is gone (a9tgz1, crab 10:49):
+// pingWait is how long hug mcp waits for its client to answer one ping;
+// parentDrain how long the calls in flight then get (no client answered,
+// so nobody reads their answers); closeBound how long runMCP then gets to
+// return through its close before hug mcp ends itself the same way.
+var (
+	pingWait    = 5 * time.Second
+	parentDrain = 5 * time.Second
+	closeBound  = 5 * time.Second
+)
+
+// parentGone is called once the process that started hug mcp is gone,
+// though its stdin pipe may stay open (another process of the app holds
+// it), so no EOF comes. A client that answers one ping is alive behind it:
+// hug mcp serves on (false). Otherwise it ends as at the end of its input:
+// the calls in flight finish (up to parentDrain), the input ends between
+// lines and the output is closed, and runMCP's close runs (queued project
+// syncs start, the store is let go); if that has not happened within
+// closeBound (answers blocked in a pipe nobody reads), hug mcp ends
+// through its close itself.
+func (r *reloader) parentGone() bool {
+	if r.clientAnswers(pingWait) {
+		fmt.Fprintln(r.logw, "hug mcp: the process that started this server is gone, but its client answers; serving on")
+		return false
+	}
+	fmt.Fprintln(r.logw, "hug mcp: the app that started this server is gone and its client does not answer; ending as at the end of its input")
 	deadline := time.Now().Add(parentDrain)
 	r.mu.Lock()
 	for len(r.inflight) > 0 && time.Now().Before(deadline) {
@@ -449,6 +480,39 @@ func (r *reloader) parentGone() {
 	}
 	r.mu.Unlock()
 	r.endInput()
+	if c, ok := r.out.(io.Closer); ok {
+		c.Close() // answers still blocked fail now, where the system lets them
+	}
+	if r.end != nil {
+		go func() {
+			time.Sleep(closeBound)
+			r.end()
+		}()
+	}
+	return true
+}
+
+// clientAnswers sends the client one ping and reports whether it answered
+// within wait. The ping is written aside: a pipe nobody reads may hold it.
+func (r *reloader) clientAnswers(wait time.Duration) bool {
+	answered := make(chan struct{})
+	r.mu.Lock()
+	r.pinged = answered
+	r.mu.Unlock()
+	go func() {
+		r.writeMu.Lock()
+		r.out.Write([]byte(`{"jsonrpc":"2.0","id":` + starterPingKey + `,"method":"ping"}` + "\n"))
+		r.writeMu.Unlock()
+	}()
+	select {
+	case <-answered:
+		return true
+	case <-time.After(wait):
+		r.mu.Lock()
+		r.pinged = nil
+		r.mu.Unlock()
+		return false
+	}
 }
 
 // idleCheck runs every tick whatever the client sends (rvb3j5), and at once

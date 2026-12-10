@@ -68,6 +68,7 @@ var Known = []Var{
 	{Serve, Internal, "", "set inside hug mem serve"},
 	{TUIState, Internal, "", "the TUI's reload hand-off file"},
 	{"HUG_MCP_RESUME", Internal, "", "the hand-off file a reloading hug mcp passes to the next one"},
+	{"HUG_MCP_STARTER", Internal, "", "the pid of the process that started hug mcp, carried across its reload (a9tgz1)"},
 	{TestRoot, Test, "", "the board a TUI pty test drives"},
 	{"HUG_BENCH", Test, "1", "run the benchmark tests"},
 	{"HUG_UPDATE_GOLDEN", Test, "1", "rewrite golden files"},
