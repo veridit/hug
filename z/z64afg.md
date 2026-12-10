@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["wren"]
 labels: []
-rank: "zzzzzzzzzzzz"
+rank: "00000009h"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
