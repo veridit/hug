@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug team fork ROLE` starts a team member as a pig session forked from its role's base session (2sc95z, epic ezjqqz: the team's running cost). ROLE is architect, engineer or mechanic; `--name` (default HUG_USER), `--task`, `--cwd` (the member's worktree), `--model`, `--thinking` and `--pig` shape the start. The base is one pig session per role, built once by `pig -p` from hug's built-in role texts (a file `team/common.md` or `team/ROLE.md` in hug's data folder overrides one) and carrying nothing of the day: the fork's first message tells the member to read AGENTS.md (pig reads the fork's own folder's, fresh), run `hug task next --mine` and `hug msg inbox`, and take its task. The base is rebuilt, under a new session id, when a role text, hug's version, `--model` or `--thinking` changes; a stale base is never forked. A failed build forks nothing and says how to run it by hand. The fork runs as HUG_USER=NAME and starts at the base's few thousand tokens of context, not a long session's hundreds of thousands.
+
 ## v0.7.145 - 2026-12-10
 
 - `scripts/land BRANCH` and `scripts/release vX.Y.Z` are the operator's procedure as two commands (4j46pw). `land` merges origin/BRANCH onto origin/main on a detached HEAD, resolves a CHANGELOG-only conflict by keeping both sides under one `## Unreleased`, refuses any other conflict and any conflict marker before it commits, pushes `ci/BRANCH-land` and prints the run id; `land --promote SHA` pushes main only when one ci run on that exact SHA has 8 of 8 jobs success and origin/main is its ancestor. `release` refuses a moved main, a ci that is not 8/8 on the SHA, a tag that exists or an empty Unreleased, then commits the version, merges, tags, pushes main and the tag together, watches release.yml, runs brew upgrade and needs `hug version` to print the version. Every refusal ends with a `fix:` line; neither reruns a job nor forces a push. `scripts/test-land.sh` tests both against a scratch remote with a fake gh.

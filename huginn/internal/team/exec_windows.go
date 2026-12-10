@@ -1,0 +1,16 @@
+//go:build windows
+
+package team
+
+import (
+	"os"
+	"os/exec"
+)
+
+// execPig runs pig with this terminal and waits: Windows cannot replace a process.
+func execPig(pig string, args []string, dir string, env []string) error {
+	cmd := exec.Command(pig, args...)
+	cmd.Dir, cmd.Env = dir, env
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return cmd.Run()
+}

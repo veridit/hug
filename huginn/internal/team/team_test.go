@@ -1,0 +1,283 @@
+package team
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+// rig is a fake pig: a script that appends its folder and arguments to a log
+// (the build call, which runs it), and a recording Exec (the fork, which would
+// replace the process).
+type rig struct {
+	t    *testing.T
+	c    Config
+	log  string
+	out  *bytes.Buffer
+	exec [][]string // each fork: pig, dir, then its args
+	envs [][]string
+}
+
+func newRig(t *testing.T) *rig {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake pig is a shell script")
+	}
+	dir, err := filepath.EvalSymlinks(t.TempDir()) // $PWD in the fake pig is the resolved path
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := filepath.Join(dir, "pig.log")
+	pig := filepath.Join(dir, "pig")
+	script := "#!/bin/sh\necho \"$PWD|$*\" | tr '\\n' ' ' >> '" + log + "'\necho >> '" + log + "'\n[ -n \"$FAKE_PIG_FAIL\" ] && { echo 'no such model' >&2; exit 1; }\nexit 0\n"
+	if err := os.WriteFile(pig, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	work := filepath.Join(dir, "work")
+	os.MkdirAll(work, 0o755)
+	r := &rig{t: t, log: log, out: &bytes.Buffer{}}
+	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Pig: pig, Version: "v1.0.0", Name: "wren", Env: os.Environ(), Out: r.out,
+		Now: func() time.Time { return time.Date(2030, 1, 2, 3, 4, 0, 0, time.UTC) },
+		Exec: func(p string, args []string, d string, env []string) error {
+			r.exec = append(r.exec, append([]string{p, d}, args...))
+			r.envs = append(r.envs, env)
+			return nil
+		}}
+	return r
+}
+
+// builds is each pig -p call the fake logged: its folder and arguments.
+func (r *rig) builds() []string {
+	b, _ := os.ReadFile(r.log)
+	var out []string
+	for _, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		if l != "" {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+func (r *rig) lastFork() []string { return r.exec[len(r.exec)-1] }
+
+func (r *rig) write(name, text string) {
+	r.t.Helper()
+	p := filepath.Join(r.c.DataDir, "team", name)
+	os.MkdirAll(filepath.Dir(p), 0o755)
+	if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+		r.t.Fatal(err)
+	}
+}
+
+func forkSession(r *rig) string {
+	for i, a := range r.lastFork() {
+		if a == "--fork" {
+			return r.lastFork()[i+1]
+		}
+	}
+	return ""
+}
+
+// check 1(a): no base: pig builds it (in the member's folder, from the texts),
+// then the fork starts from it.
+func TestForkBuildsMissingBaseThenForks(t *testing.T) {
+	r := newRig(t)
+	r.c.Task = "abc123"
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	b := r.builds()
+	if len(b) != 1 || !strings.HasPrefix(b[0], r.c.Cwd+"|-p --no-extensions --no-mcp --session-id hug-base-engineer-") {
+		t.Fatalf("builds: %q", b)
+	}
+	if !strings.Contains(b[0], "Your role: ENGINEER") || !strings.Contains(b[0], "crab is the foreman") {
+		t.Fatalf("the build did not carry the common and role texts: %q", b[0])
+	}
+	if len(r.exec) != 1 || forkSession(r) == "" || !strings.HasPrefix(forkSession(r), "hug-base-engineer-") {
+		t.Fatalf("fork: %q", r.exec)
+	}
+	if !strings.Contains(b[0], "--session-id "+forkSession(r)+" ") {
+		t.Fatalf("the fork is of %s, the base built was %q", forkSession(r), b[0])
+	}
+	f := strings.Join(r.lastFork(), " ")
+	if !strings.Contains(f, "--name wren") || !strings.Contains(f, "Your task: abc123") || r.lastFork()[1] != r.c.Cwd {
+		t.Fatalf("fork: %s", f)
+	}
+	if !strings.Contains(strings.Join(r.envs[0], "\n"), "HUG_USER=wren") {
+		t.Fatal("the fork does not run as HUG_USER=wren")
+	}
+	rec, ok := r.c.loadBase("engineer")
+	if !ok || rec.Session != forkSession(r) || rec.HugVersion != "v1.0.0" {
+		t.Fatalf("record: %+v %v", rec, ok)
+	}
+	if !strings.Contains(r.out.String(), "no base yet") {
+		t.Fatalf("said: %q", r.out.String())
+	}
+}
+
+// check 1(b): a current base is forked as it is: no build, the same session.
+func TestForkUsesCurrentBase(t *testing.T) {
+	r := newRig(t)
+	if err := r.c.Fork("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	first := forkSession(r)
+	r.out.Reset()
+	if err := r.c.Fork("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.builds()) != 1 {
+		t.Fatalf("the base was built again: %q", r.builds())
+	}
+	if forkSession(r) != first || len(r.exec) != 2 {
+		t.Fatalf("second fork of %s, want %s", forkSession(r), first)
+	}
+	if !strings.Contains(r.out.String(), "base current: "+first) {
+		t.Fatalf("said: %q", r.out.String())
+	}
+}
+
+// check 1(c) and (d): each input of the base rebuilds it first, and the fork is
+// of the new base: the role text, the common text (files in the data folder),
+// the hug version, the model, the thinking level. AGENTS.md is not an input:
+// forks read it live.
+func TestEachInputRebuildsTheBase(t *testing.T) {
+	changes := map[string]func(r *rig){
+		"role text":   func(r *rig) { r.write("engineer.md", "Your role: ENGINEER, changed.") },
+		"common text": func(r *rig) { r.write("common.md", "common, changed") },
+		"hug version": func(r *rig) { r.c.Version = "v1.0.1" },
+		"model":       func(r *rig) { r.c.Model = "other-model" },
+		"thinking":    func(r *rig) { r.c.Thinking = "high" },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			if err := r.c.Fork("engineer"); err != nil {
+				t.Fatal(err)
+			}
+			old := forkSession(r)
+			change(r)
+			r.out.Reset()
+			if err := r.c.Fork("engineer"); err != nil {
+				t.Fatal(err)
+			}
+			if len(r.builds()) != 2 {
+				t.Fatalf("builds after changing the %s: %q", name, r.builds())
+			}
+			if forkSession(r) == old {
+				t.Fatalf("the fork is still of the old base %s", old)
+			}
+			if !strings.Contains(r.out.String(), "inputs changed since "+old) {
+				t.Fatalf("said: %q", r.out.String())
+			}
+		})
+	}
+}
+
+func TestAgentsFileIsNotAnInput(t *testing.T) {
+	r := newRig(t)
+	os.WriteFile(filepath.Join(r.c.Cwd, "AGENTS.md"), []byte("one"), 0o644)
+	r.c.Fork("architect")
+	os.WriteFile(filepath.Join(r.c.Cwd, "AGENTS.md"), []byte("two"), 0o644)
+	r.c.Fork("architect")
+	if len(r.builds()) != 1 {
+		t.Fatalf("a changed AGENTS.md rebuilt the base: %q", r.builds())
+	}
+}
+
+// Base and fork get the same model and thinking level from the flags.
+func TestModelAndThinkingReachBaseAndFork(t *testing.T) {
+	r := newRig(t)
+	r.c.Model, r.c.Thinking = "claude-sonnet-5-5", "medium"
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	want := "--model claude-sonnet-5-5 --thinking medium"
+	if !strings.Contains(r.builds()[0], want) || !strings.Contains(strings.Join(r.lastFork(), " "), want) {
+		t.Fatalf("build %q, fork %q, want %q in both", r.builds()[0], r.lastFork(), want)
+	}
+}
+
+// The base holds nothing of the day: no instruction to read AGENTS.md or run
+// the board's commands (their output would be frozen into the base); the
+// fork's first message gives them.
+func TestBaseCarriesNoStartOfDayCommands(t *testing.T) {
+	r := newRig(t)
+	r.c.Fork("engineer")
+	for _, bad := range []string{"AGENTS.md", "hug task next", "hug msg inbox"} {
+		if strings.Contains(r.builds()[0], bad) {
+			t.Errorf("the base prompt contains %q", bad)
+		}
+	}
+	f := strings.Join(r.lastFork(), " ")
+	for _, want := range []string{"AGENTS.md", "hug task next --mine", "hug msg inbox"} {
+		if !strings.Contains(f, want) {
+			t.Errorf("the fork's first message lacks %q: %s", want, f)
+		}
+	}
+}
+
+// check 1(e): a failing build forks nothing, records nothing, and says how to see why.
+func TestFailedBuildForksNothing(t *testing.T) {
+	r := newRig(t)
+	t.Setenv("FAKE_PIG_FAIL", "1")
+	r.c.Env = os.Environ()
+	err := r.c.Fork("engineer")
+	if err == nil || !strings.Contains(err.Error(), "no such model") || !strings.Contains(err.Error(), "\nfix: run it yourself") {
+		t.Fatalf("err = %v", err)
+	}
+	if len(r.exec) != 0 {
+		t.Fatalf("forked after a failed build: %q", r.exec)
+	}
+	if _, ok := r.c.loadBase("engineer"); ok {
+		t.Fatal("a base was recorded for a failed build")
+	}
+}
+
+// check 1(f): refusals each end with a fix: line.
+func TestForkRefusals(t *testing.T) {
+	r := newRig(t)
+	for name, tc := range map[string]struct {
+		role string
+		cfg  func(*Config)
+		want string
+	}{
+		"unknown role": {"janitor", func(*Config) {}, "unknown role janitor"},
+		"no name":      {"engineer", func(c *Config) { c.Name = "" }, "no member name"},
+		"no pig":       {"engineer", func(c *Config) { c.Pig = "" }, "pig is not on PATH"},
+	} {
+		c := r.c
+		tc.cfg(&c)
+		err := c.Fork(tc.role)
+		if err == nil || !strings.Contains(err.Error(), tc.want) || !strings.Contains(err.Error(), "\nfix: ") {
+			t.Errorf("%s: err = %v", name, err)
+		}
+	}
+	if len(r.exec) != 0 || len(r.builds()) != 0 {
+		t.Fatal("a refusal ran pig")
+	}
+}
+
+// Main parses the flags and refuses a missing role, with a fix: line.
+func TestMainFlags(t *testing.T) {
+	var out, errOut bytes.Buffer
+	if code := Main([]string{"fork"}, "v", &out, &errOut); code != 2 || !strings.Contains(errOut.String(), "fork needs a ROLE") || !strings.Contains(errOut.String(), "fix: ") {
+		t.Fatalf("exit %d: %q", code, errOut.String())
+	}
+	errOut.Reset()
+	if code := Main([]string{"fork", "engineer", "--bogus"}, "v", &out, &errOut); code != 2 || !strings.Contains(errOut.String(), "fix: hug team help") {
+		t.Fatalf("exit %d: %q", code, errOut.String())
+	}
+	errOut.Reset()
+	if code := Main([]string{"fork", "engineer", "--model"}, "v", &out, &errOut); code != 2 || !strings.Contains(errOut.String(), "--model needs a value") {
+		t.Fatalf("exit %d: %q", code, errOut.String())
+	}
+	out.Reset()
+	if code := Main([]string{"help"}, "v", &out, &errOut); code != 0 || !strings.Contains(out.String(), "hug team fork ROLE") {
+		t.Fatalf("help: %d %q", code, out.String())
+	}
+}
