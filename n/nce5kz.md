@@ -1,7 +1,7 @@
 ---
 id: nce5kz
 title: "muninn/run tests fail when go test runs inside a PiG agent's shell"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["hugr"]
@@ -9,6 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzn"
 created: 2026-12-10
 updated: 2026-12-10
+doing_since: "2026-12-10T11:45"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +35,7 @@ Found by finch while reviewing jpt1cq on main 808f5257. Check the other packages
 - [ ] the same holds for JCODE_* and ANTIGRAVITY_* set, for every package that runs hug as a subprocess
 
 ## Notes
+
+
+## History
+- 2026-12-10T11:45 todo -> doing/active (take)
