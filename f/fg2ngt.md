@@ -3,8 +3,8 @@ id: fg2ngt
 title: "Each task shows what it cost: tokens and money per model"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-10
