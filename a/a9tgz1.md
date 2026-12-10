@@ -10,11 +10,14 @@ rank: "zzzzzzzzzzz1"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T10:15"
-stage: "active"
+stage: "waiting"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_on: "check 3: a day after release, a ps survey shows no hug mcp whose app is gone; crab lands 55eb9e64 on CI 48540367805 8/8"
+waiting_since: "2026-12-10T12:56"
+waiting_asked_by: "wren"
 ---
 
 ## Goal
@@ -85,3 +88,4 @@ finch re-review of b44031ba (a9tgz1 on main be9e8770, plus crab's 12:12 change):
 check 2: Fail-first on CI: 48515200995 (first test: TestMCPEndsWhenItsAppIsGone FAIL ubuntu+macos) and 48519986027 (e5 TestMCPServesOnWhenItsClientAnswers and e6 TestMCPEndsWhenNobodyReadsItsAnswers FAIL ubuntu+macos). The fix, finch APPROVE b44031ba: CI 48537799169 8/8; rebased onto main dfb8265a as 55eb9e64, CI 48540367805 running for the land.
 ## History
 - 2026-12-10T10:15 todo -> doing/active (take)
+- 2026-12-10T12:56 doing/active -> doing/waiting (wait)
