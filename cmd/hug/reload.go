@@ -458,6 +458,14 @@ var (
 	closeBound  = 5 * time.Second
 )
 
+// testPingWait sets pingWait from HUG_MCP_TEST_PING_WAIT (a duration), so
+// the end-to-end tests run on a short window instead of waiting a minute.
+func testPingWait(getenv func(string) string) {
+	if d, err := time.ParseDuration(getenv("HUG_MCP_TEST_PING_WAIT")); err == nil && d > 0 {
+		pingWait = d
+	}
+}
+
 // parentGone is called once the process that started hug mcp is gone,
 // though its stdin pipe may stay open (another process of the app holds
 // it), so no EOF comes. A client that answers one ping is alive behind it:

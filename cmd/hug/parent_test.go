@@ -34,7 +34,7 @@ func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 	os.MkdirAll(home, 0o700)
 	pidFile := filepath.Join(dir, "pid")
 	sh := exec.Command("sh", "-c", `sleep 300 </dev/null 2>/dev/null | "$HUG" mcp >/dev/null 2>&1 & echo $! > "$PIDFILE"; sleep 2; exit 0`)
-	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off")
+	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s")
 	sh.Dir = dir
 	if out, err := sh.CombinedOutput(); err != nil {
 		t.Fatalf("the app: %v %s", err, out)
@@ -49,15 +49,15 @@ func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 		exec.Command("pkill", "-f", "^sleep 300$").Run()
 	})
 	alive := func() bool { return syscall.Kill(pid, 0) == nil && !zombie(pid) }
-	// Nobody answers the ping here: the watch (5 s), the ping's window
-	// (pingWait, 60 s), the drain and the close's bound: about 75 s.
-	deadline := time.Now().Add(120 * time.Second)
+	// Nobody answers the ping here: the watch (5 s), the ping's window (2 s
+	// here, HUG_MCP_TEST_PING_WAIT), the drain and the close's bound.
+	deadline := time.Now().Add(60 * time.Second)
 	for alive() && time.Now().Before(deadline) {
 		time.Sleep(200 * time.Millisecond)
 	}
 	if alive() {
 		ppid, _ := exec.Command("ps", "-o", "ppid=", "-p", strconv.Itoa(pid)).Output()
-		t.Fatalf("hug mcp %d still runs 120 s after its app ended (its parent now %s)", pid, strings.TrimSpace(string(ppid)))
+		t.Fatalf("hug mcp %d still runs 60 s after its app ended (its parent now %s)", pid, strings.TrimSpace(string(ppid)))
 	}
 }
 
@@ -79,7 +79,7 @@ func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Read
 	os.MkdirAll(home, 0o700)
 	pidFile := filepath.Join(dir, "pid")
 	sh := exec.Command("sh", "-c", `exec 3<&0; "$HUG" mcp <&3 2>/dev/null & echo $! > "$PIDFILE"; sleep 1; exit 0`)
-	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off")
+	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s")
 	sh.Dir = dir
 	// Pipes this test owns (exec's StdinPipe and StdoutPipe close when the
 	// starter is waited for): their other ends go to the starter and on to
@@ -182,13 +182,13 @@ func TestMCPEndsWhenNobodyReadsItsAnswers(t *testing.T) {
 	for i := 2; i < 12; i++ { // each answer tens of KB; nobody reads
 		in.Write([]byte(`{"jsonrpc":"2.0","id":` + strconv.Itoa(i) + `,"method":"tools/list","params":{}}` + "\n"))
 	}
-	// The watch (5 s), the ping's answer window (pingWait, 60 s), the drain
-	// (5 s) and the close's bound (5 s): about 75 s.
-	deadline := time.Now().Add(120 * time.Second)
+	// The watch (5 s), the ping's window (2 s here), the drain (5 s) and
+	// the close's bound (5 s).
+	deadline := time.Now().Add(60 * time.Second)
 	for alivePID(pid) && time.Now().Before(deadline) {
 		time.Sleep(200 * time.Millisecond)
 	}
 	if alivePID(pid) {
-		t.Fatal("hug mcp still runs 120 s after its app ended, its answers unread")
+		t.Fatal("hug mcp still runs 60 s after its app ended, its answers unread")
 	}
 }

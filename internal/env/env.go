@@ -77,6 +77,7 @@ var Known = []Var{
 	{"HUG_MIGRATION_COPY", Test, "", "a disposable database snapshot for the migration test"},
 	{"HUG_REPAIR_COPY", Test, "", "a disposable store copy for the capture repair test"},
 	{"HUG_MCP_TEST_HOLD", Test, "", "the reload test's hold file"},
+	{"HUG_MCP_TEST_PING_WAIT", Test, "", "how long hug mcp waits for its client to answer its ping in the end-to-end tests (a9tgz1)"},
 	{"HUG_CHILD_ARGS", Test, "", "arguments for a test's child process"},
 	{"HUG_CAPTURE_KILL_CHILD", Test, "", "the capture kill test's child process"},
 	{"HUG_CAPTURE_KILL_CWD", Test, "", "the capture kill test's child folder"},

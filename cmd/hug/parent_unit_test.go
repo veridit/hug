@@ -190,3 +190,23 @@ func TestParentGoneServesOnWhenClientAnswers(t *testing.T) {
 	case <-time.After(100 * time.Millisecond):
 	}
 }
+
+// crab 11:54/12:12: the client gets a minute to answer the ping; only the
+// end-to-end tests shorten it, through HUG_MCP_TEST_PING_WAIT.
+func TestPingWaitIsAMinuteUnlessATestSetsIt(t *testing.T) {
+	real := pingWait
+	t.Cleanup(func() { pingWait = real })
+	testPingWait(func(string) string { return "" })
+	if pingWait != 60*time.Second {
+		t.Fatalf("pingWait %v, want 60s", pingWait)
+	}
+	testPingWait(func(k string) string {
+		if k == "HUG_MCP_TEST_PING_WAIT" {
+			return "2s"
+		}
+		return ""
+	})
+	if pingWait != 2*time.Second {
+		t.Fatalf("with HUG_MCP_TEST_PING_WAIT=2s pingWait is %v", pingWait)
+	}
+}

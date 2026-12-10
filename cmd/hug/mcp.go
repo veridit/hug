@@ -76,6 +76,7 @@ func runMCP(args []string) int {
 		fmt.Fprintln(os.Stderr, "hug mcp: the session handed over by the old hug is lost:", err)
 		return 1
 	}
+	testPingWait(os.Getenv)
 	r := newReloader(launchPath(), os.Stdout, os.Stderr)
 	go r.pump(stdin, resumed)
 	r.end = func() { closeAll(); r.exit(0) } // through the close, as at the end of input
