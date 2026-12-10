@@ -31,3 +31,5 @@ PiG: hug's PiG extension (cmd/hug/_pigext/pig/hug/extension.go) can hook the too
 - [ ] The check adds under 5 ms per command, measured
 
 ## Notes
+
+wren 2026-12-10 (0971dm): hugr's command was 'pkill -f ... -n 0'; the trailing 0 became one more pattern and also killed pig's Go extension cell (its path holds a 0). The guard must catch a pattern that broad (a bare digit or short string under -f), not only 'hug mcp'.
