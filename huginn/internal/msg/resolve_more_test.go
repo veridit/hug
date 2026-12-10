@@ -167,3 +167,21 @@ func TestBoardCoordinatorNeverALiveAgentInAnotherRepo(t *testing.T) {
 		t.Errorf("the PiG wolf in repoE got %d messages, want none: %v", len(got), got)
 	}
 }
+
+// The mirror case: the coordinator is a live PiG agent in the board's
+// repository, and a live jcode session of its name works in another one.
+// board@coordinator reaches the PiG agent; the jcode session elsewhere
+// does not make the address two sessions (strict to the board's repo).
+func TestBoardCoordinatorAgentInRepoBeatsJcodeElsewhere(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "wolf")
+	p := w.pig(w.repoD)
+	r, code, out := p.cli("name", "wolf")
+	isNamed(t, r, code, out, "wolf")
+	there := w.addSession("wolf", w.repoE, w.daemon)
+	r, code, out = w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	if code != 0 || str(r, "to", "session") != p.id || str(r, "office") != "repo" {
+		t.Fatalf("board@coordinator: to %q office %q, want the PiG wolf %s in repoD, repo office, not refused for the jcode wolf %s in repoE (exit %d)\n%s",
+			str(r, "to", "session"), str(r, "office"), p.id, there, code, out)
+	}
+}
