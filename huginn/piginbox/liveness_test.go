@@ -41,6 +41,14 @@ func TestRunLivenessByStartTimes(t *testing.T) {
 	if got := state(); got != "gone" {
 		t.Fatalf("runner pid reused, pig running: %s, want gone", got)
 	}
+	procs[runner] = Proc{PPID: pig, Start: "another child of pig"} // taken by a later child of the same pig
+	if got := state(); got != "gone" {
+		t.Fatalf("runner pid reused by another child of pig: %s, want gone", got)
+	}
+	procs[runner] = Proc{PPID: 1, Start: "runner start"} // the runner itself, but no longer pig's child
+	if got := state(); got != "gone" {
+		t.Fatalf("runner no longer pig's child: %s, want gone", got)
+	}
 	delete(procs, runner)
 	if got := state(); got != "gone" {
 		t.Fatalf("runner ended, pig running: %s, want gone", got)
@@ -110,5 +118,27 @@ func TestDeliverToAGoneRunPushesNothing(t *testing.T) {
 	}
 	if ents, _ := os.ReadDir(InboxDir(dir, p.PID)); len(ents) != 0 {
 		t.Fatalf("an inbox item was written for a run nobody takes from: %v", ents)
+	}
+}
+
+// The fix for a stopped extension may be starting the session again
+// (pig --session ID) while the old pig is still open: RunOf gives the run
+// whose extension runs, even when the stopped one is newer.
+func TestRunOfPrefersTheRunningExtension(t *testing.T) {
+	dir := t.TempDir()
+	const oldPig, oldRunner, newPig, newRunner = 4400001, 4400002, 4400003, 4400004
+	realProcs := Procs
+	t.Cleanup(func() { Procs = realProcs })
+	Procs = func() map[int]Proc {
+		return map[int]Proc{oldPig: {PPID: 1, Start: "a"}, newPig: {PPID: 1, Start: "b"}, newRunner: {PPID: newPig, Start: "d"}}
+	}
+	if _, err := RegisterRun(dir, Presence{PID: newRunner, PPID: newPig, Session: "s1", PigStart: "b", RunnerStart: "d", Started: time.Now().Add(-time.Minute)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RegisterRun(dir, Presence{PID: oldRunner, PPID: oldPig, Session: "s1", PigStart: "a", RunnerStart: "c", Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if r, ok := RunOf([]string{dir}, "s1"); !ok || r.PID != newRunner || r.ExtensionGone {
+		t.Fatalf("RunOf with a stopped and a running extension of one session: %+v %v, want pid %d running", r, ok, newRunner)
 	}
 }

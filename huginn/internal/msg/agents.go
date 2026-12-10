@@ -741,11 +741,7 @@ func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, nam
 			return "", "", "", false, nil
 		default:
 			if v := agentMarker(e.Getenv); v != "" {
-				fix := taskAgentFix
-				if f := pigFix(e.Getenv, "the same hug task command again"); f != "" {
-					fix = f
-				}
-				return "", "", "", false, refuse("this hug command runs with "+v+" (an Antigravity or PiG agent's shell), but no agy or pig that hug can verify started it, so hug cannot tell who runs it; nothing was done", fix)
+				return "", "", "", false, refuse("this hug command runs with "+v+" (an Antigravity or PiG agent's shell), but no agy or pig that hug can verify started it, so hug cannot tell who runs it; nothing was done", taskAgentFix)
 			}
 			return "", "", "", false, nil
 		}

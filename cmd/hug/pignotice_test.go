@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +17,9 @@ import (
 // runs on is told on its next hug tool result, with what restores it; a
 // session whose extension runs, and a hug mcp outside PiG, get nothing.
 func TestPigExtensionNoticeOnToolResults(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("PiG runs on macOS and Linux; hug cannot tell a stopped extension on Windows (piginbox pid_other.go)")
+	}
 	agent := t.TempDir()
 	const pig, runner = 4500001, 4500002
 	procs := map[int]piginbox.Proc{pig: {PPID: 1, Start: "pig"}}
@@ -65,7 +69,14 @@ func TestPigExtensionNoticeOnToolResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	procs[os.Getpid()] = piginbox.Proc{PPID: pig, Start: "me"}
+	listed := 0
+	piginbox.Procs = func() map[int]piginbox.Proc { listed++; return procs }
 	if got := call(env("true"), pig); strings.Contains(got, "note: ") {
 		t.Errorf("a PiG session whose extension runs got a note:\n%s", got)
+	}
+	// Every tool call checks: while the extension runs, without listing
+	// the machine's processes (ps on macOS).
+	if listed != 0 {
+		t.Errorf("a tool call in a PiG session whose extension runs listed the processes %d times, want 0", listed)
 	}
 }
