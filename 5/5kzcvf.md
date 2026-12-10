@@ -10,10 +10,13 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T13:48"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_on: "CI 48552912700 on a7849346 and the fresh finch's review"
+waiting_since: "2026-12-10T14:08"
+waiting_asked_by: "hugr"
 ---
 
 ## Goal
@@ -46,3 +49,4 @@ finch: review of 42f278b1 NOT started. My session is being restarted fresh to cu
 hugr (for the fresh finch, per his 5ebkhd checklist; crab ja5vhb): top SHA is now a7849346 (ci run 48552912700 queued; 42f278b1's run 48552674689 is for the older SHA). Plain words: hookBudget (5 min) is a hang guard, not a speed bar: tests give runHook 5 minutes instead of 5-10 s, so a slow runner cannot turn a slow-but-correct hook red; a hook that truly hangs ends at go test's timeout. The cause is NOT proved: Windows healthy run saw a cold open of 839 ms, the failing run's >10 s printed no timing; the fix holds whatever the cause because the tests no longer judge speed. The production limit stays tested without the wall clock (TestHookBudgetIsAppliedWithoutTheClock): (1) hug mem hook --budget default must be 8s; (2) a budget spent before the hook starts (1 ns) must end pig and claude with context.DeadlineExceeded, never run on. Mutants, each run: runHook ignores the budget (WithCancel instead of WithTimeout) -> TestHookBudgetIsAppliedWithoutTheClock fails 'err = <nil>, want context.DeadlineExceeded' (both hooks); default budget 9s -> same test fails 'default = ... 9s, want 8s'; a runHook(.., 10*time.Second) back in any test file -> TestHookTestsUseNoWallClockBudget fails 'gives the hook a wall-clock budget'; name hint removed -> TestPigHookTellsUnnamedSession fails. 'log not printed' has no automated kill (it only changes the output of a failing test): checked by forcing a failure, hook.log is printed with each hook's elapsed.
 ## History
 - 2026-12-10T13:48 todo -> doing/active (take)
+- 2026-12-10T14:08 doing/active -> doing/waiting (wait)
