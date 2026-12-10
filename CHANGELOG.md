@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A PiG session keeps `hug msg` when hug's PiG extension stops while the session runs on (0971dm; PiG runs Go extensions in one process, which a `pkill` ended and PiG does not restart). Before, hug dropped the run's record, so the session's shell and its MCP tools were both refused, each naming the other as the fix. Now hug keeps the run while its pig runs, checking that the recorded pig and extension processes still have their recorded start times, so a later process that takes either pid does not count. The session is verified as before; a message to it is filed (`msg_inbox` lists it), not pushed, and the receipt says `/reload` in that pig (or `pig --session ID`) restores pushing. Its hug tool results carry a note saying the same. A PiG session hug cannot verify at all gets that fix from its shell and over MCP, never the other route. A `/reload` replaces the old extension's record and hands over what waited in its inbox.
+
 ## v0.7.145 - 2026-12-10
 
 - `scripts/land BRANCH` and `scripts/release vX.Y.Z` are the operator's procedure as two commands (4j46pw). `land` merges origin/BRANCH onto origin/main on a detached HEAD, resolves a CHANGELOG-only conflict by keeping both sides under one `## Unreleased`, refuses any other conflict and any conflict marker before it commits, pushes `ci/BRANCH-land` and prints the run id; `land --promote SHA` pushes main only when one ci run on that exact SHA has 8 of 8 jobs success and origin/main is its ancestor. `release` refuses a moved main, a ci that is not 8/8 on the SHA, a tag that exists or an empty Unreleased, then commits the version, merges, tags, pushes main and the tag together, watches release.yml, runs brew upgrade and needs `hug version` to print the version. Every refusal ends with a `fix:` line; neither reruns a job nor forces a push. `scripts/test-land.sh` tests both against a scratch remote with a fake gh.

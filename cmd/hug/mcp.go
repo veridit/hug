@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/veridit/hug/huginn/piginbox"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -110,8 +111,34 @@ func newMCPServer(ctx context.Context, jcodeHome string) (*sdk.Server, func(), e
 		return nil, nil, err
 	}
 	huginn.RegisterMsgMCP(s)
-	s.AddReceivingMiddleware(staleBinaryNotice(), versionMeta(), testHold(os.Getenv("HUG_MCP_TEST_HOLD")), releaseIdle(idleWait, idleRelease))
+	s.AddReceivingMiddleware(staleBinaryNotice(), pigExtensionNotice(os.Getenv, os.Getppid), versionMeta(), testHold(os.Getenv("HUG_MCP_TEST_HOLD")), releaseIdle(idleWait, idleRelease))
 	return s, closeFn, nil
+}
+
+// pigExtensionNotice adds a note to tool results when this hug mcp runs in
+// a PiG session whose hug extension stopped while the session goes on
+// (0971dm, finch's H4): messages to the session are filed then, not pushed,
+// and nothing else would tell it.
+func pigExtensionNotice(getenv func(string) string, parent func() int) sdk.Middleware {
+	if getenv("PI_CODING_AGENT") == "" {
+		return func(next sdk.MethodHandler) sdk.MethodHandler { return next }
+	}
+	return func(next sdk.MethodHandler) sdk.MethodHandler {
+		return func(ctx context.Context, method string, req sdk.Request) (sdk.Result, error) {
+			res, err := next(ctx, method, req)
+			if method != "tools/call" || err != nil || res == nil {
+				return res, err
+			}
+			r, ok := res.(*sdk.CallToolResult)
+			if !ok || r == nil {
+				return res, err
+			}
+			if p, gone := piginbox.Stopped(piginbox.AgentDirs(getenv), parent()); gone {
+				r.Content = append(r.Content, &sdk.TextContent{Text: "note: " + piginbox.GoneReason("", p) + "; until then hug files messages for this session: msg_inbox lists them"})
+			}
+			return res, err
+		}
+	}
 }
 
 // versionMeta names the hug that served each result in its _meta, so a

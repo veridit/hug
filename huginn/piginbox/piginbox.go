@@ -49,9 +49,72 @@ type Presence struct {
 	PigStart    string `json:"pigStart,omitempty"`
 	RunnerStart string `json:"runnerStart,omitempty"`
 	Dir         string `json:"-"` // the PiG agent folder it is in
-	// ExtensionGone: hug's extension in this run stopped while the pig run
-	// goes on (0971dm). Fail-first: never set yet.
+	// ExtensionGone: hug's extension in this run stopped (pig runs its
+	// Go extensions in one process, which can end on its own: 0971dm)
+	// while the pig run goes on. The run is still there, so it can be
+	// verified and messages filed for it; nothing is pushed to it.
 	ExtensionGone bool `json:"-"`
+}
+
+// liveness says what is left of run p: its extension runs (live), only its
+// pig runs (gone: the extension stopped in a pig run that goes on), or
+// neither (dead). procs is read once, when a record needs it. A record
+// written before the start times keeps the old rule: its extension's pid.
+func liveness(p Presence, procs func() map[int]Proc) (live, gone bool) {
+	if p.RunnerStart == "" {
+		return pidRunning(p.PID), false
+	}
+	all := procs()
+	if all == nil {
+		return pidRunning(p.PID), false
+	}
+	if r, ok := all[p.PID]; ok && r.Start == p.RunnerStart && (p.PPID == 0 || r.PPID == p.PPID) {
+		return true, false
+	}
+	if g, ok := all[p.PPID]; ok && p.PigStart != "" && g.Start == p.PigStart {
+		return false, true
+	}
+	return false, false
+}
+
+// onceProcs is Procs, read at most once.
+func onceProcs() func() map[int]Proc {
+	var all map[int]Proc
+	read := false
+	return func() map[int]Proc {
+		if !read {
+			all, read = Procs(), true
+		}
+		return all
+	}
+}
+
+// readPresences are the records in dir, live and gone; dead ones are
+// removed.
+func readPresences(d, dir string, procs func() map[int]Proc) []Presence {
+	var out []Presence
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	for _, e := range ents {
+		if strings.HasPrefix(e.Name(), ".") || !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		var p Presence
+		if err != nil || json.Unmarshal(b, &p) != nil || p.PID <= 0 {
+			continue
+		}
+		live, gone := liveness(p, procs)
+		if !live && !gone {
+			os.Remove(filepath.Join(dir, e.Name()))
+			continue
+		}
+		p.Dir, p.ExtensionGone = d, gone
+		out = append(out, p)
+	}
+	return out
 }
 
 // Every pig run with hug's extension says it is there, named or not
@@ -70,6 +133,7 @@ func RegisterRun(agentDir string, p Presence) (remove func(), err error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
+	replaced(agentDir, dir, p)
 	b, _ := json.Marshal(p)
 	f := filepath.Join(dir, strconv.Itoa(p.PID)+".json")
 	if err := writeAtomic(f, b); err != nil {
@@ -78,32 +142,14 @@ func RegisterRun(agentDir string, p Presence) (remove func(), err error) {
 	return func() { os.Remove(f) }, nil
 }
 
-// Runs are the live pig runs in dirs, named or not, the newest first. A
-// run whose process is gone is removed.
+// Runs are the pig runs in dirs, named or not, the newest first: live ones,
+// and ones whose extension stopped while their pig goes on (ExtensionGone).
+// A run whose pig is gone is removed.
 func Runs(dirs []string) []Presence {
 	var out []Presence
+	procs := onceProcs()
 	for _, d := range dirs {
-		dir := runsDir(d)
-		ents, err := os.ReadDir(dir)
-		if err != nil {
-			continue
-		}
-		for _, e := range ents {
-			if strings.HasPrefix(e.Name(), ".") || !strings.HasSuffix(e.Name(), ".json") {
-				continue
-			}
-			b, err := os.ReadFile(filepath.Join(dir, e.Name()))
-			var p Presence
-			if err != nil || json.Unmarshal(b, &p) != nil || p.PID <= 0 {
-				continue
-			}
-			if !pidRunning(p.PID) {
-				os.Remove(filepath.Join(dir, e.Name()))
-				continue
-			}
-			p.Dir = d
-			out = append(out, p)
-		}
+		out = append(out, readPresences(d, runsDir(d), procs)...)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Started.After(out[j].Started) })
 	return out
@@ -114,10 +160,21 @@ func RunOf(dirs []string, session string) (Presence, bool) {
 	if session == "" {
 		return Presence{}, false
 	}
+	var gone *Presence
 	for _, p := range Runs(dirs) {
-		if p.Session == session {
+		if p.Session != session {
+			continue
+		}
+		if !p.ExtensionGone {
 			return p, true
 		}
+		if gone == nil {
+			g := p
+			gone = &g
+		}
+	}
+	if gone != nil {
+		return *gone, true // its extension stopped: no live record of the session
 	}
 	return Presence{}, false
 }
@@ -199,6 +256,7 @@ func Register(agentDir string, p Presence) (remove func(), err error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
+	replaced(agentDir, dir, p)
 	b, _ := json.Marshal(p)
 	f := filepath.Join(dir, strconv.Itoa(p.PID)+".json")
 	if err := writeAtomic(f, b); err != nil {
@@ -211,28 +269,9 @@ func Register(agentDir string, p Presence) (remove func(), err error) {
 // first. A presence whose process is gone is removed.
 func Named(dirs []string, name string) []Presence {
 	var out []Presence
+	procs := onceProcs()
 	for _, d := range dirs {
-		live := pigLiveDir(d, name)
-		ents, err := os.ReadDir(live)
-		if err != nil {
-			continue
-		}
-		for _, e := range ents {
-			if strings.HasPrefix(e.Name(), ".") || !strings.HasSuffix(e.Name(), ".json") {
-				continue
-			}
-			b, err := os.ReadFile(filepath.Join(live, e.Name()))
-			var p Presence
-			if err != nil || json.Unmarshal(b, &p) != nil || p.PID <= 0 {
-				continue
-			}
-			if !pidRunning(p.PID) {
-				os.Remove(filepath.Join(live, e.Name()))
-				continue
-			}
-			p.Dir = d
-			out = append(out, p)
-		}
+		out = append(out, readPresences(d, pigLiveDir(d, name), procs)...)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Started.After(out[j].Started) })
 	return out
@@ -292,6 +331,9 @@ func DeliverTo(p Presence, name, file, message string, item any, wait time.Durat
 // deliverTo is DeliverTo's body; found is always true.
 func deliverTo(p Presence, name, file, message string, item any, wait time.Duration) (found bool, session, via, reason string) {
 	who := name + "'s PiG session " + p.Session + " (hug's PiG extension, pid " + strconv.Itoa(p.PID) + ")"
+	if p.ExtensionGone {
+		return true, "", "", GoneReason(name, p)
+	}
 	inbox := InboxDir(p.Dir, p.PID)
 	if err := os.MkdirAll(inbox, 0o700); err != nil {
 		return true, "", "", "cannot write " + who + "'s hug inbox: " + err.Error()
@@ -407,4 +449,77 @@ func safeName(s string) string {
 		}
 		return r
 	}, s)
+}
+
+// replaced removes, from dir, the records an earlier extension of p's pig
+// left (a /reload starts hug's extension again in the same pig, as a new
+// process: finch's H2), and hands what waits in their inboxes to p's.
+func replaced(agentDir, dir string, p Presence) {
+	if p.PPID <= 0 {
+		return
+	}
+	ents, _ := os.ReadDir(dir)
+	for _, e := range ents {
+		if !strings.HasSuffix(e.Name(), ".json") || e.Name() == strconv.Itoa(p.PID)+".json" {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		var old Presence
+		if err != nil || json.Unmarshal(b, &old) != nil || old.PPID != p.PPID || old.PID == p.PID {
+			continue
+		}
+		os.Remove(filepath.Join(dir, e.Name()))
+		from, to := InboxDir(agentDir, old.PID), InboxDir(agentDir, p.PID)
+		items, _ := os.ReadDir(from)
+		if len(items) > 0 {
+			os.MkdirAll(to, 0o700)
+		}
+		for _, it := range items {
+			os.Rename(filepath.Join(from, it.Name()), filepath.Join(to, it.Name()))
+		}
+		os.Remove(from)
+	}
+}
+
+// GoneReason is why nothing is pushed to run p, whose extension stopped
+// while its pig goes on, with what restores it: a person types /reload in
+// that pig, or the session is started again (finch's H4: the run cannot be
+// told itself, nothing reaches it).
+func GoneReason(name string, p Presence) string {
+	who := "PiG session " + p.Session
+	if name != "" {
+		who = name + "'s " + who
+	}
+	return who + ": hug's PiG extension stopped in that pig (pid " + strconv.Itoa(p.PPID) + "), which runs on, so nothing reaches it until /reload is typed in it (or it is started again: pig --session " + p.Session + ")"
+}
+
+// Stopped is the run of pig process pig in dirs whose hug extension stopped
+// while pig runs on (0971dm), so the session can be told on its next hug
+// tool result (finch's H4). Cheap while the extension runs: the system's
+// process list is read only when no extension of pig's has a running pid.
+func Stopped(dirs []string, pig int) (Presence, bool) {
+	mine := false
+	for _, d := range dirs {
+		ents, _ := os.ReadDir(runsDir(d))
+		for _, e := range ents {
+			b, err := os.ReadFile(filepath.Join(runsDir(d), e.Name()))
+			var p Presence
+			if err != nil || json.Unmarshal(b, &p) != nil || p.PPID != pig || p.PID <= 0 {
+				continue
+			}
+			if pidRunning(p.PID) {
+				return Presence{}, false
+			}
+			mine = true
+		}
+	}
+	if !mine {
+		return Presence{}, false
+	}
+	for _, p := range Runs(dirs) {
+		if p.PPID == pig && p.ExtensionGone {
+			return p, true
+		}
+	}
+	return Presence{}, false
 }
