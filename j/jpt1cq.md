@@ -31,7 +31,7 @@ Start: go tool pprof on a hug mcp after msg_who and after a recall call; RSS of 
 ## Depends on
 
 ## Acceptance
-- [ ] Measurement note: heap profile of an idle and a used hug mcp, top 5 holders with sizes
+- [x] Measurement note: heap profile of an idle and a used hug mcp, top 5 holders with sizes
 - [ ] Test: hug mcp RSS after start and after a recall call, back under 20 MB within a minute idle (fail-first)
 - [ ] On Jørgen's machine a day after release: every hug mcp under 20 MB idle (ps survey in a note)
 
@@ -45,5 +45,6 @@ METRIC: Jørgen's 48-261 MB are ps RSS. RSS counts clean shared pages (the 46 MB
 SCRATCH: empty store: start RSS 36.9 MB, footprint 18.8 MB (vmmap), Go heap in use 3 MB. Real-size store (APFS clone, cp -c, of Jørgen's muninn dir, 2.4 GB; clone's extract set to 127.0.0.1:9, no key; embedder = his Ollama), index current: start RSS 110 MB / fp 18 MB; after msg_who 111 / 18; after one memory_recall 273 / 49; 4 min idle 273 / 42 (not given back).
 TOP HOLDERS: (1) hug mcp's startup reindex (surfaces.go:354 go a.Reindex, every start) when the index is behind: Go heap 150 MB (ingest.LoadNative json.Unmarshal of memories.json 35 MB; Indexer.activeVectors bytes.Clone 63 MB), fp 175-227 MB, and fp stays 175 MB after it ends though Go released 184 MB: the SQLite caches stay. (2) SQLite page cache: cache_size(-32768) = 32 MiB per connection on main and on the attached mem db (layout.go:320,326), allocated by modernc outside the Go heap and never given back to the OS: a recall keeps +31 MB fp; with -2048: +20 then +13 MB. (3) mmap_size 1 GiB: +160 MB RSS after a recall (clean file pages, not footprint); closing the idle connection (SetConnMaxIdleTime 20 s) drops RSS 272 -> 69 MB, fp unchanged (49 -> 45). (4) Go heap freed but not yet returned: ~10 MB after a recall (Sys-released 16.4 -> 26.6 MB). (5) Go runtime + binary at start: ~17 MB fp, 37 MB RSS empty store.
 E4 (cache -2048 + idle close 20 s): after recall 262 MB RSS / 39 fp; 2 min idle 58.7 / 35 (base 273 / 42).
+check 1: wren 06:05Z note: idle (start) and used (after recall) heap profiles and footprint; top 5 holders: startup reindex (150 MB Go heap, 175 MB fp kept), SQLite 32 MiB page cache per connection per db (+31 MB fp kept after a recall), 1 GiB mmap (+160 MB RSS, clean), Go heap not returned (~10 MB), runtime+binary baseline (~17 MB fp).
 ## History
 - 2026-12-10T00:28 todo -> doing/active (take)
