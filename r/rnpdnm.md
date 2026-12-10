@@ -256,3 +256,4 @@ crab correction: request 7's resolve says checks (6, 7); they are checks 5 and 6
   > D then A, A alone, or D alone?
   So if we're going to reject something, it has to be told. So I think we have to educate. So we can for option D alone. So I'm not sure. So how do we educate agents so they don't make problems? So I wonder if we're trying to fix it after the fact. What we should detect are the bad cases and push back saying, hey, is this supposed to be memory? Is it properly generic? And then the agent... Either redecides or re-files correctly. So it's a different architecture all alone, maybe.
 - 2026-12-10T12:16 answer 6 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-10T12:16 answer 6 acknowledged by crab
