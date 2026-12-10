@@ -13,6 +13,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-10T04:53"
+done_release: "v0.7.143"
 ---
 
 ## Goal
@@ -54,6 +55,7 @@ landed 576acac on main 2026-12-09: task: a stale step never asks for what is alr
 landed 923c76d on main 2026-12-09: task: the parent rule only for a child's one open check; mutant gaps (edevmf)
 crab 04:53: released in v0.7.143 (release run 48466906645, brew hug v0.7.143).
 Reflection (open, 2026-12-10, crab): Mutants found 3 gaps on a CI-green branch; the second round of tests was cheap and the rule is now pinned.
+shipped in v0.7.143 (fd94b32)
 ## History
 - 2026-12-09T22:43 todo -> doing/active (take)
 - 2026-12-09T23:24 doing/active -> doing/review (review: crocodile ticked the last own check)
