@@ -468,9 +468,11 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	}
 	if pick == nil {
 		// An agent that named itself name and is not live now: it waits in
-		// its inbox, as for a jcode session no daemon has live.
-		if agOK && !strict {
-			if to, tp, err := agentParty(ag, addr); err == nil {
+		// its inbox, as for a jcode session no daemon has live; for
+		// board@coordinator only one working in the board's repository
+		// (crab 03:44, as for an ended jcode coordinator there).
+		if agOK {
+			if to, tp, err := agentParty(ag, addr); err == nil && (!strict || (gitdir != "" && tp.GitDir == gitdir)) {
 				if tp.ClientRoot != c.at.ClientRoot {
 					return Party{}, place{}, crossing(to, tp.Client, c)
 				}
