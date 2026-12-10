@@ -33,3 +33,5 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
 ## Notes
 
 crab 12:09: Jørgen 11:09Z on the usage graph: a used-percentage alone misleads; it must be read against how much of the window is left (90% used with 10 minutes left of the 7-day window is fine). Show pace: projected use at window end = used / elapsed share of the window (e.g. 'on pace for 92%' or 'on pace for 180%: runs out in 2.1 days, Fri 14:00'), for each window the provider has (5-hour, 7-day), plus when it renews. Can I keep driving at this speed is the question it answers. Data source to find: what PiG and each provider expose for limits and reset times.
+
+Jørgen 2026-12-10 14:42Z: he could not tell which iTerm tab is which member: the name shows neither in the tab title nor on screen. First piece of r7pveh: SetTitle and the footer show the member name (and role) from the first turn.
