@@ -11,15 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-10T11:27"
-stage: "asked"
+stage: "active"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_what: "finch's one-window design: tmux keeps every member running, window 0 is hug's team view (Space peeks, Enter jumps in, a key goes home), hug team up restores all after a crash. Three choices, crab's proposal in brackets: home key (tmux prefix + 0); stop asks the member to note its state first (yes); foreman in window 1 of the same session (yes). Agree?"
-asked_for: "jhf"
-asked_since: "2026-12-10T11:28"
-asked_by: "crab"
-asked_check: "1"
 ---
 
 ## Goal
@@ -43,6 +38,8 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
 ## Questions
 - 2026-12-10T11:28 question 1 by crab to jhf (check 1):
   finch's one-window design: tmux keeps every member running, window 0 is hug's team view (Space peeks, Enter jumps in, a key goes home), hug team up restores all after a crash. Three choices, crab's proposal in brackets: home key (tmux prefix + 0); stop asks the member to note its state first (yes); foreman in window 1 of the same session (yes). Agree?
+  answered 2026-12-10T12:13 by jhf:
+    I wonder if Tmux is the right thing. We can use it, but if we might need to do something else that is more integrated into Go, so we can eventually use it in our own TUI. So, I can connect to the different agents even if I don't have a separate terminal or a separate tab.
 
 ## Notes
 
@@ -94,3 +91,6 @@ FOR Jørgen TO DECIDE: (a) the home key (F12, or a tmux prefix); (b) whether sto
   looks right. Proposed answers for Jørgen's three questions (he decides): home key = tmux's own prefix + 0 (window 0 is the team view, no new binding); stop asks the member to note its state on its task first and waits briefly, then stops; the foreman lives in window 1 of the same tmux session. First the hour-long hand trial of pig, jcode and agy inside tmux before any code.
 - 2026-12-10T11:28 answer 1 not delivered to finch: no jcode session named finch on this machine
 - 2026-12-10T11:28 doing/active -> doing/asked (ask)
+- 2026-12-10T12:13 answered asked (check 1), by jhf, for crab (doing/asked -> doing/active):
+  > finch's one-window design: tmux keeps every member running, window 0 is hug's team view (Space peeks, Enter jumps in, a key goes home), hug team up restores all after a crash. Three choices, crab's proposal in brackets: home key (tmux prefix + 0); stop asks the member to note its state first (yes); foreman in window 1 of the same session (yes). Agree?
+  I wonder if Tmux is the right thing. We can use it, but if we might need to do something else that is more integrated into Go, so we can eventually use it in our own TUI. So, I can connect to the different agents even if I don't have a separate terminal or a separate tab.
