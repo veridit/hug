@@ -244,6 +244,19 @@ cd "$T/work"; git fetch -q; bf u; sed -i.bak 's/^- old$/- old\n- sneaky entry/' 
 out "$L" u; check "land u (entry added under an old version): refuses" rc 1
 check "land u: says outside ## Unreleased" has "sit outside '## Unreleased'"
 
+# main without an ## Unreleased (right after a release): a branch may add the heading itself,
+# but not an entry above the newest version with no heading
+"$T/mover" rename
+cd "$T/work"; git fetch -q
+bf k; awk '/^## v/&&!d{print "- stray entry, no heading\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam K; git push -q origin k
+bf h; awk '/^## v/&&!d{print "## Unreleased\n\n- entry of branch h\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam H; git push -q origin h
+cd "$T/op"
+out "$L" k; check "land k (entry above the newest version, no ## Unreleased anywhere): refuses" rc 1
+check "land k: says outside, Unreleased at line none" bash -c "grep -q \"sit outside '## Unreleased'\" '$T/o' && grep -q 'Unreleased at line none' '$T/o'"
+out "$L" h; check "land h (branch adds the ## Unreleased heading, entry, then the version): exit 0" rc 0
+git -C "$O" show "$(git -C "$O" rev-parse ci/h-land):CHANGELOG.md" > "$T/clh"
+check "land h: heading, entry, version in that order, once each" bash -c "[ \$(grep -c '^## Unreleased\$' '$T/clh') = 1 ] && [ \$(grep -c '^- entry of branch h\$' '$T/clh') = 1 ] && [ \$(grep -n '^## Unreleased' '$T/clh' | cut -d: -f1) -lt \$(grep -n 'entry of branch h' '$T/clh' | cut -d: -f1) ]"
+
 # --- the guards that keep the scripts out of a working checkout
 git clone -q "$O" "$T/onbranch" 2>/dev/null
 head_b="$(git -C "$T/onbranch" rev-parse HEAD)"
