@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"syscall"
@@ -355,6 +356,11 @@ func openMemory(ctx context.Context, jcodeHome, cwd string) *mcpMemory {
 			if _, err := a.Reindex(ctx); err != nil && ctx.Err() == nil {
 				fmt.Fprintln(os.Stderr, "hug mem: reindex:", err)
 			}
+			// A pass that had work (a changed source, a new recipe) held
+			// the whole memories file and every vector (jpt1cq: 150 MB of
+			// heap on a 2.4 GB store): give it back now, not whenever the
+			// scavenger gets to it.
+			debug.FreeOSMemory()
 		}()
 	}()
 	return m

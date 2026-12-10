@@ -30,7 +30,7 @@ func releaseIdle(wait time.Duration, release func()) sdk.Middleware {
 			mu.Lock()
 			inFlight--
 			if inFlight == 0 {
-				timer = time.AfterFunc(wait, func() {}) // fail-first: nothing given back yet
+				timer = time.AfterFunc(wait, release)
 			}
 			mu.Unlock()
 			return res, err
