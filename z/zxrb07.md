@@ -3,8 +3,8 @@ id: zxrb07
 title: "hug team: start, restart and attach to members (to discuss)"
 state: todo
 type: feature
-priority: "normal"
-assignee: []
+priority: "high"
+assignee: ["finch"]
 labels: []
 rank: "zzzzzzzzzzyh"
 created: 2026-12-10
