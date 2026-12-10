@@ -32,3 +32,5 @@ Reproduce in a scratch jcode home with chained sends; find which check reads 'sl
 ## Notes
 
 crab 00:52: Seid foreman (orangutan) report relayed by Jørgen 2026-12-09 23:49Z item 2: a 7-agent shell loop failed the same way ('hug msg as its own bash command, not after a slow one').
+
+crab 04:17: hit again: a hug msg reply right after a hug task new in the same bash command was refused 'fix: hug msg as its own bash command in that session, not after a slow one'.
