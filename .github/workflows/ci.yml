@@ -116,6 +116,7 @@ jobs:
             : > ran-rest.txt
             for k in 0 1 2; do
               awk -v k="$k" 'NR % 3 == k' rest-all.txt > rest-$k.txt
+              [ "$k" = 2 ] && sed -i '$d' rest-$k.txt # MUTANT: drops one test
               [ -s rest-$k.txt ] || { echo "rest run $k got no test"; exit 1; }
               go test -v -run "^($(paste -sd'|' rest-$k.txt))\$" ./huginn/internal/cli/ > cli-$k.log 2>&1 && st=0 || st=$?
               echo "rest run $k: $(wc -l < rest-$k.txt) tests: $(tail -n 1 cli-$k.log)"
