@@ -1,22 +1,18 @@
 ---
 id: jpt1cq
 title: "Drive hug's memory down: an idle hug mcp holds 48-261 MB"
-state: "doing"
+state: "todo"
 type: bug
 priority: "high"
-assignee: ["wren"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzz3"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-10T00:28"
-stage: "waiting"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 5: the live footprint survey a day after release; crab 10:16: cache stays, worker waits for that survey"
-waiting_since: "2026-12-10T10:15"
-waiting_asked_by: "wren"
 ---
 
 ## Goal
@@ -282,3 +278,4 @@ crab 11:10: released in v0.7.144: main 91c0766b, release run 48520787120 success
 ## History
 - 2026-12-10T00:28 todo -> doing/active (take)
 - 2026-12-10T10:15 doing/active -> doing/waiting (wait)
+- 2026-12-10T11:12 doing/waiting -> todo/ready (give back; was assignee: wren); was doing_since: 2026-12-10T00:28; waiting_asked_by: wren; waiting_on: check 5: the live footprint survey a day after release; crab 10:16: cache stays, worker waits for that survey; waiting_since: 2026-12-10T10:15
