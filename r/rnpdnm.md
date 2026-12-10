@@ -10,15 +10,10 @@ rank: "zzzzzzzzzzfh"
 created: 2026-11-18
 updated: 2026-11-18
 doing_since: "2026-11-18T21:36"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_since: "2026-12-08T11:08"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "Option D, as now laid out at the top of Details:\n- D1 adds three rules to the capture prompt: omit agent working rules, omit anything naming an agent or session, plus the 8 as worked examples.\n- D2 is a check with no model call that drops 'installed', 'is vN', 'this investigation' and live agent names.\n- Consequence: fewer wrong memories everywhere, at the risk of dropping a good one. It ships only if a blind count on fresh sessions shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day.\nAnd since the next sync can now remove a wrong line, A (read the sync preview once) is cheap.\nD then A, A alone, or D alone?"
-asked_for: "jhf"
 ---
 
 ## Goal
@@ -129,6 +124,8 @@ OPTIONS: /Users/jhf/.jcode/scratch/gav9nw/OPTIONS.md (scripts, labels, logs alon
   - Consequence: fewer wrong memories everywhere, at the risk of dropping a good one. It ships only if a blind count on fresh sessions shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day.
   And since the next sync can now remove a wrong line, A (read the sync preview once) is cheap.
   D then A, A alone, or D alone?
+  answered 2026-12-10T12:16 by jhf:
+    So if we're going to reject something, it has to be told. So I think we have to educate. So we can for option D alone. So I'm not sure. So how do we educate agents so they don't make problems? So I wonder if we're trying to fix it after the fact. What we should detect are the bad cases and push back saying, hey, is this supposed to be memory? Is it properly generic? And then the agent... Either redecides or re-files correctly. So it's a different architecture all alone, maybe.
 
 ## Requests
 - 2026-11-20T11:21 request 1 by jhf:
@@ -250,3 +247,11 @@ crab correction: request 7's resolve says checks (6, 7); they are checks 5 and 6
 - 2026-12-08T11:08 request 7 in progress by crab: hug task set rnpdnm
 - 2026-12-08T11:08 resolved request 7 by crab
 - 2026-12-08T11:08 doing/active -> doing/asked (ask)
+- 2026-12-10T12:16 answered asked (question 6, check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Option D, as now laid out at the top of Details:
+  > - D1 adds three rules to the capture prompt: omit agent working rules, omit anything naming an agent or session, plus the 8 as worked examples.
+  > - D2 is a check with no model call that drops 'installed', 'is vN', 'this investigation' and live agent names.
+  > - Consequence: fewer wrong memories everywhere, at the risk of dropping a good one. It ships only if a blind count on fresh sessions shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day.
+  > And since the next sync can now remove a wrong line, A (read the sync preview once) is cheap.
+  > D then A, A alone, or D alone?
+  So if we're going to reject something, it has to be told. So I think we have to educate. So we can for option D alone. So I'm not sure. So how do we educate agents so they don't make problems? So I wonder if we're trying to fix it after the fact. What we should detect are the bad cases and push back saying, hey, is this supposed to be memory? Is it properly generic? And then the agent... Either redecides or re-files correctly. So it's a different architecture all alone, maybe.
