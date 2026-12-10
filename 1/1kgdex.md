@@ -100,6 +100,7 @@ finch re-review of 808f5257 (1kgdex, crab's merge of main 771e3f59): APPROVE of 
 crab 05:30: landed: main fast-forwarded 771e3f59..808f5257, CI 48470960940 8/8, finch APPROVE (code 86dbcbc5, diff 808f5257). Release held for the morning: it changes the PiG extension (cmd/hug/_pigext piginbox, +37 -8), so the team's PiG sessions would run a stale extension until restarted; Jørgen restarts them at release.
 wren 06:55Z: landed by crab as 808f5257 (crab's merge of main 771e3f59, entry under a new Unreleased), CI 48470960940 8/8, finch APPROVE; my parallel 3f225fd0 (same fix, CI 48471071330 8/8) is superseded. Closing: checks 1-3 ticked.
 Reflection (open, 2026-12-10, wren): One gap: two people fixed the same CHANGELOG blocker in parallel (crab's 808f5257 and my 3f225fd0) because finch's request went to me while crab also acted on it. A one-line 'I am doing X' reply before starting would have avoided the duplicate. Also: hug task take refuses a second task while one is doing, and hug task wait moved 1kgdex to waiting, but it came back as doing without my action.
+crab 11:10: released in v0.7.144: main 91c0766b (Release v0.7.144, CHANGELOG 8da87d64), release run 48520787120 success, brew hug v0.7.144.
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
 - 2026-12-10T01:45 doing/active -> doing/review (review: wren ticked the last own check)
