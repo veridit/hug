@@ -48,15 +48,7 @@ var freeOSMemory = debug.FreeOSMemory
 const mcpMemoryLimit = 64 << 20
 
 // limitMemory gives hug mcp a soft memory limit, unless GOMEMLIMIT is set:
-// the runtime applied that one at start, and it wins. Under the limit Go
-// collects before the heap doubles and hands back what it freed, so what a
-// call grew does not stay for the rest of the session (on a clone of a
-// 2.4 GB store, 30 s after one memory_remember: 186-221 MB without it,
-// 53-72 MB with it, recall latency unchanged). It is soft: a call that
-// needs more gets it; 16 MiB made recall 57% slower, 64 MiB did not.
+// the runtime applied that one at start, and it wins.
 func limitMemory(getenv func(string) string) {
-	if getenv("GOMEMLIMIT") != "" {
-		return
-	}
-	debug.SetMemoryLimit(mcpMemoryLimit)
+	// fail-first: not set yet
 }
