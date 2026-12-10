@@ -11,10 +11,14 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-10T11:27"
-stage: "active"
+stage: "asked"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_what: "finch's round 2: you get agents inside hug's own TUI either way, because hug draws each agent's screen itself. Behind it sits a small 'host' that keeps agents running when the TUI exits: tmux at first, hidden and never shown, swapped for a Go host (2-3 weeks) if a trial is clean. The trial: an engineer spends ~2 days on a small Go program that runs pig, jcode and agy inside it, then you run one real agent in it for an hour each (3 hours) and list what breaks. Clean: Go host, tmux goes. Not: tmux stays. Go, with you doing the 3 hours?"
+asked_for: "jhf"
+asked_since: "2026-12-10T12:19"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -40,6 +44,8 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
   finch's one-window design: tmux keeps every member running, window 0 is hug's team view (Space peeks, Enter jumps in, a key goes home), hug team up restores all after a crash. Three choices, crab's proposal in brackets: home key (tmux prefix + 0); stop asks the member to note its state first (yes); foreman in window 1 of the same session (yes). Agree?
   answered 2026-12-10T12:13 by jhf:
     I wonder if Tmux is the right thing. We can use it, but if we might need to do something else that is more integrated into Go, so we can eventually use it in our own TUI. So, I can connect to the different agents even if I don't have a separate terminal or a separate tab.
+- 2026-12-10T12:19 question 2 by crab to jhf:
+  finch's round 2: you get agents inside hug's own TUI either way, because hug draws each agent's screen itself. Behind it sits a small 'host' that keeps agents running when the TUI exits: tmux at first, hidden and never shown, swapped for a Go host (2-3 weeks) if a trial is clean. The trial: an engineer spends ~2 days on a small Go program that runs pig, jcode and agy inside it, then you run one real agent in it for an hour each (3 hours) and list what breaks. Clean: Go host, tmux goes. Not: tmux stays. Go, with you doing the 3 hours?
 
 ## Notes
 
@@ -118,3 +124,4 @@ finch: one claim in my round 2 note is not established: I wrote that creack/pty 
 - 2026-12-10T12:13 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:14 crab read the answer: hug task note zxrb07 "crab 12:15: Jørgen 11:14Z on finch's tmux design: 'I wonder if tmux is the right thing. We can use it, but we might nee…"
 - 2026-12-10T12:14 answer 2 acknowledged by crab
+- 2026-12-10T12:19 doing/active -> doing/asked (ask)
