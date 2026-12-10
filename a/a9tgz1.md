@@ -1,14 +1,20 @@
 ---
 id: a9tgz1
 title: "hug mcp exits when the app that started it is gone"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzz1"
 created: 2026-12-10
 updated: 2026-12-10
+doing_since: "2026-12-10T10:15"
+stage: "active"
+model: "claude-opus-5-5"
+effort: "high"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ Survey: ps -Ao rss,etime,command | grep 'hug mcp' (22, 1.5 GB at 23:26Z). Check 
 - [ ] A day later: no hug mcp whose parent is gone (ps survey in a note)
 
 ## Notes
+
+
+## History
+- 2026-12-10T10:15 todo -> doing/active (take)
