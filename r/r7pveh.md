@@ -3,7 +3,7 @@ id: r7pveh
 title: "hug's PiG widget: who this agent is, its role, task and usage"
 state: todo
 type: "feature"
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzm"
