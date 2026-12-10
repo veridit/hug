@@ -4,7 +4,7 @@ title: "One hug process per machine that stays up when agents and harnesses die"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["finch"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-10
