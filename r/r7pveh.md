@@ -2,13 +2,14 @@
 id: r7pveh
 title: "hug's PiG widget: who this agent is, its role, task and usage"
 state: todo
-type: feature
+type: "feature"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "gegp1a"
 ---
 
 ## Goal
