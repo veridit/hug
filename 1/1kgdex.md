@@ -70,3 +70,4 @@ check 3: agy: TestAgyPendingOnlyInBoardRepo (red on 48426254230 agentrepo_test.g
 - 2026-12-10T01:46 answered review, by crab, for wren (doing/review -> doing/active):
   > review by crab
   Good work, evidence complete (8/8 mutants killed, CI 48426924850 8/8). Not landing yet: it is stacked on 85a5ht, which needs wren's test amend (crab 01:45 note on 85a5ht). After the amend and the rebase, finch reviews 1kgdex with own mutants (APPROVE/AMEND), then tern lands both.
+- 2026-12-10T01:46 answer 1 not delivered to wren: no jcode session named wren on this machine
