@@ -23,13 +23,13 @@ var snapshotRead = func() {}
 
 // LoadSnapshot reads the store at path as LoadNative does, and its stat.
 func LoadSnapshot(path string) (*Snapshot, error) {
-	before, errBefore := os.Stat(path)
+	before, errBefore := statNow(path)
 	mems, err := LoadNative(path)
 	if err != nil {
 		return nil, err
 	}
 	snapshotRead()
-	after, errAfter := os.Stat(path)
+	after, errAfter := statNow(path)
 	s := &Snapshot{path: path, mems: mems}
 	if errBefore == nil && errAfter == nil && os.SameFile(before, after) && statOf(before) == statOf(after) {
 		s.stat, s.info, s.trusted = statOf(after), after, true
@@ -58,7 +58,7 @@ func (s *Snapshot) Current(path string) bool {
 	if s == nil || !s.trusted || s.path != path {
 		return false
 	}
-	fi, err := os.Stat(path)
+	fi, err := statNow(path)
 	return err == nil && s.same(fi)
 }
 
@@ -69,7 +69,7 @@ func (s *Snapshot) at(path string) ([]NativeMemory, bool) {
 	if s == nil || !s.trusted || s.path != path {
 		return nil, false
 	}
-	fi, err := os.Stat(path)
+	fi, err := statNow(path)
 	if err != nil || !s.same(fi) {
 		return nil, false
 	}
@@ -88,6 +88,19 @@ func StillAsWritten(path string, w Written) bool {
 		return false
 	}
 	defer unlock()
-	fi, err := os.Stat(path)
+	fi, err := statNow(path)
 	return err == nil && os.SameFile(fi, w.AfterInfo) && statOf(fi) == w.After
+}
+
+// statNow is os.Stat with the file's identity read now. On Windows os.Stat
+// leaves it to the first os.SameFile, which reads it by path then: a
+// FileInfo from before a save would read the file that replaced it and
+// compare equal (CI windows-latest, TestEverySaveIsAnotherFile). Comparing
+// it with itself makes it read the identity at once.
+func statNow(path string) (os.FileInfo, error) {
+	fi, err := os.Stat(path)
+	if err == nil {
+		os.SameFile(fi, fi)
+	}
+	return fi, err
 }

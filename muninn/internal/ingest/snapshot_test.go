@@ -27,7 +27,7 @@ func snapshotStore(t *testing.T) string {
 // one before it.
 func TestEverySaveIsAnotherFile(t *testing.T) {
 	path := snapshotStore(t)
-	prev, err := os.Stat(path)
+	prev, err := statNow(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestEverySaveIsAnotherFile(t *testing.T) {
 		if err := SaveNative(path, mems); err != nil {
 			t.Fatal(err)
 		}
-		cur, err := os.Stat(path)
+		cur, err := statNow(path)
 		if err != nil {
 			t.Fatal(err)
 		}

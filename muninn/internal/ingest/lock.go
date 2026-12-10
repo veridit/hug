@@ -144,7 +144,7 @@ func UpdateNativeChangedFrom(path string, snap *Snapshot, change func(mems []Nat
 	}
 	sort.Strings(w.Removed)
 	w.Changed = CloneNative(w.Changed)
-	fi, err := os.Stat(path)
+	fi, err := statNow(path)
 	if err != nil {
 		return w, err
 	}
