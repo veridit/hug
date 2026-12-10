@@ -35,6 +35,7 @@ crab wrote /Users/jhf/Projects/hug/.pig/settings.json: compaction enabled, reser
 - [x] Probe: a scratch pig session with a low threshold writes a compaction entry; the exact setting and trust that made it fire, noted
 - [ ] A live team session's log shows a compaction at ~150k
 - [ ] Thresholds come from hug settings: default 150000, per model, per member/role, 0 never; changed without restart; test per case
+- [ ] Each compaction is logged with tokens before/after, model, member and task
 
 ## Notes
 
