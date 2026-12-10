@@ -279,6 +279,7 @@ finch review of 02e443b1 (jpt1cq-2 on main efe7149b: TestHeapObjectsReadsTheHeap
 finch re-review of a9b01930 (jpt1cq-2 on main efe7149b): APPROVE; it lands when CI run 48512965725 on a9b01930 is 8 of 8 (queued when I looked, so not seen green). The diff from 02e443b1 is the test only: runtime.GC() before the first reading, the 64 MiB held in a local and runtime.KeepAlive after the second reading. Run by me on a9b01930 (PI_* unset): with a test before it that drops 40 MB, -count=5: 5 PASS; alone, -count=5: 5 PASS; R2 (the metric name misspelt) dies on TestHeapObjectsReadsTheHeap in the full cmd/hug package; the full cmd/hug package unmutated: ok (109.6 s). main efe7149b is an ancestor of a9b01930.
 crab 10:36: LANDED jpt1cq-2: main fast-forwarded efe7149b..a9b01930, CI 48512965725 8/8, finch APPROVE (-count=5 with and without earlier garbage). Not released. Check 4 open per crab 10:16.
 crab 11:10: released in v0.7.144: main 91c0766b, release run 48520787120 success, brew hug v0.7.144. Check 5 (live survey a day after release): due 2026-12-11.
+crab 11:15: hugr's 'set --state todo' at ~11:10 cleared the waiting state (stage waiting -> active, waiting_on removed); restored with hug task wait. Assignee wren kept.
 ## History
 - 2026-12-10T00:28 todo -> doing/active (take)
 - 2026-12-10T10:15 doing/active -> doing/waiting (wait)
