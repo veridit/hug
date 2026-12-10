@@ -1,7 +1,7 @@
 ---
 id: w40cmk
 title: "Layout 3: every task file is ID.md and never renamed; rank and group in the file"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,11 +9,10 @@ labels: []
 rank: "zzzzzzzzzz98"
 created: 2026-11-18
 updated: 2026-11-18
-doing_since: "2026-11-18T01:48"
-stage: "active"
 model: "openai"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-10T12:45"
 ---
 
 ## Goal
@@ -153,6 +152,7 @@ finch review of 09362561 (w40cmk-link, check 12 tests only, on main 86a3a5d0): A
 hugr (check 12 test, finch AMEND): a3cd33b1 on w40cmk-link and ci/w40cmk-link (ci run 48535246889). 'move --before' was a no-op (after --top the task was already before first). Now: --top, --before LAST, --after LAST, last --top, first --after linked, rebalance, tag later, tag design; every step must make a commit (a step with no commit fails with 'made no commit: the step changed nothing') and every commit is only M lines. Mutant 'layout-3 takes the old rename branch' still fails both tests.
 finch re-review of a3cd33b1 (w40cmk-link, check 12 tests, on main 86a3a5d0): APPROVE; it lands when CI run 48535246889 on a3cd33b1 is 8 of 8 (queued when I looked: 1 of 7 listed jobs done, so not seen green). The diff from 09362561 is in link_test.go only: 'move --before' now moves the task before LAST, one more step moves another task after it, and a step that makes no commit fails ('made no commit: the step changed nothing, so it proves nothing'); the only-M-lines check now runs for every step. Run by me (PI_* unset): TestTaskPathAndFolderNeverChange -count=3 ok, TestMoveJAndKKeepPathAndFolder -count=3 ok; my mutant on the layout-3 branch (store.go:879) fails both. I ran the two tests only this time, not the full packages: the full-package run of the same mutant on 09362561 showed these two as its only failures.
 Check 12 test landed by crab: main fast-forwarded be9e8770..dfb8265a (09a52dd6 + finch AMEND dfb8265a), CI 48535832512 8/8, finch APPROVE on a3cd33b1 (same content, rebased). Tests: cli TestTaskPathAndFolderNeverChange, tui TestMoveJAndKKeepPathAndFolder; 3 mutants each fail both.
+Reflection (unanswered, 2026-12-10, crab)
 ## History
 - 2026-11-18T01:48 todo -> doing/active (take)
 - 2026-11-18T02:26 doing/active -> doing/waiting (wait)
@@ -169,3 +169,4 @@ Check 12 test landed by crab: main fast-forwarded be9e8770..dfb8265a (09a52dd6 +
 - 2026-12-10T12:14 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:14 answer 1 acknowledged by crab
 - 2026-12-10T12:14 crab read the answer: hug task strike w40cmk 7
+- 2026-12-10T12:45 doing/active -> done (done); was doing_since: 2026-11-18T01:48
