@@ -1,0 +1,32 @@
+---
+id: ezjqqz
+title: "Cut the team's running cost per landed task"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+## Goal
+Cost per landed task falls by half or more, measured per task (fg2ngt), with the same review and CI bar.
+
+## Purpose
+Jørgen 2026-12-10 13:00Z: biggest priority. 13.5 h cost ~$158: wren $86, finch $67, hugr $7. 78% of wren's is re-reading context; his calls above 600k context cost $49.
+
+## Principle
+Fixed names and roles; fresh context per task, forked from a per-role base; anything worth keeping goes to hug (notes, memory). Measure before and after; no change to the review or CI bar.
+
+## Details
+Estimate from pig logs: capping context at 100k would have saved ~$54 of wren's $86 and ~$24 of finch's $67. pig has --fork <session> and --name. jcode by default reaps sessions idle 30 min. Steps: measure (fg2ngt); role bases + fork per task; context cap with handover; pokes batched (each message to a member is a full-context call).
+
+## Depends on
+
+## Acceptance
+- [ ] Baseline day and trial day cost per landed task from fg2ngt, noted
+- [ ] Each member starts a task from its role base; rebuilt when AGENTS.md, role text or hug version changes
+
+## Notes
