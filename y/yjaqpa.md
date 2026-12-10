@@ -1,7 +1,7 @@
 ---
 id: yjaqpa
 title: "Windows CLI rest shard runs 513 of its 600 s cap"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["hugr"]
@@ -9,6 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-10
 updated: 2026-12-10
+doing_since: "2026-12-10T14:30"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +35,7 @@ Main 86a3a5d0 run 48528330003: rest shard 'ok ... huginn/internal/cli 513.521s'.
 - [ ] test-windows-cli-shards still proves every test ran in exactly one shard
 
 ## Notes
+
+
+## History
+- 2026-12-10T14:30 todo -> doing/active (take)
