@@ -91,3 +91,4 @@ check 1: finch design note and its correction note on this task: what a core own
   > Go or no-go on the first step: hug mem serve started on demand by the first hug mcp, plus a hello from each client and a status listing who is connected and when each went away. Buys exact liveness and 'what happened'; saves about 80 MB, no processes. crab proposes go.
   Yes, I like it. Where should it live in my home directory? And it should also understand the current isolations we have in place. But yes, let's go with this.
 - 2026-12-10T12:13 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-10T12:13 answer 2 acknowledged by crab
