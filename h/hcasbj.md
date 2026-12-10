@@ -10,10 +10,15 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T11:20"
-stage: "active"
+stage: "asked"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_by: "crab"
+asked_check: "2"
+asked_what: "Go or no-go on the first step: hug mem serve started on demand by the first hug mcp, plus a hello from each client and a status listing who is connected and when each went away. Buys exact liveness and 'what happened'; saves about 80 MB, no processes. crab proposes go."
+asked_for: "jhf"
+asked_since: "2026-12-10T11:21"
 ---
 
 ## Goal
@@ -33,6 +38,10 @@ Candidates for the core: message delivery and live presence (0971dm, qagp9p), li
 ## Acceptance
 - [x] A design note on this task: what the core owns, what each client does when it is down, the first step, and the measured memory and process count it would save
 - [ ] Jørgen decides go or no-go on the note
+
+## Questions
+- 2026-12-10T11:21 question 1 by crab to jhf (check 2):
+  Go or no-go on the first step: hug mem serve started on demand by the first hug mcp, plus a hello from each client and a status listing who is connected and when each went away. Buys exact liveness and 'what happened'; saves about 80 MB, no processes. crab proposes go.
 
 ## Notes
 
@@ -80,3 +89,4 @@ check 1: finch design note and its correction note on this task: what a core own
   > review by crab
   looks right. Accepted with your corrections: no new 'hug core'; the first step is hug mem serve started on demand by the first hug mcp, plus the hello and hug core status / msg who from connections; truth stays in files; every client works as v0.7.144 when it is down. Two links for the go/no-go: g681hf's wait watching (CI runs, messages) belongs in that same process once it exists, so per-session watching is the interim; and 0971dm/qagp9p are the liveness cases it would close. Go/no-go is Jørgen's (check 2); I put it to him now.
 - 2026-12-10T11:21 answer 1 not delivered to finch: no jcode session named finch on this machine
+- 2026-12-10T11:21 doing/active -> doing/asked (ask)
