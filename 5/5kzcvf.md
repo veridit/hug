@@ -4,7 +4,7 @@ title: "TestPigHookTellsUnnamedSession fails on a slow Windows runner"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
