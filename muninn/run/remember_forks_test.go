@@ -5,10 +5,12 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/project"
 )
 
@@ -83,5 +85,61 @@ func childLog(t *testing.T) func() []string {
 			return nil
 		}
 		return strings.Split(strings.TrimSpace(string(b)), "\n")
+	}
+}
+
+// crab 08:28 (MUST 3): every child a remember starts runs at the beginning
+// of the call, before the store is read, never after: a child started while
+// the store's parse is on the heap keeps that heap in hug mcp's footprint.
+// GIT_DIR makes every lookup ask git (nothing is read from files then), so
+// children do run; none may start after the duplicate check read the store.
+func TestRememberStartsChildrenOnlyBeforeTheStoreIsRead(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the child log is a POSIX sh wrapper")
+	}
+	home := memHome(t)
+	repo := gitRepo(t, filepath.Join(home, "repo"))
+	t.Chdir(repo)
+	t.Setenv("GIT_DIR", filepath.Join(repo, ".git"))
+	children, mark := childLogMarked(t)
+	real := app.MatchesRead
+	t.Cleanup(func() { app.MatchesRead = real })
+	app.MatchesRead = func() { mark("--- the store is read") }
+	if out, errOut, code := runCLI(t, "", "remember", "jpt1cq: remembered with GIT_DIR set"); code != 0 {
+		t.Fatalf("remember: %d %s%s", code, out, errOut)
+	}
+	log := children()
+	at := slices.Index(log, "--- the store is read")
+	if at < 0 {
+		t.Fatalf("the store was never read? log:\n  %s", strings.Join(log, "\n  "))
+	}
+	if at == 0 {
+		t.Fatalf("precondition: with GIT_DIR set the lookups should start git before the store is read")
+	}
+	if after := log[at+1:]; len(after) != 0 {
+		t.Errorf("children started after the store was read:\n  %s", strings.Join(after, "\n  "))
+	}
+}
+
+// childLogMarked is childLog with a mark the test writes into the same log.
+func childLogMarked(t *testing.T) (func() []string, func(string)) {
+	t.Helper()
+	children := childLog(t)
+	var path string
+	for _, d := range filepath.SplitList(os.Getenv("PATH")) {
+		if b, err := os.ReadFile(filepath.Join(d, "git")); err == nil && strings.Contains(string(b), ">> '") {
+			s := string(b)
+			path = s[strings.Index(s, ">> '")+4:]
+			path = path[:strings.Index(path, "'")]
+			break
+		}
+	}
+	return children, func(m string) {
+		f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.WriteString(m + "\n")
+		f.Close()
 	}
 }
