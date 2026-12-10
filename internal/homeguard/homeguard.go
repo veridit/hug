@@ -177,7 +177,7 @@ func Guard(tests func() int) int {
 			defer os.Unsetenv(k)
 		}
 	}
-	defer ClearHarnessVars()()
+	// MUTANT: no clearing
 	// Tests that build hug keep the real Go caches: under a fresh HOME a
 	// go build starts cold (minutes on a loaded machine).
 	goDirs(real)

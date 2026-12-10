@@ -39,7 +39,7 @@ func TestMain(m *testing.M) {
 		}
 	}
 	// The caller's PI_*, JCODE_* and ANTIGRAVITY_* are not the tests' (nce5kz).
-	restore := homeguard.ClearHarnessVars()
+	restore := func() {}
 	code := m.Run()
 	restore()
 	builds.Lock()
