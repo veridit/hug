@@ -3,12 +3,13 @@ id: atbme8
 title: "Team pig sessions compact at about 150k tokens"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "ezjqqz"
 ---
 
 ## Goal
