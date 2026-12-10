@@ -1,0 +1,33 @@
+---
+id: fg2ngt
+title: "Each task shows what it cost: tokens and money per model"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+## Goal
+hug task show and done report the tokens and estimated cost spent on a task, per member and model, from the harness's own usage logs.
+
+## Purpose
+Jørgen 2026-12-10: measure cost per landed task, to judge the team setup and the fork-from-base trial. Today wren costs ~$85/day and nobody sees it per task.
+
+## Principle
+Read usage the harness already logs (pig: message.usage in ~/.pig/agent/sessions/*.jsonl); no estimates of our own. A call counts for the task the session last touched via hug (take, note, check, review). Local only.
+
+## Details
+pig logs input, output, cacheRead, cacheWrite and cost per call. 2026-12-09 23:04 to 12-10 12:34: wren Opus 717 calls 337M tokens $85; finch Fable 367 calls 150M $58; hugr Sonnet 210 calls 31M $7. jcode and Antigravity follow later.
+
+## Depends on
+
+## Acceptance
+- [ ] Test with a fake pig session log: calls are summed to the task touched last before them; show prints tokens and cost per member and model
+- [ ] done prints the task's total; hug task ls can sort or show cost
+- [ ] Backfill: today's landed tasks (nce5kz, a9tgz1, w40cmk, 4j46pw) show a cost from the real logs, noted
+
+## Notes
