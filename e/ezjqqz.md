@@ -40,3 +40,5 @@ Seid team (Jørgen 15:44Z: needs this too). pigcost.py now takes PIGCOST_DIR. Se
 Seid kimi (K3.1 pro) after fresh restart 16:01Z: 7 calls $0.13, mean ctx 27k; old kimi 15:45-16:00Z: 15 calls $4.63, mean 947k (~$0.31 vs ~$0.02 per call). 16:00-16:31Z lynx (Fable, 938k) $3.93 for 16 calls, heron (Opus, 877k) $2.26 for 12, both not yet restarted. hug team 14:45-16:31Z: $6.90 (~$3.9/h).
 
 17:31-18:01Z. hug team stopped (awaiting restarts): $0. Seid $11.07: lynx and heron compacted (lynx 85k mean, heron 55k: $2.11 and $0.56). Biggest now: Jørgen's Seid architect 01a25f9c (Fable, 598k): 8 calls $7.23 = $0.90/call, cold cache between his messages (interactive gaps > cache life). Interactive sessions at large context pay a cold write per message: a case for compacting idle interactive sessions too (5wpha8).
+
+22:30-23:16Z Seid: fresh lynx and kimi (restarted ~22:23Z) already at 260k and 300k max after 45 min (kimi 99 calls $5.26, lynx 55 calls $4.76). A fresh start buys under an hour of cheap work; the 100k handover rule in the role text is not followed by itself. Automatic compaction (atbme8) is what holds the gain; it waits on finch's review.
