@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: []
 labels: []
-rank: "zzzzzzzzzzc"
+rank: "zzzzzzzzzz5q"
 created: 2026-11-18
 updated: 2026-11-18
 aliases: ["seid-hug-task-lint"]

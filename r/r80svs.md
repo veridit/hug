@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["rose"]
 labels: []
-rank: "zzzzzzzzzzrs"
+rank: "zzzzzzzzzzkj"
 created: 2026-11-19
 updated: 2026-11-19
 model: "claude-opus-5-5"

@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["piglet"]
 labels: []
-rank: "zzzzzzzzzzmq"
+rank: "zzzzzzzzzzda"
 created: 2026-11-18
 updated: 2026-11-18
 model: "claude-opus-5-5"

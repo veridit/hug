@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["wyvern"]
 labels: []
-rank: "zzzzzzzzzze8"
+rank: "zzzzzzzzzz6h"
 created: 2026-11-17
 updated: 2026-11-17
 model: "claude-opus-5-5"

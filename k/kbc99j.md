@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["kestrel"]
 labels: []
-rank: "zzzzzzzzzz88"
+rank: "zzzzzzzzzz4s"
 created: 2026-11-17
 updated: 2026-11-17
 model: "claude-opus-5-5"

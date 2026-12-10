@@ -6,7 +6,7 @@ type: spike
 priority: "high"
 assignee: ["crab"]
 labels: []
-rank: "zzzzzzzzzzuh"
+rank: "zzzzzzzzzzoc"
 created: 2026-11-20
 updated: 2026-11-20
 model: "claude-opus-5-5"

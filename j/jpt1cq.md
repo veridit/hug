@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["hugr"]
 labels: []
-rank: "zzzzzzzzzzzt"
+rank: "zzzzzzzzzzz3"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T00:28"

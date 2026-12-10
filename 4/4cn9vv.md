@@ -6,7 +6,7 @@ type: chore
 priority: ""
 assignee: ["crab"]
 labels: []
-rank: "zzzzzzzzzzrj"
+rank: "zzzzzzzzzzk8"
 created: 2026-11-19
 updated: 2026-11-19
 model: "claude-opus-5-5"

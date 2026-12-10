@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["hatchling"]
 labels: []
-rank: "zzzzzzzzzzi"
+rank: "zzzzzzzzzz7c"
 created: 2026-11-17
 updated: 2026-11-17
 model: "claude-opus-5-5"

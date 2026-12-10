@@ -6,7 +6,7 @@ type: bug
 priority: "medium"
 assignee: ["nautilus"]
 labels: []
-rank: "zzzzzzzzzze"
+rank: "zzzzzzzzzz6c"
 created: 2026-11-17
 updated: 2026-11-17
 model: "claude-opus-5-5"
