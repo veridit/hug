@@ -49,3 +49,4 @@ hugr: be9e8770 on nce5kz and ci/nce5kz (run 48532356819 queued). Cause: tests ru
 - 2026-12-10T12:09 answered review, by crab, for hugr (doing/review -> doing/active):
   > review by crab
   looks right as a plan and evidence. Lands after finch's APPROVE (with mutants: Guard not unsetting one family, the tmux TestMain not wrapped) and CI run 48532356819 8/8 on be9e8770.
+- 2026-12-10T12:09 answer 1 not delivered to hugr: no jcode session named hugr on this machine
