@@ -1,9 +1,14 @@
 package piginbox
 
 import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // This file is the one place that says who a team member is and when a team
@@ -19,20 +24,104 @@ func TeamMember(getenv func(string) string) (name string, ok bool) {
 	return name, name != ""
 }
 
+// TeamRole is the role a member was started in (hug team fork sets
+// HUG_TEAM_ROLE), "" for a member started by hand.
+func TeamRole(getenv func(string) string) string { return strings.TrimSpace(getenv("HUG_TEAM_ROLE")) }
+
 // DefaultCompactAt is the context size, in tokens, above which a team
 // member's session compacts: at about 150k a call re-reads 150k, not the
 // 600-980k a long session reached (ezjqqz: those calls were 78% of the cost).
 const DefaultCompactAt = 150_000
 
-// CompactAt is the member threshold in tokens: HUG_COMPACT_AT when it is a
-// whole number (0: never compact by this rule), else DefaultCompactAt.
-func CompactAt(getenv func(string) string) int {
+// CompactSettings are the compaction thresholds in hug's settings file
+// (config.json, key team.compact): a default, and the thresholds of single
+// models, roles and members. 0 means never compact. A member's own number wins
+// over its role's, that over its model's, that over the default.
+type CompactSettings struct {
+	Default *int           `json:"default,omitempty"`
+	Models  map[string]int `json:"models,omitempty"`  // "provider/model" or the bare model id
+	Roles   map[string]int `json:"roles,omitempty"`   // architect, engineer, mechanic
+	Members map[string]int `json:"members,omitempty"` // a member's name (HUG_USER)
+}
+
+// SettingsPath is hug's settings file, config.json: HUG_HOME/config, else the
+// user config folder's muninn folder. It is muninn's config.ConfigDir rule
+// repeated: this package may import nothing from hug (the extension's module
+// imports it), and a test in muninn/internal/config holds the two equal.
+func SettingsPath(getenv func(string) string, userConfigDir, userHomeDir func() (string, error)) string {
+	if h := getenv("HUG_HOME"); h != "" {
+		return filepath.Join(h, "config", "config.json")
+	}
+	d, err := userConfigDir()
+	if err != nil {
+		home, _ := userHomeDir()
+		d = filepath.Join(home, ".config")
+	}
+	return filepath.Join(d, "muninn", "config.json")
+}
+
+// LoadCompactSettings reads team.compact from the settings file at path. A
+// missing file, or one without the key, gives the defaults; a broken file is an
+// error, and the caller then uses the defaults: never "no compaction".
+func LoadCompactSettings(path string) (CompactSettings, error) {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return CompactSettings{}, nil
+	}
+	if err != nil {
+		return CompactSettings{}, err
+	}
+	var f struct {
+		Team struct {
+			Compact CompactSettings `json:"compact"`
+		} `json:"team"`
+	}
+	if err := json.Unmarshal(b, &f); err != nil {
+		return CompactSettings{}, err
+	}
+	return f.Team.Compact, nil
+}
+
+// Threshold is the token count above which this member's session compacts, and
+// which setting decided it. HUG_COMPACT_AT, when it is a whole number >= 0,
+// overrides every setting (for tests and one-off runs); else the member's
+// number, then its role's, then the model's, then the default, then
+// DefaultCompactAt. 0 never compacts. A negative number in a setting is ignored.
+// model is "provider/model" or a bare id; either spelling in the settings matches.
+func (s CompactSettings) Threshold(getenv func(string) string, member, role, model string) (tokens int, source string) {
 	if v := strings.TrimSpace(getenv("HUG_COMPACT_AT")); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
-			return n
+			return n, "HUG_COMPACT_AT"
 		}
 	}
-	return DefaultCompactAt
+	look := func(m map[string]int, keys ...string) (int, string, bool) {
+		for _, k := range keys {
+			if k == "" {
+				continue
+			}
+			if n, ok := m[k]; ok && n >= 0 {
+				return n, k, true
+			}
+		}
+		return 0, "", false
+	}
+	bare := model
+	if i := strings.LastIndex(model, "/"); i >= 0 {
+		bare = model[i+1:]
+	}
+	if n, k, ok := look(s.Members, member); ok {
+		return n, "member " + k
+	}
+	if n, k, ok := look(s.Roles, role); ok {
+		return n, "role " + k
+	}
+	if n, k, ok := look(s.Models, model, bare); ok {
+		return n, "model " + k
+	}
+	if s.Default != nil && *s.Default >= 0 {
+		return *s.Default, "default"
+	}
+	return DefaultCompactAt, "built-in default"
 }
 
 // CompactInstructions steer the summary a team member's compaction writes:
@@ -42,18 +131,16 @@ const CompactInstructions = "This is a hug team member's session. Keep, exactly:
 // Compactor decides, at the end of each agent run, whether to start a
 // compaction, and never starts a second while one runs.
 type Compactor struct {
-	At int // tokens; 0 never
-
 	mu      sync.Mutex
 	running bool
 }
 
 // AgentEnd starts a compaction when tokens (the context size after the run, nil
-// when unknown, as right after a compaction) is over At and none is running.
-// start receives the function to call when the compaction ended, either way.
-// It reports whether it started one.
-func (c *Compactor) AgentEnd(tokens *int, start func(done func())) bool {
-	if c.At <= 0 || tokens == nil || *tokens <= c.At {
+// when unknown, as right after a compaction) is over at (0: never) and none is
+// running. start receives the function to call when the compaction ended,
+// either way. It reports whether it started one.
+func (c *Compactor) AgentEnd(tokens *int, at int, start func(done func())) bool {
+	if at <= 0 || tokens == nil || *tokens <= at {
 		return false
 	}
 	c.mu.Lock()
@@ -69,4 +156,54 @@ func (c *Compactor) AgentEnd(tokens *int, start func(done func())) bool {
 		c.mu.Unlock()
 	})
 	return true
+}
+
+// CompactEvent is one line of the compaction log
+// (<PiG agent folder>/hug/compactions.jsonl): what ran, for whom, and the
+// context before and after.
+type CompactEvent struct {
+	Time      time.Time `json:"time"`
+	Status    string    `json:"status"` // started, done, failed, after
+	Member    string    `json:"member"`
+	Role      string    `json:"role,omitempty"`
+	Model     string    `json:"model,omitempty"`
+	Task      string    `json:"task,omitempty"` // the member's doing task, when hug could say
+	Session   string    `json:"session,omitempty"`
+	Threshold int       `json:"threshold"`
+	Source    string    `json:"source,omitempty"` // which setting set the threshold
+	Before    *int      `json:"tokens_before,omitempty"`
+	After     *int      `json:"tokens_after,omitempty"`
+	Error     string    `json:"error,omitempty"`
+}
+
+// CompactLogPath is the log's file under the PiG agent folder.
+func CompactLogPath(agentDir string) string {
+	return filepath.Join(agentDir, "hug", "compactions.jsonl")
+}
+
+var logMu sync.Mutex
+
+// AppendCompactEvent writes one line to the log; a write that fails is returned
+// and the caller ignores it: the log must never stop a compaction.
+func AppendCompactEvent(agentDir string, e CompactEvent) error {
+	logMu.Lock()
+	defer logMu.Unlock()
+	p := CompactLogPath(agentDir)
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if e.Time.IsZero() {
+		e.Time = time.Now()
+	}
+	b, err := json.Marshal(e)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(append(b, '\n'))
+	return err
 }

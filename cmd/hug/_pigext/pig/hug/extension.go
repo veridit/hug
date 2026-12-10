@@ -26,6 +26,7 @@ package hug
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"strconv"
@@ -52,22 +53,54 @@ func Extension() *sdk.Extension {
 		}
 		return nil, nil
 	})
-	compactor := &piginbox.Compactor{At: piginbox.CompactAt(os.Getenv)}
+	compactor := &piginbox.Compactor{}
 	e.OnEvent("agent_end", func(ctx sdk.Context, _ map[string]any) (any, error) {
-		if _, member := piginbox.TeamMember(os.Getenv); !member {
+		member, ok := piginbox.TeamMember(os.Getenv)
+		if !ok {
 			return nil, nil
 		}
 		usage, err := ctx.GetContextUsage()
 		if err != nil || usage == nil {
 			return nil, nil
 		}
-		compactor.AgentEnd(usage.Tokens, func(done func()) {
-			ctx.Notify("hug: context is "+strconv.Itoa(*usage.Tokens)+" tokens, over "+strconv.Itoa(compactor.At)+": compacting this team session", "info")
+		agentDir, _ := sdk.AgentDir()
+		sid, _ := ctx.GetSessionID()
+		role, model := piginbox.TeamRole(os.Getenv), ctx.ModelQualified()
+		// The thresholds are read at every run's end, so a change in hug's
+		// settings (config.json, team.compact) applies at the next one, with
+		// no restart. A settings file that cannot be read falls back to the
+		// defaults, never to no compaction.
+		settings, serr := piginbox.LoadCompactSettings(piginbox.SettingsPath(os.Getenv, os.UserConfigDir, os.UserHomeDir))
+		if serr != nil {
+			ctx.Notify("hug: cannot read the team settings ("+serr.Error()+"): using the defaults", "warn")
+		}
+		at, source := settings.Threshold(os.Getenv, member, role, model)
+		ev := piginbox.CompactEvent{Member: member, Role: role, Model: model, Session: sid, Threshold: at, Source: source, Task: doingTask(ctx.Cwd(), member)}
+		// The context after the last compaction, once the next run has measured it.
+		if pending := takeAfter(sid); pending && usage.Tokens != nil {
+			a := ev
+			a.Status, a.After = "after", usage.Tokens
+			piginbox.AppendCompactEvent(agentDir, a)
+		}
+		compactor.AgentEnd(usage.Tokens, at, func(done func()) {
+			before := ev
+			before.Status, before.Before = "started", usage.Tokens
+			piginbox.AppendCompactEvent(agentDir, before)
+			ctx.Notify("hug: context is "+strconv.Itoa(*usage.Tokens)+" tokens, over "+strconv.Itoa(at)+" ("+source+"): compacting this team session", "info")
 			ctx.CompactWithOptions(sdk.CompactOptions{
 				CustomInstructions: piginbox.CompactInstructions,
-				OnComplete:         func(map[string]any) { done() },
+				OnComplete: func(map[string]any) {
+					done()
+					d := before
+					d.Status = "done"
+					piginbox.AppendCompactEvent(agentDir, d)
+					markAfter(sid)
+				},
 				OnError: func(err error) {
 					done()
+					f := before
+					f.Status, f.Error = "failed", err.Error()
+					piginbox.AppendCompactEvent(agentDir, f)
 					ctx.Notify("hug: compaction failed: "+err.Error(), "warn")
 				},
 			})
@@ -178,4 +211,51 @@ func Extension() *sdk.Extension {
 		return nil, nil
 	})
 	return e
+}
+
+var (
+	afterMu      sync.Mutex
+	afterPending = map[string]bool{}
+)
+
+// markAfter remembers that session sid just compacted, so the next run's end
+// logs the context size that is left.
+func markAfter(sid string) {
+	afterMu.Lock()
+	afterPending[sid] = true
+	afterMu.Unlock()
+}
+
+func takeAfter(sid string) bool {
+	afterMu.Lock()
+	defer afterMu.Unlock()
+	p := afterPending[sid]
+	delete(afterPending, sid)
+	return p
+}
+
+// doingTask is the id of the task member is doing, for the compaction log: ""
+// when hug cannot say (not a hug repository, no hug, no task, a slow answer).
+func doingTask(cwd, member string) string {
+	bin, err := exec.LookPath("hug")
+	if err != nil {
+		return ""
+	}
+	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(c, bin, "task", "ls", "--state", "doing", "--mine", "--as", member, "--jsonl")
+	cmd.Dir = cwd
+	out, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+	var row struct {
+		ID string `json:"id"`
+	}
+	for _, line := range strings.Split(string(out), "\n") {
+		if json.Unmarshal([]byte(line), &row) == nil && row.ID != "" {
+			return row.ID
+		}
+	}
+	return ""
 }

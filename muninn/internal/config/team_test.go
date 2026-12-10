@@ -1,0 +1,50 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/veridit/hug/huginn/piginbox"
+)
+
+// The extension finds hug's settings file by the rule piginbox.SettingsPath repeats
+// (it may import nothing from hug): the two are the same path, with and without HUG_HOME.
+func TestTeamSettingsPathIsConfigDir(t *testing.T) {
+	for _, home := range []string{t.TempDir(), ""} {
+		t.Setenv("HUG_HOME", home)
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+		want := filepath.Join(ConfigDir(), "config.json")
+		if got := piginbox.SettingsPath(os.Getenv, os.UserConfigDir, os.UserHomeDir); got != want {
+			t.Errorf("HUG_HOME=%q: piginbox.SettingsPath %s, config.ConfigDir %s", home, got, want)
+		}
+	}
+}
+
+// hug's own Save keeps team.compact: a hug mem command that rewrites config.json
+// must not drop the compaction thresholds.
+func TestSaveKeepsTeamCompact(t *testing.T) {
+	t.Setenv("HUG_HOME", t.TempDir())
+	if err := os.MkdirAll(ConfigDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	body := `{"embedder": "none", "team": {"compact": {"default": 120000, "members": {"wren": 0}}}}`
+	if err := os.WriteFile(filepath.Join(ConfigDir(), "config.json"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Embedder = "auto" // an unrelated change
+	if err := Save(c); err != nil {
+		t.Fatal(err)
+	}
+	s, err := piginbox.LoadCompactSettings(filepath.Join(ConfigDir(), "config.json"))
+	if err != nil || s.Default == nil || *s.Default != 120000 || s.Members["wren"] != 0 {
+		t.Fatalf("after Save: %+v %v", s, err)
+	}
+	if n, _ := s.Threshold(func(string) string { return "" }, "wren", "", ""); n != 0 {
+		t.Fatalf("wren's 0 (never) was lost: %d", n)
+	}
+}
