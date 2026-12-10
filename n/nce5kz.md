@@ -37,5 +37,6 @@ Found by finch while reviewing jpt1cq on main 808f5257. Check the other packages
 ## Notes
 
 
+hugr plan: (1) fail-first: internal/homeguard TestGuardClearsHarnessVariables (PI_*, JCODE_*, ANTIGRAVITY_* set -> Guard's tests must see none, JCODE_HOME stays the temp folder, all restored after); red now. Reproduced the 3 named tests failing in my PiG shell (muninn/run, 'PI_SESSION_ID=... no agy or pig that hug can verify'). (2) fix in one place: homeguard.Guard unsets every variable with those prefixes before tests and restores after; it already wraps cmd/hug, muninn/run, muninn/internal/harness, huginn/internal/{msg,harness,cli}. (3) packages whose TestMain skips homeguard (muninn/internal/project, huginn/internal/tui, tui/tmux): run them in a PiG shell with PI_* set, and wrap any that fail. (4) check 2 for JCODE_*/ANTIGRAVITY_*: the same Guard test sets them; plus a run of the affected packages with all three families set.
 ## History
 - 2026-12-10T11:45 todo -> doing/active (take)
