@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- CI no longer fails at random on the TUI search-walk test (979dpp): it searched `zz`, and a task's random id holds `zz` about 5 times in 1024, which made that task a match. It searches a word no id can hold, and a test checks that.
 - A stale task's step no longer asks for what is already done (edevmf, Jørgen: don't ask the same question in two tickets). A person's answer the holder wrote on after (a note, check or other hug write naming the task, in a later minute than the answer and than the take) is no longer "act on it": the step is the next one. The take itself still counts as only reading the answer. A child whose one open check is a person's (with two or more it is asked as before), when that person answered a question on a ticked check of its parent (`hug task ask PARENT --check N`) after the child was last worked, is not asked again: its step is `hug task check CHILD K "NAME on PARENT check N, DATE"`. Before, hya1st and 32ym01 asked jhf again what he had confirmed on their release ticket a2k4r5, and ta6fy6 said act on an answer crab had noted on.
 
 ## v0.7.142 - 2026-12-09

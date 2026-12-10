@@ -14,7 +14,7 @@ import (
 // walkWord is what the walk searches for. The search matches ids too
 // (textMatches), so a word an id can hold makes Rocket a match whenever
 // its random id holds it (979dpp: 5 in 1024 fixtures).
-const walkWord = "zz"
+const walkWord = "uu"
 
 // 979dpp: the walk's word can never be in a task id: some letter of it is
 // not in id.Alphabet.
