@@ -34,10 +34,11 @@ func watchParent(gone func()) bool {
 		return false
 	}
 	os.Setenv(starterEnv, strconv.Itoa(start)) // carried across a reload's exec
+	tick, ppid := parentTick, getppid          // fixed for this watch (tests change them)
 	go func() {
 		for {
-			time.Sleep(parentTick)
-			if getppid() != start {
+			time.Sleep(tick)
+			if ppid() != start {
 				gone()
 				return
 			}
