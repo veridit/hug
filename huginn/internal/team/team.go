@@ -124,12 +124,19 @@ type Base struct {
 	Built       time.Time `json:"built"`
 }
 
-func (c Config) recordPath(role string) string {
-	return filepath.Join(c.DataDir, "team", "bases", role+".json")
+// BuildDir is the one folder every base is built in, so a session id never
+// meets another folder's session and the build reads no member's AGENTS.md.
+// A fork finds a base built in any folder.
+func (c Config) BuildDir() string { return filepath.Join(c.DataDir, "team", "bases") }
+
+// One record per fingerprint: the same inputs are never built twice, and a
+// member on another model or an edited-then-reverted text finds its base.
+func (c Config) recordPath(role, fp string) string {
+	return filepath.Join(c.BuildDir(), role+"-"+fp[:8]+".json")
 }
 
-func (c Config) loadBase(role string) (Base, bool) {
-	b, err := os.ReadFile(c.recordPath(role))
+func (c Config) loadBase(role, fp string) (Base, bool) {
+	b, err := os.ReadFile(c.recordPath(role, fp))
 	if err != nil {
 		return Base{}, false
 	}
@@ -185,16 +192,15 @@ func (c Config) Fork(role string) error {
 		return err
 	}
 	session := "hug-base-" + role + "-" + fp[:8]
-	rec, have := c.loadBase(role)
+	if fi, err := os.Stat(c.Cwd); err != nil || !fi.IsDir() {
+		return refuse(c.Cwd+" is not a folder", "hug team fork "+role+" --cwd an-existing-worktree (the member's worktree)")
+	}
+	rec, have := c.loadBase(role, fp)
 	switch {
 	case have && rec.Fingerprint == fp:
 		fmt.Fprintf(c.Out, "base current: %s (built %s)\n", rec.Session, rec.Built.Format("2006-01-02 15:04"))
 	default:
-		why := "no base yet"
-		if have {
-			why = "inputs changed since " + rec.Session
-		}
-		fmt.Fprintf(c.Out, "building base %s (%s)\n", session, why)
+		fmt.Fprintf(c.Out, "building base %s (no base yet for these inputs)\n", session)
 		if err := c.build(role, session, fp); err != nil {
 			return err
 		}
@@ -211,11 +217,14 @@ func (c Config) build(role, session, fp string) error {
 	if err != nil {
 		return err
 	}
+	if err := os.MkdirAll(c.BuildDir(), 0o755); err != nil {
+		return refuse("cannot make "+c.BuildDir()+": "+err.Error(), "mkdir -p "+c.BuildDir())
+	}
 	args := []string{"-p", "--no-extensions", "--no-mcp", "--session-id", session, "--name", "hug-base-" + role}
 	args = append(args, c.modelFlags()...)
 	args = append(args, "--", buildPrompt(common, roleText))
 	cmd := exec.Command(c.Pig, args...)
-	cmd.Dir = c.Cwd
+	cmd.Dir = c.BuildDir()
 	cmd.Env = c.Env
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -224,7 +233,7 @@ func (c Config) build(role, session, fp string) error {
 			tail = tail[len(tail)-300:]
 		}
 		return refuse("building the "+role+" base failed ("+err.Error()+"): "+tail,
-			"run it yourself to see why: cd "+c.Cwd+" && "+c.Pig+" -p --no-extensions --no-mcp --session-id "+session+" \"ready?\"")
+			"run it yourself to see why: cd "+c.BuildDir()+" && "+c.Pig+" -p --no-extensions --no-mcp --session-id "+session+" \"ready?\"")
 	}
 	now := time.Now
 	if c.Now != nil {
@@ -232,11 +241,8 @@ func (c Config) build(role, session, fp string) error {
 	}
 	rec := Base{Role: role, Session: session, Fingerprint: fp, HugVersion: c.Version, Model: c.Model, Thinking: c.Thinking, Built: now().UTC()}
 	b, _ := json.MarshalIndent(rec, "", "  ")
-	if err := os.MkdirAll(filepath.Dir(c.recordPath(role)), 0o755); err != nil {
-		return refuse("cannot write the base record: "+err.Error(), "mkdir -p "+filepath.Dir(c.recordPath(role)))
-	}
-	if err := os.WriteFile(c.recordPath(role), append(b, '\n'), 0o644); err != nil {
-		return refuse("cannot write the base record: "+err.Error(), "chmod u+w "+filepath.Dir(c.recordPath(role)))
+	if err := os.WriteFile(c.recordPath(role, fp), append(b, '\n'), 0o644); err != nil {
+		return refuse("cannot write the base record: "+err.Error(), "chmod u+w "+c.BuildDir())
 	}
 	return nil
 }

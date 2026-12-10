@@ -91,7 +91,7 @@ func TestForkBuildsMissingBaseThenForks(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := r.builds()
-	if len(b) != 1 || !strings.HasPrefix(b[0], r.c.Cwd+"|-p --no-extensions --no-mcp --session-id hug-base-engineer-") {
+	if len(b) != 1 || !strings.HasPrefix(b[0], r.c.BuildDir()+"|-p --no-extensions --no-mcp --session-id hug-base-engineer-") {
 		t.Fatalf("builds: %q", b)
 	}
 	if !strings.Contains(b[0], "Your role: ENGINEER") || !strings.Contains(b[0], "crab is the foreman") {
@@ -110,7 +110,8 @@ func TestForkBuildsMissingBaseThenForks(t *testing.T) {
 	if e := strings.Join(r.envs[0], "\n"); !strings.Contains(e, "HUG_USER=wren") || !strings.Contains(e, "HUG_TEAM_ROLE=engineer") {
 		t.Fatalf("the fork does not run as HUG_USER=wren with HUG_TEAM_ROLE=engineer:\n%s", e)
 	}
-	rec, ok := r.c.loadBase("engineer")
+	fp, _ := r.c.Fingerprint("engineer")
+	rec, ok := r.c.loadBase("engineer", fp)
 	if !ok || rec.Session != forkSession(r) || rec.HugVersion != "v1.0.0" {
 		t.Fatalf("record: %+v %v", rec, ok)
 	}
@@ -171,7 +172,7 @@ func TestEachInputRebuildsTheBase(t *testing.T) {
 			if forkSession(r) == old {
 				t.Fatalf("the fork is still of the old base %s", old)
 			}
-			if !strings.Contains(r.out.String(), "inputs changed since "+old) {
+			if !strings.Contains(r.out.String(), "no base yet for these inputs") {
 				t.Fatalf("said: %q", r.out.String())
 			}
 		})
@@ -233,7 +234,10 @@ func TestFailedBuildForksNothing(t *testing.T) {
 	if len(r.exec) != 0 {
 		t.Fatalf("forked after a failed build: %q", r.exec)
 	}
-	if _, ok := r.c.loadBase("engineer"); ok {
+	if fp, _ := r.c.Fingerprint("engineer"); fp == "" {
+		t.Fatal("no fingerprint")
+	}
+	if fp, _ := r.c.Fingerprint("engineer"); func() bool { _, ok := r.c.loadBase("engineer", fp); return ok }() {
 		t.Fatal("a base was recorded for a failed build")
 	}
 }
@@ -279,5 +283,75 @@ func TestMainFlags(t *testing.T) {
 	out.Reset()
 	if code := Main([]string{"help"}, "v", &out, &errOut); code != 0 || !strings.Contains(out.String(), "hug team fork ROLE") {
 		t.Fatalf("help: %d %q", code, out.String())
+	}
+}
+
+// M1 (finch): a base is found by its fingerprint. Model A, model B, model A
+// again: two builds, and the third fork is of A's session.
+func TestBaseIsFoundByItsFingerprint(t *testing.T) {
+	r := newRig(t)
+	var sessions []string
+	for _, m := range []string{"opus", "sonnet", "opus"} {
+		r.c.Model = m
+		if err := r.c.Fork("engineer"); err != nil {
+			t.Fatal(err)
+		}
+		sessions = append(sessions, forkSession(r))
+	}
+	if n := len(r.builds()); n != 2 {
+		t.Fatalf("%d builds, want 2 (opus, sonnet; the second opus finds its base):\n%q", n, r.builds())
+	}
+	if sessions[0] != sessions[2] || sessions[0] == sessions[1] {
+		t.Fatalf("sessions %q", sessions)
+	}
+}
+
+// M1: two members in different worktrees share one base, built in one folder
+// hug owns.
+func TestBaseIsBuiltInOneFolderForAllMembers(t *testing.T) {
+	r := newRig(t)
+	other := filepath.Join(filepath.Dir(r.c.Cwd), "other")
+	os.MkdirAll(other, 0o755)
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	r.c.Cwd, r.c.Name = other, "lark"
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	b := r.builds()
+	if len(b) != 1 || !strings.HasPrefix(b[0], r.c.BuildDir()+"|") {
+		t.Fatalf("builds %q, want one, in %s", b, r.c.BuildDir())
+	}
+	if r.lastFork()[1] != other {
+		t.Fatalf("the fork ran in %s, want %s", r.lastFork()[1], other)
+	}
+}
+
+// M2: a --cwd that is not a folder is refused before anything is built, with a
+// fix that can work.
+func TestForkRefusesAMissingCwd(t *testing.T) {
+	r := newRig(t)
+	r.c.Cwd = filepath.Join(r.c.Cwd, "nowhere")
+	err := r.c.Fork("mechanic")
+	if err == nil || !strings.Contains(err.Error(), "is not a folder") || !strings.Contains(err.Error(), "\nfix: hug team fork mechanic --cwd an-existing-worktree") {
+		t.Fatalf("err = %v", err)
+	}
+	if len(r.builds()) != 0 || len(r.exec) != 0 {
+		t.Fatal("pig ran")
+	}
+}
+
+// G9 (finch): an override file that cannot be read is refused, never replaced
+// silently by the built-in text.
+func TestUnreadableOverrideIsRefused(t *testing.T) {
+	r := newRig(t)
+	os.MkdirAll(filepath.Join(r.c.DataDir, "team", "common.md"), 0o755) // a folder: not readable as a file
+	err := r.c.Fork("engineer")
+	if err == nil || !strings.Contains(err.Error(), "cannot read") || !strings.Contains(err.Error(), "\nfix: ") {
+		t.Fatalf("err = %v", err)
+	}
+	if len(r.builds()) != 0 || len(r.exec) != 0 {
+		t.Fatal("pig ran")
 	}
 }
