@@ -10,15 +10,10 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T11:20"
-stage: "asked"
+stage: "active"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_by: "crab"
-asked_check: "2"
-asked_what: "Go or no-go on the first step: hug mem serve started on demand by the first hug mcp, plus a hello from each client and a status listing who is connected and when each went away. Buys exact liveness and 'what happened'; saves about 80 MB, no processes. crab proposes go."
-asked_for: "jhf"
-asked_since: "2026-12-10T11:21"
 ---
 
 ## Goal
@@ -42,6 +37,8 @@ Candidates for the core: message delivery and live presence (0971dm, qagp9p), li
 ## Questions
 - 2026-12-10T11:21 question 1 by crab to jhf (check 2):
   Go or no-go on the first step: hug mem serve started on demand by the first hug mcp, plus a hello from each client and a status listing who is connected and when each went away. Buys exact liveness and 'what happened'; saves about 80 MB, no processes. crab proposes go.
+  answered 2026-12-10T12:13 by jhf:
+    Yes, I like it. Where should it live in my home directory? And it should also understand the current isolations we have in place. But yes, let's go with this.
 
 ## Notes
 
@@ -90,3 +87,6 @@ check 1: finch design note and its correction note on this task: what a core own
   looks right. Accepted with your corrections: no new 'hug core'; the first step is hug mem serve started on demand by the first hug mcp, plus the hello and hug core status / msg who from connections; truth stays in files; every client works as v0.7.144 when it is down. Two links for the go/no-go: g681hf's wait watching (CI runs, messages) belongs in that same process once it exists, so per-session watching is the interim; and 0971dm/qagp9p are the liveness cases it would close. Go/no-go is Jørgen's (check 2); I put it to him now.
 - 2026-12-10T11:21 answer 1 not delivered to finch: no jcode session named finch on this machine
 - 2026-12-10T11:21 doing/active -> doing/asked (ask)
+- 2026-12-10T12:13 answered asked (check 2), by jhf, for crab (doing/asked -> doing/active):
+  > Go or no-go on the first step: hug mem serve started on demand by the first hug mcp, plus a hello from each client and a status listing who is connected and when each went away. Buys exact liveness and 'what happened'; saves about 80 MB, no processes. crab proposes go.
+  Yes, I like it. Where should it live in my home directory? And it should also understand the current isolations we have in place. But yes, let's go with this.
