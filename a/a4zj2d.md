@@ -1,15 +1,21 @@
 ---
 id: a4zj2d
 title: "Team features work in any project, not only hug (Seid team)"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
+doing_since: "2026-12-10T18:02"
+doing_with: "atbme8"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -36,3 +42,7 @@ Today role texts are go:embed hug roles with a DATA/team override; Seid needs it
 Design proposal (crab, from orangutan's questions bcwg04; finch to review): roles in the repo, .hug/team/: common.md (every member), ROLE.md (role text; front matter model, thinking), members.json {name: {role, model?, thinking?}}. Precedence repo > DATA/team > built-in. hug team fork/run NAME looks up the role, model and thinking, so launch shrinks to a name. The first message comes from the project's files, not hug's hard-coded 'on the hug team... hug task next' (team.go:155): Seid may not track in hug tasks. Handover: the role text names it; snn616's restart record stays. Skills: named in role text. Plain pig --name gets no role: only hug team fork/run injects it (Jørgen: no special pig invocations). Seid members: heron, antigravity, kimi, marten (engineer), kestrel (integrator), lynx (reviewer), osprey (operator), ravenarch (architect), orangutan (foreman, jcode).
 
 orangutan vew2nj: Seid split roles into seid-lang/.hug/team per the proposed layout: common.md; engineer, seid-engineer, integrator, reviewer, operator, architect, foreman .md with model and thinking front matter; members.json (commits 489a26f608 and after). Real input for a4zj2d's tests.
+
+
+## History
+- 2026-12-10T18:02 todo -> doing/active (take with atbme8)
