@@ -33,7 +33,7 @@ Start: go tool pprof on a hug mcp after msg_who and after a recall call; RSS of 
 ## Acceptance
 - [x] Measurement note: heap profile of an idle and a used hug mcp, top 5 holders with sizes
 - [ ] ~~Test: hug mcp RSS after start and after a recall call, back under 20 MB within a minute idle (fail-first)~~ (not relevant: crab ruling 05:08: the number is physical footprint (what the machine pays, what swaps), not RSS, which counts clean shared pages (binary, libs, SQLite mmap) every hug mcp shares and the OS drops first; replaced by a footprint check, crab, 2026-12-10)
-- [ ] On Jørgen's machine a day after release: every hug mcp under 20 MB idle (ps survey in a note)
+- [ ] ~~On Jørgen's machine a day after release: every hug mcp under 20 MB idle (ps survey in a note)~~ (not relevant: crab ruling 05:08: same, measured as footprint; replaced, crab, 2026-12-10)
 
 ## Notes
 
