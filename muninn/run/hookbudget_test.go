@@ -1,9 +1,12 @@
 package run
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -32,5 +35,33 @@ func TestHookTestsUseNoWallClockBudget(t *testing.T) {
 				t.Errorf("%s:%d gives the hook a wall-clock budget: %s\nfix: use hookBudget (hookbudget_test.go)", f, i+1, strings.TrimSpace(line))
 			}
 		}
+	}
+}
+
+// 5kzcvf: tests give the hook hookBudget, so the production limit is covered
+// without the wall clock, two ways. (1) The budget the harnesses get when they
+// pass none is a stated value. (2) A budget that is spent before the hook
+// starts makes it end with the deadline error, never run on: the limit is
+// applied to the whole hook, as a fact of the context, not of the runner's speed.
+func TestHookBudgetIsAppliedWithoutTheClock(t *testing.T) {
+	if f := hookCmd().Flag("budget"); f == nil || f.DefValue != (8*time.Second).String() {
+		t.Fatalf("hug mem hook --budget default = %v, want 8s", f)
+	}
+	for _, name := range []string{"pig", "claude"} {
+		t.Run(name, func(t *testing.T) {
+			memHome(t)
+			cwd, _ := os.Getwd()
+			r, w, _ := os.Pipe()
+			w.WriteString(`{"session_id":"s-budget","prompt":"zebra","cwd":` + strconv.Quote(cwd) + `}`)
+			w.Close()
+			prev := os.Stdin
+			os.Stdin = r
+			defer func() { os.Stdin = prev }()
+			var err error
+			out, _ := captureSurface(t, func() error { err = runHook(name, time.Nanosecond); return err })
+			if !errors.Is(err, context.DeadlineExceeded) {
+				t.Fatalf("a spent budget: err = %v, want context.DeadlineExceeded (output %q)", err, out)
+			}
+		})
 	}
 }
