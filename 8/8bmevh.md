@@ -27,7 +27,7 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 
 ## Acceptance
 - [ ] Cause note: where a restarted agy's token can be read by hug mcp or a hook, with ps/lsof evidence, or that it cannot
-- [ ] Test: a restarted agy conversation (new port) gets a hug msg pushed live, without a shell command
+- [ ] ~~Test: a restarted agy conversation (new port) gets a hug msg pushed live, without a shell command~~ (not relevant: cannot be met: finch's cause note 2026-12-10 00:49Z and crocodile's 23:15Z: a restarted agy hands its server token only to run_command shells; not on disk, not to hug mcp or hooks; crab ruling, Jørgen to confirm, crab, 2026-12-10)
 - [ ] If it cannot be learned: the send says 'filed for its next turn' and why, with a fix line that works
 - [ ] Jørgen: orangutan's hug msg send to the agy in seid-lang arrives live after an agy restart
 
