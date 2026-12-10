@@ -10,10 +10,13 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T14:30"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_on: "finch's review; main runs for check 1 after landing"
+waiting_since: "2026-12-10T15:07"
+waiting_asked_by: "hugr"
 ---
 
 ## Goal
@@ -42,3 +45,4 @@ check 2: aba9be3b run 48557286989: test-windows-cli-shards 'all 324 tests ran, e
 hugr: check 2 mutant kill line (run 48560088530, job test-windows-cli-shards): 'ran-rest.sorted 269' (of 270), 'diff: 321a322 > TestWaitsThroughCLI', 'the shards did not run every test (< ran, > listed)', exit 1; sync and rest jobs green. Check 1 (slowest of 3 MAIN runs under 300 s per run) waits for landing: branch run 48557286989 had 168.3 / 148.0 / 215.8 s. The mutant branch ci/yjaqpa-mutant is not to land.
 ## History
 - 2026-12-10T14:30 todo -> doing/active (take)
+- 2026-12-10T15:07 doing/active -> doing/waiting (wait)
