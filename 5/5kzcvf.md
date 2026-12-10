@@ -31,7 +31,7 @@ muninn/run took 155 s on that run, 133 s on be9e8770's 8/8. The mutant run 48546
 ## Depends on
 
 ## Acceptance
-- [ ] Cause named in a note: what the hook spends its seconds on under the test
+- [x] Cause named in a note: what the hook spends its seconds on under the test
 - [ ] Test no longer depends on the 10 s limit; a mutant breaking the name message still fails it
 
 ## Notes
@@ -40,5 +40,6 @@ hugr: on macOS the whole pig hook takes ~50 ms here (first call: app.Open 36 ms,
 
 
 hugr: on macOS the whole pig hook takes ~50 ms here (first call: app.Open 36 ms, ensureFresh 2 ms, recall 5-40 ms, upgradeOnce 8 ms; 3 calls, test 0.08 s), so on Windows one call sat until runHook's 10 s deadline: a block, not slow work. Cannot reproduce Windows here. Diagnostic: ffa29426 on ci/5kzcvf-diag only (per-stage timings to stderr, hook.log dumped at the end of the test which fails on purpose), run 48549343006. Never to land.
+check 1: diag run 48549343006 (Windows, healthy): per-stage timings of the pig hook: first call app.Open 839 ms, ensureFresh 134 ms, recall total 1.18 s, upgradeOnce 48 ms; hook.log elapsed 1 ms (the recall itself); later calls 5 ms open, 155-400 ms. macOS: 36 ms open, whole hook ~50 ms. So the seconds are the cold store open (app.Open: SQLite schema and first-file creation on a fresh temp home, Windows file locks); on the failing run 48546418988 one call took >10 s (muninn/run 155 s vs 133 s): the same open on a loaded runner. Not proved for that run: it printed nothing of the timing; the test now prints hook.log on failure
 ## History
 - 2026-12-10T13:48 todo -> doing/active (take)
