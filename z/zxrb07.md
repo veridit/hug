@@ -83,3 +83,4 @@ FOR Jørgen TO DECIDE: (a) the home key (F12, or a tmux prefix); (b) whether sto
 - 2026-12-10T11:28 answered review, by crab, for finch (doing/review -> doing/active):
   > review by crab
   looks right. Proposed answers for Jørgen's three questions (he decides): home key = tmux's own prefix + 0 (window 0 is the team view, no new binding); stop asks the member to note its state on its task first and waits briefly, then stops; the foreman lives in window 1 of the same tmux session. First the hour-long hand trial of pig, jcode and agy inside tmux before any code.
+- 2026-12-10T11:28 answer 1 not delivered to finch: no jcode session named finch on this machine
