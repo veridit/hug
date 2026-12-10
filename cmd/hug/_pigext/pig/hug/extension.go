@@ -14,6 +14,12 @@
 //     session with sendUserMessage: at once when the agent is idle (a
 //     turn starts, as jcode's notify_session does), steered into the
 //     running turn when it is busy.
+//   - Compaction (atbme8): a team member's session (HUG_USER set,
+//     piginbox.TeamMember) compacts at the end of a run when its context is
+//     over piginbox.CompactAt (150k tokens, HUG_COMPACT_AT), so every call
+//     re-reads 150k, not the 600-980k a long session reached. Other pig
+//     sessions are not touched, and pig's own compaction settings stay as
+//     they are.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -22,6 +28,7 @@ import (
 	"context"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -43,6 +50,28 @@ func Extension() *sdk.Extension {
 		if res := pigrecall.BeforeAgentStart(context.Background(), data, sid, ctx.Cwd(), pigrecall.Hug(bin)); res != nil {
 			return res, nil
 		}
+		return nil, nil
+	})
+	compactor := &piginbox.Compactor{At: piginbox.CompactAt(os.Getenv)}
+	e.OnEvent("agent_end", func(ctx sdk.Context, _ map[string]any) (any, error) {
+		if _, member := piginbox.TeamMember(os.Getenv); !member {
+			return nil, nil
+		}
+		usage, err := ctx.GetContextUsage()
+		if err != nil || usage == nil {
+			return nil, nil
+		}
+		compactor.AgentEnd(usage.Tokens, func(done func()) {
+			ctx.Notify("hug: context is "+strconv.Itoa(*usage.Tokens)+" tokens, over "+strconv.Itoa(compactor.At)+": compacting this team session", "info")
+			ctx.CompactWithOptions(sdk.CompactOptions{
+				CustomInstructions: piginbox.CompactInstructions,
+				OnComplete:         func(map[string]any) { done() },
+				OnError: func(err error) {
+					done()
+					ctx.Notify("hug: compaction failed: "+err.Error(), "warn")
+				},
+			})
+		})
 		return nil, nil
 	})
 	var (
