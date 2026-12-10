@@ -1,7 +1,7 @@
 ---
 id: hcasbj
 title: "One hug process per machine that stays up when agents and harnesses die"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["finch"]
@@ -9,6 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-10
 updated: 2026-12-10
+doing_since: "2026-12-10T11:20"
+stage: "active"
+model: "claude-fable-5-2"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -30,3 +35,7 @@ Candidates for the core: message delivery and live presence (0971dm, qagp9p), li
 - [ ] Jørgen decides go or no-go on the note
 
 ## Notes
+
+
+## History
+- 2026-12-10T11:20 todo -> doing/active (take)
