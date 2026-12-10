@@ -103,6 +103,7 @@ Why not the Go host first: the part of (b) that carries the risk to running agen
 
 WHAT STAYS FROM ROUND ONE OF THIS NOTE: restore is hug team up from the roster and the agents folder; a member started by hand elsewhere is shown, not hosted; hug cannot see a harness's own permission prompt except as what is on its screen (now visible in the peek); Windows waits for the Go host.
 FOR Jørgen: (1) is "tmux hidden, consoles in hug's TUI now; Go host after a two-day trial" the path; (2) the trial needs a person or an agent with a real terminal for three hours.
+finch: one claim in my round 2 note is not established: I wrote that creack/pty has no Windows. Its issue 95 ('Support Windows through conpty') is still open, but pull request 208 ('Add Windows ConPTY support') is closed with a merge commit (708aa1ea). Whether a released creack/pty has it I did not check. So for the Go host, Windows is a thing to check, not a known gap.
 ## History
 - 2026-12-10T11:27 todo -> doing/active (take)
 - 2026-12-10T11:28 doing/active -> doing/review (review)
