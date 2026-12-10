@@ -809,13 +809,17 @@ func runHook(name string, budget time.Duration) error {
 		if err != nil {
 			return err
 		}
+		t0 := time.Now()
 		resp, err := hookRecallBoard(ctx, name, in)
+		fmt.Fprintln(os.Stderr, "TIMING recall", time.Since(t0))
 		logHook("pig %s: msg=%q hits=%d skipped=%q elapsed=%s err=%v", short(in.SessionID), recall.Truncate(in.Prompt, 60), len(resp.Hits), resp.Skipped, resp.Elapsed, err)
 		if err != nil {
 			return err
 		}
 		if in.SessionID != "" {
+			t1 := time.Now()
 			resp.Block = withStaleMCP(upgradeOnce(ctx, "pig-"+in.SessionID, in.Cwd), resp.Block)
+			fmt.Fprintln(os.Stderr, "TIMING upgradeOnce", time.Since(t1))
 			// grw097: an unnamed PiG session is told once, at its first
 			// message, how to take a name (after the recall block).
 			resp.Block = withStaleMCP(resp.Block, agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), true))
@@ -1273,7 +1277,9 @@ func hookRecall(ctx context.Context, harnessName, session, msg, cwd string) (rec
 // hookRecallBoard is hookRecall for a Claude Code / Codex payload, with the
 // board nudge reading tool calls from the payload's transcript (qawmnb).
 func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptHookInput) (recall.Response, error) {
+	tA := time.Now()
 	a, err := app.Open(ctx)
+	fmt.Fprintln(os.Stderr, "TIMING app.Open", time.Since(tA))
 	if err != nil {
 		return recall.Response{}, err
 	}
@@ -1289,7 +1295,9 @@ func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptH
 			return act
 		})
 	}
+	tN := time.Now()
 	project.NudgeIfStale(in.Cwd) // as hookRecall (0hkaa5)
+	fmt.Fprintln(os.Stderr, "TIMING NudgeIfStale", time.Since(tN))
 	resp, err := hookRecallWith(ctx, a, harnessName, in.SessionID, in.Prompt, b, bs)
 	if resp.BoardKind != "" {
 		logHook("%s %s: board=%s", harnessName, short(in.SessionID), resp.BoardKind)
@@ -1298,9 +1306,11 @@ func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptH
 }
 
 func hookRecallWith(ctx context.Context, a *app.App, harnessName, session, msg string, b app.Binding, board recall.BoardSource) (recall.Response, error) {
+	tE := time.Now()
 	if _, err := ensureFresh(ctx, a); err != nil {
 		logHook("reindex: %v", err)
 	}
+	fmt.Fprintln(os.Stderr, "TIMING ensureFresh", time.Since(tE))
 	b = b.Refresh(a)
 	return a.Recall.Recall(ctx, recall.Request{Session: harnessName + ":" + session, Harness: harnessName, Message: msg, Scopes: b.Scopes, ScopeFor: b.ScopeFor, DreamOpen: func() int { return b.OpenDreamCount(a) }, Board: board})
 }

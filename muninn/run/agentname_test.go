@@ -66,6 +66,10 @@ func TestPigHookTellsUnnamedSession(t *testing.T) {
 		}
 		return out
 	}
+	defer func() {
+		b, _ := os.ReadFile(filepath.Join(config.DataDir(), "hook.log"))
+		t.Errorf("DIAG hook.log:\n%s", b)
+	}()
 	out := run("pig-s1", "zebra crossings in Lisbon")
 	if !strings.Contains(out, "no name") || !strings.Contains(out, nameFix) {
 		t.Fatalf("first message of an unnamed pig session:\n%q\nwant the name hint with %s", out, nameFix)
