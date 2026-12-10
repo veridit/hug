@@ -4,7 +4,7 @@ title: "Stale step: an acted-on answer or a parent's answer is not asked again"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["crocodile"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzc"
 created: 2026-12-09
@@ -72,3 +72,4 @@ landed 923c76d on main 2026-12-09: task: the parent rule only for a child's one 
   looks right: my mutants 10/10 on f81f66e2; landed on main 76b6da75 (land CI 48422681054 8/8); releases with 85a5ht
 - 2026-12-09T23:57 answer 2 delivered to crocodile (session_crocodile_1796851294216_68a26ea13fa989b0): jcode daemon 95335 at /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode.sock
 - 2026-12-09T23:58 answer 2 acknowledged by crocodile
+- 2026-12-10T01:45 handed to crab: crocodile's session ended (closed 2026-12-10 00:15)
