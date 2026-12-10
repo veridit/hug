@@ -37,5 +37,34 @@ Candidates for the core: message delivery and live presence (0971dm, qagp9p), li
 ## Notes
 
 
+finch design: a hug core is worth building for knowing who is alive and doing shared work once, not for memory any more; build it as a helper that owns nothing, so nothing breaks when it is down.
+
+MEASURED FIRST (this machine, 10:20Z, hug v0.7.144, footprint read from outside each process)
+- 16 hug mcp: 354 MB in all. 15 of them hold 17-20 MB each; one (under agy, 29 min old) holds 92 MB. Parents: 10 pig, 5 jcode shared servers, 1 agy. Besides them: one 'hug task sync --background-pass', one 'hug mem dream --when-quiet'.
+- A hug mcp that has opened nothing holds 17 MB: my scratch build with an empty home, no call made, 4 s after start: Footprint 17 MB (11 MB untagged, 3 MB data). So after jpt1cq the idle ones sit at the floor of a hug process. (A Go program that does nothing holds 3 MB: fp2.)
+- So what a core could save in memory today is what lies above 16 x 17 = 272 MB: 82 MB, one process's worth. The night Jørgen asked it was 48-261 MB each; v0.7.144 took that away without a core. A thin client that is the same hug binary still costs 17 MB; only a client that starts less of hug would cost less, and that is a different piece of work (what the 11 MB at start are).
+Check 1 asks for "the measured memory and process count it would save": memory about 80 MB now; processes none (each app still starts its own hug mcp; a core adds one).
+
+WHAT A CORE WOULD STILL BUY, with what shows the need
+1. Who is alive, exactly. Today hug decides liveness by reading other programs' files: jcode's active_pids and session files, the PiG extension's run files, agylive bindings and a server probe. 85a5ht, 1kgdex, 8bmevh and a9tgz1 were all "hug believed a dead one" or "could not tell". A client that holds a connection to the core is alive while the connection is, with no file to go stale. And "nobody could say what happened" when hugr's pkill hit the hug mcp gets an answer: hug core status lists each client, its app, its last call and when it went away.
+2. Shared work once. Each hug mcp runs its own source watcher (muninn/internal/daemon/watch.go) and its own start-up index pass, and they meet at the pass lock; each reloads itself after an upgrade; each write queues its own project sync. One process could do each once.
+3. A warm store. The first recall in each hug mcp opens the store cold (wren measured ~350 ms cold against ~600 ms for the call). Shared, it is opened once.
+None of these is urgent the way the memory was.
+
+THE DESIGN, four blocks
+B1. hug core: one process per user and machine, listening on a unix socket in hug's data dir (mode 0600; a named pipe on Windows). The same binary. It is started by the first client that finds no socket (as ssh's control master and gpg-agent are), and exits after 10 minutes with no client. No launchd, no installer, no service file in round one; "stays up when agents die" holds because it has no parent among the agents and lingers.
+B2. The truth stays in files: messages in the post offices (git), memories in memories.json and the index, tasks on hug/tasks, names in the agents folder. The core keeps only what it can rebuild by reading them. So a core that dies or is killed loses nothing, and a client never needs it to be correct.
+B3. Clients say hello: hug mcp (and later the TUI, the CLI when it wants) connect, send {pid, harness, session, folder, hug version}, and keep the connection. The core checks the pid of the peer from the socket itself, not from the message. A client whose version differs from the core's does not use it (it works directly) and asks the core to reload.
+B4. Every call has two paths with one code: a client asks the core; when there is no core, or the answer does not come at once, it does the work itself exactly as today. The core runs the same handlers the client would. A test runs each tool both ways and compares.
+
+WHAT FAILS WHEN IT IS DOWN: nothing fails. Each client works as v0.7.144 does: it opens the store itself, hug msg who reads the harness files, index passes meet at the lock. What is lost is the exact liveness and the once-only work, until the next client starts a core again.
+WHAT IT REPLACES, step by step, never all at once: the liveness guesses for PiG and Antigravity clients (their hug mcp's connection says it; jcode sessions behind one shared-server hug mcp still need jcode's own files); the per-process watcher, start-up pass and project-sync queue; later the per-process store.
+WHAT IT MUST NOT BECOME: a place messages or memories live; something a harness needs in order to start; a scheduler of agents (that is jcode's and PiG's ground); a second way to deliver into a conversation (the push paths stay as they are: jcode's socket, the PiG extension, agy's server).
+
+FIRST STEP, the smallest that pays: B1 + B3 + a status. hug core, the hello, and hug core status / hug msg who showing each connected client as live from its connection. No call is moved, so nothing can get slower or wrong; it proves the start-on-demand, the version rule and the fall-back, and it answers "who is there and what happened to it" today. Second step, only if the first holds for a week: the watcher and start-up pass move to the core (work once). Third: memory calls through the core (one warm store), measured against the direct path for latency before it is kept.
+
+RISKS I SEE: (1) two paths for ever is the price of "works when down"; B4's both-ways test is what keeps them one. (2) Clients sealed per client folder today: the core serves several, so every call carries the caller's folder and the core applies the same binding rules; a test that a client in one client root cannot read another's through the core. (3) A stale core after an upgrade: the version rule in B3, plus the reload hug mcp already has. (4) One more long-lived process to explain; hug core status and a line in hug mem doctor.
+
+MY ADVICE TO Jørgen: go for the first step only if exact liveness and "what happened" are worth a new long-lived process to him; it is about a week of engineer work with reviews. Memory alone no longer justifies it (80 MB). If the aim is fewer megabytes, the better next piece is why an idle hug holds 17 MB when an empty Go program holds 3.
 ## History
 - 2026-12-10T11:20 todo -> doing/active (take)
