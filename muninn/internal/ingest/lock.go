@@ -84,6 +84,13 @@ type Written struct {
 
 // UpdateNativeChanged is UpdateNative, reporting what the write changed.
 func UpdateNativeChanged(path string, change func(mems []NativeMemory) ([]NativeMemory, bool, error)) (Written, error) {
+	return UpdateNativeChangedFrom(path, nil, change)
+}
+
+// UpdateNativeChangedFrom is UpdateNativeChanged for a caller that read the
+// store already (snap, from LoadSnapshot): a file still, under the lock, at
+// the stat it was read at is not parsed again (jpt1cq); change gets a copy.
+func UpdateNativeChangedFrom(path string, snap *Snapshot, change func(mems []NativeMemory) ([]NativeMemory, bool, error)) (Written, error) {
 	var w Written
 	unlock, err := LockNative(path)
 	if err != nil {
@@ -96,9 +103,11 @@ func UpdateNativeChanged(path string, change func(mems []NativeMemory) ([]Native
 		}
 		w.Before = FileStat{-1, -1} // no file yet: no index recorded it
 	}
-	mems, err := LoadNative(path)
-	if err != nil {
-		return w, err
+	mems, fresh := snap.at(path, w.Before)
+	if !fresh {
+		if mems, err = LoadNative(path); err != nil {
+			return w, err
+		}
 	}
 	if st, err := StatFile(path); err == nil && st != w.Before {
 		// LoadNative repaired duplicates and saved: the file is no longer

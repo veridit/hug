@@ -261,6 +261,9 @@ type Remembering struct {
 	// repo origin a project sync would give it later, so its short id is
 	// final when remember prints it (tn8bmn).
 	OriginFor func(id string) string
+	// From, when set, is the store as the caller read it (LoadSnapshot): a
+	// file still at its stat is not parsed again for the write (jpt1cq).
+	From *Snapshot
 }
 
 // RememberWith stores r, or reinforces an active memory with the same text,
@@ -286,7 +289,7 @@ func RememberWritten(path string, r Remembering) (NativeMemory, bool, Written, e
 	}
 	var got NativeMemory
 	reinforced := false
-	w, err := UpdateNativeChanged(path, func(mems []NativeMemory) ([]NativeMemory, bool, error) {
+	w, err := UpdateNativeChangedFrom(path, r.From, func(mems []NativeMemory) ([]NativeMemory, bool, error) {
 		now := time.Now().UTC()
 		for i := range mems {
 			m := &mems[i]

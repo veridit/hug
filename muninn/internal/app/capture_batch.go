@@ -27,14 +27,27 @@ type captureBatch struct {
 	// that indexes only that (App.indexWritten).
 	written ingest.Written
 	saved   bool
+	// from is the snapshot the batch started from, when it did (jpt1cq):
+	// its save then does not parse a file still at the snapshot's stat.
+	from *ingest.Snapshot
 }
 
-func newCaptureBatch() (*captureBatch, error) {
-	mems, err := ingest.LoadNative(NativePath())
-	if err != nil {
-		return nil, err
+func newCaptureBatch() (*captureBatch, error) { return newCaptureBatchFrom(nil) }
+
+// newCaptureBatchFrom starts a batch from snap when the store file is still
+// at snap's stat, else from the file (jpt1cq: one parse per remember).
+func newCaptureBatchFrom(snap *ingest.Snapshot) (*captureBatch, error) {
+	var mems []ingest.NativeMemory
+	if snap.Current(NativePath()) {
+		mems = ingest.CloneNative(snap.Mems())
+	} else {
+		snap = nil
+		var err error
+		if mems, err = ingest.LoadNative(NativePath()); err != nil {
+			return nil, err
+		}
 	}
-	c := &captureBatch{mems: mems, byID: map[string]int{}, bySID: map[string]int{}, receipts: map[string]bool{}, retire: map[string]bool{}, reinforce: map[string]string{}}
+	c := &captureBatch{mems: mems, from: snap, byID: map[string]int{}, bySID: map[string]int{}, receipts: map[string]bool{}, retire: map[string]bool{}, reinforce: map[string]string{}}
 	c.base = ingest.CloneNative(mems)
 	for i, m := range mems {
 		c.byID[m.ID] = i
@@ -46,17 +59,27 @@ func newCaptureBatch() (*captureBatch, error) {
 	return c, nil
 }
 func (c *captureBatch) exact(b Binding, a *App, candidate extract.Candidate) (CaptureAction, bool) {
-	for _, m := range c.mems {
-		if !m.Active || m.Content != candidate.Content || a.DB.IsSuppressed(m.SID) {
+	m, ok := exactIn(c.mems, b, a, candidate.Content)
+	if !ok {
+		return CaptureAction{}, false
+	}
+	candidate.Supersedes = ""
+	return CaptureAction{Candidate: candidate, Action: "reinforce", Reason: "exact duplicate in native chunk snapshot", Target: m.SID, Score: 1}, true
+}
+
+// exactIn is the first active memory in mems with exactly content, not
+// suppressed, that b may write.
+func exactIn(mems []ingest.NativeMemory, b Binding, a *App, content string) (ingest.NativeMemory, bool) {
+	for _, m := range mems {
+		if !m.Active || m.Content != content || a.DB.IsSuppressed(m.SID) {
 			continue
 		}
 		if _, err := b.WriteScope(m.Scope); err != nil {
 			continue
 		}
-		candidate.Supersedes = ""
-		return CaptureAction{Candidate: candidate, Action: "reinforce", Reason: "exact duplicate in native chunk snapshot", Target: m.SID, Score: 1}, true
+		return m, true
 	}
-	return CaptureAction{}, false
+	return ingest.NativeMemory{}, false
 }
 func (c *captureBatch) apply(ctx context.Context, b Binding, a *App, scope string, action *CaptureAction, receipt string) error {
 	b = b.Refresh(a)
@@ -222,11 +245,11 @@ func (c *captureBatch) save(ctx context.Context, a *App) error {
 	if c.dirty {
 		// The batch spans model calls, so it does not hold the write lock. Merge
 		// its own edits onto the file as it is now, keeping other writers' work.
-		w, err := ingest.MergeSaveChanged(NativePath(), c.base, c.mems)
+		w, err := ingest.MergeSaveChangedFrom(NativePath(), c.from, c.base, c.mems)
 		if err != nil {
 			return err
 		}
-		c.written, c.saved = w, true
+		c.written, c.saved, c.from = w, true, nil
 		c.base = ingest.CloneNative(c.mems)
 	}
 	// No reindex here: graph/community work belongs to the next recall/index pass.

@@ -519,6 +519,10 @@ func forgetHeld(out []ForgetResult, saved map[string]ingest.FileStat, err error)
 	return out, nil
 }
 
+// MatchesRead runs between remember's duplicate check, which read the store,
+// and its write; tests put another writer there (jpt1cq).
+var MatchesRead = func() {}
+
 // WriteLanded runs between a remember or forget and its readback; tests put
 // another writer there.
 var WriteLanded = func() {}
@@ -830,10 +834,11 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 	if decision.ClearTrigger && strings.TrimSpace(decision.Supersedes) == "" {
 		return store.Unit{}, false, fmt.Errorf("clearing a trigger corrects a memory: name it\nfix: hug mem remember --supersedes ID --no-trigger \"TEXT\" (hug mem search WORDS finds the id)")
 	}
-	hits, err := b.rememberMatches(ctx, a, strings.TrimSpace(content))
+	hits, snap, err := b.rememberMatches(ctx, a, strings.TrimSpace(content))
 	if err != nil {
 		return store.Unit{}, false, err
 	}
+	MatchesRead()
 	if decision.Reinforce != "" {
 		u, err := b.Resolve(a, decision.Reinforce)
 		if err != nil || !u.Active {
@@ -851,7 +856,7 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 				score = h.Semantic
 			}
 		}
-		got, re, err := b.reinforceMemory(ctx, a, u, score, "writer confirmed same fact")
+		got, re, err := b.reinforceMemory(ctx, a, u, score, "writer confirmed same fact", snap)
 		if err == nil {
 			recordFixes(ctx, a, "reinforce", []fixTarget{a.fixTargetFor(u, "")})
 		}
@@ -879,7 +884,7 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 			if err := fillTrigger(ctx, a, h.Unit.SID, tr); err != nil {
 				return store.Unit{}, false, err
 			}
-			return b.reinforceMemory(ctx, a, h.Unit, h.Semantic, "cosine meets dedupe threshold")
+			return b.reinforceMemory(ctx, a, h.Unit, h.Semantic, "cosine meets dedupe threshold", snap)
 		}
 		if h.Semantic >= review && strings.TrimSpace(decision.NewReason) == "" && (superseded.SID == "" || h.Unit.SID != superseded.SID) {
 			return store.Unit{}, false, &DuplicateCheckError{SID: h.Unit.SID, Text: h.Unit.Body, Score: h.Semantic}
@@ -891,7 +896,7 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 	}
 	m, reinforced, written, err := ingest.RememberWritten(NativePath(), ingest.Remembering{Content: content, Category: category, Type: NormalType(decision.Type), Scope: scope, Tags: tags,
 		SafeReason: safeReason, NewReason: decision.NewReason, Branch: branch, Holds: cond.Text, Repo: repo, Trigger: tr,
-		OriginFor: project.OriginForScope(scope)})
+		OriginFor: project.OriginForScope(scope), From: snap})
 	if err != nil {
 		return store.Unit{}, false, err
 	}
@@ -908,7 +913,7 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 			u = store.Unit{SID: m.SID, Key: m.ID, Scope: m.Scope, Body: m.Content, Active: m.Active, Kind: "memory"}
 		}
 	}
-	if err := rememberHeld(m, u); err != nil {
+	if err := rememberHeld(m, u, written); err != nil {
 		return u, reinforced, err
 	}
 	if superseded.SID != "" {
@@ -991,8 +996,14 @@ func (a *App) fixTargetFor(u store.Unit, newSID string) fixTarget {
 
 // rememberHeld reads a remember back: the memory the store holds now is
 // active and has the short id remember prints (tn8bmn).
-func rememberHeld(m ingest.NativeMemory, u store.Unit) error {
+func rememberHeld(m ingest.NativeMemory, u store.Unit, w ingest.Written) error {
 	WriteLanded()
+	// A store file whose stat, under its lock, is still the one this write
+	// left has had no other writer since: it holds what the write saved, and
+	// is not read again (jpt1cq, as forgetHeld does since 4vd1mz).
+	if unchangedSince(map[string]ingest.FileStat{NativePath(): w.After}) {
+		return nil
+	}
 	mems, err := loadLocked()
 	if err != nil {
 		return err

@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/veridit/hug/muninn/internal/embed"
-	"github.com/veridit/hug/muninn/internal/extract"
 	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/search"
@@ -82,16 +81,19 @@ func (b Binding) writableScopeFor(u store.Unit) (string, bool) {
 	return scope, err == nil
 }
 
-func (b Binding) rememberMatches(ctx context.Context, a *App, content string) ([]search.Result, error) {
-	batch, err := newCaptureBatch()
+// rememberMatches finds what content duplicates, and returns the store as it
+// read it for that: the write that follows reuses it when no other writer
+// touched the file meanwhile (jpt1cq: one parse per remember).
+func (b Binding) rememberMatches(ctx context.Context, a *App, content string) ([]search.Result, *ingest.Snapshot, error) {
+	snap, err := ingest.LoadSnapshot(NativePath())
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if action, ok := batch.exact(b, a, extract.Candidate{Content: content}); ok {
-		m := batch.mems[batch.bySID[action.Target]]
-		return []search.Result{{Unit: store.Unit{SID: m.SID, Key: m.ID, Scope: m.Scope, Body: m.Content, Active: true, Kind: "memory"}, Semantic: 1, SemanticOn: true}}, nil
+	if m, ok := exactIn(snap.Mems(), b, a, content); ok {
+		return []search.Result{{Unit: store.Unit{SID: m.SID, Key: m.ID, Scope: m.Scope, Body: m.Content, Active: true, Kind: "memory"}, Semantic: 1, SemanticOn: true}}, snap, nil
 	}
-	return b.memoryMatches(ctx, a, content)
+	hits, err := b.memoryMatches(ctx, a, content)
+	return hits, snap, err
 }
 
 // memoryMatches never uses keyword score as cosine, and filters both visibility
@@ -167,9 +169,9 @@ func (b Binding) memoryMatches(ctx context.Context, a *App, content string) ([]s
 	return out, nil
 }
 
-func (b Binding) reinforceMemory(ctx context.Context, a *App, u store.Unit, score float64, reason string) (store.Unit, bool, error) {
+func (b Binding) reinforceMemory(ctx context.Context, a *App, u store.Unit, score float64, reason string, snap *ingest.Snapshot) (store.Unit, bool, error) {
 	// Reuse capture's atomic native reinforcement and upstream-local event path.
-	batch, err := newCaptureBatch()
+	batch, err := newCaptureBatchFrom(snap)
 	if err != nil {
 		return store.Unit{}, false, err
 	}

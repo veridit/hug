@@ -18,7 +18,13 @@ func MergeSave(path string, base, edited []NativeMemory) error {
 
 // MergeSaveChanged is MergeSave, reporting what the write changed.
 func MergeSaveChanged(path string, base, edited []NativeMemory) (Written, error) {
-	return UpdateNativeChanged(path, func(cur []NativeMemory) ([]NativeMemory, bool, error) {
+	return MergeSaveChangedFrom(path, nil, base, edited)
+}
+
+// MergeSaveChangedFrom is MergeSaveChanged with the snapshot base was read
+// from: a file still at its stat is not parsed again (UpdateNativeChangedFrom).
+func MergeSaveChangedFrom(path string, snap *Snapshot, base, edited []NativeMemory) (Written, error) {
+	return UpdateNativeChangedFrom(path, snap, func(cur []NativeMemory) ([]NativeMemory, bool, error) {
 		return mergeEdits(cur, base, edited)
 	})
 }
