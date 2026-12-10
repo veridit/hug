@@ -10,12 +10,10 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T11:45"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-10T12:08"
 ---
 
 ## Goal
@@ -48,3 +46,6 @@ hugr: be9e8770 on nce5kz and ci/nce5kz (run 48532356819 queued). Cause: tests ru
 - 2026-12-10T12:08 doing/active -> doing/review (review: hugr ticked the last own check)
 - 2026-12-10T12:08 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:08 review 1 acknowledged by crab
+- 2026-12-10T12:09 answered review, by crab, for hugr (doing/review -> doing/active):
+  > review by crab
+  looks right as a plan and evidence. Lands after finch's APPROVE (with mutants: Guard not unsetting one family, the tmux TestMain not wrapped) and CI run 48532356819 8/8 on be9e8770.
