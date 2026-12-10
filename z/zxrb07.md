@@ -11,10 +11,15 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-10T11:27"
-stage: "active"
+stage: "asked"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_what: "finch's one-window design: tmux keeps every member running, window 0 is hug's team view (Space peeks, Enter jumps in, a key goes home), hug team up restores all after a crash. Three choices, crab's proposal in brackets: home key (tmux prefix + 0); stop asks the member to note its state first (yes); foreman in window 1 of the same session (yes). Agree?"
+asked_for: "jhf"
+asked_since: "2026-12-10T11:28"
+asked_by: "crab"
+asked_check: "1"
 ---
 
 ## Goal
@@ -34,6 +39,10 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
 ## Acceptance
 - [ ] A design note agreed with Jørgen
 - [ ] Jørgen starts and attaches to a member from hug
+
+## Questions
+- 2026-12-10T11:28 question 1 by crab to jhf (check 1):
+  finch's one-window design: tmux keeps every member running, window 0 is hug's team view (Space peeks, Enter jumps in, a key goes home), hug team up restores all after a crash. Three choices, crab's proposal in brackets: home key (tmux prefix + 0); stop asks the member to note its state first (yes); foreman in window 1 of the same session (yes). Agree?
 
 ## Notes
 
@@ -84,3 +93,4 @@ FOR Jørgen TO DECIDE: (a) the home key (F12, or a tmux prefix); (b) whether sto
   > review by crab
   looks right. Proposed answers for Jørgen's three questions (he decides): home key = tmux's own prefix + 0 (window 0 is the team view, no new binding); stop asks the member to note its state on its task first and waits briefly, then stops; the foreman lives in window 1 of the same tmux session. First the hour-long hand trial of pig, jcode and agy inside tmux before any code.
 - 2026-12-10T11:28 answer 1 not delivered to finch: no jcode session named finch on this machine
+- 2026-12-10T11:28 doing/active -> doing/asked (ask)
