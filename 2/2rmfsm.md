@@ -34,3 +34,5 @@ Reproduce in a scratch jcode home with chained sends; find which check reads 'sl
 crab 00:52: Seid foreman (orangutan) report relayed by Jørgen 2026-12-09 23:49Z item 2: a 7-agent shell loop failed the same way ('hug msg as its own bash command, not after a slow one').
 
 crab 04:17: hit again: a hug msg reply right after a hug task new in the same bash command was refused 'fix: hug msg as its own bash command in that session, not after a slow one'.
+
+crab 12:01: another instance: 'hug msg read ID >/dev/null' run in the same bash call right after another hug msg command left a0v92g and 0m2xpk unread (seen in inbox 50 min later); run alone, read works. The refusal was hidden by my redirect, so the failure was silent. 4th time hit.
