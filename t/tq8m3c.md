@@ -4,7 +4,7 @@ title: "CI runs tests with agent session env vars set"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
