@@ -2,17 +2,24 @@
 # Every refusal is `NAME: what went wrong` then `fix: a command that works`,
 # exit 1. Nothing here reruns CI or pushes main.
 
-REPO="${HUG_REPO:-veridit/hug}"     # the GitHub repo gh asks about
-REMOTE="${HUG_REMOTE:-origin}"      # the git remote that is that repo
-EXPECT_JOBS="${HUG_CI_JOBS:-8}"     # jobs a green ci run has (ci.yml)
-POLL_TRIES="${HUG_POLL_TRIES:-12}"
-POLL_SLEEP="${HUG_POLL_SLEEP:-5}"
+REPO="${LAND_REPO:-veridit/hug}"     # the GitHub repo gh asks about
+REMOTE="${LAND_REMOTE:-origin}"      # the git remote that is that repo
+EXPECT_JOBS="${LAND_CI_JOBS:-8}"     # jobs a green ci run has (ci.yml)
+POLL_TRIES="${LAND_POLL_TRIES:-12}"
+POLL_SLEEP="${LAND_POLL_SLEEP:-5}"
 ME="$(basename "$0")"
 
 die() { # die WHAT FIX
   printf '%s: %s\nfix: %s\n' "$ME" "$1" "$2" >&2
   exit 1
 }
+
+# The job count is for the test only; a run is never green with fewer than 1.
+case "$EXPECT_JOBS" in ''|*[!0-9]*|0) die "LAND_CI_JOBS=$EXPECT_JOBS is not a number of 1 or more" "unset LAND_CI_JOBS (a ci run has 8 jobs)" ;; esac
+
+# git writes conflicts as it is told (this machine: merge.conflictstyle=zdiff3
+# adds ||||||| lines); every script pins the style and refuses these lines.
+MARKERS='^(<<<<<<<|\|\|\|\|\|\|\||>>>>>>>)( |$)'
 
 need_model() {
   [ -n "${MODEL:-}" ] || die "no model for the Model: trailer every commit carries" \
@@ -46,6 +53,9 @@ ci_green() {
     { CI_REPORT="gh run list failed: $ids"; return 1; }
   [ -n "$ids" ] || { CI_REPORT="no ci run on $sha"; return 1; }
   for id in $ids; do
+    st="$(gh run view "$id" --repo "$REPO" --json status,conclusion --jq '.status+" "+.conclusion' 2>&1)" ||
+      { CI_REPORT="gh run view $id failed: $st"; return 1; }
+    if [ "$st" != "completed success" ]; then CI_REPORT="run $id is '$st', not 'completed success'"; continue; fi
     jobs="$(gh run view "$id" --repo "$REPO" --json jobs --jq '.jobs[]|[.name,.conclusion]|join("\t")' 2>&1)" ||
       { CI_REPORT="gh run view $id failed: $jobs"; return 1; }
     total="$(printf '%s\n' "$jobs" | grep -c .)" || true

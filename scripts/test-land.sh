@@ -1,18 +1,33 @@
 #!/usr/bin/env bash
 # Tests scripts/land and scripts/release in a scratch clone of a scratch bare
 # remote, with a fake gh/brew/hug on PATH. Touches no real repo, board or CI.
+# The operator clone runs merge.conflictStyle=zdiff3 (the style that writes
+# ||||||| lines, as on the operator's machine).
 # Usage: scripts/test-land.sh      (prints PASS/FAIL per case; exit 1 on any FAIL)
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-export MODEL=test-model/none HUG_POLL_SLEEP=0 HUG_POLL_TRIES=2 HUG_REPO=x/y RELEASE_DATE=2030-01-02
+export MODEL=test-model/none LAND_POLL_SLEEP=0 LAND_POLL_TRIES=2 LAND_REPO=x/y RELEASE_DATE=2030-01-02
 export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
+export T
+
+# gh answers per commit: ids-SHA lists the ci runs on SHA, jobs-ID its jobs,
+# status-ID its "status conclusion" (default completed success). `run view`
+# first runs $FAKE/on-view once, if there is one: a hook for "main moves after
+# the checks, before the push".
 cat > "$FAKE/bin/gh" <<'G'
 #!/usr/bin/env bash
+arg() { local k="$1"; shift; while [ $# -gt 0 ]; do [ "$1" = "$k" ] && { echo "$2"; return; }; shift; done; }
 case "$1 $2" in
-  "run list") if [[ "$*" == *release.yml* ]]; then cat "$FAKE/release-ids" 2>/dev/null; else cat "$FAKE/ids" 2>/dev/null; fi ;;
-  "run view") cat "$FAKE/jobs-$3" ;;
+  "run list")
+    if [[ "$*" == *release.yml* ]]; then cat "$FAKE/release-ids" 2>/dev/null
+    elif [[ "$*" == *--branch* ]]; then cat "$FAKE/land-ids" 2>/dev/null
+    else cat "$FAKE/ids-$(arg --commit "$@")" 2>/dev/null; fi ;;
+  "run view")
+    if [ -f "$FAKE/on-view" ]; then bash "$FAKE/on-view"; rm -f "$FAKE/on-view"; fi
+    if [[ "$*" == *"--json status"* ]]; then cat "$FAKE/status-$3" 2>/dev/null || echo "completed success"
+    else cat "$FAKE/jobs-$3"; fi ;;
   "run watch") echo "watched $3"; exit "$(cat "$FAKE/watch-rc" 2>/dev/null || echo 0)" ;;
 esac
 exit 0
@@ -22,11 +37,25 @@ printf '#!/bin/sh\necho "hug 0.7.143"\n' > "$FAKE/bin/hug"
 chmod +x "$FAKE/bin/"*
 export PATH="$FAKE/bin:$PATH"
 
+# mover MODE: someone else pushes to origin/main from the worker clone.
+cat > "$T/mover" <<'M'
+#!/bin/bash
+cd "$T/work" || exit 1
+git fetch -q; git checkout -q -B mv origin/main
+case "${1:-plain}" in
+  plain) echo "$RANDOM$RANDOM" > "mv-$RANDOM.txt"; git add -A ;;
+  empty) awk '/^## /{f=($0=="## Unreleased")} f&&/^- /{next} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md ;;
+  restore) awk '/^## Unreleased$/{u=1} {l[NR]=$0} END{for(i=1;i<=NR;i++){ if(!u&&l[i]~/^## v/&&!d){print "## Unreleased\n\n- restored entry\n";d=1} print l[i]; if(u&&l[i]=="## Unreleased"){print "\n- restored entry"}}}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md ;;
+esac
+git commit -qam "mover $1"; git push -q origin mv:main
+M
+chmod +x "$T/mover"
+
 fail=0
-check() { # check NAME CONDITION-EXIT...
-  if "${@:2}"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi
-}
+check() { if "${@:2}"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
 jobs8() { printf 'secrets\tsuccess\nbench\tsuccess\nr\tsuccess\nw\tsuccess\ns\tsuccess\nm\tsuccess\nu\tsuccess\nz\tsuccess\n'; }
+RUN=100
+green() { RUN=$((RUN+1)); echo "$RUN" > "$FAKE/ids-$1"; jobs8 > "$FAKE/jobs-$RUN"; rm -f "$FAKE/status-$RUN"; }
 
 # Fixture: bare origin, a worker clone that makes branches, an operator clone (detached).
 git init -q --bare -b main "$T/origin.git"
@@ -35,106 +64,168 @@ cd "$T/work"
 printf '# Changelog\n\n## Unreleased\n\n- base entry\n\n## v0.7.1 - 2030-01-01\n\n- old\n' > CHANGELOG.md
 printf 'one\ntwo\nthree\n' > code.txt
 git add -A; git commit -q -m base; git push -q origin HEAD:main
-branch_from_main() { git checkout -q -B "$1" origin/main; }
+bf() { git checkout -q -B "$1" origin/main; }
+addentry() { sed -i.bak "s/^- base entry\$/- base entry\n$1/" CHANGELOG.md; rm CHANGELOG.md.bak; }
 git fetch -q
-branch_from_main a; printf 'one\nA\nthree\n' > code.txt
-sed -i.bak 's/^- base entry$/- base entry\n- entry A/' CHANGELOG.md; rm CHANGELOG.md.bak
-git commit -qam A; git push -q origin a
-branch_from_main b; printf 'one\nB\nthree\n' > code.txt; git commit -qam B; git push -q origin b
-branch_from_main c; sed -i.bak 's/^- base entry$/- base entry\n- entry C/' CHANGELOG.md; rm CHANGELOG.md.bak; printf 'new\n' > c.txt; git add c.txt
-git commit -qam C; git push -q origin c
+bf a; printf 'one\nA\nthree\n' > code.txt; addentry "- entry A"; git commit -qam A; git push -q origin a
+bf b; printf 'one\nB\nthree\n' > code.txt; git commit -qam B; git push -q origin b
+bf c; addentry "- entry C"; printf 'new\n' > c.txt; git add c.txt; git commit -qam C; git push -q origin c
+bf r; addentry "## v0.7.1 - 2030-01-01"; git commit -qam R; git push -q origin r
+bf m; printf '<<<<<<< x\nq\n>>>>>>> y\n' > mark.txt; git add mark.txt; git commit -qam M; git push -q origin m
+bf n; printf 'x\n||||||| base\ny\n' > mark3.txt; git add mark3.txt; git commit -qam N; git push -q origin n
 git clone -q "$T/origin.git" "$T/op" 2>/dev/null; cd "$T/op"; git checkout -q --detach origin/main
-git config user.name t; git config user.email t@t
+git config user.name t; git config user.email t@t; git config merge.conflictStyle zdiff3
 main0="$(git rev-parse origin/main)"
-
+O="$T/origin.git"
 L="$here/land"; R="$here/release"
 out() { "$@" >"$T/o" 2>&1; echo $? >"$T/rc"; }
 rc() { [ "$(cat "$T/rc")" = "$1" ]; }
 has() { grep -qF -- "$1" "$T/o"; }
-remote_has() { git -C "$T/origin.git" rev-parse -q --verify "$1" >/dev/null; }
+remote_has() { git -C "$O" rev-parse -q --verify "$1" >/dev/null; }
+mainis() { [ "$(git -C "$O" rev-parse main)" = "$1" ]; }
+nochange() { mainis "$main_before"; }
 
-# land: first branch a lands clean; its CHANGELOG edit and branch c's collide later.
-out "$L" a; check "land a: no run appears: refuses with fix" rc 1
+# --- land a: no ci run appears -> refuses; then promote a land merge
+out "$L" a; check "land a: no run appears: refuses" rc 1
 check "land a: says no ci run appeared, fix line" bash -c "grep -q 'no ci run appeared' '$T/o' && grep -q '^fix: gh run list' '$T/o'"
-echo 7 > "$FAKE/ids"; jobs8 > "$FAKE/jobs-7"
+a_sha="$(git -C "$O" rev-parse ci/a-land)"
 git checkout -q --detach origin/main
-check "land a: pushed ci/a-land" remote_has refs/heads/ci/a-land
-a_sha="$(git -C "$T/origin.git" rev-parse ci/a-land)"
+green "$a_sha"
+out "$L" --promote "$a_sha"; check "promote a (land merge, 8/8): exit 0" rc 0
+check "promote a: main is a" mainis "$a_sha"
 
-# Move main to a, then land b (conflicts with a in code.txt) and c (CHANGELOG only).
-out "$L" --promote "$a_sha"; check "promote a: ci 8/8: exit 0" rc 0
-check "promote a: main is a" test "$(git -C "$T/origin.git" rev-parse main)" = "$a_sha"
-
+# --- land b: code conflict
+echo 5 > "$FAKE/land-ids"
 out "$L" b; check "land b (code conflict): refuses exit 1" rc 1
 check "land b: names code.txt" has "conflict in code.txt"
 check "land b: fix line" has "fix: "
-check "land b: nothing pushed to ci/b-land" bash -c "! git -C '$T/origin.git' rev-parse -q --verify refs/heads/ci/b-land"
+check "land b: nothing pushed to ci/b-land" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/b-land"
 check "land b: worktree clean, no merge in progress" bash -c "[ -z \"\$(git status --porcelain)\" ] && ! git rev-parse -q --verify MERGE_HEAD"
 
-out "$L" c; check "land c (CHANGELOG conflict): exit 0" rc 0
-sha_c="$(git -C "$T/origin.git" rev-parse ci/c-land)"
-git -C "$T/origin.git" show "$sha_c:CHANGELOG.md" > "$T/cl"
-check "land c: no markers in CHANGELOG" bash -c "! grep -nE '^(<<<<<<<|=======|>>>>>>>)' '$T/cl'"
+# --- land c: CHANGELOG conflict, under zdiff3
+check "operator clone is zdiff3" test "$(git config merge.conflictStyle)" = zdiff3
+out "$L" c; check "land c (CHANGELOG conflict, zdiff3): exit 0" rc 0
+c_sha="$(git -C "$O" rev-parse ci/c-land)"
+git -C "$O" show "$c_sha:CHANGELOG.md" > "$T/cl"
+check "land c: no marker line of any style" bash -c "! grep -nE '^(<<<<<<<|=======|>>>>>>>|[|]{7})' '$T/cl'"
+check "land c: base, A, C exactly once each" bash -c "[ \$(grep -c '^- base entry\$' '$T/cl') = 1 ] && [ \$(grep -c '^- entry A\$' '$T/cl') = 1 ] && [ \$(grep -c '^- entry C\$' '$T/cl') = 1 ]"
 check "land c: one ## Unreleased" test "$(grep -c '^## Unreleased$' "$T/cl")" = 1
-check "land c: both entries kept" bash -c "grep -q 'entry A' '$T/cl' && grep -q 'entry C' '$T/cl'"
 check "land c: Unreleased above newest version" bash -c "[ \$(grep -n '^## Unreleased' '$T/cl' | cut -d: -f1) -lt \$(grep -n '^## v' '$T/cl' | head -1 | cut -d: -f1) ]"
-check "land c: Model trailer" bash -c "git -C '$T/origin.git' log -1 --format=%B $sha_c | grep -q '^Model: test-model/none'"
-check "land c: prints ci run" has "ci run: 7"
+check "land c: Model trailer" bash -c "git -C '$O' log -1 --format=%B $c_sha | grep -q '^Model: test-model/none'"
+check "land c: prints ci run" has "ci run: 5"
 check "land c: no model refused" bash -c "env -u MODEL '$L' c >'$T/o2' 2>&1; grep -q '^fix: MODEL=' '$T/o2'"
+green "$c_sha"
+out "$L" --promote "$c_sha"; check "promote c: exit 0" rc 0
+check "promote c: main is c" mainis "$c_sha"
+git checkout -q --detach origin/main
 
-# a branch that itself commits markers
-cd "$T/work"; git fetch -q; branch_from_main m; printf '<<<<<<< x\nq\n>>>>>>> y\n' > mark.txt; git add mark.txt; git commit -qm M; git push -q origin m; cd "$T/op"
-out "$L" m; check "land m (markers committed on branch): refuses" rc 1
+# --- land refusals: CHANGELOG shape, markers committed on a branch
+out "$L" r; check "land r (CHANGELOG repeats a version): refuses" rc 1
+check "land r: says CHANGELOG did not merge into one Unreleased" has "did not merge into one '## Unreleased'"
+check "land r: fix line" has "fix: hug msg"
+check "land r: nothing pushed" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/r-land"
+out "$L" m; check "land m (<<<<<<< committed on branch): refuses" rc 1
 check "land m: names markers and file" has "conflict markers in mark.txt"
-check "land m: nothing pushed" bash -c "! git -C '$T/origin.git' rev-parse -q --verify refs/heads/ci/m-land"
+check "land m: nothing pushed" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/m-land"
+out "$L" n; check "land n (||||||| committed on branch): refuses" rc 1
+check "land n: names markers and file" has "conflict markers in mark3.txt"
+out "$L" nosuch; check "land nosuch: refuses with fix" rc 1
+out "$L" a; check "land a again (already in main): refuses saying what git said" rc 1
+check "land a again: quotes git" has "Already up to date"
 
-# promote refusals
-printf 'secrets\tsuccess\nbench\tfailure\n' > "$FAKE/jobs-7"
-out "$L" --promote "$sha_c"; check "promote: not 8/8 refuses" rc 1
-check "promote: names the failure" has "bench=failure"
+# --- promote only a land merge
+cd "$T/work"; git fetch -q; bf p; printf 'p\n' > p.txt; git add p.txt; git commit -qm P; git push -q origin p; p_sha="$(git rev-parse HEAD)"; cd "$T/op"
+green "$p_sha"
+out "$L" --promote "$p_sha"; check "promote: a descendant that is no land merge refuses" rc 1
+check "promote: says not a land merge, fix line" bash -c "grep -q 'is not a land merge' '$T/o' && grep -q '^fix: MODEL=' '$T/o'"
+check "promote: main unchanged" mainis "$c_sha"
+
+# --- promote refusals on a real land merge f
+cd "$T/work"; bf f; printf 'f\n' > f.txt; git add f.txt; git commit -qm F; git push -q origin f; cd "$T/op"
+out "$L" f; check "land f: exit 0" rc 0
+f_sha="$(git -C "$O" rev-parse ci/f-land)"
+main_before="$c_sha"
+RUN=$((RUN+1)); echo $RUN > "$FAKE/ids-$f_sha"
+jobs8 | sed '3s/success/cancelled/' > "$FAKE/jobs-$RUN"
+out "$L" --promote "$f_sha"; check "promote: 7 of 8 success refuses" rc 1
+check "promote: says 7 of 8 and names the job" bash -c "grep -q '7 of 8 jobs success' '$T/o' && grep -q 'r=cancelled' '$T/o'"
 check "promote: fix line" has "fix: gh run list"
-check "promote: main unchanged" test "$(git -C "$T/origin.git" rev-parse main)" = "$a_sha"
-jobs8 | sed '3s/success/cancelled/' > "$FAKE/jobs-7"
-out "$L" --promote "$sha_c"; check "promote: 7 of 8 success refuses" rc 1
-check "promote: says 7 of 8" has "7 of 8 jobs success"
-jobs8 > "$FAKE/jobs-7"
-: > "$FAKE/ids"
-out "$L" --promote "$sha_c"; check "promote: no ci run refuses" rc 1
-check "promote: says no ci run" has "no ci run on"
-echo 7 > "$FAKE/ids"
-# main moves under it
-cd "$T/work"; git fetch -q; git checkout -q -B d origin/main; printf 'd\n' > d.txt; git add d.txt; git commit -qm D; git push -q origin d:main; cd "$T/op"
-out "$L" --promote "$sha_c"; check "promote: moved main refuses" rc 1
-check "promote: says main moved, not an ancestor" has "is not an ancestor"
-check "promote: main still D, not c" test "$(git -C "$T/origin.git" rev-parse main)" != "$sha_c"
+check "promote: main unchanged (7/8)" nochange
+{ jobs8; printf 'extra\tfailure\n'; } > "$FAKE/jobs-$RUN"
+out "$L" --promote "$f_sha"; check "promote: 9 jobs, 8 success, 1 failure refuses" rc 1
+check "promote: says 8 of 8 jobs of 9" has "8 of 8 jobs success (9 jobs)"
+jobs8 > "$FAKE/jobs-$RUN"; echo "in_progress " > "$FAKE/status-$RUN"
+out "$L" --promote "$f_sha"; check "promote: 8 success jobs but run not completed: refuses" rc 1
+check "promote: says run is not completed success" has "not 'completed success'"
+rm -f "$FAKE/status-$RUN"
+LAND_CI_JOBS=0 out "$L" --promote "$f_sha"; check "promote: LAND_CI_JOBS=0 refuses" rc 1
+check "promote: says LAND_CI_JOBS is not 1 or more" has "LAND_CI_JOBS=0"
+: > "$FAKE/jobs-$RUN"; LAND_CI_JOBS=1 out "$L" --promote "$f_sha"; check "promote: a run with no jobs is never green" rc 1
+check "promote: main unchanged (no jobs)" nochange
+jobs8 > "$FAKE/jobs-$RUN"
+rm -f "$FAKE/ids-$f_sha"; green "$c_sha"
+out "$L" --promote "$f_sha"; check "promote: green run on ANOTHER sha only: refuses" rc 1
+check "promote: says no ci run on this sha" has "no ci run on $f_sha"
+check "promote: main unchanged (other sha)" nochange
+green "$f_sha"
 
-# release refusals and success
-git fetch -q; newmain="$(git rev-parse origin/main)"
-printf 'secrets\tsuccess\nbench\tsuccess\nx\tin_progress\n' > "$FAKE/jobs-7"
+# --- main moves after the checks, before the push
+printf '#!/bin/bash\n"$T/mover" plain\n' > "$FAKE/on-view"
+out "$L" --promote "$f_sha"; check "promote: main moved after the check: refuses, no force" rc 1
+check "promote: main is the mover's commit, not f" bash -c "[ \"\$(git -C '$O' rev-parse main)\" != '$f_sha' ] && [ \"\$(git -C '$O' log -1 --format=%s main)\" = 'mover plain' ]"
+check "promote: fix line" has "fix: git fetch"
+out "$L" --promote "$f_sha"; check "promote: later, main moved (first parent): refuses" rc 1
+check "promote: says main moved, naming the first parent" has "the first parent of"
+check "promote: fix line (land again)" has "fix: MODEL=NAME/EFFORT scripts/land BRANCH"
+
+# --- release
+git fetch -q; m1="$(git rev-parse origin/main)"
+printf 'secrets\tsuccess\nbench\tsuccess\nx\tin_progress\n' > "$FAKE/jobs-1"; echo 1 > "$FAKE/ids-$m1"
 out "$R" v0.7.143; check "release: not 8/8 refuses" rc 1
-check "release: names the SHA and jobs" has "$newmain"
+check "release: names the SHA and jobs" has "$m1"
 check "release: fix line" has "fix: gh run list"
-check "release: nothing tagged" bash -c "! git -C '$T/origin.git' rev-parse -q --verify refs/tags/v0.7.143"
-jobs8 > "$FAKE/jobs-7"
+check "release: nothing tagged" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+rm -f "$FAKE/ids-$m1"; green "$a_sha"
+out "$R" v0.7.143; check "release: green run on ANOTHER sha only: refuses" rc 1
+check "release: says no ci run on main's sha" has "no ci run on $m1"
+check "release: nothing tagged (other sha)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+green "$m1"
 out "$R" v0.7.143 "$main0"; check "release: main moved (given SHA stale) refuses" rc 1
 check "release: says main moved" has "main moved"
 out "$R" 0.7.143; check "release: bad version refuses" rc 1
-echo 9 > "$FAKE/release-ids"
-out "$R" v0.7.143; check "release: 8/8 and current: exit 0" rc 0
+# Unreleased empty on main
+"$T/mover" empty; git fetch -q; m2="$(git rev-parse origin/main)"; green "$m2"
+out "$R" v0.7.143; check "release: no non-empty ## Unreleased refuses" rc 1
+check "release: says so, fix line" bash -c "grep -q \"no single non-empty '## Unreleased'\" '$T/o' && grep -q '^fix: hug task show' '$T/o'"
+check "release: nothing tagged (empty Unreleased)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+"$T/mover" restore; git fetch -q; m3="$(git rev-parse origin/main)"; green "$m3"
+# main moves after the checks (fake gh side effect): release must see it before pushing
+printf '#!/bin/bash\n"$T/mover" plain\n' > "$FAKE/on-view"
+out "$R" v0.7.143; check "release: main moved while releasing: refuses" rc 1
+check "release: says main moved while releasing" has "main moved while releasing"
+check "release: no tag on the remote" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+check "release: main is the mover's commit" bash -c "[ \"\$(git -C '$O' log -1 --format=%s main)\" = 'mover plain' ]"
+# main moves between the last check and the push (pre-push hook): tag and main go together or not at all
+git fetch -q; m4="$(git rev-parse origin/main)"; green "$m4"
+printf '#!/bin/sh\n"$T/mover" plain\n' > "$T/op/.git/hooks/pre-push"; chmod +x "$T/op/.git/hooks/pre-push"
+out "$R" v0.7.143; check "release: main moved at the push: refuses" rc 1
+check "release: no tag on the remote without its main" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+check "release: main is the mover's commit (not the release)" bash -c "[ \"\$(git -C '$O' log -1 --format=%s main)\" = 'mover plain' ]"
+rm -f "$T/op/.git/hooks/pre-push"
+# the real release
+git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
+out "$R" v0.7.143; check "release: 8/8, current, Unreleased filled: exit 0" rc 0
 check "release: tag pushed" remote_has refs/tags/v0.7.143
-check "release: main is the merge" bash -c "git -C '$T/origin.git' log -1 --format=%s main | grep -q 'Release v0.7.143'"
-git -C "$T/origin.git" show main:CHANGELOG.md > "$T/cl2"
+check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main | grep -q 'Release v0.7.143'"
+git -C "$O" show main:CHANGELOG.md > "$T/cl2"
 check "release: Unreleased became version+date" grep -q '^## v0.7.143 - 2030-01-02$' "$T/cl2"
 check "release: no ## Unreleased left" bash -c "! grep -q '^## Unreleased' '$T/cl2'"
-check "release: CHANGELOG commit has trailer" bash -c "git -C '$T/origin.git' log -2 --format=%B main | grep -q '^Model: test-model/none'"
-check "release: watched and brewed and hug version" bash -c "grep -q 'watched' '$T/o' || true; grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 0.7.143' '$T/o'"
+check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --format=%B main | grep -q '^Model: test-model/none'"
+check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 0.7.143' '$T/o'"
 out "$R" v0.7.143; check "release: existing tag refuses" rc 1
 check "release: tag fix names next version" has "v0.7.144"
-echo 9 > "$FAKE/release-ids"
-cd "$T/work"; git fetch -q; git checkout -q -B e origin/main; printf '\n## Unreleased\n\n- more\n' > /dev/null
-sed -i.bak 's/^## v0.7.143/## Unreleased\n\n- more\n\n## v0.7.143/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam E; git push -q origin e:main; cd "$T/op"
-git fetch -q; e="$(git rev-parse origin/main)"; echo 8 > "$FAKE/ids"; jobs8 > "$FAKE/jobs-8"
-echo 1 > "$FAKE/watch-rc"
+# a red release.yml
+"$T/mover" restore; git fetch -q; m6="$(git rev-parse origin/main)"; green "$m6"; echo 1 > "$FAKE/watch-rc"
 out "$R" v0.7.144; check "release: red release.yml refuses" rc 1
 check "release: says run did not succeed" has "release.yml run 9 did not succeed"
 exit $fail

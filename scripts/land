@@ -23,12 +23,14 @@ promote() {
   fetch
   sha="$(git rev-parse --verify -q "$sha^{commit}")" || die "no commit $1 here" \
     "git fetch $REMOTE; scripts/land --promote FULL-SHA   (the land SHA scripts/land printed)"
-  if ! git merge-base --is-ancestor "$REMOTE/main" "$sha"; then
-    die "main moved: $REMOTE/main $(git rev-parse --short "$REMOTE/main") is not an ancestor of $(git rev-parse --short "$sha")" \
-      "scripts/land BRANCH   (land again on the new main; CI must run on that new SHA)"
+  # A land merge: two parents, the first is origin/main (what scripts/land makes).
+  if [ "$(git rev-list --parents -n1 "$sha" | awk '{print NF-1}')" != 2 ]; then
+    die "$sha is not a land merge (a merge of a branch onto $REMOTE/main); main takes only that" \
+      "MODEL=NAME/EFFORT scripts/land BRANCH   (it prints the SHA to promote)"
   fi
-  if [ "$(git rev-parse "$REMOTE/main")" = "$sha" ]; then
-    die "$REMOTE/main is already $sha" "scripts/release vX.Y.Z   (nothing to promote)"
+  if [ "$(git rev-parse "$sha^1")" != "$(git rev-parse "$REMOTE/main")" ]; then
+    die "main moved: $REMOTE/main is $(git rev-parse --short "$REMOTE/main"), the first parent of $(git rev-parse --short "$sha") is $(git rev-parse --short "$sha^1")" \
+      "MODEL=NAME/EFFORT scripts/land BRANCH   (land again on the new main; CI must run on that new SHA)"
   fi
   if ! ci_green "$sha"; then
     die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
@@ -40,17 +42,17 @@ promote() {
 }
 
 land() {
-  local branch="$1" sha unmerged others f rc=0 tmp
+  local branch="$1" sha unmerged others f rc=0 tmp gitout
   need_model "$branch"
   need_clean_detached
   fetch
   git rev-parse --verify -q "$REMOTE/$branch^{commit}" >/dev/null || die "no branch $branch on $REMOTE" \
     "git push $REMOTE $branch   (from the worker's worktree), then scripts/land $branch"
   git checkout -q --detach "$REMOTE/main"
-  git merge --no-ff --no-commit "$REMOTE/$branch" >/dev/null 2>&1 || rc=$?
+  gitout="$(git -c merge.conflictStyle=merge merge --no-ff --no-commit "$REMOTE/$branch" 2>&1)" || rc=$?
   if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
-    die "nothing to merge: $REMOTE/$branch is already in $REMOTE/main (git said exit $rc)" \
-      "hug task show ID   (is it landed? then nothing to do)"
+    die "git merge of $REMOTE/$branch made no merge (exit $rc): $(printf '%s' "$gitout" | tr '\n' ' ' | cut -c1-300)" \
+      "git log $REMOTE/main..$REMOTE/$branch   (empty: it is already in main, nothing to land)"
   fi
   unmerged="$(git diff --name-only --diff-filter=U)"
   others="$(printf '%s\n' "$unmerged" | grep -vx 'CHANGELOG.md' | grep . || true)"
@@ -69,9 +71,9 @@ land() {
   # Whatever the merge touched: no marker may reach a commit.
   for f in $(git diff --cached --name-only); do
     [ -f "$f" ] || continue
-    if grep -nE '^(<<<<<<<|>>>>>>>) ' "$f" >/dev/null || { [ "$f" = CHANGELOG.md ] && grep -nE '^=======$' "$f" >/dev/null; }; then
+    if grep -nE "$MARKERS" "$f" >/dev/null || { [ "$f" = CHANGELOG.md ] && grep -nE '^=======$' "$f" >/dev/null; }; then
       git merge --abort
-      die "conflict markers in $f; nothing committed, nothing pushed" "git grep -nE '^(<<<<<<<|=======|>>>>>>>)' $REMOTE/$branch -- $f   (fix on the branch, then scripts/land $branch)"
+      die "conflict markers in $f; nothing committed, nothing pushed" "git grep -nE '^(<<<<<<<|=======|>>>>>>>|[|]{7})' $REMOTE/$branch -- $f   (fix on the branch, then scripts/land $branch)"
     fi
   done
   if [ -n "$unmerged" ]; then
