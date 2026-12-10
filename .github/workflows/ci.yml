@@ -96,16 +96,34 @@ jobs:
       - name: Test huginn/internal/cli (shard ${{ matrix.shard }})
         shell: bash
         run: |
-          if [ "${{ matrix.shard }}" = sync ]; then
-            set -- -run "$SYNC_TESTS"
-          else
-            set -- -skip "$SYNC_TESTS"
-          fi
           # -v only to list the tests that ran: a pass prints go test's
           # last lines, a failure the whole log.
-          go test -v "$@" ./huginn/internal/cli/ > cli.log 2>&1 && ok=0 || ok=$?
-          if [ "$ok" = 0 ]; then tail -n 2 cli.log; else cat cli.log; fi
-          sed -n 's/^=== RUN   \(Test[^/]*\)$/\1/p' cli.log | sort -u > ran-${{ matrix.shard }}.txt
+          if [ "${{ matrix.shard }}" = sync ]; then
+            go test -v -run "$SYNC_TESTS" ./huginn/internal/cli/ > cli.log 2>&1 && ok=0 || ok=$?
+            if [ "$ok" = 0 ]; then tail -n 2 cli.log; else cat cli.log; fi
+            sed -n 's/^=== RUN   \(Test[^/]*\)$/\1/p' cli.log | sort -u > ran-sync.txt
+          else
+            # rest: every test the sync shard does not run, in three go test
+            # runs of a third each (yjaqpa: one run of them all took 513 of go
+            # test's 600 s, and a slow runner crossed it with no defect). A
+            # test's run is its place in the sorted list mod 3, so a family
+            # that sorts together (TestMemoryLayout*) is spread over all three.
+            # Each run has the 600 s limit of its own, so a hang still fails;
+            # a failed run does not stop the others, so one run shows every
+            # failure. ran-rest.txt lists the tests of all three.
+            go test -list '.*' ./huginn/internal/cli/ | tr -d '\r' | grep '^Test' | grep -vE "$SYNC_TESTS" | sort -u > rest-all.txt
+            ok=0
+            : > ran-rest.txt
+            for k in 0 1 2; do
+              awk -v k="$k" 'NR % 3 == k' rest-all.txt > rest-$k.txt
+              [ -s rest-$k.txt ] || { echo "rest run $k got no test"; exit 1; }
+              go test -v -run "^($(paste -sd'|' rest-$k.txt))\$" ./huginn/internal/cli/ > cli-$k.log 2>&1 && st=0 || st=$?
+              echo "rest run $k: $(wc -l < rest-$k.txt) tests: $(tail -n 1 cli-$k.log)"
+              if [ "$st" != 0 ]; then cat cli-$k.log; ok=$st; fi
+              sed -n 's/^=== RUN   \(Test[^/]*\)$/\1/p' cli-$k.log | sort -u >> ran-rest.txt
+            done
+            sort -u -o ran-rest.txt ran-rest.txt
+          fi
           echo "shard ${{ matrix.shard }}: $(wc -l < ran-${{ matrix.shard }}.txt) top-level tests ran"
           exit "$ok"
         env:
