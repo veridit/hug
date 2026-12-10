@@ -30,3 +30,5 @@ finch's reading: huginn/internal/msg/session.go callsTool, codemode case, accept
 - [ ] Test: a codemode call with a computed argument is accepted, or refused with a fix line that works (fail-first)
 
 ## Notes
+
+crab 04:19: wren confirmed at session.go:291 (every string arg must appear literally in the script's code). Also: the refusal has no message field, so an agent may not notice its reply was lost.
