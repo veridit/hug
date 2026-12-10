@@ -127,12 +127,12 @@ func TestSettingsAreReadEachTime(t *testing.T) {
 
 func TestSettingsPathFallsBackToTheUserConfigFolder(t *testing.T) {
 	cfg := func() (string, error) { return "/home/u/.cfg", nil }
-	if got := SettingsPath(env(nil), cfg, nil); got != "/home/u/.cfg/muninn/config.json" {
+	if got := SettingsPath(env(nil), cfg, nil); got != filepath.Join("/home/u/.cfg", "muninn", "config.json") {
 		t.Fatalf("got %s", got)
 	}
 	noCfg := func() (string, error) { return "", errors.New("no config dir") }
 	home := func() (string, error) { return "/home/u", nil }
-	if got := SettingsPath(env(nil), noCfg, home); got != "/home/u/.config/muninn/config.json" {
+	if got := SettingsPath(env(nil), noCfg, home); got != filepath.Join("/home/u", ".config", "muninn", "config.json") {
 		t.Fatalf("got %s", got)
 	}
 }
