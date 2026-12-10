@@ -166,12 +166,12 @@ func find(dir string, create bool) (Project, error) {
 	findMu.Lock()
 	c, ok := findMemo[key]
 	findMu.Unlock()
-	if ok && (valid && c.state == state || !valid && c.state == "" && time.Since(c.at) < findFor) {
+	if ok && (valid && c.state == state || !valid && c.state == "" && findNow().Sub(c.at) < findFor) {
 		return c.p, nil
 	}
 	p, err := findUncached(abs, create)
 	if err == nil {
-		f := foundAt{p: p, at: time.Now()}
+		f := foundAt{p: p, at: findNow()}
 		if valid {
 			f.state = state
 		}
@@ -191,6 +191,9 @@ func find(dir string, create bool) (Project, error) {
 // findFor. Failures are never kept.
 const findFor = 2 * time.Second
 
+// findNow is the memo's clock (tests move it).
+var findNow = time.Now
+
 type findKey struct {
 	dir    string
 	create bool
@@ -203,7 +206,7 @@ type foundAt struct {
 }
 
 // gitState is what a git checkout's project depends on, read from files
-// without starting git: the .git entry above dir (path and stat), what HEAD
+// without starting git: the .git entry above dir (its path), what HEAD
 // says and the commit it names (from the ref file or packed-refs), the
 // common git dir's stat and its shallow file's, and the stat of
 // .muninn/project beside .git. A new commit, a checkout of another branch,
@@ -212,42 +215,14 @@ type foundAt struct {
 // it cannot be read (GIT_DIR set, no .git above, an unreadable HEAD or .git
 // file, a ref whose commit is in neither a ref file nor packed-refs).
 func gitState(dir string) (state string, ok bool) {
-	if os.Getenv("GIT_DIR") != "" {
+	g, ok := readGitDirs(dir)
+	if !ok {
 		return "", false
 	}
-	var gp string
-	var gi os.FileInfo
-	for d := dir; ; d = filepath.Dir(d) {
-		if fi, err := os.Lstat(filepath.Join(d, ".git")); err == nil {
-			gp, gi = filepath.Join(d, ".git"), fi
-			break
-		}
-		if filepath.Dir(d) == d {
-			return "", false
-		}
-	}
-	gitdir := gp
-	if !gi.IsDir() { // a linked worktree or submodule: "gitdir: PATH"
-		b, err := os.ReadFile(gp)
-		if err != nil {
-			return "", false
-		}
-		rest, found := strings.CutPrefix(strings.TrimSpace(string(b)), "gitdir: ")
-		if !found {
-			return "", false
-		}
-		if !filepath.IsAbs(rest) {
-			rest = filepath.Join(filepath.Dir(gp), rest)
-		}
-		gitdir = rest
-	}
-	common := gitdir
-	if b, err := os.ReadFile(filepath.Join(gitdir, "commondir")); err == nil {
-		c := strings.TrimSpace(string(b))
-		if !filepath.IsAbs(c) {
-			c = filepath.Join(gitdir, c)
-		}
-		common = c
+	gp, gitdir, common := g.gp, g.gitdir, g.common
+	gi, err := os.Lstat(gp)
+	if err != nil {
+		return "", false
 	}
 	hb, err := os.ReadFile(filepath.Join(gitdir, "HEAD"))
 	if err != nil {
@@ -256,17 +231,7 @@ func gitState(dir string) (state string, ok bool) {
 	head := strings.TrimSpace(string(hb))
 	commit := head // detached: HEAD is the commit
 	if ref, isRef := strings.CutPrefix(head, "ref: "); isRef {
-		commit = ""
-		if b, err := os.ReadFile(filepath.Join(common, filepath.FromSlash(ref))); err == nil {
-			commit = strings.TrimSpace(string(b))
-		} else if b, err := os.ReadFile(filepath.Join(common, "packed-refs")); err == nil {
-			for _, line := range strings.Split(string(b), "\n") {
-				if f := strings.Fields(line); len(f) == 2 && f[1] == ref {
-					commit = f[0]
-					break
-				}
-			}
-		}
+		commit = refCommit(common, ref)
 		// Not in a ref file or packed-refs (a reftable repository, a
 		// branch with no commit yet): not read here, so git is asked
 		// (finch's review of 40d2d948).
@@ -288,7 +253,11 @@ func gitState(dir string) (state string, ok bool) {
 	if fi, err := os.Stat(filepath.Join(filepath.Dir(gp), ".muninn", "project")); err == nil {
 		id = fmt.Sprint(fi.ModTime().UnixNano(), " ", fi.Size())
 	}
-	return fmt.Sprint(gp, " ", gi.ModTime().UnixNano(), " ", gi.Size(), " ", gi.IsDir(), "|", head, "|", commit, "|", common, " ", cs.ModTime().UnixNano(), "|", shallow, "|", id), true
+	// The .git entry's own stat adds nothing: in a main checkout it is the
+	// common git dir, whose stat is here; in a linked worktree it only
+	// names gitdir, and what gitdir says is here (finch's C8 survived every
+	// test after the common dir's stat was added).
+	return fmt.Sprint(gp, " ", gi.IsDir(), "|", head, "|", commit, "|", common, " ", cs.ModTime().UnixNano(), "|", shallow, "|", id), true
 }
 
 var (

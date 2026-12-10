@@ -213,3 +213,44 @@ func TestRememberReadbackSeesSameSizeSaveWithMtimeBack(t *testing.T) {
 		t.Fatalf("no readback error: %q", errOut)
 	}
 }
+
+// finch's review of bef315bf: a writer that edits memories.json in place
+// (the same file, so os.SameFile holds) between the duplicate check and the
+// write changes its stat: the write reads the file again and keeps the edit.
+func TestRememberAfterInPlaceEditKeepsIt(t *testing.T) {
+	memHome(t)
+	const victim = "jpt1cq: a memory edited in place AAAA"
+	const edited = "jpt1cq: a memory edited in place BBBBBB"
+	if out, errOut, code := runCLI(t, "", "remember", "--place", "global", victim); code != 0 {
+		t.Fatalf("remember: %d %s%s", code, out, errOut)
+	}
+	real := app.MatchesRead
+	t.Cleanup(func() { app.MatchesRead = real })
+	app.MatchesRead = func() {
+		b, err := os.ReadFile(app.NativePath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, err := os.OpenFile(app.NativePath(), os.O_WRONLY|os.O_TRUNC, 0) // in place: the same file
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.Write([]byte(strings.Replace(string(b), victim, edited, 1))); err != nil {
+			t.Fatal(err)
+		}
+		f.Close()
+	}
+	if out, errOut, code := runCLI(t, "", "remember", "--place", "global", "jpt1cq: remembered after an in-place edit"); code != 0 || !strings.Contains(out, "remembered ") {
+		t.Fatalf("remember: %d %s%s", code, out, errOut)
+	}
+	mems, err := ingest.LoadNative(app.NativePath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range mems {
+		if m.Content == edited && m.Active {
+			return
+		}
+	}
+	t.Fatal("the in-place edit is gone: the write used what the duplicate check had read")
+}

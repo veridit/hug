@@ -1,8 +1,10 @@
 package run
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -37,6 +39,7 @@ func TestRememberForksNoGitWhenProjectUnchanged(t *testing.T) {
 	// remember on a real store or the next call of a session is. Waiting
 	// longer can only make the check harder, never pass a fork.
 	time.Sleep(2100 * time.Millisecond)
+	children := childLog(t)
 	before := project.GitRuns.Load()
 	if out, errOut, code := runCLI(t, "", "remember", "jpt1cq: a later remember in the same checkout"); code != 0 || !strings.Contains(out, "remembered ") {
 		t.Fatalf("remember: %d %s%s", code, out, errOut)
@@ -46,5 +49,39 @@ func TestRememberForksNoGitWhenProjectUnchanged(t *testing.T) {
 	}
 	if n := project.GitRuns.Load() - before; n != 0 {
 		t.Errorf("a remember and a recall in an unchanged checkout started %d git processes, want 0", n)
+	}
+	if got := children(); len(got) != 0 {
+		t.Errorf("a remember and a recall in an unchanged checkout started child processes, want none:\n  %s", strings.Join(got, "\n  "))
+	}
+}
+
+// childLog puts a logging wrapper first on PATH for every program the
+// memory code starts by name (git: project, cond, holds, memshare; ps and
+// lsof: harness/stalemcp) and returns what ran since. The other child, the
+// detached project sync (project.SpawnSelf), is off under go test. On
+// Windows (no sh) it logs nothing; project.GitRuns still counts there.
+func childLog(t *testing.T) func() []string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		return func() []string { return nil }
+	}
+	bin, log := t.TempDir(), filepath.Join(t.TempDir(), "children")
+	for _, name := range []string{"git", "ps", "lsof"} {
+		real, err := exec.LookPath(name)
+		if err != nil {
+			continue
+		}
+		script := "#!/bin/sh\nprintf '%s\\n' \"" + name + " $*\" >> '" + log + "'\nexec '" + real + "' \"$@\"\n"
+		if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return func() []string {
+		b, _ := os.ReadFile(log)
+		if len(b) == 0 {
+			return nil
+		}
+		return strings.Split(strings.TrimSpace(string(b)), "\n")
 	}
 }
