@@ -141,7 +141,7 @@ func StaleTasks(ts []Task, who string, last map[string]time.Time, c StepConfig, 
 		if busy {
 			continue
 		}
-		why, fix := staleStep(step, ts, kids, c)
+		why, fix := staleStep(step, ts, kids, c, last)
 		if step.ID != t.ID {
 			why = "its child " + step.ID + ": " + why
 		}
@@ -156,21 +156,86 @@ func StaleTasks(ts []Task, who string, last map[string]time.Time, c StepConfig, 
 }
 
 // staleStep is the one step on a stale task, in order: every check holds
-// (done, or review by the coordinator); a person answered (act on it); an
-// open check is a person's with no question to them (ask); else say where
-// it stands or give it back.
-func staleStep(t Task, ts []Task, kids map[string][]Task, c StepConfig) (why, fix string) {
+// (done, or review by the coordinator); a person answered and the holder
+// has not written on it since (act on it); an open check is a person's
+// with no question to them (tick it when they confirmed it on the parent,
+// else ask); else say where it stands or give it back. last is the
+// holder's newest work per task (StaleTasks).
+func staleStep(t Task, ts []Task, kids map[string][]Task, c StepConfig, last map[string]time.Time) (why, fix string) {
 	if finished(t, ts, kids) {
 		return "every check holds", StepOf(t, c).Next
 	}
-	if a, ok := personAnswer(t, c.People); ok {
+	if a, ok := personAnswer(t, c.People); ok && !actedOn(t, a, last) {
 		return a.By + " answered " + a.At[:min(10, len(a.At))] + " " + strconv.Quote(oneLineShort(a.Text, 100)) + "; act on it", "hug task note " + t.ID + ` "what I did on ` + a.By + `'s answer"`
 	}
 	if st := StepOf(t, c); st.Kind == StepAsk {
 		q, _ := personCheck(t, c.People)
+		if p, n, a, ok := parentConfirmed(t, q, ts, last); ok {
+			day := a.At[:min(10, len(a.At))]
+			return "check " + strconv.Itoa(q.Check) + " is " + q.For + "'s; " + a.By + " confirmed it on parent " + p + " check " + strconv.Itoa(n) + " (" + day + ")",
+				"hug task check " + t.ID + " " + strconv.Itoa(q.Check) + ` "` + a.By + " on " + p + " check " + strconv.Itoa(n) + ", " + day + `"`
+		}
 		return "check " + strconv.Itoa(q.Check) + " is " + q.For + "'s (" + strconv.Quote(oneLineShort(q.What, 80)) + ") and no question is open to " + q.For, st.Next
 	}
 	return "nothing on it says what is left; say where it stands, or give it back: hug task set " + t.ID + " --state todo", "hug task note " + t.ID + ` "where it stands"`
+}
+
+// minuteAfter reports whether at falls in a later minute than the
+// board stamp ("2006-01-02T15:04", local); false when stamp is
+// unreadable. A board stamp has minutes only, so the same minute is not
+// after it.
+func minuteAfter(at time.Time, stamp string) bool {
+	s, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(stamp), time.Local)
+	return err == nil && !at.Before(s.Add(time.Minute))
+}
+
+// actedOn reports whether t's holder wrote on t after the person's answer
+// a (edevmf, ta6fy6: crab noted at 13:02 on jhf's 10:23 answer): newest
+// work in a later minute than the answer and than doing_since. The take
+// reads the answer ("NAME read the answer: hug task take ID"); it does not
+// act on it.
+func actedOn(t Task, a Resolution, last map[string]time.Time) bool {
+	l, ok := last[t.ID]
+	return ok && minuteAfter(l, a.At) && minuteAfter(l, t.Fields["doing_since"])
+}
+
+// parentConfirmed finds q's confirmation on t's parent (edevmf, crab's
+// ruling 21:43Z; Jørgen: don't ask the same question in two tickets): a
+// ticked check N of the parent with a question on it (ask --check N)
+// answered by q's person (personCheck: a [people] name) in a later
+// minute than t was last seen. Only when q is t's one open check (crab
+// 21:48Z): with two or more, which one the parent covered is a guess, so
+// they are asked. It returns the parent's id, N and the answer.
+func parentConfirmed(t Task, q Question, ts []Task, last map[string]time.Time) (string, int, Resolution, bool) {
+	p, err := ResolveDependency(ts, t.Parent)
+	if t.Parent == "" || err != nil || openChecks(t) != 1 {
+		return "", 0, Resolution{}, false
+	}
+	seen, ok := lastSeen(t, last)
+	if !ok {
+		return "", 0, Resolution{}, false
+	}
+	for _, pq := range p.Questions {
+		a := pq.Answer
+		if a == nil || pq.Check < 1 || pq.Check > len(p.Acceptance) || !p.Acceptance[pq.Check-1].Checked || !SameName(a.By, q.For) {
+			continue
+		}
+		if at, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(a.At), time.Local); err == nil && !at.Before(seen.Truncate(time.Minute).Add(time.Minute)) {
+			return p.ID, pq.Check, *a, true
+		}
+	}
+	return "", 0, Resolution{}, false
+}
+
+// openChecks counts t's checks neither ticked nor struck.
+func openChecks(t Task) int {
+	n := 0
+	for _, a := range t.Acceptance {
+		if !a.Settled() {
+			n++
+		}
+	}
+	return n
 }
 
 // personAnswer is the newest answer a person in people gave to a question

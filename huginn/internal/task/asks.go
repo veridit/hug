@@ -48,6 +48,9 @@ type AskedQuestion struct {
 	// Withdrawn is when the task left asked with it unanswered (resume,
 	// wait, done, drop), and the move: it no longer waits.
 	Withdrawn *Resolution `json:"withdrawn,omitempty"`
+	// Receipt is how far hug's delivery to the agent asked got (zkkkmf),
+	// nil when hug tried none (a question to a person).
+	Receipt *Receipt `json:"receipt,omitempty"`
 }
 
 // Open says whether the question waits for its answer.
@@ -132,6 +135,28 @@ func (d *Document) questionLines() []string {
 		return nil
 	}
 	return d.lines[s[0]+1 : s[1]]
+}
+
+// QuestionN is question n of t, false when t has none numbered n.
+func QuestionN(t Task, n int) (AskedQuestion, bool) {
+	for _, q := range t.Questions {
+		if q.N == n {
+			return q, true
+		}
+	}
+	return AskedQuestion{}, false
+}
+
+// QuestionsTo are t's open questions to who, oldest first (zkkkmf: hug
+// task next puts them first for who).
+func QuestionsTo(t Task, who string) []AskedQuestion {
+	var out []AskedQuestion
+	for _, q := range OpenQuestions(t) {
+		if SameName(q.To, who) {
+			out = append(out, q)
+		}
+	}
+	return out
 }
 
 // OpenQuestions are t's questions with no answer yet, oldest first.

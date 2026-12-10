@@ -789,6 +789,23 @@ func Next(tasks []Task, f Filter) (Result, error) {
 		r := reqN
 		return Result{Task: *req, Next: "hug task show " + req.ID + ", act on request " + strconv.Itoa(r.N) + " by " + r.By + ", then: hug task resolve " + req.ID + " " + strconv.Itoa(r.N) + ` "what changed"`}, nil
 	}
+	// Then an open question to me (zkkkmf, crab 13:13Z): answering it is
+	// what the asker waits on. Oldest first.
+	var asked *Task
+	var askedQ AskedQuestion
+	for i := range ts {
+		qs := QuestionsTo(ts[i], f.Me)
+		if len(qs) == 0 {
+			continue
+		}
+		if asked == nil || qs[0].At < askedQ.At {
+			asked, askedQ = &ts[i], qs[0]
+		}
+	}
+	if asked != nil {
+		q := askedQ
+		return Result{Task: *asked, Next: "hug task show " + asked.ID + ", answer question " + strconv.Itoa(q.N) + " by " + q.By + ": hug task answer " + asked.ID + " " + strconv.Itoa(q.N) + ` "the answer"`}, nil
+	}
 	if f.Mine != "" {
 		// An answer to my question comes first, whatever its state
 		// (3jtfw9): reading it is the next thing to do. Newest first.

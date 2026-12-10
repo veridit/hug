@@ -28,7 +28,7 @@ import (
 // AGENTS.md section hug setup writes, the MCP tool descriptions) carry
 // exactly these words, and TestDeliveryInstructionsMatchCode drives the
 // code through each of its claims.
-const DeliveryFlow = `Requests and answers reach the agent doing the task, else the board coordinator (hug task coordinator NAME), by hug itself: when a person writes hug task request or hug task answer (or r and a in hug tui), or ticks the check a question to them is about (that tick is their answer), hug hands it at once to the live session of the agent doing it (an idle session starts a turn, a busy one gets it at its next step); when that agent has none (or nobody does the task) to the coordinator's, saying it was not delivered live to that agent and is the coordinator's alone, and History says delivered or not delivered with the reason. The receiving session acknowledges it on receipt (hug's hook), its first write on the task marks it in progress, and hug task resolve ID N answers a request (an answer: the asker's next write, its outcome, which hug hands to the coordinator the same way in one line: "NAME acted on PERSON's answer on ID: WRITE"). hug task requests shows each state: pending, acknowledged, in progress, answered. Not delivered (no coordinator set, no live session, a harness hug cannot reach yet such as Claude Code or Codex) stays "pending, not delivered: REASON" and the request still comes first in hug task next. One recipient: whoever gets it owns acting on it, and the agent doing the task does not get at its next start what the coordinator got; it sees on the task who got it (hug task show, and hug task next says where it went). What no live session could take goes to that name's next session when it starts, once (hug's hook); with neither the agent doing it nor the coordinator live, the first of their next sessions to start; a coordinator renamed before then gets it under the old name. A worker's last own tick (every open check left is a person's, or none) puts its task in review by the coordinator (doing/review), whose session hug tells in one line the same way; earlier ticks tell nobody. No agent polls.`
+const DeliveryFlow = `Requests and answers reach the agent doing the task, else the board coordinator (hug task coordinator NAME), by hug itself: when a person writes hug task request or hug task answer (or r and a in hug tui), or ticks the check a question to them is about (that tick is their answer), hug hands it at once to the live session of the agent doing it (an idle session starts a turn, a busy one gets it at its next step); when that agent has none (or nobody does the task) to the coordinator's, saying it was not delivered live to that agent and is the coordinator's alone, and History says delivered or not delivered with the reason. The receiving session acknowledges it on receipt (hug's hook), its first write on the task marks it in progress, and hug task resolve ID N answers a request (an answer: the asker's next write, its outcome, which hug hands to the coordinator the same way in one line: "NAME acted on PERSON's answer on ID: WRITE"). hug task requests shows each state: pending, acknowledged, in progress, answered. Not delivered (no coordinator set, no live session, a harness hug cannot reach yet such as Claude Code or Codex) stays "pending, not delivered: REASON" and the request still comes first in hug task next. One recipient: whoever gets it owns acting on it, and the agent doing the task does not get at its next start what the coordinator got; it sees on the task who got it (hug task show, and hug task next says where it went). What no live session could take goes to that name's next session when it starts, once (hug's hook); with neither the agent doing it nor the coordinator live, the first of their next sessions to start; a coordinator renamed before then gets it under the old name. A worker's last own tick (every open check left is a person's, or none) puts its task in review by the coordinator (doing/review), whose session hug tells in one line the same way; earlier ticks tell nobody. A question to an agent (hug task ask ID --to NAME, NAME not a person in hug.toml [people]) goes the same way to NAME alone, and its answer first to the agent who asked, though neither holds the task; what that session cannot take live is filed for its next session, and the reply says "filed, not delivered", never delivered. hug task requests lists every open question hug handed to an agent beside the requests, and hug task next offers NAME its oldest open question right after its requests. No agent polls.`
 
 // deliverMessage is what the receiving session reads: who, the task, the
 // text verbatim, the asker and the command that closes it. to is who
@@ -40,10 +40,25 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 	// Which board: a coordinator of several boards runs the command there.
 	where := " on board " + filepath.Base(board) + " (" + board + ")"
 	role := ", to you as the board coordinator:\n"
-	if t.State == "doing" && task.IsAssignee(t, to) {
+	switch {
+	case t.State == "doing" && task.IsAssignee(t, to):
 		role = ", to you as the agent doing it:\n"
+	case item.Kind == "answer" && answer != nil && task.SameName(answer.For, to):
+		// The asker, who does not hold the task (zkkkmf).
+		role = ", to you, who asked:\n"
 	}
 	switch item.Kind {
+	case "question":
+		// A question to the agent asked (zkkkmf), read from the task, so
+		// every path that hands it over (live, next session, Antigravity)
+		// says the same.
+		q, _ := task.QuestionN(t, item.N)
+		head := "hug: " + q.By + " asked you question " + strconv.Itoa(q.N) + " on " + t.ID + " (" + t.Title + ")"
+		if q.Check > 0 {
+			head += ", check " + strconv.Itoa(q.Check)
+		}
+		b.WriteString(head + where + ":\n")
+		text = q.Text
 	case "request":
 		b.WriteString("hug: " + by + " wrote request " + strconv.Itoa(item.N) + " on " + t.ID + " (" + t.Title + ")" + forTargets(targets) + where + role)
 	case "answer":
@@ -65,6 +80,8 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 		b.WriteString("  " + l + "\n")
 	}
 	switch item.Kind {
+	case "question":
+		b.WriteString("Answer it (in " + board + "): hug task answer " + t.ID + " " + strconv.Itoa(item.N) + ` "the answer"` + "\n")
 	case "request":
 		if ts := targets; len(ts) > 1 {
 			// One request for several tasks (ec6z6j): each target has its
@@ -80,7 +97,7 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 	case "answer":
 		// The asker is the agent doing it, who did not have it live: it is
 		// the coordinator's alone to act on (anrxa8), not to route.
-		if answer != nil && answer.For != "" && !strings.EqualFold(answer.For, by) && !task.SameName(answer.For, to) && !(missed != "" && task.IsAssignee(t, answer.For)) {
+		if answer != nil && answer.For != "" && !strings.EqualFold(answer.For, by) && !task.SameName(answer.For, to) && !(missed != "" && (task.IsAssignee(t, answer.For) || strings.HasPrefix(missed, "Not delivered live to "+answer.For+", "))) {
 			b.WriteString("Route it to " + answer.For + ", who asked, or act on it: hug task show " + t.ID + "\n")
 		} else {
 			b.WriteString("Act on it: hug task show " + t.ID + "\n")
@@ -96,8 +113,8 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 // missedLine tells the coordinator the agent doing the task could not take
 // the item live (5yh7hr check 9), and that it is the coordinator's alone
 // (anrxa8: one recipient; the agent's next session does not get it).
-func missedLine(agent, reason string) string {
-	return "Not delivered live to " + agent + ", who is doing it (" + oneLineText(reason) + "): it is yours alone; " + agent + "'s next session does not get it."
+func missedLine(agent, who, reason string) string {
+	return "Not delivered live to " + agent + ", " + who + " (" + oneLineText(reason) + "): it is yours alone; " + agent + "'s next session does not get it."
 }
 
 // reviewMessage is the one line the reviewer's session reads when a task
@@ -295,20 +312,33 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	}
 	var tries []attempt
 	missed := ""
-	agent := a.doer(root, d.Task, kind, by, coord)
+	agent, who := a.firstHearer(root, d.Task, item, by, coord, answer)
+	if kind == "question" && agent == "" {
+		// A question to a person, or asked of oneself: hug tui's ASKED.
+		return "", nil
+	}
 	if agent != "" {
 		at := try(agent, "")
 		tries = append(tries, at)
 		if at.reason != "" {
-			missed = missedLine(agent, at.reason)
+			missed = missedLine(agent, who, at.reason)
 		}
 	}
 	// One recipient (anrxa8, Jørgen 2026-12-07 15:31Z: the relevant agent
 	// gets it, and if none, the coordinator): the agent doing it has it
 	// live, so nobody else is told.
 	waitsForBoth := false
+	// filed: only the first hearer's next session gets it (zkkkmf): the
+	// reply says so, never "delivered".
+	filed := false
 	if len(tries) == 0 || tries[0].reason != "" {
 		switch {
+		case kind == "question" || len(tries) > 0 && task.SameName(coord, tries[0].to):
+			// A question is the agent asked's alone (zkkkmf, crab
+			// 13:13Z: no coordinator); an asker who is the coordinator
+			// has nobody else to tell.
+			pend(&tries[0], "")
+			filed = true
 		case coord != "" && strings.EqualFold(coord, strings.TrimSpace(by)):
 			// The coordinator wrote it itself: nothing to deliver to it.
 			// The agent doing it, not live, gets it at its next start.
@@ -316,6 +346,7 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 				return "", nil
 			}
 			pend(&tries[0], "")
+			filed = true
 		case coord != "":
 			at := try(coord, missed)
 			if at.reason != "" {
@@ -363,13 +394,52 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	if last.reason != "" {
 		label = "pending, not delivered: " + last.reason
 	}
+	if filed {
+		label = "filed, not delivered: " + last.reason + "; it reaches " + last.to + "'s next session"
+	}
 	if len(tries) > 1 && tries[0].reason != "" {
-		label += "; not delivered live to " + tries[0].to + ", who is doing it: " + tries[0].reason
+		label += "; not delivered live to " + tries[0].to + ", " + who + ": " + tries[0].reason
 	}
 	if waitsForBoth {
 		label += "; the first of " + tries[0].to + "'s and " + last.to + "'s next sessions gets it"
 	}
 	return label, nil
+}
+
+// firstHearer is who hears item first, and what they are to it (missed
+// lines and receipts say it): a question's addressee (zkkkmf); an answer's
+// asker, when an agent that did not answer it itself, though it does not
+// hold the task (zkkkmf, crab 13:13Z); else the agent doing it (doer).
+// Never a person on the board (hug.toml [people]): hug tui is theirs.
+func (a *App) firstHearer(root string, t task.Task, item task.Item, by, coord string, answer *task.Answer) (name, who string) {
+	people, _ := task.People(root)
+	agentName := func(n string) bool {
+		n = strings.TrimSpace(n)
+		if n == "" {
+			return false
+		}
+		_, person := task.PersonByName(people, n)
+		return !person
+	}
+	switch item.Kind {
+	case "question":
+		q, _ := task.QuestionN(t, item.N)
+		if agentName(q.To) && !task.SameName(q.To, q.By) {
+			return strings.TrimSpace(q.To), "who was asked"
+		}
+		return "", ""
+	case "answer":
+		if answer != nil && agentName(answer.For) && !task.SameName(answer.For, by) {
+			if t.State == "doing" && task.IsAssignee(t, answer.For) {
+				return strings.TrimSpace(answer.For), "who is doing it"
+			}
+			return strings.TrimSpace(answer.For), "who asked"
+		}
+	}
+	if n := a.doer(root, t, item.Kind, by, coord); n != "" {
+		return n, "who is doing it"
+	}
+	return "", ""
 }
 
 // doer is the agent doing t who hears a request or answer first (5yh7hr):
