@@ -3,7 +3,7 @@ id: p3jy2y
 title: "hug msg send to several names, and to everyone on the board"
 state: todo
 type: feature
-priority: "normal"
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzz8"
