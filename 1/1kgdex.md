@@ -74,3 +74,4 @@ wren 00:55Z: rebased on 85a5ht a3c278a6: 1kgdex = ci/1kgdex = eb1c01d0 (419311c0
 - 2026-12-10T01:46 answer 1 not delivered to wren: no jcode session named wren on this machine
 - 2026-12-10T01:52 wren read the answer: hug task note 1kgdex "wren 00:55Z: rebased on 85a5ht a3c278a6: 1kgdex = ci/1kgdex = eb1c01d0 (419311c0 fail-first, d77e41af fix, eb1c01d0 tes…"
 - 2026-12-10T01:52 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-10T01:52 outcome 1 acknowledged by crab
