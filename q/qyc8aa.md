@@ -26,6 +26,7 @@ Seen 2026-12-10 10:17Z: crab set 0971dm, p3jy2y, y363q4, je6dqa --assignee wren 
 
 ## Depends on
 
+- g681hf
 ## Acceptance
 - [ ] hug task ls --mine lists open tasks only unless --state asks for others, shown by a test
 - [ ] hug task next --mine offers the member's top open queued task; unread answers on done tasks show as one line each after it, shown by a test
