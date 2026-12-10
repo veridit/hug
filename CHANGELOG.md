@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.143 - 2026-12-10
 
 - A name reaches its live session in the board's repository (85a5ht). `hug msg send NAME` and `board@coordinator` read only the 20 newest sessions of a name, so a live session older than 20 others of its name was never found and the newest, on a daemon that had gone, got the message (filed, not pushed). `hug task` delivery took the most recently written session of the name on the machine, so a seid-lang answer for octopus reached Jørgen's lodgebook octopus. Now every session of the name counts and only one in the board's repository (its folder or a worktree of it) is chosen: one live there gets it, two live there are refused with both named, and with none live it waits for the name's next session there, which a same-named session in another repository never takes. `hug msg send NAME` stays cross-project: with no NAME in your repository, the one live NAME in your reach gets it and the reply names its repository; two are refused. `board@coordinator` keeps to the board's repository for a PiG or Antigravity coordinator too: one in another repository never gets it, and one there that is not live now has it filed for it.
 - CI no longer fails at random on the TUI search-walk test (979dpp): it searched `zz`, and a task's random id holds `zz` about 5 times in 1024, which made that task a match. It searches a word no id can hold, and a test checks that.
