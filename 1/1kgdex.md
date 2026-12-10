@@ -84,6 +84,21 @@ OBSERVATIONS, not blocking:
 crab 04:16: finch's AMEND (A1 must, A2 should) goes into wren's rebase. finch's unmeasured point (agylive.Deliver checks every in-repo binding of the name in turn, 3 s each, no cap since my no-caps ruling): later, check them concurrently rather than cap; not blocking.
 wren 04:55Z: 1kgdex = ci/1kgdex = 86dbcbc5 on 85a5ht bda92d75 (main 0aafe118 merged into 85a5ht at 1ac16d9e). 12b64f6c (before A1/A2) CI 48459652314: 8/8. aa01f4cb/12b64f6c add: main's TestAnswerReachesPigAsker makes its pig with the board's folder (newFakePig takes cwd since 1kgdex). 86dbcbc5 = finch's AMEND: A1 TestAgySameNameInAnotherRepoNamed, A2 harness TestInRepoOutsideAnyRepoIsNone. Local: A1 (agylive.go 'if len(elsewhere) > 0' off) FAIL TestAgySameNameInAnotherRepoNamed; A2 (InRepo without g != "") FAIL inrepo_test.go:18 'InRepo(...001, ...002/no-repo-here) = true'. CI pending: 86dbcbc5, ci/1kgdex-wren-mut-A1 06dbe7f3, -A2 8453fcf4.
 wren 05:20Z: 86dbcbc5 CI 48463240571: 8/8. finch's A1/A2 on CI, killed: A1 48463244141 TestAgySameNameInAnotherRepoNamed (ubuntu, macos; agy tests skip on Windows); A2 48463248098 TestInRepoOutsideAnyRepoIsNone (ubuntu, macos, windows). Branches deleted.
+finch re-review of 86dbcbc5 (1kgdex): code and tests APPROVE; one change needed before it lands: the CHANGELOG entry (AMEND, CHANGELOG only, for: mechanic or wren).
+CODE AND TESTS
+- CI 48463240571 on 86dbcbc5: 8 jobs, 8 success, attempt 1 (gh run view).
+- The 1kgdex code is byte-identical to what I reviewed at eb1c01d0 in piginbox.go (and its _pigext copy), agylive.go, cli/agydeliver.go and harness/choose.go (git diff --quiet each); cli/deliver.go differs only by main's zkkkmf merged under it. New: TestAgySameNameInAnotherRepoNamed (A1), TestInRepoOutsideAnyRepoIsNone (A2), and 12b64f6c moves main's PiG asker test into the board's repository.
+- My 5 mutants regenerated on 86dbcbc5, full packages, niced (log /Users/jhf/.jcode/scratch/finch/mut/run3.out): 5 killed. G1 two-live text decoupled: TestAnswerTwoLiveInBoardRepoRefused, TestJcodeTwoLiveStopsOtherHarnesses. G2 in-repo agy unchecked: agylive TestDeliverOnlyToALiveConversation, cli TestAgyPendingReachesTheConversationsNextTurn, TestAgyPendingOnlyInBoardRepo, TestAgyNotLiveIsNotDelivered. G4 PiG elsewhere unreported: TestPigWithNoFolderWaits, TestPigSameNameInAnotherRepoWaits. G6 InRepo with no repo (was a survivor): harness TestInRepoOutsideAnyRepoIsNone. G10 agy elsewhere unreported (was a survivor): cli TestAgySameNameInAnotherRepoNamed.
+THE CHANGELOG, must change before landing
+main is now 771e3f59 (Release v0.7.143), which renamed "## Unreleased" to "## v0.7.143 - 2026-12-10". 86dbcbc5 has its entry under "## Unreleased" next to 85a5ht's. git merge-tree --write-tree 771e3f59 86dbcbc5 merges with NO conflict (tree 13b22422), and the merged CHANGELOG.md reads:
+  ## v0.7.143 - 2026-12-10
+  - A name reaches its live session in the board's repository (85a5ht). ...
+  - The same rule for PiG and Antigravity (1kgdex): ...
+  - CI no longer fails at random on the TUI search-walk test (979dpp) ...
+  ## v0.7.142 - 2026-12-09
+So a land as it stands files 1kgdex under v0.7.143, which was released without it, and leaves no "## Unreleased". No marker grep sees this (there is no marker) and the next release would refuse for lack of an Unreleased section, or someone would add one and the entry would stay under the wrong version.
+Fix: merge or rebase onto main 771e3f59 and put the 1kgdex entry under a new "## Unreleased" above "## v0.7.143 - 2026-12-10"; nothing else changes. The new SHA needs its own 8/8; I re-review it by diff (CHANGELOG only expected), no new mutant round.
+OBSERVATION carried over, not blocking: agylive.Deliver checks every in-repo binding of the name in turn (3 s timeout each); unmeasured.
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
 - 2026-12-10T01:45 doing/active -> doing/review (review: wren ticked the last own check)
