@@ -4,7 +4,7 @@ title: "hug msg send to several names, and to everyone on the board"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzz8"
 created: 2026-12-10
