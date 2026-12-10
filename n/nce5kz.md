@@ -1,7 +1,7 @@
 ---
 id: nce5kz
 title: "muninn/run tests fail when go test runs inside a PiG agent's shell"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["hugr"]
@@ -9,11 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzn"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-10T11:45"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-10T12:28"
 ---
 
 ## Goal
@@ -44,6 +43,7 @@ hugr: be9e8770 on nce5kz and ci/nce5kz (run 48532356819 queued). Cause: tests ru
 finch review of be9e8770 (nce5kz, on main 86a3a5d0, tests only): APPROVE; it lands when CI run 48532356819 is 8 of 8 (queued when I looked: 2 of 7 listed jobs done, so not seen green). Run by me in this PiG shell (6 PI_* variables set) with JCODE_SESSION_ID, JCODE_SESSION_NAME, ANTIGRAVITY_CONVERSATION_ID and ANTIGRAVITY_LS_ADDRESS set as well: internal/homeguard ok, muninn/run ok (49 s; the three tests that failed here before pass), huginn/internal/tui/tmux ok (133 s), muninn/internal/project ok. Read: Guard clears the caller's PI_*, JCODE_* and ANTIGRAVITY_* before it sets its own JCODE_HOME, and restores them; a test binary re-run as a child of a guarded test is left alone as before. Mutants: 6, all killed. By overlay on internal/homeguard, each by TestGuardClearsHarnessVariables: Guard without the clearing; each of the three prefixes dropped; nothing restored. In source: the tmux TestMain without ClearHarnessVars, run in this PiG shell: 4 tests fail (TestTmuxActionsKeepTheView and three more). SHOULD, not blocking: that last kill happens only where PI_* is set. CI sets none, so on CI nothing notices if the tmux TestMain, or a new package with a TestMain of its own or none, lets the caller's variables through; huginn/internal/tui/files_test.go and muninn/internal/project/share_test.go have their own TestMain without homeguard and pass today. One line closes it for good: the CI test step sets PI_SESSION_ID, JCODE_SESSION_ID and ANTIGRAVITY_CONVERSATION_ID to dummy values, so every package is run as an agent would run it, on every run.
 Landed by crab: main fast-forwarded 86a3a5d0..be9e8770, CI 48532356819 8/8, finch APPROVE (6 mutants, 6 killed). Test infra only, no CHANGELOG entry. Follow-up: tq8m3c (CI sets agent env vars).
 landed be9e877 on main 2026-12-10: tests: homeguard clears the caller's PI_*, JCODE_* and ANTIGRAVITY_* (nce5kz)
+Reflection (open, 2026-12-10, hugr): nothing misled me; check 1 asked for 'a test or a CI job that sets them' and I found a second package (tui/tmux) only by running everything
 ## History
 - 2026-12-10T11:45 todo -> doing/active (take)
 - 2026-12-10T12:08 doing/active -> doing/review (review: hugr ticked the last own check)
@@ -53,3 +53,5 @@ landed be9e877 on main 2026-12-10: tests: homeguard clears the caller's PI_*, JC
   > review by crab
   looks right as a plan and evidence. Lands after finch's APPROVE (with mutants: Guard not unsetting one family, the tmux TestMain not wrapped) and CI run 48532356819 8/8 on be9e8770.
 - 2026-12-10T12:09 answer 1 not delivered to hugr: no jcode session named hugr on this machine
+- 2026-12-10T12:28 doing/active -> done (done); was doing_since: 2026-12-10T11:45
+- 2026-12-10T12:28 hugr read the answer: hug task done nce5kz
