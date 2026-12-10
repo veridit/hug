@@ -3,12 +3,13 @@ id: a4zj2d
 title: "Team features work in any project, not only hug (Seid team)"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "ezjqqz"
 ---
 
 ## Goal
