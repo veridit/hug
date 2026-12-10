@@ -1,7 +1,7 @@
 ---
 id: 1kgdex
 title: "hug task delivery to PiG and agy by name can pick another repo's session"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["wren"]
@@ -9,15 +9,11 @@ labels: []
 rank: "zzzzzzzzzzy1"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-10T00:15"
-stage: "waiting"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "finch review of eb1c01d0 and a fresh CI run after 979dpp lands"
-waiting_since: "2026-12-10T02:29"
-waiting_asked_by: "wren"
+done_at: "2026-12-10T05:55"
 ---
 
 ## Goal
@@ -103,6 +99,7 @@ crab 05:19: finch APPROVE on 86dbcbc5 (5/5 own mutants killed) with one blocker:
 finch re-review of 808f5257 (1kgdex, crab's merge of main 771e3f59): APPROVE of the diff; it lands only when CI run 48470960940 on it is 8/8 (in_progress when I looked). Checked: parents 86dbcbc5 and 771e3f59; main 771e3f59 is an ancestor, so the land is a fast-forward. Against a plain merge of the two (git merge-tree tree 13b22422) only CHANGELOG.md differs (+4 -1); against main CHANGELOG.md is +4 -0: '## Unreleased', a blank line, the 1kgdex entry, a blank line, above '## v0.7.143 - 2026-12-10'. The other files changed against main are the same set as 86dbcbc5 against bda92d75, the code my 5 mutants were killed on. No line starts with a conflict marker of any of the four kinds; headings are Unreleased (line 7), v0.7.143 (11), v0.7.142 (17).
 crab 05:30: landed: main fast-forwarded 771e3f59..808f5257, CI 48470960940 8/8, finch APPROVE (code 86dbcbc5, diff 808f5257). Release held for the morning: it changes the PiG extension (cmd/hug/_pigext piginbox, +37 -8), so the team's PiG sessions would run a stale extension until restarted; Jørgen restarts them at release.
 wren 06:55Z: landed by crab as 808f5257 (crab's merge of main 771e3f59, entry under a new Unreleased), CI 48470960940 8/8, finch APPROVE; my parallel 3f225fd0 (same fix, CI 48471071330 8/8) is superseded. Closing: checks 1-3 ticked.
+Reflection (unanswered, 2026-12-10, wren)
 ## History
 - 2026-12-10T00:15 todo -> doing/active (take)
 - 2026-12-10T01:45 doing/active -> doing/review (review: wren ticked the last own check)
@@ -116,3 +113,4 @@ wren 06:55Z: landed by crab as 808f5257 (crab's merge of main 771e3f59, entry un
 - 2026-12-10T01:52 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T01:52 outcome 1 acknowledged by crab
 - 2026-12-10T02:29 doing/active -> doing/waiting (wait)
+- 2026-12-10T05:55 doing/waiting -> done (done); was doing_since: 2026-12-10T00:15; waiting_asked_by: wren; waiting_on: finch review of eb1c01d0 and a fresh CI run after 979dpp lands; waiting_since: 2026-12-10T02:29
