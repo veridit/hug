@@ -392,8 +392,8 @@ func TestAnswerReachesAsker(t *testing.T) {
 // run through hug's PiG extension though it does not hold the task.
 func TestAnswerReachesPigAsker(t *testing.T) {
 	t.Parallel()
-	pig := newFakePig(t, "piglet", true)
 	a := app(t)
+	pig := newFakePig(t, "piglet", a.Cwd, true) // in the board's repository (1kgdex)
 	a.JcodeHomes = []string{}
 	a.PigAgentDirs = []string{pig.dir}
 	execute(t, a, "init")
