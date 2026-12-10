@@ -218,6 +218,34 @@ func TestClientReconnectsToANewServe(t *testing.T) {
 	}
 }
 
+// check 3, at the unit: a client whose serve died reconnects at once (not after
+// its Retry, here an hour), starting a new serve itself when none answers.
+func TestClientStartsANewServeAtOnce(t *testing.T) {
+	skipWindows(t)
+	dir := t.TempDir()
+	a, stopA := serveIn(t, dir, "v1.0.0", 0)
+	bUp := make(chan *rig, 1)
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	go Join(ctx, JoinOptions{DataDir: dir, Version: "v1.0.0", PID: os.Getpid(), Harness: "pig", Folder: "/work", Retry: time.Hour,
+		Spawn: func() error { // what the launcher does: a new serve, listening when it returns
+			b, _ := serveIn(t, dir, "v1.0.0", 0)
+			bUp <- b
+			return nil
+		}})
+	a.awaitHellos(1)
+	stopA()
+	select {
+	case b := <-bUp:
+		b.awaitHellos(1)
+		if st, err := Status(dir); err != nil || len(st.Clients) != 1 || st.Clients[0].Left != nil {
+			t.Fatalf("the new serve does not list the client: %+v %v", st, err)
+		}
+	case <-time.After(guard):
+		t.Fatal("the client did not start a new serve at once")
+	}
+}
+
 // A serve started on demand leaves when no client has been there for IdleExit.
 func TestIdleServeExits(t *testing.T) {
 	r, _ := serveIn(t, t.TempDir(), "v1.0.0", 200*time.Millisecond)
