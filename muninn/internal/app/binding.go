@@ -834,6 +834,14 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 	if decision.ClearTrigger && strings.TrimSpace(decision.Supersedes) == "" {
 		return store.Unit{}, false, fmt.Errorf("clearing a trigger corrects a memory: name it\nfix: hug mem remember --supersedes ID --no-trigger \"TEXT\" (hug mem search WORDS finds the id)")
 	}
+	// The branch and repository a new memory records are looked up before
+	// the store is read (jpt1cq, crab 08:28): where they still start git
+	// (GIT_DIR, reftable), a child started while the store's parse is on
+	// the heap keeps that heap in hug mcp's footprint.
+	branch, repo := b.workBranch(), ""
+	if branch != "" || cond.Text != "" {
+		repo = b.workRepo() // only then
+	}
 	hits, snap, err := b.rememberMatches(ctx, a, strings.TrimSpace(content))
 	if err != nil {
 		return store.Unit{}, false, err
@@ -889,10 +897,6 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 		if h.Semantic >= review && strings.TrimSpace(decision.NewReason) == "" && (superseded.SID == "" || h.Unit.SID != superseded.SID) {
 			return store.Unit{}, false, &DuplicateCheckError{SID: h.Unit.SID, Text: h.Unit.Body, Score: h.Semantic}
 		}
-	}
-	branch, repo := b.workBranch(), ""
-	if branch != "" || cond.Text != "" {
-		repo = b.workRepo() // only then: a git lookup per remember is not free
 	}
 	m, reinforced, written, err := ingest.RememberWritten(NativePath(), ingest.Remembering{Content: content, Category: category, Type: NormalType(decision.Type), Scope: scope, Tags: tags,
 		SafeReason: safeReason, NewReason: decision.NewReason, Branch: branch, Holds: cond.Text, Repo: repo, Trigger: tr,

@@ -111,3 +111,26 @@ func TestFoundProjectPlainFolderReusedTwoSeconds(t *testing.T) {
 		t.Fatalf("3 s later: %+v %v, want jpt1cq-replaced", p, err)
 	}
 }
+
+// finch's review of eae1a572 (1): the common git dir's mtime on its own, from
+// a linked worktree, whose .git file, HEAD and shallow file do not change: a
+// file added to the common git dir (as git does when it packs refs or adds a
+// worktree) changes the state, so the project is found again.
+func TestCheckoutStateSeesTheCommonGitDir(t *testing.T) {
+	main := t.TempDir()
+	gitInit(t, main)
+	wt := filepath.Join(t.TempDir(), "wt")
+	gitArgs(t, main, "worktree", "add", "-q", "--detach", wt)
+	before, ok := gitState(wt)
+	if !ok {
+		t.Fatal("the worktree's state cannot be read")
+	}
+	time.Sleep(10 * time.Millisecond) // an mtime that can differ
+	if err := os.WriteFile(filepath.Join(main, ".git", "jpt1cq-added"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	after, ok := gitState(wt)
+	if !ok || after == before {
+		t.Fatalf("a file added to the common git dir left the worktree's state as it was (%v)", ok)
+	}
+}

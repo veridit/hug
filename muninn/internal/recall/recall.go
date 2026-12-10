@@ -132,7 +132,12 @@ func Truncate(s string, n int) string {
 
 // Recall searches, drops memories already injected this session, records the
 // new injections, and renders the block.
+// Reading runs as a recall starts on the store; tests mark it (jpt1cq: no
+// child process may start after it).
+var Reading = func() {}
+
 func (e *Engine) Recall(ctx context.Context, r Request) (Response, error) {
+	Reading()
 	t0 := time.Now()
 	msg := strings.TrimSpace(r.Message)
 	if msg == "" {

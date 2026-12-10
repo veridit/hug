@@ -12,6 +12,7 @@ import (
 
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/project"
+	"github.com/veridit/hug/muninn/internal/recall"
 )
 
 // gitRepo makes a repository with one commit at dir and returns it.
@@ -141,5 +142,38 @@ func childLogMarked(t *testing.T) (func() []string, func(string)) {
 		}
 		f.WriteString(m + "\n")
 		f.Close()
+	}
+}
+
+// The same for a recall: what it asks git (the project lookup) is asked
+// before it reads the store, nothing after.
+func TestRecallStartsChildrenOnlyBeforeTheStoreIsRead(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the child log is a POSIX sh wrapper")
+	}
+	home := memHome(t)
+	repo := gitRepo(t, filepath.Join(home, "repo"))
+	t.Chdir(repo)
+	if out, errOut, code := runCLI(t, "", "remember", "jpt1cq: a memory for the recall to find"); code != 0 {
+		t.Fatalf("remember: %d %s%s", code, out, errOut)
+	}
+	t.Setenv("GIT_DIR", filepath.Join(repo, ".git"))
+	children, mark := childLogMarked(t)
+	real := recall.Reading
+	t.Cleanup(func() { recall.Reading = real })
+	recall.Reading = func() { mark("--- the store is read") }
+	if _, errOut, code := runCLI(t, "", "recall", "a memory for the recall"); code != 0 {
+		t.Fatalf("recall: %d %s", code, errOut)
+	}
+	log := children()
+	at := slices.Index(log, "--- the store is read")
+	if at < 0 {
+		t.Fatalf("the recall never read the store? log:\n  %s", strings.Join(log, "\n  "))
+	}
+	if at == 0 {
+		t.Fatalf("precondition: with GIT_DIR set the project lookup should start git before the store is read")
+	}
+	if after := log[at+1:]; len(after) != 0 {
+		t.Errorf("children started after the recall read the store:\n  %s", strings.Join(after, "\n  "))
 	}
 }
