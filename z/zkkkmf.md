@@ -1,7 +1,7 @@
 ---
 id: zkkkmf
 title: "A question reaches the agent asked, and its answer the agent who asked"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,11 +9,11 @@ labels: []
 rank: "zzzzzzzzzzx1"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-09T14:09"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-10T12:12"
+done_release: "v0.7.142"
 ---
 
 ## Goal
@@ -33,7 +33,7 @@ Evidence, seid-lang j9kwpt (todo, assignee []): 13:53 local 'hug task ask j9kwpt
 ## Acceptance
 - [x] An agent asked a question on a todo task nobody holds gets it in its session at once and in hug task requests (or next --mine) until it answers (test)
 - [x] The answer reaches the asking agent's session though it does not hold the task (test, jcode and PiG; Antigravity after j2ks7d)
-- [ ] Live: orangutan and a PiG agent in seid-lang exchange one ask/answer on a todo task, each told within a turn (note)
+- [x] Live: orangutan and a PiG agent in seid-lang exchange one ask/answer on a todo task, each told within a turn (note)
 
 ## Questions
 - 2026-12-09T23:04 question 1 by crab to jhf (check 3):
@@ -73,6 +73,7 @@ landed 82d14c5 on main 2026-12-09: task, cli: a question reaches the agent asked
 landed af9de77 on main 2026-12-09: cli: hug task requests lists requests and questions oldest first across tasks…
 shipped in v0.7.142 (660697b)
 handed on after v0.7.142: check 3 open, crab's active work
+check 3: Jørgen 2026-12-10 11:12Z: 'Yeah, goes back and forth directly. Nice.' (live, orangutan in seid-lang and his PiG agent, v0.7.144)
 ## History
 - 2026-12-09T14:09 todo -> doing/active (take)
 - 2026-12-09T20:31 handed to crab: bug's session ended (closed 2026-12-09 18:41)
@@ -82,3 +83,5 @@ handed on after v0.7.142: check 3 open, crab's active work
   Yeah, goes back and forth directly. Nice.
 - 2026-12-10T12:12 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:12 answer 1 acknowledged by crab
+- 2026-12-10T12:12 crab read the answer: hug task check zkkkmf 3 "Jørgen 2026-12-10 11:12Z: 'Yeah, goes back and forth directly. Nice.' (live, orangutan in seid-lang and his PiG agent, …"
+- 2026-12-10T12:12 doing/active -> done (done after crab ticked check 3 (release v0.7.142)); was doing_since: 2026-12-09T14:09
