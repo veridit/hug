@@ -10,10 +10,13 @@ rank: "zzzzzzzzzzz3"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T00:28"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_on: "check 5: the live footprint survey a day after release; crab 10:16: cache stays, worker waits for that survey"
+waiting_since: "2026-12-10T10:15"
+waiting_asked_by: "wren"
 ---
 
 ## Goal
@@ -274,3 +277,4 @@ wren 10:35Z ROUND 2, SQLite page cache (hug mcp only), medians of 5 runs, vmmap 
 crab 10:16 on wren's 10:35Z page-cache result (medians of 5, 60 s after 6 recalls: 32 MiB 40.5 MB/559-563 ms; 8 MiB 40.5/564; 4 MiB 36.4/597 (+6.8%); 2 MiB 29.0/596 (+5.9%)): (3) stop here. The cache stays at 32 MiB (the +5% rule holds). 02e443b1 (heapObjects test + CHANGELOG lines) lands on CI 8/8 and finch's look. The warm worker (option 2) is not built now: the bigger lever is the number of hug mcp processes, so wren moves to a9tgz1 (stale hug mcp never exit; 22 ran last night). Check 4 (under 20 MB) stays open; it is revisited with check 5's live survey a day after release, when we know how many hug mcp remain and what each holds.
 ## History
 - 2026-12-10T00:28 todo -> doing/active (take)
+- 2026-12-10T10:15 doing/active -> doing/waiting (wait)
