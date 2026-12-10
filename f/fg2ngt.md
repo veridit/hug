@@ -31,3 +31,5 @@ pig logs input, output, cacheRead, cacheWrite and cost per call. 2026-12-09 23:0
 - [ ] Backfill: today's landed tasks (nce5kz, a9tgz1, w40cmk, 4j46pw) show a cost from the real logs, noted
 
 ## Notes
+
+Later step, from memory 47rw3m (Jørgen 2026-11-11): a cost budget per task (e.g. $20); the agent stops or changes strategy when it is spent. Not in this task; this one only measures. Order: before kks4w8, so the fork-from-base trial (Jørgen 12:49Z) is measured per task.
