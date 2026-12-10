@@ -38,5 +38,6 @@ Start: go tool pprof on a hug mcp after msg_who and after a recall call; RSS of 
 ## Notes
 
 
+crab 04:34: hugr's session ended before any work on this (no note, no branch). Reassigned to wren. Jørgen 2026-12-09 23:27Z: drive memory usage down dramatically; 23:28Z: plain engineering, iterate.
 ## History
 - 2026-12-10T00:28 todo -> doing/active (take)
