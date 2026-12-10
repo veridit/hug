@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/veridit/hug/huginn/gitbranch"
@@ -322,7 +323,13 @@ func readID(root string) (string, error) {
 	return id, nil
 }
 
+// GitRuns counts the git processes this package starts, so tests can count
+// what a command forks (jpt1cq: a fork while the heap is large keeps that
+// memory in the process's footprint).
+var GitRuns atomic.Int64
+
 func git(dir string, args ...string) (string, error) {
+	GitRuns.Add(1)
 	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
 	cmd.Env = append(os.Environ(), "GIT_OPTIONAL_LOCKS=0")
 	out, err := cmd.Output()
