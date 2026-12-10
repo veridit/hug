@@ -4,7 +4,7 @@ title: "muninn/run tests fail when go test runs inside a PiG agent's shell"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzn"
 created: 2026-12-10
