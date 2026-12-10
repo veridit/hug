@@ -3,12 +3,13 @@ id: zf0eq4
 title: "Smarter compaction for team sessions: lose less, measured blind"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["finch"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "ezjqqz"
 ---
 
 ## Goal
