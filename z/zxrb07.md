@@ -1,7 +1,7 @@
 ---
 id: zxrb07
 title: "hug team: start, restart and attach to members (to discuss)"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["finch"]
@@ -10,6 +10,11 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
+doing_since: "2026-12-10T11:27"
+stage: "active"
+model: "claude-fable-5-2"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -39,3 +44,7 @@ crab 23:25Z, Jørgen: a fork gets its own distinct, easy-to-pronounce name (STT-
 crab 11:22: Jørgen 10:21Z wants one window: start hug in agent mode, get the foreman, jump to each member's console from there instead of many terminal tabs, open some in their own window when wanted, and save the whole setup so a crash or reboot restores the foreman, every member and their state. 'Needs a design session; technically possible.' crab's first-step proposal for that session: the roster (01z2j0) records each member's harness, session id and folder; 'hug team up' opens one tmux session (tmux 3.6b installed) with a window per member, resuming each session (pig --session ID, jcode resume, agy); running it again after a crash restores everyone, since state lives in the harness session files plus hug tasks and messages; switching is tmux keys or the TUI team view (evkbvm) with Enter to jump; a member can be broken out to its own terminal window. Later, only if tmux limits us: hug's TUI hosts the panes itself. Design note by finch after g681hf.
 
 crab 11:23: Jørgen 10:22Z: Claude Code does this well today (several agents, switch between them in one TUI), but locks you into its model, its harness and its session handling. hug's version is the same experience across jcode, PiG and Antigravity, any model, sessions owned by each harness and restored by hug. finch: study Claude Code's agent switching as the reference for the UX.
+
+
+## History
+- 2026-12-10T11:27 todo -> doing/active (take)
