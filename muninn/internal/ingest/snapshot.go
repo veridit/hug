@@ -1,5 +1,7 @@
 package ingest
 
+import "os"
+
 // A Snapshot is the native store as one read parsed it, with the file's
 // stat (jpt1cq). A write that finds the file, under its lock, still at that
 // stat has had no other writer since the read, so it works on a copy of the
@@ -10,19 +12,39 @@ package ingest
 type Snapshot struct {
 	path    string
 	stat    FileStat
+	info    os.FileInfo // the file's identity: every save replaces the file (rename)
 	mems    []NativeMemory
 	trusted bool
 }
 
+// snapshotRead runs between LoadSnapshot's read and its second stat; tests
+// put another writer there.
+var snapshotRead = func() {}
+
 // LoadSnapshot reads the store at path as LoadNative does, and its stat.
 func LoadSnapshot(path string) (*Snapshot, error) {
-	before, errBefore := StatFile(path)
+	before, errBefore := os.Stat(path)
 	mems, err := LoadNative(path)
 	if err != nil {
 		return nil, err
 	}
-	after, errAfter := StatFile(path)
-	return &Snapshot{path: path, stat: after, mems: mems, trusted: errBefore == nil && errAfter == nil && before == after}, nil
+	snapshotRead()
+	after, errAfter := os.Stat(path)
+	s := &Snapshot{path: path, mems: mems}
+	if errBefore == nil && errAfter == nil && os.SameFile(before, after) && statOf(before) == statOf(after) {
+		s.stat, s.info, s.trusted = statOf(after), after, true
+	}
+	return s, nil
+}
+
+func statOf(fi os.FileInfo) FileStat { return FileStat{fi.ModTime().UnixNano(), fi.Size()} }
+
+// same reports whether fi is the file the snapshot read, unchanged: the same
+// file (a save renames a new one over it; finch's review of f67b3e62: a
+// same-size save with the mtime set back has an equal stat) and the same
+// stat (an edit in place).
+func (s *Snapshot) same(fi os.FileInfo) bool {
+	return s != nil && s.trusted && os.SameFile(s.info, fi) && statOf(fi) == s.stat
 }
 
 // Mems are the memories as read. They are the snapshot's own: callers that
@@ -36,15 +58,36 @@ func (s *Snapshot) Current(path string) bool {
 	if s == nil || !s.trusted || s.path != path {
 		return false
 	}
-	st, err := StatFile(path)
-	return err == nil && st == s.stat
+	fi, err := os.Stat(path)
+	return err == nil && s.same(fi)
 }
 
-// at is a copy of the snapshot when the file at path is at stat st (read
-// under the lock by the caller), else ok false.
-func (s *Snapshot) at(path string, st FileStat) ([]NativeMemory, bool) {
-	if s == nil || !s.trusted || s.path != path || st != s.stat {
+// at is a copy of the snapshot when the file at path, which the caller
+// holds the lock of, is still the file the snapshot read (same), else ok
+// false. A copy: the caller's change may edit it, the snapshot stays as read.
+func (s *Snapshot) at(path string) ([]NativeMemory, bool) {
+	if s == nil || !s.trusted || s.path != path {
+		return nil, false
+	}
+	fi, err := os.Stat(path)
+	if err != nil || !s.same(fi) {
 		return nil, false
 	}
 	return CloneNative(s.mems), true
+}
+
+// StillAsWritten reports whether the file at path, under its lock, is the
+// very file w's save left (same identity and stat): no other writer since,
+// so a readback can trust what the save wrote. False when nothing was saved.
+func StillAsWritten(path string, w Written) bool {
+	if w.AfterInfo == nil {
+		return false
+	}
+	unlock, err := LockNative(path)
+	if err != nil {
+		return false
+	}
+	defer unlock()
+	fi, err := os.Stat(path)
+	return err == nil && os.SameFile(fi, w.AfterInfo) && statOf(fi) == w.After
 }

@@ -169,3 +169,47 @@ func TestRememberAfterSameSizeSaveWithMtimeBack(t *testing.T) {
 	}
 	t.Fatal("the other writer's same-size edit is gone: the write used what the duplicate check had read")
 }
+
+// The readback trusts the file only if it is the very file the save left:
+// a writer that, before the readback, retires the new memory in a same-size
+// save with the mtime set back has left another file, so remember reads it
+// and fails, never reports a memory the store no longer holds as written.
+func TestRememberReadbackSeesSameSizeSaveWithMtimeBack(t *testing.T) {
+	memHome(t)
+	const text = "jpt1cq: a memory another writer retires before the readback"
+	real := app.WriteLanded
+	t.Cleanup(func() { app.WriteLanded = real })
+	app.WriteLanded = func() {
+		before, err := os.Stat(app.NativePath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ingest.UpdateNative(app.NativePath(), func(mems []ingest.NativeMemory) ([]ingest.NativeMemory, bool, error) {
+			for i := range mems {
+				if mems[i].Content == text {
+					// retired: "active":false is one byte longer than
+					// true, so the text loses one, for a same-size save
+					mems[i].Active = false
+					mems[i].Content = text[:len(text)-1]
+				}
+			}
+			return mems, true, nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		after, err := os.Stat(app.NativePath())
+		if err != nil || after.Size() != before.Size() {
+			t.Fatalf("precondition: a same-size save (%d -> %v, %v)", before.Size(), after, err)
+		}
+		if err := os.Chtimes(app.NativePath(), before.ModTime(), before.ModTime()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out, errOut, code := runCLI(t, "", "remember", "--place", "global", text)
+	if code == 0 || strings.Contains(out, "remembered ") {
+		t.Fatalf("remember reported a memory the store no longer holds as written: %d %q %q", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "remember did not hold:") {
+		t.Fatalf("no readback error: %q", errOut)
+	}
+}

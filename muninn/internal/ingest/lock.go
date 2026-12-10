@@ -78,8 +78,12 @@ func UpdateNative(path string, change func(mems []NativeMemory) ([]NativeMemory,
 // A write that saved nothing has After == Before and nothing changed.
 type Written struct {
 	Before, After FileStat
-	Changed       []NativeMemory
-	Removed       []string
+	// AfterInfo is the file as the save left it (identity and stat), for a
+	// readback that trusts an unchanged file (jpt1cq); nil when nothing
+	// was saved.
+	AfterInfo os.FileInfo
+	Changed   []NativeMemory
+	Removed   []string
 }
 
 // UpdateNativeChanged is UpdateNative, reporting what the write changed.
@@ -103,7 +107,7 @@ func UpdateNativeChangedFrom(path string, snap *Snapshot, change func(mems []Nat
 		}
 		w.Before = FileStat{-1, -1} // no file yet: no index recorded it
 	}
-	mems, fresh := snap.at(path, w.Before)
+	mems, fresh := snap.at(path)
 	if !fresh {
 		if mems, err = LoadNative(path); err != nil {
 			return w, err
@@ -140,6 +144,10 @@ func UpdateNativeChangedFrom(path string, snap *Snapshot, change func(mems []Nat
 	}
 	sort.Strings(w.Removed)
 	w.Changed = CloneNative(w.Changed)
-	w.After, err = StatFile(path)
-	return w, err
+	fi, err := os.Stat(path)
+	if err != nil {
+		return w, err
+	}
+	w.After, w.AfterInfo = statOf(fi), fi
+	return w, nil
 }

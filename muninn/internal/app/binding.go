@@ -998,10 +998,10 @@ func (a *App) fixTargetFor(u store.Unit, newSID string) fixTarget {
 // active and has the short id remember prints (tn8bmn).
 func rememberHeld(m ingest.NativeMemory, u store.Unit, w ingest.Written) error {
 	WriteLanded()
-	// A store file whose stat, under its lock, is still the one this write
-	// left has had no other writer since: it holds what the write saved, and
-	// is not read again (jpt1cq, as forgetHeld does since 4vd1mz).
-	if unchangedSince(map[string]ingest.FileStat{NativePath(): w.After}) {
+	// A store file that, under its lock, is still the very file this write
+	// left (identity and stat) has had no other writer since: it holds what
+	// the write saved, and is not read again (jpt1cq).
+	if ingest.StillAsWritten(NativePath(), w) {
 		return nil
 	}
 	mems, err := loadLocked()
