@@ -266,7 +266,7 @@ func TestAnotherPigWithTheSamePidGetsNothingOfTheOld(t *testing.T) {
 // runner pid another process took is no running extension.
 func TestStoppedIsAboutThisPigOnly(t *testing.T) {
 	dir := t.TempDir()
-	const pigA, runnerA, pigB, pigC, runnerC, pigD = 4800001, 4800002, 4800003, 4800005, 4800006, 4800007
+	const pigA, runnerA, pigB, pigC, runnerC, pigD, pigG = 4800001, 4800002, 4800003, 4800005, 4800006, 4800007, 4800010
 	me := os.Getpid() // a pid that runs: pig B's extension
 	procs := map[int]Proc{pigA: {PPID: 1, Start: "a"}, pigB: {PPID: 1, Start: "b"}, me: {PPID: pigB, Start: "b ext"}, pigD: {PPID: 1, Start: "d"}}
 	realProcs, realProcOf := Procs, ProcOf
@@ -283,11 +283,13 @@ func TestStoppedIsAboutThisPigOnly(t *testing.T) {
 	reg(Presence{PID: me, PPID: pigB, Session: "sb", PigStart: "b", RunnerStart: "b ext", Started: time.Now()})      // B: extension runs
 	reg(Presence{PID: runnerC, PPID: pigC, Session: "sc", Started: time.Now()})                                      // C: an old record, extension stopped
 	os.WriteFile(filepath.Join(runsDir(dir), ".x.json.tmp"), []byte(`{"pid":1,"ppid":4800001}`), 0o600)              // S2: not a record
-	if _, ok := Stopped([]string{dir}, pigA); !ok {
-		t.Errorf("pig A's extension stopped, B's runs: Stopped(A) = false (F3: another pig's running extension, or S2: a file that is no record, silenced A's note)")
-	}
+	// Asked first: the Runs that Stopped reads removes C's dead record.
 	if p, ok := Stopped([]string{dir}, pigC); ok {
 		t.Errorf("pig C's old record, A's extension stopped: Stopped(C) = %+v (F4: another pig's stopped run noted to C)", p)
+	}
+	reg(Presence{PID: os.Getppid(), PPID: pigG, Session: "sg", Started: time.Now()}) // G: an old record whose pid runs
+	if _, ok := Stopped([]string{dir}, pigA); !ok {
+		t.Errorf("pig A's extension stopped, B's and G's run: Stopped(A) = false (F3: another pig's running extension, or S2: a file that is no record, silenced A's note)")
 	}
 	if _, ok := Stopped([]string{dir}, pigB); ok {
 		t.Errorf("pig B's extension runs: Stopped(B) = true")
@@ -299,5 +301,45 @@ func TestStoppedIsAboutThisPigOnly(t *testing.T) {
 	reg(Presence{PID: runnerD, PPID: pigD, Session: "sd", PigStart: "d", RunnerStart: "d ext", Started: time.Now()})
 	if _, ok := Stopped([]string{dir}, pigD); !ok {
 		t.Errorf("pig D's runner pid is another process's: Stopped(D) = false (S1)")
+	}
+	procs[runnerD] = Proc{PPID: 1, Start: "d ext"} // D's runner, no longer D's child
+	if _, ok := Stopped([]string{dir}, pigD); !ok {
+		t.Errorf("pig D's runner is no longer its child: Stopped(D) = false")
+	}
+	// E's runner pid runs, but the system says nothing of it (ps failed):
+	// no note on a guess.
+	const pigE = 4800009
+	procs[pigE] = Proc{PPID: 1, Start: "e"}
+	reg(Presence{PID: 1, PPID: pigE, Session: "se", PigStart: "e", RunnerStart: "e ext", Started: time.Now()})
+	if p, ok := Stopped([]string{dir}, pigE); ok {
+		t.Errorf("pig E's runner pid runs and ps says nothing of it: Stopped(E) = %+v", p)
+	}
+}
+
+// A record without start times (an older extension's) of the same pig
+// pid is not taken for the new extension's pig: it keeps the old rule.
+func TestRecordWithoutStartsIsLeftToTheOldRule(t *testing.T) {
+	dir := t.TempDir()
+	const pig, newRunner = 4900001, 4900002
+	oldRunner := os.Getpid() // runs: the old rule keeps it
+	realProcs := Procs
+	t.Cleanup(func() { Procs = realProcs })
+	Procs = func() map[int]Proc {
+		return map[int]Proc{pig: {PPID: 1, Start: "pig"}, newRunner: {PPID: pig, Start: "new"}}
+	}
+	if _, err := RegisterRun(dir, Presence{PID: oldRunner, PPID: pig, Session: "old", Started: time.Now().Add(-time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	waiting := filepath.Join(InboxDir(dir, oldRunner), "msg-old.json")
+	os.MkdirAll(filepath.Dir(waiting), 0o700)
+	os.WriteFile(waiting, []byte(`{"message":"for old"}`), 0o600)
+	if _, err := RegisterRun(dir, Presence{PID: newRunner, PPID: pig, Session: "new", PigStart: "pig", RunnerStart: "new", Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(waiting); err != nil {
+		t.Errorf("the old record's inbox was handed over on a pid alone: %v", err)
+	}
+	if rs := Runs([]string{dir}); len(rs) != 2 {
+		t.Errorf("runs: %+v, want the old record kept beside the new", rs)
 	}
 }
