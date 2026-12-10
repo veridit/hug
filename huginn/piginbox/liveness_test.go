@@ -2,7 +2,9 @@ package piginbox
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -140,5 +142,162 @@ func TestRunOfPrefersTheRunningExtension(t *testing.T) {
 	}
 	if r, ok := RunOf([]string{dir}, "s1"); !ok || r.PID != newRunner || r.ExtensionGone {
 		t.Fatalf("RunOf with a stopped and a running extension of one session: %+v %v, want pid %d running", r, ok, newRunner)
+	}
+}
+
+// finch's M1 (0971dm review of d3e542e5): a start time must read the same
+// whoever reads it. ps prints lstart in the reader's local time, so a hug
+// run with another TZ found no start equal and removed every live run.
+func TestStartTimesReadTheSameInAnyTZ(t *testing.T) {
+	dir := t.TempDir()
+	c := exec.Command("sleep", "60")
+	if err := c.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { c.Process.Kill(); c.Wait() })
+	all := Procs()
+	if all == nil {
+		t.Skip("no process list here (Windows): records keep the pid rule")
+	}
+	p := Presence{PID: c.Process.Pid, PPID: os.Getpid(), Session: "s1", Started: time.Now(), PigStart: all[os.Getpid()].Start, RunnerStart: all[c.Process.Pid].Start}
+	if _, err := RegisterRun(dir, p); err != nil {
+		t.Fatal(err)
+	}
+	for _, tz := range []string{"America/New_York", "Asia/Tokyo", "UTC"} {
+		t.Setenv("TZ", tz)
+		if got := Procs()[c.Process.Pid].Start; got != p.RunnerStart {
+			t.Errorf("TZ=%s: the runner's start reads %q, recorded %q", tz, got, p.RunnerStart)
+		}
+		if rs := Runs([]string{dir}); len(rs) != 1 || rs[0].ExtensionGone {
+			ents, _ := os.ReadDir(runsDir(dir))
+			t.Fatalf("a hug run with TZ=%s: Runs = %+v, record files left %d; want the one live run", tz, rs, len(ents))
+		}
+	}
+}
+
+// finch's M2: a name the session gave itself (hug msg name) goes with its
+// pig across /reload: the new extension's record carries it, and delivery
+// by that name reaches the new extension.
+func TestReloadKeepsTheSessionsName(t *testing.T) {
+	dir := t.TempDir()
+	const pig, oldRunner, newRunner = 4700001, 4700002, 4700003
+	procs := map[int]Proc{pig: {PPID: 1, Start: "pig"}, oldRunner: {PPID: pig, Start: "old"}}
+	realProcs := Procs
+	t.Cleanup(func() { Procs = realProcs })
+	Procs = func() map[int]Proc { return procs }
+	old := Presence{PID: oldRunner, PPID: pig, Session: "s1", Cwd: "/repo", PigStart: "pig", RunnerStart: "old", Started: time.Now().Add(-time.Hour), Dir: dir}
+	if _, err := RegisterRun(dir, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := Name(old, "", "kite"); err != nil {
+		t.Fatal(err)
+	}
+	delete(procs, oldRunner) // the extension stops
+	procs[newRunner] = Proc{PPID: pig, Start: "new"}
+	if _, err := RegisterRun(dir, Presence{PID: newRunner, PPID: pig, Session: "s1", Cwd: "/repo", PigStart: "pig", RunnerStart: "new", Started: time.Now()}); err != nil { // /reload; HUG_USER unset
+		t.Fatal(err)
+	}
+	ns := Named([]string{dir}, "kite")
+	if len(ns) != 1 || ns[0].PID != newRunner || ns[0].ExtensionGone || ns[0].Name != "kite" {
+		t.Fatalf("after /reload, Named(kite) = %+v; want the new extension's record (pid %d), live, named kite", ns, newRunner)
+	}
+	stop := make(chan struct{})
+	got := make(chan string, 1)
+	go func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			if Take(dir, newRunner, "s1", func(m string) error { got <- m; return nil }) > 0 {
+				return
+			}
+			runtime.Gosched()
+		}
+	}()
+	defer close(stop)
+	found, session, via, reason := Deliver([]string{dir}, "kite", "task-x", "hello", nil, 10*time.Second, func(string) bool { return true })
+	if !found || session != "s1" || !strings.Contains(via, strconv.Itoa(newRunner)) || reason != "" {
+		t.Fatalf("delivery to kite after /reload: found %v session %q via %q reason %q", found, session, via, reason)
+	}
+	if m := <-got; m != "hello" {
+		t.Fatalf("the new extension was handed %q", m)
+	}
+}
+
+// finch's M3: a dead pig's record whose pig pid a new pig took is not the
+// new pig's: registering removes it and hands it nothing of the old
+// session's, and leaves the old session's name to that dead run.
+func TestAnotherPigWithTheSamePidGetsNothingOfTheOld(t *testing.T) {
+	dir := t.TempDir()
+	const pig, oldRunner, newRunner = 4600001, 4600002, 4600003
+	procs := map[int]Proc{pig: {PPID: 1, Start: "new pig"}, newRunner: {PPID: pig, Start: "new"}}
+	realProcs := Procs
+	t.Cleanup(func() { Procs = realProcs })
+	Procs = func() map[int]Proc { return procs }
+	old := Presence{PID: oldRunner, PPID: pig, Session: "old-session", PigStart: "old pig", RunnerStart: "old", Started: time.Now().Add(-time.Hour), Dir: dir}
+	if _, err := RegisterRun(dir, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := Name(old, "", "kite"); err != nil {
+		t.Fatal(err)
+	}
+	waiting := filepath.Join(InboxDir(dir, oldRunner), "msg-secret.json")
+	os.MkdirAll(filepath.Dir(waiting), 0o700)
+	os.WriteFile(waiting, []byte(`{"message":"for old-session only"}`), 0o600)
+	if _, err := RegisterRun(dir, Presence{PID: newRunner, PPID: pig, Session: "new-session", PigStart: "new pig", RunnerStart: "new", Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	Take(dir, newRunner, "new-session", func(m string) error { got = append(got, m); return nil })
+	if len(got) != 0 {
+		t.Fatalf("the new pig's session was sent another session's item: %q", got)
+	}
+	if ns := Named([]string{dir}, "kite"); len(ns) != 0 {
+		t.Fatalf("the new pig took the dead session's name kite: %+v", ns)
+	}
+	if rs := Runs([]string{dir}); len(rs) != 1 || rs[0].Session != "new-session" {
+		t.Fatalf("runs: %+v, want only the new pig's", rs)
+	}
+}
+
+// finch's F3, F4 and S1, S2: Stopped is about the asking pig only, and a
+// runner pid another process took is no running extension.
+func TestStoppedIsAboutThisPigOnly(t *testing.T) {
+	dir := t.TempDir()
+	const pigA, runnerA, pigB, pigC, runnerC, pigD = 4800001, 4800002, 4800003, 4800005, 4800006, 4800007
+	me := os.Getpid() // a pid that runs: pig B's extension
+	procs := map[int]Proc{pigA: {PPID: 1, Start: "a"}, pigB: {PPID: 1, Start: "b"}, me: {PPID: pigB, Start: "b ext"}, pigD: {PPID: 1, Start: "d"}}
+	realProcs, realProcOf := Procs, ProcOf
+	t.Cleanup(func() { Procs, ProcOf = realProcs, realProcOf })
+	Procs = func() map[int]Proc { return procs }
+	ProcOf = func(pid int) (Proc, bool) { p, ok := procs[pid]; return p, ok }
+	reg := func(p Presence) {
+		t.Helper()
+		if _, err := RegisterRun(dir, p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reg(Presence{PID: runnerA, PPID: pigA, Session: "sa", PigStart: "a", RunnerStart: "a ext", Started: time.Now()}) // A: extension stopped
+	reg(Presence{PID: me, PPID: pigB, Session: "sb", PigStart: "b", RunnerStart: "b ext", Started: time.Now()})      // B: extension runs
+	reg(Presence{PID: runnerC, PPID: pigC, Session: "sc", Started: time.Now()})                                      // C: an old record, extension stopped
+	os.WriteFile(filepath.Join(runsDir(dir), ".x.json.tmp"), []byte(`{"pid":1,"ppid":4800001}`), 0o600)              // S2: not a record
+	if _, ok := Stopped([]string{dir}, pigA); !ok {
+		t.Errorf("pig A's extension stopped, B's runs: Stopped(A) = false (F3: another pig's running extension, or S2: a file that is no record, silenced A's note)")
+	}
+	if p, ok := Stopped([]string{dir}, pigC); ok {
+		t.Errorf("pig C's old record, A's extension stopped: Stopped(C) = %+v (F4: another pig's stopped run noted to C)", p)
+	}
+	if _, ok := Stopped([]string{dir}, pigB); ok {
+		t.Errorf("pig B's extension runs: Stopped(B) = true")
+	}
+	// S1: D's extension stopped and another process took its pid (one
+	// that runs: this test's parent).
+	runnerD := os.Getppid()
+	procs[runnerD] = Proc{PPID: 1, Start: "a stranger"}
+	reg(Presence{PID: runnerD, PPID: pigD, Session: "sd", PigStart: "d", RunnerStart: "d ext", Started: time.Now()})
+	if _, ok := Stopped([]string{dir}, pigD); !ok {
+		t.Errorf("pig D's runner pid is another process's: Stopped(D) = false (S1)")
 	}
 }

@@ -74,6 +74,11 @@ func TestUnverifiablePigSessionRefusalsNameWhatWorks(t *testing.T) {
 		t.Fatalf("msg_who from an unverifiable PiG session: not refused\n%s", out2)
 	}
 	mcpFix := str(r, "fix")
+	// The shell has the session's id (PI_SESSION_ID), so its fix is the
+	// command itself (finch's F19); pig gives its hug mcp no session id.
+	if !strings.Contains(shellFix, "pig --session "+p.id) {
+		t.Errorf("the shell's refusal does not name its own session (pig --session %s): fix %q", p.id, shellFix)
+	}
 	for _, c := range []struct{ route, fix, other string }{{"its shell", shellFix, "msg_"}, {"MCP", mcpFix, "hug msg"}} {
 		if !strings.Contains(c.fix, "/reload") || !strings.Contains(c.fix, "pig --session") {
 			t.Errorf("the refusal from %s does not name what restores the link (/reload, pig --session): fix %q", c.route, c.fix)

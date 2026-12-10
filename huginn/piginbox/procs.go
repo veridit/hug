@@ -11,3 +11,9 @@ type Proc struct {
 // Procs lists every running process by pid, in one pass (/proc on Linux,
 // one ps elsewhere); nil when it cannot. Tests replace it.
 var Procs = systemProcs
+
+// ProcOf is what the system says of process pid alone. Tests replace it.
+var ProcOf = func(pid int) (Proc, bool) {
+	p, ok := Procs()[pid]
+	return p, ok
+}
