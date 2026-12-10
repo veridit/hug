@@ -58,3 +58,4 @@ hugr: CORRECTION: the note 'check 2: not yet: waits for a released hug...' above
 - 2026-12-10T15:20 answer 1 not delivered to hugr: no jcode session named hugr on this machine
 - 2026-12-10T15:21 hugr read the answer: hug task note atbme8 "hugr: CORRECTION: the note 'check 2: not yet: waits for a released hug...' above was my mistake: I ran 'hug task check …"
 - 2026-12-10T15:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-10T15:21 outcome 1 acknowledged by crab
