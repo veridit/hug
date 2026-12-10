@@ -219,6 +219,13 @@ func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what, sandboxFix 
 func (e Env) verifyPig(n near, openCall func([]toolCall) bool) (agentRef, error) {
 	r := n.run
 	sid := strings.TrimSpace(e.Getenv("PI_SESSION_ID"))
+	if sid != "" && r.Session != "" && sid != r.Session && r.ExtensionGone {
+		// The record's session is the one the pig ran when hug's extension
+		// stopped; the pig has moved on since, and only a running
+		// extension records the new one (0971dm, finch's H3).
+		return agentRef{}, refuse("PI_SESSION_ID names "+sid+", but hug's PiG extension stopped in this pig (pid "+strconv.Itoa(n.pid)+") while it ran session "+r.Session+", so hug cannot verify "+sid,
+			pigFix(e.Getenv, "the same hug msg command again"))
+	}
 	if sid != "" && r.Session != "" && sid != r.Session {
 		return agentRef{}, refuse("PI_SESSION_ID names "+sid+", but the pig run that started this hug msg (pig pid "+strconv.Itoa(n.pid)+") is session "+r.Session,
 			"hug msg from that pig session's own bash tool")

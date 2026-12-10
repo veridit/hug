@@ -23,9 +23,12 @@ func TestPigSessionKeepsItsLinkWhenItsExtensionStops(t *testing.T) {
 	isNamed(t, r, code, out, "kite")
 	p.stopExtension()
 
-	// Sending: from its shell, and over MCP from its hug mcp.
+	// Sending: from its shell, and over MCP from its hug mcp. Its shell is
+	// told what stopped and what restores it (finch's H4).
 	if r, code, out = p.cli("who"); code != 0 || str(r, "me", "name") != "kite" {
 		t.Errorf("hug msg who from the PiG session whose extension stopped: exit %d, me %q, want kite\n%s", code, str(r, "me", "name"), out)
+	} else if n := str(r, "note"); !strings.Contains(n, "/reload") || !strings.Contains(n, "hug msg inbox") {
+		t.Errorf("hug msg from that session's shell does not say the extension stopped (/reload, hug msg inbox): note %q", n)
 	}
 	pm := w.mcpUnder(p.pid)
 	if r, isErr, out := p.mcp(pm, "msg_who", map[string]any{"cwd": w.repoA}); isErr || str(r, "me", "name") != "kite" {
@@ -78,5 +81,42 @@ func TestUnverifiablePigSessionRefusalsNameWhatWorks(t *testing.T) {
 		if strings.Contains(c.fix, c.other) {
 			t.Errorf("the refusal from %s sends the agent to the other route (%s): fix %q", c.route, c.other, c.fix)
 		}
+	}
+}
+
+// finch's H3 (0971dm): the session a stopped extension recorded is the one
+// its pig ran then; a pig that moved to another session since (new,
+// resume, fork in the same process) cannot be verified, and the refusal
+// names what restores the link, not the shell it came from.
+func TestPigThatChangedSessionAfterItsExtensionStopped(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	p := w.pig(w.repoA)
+	p.stopExtension()
+	r, code, out := w.runAs(p.pid, p.folder, p.env(map[string]string{"PI_SESSION_ID": "019b0000-0000-7000-8000-999999999999"}), "who")
+	if code == 0 {
+		t.Fatalf("hug msg who from a pig that changed session after its extension stopped: exit 0, want refused\n%s", out)
+	}
+	if fix := str(r, "fix"); !strings.Contains(fix, "/reload") || strings.Contains(fix, "msg_") || strings.Contains(fix, "own bash tool") {
+		t.Errorf("the refusal does not name /reload, or sends the agent to another route: fix %q", fix)
+	}
+}
+
+// A session whose extension runs is told nothing.
+func TestNoStoppedExtensionNoteWhileItRuns(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	p := w.pig(w.repoA)
+	if r, code, out := p.cli("who"); code != 0 || str(r, "note") != "" {
+		t.Errorf("hug msg who from a PiG session whose extension runs: exit %d, note %q, want none\n%s", code, str(r, "note"), out)
+	}
+}
+
+// Without --json the note is a line of its own, before next.
+func TestNotePrintedAsText(t *testing.T) {
+	var b strings.Builder
+	printText(&b, Reply{"message": "sent", "note": "hug's PiG extension stopped", "next": "hug msg inbox"})
+	if got, want := b.String(), "sent\nnote: hug's PiG extension stopped\nnext: hug msg inbox\n"; got != want {
+		t.Errorf("printText:\n%q\nwant\n%q", got, want)
 	}
 }

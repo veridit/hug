@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/veridit/hug/huginn/piginbox"
 	"io"
 	"net"
 	"os"
@@ -793,6 +794,9 @@ func Main(e Env, args []string, out, errw io.Writer) int {
 		}
 		return code
 	}
+	if n := e.stoppedExtensionNote(); n != "" {
+		r["note"] = n
+	}
 	if jsonOut {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")
@@ -801,6 +805,21 @@ func Main(e Env, args []string, out, errw io.Writer) int {
 	}
 	printText(out, r)
 	return 0
+}
+
+// stoppedExtensionNote tells a PiG session whose hug extension stopped
+// while it runs on (0971dm, finch's H4) why nothing is pushed to it and
+// what restores it; "" otherwise. hug mcp adds the same to tool results.
+func (e Env) stoppedExtensionNote() string {
+	if !inPig(e.Getenv) {
+		return ""
+	}
+	for _, p := range e.ancestors(e.PID) {
+		if r, ok := piginbox.Stopped(e.PigDirs, p); ok {
+			return piginbox.GoneReason("", r) + "; until then hug files messages for this session: hug msg inbox lists them"
+		}
+	}
+	return ""
 }
 
 // cli parses one hug msg command and runs it; nil, nil after help.
@@ -1074,6 +1093,9 @@ func printText(out io.Writer, r Reply) {
 		printMessage(out, m)
 	} else if s, ok := r["message"].(string); ok {
 		fmt.Fprintln(out, s)
+	}
+	if n, ok := r["note"].(string); ok {
+		fmt.Fprintln(out, "note: "+n)
 	}
 	if n, ok := r["next"].(string); ok {
 		fmt.Fprintln(out, "next: "+n)
