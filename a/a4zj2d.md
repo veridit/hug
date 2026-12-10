@@ -1,0 +1,33 @@
+---
+id: a4zj2d
+title: "Team features work in any project, not only hug (Seid team)"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+## Goal
+hug team fork/run, compaction and cost per member work for any project's pig team: per-project roles and names, cost by project.
+
+## Purpose
+Jørgen 2026-12-10 15:44Z: the Seid team needs the cost work too. Seid spent $326 by 15:44Z, mean context ~670k on the top three.
+
+## Principle
+One mechanism for every project; hug is only the first user. Nothing hug-specific baked in except as defaults.
+
+## Details
+Today role texts are go:embed hug roles with a DATA/team override; Seid needs its own roles (e.g. per-project folder). Compaction keys on HUG_USER: Seid members must start with HUG_USER=NAME. Cost per member (fg2ngt) must read any project's pig session folder (scratch pigcost.py uses PIGCOST_DIR). Member names must be unique across projects or keyed by project in team.compact.members.
+
+## Depends on
+
+## Acceptance
+- [ ] A Seid member started by hug team fork with a Seid role, shown by name
+- [ ] atbme8 compaction fires in a Seid session, logged in compactions.jsonl
+- [ ] Cost per member reported for the Seid folder by hug, not a scratch script
+
+## Notes
