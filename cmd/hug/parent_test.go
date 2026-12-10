@@ -49,13 +49,15 @@ func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 		exec.Command("pkill", "-f", "^sleep 300$").Run()
 	})
 	alive := func() bool { return syscall.Kill(pid, 0) == nil && !zombie(pid) }
-	deadline := time.Now().Add(30 * time.Second)
+	// Nobody answers the ping here: the watch (5 s), the ping's window
+	// (pingWait, 60 s), the drain and the close's bound: about 75 s.
+	deadline := time.Now().Add(120 * time.Second)
 	for alive() && time.Now().Before(deadline) {
 		time.Sleep(200 * time.Millisecond)
 	}
 	if alive() {
 		ppid, _ := exec.Command("ps", "-o", "ppid=", "-p", strconv.Itoa(pid)).Output()
-		t.Fatalf("hug mcp %d still runs 30 s after its app ended (its parent now %s)", pid, strings.TrimSpace(string(ppid)))
+		t.Fatalf("hug mcp %d still runs 120 s after its app ended (its parent now %s)", pid, strings.TrimSpace(string(ppid)))
 	}
 }
 
@@ -180,11 +182,13 @@ func TestMCPEndsWhenNobodyReadsItsAnswers(t *testing.T) {
 	for i := 2; i < 12; i++ { // each answer tens of KB; nobody reads
 		in.Write([]byte(`{"jsonrpc":"2.0","id":` + strconv.Itoa(i) + `,"method":"tools/list","params":{}}` + "\n"))
 	}
-	deadline := time.Now().Add(60 * time.Second)
+	// The watch (5 s), the ping's answer window (pingWait, 60 s), the drain
+	// (5 s) and the close's bound (5 s): about 75 s.
+	deadline := time.Now().Add(120 * time.Second)
 	for alivePID(pid) && time.Now().Before(deadline) {
 		time.Sleep(200 * time.Millisecond)
 	}
 	if alivePID(pid) {
-		t.Fatal("hug mcp still runs 60 s after its app ended, its answers unread")
+		t.Fatal("hug mcp still runs 120 s after its app ended, its answers unread")
 	}
 }

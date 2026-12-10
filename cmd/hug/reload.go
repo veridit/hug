@@ -446,12 +446,14 @@ func (r *reloader) endInput() {
 const starterPingKey = `"hug-starter-gone"`
 
 // When the process that started hug mcp is gone (a9tgz1, crab 10:49):
-// pingWait is how long hug mcp waits for its client to answer one ping;
+// pingWait is how long hug mcp waits for its client to answer one ping (60
+// s: a loaded machine can be slow to answer, and waiting costs nothing,
+// crab 11:54);
 // parentDrain how long the calls in flight then get (no client answered,
 // so nobody reads their answers); closeBound how long runMCP then gets to
 // return through its close before hug mcp ends itself the same way.
 var (
-	pingWait    = 5 * time.Second
+	pingWait    = 60 * time.Second
 	parentDrain = 5 * time.Second
 	closeBound  = 5 * time.Second
 )
