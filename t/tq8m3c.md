@@ -9,7 +9,7 @@ labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
 updated: 2026-12-10
-parent: "nce5kz"
+parent: ""
 ---
 
 ## Goal
