@@ -33,3 +33,5 @@ Covers handoff and compaction: a member restarts from its task notes. Check whet
 ## Notes
 
 crab 00:52: Seid foreman (orangutan) report relayed by Jørgen 2026-12-09 23:49Z item 6: no 'who is idle' view.
+
+crab 03:26, dogfooding evidence: tern's and hugr's PiG sessions ended overnight (pig 83418, 46214 gone; not in msg who) while hugr held 4j46pw and jpt1cq in doing and tern had a land order. My sends to them were filed, not pushed, and I noticed only 50 minutes later by checking msg who by hand. hug team must show a member gone, and a send to a gone member must say so loudly in the receipt.
