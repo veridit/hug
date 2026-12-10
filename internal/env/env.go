@@ -66,6 +66,7 @@ var Known = []Var{
 	{BinDir, UserSet, "$HOME/.local/bin", "install.sh: where to put hug"},
 	{"HUG_VERSION", UserSet, "v0.7.0", "install.sh: the release to install (default: the latest)"},
 	{Serve, Internal, "", "set inside hug mem serve"},
+	{"HUG_TEAM_ROLE", Internal, "", "the role (architect, engineer, mechanic) hug team fork started this pig session in: per-role compaction thresholds read it"},
 	{TUIState, Internal, "", "the TUI's reload hand-off file"},
 	{"HUG_MCP_RESUME", Internal, "", "the hand-off file a reloading hug mcp passes to the next one"},
 	{"HUG_MCP_STARTER", Internal, "", "the pid of the process that started hug mcp, carried across its reload (a9tgz1)"},

@@ -202,7 +202,7 @@ func (c Config) Fork(role string) error {
 	}
 	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
 	args = append(args, "--", startMessage(c.Name, role, c.Task))
-	env := append(append([]string{}, c.Env...), "HUG_USER="+c.Name)
+	env := append(append([]string{}, c.Env...), "HUG_USER="+c.Name, "HUG_TEAM_ROLE="+role)
 	return c.Exec(c.Pig, args, c.Cwd, env)
 }
 

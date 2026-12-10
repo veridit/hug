@@ -107,8 +107,8 @@ func TestForkBuildsMissingBaseThenForks(t *testing.T) {
 	if !strings.Contains(f, "--name wren") || !strings.Contains(f, "Your task: abc123") || r.lastFork()[1] != r.c.Cwd {
 		t.Fatalf("fork: %s", f)
 	}
-	if !strings.Contains(strings.Join(r.envs[0], "\n"), "HUG_USER=wren") {
-		t.Fatal("the fork does not run as HUG_USER=wren")
+	if e := strings.Join(r.envs[0], "\n"); !strings.Contains(e, "HUG_USER=wren") || !strings.Contains(e, "HUG_TEAM_ROLE=engineer") {
+		t.Fatalf("the fork does not run as HUG_USER=wren with HUG_TEAM_ROLE=engineer:\n%s", e)
 	}
 	rec, ok := r.c.loadBase("engineer")
 	if !ok || rec.Session != forkSession(r) || rec.HugVersion != "v1.0.0" {
