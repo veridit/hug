@@ -153,6 +153,8 @@ hugr (check 12 test, finch AMEND): a3cd33b1 on w40cmk-link and ci/w40cmk-link (c
 finch re-review of a3cd33b1 (w40cmk-link, check 12 tests, on main 86a3a5d0): APPROVE; it lands when CI run 48535246889 on a3cd33b1 is 8 of 8 (queued when I looked: 1 of 7 listed jobs done, so not seen green). The diff from 09362561 is in link_test.go only: 'move --before' now moves the task before LAST, one more step moves another task after it, and a step that makes no commit fails ('made no commit: the step changed nothing, so it proves nothing'); the only-M-lines check now runs for every step. Run by me (PI_* unset): TestTaskPathAndFolderNeverChange -count=3 ok, TestMoveJAndKKeepPathAndFolder -count=3 ok; my mutant on the layout-3 branch (store.go:879) fails both. I ran the two tests only this time, not the full packages: the full-package run of the same mutant on 09362561 showed these two as its only failures.
 Check 12 test landed by crab: main fast-forwarded be9e8770..dfb8265a (09a52dd6 + finch AMEND dfb8265a), CI 48535832512 8/8, finch APPROVE on a3cd33b1 (same content, rebased). Tests: cli TestTaskPathAndFolderNeverChange, tui TestMoveJAndKKeepPathAndFolder; 3 mutants each fail both.
 Reflection (unanswered, 2026-12-10, crab)
+landed 09a52dd on main 2026-12-10: tests: a task's path and files folder never change across moves, J/K, tags and…
+landed dfb8265 on main 2026-12-10: tests: every step of the path test makes a commit (w40cmk check 12, finch AMEND)
 ## History
 - 2026-11-18T01:48 todo -> doing/active (take)
 - 2026-11-18T02:26 doing/active -> doing/waiting (wait)
