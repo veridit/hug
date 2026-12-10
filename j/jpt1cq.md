@@ -4,7 +4,7 @@ title: "Drive hug's memory down: an idle hug mcp holds 48-261 MB"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["hugr"]
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzz3"
 created: 2026-12-10
