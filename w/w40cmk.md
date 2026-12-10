@@ -160,3 +160,4 @@ Flake seen by mizaru 2026-11-18 ~15:05 local in the full niced suite after the g
 - 2026-12-10T12:14 answered asked (check 7), by jhf, for crab (doing/asked -> doing/active):
   > Jørgen links to a task by its path from outside hug and the link survives a reorder
   I don't need to do this. You can just do an automated test. I like the design. Thank you.
+- 2026-12-10T12:14 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
