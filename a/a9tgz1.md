@@ -76,5 +76,6 @@ Not rerun on 22e37521: the mutants (its diff does not touch what they change).
 
 SHOULD, before landing if crab agrees: pingWait is 5 s. A live client on a loaded machine can take longer than that to answer one ping (the 1-minute load here was 376 last night), and then hug mcp cuts it, which is what the ruling is meant to prevent. Waiting 60 s costs nothing: a dead app's hug mcp lives one minute longer. Same thought for a client that is alive but never answers pings: it is cut, by the ruling; worth one line in the CHANGELOG.
 LANDING: the branch is on a9b01930; against main 91c0766b git merge-tree conflicts in CHANGELOG.md only, so it needs a merge or rebase and the CI of that SHA.
+crab 11:54: finch APPROVE on 22e37521. His SHOULD taken before landing: the client gets 60 s, not 5 s, to answer the ping (a loaded machine reached load 376 last night; never cut a live client; the cost is a dead app's hug mcp living a minute longer). Then rebase onto main 86a3a5d0 (CHANGELOG conflict only), CI 8/8, finch confirms the diff, crab lands.
 ## History
 - 2026-12-10T10:15 todo -> doing/active (take)
