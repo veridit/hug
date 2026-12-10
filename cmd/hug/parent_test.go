@@ -1,3 +1,5 @@
+//go:build !windows
+
 package main
 
 import (
@@ -16,7 +18,7 @@ import (
 // of its input, also when another process of that app still holds its stdin
 // pipe open (no EOF comes then: before, such a hug mcp lived on under
 // launchd until that process ended). Here the app is a shell that starts
-// 'sleep 300 | hug mcp' and exits: sleep keeps the pipe open.
+// 'sleep 300 | hug mcp', runs 2 s and exits: sleep keeps the pipe open.
 func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the app is a POSIX shell pipeline")
@@ -27,7 +29,7 @@ func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 	home := filepath.Join(dir, "home")
 	os.MkdirAll(home, 0o700)
 	pidFile := filepath.Join(dir, "pid")
-	sh := exec.Command("sh", "-c", `sleep 300 </dev/null 2>/dev/null | "$HUG" mcp >/dev/null 2>&1 & echo $! > "$PIDFILE"; exit 0`)
+	sh := exec.Command("sh", "-c", `sleep 300 </dev/null 2>/dev/null | "$HUG" mcp >/dev/null 2>&1 & echo $! > "$PIDFILE"; sleep 2; exit 0`)
 	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off")
 	sh.Dir = dir
 	start := time.Now()

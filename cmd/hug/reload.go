@@ -98,6 +98,8 @@ type reloader struct {
 	replayed map[string]bool // listens this hug replayed whose ack is still due
 
 	writeMu     sync.Mutex
+	inMu        sync.Mutex // held while a line goes to the server, and to end its input
+	inClosed    bool       // the server's input ended (end of stdin, or the app gone)
 	init        []byte
 	initialized bool
 
@@ -370,7 +372,7 @@ func (r *reloader) pump(src io.Reader, resumed *resumeState) {
 				}
 				pending = pending[i:]
 			}
-			r.pw.Close()
+			r.endInput()
 			return
 		}
 	}
@@ -406,8 +408,47 @@ func (r *reloader) serve(line, held []byte) bool {
 		}
 	}
 	r.mu.Unlock()
+	r.inMu.Lock()
+	defer r.inMu.Unlock()
+	if r.inClosed {
+		return false
+	}
 	_, werr := r.pw.Write(line)
 	return werr == nil
+}
+
+// endInput ends the server's input once, as the end of stdin does: the
+// server then finishes and hug mcp runs its close. Never inside a line.
+func (r *reloader) endInput() {
+	r.inMu.Lock()
+	defer r.inMu.Unlock()
+	if !r.inClosed {
+		r.inClosed = true
+		r.pw.Close()
+	}
+}
+
+// parentDrain is how long hug mcp, its app gone, waits for the calls in
+// flight to answer before it ends its input: the app cannot read the
+// answers, so this only bounds a write into a pipe nobody reads.
+var parentDrain = 60 * time.Second
+
+// parentGone ends hug mcp as the end of its input would (a9tgz1): its app
+// is gone though its stdin pipe may stay open (another process of the app
+// holds it), so no EOF comes. The calls in flight finish first (up to
+// parentDrain); then the input ends between lines, and runMCP's close runs
+// (queued project syncs start, the store and its locks are let go).
+func (r *reloader) parentGone() {
+	fmt.Fprintln(r.logw, "hug mcp: the app that started this server is gone; ending as at the end of its input")
+	deadline := time.Now().Add(parentDrain)
+	r.mu.Lock()
+	for len(r.inflight) > 0 && time.Now().Before(deadline) {
+		r.mu.Unlock()
+		time.Sleep(50 * time.Millisecond)
+		r.mu.Lock()
+	}
+	r.mu.Unlock()
+	r.endInput()
 }
 
 // idleCheck runs every tick whatever the client sends (rvb3j5), and at once
