@@ -80,3 +80,4 @@ handed on after v0.7.142: check 3 open, crab's active work
 - 2026-12-10T12:12 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
   > v0.7.142 is out. When it suits you, ask orangutan in seid-lang to ask your PiG agent one question on a todo task (hug task ask ID --to kimi) and the PiG agent to answer it. Did each get it within a turn?
   Yeah, goes back and forth directly. Nice.
+- 2026-12-10T12:12 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
