@@ -54,9 +54,10 @@ func TestTaskPathAndFolderNeverChange(t *testing.T) {
 		args []string
 	}{
 		{"move --top", []string{"move", linked, "--top"}},
-		{"move --before", []string{"move", linked, "--before", first}},
+		{"move --before", []string{"move", linked, "--before", last}},
 		{"move --after", []string{"move", linked, "--after", last}},
-		{"move --after (other task top)", []string{"move", last, "--top"}},
+		{"other task --top", []string{"move", last, "--top"}},
+		{"other task --after", []string{"move", first, "--after", linked}},
 		{"rebalance", []string{"rebalance"}},
 		{"tag later", []string{"set", linked, "--tag", "later"}},
 		{"tag design", []string{"set", linked, "--tag", "design"}},
@@ -65,12 +66,14 @@ func TestTaskPathAndFolderNeverChange(t *testing.T) {
 		before := git(t, dir, "rev-parse", "HEAD")
 		execute(t, a, s.args...)
 		after := git(t, dir, "rev-parse", "HEAD")
-		if before != after {
-			// Every file the step changed is changed in place: no rename, add or delete.
-			for _, l := range strings.Split(git(t, dir, "diff", "--name-status", "-M", before, after), "\n") {
-				if l != "" && !strings.HasPrefix(l, "M\t") {
-					t.Fatalf("%s: %q (a move or a tag only edits files in place)", s.name, l)
-				}
+		// Each step really does something: a step that is a no-op would pass for nothing.
+		if before == after {
+			t.Fatalf("%s made no commit: the step changed nothing, so it proves nothing (order: %s)", s.name, git(t, dir, "log", "-1", "--format=%s"))
+		}
+		// Every file the step changed is changed in place: no rename, add or delete.
+		for _, l := range strings.Split(git(t, dir, "diff", "--name-status", "-M", before, after), "\n") {
+			if l != "" && !strings.HasPrefix(l, "M\t") {
+				t.Fatalf("%s: %q (a move or a tag only edits files in place)", s.name, l)
 			}
 		}
 		if got := state(); got != want {
