@@ -4,7 +4,7 @@ title: "hug's PiG widget: who this agent is, its role, task and usage"
 state: todo
 type: "feature"
 priority: "high"
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzm"
 created: 2026-12-10
