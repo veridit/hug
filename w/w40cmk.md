@@ -44,7 +44,7 @@ Front matter, grouped: identity (id, title, type, priority, labels, group, paren
 - [x] Sync still works across the move: two clones, one upgraded and one not yet, are refused with a fix: line naming hug upgrade (never a silent merge of two layouts); after both upgrade, concurrent writes from both sync with no conflict (test)
 - [x] Every existing test passes on the new layout with no test skipped and no limit raised; tests that named old paths are rewritten, not deleted (CI green on all 5 jobs, count of rewritten tests in a note)
 - [x] Speed does not regress: ls, show, next, a write, and TUI start on a 2,500-task board are no slower than before the move (before/after numbers, measured on the same machine, in a note)
-- [ ] Test: a task's path (.hug/tasks/C/ID.md) and its ID/ folder are byte-identical before and after move --top, --before, --after, J/K in the TUI, mv to another group and a rebalance; an outside link to that path still opens the task
+- [x] Test: a task's path (.hug/tasks/C/ID.md) and its ID/ folder are byte-identical before and after move --top, --before, --after, J/K in the TUI, mv to another group and a rebalance; an outside link to that path still opens the task
 
 ## Questions
 - 2026-12-09T18:19 question 1 by crab to jhf (check 7):
