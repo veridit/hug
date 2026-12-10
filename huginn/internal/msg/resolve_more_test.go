@@ -134,3 +134,36 @@ func TestSessionFolderNamedAsGitDoes(t *testing.T) {
 	}
 	noneFiled(t, w)
 }
+
+// board@coordinator is strict to the board's repository for every harness
+// (crab's ruling 21:26Z; finch's review of a3c278a6): a live PiG agent of
+// the coordinator's name working in another repository never gets it. With
+// no coordinator session in the board's repository it is refused, naming
+// that agent; with a live jcode coordinator there, that session gets it,
+// and the agent elsewhere does not make the address two sessions.
+func TestBoardCoordinatorNeverALiveAgentInAnotherRepo(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoD, "wolf")
+	p := w.pig(w.repoE)
+	r, code, out := p.cli("name", "wolf")
+	isNamed(t, r, code, out, "wolf")
+	r, code, out = w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	refused(t, w, r, code, out, "wolf has no jcode session in "+w.repoD)
+	if e := str(r, "error"); !strings.Contains(e, p.id) || !strings.Contains(e, "another repository") {
+		t.Errorf("the refusal does not name the PiG wolf %s in another repository:\n%s", p.id, out)
+	}
+	noneFiled(t, w)
+	d := w.jcodeDaemon()
+	here := w.addSession("wolf", w.repoD, w.daemon)
+	r, code, out = w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
+	if code != 0 || str(r, "to", "session") != here || str(r, "office") != "repo" || str(r, "pushed") != "true" {
+		t.Fatalf("board@coordinator with wolf live in repoD: to %q office %q pushed %q, want the jcode wolf %s, repo office, pushed (exit %d)\n%s",
+			str(r, "to", "session"), str(r, "office"), str(r, "pushed"), here, code, out)
+	}
+	if got := d.to(here); len(got) != 1 {
+		t.Errorf("the jcode wolf in repoD got %d messages, want 1", len(got))
+	}
+	if got := p.received(); len(got) != 0 {
+		t.Errorf("the PiG wolf in repoE got %d messages, want none: %v", len(got), got)
+	}
+}
