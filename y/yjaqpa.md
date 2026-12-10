@@ -4,7 +4,7 @@ title: "Windows CLI rest shard runs 513 of its 600 s cap"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-10
