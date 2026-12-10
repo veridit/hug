@@ -2,6 +2,7 @@ package run
 
 import (
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -115,4 +116,56 @@ func TestReinforceKeepsAnotherWritersEditOfIt(t *testing.T) {
 		}
 	}
 	t.Fatal("the reinforced memory is gone")
+}
+
+// finch's review of f67b3e62 (E2): a writer between the duplicate check and
+// the write saves a same-size edit and the file's mtime ends where it was
+// (a coarse file clock does it for real; Chtimes here). The stat is then
+// equal, but a save replaces the file: remember must see it is another file,
+// read it again, and keep the edit, on every system.
+func TestRememberAfterSameSizeSaveWithMtimeBack(t *testing.T) {
+	memHome(t)
+	const victim = "jpt1cq E2: the other writer changes this text AAAA"
+	const edited = "jpt1cq E2: the other writer changes this text BBBB"
+	if out, errOut, code := runCLI(t, "", "remember", "--place", "global", victim); code != 0 {
+		t.Fatalf("remember: %d %s%s", code, out, errOut)
+	}
+	real := app.MatchesRead
+	t.Cleanup(func() { app.MatchesRead = real })
+	app.MatchesRead = func() {
+		before, err := os.Stat(app.NativePath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ingest.UpdateNative(app.NativePath(), func(mems []ingest.NativeMemory) ([]ingest.NativeMemory, bool, error) {
+			for i := range mems {
+				if mems[i].Content == victim {
+					mems[i].Content = edited
+				}
+			}
+			return mems, true, nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		after, err := os.Stat(app.NativePath())
+		if err != nil || after.Size() != before.Size() {
+			t.Fatalf("precondition: a same-size save (%d -> %v, %v)", before.Size(), after, err)
+		}
+		if err := os.Chtimes(app.NativePath(), before.ModTime(), before.ModTime()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if out, errOut, code := runCLI(t, "", "remember", "--place", "global", "jpt1cq E2: a new memory remembered meanwhile"); code != 0 || !strings.Contains(out, "remembered ") {
+		t.Fatalf("remember: %d %s%s", code, out, errOut)
+	}
+	mems, err := ingest.LoadNative(app.NativePath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range mems {
+		if m.Content == edited && m.Active {
+			return
+		}
+	}
+	t.Fatal("the other writer's same-size edit is gone: the write used what the duplicate check had read")
 }
