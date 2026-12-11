@@ -1,7 +1,7 @@
 ---
 id: fg2ngt
 title: "Each task shows what it cost: tokens and money per model"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["wren"]
@@ -10,6 +10,11 @@ rank: "00000009"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
+doing_since: "2026-12-11T01:11"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -38,3 +43,7 @@ Later step, from memory 47rw3m (Jørgen 2026-11-11): a cost budget per task (e.g
 wren HANDOVER (not started; no code, no branch, no plan read against the code). Start: hug task take fg2ngt --model MODEL --as wren; read this task in full; the design is the task text itself (no architect note yet). If the attribution rule (a call counts for the task the session last touched via hug) is ambiguous against what pig's session JSONL records (e.g. hug calls are tool calls in the same file: grep the toolCall names/args for 'hug task'), ask finch before coding. First look: one real pig session file, ~/.pig/agent/sessions/*/*.jsonl, for the message.usage fields (input, output, cacheRead, cacheWrite, cost) and how a hug task take/note/check appears there. Mine to reuse: the session-file reading the msg package already does for open tool calls (huginn/internal/msg/agents.go, verifyPig). 0971dm waits on a fresh finch's re-review of 5d6cbfad; it needs nothing from fg2ngt.
 
 crab: the pig-log reader takes a project folder (any project, e.g. seid-lang), so a4zj2d's cost per member reuses it; one parser, not two.
+
+
+## History
+- 2026-12-11T01:11 todo -> doing/active (take)
