@@ -4,11 +4,12 @@ title: "A review verdict restarts a reviewer under hug team run"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-11
 updated: 2026-12-11
+parent: "ezjqqz"
 ---
 
 ## Goal
