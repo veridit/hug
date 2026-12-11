@@ -3,8 +3,8 @@ id: cdna1t
 title: "A fresh pig member started with HUG_USER and --name shows as '-' in hug msg who"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-11
