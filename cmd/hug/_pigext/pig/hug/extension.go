@@ -14,6 +14,12 @@
 //     session with sendUserMessage: at once when the agent is idle (a
 //     turn starts, as jcode's notify_session does), steered into the
 //     running turn when it is busy.
+//   - Compaction (atbme8): a team member's session (HUG_USER set,
+//     piginbox.TeamMember) compacts at the end of a run when its context is
+//     over its threshold (hug settings team.compact, built in 256k tokens,
+//     HUG_COMPACT_AT), so every call re-reads 256k at most, not the 600-980k a long session reached. Other pig
+//     sessions are not touched, and pig's own compaction settings stay as
+//     they are.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -22,6 +28,7 @@ import (
 	"context"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -43,6 +50,70 @@ func Extension() *sdk.Extension {
 		if res := pigrecall.BeforeAgentStart(context.Background(), data, sid, ctx.Cwd(), pigrecall.Hug(bin)); res != nil {
 			return res, nil
 		}
+		return nil, nil
+	})
+	compactor := &piginbox.Compactor{}
+	e.OnEvent("agent_end", func(ctx sdk.Context, data map[string]any) (any, error) {
+		member, ok := piginbox.TeamMember(os.Getenv)
+		if !ok {
+			return nil, nil
+		}
+		usage, err := ctx.GetContextUsage()
+		if err != nil || usage == nil {
+			return nil, nil
+		}
+		agentDir, _ := sdk.AgentDir()
+		sid, _ := ctx.GetSessionID()
+		role, model := piginbox.TeamRole(os.Getenv), ctx.ModelQualified()
+		// The thresholds are read at every run's end, so a change in hug's
+		// settings (config.json, team.compact) applies at the next one, with
+		// no restart. A settings file that cannot be read falls back to the
+		// defaults, never to no compaction.
+		settings, serr := piginbox.LoadCompactSettings(piginbox.SettingsPath(os.Getenv, os.UserConfigDir, os.UserHomeDir))
+		if serr != nil {
+			ctx.Notify("hug: cannot read the team settings ("+serr.Error()+"): using the defaults", "warn")
+		}
+		at, source := settings.Threshold(os.Getenv, member, role, model)
+		// Work follows this agent_end (a retry, or a queued message such as
+		// one hug's inbox steered in): do nothing, the next end decides. When
+		// pig cannot say, treat it as busy.
+		pending, perr := ctx.HasPendingMessages()
+		busy := piginbox.WillRetry(data) || pending || perr != nil
+		ev := piginbox.CompactEvent{Member: member, Role: role, Model: model, Session: sid, Threshold: at, Source: source}
+		// hug task ls runs only when a line is written.
+		log := func(e piginbox.CompactEvent) {
+			e.Task = doingTasks(ctx.Cwd(), member)
+			piginbox.AppendCompactEvent(agentDir, e)
+		}
+		// The context after the last compaction, once a run has measured it.
+		if afters.Take(sid, usage.Tokens) {
+			a := ev
+			a.Status, a.After = "after", usage.Tokens
+			log(a)
+		}
+		compactor.AgentEnd(usage.Tokens, at, busy, func(done func()) {
+			before := ev
+			before.Status, before.Before = "started", usage.Tokens
+			log(before)
+			ctx.Notify("hug: context is "+strconv.Itoa(*usage.Tokens)+" tokens, over "+strconv.Itoa(at)+" ("+source+"): compacting this team session", "info")
+			ctx.CompactWithOptions(sdk.CompactOptions{
+				CustomInstructions: piginbox.CompactInstructions,
+				OnComplete: func(map[string]any) {
+					done()
+					d := before
+					d.Status = "done"
+					log(d)
+					afters.Mark(sid)
+				},
+				OnError: func(err error) {
+					done()
+					f := before
+					f.Status, f.Error = "failed", err.Error()
+					log(f)
+					ctx.Notify("hug: compaction failed: "+err.Error(), "warn")
+				},
+			})
+		})
 		return nil, nil
 	})
 	var (
@@ -156,4 +227,24 @@ func Extension() *sdk.Extension {
 		return nil, nil
 	})
 	return e
+}
+
+var afters = &piginbox.AfterMarks{}
+
+// doingTasks is the ids of the tasks member is doing, for the compaction log: ""
+// when hug cannot say (not a hug repository, no hug, no task, a slow answer).
+func doingTasks(cwd, member string) string {
+	bin, err := exec.LookPath("hug")
+	if err != nil {
+		return ""
+	}
+	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(c, bin, "task", "ls", "--state", "doing", "--mine", "--as", member, "--jsonl")
+	cmd.Dir = cwd
+	out, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+	return piginbox.DoingIDs(out)
 }
