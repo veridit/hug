@@ -4,7 +4,7 @@ title: "A fresh pig member started with HUG_USER and --name shows as '-' in hug 
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["wren"]
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzl"
 created: 2026-12-11
