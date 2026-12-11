@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.147 - 2026-12-11
 
 - A name a PiG run gets from HUG_USER passes the rules of `hug msg name` (cdna1t, finch M1/S1): not a live jcode session's name, not `board` or `coordinator`, not a person on the run's board; otherwise the run stays unnamed, as before (`nameBlock`, one function for both paths). Two live PiG runs of one HUG_USER, also in another client, are named in the refusal (`NAME is the HUG_USER of 2 live PiG runs: ...`) instead of `no session named NAME`.
 - A pig session started with `HUG_USER=NAME` is NAME in `hug msg who`, gets what is sent to NAME and sends as NAME from its first turn (cdna1t), also when hug's naming at its first message lost the race with hug's PiG extension (which learns the session id only on its 1 s loop) and hug's record of NAME still names NAME's ended session. Before, such a session showed as `-` and messages to NAME were filed for the ended one. The name a running session's record gives it counts only while no live session hug's records name so runs, and only when it is the one run started as NAME: two such runs are refused as ever, never guessed. A name a run holds this way is not free for another agent to take.
