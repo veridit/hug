@@ -26,6 +26,16 @@ texts, hug's version, --model or --thinking change (use the same flags every
 time). A file DATA/team/common.md or DATA/team/ROLE.md overrides a built-in
 text; DATA is hug's data folder. NAME defaults to HUG_USER; --cwd (default:
 here) is the member's worktree; the fork runs as HUG_USER=NAME.
+
+A project brings its own team (a4zj2d): a folder .hug/team in the repository
+(found walking up from --cwd) holds common.md, ROLE.md (optional front matter
+model: and thinking:) and members.json {NAME: {role, model, thinking, harness,
+note}}. Per file the repository's beats DATA/team, which beats the built-in.
+Then hug team fork NAME is enough: role, model and thinking come from the
+member (a flag wins, then the member, then the role's front matter). A member
+whose harness is not pig is refused: start it in its own harness. With a
+project common.md the member's first message points at its Start of every
+session instead of hug tasks.
 `
 
 // Main is hug team's entry: args are those after "team".
@@ -89,7 +99,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		}
 	}
 	if role == "" {
-		fmt.Fprintf(errOut, "hug team: %s needs a ROLE\nfix: hug team %s %s --name NAME\n", args[0], args[0], strings.Join(Roles, "|"))
+		fmt.Fprintf(errOut, "hug team: %s needs a ROLE or a member NAME\nfix: hug team %s %s --name NAME (or: hug team %s NAME, for a member in .hug/team/members.json)\n", args[0], args[0], strings.Join(Roles, "|"), args[0])
 		return 2
 	}
 	do := c.Fork
