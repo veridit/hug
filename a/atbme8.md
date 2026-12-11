@@ -98,6 +98,8 @@ landed 17ce01f on main 2026-12-10: hug's PiG extension compacts a team member's 
 landed 204177f on main 2026-12-10: team compaction: thresholds from hug settings (default, model, role, member, 0…
 landed 9412d6e on main 2026-12-10: team compaction: default 256000 (Jørgen), HUG_TEAM_ROLE known (atbme8)
 landed 601e653 on main 2026-12-11: team compaction: starts only when no retry or queued message follows; after-mark…
+shipped in v0.7.146 (17ce01f)
+handed on after v0.7.146: check 2 open, hugr's active work
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
