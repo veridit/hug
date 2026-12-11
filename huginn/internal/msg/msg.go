@@ -17,7 +17,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/id"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -383,7 +382,7 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	// is strict to the board's repository for every harness (85a5ht): an
 	// agent working elsewhere is not it, and only a jcode session live in
 	// the board's repository makes the address two.
-	ag, agOK := agents.Load(e.AgentsDir, name)
+	ag, agOK := e.agentNamed(context.Background(), name)
 	var agElsewhere string // strict: the live agent of the name outside the board's repository
 	if agOK && e.agentLive(context.Background(), ag) {
 		to, tp, err := agentParty(ag, addr)

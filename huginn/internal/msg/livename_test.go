@@ -48,3 +48,75 @@ func TestFreshPigSessionOfANameWithAStaleRecordIsThatName(t *testing.T) {
 		t.Errorf("pushed to alice: %q, want hugr's message once", got)
 	}
 }
+
+// userRun registers run r as hug's PiG extension does for HUG_USER=name.
+func (w *world) userRun(r *pigRun, name string) {
+	w.t.Helper()
+	p := piginbox.Presence{PID: r.ext, Session: r.id, Name: name, Cwd: r.folder, Started: time.Now(), PPID: r.pid, SessionFile: r.file}
+	_, err := piginbox.RegisterRun(w.pigDir, p)
+	must(w.t, err)
+	_, err = piginbox.Register(w.pigDir, p)
+	must(w.t, err)
+}
+
+// The run record's name gives way: to a live session hug's records name
+// so, to a name the session chose itself, and to a second run of the same
+// HUG_USER (two are refused as ever, never guessed). And a name a run
+// holds by HUG_USER is not free for another agent to take.
+func TestHugUserNameGivesWayAndIsNotFree(t *testing.T) {
+	w := newWorld(t)
+	alice := w.sessions["alice"]
+
+	// fox chose its name and runs; a newer run started with HUG_USER=fox.
+	fox := w.pig(w.repoA)
+	r, code, out := fox.cli("name", "fox")
+	isNamed(t, r, code, out, "fox")
+	w.userRun(w.pig(w.repoA), "fox")
+	r, code, out = w.cli(alice, "send", "fox", "to the one that chose it")
+	if code != 0 || str(r, "to", "session") != fox.id {
+		t.Errorf("alice -> fox: want the live recorded fox %s, exit %d\n%s", fox.id, code, out)
+	}
+
+	// owl named itself owl, though started with HUG_USER=kite: it is owl.
+	owl := w.pig(w.repoA)
+	w.userRun(owl, "kite")
+	r, code, out = owl.cli("name", "owl")
+	isNamed(t, r, code, out, "owl")
+	r, code, out = w.cli(alice, "who")
+	if s := whoHas(r, "kite"); s != nil {
+		t.Errorf("who lists kite for a session named owl\n%s", out)
+	}
+	if r, code, out = w.cli(alice, "send", "kite", "are you kite?"); str(r, "to", "session") == owl.id {
+		t.Errorf("alice -> kite reached owl %s, a session that named itself owl, exit %d\n%s", owl.id, code, out)
+	}
+
+	// Two runs with HUG_USER=wren and no record of wren: neither is wren.
+	a, b := w.pig(w.repoA), w.pig(w.repoA)
+	w.userRun(a, "wren")
+	w.userRun(b, "wren")
+	r, code, out = w.cli(alice, "who")
+	if s := whoHas(r, "wren"); s != nil {
+		t.Errorf("who names one of two HUG_USER=wren runs wren\n%s", out)
+	}
+	if r, code, out = w.cli(alice, "send", "wren", "which one?"); code == 0 && str(r, "pushed") == "true" {
+		t.Errorf("alice -> wren with two HUG_USER=wren runs: pushed to %s, want no guess\n%s", str(r, "to", "session"), out)
+	}
+	if len(a.received())+len(b.received()) != 0 {
+		t.Errorf("a HUG_USER=wren run got a message: %q %q", a.received(), b.received())
+	}
+
+	// hugr runs by HUG_USER only: another pig cannot take the name.
+	hugr := w.pig(w.repoA)
+	w.userRun(hugr, "hugr")
+	other := w.pig(w.repoB)
+	if r, code, out = other.cli("name", "hugr"); code == 0 || !strings.Contains(str(r, "error"), "hugr is the name of a live PiG session "+hugr.id) {
+		t.Errorf("another pig names itself hugr while hugr runs: want refused, exit %d\n%s", code, out)
+	}
+	// hugr sends as hugr, and naming itself hugr is a no-op that records it.
+	if r, code, out = hugr.cli("name", "hugr"); code != 0 {
+		t.Errorf("hugr names itself hugr: exit %d\n%s", code, out)
+	}
+	if rec, ok := agents.Load(w.agentsDir, "hugr"); !ok || rec.ID != hugr.id {
+		t.Errorf("agents record of hugr = %+v, want session %s", rec, hugr.id)
+	}
+}
