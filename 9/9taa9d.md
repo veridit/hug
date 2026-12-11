@@ -1,15 +1,20 @@
 ---
 id: 9taa9d
 title: "Merge muninn and huginn into one hug binary"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "3"
 created: 2026-11-11
 updated: 2026-11-11
 aliases: ["merge-muninn-and-huginn-into-one"]
+doing_since: "2026-12-11T04:47"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -64,3 +69,4 @@ check 2: crab 2026-11-20 12:08Z: git ls-remote origin on veridit/hug and seid-la
 - 2026-11-20T13:08 request 2 acknowledged by crab
 - 2026-11-20T13:08 request 2 in progress by crab: hug task check 9taa9d 2 "crab 2026-11-20 12:08Z: git ls-remote origin on veridit/hug and seid-lang: only hug/tasks and hug/memory; no huginn, mu…"
 - 2026-11-20T13:12 resolved request 2 by crab
+- 2026-12-11T04:47 todo -> doing/active (take)
