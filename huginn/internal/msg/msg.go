@@ -384,6 +384,19 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	// agent working elsewhere is not it, and only a jcode session live in
 	// the board's repository makes the address two.
 	ag, agOK := e.agentNamed(context.Background(), name)
+	// Two PiG runs started with HUG_USER=name (also in another client) are
+	// no answer, and hug says so instead of "no session named name" (cdna1t,
+	// finch S1): hug never guesses.
+	if !(agOK && e.agentLive(context.Background(), ag)) {
+		if runs := e.pigRunsByUser(name); len(runs) > 1 {
+			var l []string
+			for _, r := range runs {
+				l = append(l, "PiG session "+r.ID+inFolder(r.Folder))
+			}
+			return Party{}, place{}, refuse(name+" is the HUG_USER of "+strconv.Itoa(len(runs))+" live PiG runs: "+strings.Join(l, " and ")+"; nothing was sent",
+				"hug msg who (then ask all but one of them to take another name: hug msg name NICK)")
+		}
+	}
 	var agElsewhere string // strict: the live agent of the name outside the board's repository
 	if agOK && e.agentLive(context.Background(), ag) {
 		to, tp, err := agentParty(ag, addr)

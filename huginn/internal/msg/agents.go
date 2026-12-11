@@ -513,18 +513,40 @@ func (e Env) name(c me, nick string) (Reply, error) {
 	return e.nameAgent(*c.agent, nick)
 }
 
+const (
+	blockNone  = iota
+	blockUsage // not a name an agent may have: invalid, an address word, a person
+	blockJcode // the name of a live jcode session
+)
+
+// nameBlock says whether an agent working in folder may be called nick: the
+// rules of hug msg name, in ONE place, for a name an agent asks for (nameAgent)
+// and for the one its HUG_USER gives it (pigByUser), so the two cannot drift
+// (cdna1t, finch M1). kind is blockNone when the name is grantable; why is
+// the usage problem, or the live jcode session's id.
+func (e Env) nameBlock(folder, nick string) (kind int, why string, s session) {
+	switch {
+	case !agents.ValidName(nick):
+		return blockUsage, strconv.Quote(nick) + " is not a name: 2 to 24 of a-z and 0-9", session{}
+	case nick == "board" || nick == "coordinator":
+		return blockUsage, nick + " is part of an address (board@coordinator), not a name", session{}
+	}
+	if p, err := locate(folder); err == nil && peopleOn(p.GitDir)[nick] {
+		return blockUsage, nick + " is a person on this board (hug.toml [people]); an agent takes a name of its own", session{}
+	}
+	if js, ok := e.liveJcode(nick); ok {
+		return blockJcode, js.ID, js
+	}
+	return blockNone, "", session{}
+}
+
 // nameAgent gives ref the name nick, machine-wide, unless another live
 // agent or a live jcode session holds it.
 func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 	shape := "hug msg name NICK (2 to 24 of a-z and 0-9, e.g. owl)"
-	switch {
-	case !agents.ValidName(nick):
-		return nil, usage(strconv.Quote(nick)+" is not a name: 2 to 24 of a-z and 0-9", shape)
-	case nick == "board" || nick == "coordinator":
-		return nil, usage(nick+" is part of an address (board@coordinator), not a name", shape)
-	}
-	if p, err := locate(ref.Folder); err == nil && peopleOn(p.GitDir)[nick] {
-		return nil, usage(nick+" is a person on this board (hug.toml [people]); an agent takes a name of its own", shape)
+	switch kind, why, _ := e.nameBlock(ref.Folder, nick); kind {
+	case blockUsage:
+		return nil, usage(why, shape)
 	}
 	release, err := agents.Lock(e.AgentsDir)
 	if err != nil {
@@ -815,9 +837,22 @@ func (e Env) agentNamed(ctx context.Context, name string) (agents.Agent, bool) {
 // record's name) whose session has no other name in hug's records. Two
 // such runs are no answer: hug never guesses.
 func (e Env) pigByUser(name string) (agents.Agent, bool) {
+	found := e.pigRunsByUser(name)
+	if len(found) != 1 {
+		return agents.Agent{}, false
+	}
+	return found[0], true
+}
+
+// pigRunsByUser are the live pig runs started with HUG_USER=name (the run
+// record's name) that may be that name: whose session has no other name in
+// hug's records, and for which hug msg name name would be granted (nameBlock:
+// not a live jcode session's name, not an address word, not a person on the
+// run's board). A run that fails it stays unnamed, as before HUG_USER counted.
+func (e Env) pigRunsByUser(name string) []agents.Agent {
 	name = strings.ToLower(strings.TrimSpace(name))
 	if !agents.ValidName(name) {
-		return agents.Agent{}, false
+		return nil
 	}
 	var found []agents.Agent
 	for _, r := range piginbox.Runs(e.PigDirs) {
@@ -831,12 +866,13 @@ func (e Env) pigByUser(name string) (agents.Agent, bool) {
 		if _, cwd := pigHeader(r.SessionFile); cwd != "" {
 			folder = cwd
 		}
-		found = append(found, agents.Agent{Name: name, Harness: hPig, ID: r.Session, Folder: canonical(folder), PID: r.PID, Transcript: r.SessionFile, At: r.Started})
+		folder = canonical(folder)
+		if kind, _, _ := e.nameBlock(folder, name); kind != blockNone {
+			continue
+		}
+		found = append(found, agents.Agent{Name: name, Harness: hPig, ID: r.Session, Folder: folder, PID: r.PID, Transcript: r.SessionFile, At: r.Started})
 	}
-	if len(found) != 1 {
-		return agents.Agent{}, false
-	}
-	return found[0], true
+	return found
 }
 
 // nameOf is the name agent id of harnessName goes by: the one it chose
