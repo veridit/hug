@@ -11,12 +11,13 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-11T01:11"
-stage: "review"
+stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "finch"
-review_since: "2026-12-11T01:43"
+waiting_on: "fresh finch's review of 0e730059 after CI 48684062370 8/8"
+waiting_since: "2026-12-11T01:54"
+waiting_asked_by: "wren"
 ---
 
 ## Goal
@@ -55,3 +56,4 @@ wren BACKFILL (built 0e730059's code, /tmp/hug-fg2ngt task show ID, from /Users/
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
 - 2026-12-11T01:43 doing/active -> doing/review (review)
+- 2026-12-11T01:54 doing/review -> doing/waiting (wait); was review_by: finch; review_since: 2026-12-11T01:43
