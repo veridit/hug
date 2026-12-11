@@ -4,11 +4,12 @@ title: "Two forks of one role and model at once build into the same session id"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-11
 updated: 2026-12-11
+parent: "ezjqqz"
 ---
 
 ## Goal
