@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.148 - 2026-12-11
 
 - `hug team run ROLE` keeps a team member working task after task in one terminal (snn616, epic ezjqqz): it forks the role's base as a child, and when `hug task done` has recorded the member's task as done, hug itself leaves a marker (finch's review: not the extension, and never from a bash exit status or a command line, so a refused done piped into `tail`, a done with a flag before the id, or one called from a codemode script is right too; a repeated done leaves none; under `hug team run` only: `HUG_TEAM_RESTART` names the marker file) and hug's PiG extension ends that pig after the run's last message; hug then forks a fresh session from the base, which takes the next queued task, or says nothing is queued and stops. A pig that ends without a finished task is you quitting: hug stops. pig lets an extension shut a session down but not switch it (`ctx.NewSession` is command-only), hence a supervisor.
 
