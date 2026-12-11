@@ -266,7 +266,39 @@ func (e Env) agentMe(ref agentRef) (me, error) {
 	}
 	name := e.nameOf(context.Background(), ref.Harness, ref.ID)
 	r := ref
-	return me{Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}, nil
+	m := me{Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}
+	if name == "" && ref.Harness == hPig {
+		m.hugUserWhy = e.hugUserWhy(ref)
+	}
+	return m, nil
+}
+
+// hugUserWhy says why a pig run that started with HUG_USER=NAME is not called
+// NAME ("" when it has no HUG_USER): the rules of hug msg name, or another
+// session that holds the name (b0d3n7, finch cdna1t S1).
+func (e Env) hugUserWhy(ref agentRef) string {
+	r, ok := piginbox.RunOf(e.PigDirs, ref.ID)
+	if !ok || strings.TrimSpace(r.Name) == "" {
+		return ""
+	}
+	nick := strings.ToLower(strings.TrimSpace(r.Name))
+	pre := "HUG_USER=" + strings.TrimSpace(r.Name) + " is not used as this session's name: "
+	if kind, why, s := e.nameBlock(ref.Folder, nick); kind == blockUsage {
+		return pre + why
+	} else if kind == blockJcode {
+		return pre + nick + " is the name of a live jcode session " + s.ID + inFolder(s.Folder)
+	}
+	if runs := e.pigRunsByUser(nick); len(runs) > 1 {
+		var l []string
+		for _, x := range runs {
+			l = append(l, "PiG session "+x.ID+inFolder(x.Folder))
+		}
+		return pre + nick + " is the HUG_USER of " + strconv.Itoa(len(runs)) + " live PiG runs: " + strings.Join(l, " and ")
+	}
+	if h, ok := e.agentNamed(context.Background(), nick); ok && !(h.Harness == hPig && h.ID == ref.ID) {
+		return pre + nick + " is the name of a live " + harnessLabel(h.Harness) + " " + h.ID + inFolder(h.Folder)
+	}
+	return pre + "another session holds " + nick
 }
 
 // needsName refuses a send from an agent with no name: nobody could
@@ -275,7 +307,11 @@ func (c me) needsName() error {
 	if c.agent == nil || c.Name != "" {
 		return nil
 	}
-	return refuse("this "+harnessLabel(c.Harness)+" ("+c.Session+") has no name, so nobody could answer you; nothing was sent",
+	why := ""
+	if c.hugUserWhy != "" {
+		why = " (" + c.hugUserWhy + ")"
+	}
+	return refuse("this "+harnessLabel(c.Harness)+" ("+c.Session+") has no name"+why+", so nobody could answer you; nothing was sent",
 		"hug msg name NICK (a short name you choose, a-z and 0-9, e.g. owl), then send again")
 }
 
