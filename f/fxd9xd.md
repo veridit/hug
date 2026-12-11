@@ -14,8 +14,8 @@ stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 5: a week after v0.7.140 (2026-12-16), crab checks no agent holds a doing task untouched over 2 days"
-waiting_since: "2026-12-09T23:15"
+waiting_on: "2026-12-16: check 5's week after v0.7.140"
+waiting_since: "2026-12-11T04:47"
 waiting_asked_by: "crab"
 ---
 
