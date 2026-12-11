@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/veridit/hug/huginn/piginbox"
 	"io"
 	"net"
 	"os"
@@ -792,6 +793,9 @@ func Main(e Env, args []string, out, errw io.Writer) int {
 		}
 		return code
 	}
+	if n := e.stoppedExtensionNote(); n != "" {
+		r["note"] = n
+	}
 	if jsonOut {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")
@@ -800,6 +804,21 @@ func Main(e Env, args []string, out, errw io.Writer) int {
 	}
 	printText(out, r)
 	return 0
+}
+
+// stoppedExtensionNote tells a PiG session whose hug extension stopped
+// while it runs on (0971dm, finch's H4) why nothing is pushed to it and
+// what restores it; "" otherwise. hug mcp adds the same to tool results.
+func (e Env) stoppedExtensionNote() string {
+	if !inPig(e.Getenv) {
+		return ""
+	}
+	for _, p := range e.ancestors(e.PID) {
+		if r, ok := piginbox.Stopped(e.PigDirs, p); ok {
+			return piginbox.GoneReason("", r) + "; until then hug files messages for this session: hug msg inbox lists them"
+		}
+	}
+	return ""
 }
 
 // cli parses one hug msg command and runs it; nil, nil after help.
@@ -932,15 +951,20 @@ func (e Env) cliCaller(cmd string, args []string) (me, error) {
 	if sid == "" {
 		daemons := daemonPIDs(e.JcodeHomes)
 		for _, p := range anc {
-			if daemons[p] {
+			// A PiG session's shell (a pig started from a jcode session has
+			// a daemon above it too) is refused as a PiG session (0971dm).
+			if daemons[p] && !inPig(e.Getenv) {
 				return me{}, refuse("hug msg runs under jcode daemon "+strconv.Itoa(p)+" but JCODE_SESSION_ID is not set, so hug cannot tell which session sends", "hug msg from your jcode session's bash tool, which sets JCODE_SESSION_ID")
 			}
 		}
 		// An agent's variables with no agent hug verified above it: never
 		// the person at the terminal (j2ks7d).
 		if v := agentMarker(e.Getenv); v != "" {
-			return me{}, refuse("this hug msg runs with "+v+" (an Antigravity or PiG agent's shell), but no agy or pig that hug can verify started it, so hug cannot tell who sends; it never sends as the person at the terminal",
-				"msg_"+cmd+" (hug's MCP tool) from your conversation; or "+again+" from its own shell (run_command; in agy's sandbox with BypassSandbox: true)")
+			fix := "msg_" + cmd + " (hug's MCP tool) from your conversation; or " + again + " from its own shell (run_command; in agy's sandbox with BypassSandbox: true)"
+			if f := pigFix(e.Getenv, again); f != "" {
+				fix = f // a PiG session: its MCP tools are refused the same way (0971dm)
+			}
+			return me{}, refuse("this hug msg runs with "+v+" (an Antigravity or PiG agent's shell), but no agy or pig that hug can verify started it, so hug cannot tell who sends; it never sends as the person at the terminal", fix)
 		}
 		folder := canonical(e.Cwd)
 		p, err := locate(folder)
@@ -1069,6 +1093,9 @@ func printText(out io.Writer, r Reply) {
 	} else if s, ok := r["message"].(string); ok {
 		fmt.Fprintln(out, s)
 	}
+	if n, ok := r["note"].(string); ok {
+		fmt.Fprintln(out, "note: "+n)
+	}
 	if n, ok := r["next"].(string); ok {
 		fmt.Fprintln(out, "next: "+n)
 	}
@@ -1092,4 +1119,27 @@ func printMessage(out io.Writer, m Reply) {
 	for _, l := range strings.Split(fmt.Sprint(m["text"]), "\n") {
 		fmt.Fprintln(out, "  "+l)
 	}
+}
+
+// pigFix is the fix for a PiG session hug cannot verify, "" outside PiG
+// (0971dm): hug knows a pig run by what hug's PiG extension says of it, so
+// when that extension is not running in the pig (it stopped, or an older
+// one is loaded), the session's shell and its MCP tools are refused alike,
+// and each refusal sending the agent to the other was a loop. What works
+// is loading the extension again in that pig, or starting the session
+// again.
+func pigFix(getenv func(string) string, retry string) string {
+	if !inPig(getenv) {
+		return ""
+	}
+	again := "pig --session YOUR_SESSION_ID"
+	if id := strings.TrimSpace(getenv("PI_SESSION_ID")); id != "" {
+		again = "pig --session " + id
+	}
+	return retry + ", once a person has typed /reload in this PiG session (it starts hug's PiG extension again) or started it again: " + again
+}
+
+// inPig: hug runs in a PiG session (its shell, or the hug mcp pig started).
+func inPig(getenv func(string) string) bool {
+	return getenv("PI_SESSION_ID") != "" || getenv("PI_SESSION_FILE") != "" || getenv("PI_CODING_AGENT") != ""
 }
