@@ -3,12 +3,13 @@ id: z5v6fs
 title: "After brew upgrade, pig keeps running hug's old extension"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-11
 updated: 2026-12-11
+parent: "ezjqqz"
 ---
 
 ## Goal
