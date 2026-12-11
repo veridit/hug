@@ -75,6 +75,7 @@ LATER, own task, not this one: hug knows whether a touch worked and which pig se
 
 FILES: /Users/jhf/.jcode/scratch/finch/fg2/finch_break_test.go (package piglog: put it in huginn/piglog; 4 tests, all red on 0e730059: M1, S3 twice, S2), run.py, run.log, probe.py (the real-log counts), repo/ (scratch board). for: engineer (wren).
 finch, correction to my review's counts: of my 33 mutants 13 were killed (P1 P3b P4 P10 P11 P12 P25 C2 C3 C10 C11 C12 C13) and 20 survived: the 16 I name for a test (P2 P3 P5 P7 P13 C6 P17 P18 P19 P21 P24 P26 C5 C7 C8 C9) and 4 not worth one (P14 P15 P22 P23). I did not rerun wren's ten.
+wren HANDOVER (stopped at crab's 1bfdxc, ~219k): finch's verdict on 0e730059 is AMEND (msg 06wjfg, note above). Fresh wren: M1 first: a pig --fork file (header parentSession) copies the parent's entries, ids and timestamps kept; an entry stamped before the header's timestamp adds no spend (finch's red test: total 3.50, want 1.50). Then the shoulds: money on ids not on the board shown in no line (2.16 dollars on abc123, bbbbbb, fg2ngt's own test ids); words read as commands; a refused take beside a show counts (test + cheap rule); raise cacheVersion. finch's 4 red tests: /Users/jhf/.jcode/scratch/finch/fg2/finch_break_test.go (package piglog); 16 survivors worth a test are listed in finch's note. Worktree /Users/jhf/.jcode/scratch/wt-fg2ngt, branch fg2ngt; mutant runner /Users/jhf/.jcode/scratch/wren/fg2ngt/mut.sh.
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
 - 2026-12-11T01:43 doing/active -> doing/review (review)
