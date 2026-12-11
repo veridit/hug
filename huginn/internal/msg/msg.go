@@ -105,6 +105,9 @@ type me struct {
 	at    place
 	sess  *session
 	agent *agentRef // an Antigravity conversation or PiG session (grw097)
+	// hugUserWhy: why a pig run's HUG_USER was not taken as its name, "" when
+	// it had none (b0d3n7).
+	hugUserWhy string
 }
 
 // key names the caller in receipt files: its session id, or terminal-USER.
@@ -393,8 +396,8 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 			for _, r := range runs {
 				l = append(l, "PiG session "+r.ID+inFolder(r.Folder))
 			}
-			return Party{}, place{}, refuse(name+" is the HUG_USER of "+strconv.Itoa(len(runs))+" live PiG runs: "+strings.Join(l, " and ")+"; nothing was sent",
-				"hug msg who (then ask all but one of them to take another name: hug msg name NICK)")
+			return Party{}, place{}, refuse(name+" is the HUG_USER of "+strconv.Itoa(len(runs))+" live PiG runs: "+strings.Join(l, " and ")+"; nothing was sent. Ask all but one of them to take another name (each runs hug msg name NICK in its own session)",
+				"hug msg who")
 		}
 	}
 	var agElsewhere string // strict: the live agent of the name outside the board's repository

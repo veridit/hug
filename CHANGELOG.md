@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A PiG run whose `HUG_USER` is not used as its name (a live jcode session's name, an address word, a person on the board, a live session that holds it, two runs of it) is told why when it sends: `has no name (HUG_USER=NAME is not used as this session's name: ...)`. The two-runs refusal's fix line is now the one runnable command `hug msg who` (b0d3n7).
+
 ## v0.7.147 - 2026-12-11
 
 - A name a PiG run gets from HUG_USER passes the rules of `hug msg name` (cdna1t, finch M1/S1): not a live jcode session's name, not `board` or `coordinator`, not a person on the run's board; otherwise the run stays unnamed, as before (`nameBlock`, one function for both paths). Two live PiG runs of one HUG_USER, also in another client, are named in the refusal (`NAME is the HUG_USER of 2 live PiG runs: ...`) instead of `no session named NAME`.
