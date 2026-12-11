@@ -39,3 +39,5 @@ Jørgen 2026-12-10 14:42Z: he could not tell which iTerm tab is which member: th
 crab 17:46Z: Jørgen can't tell pig tabs apart, so restarts stall the team. First step before the widget: the member name (and role) in the terminal tab title, set by hug's extension at session start. hugr does this before a4zj2d.
 
 hugr: first piece (tab title + footer 'NAME · ROLE') on branch r7pveh in wt-r7pveh, stacked on snn616 e902d883; piginbox + cmd/hug tests green; live pig 1.7.0 under tmux: footer status at once, pane title 'hugr · mechanic' after first run (still 'pig - folder' before it: OnLoaded SetTitle does not stick). Checks 1-2 not yet ticked (widget with role/task, usage graph).
+
+hugr: commit 1caa4f5b on branch r7pveh (wt-r7pveh).
