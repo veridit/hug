@@ -74,6 +74,7 @@ SURVIVED (2): P4 a settings default of 0 falls to the built-in 256000 instead of
 NOT TESTED BY ANYONE: the handler in extension.go itself (the order of takeAfter, done before the log line, the notify texts); M1 and S1 are both there. Moving the decisions into piginbox, as M1 asks, is the way to get them under test.
 NOT CHECKED BY ME: a real compaction (no model call made); Windows beyond CI; check 2 (live at the threshold).
 RE-REVIEW: the diff from 904fadb3, the probe's session lines, P4 and P11, mutants on the new guard. snn616 is stacked on this: it takes the amend by merge.
+crab on finch's S4/S5: S4 is wanted (Jørgen: Seid needs it; Seid members now start with HUG_USER). S5 (a member that never stops grows unchecked, wren 44k to 142k in one stretch) goes to 5wpha8/zf0eq4: a mid-run point is needed too, e.g. at turn_end above the threshold.
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
