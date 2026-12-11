@@ -32,7 +32,6 @@ package hug
 
 import (
 	"context"
-	"encoding/json"
 	"os"
 	"os/exec"
 	"strconv"
@@ -83,7 +82,7 @@ func Extension() *sdk.Extension {
 		return nil, nil
 	})
 	compactor := &piginbox.Compactor{}
-	e.OnEvent("agent_end", func(ctx sdk.Context, _ map[string]any) (any, error) {
+	e.OnEvent("agent_end", func(ctx sdk.Context, data map[string]any) (any, error) {
 		member, ok := piginbox.TeamMember(os.Getenv)
 		if !ok {
 			return nil, nil
@@ -119,17 +118,27 @@ func Extension() *sdk.Extension {
 			ctx.Notify("hug: cannot read the team settings ("+serr.Error()+"): using the defaults", "warn")
 		}
 		at, source := settings.Threshold(os.Getenv, member, role, model)
-		ev := piginbox.CompactEvent{Member: member, Role: role, Model: model, Session: sid, Threshold: at, Source: source, Task: doingTask(ctx.Cwd(), member)}
-		// The context after the last compaction, once the next run has measured it.
-		if pending := takeAfter(sid); pending && usage.Tokens != nil {
+		// Work follows this agent_end (a retry, or a queued message such as
+		// one hug's inbox steered in): do nothing, the next end decides. When
+		// pig cannot say, treat it as busy.
+		pending, perr := ctx.HasPendingMessages()
+		busy := piginbox.WillRetry(data) || pending || perr != nil
+		ev := piginbox.CompactEvent{Member: member, Role: role, Model: model, Session: sid, Threshold: at, Source: source}
+		// hug task ls runs only when a line is written.
+		log := func(e piginbox.CompactEvent) {
+			e.Task = doingTasks(ctx.Cwd(), member)
+			piginbox.AppendCompactEvent(agentDir, e)
+		}
+		// The context after the last compaction, once a run has measured it.
+		if afters.Take(sid, usage.Tokens) {
 			a := ev
 			a.Status, a.After = "after", usage.Tokens
-			piginbox.AppendCompactEvent(agentDir, a)
+			log(a)
 		}
-		compactor.AgentEnd(usage.Tokens, at, func(done func()) {
+		compactor.AgentEnd(usage.Tokens, at, busy, func(done func()) {
 			before := ev
 			before.Status, before.Before = "started", usage.Tokens
-			piginbox.AppendCompactEvent(agentDir, before)
+			log(before)
 			ctx.Notify("hug: context is "+strconv.Itoa(*usage.Tokens)+" tokens, over "+strconv.Itoa(at)+" ("+source+"): compacting this team session", "info")
 			ctx.CompactWithOptions(sdk.CompactOptions{
 				CustomInstructions: piginbox.CompactInstructions,
@@ -137,14 +146,14 @@ func Extension() *sdk.Extension {
 					done()
 					d := before
 					d.Status = "done"
-					piginbox.AppendCompactEvent(agentDir, d)
-					markAfter(sid)
+					log(d)
+					afters.Mark(sid)
 				},
 				OnError: func(err error) {
 					done()
 					f := before
 					f.Status, f.Error = "failed", err.Error()
-					piginbox.AppendCompactEvent(agentDir, f)
+					log(f)
 					ctx.Notify("hug: compaction failed: "+err.Error(), "warn")
 				},
 			})
@@ -257,30 +266,11 @@ func Extension() *sdk.Extension {
 	return e
 }
 
-var (
-	afterMu      sync.Mutex
-	afterPending = map[string]bool{}
-)
+var afters = &piginbox.AfterMarks{}
 
-// markAfter remembers that session sid just compacted, so the next run's end
-// logs the context size that is left.
-func markAfter(sid string) {
-	afterMu.Lock()
-	afterPending[sid] = true
-	afterMu.Unlock()
-}
-
-func takeAfter(sid string) bool {
-	afterMu.Lock()
-	defer afterMu.Unlock()
-	p := afterPending[sid]
-	delete(afterPending, sid)
-	return p
-}
-
-// doingTask is the id of the task member is doing, for the compaction log: ""
+// doingTasks is the ids of the tasks member is doing, for the compaction log: ""
 // when hug cannot say (not a hug repository, no hug, no task, a slow answer).
-func doingTask(cwd, member string) string {
+func doingTasks(cwd, member string) string {
 	bin, err := exec.LookPath("hug")
 	if err != nil {
 		return ""
@@ -293,13 +283,5 @@ func doingTask(cwd, member string) string {
 	if err != nil {
 		return ""
 	}
-	var row struct {
-		ID string `json:"id"`
-	}
-	for _, line := range strings.Split(string(out), "\n") {
-		if json.Unmarshal([]byte(line), &row) == nil && row.ID != "" {
-			return row.ID
-		}
-	}
-	return ""
+	return piginbox.DoingIDs(out)
 }
