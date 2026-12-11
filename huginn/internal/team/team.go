@@ -164,7 +164,7 @@ func startMessage(name, role, task string, next bool) string {
 		s += " Your task: " + task + ". Take it (hug task take " + task + " --model MODEL --as " + name + ") when its notes say it is yours."
 	}
 	if next && task == "" {
-		s += " The task you finished is over and its handover is in its notes: take the next one queued for you (hug task next --mine). Nothing queued: say so in one line and stop; crab will message you."
+		s += " The task you finished is over and its handover is in its notes. If you already hold a doing task (hug task next --mine lists it first), read its notes and go on with it; else take the next one queued for you (hug task next --mine). Nothing queued: say so in one line and stop; crab will message you."
 	}
 	return s
 }

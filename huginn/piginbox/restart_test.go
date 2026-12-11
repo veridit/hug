@@ -1,34 +1,50 @@
 package piginbox
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
 )
 
-func TestTaskDone(t *testing.T) {
-	bash := func(c string) map[string]any { return map[string]any{"command": c} }
-	for _, c := range []struct {
-		tool string
-		in   map[string]any
-		id   string
+func TestLeaveRestart(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "sub", "wren.json")
+	at := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	for name, c := range map[string]struct {
+		env  map[string]string
+		task string
+		want bool
 	}{
-		{"bash", bash("hug task done abc123"), "abc123"},
-		{"bash", bash("HUG_USER=wren hug task done abc123"), "abc123"},
-		{"bash", bash("cd /x && hug task done abc123 2>&1"), "abc123"},
-		{"bash", bash("hug task note abc123 x; hug task done abc123"), "abc123"},
-		{"bash", bash("grep 'hug task done abc123' notes.md"), ""},
-		{"bash", bash("echo hug task done abc123"), ""},
-		{"bash", bash("hug task done"), ""},
-		{"bash", bash("hug task show abc123"), ""},
-		{"mcp__hug__task_done", map[string]any{"id": "abc123"}, "abc123"},
-		{"task_done", map[string]any{"id": "abc123"}, "abc123"},
-		{"task_done", map[string]any{}, ""},
-		{"read", bash("hug task done abc123"), ""},
+		"run and member":     {map[string]string{RestartEnv: p, "HUG_USER": "wren"}, "abc123", true},
+		"not under team run": {map[string]string{"HUG_USER": "wren"}, "abc123", false},
+		"not a member":       {map[string]string{RestartEnv: p}, "abc123", false},
+		"blank member":       {map[string]string{RestartEnv: p, "HUG_USER": "  "}, "abc123", false},
+		"no task":            {map[string]string{RestartEnv: p, "HUG_USER": "wren"}, "", false},
 	} {
-		if id, ok := TaskDone(c.tool, c.in); id != c.id || ok != (c.id != "") {
-			t.Errorf("TaskDone(%s, %v) = %q, %v; want %q", c.tool, c.in, id, ok, c.id)
+		os.Remove(p)
+		got, err := LeaveRestart(env(c.env), c.task, at)
+		if err != nil || got != c.want || RestartPending(p) != c.want {
+			t.Errorf("%s: left=%v err=%v pending=%v, want %v", name, got, err, RestartPending(p), c.want)
 		}
+	}
+	os.Remove(p)
+	LeaveRestart(env(map[string]string{RestartEnv: p, "HUG_USER": "wren"}), "abc123", at)
+	if r, ok := TakeRestart(p); !ok || r.Member != "wren" || r.Task != "abc123" || !r.At.Equal(at) {
+		t.Fatalf("marker: %+v %v", r, ok)
+	}
+}
+
+// finch R8: a marker that is not JSON is no marker: the extension does not end
+// pig for it and the supervisor stops.
+func TestGarbageMarkerIsNoMarker(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "wren.json")
+	os.WriteFile(p, []byte("garbage"), 0o644)
+	if RestartPending(p) {
+		t.Fatal("a garbage file counts as pending")
+	}
+	if _, ok := TakeRestart(p); ok {
+		t.Fatal("a garbage file restarts")
 	}
 }
 

@@ -132,3 +132,19 @@ func TestMainRunLoopsWithARealChild(t *testing.T) {
 		t.Fatalf("pig forked %q times, want 3\n%s", strings.TrimSpace(string(b)), out.String())
 	}
 }
+
+// R8 (finch): a marker that is not JSON is no marker: Run stops, no fork.
+func TestRunStopsOnAGarbageMarker(t *testing.T) {
+	r := newRig(t)
+	r.c.Exec = func(p string, args []string, d string, env []string) error {
+		r.exec = append(r.exec, append([]string{p, d}, args...))
+		os.MkdirAll(filepath.Dir(r.c.MarkerPath()), 0o755)
+		return os.WriteFile(r.c.MarkerPath(), []byte("garbage"), 0o644)
+	}
+	if err := r.c.Run("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 1 {
+		t.Fatalf("forks = %d, want 1 (a garbage marker must not restart)", len(r.exec))
+	}
+}

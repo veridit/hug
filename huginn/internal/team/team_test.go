@@ -355,3 +355,69 @@ func TestUnreadableOverrideIsRefused(t *testing.T) {
 		t.Fatal("pig ran")
 	}
 }
+
+// finch's 2sc95z survivors (N3, N6, N8) and snn616's R11.
+
+// N3: a file as --cwd is refused like a missing path.
+func TestForkRefusesAFileAsCwd(t *testing.T) {
+	r := newRig(t)
+	f := filepath.Join(r.c.Cwd, "afile")
+	os.WriteFile(f, []byte("x"), 0o644)
+	r.c.Cwd = f
+	err := r.c.Fork("mechanic")
+	if err == nil || !strings.Contains(err.Error(), "is not a folder") || !strings.Contains(err.Error(), "\nfix: hug team fork mechanic --cwd an-existing-worktree") {
+		t.Fatalf("err = %v", err)
+	}
+	if len(r.builds()) != 0 || len(r.exec) != 0 {
+		t.Fatal("pig ran")
+	}
+}
+
+// N6: the failed build's fix line runs the build in the build folder, not the member's.
+func TestFailedBuildFixNamesTheBuildFolder(t *testing.T) {
+	r := newRig(t)
+	t.Setenv("FAKE_PIG_FAIL", "1")
+	r.c.Env = os.Environ()
+	err := r.c.Fork("engineer")
+	if err == nil || !strings.Contains(err.Error(), "\nfix: run it yourself to see why: cd "+r.c.BuildDir()+" && "+r.c.Pig+" -p --no-extensions --no-mcp --session-id hug-base-engineer-") {
+		t.Fatalf("err = %v", err)
+	}
+	if strings.Contains(err.Error(), "cd "+r.c.Cwd+" ") {
+		t.Fatalf("the fix names the member's folder: %v", err)
+	}
+}
+
+// N8: an unreadable ROLE.md is refused, not replaced by the built-in text.
+func TestUnreadableRoleTextIsRefused(t *testing.T) {
+	r := newRig(t)
+	os.MkdirAll(filepath.Join(r.c.DataDir, "team", "engineer.md"), 0o755) // a folder: not readable as a file
+	err := r.c.Fork("engineer")
+	if err == nil || !strings.Contains(err.Error(), "cannot read") || !strings.Contains(err.Error(), "engineer.md") || !strings.Contains(err.Error(), "\nfix: ") {
+		t.Fatalf("err = %v", err)
+	}
+	if len(r.builds()) != 0 || len(r.exec) != 0 {
+		t.Fatal("pig ran")
+	}
+}
+
+// R11: a plain hug team fork never gets HUG_TEAM_RESTART (a session without it
+// is never shut down by hug); only hug team run sets it.
+func TestPlainForkHasNoRestartMarker(t *testing.T) {
+	r := newRig(t)
+	r.c.Env = []string{"PATH=/usr/bin"}
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if e := strings.Join(r.envs[0], "\n"); strings.Contains(e, "HUG_TEAM_RESTART") {
+		t.Fatalf("a plain fork got HUG_TEAM_RESTART:\n%s", e)
+	}
+}
+
+// S2 (finch): a member that ran done and went on in the same run is ended inside its
+// next task; the fresh session must take that doing task up, not only a queued one.
+func TestRestartMessageContinuesADoingTask(t *testing.T) {
+	m := startMessage("wren", "engineer", "", true)
+	if !strings.Contains(m, "If you already hold a doing task") || !strings.Contains(m, "go on with it") {
+		t.Fatalf("restart message: %s", m)
+	}
+}

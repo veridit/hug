@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 )
@@ -54,24 +53,28 @@ func TakeRestart(path string) (Restart, bool) {
 	return r, true
 }
 
-// doneCommand finds `hug task done ID` where a shell would run it: at the
-// start of the command or after ; & | ( , optionally behind NAME=value words.
-// A grep or echo that only names the command does not match.
-var doneCommand = regexp.MustCompile(`(?:^|[;&|(\n])\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*hug\s+task\s+done\s+([a-z0-9]{6})\b`)
-
-// TaskDone reports the task a finished tool call marked done: bash running
-// `hug task done ID`, or the task_done MCP tool. The caller checks that the
-// call succeeded.
-func TaskDone(toolName string, input map[string]any) (id string, ok bool) {
-	switch {
-	case toolName == "bash":
-		cmd, _ := input["command"].(string)
-		if m := doneCommand.FindStringSubmatch(cmd); m != nil {
-			return m[1], true
-		}
-	case strings.HasSuffix(toolName, "task_done"):
-		id, _ := input["id"].(string)
-		return id, id != ""
+// LeaveRestart is what hug does when `hug task done ID` succeeded (the CLI
+// and the task_done tool alike): under `hug team run` (HUG_TEAM_RESTART names
+// the marker) and for a team member (HUG_USER), it leaves the marker at the
+// end of that command. hug says the task is done, so nothing is inferred from
+// a bash exit status or a command line. It reports whether it left one.
+func LeaveRestart(getenv func(string) string, task string, now time.Time) (bool, error) {
+	path := strings.TrimSpace(getenv(RestartEnv))
+	member, ok := TeamMember(getenv)
+	if path == "" || !ok || task == "" {
+		return false, nil
 	}
-	return "", false
+	return true, WriteRestart(path, Restart{Member: member, Task: task, At: now.UTC()})
+}
+
+// RestartPending reports whether hug left a marker at path: the extension
+// ends pig at the end of the run that finds one. A marker that is not valid
+// JSON is not one.
+func RestartPending(path string) bool {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	var r Restart
+	return json.Unmarshal(b, &r) == nil && r.Task != ""
 }
