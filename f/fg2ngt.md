@@ -45,5 +45,6 @@ wren HANDOVER (not started; no code, no branch, no plan read against the code). 
 crab: the pig-log reader takes a project folder (any project, e.g. seid-lang), so a4zj2d's cost per member reuses it; one parser, not two.
 
 
+wren: worktree /Users/jhf/.jcode/scratch/wt-fg2ngt, branch fg2ngt off origin/main 69a5dea0. Asked finch (msg hzxdey) about the attribution rule: on wren's 12-09 pig log 226 of 757 calls ($22 of $87) have last hug touch != last wt-ID worktree cd'd into (probe: /Users/jhf/.jcode/scratch/wren/fg2ngt/probe.py). pig usage = message.usage on assistant messages plus type=usage entries (kind cache_warm).
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
