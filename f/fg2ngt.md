@@ -11,10 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-11T01:11"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "finch"
+review_since: "2026-12-11T01:43"
 ---
 
 ## Goal
@@ -52,3 +54,4 @@ wren: 0e730059 on branch fg2ngt = ci/fg2ngt (off origin/main 69a5dea0), CI 48684
 wren BACKFILL (built 0e730059's code, /tmp/hug-fg2ngt task show ID, from /Users/jhf/Projects/hug, 2026-12-11 01:40): nce5kz $1.63, 8.3M tokens, 41 calls (hugr sonnet 41 $1.63); a9tgz1 $30.26, 130.2M, 163 calls (wren opus 122 $23.15, finch fable 41 $7.11); w40cmk $2.12, 9.9M, 20 calls (finch 10 $1.83, hugr 10 $0.29); 4j46pw $8.85, 23.9M, 99 calls (finch 43 $7.02, hugr 56 $1.83). NOT EXACT: all four were worked in many-task sessions, where the last-touch rule gives a call to the task touched last, not the one worked on: on wren's 12-09 log 226 of 757 calls ($22 of $87) disagree with the folder worked in (probe /Users/jhf/.jcode/scratch/wren/fg2ngt/probe.py). PiG only: jcode sessions (crab's landing of w40cmk, cow's earlier work) are not counted. Unattributed across the repo's sessions: $6.30, 197 calls.
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
+- 2026-12-11T01:43 doing/active -> doing/review (review)
