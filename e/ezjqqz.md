@@ -42,3 +42,5 @@ Seid kimi (K3.1 pro) after fresh restart 16:01Z: 7 calls $0.13, mean ctx 27k; ol
 17:31-18:01Z. hug team stopped (awaiting restarts): $0. Seid $11.07: lynx and heron compacted (lynx 85k mean, heron 55k: $2.11 and $0.56). Biggest now: Jørgen's Seid architect 01a25f9c (Fable, 598k): 8 calls $7.23 = $0.90/call, cold cache between his messages (interactive gaps > cache life). Interactive sessions at large context pay a cold write per message: a case for compacting idle interactive sessions too (5wpha8).
 
 22:30-23:16Z Seid: fresh lynx and kimi (restarted ~22:23Z) already at 260k and 300k max after 45 min (kimi 99 calls $5.26, lynx 55 calls $4.76). A fresh start buys under an hour of cheap work; the 100k handover rule in the role text is not followed by itself. Automatic compaction (atbme8) is what holds the gain; it waits on finch's review.
+
+v0.7.146 released 2026-12-11 10:09Z (main f00416c8 + release commit; brew 0.7.146): hug team fork, 0971dm, atbme8 compaction at 256k for every pig session with HUG_USER (any project). Members get it at their next pig start.
