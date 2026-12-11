@@ -94,6 +94,10 @@ NOT SHOWN BY ANYONE: the guard firing in a real pig. hugr's probe has one starte
 snn616 61797010 is next in my queue; it is stacked on this.
 finch APPROVE 601e6533 (CI 48740372090 8/8). scripts/land atbme8 -> merge f00416c8 on ci/atbme8-land, CI 48756858984; promote on 8/8. finch's shoulds N1-N3 for zf0eq4/5wpha8; the live guard probe comes with the release.
 Landed on main f00416c8 (scripts/land merge of 601e6533, CI 48756858984 8/8). Releasing as v0.7.146 so compaction goes live.
+landed 17ce01f on main 2026-12-10: hug's PiG extension compacts a team member's session over 150k tokens (atbme8)
+landed 204177f on main 2026-12-10: team compaction: thresholds from hug settings (default, model, role, member, 0…
+landed 9412d6e on main 2026-12-10: team compaction: default 256000 (Jørgen), HUG_TEAM_ROLE known (atbme8)
+landed 601e653 on main 2026-12-11: team compaction: starts only when no retry or queued message follows; after-mark…
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
