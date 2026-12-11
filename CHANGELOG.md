@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug team run ROLE` keeps a team member working task after task in one terminal (snn616, epic ezjqqz): it forks the role's base as a child, and when `hug task done` has recorded the member's task as done, hug itself leaves a marker (finch's review: not the extension, and never from a bash exit status or a command line, so a refused done piped into `tail`, a done with a flag before the id, or one called from a codemode script is right too; a repeated done leaves none; under `hug team run` only: `HUG_TEAM_RESTART` names the marker file) and hug's PiG extension ends that pig after the run's last message; hug then forks a fresh session from the base, which takes the next queued task, or says nothing is queued and stops. A pig that ends without a finished task is you quitting: hug stops. pig lets an extension shut a session down but not switch it (`ctx.NewSession` is command-only), hence a supervisor.
+
 ## v0.7.147 - 2026-12-11
 
 - A name a PiG run gets from HUG_USER passes the rules of `hug msg name` (cdna1t, finch M1/S1): not a live jcode session's name, not `board` or `coordinator`, not a person on the run's board; otherwise the run stays unnamed, as before (`nameBlock`, one function for both paths). Two live PiG runs of one HUG_USER, also in another client, are named in the refusal (`NAME is the HUG_USER of 2 live PiG runs: ...`) instead of `no session named NAME`.

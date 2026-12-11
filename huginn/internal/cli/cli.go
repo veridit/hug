@@ -25,6 +25,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/internal/cond"
 )
 
@@ -1013,6 +1014,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		return nil, e
 	}
 	var r task.Result
+	var doneNow bool // hug task done changed this task to done just now
 	// requested is the selection a request named (ec6z6j), for its commit.
 	var requested string
 	// setBefore is the task before a set, so the reply says what it wrote
@@ -1354,6 +1356,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		if cmd == "done" {
 			r, e = s.s.Done(f.args[0])
+			doneNow = e == nil && r.Changed
 			// The reflection is stored only once done succeeded (tb0dra):
 			// a blocked done keeps the answer for the next try. No answer is
 			// recorded too (2k68eg), so the answer rate shows.
@@ -1846,6 +1849,14 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// not: done refuses open checks itself and drop takes a reason.
 	if e == nil && r.Task.ID != "" && writesTask[cmd] {
 		reply.withLint(s, r.Task)
+	}
+	// Under hug team run, the member's pig is ended when its task is done
+	// (snn616): hug says so by leaving the marker, once hug has done it.
+	if e == nil && doneNow {
+		if _, merr := piginbox.LeaveRestart(a.getenv, s.r.Common, r.Task.ID, time.Now()); merr != nil {
+			g, _ := reply["guide"].([]string)
+			reply["guide"] = append(g, "hug team run: cannot leave the restart marker ("+merr.Error()+"): this session is not restarted; start the next one with hug team run")
+		}
 	}
 	// One question at done, never a form (tb0dra): asked when no answer
 	// came with it, also on a repeated done.
