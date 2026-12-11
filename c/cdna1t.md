@@ -36,7 +36,7 @@ Stale dead-pid records exist for finch too (56914, 66228) and finch resolves, so
 ## Acceptance
 - [x] Cause found and noted with the file and line
 - [ ] A test: a fresh session of NAME with a stale agents record for NAME resolves to the fresh one
-- [ ] Live: hugr reachable after a restart
+- [x] Live: hugr reachable after a restart
 
 ## Notes
 
@@ -93,6 +93,7 @@ NOT CHECKED BY ME: a run whose extension stopped (0971dm's ExtensionGone) that i
 finch APPROVE e0991098 (CI 48750399210 8/8). Follow-ups filed as b0d3n7 (hugr). Landing after the v0.7.146 release finishes (same worktree).
 scripts/land cdna1t refused after v0.7.146 (its CHANGELOG lines fell under the released version). crab merged main into e0991098 and moved the two cdna1t lines under a new ## Unreleased (bcc0d7ce on branch cdna1t-r; non-CHANGELOG files = clean auto-merge). scripts/land cdna1t-r -> a7b29764 on ci/cdna1t-r-land, CI 48760999319; promote on 8/8.
 Landed on main a7b29764 (CI 48760999319 8/8, scripts/land --promote). Releasing as v0.7.147. Check 3 live: hugr's and osprey's next start.
+check 3: Live on v0.7.147: hugr restarted 10:34Z (pid 56696, HUG_USER=hugr, --name hugr); hug msg who at 10:47Z: 'hugr pig repo 01a264ab-3729-7315-87da-a4079ef4f944 /Users/jhf/Projects/hug', no '-' row.
 ## History
 - 2026-12-11T01:54 todo -> doing/active (take)
 - 2026-12-11T02:20 doing/active -> doing/waiting (wait)
