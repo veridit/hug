@@ -46,3 +46,5 @@ Seid kimi (K3.1 pro) after fresh restart 16:01Z: 7 calls $0.13, mean ctx 27k; ol
 v0.7.146 released 2026-12-11 10:09Z (main f00416c8 + release commit; brew 0.7.146): hug team fork, 0971dm, atbme8 compaction at 256k for every pig session with HUG_USER (any project). Members get it at their next pig start.
 
 v0.7.147 released 10:32Z (brew 0.7.147): cdna1t, a pig started with HUG_USER is NAME from its first turn.
+
+v0.7.148 released 11:33Z (brew 0.7.148): snn616 hug team run. First live run: finch as architect.
