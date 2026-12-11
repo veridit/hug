@@ -1,0 +1,248 @@
+// Package team starts a team member's pig session as a fork of its role's
+// base session (2sc95z, epic ezjqqz): a fork starts at the base's few thousand
+// tokens of role text instead of a long-lived session's hundreds of thousands,
+// and every call of a session re-reads all of its context.
+//
+// The base is one pig session per role, built once by `pig -p` from the common
+// text and the role's text. It carries nothing task-specific and no AGENTS.md:
+// pig reads AGENTS.md of the fork's folder fresh for every fork (measured
+// 2026-12-10: a base built beside AGENTS.md "KIWI", forked beside AGENTS.md
+// "PLUM", answered PLUM), and only the base's conversation is inherited. The
+// base's id carries a fingerprint of what the conversation holds (the two
+// texts, the hug version, the model and thinking level), so a changed input is
+// a new base and a stale one is never forked.
+package team
+
+import (
+	"crypto/sha256"
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+//go:embed texts/common.md
+var defaultCommon string
+
+//go:embed texts/architect.md
+var defaultArchitect string
+
+//go:embed texts/engineer.md
+var defaultEngineer string
+
+//go:embed texts/mechanic.md
+var defaultMechanic string
+
+// Roles are the roles a member can be started in, with their built-in texts.
+var Roles = []string{"architect", "engineer", "mechanic"}
+
+func defaultText(role string) string {
+	switch role {
+	case "architect":
+		return defaultArchitect
+	case "engineer":
+		return defaultEngineer
+	case "mechanic":
+		return defaultMechanic
+	}
+	return ""
+}
+
+// Config is what fork needs from the machine; tests give their own.
+type Config struct {
+	DataDir  string    // hug's data folder: team/ROLE.md overrides, team/bases/ROLE.json
+	Cwd      string    // where pig runs (the member's worktree)
+	Pig      string    // the pig binary
+	Version  string    // this hug's version
+	Name     string    // the member's name
+	Task     string    // a task to start on, optional
+	Model    string    // pig --model, same for base and fork
+	Thinking string    // pig --thinking, same for base and fork
+	Env      []string  // the environment pig runs in
+	Out      io.Writer // what hug says
+	Now      func() time.Time
+	// Exec runs the fork: it replaces this process, or in tests records and
+	// returns. A real fork is interactive.
+	Exec func(pig string, args []string, dir string, env []string) error
+}
+
+// Error is a refusal: what is wrong and a fix: line that works.
+type Error struct{ Problem, Fix string }
+
+func (e *Error) Error() string { return "hug team: " + e.Problem + "\nfix: " + e.Fix }
+
+func refuse(problem, fix string) error { return &Error{problem, fix} }
+
+// text is the common text and the role's text, from the data folder when a
+// file there overrides the built-in one.
+func (c Config) texts(role string) (common, roleText string, err error) {
+	read := func(name, def string) (string, error) {
+		b, e := os.ReadFile(filepath.Join(c.DataDir, "team", name))
+		if e == nil {
+			return string(b), nil
+		}
+		if !os.IsNotExist(e) {
+			return "", refuse("cannot read "+filepath.Join(c.DataDir, "team", name)+": "+e.Error(), "chmod u+r "+filepath.Join(c.DataDir, "team", name))
+		}
+		return def, nil
+	}
+	if common, err = read("common.md", defaultCommon); err != nil {
+		return
+	}
+	roleText, err = read(role+".md", defaultText(role))
+	return
+}
+
+// Fingerprint is what a base's conversation holds: the two texts, the hug
+// version, the model and the thinking level. AGENTS.md is not in it: every
+// fork reads its own folder's.
+func (c Config) Fingerprint(role string) (string, error) {
+	common, roleText, err := c.texts(role)
+	if err != nil {
+		return "", err
+	}
+	h := sha256.New()
+	for _, part := range []string{role, common, roleText, c.Version, c.Model, c.Thinking} {
+		fmt.Fprintf(h, "%d:%s\n", len(part), part)
+	}
+	return fmt.Sprintf("%x", h.Sum(nil)), nil
+}
+
+// Base is the record of a built base.
+type Base struct {
+	Role        string    `json:"role"`
+	Session     string    `json:"session"`
+	Fingerprint string    `json:"fingerprint"`
+	HugVersion  string    `json:"hug_version"`
+	Model       string    `json:"model,omitempty"`
+	Thinking    string    `json:"thinking,omitempty"`
+	Built       time.Time `json:"built"`
+}
+
+// BuildDir is the one folder every base is built in, so a session id never
+// meets another folder's session and the build reads no member's AGENTS.md.
+// A fork finds a base built in any folder.
+func (c Config) BuildDir() string { return filepath.Join(c.DataDir, "team", "bases") }
+
+// One record per fingerprint: the same inputs are never built twice, and a
+// member on another model or an edited-then-reverted text finds its base.
+func (c Config) recordPath(role, fp string) string {
+	return filepath.Join(c.BuildDir(), role+"-"+fp[:8]+".json")
+}
+
+func (c Config) loadBase(role, fp string) (Base, bool) {
+	b, err := os.ReadFile(c.recordPath(role, fp))
+	if err != nil {
+		return Base{}, false
+	}
+	var r Base
+	if json.Unmarshal(b, &r) != nil {
+		return Base{}, false
+	}
+	return r, true
+}
+
+// buildPrompt is the one message that makes a base: the texts, nothing of
+// today's board. The fork's first message starts the work.
+func buildPrompt(common, roleText string) string {
+	return strings.TrimSpace(common) + "\n\n" + strings.TrimSpace(roleText) +
+		"\n\nThis is the base session every member of your role starts from: nothing is asked of you yet. Reply with the single word: ready."
+}
+
+// startMessage is the fork's first message: what every session does first
+// (it runs now, in the fork, never frozen into the base), then the task.
+func startMessage(name, role, task string) string {
+	s := "You are " + name + ", the " + role + " on the hug team. Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
+	if task != "" {
+		s += " Your task: " + task + ". Take it (hug task take " + task + " --model MODEL --as " + name + ") when its notes say it is yours."
+	}
+	return s
+}
+
+// ModelFlags are the pig flags that must match between base and fork.
+func (c Config) modelFlags() []string {
+	var f []string
+	if c.Model != "" {
+		f = append(f, "--model", c.Model)
+	}
+	if c.Thinking != "" {
+		f = append(f, "--thinking", c.Thinking)
+	}
+	return f
+}
+
+// Fork makes sure the role's base is current, then starts pig as a fork of it.
+func (c Config) Fork(role string) error {
+	if defaultText(role) == "" {
+		return refuse("unknown role "+role, "hug team fork "+strings.Join(Roles, "|")+" --name NAME")
+	}
+	if c.Name == "" {
+		return refuse("no member name", "hug team fork "+role+" --name NAME (or set HUG_USER)")
+	}
+	if c.Pig == "" {
+		return refuse("pig is not on PATH", "install pig, or give its path: hug team fork "+role+" --pig /path/to/pig")
+	}
+	fp, err := c.Fingerprint(role)
+	if err != nil {
+		return err
+	}
+	session := "hug-base-" + role + "-" + fp[:8]
+	if fi, err := os.Stat(c.Cwd); err != nil || !fi.IsDir() {
+		return refuse(c.Cwd+" is not a folder", "hug team fork "+role+" --cwd an-existing-worktree (the member's worktree)")
+	}
+	rec, have := c.loadBase(role, fp)
+	switch {
+	case have && rec.Fingerprint == fp:
+		fmt.Fprintf(c.Out, "base current: %s (built %s)\n", rec.Session, rec.Built.Format("2006-01-02 15:04"))
+	default:
+		fmt.Fprintf(c.Out, "building base %s (no base yet for these inputs)\n", session)
+		if err := c.build(role, session, fp); err != nil {
+			return err
+		}
+		rec = Base{Session: session}
+	}
+	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
+	args = append(args, "--", startMessage(c.Name, role, c.Task))
+	env := append(append([]string{}, c.Env...), "HUG_USER="+c.Name, "HUG_TEAM_ROLE="+role)
+	return c.Exec(c.Pig, args, c.Cwd, env)
+}
+
+func (c Config) build(role, session, fp string) error {
+	common, roleText, err := c.texts(role)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(c.BuildDir(), 0o755); err != nil {
+		return refuse("cannot make "+c.BuildDir()+": "+err.Error(), "mkdir -p "+c.BuildDir())
+	}
+	args := []string{"-p", "--no-extensions", "--no-mcp", "--session-id", session, "--name", "hug-base-" + role}
+	args = append(args, c.modelFlags()...)
+	args = append(args, "--", buildPrompt(common, roleText))
+	cmd := exec.Command(c.Pig, args...)
+	cmd.Dir = c.BuildDir()
+	cmd.Env = c.Env
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		tail := strings.TrimSpace(string(out))
+		if len(tail) > 300 {
+			tail = tail[len(tail)-300:]
+		}
+		return refuse("building the "+role+" base failed ("+err.Error()+"): "+tail,
+			"run it yourself to see why: cd "+c.BuildDir()+" && "+c.Pig+" -p --no-extensions --no-mcp --session-id "+session+" \"ready?\"")
+	}
+	now := time.Now
+	if c.Now != nil {
+		now = c.Now
+	}
+	rec := Base{Role: role, Session: session, Fingerprint: fp, HugVersion: c.Version, Model: c.Model, Thinking: c.Thinking, Built: now().UTC()}
+	b, _ := json.MarshalIndent(rec, "", "  ")
+	if err := os.WriteFile(c.recordPath(role, fp), append(b, '\n'), 0o644); err != nil {
+		return refuse("cannot write the base record: "+err.Error(), "chmod u+w "+c.BuildDir())
+	}
+	return nil
+}

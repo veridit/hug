@@ -1,0 +1,91 @@
+package team
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"strings"
+
+	"github.com/veridit/hug/internal/datadir"
+)
+
+const help = `hug team fork ROLE [--name NAME] [--task ID] [--cwd DIR] [--model M] [--thinking L] [--pig PATH]
+
+Starts a team member as a pig session forked from its role's base session
+(ROLE: architect, engineer or mechanic), so it starts at the base's few
+thousand tokens of context, not a long session's hundreds of thousands.
+The base is built once by pig -p from hug's role texts and rebuilt when the
+texts, hug's version, --model or --thinking change (use the same flags every
+time). A file DATA/team/common.md or DATA/team/ROLE.md overrides a built-in
+text; DATA is hug's data folder. NAME defaults to HUG_USER; --cwd (default:
+here) is the member's worktree; the fork runs as HUG_USER=NAME.
+`
+
+// Main is hug team's entry: args are those after "team".
+func Main(args []string, version string, out, errOut io.Writer) int {
+	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
+		fmt.Fprint(out, help)
+		return 0
+	}
+	if args[0] != "fork" {
+		fmt.Fprintf(errOut, "hug team: unknown command %q\nfix: hug team help\n", args[0])
+		return 2
+	}
+	cwd, _ := os.Getwd()
+	c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Version: version, Name: os.Getenv("HUG_USER"), Env: os.Environ(), Out: out, Exec: execPig}
+	c.Pig, _ = exec.LookPath("pig")
+	var role string
+	rest := args[1:]
+	for i := 0; i < len(rest); i++ {
+		a := rest[i]
+		val := func() (string, bool) {
+			if k, v, ok := strings.Cut(a, "="); ok && strings.HasPrefix(k, "--") {
+				return v, true
+			}
+			if i+1 < len(rest) {
+				i++
+				return rest[i], true
+			}
+			return "", false
+		}
+		flag := strings.SplitN(a, "=", 2)[0]
+		switch flag {
+		case "--name", "--task", "--cwd", "--model", "--thinking", "--pig":
+			v, ok := val()
+			if !ok || v == "" {
+				fmt.Fprintf(errOut, "hug team: %s needs a value\nfix: hug team help\n", flag)
+				return 2
+			}
+			switch flag {
+			case "--name":
+				c.Name = v
+			case "--task":
+				c.Task = v
+			case "--cwd":
+				c.Cwd = v
+			case "--model":
+				c.Model = v
+			case "--thinking":
+				c.Thinking = v
+			case "--pig":
+				c.Pig = v
+			}
+		default:
+			if strings.HasPrefix(a, "-") || role != "" {
+				fmt.Fprintf(errOut, "hug team: unexpected %q\nfix: hug team help\n", a)
+				return 2
+			}
+			role = a
+		}
+	}
+	if role == "" {
+		fmt.Fprintf(errOut, "hug team: fork needs a ROLE\nfix: hug team fork %s --name NAME\n", strings.Join(Roles, "|"))
+		return 2
+	}
+	if err := c.Fork(role); err != nil {
+		fmt.Fprintln(errOut, err)
+		return 1
+	}
+	return 0
+}
