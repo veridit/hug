@@ -167,8 +167,15 @@ func Extension() *sdk.Extension {
 		pid := os.Getpid()
 		started := time.Now()
 		sid, _ := ctx.GetSessionID()
+		// When this process and its pig started (0971dm): hug tells them
+		// from a later process that takes either pid, and keeps the run
+		// (pig running) when this extension's process stops.
+		var pigStart, runnerStart string
+		if all := piginbox.Procs(); all != nil {
+			pigStart, runnerStart = all[os.Getppid()].Start, all[pid].Start
+		}
 		presence := func() piginbox.Presence {
-			p := piginbox.Presence{PID: pid, PPID: os.Getppid(), Session: sid, Name: name, Cwd: ctx.Cwd(), Started: started}
+			p := piginbox.Presence{PID: pid, PPID: os.Getppid(), Session: sid, Name: name, Cwd: ctx.Cwd(), Started: started, PigStart: pigStart, RunnerStart: runnerStart}
 			if f, err := ctx.GetSessionFile(); err == nil && f != nil {
 				p.SessionFile = *f
 			}
