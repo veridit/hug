@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["wren"]
 labels: []
-rank: "zzzzzzzzzzz3"
+rank: "zzzzzzzzzzxo"
 created: 2026-12-10
 updated: 2026-12-10
 stage: "waiting"

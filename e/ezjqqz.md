@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: []
 labels: []
-rank: "zzzzzzzzzzzo"
+rank: "zzzzzzzzzzz"
 created: 2026-12-10
 updated: 2026-12-10
 ---

@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["hugr"]
 labels: []
-rank: "zzzzzzzzzzz9"
+rank: "zzzzzzzzzzxw"
 created: 2026-12-10
 updated: 2026-12-10
 model: "claude-sonnet-5-5"
