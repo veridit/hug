@@ -11,7 +11,9 @@ import (
 	"testing"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cli"
+	"github.com/veridit/hug/huginn/piginbox"
 )
 
 // et85h1: task_take takes agent and model and records both; without a model
@@ -178,5 +180,73 @@ func TestTakeRequiresCwdAndRecordsBranch(t *testing.T) {
 	tk := m["task"].(map[string]any)
 	if tk["branch"] != "feat/x" || tk["worktree"] != wt || tk["model"] != "claude-opus-5-5" {
 		t.Fatalf("branch %v worktree %v model %v", tk["branch"], tk["worktree"], tk["model"])
+	}
+}
+
+// snn616 review M1: task_done, called through hug mcp, leaves the restart
+// marker too (the same code as the CLI), where the extension's regex on a
+// bash command saw nothing of a done from a codemode script.
+func TestTaskDoneLeavesTheRestartMarker(t *testing.T) {
+	dir := t.TempDir()
+	for _, args := range [][]string{{"init", "-q", "-b", "main"}, {"config", "user.name", "Git Person"}, {"config", "user.email", "t@example.invalid"}, {"commit", "-q", "--allow-empty", "-m", "init"}} {
+		if out, e := exec.Command("git", append([]string{"-C", dir}, args...)...).CombinedOutput(); e != nil {
+			t.Fatalf("git %v: %s %v", args, out, e)
+		}
+	}
+	marker := filepath.Join(t.TempDir(), "restart", "poodle.json")
+	t.Setenv("HUG_USER", "poodle")
+	t.Setenv("HUG_MODEL", "")
+	t.Setenv("JCODE_SESSION_ID", "")
+	t.Setenv("HUG_TEAM_RESTART", marker)
+	loc, lerr := gitbranch.Locate(dir)
+	if lerr != nil {
+		t.Fatal(lerr)
+	}
+	t.Setenv("HUG_TEAM_BOARD", loc.Common)
+	ctx := context.Background()
+	a := &cli.App{Cwd: dir, Out: os.Stderr, Err: os.Stderr}
+	if _, e := a.Execute(ctx, []string{"init"}); e != nil {
+		t.Fatal(e)
+	}
+	ct, st := sdk.NewInMemoryTransports()
+	ss, e := New(a).Connect(ctx, st, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer ss.Close()
+	cs, e := sdk.NewClient(&sdk.Implementation{Name: "test", Version: "1"}, nil).Connect(ctx, ct, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer cs.Close()
+	call := func(name string, input map[string]any) (bool, map[string]any) {
+		t.Helper()
+		out, e := cs.CallTool(ctx, &sdk.CallToolParams{Name: name, Arguments: input})
+		if e != nil {
+			t.Fatal(e)
+		}
+		var m map[string]any
+		if e := json.Unmarshal([]byte(out.Content[0].(*sdk.TextContent).Text), &m); e != nil {
+			t.Fatal(e)
+		}
+		return out.IsError, m
+	}
+	_, created := call("new", map[string]any{"title": "Marked", "goal": "G", "purpose": "P", "principle": "Q", "accept": []string{"C"}})
+	id := created["task"].(map[string]any)["id"].(string)
+	if failed, m := call("take", map[string]any{"id": id, "model": "m", "cwd": dir}); failed {
+		t.Fatal(m)
+	}
+	if failed, _ := call("done", map[string]any{"id": id}); !failed {
+		t.Fatal("done went through with an open check")
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a refused task_done left the marker")
+	}
+	call("update", map[string]any{"id": id, "action": "check", "item": 1})
+	if failed, m := call("done", map[string]any{"id": id}); failed {
+		t.Fatal(m)
+	}
+	if r, ok := piginbox.TakeRestart(marker); !ok || r.Task != id || r.Member != "poodle" {
+		t.Fatalf("marker after task_done: %+v %v", r, ok)
 	}
 }
