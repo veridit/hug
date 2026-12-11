@@ -31,3 +31,5 @@ For: mechanic. Fetch with explicit refspecs: +refs/heads/main, the land branch, 
 ## Notes
 
 Cause context: crab's release worktree shares /Users/jhf/Projects/hug/.git with jhf's checkout, where hug itself fetches and pushes hug/tasks, so a full 'git fetch origin' races hug's own ref updates. Workaround used: git update-ref -d refs/remotes/origin/hug/tasks, fetch again.
+
+Also: scripts/land exits 1 with no message when the merged CHANGELOG has no '## Unreleased' line (set -e on an empty grep near 'un='), and leaves the merge staged in the worktree. Seen 2026-12-11 11:08Z landing snn616 after v0.7.147.
