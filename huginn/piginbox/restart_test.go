@@ -11,25 +11,30 @@ func TestLeaveRestart(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "sub", "wren.json")
 	at := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
 	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	board := t.TempDir()
 	for name, c := range map[string]struct {
-		env  map[string]string
-		task string
-		want bool
+		env   map[string]string
+		task  string
+		board string
+		want  bool
 	}{
-		"run and member":     {map[string]string{RestartEnv: p, "HUG_USER": "wren"}, "abc123", true},
-		"not under team run": {map[string]string{"HUG_USER": "wren"}, "abc123", false},
-		"not a member":       {map[string]string{RestartEnv: p}, "abc123", false},
-		"blank member":       {map[string]string{RestartEnv: p, "HUG_USER": "  "}, "abc123", false},
-		"no task":            {map[string]string{RestartEnv: p, "HUG_USER": "wren"}, "", false},
+		"run and member":     {map[string]string{RestartEnv: p, BoardEnv: board, "HUG_USER": "wren"}, "abc123", board, true},
+		"not under team run": {map[string]string{BoardEnv: board, "HUG_USER": "wren"}, "abc123", board, false},
+		"not a member":       {map[string]string{RestartEnv: p, BoardEnv: board}, "abc123", board, false},
+		"blank member":       {map[string]string{RestartEnv: p, BoardEnv: board, "HUG_USER": "  "}, "abc123", board, false},
+		"no task":            {map[string]string{RestartEnv: p, BoardEnv: board, "HUG_USER": "wren"}, "", board, false},
+		"another board":      {map[string]string{RestartEnv: p, BoardEnv: board, "HUG_USER": "wren"}, "abc123", t.TempDir(), false},
+		"no board named":     {map[string]string{RestartEnv: p, "HUG_USER": "wren"}, "abc123", board, false},
+		"no board done":      {map[string]string{RestartEnv: p, BoardEnv: board, "HUG_USER": "wren"}, "abc123", "", false},
 	} {
 		os.Remove(p)
-		got, err := LeaveRestart(env(c.env), c.task, at)
+		got, err := LeaveRestart(env(c.env), c.board, c.task, at)
 		if err != nil || got != c.want || RestartPending(p) != c.want {
 			t.Errorf("%s: left=%v err=%v pending=%v, want %v", name, got, err, RestartPending(p), c.want)
 		}
 	}
 	os.Remove(p)
-	LeaveRestart(env(map[string]string{RestartEnv: p, "HUG_USER": "wren"}), "abc123", at)
+	LeaveRestart(env(map[string]string{RestartEnv: p, BoardEnv: board, "HUG_USER": "wren"}), board, "abc123", at)
 	if r, ok := TakeRestart(p); !ok || r.Member != "wren" || r.Task != "abc123" || !r.At.Equal(at) {
 		t.Fatalf("marker: %+v %v", r, ok)
 	}
@@ -63,5 +68,40 @@ func TestRestartMarkerIsTakenOnce(t *testing.T) {
 	}
 	if _, ok := TakeRestart(p); ok {
 		t.Fatal("the marker survived being taken")
+	}
+}
+
+// finch L5: a marker without a task is no marker, for the extension and for
+// the supervisor alike.
+func TestMarkerWithoutATaskIsNoMarker(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "wren.json")
+	os.WriteFile(p, []byte(`{"member":"wren","task":"","at":"2030-01-02T03:04:05Z"}`), 0o644)
+	if RestartPending(p) {
+		t.Fatal("a marker with no task is pending")
+	}
+	if _, ok := TakeRestart(p); ok {
+		t.Fatal("a marker with no task restarts")
+	}
+}
+
+// finch S1: pig ends at the end of a run with nothing after it; a retry or a
+// queued message waits, the marker stays, the next end ends pig.
+func TestEndNowWaitsForBusyRuns(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "wren.json")
+	if EndNow(p, false) {
+		t.Fatal("no marker, yet it ends")
+	}
+	WriteRestart(p, Restart{Member: "wren", Task: "abc123", At: time.Now()})
+	if EndNow(p, true) {
+		t.Fatal("a busy run ends with a marker")
+	}
+	if !RestartPending(p) {
+		t.Fatal("waiting removed the marker")
+	}
+	if !EndNow(p, false) {
+		t.Fatal("the next end, not busy, does not end pig")
+	}
+	if EndNow("", false) {
+		t.Fatal("no marker path, yet it ends")
 	}
 }

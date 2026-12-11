@@ -18,6 +18,26 @@ import (
 // without it is never shut down by hug.
 const RestartEnv = "HUG_TEAM_RESTART"
 
+// BoardEnv names the board the run serves: the git common dir of the
+// repository `hug team run` started in. A done on any other board (a test's
+// store, a scratch repo) leaves no marker, though both variables reach it.
+const BoardEnv = "HUG_TEAM_BOARD"
+
+// SameBoard reports whether two board paths are the same folder.
+func SameBoard(a, b string) bool {
+	a, b = strings.TrimSpace(a), strings.TrimSpace(b)
+	if a == "" || b == "" {
+		return false
+	}
+	norm := func(p string) string {
+		if r, err := filepath.EvalSymlinks(p); err == nil {
+			p = r
+		}
+		return filepath.Clean(p)
+	}
+	return norm(a) == norm(b)
+}
+
 // Restart is what the extension leaves for the supervisor.
 type Restart struct {
 	Member string    `json:"member"`
@@ -47,7 +67,7 @@ func TakeRestart(path string) (Restart, bool) {
 	}
 	os.Remove(path)
 	var r Restart
-	if json.Unmarshal(b, &r) != nil {
+	if json.Unmarshal(b, &r) != nil || r.Task == "" {
 		return Restart{}, false
 	}
 	return r, true
@@ -58,10 +78,13 @@ func TakeRestart(path string) (Restart, bool) {
 // the marker) and for a team member (HUG_USER), it leaves the marker at the
 // end of that command. hug says the task is done, so nothing is inferred from
 // a bash exit status or a command line. It reports whether it left one.
-func LeaveRestart(getenv func(string) string, task string, now time.Time) (bool, error) {
+//
+// board is the board this done wrote to; the marker is left only when it is
+// the board the run serves (HUG_TEAM_BOARD).
+func LeaveRestart(getenv func(string) string, board, task string, now time.Time) (bool, error) {
 	path := strings.TrimSpace(getenv(RestartEnv))
 	member, ok := TeamMember(getenv)
-	if path == "" || !ok || task == "" {
+	if path == "" || !ok || task == "" || !SameBoard(getenv(BoardEnv), board) {
 		return false, nil
 	}
 	return true, WriteRestart(path, Restart{Member: member, Task: task, At: now.UTC()})
@@ -77,4 +100,12 @@ func RestartPending(path string) bool {
 	}
 	var r Restart
 	return json.Unmarshal(b, &r) == nil && r.Task != ""
+}
+
+// EndNow decides at an agent_end whether pig ends: hug left the marker and no
+// work follows (busy: a retry, or a queued message such as one hug's inbox
+// steered in). The marker stays in its file, so when busy the next end
+// decides and waiting costs nothing.
+func EndNow(path string, busy bool) bool {
+	return !busy && path != "" && RestartPending(path)
 }

@@ -4,8 +4,10 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/piginbox"
 )
 
@@ -18,6 +20,7 @@ func TestDoneLeavesTheRestartMarker(t *testing.T) {
 	marker := filepath.Join(t.TempDir(), "restart", "tester.json")
 	a.Env[piginbox.RestartEnv] = marker
 	execute(t, a, "init")
+	a.Env[piginbox.BoardEnv] = boardOf(t, a)
 	id := newTicket(t, a, "Marked")
 	execute(t, a, "take", id, "--as", "tester", "--model", "m")
 
@@ -49,6 +52,7 @@ func TestDoneWithoutRunLeavesNoMarker(t *testing.T) {
 		marker := filepath.Join(t.TempDir(), "m.json")
 		if env["marker"] != "" {
 			a.Env[piginbox.RestartEnv] = marker
+			a.Env[piginbox.BoardEnv] = boardOf(t, a)
 			a.Env["HUG_USER"] = ""
 		}
 		execute(t, a, "init")
@@ -73,8 +77,80 @@ func TestRepeatedDoneLeavesNoMarker(t *testing.T) {
 	execute(t, a, "check", id, "1")
 	execute(t, a, "done", id)
 	a.Env[piginbox.RestartEnv] = marker
+	a.Env[piginbox.BoardEnv] = boardOf(t, a)
 	execute(t, a, "done", id)
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("a repeated done left the marker")
+	}
+}
+
+// boardOf is the board key a run serves for a's repository: what hug team
+// run records in HUG_TEAM_BOARD.
+func boardOf(t *testing.T, a *App) string {
+	t.Helper()
+	loc, err := gitbranch.Locate(a.Cwd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return loc.Common
+}
+
+// finch, snn616 re-review M1 (1): both variables reach everything a member's
+// pig starts, so the marker is left only by a done on the board the run
+// serves. A done in another repository (a test's store, a scratch board)
+// leaves none; the same done on the run's board does.
+func TestDoneOnAnotherBoardLeavesNoMarker(t *testing.T) {
+	t.Parallel()
+	other := app(t)
+	run := app(t) // the board the run serves
+	marker := filepath.Join(t.TempDir(), "restart", "tester.json")
+	other.Env[piginbox.RestartEnv] = marker
+	other.Env[piginbox.BoardEnv] = boardOf(t, run)
+	execute(t, other, "init")
+	id := newTicket(t, other, "Scratch")
+	execute(t, other, "take", id, "--as", "tester", "--model", "m")
+	execute(t, other, "check", id, "1")
+	execute(t, other, "done", id)
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a done on another board left the restart marker")
+	}
+	// No board named at all: the run did not say what it serves: no marker.
+	delete(other.Env, piginbox.BoardEnv)
+	id = newTicket(t, other, "Scratch 2")
+	execute(t, other, "take", id, "--as", "tester", "--model", "m")
+	execute(t, other, "check", id, "1")
+	execute(t, other, "done", id)
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a done with no HUG_TEAM_BOARD left the restart marker")
+	}
+	// The run's own board does.
+	run.Env[piginbox.RestartEnv] = marker
+	run.Env[piginbox.BoardEnv] = boardOf(t, run)
+	execute(t, run, "init")
+	id = newTicket(t, run, "Real")
+	execute(t, run, "take", id, "--as", "tester", "--model", "m")
+	execute(t, run, "check", id, "1")
+	execute(t, run, "done", id)
+	if r, ok := piginbox.TakeRestart(marker); !ok || r.Task != id {
+		t.Fatalf("a done on the run's board: %+v %v, want a marker for %s", r, ok, id)
+	}
+}
+
+// L3 (finch): a marker hug cannot write is said, with what to do.
+func TestDoneSaysWhenItCannotLeaveTheMarker(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	blocker := filepath.Join(t.TempDir(), "file")
+	os.WriteFile(blocker, []byte("x"), 0o644)
+	a.Env[piginbox.RestartEnv] = filepath.Join(blocker, "sub", "tester.json") // the parent is a file
+	execute(t, a, "init")
+	a.Env[piginbox.BoardEnv] = boardOf(t, a)
+	id := newTicket(t, a, "Blocked")
+	execute(t, a, "take", id, "--as", "tester", "--model", "m")
+	execute(t, a, "check", id, "1")
+	r := execute(t, a, "done", id)
+	g, _ := r["guide"].([]string)
+	if !strings.Contains(strings.Join(g, "\n"), "cannot leave the restart marker") {
+		t.Fatalf("guide %q does not say the marker could not be left", g)
 	}
 }

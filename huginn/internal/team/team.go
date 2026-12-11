@@ -63,6 +63,7 @@ type Config struct {
 	Task     string    // a task to start on, optional
 	Next     bool      // a restart under hug team run: the member takes the next task queued for it
 	Restart  string    // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
+	Board    string    // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
 	Model    string    // pig --model, same for base and fork
 	Thinking string    // pig --thinking, same for base and fork
 	Env      []string  // the environment pig runs in
@@ -215,7 +216,7 @@ func (c Config) Fork(role string) error {
 	args = append(args, "--", startMessage(c.Name, role, c.Task, c.Next))
 	env := append(append([]string{}, c.Env...), "HUG_USER="+c.Name, "HUG_TEAM_ROLE="+role)
 	if c.Restart != "" {
-		env = append(env, "HUG_TEAM_RESTART="+c.Restart)
+		env = append(env, "HUG_TEAM_RESTART="+c.Restart, "HUG_TEAM_BOARD="+c.Board)
 	}
 	return c.Exec(c.Pig, args, c.Cwd, env)
 }

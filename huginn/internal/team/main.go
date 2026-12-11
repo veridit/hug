@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/internal/datadir"
 )
 
@@ -91,6 +92,13 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	if role == "" {
 		fmt.Fprintf(errOut, "hug team: %s needs a ROLE\nfix: hug team %s %s --name NAME\n", args[0], args[0], strings.Join(Roles, "|"))
 		return 2
+	}
+	if args[0] == "run" {
+		// The board this run serves: a done on any other board leaves no
+		// restart marker (finch, snn616 re-review M1).
+		if loc, err := gitbranch.Locate(c.Cwd); err == nil {
+			c.Board = loc.Common
+		}
 	}
 	do := c.Fork
 	if args[0] == "run" {

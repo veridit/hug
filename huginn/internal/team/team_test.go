@@ -40,7 +40,7 @@ func newRig(t *testing.T) *rig {
 	work := filepath.Join(dir, "work")
 	os.MkdirAll(work, 0o755)
 	r := &rig{t: t, log: log, out: &bytes.Buffer{}}
-	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Pig: pig, Version: "v1.0.0", Name: "wren", Env: os.Environ(), Out: r.out,
+	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Board: filepath.Join(dir, "repo", ".git"), Pig: pig, Version: "v1.0.0", Name: "wren", Env: os.Environ(), Out: r.out,
 		Now: func() time.Time { return time.Date(2030, 1, 2, 3, 4, 0, 0, time.UTC) },
 		Exec: func(p string, args []string, d string, env []string) error {
 			r.exec = append(r.exec, append([]string{p, d}, args...))
@@ -408,8 +408,8 @@ func TestPlainForkHasNoRestartMarker(t *testing.T) {
 	if err := r.c.Fork("engineer"); err != nil {
 		t.Fatal(err)
 	}
-	if e := strings.Join(r.envs[0], "\n"); strings.Contains(e, "HUG_TEAM_RESTART") {
-		t.Fatalf("a plain fork got HUG_TEAM_RESTART:\n%s", e)
+	if e := strings.Join(r.envs[0], "\n"); strings.Contains(e, "HUG_TEAM_RESTART") || strings.Contains(e, "HUG_TEAM_BOARD") {
+		t.Fatalf("a plain fork got HUG_TEAM_RESTART or HUG_TEAM_BOARD:\n%s", e)
 	}
 }
 

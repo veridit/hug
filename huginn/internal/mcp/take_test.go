@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cli"
 	"github.com/veridit/hug/huginn/piginbox"
 )
@@ -197,6 +198,11 @@ func TestTaskDoneLeavesTheRestartMarker(t *testing.T) {
 	t.Setenv("HUG_MODEL", "")
 	t.Setenv("JCODE_SESSION_ID", "")
 	t.Setenv("HUG_TEAM_RESTART", marker)
+	loc, lerr := gitbranch.Locate(dir)
+	if lerr != nil {
+		t.Fatal(lerr)
+	}
+	t.Setenv("HUG_TEAM_BOARD", loc.Common)
 	ctx := context.Background()
 	a := &cli.App{Cwd: dir, Out: os.Stderr, Err: os.Stderr}
 	if _, e := a.Execute(ctx, []string{"init"}); e != nil {

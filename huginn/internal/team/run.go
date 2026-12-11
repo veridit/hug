@@ -24,6 +24,9 @@ func (c Config) MarkerPath() string {
 // task. A pig that ends without the marker is the person quitting: Run stops.
 // The handover between two tasks is the first task's notes in hug.
 func (c Config) Run(role string) error {
+	if c.Board == "" {
+		return &Error{Problem: "hug team run serves one task board and " + c.Cwd + " is not in a git checkout", Fix: "hug team run " + role + " --name " + c.Name + " --cwd /path/to/your/git/repo"}
+	}
 	c.Restart = c.MarkerPath()
 	os.Remove(c.Restart) // a marker from an earlier run is not this run's
 	for {

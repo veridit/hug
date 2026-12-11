@@ -3,6 +3,7 @@ package team
 import (
 	"bytes"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -122,6 +123,11 @@ func TestMainRunLoopsWithARealChild(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("HUG_HOME", home)
+	for _, g := range [][]string{{"init", "-q"}, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init"}} {
+		if o, err := exec.Command("git", append([]string{"-C", r.c.Cwd}, g...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s %v", g, o, err)
+		}
+	}
 	var out, errOut bytes.Buffer
 	code := Main([]string{"run", "mechanic", "--name", "wren", "--cwd", r.c.Cwd, "--pig", r.c.Pig, "--task", "abc123"}, "v1", &out, &errOut)
 	if code != 0 {
@@ -146,5 +152,29 @@ func TestRunStopsOnAGarbageMarker(t *testing.T) {
 	}
 	if len(r.exec) != 1 {
 		t.Fatalf("forks = %d, want 1 (a garbage marker must not restart)", len(r.exec))
+	}
+}
+
+// finch, snn616 re-review M1: the run names the board it serves, so a done
+// elsewhere leaves no marker; a run that cannot name one refuses to start.
+func TestRunGivesThePigItsBoard(t *testing.T) {
+	r := newRig(t)
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if e := strings.Join(r.envs[0], "\n"); !strings.Contains(e, "HUG_TEAM_BOARD="+r.c.Board+"\n") && !strings.HasSuffix(e, "HUG_TEAM_BOARD="+r.c.Board) {
+		t.Fatalf("the fork's environment lacks HUG_TEAM_BOARD=%s:\n%s", r.c.Board, e)
+	}
+}
+
+func TestRunRefusesWithoutABoard(t *testing.T) {
+	r := newRig(t)
+	r.c.Board = ""
+	err := r.c.Run("mechanic")
+	if err == nil || !strings.Contains(err.Error(), "fix: hug team run mechanic --name wren --cwd") {
+		t.Fatalf("Run without a board: %v, want a refusal with a fix line", err)
+	}
+	if len(r.exec) != 0 {
+		t.Fatal("a pig was started without a board")
 	}
 }

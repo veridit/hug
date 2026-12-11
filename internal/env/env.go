@@ -69,6 +69,7 @@ var Known = []Var{
 	{"HUG_VERSION", UserSet, "v0.7.0", "install.sh: the release to install (default: the latest)"},
 	{Serve, Internal, "", "set inside hug mem serve"},
 	{"HUG_TEAM_ROLE", Internal, "", "the role (architect, engineer, mechanic) hug team fork started this pig session in: per-role compaction thresholds read it"},
+	{"HUG_TEAM_BOARD", Internal, "", "hug team run sets it to the board it serves (the repository's git common dir): hug leaves the restart marker only for a done on that board, so a test store or a scratch repo run by the member never ends its session"},
 	{"HUG_TEAM_RESTART", Internal, "", "hug team run sets it to the marker file hug itself writes when hug task done (the CLI or the task_done tool) has recorded the member's task as done: hug's PiG extension then ends pig at the end of that run and hug team run forks a fresh session. Without it a session is never ended by hug"},
 	{TUIState, Internal, "", "the TUI's reload hand-off file"},
 	{"HUG_MCP_RESUME", Internal, "", "the hand-off file a reloading hug mcp passes to the next one"},

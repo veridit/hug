@@ -65,11 +65,17 @@ func Extension() *sdk.Extension {
 		if !ok {
 			return nil, nil
 		}
+		// Work follows this agent_end (a retry, or a queued message such as
+		// one hug's inbox steered in): do nothing, the next end decides. When
+		// pig cannot say, treat it as busy.
+		pending, perr := ctx.HasPendingMessages()
+		busy := piginbox.WillRetry(data) || pending || perr != nil
 		// hug left the restart marker when it recorded a task as done (hug
 		// task done, the CLI or the task_done tool: hug's own say, never a
-		// bash exit status): end pig at the end of this run. The supervisor
-		// takes the marker and forks next. Before any compaction.
-		if marker := os.Getenv(piginbox.RestartEnv); marker != "" && piginbox.RestartPending(marker) {
+		// bash exit status): end pig at the end of the run that has nothing
+		// after it. The supervisor takes the marker and forks next. Before
+		// any compaction.
+		if piginbox.EndNow(os.Getenv(piginbox.RestartEnv), busy) {
 			ctx.Notify("hug: the task is done: ending this session; hug team run starts a fresh one", "info")
 			ctx.Shutdown()
 			return nil, nil
@@ -90,11 +96,6 @@ func Extension() *sdk.Extension {
 			ctx.Notify("hug: cannot read the team settings ("+serr.Error()+"): using the defaults", "warn")
 		}
 		at, source := settings.Threshold(os.Getenv, member, role, model)
-		// Work follows this agent_end (a retry, or a queued message such as
-		// one hug's inbox steered in): do nothing, the next end decides. When
-		// pig cannot say, treat it as busy.
-		pending, perr := ctx.HasPendingMessages()
-		busy := piginbox.WillRetry(data) || pending || perr != nil
 		ev := piginbox.CompactEvent{Member: member, Role: role, Model: model, Session: sid, Threshold: at, Source: source}
 		// hug task ls runs only when a line is written.
 		log := func(e piginbox.CompactEvent) {

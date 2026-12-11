@@ -1853,7 +1853,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// Under hug team run, the member's pig is ended when its task is done
 	// (snn616): hug says so by leaving the marker, once hug has done it.
 	if e == nil && doneNow {
-		if _, merr := piginbox.LeaveRestart(a.getenv, r.Task.ID, time.Now()); merr != nil {
+		if _, merr := piginbox.LeaveRestart(a.getenv, s.r.Common, r.Task.ID, time.Now()); merr != nil {
 			g, _ := reply["guide"].([]string)
 			reply["guide"] = append(g, "hug team run: cannot leave the restart marker ("+merr.Error()+"): this session is not restarted; start the next one with hug team run")
 		}
