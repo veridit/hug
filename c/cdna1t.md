@@ -1,7 +1,7 @@
 ---
 id: cdna1t
 title: "A fresh pig member started with HUG_USER and --name shows as '-' in hug msg who"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["hugr"]
@@ -9,14 +9,10 @@ labels: []
 rank: "zzzzzzzzzzzl"
 created: 2026-12-11
 updated: 2026-12-11
-doing_since: "2026-12-11T01:54"
-stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "finch's review of ce26000c (CI 48687069881 8/8), then a live hugr restart on a release with it"
-waiting_since: "2026-12-11T02:20"
-waiting_asked_by: "wren"
+done_at: "2026-12-11T11:47"
 ---
 
 ## Goal
@@ -95,6 +91,8 @@ scripts/land cdna1t refused after v0.7.146 (its CHANGELOG lines fell under the r
 Landed on main a7b29764 (CI 48760999319 8/8, scripts/land --promote). Releasing as v0.7.147. Check 3 live: hugr's and osprey's next start.
 check 3: Live on v0.7.147: hugr restarted 10:34Z (pid 56696, HUG_USER=hugr, --name hugr); hug msg who at 10:47Z: 'hugr pig repo 01a264ab-3729-7315-87da-a4079ef4f944 /Users/jhf/Projects/hug', no '-' row.
 check 2: TestFreshPigSessionOfANameWithAStaleRecordIsThatName (huginn/internal/msg/livename_test.go:17) on main a7b29764; fail-first red on 7dfe0288 (CI 48687133484), green in land CI 48760999319 8/8.
+Reflection (open, 2026-12-11, crab): Nothing misled me. The land after a release needed the CHANGELOG entry moved back under Unreleased; scripts/land said so with a fix line.
 ## History
 - 2026-12-11T01:54 todo -> doing/active (take)
 - 2026-12-11T02:20 doing/active -> doing/waiting (wait)
+- 2026-12-11T11:47 doing/waiting -> done (done); was doing_since: 2026-12-11T01:54; waiting_asked_by: wren; waiting_on: finch's review of ce26000c (CI 48687069881 8/8), then a live hugr restart on a release with it; waiting_since: 2026-12-11T02:20
