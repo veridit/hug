@@ -29,3 +29,5 @@ For: mechanic. Fetch with explicit refspecs: +refs/heads/main, the land branch, 
 - [ ] A test: hug/tasks moves on the remote during the fetch; release and land still pass
 
 ## Notes
+
+Cause context: crab's release worktree shares /Users/jhf/Projects/hug/.git with jhf's checkout, where hug itself fetches and pushes hug/tasks, so a full 'git fetch origin' races hug's own ref updates. Workaround used: git update-ref -d refs/remotes/origin/hug/tasks, fetch again.
