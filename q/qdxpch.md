@@ -3,12 +3,13 @@ id: qdxpch
 title: "hug team fork leaves the caller's HUG_USER in the member's environment"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["hugr"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-11
 updated: 2026-12-11
+parent: "ezjqqz"
 ---
 
 ## Goal
