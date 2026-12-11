@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["hugr"]
 labels: []
-rank: "zzzzzzzzzzzm"
+rank: "zzzzzzzzzzzk"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-10T14:30"
