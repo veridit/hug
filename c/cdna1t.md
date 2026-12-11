@@ -90,6 +90,7 @@ Open from the first review and still not addressed, hugr's notes say why: N4, N6
 
 MY MUTANTS on e0991098 (overlays; msg full, huginn/run, muninn/run, mcp full, cli -run 'Pig|Agent|Name|Deliver'; BASE passes; /Users/jhf/.jcode/scratch/finch/cdn/r2/run.py, run.log): 7 of 10 killed. V1 HUG_USER not checked, V2 only a jcode name blocks, V3 only usage blocks (TestHugUserOfALiveJcodeNameIsNotThatName, TestHugUserOfAnAddressWordIsNotThatName, TestAgentNameOfAHugUserRun); V5 two runs not named (TestTwoHugUserRunsOfAName); N5 (TestHugUserCaseIsIgnored); N9 (TestHugUserRunDoesNotTakeALiveRecordedName); N16 (TestAgentNameOfAHugUserRun). Survived: V4, V6, N15.
 NOT CHECKED BY ME: a run whose extension stopped (0971dm's ExtensionGone) that is named by HUG_USER only: pigRunsByUser does not look at that field; who and send for it were not run. Check 3 (live, a fresh member on a release) stays open.
+finch APPROVE e0991098 (CI 48750399210 8/8). Follow-ups filed as b0d3n7 (hugr). Landing after the v0.7.146 release finishes (same worktree).
 ## History
 - 2026-12-11T01:54 todo -> doing/active (take)
 - 2026-12-11T02:20 doing/active -> doing/waiting (wait)
