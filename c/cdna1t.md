@@ -10,10 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-11
 updated: 2026-12-11
 doing_since: "2026-12-11T01:54"
-stage: "active"
+stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_on: "finch's review of ce26000c (CI 48687069881 8/8), then a live hugr restart on a release with it"
+waiting_since: "2026-12-11T02:20"
+waiting_asked_by: "wren"
 ---
 
 ## Goal
@@ -45,3 +48,4 @@ wren (c), crab's ruling waqh3a: branch cdna1t = ci/cdna1t ce26000c (on origin/ma
 wren: CI 48687069881 on ce26000c: 8 of 8 success. Fail-first ci/cdna1t-failfirst 48687133484 on 7dfe0288: red as meant, only TestFreshPigSessionOfANameWithAStaleRecordIsThatName (macos and ubuntu: livename_test.go:34 who, :38 alice -> hugr). Checks 2 and 3 wait: 2 on finch's review of ce26000c; 3 (live) on hugr restarting on a release with it.
 ## History
 - 2026-12-11T01:54 todo -> doing/active (take)
+- 2026-12-11T02:20 doing/active -> doing/waiting (wait)
