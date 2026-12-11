@@ -28,6 +28,13 @@ func TeamMember(getenv func(string) string) (name string, ok bool) {
 // HUG_TEAM_ROLE), "" for a member started by hand.
 func TeamRole(getenv func(string) string) string { return strings.TrimSpace(getenv("HUG_TEAM_ROLE")) }
 
+// TeamProject is the project a member works in (hug team fork sets
+// HUG_TEAM_PROJECT to the name of the folder that holds .hug/team), "" when it
+// has none. Two projects may have a member of the same name.
+func TeamProject(getenv func(string) string) string {
+	return strings.TrimSpace(getenv("HUG_TEAM_PROJECT"))
+}
+
 // DefaultCompactAt is the context size, in tokens, above which a team
 // member's session compacts: at about 256k a call re-reads 256k at most, not
 // the 600-980k a long session reached (ezjqqz: those calls were 78% of the
@@ -42,7 +49,7 @@ type CompactSettings struct {
 	Default *int           `json:"default,omitempty"`
 	Models  map[string]int `json:"models,omitempty"`  // "provider/model" or the bare model id
 	Roles   map[string]int `json:"roles,omitempty"`   // architect, engineer, mechanic
-	Members map[string]int `json:"members,omitempty"` // a member's name (HUG_USER)
+	Members map[string]int `json:"members,omitempty"` // a member's name (HUG_USER), or PROJECT/NAME (HUG_TEAM_PROJECT) to tell two projects' members apart
 }
 
 // SettingsPath is hug's settings file, config.json: HUG_HOME/config, else the
@@ -110,6 +117,11 @@ func (s CompactSettings) Threshold(getenv func(string) string, member, role, mod
 	if i := strings.LastIndex(model, "/"); i >= 0 {
 		bare = model[i+1:]
 	}
+	if p := TeamProject(getenv); p != "" {
+		if n, k, ok := look(s.Members, p+"/"+member); ok {
+			return n, "member " + k
+		}
+	}
 	if n, k, ok := look(s.Members, member); ok {
 		return n, "member " + k
 	}
@@ -167,6 +179,7 @@ type CompactEvent struct {
 	Status    string    `json:"status"` // started, done, failed, after
 	Member    string    `json:"member"`
 	Role      string    `json:"role,omitempty"`
+	Project   string    `json:"project,omitempty"`
 	Model     string    `json:"model,omitempty"`
 	Task      string    `json:"task,omitempty"` // the member's doing task, when hug could say
 	Session   string    `json:"session,omitempty"`

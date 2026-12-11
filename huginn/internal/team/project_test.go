@@ -192,3 +192,31 @@ func TestProjectStartMessage(t *testing.T) {
 		t.Fatalf("a project's start message must not name hug tasks: %s", f)
 	}
 }
+
+// a4zj2d P4: the fork runs with HUG_TEAM_PROJECT, the project's name.
+func TestForkSetsTeamProject(t *testing.T) {
+	r := seidRig(t)
+	if err := r.c.Fork("heron"); err != nil {
+		t.Fatal(err)
+	}
+	if e := strings.Join(r.envs[0], "\n"); !strings.Contains(e, "HUG_TEAM_PROJECT=seid-lang\n") && !strings.HasSuffix(e, "HUG_TEAM_PROJECT=seid-lang") {
+		t.Fatalf("env lacks HUG_TEAM_PROJECT=seid-lang:\n%s", e)
+	}
+	r2 := newRig(t)
+	if err := r2.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if e := strings.Join(r2.envs[0], "\n"); strings.Contains(e, "HUG_TEAM_PROJECT=") {
+		t.Fatalf("a folder without .hug/team has no project: %s", e)
+	}
+}
+
+// A linked worktree carrying .hug/team names the repository, not itself.
+func TestProjectNameOfAWorktree(t *testing.T) {
+	r := seidRig(t)
+	proj := filepath.Dir(r.c.Cwd)
+	os.WriteFile(filepath.Join(proj, ".git"), []byte("gitdir: /x/seid-lang/.git/worktrees/wt-foo\n"), 0o644)
+	if got := projectName(ProjectDir(r.c.Cwd)); got != "seid-lang" {
+		t.Fatalf("projectName = %q, want seid-lang", got)
+	}
+}

@@ -206,3 +206,25 @@ func TestCompactionLog(t *testing.T) {
 		t.Fatalf("log path %s", CompactLogPath(dir))
 	}
 }
+
+// a4zj2d P4: the same member name in two projects does not collide:
+// "PROJECT/NAME" wins over "NAME", and the project comes from HUG_TEAM_PROJECT.
+func TestThresholdProjectKey(t *testing.T) {
+	s := CompactSettings{Members: map[string]int{"heron": 100, "seid-lang/heron": 200}}
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	if got, src := s.Threshold(env(map[string]string{"HUG_TEAM_PROJECT": "seid-lang"}), "heron", "", ""); got != 200 || src != "member seid-lang/heron" {
+		t.Errorf("in seid-lang: %d %q, want 200 member seid-lang/heron", got, src)
+	}
+	if got, src := s.Threshold(env(map[string]string{"HUG_TEAM_PROJECT": "hug"}), "heron", "", ""); got != 100 || src != "member heron" {
+		t.Errorf("in hug: %d %q, want 100 member heron", got, src)
+	}
+	if got, src := s.Threshold(env(nil), "heron", "", ""); got != 100 || src != "member heron" {
+		t.Errorf("no project: %d %q, want 100 member heron", got, src)
+	}
+}
+
+func TestTeamProject(t *testing.T) {
+	if got := TeamProject(func(k string) string { return map[string]string{"HUG_TEAM_PROJECT": " seid-lang "}[k] }); got != "seid-lang" {
+		t.Errorf("TeamProject = %q", got)
+	}
+}

@@ -238,6 +238,9 @@ func (c Config) Fork(arg string) error {
 	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
 	args = append(args, "--", startMessage(c.Name, role, c.Task, c.Next, c.projectCommon()))
 	env := append(append([]string{}, c.Env...), "HUG_USER="+c.Name, "HUG_TEAM_ROLE="+role)
+	if p := projectName(ProjectDir(c.Cwd)); p != "" {
+		env = append(env, "HUG_TEAM_PROJECT="+p)
+	}
 	if c.Restart != "" {
 		env = append(env, "HUG_TEAM_RESTART="+c.Restart)
 	}

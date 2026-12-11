@@ -119,7 +119,7 @@ func Extension() *sdk.Extension {
 			ctx.Notify("hug: cannot read the team settings ("+serr.Error()+"): using the defaults", "warn")
 		}
 		at, source := settings.Threshold(os.Getenv, member, role, model)
-		ev := piginbox.CompactEvent{Member: member, Role: role, Model: model, Session: sid, Threshold: at, Source: source, Task: doingTask(ctx.Cwd(), member)}
+		ev := piginbox.CompactEvent{Member: member, Role: role, Project: piginbox.TeamProject(os.Getenv), Model: model, Session: sid, Threshold: at, Source: source, Task: doingTask(ctx.Cwd(), member)}
 		// The context after the last compaction, once the next run has measured it.
 		if pending := takeAfter(sid); pending && usage.Tokens != nil {
 			a := ev

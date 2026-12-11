@@ -183,3 +183,23 @@ func (c Config) resolve(arg string) (Config, string, error) {
 	}
 	return c, role, nil
 }
+
+// projectName names the project that holds the team folder dir: the folder's
+// own name, or, for a linked worktree (its .git is a file naming the
+// repository's .git/worktrees/X), the repository's folder name, so every
+// worktree of a project is one project.
+func projectName(dir string) string {
+	if dir == "" {
+		return ""
+	}
+	root := filepath.Dir(filepath.Dir(dir))
+	if b, err := os.ReadFile(filepath.Join(root, ".git")); err == nil {
+		if gd, ok := strings.CutPrefix(strings.TrimSpace(string(b)), "gitdir:"); ok {
+			gd = filepath.ToSlash(strings.TrimSpace(gd))
+			if i := strings.Index(gd, "/.git/worktrees/"); i > 0 {
+				return filepath.Base(filepath.FromSlash(gd[:i]))
+			}
+		}
+	}
+	return filepath.Base(root)
+}
