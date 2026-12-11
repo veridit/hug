@@ -136,12 +136,22 @@ type Compactor struct {
 	running bool
 }
 
+// WillRetry is the agent_end event's willRetry field: pig runs again by itself.
+func WillRetry(data map[string]any) bool {
+	b, _ := data["willRetry"].(bool)
+	return b
+}
+
 // AgentEnd starts a compaction when tokens (the context size after the run, nil
 // when unknown, as right after a compaction) is over at (0: never) and none is
-// running. start receives the function to call when the compaction ended,
+// running. busy says work follows this agent_end (the event's willRetry, or
+// queued messages, as hug's inbox steers into a busy session): agent_end is not
+// the end of the work (pig's cli-integration.md), a compaction started now
+// would start together with that next run, so nothing starts and the next end
+// decides. start receives the function to call when the compaction ended,
 // either way. It reports whether it started one.
-func (c *Compactor) AgentEnd(tokens *int, at int, start func(done func())) bool {
-	if at <= 0 || tokens == nil || *tokens <= at {
+func (c *Compactor) AgentEnd(tokens *int, at int, busy bool, start func(done func())) bool {
+	if busy || at <= 0 || tokens == nil || *tokens <= at {
 		return false
 	}
 	c.mu.Lock()
@@ -159,6 +169,51 @@ func (c *Compactor) AgentEnd(tokens *int, at int, start func(done func())) bool 
 	return true
 }
 
+// AfterMarks remembers which sessions just compacted, so the log gets the
+// context size that is left once a run has measured it.
+type AfterMarks struct {
+	mu sync.Mutex
+	m  map[string]bool
+}
+
+// Mark says session sid just compacted.
+func (a *AfterMarks) Mark(sid string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.m == nil {
+		a.m = map[string]bool{}
+	}
+	a.m[sid] = true
+}
+
+// Take reports, once, that sid compacted and its context is now known. An end
+// with unknown tokens (counts can be null after a compaction) leaves the mark.
+func (a *AfterMarks) Take(sid string, tokens *int) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if tokens == nil || !a.m[sid] {
+		return false
+	}
+	delete(a.m, sid)
+	return true
+}
+
+// DoingIDs reads the output of `hug task ls --state doing --jsonl` and returns
+// every id, comma-separated: the log names all the tasks a member holds, not
+// the first row.
+func DoingIDs(out []byte) string {
+	var ids []string
+	for _, line := range strings.Split(string(out), "\n") {
+		var row struct {
+			ID string `json:"id"`
+		}
+		if json.Unmarshal([]byte(line), &row) == nil && row.ID != "" {
+			ids = append(ids, row.ID)
+		}
+	}
+	return strings.Join(ids, ",")
+}
+
 // CompactEvent is one line of the compaction log
 // (<PiG agent folder>/hug/compactions.jsonl): what ran, for whom, and the
 // context before and after.
@@ -168,7 +223,7 @@ type CompactEvent struct {
 	Member    string    `json:"member"`
 	Role      string    `json:"role,omitempty"`
 	Model     string    `json:"model,omitempty"`
-	Task      string    `json:"task,omitempty"` // the member's doing task, when hug could say
+	Task      string    `json:"task,omitempty"` // every task the member is doing, comma-separated, when hug could say
 	Session   string    `json:"session,omitempty"`
 	Threshold int       `json:"threshold"`
 	Source    string    `json:"source,omitempty"` // which setting set the threshold

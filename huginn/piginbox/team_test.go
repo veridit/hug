@@ -149,29 +149,29 @@ func TestCompactorDecides(t *testing.T) {
 
 	c := &Compactor{}
 	for name, tokens := range map[string]*int{"at the threshold": ptr(150000), "under": ptr(100), "unknown": nil} {
-		if c.AgentEnd(tokens, 150000, start) {
+		if c.AgentEnd(tokens, 150000, false, start) {
 			t.Errorf("%s: started a compaction", name)
 		}
 	}
 	if starts != 0 {
 		t.Fatalf("%d starts before the threshold", starts)
 	}
-	if !c.AgentEnd(ptr(150001), 150000, start) || starts != 1 {
+	if !c.AgentEnd(ptr(150001), 150000, false, start) || starts != 1 {
 		t.Fatalf("over the threshold: starts = %d, want 1", starts)
 	}
-	if c.AgentEnd(ptr(400000), 150000, start) || starts != 1 {
+	if c.AgentEnd(ptr(400000), 150000, false, start) || starts != 1 {
 		t.Fatalf("a second compaction started while one runs (starts %d)", starts)
 	}
 	done()
-	if !c.AgentEnd(ptr(400000), 150000, start) || starts != 2 {
+	if !c.AgentEnd(ptr(400000), 150000, false, start) || starts != 2 {
 		t.Fatalf("after done, over the threshold: starts = %d, want 2", starts)
 	}
 	done()
 	// The threshold is an argument of each call, so a changed setting applies at once.
-	if c.AgentEnd(ptr(400000), 500000, start) || starts != 2 {
+	if c.AgentEnd(ptr(400000), 500000, false, start) || starts != 2 {
 		t.Fatal("a raised threshold still compacted")
 	}
-	if c.AgentEnd(ptr(900000), 0, start) || starts != 2 {
+	if c.AgentEnd(ptr(900000), 0, false, start) || starts != 2 {
 		t.Fatal("a threshold of 0 compacted")
 	}
 }
@@ -204,5 +204,87 @@ func TestCompactionLog(t *testing.T) {
 	}
 	if filepath.Base(CompactLogPath(dir)) != "compactions.jsonl" || filepath.Base(filepath.Dir(CompactLogPath(dir))) != "hug" {
 		t.Fatalf("log path %s", CompactLogPath(dir))
+	}
+}
+
+// finch M1 (atbme8 review): agent_end is not the end of the work. A retry or a
+// queued message (hug's inbox steers one into a busy session) follows it, and a
+// compaction would start together with that next run. Start only when nothing
+// follows; the next end decides.
+func TestCompactorWaitsForQueuedWork(t *testing.T) {
+	starts := 0
+	start := func(d func()) { starts++; d() }
+	c := &Compactor{}
+	if c.AgentEnd(ptr(400000), 150000, true, start) || starts != 0 {
+		t.Fatal("started a compaction while work follows the run (a retry or a queued message)")
+	}
+	if !c.AgentEnd(ptr(400000), 150000, false, start) || starts != 1 {
+		t.Fatalf("the next end, with nothing following: starts = %d, want 1", starts)
+	}
+}
+
+func TestWillRetry(t *testing.T) {
+	for _, c := range []struct {
+		data map[string]any
+		want bool
+	}{
+		{map[string]any{"willRetry": true}, true},
+		{map[string]any{"willRetry": false}, false},
+		{map[string]any{}, false},
+		{nil, false},
+		{map[string]any{"willRetry": "yes"}, false},
+	} {
+		if got := WillRetry(c.data); got != c.want {
+			t.Errorf("WillRetry(%v) = %v, want %v", c.data, got, c.want)
+		}
+	}
+}
+
+// finch S1: an end with unknown tokens must not drop the 'after' mark.
+func TestAfterMarkSurvivesAnUnknownEnd(t *testing.T) {
+	a := &AfterMarks{}
+	a.Mark("s1")
+	if a.Take("s1", nil) {
+		t.Fatal("took the mark with unknown tokens")
+	}
+	if !a.Take("s1", ptr(3000)) {
+		t.Fatal("the mark was lost by an end with unknown tokens")
+	}
+	if a.Take("s1", ptr(3000)) {
+		t.Fatal("a mark is taken once")
+	}
+	if a.Take("s2", ptr(3000)) {
+		t.Fatal("a session that did not compact has no mark")
+	}
+}
+
+// finch S3: the log names every task the member is doing, not the first row.
+func TestDoingIDs(t *testing.T) {
+	out := []byte(`{"id":"4j46pw","title":"x"}` + "\n" + "garbage\n" + `{"id":"r7pveh"}` + "\n\n")
+	if got := DoingIDs(out); got != "4j46pw,r7pveh" {
+		t.Errorf("DoingIDs = %q, want 4j46pw,r7pveh", got)
+	}
+	if got := DoingIDs(nil); got != "" {
+		t.Errorf("DoingIDs(nil) = %q", got)
+	}
+}
+
+// finch P4: a settings default of 0 is never, not the built-in 256000.
+func TestDefaultZeroIsNever(t *testing.T) {
+	zero := 0
+	s := CompactSettings{Default: &zero}
+	if n, src := s.Threshold(func(string) string { return "" }, "wren", "", ""); n != 0 || src != "default" {
+		t.Errorf("default 0: %d %q, want 0 default", n, src)
+	}
+}
+
+// finch P11: a settings file that cannot be read is an error (the caller warns
+// and uses the defaults), not a missing file.
+func TestUnreadableSettingsAreAnError(t *testing.T) {
+	if _, err := LoadCompactSettings(t.TempDir()); err == nil {
+		t.Fatal("a folder where the settings file should be counted as a missing file")
+	}
+	if s, err := LoadCompactSettings(filepath.Join(t.TempDir(), "none.json")); err != nil || s.Default != nil {
+		t.Fatalf("a missing file: %v %v", s, err)
 	}
 }
