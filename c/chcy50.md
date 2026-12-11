@@ -30,3 +30,5 @@ Likely: codemode runs tools from a sandbox whose process or session env differs 
 - [ ] Live: orangutan sends from codemode and the message arrives
 
 ## Notes
+
+Related: wmvp49 (PiG codemode tool calls with computed arguments refused by hug mcp). Same family: tool calls arriving through a codemode sandbox. Fix both with one caller rule.
