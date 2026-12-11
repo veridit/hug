@@ -1,7 +1,7 @@
 ---
 id: cdna1t
 title: "A fresh pig member started with HUG_USER and --name shows as '-' in hug msg who"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["wren"]
@@ -9,6 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-11
 updated: 2026-12-11
+doing_since: "2026-12-11T01:54"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +36,7 @@ Stale dead-pid records exist for finch too (56914, 66228) and finch resolves, so
 - [ ] Live: hugr reachable after a restart
 
 ## Notes
+
+
+## History
+- 2026-12-11T01:54 todo -> doing/active (take)
