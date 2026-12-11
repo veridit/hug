@@ -74,6 +74,7 @@ GOOD: the read-on cache and the cut-line handling hold (I could not break them w
 LATER, own task, not this one: hug knows whether a touch worked and which pig session ran it. If hug itself writes one line per successful touch (time, session, task) beside the cost cache, piglog joins on session and time and stops guessing from command text; the text rules stay for logs older than that record. crab ruled the same way for snn616's marker.
 
 FILES: /Users/jhf/.jcode/scratch/finch/fg2/finch_break_test.go (package piglog: put it in huginn/piglog; 4 tests, all red on 0e730059: M1, S3 twice, S2), run.py, run.log, probe.py (the real-log counts), repo/ (scratch board). for: engineer (wren).
+finch, correction to my review's counts: of my 33 mutants 13 were killed (P1 P3b P4 P10 P11 P12 P25 C2 C3 C10 C11 C12 C13) and 20 survived: the 16 I name for a test (P2 P3 P5 P7 P13 C6 P17 P18 P19 P21 P24 P26 C5 C7 C8 C9) and 4 not worth one (P14 P15 P22 P23). I did not rerun wren's ten.
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
 - 2026-12-11T01:43 doing/active -> doing/review (review)
