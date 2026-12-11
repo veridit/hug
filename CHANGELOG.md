@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- Each task says what it cost (fg2ngt): `hug task show ID` prints the tokens, calls and money PiG logged for it, per member and model, and `hug task done ID` its total; `hug task ls --cost` adds a cost column, the listed tasks' total and the unattributed calls. The numbers are pig's own (`message.usage` and `cache_warm` entries in the session files of every checkout of the repository), never an estimate of hug's. A call counts for the task its session last touched with a `hug task` take, note, check, done or review (or the same `task_*` tool) whose answer was not a refusal; calls before a session's first touch are unattributed and shown as such. A session that works on several tasks between touches gives its calls to the last one touched: on 2026-12-09 that disagreed with the folder worked in for 226 of wren's 757 calls ($22 of $87). Each session file is read on from where the last read stopped (`~/.pig/agent/hug/cost/sessions.json`). jcode and Antigravity are not counted yet.
+
 ## v0.7.145 - 2026-12-10
 
 - `scripts/land BRANCH` and `scripts/release vX.Y.Z` are the operator's procedure as two commands (4j46pw). `land` merges origin/BRANCH onto origin/main on a detached HEAD, resolves a CHANGELOG-only conflict by keeping both sides under one `## Unreleased`, refuses any other conflict and any conflict marker before it commits, pushes `ci/BRANCH-land` and prints the run id; `land --promote SHA` pushes main only when one ci run on that exact SHA has 8 of 8 jobs success and origin/main is its ancestor. `release` refuses a moved main, a ci that is not 8/8 on the SHA, a tag that exists or an empty Unreleased, then commits the version, merges, tags, pushes main and the tag together, watches release.yml, runs brew upgrade and needs `hug version` to print the version. Every refusal ends with a `fix:` line; neither reruns a job nor forces a push. `scripts/test-land.sh` tests both against a scratch remote with a fake gh.

@@ -25,6 +25,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/piglog"
 	"github.com/veridit/hug/internal/cond"
 )
 
@@ -483,10 +484,10 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
-var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
+var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
 
 func parse(args []string, allowed string, optionalValue ...string) (flags, error) {
 	f := flags{values: map[string][]string{}}
@@ -1080,14 +1081,26 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if to := f.get("to"); to != "" {
 			return nil, usage("--to names whose questions ls --asked lists; it needs --asked", "hug task ls --asked --to "+to)
 		}
+		// --cost (fg2ngt): each task's PiG spend, and the unattributed.
+		var spends []piglog.Spend
+		if f.has("cost") {
+			spends = a.spends(s)
+		}
 		out := []Reply{}
 		for _, t := range ts {
 			if !matchesFilter(t, filter, ts) {
 				continue
 			}
-			out = append(out, taskJSON(t, s.r.Dir, ts))
+			tj := taskJSON(t, s.r.Dir, ts)
+			if f.has("cost") {
+				tj["cost"] = costReply(piglog.Of(spends, t.ID))
+			}
+			out = append(out, tj)
 		}
 		reply, e := empty()
+		if f.has("cost") {
+			reply["unattributed"] = costReply(piglog.Of(spends, ""))
+		}
 		if len(out) > 0 {
 			reply["next"] = "hug task show " + out[0]["id"].(string)
 		}
@@ -1121,7 +1134,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if files == nil {
 			files = []task.File{}
 		}
-		return Reply{"task": taskJSON(d.Task, s.r.Dir, ts), "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
+		tj := taskJSON(d.Task, s.r.Dir, ts)
+		if rows := costReply(piglog.Of(a.spends(s), d.Task.ID)); len(rows) > 0 {
+			tj["cost"] = rows
+		}
+		return Reply{"task": tj, "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
 	case "attach":
 		if len(f.args) < 2 && !(len(f.args) == 1 && f.has("content")) {
 			return nil, usage("attach needs a task and at least one file", `hug task attach ID FILE... [--name NAME] [--note "what this shows"] [--replace]`)
@@ -1847,6 +1864,12 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	if e == nil && r.Task.ID != "" && writesTask[cmd] {
 		reply.withLint(s, r.Task)
 	}
+	// What the task cost (fg2ngt), said at done.
+	if e == nil && cmd == "done" && r.Task.ID != "" {
+		if rows := costReply(piglog.Of(a.spends(s), r.Task.ID)); len(rows) > 0 {
+			reply["cost"] = rows
+		}
+	}
 	// One question at done, never a form (tb0dra): asked when no answer
 	// came with it, also on a repeated done.
 	if e == nil && cmd == "done" && strings.TrimSpace(f.get("reflect")) == "" {
@@ -2146,7 +2169,19 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				}
 				checks = fmt.Sprintf("%d/%d", done, len(items))
 			}
+			if _, ok := t["cost"]; ok {
+				// ls --cost (fg2ngt): the cost after the checks.
+				checks = fmt.Sprintf("%-5s  %8s", checks, costCell(t))
+			}
 			fmt.Fprintf(a.Out, "%-6s  %-7s  %-7s  %-5s  %-*s  %s%s\n", t["id"], t["state"], t["type"], checks, w, t["slug"], t["title"], by)
+		}
+		if un, ok := reply["unattributed"].([]Reply); ok {
+			var listed []piglog.Spend
+			for _, t := range ts {
+				rows, _ := t["cost"].([]Reply)
+				listed = append(listed, spendsOf(rows)...)
+			}
+			lsCost(a.Out, listed, spendsOf(un))
 		}
 	}
 	if t, ok := reply["task"].(Reply); ok {
@@ -2163,6 +2198,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				who += " · with " + w + " (" + title + ")"
 			}
 			fmt.Fprintf(a.Out, "taken by: %s\n", who)
+		}
+		// What it cost (fg2ngt), per member and model.
+		if rows, ok := t["cost"].([]Reply); ok {
+			writeCost(a.Out, rows)
 		}
 		// An answer the asker has not seen comes first (3jtfw9).
 		if ans, ok := t["answer"].(map[string]any); ok {
@@ -2339,6 +2378,14 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		for _, v := range ts {
 			fmt.Fprintf(a.Out, "%s  %s\n", v.Value, v.Description)
 		}
+	}
+	// done says what the task cost (fg2ngt), its total.
+	if rows, ok := reply["cost"].([]Reply); ok && len(rows) > 0 {
+		id := "ID"
+		if t, ok := reply["task"].(Reply); ok {
+			id = fmt.Sprint(t["id"])
+		}
+		fmt.Fprintf(a.Out, "cost: %s (PiG logs; hug task show %s has it per member and model)\n", costTotal(spendsOf(rows)), id)
 	}
 	if gs, ok := reply["guide"].([]string); ok {
 		for _, g := range gs {

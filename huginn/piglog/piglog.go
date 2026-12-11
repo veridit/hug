@@ -1,0 +1,579 @@
+// Package piglog reads what PiG sessions spent, per hug task (fg2ngt).
+//
+// PiG logs every model call in its session files (one JSON Lines file per
+// session, under <agent dir>/sessions/--<project path>--/): an assistant
+// message's usage, and type=usage entries (cache_warm) for calls that are
+// not messages. hug makes no estimate of its own: tokens and cost are
+// pig's.
+//
+// A call counts for the task the session last touched via hug before it
+// (finch's ruling on fg2ngt, msg rgqvqw): a touch is a hug task take,
+// note, check, done or review, run as a command (bash) or as a task_*
+// tool, whose result is not a refusal. Calls before a session's first
+// touch are unattributed (Task ""), never dropped, so the spends of a
+// file add up to the file's total.
+//
+// It takes project folders, not a repository, so any project's sessions
+// can be read (a4zj2d reuses it for cost per member).
+package piglog
+
+import (
+	"bufio"
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Tokens is pig's usage of one or more calls: the fields pig's session
+// format says readers use (input, output, cacheRead, cacheWrite,
+// cost.total).
+type Tokens struct {
+	Input      int64   `json:"input"`
+	Output     int64   `json:"output"`
+	CacheRead  int64   `json:"cache_read"`
+	CacheWrite int64   `json:"cache_write"`
+	Cost       float64 `json:"cost"`
+}
+
+// Total is every token of t.
+func (t Tokens) Total() int64 { return t.Input + t.Output + t.CacheRead + t.CacheWrite }
+
+// Add adds u to t.
+func (t *Tokens) Add(u Tokens) {
+	t.Input += u.Input
+	t.Output += u.Output
+	t.CacheRead += u.CacheRead
+	t.CacheWrite += u.CacheWrite
+	t.Cost += u.Cost
+}
+
+// Spend is what one member spent with one model on one task. Task ""
+// is the unattributed calls: made before the session touched any task.
+type Spend struct {
+	Task   string `json:"task"`
+	Member string `json:"member"`
+	Model  string `json:"model"`
+	Calls  int    `json:"calls"`
+	Tokens
+}
+
+// SessionDir is where pig keeps the sessions of folder under agentDir:
+// the path with its separators replaced, wrapped in "--".
+func SessionDir(agentDir, folder string) string {
+	p := strings.TrimLeft(filepath.Clean(folder), `/\`)
+	p = strings.NewReplacer("/", "-", `\`, "-", ":", "-").Replace(p)
+	return filepath.Join(agentDir, "sessions", "--"+p+"--")
+}
+
+// Files are the session files of folders under agentDirs, each once.
+func Files(agentDirs, folders []string) []string {
+	var out []string
+	for _, a := range agentDirs {
+		out = append(out, files(a, folders)...)
+	}
+	return out
+}
+
+func files(agentDir string, folders []string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, f := range folders {
+		d := SessionDir(agentDir, f)
+		if seen[d] {
+			continue
+		}
+		seen[d] = true
+		es, err := os.ReadDir(d)
+		if err != nil {
+			continue
+		}
+		for _, e := range es {
+			if !e.IsDir() && strings.HasSuffix(e.Name(), ".jsonl") {
+				out = append(out, filepath.Join(d, e.Name()))
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// CacheFile is where Folders keeps how far it read each session file of
+// agentDir, beside hug's other PiG files (piginbox).
+func CacheFile(agentDir string) string {
+	return filepath.Join(agentDir, "hug", "cost", "sessions.json")
+}
+
+// cacheVersion changes when what a state holds or means changes.
+const cacheVersion = 1
+
+type cache struct {
+	Version int               `json:"version"`
+	Files   map[string]*state `json:"files"`
+}
+
+// Folders reads the sessions of folders under agentDirs: the spends of
+// every file, merged. Each file is read on from where the last read
+// stopped (CacheFile); a file that cannot be read is skipped.
+func Folders(agentDirs, folders []string) []Spend {
+	var all []Spend
+	for _, a := range agentDirs {
+		all = append(all, folder(a, folders)...)
+	}
+	return Merge(all)
+}
+
+func folder(agentDir string, folders []string) []Spend {
+	fs := files(agentDir, folders)
+	if len(fs) == 0 {
+		return nil
+	}
+	c := cache{}
+	if b, err := os.ReadFile(CacheFile(agentDir)); err == nil {
+		_ = json.Unmarshal(b, &c)
+	}
+	if c.Version != cacheVersion || c.Files == nil {
+		c = cache{Version: cacheVersion, Files: map[string]*state{}}
+	}
+	changed := false
+	var all []Spend
+	for _, f := range fs {
+		st, rest, moved, err := readOn(f, c.Files[f])
+		if err != nil {
+			continue
+		}
+		if moved {
+			c.Files[f], changed = st, true
+		}
+		all = append(all, st.with(rest).spends()...)
+	}
+	if changed {
+		if b, err := json.Marshal(c); err == nil {
+			_ = writeAtomic(CacheFile(agentDir), b)
+		}
+	}
+	return all
+}
+
+// readOn reads file f on from st (nil: from the start). A file shorter
+// than st's offset was not appended to, so it is read again whole.
+func readOn(f string, st *state) (next *state, rest []byte, moved bool, err error) {
+	fi, err := os.Stat(f)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	if st == nil || fi.Size() < st.Offset {
+		st = &state{}
+	}
+	if fi.Size() == st.Offset {
+		return st, nil, false, nil
+	}
+	h, err := os.Open(f)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	defer h.Close()
+	if _, err := h.Seek(st.Offset, io.SeekStart); err != nil {
+		return nil, nil, false, err
+	}
+	n := st.clone()
+	rest, err = n.feed(h)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	return n, rest, n.Offset != st.Offset, nil
+}
+
+func writeAtomic(path string, b []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	t, err := os.CreateTemp(filepath.Dir(path), ".sessions-*.json")
+	if err != nil {
+		return err
+	}
+	_, werr := t.Write(b)
+	cerr := t.Close()
+	if werr == nil {
+		werr = cerr
+	}
+	if werr == nil {
+		werr = os.Rename(t.Name(), path)
+	}
+	if werr != nil {
+		os.Remove(t.Name())
+	}
+	return werr
+}
+
+// ReadFile reads one pig session file.
+func ReadFile(path string) ([]Spend, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return Read(f)
+}
+
+type usage struct {
+	Input      int64 `json:"input"`
+	Output     int64 `json:"output"`
+	CacheRead  int64 `json:"cacheRead"`
+	CacheWrite int64 `json:"cacheWrite"`
+	Cost       struct {
+		Total float64 `json:"total"`
+	} `json:"cost"`
+}
+
+func (u *usage) tokens() Tokens {
+	return Tokens{Input: u.Input, Output: u.Output, CacheRead: u.CacheRead, CacheWrite: u.CacheWrite, Cost: u.Cost.Total}
+}
+
+type block struct {
+	Type      string          `json:"type"`
+	ID        string          `json:"id"`
+	Name      string          `json:"name"`
+	Arguments json.RawMessage `json:"arguments"`
+	Text      string          `json:"text"`
+}
+
+type entry struct {
+	Type    string `json:"type"`
+	ID      string `json:"id"`
+	Name    string `json:"name"`    // session_info
+	ModelID string `json:"modelId"` // model_change
+	Model   string `json:"model"`   // usage
+	Usage   *usage `json:"usage"`   // usage, compaction, branch_summary
+	Message *struct {
+		Role       string          `json:"role"`
+		Model      string          `json:"model"`
+		Usage      *usage          `json:"usage"`
+		Content    json.RawMessage `json:"content"`
+		ToolCallID string          `json:"toolCallId"`
+	} `json:"message"`
+}
+
+// The touches in a command's text: the CLI, and task_* tools called from
+// code (codemode). Ids are hug's six-letter ids.
+var (
+	cliTouch  = regexp.MustCompile(`\bhug\s+task\s+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
+	codeTouch = regexp.MustCompile(`task_(take|done|update)\s*\(\s*\{([^}]*)\}`)
+	codeID    = regexp.MustCompile(`\bid\s*:\s*["'` + "`" + `]([a-z0-9]{6})["'` + "`" + `]`)
+	codeNote  = regexp.MustCompile(`\baction\s*:\s*["'` + "`" + `](?:note|check|review)["'` + "`" + `]`)
+	whoUser   = regexp.MustCompile(`\bHUG_USER=([A-Za-z0-9_-]+)`)
+	whoAs     = regexp.MustCompile(`\bhug\s+task\s+\S+.*?\s--as[ =]([A-Za-z0-9_-]+)`)
+)
+
+// touches are the task ids a tool call touches, in order.
+func touches(b block) []string {
+	var args map[string]any
+	_ = json.Unmarshal(b.Arguments, &args)
+	var ids []string
+	// A task_* tool called directly (its name may carry a server prefix).
+	name := b.Name
+	if i := strings.LastIndex(name, "task_"); i >= 0 {
+		name = name[i:]
+	}
+	if id, _ := args["id"].(string); id != "" {
+		action, _ := args["action"].(string)
+		if name == "task_take" || name == "task_done" || name == "task_update" && (action == "note" || action == "check" || action == "review") {
+			ids = append(ids, id)
+		}
+	}
+	for _, k := range []string{"command", "code"} {
+		s, _ := args[k].(string)
+		if s == "" {
+			continue
+		}
+		type at struct {
+			i  int
+			id string
+		}
+		var found []at
+		for _, m := range cliTouch.FindAllStringSubmatchIndex(s, -1) {
+			found = append(found, at{m[0], s[m[2]:m[3]]})
+		}
+		for _, m := range codeTouch.FindAllStringSubmatchIndex(s, -1) {
+			tool, obj := s[m[2]:m[3]], s[m[4]:m[5]]
+			id := codeID.FindStringSubmatch(obj)
+			if id == nil || tool == "update" && !codeNote.MatchString(obj) {
+				continue
+			}
+			found = append(found, at{m[0], id[1]})
+		}
+		sort.SliceStable(found, func(i, j int) bool { return found[i].i < found[j].i })
+		for _, f := range found {
+			ids = append(ids, f.id)
+		}
+	}
+	return ids
+}
+
+// who is the member name a tool call gives: HUG_USER=NAME or --as NAME.
+func who(b block) string {
+	var args map[string]any
+	_ = json.Unmarshal(b.Arguments, &args)
+	for _, k := range []string{"command", "code"} {
+		s, _ := args[k].(string)
+		if m := whoUser.FindStringSubmatch(s); m != nil {
+			return m[1]
+		}
+		if m := whoAs.FindStringSubmatch(s); m != nil {
+			return m[1]
+		}
+	}
+	return ""
+}
+
+// refused says a tool result is hug refusing: an MCP reply with an
+// exit_code, or command output with a fix: line and no next: line (hug
+// ends a refusal with fix: and a success with next:).
+func refused(text string) bool {
+	if strings.Contains(text, `"exit_code"`) {
+		return true
+	}
+	fix, next := false, false
+	for _, l := range strings.Split(text, "\n") {
+		l = strings.TrimSpace(l)
+		fix = fix || strings.HasPrefix(l, "fix:")
+		next = next || strings.HasPrefix(l, "next:")
+	}
+	return fix && !next
+}
+
+func resultText(raw json.RawMessage) string {
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		return s
+	}
+	var bs []block
+	_ = json.Unmarshal(raw, &bs)
+	var b strings.Builder
+	for _, x := range bs {
+		if x.Type == "text" {
+			b.WriteString(x.Text)
+			b.WriteString("\n")
+		}
+	}
+	return b.String()
+}
+
+// Read reads one pig session's entries, in file order.
+func Read(r io.Reader) ([]Spend, error) {
+	var st state
+	rest, err := st.feed(r)
+	if err != nil {
+		return nil, err
+	}
+	return st.with(rest).spends(), nil
+}
+
+// state is a session read up to Offset: enough to go on from there when
+// pig appends (it never rewrites a session file), so a cached file is read
+// only from where the last read stopped.
+type state struct {
+	Offset   int64               `json:"offset"`
+	Task     string              `json:"task"`
+	Member   string              `json:"member"`
+	Model    string              `json:"model"`
+	Session  string              `json:"session"`
+	Fallback string              `json:"fallback"`
+	Pending  map[string][]string `json:"pending,omitempty"` // tool call id -> its touches
+	Sums     []Spend             `json:"sums"`              // Member "" until spends
+}
+
+func (st *state) add(model string, u *usage) {
+	if model == "" {
+		model = st.Model
+	}
+	for i := range st.Sums {
+		s := &st.Sums[i]
+		if s.Task == st.Task && s.Member == st.Member && s.Model == model {
+			s.Calls++
+			s.Tokens.Add(u.tokens())
+			return
+		}
+	}
+	st.Sums = append(st.Sums, Spend{Task: st.Task, Member: st.Member, Model: model, Calls: 1, Tokens: u.tokens()})
+}
+
+func (st *state) entry(line []byte) {
+	var e entry
+	if json.Unmarshal(line, &e) != nil {
+		return
+	}
+	switch e.Type {
+	case "session":
+		st.Session = e.ID
+	case "session_info":
+		st.Member = strings.TrimSpace(e.Name)
+	case "model_change":
+		st.Model = e.ModelID
+	case "message":
+		m := e.Message
+		if m == nil {
+			return
+		}
+		switch m.Role {
+		case "assistant":
+			if m.Model != "" {
+				st.Model = m.Model
+			}
+			if m.Usage != nil {
+				st.add(m.Model, m.Usage)
+			}
+			var bs []block
+			_ = json.Unmarshal(m.Content, &bs)
+			for _, b := range bs {
+				if b.Type != "toolCall" {
+					continue
+				}
+				if ids := touches(b); len(ids) > 0 {
+					if st.Pending == nil {
+						st.Pending = map[string][]string{}
+					}
+					st.Pending[b.ID] = ids
+				}
+				if st.Fallback == "" {
+					st.Fallback = who(b)
+				}
+			}
+		case "toolResult":
+			// A touch takes effect when hug's answer is in: the call
+			// that runs it is still the old task's.
+			if ids, ok := st.Pending[m.ToolCallID]; ok {
+				delete(st.Pending, m.ToolCallID)
+				if !refused(resultText(m.Content)) {
+					st.Task = ids[len(ids)-1]
+				}
+			}
+		}
+	default:
+		// usage (cache_warm, any kind), and the summary usage a
+		// compaction or branch summary may carry.
+		if e.Usage != nil {
+			st.add(e.Model, e.Usage)
+		}
+	}
+}
+
+// feed reads r's whole lines from st.Offset on and moves st.Offset past
+// them. A last line without its newline is not read (pig may still be
+// writing it): it is returned, for a look that is not kept.
+func (st *state) feed(r io.Reader) (rest []byte, err error) {
+	br := bufio.NewReaderSize(r, 1<<20)
+	for {
+		line, err := br.ReadBytes('\n')
+		if err == io.EOF {
+			return line, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		st.Offset += int64(len(line))
+		st.entry(line)
+	}
+}
+
+// clone is a copy of st that shares nothing it changes.
+func (st *state) clone() *state {
+	c := *st
+	c.Sums = append([]Spend(nil), st.Sums...)
+	c.Pending = make(map[string][]string, len(st.Pending))
+	for k, v := range st.Pending {
+		c.Pending[k] = v
+	}
+	return &c
+}
+
+// with is st with rest read too, st unchanged.
+func (st *state) with(rest []byte) *state {
+	if len(rest) == 0 {
+		return st
+	}
+	c := st.clone()
+	c.entry(rest)
+	return c
+}
+
+// spends are st's sums with the session's member where pig had no name.
+func (st *state) spends() []Spend {
+	fallback := st.Fallback
+	if fallback == "" && st.Session != "" {
+		fallback = "pig " + short(st.Session)
+	}
+	out := make([]Spend, 0, len(st.Sums))
+	for _, s := range st.Sums {
+		if s.Member == "" {
+			s.Member = fallback
+		}
+		out = append(out, s)
+	}
+	return Merge(out)
+}
+
+func short(id string) string {
+	if len(id) > 13 {
+		return id[:13]
+	}
+	return id
+}
+
+// Merge sums spends with the same task, member and model, ordered by
+// task, then cost, highest first.
+func Merge(in []Spend) []Spend {
+	type key struct{ task, member, model string }
+	sums := map[key]*Spend{}
+	var out []Spend
+	for _, s := range in {
+		k := key{s.Task, s.Member, s.Model}
+		if t := sums[k]; t != nil {
+			t.Calls += s.Calls
+			t.Tokens.Add(s.Tokens)
+			continue
+		}
+		c := s
+		sums[k] = &c
+	}
+	for _, s := range sums {
+		out = append(out, *s)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.Task != b.Task {
+			return a.Task < b.Task
+		}
+		if a.Cost != b.Cost {
+			return a.Cost > b.Cost
+		}
+		if a.Member != b.Member {
+			return a.Member < b.Member
+		}
+		return a.Model < b.Model
+	})
+	return out
+}
+
+// Of are the spends of task id.
+func Of(all []Spend, id string) []Spend {
+	var out []Spend
+	for _, s := range all {
+		if s.Task == id {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// Sum is the total of spends.
+func Sum(spends []Spend) (calls int, t Tokens) {
+	for _, s := range spends {
+		calls += s.Calls
+		t.Add(s.Tokens)
+	}
+	return calls, t
+}
