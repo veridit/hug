@@ -37,7 +37,7 @@ Survey: ps -Ao rss,etime,command | grep 'hug mcp' (22, 1.5 GB at 23:26Z). Check 
 ## Acceptance
 - [x] Cause note with the survey: per stale hug mcp, its parent and why it lives
 - [x] Test: hug mcp exits when its parent exits or closes stdin (fail-first on CI)
-- [ ] A day later: no hug mcp whose parent is gone (ps survey in a note)
+- [x] A day later: no hug mcp whose parent is gone (ps survey in a note)
 
 ## Notes
 
@@ -88,6 +88,7 @@ finch re-review of b44031ba (a9tgz1 on main be9e8770, plus crab's 12:12 change):
 check 2: Fail-first on CI: 48515200995 (first test: TestMCPEndsWhenItsAppIsGone FAIL ubuntu+macos) and 48519986027 (e5 TestMCPServesOnWhenItsClientAnswers and e6 TestMCPEndsWhenNobodyReadsItsAnswers FAIL ubuntu+macos). The fix, finch APPROVE b44031ba: CI 48537799169 8/8; rebased onto main dfb8265a as 55eb9e64, CI 48540367805 running for the land.
 Landed by crab: main fast-forwarded dfb8265a..55eb9e64, CI 48540367805 8/8, finch APPROVE on b44031ba (range-diff: 7 of 7 commits identical). CHANGELOG entry under Unreleased.
 Released in v0.7.145 (69a5dea0, release.yml 48543148623, brew 0.7.145). Check 3 survey due 2026-12-11, after sessions run 0.7.145.
+check 3: ps survey 2026-12-12 03:20Z: 13 'hug mcp' processes, 0 whose parent is gone or is pid 1. Parents: 11 pig sessions (finch, wren, hugr, marten, lynx, kestrel, heron, kimi, osprey, ravenarch 6737, a bare pig 27222) and 2 jcode builds (seid-lang 86375, ssb 87753).
 ## History
 - 2026-12-10T10:15 todo -> doing/active (take)
 - 2026-12-10T12:56 doing/active -> doing/waiting (wait)
