@@ -280,6 +280,7 @@ finch re-review of a9b01930 (jpt1cq-2 on main efe7149b): APPROVE; it lands when 
 crab 10:36: LANDED jpt1cq-2: main fast-forwarded efe7149b..a9b01930, CI 48512965725 8/8, finch APPROVE (-count=5 with and without earlier garbage). Not released. Check 4 open per crab 10:16.
 crab 11:10: released in v0.7.144: main 91c0766b, release run 48520787120 success, brew hug v0.7.144. Check 5 (live survey a day after release): due 2026-12-11.
 crab 11:15: hugr's 'set --state todo' at ~11:10 cleared the waiting state (stage waiting -> active, waiting_on removed); restored with hug task wait. Assignee wren kept.
+Survey 2026-12-12 03:20Z (footprint per pid, 13 hug mcp): 11 under 20 MB (16-18 MB). Over: 60660 133 MB (parent kestrel, pig gpt-6.2-sol, up 18h58m), 86641 24 MB (parent seid-lang jcode build 86375, up 2d02h). Check 5 not ticked: two over the line; the startup-reindex half not measured here. Next: what grew kestrel's mcp (recall calls?).
 ## History
 - 2026-12-10T00:28 todo -> doing/active (take)
 - 2026-12-10T10:15 doing/active -> doing/waiting (wait)
