@@ -4,7 +4,7 @@ title: "Tasks carry a cost estimate and budget; hug projects and warns"
 state: todo
 type: feature
 priority: "high"
-assignee: ["wren"]
+assignee: ["crab"]
 labels: []
 rank: "00000009h"
 created: 2026-12-10
