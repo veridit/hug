@@ -1,16 +1,15 @@
 ---
 id: bxqtkt
 title: "Contributions: agent feedback and GitHub intake with minimal bureaucracy"
-state: "doing"
+state: "todo"
 type: spike
-priority: ""
-assignee: ["crab"]
+priority: "low"
+assignee: []
 labels: []
 rank: "zzzzzzzzzz2"
 created: 2026-11-16
 updated: 2026-11-16
-doing_since: "2026-11-17T15:42"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -54,3 +53,4 @@ kestrel 14:58: the design is attached as bxqtkt.md (crab). tmp/lanes/bxqtkt.md i
   > approve the design (attached: bxqtkt.md), check 1, and answer Q1-Q6 at its end
   Crab recording Jørgen’s 2026-12-16 decision: defer feedback and contribution intake while he is the only user. Revisit when others use hug. No approval of the design or Q1–Q6 implied.
 - 2026-12-16T15:39 answer 1 not delivered to calf: calf's jcode session session_calf_1796682397888_3f4ae4de5cff6334 is closed
+- 2026-12-16T15:39 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-17T15:42
