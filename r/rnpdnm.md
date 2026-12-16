@@ -10,15 +10,10 @@ rank: "zzzzzzzzzzfh"
 created: 2026-11-18
 updated: 2026-11-18
 doing_since: "2026-11-18T21:36"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_what: "Option E, your idea: hug pushes back instead of dropping. When an agent remembers something that names an agent, a version or 'this investigation', nothing is stored and the reply asks: is this generic? Rewrite it, file it --global, or --keep it. Capture (where most of the 8 came from) gets the same question back once. Each push back is logged with what the writer did. Ships only if a blind count shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day. Go with E?"
-asked_for: "jhf"
-asked_since: "2026-12-10T12:16"
-asked_by: "crab"
-asked_check: "3"
 ---
 
 ## Goal
@@ -133,6 +128,8 @@ OPTIONS: /Users/jhf/.jcode/scratch/gav9nw/OPTIONS.md (scripts, labels, logs alon
     So if we're going to reject something, it has to be told. So I think we have to educate. So we can for option D alone. So I'm not sure. So how do we educate agents so they don't make problems? So I wonder if we're trying to fix it after the fact. What we should detect are the bad cases and push back saying, hey, is this supposed to be memory? Is it properly generic? And then the agent... Either redecides or re-files correctly. So it's a different architecture all alone, maybe.
 - 2026-12-10T12:16 question 7 by crab to jhf (check 3):
   Option E, your idea: hug pushes back instead of dropping. When an agent remembers something that names an agent, a version or 'this investigation', nothing is stored and the reply asks: is this generic? Rewrite it, file it --global, or --keep it. Capture (where most of the 8 came from) gets the same question back once. Each push back is logged with what the writer did. Ships only if a blind count shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day. Go with E?
+  answered 2026-12-16T16:19 by jhf:
+    Yes, finally that is a sensible option to do it.
 
 ## Requests
 - 2026-11-20T11:21 request 1 by jhf:
@@ -267,3 +264,6 @@ Jørgen answer 6 (2026-12-10): don't fix after the fact; detect bad cases at wri
 - 2026-12-10T12:16 answer 6 acknowledged by crab
 - 2026-12-10T12:16 crab read the answer: hug task note rnpdnm "Jørgen answer 6 (2026-12-10): don't fix after the fact; detect bad cases at write time and push back to the writer ('is…"
 - 2026-12-10T12:16 doing/active -> doing/asked (ask)
+- 2026-12-16T16:19 answered asked (question 7, check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Option E, your idea: hug pushes back instead of dropping. When an agent remembers something that names an agent, a version or 'this investigation', nothing is stored and the reply asks: is this generic? Rewrite it, file it --global, or --keep it. Capture (where most of the 8 came from) gets the same question back once. Each push back is logged with what the writer did. Ships only if a blind count shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day. Go with E?
+  Yes, finally that is a sensible option to do it.
