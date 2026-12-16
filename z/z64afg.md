@@ -33,12 +33,13 @@ Builds on fg2ngt (actual cost per task). Memory 47rw3m (2026-11-11): budget per 
 
 ## Acceptance
 - [x] take --estimate $N records it; show prints estimate, spent, projection and budget
-- [ ] Test: a task over its budget makes the agent's next hug call answer 'over budget: stop and ask' with a fix: line
+- [x] Test: a task over its budget makes the agent's next hug call answer 'over budget: stop and ask' with a fix: line
 - [ ] A week of landed tasks: estimate vs actual listed per member, noted
 
 ## Notes
 
 
 check 1: 56481f37: TestBudgetStopAndRecovery verifies estimate $80, spent $94, projection pending then $94, budget $90 then $100. TestTakeRecordsAgentAndModel verifies MCP round trip.
+check 2: 56481f37: TestBudgetStopAndRecovery refuses check with stop and ask plus fix, TestBudgetProjection stops at $188 vs $100 estimate, TestBudgetVerifiedAgent identifies PiG without HUG_USER. Passed on schema 39.
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
