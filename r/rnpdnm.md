@@ -190,6 +190,7 @@ file:memory-qualifiers.md (4546 bytes, sha256:a5e8de9b) request 6: the 8 judged 
 crab correction: request 7's resolve says checks (6, 7); they are checks 5 and 6.
 Jørgen answer 6 (2026-12-10): don't fix after the fact; detect bad cases at write time and push back to the writer ('is this memory? is it generic?') so it redecides or re-files. crab: proposed as option E (question 7): push back, not silent drop, at both writers. Agent remember: the D2 check runs at write time; on a hit nothing is stored and the reply names the hit and the fixes (rewrite generic, --global, or --keep if right). Capture (the extractor reading a finished session; the 8 came mostly from here per memory-qualifiers.md): no agent is there, so the hit goes back to the extractor once with the same question, an extra cheap call only on hits; D1's rules are its education. Every push back is logged with its outcome (rewritten, re-filed global, kept, dropped). Same bar: blind count on fresh sessions, fewer wrong, at most 1 in 50 good lost.
 2026-12-16: Jørgen approved E (answer 7). Queue the rewrite/global/keep prompt, one retry for capture, and log outcomes. Do not enable sharing or mark check 3 passed: require fresh blind evidence, fewer mistakes, at most 1 in 50 good memories lost and the existing leak check.
+Option E approved. Backlog while crab implements task budgets, no sharing until the blind checks pass.
 ## History
 - 2026-11-18T21:36 todo -> doing/active (take)
 - 2026-11-18T22:24 doing/active -> doing/waiting (wait)
