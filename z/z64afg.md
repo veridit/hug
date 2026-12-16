@@ -41,5 +41,6 @@ Builds on fg2ngt (actual cost per task). Memory 47rw3m (2026-11-11): budget per 
 
 check 1: 56481f37: TestBudgetStopAndRecovery verifies estimate $80, spent $94, projection pending then $94, budget $90 then $100. TestTakeRecordsAgentAndModel verifies MCP round trip.
 check 2: 56481f37: TestBudgetStopAndRecovery refuses check with stop and ask plus fix, TestBudgetProjection stops at $188 vs $100 estimate, TestBudgetVerifiedAgent identifies PiG without HUG_USER. Passed on schema 39.
+2026-12-16 solo branch ci/z64afg-crab 56481f37 on add0e08b. CI 49852168006 in progress. Full CLI, MCP, task suites passed at 43efe1fc. Cache fingerprint caught the new fields; bumped schema to 39, cache suite and focused CLI/MCP tests passed. Scope: PiG logs only, task commands, not a provider cap. Check 3 needs a week of landed tasks after release.
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
