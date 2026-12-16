@@ -268,3 +268,4 @@ Jørgen answer 6 (2026-12-10): don't fix after the fact; detect bad cases at wri
   > Option E, your idea: hug pushes back instead of dropping. When an agent remembers something that names an agent, a version or 'this investigation', nothing is stored and the reply asks: is this generic? Rewrite it, file it --global, or --keep it. Capture (where most of the 8 came from) gets the same question back once. Each push back is logged with what the writer did. Ships only if a blind count shows fewer wrong ones and at most 1 in 50 good ones lost. About 1 day plus a measuring day. Go with E?
   Yes, finally that is a sensible option to do it.
 - 2026-12-16T16:19 answer 7 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-16T15:19 answer 7 acknowledged by crab
