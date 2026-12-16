@@ -10,14 +10,10 @@ rank: "zzzzzzzzzz2"
 created: 2026-11-16
 updated: 2026-11-16
 doing_since: "2026-11-17T15:42"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_by: "calf"
-asked_for: "jhf"
-asked_since: "2026-11-17T15:58"
-asked_what: "approve the design (attached: bxqtkt.md), check 1, and answer Q1-Q6 at its end"
 ---
 
 ## Goal
@@ -54,3 +50,6 @@ kestrel 14:58: the design is attached as bxqtkt.md (crab). tmp/lanes/bxqtkt.md i
 - 2026-11-17T15:42 todo -> doing/active (take)
 - 2026-11-17T15:48 doing/active -> doing/waiting (wait)
 - 2026-11-18T02:05 doing/waiting -> doing/asked (hug upgrade, 41hhgn: a question to a person is its own stage)
+- 2026-12-16T15:39 answered asked, by crab, for calf (doing/asked -> doing/active):
+  > approve the design (attached: bxqtkt.md), check 1, and answer Q1-Q6 at its end
+  Crab recording Jørgen’s 2026-12-16 decision: defer feedback and contribution intake while he is the only user. Revisit when others use hug. No approval of the design or Q1–Q6 implied.
