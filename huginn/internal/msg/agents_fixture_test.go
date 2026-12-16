@@ -159,23 +159,33 @@ type pigRun struct {
 	mu      sync.Mutex
 	got     []string
 	stopped chan struct{}
+	extCmd  *exec.Cmd // the extension's process (a sleep)
+	reap    func()    // waits for it once it was killed (a pig reaps its children)
 }
 
 func (w *world) pig(folder string) *pigRun {
 	w.t.Helper()
 	sleep := exec.Command("sleep", "600")
 	must(w.t, sleep.Start())
-	w.t.Cleanup(func() { sleep.Process.Kill(); sleep.Wait() })
-	r := &pigRun{w: w, pid: w.newPID(), ext: sleep.Process.Pid, folder: folder, stopped: make(chan struct{})}
+	var reap sync.Once
+	w.t.Cleanup(func() { sleep.Process.Kill(); reap.Do(func() { sleep.Wait() }) })
+	r := &pigRun{w: w, pid: w.newPID(), ext: sleep.Process.Pid, folder: folder, stopped: make(chan struct{}), extCmd: sleep}
+	r.reap = func() { reap.Do(func() { sleep.Wait() }) }
 	w.parents[r.pid] = w.daemon
 	r.id = fmt.Sprintf("019b0000-0000-7000-8000-%012d", r.ext)
 	r.file = filepath.Join(w.pigDir, "sessions", "--"+strings.ReplaceAll(strings.Trim(folder, "/"), "/", "-")+"--", "2026-12-08T18-34-21-141Z_"+r.id+".jsonl")
 	must(w.t, os.MkdirAll(filepath.Dir(r.file), 0o700))
 	r.line(map[string]any{"type": "session", "version": 3, "id": r.id, "timestamp": "2026-12-08T18:34:21.141Z", "cwd": folder})
-	_, err := piginbox.RegisterRun(w.pigDir, piginbox.Presence{PID: r.ext, Session: r.id, Cwd: folder, Started: time.Now(), PPID: r.pid, SessionFile: r.file})
+	// The run's pig (a fake pid) and its extension's process (the sleep),
+	// as the system lists them (piginbox.Procs: fakeProcs).
+	fakeProc(r.pid, w.daemon, fmt.Sprintf("pig %d", r.pid))
+	fakeProc(r.ext, r.pid, fmt.Sprintf("runner %d", r.ext))
+	_, err := piginbox.RegisterRun(w.pigDir, piginbox.Presence{PID: r.ext, Session: r.id, Cwd: folder, Started: time.Now(), PPID: r.pid, SessionFile: r.file,
+		PigStart: fmt.Sprintf("pig %d", r.pid), RunnerStart: fmt.Sprintf("runner %d", r.ext)})
 	must(w.t, err)
 	done := make(chan struct{})
 	w.t.Cleanup(func() { close(r.stopped); <-done })
+	stop := r.stopped
 	go func() {
 		defer close(done)
 		for {
@@ -186,7 +196,7 @@ func (w *world) pig(folder string) *pigRun {
 				return nil
 			})
 			select {
-			case <-r.stopped:
+			case <-stop:
 				return
 			case <-time.After(20 * time.Millisecond):
 			}
@@ -242,12 +252,28 @@ func (r *pigRun) received() []string {
 // mcpUnder is a hug mcp started by process parent (agy or pig).
 func (w *world) mcpUnder(parent int) *mcpClient {
 	w.t.Helper()
+	return w.mcpWithEnv(parent, func(string) string { return "" }) // hug mcp gets no ANTIGRAVITY_* (sqrsna)
+}
+
+// mcpUnderPig is a hug mcp that pig started: pig gives it PI_CODING_AGENT.
+func (w *world) mcpUnderPig(parent int) *mcpClient {
+	w.t.Helper()
+	return w.mcpWithEnv(parent, func(k string) string {
+		if k == "PI_CODING_AGENT" {
+			return "true"
+		}
+		return ""
+	})
+}
+
+func (w *world) mcpWithEnv(parent int, getenv func(string) string) *mcpClient {
+	w.t.Helper()
 	ctx := context.Background()
 	s := sdk.NewServer(&sdk.Implementation{Name: "hug", Version: "test"}, nil)
 	e := w.env(w.root)
 	e.PID = w.newPID()
 	w.parents[e.PID] = parent
-	e.Getenv = func(string) string { return "" } // hug mcp gets no ANTIGRAVITY_* (sqrsna)
+	e.Getenv = getenv
 	Register(s, e)
 	st, ct := sdk.NewInMemoryTransports()
 	ss, err := s.Connect(ctx, st, nil)
@@ -329,4 +355,41 @@ func (d *jcodeDaemon) to(sid string) []string {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return append([]string(nil), d.got[sid]...)
+}
+
+// fakeProcs is the process table piginbox.Procs reads in these tests: the
+// fake pigs and their extensions' processes (0971dm).
+var (
+	fakeProcsMu sync.Mutex
+	fakeProcs   = map[int]piginbox.Proc{}
+)
+
+func fakeProc(pid, ppid int, start string) {
+	fakeProcsMu.Lock()
+	defer fakeProcsMu.Unlock()
+	fakeProcs[pid] = piginbox.Proc{PPID: ppid, Start: start}
+}
+
+func listFakeProcs() map[int]piginbox.Proc {
+	fakeProcsMu.Lock()
+	defer fakeProcsMu.Unlock()
+	out := make(map[int]piginbox.Proc, len(fakeProcs))
+	for k, v := range fakeProcs {
+		out[k] = v
+	}
+	return out
+}
+
+// stopExtension ends the run's extension process while its pig runs on, as
+// hugr's pkill ended pig's Go extension cell (0971dm): nothing takes from
+// its inbox any more.
+func (r *pigRun) stopExtension() {
+	r.w.t.Helper()
+	close(r.stopped)
+	r.stopped = make(chan struct{}) // the cleanup closes this one
+	fakeProcsMu.Lock()
+	delete(fakeProcs, r.ext)
+	fakeProcsMu.Unlock()
+	r.extCmd.Process.Kill()
+	r.reap() // not a zombie: a pig reaps the processes it started
 }

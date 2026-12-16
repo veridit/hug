@@ -263,6 +263,10 @@ func (e Env) mcpCaller(tool string, args map[string]any) (me, error) {
 			pids = append(pids, strconv.Itoa(p))
 		}
 		sort.Strings(pids)
+		if f := pigFix(e.Getenv, tool); f != "" {
+			// A PiG session's hug mcp whose run hug cannot verify (0971dm).
+			return me{}, refuse("this hug mcp runs in a PiG session, but hug knows no pig run above it (hug's PiG extension is not running in it), so hug cannot verify who sends", f)
+		}
 		return me{}, refuse("no session of the jcode daemon that runs this hug mcp (pid "+strings.Join(pids, ", ")+") has this "+tool+" call open, so hug cannot verify who sends: msg_* work from a jcode session whose daemon started hug mcp",
 			"msg_who from your jcode session; outside jcode: hug msg in a terminal")
 	}

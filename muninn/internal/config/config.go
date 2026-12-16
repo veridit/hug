@@ -78,6 +78,9 @@ type Config struct {
 	ToolRecall *bool `json:"tool_recall,omitempty"`
 	// Recall holds the recall delivery switches ("recall": {...}).
 	Recall RecallSwitches `json:"recall,omitempty"`
+	// Team holds hug's team settings ("team": {...}): read by hug's PiG
+	// extension (huginn/piginbox), kept here so Save writes them back.
+	Team *TeamSettings `json:"team,omitempty"`
 	// SyncGate is the placement gate at hug mem sync (rnpdnm B). It is
 	// local only: config.json is never in a repository, and the terms name
 	// clients and people. Absent, sync seeds it once from the local store.
@@ -97,6 +100,13 @@ func ConfigPath() string { return filepath.Join(ConfigDir(), "config.json") }
 
 // BoardNudges reports whether board nudges are on (nudge_board, default true).
 func (c Config) BoardNudges() bool { return c.NudgeBoard == nil || *c.NudgeBoard }
+
+// TeamSettings are the settings of a hug team member's session. Compact is
+// piginbox.CompactSettings (the extension reads it from this file; the shape is
+// repeated here as raw JSON so a Save keeps whatever it holds).
+type TeamSettings struct {
+	Compact json.RawMessage `json:"compact,omitempty"`
+}
 
 // ToolRecalls reports whether tool-call recall is on (tool_recall, default off).
 func (c Config) ToolRecalls() bool { return c.ToolRecall != nil && *c.ToolRecall }

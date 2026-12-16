@@ -21,6 +21,7 @@ const (
 	FullSpeed  = "HUG_FULL_SPEED" // background work is not throttled
 	Serve      = "HUG_SERVE"      // set inside hug mem serve
 	CPUProfile = "HUG_CPUPROFILE" // write a CPU profile to this file
+	CompactAt  = "HUG_COMPACT_AT" // tokens: a team member's pig session compacts above this (default 256000, 0 never)
 	BinDir     = "HUG_BIN_DIR"    // install.sh's target folder
 	TUIState   = "HUG_TUI_STATE"  // the TUI's reload hand-off file
 	TestRoot   = "HUG_TUI_TEST_ROOT"
@@ -62,10 +63,14 @@ var Known = []Var{
 	{Sync, UserSet, "off", "off: no background sync of tasks or memories with the remote"},
 	{NoEmbed, UserSet, "1", "any value: no embedding model, keyword recall only"},
 	{FullSpeed, UserSet, "1", "any value: background work is not throttled"},
+	{CompactAt, UserSet, "256000", "tokens: a team member's pig session (HUG_USER set) compacts when its context passes this (default 256000; 0: never)"},
 	{CPUProfile, UserSet, "/tmp/hug.prof", "write a CPU profile of hug mem commands to this file"},
 	{BinDir, UserSet, "$HOME/.local/bin", "install.sh: where to put hug"},
 	{"HUG_VERSION", UserSet, "v0.7.0", "install.sh: the release to install (default: the latest)"},
 	{Serve, Internal, "", "set inside hug mem serve"},
+	{"HUG_TEAM_ROLE", Internal, "", "the role (architect, engineer, mechanic) hug team fork started this pig session in: per-role compaction thresholds read it"},
+	{"HUG_TEAM_BOARD", Internal, "", "hug team run sets it to the board it serves (the repository's git common dir): hug leaves the restart marker only for a done on that board, so a test store or a scratch repo run by the member never ends its session"},
+	{"HUG_TEAM_RESTART", Internal, "", "hug team run sets it to the marker file hug itself writes when hug task done (the CLI or the task_done tool) has recorded the member's task as done: hug's PiG extension then ends pig at the end of that run and hug team run forks a fresh session. Without it a session is never ended by hug"},
 	{TUIState, Internal, "", "the TUI's reload hand-off file"},
 	{"HUG_MCP_RESUME", Internal, "", "the hand-off file a reloading hug mcp passes to the next one"},
 	{"HUG_MCP_STARTER", Internal, "", "the pid of the process that started hug mcp, carried across its reload (a9tgz1)"},

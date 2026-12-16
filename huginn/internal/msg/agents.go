@@ -219,6 +219,13 @@ func (e Env) verifyAgy(n near, openCall func([]toolCall) bool, what, sandboxFix 
 func (e Env) verifyPig(n near, openCall func([]toolCall) bool) (agentRef, error) {
 	r := n.run
 	sid := strings.TrimSpace(e.Getenv("PI_SESSION_ID"))
+	if sid != "" && r.Session != "" && sid != r.Session && r.ExtensionGone {
+		// The record's session is the one the pig ran when hug's extension
+		// stopped; the pig has moved on since, and only a running
+		// extension records the new one (0971dm, finch's H3).
+		return agentRef{}, refuse("PI_SESSION_ID names "+sid+", but hug's PiG extension stopped in this pig (pid "+strconv.Itoa(n.pid)+") while it ran session "+r.Session+", so hug cannot verify "+sid,
+			pigFix(e.Getenv, "the same hug msg command again"))
+	}
 	if sid != "" && r.Session != "" && sid != r.Session {
 		return agentRef{}, refuse("PI_SESSION_ID names "+sid+", but the pig run that started this hug msg (pig pid "+strconv.Itoa(n.pid)+") is session "+r.Session,
 			"hug msg from that pig session's own bash tool")
@@ -257,12 +264,41 @@ func (e Env) agentMe(ref agentRef) (me, error) {
 	if err != nil {
 		return me{}, refuse("cannot place "+ref.Folder+": "+err.Error(), "hug msg from a folder whose .muninn/client is readable")
 	}
-	name := ""
-	if a, ok := agents.Of(e.AgentsDir, ref.Harness, ref.ID); ok {
-		name = a.Name
-	}
+	name := e.nameOf(context.Background(), ref.Harness, ref.ID)
 	r := ref
-	return me{Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}, nil
+	m := me{Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}
+	if name == "" && ref.Harness == hPig {
+		m.hugUserWhy = e.hugUserWhy(ref)
+	}
+	return m, nil
+}
+
+// hugUserWhy says why a pig run that started with HUG_USER=NAME is not called
+// NAME ("" when it has no HUG_USER): the rules of hug msg name, or another
+// session that holds the name (b0d3n7, finch cdna1t S1).
+func (e Env) hugUserWhy(ref agentRef) string {
+	r, ok := piginbox.RunOf(e.PigDirs, ref.ID)
+	if !ok || strings.TrimSpace(r.Name) == "" {
+		return ""
+	}
+	nick := strings.ToLower(strings.TrimSpace(r.Name))
+	pre := "HUG_USER=" + strings.TrimSpace(r.Name) + " is not used as this session's name: "
+	if kind, why, s := e.nameBlock(ref.Folder, nick); kind == blockUsage {
+		return pre + why
+	} else if kind == blockJcode {
+		return pre + nick + " is the name of a live jcode session " + s.ID + inFolder(s.Folder)
+	}
+	if runs := e.pigRunsByUser(nick); len(runs) > 1 {
+		var l []string
+		for _, x := range runs {
+			l = append(l, "PiG session "+x.ID+inFolder(x.Folder))
+		}
+		return pre + nick + " is the HUG_USER of " + strconv.Itoa(len(runs)) + " live PiG runs: " + strings.Join(l, " and ")
+	}
+	if h, ok := e.agentNamed(context.Background(), nick); ok && !(h.Harness == hPig && h.ID == ref.ID) {
+		return pre + nick + " is the name of a live " + harnessLabel(h.Harness) + " " + h.ID + inFolder(h.Folder)
+	}
+	return pre + "another session holds " + nick
 }
 
 // needsName refuses a send from an agent with no name: nobody could
@@ -271,7 +307,11 @@ func (c me) needsName() error {
 	if c.agent == nil || c.Name != "" {
 		return nil
 	}
-	return refuse("this "+harnessLabel(c.Harness)+" ("+c.Session+") has no name, so nobody could answer you; nothing was sent",
+	why := ""
+	if c.hugUserWhy != "" {
+		why = " (" + c.hugUserWhy + ")"
+	}
+	return refuse("this "+harnessLabel(c.Harness)+" ("+c.Session+") has no name"+why+", so nobody could answer you; nothing was sent",
 		"hug msg name NICK (a short name you choose, a-z and 0-9, e.g. owl), then send again")
 }
 
@@ -458,7 +498,7 @@ func (e Env) free(name string, self agentRef) string {
 		if _, ok := e.liveJcode(n); ok {
 			continue
 		}
-		if h, ok := agents.Load(e.AgentsDir, n); ok && !(h.Harness == self.Harness && h.ID == self.ID) && e.agentLive(context.Background(), h) {
+		if h, ok := e.agentNamed(context.Background(), n); ok && !(h.Harness == self.Harness && h.ID == self.ID) && e.agentLive(context.Background(), h) {
 			continue
 		}
 		return n
@@ -509,18 +549,40 @@ func (e Env) name(c me, nick string) (Reply, error) {
 	return e.nameAgent(*c.agent, nick)
 }
 
+const (
+	blockNone  = iota
+	blockUsage // not a name an agent may have: invalid, an address word, a person
+	blockJcode // the name of a live jcode session
+)
+
+// nameBlock says whether an agent working in folder may be called nick: the
+// rules of hug msg name, in ONE place, for a name an agent asks for (nameAgent)
+// and for the one its HUG_USER gives it (pigByUser), so the two cannot drift
+// (cdna1t, finch M1). kind is blockNone when the name is grantable; why is
+// the usage problem, or the live jcode session's id.
+func (e Env) nameBlock(folder, nick string) (kind int, why string, s session) {
+	switch {
+	case !agents.ValidName(nick):
+		return blockUsage, strconv.Quote(nick) + " is not a name: 2 to 24 of a-z and 0-9", session{}
+	case nick == "board" || nick == "coordinator":
+		return blockUsage, nick + " is part of an address (board@coordinator), not a name", session{}
+	}
+	if p, err := locate(folder); err == nil && peopleOn(p.GitDir)[nick] {
+		return blockUsage, nick + " is a person on this board (hug.toml [people]); an agent takes a name of its own", session{}
+	}
+	if js, ok := e.liveJcode(nick); ok {
+		return blockJcode, js.ID, js
+	}
+	return blockNone, "", session{}
+}
+
 // nameAgent gives ref the name nick, machine-wide, unless another live
 // agent or a live jcode session holds it.
 func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 	shape := "hug msg name NICK (2 to 24 of a-z and 0-9, e.g. owl)"
-	switch {
-	case !agents.ValidName(nick):
-		return nil, usage(strconv.Quote(nick)+" is not a name: 2 to 24 of a-z and 0-9", shape)
-	case nick == "board" || nick == "coordinator":
-		return nil, usage(nick+" is part of an address (board@coordinator), not a name", shape)
-	}
-	if p, err := locate(ref.Folder); err == nil && peopleOn(p.GitDir)[nick] {
-		return nil, usage(nick+" is a person on this board (hug.toml [people]); an agent takes a name of its own", shape)
+	switch kind, why, _ := e.nameBlock(ref.Folder, nick); kind {
+	case blockUsage:
+		return nil, usage(why, shape)
 	}
 	release, err := agents.Lock(e.AgentsDir)
 	if err != nil {
@@ -535,7 +597,7 @@ func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 		return nil, refuse(nick+" is the name of a live jcode session "+s.ID+inFolder(s.Folder)+"; nothing changed", freeFix(e.free(nick, ref)))
 	}
 	replaced := ""
-	if h, ok := agents.Load(e.AgentsDir, nick); ok && !(h.Harness == ref.Harness && h.ID == ref.ID) {
+	if h, ok := e.agentNamed(context.Background(), nick); ok && !(h.Harness == ref.Harness && h.ID == ref.ID) {
 		if e.agentLive(context.Background(), h) {
 			return nil, refuse(nick+" is the name of a live "+harnessLabel(h.Harness)+" "+h.ID+" (in "+h.Folder+", since "+h.At.UTC().Format(time.RFC3339)+"); nothing changed", freeFix(e.free(nick, ref)))
 		}
@@ -665,6 +727,12 @@ func (e Env) whoAgents(c me) []Reply {
 	for _, r := range piginbox.Runs(e.PigDirs) {
 		if r.Session != "" && !seen[hPig+" "+r.Session] {
 			seen[hPig+" "+r.Session] = true
+			// The name HUG_USER gave it, when no live agent holds it
+			// (cdna1t): its run record is the truth while it runs.
+			if a, ok := e.pigByUser(r.Name); ok && a.ID == r.Session {
+				cs = append(cs, cand{a: a})
+				continue
+			}
 			cs = append(cs, cand{a: agents.Agent{Harness: hPig, ID: r.Session, Folder: r.Cwd, PID: r.PID}, unnamed: true})
 		}
 	}
@@ -749,9 +817,7 @@ func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, nam
 			return "", "", "", false, err
 		}
 	}
-	if a, has := agents.Of(e.AgentsDir, ref.Harness, ref.ID); has {
-		name = a.Name
-	}
+	name = e.nameOf(context.Background(), ref.Harness, ref.ID)
 	return ref.Harness, ref.ID, name, true, nil
 }
 
@@ -787,10 +853,87 @@ func (e Env) NameAgent(harnessName, id, nick string) (Reply, error) {
 	return e.nameAgent(ref, strings.ToLower(strings.TrimSpace(nick)))
 }
 
+// agentNamed is the agent called name: hug's record of it (agents/NAME.json)
+// while that session runs; else the live pig run whose HUG_USER is name
+// (pigByUser, cdna1t: a fresh session whose naming at its first message
+// lost the race with its run record, beside a record of the name's ended
+// session); else the record, not live, as it is.
+func (e Env) agentNamed(ctx context.Context, name string) (agents.Agent, bool) {
+	a, ok := agents.Load(e.AgentsDir, name)
+	if ok && e.agentLive(ctx, a) {
+		return a, true
+	}
+	if p, found := e.pigByUser(name); found {
+		return p, true
+	}
+	return a, ok
+}
+
+// pigByUser is the one live pig run started with HUG_USER=name (its run
+// record's name) whose session has no other name in hug's records. Two
+// such runs are no answer: hug never guesses.
+func (e Env) pigByUser(name string) (agents.Agent, bool) {
+	found := e.pigRunsByUser(name)
+	if len(found) != 1 {
+		return agents.Agent{}, false
+	}
+	return found[0], true
+}
+
+// pigRunsByUser are the live pig runs started with HUG_USER=name (the run
+// record's name) that may be that name: whose session has no other name in
+// hug's records, and for which hug msg name name would be granted (nameBlock:
+// not a live jcode session's name, not an address word, not a person on the
+// run's board). A run that fails it stays unnamed, as before HUG_USER counted.
+func (e Env) pigRunsByUser(name string) []agents.Agent {
+	name = strings.ToLower(strings.TrimSpace(name))
+	if !agents.ValidName(name) {
+		return nil
+	}
+	var found []agents.Agent
+	for _, r := range piginbox.Runs(e.PigDirs) {
+		if r.Session == "" || strings.ToLower(strings.TrimSpace(r.Name)) != name {
+			continue
+		}
+		if a, ok := agents.Of(e.AgentsDir, hPig, r.Session); ok && a.Name != name {
+			continue
+		}
+		folder := r.Cwd
+		if _, cwd := pigHeader(r.SessionFile); cwd != "" {
+			folder = cwd
+		}
+		folder = canonical(folder)
+		if kind, _, _ := e.nameBlock(folder, name); kind != blockNone {
+			continue
+		}
+		found = append(found, agents.Agent{Name: name, Harness: hPig, ID: r.Session, Folder: folder, PID: r.PID, Transcript: r.SessionFile, At: r.Started})
+	}
+	return found
+}
+
+// nameOf is the name agent id of harnessName goes by: the one it chose
+// (hug's record), else for a pig run the HUG_USER it started with, when
+// that name is its (agentNamed).
+func (e Env) nameOf(ctx context.Context, harnessName, id string) string {
+	if a, ok := agents.Of(e.AgentsDir, harnessName, id); ok {
+		return a.Name
+	}
+	if harnessName != hPig {
+		return ""
+	}
+	r, ok := piginbox.RunOf(e.PigDirs, id)
+	if !ok || r.Name == "" {
+		return ""
+	}
+	if a, ok := e.agentNamed(ctx, strings.ToLower(strings.TrimSpace(r.Name))); ok && a.Harness == hPig && a.ID == id {
+		return a.Name
+	}
+	return ""
+}
+
 // AgentName is the name the agent id of harnessName chose, "" for none.
 func (e Env) AgentName(harnessName, id string) string {
-	a, _ := agents.Of(e.AgentsDir, harnessName, id)
-	return a.Name
+	return e.nameOf(context.Background(), harnessName, id)
 }
 
 // mcpAgents are the agents of the nearest agy or pig above hug mcp whose

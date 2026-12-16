@@ -28,8 +28,23 @@ func TestMain(m *testing.M) {
 		os.Exit(fakeEdit(os.Args[len(os.Args)-1], from, os.Getenv(editTo)))
 	}
 	quietGit()
+	// A member under hug team run has HUG_TEAM_RESTART and HUG_USER in its
+	// environment and may run these tests (finch, snn616 re-review M1): no
+	// test may leave its restart marker. The process environment names a
+	// marker in a temp folder and a board no test repository is; the run
+	// fails at the end when anything is there.
+	guard, _ := os.MkdirTemp("", "hug-restart-guard")
+	marker := filepath.Join(guard, "marker.json")
+	os.Setenv("HUG_TEAM_RESTART", marker)
+	os.Setenv("HUG_TEAM_BOARD", filepath.Join(guard, "no-board"))
 	// No test reaches this machine's real harness configs (ynh84t).
-	os.Exit(homeguard.Run(m))
+	code := homeguard.Run(m)
+	if _, err := os.Stat(marker); err == nil && code == 0 {
+		fmt.Fprintln(os.Stderr, "FAIL: a test left the restart marker "+marker+" (a done must leave it only on the run's board)\nfix: clear HUG_TEAM_RESTART in that test or set a.Env[piginbox.BoardEnv] to its own board")
+		code = 1
+	}
+	os.RemoveAll(guard)
+	os.Exit(code)
 }
 
 // quietGit turns off git's auto maintenance for every git this test binary

@@ -33,6 +33,7 @@ Usage:
   hug mem <command> ...     memory (recall, search, remember, forget, show, dream, tui, ...)
   hug tui                   task board (hug mem tui for memories)
   hug msg <command> ...     messages between agent sessions (send, inbox, read, reply, who)
+  hug team fork ROLE        start a member as a pig fork of its role's base session
   hug mcp                   one MCP server: memory_*, task_* and msg_* tools
   hug apps [install]        Claude Desktop, Claude Code, ChatGPT/Codex: start hug mcp
   hug upgrade [--apply [--machine]]
@@ -124,6 +125,8 @@ func run(name string, args []string) int {
 		return huginn.MsgMain(args[1:])
 	case "mcp":
 		return runMCP(args[1:])
+	case "team":
+		return huginn.TeamMain(args[1:], Version)
 	case "apps":
 		return runApps(args[1:])
 	case "completion":
