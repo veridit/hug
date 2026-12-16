@@ -1,16 +1,15 @@
 ---
 id: rnpdnm
 title: "Shared project memories: which may go from the local database to the branch"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzfh"
 created: 2026-11-18
 updated: 2026-11-18
-doing_since: "2026-11-18T21:36"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -271,3 +270,4 @@ Jørgen answer 6 (2026-12-10): don't fix after the fact; detect bad cases at wri
 - 2026-12-16T16:19 answer 7 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-16T15:19 answer 7 acknowledged by crab
 - 2026-12-16T15:19 crab read the answer: hug task note rnpdnm "2026-12-16: Jørgen approved E (answer 7). Queue the rewrite/global/keep prompt, one retry for capture, and log outcomes…"
+- 2026-12-16T16:42 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-18T21:36
