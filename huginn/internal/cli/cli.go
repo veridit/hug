@@ -485,7 +485,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
@@ -894,6 +894,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	// Who writes: the asker's own write marks an answer read (3jtfw9).
 	s.s.Actor = a.actor(f)
+	if cmd == "take" || cmd == "set" {
+		if err := parseAmounts(f); err != nil {
+			return nil, err
+		}
+	}
 	// What it writes, as the command reads: the outcome of an answer it
 	// acts on (41hhgn check 11). Text arguments are cut, "-" (stdin) named.
 	s.s.Action = actionLine(cmd, f.args)
@@ -914,6 +919,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	if _, _, newer := a.newerBoard(s.r.Dir); !newer && cmd != "tui" {
 		if ts, e := s.s.Tasks(); e == nil {
 			s.wakeDue(ts, writer)
+			if err := a.budgetGate(ctx, s, ts, cmd); err != nil {
+				return nil, err
+			}
 		}
 	} else if !newer {
 		s.wakeDue(s.c.Listed(), false)
@@ -1149,7 +1157,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			files = []task.File{}
 		}
 		tj := taskJSON(d.Task, s.r.Dir, ts)
-		if rows := costReply(piglog.Of(a.spends(s), d.Task.ID)); len(rows) > 0 {
+		spend := piglog.Of(a.spends(s), d.Task.ID)
+		if report := budgetReport(d.Task, spend); report != nil {
+			tj["spending"] = report
+		}
+		if rows := costReply(spend); len(rows) > 0 {
 			tj["cost"] = rows
 		}
 		return Reply{"task": tj, "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
@@ -1362,6 +1374,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		// for every command that needs a name (three git processes: 0sbvnq).
 		who.At = a.takePlace(f)
 		who.With = f.get("with")
+		who.At.Estimate, who.At.Budget = f.get("estimate"), f.get("budget")
 		r, e = a.take(ctx, s, f.args[0], who)
 	case "dep":
 		if e = f.count(1); e != nil {
@@ -1653,7 +1666,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = f.count(1); e != nil {
 			return nil, e
 		}
-		fields := []string{"state", "type", "priority", "label", "title", "assignee", "parent"}
+		fields := []string{"state", "type", "priority", "label", "title", "assignee", "parent", "budget"}
 		count := 0
 		for _, field := range append(append([]string{}, fields...), "goal", "purpose", "principle", "details", "accept", "tag") {
 			if f.has(field) {
@@ -1661,7 +1674,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			}
 		}
 		if count == 0 {
-			return nil, usage("set needs a field: --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept", "hug task show "+f.args[0])
+			return nil, usage("set needs a field: --budget, --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept", "hug task show "+f.args[0])
 		}
 		if f.has("title") && strings.TrimSpace(f.get("title")) == "" {
 			return nil, usage("title must not be empty", "hug task show "+f.args[0])
@@ -2221,6 +2234,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				who += " · with " + w + " (" + title + ")"
 			}
 			fmt.Fprintf(a.Out, "taken by: %s\n", who)
+		}
+		if summary, ok := t["spending"].(Reply); ok {
+			fmt.Fprintln(a.Out, summary["summary"])
 		}
 		// What it cost (fg2ngt), per member and model.
 		if rows, ok := t["cost"].([]Reply); ok {

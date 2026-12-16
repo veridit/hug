@@ -11,15 +11,15 @@ import (
 // after the write so the reply says what changed (zdgw60, reflection
 // asr4t2: a set whose reply ended in a lint fix read as a failed write).
 type setSnapshot struct {
-	title, state, typ, priority, parent, assignee string
-	tags                                          []string
-	sections                                      map[string]string
-	checks                                        int
+	title, state, typ, priority, parent, assignee, budget string
+	tags                                                  []string
+	sections                                              map[string]string
+	checks                                                int
 }
 
 func snapshotForSet(d *task.Document) setSnapshot {
 	t := d.Task
-	s := setSnapshot{title: t.Title, state: t.State, typ: t.Type, priority: t.Priority, parent: t.Parent,
+	s := setSnapshot{title: t.Title, state: t.State, typ: t.Type, priority: t.Priority, budget: t.Budget, parent: t.Parent,
 		assignee: strings.Join(t.Assignee, ", "), tags: append([]string(nil), t.Labels...),
 		sections: map[string]string{}, checks: len(t.Acceptance)}
 	for _, name := range task.SectionFlags {
@@ -41,6 +41,7 @@ func setWrote(before, after setSnapshot, acceptance []task.Acceptance) []string 
 	pair("state", before.state, after.state)
 	pair("type", before.typ, after.typ)
 	pair("priority", before.priority, after.priority)
+	pair("budget", before.budget, after.budget)
 	pair("assignee", before.assignee, after.assignee)
 	if before.parent != after.parent {
 		if after.parent == "" {

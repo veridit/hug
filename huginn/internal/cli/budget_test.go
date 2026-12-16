@@ -35,6 +35,23 @@ func TestBudgetProjection(t *testing.T) {
 	if code, out := runText(a, "next"); code == 0 || !strings.Contains(out, "projection $188.00") || !strings.Contains(out, "stop and ask") {
 		t.Fatalf("projection %d %s", code, out)
 	}
+	a.Env["HUG_USER"] = "other"
+	execute(t, a, "set", one, "--budget", "190")
+	a.Env["HUG_USER"] = "tester"
+	execute(t, a, "next")
+	if _, out := runText(a, "show", one); !strings.Contains(out, "estimate $100.00") || strings.Contains(out, "stop and ask") {
+		t.Fatal(out)
+	}
+}
+
+func TestBudgetVerifiedAgent(t *testing.T) {
+	a, one, _ := costBoard(t)
+	execute(t, a, "take", one, "--budget", "93.99")
+	a.Env["HUG_USER"] = ""
+	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
+	if code, out := runText(a, "next"); code == 0 || !strings.Contains(out, "over budget: stop and ask") {
+		t.Fatal(out)
+	}
 }
 
 func TestBudgetRejectsInvalidAmounts(t *testing.T) {
