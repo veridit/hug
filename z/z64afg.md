@@ -1,7 +1,7 @@
 ---
 id: z64afg
 title: "Tasks carry a cost estimate and budget; hug projects and warns"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,6 +10,11 @@ rank: "00000009h"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
+doing_since: "2026-12-16T16:42"
+stage: "active"
+model: "gpt-6.1-sol"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -32,3 +37,7 @@ Builds on fg2ngt (actual cost per task). Memory 47rw3m (2026-11-11): budget per 
 - [ ] A week of landed tasks: estimate vs actual listed per member, noted
 
 ## Notes
+
+
+## History
+- 2026-12-16T16:42 todo -> doing/active (take)
