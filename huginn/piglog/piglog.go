@@ -26,6 +26,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 )
 
 // Tokens is pig's usage of one or more calls: the fields pig's session
@@ -108,7 +109,7 @@ func CacheFile(agentDir string) string {
 }
 
 // cacheVersion changes when what a state holds or means changes.
-const cacheVersion = 1
+const cacheVersion = 2
 
 type cache struct {
 	Version int               `json:"version"`
@@ -242,13 +243,15 @@ type block struct {
 }
 
 type entry struct {
-	Type    string `json:"type"`
-	ID      string `json:"id"`
-	Name    string `json:"name"`    // session_info
-	ModelID string `json:"modelId"` // model_change
-	Model   string `json:"model"`   // usage
-	Usage   *usage `json:"usage"`   // usage, compaction, branch_summary
-	Message *struct {
+	Timestamp     string `json:"timestamp"`
+	ParentSession string `json:"parentSession"`
+	Type          string `json:"type"`
+	ID            string `json:"id"`
+	Name          string `json:"name"`    // session_info
+	ModelID       string `json:"modelId"` // model_change
+	Model         string `json:"model"`   // usage
+	Usage         *usage `json:"usage"`   // usage, compaction, branch_summary
+	Message       *struct {
 		Role       string          `json:"role"`
 		Model      string          `json:"model"`
 		Usage      *usage          `json:"usage"`
@@ -260,7 +263,7 @@ type entry struct {
 // The touches in a command's text: the CLI, and task_* tools called from
 // code (codemode). Ids are hug's six-letter ids.
 var (
-	cliTouch  = regexp.MustCompile(`\bhug\s+task\s+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
+	cliTouch  = regexp.MustCompile(`(?:^|[;&|(\n])[ \t]*(?:(?:env|[A-Za-z_][A-Za-z_0-9]*=[^ \t;|&\n]*)[ \t]+)*hug[ \t]+task[ \t]+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
 	codeTouch = regexp.MustCompile(`task_(take|done|update)\s*\(\s*\{([^}]*)\}`)
 	codeID    = regexp.MustCompile(`\bid\s*:\s*["'` + "`" + `]([a-z0-9]{6})["'` + "`" + `]`)
 	codeNote  = regexp.MustCompile(`\baction\s*:\s*["'` + "`" + `](?:note|check|review)["'` + "`" + `]`)
@@ -289,25 +292,17 @@ func touches(b block) []string {
 		if s == "" {
 			continue
 		}
-		type at struct {
-			i  int
-			id string
-		}
-		var found []at
-		for _, m := range cliTouch.FindAllStringSubmatchIndex(s, -1) {
-			found = append(found, at{m[0], s[m[2]:m[3]]})
-		}
-		for _, m := range codeTouch.FindAllStringSubmatchIndex(s, -1) {
-			tool, obj := s[m[2]:m[3]], s[m[4]:m[5]]
-			id := codeID.FindStringSubmatch(obj)
-			if id == nil || tool == "update" && !codeNote.MatchString(obj) {
-				continue
+		if k == "command" {
+			for _, m := range cliTouch.FindAllStringSubmatch(shellCommands(s), -1) {
+				ids = append(ids, m[1])
 			}
-			found = append(found, at{m[0], id[1]})
+			continue
 		}
-		sort.SliceStable(found, func(i, j int) bool { return found[i].i < found[j].i })
-		for _, f := range found {
-			ids = append(ids, f.id)
+		for _, m := range codeTouch.FindAllStringSubmatch(s, -1) {
+			id := codeID.FindStringSubmatch(m[2])
+			if id != nil && (m[1] != "update" || codeNote.MatchString(m[2])) {
+				ids = append(ids, id[1])
+			}
 		}
 	}
 	return ids
@@ -330,7 +325,8 @@ func who(b block) string {
 }
 
 // refused says a tool result is hug refusing: an MCP reply with an
-// exit_code, or command output with a fix: line and no next: line (hug
+// exit_code, a JSON error, a refused take even beside another command,
+// or command output with a fix: line and no next: line (hug
 // ends a refusal with fix: and a success with next:).
 func refused(text string) bool {
 	if strings.Contains(text, `"exit_code"`) {
@@ -339,6 +335,17 @@ func refused(text string) bool {
 	fix, next := false, false
 	for _, l := range strings.Split(text, "\n") {
 		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "not taking ") {
+			return true
+		}
+		if strings.HasPrefix(l, "{") {
+			var r struct {
+				Error string `json:"error"`
+			}
+			if json.Unmarshal([]byte(l), &r) == nil && r.Error != "" {
+				return true
+			}
+		}
 		fix = fix || strings.HasPrefix(l, "fix:")
 		next = next || strings.HasPrefix(l, "next:")
 	}
@@ -376,6 +383,7 @@ func Read(r io.Reader) ([]Spend, error) {
 // pig appends (it never rewrites a session file), so a cached file is read
 // only from where the last read stopped.
 type state struct {
+	ForkedAt time.Time           `json:"forked_at,omitzero"`
 	Offset   int64               `json:"offset"`
 	Task     string              `json:"task"`
 	Member   string              `json:"member"`
@@ -386,7 +394,14 @@ type state struct {
 	Sums     []Spend             `json:"sums"`              // Member "" until spends
 }
 
-func (st *state) add(model string, u *usage) {
+// Replay copied history for attribution, but bill only calls from this fork.
+// Missing timestamps are not evidence of a copy.
+func (st *state) add(stamp, model string, u *usage) {
+	if !st.ForkedAt.IsZero() {
+		if at, err := time.Parse(time.RFC3339Nano, stamp); err == nil && at.Before(st.ForkedAt) {
+			return
+		}
+	}
 	if model == "" {
 		model = st.Model
 	}
@@ -409,6 +424,9 @@ func (st *state) entry(line []byte) {
 	switch e.Type {
 	case "session":
 		st.Session = e.ID
+		if e.ParentSession != "" {
+			st.ForkedAt, _ = time.Parse(time.RFC3339Nano, e.Timestamp)
+		}
 	case "session_info":
 		st.Member = strings.TrimSpace(e.Name)
 	case "model_change":
@@ -424,7 +442,7 @@ func (st *state) entry(line []byte) {
 				st.Model = m.Model
 			}
 			if m.Usage != nil {
-				st.add(m.Model, m.Usage)
+				st.add(e.Timestamp, m.Model, m.Usage)
 			}
 			var bs []block
 			_ = json.Unmarshal(m.Content, &bs)
@@ -456,7 +474,7 @@ func (st *state) entry(line []byte) {
 		// usage (cache_warm, any kind), and the summary usage a
 		// compaction or branch summary may carry.
 		if e.Usage != nil {
-			st.add(e.Model, e.Usage)
+			st.add(e.Timestamp, e.Model, e.Usage)
 		}
 	}
 }

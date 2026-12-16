@@ -1087,6 +1087,18 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		var spends []piglog.Spend
 		if f.has("cost") {
 			spends = a.spends(s)
+			// A filtered-out task still owns its calls. Only unknown IDs
+			// join the unattributed bucket.
+			known := make(map[string]bool, len(ts))
+			for _, t := range ts {
+				known[t.ID] = true
+			}
+			for i, row := range spends {
+				if !known[row.Task] {
+					spends[i].Task = ""
+				}
+			}
+			spends = piglog.Merge(spends)
 		}
 		out := []Reply{}
 		for _, t := range ts {

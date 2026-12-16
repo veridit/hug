@@ -108,7 +108,7 @@ func toInt(v any) int {
 func lsCost(w io.Writer, listed []piglog.Spend, unattributed []piglog.Spend) {
 	fmt.Fprintf(w, "cost of these tasks: %s (PiG logs)\n", costTotal(listed))
 	if len(unattributed) > 0 {
-		fmt.Fprintf(w, "unattributed (before a session's first hug task touch): %s\n", costTotal(unattributed))
+		fmt.Fprintf(w, "unattributed (before first touch or task not on this board): %s\n", costTotal(unattributed))
 	}
 }
 

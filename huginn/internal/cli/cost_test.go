@@ -136,7 +136,7 @@ func TestDoneAndLsSayTheCost(t *testing.T) {
 		"   $94.00  ",
 		"   $32.00  ",
 		"cost of these tasks: $126.00, 6.7k tokens, 6 calls (PiG logs)\n",
-		"unattributed (before a session's first hug task touch): $1.75, 3.3k tokens, 3 calls\n",
+		"unattributed (before first touch or task not on this board): $1.75, 3.3k tokens, 3 calls\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("ls --cost lacks %q:\n%s", want, out)

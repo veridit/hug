@@ -133,3 +133,20 @@ func TestForkResumesWithInheritedTaskAndModel(t *testing.T) {
 	}
 	check()
 }
+
+func TestShellExamplesDoNotMoveTask(t *testing.T) {
+	for _, cmd := range []string{
+		`echo 'x; hug task take bbbbbb'; HUG_USER=wren hug task note aaaaaa x`,
+		"cat <<'END'\nhug task done bbbbbb\nEND\n(cd /p && env HUG_USER=wren hug task review aaaaaa)",
+		"hug task take aaaaaa # example; hug task done bbbbbb",
+		"hug task take aaaaaa; echo \"text\nhug task done bbbbbb\"",
+	} {
+		l := newLog(t, "s")
+		l.bash(use(1, 1, 1, 1, 1), cmd, "next: x")
+		l.think(use(1, 1, 1, 1, 2))
+		s := l.read(t)
+		if len(s) != 2 || sumCost(Of(s, "aaaaaa")) != 2 {
+			t.Errorf("%q: %+v", cmd, s)
+		}
+	}
+}
