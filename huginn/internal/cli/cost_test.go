@@ -150,3 +150,13 @@ func TestDoneAndLsSayTheCost(t *testing.T) {
 		t.Errorf("plain ls shows cost:\n%s", out)
 	}
 }
+
+func TestCostUnknownTaskNotLostOrConfusedWithFilteredTask(t *testing.T) {
+	a, _, _ := costBoard(t)
+	root := strings.TrimSpace(git(t, a.Cwd, "rev-parse", "--show-toplevel"))
+	pigSession(t, a.PigAgentDirs[0], root, "extra", "wren", "m", step(1, "hug task note abc123 x"), step(48, ""))
+	code, out := runText(a, "ls", "--state", "done", "--cost")
+	if code != 0 || !strings.Contains(out, "$50.75") || !strings.Contains(out, "cost of these tasks: $0.00") {
+		t.Fatalf("%d %s", code, out)
+	}
+}
