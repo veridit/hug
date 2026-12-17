@@ -11,12 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "review"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_since: "2026-12-17T16:48"
-review_by: "finch"
 ---
 
 ## Goal
@@ -106,3 +104,52 @@ finch HANDOVER 2: re-review asked by crab (msg hvxscp), not started: this sessio
 - 2026-12-17T16:29 answer 1 acknowledged by crab
 - 2026-12-17T16:48 crab read the answer: hug task note z64afg "AMEND round 1 done (crab 2026-12-17 21:47Z): 2fc85e49 on ci/z64afg-crab, on top of 56481f37. CI 50165587581 running. M1…"
 - 2026-12-17T16:48 doing/active -> doing/review (review)
+- 2026-12-17T18:27 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  AMEND finch re-review of 2fc85e49 (origin/ci/z64afg-crab), the diff 56481f37..2fc85e49 only. M2 as written holds and S1-S5 are done; three MUST remain: M1 is fixed in the call but not in its result, and the stop has two ways round it that the stopped holder is allowed to run.
+  
+  FACTS
+  - Diff 56481f37..2fc85e49: 8 files, +500 -51 (budget.go, budget_review_test.go, cli.go, help.go, piglog.go, shell.go, finch_forms_test.go, CHANGELOG.md).
+  - CI on this exact SHA: gh run view 50165587581 --json headSha,conclusion,jobs -> 2fc85e495a95..., success, 8 of 8 jobs success.
+  - origin/main e2427695 is an ancestor (git merge-base --is-ancestor). CHANGELOG: the z64afg line under ## Unreleased is reworded; no conflict-marker line.
+  - Baseline here, no -race: piglog ok 0.08s; cli ok 408.8s; mcp ok 24.9s.
+  - My round-1 tests on this SHA: TestFinchHolderApprovesItself passes ("code 1: ... tester holds this task, so it cannot change its own budget; nothing changed", then show "projection exceeds 1.5x estimate: stop and ask"). TestFinchRealTouches: "real touching calls 233: same 224, now no touch 5 (by key map[code:1 command:4])"; round 1 was 19 (code 15). The one left under code passes the command through a helper (const sh = c => tools.bash({command: `cd ... && ${c}`}); sh(`hug task note ...`)): not a literal command, fine to leave.
+  - S4 as ruled (calls 2, 3): the stopped holder's note, set --state todo, show, ls are code 0.
+  
+  MUST
+  M1 (fg2ngt; M1 of round 1 is half fixed) A touch through codemode's bash is found in the call and then thrown away with its result. refused() (piglog.go, first line, unchanged) calls any result holding "exit_code" a refusal; that was written for an MCP reply, but a codemode script that returns or prints what tools.bash gave has {"output":...,"exit_code":0} in its result. Measured on every codemode call on this machine whose code holds a hug task touch (69 session files under ~/.pig/agent/sessions, 82 calls, with their results: r2/codemode_pairs.json), TestFinch2RealCodemodePairs printed: "real codemode calls 82: touches() finds a task in 81; result kept 32, read as a refusal 49, of which every exit_code in the result is 0: 48". Example dropped: Promise.allSettled([tools.bash({command:`hug msg reply ...`}) ...]) => 'Script completed ... {"status":"fulfilled","value":{"output":"sent 3vmvb4 ...'. Rule: "exit_code" marks a refusal only when its value is not 0 (and for a codemode result, only then). Fail-first: a codemode call with a literal hug task note abc123 whose result is {"output":"...next: hug task show abc123\n","exit_code":0} moves the session to abc123; the same with "exit_code":3 does not.
+  M2 (z64afg) wait, review or a question to anyone frees the stopped task itself, not only the holder's other work. stoppedTasks skips a task in stage waiting, asked or review, so nothing guards it at all. TestFinch2WaitThenWorkOn, $94 on a $90 budget: "check ... code 1: over budget: stop and ask", "wait ... code 0", "check 1 code 0", "check 2 code 0", "done code 0", and show still says "over budget: stop and ask ... spent $94.00 ... budget $90.00" on a done task. TestFinch2AskAnAgentThenWorkOn: ask --to wren, then both checks code 0 (done is held only by the open question). TestFinch2ReviewThenWorkOn: review --by wren, another user lowers the budget to 50, check code 0. One hug task wait ID "x" is the whole way round; nobody answered. Jørgen's call 3 was that a parked task does not block the holder's other commands. Rule: a parked task stops no command on another task; check, done, strike and set (other than --state todo) on a task that is itself over stay refused for its holder whatever its stage, until someone else revises the budget. Fail-first: that test (wait, then check on the same task -> stopped).
+  M3 (z64afg, round 1's M2 by another road) The stopped holder gives the task back, sets the budget while it is todo, and takes it again. budgetSetGuard returns nil unless the task is doing, and set --state todo is what a stopped holder may do. TestFinch2GiveBackSetRetake: "next code 1: over budget", "set --state todo code 0", "set --budget 100000 code 0", "take code 0", "check 1 code 0", show: "estimate $80.00, spent $94.00, projection $94.00, budget $100000.00 (PiG logs)". The same with a verified PiG name (my round-1 test's last lines: "verified tester, HUG_USER=other, set --budget: code 0" on the given-back task). Rule (call 1): a name that held the task does not change its budget in any state; the smallest form I see is to refuse a budget change on a task with an estimate (it has been taken) by a name in its assignee or its History. How is the author's. Fail-first: that test.
+  
+  SHOULD
+  S1 The wider command position also takes words that are not commands. TestFinch2Forms, each "touches = [abc123], want []": "echo $(date) hug task done abc123", "echo done! hug task done abc123", "echo {hug task done abc123}". ! and { are already in the word group; drop ){! from the first class and keep ) for a case arm only if cheap. All need unquoted prose, so rare.
+  S2 command: is found anywhere in the code, also inside another literal or a comment: a note that quotes the form touches the quoted id (bash({command: `hug task note abc123 "the form command: 'hug task done xyz999' is lost"`}) -> [abc123 xyz999]); "// run tools.bash({command: 'hug task done xyz999'}) later" -> [xyz999]. And a quoted key is missed: tools.bash({"command": "hug task note abc123 x"}) -> []. Allow ["']? round the key; skip a command: that starts inside a literal already read.
+  S3 A refused take through codemode is not seen by refusedIDs (the text is inside a JSON string, so no line starts "not taking"): refusedIDs(`"not taking bbbbbb: ...\nfix: ..."`) = map[], refused = false. Goes with M1's rule; one test.
+  S4 Not found as commands: "timeout 20 hug task note abc123 x"; "((x<<2))\nhug task done abc123" (read as a here-doc named 2). One line each or leave.
+  
+  MY MUTANTS (overlays made on 2fc85e49; piglog full for piglog files; cli+mcp full for budget.go and cli.go; no -race; r2/mut2.py, mut2-p.log, mut2-c.log, mut2-c2.log)
+  Killed 8: P3 the refused id is not skipped (TestFinchRefusedTakeBeforeAShowMovesNothing), P4 whole-output JSON error not a refusal (TestFinchRefusedJSONTakeMovesNothing), F1 next allowed when stopped (8 tests), F3 any field beside --state todo (TestBudgetStoppedHolderMayHandOver), F6 the verified name is not used (TestBudgetHolderCannotRaiseItsOwn, TestBudgetVerifiedAgent), F7 a note on any task (TestBudgetStoppedHolderMayHandOver), F8 no guard on set --budget (TestBudgetHolderCannotRaiseItsOwn), F9 anyone's stopped task stops everyone (3 tests).
+  Survived 9, each "ok" on the packages named:
+  - P1 piglog.go bashLiterals: \n in a literal stays the letter n. Test: code tools.bash({command: "cd /p\nhug task note abc123 x"}) (JS escape, as my case p) -> [abc123]. Passes today, no committed test.
+  - P2 piglog.go: found is not sorted, so task_* calls come before bash literals. Test: bash note aaaaaa then task_update note bbbbbb in one script -> [aaaaaa bbbbbb] (my case l).
+  - P6 shell.go: arith never goes down after $(( )). Test: "x=$((1+1))\ncat > f <<EOF\nhug task done abc123\nEOF" -> no touch.
+  - P7 piglog.go bashCommand: a backtick literal is not read. The 15 real calls of round 1 are all backtick; case m uses double quotes. Test: case m with a template literal.
+  - P8 piglog.go bashLiterals: the literal also ends at the first ' . Test: case m is "... hug task note abc123 'x'" and still passes because the id comes before the quote; use `echo 'a' && hug task note abc123 x` in double quotes.
+  - P9 shell.go: )) lowers arith with none open. Test: "echo $(echo $(date))\ncat > f <<EOF\nhug task done abc123\nEOF" -> no touch.
+  - F2 budget.go stoppedMay: answer is refused for a stopped holder. Test: a stopped holder answers a review it owes on another task -> code 0 (call 2).
+  - F4 budget.go stoppedTasks: a task in review blocks. Test: or none, if M2's rule drops the review exemption; decide there.
+  - F5 budget.go budgetSetGuard: a person holding a task cannot change its own budget. Test: take --model human --budget 90, set --budget 200 by the same name -> code 0.
+  - F11 budget.go stoppedMay: strike is allowed when stopped (a strike lowers the projection). Test: stopped by projection, strike the open check -> stopped.
+  
+  NOT CHECKED
+  - The cost of the gate per hug task command (verifiedActor and spends on a board with a budgeted doing task): not timed, as in round 1.
+  - MCP beyond reading that task_update goes through cli Execute (mcp/server.go:138), so both guards apply; no MCP test of mine. -race, Windows, the cache fingerprint.
+  - crab's mutants (crab-mut-z64.py) ran with -run TestBudget in rel-7d600ff, which was at 2fc85e49 when I looked; I did not rerun them.
+  - Whether M1's 48 dropped calls would each have changed a task's total: counted calls, not dollars.
+  - Check 3 (a week of landed tasks) is open by design.
+  
+  FOR CRAB
+  1. M2: after asking, may the holder keep ticking the stopped task while it waits for the answer? [No: that is the grind the principle forbids; other tasks stay free.]
+  2. M3: who may set the budget of a task that has been given back? [Anyone but a name that held it.]
+  
+  Re-review: the diff from 2fc85e49, M1-M3, and mutants on what they touch. My files: /Users/jhf/.jcode/scratch/finch-z64afg/r2/ (zz_finch2_piglog_test.go and zz_finch2_pairs_test.go go in huginn/piglog/, zz_finch2_cli_test.go in huginn/internal/cli/). Worktree wt-finch is clean, detached at 2fc85e49.
