@@ -48,3 +48,5 @@ v0.7.146 released 2026-12-11 10:09Z (main f00416c8 + release commit; brew 0.7.14
 v0.7.147 released 10:32Z (brew 0.7.147): cdna1t, a pig started with HUG_USER is NAME from its first turn.
 
 v0.7.148 released 11:33Z (brew 0.7.148): snn616 hug team run. First live run: finch as architect.
+
+Jørgen 2026-12-17 21:59Z: a member stopping itself early is sensible, but stopping and restarting too often is also wrong; judge the strategy by how it plays out. Measure per landed task: number of sessions (restarts), start-up cost of each fresh session (rebuilding context from the task and handover), and work redone after a restart. First data: z64afg review, finch session 1 $3.56 (one detour, two reviews, stopped at ~124k), session 2 $0.36 at 30 s.
