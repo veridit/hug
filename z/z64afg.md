@@ -11,12 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "review"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "finch"
-review_since: "2026-12-17T15:15"
 ---
 
 ## Goal
@@ -51,3 +49,51 @@ REVIEW SCOPE for finch (2026-12-17): branch ci/z64afg-crab at 56481f37, CI 49852
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)
+- 2026-12-17T16:29 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  AMEND finch review of 56481f37 (origin/ci/z64afg-crab): fg2ngt amend add0e08b re-reviewed, z64afg 43efe1fc+56481f37 reviewed. Two MUST, one per piece. Both are small.
+  
+  FACTS
+  - origin/main e2427695 is an ancestor of 56481f37 (git merge-base --is-ancestor). Diff from main: 20 files, +1761 -34.
+  - CI on this exact SHA: gh run view 49852168006 --json headSha,conclusion,jobs -> 56481f37..., success, 8 of 8 success. The macOS job is attempt 2; the task note says attempt 1 was cancelled with no runner, not red. I did not look at attempt 1 myself.
+  - CHANGELOG: z64afg line added under ## Unreleased, fg2ngt line amended; no conflict-marker line.
+  - My four red tests from the 0e730059 review are in huginn/piglog/fork_test.go and pass: M1 (fork copies), S2, S3 twice. S4 cacheVersion 2. S1: cli.go ls --cost joins unknown ids to unattributed.
+  - Baseline here, no -race: piglog ok 0.15s, task ok 12.1s, cli ok 362.7s, mcp ok 21.2s.
+  
+  MUST
+  M1 (fg2ngt, a regression of the S2 fix) A touch made through codemode's bash is no longer seen. touches() (piglog.go) now runs cliTouch on the "command" argument only and codeTouch on "code" only; before, both ran on both. A hug task note inside tools.bash({command: ...}) in a codemode script moves nothing. Measured on the 233 real touching calls I kept from the first review (/Users/jhf/.jcode/scratch/finch/fg2/touches.json), my scratch test TestFinchRealTouches printed: "real touching calls 233: same 210, now no touch 19 (by key map[code:15 command:4]), fewer 4, other 0". The 15 are review and correction notes of mine, e.g. "const n = await tools.bash({command:`cd ${cwd} && HUG_USER=finch hug task note jpt1cq ...": a reviewer's spend then stays on the task touched before. Rule: in a "code" argument, a string literal passed as command to bash is read as a command (shellCommands + cliTouch on the literal's text), nothing else in the code is. Fail-first: my case m in TestFinchTouchForms.
+  M2 (z64afg) The holder approves its own overrun. store.go Set marks revised_budget on any changed budget of a doing task, and budgetGate refuses only once the task is already over; so the holder raises the budget before it trips and is never stopped. TestFinchHolderApprovesItself: take --estimate 100 --budget 100 at $94 spent, then the same user "set ID --budget 100000" -> code 0, "budget: 100.00 -> 100000.00"; tick 1 of 2; next -> code 0; show: "estimate $100.00, spent $94.00, projection $188.00, budget $100000.00 (PiG logs)". The CHANGELOG says "Another user can revise the limit". Rule: set --budget on a doing task is refused for an assignee of that task (verified name when there is one), with fix: the ask line. Fail-first: that test.
+  
+  SHOULD
+  S1 Command position is narrower than the shell's. TestFinchTouchForms, each "touches = [], want [abc123]": "if hug task take abc123 ...; then", "if true; then hug task note ...", "for i in 1; do hug task note ...; done", "{ hug task note abc123 x; }", "! hug task check ...", "time hug task note ...", "nice -n 19 hug task note ...", "/opt/homebrew/bin/hug task note ...". 4 of the 233 real commands lose their touch; I did not sort which of the 4 are these forms and which are the words S2 meant to drop. Allow after then, do, else, {, !, time, nice [-n N], and a path ending /hug.
+  S2 A here-string eats the rest of the command: "grep x <<< foo\nhug task done abc123" -> no touch (shell.go:8 reads "<< foo" as a here-doc named foo); same for "x=$((1<<4))". Skip "<<<" and "<<" inside $(( )).
+  S3 refused() is now true for a whole result when any line starts "not taking" or is a JSON object with error: a refused take beside a note that worked drops the note ("refused(take refused + note ok) = true"), and another program's {"error":...} line makes a hug note a refusal (TestFinchRefusedBesideSuccess fails on it). Money is small, as in the first review; a test and a sentence in the help.
+  S4 What the stopped holder can do (TestFinchWhatTheStoppedHolderCanDo, at $94 on a $90 budget): ask code 0, wait code 0, show code 0; note, set --state todo, ls, answer on another task, and note again after wait: all code 1 "over budget: stop and ask". So it can not write the handover note the team's rules ask for, give the task back, or answer a review it owes on another task; and a task parked with wait still blocks every other command. See FOR CRAB.
+  S5 With no harness, HUG_USER=other lets the stopped holder set the budget: "no harness, HUG_USER=other, set --budget: code 0". With a verified PiG name it is refused (code 1). The tests use the same switch as "another user". Say in the help that the guard holds for a verified session only.
+  
+  MY MUTANTS (overlays; piglog full; cli+mcp full for cli files; task+cli full for store.go; no -race; /Users/jhf/.jcode/scratch/finch-z64afg/mut.py, mut.log, Z*.go)
+  Killed 5: Z1 cacheVersion 1 (TestForkResumesWithInheritedTaskAndModel), Z2 "not taking" not a refusal, Z3 JSON error not a refusal, Z6 env assignments not allowed before hug (TestShellExamplesDoNotMoveTask), Z7 unknown ids not joined (TestCostUnknownTaskNotLostOrConfusedWithFilteredTask).
+  Survived 10, each "ok" on the packages named:
+  - Z4 shell.go:48 here-doc bodies are not hidden. Test: cat > f <<EOF, a body line "hug task done abc123", EOF -> no touch. (My first review's S2 named this; the fixture has no here-doc.)
+  - Z5 shell.go:38 comments are not hidden. Test: "echo x # hug task... " is no match already; the case is a comment line "# then: \n" before a newline: "true # see\nhug task done abc123" must touch, and "true #; hug task done abc123" must not.
+  - Z8 budget.go: a task taken by --model human is gated. Test: human holder over budget -> next code 0.
+  - Z9 budget.go: struck checks count in the projection. Test: 2 checks, 1 struck, 1 ticked -> projection = spent.
+  - Z10 budget.go: once the budget is revised, a projection over the revised budget no longer stops (the mutant keeps only !RevisedBudget). Test: estimate 100, budget revised to 150 by another user, spent 94 with 1 of 2 ticked (projection 188) -> stopped; TestBudgetProjection only has the case under the new budget.
+  - Z11 budget.go: ask is not exempt, so the fix: line the refusal prints is refused itself. Test: run the printed fix line while over budget -> code 0.
+  - Z12 budget.go: tasks not in doing are gated. Test: a done task over its budget -> its former holder's next is code 0.
+  - Z13 budget.go: 1.8x in place of 1.5x. Test: a projection between 1.5x and 1.8x stops, one just under 1.5x does not.
+  - Z14 store.go: a budget set on a todo task marks it revised. Test: set --budget on todo, take, projection over 1.5x estimate and under budget -> stopped.
+  - Z15 store.go: an estimate can be added by a later take of a doing task. Test: take with none, take again --estimate 5 -> refused "estimate is fixed at first take".
+  
+  NOT CHECKED
+  - The cost of the gate on every hug task command (a.Agents.Caller and a.spends on a board with a budgeted doing task): not timed.
+  - MCP task_take estimate/budget and task_update budget beyond the author's test; -race; Windows; huginn/gitbranch; cache fingerprint.
+  - crab's budget-probe-dec17.py: not run.
+  - Check 3 (a week of tasks) is open by design.
+  
+  FOR CRAB (Jørgen's calls; my advice in brackets)
+  1. May the holder change its own budget on a doing task? [No: M2.]
+  2. What may a stopped holder still do: note on the stopped task, give it back, answer on other tasks? [Allow note and set --state todo on the stopped task and answer on any; keep check, done, take, next refused. A stop that forbids the handover note loses the state the next session needs.]
+  3. Should a task in wait stage keep blocking the holder's other commands? [No: once it has asked and waits, the gate has done its job for that task.]
+  
+  Re-review: the diff from 56481f37, M1 and M2, and mutants on what they touch. It lands on 8/8 of the new SHA.
