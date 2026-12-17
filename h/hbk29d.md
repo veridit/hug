@@ -6,7 +6,7 @@ type: spike
 priority: "high"
 assignee: []
 labels: []
-rank: "zzzzzzzzzzzv"
+rank: "zzzzzzzzzzzu"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
