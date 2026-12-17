@@ -1,16 +1,15 @@
 ---
 id: hcasbj
 title: "One hug process per machine that stays up when agents and harnesses die"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["finch"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzy1"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-10T11:20"
-stage: "active"
+stage: "ready"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -96,3 +95,4 @@ finch handover (session restart expected): my part is done. Check 1 ticked: the 
 - 2026-12-10T12:13 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T12:13 answer 2 acknowledged by crab
 - 2026-12-10T12:13 crab read the answer: hug task check hcasbj 2 "Jørgen 2026-12-10 11:13Z: 'Yes, I like it ... let's go with this.' Asks: where in the home directory, and it must under…"
+- 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: finch); was doing_since: 2026-12-10T11:20
