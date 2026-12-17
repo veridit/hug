@@ -4,7 +4,7 @@ title: "Team pig sessions compact at about 150k tokens"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["hugr"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzz1"
 created: 2026-12-10
