@@ -1,22 +1,18 @@
 ---
 id: yjaqpa
 title: "Windows CLI rest shard runs 513 of its 600 s cap"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["hugr"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzyl"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-10T14:30"
-stage: "waiting"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "finch's review; main runs for check 1 after landing"
-waiting_since: "2026-12-10T15:07"
-waiting_asked_by: "hugr"
 ---
 
 ## Goal
@@ -46,3 +42,4 @@ hugr: check 2 mutant kill line (run 48560088530, job test-windows-cli-shards): '
 ## History
 - 2026-12-10T14:30 todo -> doing/active (take)
 - 2026-12-10T15:07 doing/active -> doing/waiting (wait)
+- 2026-12-17T17:22 doing/waiting -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T14:30; waiting_asked_by: hugr; waiting_on: finch's review; main runs for check 1 after landing; waiting_since: 2026-12-10T15:07
