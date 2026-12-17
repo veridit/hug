@@ -11,10 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "active"
+stage: "review"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "finch"
+review_since: "2026-12-17T15:15"
 ---
 
 ## Goal
@@ -48,3 +50,4 @@ check 2: 56481f37: TestBudgetStopAndRecovery refuses check with stop and ask plu
 REVIEW SCOPE for finch (2026-12-17): branch ci/z64afg-crab at 56481f37, CI 49852168006 8/8. It holds two pieces: (1) fg2ngt amend add0e08b on top of wren 0e730059: your M1 (fork copies counted once, by header timestamp), S1 (spend on ids not on the board joins unattributed; a filtered-out task keeps its own), S2 (only command position, quotes, comments and here-doc bodies hidden: piglog/shell.go), S3 (a not taking line or JSON error is a refusal even beside a next:), S4 (cacheVersion 2); your 4 red tests are in piglog/fork_test.go. (2) z64afg 43efe1fc and 56481f37: take --estimate/--budget, set --budget, show line, stop-and-ask gate on the holder (cli/budget.go), cache schema 39. Local probe: budget-probe-dec17.py. Verdict on both: hug task answer z64afg.
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
+- 2026-12-17T15:15 doing/active -> doing/review (review)
