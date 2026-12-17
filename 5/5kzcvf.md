@@ -1,22 +1,18 @@
 ---
 id: 5kzcvf
 title: "TestPigHookTellsUnnamedSession fails on a slow Windows runner"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["hugr"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzys"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-10T13:48"
-stage: "waiting"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "CI 48552912700; fresh finch"
-waiting_since: "2026-12-10T14:13"
-waiting_asked_by: "hugr"
 ---
 
 ## Goal
@@ -52,3 +48,4 @@ check 2: a7849346: CI run 48552912700 8/8 success; guard test TestHookTestsUseNo
 ## History
 - 2026-12-10T13:48 todo -> doing/active (take)
 - 2026-12-10T14:08 doing/active -> doing/waiting (wait)
+- 2026-12-17T17:22 doing/waiting -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T13:48; waiting_asked_by: hugr; waiting_on: CI 48552912700; fresh finch; waiting_since: 2026-12-10T14:13
