@@ -1,16 +1,15 @@
 ---
 id: dt02yw
 title: "Measure qwen3-embedding and embeddinggemma-2 against nomic for recall"
-state: "doing"
+state: "todo"
 type: feature
 priority: "medium"
-assignee: ["dt02yw-engineer"]
+assignee: []
 labels: []
 rank: "003"
 created: 2026-11-25
 updated: 2026-11-25
-doing_since: "2026-11-26T09:01"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -121,3 +120,4 @@ RAM in Ollama, measured 2026-11-26 20:27 (api/ps after one embed, each unloaded 
 crab 2026-12-08: 1qe1xk (in progress) adds a side rebuild: build index-<g+1>.db beside the live one, then swap a pointer file. dt02yw's embedder or pipeline switch should use it instead of rebuilding in place; 1qe1xk leaves the automatic switch to this ticket.
 ## History
 - 2026-11-26T09:01 todo -> doing/active (take)
+- 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: dt02yw-engineer); was doing_since: 2026-11-26T09:01
