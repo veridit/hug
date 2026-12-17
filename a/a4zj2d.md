@@ -4,7 +4,7 @@ title: "Team features work in any project, not only hug (Seid team)"
 state: "todo"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["otter"]
 labels: []
 rank: "zzzzzzzzzzz8"
 created: 2026-12-10
