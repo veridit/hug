@@ -78,6 +78,8 @@ func (d *Document) parseFrontmatter() {
 			target = &d.Task.Estimate
 		case "revised_budget":
 			target = &d.Task.RevisedBudget
+		case "held_by":
+			target = &d.Task.HeldBy
 		case "budget":
 			target = &d.Task.Budget
 		case "priority":

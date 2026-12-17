@@ -415,6 +415,11 @@ func (s *Store) Set(ref, field, value string) (Result, error) {
 			return Result{}, e
 		}
 	}
+	if field == "budget" && d.Task.State == "doing" {
+		if e = holdBy(d, d.Task.Assignee...); e != nil {
+			return Result{}, e
+		}
+	}
 	if e = d.SetField(field, v); e != nil {
 		return Result{}, e
 	}
@@ -737,6 +742,11 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 				}
 			}
 		}
+		if user != "" && (d.Task.Estimate != "" || d.Task.Budget != "") {
+			if e = holdBy(d, user); e != nil {
+				return Result{}, e
+			}
+		}
 	}
 	if status == "done" {
 		for _, a := range d.Task.Acceptance {
@@ -981,4 +991,20 @@ func patternSections(o NewOptions) string {
 		}
 	}
 	return out
+}
+
+// holdBy records names as having held d's task while it had a budget or an
+// estimate (held_by): they may not change its budget later (finch's
+// re-review of 2fc85e49, M3).
+func holdBy(d *Document, names ...string) error {
+	held := append([]string(nil), d.Task.HeldBy...)
+	for _, n := range names {
+		if n != "" && !contains(held, n) {
+			held = append(held, n)
+		}
+	}
+	if len(held) == len(d.Task.HeldBy) {
+		return nil
+	}
+	return d.SetField("held_by", held)
 }

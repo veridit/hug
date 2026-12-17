@@ -103,18 +103,15 @@ func (a *App) verifiedActor(ctx context.Context, s *session) (string, error) {
 }
 
 // stoppedTasks are the doing tasks actor holds that are over budget or
-// projected over 1.5x the estimate and still active: a task parked with
-// wait or a question has done what the stop asks (finch's call 3), and one
-// in review is the reviewer's. A person's own take is never stopped.
-func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) []task.Task {
-	var out []task.Task
+// projected over 1.5x the estimate, whatever their stage, and whether each
+// is parked: in wait, asked or review. A person's own take is never
+// stopped.
+func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) (stopped []task.Task, parked map[string]bool) {
+	parked = map[string]bool{}
 	var spend []piglog.Spend
 	loaded := false
 	for _, t := range ts {
 		if t.State != "doing" || t.Model == "human" || (t.Budget == "" && t.Estimate == "") || !slices.Contains(t.Assignee, actor) {
-			continue
-		}
-		if st := task.Stage(t, ts); st == "waiting" || st == "asked" || st == "review" {
 			continue
 		}
 		if !loaded {
@@ -122,34 +119,27 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) []task.Task
 			loaded = true
 		}
 		if report := budgetReport(t, piglog.Of(spend, t.ID)); report["stop"] == true {
-			out = append(out, t)
+			stopped = append(stopped, t)
+			if st := task.Stage(t, ts); st == "waiting" || st == "asked" || st == "review" {
+				parked[t.ID] = true
+			}
 		}
 	}
-	return out
+	return stopped, parked
 }
 
 // stoppedMay says what a stopped holder may still do (finch's call 2,
 // Jørgen 2026-12-17): read anything but next, ask, wait, answer on any task,
 // a handover note on a stopped task, and give a stopped task back (set
-// --state todo, no other field). Ticks, done, take, next and other writes
-// wait for the answer.
-func stoppedMay(cmd string, f flags, ts []task.Task, stopped []task.Task) bool {
+// --state todo, no other field). Ticks, strikes, done, take, next and other
+// writes wait for the answer. onStopped: the command names a stopped task.
+func stoppedMay(cmd string, f flags, onStopped bool) bool {
 	if cmd != "next" && readOnly[cmd] {
 		return true
 	}
 	switch cmd {
 	case "ask", "wait", "answer", "people", "sync", "resume":
 		return true
-	}
-	onStopped := false
-	if len(f.args) > 0 {
-		if t, err := task.Resolve(ts, f.args[0]); err == nil {
-			for _, st := range stopped {
-				onStopped = onStopped || st.ID == t.ID
-			}
-		}
-	}
-	switch cmd {
 	case "note":
 		return onStopped
 	case "set":
@@ -166,8 +156,11 @@ func stoppedMay(cmd string, f flags, ts []task.Task, stopped []task.Task) bool {
 	return false
 }
 
-// budgetGate stops the holder of a task over its budget until it asks
-// (z64afg). Never scans PiG logs on a board without a budgeted doing task.
+// budgetGate stops the holder of a task over its budget until someone else
+// revises the budget (z64afg). Parking the task (wait, ask, review) frees
+// the holder's other tasks, never the stopped task itself (finch's
+// re-review of 2fc85e49, M2). Never scans PiG logs on a board without a
+// budgeted doing task.
 func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd string, f flags) error {
 	budgeted := false
 	for _, t := range ts {
@@ -183,13 +176,37 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 	if actor == "" {
 		return nil
 	}
-	stopped := a.stoppedTasks(s, ts, actor)
-	if len(stopped) == 0 || stoppedMay(cmd, f, ts, stopped) {
+	stopped, parked := a.stoppedTasks(s, ts, actor)
+	if len(stopped) == 0 {
 		return nil
 	}
-	t := stopped[0]
-	report := budgetReport(t, piglog.Of(a.spends(s), t.ID))
-	return &OperationError{Problem: fmt.Sprintf("%s: %s", t.ID, report["summary"]), Fix: askFix(s, t.ID)}
+	var target *task.Task
+	if len(f.args) > 0 {
+		if t, err := task.Resolve(ts, f.args[0]); err == nil {
+			for i := range stopped {
+				if stopped[i].ID == t.ID {
+					target = &stopped[i]
+				}
+			}
+		}
+	}
+	if target == nil {
+		// Another task, or none named: only a stopped task that is not
+		// parked holds it.
+		for i := range stopped {
+			if !parked[stopped[i].ID] {
+				target = &stopped[i]
+				break
+			}
+		}
+		if target == nil || stoppedMay(cmd, f, false) {
+			return nil
+		}
+	} else if stoppedMay(cmd, f, true) {
+		return nil
+	}
+	report := budgetReport(*target, piglog.Of(a.spends(s), target.ID))
+	return &OperationError{Problem: fmt.Sprintf("%s: %s", target.ID, report["summary"]), Fix: askFix(s, target.ID)}
 }
 
 func askFix(s *session, id string) string {
@@ -200,20 +217,29 @@ func askFix(s *session, id string) string {
 	return fmt.Sprintf(`hug task ask %s --to %s "Spending alert. Should I stop or continue with a revised budget?"`, id, to)
 }
 
-// budgetSetGuard refuses a budget change on a doing task by one of its
-// holders: the limit is someone else's to raise (finch's review of
-// 56481f37, M2). A person's own take is exempt.
+// budgetSetGuard refuses a budget change by a name that holds or held the
+// task while it had a budget or an estimate, in any state: the limit is
+// someone else's to set (Jørgen's call 1; finch's review of 56481f37 M2,
+// re-review of 2fc85e49 M3: give back, set, take again). A person's own
+// take, and a person on the board, are exempt.
 func (a *App) budgetSetGuard(ctx context.Context, s *session, ts []task.Task, ref string) error {
 	t, err := task.Resolve(ts, ref)
-	if err != nil || t.State != "doing" || t.Model == "human" {
+	if err != nil {
 		return nil
 	}
 	actor, err := a.verifiedActor(ctx, s)
 	if err != nil {
 		return agentRefusal(ctx, "set", t.ID, err)
 	}
-	if actor != "" && slices.Contains(t.Assignee, actor) {
-		return &OperationError{Problem: t.ID + ": " + actor + " holds this task, so it cannot change its own budget; nothing changed", Fix: askFix(s, t.ID)}
+	if actor == "" || t.Model == "human" && slices.Contains(t.Assignee, actor) {
+		return nil
 	}
-	return nil
+	held := slices.Contains(t.HeldBy, actor) || t.State == "doing" && slices.Contains(t.Assignee, actor)
+	if !held {
+		return nil
+	}
+	if people, _ := task.People(s.r.Dir); slices.ContainsFunc(people, func(p task.Person) bool { return p.Short == actor }) {
+		return nil
+	}
+	return &OperationError{Problem: t.ID + ": " + actor + " holds or held this task, so it cannot change its own budget; nothing changed", Fix: askFix(s, t.ID)}
 }

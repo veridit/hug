@@ -228,9 +228,13 @@ type Task struct {
 	Estimate      string            `json:"estimate,omitempty"`
 	Budget        string            `json:"budget,omitempty"`
 	RevisedBudget bool              `json:"revised_budget,omitempty"`
-	Created       string            `json:"created"`
-	Updated       string            `json:"updated"`
-	Assignee      []string          `json:"assignee"`
+	// HeldBy are the names that held this task while it had an estimate or
+	// a budget: none of them may change its budget, in any state (finch's
+	// re-review of 2fc85e49, M3).
+	HeldBy   []string `json:"held_by,omitempty"`
+	Created  string   `json:"created"`
+	Updated  string   `json:"updated"`
+	Assignee []string `json:"assignee"`
 	// Model is the model that took the task (claude-opus-5-5, gpt-6.1-sol,
 	// or human), recorded by hug task take --model (et85h1).
 	Model string `json:"model,omitempty"`

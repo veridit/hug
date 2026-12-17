@@ -263,7 +263,7 @@ type entry struct {
 // The touches in a command's text: the CLI, and task_* tools called from
 // code (codemode). Ids are hug's six-letter ids.
 var (
-	cliTouch  = regexp.MustCompile(`(?:^|[;&|(){!\n])[ \t]*(?:(?:if|then|do|else|elif|while|until|time|!|\{)[ \t]+)*(?:(?:env|nice(?:[ \t]+-n[ \t]*-?[0-9]+)?|[A-Za-z_][A-Za-z_0-9]*=[^ \t;|&\n]*)[ \t]+)*(?:[^ \t;|&\n]*/)?hug[ \t]+task[ \t]+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
+	cliTouch  = regexp.MustCompile(`(?:^|[;&|()\n])[ \t]*(?:(?:if|then|do|else|elif|while|until|time|!|\{)[ \t]+)*(?:(?:env|nice(?:[ \t]+-n[ \t]*-?[0-9]+)?|timeout(?:[ \t]+-[^ \t]+)*[ \t]+[0-9.]+[smhd]?|[A-Za-z_][A-Za-z_0-9]*=[^ \t;|&\n]*)[ \t]+)*(?:[^ \t;|&\n]*/)?hug[ \t]+task[ \t]+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
 	codeTouch = regexp.MustCompile(`task_(take|done|update)\s*\(\s*\{([^}]*)\}`)
 	codeID    = regexp.MustCompile(`\bid\s*:\s*["'` + "`" + `]([a-z0-9]{6})["'` + "`" + `]`)
 	codeNote  = regexp.MustCompile(`\baction\s*:\s*["'` + "`" + `](?:note|check|review)["'` + "`" + `]`)
@@ -354,62 +354,126 @@ type literal struct {
 	text string
 }
 
-var bashCommand = regexp.MustCompile("command\\s*:\\s*([\"'`])")
-
 // bashLiterals are the string literals given as command: in code (codemode's
-// tools.bash({command: ...})), unescaped. A template literal's ${...} stays
-// as written, so it reads as a word.
+// tools.bash({command: ...}), the key bare or quoted), unescaped. Strings
+// and comments are skipped, so a command: inside another literal or a
+// comment is not one (finch's re-review of 2fc85e49, S2). A template
+// literal's ${...} stays as written, so it reads as a word.
 func bashLiterals(code string) []literal {
 	var out []literal
-	for _, m := range bashCommand.FindAllStringSubmatchIndex(code, -1) {
-		q := code[m[2]]
-		var b strings.Builder
-		for i := m[3]; i < len(code); i++ {
-			c := code[i]
-			if c == '\\' && i+1 < len(code) {
-				i++
-				switch code[i] {
-				case 'n':
-					b.WriteByte('\n')
-				case 't':
-					b.WriteByte('\t')
-				default:
-					b.WriteByte(code[i])
-				}
-				continue
+	for i := 0; i < len(code); {
+		c := code[i]
+		switch {
+		case strings.HasPrefix(code[i:], "//"):
+			n := strings.IndexByte(code[i:], '\n')
+			if n < 0 {
+				return out
 			}
-			if c == q {
-				out = append(out, literal{m[0], b.String()})
-				break
+			i += n
+		case strings.HasPrefix(code[i:], "/*"):
+			n := strings.Index(code[i+2:], "*/")
+			if n < 0 {
+				return out
 			}
-			b.WriteByte(c)
+			i += n + 4
+		case c == '"' || c == '\'' || c == '`':
+			key, end := jsString(code, i)
+			if v, ok := commandValue(code, end); ok && key == "command" {
+				text, e := jsString(code, v)
+				out = append(out, literal{i, text})
+				end = e
+			}
+			i = end
+		case isIdent(c) && (i == 0 || !isIdent(code[i-1])):
+			j := i
+			for j < len(code) && isIdent(code[j]) {
+				j++
+			}
+			if v, ok := commandValue(code, j); ok && code[i:j] == "command" {
+				text, e := jsString(code, v)
+				out = append(out, literal{i, text})
+				j = e
+			}
+			i = j
+		default:
+			i++
 		}
 	}
 	return out
 }
+
+func isIdent(c byte) bool {
+	return c == '_' || c == '$' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+// commandValue is where a string value starts after a key that ends at i:
+// a colon, then a quote.
+func commandValue(code string, i int) (int, bool) {
+	i += len(code[i:]) - len(strings.TrimLeft(code[i:], " \t\n"))
+	if i >= len(code) || code[i] != ':' {
+		return 0, false
+	}
+	i++
+	i += len(code[i:]) - len(strings.TrimLeft(code[i:], " \t\n"))
+	if i >= len(code) || !strings.ContainsRune("\"'`", rune(code[i])) {
+		return 0, false
+	}
+	return i, true
+}
+
+// jsString reads the literal that opens at i, unescaped, and where it ends.
+func jsString(code string, i int) (string, int) {
+	q := code[i]
+	var b strings.Builder
+	for i++; i < len(code); i++ {
+		c := code[i]
+		if c == '\\' && i+1 < len(code) {
+			i++
+			switch code[i] {
+			case 'n':
+				b.WriteByte('\n')
+			case 't':
+				b.WriteByte('\t')
+			default:
+				b.WriteByte(code[i])
+			}
+			continue
+		}
+		if c == q {
+			return b.String(), i + 1
+		}
+		b.WriteByte(c)
+	}
+	return b.String(), len(code)
+}
+
+var (
+	exitCode   = regexp.MustCompile(`"exit_code"\s*:\s*(-?[0-9]+)`)
+	notTaking  = regexp.MustCompile(`(?:^|\n|\\n|")[ \t]*not taking ([a-z0-9]{6})\b`)
+	resultLine = regexp.MustCompile(`\n|\\n`)
+)
 
 // refusedIDs are the tasks a result says hug refused: a "not taking ID"
-// line. A take refused beside a note that worked drops only the take
-// (finch's review of 56481f37, S3).
+// line, also inside a JSON string (codemode's result). A take refused beside
+// a note that worked drops only the take (finch's review of 56481f37, S3).
 func refusedIDs(text string) map[string]bool {
 	out := map[string]bool{}
-	for _, l := range strings.Split(text, "\n") {
-		l = strings.TrimSpace(l)
-		if rest, ok := strings.CutPrefix(l, "not taking "); ok {
-			id, _, _ := strings.Cut(rest, ":")
-			out[strings.TrimSpace(id)] = true
-		}
+	for _, m := range notTaking.FindAllStringSubmatch(text, -1) {
+		out[m[1]] = true
 	}
 	return out
 }
 
-// refused says a tool result is hug refusing: an MCP reply with an
-// exit_code, a JSON error, a refused take even beside another command,
-// or command output with a fix: line and no next: line (hug
-// ends a refusal with fix: and a success with next:).
+// refused says a tool result is hug refusing: an exit_code that is not 0
+// (an MCP reply, or codemode returning what bash gave; 0 is a success,
+// finch's re-review of 2fc85e49, M1), a JSON error, or output with a fix:
+// line and no next: line (hug ends a refusal with fix: and a success with
+// next:), also inside a JSON string.
 func refused(text string) bool {
-	if strings.Contains(text, `"exit_code"`) {
-		return true
+	for _, m := range exitCode.FindAllStringSubmatch(text, -1) {
+		if m[1] != "0" {
+			return true
+		}
 	}
 	// hug --json prints a refusal as one JSON object, the whole output.
 	if t := strings.TrimSpace(text); strings.HasPrefix(t, "{") {
@@ -421,8 +485,9 @@ func refused(text string) bool {
 		}
 	}
 	fix, next := false, false
-	for _, l := range strings.Split(text, "\n") {
-		l = strings.TrimSpace(l)
+	for _, l := range resultLine.Split(text, -1) {
+		l = strings.TrimLeft(l, " \t\"{")
+		l = strings.TrimPrefix(l, `output":"`)
 		fix = fix || strings.HasPrefix(l, "fix:")
 		next = next || strings.HasPrefix(l, "next:")
 	}
