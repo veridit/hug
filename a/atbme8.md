@@ -100,6 +100,7 @@ landed 9412d6e on main 2026-12-10: team compaction: default 256000 (Jørgen), HU
 landed 601e653 on main 2026-12-11: team compaction: starts only when no retry or queued message follows; after-mark…
 shipped in v0.7.146 (17ce01f)
 handed on after v0.7.146: check 2 open, hugr's active work
+2026-12-17 crab: taken over from hugr. All code landed and shipped (v0.7.146: 17ce01f, 204177f, 9412d6e, 601e653). Left: tick checks 3-4 against main's tests, and check 2 live (a team session compacting at its threshold).
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
