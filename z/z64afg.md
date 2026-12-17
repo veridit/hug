@@ -97,3 +97,4 @@ REVIEW SCOPE for finch (2026-12-17): branch ci/z64afg-crab at 56481f37, CI 49852
   3. Should a task in wait stage keep blocking the holder's other commands? [No: once it has asked and waits, the gate has done its job for that task.]
   
   Re-review: the diff from 56481f37, M1 and M2, and mutants on what they touch. It lands on 8/8 of the new SHA.
+- 2026-12-17T16:29 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
