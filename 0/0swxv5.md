@@ -26,6 +26,7 @@ Compare tsnet with plain ssh between machines and with libp2p on: identity and a
 
 ## Depends on
 
+- 3da8n0
 ## Acceptance
 - [ ] A note compares the options on identity, attack surface, size and Windows, with a recommendation Jørgen approves
 - [ ] Prototype: hug msg send from the laptop reaches a member on the server through the chosen channel, noted
