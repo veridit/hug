@@ -14,8 +14,8 @@ import (
 // members.json (NAME -> role, model, thinking, harness, note). Per file the
 // repository's beats DATA/team, which beats hug's built-in text.
 
-// ProjectDir is the first .hug/team folder found walking up from dir, "" when
-// there is none.
+// ProjectDir is the first .hug/team folder found walking up from dir to the
+// repository's root (the first folder with a .git), "" when there is none.
 func ProjectDir(dir string) string {
 	d, err := filepath.Abs(dir)
 	if err != nil {
@@ -25,6 +25,9 @@ func ProjectDir(dir string) string {
 		p := filepath.Join(d, ".hug", "team")
 		if fi, err := os.Stat(p); err == nil && fi.IsDir() {
 			return p
+		}
+		if _, err := os.Stat(filepath.Join(d, ".git")); err == nil {
+			return "" // the repository's root: its parent's team is not its own
 		}
 		up := filepath.Dir(d)
 		if up == d {
@@ -81,7 +84,14 @@ func frontMatter(s string) (model, thinking, text string) {
 	if !ok {
 		return "", "", s
 	}
-	for _, line := range strings.Split(head, "\n") {
+	lines := strings.Split(head, "\n")
+	for _, line := range lines {
+		k, _, found := strings.Cut(line, ":")
+		if strings.TrimSpace(line) != "" && (!found || !isKey(strings.TrimSpace(k))) {
+			return "", "", s // a rule and prose, not front matter
+		}
+	}
+	for _, line := range lines {
 		k, v, found := strings.Cut(line, ":")
 		if !found {
 			continue
@@ -95,6 +105,45 @@ func frontMatter(s string) (model, thinking, text string) {
 		}
 	}
 	return model, thinking, strings.TrimLeft(body, "\n")
+}
+
+// isKey: a front matter key is one word.
+func isKey(k string) bool {
+	if k == "" {
+		return false
+	}
+	for _, r := range k {
+		if !(r == '_' || r == '-' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9') {
+			return false
+		}
+	}
+	return true
+}
+
+// roleNames are the roles a project can start: hug's built-in ones and every
+// ROLE.md in the project's and DATA's team folders.
+func (c Config) roleNames() []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(n string) {
+		if !seen[n] {
+			seen[n] = true
+			out = append(out, n)
+		}
+	}
+	for _, r := range Roles {
+		add(r)
+	}
+	for _, d := range c.teamDirs() {
+		ents, _ := os.ReadDir(d)
+		for _, e := range ents {
+			if n, ok := strings.CutSuffix(e.Name(), ".md"); ok && n != "common" {
+				add(n)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // hasRole: hug has a built-in text for it, or the project or DATA has ROLE.md.
@@ -152,11 +201,14 @@ func (c Config) resolve(arg string) (Config, string, error) {
 					names = append(names, n)
 				}
 				sort.Strings(names)
-				return c, "", refuse("unknown role or member "+arg, "members in .hug/team/members.json: "+strings.Join(names, ", "))
+				return c, "", refuse("unknown role or member "+arg, "roles: "+strings.Join(c.roleNames(), ", ")+"; members in .hug/team/members.json: "+strings.Join(names, ", "))
 			}
 			return c, "", refuse("unknown role "+arg, "hug team fork "+strings.Join(Roles, "|")+" --name NAME")
 		}
-		if m.Harness != "" && m.Harness != "pig" {
+		if m.Role == "" {
+			return c, "", refuse("member "+arg+" has no role", `give it one in members.json: "`+arg+`": {"role": "ROLE"}`)
+		}
+		if m.Harness != "" && !strings.EqualFold(m.Harness, "pig") {
 			return c, "", refuse(arg+" runs in "+m.Harness+", not pig", "start it in its own harness ("+m.Harness+"); hug team starts pig sessions only")
 		}
 		if !c.hasRole(m.Role) {

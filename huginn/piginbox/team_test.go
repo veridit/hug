@@ -310,3 +310,15 @@ func TestTeamProject(t *testing.T) {
 		t.Errorf("TeamProject = %q", got)
 	}
 }
+
+// finch M10b: every compactions.jsonl line carries the project.
+func TestCompactEventLogsProject(t *testing.T) {
+	dir := t.TempDir()
+	if err := AppendCompactEvent(dir, CompactEvent{Status: "started", Member: "heron", Project: "seid-lang"}); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(CompactLogPath(dir))
+	if err != nil || !strings.Contains(string(b), `"project":"seid-lang"`) {
+		t.Fatalf("%v %s", err, b)
+	}
+}

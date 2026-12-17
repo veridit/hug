@@ -152,7 +152,7 @@ func TestMemberThinkingBeatsRoleFrontMatter(t *testing.T) {
 func TestUnknownMemberRefusedWithTheMembers(t *testing.T) {
 	r := seidRig(t)
 	err := r.c.Fork("sparrow")
-	if err == nil || !strings.Contains(err.Error(), "sparrow") || !strings.Contains(err.Error(), "fix: members in .hug/team/members.json: ") ||
+	if err == nil || !strings.Contains(err.Error(), "sparrow") || !strings.Contains(err.Error(), "members in .hug/team/members.json: ") ||
 		!strings.Contains(err.Error(), "heron") || !strings.Contains(err.Error(), "kimi") {
 		t.Fatalf("err = %v", err)
 	}
@@ -211,12 +211,179 @@ func TestForkSetsTeamProject(t *testing.T) {
 	}
 }
 
-// A linked worktree carrying .hug/team names the repository, not itself.
+// A linked worktree carrying .hug/team names the repository, not itself: the
+// gitdir's repository folder differs from the worktree folder here.
 func TestProjectNameOfAWorktree(t *testing.T) {
 	r := seidRig(t)
 	proj := filepath.Dir(r.c.Cwd)
-	os.WriteFile(filepath.Join(proj, ".git"), []byte("gitdir: /x/seid-lang/.git/worktrees/wt-foo\n"), 0o644)
-	if got := projectName(ProjectDir(r.c.Cwd)); got != "seid-lang" {
-		t.Fatalf("projectName = %q, want seid-lang", got)
+	os.WriteFile(filepath.Join(proj, ".git"), []byte("gitdir: /x/realrepo/.git/worktrees/wt-foo\n"), 0o644)
+	if got := projectName(ProjectDir(r.c.Cwd)); got != "realrepo" {
+		t.Fatalf("projectName = %q, want realrepo (the worktree folder is %s)", got, filepath.Base(proj))
+	}
+}
+
+func envOf(e []string, k string) []string {
+	var v []string
+	for _, s := range e {
+		if strings.HasPrefix(s, k+"=") {
+			v = append(v, s)
+		}
+	}
+	return v
+}
+
+func (r *rig) setMembers(json string) {
+	r.t.Helper()
+	p := filepath.Join(filepath.Dir(r.c.Cwd), ".hug", "team", "members.json")
+	if err := os.WriteFile(p, []byte(json), 0o644); err != nil {
+		r.t.Fatal(err)
+	}
+}
+
+// finch MUST 1: the caller's HUG_TEAM_PROJECT never reaches a member; Fork
+// decides it.
+func TestForkDecidesTeamProjectItself(t *testing.T) {
+	r := newRig(t)
+	r.c.Env = append(r.c.Env, "HUG_TEAM_PROJECT=other")
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if got := envOf(r.envs[0], "HUG_TEAM_PROJECT"); len(got) != 0 {
+		t.Fatalf("a folder without .hug/team has no project, the fork carries %v", got)
+	}
+	r = seidRig(t)
+	r.c.Env = append(r.c.Env, "HUG_TEAM_PROJECT=other")
+	if err := r.c.Fork("heron"); err != nil {
+		t.Fatal(err)
+	}
+	if got := envOf(r.envs[0], "HUG_TEAM_PROJECT"); len(got) != 1 || got[0] != "HUG_TEAM_PROJECT=seid-lang" {
+		t.Fatalf("env %v, want exactly HUG_TEAM_PROJECT=seid-lang", got)
+	}
+}
+
+// finch MUST 3: hug team run NAME starts the member, with its model.
+func TestRunStartsTheMember(t *testing.T) {
+	r := seidRig(t)
+	if err := r.c.Run("kimi"); err != nil {
+		t.Fatal(err)
+	}
+	f := strings.Join(r.lastFork(), " ")
+	if !strings.Contains(f, "--name kimi") || !strings.Contains(f, "--model kimi-coding/k3.1-pro") {
+		t.Fatalf("run kimi forked %s", f)
+	}
+}
+
+// finch M8/M8b: a project's restart sentence only on the restart.
+func TestProjectRunRestartMessage(t *testing.T) {
+	r := seidRig(t)
+	r.c.Task = "T-1"
+	calls := 0
+	rec := r.c.Exec
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		rec(p, a, d, env)
+		if calls++; calls == 1 {
+			endsTask(t, env, "T-1")
+		}
+		return nil
+	}
+	if err := r.c.Run("heron"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 2 {
+		t.Fatalf("%d forks, want 2", len(r.exec))
+	}
+	first, second := strings.Join(r.exec[0], " "), strings.Join(r.exec[1], " ")
+	const s = "The task you finished is over"
+	if strings.Contains(first, s) || !strings.Contains(first, "Your task: T-1") {
+		t.Fatalf("first fork: %s", first)
+	}
+	if !strings.Contains(second, s) || strings.Contains(second, "Your task:") {
+		t.Fatalf("second fork: %s", second)
+	}
+}
+
+// finch M1: a role name never leaves .hug/team.
+func TestRoleNameCannotLeaveTheTeamFolder(t *testing.T) {
+	r := seidRig(t)
+	os.WriteFile(filepath.Join(filepath.Dir(r.c.Cwd), ".hug", "outside.md"), []byte("outside"), 0o644)
+	if err := r.c.Fork("../outside"); err == nil || len(r.exec) != 0 {
+		t.Fatalf("err %v forks %d: a role named ../outside was read", err, len(r.exec))
+	}
+	r.setMembers(`{"x": {"role": "../outside"}}`)
+	if err := r.c.Fork("x"); err == nil || !strings.Contains(err.Error(), "has no text") {
+		t.Fatalf("err %v", err)
+	}
+}
+
+// finch M11, M13, M17.
+func TestMembersFileRules(t *testing.T) {
+	r := seidRig(t)
+	r.setMembers(`{"a": {"role": "ghost"}}`)
+	if err := r.c.Fork("a"); err == nil || !strings.Contains(err.Error(), "has no text") {
+		t.Fatalf("a role with no text: %v", err)
+	}
+	r = seidRig(t)
+	r.setMembers(`{"p": {"role": "engineer", "harness": "pig"}, "q": {"role": "engineer", "harness": "PIG"}}`)
+	for _, n := range []string{"p", "q"} {
+		if err := r.c.Fork(n); err != nil {
+			t.Fatalf("harness pig, any case, is pig: %s: %v", n, err)
+		}
+	}
+	r = seidRig(t)
+	r.setMembers(`{`)
+	if err := r.c.Fork("heron"); err == nil || !strings.Contains(err.Error(), "is not valid") || !strings.Contains(err.Error(), "\nfix: ") {
+		t.Fatalf("invalid members.json: %v", err)
+	}
+}
+
+// finch M25: a project without its own common.md starts like hug's own team.
+func TestProjectWithoutCommonKeepsHugStartMessage(t *testing.T) {
+	r := seidRig(t)
+	os.Remove(filepath.Join(filepath.Dir(r.c.Cwd), ".hug", "team", "common.md"))
+	if err := r.c.Fork("heron"); err != nil {
+		t.Fatal(err)
+	}
+	if f := strings.Join(r.lastFork(), " "); !strings.Contains(f, "hug task next") {
+		t.Fatalf("%s", f)
+	}
+}
+
+// finch M12, M23, M24, S3.
+func TestFrontMatter(t *testing.T) {
+	for _, c := range []struct{ in, model, thinking, text string }{
+		{"---\nmodel: x\n---", "x", "", ""},
+		{"---\r\nmodel: \"a/b\"\r\nthinking: 'high'\r\n---\r\ntext", "a/b", "high", "text"},
+		{"---\nmodel: m\n---\n\nBody\n", "m", "", "Body\n"},
+		{"no front matter", "", "", "no front matter"},
+		// a role text that opens with a rule is text, not front matter
+		{"---\n# Role: engineer\nNever push main: ask crab.\n\n---\n\nRest.\n", "", "", "---\n# Role: engineer\nNever push main: ask crab.\n\n---\n\nRest.\n"},
+	} {
+		m, th, txt := frontMatter(c.in)
+		if m != c.model || th != c.thinking || txt != c.text {
+			t.Errorf("frontMatter(%q) = %q %q %q, want %q %q %q", c.in, m, th, txt, c.model, c.thinking, c.text)
+		}
+	}
+}
+
+// finch S2: the walk up stops at the repository: a nested repo does not take
+// its parent's team.
+func TestProjectWalkStopsAtTheRepository(t *testing.T) {
+	r := seidRig(t)
+	other := filepath.Join(filepath.Dir(r.c.Cwd), "vendor", "other-repo")
+	os.MkdirAll(filepath.Join(other, ".git"), 0o755)
+	if got := ProjectDir(other); got != "" {
+		t.Fatalf("ProjectDir = %q, want none: other-repo has its own .git", got)
+	}
+	if got := ProjectDir(r.c.Cwd); got == "" {
+		t.Fatal("the project's own folder lost its team")
+	}
+}
+
+// finch S4: fix lines name what exists.
+func TestUnknownRoleNamesTheRoles(t *testing.T) {
+	r := seidRig(t)
+	err := r.c.Fork("integrater")
+	if err == nil || !strings.Contains(err.Error(), "integrator") || !strings.Contains(err.Error(), "heron") {
+		t.Fatalf("the fix names neither the project's roles nor its members: %v", err)
 	}
 }
