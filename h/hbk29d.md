@@ -3,13 +3,13 @@ id: hbk29d
 title: "Learn how jcode keeps an agent going, and give pig the same probe"
 state: todo
 type: spike
-priority: "normal"
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-17
 updated: 2026-12-17
-parent: "ezjqqz"
+parent: "g681hf"
 ---
 
 ## Goal
