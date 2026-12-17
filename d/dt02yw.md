@@ -118,6 +118,7 @@ Jørgen 2026-11-26 20:03: encode the whole message (no truncation). Facts: Ollam
 RAM in Ollama, measured 2026-11-26 20:27 (api/ps after one embed, each unloaded again): nomic 320 MB (ctx 2048); embeddinggemma-2 330 MB (ctx 8192); qwen3-embedding:0.6b 2,839 MB at its default ctx 32768, 1,219 MB at num_ctx 8192, 837 MB at num_ctx 2048. hug sends no num_ctx today (embed/ollama.go), so qwen3 would load at 2.8 GB unless hug sets num_ctx. recall's MaxQueryBytes is 8 KiB (~2,000-2,700 tokens), so num_ctx 4096 covers every recall query; documents longer than that are truncated by Ollama: measure before choosing.
 
 crab 2026-12-08: 1qe1xk (in progress) adds a side rebuild: build index-<g+1>.db beside the live one, then swap a pointer file. dt02yw's embedder or pipeline switch should use it instead of rebuilding in place; 1qe1xk leaves the automatic switch to this ticket.
+2026-12-17 crab cleanup: given back. dt02yw-engineer has had no session for 9 days; nothing says what is left beyond checks 3-4. Restart from the notes when recall work resumes.
 ## History
 - 2026-11-26T09:01 todo -> doing/active (take)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: dt02yw-engineer); was doing_since: 2026-11-26T09:01
