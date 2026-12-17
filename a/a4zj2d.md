@@ -1,7 +1,7 @@
 ---
 id: a4zj2d
 title: "Team features work in any project, not only hug (Seid team)"
-state: "todo"
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["otter"]
@@ -10,10 +10,11 @@ rank: "zzzzzzzzzzz8"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "ready"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+doing_since: "2026-12-17T18:12"
 ---
 
 ## Goal
@@ -65,3 +66,4 @@ otter: SHA db487b21 (branch a4zj2d-o, ci/a4zj2d-o) CI run 50177058288: 8 of 8 su
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
+- 2026-12-17T18:12 todo/ready -> doing/active (take)
