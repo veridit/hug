@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzz8"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-17T18:12"
-review_by: "finch"
-review_since: "2026-12-17T18:12"
 ---
 
 ## Goal
@@ -88,3 +86,6 @@ finch correction to my AMEND note on db487b21: the survivor count is 13, not 12 
 - 2026-12-17T18:12 todo/ready -> doing/active (take)
 - 2026-12-17T18:12 doing/active -> doing/review (review)
 - 2026-12-17T18:12 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
+- 2026-12-17T18:32 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  AMEND db487b21 (finch): 3 MUST: (1) HUG_TEAM_PROJECT leaks from the caller's env into a fork with no project (team.go:242, main.go:53); (2) TestProjectNameOfAWorktree cannot fail, mutant M7 survived; (3) hug team run NAME untested, mutants M21 M8 M8b survived. 13 survivors, 5 SHOULD and 2 rulings for crab in my verdict note on the task. CI 50177058288 is 8/8 on db487b21.
