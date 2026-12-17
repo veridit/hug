@@ -23,7 +23,11 @@ func (c Config) MarkerPath() string {
 // it forks again, fresh at the base's size, and the member takes the next
 // task. A pig that ends without the marker is the person quitting: Run stops.
 // The handover between two tasks is the first task's notes in hug.
-func (c Config) Run(role string) error {
+func (c Config) Run(arg string) error {
+	c, role, err := c.resolve(arg)
+	if err != nil {
+		return err
+	}
 	if c.Board == "" {
 		return &Error{Problem: "hug team run serves one task board and " + c.Cwd + " is not in a git checkout", Fix: "hug team run " + role + " --name " + c.Name + " --cwd /path/to/your/git/repo"}
 	}

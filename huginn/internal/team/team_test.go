@@ -40,7 +40,7 @@ func newRig(t *testing.T) *rig {
 	work := filepath.Join(dir, "work")
 	os.MkdirAll(work, 0o755)
 	r := &rig{t: t, log: log, out: &bytes.Buffer{}}
-	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Board: filepath.Join(dir, "repo", ".git"), Pig: pig, Version: "v1.0.0", Name: "wren", Env: os.Environ(), Out: r.out,
+	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Board: filepath.Join(dir, "repo", ".git"), Pig: pig, Version: "v1.0.0", Name: "wren", Env: cleanEnv(), Out: r.out,
 		Now: func() time.Time { return time.Date(2030, 1, 2, 3, 4, 0, 0, time.UTC) },
 		Exec: func(p string, args []string, d string, env []string) error {
 			r.exec = append(r.exec, append([]string{p, d}, args...))
@@ -416,8 +416,21 @@ func TestPlainForkHasNoRestartMarker(t *testing.T) {
 // S2 (finch): a member that ran done and went on in the same run is ended inside its
 // next task; the fresh session must take that doing task up, not only a queued one.
 func TestRestartMessageContinuesADoingTask(t *testing.T) {
-	m := startMessage("wren", "engineer", "", true)
+	m := startMessage("wren", "engineer", "", true, false)
 	if !strings.Contains(m, "If you already hold a doing task") || !strings.Contains(m, "go on with it") {
 		t.Fatalf("restart message: %s", m)
 	}
+}
+
+// cleanEnv is the environment without HUG_TEAM_* and HUG_USER: a test run from
+// inside a hug team run must not see that run's marker or board.
+func cleanEnv() []string {
+	var env []string
+	for _, e := range os.Environ() {
+		if strings.HasPrefix(e, "HUG_TEAM_") || strings.HasPrefix(e, "HUG_USER=") {
+			continue
+		}
+		env = append(env, e)
+	}
+	return env
 }

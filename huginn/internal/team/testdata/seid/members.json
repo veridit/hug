@@ -1,0 +1,38 @@
+{
+ "heron": {
+  "role": "engineer",
+  "note": "lead; owns Perceus and Raise_guard"
+ },
+ "antigravity": {
+  "role": "engineer",
+  "model": "google/gemini-4-carbon",
+  "note": "long self-contained tickets; runs outside pig"
+ },
+ "kimi": {
+  "role": "engineer",
+  "model": "kimi-coding/k3.1-pro",
+  "thinking": "high",
+  "note": "goal-oriented work and fallback for refused work; store/cache"
+ },
+ "marten": {
+  "role": "seid-engineer"
+ },
+ "kestrel": {
+  "role": "integrator"
+ },
+ "lynx": {
+  "role": "reviewer",
+  "thinking": "medium"
+ },
+ "osprey": {
+  "role": "operator",
+  "thinking": "medium"
+ },
+ "ravenarch": {
+  "role": "architect"
+ },
+ "orangutan": {
+  "role": "foreman",
+  "note": "jcode session, outside pig"
+ }
+}
