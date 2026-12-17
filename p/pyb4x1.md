@@ -3,12 +3,13 @@ id: pyb4x1
 title: "Short ordered up-next list on top of coarse priority"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-17
 updated: 2026-12-17
+parent: "g681hf"
 ---
 
 ## Goal
