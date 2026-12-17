@@ -4,7 +4,7 @@ title: "Team features work in any project, not only hug (Seid team)"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["otter"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzz8"
 created: 2026-12-10
@@ -70,3 +70,4 @@ otter: SHA db487b21 (branch a4zj2d-o, ci/a4zj2d-o) CI run 50177058288: 8 of 8 su
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
 - 2026-12-17T18:12 todo/ready -> doing/active (take)
 - 2026-12-17T18:12 doing/active -> doing/review (review)
+- 2026-12-17T18:12 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
