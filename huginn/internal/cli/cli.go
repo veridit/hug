@@ -919,7 +919,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	if _, _, newer := a.newerBoard(s.r.Dir); !newer && cmd != "tui" {
 		if ts, e := s.s.Tasks(); e == nil {
 			s.wakeDue(ts, writer)
-			if err := a.budgetGate(ctx, s, ts, cmd); err != nil {
+			if err := a.budgetGate(ctx, s, ts, cmd, f); err != nil {
 				return nil, err
 			}
 		}
@@ -1681,6 +1681,15 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		if v := f.get("state"); v != "" && !slices.Contains(task.StateList, v) {
 			return nil, task.Invalid("state", v, task.StateList)
+		}
+		if f.has("budget") {
+			ts, e := s.s.Tasks()
+			if e != nil {
+				return nil, e
+			}
+			if e = a.budgetSetGuard(ctx, s, ts, f.args[0]); e != nil {
+				return nil, e
+			}
 		}
 		// What the set wrote is said before lint advice (zdgw60).
 		if d, err := s.s.Get(f.args[0]); err == nil {

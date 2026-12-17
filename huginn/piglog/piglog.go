@@ -263,7 +263,7 @@ type entry struct {
 // The touches in a command's text: the CLI, and task_* tools called from
 // code (codemode). Ids are hug's six-letter ids.
 var (
-	cliTouch  = regexp.MustCompile(`(?:^|[;&|(\n])[ \t]*(?:(?:env|[A-Za-z_][A-Za-z_0-9]*=[^ \t;|&\n]*)[ \t]+)*hug[ \t]+task[ \t]+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
+	cliTouch  = regexp.MustCompile(`(?:^|[;&|(){!\n])[ \t]*(?:(?:if|then|do|else|elif|while|until|time|!|\{)[ \t]+)*(?:(?:env|nice(?:[ \t]+-n[ \t]*-?[0-9]+)?|[A-Za-z_][A-Za-z_0-9]*=[^ \t;|&\n]*)[ \t]+)*(?:[^ \t;|&\n]*/)?hug[ \t]+task[ \t]+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
 	codeTouch = regexp.MustCompile(`task_(take|done|update)\s*\(\s*\{([^}]*)\}`)
 	codeID    = regexp.MustCompile(`\bid\s*:\s*["'` + "`" + `]([a-z0-9]{6})["'` + "`" + `]`)
 	codeNote  = regexp.MustCompile(`\baction\s*:\s*["'` + "`" + `](?:note|check|review)["'` + "`" + `]`)
@@ -293,16 +293,32 @@ func touches(b block) []string {
 			continue
 		}
 		if k == "command" {
-			for _, m := range cliTouch.FindAllStringSubmatch(shellCommands(s), -1) {
-				ids = append(ids, m[1])
-			}
+			ids = append(ids, shellTouches(s)...)
 			continue
 		}
-		for _, m := range codeTouch.FindAllStringSubmatch(s, -1) {
-			id := codeID.FindStringSubmatch(m[2])
-			if id != nil && (m[1] != "update" || codeNote.MatchString(m[2])) {
-				ids = append(ids, id[1])
+		// codemode: task_* calls, and a string literal passed as a bash
+		// command, which is read as a shell command; nothing else in the
+		// code is (finch's review of 56481f37, M1). In code order.
+		type at struct {
+			i   int
+			ids []string
+		}
+		var found []at
+		for _, m := range codeTouch.FindAllStringSubmatchIndex(s, -1) {
+			obj := s[m[4]:m[5]]
+			id := codeID.FindStringSubmatch(obj)
+			if id != nil && (s[m[2]:m[3]] != "update" || codeNote.MatchString(obj)) {
+				found = append(found, at{m[0], []string{id[1]}})
 			}
+		}
+		for _, lit := range bashLiterals(s) {
+			if t := shellTouches(lit.text); len(t) > 0 {
+				found = append(found, at{lit.at, t})
+			}
+		}
+		sort.SliceStable(found, func(i, j int) bool { return found[i].i < found[j].i })
+		for _, f := range found {
+			ids = append(ids, f.ids...)
 		}
 	}
 	return ids
@@ -324,6 +340,69 @@ func who(b block) string {
 	return ""
 }
 
+// shellTouches are the task ids a shell command touches, in order.
+func shellTouches(cmd string) []string {
+	var ids []string
+	for _, m := range cliTouch.FindAllStringSubmatch(shellCommands(cmd), -1) {
+		ids = append(ids, m[1])
+	}
+	return ids
+}
+
+type literal struct {
+	at   int
+	text string
+}
+
+var bashCommand = regexp.MustCompile("command\\s*:\\s*([\"'`])")
+
+// bashLiterals are the string literals given as command: in code (codemode's
+// tools.bash({command: ...})), unescaped. A template literal's ${...} stays
+// as written, so it reads as a word.
+func bashLiterals(code string) []literal {
+	var out []literal
+	for _, m := range bashCommand.FindAllStringSubmatchIndex(code, -1) {
+		q := code[m[2]]
+		var b strings.Builder
+		for i := m[3]; i < len(code); i++ {
+			c := code[i]
+			if c == '\\' && i+1 < len(code) {
+				i++
+				switch code[i] {
+				case 'n':
+					b.WriteByte('\n')
+				case 't':
+					b.WriteByte('\t')
+				default:
+					b.WriteByte(code[i])
+				}
+				continue
+			}
+			if c == q {
+				out = append(out, literal{m[0], b.String()})
+				break
+			}
+			b.WriteByte(c)
+		}
+	}
+	return out
+}
+
+// refusedIDs are the tasks a result says hug refused: a "not taking ID"
+// line. A take refused beside a note that worked drops only the take
+// (finch's review of 56481f37, S3).
+func refusedIDs(text string) map[string]bool {
+	out := map[string]bool{}
+	for _, l := range strings.Split(text, "\n") {
+		l = strings.TrimSpace(l)
+		if rest, ok := strings.CutPrefix(l, "not taking "); ok {
+			id, _, _ := strings.Cut(rest, ":")
+			out[strings.TrimSpace(id)] = true
+		}
+	}
+	return out
+}
+
 // refused says a tool result is hug refusing: an MCP reply with an
 // exit_code, a JSON error, a refused take even beside another command,
 // or command output with a fix: line and no next: line (hug
@@ -332,20 +411,18 @@ func refused(text string) bool {
 	if strings.Contains(text, `"exit_code"`) {
 		return true
 	}
+	// hug --json prints a refusal as one JSON object, the whole output.
+	if t := strings.TrimSpace(text); strings.HasPrefix(t, "{") {
+		var r struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal([]byte(t), &r) == nil && r.Error != "" {
+			return true
+		}
+	}
 	fix, next := false, false
 	for _, l := range strings.Split(text, "\n") {
 		l = strings.TrimSpace(l)
-		if strings.HasPrefix(l, "not taking ") {
-			return true
-		}
-		if strings.HasPrefix(l, "{") {
-			var r struct {
-				Error string `json:"error"`
-			}
-			if json.Unmarshal([]byte(l), &r) == nil && r.Error != "" {
-				return true
-			}
-		}
 		fix = fix || strings.HasPrefix(l, "fix:")
 		next = next || strings.HasPrefix(l, "next:")
 	}
@@ -465,8 +542,15 @@ func (st *state) entry(line []byte) {
 			// that runs it is still the old task's.
 			if ids, ok := st.Pending[m.ToolCallID]; ok {
 				delete(st.Pending, m.ToolCallID)
-				if !refused(resultText(m.Content)) {
-					st.Task = ids[len(ids)-1]
+				text := resultText(m.Content)
+				if !refused(text) {
+					no := refusedIDs(text)
+					for i := len(ids) - 1; i >= 0; i-- {
+						if !no[ids[i]] {
+							st.Task = ids[i]
+							break
+						}
+					}
 				}
 			}
 		}

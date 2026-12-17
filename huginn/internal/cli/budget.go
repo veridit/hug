@@ -84,46 +84,136 @@ func budgetReport(t task.Task, rows []piglog.Spend) Reply {
 	return r
 }
 
-// Guard the holder, not the person answering. Keep inspection and asking
-// possible, and never scan PiG logs for an unbudgeted board.
-func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd string) error {
+// verifiedActor is who runs this command: the verified PiG or Antigravity
+// name when hug finds one, else the name the command gives (HUG_USER, --as,
+// the harness session). Without a verified session the guard is only as
+// strong as that name (finch's review of 56481f37, S5).
+func (a *App) verifiedActor(ctx context.Context, s *session) (string, error) {
 	actor := s.s.Actor
-	if cmd == "ask" || cmd == "show" || cmd == "wait" || cmd == "people" || cmd == "sync" {
-		return nil
+	if a.Agents != nil {
+		ag, ok, err := a.Agents.Caller(ctx)
+		if err != nil {
+			return "", err
+		}
+		if ok && ag.Name != "" {
+			actor = ag.Name
+		}
 	}
-	verified := false
+	return actor, nil
+}
+
+// stoppedTasks are the doing tasks actor holds that are over budget or
+// projected over 1.5x the estimate and still active: a task parked with
+// wait or a question has done what the stop asks (finch's call 3), and one
+// in review is the reviewer's. A person's own take is never stopped.
+func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) []task.Task {
+	var out []task.Task
 	var spend []piglog.Spend
 	loaded := false
 	for _, t := range ts {
-		if t.State != "doing" || t.Model == "human" || (t.Budget == "" && t.Estimate == "") {
+		if t.State != "doing" || t.Model == "human" || (t.Budget == "" && t.Estimate == "") || !slices.Contains(t.Assignee, actor) {
 			continue
 		}
-		if !verified && a.Agents != nil {
-			verified = true
-			ag, ok, err := a.Agents.Caller(ctx)
-			if err != nil {
-				return agentRefusal(ctx, cmd, t.ID, err)
-			}
-			if ok && ag.Name != "" {
-				actor = ag.Name
-			}
-		}
-		if actor == "" || !slices.Contains(t.Assignee, actor) {
+		if st := task.Stage(t, ts); st == "waiting" || st == "asked" || st == "review" {
 			continue
 		}
 		if !loaded {
 			spend = a.spends(s)
 			loaded = true
 		}
-		report := budgetReport(t, piglog.Of(spend, t.ID))
-		if report["stop"] != true {
-			continue
+		if report := budgetReport(t, piglog.Of(spend, t.ID)); report["stop"] == true {
+			out = append(out, t)
 		}
-		to := "NAME"
-		if people, _ := task.People(s.r.Dir); len(people) == 1 {
-			to = people[0].Short
+	}
+	return out
+}
+
+// stoppedMay says what a stopped holder may still do (finch's call 2,
+// Jørgen 2026-12-17): read anything but next, ask, wait, answer on any task,
+// a handover note on a stopped task, and give a stopped task back (set
+// --state todo, no other field). Ticks, done, take, next and other writes
+// wait for the answer.
+func stoppedMay(cmd string, f flags, ts []task.Task, stopped []task.Task) bool {
+	if cmd != "next" && readOnly[cmd] {
+		return true
+	}
+	switch cmd {
+	case "ask", "wait", "answer", "people", "sync", "resume":
+		return true
+	}
+	onStopped := false
+	if len(f.args) > 0 {
+		if t, err := task.Resolve(ts, f.args[0]); err == nil {
+			for _, st := range stopped {
+				onStopped = onStopped || st.ID == t.ID
+			}
 		}
-		return &OperationError{Problem: fmt.Sprintf("%s: %s", t.ID, report["summary"]), Fix: fmt.Sprintf(`hug task ask %s --to %s "Spending alert. Should I stop or continue with a revised budget?"`, t.ID, to)}
+	}
+	switch cmd {
+	case "note":
+		return onStopped
+	case "set":
+		if !onStopped || f.get("state") != "todo" {
+			return false
+		}
+		for k := range f.values {
+			if k != "state" && k != "json" && k != "as" && k != "model" {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// budgetGate stops the holder of a task over its budget until it asks
+// (z64afg). Never scans PiG logs on a board without a budgeted doing task.
+func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd string, f flags) error {
+	budgeted := false
+	for _, t := range ts {
+		budgeted = budgeted || t.State == "doing" && (t.Budget != "" || t.Estimate != "")
+	}
+	if !budgeted {
+		return nil
+	}
+	actor, err := a.verifiedActor(ctx, s)
+	if err != nil {
+		return agentRefusal(ctx, cmd, "", err)
+	}
+	if actor == "" {
+		return nil
+	}
+	stopped := a.stoppedTasks(s, ts, actor)
+	if len(stopped) == 0 || stoppedMay(cmd, f, ts, stopped) {
+		return nil
+	}
+	t := stopped[0]
+	report := budgetReport(t, piglog.Of(a.spends(s), t.ID))
+	return &OperationError{Problem: fmt.Sprintf("%s: %s", t.ID, report["summary"]), Fix: askFix(s, t.ID)}
+}
+
+func askFix(s *session, id string) string {
+	to := "NAME"
+	if people, _ := task.People(s.r.Dir); len(people) == 1 {
+		to = people[0].Short
+	}
+	return fmt.Sprintf(`hug task ask %s --to %s "Spending alert. Should I stop or continue with a revised budget?"`, id, to)
+}
+
+// budgetSetGuard refuses a budget change on a doing task by one of its
+// holders: the limit is someone else's to raise (finch's review of
+// 56481f37, M2). A person's own take is exempt.
+func (a *App) budgetSetGuard(ctx context.Context, s *session, ts []task.Task, ref string) error {
+	t, err := task.Resolve(ts, ref)
+	if err != nil || t.State != "doing" || t.Model == "human" {
+		return nil
+	}
+	actor, err := a.verifiedActor(ctx, s)
+	if err != nil {
+		return agentRefusal(ctx, "set", t.ID, err)
+	}
+	if actor != "" && slices.Contains(t.Assignee, actor) {
+		return &OperationError{Problem: t.ID + ": " + actor + " holds this task, so it cannot change its own budget; nothing changed", Fix: askFix(s, t.ID)}
 	}
 	return nil
 }

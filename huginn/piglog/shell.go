@@ -14,6 +14,7 @@ func shellCommands(s string) string {
 	var out strings.Builder
 	var quote byte
 	var ends []string
+	arith := 0 // inside $(( )): << is a shift, not a here-doc
 	for len(s) > 0 {
 		c := s[0]
 		if c == '\\' && quote != '\'' && len(s) > 1 {
@@ -43,8 +44,30 @@ func shellCommands(s string) string {
 				return out.String()
 			}
 			out.WriteByte(c)
+		case '$':
+			if strings.HasPrefix(s, "$((") {
+				arith++
+				out.WriteString("$((")
+				s = s[3:]
+				continue
+			}
+			out.WriteByte(c)
+		case ')':
+			if arith > 0 && strings.HasPrefix(s, "))") {
+				arith--
+				out.WriteString("))")
+				s = s[2:]
+				continue
+			}
+			out.WriteByte(c)
 		case '<':
-			if m := hereDoc.FindStringSubmatch(s); m != nil {
+			// A here-string (<<<) and a shift in $(( )) have no body.
+			if strings.HasPrefix(s, "<<<") {
+				out.WriteString("<<<")
+				s = s[3:]
+				continue
+			}
+			if m := hereDoc.FindStringSubmatch(s); m != nil && arith == 0 {
 				ends = append(ends, m[1])
 				s = s[len(m[0]):]
 				out.WriteByte('_')
