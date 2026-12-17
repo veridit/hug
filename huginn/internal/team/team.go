@@ -81,16 +81,19 @@ func (e *Error) Error() string { return "hug team: " + e.Problem + "\nfix: " + e
 
 func refuse(problem, fix string) error { return &Error{problem, fix} }
 
-// text is the common text and the role's text, from the data folder when a
-// file there overrides the built-in one.
-func (c Config) texts(role string) (common, roleText string, err error) {
+// rawTexts is the common text and the role's text as the files hold them (the
+// role's front matter still in), from the project's .hug/team, else DATA/team,
+// else hug's built-in text.
+func (c Config) rawTexts(role string) (common, roleText string, project bool, err error) {
 	read := func(name, def string) (string, error) {
-		b, e := os.ReadFile(filepath.Join(c.DataDir, "team", name))
-		if e == nil {
-			return string(b), nil
-		}
-		if !os.IsNotExist(e) {
-			return "", refuse("cannot read "+filepath.Join(c.DataDir, "team", name)+": "+e.Error(), "chmod u+r "+filepath.Join(c.DataDir, "team", name))
+		for _, d := range c.teamDirs() {
+			b, e := os.ReadFile(filepath.Join(d, name))
+			if e == nil {
+				return string(b), nil
+			}
+			if !os.IsNotExist(e) {
+				return "", refuse("cannot read "+filepath.Join(d, name)+": "+e.Error(), "chmod u+r "+filepath.Join(d, name))
+			}
 		}
 		return def, nil
 	}
@@ -98,6 +101,14 @@ func (c Config) texts(role string) (common, roleText string, err error) {
 		return
 	}
 	roleText, err = read(role+".md", defaultText(role))
+	return common, roleText, c.projectCommon(), err
+}
+
+// texts are what the base holds: the common text and the role's text without
+// its front matter.
+func (c Config) texts(role string) (common, roleText string, err error) {
+	common, roleText, _, err = c.rawTexts(role)
+	_, _, roleText = frontMatter(roleText)
 	return
 }
 
@@ -159,7 +170,19 @@ func buildPrompt(common, roleText string) string {
 
 // startMessage is the fork's first message: what every session does first
 // (it runs now, in the fork, never frozen into the base), then the task.
-func startMessage(name, role, task string, next bool) string {
+func startMessage(name, role, task string, next, project bool) string {
+	if project {
+		// The project's common.md says what a session does first; hug does not
+		// assume the project tracks its work in hug tasks.
+		s := "You are " + name + ", the " + role + ". Do what common.md says under Start of every session, then continue."
+		if task != "" {
+			s += " Your task: " + task + "."
+		}
+		if next && task == "" {
+			s += " The task you finished is over: its handover is where common.md says it goes; start again from Start of every session."
+		}
+		return s
+	}
 	s := "You are " + name + ", the " + role + " on the hug team. Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
 	if task != "" {
 		s += " Your task: " + task + ". Take it (hug task take " + task + " --model MODEL --as " + name + ") when its notes say it is yours."
@@ -183,9 +206,10 @@ func (c Config) modelFlags() []string {
 }
 
 // Fork makes sure the role's base is current, then starts pig as a fork of it.
-func (c Config) Fork(role string) error {
-	if defaultText(role) == "" {
-		return refuse("unknown role "+role, "hug team fork "+strings.Join(Roles, "|")+" --name NAME")
+func (c Config) Fork(arg string) error {
+	c, role, err := c.resolve(arg)
+	if err != nil {
+		return err
 	}
 	if c.Name == "" {
 		return refuse("no member name", "hug team fork "+role+" --name NAME (or set HUG_USER)")
@@ -213,8 +237,11 @@ func (c Config) Fork(role string) error {
 		rec = Base{Session: session}
 	}
 	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
-	args = append(args, "--", startMessage(c.Name, role, c.Task, c.Next))
+	args = append(args, "--", startMessage(c.Name, role, c.Task, c.Next, c.projectCommon()))
 	env := append(append([]string{}, c.Env...), "HUG_USER="+c.Name, "HUG_TEAM_ROLE="+role)
+	if p := projectName(ProjectDir(c.Cwd)); p != "" {
+		env = append(env, "HUG_TEAM_PROJECT="+p)
+	}
 	if c.Restart != "" {
 		env = append(env, "HUG_TEAM_RESTART="+c.Restart, "HUG_TEAM_BOARD="+c.Board)
 	}

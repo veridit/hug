@@ -96,7 +96,7 @@ func Extension() *sdk.Extension {
 			ctx.Notify("hug: cannot read the team settings ("+serr.Error()+"): using the defaults", "warn")
 		}
 		at, source := settings.Threshold(os.Getenv, member, role, model)
-		ev := piginbox.CompactEvent{Member: member, Role: role, Model: model, Session: sid, Threshold: at, Source: source}
+		ev := piginbox.CompactEvent{Member: member, Role: role, Project: piginbox.TeamProject(os.Getenv), Model: model, Session: sid, Threshold: at, Source: source}
 		// hug task ls runs only when a line is written.
 		log := func(e piginbox.CompactEvent) {
 			e.Task = doingTasks(ctx.Cwd(), member)
