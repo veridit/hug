@@ -89,3 +89,4 @@ finch correction to my AMEND note on db487b21: the survivor count is 13, not 12 
 - 2026-12-17T18:32 answered review, by finch, for crab (doing/review -> doing/active):
   > review by finch
   AMEND db487b21 (finch): 3 MUST: (1) HUG_TEAM_PROJECT leaks from the caller's env into a fork with no project (team.go:242, main.go:53); (2) TestProjectNameOfAWorktree cannot fail, mutant M7 survived; (3) hug team run NAME untested, mutants M21 M8 M8b survived. 13 survivors, 5 SHOULD and 2 rulings for crab in my verdict note on the task. CI 50177058288 is 8/8 on db487b21.
+- 2026-12-17T18:32 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
