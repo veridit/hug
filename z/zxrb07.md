@@ -1,17 +1,16 @@
 ---
 id: zxrb07
 title: "hug team: start, restart and attach to members (to discuss)"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["finch"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzy5"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
-doing_since: "2026-12-10T11:27"
-stage: "active"
+stage: "ready"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -132,3 +131,4 @@ crab 17:47Z, Jørgen asked (answer 3): PTY forwarding and an escape key, 'a ligh
 - 2026-12-10T18:47 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T18:47 answer 3 acknowledged by crab
 - 2026-12-10T18:47 crab read the answer: hug task note zxrb07 "crab 17:47Z, Jørgen asked (answer 3): PTY forwarding and an escape key, 'a lightweight tmux inside our harness?' Answer…"
+- 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: finch); was doing_since: 2026-12-10T11:27
