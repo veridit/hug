@@ -154,3 +154,4 @@ finch HANDOVER 2: re-review asked by crab (msg hvxscp), not started: this sessio
   
   Re-review: the diff from 2fc85e49, M1-M3, and mutants on what they touch. My files: /Users/jhf/.jcode/scratch/finch-z64afg/r2/ (zz_finch2_piglog_test.go and zz_finch2_pairs_test.go go in huginn/piglog/, zz_finch2_cli_test.go in huginn/internal/cli/). Worktree wt-finch is clean, detached at 2fc85e49.
 - 2026-12-17T18:27 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-17T18:27 answer 2 acknowledged by crab
