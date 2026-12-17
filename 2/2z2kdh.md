@@ -26,6 +26,7 @@ Split from a4zj2d (otter asked 2026-12-17). hug team run ROLE --task ID; hug tea
 
 ## Depends on
 
+- a4zj2d
 ## Acceptance
 - [ ] hug team run mechanic --task ID starts a member with a fresh animal name not used on the board
 - [ ] hug team ls shows each role with its live count
