@@ -4,7 +4,7 @@ title: "Each task shows what it cost: tokens and money per model"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["wren"]
+assignee: ["crab"]
 labels: []
 rank: "00000009"
 created: 2026-12-10
