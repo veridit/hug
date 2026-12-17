@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["hugr"]
 labels: []
-rank: "zzzzzzzzzzzk"
+rank: "zzzzzzzzzzzc"
 created: 2026-12-11
 updated: 2026-12-11
 model: "claude-opus-5-5"
