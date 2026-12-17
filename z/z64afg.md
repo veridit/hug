@@ -44,5 +44,6 @@ check 2: 56481f37: TestBudgetStopAndRecovery refuses check with stop and ask plu
 2026-12-16 solo branch ci/z64afg-crab 56481f37 on add0e08b. CI 49852168006 in progress. Full CLI, MCP, task suites passed at 43efe1fc. Cache fingerprint caught the new fields; bumped schema to 39, cache suite and focused CLI/MCP tests passed. Scope: PiG logs only, task commands, not a provider cap. Check 3 needs a week of landed tasks after release.
 2026-12-16 17:13Z: verified CI 49852168006 on 56481f37 directly after watcher disconnect. 7 passed. macOS 153614240688 cancelled, no runner acquired. Finish review and CI before release. Validate with real tasks over one week, including whether the stop prompts lead to useful decisions.
 2026-12-17: built 56481f37 and ran isolated CLI probe budget-probe-dec17.py. $10 estimate, $12 budget and $13 synthetic PiG usage refused check and left it unticked. A second user revised budget to $15. Original holder then ticked it, original $10 estimate retained, $13 projection. Not the week-long live check.
+2026-12-17 16:32Z: CI 49852168006 on 56481f37 success 8/8 (macOS job 154463824207 passed on attempt 2 after a runner was acquired). 56481f37 contains fg2ngt add0e08b, so this one SHA covers both tasks. Needs an independent review before landing.
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
