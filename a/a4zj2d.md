@@ -1,18 +1,16 @@
 ---
 id: a4zj2d
 title: "Team features work in any project, not only hug (Seid team)"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["hugr"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzz8"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-doing_since: "2026-12-10T18:02"
-doing_with: "atbme8"
-stage: "active"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -62,3 +60,4 @@ hugr HANDOVER 2026-12-11 (context full; not started on a4zj2d code this session)
 Jørgen 2026-12-11 11:08Z: 'hugr is not a good and pronounceable animal name.' Auto-picked names are short, pronounceable animal names (like finch, wren, otter), never the tool's own name. hugr is renamed at its next start (a new HUG_USER), its open tasks reassigned.
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
+- 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
