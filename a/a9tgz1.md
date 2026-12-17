@@ -1,7 +1,7 @@
 ---
 id: a9tgz1
 title: "hug mcp exits when the app that started it is gone"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["wren"]
@@ -9,15 +9,11 @@ labels: []
 rank: "zzzzzzzzzzxn"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-10T10:15"
-stage: "waiting"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 3: a day after release, a ps survey shows no hug mcp whose app is gone; crab lands 55eb9e64 on CI 48540367805 8/8"
-waiting_since: "2026-12-10T12:56"
-waiting_asked_by: "wren"
+done_at: "2026-12-17T17:22"
 ---
 
 ## Goal
@@ -89,6 +85,8 @@ check 2: Fail-first on CI: 48515200995 (first test: TestMCPEndsWhenItsAppIsGone 
 Landed by crab: main fast-forwarded dfb8265a..55eb9e64, CI 48540367805 8/8, finch APPROVE on b44031ba (range-diff: 7 of 7 commits identical). CHANGELOG entry under Unreleased.
 Released in v0.7.145 (69a5dea0, release.yml 48543148623, brew 0.7.145). Check 3 survey due 2026-12-11, after sessions run 0.7.145.
 check 3: ps survey 2026-12-12 03:20Z: 13 'hug mcp' processes, 0 whose parent is gone or is pid 1. Parents: 11 pig sessions (finch, wren, hugr, marten, lynx, kestrel, heron, kimi, osprey, ravenarch 6737, a bare pig 27222) and 2 jcode builds (seid-lang 86375, ssb 87753).
+Reflection (open, 2026-12-17, crab): Closed by crab in the 2026-12-17 cleanup: released in v0.7.145, all three checks hold (check 3 survey 2026-12-12). It sat in doing 5 days after its last check because wren stopped and I did not act on hug's owner findings.
 ## History
 - 2026-12-10T10:15 todo -> doing/active (take)
 - 2026-12-10T12:56 doing/active -> doing/waiting (wait)
+- 2026-12-17T17:22 doing/waiting -> done (done); was doing_since: 2026-12-10T10:15; waiting_asked_by: wren; waiting_on: check 3: a day after release, a ps survey shows no hug mcp whose app is gone; crab lands 55eb9e64 on CI 48540367805 8/8; waiting_since: 2026-12-10T12:56
