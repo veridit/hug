@@ -1,23 +1,19 @@
 ---
 id: tq8m3c
 title: "CI runs tests with agent session env vars set"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["hugr"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzyj"
 created: 2026-12-10
 updated: 2026-12-10
 parent: ""
-doing_since: "2026-12-10T13:30"
-stage: "waiting"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "5kzcvf (windows hook test red on 48546418988; crab e30g0e)"
-waiting_since: "2026-12-10T13:48"
-waiting_asked_by: "hugr"
 ---
 
 ## Goal
@@ -49,3 +45,4 @@ SO, for crab: a red job is not rerun, and a test that fails on a clock needs a r
 ## History
 - 2026-12-10T13:30 todo -> doing/active (take)
 - 2026-12-10T13:48 doing/active -> doing/waiting (wait)
+- 2026-12-17T17:22 doing/waiting -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T13:30; waiting_asked_by: hugr; waiting_on: 5kzcvf (windows hook test red on 48546418988; crab e30g0e); waiting_since: 2026-12-10T13:48
