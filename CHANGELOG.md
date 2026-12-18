@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug team` role texts name no scratch folder or home path any more (a member took the foreman's release worktree as its own because common.md named it): the member's first message carries the project folder and the exact command for its own worktree at `REPO/.hug/wt/NAME-ID` (git-ignored), from the project folder or from a linked worktree's main checkout; it creates the task's branch from origin/main, or checks the branch out when it already exists locally or on origin (an amend round), never resetting it; a test refuses a built-in text that names `/.jcode/scratch/` or an absolute home path (bz2ae8).
+
 ## v0.7.152 - 2026-12-18
 
 - In `hug tui`, `r` in a task's file view (text, Markdown or picture) opens the request box under the file, prefilled with `PATH: ` (the file's path in the task); Enter files a request whose text starts with it, Esc leaves the same file shown, and the box left at the bare path sends nothing. The bar and `?` name it (wm44xf).

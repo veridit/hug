@@ -170,7 +170,7 @@ func buildPrompt(common, roleText string) string {
 
 // startMessage is the fork's first message: what every session does first
 // (it runs now, in the fork, never frozen into the base), then the task.
-func startMessage(name, role, task string, next, project bool) string {
+func startMessage(name, role, task, repo string, next, project bool) string {
 	if project {
 		// The project's common.md says what a session does first; hug does not
 		// assume the project tracks its work in hug tasks.
@@ -183,7 +183,11 @@ func startMessage(name, role, task string, next, project bool) string {
 		}
 		return s
 	}
-	s := "You are " + name + ", the " + role + " on the hug team. Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
+	s := "You are " + name + ", the " + role + " on the hug team."
+	if repo != "" {
+		s += " The project folder is " + repo + "; hug task and hug msg run from there. " + worktreeCommand(repo, name, task) + "."
+	}
+	s += " Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
 	if task != "" {
 		s += " Your task: " + task + ". Take it (hug task take " + task + " --model MODEL --as " + name + ") when its notes say it is yours."
 	}
@@ -237,7 +241,7 @@ func (c Config) Fork(arg string) error {
 		rec = Base{Session: session}
 	}
 	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
-	args = append(args, "--", startMessage(c.Name, role, c.Task, c.Next, c.projectCommon()))
+	args = append(args, "--", startMessage(c.Name, role, c.Task, repoRoot(c.Cwd), c.Next, c.projectCommon()))
 	env := []string{}
 	for _, e := range c.Env { // Fork decides the project: the caller's never leaks in
 		if !strings.HasPrefix(e, "HUG_TEAM_PROJECT=") {
@@ -287,4 +291,55 @@ func (c Config) build(role, session, fp string) error {
 		return refuse("cannot write the base record: "+err.Error(), "chmod u+w "+c.BuildDir())
 	}
 	return nil
+}
+
+// worktreeCommand is the sentence that gives the member its own worktree:
+// the command, and that work and commits happen only there.
+func worktreeCommand(repo, name, task string) string {
+	return "Your worktree: " + worktreeShell(repo, name, task) + "; work and commit only there, never in a worktree you did not add"
+}
+
+// worktreeShell adds the member's worktree at REPO/.hug/wt/NAME-ID (.hug is
+// git-ignored and Go skips dot folders), from origin/main on a new branch ID;
+// when ID already exists, locally or on origin (an amend round), it checks that
+// branch out instead, never resetting it (no -B). ID stands until there is a task.
+func worktreeShell(repo, name, task string) string {
+	id := task
+	if id == "" {
+		id = "ID"
+	}
+	wt := filepath.Join(repo, ".hug", "wt", name+"-"+id)
+	g := "git -C " + repo
+	return g + " fetch origin && if " + g + " rev-parse -q --verify refs/heads/" + id + " >/dev/null || " + g + " rev-parse -q --verify refs/remotes/origin/" + id +
+		" >/dev/null; then " + g + " worktree add " + wt + " " + id + "; else " + g + " worktree add " + wt + " -b " + id + " origin/main; fi"
+}
+
+// repoRoot is the main checkout of the repository dir is in: its own root,
+// or, from a linked worktree, the root its .git file points back to. "" when
+// dir is in no repository.
+func repoRoot(dir string) string {
+	d, err := filepath.Abs(dir)
+	if err != nil {
+		return ""
+	}
+	for {
+		g := filepath.Join(d, ".git")
+		if fi, err := os.Stat(g); err == nil {
+			if fi.IsDir() {
+				return d
+			}
+			b, _ := os.ReadFile(g)
+			if gd, ok := strings.CutPrefix(strings.TrimSpace(string(b)), "gitdir: "); ok {
+				if i := strings.LastIndex(filepath.ToSlash(gd), "/.git/worktrees/"); i >= 0 {
+					return filepath.FromSlash(filepath.ToSlash(gd)[:i])
+				}
+			}
+			return d
+		}
+		up := filepath.Dir(d)
+		if up == d {
+			return ""
+		}
+		d = up
+	}
 }
