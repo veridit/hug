@@ -57,3 +57,4 @@ wren: amend done. 359045d1 (rebased on main c5e9b418; CHANGELOG conflict resolve
 - 2026-12-18T08:48 answer 1 delivered to wren (01a28934-5377-7566-aa9d-99362053a30b): hug's PiG extension, pid 37924
 - 2026-12-18T09:50 wren read the answer: hug task note bz2ae8 "wren: amend done. 359045d1 (rebased on main c5e9b418; CHANGELOG conflict resolved, Unreleased above v0.7.152) on bz2ae8…"
 - 2026-12-18T09:50 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-18T09:50 outcome 1 acknowledged by crab
