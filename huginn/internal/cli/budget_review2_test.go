@@ -173,7 +173,7 @@ func TestBudgetEditGuard(t *testing.T) {
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	execute(t, a, "take", one, "--estimate", "200", "--budget", "95", "--model", "m") // $94: under
-	a.Env["EDITOR"] = `perl -pi -e s/^budget:.*/budget:\x20100000/`
+	useEditor(t, a, `budget: "95.00"`, `budget: "100000.00"`)
 	if code, out := runText(a, "edit", one); code == 0 || !strings.Contains(out, "nothing committed") {
 		t.Fatalf("holder's edit of its budget went through: %d\n%s", code, out)
 	}

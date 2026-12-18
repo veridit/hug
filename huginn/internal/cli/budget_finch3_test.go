@@ -99,7 +99,7 @@ func TestFinch3AgentSaysHuman(t *testing.T) {
 func TestFinch3Edit(t *testing.T) {
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
-	a.Env["EDITOR"] = `perl -pi -e s/^budget:.*/budget:\x20100000/`
+	useEditor(t, a, `budget: "90.00"`, `budget: "100000.00"`)
 	e1 := f3(t, a, "edit", one)
 	f3(t, a, "set", one, "--state", "todo")
 	e2 := f3(t, a, "edit", one)
