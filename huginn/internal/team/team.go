@@ -293,16 +293,25 @@ func (c Config) build(role, session, fp string) error {
 	return nil
 }
 
-// worktreeCommand is the command that adds the member's own worktree beside
-// the project folder, on a branch of the task's id (ID until there is one),
-// from origin/main. Every member works in one it added, never in another's.
+// worktreeCommand is the sentence that gives the member its own worktree:
+// the command, and that work and commits happen only there.
 func worktreeCommand(repo, name, task string) string {
+	return "Your worktree: " + worktreeShell(repo, name, task) + "; work and commit only there, never in a worktree you did not add"
+}
+
+// worktreeShell adds the member's worktree at REPO/.hug/wt/NAME-ID (.hug is
+// git-ignored and Go skips dot folders), from origin/main on a new branch ID;
+// when ID already exists, locally or on origin (an amend round), it checks that
+// branch out instead, never resetting it (no -B). ID stands until there is a task.
+func worktreeShell(repo, name, task string) string {
 	id := task
 	if id == "" {
 		id = "ID"
 	}
-	wt := filepath.Join(filepath.Dir(repo), "wt-"+name+"-"+id)
-	return "Your worktree: git -C " + repo + " fetch origin && git -C " + repo + " worktree add " + wt + " -b " + id + " origin/main; work and commit only there, never in a worktree you did not add"
+	wt := filepath.Join(repo, ".hug", "wt", name+"-"+id)
+	g := "git -C " + repo
+	return g + " fetch origin && if " + g + " rev-parse -q --verify refs/heads/" + id + " >/dev/null || " + g + " rev-parse -q --verify refs/remotes/origin/" + id +
+		" >/dev/null; then " + g + " worktree add " + wt + " " + id + "; else " + g + " worktree add " + wt + " -b " + id + " origin/main; fi"
 }
 
 // repoRoot is the main checkout of the repository dir is in: its own root,
