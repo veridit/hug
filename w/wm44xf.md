@@ -33,7 +33,7 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 ## Depends on
 
 ## Acceptance
-- [ ] Golden/tmux test: in the file view, r opens the request box over the file; Enter stores a request on the task naming the file; Esc keeps the same file shown
+- [x] Golden/tmux test: in the file view, r opens the request box over the file; Enter stores a request on the task naming the file; Esc keeps the same file shown
 - [ ] hug task show ID lists the request with the file name
 - [ ] The file view's footer and ? help name r request
 - [ ] Live: Jørgen files a request from an image in a statbus task and the owning agent sees it
@@ -42,5 +42,6 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 
 
 mechanic: wren. crab ruling 2026-12-18: the request text gets a prefix 'PATH: ' (PATH relative to the task folder, as the viewer's header shows it, e.g. 'g/gwn5mm/shots/03-after-review.png: '), prefilled in the box so the reader can see and edit it. No new field, no schema change, hug task show prints the request as it does today.
+check 1: TestFileViewRequestNamesTheFile (huginn/internal/tui/wm44xf_test.go): r opens box prefilled 'PATH: ', Enter stores request, Esc keeps same file; 4 mutants die; CI run 50301269782 on 69cd7a87 18/18
 ## History
 - 2026-12-18T07:50 todo -> doing/active (take)
