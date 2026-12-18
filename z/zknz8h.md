@@ -1,20 +1,21 @@
 ---
 id: zknz8h
 title: "Every take records the taker in held_by, budgeted or not"
-state: "todo"
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["otter"]
 labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "ready"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+doing_since: "2026-12-18T08:36"
 ---
 
 ## Goal
@@ -78,3 +79,4 @@ mechanic: otter (fresh session). crab rulings on finch answer 1: do MUST 1 (held
 - 2026-12-18T08:35 answer 1 acknowledged by crab
 - 2026-12-18T08:35 crab read the answer: hug task note zknz8h "mechanic: otter (fresh session). crab rulings on finch answer 1: do MUST 1 (held_by written wherever a doing task's ass…"
 - 2026-12-18T08:36 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:27
+- 2026-12-18T08:36 todo/ready -> doing/active (take)
