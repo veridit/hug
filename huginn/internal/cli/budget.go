@@ -136,7 +136,7 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 	var spend []piglog.Spend
 	loaded := false
 	for _, t := range ts {
-		person := t.Model == "human" && (t.State == "doing" && slices.Contains(t.Assignee, actor) || t.State == "todo" && !agent)
+		person := personExempt(s, t, actor, agent) || t.Model == "human" && t.State == "todo" && !agent
 		if (t.State != "doing" && t.State != "todo") || person || (t.Budget == "" && t.Estimate == "") || !holds(t, actor) {
 			continue
 		}
@@ -209,6 +209,13 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 	if len(stopped) == 0 {
 		return nil
 	}
+	// A stopped name may not make itself a person (people add), parked or
+	// not: a person on the board is never stopped (finch's re-review of
+	// 604bb5fd, S1, and of 2d10f10f, M1).
+	if cmd == "people" {
+		report := budgetReport(stopped[0], piglog.Of(a.spends(s), stopped[0].ID))
+		return &OperationError{Problem: fmt.Sprintf("%s: %s", stopped[0].ID, report["summary"]), Fix: askFix(s, stopped[0].ID)}
+	}
 	var target *task.Task
 	if len(f.args) > 0 {
 		if t, err := task.Resolve(ts, f.args[0]); err == nil {
@@ -231,7 +238,9 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 		if target == nil || stoppedMay(cmd, f, false) {
 			return nil
 		}
-	} else if stoppedMay(cmd, f, true) {
+	} else if stoppedMay(cmd, f, true) && (cmd != "set" || slices.Contains(target.Assignee, actor)) {
+		// set --state todo gives back only a task actor holds now (finch's
+		// re-review of 604bb5fd, S3).
 		return nil
 	}
 	report := budgetReport(*target, piglog.Of(a.spends(s), target.ID))
@@ -266,11 +275,12 @@ func (a *App) budgetSetGuard(ctx context.Context, s *session, ts []task.Task, re
 }
 
 // budgetLines are the fields of t a holder may not change by any command:
-// estimate, budget, held_by, and the model and id the stop reads (a model
-// of human exempts, a new id leaves the spend behind; finch's re-review of
-// 8b476285, M2).
+// every front-matter line the stop reads that no command lets the holder
+// set: estimate, budget, revised_budget, held_by, and the model and id (a
+// model of human exempts, a new id leaves the spend behind; finch's
+// re-reviews of 8b476285, M2, and 604bb5fd, M2).
 func budgetLines(t task.Task) string {
-	return t.ID + "|" + t.Model + "|" + t.Estimate + "|" + t.Budget + "|" + strings.Join(t.HeldBy, ",")
+	return t.ID + "|" + t.Model + "|" + t.Estimate + "|" + t.Budget + "|" + fmt.Sprint(t.RevisedBudget) + "|" + strings.Join(t.HeldBy, ",")
 }
 
 // editGuard is budgetSetGuard for hug task edit (finch's re-review of
@@ -288,5 +298,5 @@ func (a *App) editGuard(ctx context.Context, s *session, before task.Task, after
 	if !holds(before, actor) || personExempt(s, before, actor, agent) {
 		return nil
 	}
-	return &OperationError{Problem: before.ID + ": " + actor + " holds or held this task, so its edit cannot change id, model, estimate, budget or held_by; the file is as it was, nothing committed", Fix: askFix(s, before.ID)}
+	return &OperationError{Problem: before.ID + ": " + actor + " holds or held this task, so its edit cannot change id, model, estimate, budget, revised_budget or held_by; the file is as it was, nothing committed", Fix: askFix(s, before.ID)}
 }

@@ -247,3 +247,50 @@ func TestBudgetPersonModelDoesNotFreeAgent(t *testing.T) {
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	stopped(t, a, "check", one, "1", "evidence here")
 }
+
+// Round 5, C1 and C2: a person's take exempts that person only. x (a
+// verified agent) and y (unverified) each held the task and gave it back;
+// pat took it as a person and it is over: x and y are stopped on it.
+func TestBudgetPersonTakeExemptsOnlyThePerson(t *testing.T) {
+	for _, verified := range []bool{true, false} {
+		a, one, _ := costBoard(t)
+		execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
+		execute(t, a, "set", one, "--state", "todo")
+		a.Env["HUG_USER"] = "pat"
+		execute(t, a, "take", one, "--model", "human")
+		a.Env["HUG_USER"] = "tester"
+		if verified {
+			a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
+		}
+		stopped(t, a, "check", one, "1", "evidence here")
+	}
+}
+
+// Round 5, S1: a person on the board who once held the task is never
+// stopped, so it can raise the budget the stopped agent asks about.
+func TestBudgetBoardPersonRaisesBudget(t *testing.T) {
+	a, one, _ := costBoard(t)
+	execute(t, a, "people", "add", "jhf", "jhf@example.org")
+	a.Env["HUG_USER"] = "jhf"
+	execute(t, a, "take", one, "--model", "human", "--estimate", "80", "--budget", "90")
+	execute(t, a, "set", one, "--state", "todo")
+	a.Env["HUG_USER"] = "tester"
+	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
+	execute(t, a, "take", one, "--model", "m")
+	stopped(t, a, "check", one, "1", "evidence here")
+	a.Agents = nil
+	a.Env["HUG_USER"] = "jhf"
+	allowed(t, a, "set", one, "--budget", "200")
+}
+
+// Round 5, S3: a stopped past holder may not give back a task someone
+// else holds now.
+func TestBudgetPastHolderCannotGiveBackOthersTask(t *testing.T) {
+	a, one, _ := costBoard(t)
+	execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
+	execute(t, a, "set", one, "--state", "todo")
+	a.Env["HUG_USER"] = "other"
+	execute(t, a, "take", one, "--model", "m")
+	a.Env["HUG_USER"] = "tester"
+	stopped(t, a, "set", one, "--state", "todo")
+}

@@ -84,10 +84,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [sync, rest]
+        shard: [sync, budget, rest]
     runs-on: windows-latest
     env:
       SYNC_TESTS: "^(TestCatchUp|TestOrdinarySync|TestBackgroundSync|TestReadOnlyClone|TestSyncMerges|TestSyncBothSides|TestWriteEndsInterruptedSyncRebase|TestDeduce|TestSettled|TestUpgrade)"
+      # The budget and cost tests (z64afg) in their own shard: rest alone
+      # reached go test's 10-minute limit on Windows (CI 50213816455).
+      BUDGET_TESTS: "^(TestBudget|TestFinch|TestCost)"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -98,8 +101,10 @@ jobs:
         run: |
           if [ "${{ matrix.shard }}" = sync ]; then
             set -- -run "$SYNC_TESTS"
+          elif [ "${{ matrix.shard }}" = budget ]; then
+            set -- -run "$BUDGET_TESTS"
           else
-            set -- -skip "$SYNC_TESTS"
+            set -- -skip "$SYNC_TESTS|$BUDGET_TESTS"
           fi
           # -v only to list the tests that ran: a pass prints go test's
           # last lines, a failure the whole log.
@@ -142,12 +147,12 @@ jobs:
         env:
           LC_ALL: C
         run: |
-          for f in all ran-sync ran-rest; do tr -d '\r' < $f.txt | sort -u > $f.sorted; done
-          wc -l all.sorted ran-sync.sorted ran-rest.sorted
-          if [ ! -s ran-sync.sorted ] || [ ! -s ran-rest.sorted ]; then echo "a shard ran no test"; exit 1; fi
-          both=$(comm -12 ran-sync.sorted ran-rest.sorted)
-          if [ -n "$both" ]; then echo "ran in both shards:"; echo "$both"; exit 1; fi
-          if ! diff <(sort -u ran-sync.sorted ran-rest.sorted) all.sorted; then echo "the shards did not run every test (< ran, > listed)"; exit 1; fi
+          for f in all ran-sync ran-budget ran-rest; do tr -d '\r' < $f.txt | sort -u > $f.sorted; done
+          wc -l all.sorted ran-sync.sorted ran-budget.sorted ran-rest.sorted
+          for f in ran-sync ran-budget ran-rest; do if [ ! -s $f.sorted ]; then echo "$f: a shard ran no test"; exit 1; fi; done
+          both=$(sort ran-sync.sorted ran-budget.sorted ran-rest.sorted | uniq -d)
+          if [ -n "$both" ]; then echo "ran in two shards:"; echo "$both"; exit 1; fi
+          if ! diff <(sort -u ran-sync.sorted ran-budget.sorted ran-rest.sorted) all.sorted; then echo "the shards did not run every test (< ran, > listed)"; exit 1; fi
           echo "all $(wc -l < all.sorted) tests ran, each in one shard"
 
   bench:

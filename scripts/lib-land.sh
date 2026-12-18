@@ -4,7 +4,7 @@
 
 REPO="${LAND_REPO:-veridit/hug}"     # the GitHub repo gh asks about
 REMOTE="${LAND_REMOTE:-origin}"      # the git remote that is that repo
-EXPECT_JOBS="${LAND_CI_JOBS:-8}"     # jobs a green ci run has (ci.yml)
+EXPECT_JOBS="${LAND_CI_JOBS:-9}"     # jobs a green ci run has (ci.yml)
 POLL_TRIES="${LAND_POLL_TRIES:-12}"
 POLL_SLEEP="${LAND_POLL_SLEEP:-5}"
 ME="$(basename "$0")"
@@ -15,7 +15,7 @@ die() { # die WHAT FIX
 }
 
 # The job count is for the test only; a run is never green with fewer than 1.
-case "$EXPECT_JOBS" in ''|*[!0-9]*|0) die "LAND_CI_JOBS=$EXPECT_JOBS is not a number of 1 or more" "unset LAND_CI_JOBS (a ci run has 8 jobs)" ;; esac
+case "$EXPECT_JOBS" in ''|*[!0-9]*|0) die "LAND_CI_JOBS=$EXPECT_JOBS is not a number of 1 or more" "unset LAND_CI_JOBS (a ci run has 9 jobs)" ;; esac
 
 # git writes conflicts as it is told (this machine: merge.conflictstyle=zdiff3
 # adds ||||||| lines); every script pins the style and refuses these lines.

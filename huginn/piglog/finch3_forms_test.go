@@ -127,6 +127,17 @@ func TestFinch4Pins(t *testing.T) {
 		{"P11 division then a line", "code", "x = a / b\nawait tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
 		{"P11 a misread regex ends at its line", "code", "x = y++ / 2\nawait tools.bash({command: 'hug task note abc123 x'}) // a/b", []string{"abc123"}},
 		{"P1 regex at the start of the code", "code", "/'/.test(x); await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after return", "code", "return /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after typeof", "code", "typeof /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after case", "code", "case /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after in", "code", "in /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after of", "code", "of /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after delete", "code", "delete /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after void", "code", "void /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after throw", "code", "throw /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after new", "code", "new /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after yield", "code", "yield /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
+		{"G1 regex after await", "code", "await /'/; await tools.bash({command: 'hug task note abc123 x'})", []string{"abc123"}},
 	} {
 		args, _ := json.Marshal(map[string]any{c.key: c.cmd})
 		name := "bash"
@@ -137,5 +148,12 @@ func TestFinch4Pins(t *testing.T) {
 		if !(len(got) == 0 && len(c.want) == 0) && !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: touches = %v, want %v: %q", c.name, got, c.want, c.cmd)
 		}
+	}
+}
+
+// Round 5, G7: a non-zero exit with no fix: line (hug not found) is a refusal.
+func TestFinch5ExitWithoutFix(t *testing.T) {
+	if !refused(`{"output":"sh: hug: command not found","exit_code":127}`) {
+		t.Error("exit 127 without fix: was not read as a refusal")
 	}
 }

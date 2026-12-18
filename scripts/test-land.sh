@@ -8,6 +8,8 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+# The fake runs have 8 jobs (jobs8); the real default is ci.yml's count.
+export LAND_CI_JOBS=8
 export MODEL=test-model/none LAND_POLL_SLEEP=0 LAND_POLL_TRIES=2 LAND_REPO=x/y RELEASE_DATE=2030-01-02
 export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
 export T
