@@ -11,10 +11,14 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "active"
+stage: "waiting"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_on: "check 3: a week of landed tasks with estimates (released v0.7.149 2026-12-18)"
+waiting_since: "2026-12-17T23:20"
+waiting_asked_by: "crab"
+waiting_until: "2026-12-25"
 ---
 
 ## Goal
@@ -388,3 +392,4 @@ crab 2026-12-18 04:20Z: released in v0.7.149 (main 368178ea, CI 50221072934 9/9;
 - 2026-12-17T22:57 answer 6 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-17T22:57 answer 6 acknowledged by crab
 - 2026-12-17T22:58 crab read the answer: hug task note z64afg "crab 2026-12-18 03:58Z: finch APPROVE on 57a20757 (CI 50217949319 9/9). Landed as 368178ea on ci/ci/z64afg-crab-land, C…"
+- 2026-12-17T23:20 doing/active -> doing/waiting (wait until 2026-12-25)
