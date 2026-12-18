@@ -43,6 +43,7 @@ crab ruling on vnn2f6 (2026-12-18). Watch: unbudgeted task files gain a held_by 
 
 check 1: TestBudgetUnbudgetedTakeRecordsHolder (huginn/internal/cli/budget_heldby_test.go): failed before the fix (code 0, 'budget: 90.00 -> 500.00'), passes after; store.go holdBy at every take
 check 2: TestBudgetHeldByWithoutBudgetNeverStops passes; mutant removing the Budget==''&&Estimate=='' skip in stoppedTasks survives: equivalent, budgetReport returns nil with no budget/estimate (budget.go:37)
+09ee1137 branch zknz8h-otter, CI 50296588219 18/18 on that headSha. go test ./cli ./task ok. SchemaVersion not bumped: Parse unchanged, only the take write path. CHANGELOG under Unreleased. Open: finch review.
 ## History
 - 2026-12-18T07:27 todo -> doing/active (take)
 - 2026-12-18T07:54 doing/active -> doing/review (review: otter ticked the last own check)
