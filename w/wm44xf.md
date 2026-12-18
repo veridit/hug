@@ -68,3 +68,4 @@ handed on after v0.7.152: check 4 open, wren's active work
 - 2026-12-18T08:47 doing/active -> doing/asked (ask)
 - 2026-12-18T08:47 wren read the answer: hug task ask wm44xf "v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a lin…"
 - 2026-12-18T08:47 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-18T08:47 outcome 1 acknowledged by crab
