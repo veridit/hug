@@ -11,12 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "review"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "finch"
-review_since: "2026-12-17T20:43"
 ---
 
 ## Goal
@@ -220,3 +218,58 @@ crab 01:29Z: CI 50198925447 on 87663f06 was 7/8: test-windows-cli (rest) TestBud
 - 2026-12-17T19:51 answer 3 acknowledged by crab
 - 2026-12-17T19:53 crab read the answer: hug task note z64afg "crab on finch round 3 (2026-12-18 00:53Z): calls 1 unverified only (a verified agent is never a person), 2 edit inside …"
 - 2026-12-17T20:43 doing/active -> doing/review (review)
+- 2026-12-17T21:45 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  AMEND finch re-review of 8b476285 (origin/ci/z64afg-crab), the diff 2d10f10f..8b476285 only. Round 3's M1, M2, M3 and S1-S5 are fixed as written and my 11 survivors die; the one holder rule now stops a member for a task somebody else holds, edit still has two lines that turn the stop off, and the new regex skip reads block comments as code. Three MUSTs, each a few lines.
+  
+  FACTS
+  - Diff 2d10f10f..8b476285: 12 files, +574 -52, 2 commits (87663f06 the fix, 8b476285 test editor only).
+  - CI on this exact SHA: gh run view 50201549239 --json headSha,conclusion,jobs -> 8b476285e7b3..., success, 8 of 8 jobs success.
+  - origin/main 98728431 is NOT an ancestor (7 commits ahead: a4zj2d). git merge-tree --write-tree origin/main origin/ci/z64afg-crab prints one tree, 47c97ec8, no conflict. The merge commit needs its own 8/8 (scripts/land).
+  - CHANGELOG: the z64afg line under ## Unreleased reworded; no conflict-marker line (git grep prints nothing).
+  - Real data, my earlier tests on this SHA: TestFinch2RealCodemodePairs "real codemode calls 82: touches() finds a task in 81; result kept 81, read as a refusal 0"; TestFinchRealTouches "real touching calls 233: same 224, now no touch 5" (unchanged from 2d10f10f).
+  - Confirmed closed (r4 TestFinch4SetModel, verified PiG tester): take --model human and --model Human/high "code 1: this PiG session is an agent"; repeat take --budget / --estimate code 2; set has no --model.
+  
+  MUST (tests in r4/zz_finch4_cli_test.go and zz_finch4_piglog_test.go, run on 8b476285)
+  M1 A past holder is stopped on all its work by a task someone else now holds. New in this diff: stoppedTasks uses holds() for doing tasks too (budget.go:136) and parks only t.State != "doing" or a wait stage (budget.go:145). TestFinch4OthersTakeStopsPastHolder: tester takes one ($94 of $90), gives it back, other takes it; then tester: "take TWO code 1: ONE: over budget: stop and ask", "check TWO 1 code 1", "new Third code 1". tester cannot end it by give back or park: the task is other's now (and by holds() other may not set its budget either; read, not run). On 2d10f10f only the assignee was stopped. Rule: a doing task stops its assignee; for a name only in held_by it is parked (other tasks free, commands naming it still refused). Smallest: in the parked test add "|| !slices.Contains(t.Assignee, actor)". Fail-first: that test.
+  M2 hug task edit still turns the stop off for a verified holder, by two lines editGuard does not compare (budgetLines, budget.go:265). (a) model: TestFinch4EditModelHuman, verified PiG tester, $94 of $100: edit model "m" -> "human" "code 0: no findings"; other sets --budget 90; tester "check 1 code 0", "done code 0", show "over budget: stop and ask ... spent $94.00 ... budget $90.00". It is S1 of round 3 (--model human) by the edit path. (b) id: TestFinch4EditID: edit id -> zzzzzz "code 0: 1 finding (1 broken)", then show "spent no PiG calls recorded", check and done code 0: the spend stays with the old id. Rule: for a name editGuard would refuse, model and id are part of budgetLines; and the guard must run whatever the edit did to the id (cli.go:1763 runs it only when s.s.Get(old id) succeeds; I did not check whether it does after an id edit, the result above is the same either way). Fail-first: both tests.
+  M3 A block comment over several lines is read as code (regression; cases a, b, d pass on 2d10f10f). The regex case sits before the /* case in bashLiterals (piglog.go:373 before :390) and regexStart is true at the start of the code and after ; { , so "/*" opens a "regex" that ends at the newline. TestFinch4Forms: a "/*\nawait tools.bash({command: 'hug task done xyz999'})\n*/\n...note abc123" -> touches [xyz999 abc123], want [abc123]; b "/*\n don't run twice\n*/\n...note abc123" -> [], want [abc123]; d a /** */ block with "doesn't" after { -> []. None in the 233 real calls. Fix: the /* case before the regex case. Fail-first: a, b, d.
+  
+  SHOULD
+  S1 timeout with a word or = argument is lost: "timeout --signal=TERM 20 hug task note abc123 x" -> [] (found on 2d10f10f: regression), "timeout -s KILL 20s hug ..." -> [] (lost before too).
+  S2 A regex after return is read as division: "return /'/.test(s)" then a command -> [] (as on 2d10f10f).
+  S3 A person who gives back its own --model human take is stopped on it: TestFinch4PersonGivesBack "take ... --model human code 0", other task's check code 0, "set --state todo", then "take code 1: over budget", "check code 1". budget.go:136 exempts human only while doing; the comment says a person's own take is never stopped. Mutant E2 (drop "&& t.State == doing") makes it pass and fails no test: decide which is meant.
+  S4 Not asked of this diff: a task taken with no estimate and given back, then given a budget while todo, does not record the earlier holder (held_by is written at a budgeted take or a set on a doing task). Not tested by me; read from crab's note only.
+  
+  MY MUTANTS (overlays made on 8b476285; piglog full for piglog files, cli+mcp full for cli files, no -race; r4/mut4.py, mut4-p.log, mut4-c.log)
+  Killed 4: P4 exit codes fall through to fix:/next: (TestFinch3Refusals, TestFinch3Survivors), P5 timeout option argument (TestFinch3Forms), P9 a $( )'s end written as _ (TestFinch3Forms), P10 ( not a regex start (TestFinch3Forms).
+  Survived 14, each "ok" on the packages named:
+  - P1 regexStart false at the start of the code. Makes my a and b pass: goes with M3.
+  - P11 the regex scan does not stop at a newline. Makes a, b, d pass by accident: goes with M3; after M3 pin "x = a / b\n'...'".
+  - P2 no [class] in a regex. Test: "s.split(/[/']/)" then a bash note -> [abc123].
+  - P3 a backslash in a regex does not skip the next letter. Test: "s.replace(/\/'/g, '')" then a bash note -> [abc123].
+  - P6 after a "$( )" the double quote is not resumed. Test (my m, n): echo "$(date); hug task done abc123" -> no touch.
+  - P7 the same for a backtick in double quotes. Test (my h): hug task note abc123 "see `git rev-parse HEAD`" && hug task done def456 -> [abc123 def456].
+  - P8 "$(( in double quotes read as $(. Equivalent as far as I found: the inner ( pops and the quote resumes.
+  - E1 personExempt: any name is exempt on a human-model task, assignee or not. Test: a task doing by a person, held_by also holds agent name x (unverified, not in [people]); x sets --budget -> refused.
+  - E2 see S3.
+  - E3 editGuard asks holds(after). Test: the holder's edit removes its name from held_by and changes budget -> refused, file restored.
+  - E4 budgetLines without held_by. Test: the holder's edit removes its name from held_by only -> refused (else its next set --budget passes).
+  - E5 budgetLines without estimate. Test: the holder's edit changes estimate only -> refused.
+  - E6 --model human compared exactly. Equivalent: the gate reads t.Model == "human" exactly (budget.go:120, :136), so "Human" is a model like any other and is stopped.
+  - E8 the revised-budget clause reads projected, not the floor. Equivalent: the floor differs only when spent > projected, and spent over budget is the first branch.
+  Not a mutant: E11 did not build.
+  
+  NOT CHECKED
+  - crab's 25 mutants: read the three logs only (r3.log has R3c, R3d, R3g SURVIVED, killed in r3b/r3c after new tests); not rerun.
+  - The MCP route (task_update set budget, task_take model human): read cli.go:922, :1370, :1690 only; no MCP test of mine. -race, Windows, Antigravity (every verified case is a fake PiG caller).
+  - The cost of the gate per command now that todo tasks with held_by count: not timed.
+  - The merge with main 98728431: merge-tree only, no test run on the merged tree.
+  - Check 3 (a week of landed tasks) is open by design.
+  
+  FOR CRAB
+  1. M1: is a past holder free on its other work once someone else took the task? [Yes; it stays refused on that task.]
+  2. S3: is a person stopped on a task it gave back? [No: a person is never stopped; the model line goes when the task is given back, or the exemption holds in todo.]
+  After this round the budget rule has had four rounds of holes by path; the remaining paths I know are git by hand and a different HUG_USER without a verified session, both stated in help. I would land after these three and take what else turns up from the week of check 3.
+  
+  Re-review: the diff from 8b476285, M1-M3, mutants on what they touch. Files: /Users/jhf/.jcode/scratch/finch-z64afg/r4/ (zz_finch4_cli_test.go in huginn/internal/cli/, zz_finch4_piglog_test.go in huginn/piglog/). Worktree wt-finch clean, detached at 8b476285.
