@@ -22,7 +22,7 @@ row two
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-next-, previous file · Enter edit · / find · u/Esc files · ? help · quit        
+next-, previous file · Enter edit · / find · request · u/Esc files · ? help …   
 == notes.md at 80
 HUG · list › 000001 › 000001/notes.md · 45 B · 6 of 7                           
 detail mock                                                                     
@@ -47,7 +47,7 @@ A paragraph about the mock.
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-M raw source · next-, previous file · Enter edit · / find · u/Esc files · ? help
+M raw source · next-, previous file · Enter edit · / find · request …           
 == screen.ans at 140
 HUG · list › 000001 › 000001/screen.ans · 80 B · 7 of 7                                                                                     
 screen capture from hug tui                                                                                                                 
@@ -72,7 +72,7 @@ row two
                                                                                                                                             
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-next-, previous file · Enter edit · / find · u/Esc files · ? help · quit                                                                    
+next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit                                                          
 == notes.md at 140
 HUG · list › 000001 › 000001/notes.md · 45 B · 6 of 7                                                                                       
 detail mock                                                                                                                                 
@@ -97,4 +97,4 @@ A paragraph about the mock.
                                                                                                                                             
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-M raw source · next-, previous file · Enter edit · / find · u/Esc files · ? help · quit                                                     
+M raw source · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit                                           

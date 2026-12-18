@@ -30,7 +30,7 @@ Find the needle here, and another needle here.
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-M raw source · next-, previous file · Enter edit · / find · u/Esc files · ? help
+M raw source · next-, previous file · Enter edit · / find · request …           
 == raw at 80
 HUG · list › 000001 › 000001/bench/README.md · 274 B · 1 of 5                   
 ────────────────────────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ Find the needle here, and another needle here.
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-M Markdown · next-, previous file · Enter edit · / find · u/Esc files · ? help  
+M Markdown · next-, previous file · Enter edit · / find · request · u/Esc files 
 == formatted at 140
 HUG · list › 000001 › 000001/bench/README.md · 274 B · 1 of 5                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ Find the needle here, and another needle here.
                                                                                                                                             
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-M raw source · next-, previous file · Enter edit · / find · u/Esc files · ? help · quit                                                     
+M raw source · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit                                           
 == raw at 140
 HUG · list › 000001 › 000001/bench/README.md · 274 B · 1 of 5                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -129,4 +129,4 @@ Find the needle here, and another needle here.
                                                                                                                                             
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-M Markdown · next-, previous file · Enter edit · / find · u/Esc files · ? help · quit                                                       
+M Markdown · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit                                             

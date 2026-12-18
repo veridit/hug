@@ -1179,6 +1179,11 @@ func (m model) fileFrame() bool {
 	return m.detail && m.glance && !m.help && m.prompt != "#" && m.prompt != "filter" && m.prompt != "sort"
 }
 
+// fileBox says the request box is open under a file shown (wm44xf).
+func (m model) fileBox() bool {
+	return m.prompt == requestPrompt && m.fileFrame()
+}
+
 // footRows are the lines between the body and the key bar, and how many
 // rows the body gets over bodyHeight. Everywhere else that is the message
 // line and the input line, blank or not. Under the file frame only the
@@ -1197,6 +1202,15 @@ func (m model) footRows() (foot []string, spare int) {
 		return append(m.markedBoxLines(), msg), 0
 	}
 	footer, input := m.footLines()
+	if m.fileBox() {
+		// The request box under the file (wm44xf): its lines, then a
+		// message when there is one; the file gets the rest.
+		foot = m.answerLines()
+		if strings.TrimSpace(ansi.Strip(footer)) != "" {
+			foot = append(foot, footer)
+		}
+		return foot, 2 - len(foot)
+	}
 	if m.pageFramed() {
 		return m.pageFoot(footer, input)
 	}

@@ -268,7 +268,10 @@ type model struct {
 	// requestIDs are the marked ids the open request box writes one
 	// request for (ec6z6j check 5), fixed when r opened it.
 	requestIDs []string
-	hidden     string // with no row selected (cursor -1): the task kept, which a filter hides (mcvfbz)
+	// requestFile is the "PATH: " the request box opened over a file
+	// started with (wm44xf): a box left at that is empty.
+	requestFile string
+	hidden      string // with no row selected (cursor -1): the task kept, which a filter hides (mcvfbz)
 	// results: Enter left the search's matches on screen, not a kept
 	// filter (5cjy88, search.go); searchFrom is where / was pressed, for
 	// Esc while typing; searchPicked says ↑↓ picked a match, so ↑ picks.
@@ -1657,6 +1660,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.message = m.findSays()
 			case "M":
 				m.toggleGlanceMarkdown()
+			case "r":
+				return m, m.requestKey() // a request about this file (wm44xf)
 			case "n", "N":
 				if m.find.text != "" {
 					m.stepHit(map[string]int{"n": 1, "N": -1}[k])
