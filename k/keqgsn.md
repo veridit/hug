@@ -1,0 +1,33 @@
+---
+id: keqgsn
+title: "A question to a person goes on its ticket, and hug catches one asked in chat"
+state: todo
+type: feature
+priority: "high"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-18
+updated: 2026-12-18
+---
+
+## Goal
+Every question an agent puts to a person lands on a ticket, where hug tui shows it, and hug catches one asked only in chat
+
+## Purpose
+Jørgen 2026-12-18 12:34Z: crab asked the 7s66md queueing choice (a/b/c) and the pyb4x1 scope only in the jcode console; hug tui showed nothing to answer and the console scrolled away. Cause: the hug block that hug setup writes into AGENTS.md (huginn/internal/cli/setup.go) never names hug task ask, and nothing checks.
+
+## Principle
+Tool, not doctrine: (1) the setup block and the task_* MCP descriptions name 'a question for a person: hug task ask ID --to NAME'; (2) a check that fires only when it is right: the agent's last reply asks the person something and that agent has no open ask. Measure false alarms on replayed sessions before it nags.
+
+## Details
+Hooks: muninn harness (jcode prompt hook) and the PiG extension both see the agent's turns. A question = a reply line ending in '?' addressed to the person, or 'Answer a, b or c'. Related: 75mxf3. Friction seen: ask needs a doing task held by the asker, so a foreman holding stale tasks must pass take --with; check whether that is why it was skipped.
+
+## Depends on
+
+## Acceptance
+- [ ] hug setup's AGENTS.md block and task_ask's MCP description name hug task ask for questions to a person (test on the generated text)
+- [ ] Replay: on 20 real foreman sessions the chat-question check flags every question to Jørgen that had no ask, with at most 1 false alarm (table in the note)
+- [ ] Live: crab asks Jørgen something only in chat; the next hook line names the ask command with the task id
+
+## Notes
