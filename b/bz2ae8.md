@@ -1,15 +1,22 @@
 ---
 id: bz2ae8
 title: "Role texts name the project repo, never the foreman's worktree"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
+doing_since: "2026-12-18T08:22"
+doing_with: "wm44xf"
+stage: "active"
+model: "anthropic"
+effort: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -33,3 +40,7 @@ Suggested: 'git: only in your own worktree: git -C PROJECT fetch origin && git -
 ## Notes
 
 mechanic: wren, after wm44xf (same session).
+
+
+## History
+- 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
