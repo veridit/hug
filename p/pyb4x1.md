@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: []
 labels: []
-rank: "zzzzzzzzzzzw"
+rank: "zzzzzzzzzzzu"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
