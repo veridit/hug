@@ -1,15 +1,21 @@
 ---
 id: zknz8h
 title: "Every take records the taker in held_by, budgeted or not"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["otter"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
+doing_since: "2026-12-18T07:27"
+stage: "active"
+model: "anthropic"
+effort: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ crab ruling on vnn2f6 (2026-12-18). Watch: unbudgeted task files gain a held_by 
 - [ ] Test: a task with held_by but no budget is never stopped
 
 ## Notes
+
+
+## History
+- 2026-12-18T07:27 todo -> doing/active (take)
