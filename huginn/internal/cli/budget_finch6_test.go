@@ -73,3 +73,19 @@ func TestFinch6AskFixSkipsActor(t *testing.T) {
 		t.Errorf("with jhf the only person besides the actor, fix should say --to jhf:\n%s", out)
 	}
 }
+
+// N3: a person on the board is never stopped, also on a task given back
+// (todo) that they held with a model that is not human.
+func TestBudgetBoardPersonNotStoppedWhenTodo(t *testing.T) {
+	a, one, _ := costBoard(t)
+	f6(t, a, "people", "add", "jhf", "jhf@example.org")
+	a.Env["HUG_USER"] = "jhf"
+	f6(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "m")
+	if c := f6(t, a, "check", one, "1", "evidence here"); c != 0 {
+		t.Errorf("board person doing: check code %d", c)
+	}
+	f6(t, a, "set", one, "--state", "todo")
+	if c := f6(t, a, "take", one, "--model", "m"); c != 0 {
+		t.Errorf("board person, task given back (todo): take code %d, want 0", c)
+	}
+}
