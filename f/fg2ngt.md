@@ -36,7 +36,7 @@ pig logs input, output, cacheRead, cacheWrite and cost per call. 2026-12-09 23:0
 
 ## Acceptance
 - [x] Test with a fake pig session log: calls are summed to the task touched last before them; show prints tokens and cost per member and model
-- [ ] done prints the task's total; hug task ls can sort or show cost
+- [x] done prints the task's total; hug task ls can sort or show cost
 - [ ] Backfill: today's landed tasks (nce5kz, a9tgz1, w40cmk, 4j46pw) show a cost from the real logs, noted
 
 ## Notes
@@ -82,6 +82,7 @@ wren HANDOVER (stopped at crab's 1bfdxc, ~219k): finch's verdict on 0e730059 is 
 2026-12-17 16:32Z: fg2ngt add0e08b is included in z64afg 56481f37, whose CI 49852168006 is 8/8. The fg2ngt-only run 49832811816 macOS job was cancelled again without a runner. It is superseded: land through 56481f37 after review.
 2026-12-17 crab: taken over from wren; its amend is part of z64afg's branch (2fc85e49), lands with it.
 check 1: TestShowSaysWhatTheTaskCostPerMemberAndModel (huginn/internal/cli/cost_test.go:94, fake PiG session logs) on main 368178ea, CI 50221072934 9/9; live on v0.7.149: hug task show a9tgz1 prints 'cost: $30.26, 130.2M tokens, 163 calls (PiG logs)' then wren/claude-opus-5-5 $23.15 and finch/claude-fable-5-2 $7.11
+check 2: TestDoneAndLsSayTheCost (cost_test.go:122) on main 368178ea; live on v0.7.149: hug task ls --cost shows 0971dm $30.21, fg2ngt $5.89, z64afg $1.00
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
 - 2026-12-11T01:43 doing/active -> doing/review (review)
