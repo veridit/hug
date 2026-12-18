@@ -6,7 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
-- CI runs the suite in shards (7s66md): `scripts/ci-shard.sh` gives each runner some packages and some top-level `huginn/internal/cli` tests (ubuntu 4 shards with -race, macOS 3, Windows 5); `test-shards` proves on each OS that every unit ran in exactly one shard (`scripts/ci-shard-check.sh`, tested by `scripts/test-ci-shard.sh`). A green ci run now has 15 jobs; `scripts/lib-land.sh` expects 15, and the test pins it to ci.yml.
+- CI runs the suite in shards (7s66md): `scripts/ci-shard.sh` gives each runner some packages and some top-level `huginn/internal/cli` tests (ubuntu 4 shards with -race, macOS 3, Windows 7); `test-shards` proves on each OS that every unit ran in exactly one shard (`scripts/ci-shard-check.sh`, tested by `scripts/test-ci-shard.sh`). A green ci run now has 17 jobs; `scripts/lib-land.sh` expects 17, and the test pins it to ci.yml.
 
 ## v0.7.149 - 2026-12-18
 
