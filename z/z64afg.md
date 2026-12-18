@@ -210,3 +210,4 @@ AMEND round 2 done (crab 2026-12-17 23:43Z): 2d10f10f on ci/z64afg-crab, on 2fc8
   3. S1 --model human from a verified agent: in this amend or its own task? [Its own task, before the week of check 3 starts.]
   
   Re-review: the diff from 2d10f10f, M1-M3, and mutants on what they touch. My files: /Users/jhf/.jcode/scratch/finch-z64afg/r3/ (zz_finch3_cli_test.go and zz_finch3b_cli_test.go go in huginn/internal/cli/, zz_finch3_piglog_test.go in huginn/piglog/). Worktree wt-finch is clean, detached at 2d10f10f.
+- 2026-12-17T19:51 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
