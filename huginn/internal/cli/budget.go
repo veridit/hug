@@ -159,7 +159,8 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 // a handover note on a stopped task, and give a stopped task back (set
 // --state todo, no other field). Ticks, strikes, done, take, edit, next and
 // other writes wait for the answer. onStopped: the command names a stopped
-// task. people is not here: an agent's word does not make it a person.
+// task. people add is not here: an agent's word does not make it a person;
+// a bare people lists the names to ask.
 func stoppedMay(cmd string, f flags, onStopped bool) bool {
 	if cmd != "next" && readOnly[cmd] {
 		return true
@@ -167,6 +168,8 @@ func stoppedMay(cmd string, f flags, onStopped bool) bool {
 	switch cmd {
 	case "ask", "wait", "answer", "sync", "resume":
 		return true
+	case "people":
+		return len(f.args) == 0
 	case "note":
 		return onStopped
 	case "set":
@@ -211,10 +214,11 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 	}
 	// A stopped name may not make itself a person (people add), parked or
 	// not: a person on the board is never stopped (finch's re-review of
-	// 604bb5fd, S1, and of 2d10f10f, M1).
-	if cmd == "people" {
+	// 604bb5fd, S1, and of 2d10f10f, M1). A bare people is a read and
+	// passes (stoppedMay; finch's verdict 6, S1).
+	if cmd == "people" && len(f.args) > 0 {
 		report := budgetReport(stopped[0], piglog.Of(a.spends(s), stopped[0].ID))
-		return &OperationError{Problem: fmt.Sprintf("%s: %s", stopped[0].ID, report["summary"]), Fix: askFix(s, stopped[0].ID)}
+		return &OperationError{Problem: fmt.Sprintf("%s: %s", stopped[0].ID, report["summary"]), Fix: askFix(s, stopped[0].ID, actor)}
 	}
 	var target *task.Task
 	if len(f.args) > 0 {
@@ -244,12 +248,16 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 		return nil
 	}
 	report := budgetReport(*target, piglog.Of(a.spends(s), target.ID))
-	return &OperationError{Problem: fmt.Sprintf("%s: %s", target.ID, report["summary"]), Fix: askFix(s, target.ID)}
+	return &OperationError{Problem: fmt.Sprintf("%s: %s", target.ID, report["summary"]), Fix: askFix(s, target.ID, actor)}
 }
 
-func askFix(s *session, id string) string {
+// askFix names the one person to ask when the board has one besides actor
+// (a stopped agent must not be told to ask itself), else NAME.
+func askFix(s *session, id, actor string) string {
 	to := "NAME"
-	if people, _ := task.People(s.r.Dir); len(people) == 1 {
+	people, _ := task.People(s.r.Dir)
+	people = slices.DeleteFunc(slices.Clone(people), func(p task.Person) bool { return p.Short == actor })
+	if len(people) == 1 {
 		to = people[0].Short
 	}
 	return fmt.Sprintf(`hug task ask %s --to %s "Spending alert. Should I stop or continue with a revised budget?"`, id, to)
@@ -271,7 +279,7 @@ func (a *App) budgetSetGuard(ctx context.Context, s *session, ts []task.Task, re
 	if !holds(t, actor) || personExempt(s, t, actor, agent) {
 		return nil
 	}
-	return &OperationError{Problem: t.ID + ": " + actor + " holds or held this task, so it cannot change its own budget; nothing changed", Fix: askFix(s, t.ID)}
+	return &OperationError{Problem: t.ID + ": " + actor + " holds or held this task, so it cannot change its own budget; nothing changed", Fix: askFix(s, t.ID, actor)}
 }
 
 // budgetLines are the fields of t a holder may not change by any command:
@@ -298,5 +306,5 @@ func (a *App) editGuard(ctx context.Context, s *session, before task.Task, after
 	if !holds(before, actor) || personExempt(s, before, actor, agent) {
 		return nil
 	}
-	return &OperationError{Problem: before.ID + ": " + actor + " holds or held this task, so its edit cannot change id, model, estimate, budget, revised_budget or held_by; the file is as it was, nothing committed", Fix: askFix(s, before.ID)}
+	return &OperationError{Problem: before.ID + ": " + actor + " holds or held this task, so its edit cannot change id, model, estimate, budget, revised_budget or held_by; the file is as it was, nothing committed", Fix: askFix(s, before.ID, actor)}
 }

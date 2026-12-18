@@ -5,7 +5,7 @@
 #
 # SHA (default origin/main) is the commit already on main that CI passed.
 # Refuses unless: the version is new, origin/main is still SHA (main did not
-# move), one ci run on SHA is 8/8 success, CHANGELOG.md has a non-empty
+# move), one ci run on SHA is all-jobs success, CHANGELOG.md has a non-empty
 # `## Unreleased`. Then: `## Unreleased` becomes `## vX.Y.Z - DATE`
 # (commit "CHANGELOG: vX.Y.Z"), merge --no-ff onto origin/main ("Release
 # vX.Y.Z"), tag, push main and the tag together, watch release.yml, brew
@@ -27,10 +27,10 @@ sha="$main"
 if [ -n "$want" ]; then
   sha="$(git rev-parse --verify -q "$want^{commit}")" || die "no commit $want here" "git fetch $REMOTE"
   [ "$sha" = "$main" ] || die "main moved: $REMOTE/main is $main, not $sha" \
-    "git log --oneline $sha..$REMOTE/main   (CI must be 8/8 on the new main, then scripts/release $ver)"
+    "git log --oneline $sha..$REMOTE/main   (CI must be all jobs green on the new main, then scripts/release $ver)"
 fi
 ci_green "$sha" || die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
-  "gh run list --repo $REPO --commit $sha   (wait for 8/8; never rerun a red job)"
+  "gh run list --repo $REPO --commit $sha   (wait for all jobs green; never rerun a red job)"
 
 git checkout -q --detach "$sha"
 body="$(awk '/^## Unreleased$/{f=1;next} /^## /{f=0} f&&NF{n++} END{print n+0}' CHANGELOG.md)"
@@ -44,7 +44,7 @@ git checkout -q --detach "$REMOTE/main"
 git merge -q --no-ff -m "Release $ver" -m "Model: $MODEL" "$rel" || { git merge --abort 2>/dev/null || true; die "merge of the CHANGELOG commit failed" "git status"; }
 git tag "$ver"
 fetch
-[ "$(git rev-parse "$REMOTE/main")" = "$main" ] || { git tag -d "$ver" >/dev/null; die "main moved while releasing: now $(git rev-parse "$REMOTE/main")" "scripts/release $ver   (after CI is 8/8 on the new main)"; }
+[ "$(git rev-parse "$REMOTE/main")" = "$main" ] || { git tag -d "$ver" >/dev/null; die "main moved while releasing: now $(git rev-parse "$REMOTE/main")" "scripts/release $ver   (after CI is all jobs green on the new main)"; }
 git push --atomic "$REMOTE" "HEAD:refs/heads/main" "refs/tags/$ver" || { git tag -d "$ver" >/dev/null; die "push of main and $ver was refused; nothing pushed" "git fetch $REMOTE; scripts/release $ver"; }
 echo "released $ver at $(git rev-parse HEAD) (main and tag pushed)"
 
