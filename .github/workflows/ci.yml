@@ -17,143 +17,116 @@ jobs:
         run: ./muninn/scripts/check-secrets.sh --all
 
   test:
+    # The suite in shards (7s66md): one OS run was 14 minutes on one runner.
+    # scripts/ci-shard.sh gives each shard some packages and some top-level
+    # tests of huginn/internal/cli (a unit is a package, or one cli test),
+    # longest first onto the lightest shard; every shard runs go test on its
+    # own runner with go test's 10-minute limit, so a hang still fails. Same
+    # tests, no skips, no retries. Each shard lists the units it ran;
+    # test-shards checks every unit ran in exactly one shard on each OS.
     needs: secrets
+    name: test (${{ matrix.os }} ${{ matrix.shard }}/${{ matrix.shards }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        include:
+          - {os: ubuntu, runner: ubuntu-latest, shard: 1, shards: 4}
+          - {os: ubuntu, runner: ubuntu-latest, shard: 2, shards: 4}
+          - {os: ubuntu, runner: ubuntu-latest, shard: 3, shards: 4}
+          - {os: ubuntu, runner: ubuntu-latest, shard: 4, shards: 4}
+          - {os: macos, runner: macos-latest, shard: 1, shards: 3}
+          - {os: macos, runner: macos-latest, shard: 2, shards: 3}
+          - {os: macos, runner: macos-latest, shard: 3, shards: 3}
+          - {os: windows, runner: windows-latest, shard: 1, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 2, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 3, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 4, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 5, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 6, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 7, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 8, shards: 8}
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          # Windows: no cache; restoring it took 1-1.5 min of every job, a
+          # cold start 0.5 min (runs 50227320340, 50228456310; 7s66md).
+          cache: ${{ matrix.os != 'windows' }}
       - name: Vet
+        # Once per OS: vet checks the whole tree, not a shard.
+        if: matrix.shard == 1
         run: go vet ./...
       - name: Shells for the completion test
         # bash is there; zsh and fish make TestCompletionInEachShell run
         # all three, never skip (5mmqjk).
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu'
         run: sudo apt-get install -y --no-install-recommends zsh fish
-      - name: Test
-        # The race detector runs once, on ubuntu (fastest); macOS and Windows
-        # run plain tests for platform behaviour. -race made windows ~14 min.
-        # Windows tests huginn/internal/cli in its own job (test-windows-cli):
-        # beside 30 packages on one 4-CPU runner its time measured the
-        # runner's load, 323 s and 407 s for one tree (runs 44204301242,
-        # 44206328950; 0sbvnq, crab 2026-11-18).
+      - name: Test (shard ${{ matrix.shard }} of ${{ matrix.shards }})
+        # The race detector runs on ubuntu only; macOS and Windows run plain
+        # tests for platform behaviour (-race made windows ~14 min).
         # Wall-clock budget tests (internal/timing) are judged here, never
         # in release.yml (HUG_SKIP_TIMING=1 there, khq1fq): macOS judges
-        # them all, ubuntu's -race skips TestBigTaskKeys. -v only to list
-        # them: a pass prints each package's line and every budget judged,
-        # a failure the whole log.
+        # them all, ubuntu's -race skips TestBigTaskKeys. -v lists what ran
+        # (the shard check reads it): a pass prints each package's line and
+        # every budget judged, a failure the whole log.
         shell: bash
         run: |
-          if [ "${{ matrix.os }}" = windows-latest ]; then
-            go test $(go list ./... | grep -vx 'github.com/veridit/hug/huginn/internal/cli')
+          race=""; if [ "${{ matrix.os }}" = ubuntu ]; then race="-race"; fi
+          scripts/ci-shard.sh plan ${{ matrix.shard }} ${{ matrix.shards }} > plan.txt
+          pkgs=$(sed -n 's/^pkg //p' plan.txt)
+          names=$(sed -n 's/^cli //p' plan.txt | paste -sd'|' -)
+          ok=0
+          : > pkg.log; : > cli.log
+          if [ -n "$pkgs" ]; then go test -v $race $pkgs > pkg.log 2>&1 || ok=1; fi
+          if [ -n "$names" ]; then go test -v $race -run "^($names)\$" ./huginn/internal/cli/ > cli.log 2>&1 || ok=1; fi
+          scripts/ci-shard.sh ran pkg.log cli.log > ran-${{ matrix.os }}-${{ matrix.shard }}.txt
+          if [ "${{ matrix.shard }}" = 1 ]; then scripts/ci-shard.sh all > all-${{ matrix.os }}.txt; fi
+          if [ "$ok" = 0 ]; then
+            cat pkg.log cli.log | grep -E '^(ok|FAIL|\?) '
+            cat pkg.log cli.log | grep -E 'wall-clock budget .*: judged here' || true
+            echo "shard ${{ matrix.shard }}/${{ matrix.shards }}: $(wc -l < ran-${{ matrix.os }}-${{ matrix.shard }}.txt) units ran"
           else
-            log="$RUNNER_TEMP/test.log"
-            go test -v ${{ matrix.os == 'ubuntu-latest' && '-race' || '' }} ./... > "$log" 2>&1 && ok=0 || ok=$?
-            if [ "$ok" = 0 ]; then
-              grep -E '^(ok|FAIL|\?) ' "$log"
-              grep -E 'wall-clock budget .*: judged here' "$log" || true
-            else
-              cat "$log"
-            fi
-            exit "$ok"
+            cat pkg.log cli.log
           fi
-        env:
-          CGO_ENABLED: "1"
-          HUG_REQUIRE_SHELLS: ${{ matrix.os == 'ubuntu-latest' && '1' || '' }}
-      - name: Build hug (pure Go)
-        run: go build ./cmd/hug
-        env:
-          CGO_ENABLED: "0"
-
-  test-windows-cli:
-    # huginn/internal/cli on Windows, alone on its runners, beside the test
-    # job: same tests, no skips; its time is its own (0sbvnq). Two shards,
-    # each one go test run on its own runner with go test's 10-minute
-    # limit, so a hang still fails: shard sync runs the tests with two
-    # clones and a remote (sync, catch-up, layout upgrade), shard rest
-    # every other test. One run of the package took 387-403 s on one runner
-    # (CI 44370619880, -parallel 4 no faster) and crossed 600 s on slow
-    # ones (CI 44356197911). Each shard lists the tests it ran;
-    # test-windows-cli-shards checks every test ran in exactly one.
-    needs: secrets
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [sync, budget, rest]
-    runs-on: windows-latest
-    env:
-      SYNC_TESTS: "^(TestCatchUp|TestOrdinarySync|TestBackgroundSync|TestReadOnlyClone|TestSyncMerges|TestSyncBothSides|TestWriteEndsInterruptedSyncRebase|TestDeduce|TestSettled|TestUpgrade)"
-      # The budget and cost tests (z64afg) in their own shard: rest alone
-      # reached go test's 10-minute limit on Windows (CI 50213816455).
-      BUDGET_TESTS: "^(TestBudget|TestFinch|TestCost)"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Test huginn/internal/cli (shard ${{ matrix.shard }})
-        shell: bash
-        run: |
-          if [ "${{ matrix.shard }}" = sync ]; then
-            set -- -run "$SYNC_TESTS"
-          elif [ "${{ matrix.shard }}" = budget ]; then
-            set -- -run "$BUDGET_TESTS"
-          else
-            set -- -skip "$SYNC_TESTS|$BUDGET_TESTS"
-          fi
-          # -v only to list the tests that ran: a pass prints go test's
-          # last lines, a failure the whole log.
-          go test -v "$@" ./huginn/internal/cli/ > cli.log 2>&1 && ok=0 || ok=$?
-          if [ "$ok" = 0 ]; then tail -n 2 cli.log; else cat cli.log; fi
-          sed -n 's/^=== RUN   \(Test[^/]*\)$/\1/p' cli.log | sort -u > ran-${{ matrix.shard }}.txt
-          echo "shard ${{ matrix.shard }}: $(wc -l < ran-${{ matrix.shard }}.txt) top-level tests ran"
           exit "$ok"
         env:
           CGO_ENABLED: "1"
-      - name: List every cli test
-        if: always() && matrix.shard == 'sync'
-        shell: bash
-        run: go test -list '.*' ./huginn/internal/cli/ | grep '^Test' | sort -u > all.txt
+          HUG_REQUIRE_SHELLS: ${{ matrix.os == 'ubuntu' && '1' || '' }}
+      - name: Build hug (pure Go)
+        if: matrix.shard == 1
+        run: go build ./cmd/hug
         env:
-          CGO_ENABLED: "1"
+          CGO_ENABLED: "0"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cli-shard-${{ matrix.shard }}
+          name: shard-${{ matrix.os }}-${{ matrix.shard }}
           path: |
-            ran-${{ matrix.shard }}.txt
-            all.txt
+            ran-${{ matrix.os }}-${{ matrix.shard }}.txt
+            all-${{ matrix.os }}.txt
           if-no-files-found: ignore
 
-  test-windows-cli-shards:
-    # Every top-level huginn/internal/cli test that exists on Windows ran
-    # in exactly one test-windows-cli shard: a test the pattern misses, or
-    # one both shards run, fails here.
-    needs: test-windows-cli
+  test-shards:
+    # Every unit (package, or top-level huginn/internal/cli test) that exists
+    # on an OS ran in exactly one of its shards: a unit the plan misses or
+    # gives two shards fails here (scripts/ci-shard-check.sh, tested by
+    # scripts/test-ci-shard.sh).
+    needs: test
     if: always()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: cli-shard-*
+          pattern: shard-*
           merge-multiple: true
-      - name: Each cli test ran in exactly one shard
-        shell: bash
-        env:
-          LC_ALL: C
-        run: |
-          for f in all ran-sync ran-budget ran-rest; do tr -d '\r' < $f.txt | sort -u > $f.sorted; done
-          wc -l all.sorted ran-sync.sorted ran-budget.sorted ran-rest.sorted
-          for f in ran-sync ran-budget ran-rest; do if [ ! -s $f.sorted ]; then echo "$f: a shard ran no test"; exit 1; fi; done
-          both=$(sort ran-sync.sorted ran-budget.sorted ran-rest.sorted | uniq -d)
-          if [ -n "$both" ]; then echo "ran in two shards:"; echo "$both"; exit 1; fi
-          if ! diff <(sort -u ran-sync.sorted ran-budget.sorted ran-rest.sorted) all.sorted; then echo "the shards did not run every test (< ran, > listed)"; exit 1; fi
-          echo "all $(wc -l < all.sorted) tests ran, each in one shard"
+      - name: The shard scripts' own tests (no go needed)
+        # Also pins that scripts/lib-land.sh expects as many jobs as this file makes.
+        run: scripts/test-ci-shard.sh
+      - name: Each unit ran in exactly one shard
+        run: scripts/ci-shard-check.sh . ubuntu macos windows
 
   bench:
     # Benchmarks out of the normal suite (Jørgen, 2026-11-17 10:00): one
