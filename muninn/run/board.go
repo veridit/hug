@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/huginn/board"
+	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/muninn/internal/harness"
 	"github.com/veridit/hug/muninn/internal/recall"
 )
@@ -40,7 +41,7 @@ func boardSource(ctx context.Context, on bool, cwd, name, jcodeHome string, acti
 			// finished task. Who is gone is lint's stale-owner rule, over
 			// this repository's sessions in every jcode instance (9ahvgt).
 			home, _ := os.UserHomeDir()
-			in.Gone = snap.Owners(jcodeHome, home)
+			in.Gone = snap.Owners(jcodeHome, home, piginbox.AgentDirs(os.Getenv))
 		}
 		if wantLint {
 			// Read now: the snapshot closes when this returns.

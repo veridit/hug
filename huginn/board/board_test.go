@@ -2,13 +2,16 @@ package board_test
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/huginn/board"
+	"github.com/veridit/hug/huginn/piginbox"
 )
 
 func git(t *testing.T, dir string, args ...string) {
@@ -147,5 +150,50 @@ func TestOpenReflections(t *testing.T) {
 		if err != nil || !reflect.DeepEqual(rs, want) {
 			t.Fatalf("open %d: %+v %v", i, rs, err)
 		}
+	}
+}
+
+// 03jf9f: the recall hook decides who is gone by the same session list as
+// lint: a live pig run in this repository makes its name live even when a
+// closed jcode session of that name is on disk.
+func TestOwnersCountsLivePigRuns(t *testing.T) {
+	repo := t.TempDir()
+	git(t, repo, "init", "-q", "-b", "main")
+	git(t, repo, "commit", "-q", "--allow-empty", "-m", "init")
+	git(t, repo, "worktree", "add", "-q", "--orphan", "-b", "hug/tasks", ".hug/tasks")
+	os.WriteFile(filepath.Join(repo, ".hug/tasks/a.abc123.board-nudges.md"), []byte(doing), 0o644)
+	git(t, filepath.Join(repo, ".hug/tasks"), "add", "-A")
+	git(t, filepath.Join(repo, ".hug/tasks"), "commit", "-q", "-m", "t")
+	s, err := board.Open(context.Background(), repo)
+	if err != nil || s == nil {
+		t.Fatalf("open: %v %v", s, err)
+	}
+	defer s.Close()
+	jh := t.TempDir()
+	sessions := filepath.Join(jh, "sessions")
+	os.MkdirAll(sessions, 0o700)
+	wd, _ := json.Marshal(repo)
+	write := func(name, status string, ago time.Duration) {
+		file := "session_" + name + "_1794905151412_33a1"
+		body := `{"id":"` + file + `","title":"t","messages":[],"working_dir":` + string(wd) + `,"short_name":"` + name + `","status":"` + status + `","last_pid":1}`
+		p := filepath.Join(sessions, file+".json")
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		at := time.Now().Add(-ago)
+		os.Chtimes(p, at, at)
+	}
+	write("macaque", "Active", time.Minute)
+	write("finch", "Closed", 6*time.Hour)
+	pig := t.TempDir()
+	if _, err := piginbox.RegisterRun(pig, piginbox.Presence{PID: os.Getpid(), Session: "01a285fa", Name: "finch", Cwd: repo, Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	if gone, known := s.Owners(jh, "", nil)("finch", now); !gone || !known {
+		t.Fatalf("control: without the run a closed finch is gone; got gone=%v known=%v", gone, known)
+	}
+	if gone, known := s.Owners(jh, "", []string{pig})("finch", now); gone || !known {
+		t.Fatalf("finch runs as a pig run in this repository: gone=%v known=%v", gone, known)
 	}
 }

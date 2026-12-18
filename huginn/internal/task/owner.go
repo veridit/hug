@@ -140,16 +140,17 @@ func RepoRoots(root, common string) []string {
 
 // AddRun counts a live harness run called name that works in cwd as a live
 // session seen at now (03jf9f): a pig run started by hug team run is no jcode
-// session, yet hug msg who lists it. Only when the session list was read at
-// all (Known): a machine with no jcode list stays silent as before. A run
-// outside roots (another repository) or with no name is not counted, and
-// never replaces a name a jcode session already has.
+// session, yet hug msg who lists it. A live run in roots (this repository's
+// worktrees) makes the name live whatever jcode says: an old or closed jcode
+// session of the same name (names repeat: animals) is replaced by Seen=now,
+// not closed. Only when the session list was read at all (Known): a machine
+// with no jcode list stays silent as before. A run outside roots (another
+// repository) or with no name is not counted. hug msg who also asks that the
+// run has a session and may take the name (nameBlock); here that is not
+// asked, as a person or a model name is never judged anyway.
 func (l *Liveness) AddRun(name, cwd string, roots []string, now time.Time) {
 	name = strings.ToLower(strings.TrimSpace(name))
 	if !l.Known() || name == "" || !inRoots(cwd, roots) {
-		return
-	}
-	if _, ok := l.Names[name]; ok {
 		return
 	}
 	l.Names[name] = Session{Seen: now}

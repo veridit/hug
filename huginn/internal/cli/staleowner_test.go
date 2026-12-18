@@ -146,10 +146,20 @@ func TestCoordinatorNextPigRunOwnerIsLive(t *testing.T) {
 	}
 	// One live jcode session in this repository, so the session list is known.
 	wd, _ := json.Marshal(a.Cwd)
-	body := `{"id":"session_macaque_1795000000000_aaaa","title":"Role: engineer","messages":[],"working_dir":` + string(wd) + `,"short_name":"macaque","status":"Active","last_pid":1}`
-	if err := os.WriteFile(filepath.Join(sessions, "session_macaque_1795000000000_aaaa.json"), []byte(body), 0o600); err != nil {
-		t.Fatal(err)
+	jsession := func(name, status string, ago time.Duration) {
+		file := "session_" + name + "_1795000000000_aaaa"
+		body := `{"id":"` + file + `","title":"Role: engineer","messages":[],"working_dir":` + string(wd) + `,"short_name":"` + name + `","status":"` + status + `","last_pid":1}`
+		p := filepath.Join(sessions, file+".json")
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		at := time.Now().Add(-ago)
+		_ = os.Chtimes(p, at, at)
 	}
+	jsession("macaque", "Active", time.Minute)
+	// finch has a closed jcode session of his name from 6 hours ago (finch's E1)
+	// and runs now as a pig run: the run wins.
+	jsession("finch", "Closed", 6*time.Hour)
 	pig := t.TempDir()
 	a.PigAgentDirs = []string{pig}
 	// finch: a live pig run (this test's pid) started with HUG_USER=finch.

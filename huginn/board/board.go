@@ -151,20 +151,16 @@ func (s *Snapshot) Close() error {
 // whether a name is gone by the same rule (task.Liveness.Gone): its
 // newest session closed over an hour ago, or silent for a day, also
 // under a "You are NAME" alias. known is false for a name no session has
-// (a person, a model). Read once, on the first call (agh2h7).
-func (s *Snapshot) Owners(jcodeHome, home string) func(name string, now time.Time) (gone, known bool) {
+// (a person, a model). The live pig runs in pigDirs that work here count as
+// live sessions (03jf9f: harness.OwnerLiveness, the list lint reads). Read
+// once, on the first call (agh2h7).
+func (s *Snapshot) Owners(jcodeHome, home string, pigDirs []string) func(name string, now time.Time) (gone, known bool) {
 	var live *task.Liveness
 	read := false
 	return func(name string, now time.Time) (bool, bool) {
 		if !read {
 			read = true
-			var more []string
-			if home != "" {
-				for _, i := range harness.DiscoverJcode(home, nil) {
-					more = append(more, i.Home)
-				}
-			}
-			live = task.JcodeLivenessAt(jcodeHome, task.RepoRoots(s.Place.Main, s.common), more...)
+			live = harness.OwnerLiveness(jcodeHome, home, task.RepoRoots(s.Place.Main, s.common), pigDirs, now)
 		}
 		return live.Gone(name, now)
 	}
