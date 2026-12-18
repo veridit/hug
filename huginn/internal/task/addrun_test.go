@@ -1,6 +1,8 @@
 package task
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -9,7 +11,12 @@ import (
 func TestAddRun(t *testing.T) {
 	now := time.Now()
 	roots := []string{t.TempDir()}
-	sub := roots[0] + "/sub"
+	// The folder exists: inRoots resolves symlinks (macOS /var), which a
+	// missing path escapes.
+	sub := filepath.Join(roots[0], "sub")
+	if err := os.MkdirAll(sub, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	known := func() *Liveness {
 		return &Liveness{Names: map[string]Session{"macaque": {Seen: now}}, Aliases: map[string]string{}}
 	}
