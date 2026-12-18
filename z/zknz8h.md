@@ -16,7 +16,7 @@ model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
+review_by: "finch"
 review_since: "2026-12-18T07:54"
 ---
 
