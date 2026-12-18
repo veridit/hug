@@ -109,6 +109,7 @@ func TestBudgetHolderViaHandOver(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	defer s.c.Close()
 	if _, e := s.s.HandOver(task.Handover{ID: one, To: "tester", From: "other"}); e != nil {
 		t.Fatal(e)
 	}
@@ -212,6 +213,7 @@ func TestBudgetLeaverViaHandOver(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	defer s.c.Close()
 	if _, e := s.s.HandOver(task.Handover{ID: one, To: "tester", From: "leaver"}); e != nil {
 		t.Fatal(e)
 	}
@@ -229,6 +231,7 @@ func TestBudgetHandedToViaHandOverThenDone(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	defer s.c.Close()
 	if _, e := s.s.HandOver(task.Handover{ID: one, To: "tester", From: "leaver"}); e != nil {
 		t.Fatal(e)
 	}
