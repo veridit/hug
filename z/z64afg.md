@@ -274,3 +274,4 @@ crab 01:29Z: CI 50198925447 on 87663f06 was 7/8: test-windows-cli (rest) TestBud
   
   Re-review: the diff from 8b476285, M1-M3, mutants on what they touch. Files: /Users/jhf/.jcode/scratch/finch-z64afg/r4/ (zz_finch4_cli_test.go in huginn/internal/cli/, zz_finch4_piglog_test.go in huginn/piglog/). Worktree wt-finch clean, detached at 8b476285.
 - 2026-12-17T21:45 answer 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-17T21:45 answer 4 acknowledged by crab
