@@ -145,12 +145,12 @@ func RepoRoots(root, common string) []string {
 // session of the same name (names repeat: animals) is replaced by Seen=now,
 // not closed. Only when the session list was read at all (Known): a machine
 // with no jcode list stays silent as before. A run outside roots (another
-// repository) or with no name is not counted. hug msg who also asks that the
-// run has a session and may take the name (nameBlock); here that is not
-// asked, as a person or a model name is never judged anyway.
+// repository), with no folder or with no name is not counted. hug msg who
+// also asks that the run has a session and may take the name (nameBlock);
+// here that is not asked, as a person or a model name is never judged anyway.
 func (l *Liveness) AddRun(name, cwd string, roots []string, now time.Time) {
 	name = strings.ToLower(strings.TrimSpace(name))
-	if !l.Known() || name == "" || !inRoots(cwd, roots) {
+	if !l.Known() || name == "" || cwd == "" || !inRoots(cwd, roots) {
 		return
 	}
 	l.Names[name] = Session{Seen: now}

@@ -177,19 +177,7 @@ func TestCoordinatorNextPigRunOwnerIsLive(t *testing.T) {
 		ids[who] = id
 	}
 	// Both have been doing for over StaleOwnerAfter.
-	old := time.Now().Add(-48 * time.Hour).Format("2006-01-02T15:04")
-	_ = filepath.WalkDir(filepath.Join(a.Cwd, ".hug", "tasks"), func(p string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return nil
-		}
-		b, _ := os.ReadFile(p)
-		if i := strings.Index(string(b), "doing_since:"); i >= 0 {
-			j := strings.IndexByte(string(b[i:]), '\n')
-			nb := string(b[:i]) + "doing_since: " + old + string(b[i+j:])
-			_ = os.WriteFile(p, []byte(nb), 0o600)
-		}
-		return nil
-	})
+	age(t, a, 48*time.Hour)
 	r := execute(t, a, "next", "--mine", "--as", "crab")
 	got := map[string]string{}
 	rows, _ := r["gone_owners"].([]Reply)
@@ -204,4 +192,71 @@ func TestCoordinatorNextPigRunOwnerIsLive(t *testing.T) {
 			t.Errorf("%s has no session and no run here: his task must be reported; findings %q", who, got)
 		}
 	}
+}
+
+// 03jf9f S5 (tm3f64, finch I): the coordinator's next --mine reads the jcode
+// instances HOME's .zshrc names: an owner whose live session is in a second
+// instance is not reported, one nobody runs still is.
+func TestCoordinatorNextReadsOtherJcodeInstances(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	home := t.TempDir()
+	wd, _ := json.Marshal(a.Cwd)
+	mk := func(jh, name string) {
+		if err := os.MkdirAll(filepath.Join(jh, "sessions"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		file := "session_" + name + "_1795000000000_aaaa"
+		body := `{"id":"` + file + `","title":"Role: engineer","messages":[],"working_dir":` + string(wd) + `,"short_name":"` + name + `","status":"Active","last_pid":1}`
+		if err := os.WriteFile(filepath.Join(jh, "sessions", file+".json"), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mk(filepath.Join(home, ".jcode"), "macaque")
+	second := filepath.Join(home, "inst2")
+	mk(filepath.Join(second, ".jcode"), "kestrel")
+	if err := os.WriteFile(filepath.Join(home, ".zshrc"), []byte("typeset -gA JCODE_INSTANCES=(\n  inst2 "+second+"\n)\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a.Env["HOME"] = home
+	a.Env["JCODE_HOME"] = filepath.Join(home, ".jcode")
+	ids := map[string]string{}
+	for _, who := range []string{"kestrel", "heron"} {
+		id := execute(t, a, "new", "Owned by "+who, "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
+		execute(t, a, "take", id, "--as", who, "--model", "claude-opus-5-5")
+		ids[who] = id
+	}
+	age(t, a, 48*time.Hour)
+	r := execute(t, a, "next", "--mine", "--as", "crab")
+	got := map[string]string{}
+	rows, _ := r["gone_owners"].([]Reply)
+	for _, x := range rows {
+		got[x["id"].(string)] = x["line"].(string)
+	}
+	if p := got[ids["kestrel"]]; p != "" {
+		t.Errorf("kestrel lives in a second jcode instance but his task is reported: %s", p)
+	}
+	if got[ids["heron"]] == "" {
+		t.Errorf("heron has no session: his task must be reported; findings %q", got)
+	}
+}
+
+// age makes every doing task's doing_since d old (edits the board files).
+func age(t *testing.T, a *App, d time.Duration) {
+	t.Helper()
+	old := time.Now().Add(-d).Format("2006-01-02T15:04")
+	_ = filepath.WalkDir(filepath.Join(a.Cwd, ".hug", "tasks"), func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		b, _ := os.ReadFile(p)
+		if i := strings.Index(string(b), "doing_since:"); i >= 0 {
+			j := strings.IndexByte(string(b[i:]), '\n')
+			nb := string(b[:i]) + "doing_since: " + old + string(b[i+j:])
+			_ = os.WriteFile(p, []byte(nb), 0o600)
+		}
+		return nil
+	})
 }

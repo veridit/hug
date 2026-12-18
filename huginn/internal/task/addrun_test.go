@@ -43,6 +43,13 @@ func TestAddRun(t *testing.T) {
 			t.Fatalf("%v", l.Names)
 		}
 	})
+	t.Run("a run with no folder counts in no repository", func(t *testing.T) {
+		l := known()
+		l.AddRun("wren", "", roots, now)
+		if _, ok := l.Names["wren"]; ok {
+			t.Fatalf("%v", l.Names)
+		}
+	})
 	t.Run("another repository's run does not count", func(t *testing.T) {
 		l := known()
 		l.AddRun("wren", t.TempDir(), roots, now)

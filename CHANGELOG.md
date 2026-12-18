@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A live pig run counts for the owner check when either its session file's folder or its record's folder is this repository, and never when it has no folder (tm3f64); the guards of the owner list are pinned by tests (recall hook wiring, other jcode instances, run folders).
+
 ## v0.7.150 - 2026-12-18
 
 - The coordinator's `hug task next --mine` counts a pig run started by `hug team run` as a live owner (03jf9f): the run's name (its HUG_USER) in this repository is a live session, as `hug msg who` already says; before, it reported "owner finch ... has had no live session" for a member who was running. A live run wins over an old or closed jcode session of the same name, and the recall hook's gone-owner line reads the same list (`harness.OwnerLiveness`).
