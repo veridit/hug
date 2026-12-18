@@ -638,6 +638,9 @@ func stagedMove(d *Document, ts []Task, state, user, reason string) error {
 		// named in History, so it is back in NEXT UP.
 		clear = []string{"doing_since"}
 		if len(d.Task.Assignee) > 0 {
+			if e := holdBy(d, d.Task.Assignee...); e != nil {
+				return e
+			}
 			why += "; was assignee: " + strings.Join(d.Task.Assignee, ", ")
 			if e := d.SetField("assignee", []string{}); e != nil {
 				return e
