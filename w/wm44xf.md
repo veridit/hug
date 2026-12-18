@@ -1,0 +1,34 @@
+---
+id: wm44xf
+title: "r in the TUI file viewer writes a request about that file"
+state: todo
+type: feature
+priority: "high"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-18
+updated: 2026-12-18
+---
+
+## Goal
+In hug tui's file viewer, r opens the request box and the request names the file shown
+
+## Purpose
+Jørgen 2026-12-18 12:50Z, reviewing statbus gwn5mm's g/gwn5mm/shots/03-after-review.png (file 3 of 7): r did nothing there. The footer lists zoom, open, next/previous file, files, help, quit; r works only on the list and the task page (answerbox.go requestKey).
+
+## Principle
+One request path: reuse requestKey and store.Request; the file view only adds which file (its path relative to the task) to the request. The box shows over the file view; Esc returns to the same file. No new request kind.
+
+## Details
+tui.go:1834 binds r on the task page; the file view's key switch and footer lack it. Request text starts with the file name, e.g. 'g/gwn5mm/shots/03-after-review.png: ...', or carries it as a field hug task show prints. Update helpkeys.go (file view section) and the footer. TUI golden: HUGINN_UPDATE_GOLDEN=1 go test -run TestTmuxGolden ./huginn/internal/tui/.
+
+## Depends on
+
+## Acceptance
+- [ ] Golden/tmux test: in the file view, r opens the request box over the file; Enter stores a request on the task naming the file; Esc keeps the same file shown
+- [ ] hug task show ID lists the request with the file name
+- [ ] The file view's footer and ? help name r request
+- [ ] Live: Jørgen files a request from an image in a statbus task and the owning agent sees it
+
+## Notes
