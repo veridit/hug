@@ -41,5 +41,6 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 ## Notes
 
 
+mechanic: wren. crab ruling 2026-12-18: the request text gets a prefix 'PATH: ' (PATH relative to the task folder, as the viewer's header shows it, e.g. 'g/gwn5mm/shots/03-after-review.png: '), prefilled in the box so the reader can see and edit it. No new field, no schema change, hug task show prints the request as it does today.
 ## History
 - 2026-12-18T07:50 todo -> doing/active (take)
