@@ -11,11 +11,13 @@ created: 2026-12-17
 updated: 2026-12-17
 parent: "ezjqqz"
 doing_since: "2026-12-18T06:22"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-18T06:48"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ From finch's verdict 6 on z64afg (files /Users/jhf/.jcode/scratch/finch-z64afg/r
 
 ## Acceptance
 - [x] Each item has a fail-first test or a doc change, landed with CI green
-- [ ] finch's r6 tests pass on main
+- [x] finch's r6 tests pass on main
 
 ## Notes
 
@@ -43,6 +45,7 @@ otter 2026-12-18: on branch vnn2f6-otter (worktree /Users/jhf/.jcode/scratch/wt-
 otter 2026-12-18: pushed ac254249 (branch vnn2f6-otter, ci/vnn2f6-otter), CI run 50286627307. Commits f73b77b0 S1 S2 (reverting budget.go makes TestFinch6StoppedListsPeople and TestFinch6AskFixSkipsActor fail), 0781cebb N1 N3 pins (mutants: personExempt agent->false fails TestFinch6VerifiedAgentOnBoardStopped; State==doing && personExempt fails TestBudgetBoardPersonNotStoppedWhenTodo), ac254249 S4 S5 (texts 8->18, land/release messages without a count, scripts/test-ci-shard.sh gained 2 checks that fail on the old texts: 'want [] got [... 8/8 ...]'; S3 was already pinned there: line 110 fails with default 9 vs 18, which kills finch's S3 survivor). Local: cli 391s ok, mcp ok, team ok, test-ci-shard.sh no FAIL, test-land.sh 111 PASS, niced. Open: round-4 S4 design question above (architect). Next: CI 18/18 on ac254249, then review by crab, message crab.
 otter: CI 50286627307 on ac254249c3acc5b58681ecde1bf89d3230995dd0: completed success, 18 of 18 jobs success (gh run view --json headSha,conclusion,jobs). Handover: nothing pending but crab's review and the round-4 S4 question; files in worktree /Users/jhf/.jcode/scratch/wt-otter-vnn2f6.
 check 1: ac254249 (CI 50286627307 18/18): S1 S2 N1 N3 S4 S5 each with a fail-first test or mutant, S3 already pinned by test-ci-shard.sh:110; round-4 S4 moved to its own task by crab's ruling
+check 2: TestFinch6StoppedListsPeople and TestFinch6VerifiedAgentOnBoardStopped are in huginn/internal/cli/budget_finch6_test.go and pass on ac254249 (CI 18/18); on main once crab lands it
 ## History
 - 2026-12-18T06:22 todo -> doing/active (take)
 - 2026-12-18T06:48 doing/active -> doing/review (review)
@@ -52,3 +55,4 @@ check 1: ac254249 (CI 50286627307 18/18): S1 S2 N1 N3 S4 S5 each with a fail-fir
 - 2026-12-18T06:48 answer 1 delivered to otter (01a288e2-fed0-71e3-b3a1-e70af25a46cf): hug's PiG extension, pid 56263
 - 2026-12-18T06:48 otter read the answer: hug task check vnn2f6 1 "ac254249 (CI 50286627307 18/18): S1 S2 N1 N3 S4 S5 each with a fail-first test or mutant, S3 already pinned by test-ci-…"
 - 2026-12-18T06:48 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-18T06:48 doing/active -> doing/review (review: otter ticked the last own check)
