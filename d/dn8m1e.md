@@ -12,10 +12,14 @@ updated: 2026-12-18
 parent: "ezjqqz"
 doing_since: "2026-12-18T07:35"
 doing_with: "atbme8"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_what: "CI queueing. The free plan runs 20 jobs at once; one CI run is now 18 (7s66md). Two pushes at once queue: finch measured 8m19 and 13m19. Also today 3 runs lost a macOS shard for 15 min ('not acquired by Runner'). Options: (a) accept it, push review branches one at a time, goal becomes 'a push on its own under 10 min'; (b) fewer shards, slower but less queueing; (c) paid runners. I recommend (a), plus this task to measure macOS no-runner cancels and cut macOS shards if they keep happening. Answer a, b or c."
+asked_for: "jhf"
+asked_since: "2026-12-18T07:35"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -36,8 +40,13 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 - [ ] A table of no-runner cancels per run for the last 30 runs, before and after the change
 - [ ] 10 consecutive pushes after the change have no macOS job cancelled for want of a runner
 
+## Questions
+- 2026-12-18T07:35 question 1 by crab to jhf:
+  CI queueing. The free plan runs 20 jobs at once; one CI run is now 18 (7s66md). Two pushes at once queue: finch measured 8m19 and 13m19. Also today 3 runs lost a macOS shard for 15 min ('not acquired by Runner'). Options: (a) accept it, push review branches one at a time, goal becomes 'a push on its own under 10 min'; (b) fewer shards, slower but less queueing; (c) paid runners. I recommend (a), plus this task to measure macOS no-runner cancels and cut macOS shards if they keep happening. Answer a, b or c.
+
 ## Notes
 
 
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
+- 2026-12-18T07:35 doing/active -> doing/asked (ask)
