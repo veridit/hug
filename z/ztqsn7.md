@@ -1,0 +1,33 @@
+---
+id: ztqsn7
+title: "Owner check in an all-pig repo reports a gone member"
+state: todo
+type: feature
+priority: "medium"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-18
+updated: 2026-12-18
+---
+
+## Goal
+In a repository whose team runs only under pig (no jcode session there), hug task next still reports an owner who has no live session
+
+## Purpose
+finch 03jf9f review: Liveness.Known() is false when no jcode session was read in the repo, so a gone pig member is never reported. The team is moving to pig (3cxk52), so this becomes the normal case.
+
+## Principle
+Known means a liveness source was read: a jcode list or the pig runs list. No new source; reuse piginbox.Runs.
+
+## Details
+finch's mutant M1 (Known -> Names==nil) survives today. Fix: known when a jcode list or a pig run list was read. Kill M1 with a board with no jcode session, a live run finch, heron without one: heron is reported, finch is not.
+
+## Depends on
+- 03jf9f
+
+## Acceptance
+- [ ] Test: repo with no jcode session, live pig run finch, task owned by heron: next reports heron and not finch
+- [ ] Mutant M1 from scratch/finch-03jf9f is killed
+
+## Notes
