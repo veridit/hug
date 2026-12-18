@@ -34,10 +34,46 @@ out="$("$S" plan 4 3 2>&1)"; rc=$?; check "plan 4 3 refuses" 2 "$rc"
 out="$("$S" plan x 3 2>&1)"; rc=$?; check "plan x 3 refuses" 2 "$rc"
 out="$("$S" nope 2>&1)"; rc=$?; check "unknown command refuses" 2 "$rc"; check "unknown command ends with fix:" fix "$(echo "$out" | tail -1 | cut -c1-3)"
 
+# The live lists, through a fake go: every Test, Example and Fuzz name of cli is a unit
+# (an Example or Fuzz missing here would run on no OS, finch 7s66md MUST 1); Benchmarks and go's ok line are not.
+mkdir "$T/fakebin"
+cat > "$T/fakebin/go" <<'G'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "list ./...") [ "${FAKE_GO_FAIL:-}" = list ] && { echo "go: list broke"; exit 1; }
+    printf '%s\n' github.com/veridit/hug/a github.com/veridit/hug/huginn/internal/cli ;;
+  "test -list") [ "${FAKE_GO_FAIL:-}" = test ] && { echo "cli.go:1: syntax error"; exit 1; }
+    printf '%s\n' TestA ExampleB FuzzC BenchmarkD "ok  	github.com/veridit/hug/huginn/internal/cli	0.01s" ;;
+esac
+G
+chmod +x "$T/fakebin/go"
+live() { env -u CI_SHARD_UNITS PATH="$T/fakebin:$PATH" "$S" "$@"; }
+check "live list: pkgs, and cli Test, Example and Fuzz" "cli ExampleB
+cli FuzzC
+cli TestA
+pkg github.com/veridit/hug/a" "$(live all)"
+check "live plan 1 1 plans Example and Fuzz too" "cli ExampleB
+cli FuzzC
+cli TestA
+pkg github.com/veridit/hug/a" "$(live plan 1 1)"
+out="$(FAKE_GO_FAIL=list live plan 1 2 2>&1)"; rc=$?; check "plan: go list failing is exit 2" 2 "$rc"
+check "plan: go list failing says so" 1 "$(echo "$out" | grep -c '^ci-shard: go list failed')"
+check "plan: go list failing ends with fix:" fix "$(echo "$out" | tail -1 | cut -c1-3)"
+out="$(FAKE_GO_FAIL=test live plan 1 2 2>&1)"; rc=$?; check "plan: a cli that does not compile is exit 2" 2 "$rc"
+check "plan: a cli that does not compile ends with a fix: that runs" "fix: go vet ./huginn/internal/cli/" "$(echo "$out" | tail -1)"
+out="$(FAKE_GO_FAIL=test live all 2>&1)"; rc=$?; check "all: a cli that does not compile is exit 2, not an empty list" 2 "$rc"
+out="$("$S" plan 1 2>&1)"; rc=$?; check "plan 1 (no N) refuses" 2 "$rc"
+check "plan 1 (no N): fix: is a command that runs" "fix: scripts/ci-shard.sh plan 1 4" "$(echo "$out" | tail -1)"
+out="$("$S" plan 1 x 2>&1)"; rc=$?; check "plan 1 x refuses" 2 "$rc"
+out="$("$S" plan 1 0 2>&1)"; rc=$?; check "plan 1 0 refuses" 2 "$rc"
+check "plan 1 0 says shard 1 is not in 1..0" 1 "$(echo "$out" | grep -c 'shard 1 is not in 1..0')"
+
 # ran: package lines and cli RUN lines of go test -v logs, CRLF too.
-printf 'ok  \t%s/a\t0.1s\r\n?   \t%s/b\t[no test files]\nFAIL\t%s/c\t0.2s\n--- FAIL: TestX\n' $P $P $P > "$T/pk.log"
-printf '=== RUN   TestOne\n=== RUN   TestOne/sub\r\n=== RUN   TestTwo\r\n--- PASS: TestOne\n' > "$T/cli.log"
-check "ran reads packages and top-level cli tests" "cli TestOne
+printf 'ok  \t%s/a\t0.1s\r\n?   \t%s/b\t[no test files]\nFAIL\t%s/c\t0.2s\n--- FAIL: TestX\nFAIL\n' $P $P $P > "$T/pk.log"
+printf '=== RUN   ExampleThree\n=== RUN   FuzzFour\n=== RUN   FuzzFour/seed#0\n=== RUN   TestOne\n=== RUN   TestOne/sub\r\n=== RUN   TestTwo\r\n--- PASS: TestOne\n' > "$T/cli.log"
+check "ran reads packages and top-level cli tests, Examples and Fuzzes; a bare FAIL is no unit" "cli ExampleThree
+cli FuzzFour
+cli TestOne
 cli TestTwo
 pkg $P/a
 pkg $P/b

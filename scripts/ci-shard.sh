@@ -22,8 +22,13 @@ die() { echo "ci-shard: $1" >&2; echo "fix: $2" >&2; exit 2; }
 
 units() {
   if [ -n "${CI_SHARD_UNITS:-}" ]; then cat "$CI_SHARD_UNITS"; return; fi
-  go list ./... | grep -vx "$CLI" | sed 's/^/pkg /' || die "go list failed" "run it from the repository root: go list ./..."
-  go test -list '.*' "$CLI" | grep '^Test' | sed 's/^/cli /'
+  local pk cl
+  pk="$(go list ./...)" || die "go list failed: $pk" "run it from the repository root and fix what it prints: go list ./..."
+  cl="$(go test -list '.*' "$CLI")" || die "go test -list failed (huginn/internal/cli does not compile?): $cl" "go vet ./huginn/internal/cli/"
+  printf '%s\n' "$pk" | grep -vx "$CLI" | sed 's/^/pkg /'
+  # Every name go test -list prints that go test -run selects: Test, Example,
+  # Fuzz (a Benchmark is run by the bench job, never by -run).
+  printf '%s\n' "$cl" | grep -E '^(Test|Example|Fuzz)' | sed 's/^/cli /'
 }
 
 weighted() {
@@ -46,12 +51,14 @@ weighted() {
 }
 
 case "${1:-}" in
-  all) units | sort -u ;;
+  all) u="$(units)" || exit 2; printf '%s\n' "$u" | sort -u ;;
   plan)
     k="${2:-}"; n="${3:-}"
-    case "$k$n" in ''|*[!0-9]*) die "plan needs K and N as numbers" "scripts/ci-shard.sh plan 1 4" ;; esac
+    case "$k" in ''|*[!0-9]*) die "plan needs K and N as numbers, K is '$k'" "scripts/ci-shard.sh plan 1 4" ;; esac
+    case "$n" in ''|*[!0-9]*) die "plan needs K and N as numbers, N is '$n'" "scripts/ci-shard.sh plan $k 4" ;; esac
     [ "$k" -ge 1 ] && [ "$k" -le "$n" ] || die "shard $k is not in 1..$n" "scripts/ci-shard.sh plan 1 $n"
-    units | sort -u | weighted | sort -k1,1nr -k2,2 -k3,3 |
+    u="$(units)" || exit 2
+    printf '%s\n' "$u" | sort -u | weighted | sort -k1,1nr -k2,2 -k3,3 |
       awk -v k="$k" -v n="$n" '
         BEGIN { if (n > 1) load[1] = 60 }   # shard 1 also vets (up to 70 s on Windows)
         { best = 1; for (s = 2; s <= n; s++) if (load[s] < load[best]) best = s
@@ -60,6 +67,6 @@ case "${1:-}" in
     # PKGLOG: go test -v over packages (a package's last line names it);
     # CLILOG: go test -v of the cli package (each top-level test's RUN line).
     { tr -d '\r' < "${2:?PKGLOG}" | awk '$1 == "ok" || $1 == "FAIL" || $1 == "?" { if ($2 ~ /^github/) print "pkg", $2 }'
-      tr -d '\r' < "${3:?CLILOG}" | awk '$1 == "===" && $2 == "RUN" && $3 ~ /^Test/ && $3 !~ /\// { print "cli", $3 }'; } | sort -u ;;
+      tr -d '\r' < "${3:?CLILOG}" | awk '$1 == "===" && $2 == "RUN" && $3 ~ /^(Test|Example|Fuzz)/ && $3 !~ /\// { print "cli", $3 }'; } | sort -u ;;
   *) die "usage: ci-shard.sh all | plan K N | ran PKGLOG CLILOG" "scripts/ci-shard.sh plan 1 4" ;;
 esac

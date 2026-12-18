@@ -122,6 +122,9 @@ jobs:
         with:
           pattern: shard-*
           merge-multiple: true
+      - name: The shard scripts' own tests (no go needed)
+        # Also pins that scripts/lib-land.sh expects as many jobs as this file makes.
+        run: scripts/test-ci-shard.sh
       - name: Each unit ran in exactly one shard
         run: scripts/ci-shard-check.sh . ubuntu macos windows
 
