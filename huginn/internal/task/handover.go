@@ -98,6 +98,9 @@ func (s *Store) HandOver(h Handover) (Result, error) {
 	if d.Task.State != "doing" || strings.Join(d.Task.Assignee, ", ") != h.From {
 		return s.finish(d, false)
 	}
+	if e := holdBy(d, h.From, h.To); e != nil {
+		return Result{}, e
+	}
 	if e := d.SetField("assignee", []string{h.To}); e != nil {
 		return Result{}, e
 	}

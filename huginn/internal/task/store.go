@@ -415,9 +415,16 @@ func (s *Store) Set(ref, field, value string) (Result, error) {
 			return Result{}, e
 		}
 	}
-	if field == "budget" && d.Task.State == "doing" {
+	// A doing task's assignee is a holder, and so is the one it hands to:
+	// the old names are recorded before the assignee changes (zknz8h).
+	if (field == "budget" || field == "assignee") && d.Task.State == "doing" {
 		if e = holdBy(d, d.Task.Assignee...); e != nil {
 			return Result{}, e
+		}
+		if field == "assignee" {
+			if e = holdBy(d, value); e != nil {
+				return Result{}, e
+			}
 		}
 	}
 	if e = d.SetField(field, v); e != nil {
@@ -741,6 +748,11 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 					return Result{}, e
 				}
 			}
+		}
+		// Whoever is the assignee when the task turns doing holds it, taken
+		// or set by hand (zknz8h).
+		if e = holdBy(d, d.Task.Assignee...); e != nil {
+			return Result{}, e
 		}
 		if user != "" {
 			if e = holdBy(d, user); e != nil {

@@ -228,9 +228,10 @@ type Task struct {
 	Estimate      string            `json:"estimate,omitempty"`
 	Budget        string            `json:"budget,omitempty"`
 	RevisedBudget bool              `json:"revised_budget,omitempty"`
-	// HeldBy are the names that held this task while it had an estimate or
-	// a budget: none of them may change its budget, in any state (finch's
-	// re-review of 2fc85e49, M3).
+	// HeldBy are the names that ever held this task, budgeted or not: none
+	// of them may change its budget, in any state (finch's re-review of
+	// 2fc85e49, M3; zknz8h). Written wherever a doing task's assignee is
+	// set or leaves, not only at take.
 	HeldBy   []string `json:"held_by,omitempty"`
 	Created  string   `json:"created"`
 	Updated  string   `json:"updated"`
