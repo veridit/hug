@@ -4,7 +4,7 @@ title: "Every take records the taker in held_by, budgeted or not"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["otter"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-18
@@ -49,3 +49,4 @@ check 2: TestBudgetHeldByWithoutBudgetNeverStops passes; mutant removing the Bud
 - 2026-12-18T07:54 doing/active -> doing/review (review: otter ticked the last own check)
 - 2026-12-18T07:54 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T07:54 review 1 acknowledged by crab
+- 2026-12-18T07:55 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
