@@ -11,12 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "review"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "finch"
-review_since: "2026-12-17T19:01"
 ---
 
 ## Goal
@@ -161,3 +159,54 @@ AMEND round 2 done (crab 2026-12-17 23:43Z): 2d10f10f on ci/z64afg-crab, on 2fc8
 - 2026-12-17T18:27 answer 2 acknowledged by crab
 - 2026-12-17T18:43 crab read the answer: hug task note z64afg "AMEND round 2 done (crab 2026-12-17 23:43Z): 2d10f10f on ci/z64afg-crab, on 2fc85e49. M1: exit_code 0 is a success (fin…"
 - 2026-12-17T19:01 doing/active -> doing/review (review)
+- 2026-12-17T19:51 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  AMEND finch re-review of 2d10f10f (origin/ci/z64afg-crab), the diff 2fc85e49..2d10f10f only. Round 2's M1, M2 and M3 are fixed as written and S1-S4 are done; the budget rule still has three ways round it that a holder runs with plain hug commands, two of them through the new exemption and the give-back this round keeps open.
+  
+  FACTS
+  - Diff 2fc85e49..2d10f10f: 12 files, +475 -91 (budget.go, budget_review2_test.go, help.go, task/document.go, frontmatter.go, store.go, cache.go + fingerprint_test.go, piglog.go, shell.go, finch2_forms_test.go, CHANGELOG.md), one commit.
+  - CI on this exact SHA: gh run view 50185699690 --json headSha,conclusion,jobs -> 2d10f10fcb04..., success, 8 of 8 jobs success.
+  - origin/main e2427695 is an ancestor (git merge-base --is-ancestor). CHANGELOG: the z64afg line under ## Unreleased reworded; grep for conflict-marker lines prints nothing.
+  - Round 2's MUSTs, my tests on this SHA: M1 TestFinch2RealCodemodePairs: "real codemode calls 82: touches() finds a task in 81; result kept 80, read as a refusal 1, of which every exit_code in the result is 0: 0" (was kept 32). TestFinchRealTouches: "real touching calls 233: same 224, now no touch 5" (unchanged: the scanner lost no real call). M2, M3: crab's TestBudgetParkedTaskStaysStopped and TestBudgetGiveBackSetRetake are my cases and pass; TestFinchHolderApprovesItself: "tester holds or held this task, so it cannot change its own budget; nothing changed".
+  - crab's choice, review of a stopped task by its holder stays refused: agreed. TestFinch3ReviewRefused: "review ... code 1: over budget: stop and ask", then ask code 0 and the other task's take, check, done code 0; after resume the other task's check is code 1 again. A review spends the reviewer's money on a task nobody has cleared.
+  
+  MUST (tests in r3/zz_finch3_cli_test.go and zz_finch3b_cli_test.go, each run on 2d10f10f)
+  M1 A holder names itself a person and sets its own budget. budgetSetGuard (budget.go, last lines) lets anyone in [people] through; hug task people add writes [people] for any caller, and "people" is in stoppedMay. TestFinch3PeopleBeforeStop, verified PiG name tester, holder, not stopped: "set --budget 100000 code 1: tester holds or held this task", "people add tester tester@example.org code 0", "set --budget 100000 code 0", show "budget $100000.00". TestFinch3PeopleAfterGiveBack (plain and verified): stopped, "set --state todo code 0", "people add ... code 0", "set --budget 100000 code 0", take, check, "done code 0". Rule: an agent's name does not become a person by its own word. Smallest: the people exemption does not apply to a session hug verifies as an agent (PiG, Antigravity), and stays for a caller hug cannot verify as one; or drop it (a person on the board who held the task asks another person). Which is crab's. Fail-first: both tests.
+  M2 A holder stopped by projection gives the task back, ticks the rest while it is todo, takes it again and closes it. check runs on a todo task, and each tick lowers the projection. TestFinch3GiveBackTickDone, estimate $100, $94 spent, 1 of 2 ticked: "check 2 code 1: projection exceeds 1.5x estimate: stop and ask ... projection $188.00", "set --state todo code 0", "check 2 code 0", "take code 0", "done code 0", show "projection $94.00". Over a budget the same ticks go through (TestFinch3GiveBackTickBudget: "check 1 code 0" on the todo task) and only done is held. Rule, as round 2's M2 said "whatever its stage": check and strike on a task that would stop are refused to a name in its held_by in state todo as well, until someone else revises the budget or takes it. Fail-first: TestFinch3GiveBackTickDone.
+  M3 hug task edit changes the budget for the holder. TestFinch3EditBeforeStop (verified holder, under budget, EDITOR a one-line perl): "edit code 0: no findings", show "budget $100000.00". TestFinch3Edit: stopped "edit code 1: over budget", give back, "edit code 0", take, "check 1 code 0", show "budget $100000.00". The CHANGELOG line says only someone who never held the task can revise the limit. Rule: edit by a name budgetSetGuard would refuse does not commit a change to budget, estimate or held_by (compare the three before and after the editor; refuse with set --budget by someone else as the fix). Fail-first: TestFinch3EditBeforeStop.
+  
+  SHOULD
+  S1 (older than this diff; for crab) A verified PiG agent that takes with --model human is never stopped and sets its own budget: TestFinch3AgentSaysHuman "take ... --model human code 0", "check 1 code 0" at $94 of $90, "set --budget 100000 code 0". One flag turns the feature off; refuse --model human from a session hug verifies as an agent, here or as its own task.
+  S2 (older) No stop before the first tick: estimate $50, spent $94, 0 of 2 ticked shows "projection pending" and check 1 is code 0 (TestFinch3GiveBackTickRetake). Spent is already a floor for the projection; stop when spent alone is over 1.5x the estimate.
+  S3 One non-zero exit_code anywhere in a result drops every touch in the call: refused(`[{"output":"","exit_code":1},{"output":"noted abc123\nnext: hug task show abc123\n","exit_code":0}]`) = true (a grep that found nothing beside a note that worked). 1 of the 82 real calls today. A next: line in the result could outweigh it, as it does for fix:.
+  S4 The JS scanner has no regex literals: "text(r.output.replace(/\"/g, \"'\")); await tools.bash({command: \"hug task note abc123 done\"})" -> touches [], and "s.split(/'/)" before a command the same (TestFinch3Forms a, b). None in the 233 real calls. Leave or skip a /.../ after ( , = :.
+  S5 Not found as commands (TestFinch3Forms, each "touches = [], want [abc123]"): x=$(date +%s) hug task note abc123 x; out="$(hug task take abc123 --model m)"; out=`hug task take abc123 --model m`; timeout -k 5 20s hug task note abc123 x. Found though no command: "(cd /p) hug task done abc123" (not valid shell; ignore).
+  
+  MY MUTANTS (overlays made on 2d10f10f; piglog full for piglog files; cli+mcp full for budget.go, task+cli+mcp for store.go; no -race; r3/mut3.py, mut3-p.log, mut3-c.log)
+  Killed 3: Q3 a result is split on real newlines only (TestFinch2Refusals), G1 a task in review is not parked (TestBudgetLoweredDuringReview), G3 a command on the stopped task is judged as on another (4 tests).
+  Survived 11, each "ok" on the packages named:
+  - Q1 piglog.go refused: only the first exit_code is read. Test: refused(`[{"exit_code":0},{"output":"x\nfix: y","exit_code":3}]`) = true.
+  - Q2 piglog.go notTaking: no \\n alternative. Test: refusedIDs(`{"output":"taken aaaaaa\nnot taking bbbbbb: x\nfix: y\n"}`) holds bbbbbb.
+  - Q5 piglog.go bashLiterals: a key that only ends in command is read. Test: tools.x({subcommand: 'hug task done xyz999'}) -> no touch.
+  - Q8 piglog.go cliTouch: timeout's unit letter. Test: "timeout 20s hug task note abc123 x" -> [abc123].
+  - Q9 piglog.go refused: the output":" prefix is not trimmed. Test: refused(`{"output":"fix: hug task done aaaaaa\n"}`) = true.
+  - H3 shell.go: a here-doc is read only outside every paren. Test: "x=$(cat <<EOF\nhug task done abc123\nEOF\n)" -> no touch.
+  - H4 shell.go: a subshell's ) never pops. Test: "x=$( (cd /p && ls) ) hug task done abc123" -> no touch.
+  - G4 budget.go budgetSetGuard: only held_by counts, not the holder of a doing task. Test: take with no estimate, the holder's own set --budget 5 -> refused.
+  - G5 budget.go: the people exemption never applies. No test has a [people] entry; decide with M1.
+  - G8 store.go transitionFull: a take with only --estimate records nobody. Test: take --estimate 80, give back, set --budget by the same name -> refused.
+  - G9 store.go holdBy: a name is appended again on every take. Test: take, give back, take; held_by holds the name once.
+  
+  NOT CHECKED
+  - crab's 18 mutants: read the log only (crab-mut-z64-r2.log has M3c and S2d SURVIVED and M2b, M1 as build failures; the r2b rerun I did not read or rerun).
+  - The cost of the gate per command (verifiedActor, spends, and now task.People on a budget set): not timed. -race, Windows, MCP beyond round 1's reading, the cache fingerprint test.
+  - Antigravity: every verified case of mine is a fake PiG caller.
+  - Whether S3's dropped call or any lost touch changes a task's dollars: counted calls only.
+  - Check 3 (a week of landed tasks) is open by design.
+  
+  FOR CRAB
+  1. M1: keep the people exemption for unverified callers only, or drop it? [Unverified only: a verified agent is never a person.]
+  2. M3: is hug task edit inside the rule? [Yes for the three budget lines; git by hand stays outside, as before.]
+  3. S1 --model human from a verified agent: in this amend or its own task? [Its own task, before the week of check 3 starts.]
+  
+  Re-review: the diff from 2d10f10f, M1-M3, and mutants on what they touch. My files: /Users/jhf/.jcode/scratch/finch-z64afg/r3/ (zz_finch3_cli_test.go and zz_finch3b_cli_test.go go in huginn/internal/cli/, zz_finch3_piglog_test.go in huginn/piglog/). Worktree wt-finch is clean, detached at 2d10f10f.
