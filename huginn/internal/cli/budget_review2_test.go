@@ -195,3 +195,55 @@ func TestBudgetSpentIsAFloor(t *testing.T) {
 	execute(t, a, "take", one, "--estimate", "50") // $94 spent, nothing ticked
 	stopped(t, a, "check", one, "1", "evidence here")
 }
+
+// Round 4 survivors E1 E3 E4 E5 (finch's re-review of 8b476285).
+func TestBudgetRound4Survivors(t *testing.T) {
+	// E3, E4, E5: on a task tester held and gave back, an edit that drops
+	// tester from held_by, alone or with a new budget, or changes only the
+	// estimate, is refused and the file stays.
+	for _, c := range []struct{ name, from, to string }{
+		{"E3 held_by and budget", "budget: \"95.00\"\nheld_by: [\"tester\"]", "budget: \"100000.00\"\nheld_by: []"},
+		{"E4 held_by only", "held_by: [\"tester\"]", "held_by: []"},
+		{"E5 estimate only", "estimate: \"200.00\"", "estimate: \"900.00\""},
+	} {
+		a, one, _ := costBoard(t)
+		execute(t, a, "take", one, "--estimate", "200", "--budget", "95") // $94: under
+		execute(t, a, "set", one, "--state", "todo")
+		useEditor(t, a, c.from, c.to)
+		if code, out := runText(a, "edit", one); code == 0 || !strings.Contains(out, "nothing committed") {
+			t.Fatalf("%s: a past holder's edit went through: %d\n%s", c.name, code, out)
+		}
+		r := execute(t, a, "show", one, "--json")["task"].(Reply)
+		if fmt.Sprint(r["held_by"]) != "[tester]" || r["budget"] != "95.00" || r["estimate"] != "200.00" {
+			t.Fatalf("%s: the file did not go back: held_by %v budget %v estimate %v", c.name, r["held_by"], r["budget"], r["estimate"])
+		}
+	}
+	// E1: a person's own take exempts that person, not a past holder: tester
+	// held the task, gave it back, pat took it as a person; tester (not
+	// verified, not in [people]) may not set its budget.
+	a, one, _ := costBoard(t)
+	execute(t, a, "take", one, "--estimate", "200", "--budget", "95")
+	execute(t, a, "set", one, "--state", "todo")
+	a.Env["HUG_USER"] = "pat"
+	execute(t, a, "take", one, "--model", "human")
+	a.Env["HUG_USER"] = "tester"
+	if code, out := runText(a, "set", one, "--budget", "100000"); code == 0 {
+		t.Fatalf("E1: a past holder set the budget of a person's take:\n%s", out)
+	}
+}
+
+// Round 4, S3: a person is never stopped on a task it gave back, but an
+// agent that held the same task is (the model line says human because the
+// person held it last).
+func TestBudgetPersonModelDoesNotFreeAgent(t *testing.T) {
+	a, one, _ := costBoard(t)
+	execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
+	execute(t, a, "set", one, "--state", "todo")
+	a.Env["HUG_USER"] = "pat"
+	execute(t, a, "take", one, "--model", "human")
+	execute(t, a, "set", one, "--state", "todo")
+	allowed(t, a, "check", one, "1", "a person is never stopped")
+	a.Env["HUG_USER"] = "tester"
+	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
+	stopped(t, a, "check", one, "1", "evidence here")
+}

@@ -127,13 +127,17 @@ func personExempt(s *session, t task.Task, actor string, agent bool) bool {
 // stoppedTasks are the open tasks actor holds or held (holds) that are over
 // budget or projected over 1.5x the estimate, whatever their state and
 // stage, and whether each is parked: given back (todo) or in wait, asked or
-// review. A person's own take is never stopped.
-func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) (stopped []task.Task, parked map[string]bool) {
+// review, or held now by someone else (actor is only in held_by: its other
+// work is free, finch's re-review of 8b476285, M1). A person's own take is
+// never stopped, also once given back (call 2 of that review); agent: the
+// session is one hug verifies as an agent, never a person.
+func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool) (stopped []task.Task, parked map[string]bool) {
 	parked = map[string]bool{}
 	var spend []piglog.Spend
 	loaded := false
 	for _, t := range ts {
-		if (t.State != "doing" && t.State != "todo") || t.Model == "human" && t.State == "doing" || (t.Budget == "" && t.Estimate == "") || !holds(t, actor) {
+		person := t.Model == "human" && (t.State == "doing" && slices.Contains(t.Assignee, actor) || t.State == "todo" && !agent)
+		if (t.State != "doing" && t.State != "todo") || person || (t.Budget == "" && t.Estimate == "") || !holds(t, actor) {
 			continue
 		}
 		if !loaded {
@@ -142,7 +146,7 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) (stopped []
 		}
 		if report := budgetReport(t, piglog.Of(spend, t.ID)); report["stop"] == true {
 			stopped = append(stopped, t)
-			if st := task.Stage(t, ts); t.State != "doing" || st == "waiting" || st == "asked" || st == "review" {
+			if st := task.Stage(t, ts); t.State != "doing" || !slices.Contains(t.Assignee, actor) || st == "waiting" || st == "asked" || st == "review" {
 				parked[t.ID] = true
 			}
 		}
@@ -194,14 +198,14 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 	if !budgeted {
 		return nil
 	}
-	actor, _, err := a.verifiedActor(ctx, s)
+	actor, agent, err := a.verifiedActor(ctx, s)
 	if err != nil {
 		return agentRefusal(ctx, cmd, "", err)
 	}
 	if actor == "" {
 		return nil
 	}
-	stopped, parked := a.stoppedTasks(s, ts, actor)
+	stopped, parked := a.stoppedTasks(s, ts, actor, agent)
 	if len(stopped) == 0 {
 		return nil
 	}
@@ -261,15 +265,18 @@ func (a *App) budgetSetGuard(ctx context.Context, s *session, ts []task.Task, re
 	return &OperationError{Problem: t.ID + ": " + actor + " holds or held this task, so it cannot change its own budget; nothing changed", Fix: askFix(s, t.ID)}
 }
 
-// budgetLines are the fields of t a holder may not change by any command.
+// budgetLines are the fields of t a holder may not change by any command:
+// estimate, budget, held_by, and the model and id the stop reads (a model
+// of human exempts, a new id leaves the spend behind; finch's re-review of
+// 8b476285, M2).
 func budgetLines(t task.Task) string {
-	return t.Estimate + "|" + t.Budget + "|" + strings.Join(t.HeldBy, ",")
+	return t.ID + "|" + t.Model + "|" + t.Estimate + "|" + t.Budget + "|" + strings.Join(t.HeldBy, ",")
 }
 
 // editGuard is budgetSetGuard for hug task edit (finch's re-review of
 // 2d10f10f, M3): before is the task before the editor; an edit by a name
-// that may not set the budget must leave estimate, budget and held_by as
-// they were, else the file goes back and nothing is committed.
+// that may not set the budget must leave the budget lines as they were,
+// else the file goes back and nothing is committed.
 func (a *App) editGuard(ctx context.Context, s *session, before task.Task, after task.Task) error {
 	if budgetLines(before) == budgetLines(after) {
 		return nil
@@ -281,5 +288,5 @@ func (a *App) editGuard(ctx context.Context, s *session, before task.Task, after
 	if !holds(before, actor) || personExempt(s, before, actor, agent) {
 		return nil
 	}
-	return &OperationError{Problem: before.ID + ": " + actor + " holds or held this task, so its edit cannot change estimate, budget or held_by; the file is as it was, nothing committed", Fix: askFix(s, before.ID)}
+	return &OperationError{Problem: before.ID + ": " + actor + " holds or held this task, so its edit cannot change id, model, estimate, budget or held_by; the file is as it was, nothing committed", Fix: askFix(s, before.ID)}
 }

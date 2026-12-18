@@ -263,7 +263,7 @@ type entry struct {
 // The touches in a command's text: the CLI, and task_* tools called from
 // code (codemode). Ids are hug's six-letter ids.
 var (
-	cliTouch  = regexp.MustCompile(`(?:^|[;&|()\n])[ \t]*(?:(?:if|then|do|else|elif|while|until|time|!|\{)[ \t]+)*(?:(?:env|nice(?:[ \t]+-n[ \t]*-?[0-9]+)?|timeout(?:[ \t]+-[a-zA-Z-]+(?:[ \t=]+[0-9.]+[smhd]?)?)*[ \t]+[0-9.]+[smhd]?|[A-Za-z_][A-Za-z_0-9]*=(?:\$\([^\x01\n]*\x01|[^ \t;|&\n])*)[ \t]+)*(?:[^ \t;|&\n]*/)?hug[ \t]+task[ \t]+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
+	cliTouch  = regexp.MustCompile(`(?:^|[;&|()\n])[ \t]*(?:(?:if|then|do|else|elif|while|until|time|!|\{)[ \t]+)*(?:(?:env|nice(?:[ \t]+-n[ \t]*-?[0-9]+)?|timeout(?:[ \t]+-[a-zA-Z-]+(?:=[^ \t;|&\n]+|[ \t]+[A-Z0-9.]+[smhd]?)?)*[ \t]+[0-9.]+[smhd]?|[A-Za-z_][A-Za-z_0-9]*=(?:\$\([^\x01\n]*\x01|[^ \t;|&\n])*)[ \t]+)*(?:[^ \t;|&\n]*/)?hug[ \t]+task[ \t]+(?:take|note|check|done|review)\s+([a-z0-9]{6})\b`)
 	codeTouch = regexp.MustCompile(`task_(take|done|update)\s*\(\s*\{([^}]*)\}`)
 	codeID    = regexp.MustCompile(`\bid\s*:\s*["'` + "`" + `]([a-z0-9]{6})["'` + "`" + `]`)
 	codeNote  = regexp.MustCompile(`\baction\s*:\s*["'` + "`" + `](?:note|check|review)["'` + "`" + `]`)
@@ -370,6 +370,12 @@ func bashLiterals(code string) []literal {
 				return out
 			}
 			i += n
+		case strings.HasPrefix(code[i:], "/*"):
+			n := strings.Index(code[i+2:], "*/")
+			if n < 0 {
+				return out
+			}
+			i += n + 4
 		case c == '/' && regexStart(code[:i]):
 			// A regex literal: skipped like a string (S4).
 			j := i + 1
@@ -387,12 +393,6 @@ func bashLiterals(code string) []literal {
 				}
 			}
 			i = j + 1
-		case strings.HasPrefix(code[i:], "/*"):
-			n := strings.Index(code[i+2:], "*/")
-			if n < 0 {
-				return out
-			}
-			i += n + 4
 		case c == '"' || c == '\'' || c == '`':
 			key, end := jsString(code, i)
 			if v, ok := commandValue(code, end); ok && key == "command" {
@@ -423,7 +423,18 @@ func bashLiterals(code string) []literal {
 // non-space letter is one after which a value starts, not a division.
 func regexStart(before string) bool {
 	t := strings.TrimRight(before, " \t\n")
-	return t == "" || strings.ContainsRune("(,=:[!&|?{};+-*%<>~^", rune(t[len(t)-1]))
+	if t == "" || strings.ContainsRune("(,=:[!&|?{};+-*%<>~^", rune(t[len(t)-1])) {
+		return true
+	}
+	w := len(t)
+	for w > 0 && isIdent(t[w-1]) {
+		w--
+	}
+	switch t[w:] {
+	case "return", "typeof", "case", "in", "of", "delete", "void", "throw", "new", "yield", "await":
+		return true
+	}
+	return false
 }
 
 func isIdent(c byte) bool {
@@ -501,18 +512,15 @@ func refused(text string) bool {
 		fix = fix || strings.HasPrefix(l, "fix:")
 		next = next || strings.HasPrefix(l, "next:")
 	}
-	// Exit codes, when the result has them, decide alone: all 0 is a
-	// success even beside lint's fix: advice, and a failed command beside
-	// a hug command that worked (a grep that found nothing) is not hug
-	// refusing: hug's next: line outweighs it (finch's re-review of
-	// 2d10f10f, S3).
-	if codes := exitCode.FindAllStringSubmatch(text, -1); len(codes) > 0 {
-		for _, m := range codes {
-			if m[1] != "0" && !next {
-				return true
-			}
+	// A non-zero exit code is a refusal unless hug's next: line says a hug
+	// command worked beside it (a grep that found nothing; finch's
+	// re-review of 2d10f10f, S3); a refused take beside it is dropped by
+	// refusedIDs. All 0 is not enough: hug piped through tail exits 0, so
+	// fix: without next: still decides (re-review of 8b476285, case d).
+	for _, m := range exitCode.FindAllStringSubmatch(text, -1) {
+		if m[1] != "0" && !next {
+			return true
 		}
-		return false
 	}
 	// hug --json prints a refusal as one JSON object, the whole output.
 	if t := strings.TrimSpace(text); strings.HasPrefix(t, "{") {

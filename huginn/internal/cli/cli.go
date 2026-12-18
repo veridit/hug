@@ -1760,7 +1760,13 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		s.s.Invalidate() // the editor changed the file
-		if after, err := s.s.Get(f.args[0]); err == nil {
+		// The file as edited, read by its path: an edited id must not
+		// slip past the guard (finch's re-review of 8b476285, M2).
+		edited, err := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
+		if err != nil {
+			return nil, err
+		}
+		if after := task.Parse(d.Task.Path, edited); after != nil {
 			if e = a.editGuard(ctx, s, d.Task, after.Task); e != nil {
 				if err := os.WriteFile(filepath.Join(s.r.Dir, d.Task.Path), original, 0o644); err != nil {
 					return nil, err
