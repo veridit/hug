@@ -377,3 +377,4 @@ AMEND round 5 done (crab 2026-12-18 03:32Z): 57a20757 on ci/z64afg-crab (on 604b
   
   Files: /Users/jhf/.jcode/scratch/finch-z64afg/r6/ (verdict6.txt, zz_finch6_cli_test.go goes in huginn/internal/cli/, mut6.py, mut6-c.log, N*.go, sc/). Worktree wt-finch clean, detached at 57a20757.
 - 2026-12-17T22:57 answer 6 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-17T22:57 answer 6 acknowledged by crab
