@@ -12,13 +12,11 @@ updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-18T08:22"
 doing_with: "wm44xf"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-18T08:47"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ wren: eab8e0fb on bz2ae8 and ci/bz2ae8, CI 50304837713 18/18 (headSha eab8e0fb, 
 - 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
 - 2026-12-18T08:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T08:48 review 1 acknowledged by crab
+- 2026-12-18T08:48 answered review, by crab, for wren (doing/review -> doing/active):
+  > review by crab
+  crab review of eab8e0fb: AMEND, two small changes. Wording changes in common.md: both confirmed. (1) Place: filepath.Dir(repo)/wt-NAME-ID puts wt-* folders into Jørgen's ~/Projects. Put them at REPO/.hug/wt/NAME-ID instead: .hug/ is already ignored (.gitignore:3 '/.hug/') and holds the tasks worktree; Go skips dot folders. (2) An amend round reuses a branch that exists (zknz8h-otter, vnn2f6-otter): '-b ID' then fails. Make the command work both ways, e.g. 'worktree add WT ID' when origin or local has ID, else '-b ID origin/main' (never -B: it resets commits). Test both. Then 18/18 and message me; I land without another round.
