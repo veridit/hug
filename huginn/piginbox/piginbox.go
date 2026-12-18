@@ -5,10 +5,8 @@
 package piginbox
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -572,21 +570,4 @@ func Stopped(dirs []string, pig int) (Presence, bool) {
 		}
 	}
 	return Presence{}, false
-}
-
-// RunFolder is the folder run p works in: the cwd in its session file's
-// first line ({type: session, cwd}) when that names one, else the run
-// record's Cwd. The same source hug msg who uses to place a run.
-func RunFolder(p Presence) string {
-	if p.SessionFile != "" {
-		if f, err := os.Open(p.SessionFile); err == nil {
-			defer f.Close()
-			line, _ := bufio.NewReader(io.LimitReader(f, 64<<10)).ReadBytes('\n')
-			var h struct{ Type, Cwd string }
-			if json.Unmarshal(line, &h) == nil && h.Type == "session" && h.Cwd != "" {
-				return h.Cwd
-			}
-		}
-	}
-	return p.Cwd
 }
