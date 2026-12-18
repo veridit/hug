@@ -15,6 +15,7 @@ effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-18T07:27"
+done_release: "v0.7.151"
 ---
 
 ## Goal
@@ -48,6 +49,7 @@ Reflection (open, 2026-12-18, crab): Round-4 S4 needed a ruling the mechanic cou
 landed f73b77b on main 2026-12-18: budget gate: a bare people passes to a stopped name; the ask fix skips the actor…
 landed 0781ceb on main 2026-12-18: budget gate: pin board person exempt in todo and a verified agent on the board…
 landed ac25424 on main 2026-12-18: team texts, land and release name ci.yml's job count; test pins them; CHANGELOG…
+shipped in v0.7.151 (f73b77b)
 ## History
 - 2026-12-18T06:22 todo -> doing/active (take)
 - 2026-12-18T06:48 doing/active -> doing/review (review)
