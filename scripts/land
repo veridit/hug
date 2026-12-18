@@ -5,15 +5,15 @@
 #                                               on a detached HEAD, push it to
 #                                               ci/BRANCH-land, print the run id
 #   scripts/land --promote SHA                 push SHA to main, only when one ci run
-#                                               on SHA is 8/8 success and origin/main
+#                                               on SHA is all-jobs success and origin/main
 #                                               is its ancestor
 #
 # Run in the operator's own clean detached worktree. Refuses (every refusal
 # ends with a `fix:` line): a dirty or branch-checked-out worktree, a missing
 # branch, any conflict but CHANGELOG.md, conflict markers left anywhere, a
 # CHANGELOG that is not one `## Unreleased` above every version, a ci that is
-# not 8/8 on that exact SHA, a main that moved. It never reruns CI, never
-# forces a push, never pushes main without the 8/8.
+# not all jobs green on that exact SHA, a main that moved. It never reruns CI, never
+# forces a push, never pushes main without all jobs green.
 set -euo pipefail
 . "$(dirname "$0")/lib-land.sh"
 
@@ -114,9 +114,9 @@ land() {
     sleep "$POLL_SLEEP"
   done
   [ -n "$run" ] || die "pushed $sha but no ci run appeared on ci/$branch-land" \
-    "gh run list --repo $REPO --branch ci/$branch-land   (then scripts/land --promote $sha once 8/8)"
+    "gh run list --repo $REPO --branch ci/$branch-land   (then scripts/land --promote $sha once all jobs are green)"
   echo "ci run: $run   (gh run watch $run --repo $REPO)"
-  echo "next: scripts/land --promote $sha   (after 8/8)"
+  echo "next: scripts/land --promote $sha   (after all jobs are green)"
 }
 
 case "${1:-}" in

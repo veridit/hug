@@ -108,4 +108,12 @@ yml="$here/../.github/workflows/ci.yml"
 top="$(awk '/^jobs:/ {j = 1; next} /^[a-z]/ {j = 0} j && /^  [a-z][a-z-]*:$/ {n++} END {print n}' "$yml")"; entries="$(grep -cE '^ +- \{os: ' "$yml")"
 want=$((top - 1 + entries))   # the test job counts once per entry
 check "lib-land.sh default job count is ci.yml's ($want)" "$want" "$(sed -n 's/^EXPECT_JOBS="${LAND_CI_JOBS:-\([0-9]*\)}".*/\1/p' "$here/lib-land.sh")"
+
+# The team texts every fresh member reads and the land/release scripts name
+# the job count as ci.yml has it, or none (vnn2f6 S4): a count of 8 after the
+# workflow grew to $want is what misled them before.
+root="$here/.."
+stale="$(grep -noE '[0-9]+ (of [0-9]+|jobs)|[0-9]+/[0-9]+ success|\b[0-9]+/[0-9]+\b' "$root"/huginn/internal/team/texts/*.md "$root/scripts/land" "$root/scripts/release" | grep -vE "\b$want( of $want| jobs|/$want)" || true)"
+check "team texts and land/release name no job count but ci.yml's ($want)" "" "$stale"
+check "common.md says green is $want of $want" 1 "$(grep -c "green means that exact SHA has $want of $want" "$root/huginn/internal/team/texts/common.md")"
 exit $fail
