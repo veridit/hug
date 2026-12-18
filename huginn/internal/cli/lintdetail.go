@@ -14,6 +14,7 @@ import (
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/piginbox"
 )
 
 // Every check reports every problem at once (fkpyg3): hug task lint is the
@@ -269,5 +270,12 @@ func (s *session) liveness(a *App) *task.Liveness {
 			more = append(more, i.Home)
 		}
 	}
-	return task.JcodeLivenessAt(jh, task.RepoRoots(s.r.Root, s.r.Common), more...)
+	roots := task.RepoRoots(s.r.Root, s.r.Common)
+	l := task.JcodeLivenessAt(jh, roots, more...)
+	// A member started by hug team run is a pig run: the same live runs hug
+	// msg who lists (03jf9f).
+	for _, r := range piginbox.Runs(a.pigDirs()) {
+		l.AddRun(r.Name, r.Cwd, roots, time.Now())
+	}
+	return l
 }
