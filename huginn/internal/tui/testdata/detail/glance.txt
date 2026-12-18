@@ -22,7 +22,7 @@ Synthetic bench notes.
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-M raw source · next-, previous file · Enter edit · / find · u/Esc files · ? help
+M raw source · next-, previous file · Enter edit · / find · request …           
 == escapes.log at 80
 HUG · list › 000001 › 000001/evidence/escapes.log · 241 B · 4 of 5              
 ────────────────────────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ long long long long long long long long long end
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-next-, previous file · Enter edit · / find · u/Esc files · ? help · quit        
+next-, previous file · Enter edit · / find · request · u/Esc files · ? help …   
 == README at 140
 HUG · list › 000001 › 000001/bench/README.md · 32 B · 1 of 5                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@ Synthetic bench notes.
                                                                                                                                             
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-M raw source · next-, previous file · Enter edit · / find · u/Esc files · ? help · quit                                                     
+M raw source · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit                                           
 == escapes.log at 140
 HUG · list › 000001 › 000001/evidence/escapes.log · 241 B · 4 of 5                                                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -97,4 +97,4 @@ long long long long long long long long long long long long long end
                                                                                                                                             
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-next-, previous file · Enter edit · / find · u/Esc files · ? help · quit                                                                    
+next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit                                                          

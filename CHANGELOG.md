@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- In `hug tui`, `r` in a task's file view (text, Markdown or picture) opens the request box under the file, prefilled with `PATH: ` (the file's path in the task); Enter files a request whose text starts with it, Esc leaves the same file shown, and the box left at the bare path sends nothing. The bar and `?` name it (wm44xf).
+
 ## v0.7.151 - 2026-12-18
 
 - Budget gate, finch's review follow-ups (vnn2f6): a bare `hug task people` is a read and works for a stopped name (`people add` is still refused); the ask fix never tells a stopped agent to ask itself; the team texts and `scripts/land` / `scripts/release` messages name ci.yml's job count (18) or none, pinned by `scripts/test-ci-shard.sh`. Correction to the z64afg entry: besides someone who never held the task, a person on the board who held it can also revise the limit.

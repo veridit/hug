@@ -28,7 +28,7 @@ nobody is asked, so the question waits for someone to notice it and turn it into
 which in practice happens late or never. .Request .by:jhf .at:2026-11-19T09:40Z .prev:.Sentence
 .msg:"Make it concise: say the harm in a few words." The finding names the check, and its fix:
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k scroll · M raw source · next-, previous file · Enter edit · / find · u/Esc files · ? help · quit
+j/k scroll · M raw source · next-, previous file · Enter edit · / find · request · u/Esc files …
 
 == source
 HUG · repo · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3                   ? 1 for you
@@ -60,7 +60,7 @@ concise: say the harm in a few words." The finding names the check, and its fix:
 ask with the check's text.
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k scroll · M Markdown · next-, previous file · Enter edit · / find · u/Esc files · ? help · quit
+j/k scroll · M Markdown · next-, previous file · Enter edit · / find · request · u/Esc files …
 
 == text
 HUG · repo · overview › p87ngv › p/p87ngv/long.txt · 1.1 KiB · 2 of 3                    ? 1 for you
@@ -92,7 +92,7 @@ line 24 of 80
 line 25 of 80
 line 26 of 80
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k scroll · next-, previous file · Enter edit · / find · u/Esc files · ? help · quit        hug dev
+j/k scroll · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit
 
 == picture
 HUG · repo · overview › p87ngv › p/p87ngv/shot.png · 67 B · 3 of 3                       ? 1 for you

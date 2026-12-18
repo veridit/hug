@@ -134,7 +134,7 @@ func (m model) contextHelp() helpSection {
 			rows = append(rows, row("+ / -", "zoom in / out, in steps from fit", "+", "-"), row("h/j/k/l", "scroll the zoomed picture", "h", "l"), row("0", "fit the picture to the frame", "0"))
 		}
 		rows = append(rows, row("o Enter", "open it in "+viewerName()+", never the editor", "o", "enter"), row("n / p", "next / previous file", "n", "p"),
-			row("E", "the task's files folder in the editor", "E"), row("u / Esc", "back to the task", "u"))
+			row("r", "write a request about this picture", "r"), row("E", "the task's files folder in the editor", "E"), row("u / Esc", "back to the task", "u"))
 		return helpSection{"IN THIS PICTURE", rows}
 	case "file":
 		rows := []helpRow{
@@ -144,7 +144,7 @@ func (m model) contextHelp() helpSection {
 		if m.glanceMD.eligible {
 			rows = append(rows, row("M", "Markdown: raw source / formatted text", "M"))
 		}
-		return helpSection{"IN THIS FILE", append(rows, row("E", "the task's files folder in the editor", "E"), row("u / Esc", "back to the task", "u"))}
+		return helpSection{"IN THIS FILE", append(rows, row("r", "write a request about this file", "r"), row("E", "the task's files folder in the editor", "E"), row("u / Esc", "back to the task", "u"))}
 	case "task":
 		return m.taskHelp()
 	case "marked":

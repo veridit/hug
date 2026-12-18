@@ -59,7 +59,7 @@ plain line
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-next-, previous file · Enter edit · / find · u/Esc question · ? help · quit     
+next-, previous file · Enter edit · / find · request · u/Esc question · ? help  
 == 000002 at 140
 HUG · list › state:!done › 000002                                                                                                ? 1 for you
 [doing]  [asked]  [bug]  [critical]  assigned:alice · feat/terminal-000002                                                                  
@@ -121,4 +121,4 @@ plain line
                                                                                                                                             
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-next-, previous file · Enter edit · / find · u/Esc question · ? help · quit                                                                 
+next-, previous file · Enter edit · / find · request · u/Esc question · ? help · quit                                                       

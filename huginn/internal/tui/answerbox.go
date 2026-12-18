@@ -131,6 +131,10 @@ func (m model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if msg.String() == "enter" && !msg.Paste {
 		text := strings.TrimSpace(m.answerBox.Value())
 		prompt := m.prompt
+		if text == strings.TrimSpace(m.requestFile) {
+			text = "" // only the file's name: nothing was asked (wm44xf)
+		}
+		m.requestFile = ""
 		m.prompt = ""
 		m.answerBox.Blur()
 		m.syncDetail()
@@ -180,6 +184,18 @@ func (m *model) requestKey() tea.Cmd {
 		return nil
 	}
 	m.confirmPath = t.Path
+	if m.detail && m.glance {
+		// A request about the file shown (wm44xf): the box opens under
+		// the file, starting with the file's path in the task; Esc leaves
+		// the same file shown.
+		name, _, _ := m.glanceFile(t)
+		cmd := m.openBox(requestPrompt)
+		m.requestFile = name + ": "
+		m.answerBox.SetValue(m.requestFile)
+		m.fitAnswerBox()
+		m.syncDetail()
+		return cmd
+	}
 	if !m.detail {
 		// On a row the box needs the task's page to sit in: open it.
 		m.detailPath = t.Path
