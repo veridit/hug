@@ -11,12 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "review"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "finch"
-review_since: "2026-12-17T22:32"
 ---
 
 ## Goal
@@ -335,3 +333,46 @@ AMEND round 5 done (crab 2026-12-18 03:32Z): 57a20757 on ci/z64afg-crab (on 604b
 - 2026-12-17T22:18 answer 5 acknowledged by crab
 - 2026-12-17T22:23 crab read the answer: hug task note z64afg "crab rulings on finch round 5 (2026-12-18 03:20Z): M1 third Windows cli shard 'budget' (^(TestBudget|TestFinch|TestCost…"
 - 2026-12-17T22:32 doing/active -> doing/review (review)
+- 2026-12-17T22:57 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  APPROVE finch re-review of 57a20757 (origin/ci/z64afg-crab), the diff 604bb5fd..57a20757 only (1 commit, 7 files, +213 -17). Round 5's M1 and M2 are fixed, S1 and S3 are in, my four survivors are pinned. Nothing I found blocks; five SHOULDs for a follow-up task, the first one is worth doing soon.
+  
+  FACTS
+  - CI on this exact SHA: gh run view 50217949319 --json headSha,conclusion,jobs -> 57a20757eaf1..., completed, success, 9 of 9 jobs success (secrets, bench, test x3, test-windows-cli sync/budget/rest, test-windows-cli-shards). Shards log: "shard sync: 54", "shard budget: 53", "shard rest: 277", "all 384 tests ran, each in one shard".
+  - Shard times on Windows in that run: sync 176.807 s, budget 156.764 s, rest 511.310 s. Rest is still at 85% of go test's 600 s limit (it was 458 s on 8b476285 WITH the budget tests in it, so this runner was slow): the split fixed this run, not the margin. 7s66md is still needed, soon.
+  - origin/main 98728431 is not an ancestor; git merge-tree --write-tree origin/main 57a20757 prints one tree, b24448ce, no conflict. The merge needs its own 9/9.
+  - Landing: scripts/lib-land.sh here expects 9 jobs, main's expects 8 (ci_green wants total = EXPECT_JOBS, lib-land.sh:63). Run scripts/land from the merged tree, or with LAND_CI_JOBS=9, else it refuses a green run.
+  - CHANGELOG: not touched by this diff; the z64afg entry is under ## Unreleased (line 9); grep -c of conflict-marker lines: 0.
+  - My r5 tests are committed unchanged but for names (diff of r5/zz_finch5_cli_test.go and budget_finch5_test.go: empty).
+  
+  BREAK ATTEMPTS (r6/zz_finch6_cli_test.go, run on 57a20757)
+  - Held: a verified agent whose name is on the people list is still stopped: "check 65hyxf 1 code 1: over budget: stop and ask", "set 65hyxf --budget 500 code 1" (TestFinch6VerifiedAgentOnBoardStopped PASS).
+  - Broke, see S1: a stopped holder cannot list the people it is told to ask (TestFinch6StoppedListsPeople FAIL).
+  
+  SHOULD (follow-up task; none changes who may spend)
+  S1 hug task people with no argument, a read, is refused to every stopped name, and since this commit also to a past holder whose task another member now holds and who is otherwise free. Two people on the board, verified agent tester over budget:
+    "check fhqtx2 1 code 1: ... fix: hug task ask fhqtx2 --to NAME ..."
+    "people code 1: fhqtx2: over budget: stop and ask ... fix: hug task ask fhqtx2 --to NAME ..."
+    after give back and another's take: "take 2vwqh7 code 0", "people code 1".
+    The fix line says NAME and the command that lists the names is refused with the same line. It does not bite on this board (hug task people prints one person, jhf, so askFix names him). Fix: budget.go:215 refuses only people with arguments (add); a bare people passes as the reads do. Test: mine.
+  S2 The same fix line names the stopped agent itself when it is the one person on the board: "fix: hug task ask 65hyxf --to tester" for verified agent tester. askFix (budget.go:252) should skip the actor.
+  S3 lib-land's default job count is pinned by no test now: scripts/test-land.sh:12 exports LAND_CI_JOBS=8 for every case. With the default changed 9 -> 7 in a copy (r6/sc/lib-land.sh:7), bash sc/test-land.sh: 111 PASS, 0 other lines. Before this commit a wrong default failed the suite. Test: one promote case with LAND_CI_JOBS unset and a fake run with as many jobs as ci.yml has.
+  S4 The team texts still say 8: huginn/internal/team/texts/common.md:9 "CI: 8 jobs; green means that exact SHA has 8 of 8", architect.md:7, engineer.md:4. Every fresh member reads them. Also ci.yml:74-82 still says "Two shards".
+  S5 CHANGELOG line 9 says "Only someone who never held the task can revise the limit"; a person on the board who held it now can too (S1 of round 5, TestBudgetBoardPersonRaisesBudget).
+  
+  MY MUTANTS (overlays made on 57a20757; cli+mcp full, no -race; r6/mut6.py, mut6-c.log)
+  Killed 1: N2 the people refusal only while a stopped task is not parked (budget.go:215): "--- FAIL: TestFinch3PeopleAfterGiveBack; FAIL cli 378.874s".
+  Survived 2:
+  - N1 stoppedTasks asks personExempt as if no session were verified (budget.go:139, agent -> false): "ok cli 379.348s; ok mcp 19.368s". A verified agent on the people list would never be stopped. Kill test: r6 TestFinch6VerifiedAgentOnBoardStopped; under the N1 overlay it prints "--- FAIL ... zz_finch6_cli_test.go:48: verified agent on the board ticked an over-budget task".
+  - N3 the board-person exemption only for a doing task (budget.go:139, t.State == "doing" && personExempt): "ok cli 379.212s; ok mcp 19.646s". Kill test: jhf on the board takes with a model that is not human, over budget, gives back; jhf: take ID again -> code 0. Low value.
+  - S3 above is a third survivor (the default 9).
+  The log also holds seven r5 piglog mutants (G1-G7) rerun by a slip in my script; piglog.go did not change, all seven fail a test, G1 and G7 now too (TestFinch4Pins, TestFinch5ExitWithoutFix).
+  
+  NOT CHECKED
+  - crab's 8 mutants: read the log, not rerun. ci.yml mutants (a pattern that misses a test): read only; the shards job's uniq -d and diff cover it, as its log line shows for the true case.
+  - MCP route, -race, Windows locally, Antigravity; every verified case is a fake PiG caller.
+  - S4 of round 4 (held_by for a task budgeted while todo) is still open, as crab's note says.
+  - An unverified name is only as strong as HUG_USER, as before (S5 of round 1).
+  - Check 3 (a week of landed tasks) is open by design.
+  
+  Files: /Users/jhf/.jcode/scratch/finch-z64afg/r6/ (verdict6.txt, zz_finch6_cli_test.go goes in huginn/internal/cli/, mut6.py, mut6-c.log, N*.go, sc/). Worktree wt-finch clean, detached at 57a20757.
