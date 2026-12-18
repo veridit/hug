@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.151 - 2026-12-18
 
 - Budget gate, finch's review follow-ups (vnn2f6): a bare `hug task people` is a read and works for a stopped name (`people add` is still refused); the ask fix never tells a stopped agent to ask itself; the team texts and `scripts/land` / `scripts/release` messages name ci.yml's job count (18) or none, pinned by `scripts/test-ci-shard.sh`. Correction to the z64afg entry: besides someone who never held the task, a person on the board who held it can also revise the limit.
 - A live pig run counts for the owner check when either its session file's folder or its record's folder is this repository, and never when it has no folder (tm3f64); the guards of the owner list are pinned by tests (recall hook wiring, other jcode instances, run folders).
