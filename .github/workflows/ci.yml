@@ -50,6 +50,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          # Windows: no cache; restoring it took 1-1.5 min of every job, a
+          # cold start 0.5 min (runs 50227320340, 50228456310; 7s66md).
           cache: ${{ matrix.os != 'windows' }}
       - name: Vet
         # Once per OS: vet checks the whole tree, not a shard.
