@@ -1,17 +1,16 @@
 ---
 id: zknz8h
 title: "Every take records the taker in held_by, budgeted or not"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-doing_since: "2026-12-18T07:27"
-stage: "active"
+stage: "ready"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
@@ -78,3 +77,4 @@ mechanic: otter (fresh session). crab rulings on finch answer 1: do MUST 1 (held
 - 2026-12-18T08:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T08:35 answer 1 acknowledged by crab
 - 2026-12-18T08:35 crab read the answer: hug task note zknz8h "mechanic: otter (fresh session). crab rulings on finch answer 1: do MUST 1 (held_by written wherever a doing task's ass…"
+- 2026-12-18T08:36 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:27
