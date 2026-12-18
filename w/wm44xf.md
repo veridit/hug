@@ -11,11 +11,13 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-18T07:50"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-18T08:21"
 ---
 
 ## Goal
@@ -48,3 +50,4 @@ check 3: bar and ? help name request; goldens updated, diff is only the added 'r
 wren: 69cd7a87 on wm44xf and ci/wm44xf, CI 50301269782 18/18 (gh run view: headSha 69cd7a87, success). Worktree /Users/jhf/.jcode/scratch/wt-wren-wm44xf. Mutants (each fails the test): prefix-only guard off, box in footRows off, r key case off, hint off. Prefill-removal mutant did not build, not run. Not checked: picture kitty overlay with the box open live (check 4 is Jørgen's). Box shows as foot rows under the file (file shrinks), not over it. CHANGELOG under new ## Unreleased.
 ## History
 - 2026-12-18T07:50 todo -> doing/active (take)
+- 2026-12-18T08:21 doing/active -> doing/review (review)
