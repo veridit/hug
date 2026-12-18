@@ -11,11 +11,13 @@ created: 2026-12-17
 updated: 2026-12-17
 parent: "ezjqqz"
 doing_since: "2026-12-18T06:22"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-18T06:48"
 ---
 
 ## Goal
@@ -44,3 +46,4 @@ otter 2026-12-18: pushed ac254249 (branch vnn2f6-otter, ci/vnn2f6-otter), CI run
 otter: CI 50286627307 on ac254249c3acc5b58681ecde1bf89d3230995dd0: completed success, 18 of 18 jobs success (gh run view --json headSha,conclusion,jobs). Handover: nothing pending but crab's review and the round-4 S4 question; files in worktree /Users/jhf/.jcode/scratch/wt-otter-vnn2f6.
 ## History
 - 2026-12-18T06:22 todo -> doing/active (take)
+- 2026-12-18T06:48 doing/active -> doing/review (review)
