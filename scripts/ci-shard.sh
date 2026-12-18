@@ -53,6 +53,7 @@ case "${1:-}" in
     [ "$k" -ge 1 ] && [ "$k" -le "$n" ] || die "shard $k is not in 1..$n" "scripts/ci-shard.sh plan 1 $n"
     units | sort -u | weighted | sort -k1,1nr -k2,2 -k3,3 |
       awk -v k="$k" -v n="$n" '
+        BEGIN { if (n > 1) load[1] = 60 }   # shard 1 also vets (up to 70 s on Windows)
         { best = 1; for (s = 2; s <= n; s++) if (load[s] < load[best]) best = s
           load[best] += $1; if (best == k) print $2, $3 }' | sort ;;
   ran)

@@ -37,13 +37,14 @@ jobs:
           - {os: macos, runner: macos-latest, shard: 1, shards: 3}
           - {os: macos, runner: macos-latest, shard: 2, shards: 3}
           - {os: macos, runner: macos-latest, shard: 3, shards: 3}
-          - {os: windows, runner: windows-latest, shard: 1, shards: 7}
-          - {os: windows, runner: windows-latest, shard: 2, shards: 7}
-          - {os: windows, runner: windows-latest, shard: 3, shards: 7}
-          - {os: windows, runner: windows-latest, shard: 4, shards: 7}
-          - {os: windows, runner: windows-latest, shard: 5, shards: 7}
-          - {os: windows, runner: windows-latest, shard: 6, shards: 7}
-          - {os: windows, runner: windows-latest, shard: 7, shards: 7}
+          - {os: windows, runner: windows-latest, shard: 1, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 2, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 3, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 4, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 5, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 6, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 7, shards: 8}
+          - {os: windows, runner: windows-latest, shard: 8, shards: 8}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
