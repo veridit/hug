@@ -3,12 +3,13 @@ id: vnn2f6
 title: "Budget gate follow-ups from finch's z64afg review"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-17
 updated: 2026-12-17
+parent: "ezjqqz"
 ---
 
 ## Goal
