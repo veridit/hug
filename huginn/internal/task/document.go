@@ -222,12 +222,19 @@ type Task struct {
 	Stage string `json:"stage,omitempty"`
 	// Fields are the node fields in the file (doing_since, waiting_on ...)
 	// by name, as written; NodeFields says which node owns each.
-	Fields   map[string]string `json:"fields,omitempty"`
-	Type     string            `json:"type"`
-	Priority string            `json:"priority"`
-	Created  string            `json:"created"`
-	Updated  string            `json:"updated"`
-	Assignee []string          `json:"assignee"`
+	Fields        map[string]string `json:"fields,omitempty"`
+	Type          string            `json:"type"`
+	Priority      string            `json:"priority"`
+	Estimate      string            `json:"estimate,omitempty"`
+	Budget        string            `json:"budget,omitempty"`
+	RevisedBudget bool              `json:"revised_budget,omitempty"`
+	// HeldBy are the names that held this task while it had an estimate or
+	// a budget: none of them may change its budget, in any state (finch's
+	// re-review of 2fc85e49, M3).
+	HeldBy   []string `json:"held_by,omitempty"`
+	Created  string   `json:"created"`
+	Updated  string   `json:"updated"`
+	Assignee []string `json:"assignee"`
 	// Model is the model that took the task (claude-opus-5-5, gpt-6.1-sol,
 	// or human), recorded by hug task take --model (et85h1).
 	Model string `json:"model,omitempty"`

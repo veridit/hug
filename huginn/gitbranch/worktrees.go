@@ -85,3 +85,23 @@ func headBranch(gitdir string) (string, bool) {
 	}
 	return "", isHash(head)
 }
+
+// Checkouts are the folders of every worktree of r's repository, the main
+// one first: where agents work on it (fg2ngt reads their PiG sessions
+// there). Nil when they cannot be read.
+func (r *Repository) Checkouts() []string {
+	list, ok := fastWorktrees(r.Common)
+	if !ok {
+		var err error
+		if list, err = r.worktrees(r.Dir); err != nil {
+			return nil
+		}
+	}
+	var out []string
+	for _, w := range list {
+		if !w.Bare && w.Path != "" {
+			out = append(out, w.Path)
+		}
+	}
+	return out
+}

@@ -26,6 +26,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/huginn/piglog"
 	"github.com/veridit/hug/internal/cond"
 )
 
@@ -484,10 +485,10 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
-var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
+var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
 
 func parse(args []string, allowed string, optionalValue ...string) (flags, error) {
 	f := flags{values: map[string][]string{}}
@@ -893,6 +894,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	// Who writes: the asker's own write marks an answer read (3jtfw9).
 	s.s.Actor = a.actor(f)
+	if cmd == "take" || cmd == "set" {
+		if err := parseAmounts(f); err != nil {
+			return nil, err
+		}
+	}
 	// What it writes, as the command reads: the outcome of an answer it
 	// acts on (41hhgn check 11). Text arguments are cut, "-" (stdin) named.
 	s.s.Action = actionLine(cmd, f.args)
@@ -913,6 +919,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	if _, _, newer := a.newerBoard(s.r.Dir); !newer && cmd != "tui" {
 		if ts, e := s.s.Tasks(); e == nil {
 			s.wakeDue(ts, writer)
+			if err := a.budgetGate(ctx, s, ts, cmd, f); err != nil {
+				return nil, err
+			}
 		}
 	} else if !newer {
 		s.wakeDue(s.c.Listed(), false)
@@ -1082,14 +1091,38 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if to := f.get("to"); to != "" {
 			return nil, usage("--to names whose questions ls --asked lists; it needs --asked", "hug task ls --asked --to "+to)
 		}
+		// --cost (fg2ngt): each task's PiG spend, and the unattributed.
+		var spends []piglog.Spend
+		if f.has("cost") {
+			spends = a.spends(s)
+			// A filtered-out task still owns its calls. Only unknown IDs
+			// join the unattributed bucket.
+			known := make(map[string]bool, len(ts))
+			for _, t := range ts {
+				known[t.ID] = true
+			}
+			for i, row := range spends {
+				if !known[row.Task] {
+					spends[i].Task = ""
+				}
+			}
+			spends = piglog.Merge(spends)
+		}
 		out := []Reply{}
 		for _, t := range ts {
 			if !matchesFilter(t, filter, ts) {
 				continue
 			}
-			out = append(out, taskJSON(t, s.r.Dir, ts))
+			tj := taskJSON(t, s.r.Dir, ts)
+			if f.has("cost") {
+				tj["cost"] = costReply(piglog.Of(spends, t.ID))
+			}
+			out = append(out, tj)
 		}
 		reply, e := empty()
+		if f.has("cost") {
+			reply["unattributed"] = costReply(piglog.Of(spends, ""))
+		}
 		if len(out) > 0 {
 			reply["next"] = "hug task show " + out[0]["id"].(string)
 		}
@@ -1123,7 +1156,15 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if files == nil {
 			files = []task.File{}
 		}
-		return Reply{"task": taskJSON(d.Task, s.r.Dir, ts), "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
+		tj := taskJSON(d.Task, s.r.Dir, ts)
+		spend := piglog.Of(a.spends(s), d.Task.ID)
+		if report := budgetReport(d.Task, spend); report != nil {
+			tj["spending"] = report
+		}
+		if rows := costReply(spend); len(rows) > 0 {
+			tj["cost"] = rows
+		}
+		return Reply{"task": tj, "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
 	case "attach":
 		if len(f.args) < 2 && !(len(f.args) == 1 && f.has("content")) {
 			return nil, usage("attach needs a task and at least one file", `hug task attach ID FILE... [--name NAME] [--note "what this shows"] [--replace]`)
@@ -1333,6 +1374,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		// for every command that needs a name (three git processes: 0sbvnq).
 		who.At = a.takePlace(f)
 		who.With = f.get("with")
+		who.At.Estimate, who.At.Budget = f.get("estimate"), f.get("budget")
 		r, e = a.take(ctx, s, f.args[0], who)
 	case "dep":
 		if e = f.count(1); e != nil {
@@ -1624,7 +1666,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = f.count(1); e != nil {
 			return nil, e
 		}
-		fields := []string{"state", "type", "priority", "label", "title", "assignee", "parent"}
+		fields := []string{"state", "type", "priority", "label", "title", "assignee", "parent", "budget"}
 		count := 0
 		for _, field := range append(append([]string{}, fields...), "goal", "purpose", "principle", "details", "accept", "tag") {
 			if f.has(field) {
@@ -1632,13 +1674,22 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			}
 		}
 		if count == 0 {
-			return nil, usage("set needs a field: --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept", "hug task show "+f.args[0])
+			return nil, usage("set needs a field: --budget, --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept", "hug task show "+f.args[0])
 		}
 		if f.has("title") && strings.TrimSpace(f.get("title")) == "" {
 			return nil, usage("title must not be empty", "hug task show "+f.args[0])
 		}
 		if v := f.get("state"); v != "" && !slices.Contains(task.StateList, v) {
 			return nil, task.Invalid("state", v, task.StateList)
+		}
+		if f.has("budget") {
+			ts, e := s.s.Tasks()
+			if e != nil {
+				return nil, e
+			}
+			if e = a.budgetSetGuard(ctx, s, ts, f.args[0]); e != nil {
+				return nil, e
+			}
 		}
 		// What the set wrote is said before lint advice (zdgw60).
 		if d, err := s.s.Get(f.args[0]); err == nil {
@@ -1701,10 +1752,29 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			c.Stdout = a.Err
 		}
 		c.Stderr = a.Err
+		original, err := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
+		if err != nil {
+			return nil, err
+		}
 		if e = c.Run(); e != nil {
 			return nil, e
 		}
 		s.s.Invalidate() // the editor changed the file
+		// The file as edited, read by its path: an edited id must not
+		// slip past the guard (finch's re-review of 8b476285, M2).
+		edited, err := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
+		if err != nil {
+			return nil, err
+		}
+		if after := task.Parse(d.Task.Path, edited); after != nil {
+			if e = a.editGuard(ctx, s, d.Task, after.Task); e != nil {
+				if err := os.WriteFile(filepath.Join(s.r.Dir, d.Task.Path), original, 0o644); err != nil {
+					return nil, err
+				}
+				s.s.Invalidate()
+				return nil, e
+			}
+		}
 		// The turn covers the commit, not the editor: a background rebase
 		// meanwhile refuses to start over the edited file (uncommitted).
 		release := s.turn()
@@ -1849,6 +1919,12 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// not: done refuses open checks itself and drop takes a reason.
 	if e == nil && r.Task.ID != "" && writesTask[cmd] {
 		reply.withLint(s, r.Task)
+	}
+	// What the task cost (fg2ngt), said at done.
+	if e == nil && cmd == "done" && r.Task.ID != "" {
+		if rows := costReply(piglog.Of(a.spends(s), r.Task.ID)); len(rows) > 0 {
+			reply["cost"] = rows
+		}
 	}
 	// Under hug team run, the member's pig is ended when its task is done
 	// (snn616): hug says so by leaving the marker, once hug has done it.
@@ -2157,7 +2233,19 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				}
 				checks = fmt.Sprintf("%d/%d", done, len(items))
 			}
+			if _, ok := t["cost"]; ok {
+				// ls --cost (fg2ngt): the cost after the checks.
+				checks = fmt.Sprintf("%-5s  %8s", checks, costCell(t))
+			}
 			fmt.Fprintf(a.Out, "%-6s  %-7s  %-7s  %-5s  %-*s  %s%s\n", t["id"], t["state"], t["type"], checks, w, t["slug"], t["title"], by)
+		}
+		if un, ok := reply["unattributed"].([]Reply); ok {
+			var listed []piglog.Spend
+			for _, t := range ts {
+				rows, _ := t["cost"].([]Reply)
+				listed = append(listed, spendsOf(rows)...)
+			}
+			lsCost(a.Out, listed, spendsOf(un))
 		}
 	}
 	if t, ok := reply["task"].(Reply); ok {
@@ -2174,6 +2262,13 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				who += " · with " + w + " (" + title + ")"
 			}
 			fmt.Fprintf(a.Out, "taken by: %s\n", who)
+		}
+		if summary, ok := t["spending"].(Reply); ok {
+			fmt.Fprintln(a.Out, summary["summary"])
+		}
+		// What it cost (fg2ngt), per member and model.
+		if rows, ok := t["cost"].([]Reply); ok {
+			writeCost(a.Out, rows)
 		}
 		// An answer the asker has not seen comes first (3jtfw9).
 		if ans, ok := t["answer"].(map[string]any); ok {
@@ -2350,6 +2445,14 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		for _, v := range ts {
 			fmt.Fprintf(a.Out, "%s  %s\n", v.Value, v.Description)
 		}
+	}
+	// done says what the task cost (fg2ngt), its total.
+	if rows, ok := reply["cost"].([]Reply); ok && len(rows) > 0 {
+		id := "ID"
+		if t, ok := reply["task"].(Reply); ok {
+			id = fmt.Sprint(t["id"])
+		}
+		fmt.Fprintf(a.Out, "cost: %s (PiG logs; hug task show %s has it per member and model)\n", costTotal(spendsOf(rows)), id)
 	}
 	if gs, ok := reply["guide"].([]string); ok {
 		for _, g := range gs {

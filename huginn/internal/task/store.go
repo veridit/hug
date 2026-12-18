@@ -385,7 +385,7 @@ func (s *Store) Set(ref, field, value string) (Result, error) {
 	if e != nil {
 		return Result{}, e
 	}
-	valid := []string{"title", "type", "priority", "label", "assignee", "parent"}
+	valid := []string{"title", "type", "priority", "label", "assignee", "parent", "budget"}
 	if !contains(valid, field) {
 		return Result{}, invalidFor(d.Task.ID, "field", field, valid)
 	}
@@ -409,6 +409,16 @@ func (s *Store) Set(ref, field, value string) (Result, error) {
 	}
 	if field == "assignee" {
 		v = []string{value}
+	}
+	if field == "budget" && d.Task.State == "doing" && value != d.Task.Budget {
+		if e = d.SetField("revised_budget", true); e != nil {
+			return Result{}, e
+		}
+	}
+	if field == "budget" && d.Task.State == "doing" {
+		if e = holdBy(d, d.Task.Assignee...); e != nil {
+			return Result{}, e
+		}
 	}
 	if e = d.SetField(field, v); e != nil {
 		return Result{}, e
@@ -498,7 +508,10 @@ func (s *Store) TakeAs(ref, name, model string) (Result, error) {
 
 // Place is where a task is taken: the git branch and worktree folder
 // (x1t1t1). Empty fields are not recorded.
-type Place struct{ Branch, Worktree string }
+type Place struct {
+	Branch, Worktree string
+	Estimate, Budget string
+}
 
 // TakeAt is TakeAs that also records where the work happens. A take from a
 // new place updates branch and worktree; one with no place leaves them.
@@ -576,6 +589,12 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 	}
 	if status == "dropped" && d.Task.State != "dropped" && strings.TrimSpace(reason) == "" {
 		return Result{}, usageErr(d.Task.ID, "drop needs a reason", "hug task drop "+d.Task.ID+` "duplicate of OTHER"`)
+	}
+	if at.Estimate != "" && at.Estimate != d.Task.Estimate && (d.Task.Estimate != "" || d.Task.State != "todo") {
+		return Result{}, usageErr(d.Task.ID, "estimate is fixed at first take", "hug task show "+d.Task.ID)
+	}
+	if at.Budget != "" && at.Budget != d.Task.Budget && (d.Task.Budget != "" || d.Task.State != "todo") {
+		return Result{}, usageErr(d.Task.ID, "change a budget with set, not a repeat take", "hug task show "+d.Task.ID)
 	}
 	if d.Task.State == status && (status != "doing" || user == "" || contains(d.Task.Assignee, user)) && (model == "" || d.Task.ModelLabel() == model) && (at.Branch == "" || d.Task.Branch == at.Branch) && (at.Worktree == "" || d.Task.Worktree == at.Worktree) {
 		// Same state: settle it (3nhp67). This is the fix lint gives for
@@ -716,11 +735,16 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		}
 	}
 	if status == "doing" {
-		for _, f := range [][2]string{{"branch", at.Branch}, {"worktree", at.Worktree}} {
+		for _, f := range [][2]string{{"branch", at.Branch}, {"worktree", at.Worktree}, {"estimate", at.Estimate}, {"budget", at.Budget}} {
 			if f[1] != "" {
 				if e = d.SetField(f[0], f[1]); e != nil {
 					return Result{}, e
 				}
+			}
+		}
+		if user != "" && (d.Task.Estimate != "" || d.Task.Budget != "") {
+			if e = holdBy(d, user); e != nil {
+				return Result{}, e
 			}
 		}
 	}
@@ -967,4 +991,20 @@ func patternSections(o NewOptions) string {
 		}
 	}
 	return out
+}
+
+// holdBy records names as having held d's task while it had a budget or an
+// estimate (held_by): they may not change its budget later (finch's
+// re-review of 2fc85e49, M3).
+func holdBy(d *Document, names ...string) error {
+	held := append([]string(nil), d.Task.HeldBy...)
+	for _, n := range names {
+		if n != "" && !contains(held, n) {
+			held = append(held, n)
+		}
+	}
+	if len(held) == len(d.Task.HeldBy) {
+		return nil
+	}
+	return d.SetField("held_by", held)
 }

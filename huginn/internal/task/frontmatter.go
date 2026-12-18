@@ -74,6 +74,14 @@ func (d *Document) parseFrontmatter() {
 			target = &d.Task.Stage
 		case "type":
 			target = &d.Task.Type
+		case "estimate":
+			target = &d.Task.Estimate
+		case "revised_budget":
+			target = &d.Task.RevisedBudget
+		case "held_by":
+			target = &d.Task.HeldBy
+		case "budget":
+			target = &d.Task.Budget
 		case "priority":
 			target = &d.Task.Priority
 		case "assignee":

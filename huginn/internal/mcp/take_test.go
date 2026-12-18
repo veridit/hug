@@ -66,7 +66,7 @@ func TestTakeRecordsAgentAndModel(t *testing.T) {
 	if !failed || !strings.Contains(m["error"].(string), "no model given") || m["fix"] != "hug task take "+id+" --model MODEL" {
 		t.Fatalf("take without model: %v", m)
 	}
-	failed, m = call("take", map[string]any{"id": id, "agent": "poodle", "model": "claude-opus-5-5", "cwd": dir})
+	failed, m = call("take", map[string]any{"id": id, "agent": "poodle", "model": "claude-opus-5-5", "cwd": dir, "estimate": "10", "budget": "15.25"})
 	if failed {
 		t.Fatal(m)
 	}
@@ -79,7 +79,7 @@ func TestTakeRecordsAgentAndModel(t *testing.T) {
 		t.Fatalf("assignee %v model %v", tk["assignee"], tk["model"])
 	}
 	_, m = call("show", map[string]any{"id": id})
-	if tk := m["task"].(map[string]any); tk["model"] != "claude-opus-5-5" {
+	if tk := m["task"].(map[string]any); tk["model"] != "claude-opus-5-5" || tk["estimate"] != "10.00" || tk["budget"] != "15.25" || tk["spending"] == nil {
 		t.Fatal(m)
 	}
 	files, _ := globID(filepath.Join(dir, cli.TaskDir), id)
