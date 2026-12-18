@@ -66,3 +66,4 @@ wren handover: all pushed, nothing uncommitted. bz2ae8 = 359045d1 (branch bz2ae8
 - 2026-12-18T09:51 answer 2 delivered to wren (01a28934-5377-7566-aa9d-99362053a30b): hug's PiG extension, pid 37924
 - 2026-12-18T09:51 wren read the answer: hug task note bz2ae8 "wren handover: all pushed, nothing uncommitted. bz2ae8 = 359045d1 (branch bz2ae8, ci/bz2ae8), CI 50313919356 18/18, cra…"
 - 2026-12-18T09:51 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-18T09:52 outcome 2 acknowledged by crab
