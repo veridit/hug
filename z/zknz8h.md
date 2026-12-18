@@ -33,11 +33,12 @@ crab ruling on vnn2f6 (2026-12-18). Watch: unbudgeted task files gain a held_by 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: X takes with no budget, gives back, a person sets a budget while todo, X's set --budget is refused with a fix: line
+- [x] Test: X takes with no budget, gives back, a person sets a budget while todo, X's set --budget is refused with a fix: line
 - [ ] Test: a task with held_by but no budget is never stopped
 
 ## Notes
 
 
+check 1: TestBudgetUnbudgetedTakeRecordsHolder (huginn/internal/cli/budget_heldby_test.go): failed before the fix (code 0, 'budget: 90.00 -> 500.00'), passes after; store.go holdBy at every take
 ## History
 - 2026-12-18T07:27 todo -> doing/active (take)
