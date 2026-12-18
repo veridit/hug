@@ -11,10 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "active"
+stage: "review"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "finch"
+review_since: "2026-12-17T19:01"
 ---
 
 ## Goal
@@ -158,3 +160,4 @@ AMEND round 2 done (crab 2026-12-17 23:43Z): 2d10f10f on ci/z64afg-crab, on 2fc8
 - 2026-12-17T18:27 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-17T18:27 answer 2 acknowledged by crab
 - 2026-12-17T18:43 crab read the answer: hug task note z64afg "AMEND round 2 done (crab 2026-12-17 23:43Z): 2d10f10f on ci/z64afg-crab, on 2fc85e49. M1: exit_code 0 is a success (fin…"
+- 2026-12-17T19:01 doing/active -> doing/review (review)
