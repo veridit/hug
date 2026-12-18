@@ -42,6 +42,7 @@ crab ruling on vnn2f6 (2026-12-18). Watch: unbudgeted task files gain a held_by 
 check 1: TestBudgetUnbudgetedTakeRecordsHolder (huginn/internal/cli/budget_heldby_test.go): failed before the fix (code 0, 'budget: 90.00 -> 500.00'), passes after; store.go holdBy at every take
 check 2: TestBudgetHeldByWithoutBudgetNeverStops passes; mutant removing the Budget==''&&Estimate=='' skip in stoppedTasks survives: equivalent, budgetReport returns nil with no budget/estimate (budget.go:37)
 09ee1137 branch zknz8h-otter, CI 50296588219 18/18 on that headSha. go test ./cli ./task ok. SchemaVersion not bumped: Parse unchanged, only the take write path. CHANGELOG under Unreleased. Open: finch review.
+mechanic: otter (fresh session). crab rulings on finch answer 1: do MUST 1 (held_by written wherever a doing task's assignee is set or leaves: the give-back that clears the assignee (moves.go:642), Set assignee, HandOver; B1-B3 from /Users/jhf/.jcode/scratch/finch-zknz8h/b_test.go.txt as fail-first tests; kill M1, M2 (B4 as a test), M3). SHOULD 1 comments: fix. SHOULD 2: yes, wanted: a past holder may not set even the first budget; say so in the CHANGELOG. M5: add the scan-count test if cheap, else note it. No backfill of old boards. Base on origin/main, CHANGELOG under ## Unreleased.
 ## History
 - 2026-12-18T07:27 todo -> doing/active (take)
 - 2026-12-18T07:54 doing/active -> doing/review (review: otter ticked the last own check)
@@ -76,3 +77,4 @@ check 2: TestBudgetHeldByWithoutBudgetNeverStops passes; mutant removing the Bud
   Re-review: the amend's diff from 09ee1137, B1-B3 and M1-M3 again.
 - 2026-12-18T08:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T08:35 answer 1 acknowledged by crab
+- 2026-12-18T08:35 crab read the answer: hug task note zknz8h "mechanic: otter (fresh session). crab rulings on finch answer 1: do MUST 1 (held_by written wherever a doing task's ass…"
