@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v0.7.149 - 2026-12-18
 
 - `hug task take ID --model MODEL --estimate 10 --budget 15` records a fixed estimate and a spending limit in USD (z64afg). `hug task show ID` compares PiG spending with progress on applicable checks. Above the budget or a projected 1.5 times the estimate (never below what is spent), whoever holds or held the task is told to stop and ask before continuing: it may still read, note or give back the stopped task, ask, wait and answer. Parking the stopped task (give back, ask, wait) frees that name's other tasks, never the stopped one, in any state: its checks, strikes, edits, a take again and done wait until someone else revises the budget. Only someone who never held the task can revise the limit, with `hug task set ID --budget 20` or `hug task edit` (the task records `held_by`); a session hug verifies as an agent is never a person and cannot take with `--model human`. This guards task commands for sessions hug verifies (PiG, Antigravity), not provider billing.
 
