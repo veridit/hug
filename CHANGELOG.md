@@ -6,7 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
-- `hug team` role texts name no scratch folder or home path any more (a member took the foreman's release worktree as its own because common.md named it): the member's first message carries the project folder and the exact `git worktree add` command for its own worktree beside it, from the project folder or from a linked worktree's main checkout; a test refuses a built-in text that names `/.jcode/scratch/` or an absolute home path (bz2ae8).
+- `hug team` role texts name no scratch folder or home path any more (a member took the foreman's release worktree as its own because common.md named it): the member's first message carries the project folder and the exact command for its own worktree at `REPO/.hug/wt/NAME-ID` (git-ignored), from the project folder or from a linked worktree's main checkout; it creates the task's branch from origin/main, or checks the branch out when it already exists locally or on origin (an amend round), never resetting it; a test refuses a built-in text that names `/.jcode/scratch/` or an absolute home path (bz2ae8).
 
 ## v0.7.152 - 2026-12-18
 
