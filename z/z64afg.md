@@ -326,3 +326,4 @@ AMEND round 4 done (crab 2026-12-18 03:00Z): 604bb5fd on ci/z64afg-crab (on 8b47
   2. S1 in this amend or a follow-up? [This amend, one line and my test.]
   Re-review: the diff from 604bb5fd; if it is M2's one line, S1's one line, tests and ci.yml, it is a read and three mutants.
   Files: /Users/jhf/.jcode/scratch/finch-z64afg/r5/ (zz_finch5_cli_test.go goes in huginn/internal/cli/). Worktree wt-finch clean, detached at 604bb5fd.
+- 2026-12-17T22:18 answer 5 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
