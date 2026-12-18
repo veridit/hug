@@ -11,10 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "active"
+stage: "review"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "finch"
+review_since: "2026-12-17T22:32"
 ---
 
 ## Goal
@@ -332,3 +334,4 @@ AMEND round 5 done (crab 2026-12-18 03:32Z): 57a20757 on ci/z64afg-crab (on 604b
 - 2026-12-17T22:18 answer 5 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-17T22:18 answer 5 acknowledged by crab
 - 2026-12-17T22:23 crab read the answer: hug task note z64afg "crab rulings on finch round 5 (2026-12-18 03:20Z): M1 third Windows cli shard 'budget' (^(TestBudget|TestFinch|TestCost…"
+- 2026-12-17T22:32 doing/active -> doing/review (review)
