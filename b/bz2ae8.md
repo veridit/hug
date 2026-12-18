@@ -12,11 +12,13 @@ updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-18T08:22"
 doing_with: "wm44xf"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-18T09:50"
 ---
 
 ## Goal
@@ -58,3 +60,4 @@ wren: amend done. 359045d1 (rebased on main c5e9b418; CHANGELOG conflict resolve
 - 2026-12-18T09:50 wren read the answer: hug task note bz2ae8 "wren: amend done. 359045d1 (rebased on main c5e9b418; CHANGELOG conflict resolved, Unreleased above v0.7.152) on bz2ae8…"
 - 2026-12-18T09:50 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T09:50 outcome 1 acknowledged by crab
+- 2026-12-18T09:50 doing/active -> doing/review (review)
