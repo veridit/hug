@@ -51,3 +51,4 @@ wren: eab8e0fb on bz2ae8 and ci/bz2ae8, CI 50304837713 18/18 (headSha eab8e0fb, 
 - 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
 - 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
 - 2026-12-18T08:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-18T08:48 review 1 acknowledged by crab
