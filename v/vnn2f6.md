@@ -1,15 +1,21 @@
 ---
 id: vnn2f6
 title: "Budget gate follow-ups from finch's z64afg review"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["otter"]
 labels: []
 rank: "zzzzzzzzzzzj"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "ezjqqz"
+doing_since: "2026-12-18T06:22"
+stage: "active"
+model: "anthropic"
+effort: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ From finch's verdict 6 on z64afg (files /Users/jhf/.jcode/scratch/finch-z64afg/r
 - [ ] finch's r6 tests pass on main
 
 ## Notes
+
+
+## History
+- 2026-12-18T06:22 todo -> doing/active (take)
