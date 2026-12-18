@@ -11,11 +11,13 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
 doing_since: "2026-12-18T07:27"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-18T07:54"
 ---
 
 ## Goal
@@ -34,11 +36,13 @@ crab ruling on vnn2f6 (2026-12-18). Watch: unbudgeted task files gain a held_by 
 
 ## Acceptance
 - [x] Test: X takes with no budget, gives back, a person sets a budget while todo, X's set --budget is refused with a fix: line
-- [ ] Test: a task with held_by but no budget is never stopped
+- [x] Test: a task with held_by but no budget is never stopped
 
 ## Notes
 
 
 check 1: TestBudgetUnbudgetedTakeRecordsHolder (huginn/internal/cli/budget_heldby_test.go): failed before the fix (code 0, 'budget: 90.00 -> 500.00'), passes after; store.go holdBy at every take
+check 2: TestBudgetHeldByWithoutBudgetNeverStops passes; mutant removing the Budget==''&&Estimate=='' skip in stoppedTasks survives: equivalent, budgetReport returns nil with no budget/estimate (budget.go:37)
 ## History
 - 2026-12-18T07:27 todo -> doing/active (take)
+- 2026-12-18T07:54 doing/active -> doing/review (review: otter ticked the last own check)
