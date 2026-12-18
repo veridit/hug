@@ -12,7 +12,7 @@
 #
 # CI_SHARD_UNITS=FILE replaces the live lists ("kind name" per line), for
 # scripts/test-ci-shard.sh. Weights are rough seconds from CI run
-# 50221072934; a package not named is 10, a cli test 1.5. A wrong weight
+# 50221072934; a package not named is 10, a cli test 1.5 (4 for the two-clone sync tests). A wrong weight
 # makes a shard slower, never a test missing: scripts/ci-shard-check.sh
 # proves every unit ran once.
 set -uo pipefail
@@ -29,7 +29,7 @@ units() {
 weighted() {
   awk '
     BEGIN {
-      w["muninn/internal/index"] = 380; w["huginn/internal/tui"] = 360
+      w["muninn/internal/index"] = 380; w["huginn/internal/tui"] = 450
       w["muninn/internal/app"] = 300; w["cmd/hug"] = 250
       w["huginn/gitbranch"] = 200; w["muninn/run"] = 190
       w["muninn/internal/index/scale"] = 150; w["muninn/internal/index/neighbors"] = 150
@@ -39,7 +39,9 @@ weighted() {
       w["muninn/internal/store"] = 50; w["muninn/internal/tui"] = 45
       w["huginn/internal/task"] = 40
     }
-    $1 == "cli" { print 1.5, $1, $2; next }
+    # Tests with two clones and a remote are several times slower on Windows
+    # than the rest (0sbvnq, the old sync shard).
+    $1 == "cli" { print ($2 ~ /^Test(CatchUp|OrdinarySync|BackgroundSync|ReadOnlyClone|SyncMerges|SyncBothSides|WriteEndsInterruptedSyncRebase|Deduce|Settled|Upgrade)/ ? 4 : 1.5), $1, $2; next }
     { p = $2; sub(/^github.com\/veridit\/hug\//, "", p); print (p in w ? w[p] : 10), $1, $2 }'
 }
 
