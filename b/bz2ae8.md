@@ -12,11 +12,13 @@ updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-18T08:22"
 doing_with: "wm44xf"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "crab"
+review_since: "2026-12-18T08:47"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Suggested: 'git: only in your own worktree: git -C PROJECT fetch origin && git -
 
 ## Acceptance
 - [x] No role text names a /.jcode/scratch/ path; a test over huginn/internal/team/texts fails on one
-- [ ] hug team run's first prompt shows the worktree command with this project's path and the member's name
+- [x] hug team run's first prompt shows the worktree command with this project's path and the member's name
 
 ## Notes
 
@@ -43,5 +45,7 @@ mechanic: wren, after wm44xf (same session).
 
 
 check 1: TestBuiltInTextsNameNoPath (huginn/internal/team/bz2ae8_test.go); mutant adding a /.jcode/scratch/ line to common.md fails it; CI 50304837713 18/18 on eab8e0fb
+check 2: TestFirstMessageShowsTheWorktreeCommand: first message has 'git -C REPO fetch origin && git -C REPO worktree add .../wt-wren-wm44xf -b wm44xf origin/main'; mutants (no -b, no repo block) fail it
 ## History
 - 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
+- 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
