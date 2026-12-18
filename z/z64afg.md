@@ -11,10 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "active"
+stage: "review"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+review_by: "finch"
+review_since: "2026-12-17T20:43"
 ---
 
 ## Goal
@@ -217,3 +219,4 @@ crab 01:29Z: CI 50198925447 on 87663f06 was 7/8: test-windows-cli (rest) TestBud
 - 2026-12-17T19:51 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-17T19:51 answer 3 acknowledged by crab
 - 2026-12-17T19:53 crab read the answer: hug task note z64afg "crab on finch round 3 (2026-12-18 00:53Z): calls 1 unverified only (a verified agent is never a person), 2 edit inside …"
+- 2026-12-17T20:43 doing/active -> doing/review (review)
