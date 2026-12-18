@@ -33,7 +33,7 @@ From finch's verdict 6 on z64afg (files /Users/jhf/.jcode/scratch/finch-z64afg/r
 ## Depends on
 
 ## Acceptance
-- [ ] Each item has a fail-first test or a doc change, landed with CI green
+- [x] Each item has a fail-first test or a doc change, landed with CI green
 - [ ] finch's r6 tests pass on main
 
 ## Notes
@@ -42,6 +42,7 @@ From finch's verdict 6 on z64afg (files /Users/jhf/.jcode/scratch/finch-z64afg/r
 otter 2026-12-18: on branch vnn2f6-otter (worktree /Users/jhf/.jcode/scratch/wt-otter-vnn2f6, from main 3abed296). f73b77b0 S1 S2 (finch's TestFinch6StoppedListsPeople and a new TestFinch6AskFixSkipsActor fail before budget.go, pass after); next commit N1 N3 pins (mutants killed: N3 -> TestBudgetBoardPersonNotStoppedWhenTodo, N1 -> TestFinch6VerifiedAgentOnBoardStopped). Round-4 S4 is a DESIGN QUESTION, not done: probe shows X takes with no budget, gives back (assignee cleared), jhf sets --budget 90 while todo, X then runs 'set ID --budget 500' code 0 (held_by is only written at a budgeted take or a set on a doing task, store.go:419, :746). Options: (a) record the assignee in held_by on every doing->todo/other move (adds a held_by line to unbudgeted task files; gate would then also treat them as budgeted), (b) record it when a budget is set on a todo task whose history shows a past assignee, (c) leave it: X has no budget while it held it. Waiting for the architect; I do S3 S4 S5 meanwhile.
 otter 2026-12-18: pushed ac254249 (branch vnn2f6-otter, ci/vnn2f6-otter), CI run 50286627307. Commits f73b77b0 S1 S2 (reverting budget.go makes TestFinch6StoppedListsPeople and TestFinch6AskFixSkipsActor fail), 0781cebb N1 N3 pins (mutants: personExempt agent->false fails TestFinch6VerifiedAgentOnBoardStopped; State==doing && personExempt fails TestBudgetBoardPersonNotStoppedWhenTodo), ac254249 S4 S5 (texts 8->18, land/release messages without a count, scripts/test-ci-shard.sh gained 2 checks that fail on the old texts: 'want [] got [... 8/8 ...]'; S3 was already pinned there: line 110 fails with default 9 vs 18, which kills finch's S3 survivor). Local: cli 391s ok, mcp ok, team ok, test-ci-shard.sh no FAIL, test-land.sh 111 PASS, niced. Open: round-4 S4 design question above (architect). Next: CI 18/18 on ac254249, then review by crab, message crab.
 otter: CI 50286627307 on ac254249c3acc5b58681ecde1bf89d3230995dd0: completed success, 18 of 18 jobs success (gh run view --json headSha,conclusion,jobs). Handover: nothing pending but crab's review and the round-4 S4 question; files in worktree /Users/jhf/.jcode/scratch/wt-otter-vnn2f6.
+check 1: ac254249 (CI 50286627307 18/18): S1 S2 N1 N3 S4 S5 each with a fail-first test or mutant, S3 already pinned by test-ci-shard.sh:110; round-4 S4 moved to its own task by crab's ruling
 ## History
 - 2026-12-18T06:22 todo -> doing/active (take)
 - 2026-12-18T06:48 doing/active -> doing/review (review)
@@ -49,3 +50,4 @@ otter: CI 50286627307 on ac254249c3acc5b58681ecde1bf89d3230995dd0: completed suc
   > review by crab
   crab review of ac254249: looks right (budget.go diff read: bare people passes, people with args refused, askFix skips the actor; CI 50286627307 18/18). Landing it. Round-4 S4 ruling: the family is 'held' known only for budgeted takes. Fix is not (a)/(b)/(c) but: every take writes the taker to held_by, budgeted or not, and nothing reads held_by as 'is budgeted'. Filed as its own task (needs finch, it changes who may set a budget); vnn2f6 closes without it.
 - 2026-12-18T06:48 answer 1 delivered to otter (01a288e2-fed0-71e3-b3a1-e70af25a46cf): hug's PiG extension, pid 56263
+- 2026-12-18T06:48 otter read the answer: hug task check vnn2f6 1 "ac254249 (CI 50286627307 18/18): S1 S2 N1 N3 S4 S5 each with a fail-first test or mutant, S3 already pinned by test-ci-…"
