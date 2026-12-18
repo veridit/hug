@@ -46,6 +46,7 @@ mechanic: wren, after wm44xf (same session).
 
 check 1: TestBuiltInTextsNameNoPath (huginn/internal/team/bz2ae8_test.go); mutant adding a /.jcode/scratch/ line to common.md fails it; CI 50304837713 18/18 on eab8e0fb
 check 2: TestFirstMessageShowsTheWorktreeCommand: first message has 'git -C REPO fetch origin && git -C REPO worktree add .../wt-wren-wm44xf -b wm44xf origin/main'; mutants (no -b, no repo block) fail it
+wren: eab8e0fb on bz2ae8 and ci/bz2ae8, CI 50304837713 18/18 (headSha eab8e0fb, success). Worktree /Users/jhf/.jcode/scratch/wt-wren-wm44xf. Four mutants die (path in common.md, no -b, repoRoot of linked worktree, repo block off). Wording changes for crab to confirm: common.md line 4 'Never git there' is now 'Never git there except the worktree command in that message' (the command runs git -C PROJECT, as your suggestion); the scratch line is now 'a folder of your own outside the project, named with your name' (no path; was /Users/jhf/.jcode/scratch/NAME). Changing common.md changes the fingerprint, so bases rebuild once. Project common.md (Seid) is untouched; its testdata/seid texts carry /Users paths and belong to that project; the test covers built-in texts only. Not checked: a live hug team run.
 ## History
 - 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
 - 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
