@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- Every `hug task take` records the taker in `held_by`, budgeted or not (zknz8h): a name that took a task without a budget, gave it back and met a budget set while it was todo can no longer raise that budget. `held_by` stays "who held it"; the budget and the estimate say whether a task is budgeted, so a task with `held_by` and no budget is never stopped.
+
 ## v0.7.152 - 2026-12-18
 
 - In `hug tui`, `r` in a task's file view (text, Markdown or picture) opens the request box under the file, prefilled with `PATH: ` (the file's path in the task); Enter files a request whose text starts with it, Esc leaves the same file shown, and the box left at the bare path sends nothing. The bar and `?` name it (wm44xf).
