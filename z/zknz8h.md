@@ -75,3 +75,4 @@ check 2: TestBudgetHeldByWithoutBudgetNeverStops passes; mutant removing the Bud
   NOT CHECKED: tui and mcp packages under the mutants (they call the same store.Take/Set); Windows locally; tasks already on real boards, whose earlier unbudgeted takers are in History only and stay out of held_by (no backfill in this commit; crab's call whether that matters); hug task edit route by a run.
   Re-review: the amend's diff from 09ee1137, B1-B3 and M1-M3 again.
 - 2026-12-18T08:35 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-18T08:35 answer 1 acknowledged by crab
