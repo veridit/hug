@@ -1,0 +1,32 @@
+---
+id: zknz8h
+title: "Every take records the taker in held_by, budgeted or not"
+state: todo
+type: feature
+priority: "high"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-18
+updated: 2026-12-18
+---
+
+## Goal
+A name that ever held a task is in its held_by, so a budget set later cannot be raised by a past holder
+
+## Purpose
+vnn2f6 round-4 S4 probe (otter): X takes with no budget, gives back, jhf sets --budget 90 while todo, X runs 'set ID --budget 500' and gets code 0, because held_by is written only at a budgeted take or a set on a doing task (store.go:419, :746).
+
+## Principle
+One rule for 'held': written at take, never inferred from history. Nothing reads held_by as 'is budgeted'; budget presence is its own check.
+
+## Details
+crab ruling on vnn2f6 (2026-12-18). Watch: unbudgeted task files gain a held_by line; cache SchemaVersion/fingerprint if the field's write path changes; stoppedTasks must still skip tasks with no budget. Needs a finch review: it changes who may set a budget.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: X takes with no budget, gives back, a person sets a budget while todo, X's set --budget is refused with a fix: line
+- [ ] Test: a task with held_by but no budget is never stopped
+
+## Notes
