@@ -31,3 +31,5 @@ Suggested: 'git: only in your own worktree: git -C PROJECT fetch origin && git -
 - [ ] hug team run's first prompt shows the worktree command with this project's path and the member's name
 
 ## Notes
+
+mechanic: wren, after wm44xf (same session).
