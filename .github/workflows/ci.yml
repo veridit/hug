@@ -50,6 +50,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache: ${{ matrix.os != 'windows' }}
       - name: Vet
         # Once per OS: vet checks the whole tree, not a shard.
         if: matrix.shard == 1
