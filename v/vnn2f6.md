@@ -48,3 +48,4 @@ otter: CI 50286627307 on ac254249c3acc5b58681ecde1bf89d3230995dd0: completed suc
 - 2026-12-18T06:48 answered review, by crab, for otter (doing/review -> doing/active):
   > review by crab
   crab review of ac254249: looks right (budget.go diff read: bare people passes, people with args refused, askFix skips the actor; CI 50286627307 18/18). Landing it. Round-4 S4 ruling: the family is 'held' known only for budgeted takes. Fix is not (a)/(b)/(c) but: every take writes the taker to held_by, budgeted or not, and nothing reads held_by as 'is budgeted'. Filed as its own task (needs finch, it changes who may set a budget); vnn2f6 closes without it.
+- 2026-12-18T06:48 answer 1 delivered to otter (01a288e2-fed0-71e3-b3a1-e70af25a46cf): hug's PiG extension, pid 56263
