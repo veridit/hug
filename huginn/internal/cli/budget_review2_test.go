@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -53,8 +54,13 @@ func TestBudgetGiveBackSetRetake(t *testing.T) {
 	stopped(t, a, "next")
 	allowed(t, a, "set", one, "--state", "todo")
 	code, out := runText(a, "set", one, "--budget", "100000")
-	if code == 0 || !strings.Contains(out, "cannot change its own budget") {
+	// Refused by the stop (round 3: a given-back task stays stopped for
+	// its past holders) or by the budget guard; either way nothing moves.
+	if code == 0 || !strings.Contains(out, "fix: hug task ask "+one) {
 		t.Fatalf("a past holder set the budget of a given-back task: %d\n%s", code, out)
+	}
+	if _, out := runText(a, "show", one); !strings.Contains(out, "budget $90.00") {
+		t.Fatalf("budget changed:\n%s", out)
 	}
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	a.Env["HUG_USER"] = "other"
@@ -105,6 +111,7 @@ func TestBudgetStoppedMay(t *testing.T) {
 		want      bool
 	}{
 		{"answer", f(), false, true},
+		{"people", f(), false, false},
 		{"answer", f(), true, true},
 		{"ask", f(), true, true},
 		{"wait", f(), true, true},
@@ -125,4 +132,66 @@ func TestBudgetStoppedMay(t *testing.T) {
 			t.Errorf("stoppedMay(%s, %v, onStopped %v) = %v, want %v", c.cmd, c.fl.values, c.onStopped, got, c.want)
 		}
 	}
+}
+
+// finch's round-3 survivors G4 G5 G8 G9.
+func TestBudgetRound3Survivors(t *testing.T) {
+	// G4: the holder of a doing task with no estimate or budget yet may not
+	// set its own.
+	a, one, two := costBoard(t)
+	execute(t, a, "take", one)
+	if code, out := runText(a, "set", one, "--budget", "5"); code == 0 {
+		t.Fatalf("G4: holder set the first budget of its own task:\n%s", out)
+	}
+	// G8: a take with only --estimate records the holder.
+	execute(t, a, "set", one, "--state", "todo")
+	execute(t, a, "take", two, "--estimate", "1000")
+	execute(t, a, "set", two, "--state", "todo")
+	if code, out := runText(a, "set", two, "--budget", "100000"); code == 0 {
+		t.Fatalf("G8: past holder of an estimated task set its budget:\n%s", out)
+	}
+	// G9: take, give back, take: held_by holds the name once.
+	execute(t, a, "take", two)
+	r := execute(t, a, "show", two, "--json")
+	if held := fmt.Sprint(r["task"].(Reply)["held_by"]); held != "[tester]" {
+		t.Fatalf("G9: held_by = %s, want [tester]", held)
+	}
+	// G5: an unverified person on the board may set the budget of a task
+	// it held; a verified agent of the same name may not.
+	execute(t, a, "set", two, "--state", "todo")
+	execute(t, a, "people", "add", "tester", "tester@example.org")
+	allowed(t, a, "set", two, "--budget", "2000")
+	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
+	if code, out := runText(a, "set", two, "--budget", "3000"); code == 0 {
+		t.Fatalf("G5: verified agent counted as a person:\n%s", out)
+	}
+}
+
+// Round 3, M3: hug task edit by the holder cannot change the budget lines;
+// the file goes back as it was. Someone who never held the task may.
+func TestBudgetEditGuard(t *testing.T) {
+	a, one, _ := costBoard(t)
+	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
+	execute(t, a, "take", one, "--estimate", "200", "--budget", "95", "--model", "m") // $94: under
+	a.Env["EDITOR"] = `perl -pi -e s/^budget:.*/budget:\x20100000/`
+	if code, out := runText(a, "edit", one); code == 0 || !strings.Contains(out, "nothing committed") {
+		t.Fatalf("holder's edit of its budget went through: %d\n%s", code, out)
+	}
+	if _, out := runText(a, "show", one); !strings.Contains(out, "budget $95.00") {
+		t.Fatalf("the edited budget stayed in the file:\n%s", out)
+	}
+	a.Agents = nil
+	a.Env["HUG_USER"] = "other"
+	allowed(t, a, "edit", one)
+	if _, out := runText(a, "show", one); !strings.Contains(out, "budget $100000.00") {
+		t.Fatalf("someone else's edit of the budget did not go through:\n%s", out)
+	}
+}
+
+// Round 3, S2: spent is a floor for the projection, so a task stops before
+// its first tick when spent alone passes 1.5x the estimate.
+func TestBudgetSpentIsAFloor(t *testing.T) {
+	a, one, _ := costBoard(t)
+	execute(t, a, "take", one, "--estimate", "50") // $94 spent, nothing ticked
+	stopped(t, a, "check", one, "1", "evidence here")
 }

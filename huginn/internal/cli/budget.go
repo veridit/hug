@@ -73,7 +73,7 @@ func budgetReport(t task.Task, rows []piglog.Spend) Reply {
 	reason := ""
 	if over(total.Cost, budget) {
 		reason = "over budget"
-	} else if over(projected, 1.5*estimate) && (!t.RevisedBudget || over(projected, budget)) {
+	} else if floor := math.Max(projected, total.Cost); over(floor, 1.5*estimate) && (!t.RevisedBudget || over(floor, budget)) {
 		reason = "projection exceeds 1.5x estimate"
 	}
 	if reason != "" {
@@ -85,33 +85,55 @@ func budgetReport(t task.Task, rows []piglog.Spend) Reply {
 }
 
 // verifiedActor is who runs this command: the verified PiG or Antigravity
-// name when hug finds one, else the name the command gives (HUG_USER, --as,
-// the harness session). Without a verified session the guard is only as
-// strong as that name (finch's review of 56481f37, S5).
-func (a *App) verifiedActor(ctx context.Context, s *session) (string, error) {
-	actor := s.s.Actor
+// name when hug finds one (agent true), else the name the command gives
+// (HUG_USER, --as, the harness session). Without a verified session the
+// guard is only as strong as that name (finch's review of 56481f37, S5).
+func (a *App) verifiedActor(ctx context.Context, s *session) (actor string, agent bool, err error) {
+	actor = s.s.Actor
 	if a.Agents != nil {
 		ag, ok, err := a.Agents.Caller(ctx)
 		if err != nil {
-			return "", err
+			return "", false, err
 		}
 		if ok && ag.Name != "" {
-			actor = ag.Name
+			return ag.Name, true, nil
 		}
 	}
-	return actor, nil
+	return actor, false, nil
 }
 
-// stoppedTasks are the doing tasks actor holds that are over budget or
-// projected over 1.5x the estimate, whatever their stage, and whether each
-// is parked: in wait, asked or review. A person's own take is never
-// stopped.
+// holds says actor holds or held t, the one rule every budget guard uses
+// (finch's re-reviews of 2fc85e49 and 2d10f10f): its assignee while doing,
+// or a name in held_by, whatever the task's state now.
+func holds(t task.Task, actor string) bool {
+	return actor != "" && (slices.Contains(t.HeldBy, actor) || t.State == "doing" && slices.Contains(t.Assignee, actor))
+}
+
+// personExempt says actor may set the budget of a task it holds or held: a
+// person's own take, or a person on the board, and never a session hug
+// verifies as an agent (an agent does not become a person by its own word,
+// finch's re-review of 2d10f10f, M1).
+func personExempt(s *session, t task.Task, actor string, agent bool) bool {
+	if agent {
+		return false
+	}
+	if t.Model == "human" && slices.Contains(t.Assignee, actor) {
+		return true
+	}
+	people, _ := task.People(s.r.Dir)
+	return slices.ContainsFunc(people, func(p task.Person) bool { return p.Short == actor })
+}
+
+// stoppedTasks are the open tasks actor holds or held (holds) that are over
+// budget or projected over 1.5x the estimate, whatever their state and
+// stage, and whether each is parked: given back (todo) or in wait, asked or
+// review. A person's own take is never stopped.
 func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) (stopped []task.Task, parked map[string]bool) {
 	parked = map[string]bool{}
 	var spend []piglog.Spend
 	loaded := false
 	for _, t := range ts {
-		if t.State != "doing" || t.Model == "human" || (t.Budget == "" && t.Estimate == "") || !slices.Contains(t.Assignee, actor) {
+		if (t.State != "doing" && t.State != "todo") || t.Model == "human" && t.State == "doing" || (t.Budget == "" && t.Estimate == "") || !holds(t, actor) {
 			continue
 		}
 		if !loaded {
@@ -120,7 +142,7 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) (stopped []
 		}
 		if report := budgetReport(t, piglog.Of(spend, t.ID)); report["stop"] == true {
 			stopped = append(stopped, t)
-			if st := task.Stage(t, ts); st == "waiting" || st == "asked" || st == "review" {
+			if st := task.Stage(t, ts); t.State != "doing" || st == "waiting" || st == "asked" || st == "review" {
 				parked[t.ID] = true
 			}
 		}
@@ -131,14 +153,15 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string) (stopped []
 // stoppedMay says what a stopped holder may still do (finch's call 2,
 // Jørgen 2026-12-17): read anything but next, ask, wait, answer on any task,
 // a handover note on a stopped task, and give a stopped task back (set
-// --state todo, no other field). Ticks, strikes, done, take, next and other
-// writes wait for the answer. onStopped: the command names a stopped task.
+// --state todo, no other field). Ticks, strikes, done, take, edit, next and
+// other writes wait for the answer. onStopped: the command names a stopped
+// task. people is not here: an agent's word does not make it a person.
 func stoppedMay(cmd string, f flags, onStopped bool) bool {
 	if cmd != "next" && readOnly[cmd] {
 		return true
 	}
 	switch cmd {
-	case "ask", "wait", "answer", "people", "sync", "resume":
+	case "ask", "wait", "answer", "sync", "resume":
 		return true
 	case "note":
 		return onStopped
@@ -156,20 +179,22 @@ func stoppedMay(cmd string, f flags, onStopped bool) bool {
 	return false
 }
 
-// budgetGate stops the holder of a task over its budget until someone else
-// revises the budget (z64afg). Parking the task (wait, ask, review) frees
-// the holder's other tasks, never the stopped task itself (finch's
-// re-review of 2fc85e49, M2). Never scans PiG logs on a board without a
-// budgeted doing task.
+// budgetGate stops whoever holds or held a task over its budget until
+// someone else revises the budget (z64afg), in every state: given back, a
+// past holder still may not tick, strike, edit, take or close it (finch's
+// re-review of 2d10f10f, M2). Parking the task (give back, wait, ask, a
+// review someone else asked) frees the holder's other tasks, never the
+// stopped one. Never scans PiG logs on a board without a budgeted task
+// someone holds or held.
 func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd string, f flags) error {
 	budgeted := false
 	for _, t := range ts {
-		budgeted = budgeted || t.State == "doing" && (t.Budget != "" || t.Estimate != "")
+		budgeted = budgeted || (t.State == "doing" || t.State == "todo" && len(t.HeldBy) > 0) && (t.Budget != "" || t.Estimate != "")
 	}
 	if !budgeted {
 		return nil
 	}
-	actor, err := a.verifiedActor(ctx, s)
+	actor, _, err := a.verifiedActor(ctx, s)
 	if err != nil {
 		return agentRefusal(ctx, cmd, "", err)
 	}
@@ -218,28 +243,43 @@ func askFix(s *session, id string) string {
 }
 
 // budgetSetGuard refuses a budget change by a name that holds or held the
-// task while it had a budget or an estimate, in any state: the limit is
-// someone else's to set (Jørgen's call 1; finch's review of 56481f37 M2,
-// re-review of 2fc85e49 M3: give back, set, take again). A person's own
-// take, and a person on the board, are exempt.
+// task (holds), in any state: the limit is someone else's to set (Jørgen's
+// call 1; finch's review of 56481f37 M2, re-reviews of 2fc85e49 M3 and
+// 2d10f10f M1). A person is exempt (personExempt), a verified agent never.
 func (a *App) budgetSetGuard(ctx context.Context, s *session, ts []task.Task, ref string) error {
 	t, err := task.Resolve(ts, ref)
 	if err != nil {
 		return nil
 	}
-	actor, err := a.verifiedActor(ctx, s)
+	actor, agent, err := a.verifiedActor(ctx, s)
 	if err != nil {
 		return agentRefusal(ctx, "set", t.ID, err)
 	}
-	if actor == "" || t.Model == "human" && slices.Contains(t.Assignee, actor) {
-		return nil
-	}
-	held := slices.Contains(t.HeldBy, actor) || t.State == "doing" && slices.Contains(t.Assignee, actor)
-	if !held {
-		return nil
-	}
-	if people, _ := task.People(s.r.Dir); slices.ContainsFunc(people, func(p task.Person) bool { return p.Short == actor }) {
+	if !holds(t, actor) || personExempt(s, t, actor, agent) {
 		return nil
 	}
 	return &OperationError{Problem: t.ID + ": " + actor + " holds or held this task, so it cannot change its own budget; nothing changed", Fix: askFix(s, t.ID)}
+}
+
+// budgetLines are the fields of t a holder may not change by any command.
+func budgetLines(t task.Task) string {
+	return t.Estimate + "|" + t.Budget + "|" + strings.Join(t.HeldBy, ",")
+}
+
+// editGuard is budgetSetGuard for hug task edit (finch's re-review of
+// 2d10f10f, M3): before is the task before the editor; an edit by a name
+// that may not set the budget must leave estimate, budget and held_by as
+// they were, else the file goes back and nothing is committed.
+func (a *App) editGuard(ctx context.Context, s *session, before task.Task, after task.Task) error {
+	if budgetLines(before) == budgetLines(after) {
+		return nil
+	}
+	actor, agent, err := a.verifiedActor(ctx, s)
+	if err != nil {
+		return agentRefusal(ctx, "edit", before.ID, err)
+	}
+	if !holds(before, actor) || personExempt(s, before, actor, agent) {
+		return nil
+	}
+	return &OperationError{Problem: before.ID + ": " + actor + " holds or held this task, so its edit cannot change estimate, budget or held_by; the file is as it was, nothing committed", Fix: askFix(s, before.ID)}
 }

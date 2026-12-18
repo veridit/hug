@@ -5,6 +5,11 @@ import (
 	"strings"
 )
 
+// substEnd is what a command substitution's end becomes: a word letter,
+// so the words after it are not in command position, and one an
+// assignment's value can end on (x=$(date +%s) hug ...).
+const substEnd = '\x01'
+
 var hereDoc = regexp.MustCompile(`^<<-?[ \t]*['"\\]?([A-Za-z_0-9]+)['"]?`)
 
 // shellCommands hides quoted arguments, comments and here-doc bodies so
@@ -35,6 +40,23 @@ func shellCommands(s string) string {
 			continue
 		}
 		if quote != 0 {
+			// A command substitution inside double quotes runs: read it as
+			// commands until it closes, then back in the quotes (finch's
+			// re-review of 2d10f10f, S5). 'q' and 'Q' mark the two forms.
+			if quote == '"' && strings.HasPrefix(s, "$(") && !strings.HasPrefix(s, "$((") {
+				parens = append(parens, 'q')
+				quote = 0
+				out.WriteString("$(")
+				s = s[2:]
+				continue
+			}
+			if quote == '"' && c == '`' {
+				parens = append(parens, 'Q')
+				quote = 0
+				out.WriteString("$(")
+				s = s[1:]
+				continue
+			}
 			if c == quote {
 				quote = 0
 			}
@@ -42,7 +64,22 @@ func shellCommands(s string) string {
 			continue
 		}
 		switch c {
-		case '\'', '"', '`':
+		case '`':
+			// A backtick substitution: its text is commands; the closing
+			// backtick is a word letter, like a $( )'s ).
+			switch top() {
+			case 'b':
+				parens = parens[:len(parens)-1]
+				out.WriteByte(substEnd)
+			case 'Q':
+				parens = parens[:len(parens)-1]
+				out.WriteByte(substEnd)
+				quote = '"'
+			default:
+				parens = append(parens, 'b')
+				out.WriteString("$(")
+			}
+		case '\'', '"':
 			quote = c
 			out.WriteByte('_')
 		case '#':
@@ -89,7 +126,11 @@ func shellCommands(s string) string {
 				out.WriteByte(c)
 			case 's':
 				parens = parens[:len(parens)-1]
-				out.WriteByte('_')
+				out.WriteByte(substEnd)
+			case 'q':
+				parens = parens[:len(parens)-1]
+				out.WriteByte(substEnd)
+				quote = '"'
 			case 'p':
 				parens = parens[:len(parens)-1]
 				out.WriteByte(c)

@@ -87,7 +87,11 @@ func TestFinch2CodemodeResultMoves(t *testing.T) {
 		l := newLog(t, "s1")
 		id := l.call("claude-opus-5-5", use(1, 1, 1, 1, 1), map[string]any{"name": "codemode"},
 			map[string]any{"code": "return await tools.bash({command: `hug task note abc123 x`})"})
-		l.result(id, `{"output":"noted abc123\nnext: hug task show abc123\n","exit_code":`+c.code+`}`)
+		out := `noted abc123\nnext: hug task show abc123\n`
+		if c.code != "0" {
+			out = `abc123: over budget: stop and ask\nfix: hug task ask abc123 --to NAME\n`
+		}
+		l.result(id, `{"output":"`+out+`","exit_code":`+c.code+`}`)
 		l.think(use(1, 1, 1, 1, 2))
 		if got := sumCost(Of(l.read(t), "abc123")); got != c.want {
 			t.Errorf("exit_code %s: abc123 = $%v, want $%v", c.code, got, c.want)

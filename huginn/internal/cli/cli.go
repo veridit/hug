@@ -1752,10 +1752,23 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			c.Stdout = a.Err
 		}
 		c.Stderr = a.Err
+		original, err := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
+		if err != nil {
+			return nil, err
+		}
 		if e = c.Run(); e != nil {
 			return nil, e
 		}
 		s.s.Invalidate() // the editor changed the file
+		if after, err := s.s.Get(f.args[0]); err == nil {
+			if e = a.editGuard(ctx, s, d.Task, after.Task); e != nil {
+				if err := os.WriteFile(filepath.Join(s.r.Dir, d.Task.Path), original, 0o644); err != nil {
+					return nil, err
+				}
+				s.s.Invalidate()
+				return nil, e
+			}
+		}
 		// The turn covers the commit, not the editor: a background rebase
 		// meanwhile refuses to start over the edited file (uncommitted).
 		release := s.turn()

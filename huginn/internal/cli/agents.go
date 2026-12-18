@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"strings"
+
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // Agent is an Antigravity conversation or PiG session running a hug
@@ -65,6 +67,14 @@ func (a *App) agentTaker(ctx context.Context, f flags, who taker, ref string) (t
 	what := map[string]string{"antigravity": "Antigravity conversation", "pig": "PiG session"}[ag.Harness]
 	if what == "" {
 		what = ag.Harness + " agent"
+	}
+	// An agent is never a person: --model human would turn the budget
+	// guard off for it (finch's re-review of 2d10f10f, S1).
+	if id, _ := task.SplitModel(who.Model); strings.EqualFold(id, "human") {
+		return who, &OperationError{
+			Problem: "this " + what + " is an agent, so it cannot take " + ref + " as a person (--model human); nothing was taken",
+			Fix:     "hug task take " + ref + " --model YOUR-MODEL",
+		}
 	}
 	if as := strings.ToLower(strings.TrimSpace(f.get("as"))); as != "" {
 		if as != ag.Name {
