@@ -1,15 +1,21 @@
 ---
 id: wm44xf
 title: "r in the TUI file viewer writes a request about that file"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
+doing_since: "2026-12-18T07:50"
+stage: "active"
+model: "anthropic"
+effort: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -33,3 +39,7 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 - [ ] Live: Jørgen files a request from an image in a statbus task and the owning agent sees it
 
 ## Notes
+
+
+## History
+- 2026-12-18T07:50 todo -> doing/active (take)
