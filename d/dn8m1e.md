@@ -1,15 +1,21 @@
 ---
 id: dn8m1e
 title: "CI: macOS shards must not wait 15 minutes for a runner"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
+doing_since: "2026-12-18T07:35"
+doing_with: "atbme8"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 - [ ] 10 consecutive pushes after the change have no macOS job cancelled for want of a runner
 
 ## Notes
+
+
+## History
+- 2026-12-18T07:35 todo -> doing/active (take with atbme8)
