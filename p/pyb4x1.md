@@ -1,15 +1,21 @@
 ---
 id: pyb4x1
 title: "Short ordered up-next list on top of coarse priority"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzza"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
+doing_since: "2026-12-18T07:35"
+doing_with: "atbme8"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -32,3 +38,7 @@ Proposal: hug task up ID1 ID2 ... replaces the list (cap 10); hug task up --add 
 - [ ] a new task never re-ranks the up-next list
 
 ## Notes
+
+
+## History
+- 2026-12-18T07:35 todo -> doing/active (take with atbme8)
