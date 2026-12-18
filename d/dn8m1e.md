@@ -47,6 +47,7 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 ## Notes
 
 
+crab 14:18Z: two more no-runner losses, on main pushes: run 50305639107 (c5e9b418, macos 2/3 and 3/3 cancelled) and 50305623988 (e82ee91e, macos 1/3). Both SHAs had already passed 18/18 on their ci/*-land run; the push to main reruns the same tree. Option to weigh here: skip ci on main when the pushed SHA is a promoted land SHA with a green run (halves macOS demand).
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
