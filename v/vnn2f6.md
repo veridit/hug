@@ -46,6 +46,7 @@ otter 2026-12-18: pushed ac254249 (branch vnn2f6-otter, ci/vnn2f6-otter), CI run
 otter: CI 50286627307 on ac254249c3acc5b58681ecde1bf89d3230995dd0: completed success, 18 of 18 jobs success (gh run view --json headSha,conclusion,jobs). Handover: nothing pending but crab's review and the round-4 S4 question; files in worktree /Users/jhf/.jcode/scratch/wt-otter-vnn2f6.
 check 1: ac254249 (CI 50286627307 18/18): S1 S2 N1 N3 S4 S5 each with a fail-first test or mutant, S3 already pinned by test-ci-shard.sh:110; round-4 S4 moved to its own task by crab's ruling
 check 2: TestFinch6StoppedListsPeople and TestFinch6VerifiedAgentOnBoardStopped are in huginn/internal/cli/budget_finch6_test.go and pass on ac254249 (CI 18/18); on main once crab lands it
+check 2: main 69dc901d (CI 50289027530 18/18, attempt 3 after no-runner requeues): go test -run Finch6 ./huginn/internal/cli/ -> PASS TestFinch6StoppedListsPeople, TestFinch6VerifiedAgentOnBoardStopped (both finch r6 tests in scratch/finch-z64afg/r6), TestFinch6AskFixSkipsActor; ok 3.8s
 ## History
 - 2026-12-18T06:22 todo -> doing/active (take)
 - 2026-12-18T06:48 doing/active -> doing/review (review)
