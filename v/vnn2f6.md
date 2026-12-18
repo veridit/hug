@@ -39,5 +39,6 @@ From finch's verdict 6 on z64afg (files /Users/jhf/.jcode/scratch/finch-z64afg/r
 ## Notes
 
 
+otter 2026-12-18: on branch vnn2f6-otter (worktree /Users/jhf/.jcode/scratch/wt-otter-vnn2f6, from main 3abed296). f73b77b0 S1 S2 (finch's TestFinch6StoppedListsPeople and a new TestFinch6AskFixSkipsActor fail before budget.go, pass after); next commit N1 N3 pins (mutants killed: N3 -> TestBudgetBoardPersonNotStoppedWhenTodo, N1 -> TestFinch6VerifiedAgentOnBoardStopped). Round-4 S4 is a DESIGN QUESTION, not done: probe shows X takes with no budget, gives back (assignee cleared), jhf sets --budget 90 while todo, X then runs 'set ID --budget 500' code 0 (held_by is only written at a budgeted take or a set on a doing task, store.go:419, :746). Options: (a) record the assignee in held_by on every doing->todo/other move (adds a held_by line to unbudgeted task files; gate would then also treat them as budgeted), (b) record it when a budget is set on a todo task whose history shows a past assignee, (c) leave it: X has no budget while it held it. Waiting for the architect; I do S3 S4 S5 meanwhile.
 ## History
 - 2026-12-18T06:22 todo -> doing/active (take)
