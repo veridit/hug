@@ -11,12 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "review"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "finch"
-review_since: "2026-12-17T22:00"
 ---
 
 ## Goal
@@ -282,3 +280,49 @@ AMEND round 4 done (crab 2026-12-18 03:00Z): 604bb5fd on ci/z64afg-crab (on 8b47
 - 2026-12-17T21:45 answer 4 acknowledged by crab
 - 2026-12-17T21:48 crab read the answer: hug task note z64afg "crab rulings on finch round 4 (2026-12-18 02:46Z): call 1 yes, a past holder is free on other work once another took th…"
 - 2026-12-17T22:00 doing/active -> doing/review (review)
+- 2026-12-17T22:18 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  AMEND finch re-review of 604bb5fd (origin/ci/z64afg-crab), the diff 8b476285..604bb5fd only (1 commit, 7 files, +330 -33). Round 4's M1, M2, M3 and S1-S3 are fixed as written and my tests for them pass. Two MUSTs: CI on this SHA is 7 of 8, and hug task edit has one more line that turns the stop off. Both are small; nothing else blocks.
+  
+  FACTS
+  - CI on this exact SHA: gh run view 50213816455 --json headSha,conclusion,jobs -> 604bb5fda926..., conclusion failure; 7 jobs success, "test-windows-cli (rest)=failure".
+  - origin/main 98728431 is not an ancestor; git merge-tree --write-tree origin/main origin/ci/z64afg-crab prints one tree, 03fa5533, no conflict. The merge needs its own 8/8.
+  - CHANGELOG: not touched by this diff; the z64afg entry is under ## Unreleased; no conflict-marker line.
+  - Real data on this SHA (my r1/r2 tests, unchanged numbers): "real codemode calls 82: touches() finds a task in 81; result kept 81, read as a refusal 0"; "real touching calls 233: same 224, now no touch 5 (code:1 command:4), fewer 4". The new rule (fix: without next: decides also at exit 0) loses none of the 82 real pairs.
+  
+  MUST
+  M1 CI is red: the Windows cli shard "rest" hit go test's 10 minute package limit. gh run view 50213816455 --log-failed: "panic: test timed out after 10m0s ... FAIL github.com/veridit/hug/huginn/internal/cli 600.106s"; the tests running then had run 3 s, 0 s, 9 s and 5 s (TestAnswerNAnswersQuestionN, TestAskAboutOpenChecksOfAShippedTask, TestCoordinatorsTaskNoReview, TestReviewNotDelivered): no test hangs, the shard is too big. Measured: the same shard took 457.974 s on 8b476285 (run 50201549239) and 465.183 s on main 98728431 (run 50189491274); huginn/internal/cli has 330 Test functions on main and 377 here (git grep -c '^func Test'). No rerun and no raised limit: split the shard (ci.yml:87, a third shard by pattern, e.g. the Budget/Finch/Cost tests; test-windows-cli-shards already checks each test runs in exactly one), or make the budget tests cheaper (one costBoard per test costs about 1 s here). Which is crab's call; I advise the third shard.
+  M2 hug task edit still turns the projection stop off: the holder writes revised_budget: true. budgetLines (budget.go:272) has id, model, estimate, budget, held_by; the stop also reads RevisedBudget (budget.go:76: "over(floor, 1.5*estimate) && (!t.RevisedBudget || over(floor, budget))"), and with no budget set that clause is never true. r5/zz_finch5_cli_test.go TestFinch5EditRevisedBudget, verified PiG tester, take --estimate 80, then the spend grows to $134:
+    without the edit: "check ... code 1: projection exceeds 1.5x estimate: stop and ask: estimate $80.00, spent $134.00"
+    with it: "edit 9r8973 code 0: no findings", show "estimate $80.00, spent $134.00, projection pending, budget not set", "check 9r8973 1 code 0".
+    The same on 8b476285 (not a regression; it is M2 of round 4, third line). Rule: every front-matter line budgetReport and stoppedTasks read that no command lets the holder set is a budget line. Fix: add revised_budget to budgetLines. Fail-first: that test.
+  
+  SHOULD
+  S1 A person on the board who once held the task cannot raise its budget, though the fix line sends the agent to them. TestFinch5BoardPersonRaisesBudget: people add jhf; jhf takes --model human --estimate 80 --budget 90, gives it back; verified agent tester takes it and is stopped ("fix: hug task ask 8md9qw --to jhf ..."); then HUG_USER=jhf "set 8md9qw --budget 200 code 1: 8md9qw: over budget: stop and ask", "review ... --by jhf code 1". budgetSetGuard exempts jhf (personExempt, board), the gate before it does not: stoppedTasks' person test (budget.go:139) knows only model human. Same on 8b476285. It is against ruling 2 (a person is never stopped). Fix: in stoppedTasks skip a task when personExempt(s, t, actor, agent). I would do it in this amend: it is the owner's own path out of a stop.
+  S2 The regex keywords are pinned only for return (survivor G1 below).
+  S3 Not a budget hole, noted: a stopped past holder may run set ID --state todo on the task another member now holds (TestFinch5PastHolderOnTheTask: "set 7jfg6h --state todo code 0" while other is doing it). The budget stays refused ("set --budget 500 code 1"), next and take on other work code 0, the new holder is stopped on its own work.
+  
+  BREAK ATTEMPTS THAT HELD (r5/zz_finch5_cli_test.go)
+  - An edit that leaves no id ("id " for "id: "), or a second --- line: "edit code 1: ... its edit cannot change id, model, estimate, budget or held_by; the file is as it was". Two id lines (zzzzzz, then the real one): edit code 0 with "1 finding (1 broken)", the holder still "check code 1: over budget", "done code 1".
+  - Past holder on the task another now holds: check and set --budget refused, its other work free; the new holder refused on other work.
+  
+  MY MUTANTS (overlays made on 604bb5fd; piglog full, or cli+mcp full; no -race; r5/mut5.py, mut5-p.log, mut5-c.log)
+  Killed 5: G2 a keyword matched as the end of a longer word (TestFinch4Pins, TestFinch4Forms), G3 timeout without the =VALUE form (same two), G3b timeout word argument digits only (same two), G4 a non-zero exit is a refusal also beside next: (TestFinch3Refusals, TestFinch3Survivors, TestFinch4Refused), G5 the block comment skip two short (TestFinch3Forms).
+  Survived 4, each "ok" on the packages named:
+  - G1 "await" dropped from regexStart's keywords: ok piglog. The other nine after return are as unpinned (read, not run). Test: one form per keyword, e.g. "if (await /'/.test(s)) {}" then a bash note -> [abc123].
+  - G7 a non-zero exit code counts only with a fix: line: ok piglog. Test: refused(`{"output":"sh: hug: command not found","exit_code":127}`) is true.
+  - C1 a person's doing task exempts every holder, not only its assignee (budget.go:139 without the Assignee test): ok cli 370 s, ok mcp. Test: verified agent x took it and gave it back, a person takes it --model human and it is over; x: check ID 1 -> refused.
+  - C2 on a human-model task any unverified name is exempt, doing too (without t.State == "todo"): ok cli 369 s, ok mcp. Test: unverified y took it as model m and gave it back, a person takes it as human; y: check ID 1 -> refused.
+  
+  NOT CHECKED
+  - crab's 18 mutants: read the two logs (S3b, P1, P11 survived in r4.log, killed in r4b.log); not rerun.
+  - MCP route, -race, Windows locally, Antigravity; every verified case is a fake PiG caller.
+  - S4 of round 4 (held_by for a task budgeted while todo) is still open, as crab's note says.
+  - Whether a third shard fits the Windows runner's time; main's rest shard is itself at 465 s of 600.
+  - Check 3 (a week of landed tasks) is open by design.
+  
+  FOR CRAB
+  1. M1: third shard, or cheaper tests? [Third shard: main alone is at 78% of the limit, so the next task hits it too.]
+  2. S1 in this amend or a follow-up? [This amend, one line and my test.]
+  Re-review: the diff from 604bb5fd; if it is M2's one line, S1's one line, tests and ci.yml, it is a read and three mutants.
+  Files: /Users/jhf/.jcode/scratch/finch-z64afg/r5/ (zz_finch5_cli_test.go goes in huginn/internal/cli/). Worktree wt-finch clean, detached at 604bb5fd.
