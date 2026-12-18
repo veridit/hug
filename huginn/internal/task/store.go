@@ -742,7 +742,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 				}
 			}
 		}
-		if user != "" && (d.Task.Estimate != "" || d.Task.Budget != "") {
+		if user != "" {
 			if e = holdBy(d, user); e != nil {
 				return Result{}, e
 			}
@@ -993,9 +993,10 @@ func patternSections(o NewOptions) string {
 	return out
 }
 
-// holdBy records names as having held d's task while it had a budget or an
-// estimate (held_by): they may not change its budget later (finch's
-// re-review of 2fc85e49, M3).
+// holdBy records names as having held d's task (held_by), written at every
+// take, budgeted or not (zknz8h): they may not change its budget later
+// (finch's re-review of 2fc85e49, M3). held_by is never read as "is
+// budgeted"; the budget and the estimate say that.
 func holdBy(d *Document, names ...string) error {
 	held := append([]string(nil), d.Task.HeldBy...)
 	for _, n := range names {

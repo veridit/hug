@@ -4,6 +4,9 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- Every `hug task take` records the taker in `held_by`, budgeted or not (zknz8h): a name that took a task without a budget, gave it back and met a budget set while it was todo can no longer raise that budget. `held_by` stays "who held it"; the budget and the estimate say whether a task is budgeted, so a task with `held_by` and no budget is never stopped.
 ## v0.7.153 - 2026-12-19
 
 - `hug team` role texts name no scratch folder or home path any more (a member took the foreman's release worktree as its own because common.md named it): the member's first message carries the project folder and the exact command for its own worktree at `REPO/.hug/wt/NAME-ID` (git-ignored), from the project folder or from a linked worktree's main checkout; it creates the task's branch from origin/main, or checks the branch out when it already exists locally or on origin (an amend round), never resetting it; a test refuses a built-in text that names `/.jcode/scratch/` or an absolute home path (bz2ae8).
