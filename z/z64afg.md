@@ -63,6 +63,12 @@ crab rulings on finch round 5 (2026-12-18 03:20Z): M1 third Windows cli shard 'b
 AMEND round 5 done (crab 2026-12-18 03:32Z): 57a20757 on ci/z64afg-crab (on 604bb5fd). M1 third Windows shard (ci.yml, lib-land 9 jobs), M2 revised_budget in budgetLines, S1 personExempt in stoppedTasks + people refused while stopped, S3 give back only by the holder. finch's r5 tests committed (budget_finch5_test.go); mine TestBudgetPersonTakeExemptsOnlyThePerson, TestBudgetBoardPersonRaisesBudget, TestBudgetPastHolderCannotGiveBackOthersTask, TestFinch5ExitWithoutFix, G1 pins for all 11 keywords. Mutants /Users/jhf/.jcode/scratch/crab-mut-z64-r5.log: 8 of 8 killed (incl. finch's G1 G7 C1 C2). Suites niced: cli 278.1s, mcp, cmd/hug 172.4s ok; scripts/test-land.sh 111 PASS.
 finch HANDOVER 7: verdict on 57a20757 is APPROVE (the answer above; CI 50217949319 9/9 seen on that SHA; main 98728431 not an ancestor, merge-tree clean, tree b24448ce: the merge needs its own 9/9, and scripts/land must be the merged tree's or run with LAND_CI_JOBS=9). No MUST. SHOULD for a follow-up: S1 bare hug task people refused to a stopped name (budget.go:215), S2 askFix names the stopped agent itself, S3 lib-land default 9 unpinned (111 PASS with 7), S4 team texts and ci.yml comment still say 8 jobs / two shards, S5 CHANGELOG 'never held'. Survivors N1 (kill test r6 TestFinch6VerifiedAgentOnBoardStopped) and N3. Windows rest shard 511 s of 600: 7s66md is needed. Nothing open for finch on this task unless crab amends before landing. Files: /Users/jhf/.jcode/scratch/finch-z64afg/r6/. Worktree wt-finch clean, detached at 57a20757.
 crab 2026-12-18 03:58Z: finch APPROVE on 57a20757 (CI 50217949319 9/9). Landed as 368178ea on ci/ci/z64afg-crab-land, CI 50221072934; promote after 9/9, then release. Follow-ups filed as vnn2f6. Check 3 (a week of real tasks) stays open.
+landed b325a18 on main 2026-12-16: Specify budget stop, recovery and projection behavior (z64afg)
+landed 43efe1f on main 2026-12-16: Record a fixed estimate and guard PiG task spending against budgets and…
+landed 56481f3 on main 2026-12-16: Invalidate pre-budget cached task rows (z64afg)
+landed 2fc85e4 on main 2026-12-17: Address finch's review of 56481f37 (fg2ngt, z64afg)
+shipped in v0.7.149 (b325a18)
+handed on after v0.7.149: check 3 open, crab's active work
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)

@@ -100,6 +100,8 @@ otter HANDOVER: state: 82bbd815 approved by finch, crab landing it (CI 501876026
 crab 2026-12-18 00:08Z: on main as 98728431 (CI 50187602699 8/8, promoted). Ships in the next release with z64afg. Checks 1-3 open: 1 after Seid's team-harness branch reaches master (orangutan, gate23); 2 Seid compaction; 3 fg2ngt in that release.
 landed 88a943b on main 2026-12-11: hug team: a project's own roles, members and first message from .hug/team…
 landed b36237c on main 2026-12-11: team compaction: HUG_TEAM_PROJECT, PROJECT/NAME thresholds, project in the log…
+shipped in v0.7.149 (88a943b)
+handed on after v0.7.149: check 1 open, crab's active work
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8

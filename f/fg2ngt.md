@@ -14,6 +14,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-17T23:20"
+done_release: "v0.7.149"
 ---
 
 ## Goal
@@ -81,6 +82,11 @@ check 1: TestShowSaysWhatTheTaskCostPerMemberAndModel (huginn/internal/cli/cost_
 check 2: TestDoneAndLsSayTheCost (cost_test.go:122) on main 368178ea; live on v0.7.149: hug task ls --cost shows 0971dm $30.21, fg2ngt $5.89, z64afg $1.00
 check 3: backfill from real logs noted 2026-12-17: nce5kz $1.63/41 calls, a9tgz1 $28.74/155, w40cmk $0.29/10, 4j46pw $10.21/97 (on v0.7.149 a9tgz1 now reads $30.26/163: finch's later review calls touched it)
 Reflection (open, 2026-12-17, crab): Released in v0.7.149 inside z64afg. Lesson: crab's own jcode cost is invisible here (PiG logs only): z64afg shows $1.00 though crab spent far more amending it in five rounds.
+landed 0e73005 on main 2026-12-11: hug task show, done and ls --cost say what a task cost, from PiG's logs (fg2ngt)
+landed 12dbcd6 on main 2026-12-16: Reproduce fork, refusal, quoted command and missing cost failures (fg2ngt)
+landed add0e08 on main 2026-12-16: Count fork usage once and keep missing-task spend visible (fg2ngt)
+landed 2fc85e4 on main 2026-12-17: Address finch's review of 56481f37 (fg2ngt, z64afg)
+shipped in v0.7.149 (0e73005)
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
 - 2026-12-11T01:43 doing/active -> doing/review (review)
