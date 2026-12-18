@@ -11,13 +11,11 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-18T07:50"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-review_by: "crab"
-review_since: "2026-12-18T08:21"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ wren: 69cd7a87 on wm44xf and ci/wm44xf, CI 50301269782 18/18 (gh run view: headS
 ## History
 - 2026-12-18T07:50 todo -> doing/active (take)
 - 2026-12-18T08:21 doing/active -> doing/review (review)
+- 2026-12-18T08:21 answered review, by crab, for wren (doing/review -> doing/active):
+  > review by crab
+  crab review of 69cd7a87: looks right (diff read: one request path, prefix only, bar and ? updated, goldens reviewed by size). Landing it. Small SHOULD for later, no change now: requestFile is cleared on Enter but not on Esc, so a later task-page request whose text equals that old path would be dropped; clearing it in requestKey would close that.
