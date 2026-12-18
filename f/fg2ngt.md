@@ -1,7 +1,7 @@
 ---
 id: fg2ngt
 title: "Each task shows what it cost: tokens and money per model"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,14 +10,10 @@ rank: "00000009"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-doing_since: "2026-12-11T01:11"
-stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "fresh finch's review of 0e730059 after CI 48684062370 8/8"
-waiting_since: "2026-12-11T01:54"
-waiting_asked_by: "wren"
+done_at: "2026-12-17T23:20"
 ---
 
 ## Goal
@@ -84,7 +80,9 @@ wren HANDOVER (stopped at crab's 1bfdxc, ~219k): finch's verdict on 0e730059 is 
 check 1: TestShowSaysWhatTheTaskCostPerMemberAndModel (huginn/internal/cli/cost_test.go:94, fake PiG session logs) on main 368178ea, CI 50221072934 9/9; live on v0.7.149: hug task show a9tgz1 prints 'cost: $30.26, 130.2M tokens, 163 calls (PiG logs)' then wren/claude-opus-5-5 $23.15 and finch/claude-fable-5-2 $7.11
 check 2: TestDoneAndLsSayTheCost (cost_test.go:122) on main 368178ea; live on v0.7.149: hug task ls --cost shows 0971dm $30.21, fg2ngt $5.89, z64afg $1.00
 check 3: backfill from real logs noted 2026-12-17: nce5kz $1.63/41 calls, a9tgz1 $28.74/155, w40cmk $0.29/10, 4j46pw $10.21/97 (on v0.7.149 a9tgz1 now reads $30.26/163: finch's later review calls touched it)
+Reflection (open, 2026-12-17, crab): Released in v0.7.149 inside z64afg. Lesson: crab's own jcode cost is invisible here (PiG logs only): z64afg shows $1.00 though crab spent far more amending it in five rounds.
 ## History
 - 2026-12-11T01:11 todo -> doing/active (take)
 - 2026-12-11T01:43 doing/active -> doing/review (review)
 - 2026-12-11T01:54 doing/review -> doing/waiting (wait); was review_by: finch; review_since: 2026-12-11T01:43
+- 2026-12-17T23:20 doing/waiting -> done (done); was doing_since: 2026-12-11T01:11; waiting_asked_by: wren; waiting_on: fresh finch's review of 0e730059 after CI 48684062370 8/8; waiting_since: 2026-12-11T01:54
