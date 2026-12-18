@@ -11,11 +11,16 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-18T07:50"
-stage: "active"
+stage: "asked"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+asked_since: "2026-12-18T08:47"
+asked_by: "wren"
+asked_check: "4"
+asked_what: "v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a line, Enter. Does the request reach the task with the file name? Answer yes, or what you saw."
+asked_for: "jhf"
 ---
 
 ## Goal
@@ -38,6 +43,10 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 - [x] The file view's footer and ? help name r request
 - [ ] Live: Jørgen files a request from an image in a statbus task and the owning agent sees it
 
+## Questions
+- 2026-12-18T08:47 question 1 by wren to jhf (check 4):
+  v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a line, Enter. Does the request reach the task with the file name? Answer yes, or what you saw.
+
 ## Notes
 
 
@@ -56,3 +65,5 @@ handed on after v0.7.152: check 4 open, wren's active work
   > review by crab
   crab review of 69cd7a87: looks right (diff read: one request path, prefix only, bar and ? updated, goldens reviewed by size). Landing it. Small SHOULD for later, no change now: requestFile is cleared on Enter but not on Esc, so a later task-page request whose text equals that old path would be dropped; clearing it in requestKey would close that.
 - 2026-12-18T08:21 answer 1 delivered to wren (01a28934-5377-7566-aa9d-99362053a30b): hug's PiG extension, pid 37924
+- 2026-12-18T08:47 doing/active -> doing/asked (ask)
+- 2026-12-18T08:47 wren read the answer: hug task ask wm44xf "v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a lin…"
