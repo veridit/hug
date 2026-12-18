@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- The coordinator's `hug task next --mine` counts a pig run started by `hug team run` as a live owner (03jf9f): the run's name (its HUG_USER) in this repository is a live session, as `hug msg who` already says; before, it reported "owner finch ... has had no live session" for a member who was running. A live run wins over an old or closed jcode session of the same name, and the recall hook's gone-owner line reads the same list (`harness.OwnerLiveness`).
 - CI runs the suite in shards (7s66md): `scripts/ci-shard.sh` gives each runner some packages and some top-level `huginn/internal/cli` tests (ubuntu 4 shards with -race, macOS 3, Windows 8); `test-shards` proves on each OS that every unit ran in exactly one shard (`scripts/ci-shard-check.sh`, tested by `scripts/test-ci-shard.sh`). Windows jobs skip the setup-go cache (its restore cost more than a cold start). A green ci run now has 18 jobs; `scripts/lib-land.sh` expects 18, and the test pins it to ci.yml.
 
 ## v0.7.149 - 2026-12-18

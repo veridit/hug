@@ -253,7 +253,9 @@ func detailCommand(g task.TaskFindings) string {
 // registry names, so a worker a coordinator spawned in another instance is
 // seen. Only sessions that worked in this repository count (its main
 // checkout and every linked worktree): names repeat across instances. HOME
-// from the app's environment (tests) or the process.
+// from the app's environment (tests) or the process. Live pig runs here
+// count too (03jf9f); harness.OwnerLiveness is the one list the recall hook
+// reads as well.
 func (s *session) liveness(a *App) *task.Liveness {
 	home := a.getenv("HOME")
 	if home == "" {
@@ -263,11 +265,5 @@ func (s *session) liveness(a *App) *task.Liveness {
 	if jh == "" && home != "" {
 		jh = filepath.Join(home, ".jcode")
 	}
-	var more []string
-	if home != "" {
-		for _, i := range harness.DiscoverJcode(home, nil) {
-			more = append(more, i.Home)
-		}
-	}
-	return task.JcodeLivenessAt(jh, task.RepoRoots(s.r.Root, s.r.Common), more...)
+	return harness.OwnerLiveness(jh, home, task.RepoRoots(s.r.Root, s.r.Common), a.pigDirs(), time.Now())
 }

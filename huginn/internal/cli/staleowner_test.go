@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"github.com/veridit/hug/huginn/piginbox"
 	"os"
 	"path/filepath"
 	"strings"
@@ -128,5 +129,79 @@ func TestTakeFromGoneOwner(t *testing.T) {
 	execute(t, a, "take", gone, "--as", "mizaru", "--model", "claude-opus-5-5/high")
 	if f := taskFile(t, a, gone); !strings.Contains(f, `assignee: ["mizaru"]`) {
 		t.Fatalf("after the fix:\n%s", f)
+	}
+}
+
+// 03jf9f: a team member started by hug team run is a pig run (hug/runs/PID.json
+// naming it by HUG_USER), not a jcode session. hug msg who lists it live, so the
+// coordinator's next --mine must not say its owner "has had no live session".
+func TestCoordinatorNextPigRunOwnerIsLive(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	sessions := filepath.Join(a.Env["JCODE_HOME"], "sessions")
+	if err := os.MkdirAll(sessions, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	// One live jcode session in this repository, so the session list is known.
+	wd, _ := json.Marshal(a.Cwd)
+	jsession := func(name, status string, ago time.Duration) {
+		file := "session_" + name + "_1795000000000_aaaa"
+		body := `{"id":"` + file + `","title":"Role: engineer","messages":[],"working_dir":` + string(wd) + `,"short_name":"` + name + `","status":"` + status + `","last_pid":1}`
+		p := filepath.Join(sessions, file+".json")
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		at := time.Now().Add(-ago)
+		_ = os.Chtimes(p, at, at)
+	}
+	jsession("macaque", "Active", time.Minute)
+	// finch has a closed jcode session of his name from 6 hours ago (finch's E1)
+	// and runs now as a pig run: the run wins.
+	jsession("finch", "Closed", 6*time.Hour)
+	pig := t.TempDir()
+	a.PigAgentDirs = []string{pig}
+	// finch: a live pig run (this test's pid) started with HUG_USER=finch.
+	if _, err := piginbox.RegisterRun(pig, piginbox.Presence{PID: os.Getpid(), Session: "01a285fa", Name: "finch", Cwd: a.Cwd, Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	// wren: a live pig run of another repository with the same name.
+	if _, err := piginbox.RegisterRun(pig, piginbox.Presence{PID: os.Getppid(), Session: "01a285fb", Name: "wren", Cwd: "/elsewhere/statbus", Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	ids := map[string]string{}
+	for _, who := range []string{"finch", "heron", "wren"} {
+		id := execute(t, a, "new", "Owned by "+who, "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
+		execute(t, a, "take", id, "--as", who, "--model", "claude-opus-5-5")
+		ids[who] = id
+	}
+	// Both have been doing for over StaleOwnerAfter.
+	old := time.Now().Add(-48 * time.Hour).Format("2006-01-02T15:04")
+	_ = filepath.WalkDir(filepath.Join(a.Cwd, ".hug", "tasks"), func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		b, _ := os.ReadFile(p)
+		if i := strings.Index(string(b), "doing_since:"); i >= 0 {
+			j := strings.IndexByte(string(b[i:]), '\n')
+			nb := string(b[:i]) + "doing_since: " + old + string(b[i+j:])
+			_ = os.WriteFile(p, []byte(nb), 0o600)
+		}
+		return nil
+	})
+	r := execute(t, a, "next", "--mine", "--as", "crab")
+	got := map[string]string{}
+	rows, _ := r["gone_owners"].([]Reply)
+	for _, x := range rows {
+		got[x["id"].(string)] = x["line"].(string)
+	}
+	if p := got[ids["finch"]]; p != "" {
+		t.Errorf("finch runs under hug team run (a live pig run) but his task is reported: %s", p)
+	}
+	for _, who := range []string{"heron", "wren"} {
+		if got[ids[who]] == "" {
+			t.Errorf("%s has no session and no run here: his task must be reported; findings %q", who, got)
+		}
 	}
 }
