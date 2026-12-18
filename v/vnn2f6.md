@@ -56,3 +56,4 @@ check 2: TestFinch6StoppedListsPeople and TestFinch6VerifiedAgentOnBoardStopped 
 - 2026-12-18T06:48 otter read the answer: hug task check vnn2f6 1 "ac254249 (CI 50286627307 18/18): S1 S2 N1 N3 S4 S5 each with a fail-first test or mutant, S3 already pinned by test-ci-…"
 - 2026-12-18T06:48 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T06:48 doing/active -> doing/review (review: otter ticked the last own check)
+- 2026-12-18T06:48 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
