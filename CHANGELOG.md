@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug tui`: `:` in a task answers `link` and `unlink` (e8x1vv, jhf on 6841af): `link` offers `parent` (as child of), `dependency` (as its dependency) and `dependent` (as depending on it), then the ids that fit (a parent must have no parent itself, and none is offered to a task with children); `unlink` lists the task's parent, dependencies and dependents. They run `set --parent` and `dep --add/--remove`, after the usual confirm line. No new keys; `?` in a task names `: link / unlink`.
+
 ## v2612.0.2 - 2026-12-19
 
 - `hug mcp` msg_* from a PiG codemode script with a computed argument (wmvp49, finch): PiG records the script, not the calls it makes, so such a call cannot be verified. The refusal now names the argument that is not literal in the script, its fix: is a call that works (call the tool directly from the conversation, or write every argument as a literal string), and every msg_* refusal carries a `message` field saying it was NOT done. Recording nested calls so computed arguments pass is 1tw4k4.
