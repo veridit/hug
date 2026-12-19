@@ -62,6 +62,7 @@ landed 69cd7a8 on main 2026-12-18: tui: r in the file view writes a request abou
 shipped in v0.7.152 (69cd7a8)
 handed on after v0.7.152: check 4 open, wren's active work
 file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in hug tui
+Reflection (unanswered, 2026-12-19, wren)
 ## History
 - 2026-12-18T07:50 todo -> doing/active (take)
 - 2026-12-18T08:21 doing/active -> doing/review (review)
@@ -81,3 +82,4 @@ file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in 
   answered by ticking check 4
 - 2026-12-19T10:06 doing/active -> done (done after jhf ticked check 4 (release v0.7.152)); was doing_since: 2026-12-18T07:50
 - 2026-12-19T10:06 answer 2 delivered to wren (01a28e8c-8943-7532-9f43-b3987964d7c0): hug's PiG extension, pid 14480
+- 2026-12-19T10:06 wren read the answer: hug task done wm44xf
