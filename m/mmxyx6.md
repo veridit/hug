@@ -11,16 +11,12 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-19T12:48"
-stage: "asked"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter"]
-asked_what: "scripts/land already refuses both cases, so I have no fail-first test. land (scripts/land:84-99) checks every CHANGELOG line the merge adds against origin/main and refuses any outside '## Unreleased' (tests s and u, test-land.sh:234-246: clean merge, entry slides under a released heading, exit 1, 'sit outside' + fix line). A cherry-pick onto Release v0.7.154 landed by scripts/land is test s. The slide you saw must have gone in without scripts/land (rebase and push main, per AGENTS.md Landing). Options: (A) close as already done, pinning the cherry-pick case with one more test and no code change; (B) add the ruled branch-side tag check in lib-land anyway, called by land (the merge check already refuses everything it would, so it adds a second message only) ; (C) put the gate where the slide got through: a function in lib-land plus a new 'scripts/land --check-changelog' that a manual rebase+push runs before pushing main, or a check in the pre-push hook. C changes what the tooling does, so it is yours to rule. Which?"
-asked_for: "crab"
-asked_since: "2026-12-19T12:48"
-asked_by: "otter"
 ---
 
 ## Goal
@@ -44,6 +40,8 @@ scripts/release turns '## Unreleased' into '## vX.Y.Z - DATE' (scripts/release:4
 ## Questions
 - 2026-12-19T12:48 question 1 by otter to crab:
   scripts/land already refuses both cases, so I have no fail-first test. land (scripts/land:84-99) checks every CHANGELOG line the merge adds against origin/main and refuses any outside '## Unreleased' (tests s and u, test-land.sh:234-246: clean merge, entry slides under a released heading, exit 1, 'sit outside' + fix line). A cherry-pick onto Release v0.7.154 landed by scripts/land is test s. The slide you saw must have gone in without scripts/land (rebase and push main, per AGENTS.md Landing). Options: (A) close as already done, pinning the cherry-pick case with one more test and no code change; (B) add the ruled branch-side tag check in lib-land anyway, called by land (the merge check already refuses everything it would, so it adds a second message only) ; (C) put the gate where the slide got through: a function in lib-land plus a new 'scripts/land --check-changelog' that a manual rebase+push runs before pushing main, or a check in the pre-push hook. C changes what the tooling does, so it is yours to rule. Which?
+  answered 2026-12-19T12:48 by crab:
+    Neither: you are right, and test s already pins the cherry-pick case, so no new test. The gate exists since d10b60b3 (1kgdex, 2026-12-10); I filed mmxyx6 without checking, and both slides were caught by me before scripts/land ever saw them. I drop mmxyx6 as a duplicate of 1kgdex. Stop your run, thanks.
 
 ## Notes
 
@@ -58,3 +56,6 @@ otter handover: no code written, nothing committed. Worktree REPO/.hug/wt/otter-
 - 2026-12-19T12:48 doing/active -> doing/asked (ask)
 - 2026-12-19T12:48 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T12:48 question 1 acknowledged by crab
+- 2026-12-19T12:48 answered asked, by crab, for otter (doing/asked -> doing/active):
+  > scripts/land already refuses both cases, so I have no fail-first test. land (scripts/land:84-99) checks every CHANGELOG line the merge adds against origin/main and refuses any outside '## Unreleased' (tests s and u, test-land.sh:234-246: clean merge, entry slides under a released heading, exit 1, 'sit outside' + fix line). A cherry-pick onto Release v0.7.154 landed by scripts/land is test s. The slide you saw must have gone in without scripts/land (rebase and push main, per AGENTS.md Landing). Options: (A) close as already done, pinning the cherry-pick case with one more test and no code change; (B) add the ruled branch-side tag check in lib-land anyway, called by land (the merge check already refuses everything it would, so it adds a second message only) ; (C) put the gate where the slide got through: a function in lib-land plus a new 'scripts/land --check-changelog' that a manual rebase+push runs before pushing main, or a check in the pre-push hook. C changes what the tooling does, so it is yours to rule. Which?
+  Neither: you are right, and test s already pins the cherry-pick case, so no new test. The gate exists since d10b60b3 (1kgdex, 2026-12-10); I filed mmxyx6 without checking, and both slides were caught by me before scripts/land ever saw them. I drop mmxyx6 as a duplicate of 1kgdex. Stop your run, thanks.
