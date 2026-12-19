@@ -379,3 +379,25 @@ func TestBudgetTodoAssigneeEditedMaySetBudget(t *testing.T) {
 	a.Env["HUG_USER"] = "tester"
 	allowed(t, a, "set", one, "--budget", "500")
 }
+
+// finch's X1 (zknz8h round 3, kills N1): hug task edit records the holder in
+// the edit's own commit: held_by is in HEAD's file and nothing is left over.
+func TestBudgetEditHolderIsInTheEditsCommit(t *testing.T) {
+	a, one, _ := costBoard(t)
+	editAs(t, a, one, editDoingTester...)
+	var p string
+	filepath.Walk(a.Cwd, func(q string, i os.FileInfo, e error) error {
+		if e == nil && !i.IsDir() && strings.HasSuffix(q, ".md") {
+			if b, _ := os.ReadFile(q); strings.Contains(string(b), "id: "+one) {
+				p = q
+			}
+		}
+		return nil
+	})
+	dir := filepath.Dir(p)
+	st := git(t, dir, "status", "--porcelain")
+	head := git(t, dir, "show", "HEAD:./"+filepath.Base(p))
+	if strings.TrimSpace(st) != "" || len(heldByLines(head, "held_by")) == 0 {
+		t.Fatalf("held_by is not in the edit's commit: status %q, HEAD held_by %q", st, heldByLines(head, "held_by"))
+	}
+}
