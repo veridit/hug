@@ -34,7 +34,7 @@ finch files: /Users/jhf/.jcode/scratch/finch-zknz8h/r3/ (finch_r3_test.go.txt ha
 ## Depends on
 
 ## Acceptance
-- [ ] Test: TUI e on a task, the editor makes the reader a doing assignee and back: held_by records it, committed (fails before)
+- [x] Test: TUI e on a task, the editor makes the reader a doing assignee and back: held_by records it, committed (fails before)
 - [ ] Test: TUI e changing a budget line as a holder is refused and the file restored
 - [ ] TestFinchX1SameCommit added; mutant N1 fails it
 - [ ] A reviewer started on a task whose branch is checked out elsewhere gets a detached worktree command
@@ -44,5 +44,6 @@ finch files: /Users/jhf/.jcode/scratch/finch-zknz8h/r3/ (finch_r3_test.go.txt ha
 mechanic: otter, checks 1-3 this round. Ruling: move what cli's hug task edit does after the editor closes (editGuard + RecordEditHolders + commit) into one exported function in internal/task (or cli, wherever both can import without a cycle), and call it from tui/actions.go and tui/marks.go too; no new rules. Copy TestFinchX1SameCommit from /Users/jhf/.jcode/scratch/finch-zknz8h/r3/finch_r3_test.go.txt; show N1 fails it in your note. Check 4 (reviewer detached worktree) stays open for a later round. First check there is no existing shared after-edit function (mmxyx6 was a duplicate).
 
 
+check 1: TestTUIEditRecordsHolderInTheEditsCommit (cli/tui_edit_test.go): hug tui, e, editor makes tester a doing assignee; held_by in the file, task checkout clean, held_by in the last commit. Mutant: drop AfterEdit in cli/hooks.go -> FAIL. SHA ecfad095, CI 50524309148 18/18
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
