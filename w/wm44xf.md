@@ -75,3 +75,4 @@ file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in 
 - 2026-12-18T08:47 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T08:47 outcome 1 acknowledged by crab
 - 2026-12-19T10:06 request 1 by jhf
+- 2026-12-19T10:06 request 1 delivered to wren (01a28e8c-8943-7532-9f43-b3987964d7c0): hug's PiG extension, pid 14480
