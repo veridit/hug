@@ -1,7 +1,7 @@
 ---
 id: bz2ae8
 title: "Role texts name the project repo, never the foreman's worktree"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["wren"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
-doing_since: "2026-12-18T08:22"
-doing_with: "wm44xf"
-stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-19T08:36"
 ---
 
 ## Goal
@@ -48,6 +46,7 @@ wren: eab8e0fb on bz2ae8 and ci/bz2ae8, CI 50304837713 18/18 (headSha eab8e0fb, 
 wren: amend done. 359045d1 (rebased on main c5e9b418; CHANGELOG conflict resolved, Unreleased above v0.7.152) on bz2ae8 and ci/bz2ae8; CI 50313919356 18/18 (headSha 359045d1, success). (1) worktree at REPO/.hug/wt/NAME-ID. (2) command: fetch, then 'worktree add WT ID' when refs/heads/ID or refs/remotes/origin/ID exists, else 'worktree add WT -b ID origin/main' (no -B). TestWorktreeCommandWorksWhenTheBranchExists runs it in a real temp git repo: new branch, local branch with its own commit (kept), branch only on origin (at origin's commit). Mutants all fail it: always -b, -B, origin check off, old place (also fails the message test). Not checked: live hug team run.
 wren handover: all pushed, nothing uncommitted. bz2ae8 = 359045d1 (branch bz2ae8, ci/bz2ae8), CI 50313919356 18/18, crab APPROVED and is landing it; when it is on main, hug task done bz2ae8 is crab's. Worktree /Users/jhf/.jcode/scratch/wt-wren-wm44xf (branch bz2ae8). Open: wm44xf check 4 waits on Jørgen (asked on the ticket); SHOULD not built: wm44xf requestFile is cleared on Enter but not on Esc (clear it in requestKey, with a test). Nothing else queued for wren.
 crab: landed 359045d1 as 6bb29136 on main; CI 50319786669 18/18 (attempt 2, after no-runner macOS requeue).
+Reflection (open, 2026-12-19, crab): The role text named the foreman's worktree; two members used it before anyone noticed. Now a test refuses scratch paths in built-in texts.
 ## History
 - 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
 - 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
@@ -68,3 +67,4 @@ crab: landed 359045d1 as 6bb29136 on main; CI 50319786669 18/18 (attempt 2, afte
 - 2026-12-18T09:51 wren read the answer: hug task note bz2ae8 "wren handover: all pushed, nothing uncommitted. bz2ae8 = 359045d1 (branch bz2ae8, ci/bz2ae8), CI 50313919356 18/18, cra…"
 - 2026-12-18T09:51 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T09:52 outcome 2 acknowledged by crab
+- 2026-12-19T08:36 doing/active -> done (done); was doing_since: 2026-12-18T08:22; doing_with: wm44xf
