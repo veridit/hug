@@ -415,9 +415,16 @@ func (s *Store) Set(ref, field, value string) (Result, error) {
 			return Result{}, e
 		}
 	}
-	if field == "budget" && d.Task.State == "doing" {
+	// A doing task's assignee is a holder, and so is the one it hands to:
+	// the old names are recorded before the assignee changes (zknz8h).
+	if (field == "budget" || field == "assignee") && d.Task.State == "doing" {
 		if e = holdBy(d, d.Task.Assignee...); e != nil {
 			return Result{}, e
+		}
+		if field == "assignee" {
+			if e = holdBy(d, value); e != nil {
+				return Result{}, e
+			}
 		}
 	}
 	if e = d.SetField(field, v); e != nil {
@@ -742,7 +749,12 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 				}
 			}
 		}
-		if user != "" && (d.Task.Estimate != "" || d.Task.Budget != "") {
+		// Whoever is the assignee when the task turns doing holds it, taken
+		// or set by hand (zknz8h).
+		if e = holdBy(d, d.Task.Assignee...); e != nil {
+			return Result{}, e
+		}
+		if user != "" {
 			if e = holdBy(d, user); e != nil {
 				return Result{}, e
 			}
@@ -993,9 +1005,44 @@ func patternSections(o NewOptions) string {
 	return out
 }
 
-// holdBy records names as having held d's task while it had a budget or an
-// estimate (held_by): they may not change its budget later (finch's
-// re-review of 2fc85e49, M3).
+// RecordEditHolders is the held_by write of hug task edit (zknz8h, finch's
+// answer 2, E1): after an edit, the assignees of the task as it was (before)
+// and as it is, where that side is doing, go into held_by, so an edit that
+// makes or unmakes a holder leaves its name. It rewrites the edited file
+// only; the caller commits.
+func (s *Store) RecordEditHolders(ref string, before Task) error {
+	d, _, e := s.load(ref)
+	if e != nil {
+		return e
+	}
+	var names []string
+	for _, t := range []Task{before, d.Task} {
+		if t.State == "doing" {
+			names = append(names, t.Assignee...)
+		}
+	}
+	n := len(d.Task.HeldBy)
+	if e := holdBy(d, names...); e != nil {
+		return e
+	}
+	if len(d.Task.HeldBy) == n {
+		return nil
+	}
+	path, e := s.diskPath(d.Task.Path)
+	if e != nil {
+		return e
+	}
+	s.Invalidate()
+	if e := AtomicWrite(path, d.Bytes()); e != nil {
+		return e
+	}
+	return s.refreshWritten(d.Task.Path)
+}
+
+// holdBy records names as having held d's task (held_by), written at every
+// take, budgeted or not (zknz8h): they may not change its budget later
+// (finch's re-review of 2fc85e49, M3). held_by is never read as "is
+// budgeted"; the budget and the estimate say that.
 func holdBy(d *Document, names ...string) error {
 	held := append([]string(nil), d.Task.HeldBy...)
 	for _, n := range names {
