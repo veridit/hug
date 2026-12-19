@@ -1,15 +1,22 @@
 ---
 id: 2rmfsm
 title: "hug msg send refused after earlier hug msg in the same bash command"
-state: todo
+state: "doing"
 type: bug
 priority: "normal"
-assignee: []
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzw"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
+doing_since: "2026-12-19T14:56"
+stage: "active"
+model: "anthropic"
+effort: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["wren"]
 ---
 
 ## Goal
@@ -39,3 +46,7 @@ crab 04:17: hit again: a hug msg reply right after a hug task new in the same ba
 crab 12:01: another instance: 'hug msg read ID >/dev/null' run in the same bash call right after another hug msg command left a0v92g and 0m2xpk unread (seen in inbox 50 min later); run alone, read works. The refusal was hidden by my redirect, so the failure was silent. 4th time hit.
 
 mechanic: wren. crab rulings: reproduce first with a fake caller (no real jcode needed if the sender check can be driven by env/fixtures); name the check and the timing it reads (file:line) in the cause note. Fix by what is true of the caller (same session id, same parent chain), never by raising a timeout or skipping the check. Fail-first test: 4 chained sends in one shell all go through; a fifth from another session is still refused. Also hug msg read in the same chain must not fail silently: if it refuses, exit non-zero with fix:.
+
+
+## History
+- 2026-12-19T14:56 todo -> doing/active (take)
