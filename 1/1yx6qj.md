@@ -51,3 +51,4 @@ jhf 18:38 (chat): 'Yes!' to vYYMM.MINOR.PATCH. crab does it after myjd5k lands; 
   (jhf in chat with crab, 18:37-18:38, recorded by crab) Use vYYMM.MINOR.PATCH: time replaces major; breaking bumps minor, else patch. 'Yes!'
 - 2026-12-19T13:39 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T13:39 crab read the answer: hug task set 1yx6qj
+- 2026-12-19T13:39 answer 1 acknowledged by crab
