@@ -11,15 +11,11 @@ created: 2026-11-19
 updated: 2026-11-19
 parent: "z4azhr"
 doing_since: "2026-12-19T15:55"
-stage: "asked"
+stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
-asked_by: "crab"
-asked_what: "A hug tui left open shows 'R reloads' when a new hug is installed, but you ruled 2026-11-16 it never reloads by itself, so idle TUIs stay on old versions for days (pids seen 2 days old). We are making the offer louder now. May a TUI that has had no key for 1 hour, with no prompt, palette or editor open, reload itself and say so ('reloaded hug vX')? Yes / no / other threshold."
-asked_for: "jhf"
-asked_since: "2026-12-19T16:03"
 ---
 
 ## Goal
@@ -46,6 +42,8 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
 ## Questions
 - 2026-12-19T16:03 question 1 by crab to jhf:
   A hug tui left open shows 'R reloads' when a new hug is installed, but you ruled 2026-11-16 it never reloads by itself, so idle TUIs stay on old versions for days (pids seen 2 days old). We are making the offer louder now. May a TUI that has had no key for 1 hour, with no prompt, palette or editor open, reload itself and say so ('reloaded hug vX')? Yes / no / other threshold.
+  answered 2026-12-19T16:19 by jhf:
+    Yes
 
 ## Notes
 
@@ -62,3 +60,6 @@ crab ruling (21:05). Q1: B now (jhf's 'never by itself' 2026-11-16 stands until 
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
+- 2026-12-19T16:19 answered asked, by jhf, for crab (doing/asked -> doing/active):
+  > A hug tui left open shows 'R reloads' when a new hug is installed, but you ruled 2026-11-16 it never reloads by itself, so idle TUIs stay on old versions for days (pids seen 2 days old). We are making the offer louder now. May a TUI that has had no key for 1 hour, with no prompt, palette or editor open, reload itself and say so ('reloaded hug vX')? Yes / no / other threshold.
+  Yes
