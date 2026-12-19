@@ -6,6 +6,13 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- `hug task resume` works on a task taken with `--with` (g4qy60): it no longer counts the task it was taken with as other work, so a question asked on it can be withdrawn and `done` goes through. Before, done said `fix: hug task resume ID` and resume refused that fix.
+- `hug msg` after a slow command in the same jcode bash call is no longer refused (2rmfsm): when jcode moves the call to the background (by itself after 3 s, or run in the background) its result names the task, whose status file is under jcode-bg-tasks in the temp folder (TMPDIR, the OS's, on macOS the user temp folder, /tmp); a call whose task still runs for that session counts as running hug msg, so chained sends and reads all go through. A finished task or another session's still refuses.
+- `hug tui`: text on a task's page fills each line to the page width, no more one-word lines (zybbxp): the word wrap library counted no hyphen toward the line, so glamour wrapped the overlong line a second time and left its last word alone; a patched copy is in `third_party/reflow`. A Details that now fits in 6 lines opens at 100 columns.
+- `hug tui`: in a task, after you scroll the focus off screen, `l` focuses the first thing in view and `h` the last, and `j`/`k` keep scrolling instead of jumping back to the old focus (zq6pwa, jhf on p87ngv). Before, h/l and j/k went back to where the focus was, out of view.
+
+## v2612.0.1 - 2026-12-19
+
 - `hug tui` takes the mouse wheel (6q4fbb, jhf): it moves and scrolls as ↑/↓ (a list's cursor, a page, a file) instead of scrolling the terminal's history and hug off the screen. Clicks do nothing yet. Select text with Option-drag (macOS) or Shift-drag, as `?` help now says.
 - Tests: two flaky tests fixed by cause (1w1fd4). The hug mcp end-to-end tests read a reaped hug mcp as running (a kill(0) then ps race) and, under load, started hug mcp after their starter had ended; they now decide in one ps look and wait for hug mcp to watch its starter (HUG_MCP_TEST_READY). 24 stress runs pass. The product side of the second is 0zey06.
 - `hug tui`: the overview and list footers name N new, and ? help lists N new task right after Enter, on its first screen at 80x24 (6841af, jhf): before, N was row 13 of EVERYWHERE, below the first screen. To make room the footers drop # id, which ? help still lists.
