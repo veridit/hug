@@ -1,15 +1,22 @@
 ---
 id: zq6pwa
 title: "In a task, focus follows the screen: h/l pick what is in view"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzn1"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
+doing_since: "2026-12-19T14:44"
+doing_with: "a4zj2d"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -35,3 +42,7 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 ## Notes
 
 crab 2026-12-19 19:45: jhf again ('if I scroll ... and then start navigating, I jump back to where I was before I scrolled'). Into the bug run (z4azhr), first in line. Note: the wheel (6q4fbb) sends ↑/↓, so check 2 (j/k scroll, step only inside an entered list) also makes the wheel a pure scroll. vw1y3s keeps focus+offset across Esc back; keep that.
+
+
+## History
+- 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
