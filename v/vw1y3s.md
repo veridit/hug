@@ -2,7 +2,7 @@
 id: vw1y3s
 title: "TUI: back from a child task returns to the same row in its parent"
 state: "doing"
-type: feature
+type: "bug"
 priority: ""
 assignee: ["crab"]
 labels: []
