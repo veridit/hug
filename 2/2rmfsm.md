@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
 done_at: "2026-12-19T16:21"
+done_release: "v2612.0.2"
 ---
 
 ## Goal
@@ -57,6 +58,7 @@ crab: landed on main 789d6f7e (batch, CI 50540220029 18/18).
 landed 6ac6dab on main 2026-12-19: hug msg: a jcode bash call moved to the background still counts while its task…
 landed 5242b44 on main 2026-12-19: hug msg: also count a call jcode moved to the background by itself (2rmfsm)
 landed 907b276 on main 2026-12-19: hug msg: find jcode's background records in the daemon's user temp folder…
+shipped in v2612.0.2 (6ac6dab)
 ## History
 - 2026-12-19T14:56 todo -> doing/active (take)
 - 2026-12-19T15:11 doing/active -> doing/review (review: wren ticked the last own check)

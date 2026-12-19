@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lark"]
 done_at: "2026-12-19T16:17"
+done_release: "v2612.0.2"
 ---
 
 ## Goal
@@ -50,6 +51,7 @@ lark handover: option B done at 7cb221298 on wmvp49 and ci/wmvp49, CI 5053961700
 Reflection (open, 2026-12-19, lark): Gap: my worktree had AGENTS.md but the first message said to read it from the worktree while a memory note said the project one is stale; I used the worktree. Nothing else misled me.
 crab: on main 93a2ffc4 (CI 50541495696 18/18). Option A follows in 1tw4k4.
 landed b77cf39 on main 2026-12-19: hug mcp: a PiG codemode call with a computed argument is refused naming it, with…
+shipped in v2612.0.2 (b77cf39)
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:17 doing/active -> doing/review (review: lark ticked the last own check)

@@ -57,6 +57,7 @@ check 1: crab-zq6pwa: TestTmuxFocusFollowsTheScreen on p87ngv's board copy (J un
 landed 821431e on main 2026-12-19: tui: after scrolling, h/l pick from what is in view; j/k scroll past an…
 crab: check 1's change landed on main 789d6f7e (batch, CI 50540220029 18/18); unreleased. Checks 2-3 next round.
 crab: released in v2612.0.2 (brew verified).
+shipped in v2612.0.2 (821431e)
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
