@@ -107,6 +107,7 @@ crab 17:18Z check 9 live on v0.7.140 (brew): 'HUG_USER=crab hug task take 5tnm5e
 check 9: live on v0.7.140: crab's take of 5tnm5e refused exit 3 listing 21 stale tasks with 18 fix lines (scratch/fxd9xd-live9.txt); cleared each by its step 17:19Z: 9 done (hya1st, 32ym01 on Jørgen's a2k4r5 yes; 0sw0dd on his mxj0zn approval; 5 release tickets closed with follow-ups unparented), 12 given back to todo with where they stand, 1 ask (w40cmk check 7) (scratch/fxd9xd-clear*.txt); then 'hug task next --mine --as crab' lists no stale task of crab's
 2026-12-16 10:12Z, one week after v0.7.140: check 5 failed. Before this note, hug task ls --state doing listed 19 tasks. hug task next --mine --as NAME flagged 16 untouched for 4–7 days: hugr 8, finch 3, wren 3, dt02yw-engineer 1, crab 1 (fxd9xd itself). Reflection: the gate requires a decision on the next take, not during a pause. It detects stale work but cannot guarantee a two-day limit while agents are idle. Team left paused. Check 5 and task remain open.
 The paused team still has no new takes to evaluate. Keep the failed observation recorded. Assess again when work resumes, without touching tasks just to reset their clocks.
+crab 12-19: only check 5 left, a week-after check; due 2026-12-24 (a week after v0.7.149). Nothing to do before.
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
