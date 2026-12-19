@@ -11,11 +11,13 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-19T12:51"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
+review_by: "crab"
+review_since: "2026-12-19T13:09"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ finch's mutant M1 (Known -> Names==nil) survives today. Fix: known when a jcode 
 
 ## Acceptance
 - [x] Test: repo with no jcode session, live pig run finch, task owned by heron: next reports heron and not finch
-- [ ] Mutant M1 from scratch/finch-03jf9f is killed
+- [x] Mutant M1 from scratch/finch-03jf9f is killed
 
 ## Notes
 
@@ -43,5 +45,7 @@ mechanic: wren. Mutant M1 is /Users/jhf/.jcode/scratch/finch-03jf9f/M1.go (+M1.j
 
 
 check 1: TestCoordinatorNextAllPigRepoReportsGoneOwner (cli), TestLivenessKnown (task), TestOwnerLivenessPigOnly (harness); fail-first: before the change heron was 'nothing-matches'. SHA 497f3c64
+check 2: Known mutants die: 'l != nil && l.Names != nil' fails TestAddRun, TestLivenessKnown; without '|| l.PigRead' fails TestLivenessKnown, TestOwnerLivenessPigOnly, cli all-pig test. CI run 50520661218 on 497f3c64: 18/18. Choice made: PigRead set only when the run list has at least one run (an empty list stays silent as before). Note: finch's M1.go in scratch is an older owner.go, I applied M1 by hand.
 ## History
 - 2026-12-19T12:51 todo -> doing/active (take)
+- 2026-12-19T13:09 doing/active -> doing/review (review: wren ticked the last own check)
