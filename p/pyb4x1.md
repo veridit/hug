@@ -100,3 +100,4 @@ wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18
 - 2026-12-19T13:30 todo/ready -> doing/active (take)
 - 2026-12-19T14:47 doing/active -> doing/review (review: wren ticked the last own check)
 - 2026-12-19T14:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T14:47 review 1 acknowledged by crab
