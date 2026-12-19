@@ -33,3 +33,5 @@ finch files: /Users/jhf/.jcode/scratch/finch-zknz8h/r3/ (finch_r3_test.go.txt ha
 - [ ] A reviewer started on a task whose branch is checked out elsewhere gets a detached worktree command
 
 ## Notes
+
+mechanic: otter, checks 1-3 this round. Ruling: move what cli's hug task edit does after the editor closes (editGuard + RecordEditHolders + commit) into one exported function in internal/task (or cli, wherever both can import without a cycle), and call it from tui/actions.go and tui/marks.go too; no new rules. Copy TestFinchX1SameCommit from /Users/jhf/.jcode/scratch/finch-zknz8h/r3/finch_r3_test.go.txt; show N1 fails it in your note. Check 4 (reviewer detached worktree) stays open for a later round. First check there is no existing shared after-edit function (mmxyx6 was a duplicate).
