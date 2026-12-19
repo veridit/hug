@@ -7,6 +7,7 @@ j/k ↑/↓       move
 ctrl-d/u      half page down / up
 PgDn / PgUp   page down / up
 Enter         open the task
+N             new task
 Space         mark the task, then the next row; the footer acts on the marked
 J / K         page down / up
 H / L         mark the previous / next column, none past either end
@@ -18,7 +19,6 @@ y, P p        yank, then paste above / below
 c             clear all filters
 
 EVERYWHERE
-v o            view: overview
 All tasks · : filters and commands · ! lint finding · ↳ epic
 
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close · quit
