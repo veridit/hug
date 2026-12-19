@@ -87,6 +87,11 @@ type Options struct {
 	// hug task answer call. It runs inside the write's turn, after its
 	// commit.
 	Deliver func(id, kind, by string) (string, error)
+	// AfterEdit, when set, is what hug task edit does after its editor
+	// closes (guard the budget lines, put the file back on a refusal, record
+	// the holders), run for each task the editor opened before the commit,
+	// inside the turn. before is the task and original its file as they were.
+	AfterEdit func(before task.Task, original []byte) error
 	// Run, when set, runs a hug task command (args after "hug task") as
 	// the CLI and MCP do, its board turn and commit included, and returns
 	// what it says in one line (05r3pg: the palette's task actions that
@@ -159,7 +164,17 @@ type editorMsg struct {
 	// ids are the marked tasks edited together (rxr4z8): unmarked once
 	// the editor closes.
 	ids []string
+	// edited are the tasks the editor opened, as they were: handed to
+	// Options.AfterEdit when it closes.
+	edited []editedTask
 }
+
+// editedTask is a task as it was before the editor opened it, with its bytes.
+type editedTask struct {
+	task     task.Task
+	original []byte
+}
+
 type model struct {
 	store           *task.Store
 	opts            Options
@@ -1430,6 +1445,17 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.resize()
 		}
 	case editorMsg:
+		var refused error
+		if msg.err == nil && m.opts.AfterEdit != nil && len(msg.edited) > 0 {
+			// The turn covers the guard and the commit, not the editor.
+			release := m.hold()
+			for _, ed := range msg.edited {
+				if err := m.opts.AfterEdit(ed.task, ed.original); err != nil && refused == nil {
+					refused = err
+				}
+			}
+			release()
+		}
 		m.refresh(msg.path)
 		m.editNotice = ""
 		if msg.err != nil {
@@ -1454,6 +1480,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if err != nil {
 					m.message = err.Error()
 				}
+			}
+			if refused != nil {
+				m.message = refused.Error() // the refusal matters more than "closed"
 			}
 			m.editNotice = msg.path
 			if _, _, ok := m.noticeTask(); ok {

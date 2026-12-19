@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- The TUI's `e` (and the marked tasks' editor) runs what `hug task edit` runs after its editor closes (cqhn4m, finch's zknz8h round 3): the budget guard puts the file back and refuses an edit by a holder that changes id, model, estimate, budget, revised_budget or held_by, and the assignees of the task as it was and as it is are recorded in held_by, in the edit's own commit. Before, only `hug task edit` did, so the TUI was a way round both. One function (`afterEdit`) serves both.
+
 ## v0.7.155 - 2026-12-19
 
 - A question for a person goes on a ticket (keqgsn): the AGENTS.md block `hug setup` writes and the `task_update` MCP description now say "A question for a person: hug task ask ID --to NAME", so an agent does not ask only in chat, where `hug tui` shows nothing to answer. Detecting a question asked only in chat is a later round.

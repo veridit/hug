@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -289,6 +291,35 @@ func (a *App) budgetSetGuard(ctx context.Context, s *session, ts []task.Task, re
 // re-reviews of 8b476285, M2, and 604bb5fd, M2).
 func budgetLines(t task.Task) string {
 	return t.ID + "|" + t.Model + "|" + t.Estimate + "|" + t.Budget + "|" + fmt.Sprint(t.RevisedBudget) + "|" + strings.Join(t.HeldBy, ",")
+}
+
+// afterEdit is everything that follows an editor closing on a task file,
+// shared by hug task edit and the TUI's e (finch's zknz8h round-3 review: the
+// TUI started the editor itself and skipped both): before is the task as it
+// was, original its bytes. The guard may put original back and refuse; else
+// the holders of before and after are recorded (zknz8h). The caller commits.
+func (a *App) afterEdit(ctx context.Context, s *session, before task.Task, original []byte) error {
+	s.s.Invalidate() // the editor changed the file
+	// The file as edited, read by its path: an edited id must not
+	// slip past the guard (finch's re-review of 8b476285, M2).
+	edited, err := os.ReadFile(filepath.Join(s.r.Dir, before.Path))
+	if err != nil {
+		return err
+	}
+	after := task.Parse(before.Path, edited)
+	if after == nil {
+		return nil
+	}
+	if e := a.editGuard(ctx, s, before, after.Task); e != nil {
+		if err := os.WriteFile(filepath.Join(s.r.Dir, before.Path), original, 0o644); err != nil {
+			return err
+		}
+		s.s.Invalidate()
+		return e
+	}
+	// Whoever the task as it was or as it is has doing is a holder
+	// (zknz8h): written in the same commit as the edit.
+	return s.s.RecordEditHolders(after.Task.ID, before)
 }
 
 // editGuard is budgetSetGuard for hug task edit (finch's re-review of
