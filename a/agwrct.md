@@ -39,5 +39,6 @@ finch 7s66md answer 2, scratch/finch-7s66/mut2.py A5. Kill: the fake go list in 
 ## Notes
 
 
+crab: 335f12bc adds huginn/internal/cli/sub to the fake go list; both live checks expect 'pkg .../cli/sub'. Clean: 50 PASS, 0 FAIL. A5 applied (grep -v instead of grep -vx): 2 FAIL (live list, live plan 1 1). Land merge cc2c4547, CI 50519761838.
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take with a4zj2d)
