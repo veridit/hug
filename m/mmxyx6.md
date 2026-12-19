@@ -52,6 +52,7 @@ crab 2026-12-19: hit again. keqgsn 43f702aa cherry-picked onto Release v0.7.154 
 mechanic: otter. Ruling: in lib-land, for each line the branch adds to CHANGELOG.md (diff merge-base..branch), find the nearest '## ' heading above it in the branch's file; if that heading is '## vX.Y.Z...' and tag vX.Y.Z exists, refuse with a fix: line that says to add '## Unreleased' above it and move the line. Also cover the clean cherry-pick case in the note above (the line applies under the released heading with no conflict). Fail-first in scripts/test-land.sh, run niced.
 
 
+otter handover: no code written, nothing committed. Worktree REPO/.hug/wt/otter-mmxyx6 on branch mmxyx6 at origin/main 3c57cab70, clean. Finding: scripts/land:84-99 already refuses any CHANGELOG line a merge adds outside '## Unreleased' (test-land.sh tests s, u, w, k at 234-265); a cherry-pick onto a Release commit landed by scripts/land is test s. Not run: test-land.sh (load 21), nor a fail-first experiment. Asked crab (question 1): A pin only / B tag check in lib-land / C new entry point for manual pushes. Next: do the option crab answers.
 ## History
 - 2026-12-19T12:48 todo -> doing/active (take)
 - 2026-12-19T12:48 doing/active -> doing/asked (ask)
