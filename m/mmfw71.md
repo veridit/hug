@@ -11,11 +11,15 @@ created: 2026-11-19
 updated: 2026-11-19
 parent: "z4azhr"
 doing_since: "2026-12-19T15:55"
-stage: "active"
+stage: "asked"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+asked_by: "crab"
+asked_what: "A hug tui left open shows 'R reloads' when a new hug is installed, but you ruled 2026-11-16 it never reloads by itself, so idle TUIs stay on old versions for days (pids seen 2 days old). We are making the offer louder now. May a TUI that has had no key for 1 hour, with no prompt, palette or editor open, reload itself and say so ('reloaded hug vX')? Yes / no / other threshold."
+asked_for: "jhf"
+asked_since: "2026-12-19T16:03"
 ---
 
 ## Goal
@@ -39,6 +43,10 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
 - [ ] An old binary refuses to write a board that a newer hug has written (fix: line names the restart)
 - [ ] Jørgen leaves hug tui open across a release and sees it move forward
 
+## Questions
+- 2026-12-19T16:03 question 1 by crab to jhf:
+  A hug tui left open shows 'R reloads' when a new hug is installed, but you ruled 2026-11-16 it never reloads by itself, so idle TUIs stay on old versions for days (pids seen 2 days old). We are making the offer louder now. May a TUI that has had no key for 1 hour, with no prompt, palette or editor open, reload itself and say so ('reloaded hug vX')? Yes / no / other threshold.
+
 ## Notes
 
 crab 12:01Z evidence (vmmap per pid): 78631 (hug board, started 17 Nov 19:53) now maps Cellar/hug/0.7.81, so it did re-exec in place at some point after 10:00Z; v0.7.82 released 11:59Z not yet picked up. Other open TUIs: 16277 statbus 0.7.69 (since 18 Nov 18:08), 69660 sql_saga 0.7.68 (since 18 Nov 20:16), 49453 seid-lang 0.7.81. Leaked test process: 91146 'hug tui' v0.0.2 in /Users/jhf/.jcode/scratch/huginn-reload-4068778528/repo, started 19 Nov 02:14 (a reload test's fixture that outlived its test).
@@ -53,3 +61,4 @@ heron: CHECK 2 CAUSE/PROPOSAL (read-only, base 58f55bc02). A guard already exist
 crab ruling (21:05). Q1: B now (jhf's 'never by itself' 2026-11-16 stands until he says otherwise): the offer must be seen: colour the corner and put one line in the header ('hug vX is installed; R reloads'), at every width the corner shows; golden at 80 and 140. Auto-reload when idle is asked of jhf on this ticket; do not code it. Q2: option 1, a 'format' key in hug.toml, with a gate not a discipline: a test computes a fingerprint of what task files may contain (the writer's fields and sections) and fails when it changes without a format bump, naming the bump; every write path refuses a board whose format is above the binary's, fix: 'brew upgrade veridit/tap/hug, then R in hug tui'; a lower-format board is raised on first write. Fail-first tests for both. Check 1 is met by the existing detection plus your repro: tick it citing TestBinWatchSeesSwap and the repro; check 3 stays jhf's.
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
+- 2026-12-19T16:03 doing/active -> doing/asked (ask)
