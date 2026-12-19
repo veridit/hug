@@ -19,24 +19,51 @@ import (
 // session owner.
 func (w *world) backgroundResult(sid, status, owner string) string {
 	w.t.Helper()
+	return w.moved(sid, status, owner, false)
+}
+
+// autoMoved is the same when jcode moves the call itself after 3 s: the
+// result (verbatim from jcode's journal) names the task id only, and the
+// status file is under TMPDIR's jcode-bg-tasks.
+func (w *world) autoMoved(sid, status, owner string) string {
+	w.t.Helper()
+	return w.moved(sid, status, owner, true)
+}
+
+func (w *world) moved(sid, status, owner string, auto bool) string {
+	w.t.Helper()
 	n := w.toolN.Load()
 	dir := filepath.Join(w.root, "jcode-bg-tasks")
+	w.getenv["TMPDIR"] = w.root
 	must(w.t, os.MkdirAll(dir, 0o755))
 	task := fmt.Sprintf("%dabcdefgh", n)
 	stat := filepath.Join(dir, task+".status.json")
 	must(w.t, os.WriteFile(stat, []byte(fmt.Sprintf(`{"task_id":%q,"tool_name":"bash","session_id":%q,"status":%q,"pid":null}`, task, owner, status)), 0o644))
 	content := "Command started in background.\n\nTask ID: " + task + "\nName: chain\nOutput file: " + filepath.Join(dir, task+".output") + "\nStatus file: " + stat + "\n\nThe agent will be woken when the task completes."
+	if auto {
+		content = "Tool 'bash' was moved to background automatically after 3 seconds (task_id: " + task + ").\n\nWhile this task runs, try to make progress on other useful work that does not depend on its result. If nothing independent remains, wait for completion rather than repeatedly polling. Do not duplicate the running task or change inputs it is still using."
+	}
 	w.appendJournal(sid, map[string]any{"append_messages": []any{map[string]any{"id": "bg", "role": "user", "content": []any{toolResult{"tool_result", fmt.Sprintf("toolu_%d", n), content}}}}})
 	return stat
 }
 
 func TestChainedSendsAfterASlowCommandAreVerifiedByTheRunningTask(t *testing.T) {
+	for _, auto := range []bool{false, true} {
+		t.Run(fmt.Sprint("auto=", auto), func(t *testing.T) { chainedSends(t, auto) })
+	}
+}
+
+func chainedSends(t *testing.T, auto bool) {
 	w := newWorld(t)
+	moved := w.backgroundResult
+	if auto {
+		moved = w.autoMoved
+	}
 	alice, bob := w.sessions["alice"], w.sessions["bob"]
 	w.getenv["JCODE_SESSION_ID"] = alice
 
 	w.call(alice, "bash", map[string]any{"command": "hug task new slow; hug msg send alfred a; hug msg send alfred b; hug msg send alfred c; hug msg send alfred d"})
-	stat := w.backgroundResult(alice, "running", alice)
+	stat := moved(alice, "running", alice)
 	for _, body := range []string{"a", "b", "c", "d"} {
 		r, code, out := w.run(w.env(w.repoB), "send", "alfred", body)
 		if code != 0 {
@@ -66,22 +93,34 @@ func TestChainedSendsAfterASlowCommandAreVerifiedByTheRunningTask(t *testing.T) 
 // A status file of another session's task, named in alice's transcript,
 // proves nothing about alice.
 func TestBackgroundTaskOfAnotherSessionIsNoCall(t *testing.T) {
+	for _, auto := range []bool{false, true} {
+		t.Run(fmt.Sprint("auto=", auto), func(t *testing.T) { testBackgroundTaskOfAnotherSessionIsNoCall(t, auto) })
+	}
+}
+
+func testBackgroundTaskOfAnotherSessionIsNoCall(t *testing.T, auto bool) {
 	w := newWorld(t)
 	alice, bob := w.sessions["alice"], w.sessions["bob"]
 	w.getenv["JCODE_SESSION_ID"] = alice
 	w.call(alice, "bash", map[string]any{"command": "hug msg send alfred a"})
-	w.backgroundResult(alice, "running", bob)
+	w.moved(alice, "running", bob, auto)
 	r, code, out := w.run(w.env(w.repoB), "send", "alfred", "a")
 	refused(t, w, r, code, out, "not running hug msg")
 }
 
 // A status file whose task is not the one the result names proves nothing.
 func TestBackgroundStatusFileOfAnotherTaskIsNoCall(t *testing.T) {
+	for _, auto := range []bool{false, true} {
+		t.Run(fmt.Sprint("auto=", auto), func(t *testing.T) { testBackgroundStatusFileOfAnotherTaskIsNoCall(t, auto) })
+	}
+}
+
+func testBackgroundStatusFileOfAnotherTaskIsNoCall(t *testing.T, auto bool) {
 	w := newWorld(t)
 	alice := w.sessions["alice"]
 	w.getenv["JCODE_SESSION_ID"] = alice
 	w.call(alice, "bash", map[string]any{"command": "hug msg send alfred a"})
-	stat := w.backgroundResult(alice, "running", alice)
+	stat := w.moved(alice, "running", alice, auto)
 	must(t, os.WriteFile(stat, []byte(strings.Replace(mustRead(t, stat), `"task_id":"`, `"task_id":"x`, 1)), 0o644))
 	r, code, out := w.run(w.env(w.repoB), "send", "alfred", "a")
 	refused(t, w, r, code, out, "not running hug msg")
