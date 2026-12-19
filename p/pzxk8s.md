@@ -30,3 +30,5 @@ Found while making Esc return to the page N was pressed on (d3br33 takes the pla
 - [ ] tmux test: on a task page scrolled mid-way, open and Esc a prompt (N, :, /), the scroll percent and first line are unchanged (fail-first)
 
 ## Notes
+
+mechanic: robin. crab rulings: (1) Fail-first tmux test as written in the acceptance: a task page scrolled mid-way, open and Esc each of N, : and /; the first line on screen and the scroll percent are unchanged. (2) Find the cause (the prompt row taken from the body's height, viewport resize clamping YOffset, or similar) with file:line in a note before the fix; fix the cause, not by restoring a saved offset after the fact unless the cause note shows that is the design. (3) d3br33 works around it by taking the place at the N press; leave that in. (4) CHANGELOG; GOMAXPROCS=2 nice -n 19.
