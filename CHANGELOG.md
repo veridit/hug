@@ -1,6 +1,6 @@
 # Changelog
 
-Releases are tagged `vYYMM.MINOR.PATCH` (from v2612.0.0; before it `v0.7.N`) and ship one `hug` binary. A new month starts at `YYMM.0.0`; a `Breaking:` line bumps MINOR, anything else PATCH. Earlier part releases
+Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
