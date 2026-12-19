@@ -35,6 +35,14 @@ func (w *world) moved(sid, status, owner string, auto bool) string {
 	n := w.toolN.Load()
 	dir := filepath.Join(w.root, "jcode-bg-tasks")
 	w.getenv["TMPDIR"] = w.root
+	if auto && w.bgElsewhere {
+		// jcode's tool shell has TMPDIR at its scratch folder; the records
+		// are in the daemon's user temp folder.
+		w.getenv["TMPDIR"] = filepath.Join(w.root, "scratch")
+		orig := userTempDir
+		userTempDir = func() string { return w.root }
+		w.t.Cleanup(func() { userTempDir = orig })
+	}
 	must(w.t, os.MkdirAll(dir, 0o755))
 	task := fmt.Sprintf("%dabcdefgh", n)
 	stat := filepath.Join(dir, task+".status.json")
@@ -50,6 +58,20 @@ func (w *world) moved(sid, status, owner string, auto bool) string {
 func TestChainedSendsAfterASlowCommandAreVerifiedByTheRunningTask(t *testing.T) {
 	for _, auto := range []bool{false, true} {
 		t.Run(fmt.Sprint("auto=", auto), func(t *testing.T) { chainedSends(t, auto) })
+	}
+}
+
+// jcode's shell TMPDIR is its scratch folder, not the daemon's temp folder
+// (live check on 3b4c8ac12): the user temp folder finds the record.
+func TestAutoMovedTaskIsFoundInTheUserTempDir(t *testing.T) {
+	w := newWorld(t)
+	w.bgElsewhere = true
+	alice := w.sessions["alice"]
+	w.getenv["JCODE_SESSION_ID"] = alice
+	w.call(alice, "bash", map[string]any{"command": "sleep 4; hug msg send alfred a"})
+	w.autoMoved(alice, "running", alice)
+	if _, code, out := w.run(w.env(w.repoB), "send", "alfred", "a"); code != 0 {
+		t.Fatalf("send: exit %d\n%s", code, out)
 	}
 }
 

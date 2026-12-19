@@ -41,6 +41,7 @@ type world struct {
 	other, repoC        string
 	loose, repoD, repoE string
 	daemon              int
+	bgElsewhere         bool
 	sessions            map[string]string // name -> session id (the newest made)
 	folder              map[string]string // session id -> working_dir
 	name                map[string]string // session id -> name
