@@ -34,7 +34,7 @@ Seen on seid-lang hug/tasks: 34db1397a (13:51, hug task set gk6sve) changed only
 
 ## Acceptance
 - [x] hug task take ID --from OWNER --reason "..." moves a doing task to the taker in one commit: assignee, model, branch and worktree are the taker's, and a note names both owners and models (test)
-- [ ] The 'taken by' refusal's fix: line names take --from; set --assignee on a doing task warns that model and branch stay (test)
+- [x] The 'taken by' refusal's fix: line names take --from; set --assignee on a doing task warns that model and branch stay (test)
 - [ ] Seid's coordinator hands a task over with it and the header is right without a second command
 
 ## Notes
@@ -43,5 +43,6 @@ mechanic: swift. crab rulings: (1) take --from OWNER --reason TEXT on a doing ta
 
 
 check 1: ae484b650 TestTakeFromHandsOverInOneCommit (1 commit; header calf/claude-opus-5-5/calf-b//w/calf; note names both), CI run 50550278319 18/18
+check 2: ae484b650 TestTakenRefusalNamesTakeFrom, TestSetAssigneeOnDoingWarns; CI 50550278319 18/18
 ## History
 - 2026-12-19T17:37 todo -> doing/active (take)
