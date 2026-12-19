@@ -1,15 +1,22 @@
 ---
 id: 6q4fbb
 title: "TUI: the mouse wheel scrolls hug, not the terminal behind it"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
+doing_since: "2026-12-19T14:06"
+doing_with: "a4zj2d"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -33,3 +40,7 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
 - [ ] jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
 
 ## Notes
+
+
+## History
+- 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
