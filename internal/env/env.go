@@ -93,6 +93,7 @@ var Known = []Var{
 	{"HUG_TEST_SYNC_TIMEOUT_REPORT", Test, "", "the sync timeout-output test's child receipt"},
 	{"HUG_TEST_EDIT_FROM", Test, "", "the editor test's text to replace"},
 	{"HUG_TEST_EDIT_TO", Test, "", "the editor test's replacement"},
+	{"HUG_TEST_EDIT_LOG", Test, "", "a file the editor test writes once it has changed the task file"},
 	{"HUG_TEST_TUI_EDIT", Test, "", "the TUI editor test's text to append"},
 	{"HUG_TEST_FAKE_VERSION", Test, "", "the TUI reload test's fake version"},
 	{"HUG_TEST_TMUX_CHILD", Test, "", "how the tmux cleanup test's child test ends (wacc33)"},
