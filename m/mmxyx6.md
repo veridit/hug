@@ -1,15 +1,22 @@
 ---
 id: mmxyx6
 title: "scripts/land refuses changelog lines added under a released version"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["otter"]
 labels: []
 rank: "zzzzzzzzzzzn"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
+doing_since: "2026-12-19T12:48"
+stage: "active"
+model: "anthropic"
+effort: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["otter"]
 ---
 
 ## Goal
@@ -35,3 +42,7 @@ scripts/release turns '## Unreleased' into '## vX.Y.Z - DATE' (scripts/release:4
 crab 2026-12-19: hit again. keqgsn 43f702aa cherry-picked onto Release v0.7.154 applied cleanly, its CHANGELOG line slid under '## v0.7.154'. Caught by eye; moved by hand.
 
 mechanic: otter. Ruling: in lib-land, for each line the branch adds to CHANGELOG.md (diff merge-base..branch), find the nearest '## ' heading above it in the branch's file; if that heading is '## vX.Y.Z...' and tag vX.Y.Z exists, refuse with a fix: line that says to add '## Unreleased' above it and move the line. Also cover the clean cherry-pick case in the note above (the line applies under the released heading with no conflict). Fail-first in scripts/test-land.sh, run niced.
+
+
+## History
+- 2026-12-19T12:48 todo -> doing/active (take)
