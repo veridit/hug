@@ -43,5 +43,6 @@ mechanic: otter, check 1 only this round (setup block + task_ask/task_* MCP desc
 
 
 check 1: TestAskRuleWording (cli) and TestTaskUpdateSaysAskRule (mcp): failed before wiring, pass after; CI 50511950489 18/18 on 43f702aa
+mechanic: otter, check 1 done at 43f702aa (branch keqgsn, ci/keqgsn; CI run 50511950489 headSha 43f702aa 18/18). cli.AskRule (setup.go) is in agentSection, in repo AGENTS.md (hand-inserted one line before 'Never edit .hug/tasks', the repo block is older than agentSection, not regenerated) and in task_update's description (server.go, the ask action lives in task_update; there is no task_ask tool). CHANGELOG under Unreleased. Checks 2-3 (detection, replay table, live) are open, engineer's round with finch. Worktree REPO/.hug/wt/otter-keqgsn clean. Not checked: Windows locally.
 ## History
 - 2026-12-19T11:18 todo -> doing/active (take)
