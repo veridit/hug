@@ -36,6 +36,10 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 - [ ] ~~hug task up A B C, then hug task next returns A; after done A it returns B~~ (not relevant: renamed to plan and filtered per member, jhf answer 1 (2026-12-19); replaced by the checks below, crab, 2026-12-19)
 - [ ] ~~ls and the TUI show the up-next list numbered on top, then the rest by priority~~ (not relevant: renamed to plan and filtered per member, jhf answer 1 (2026-12-19); replaced by the checks below, crab, 2026-12-19)
 - [ ] ~~a new task never re-ranks the up-next list~~ (not relevant: renamed to plan and filtered per member, jhf answer 1 (2026-12-19); replaced by the checks below, crab, 2026-12-19)
+- [ ] hug task plan A B C, then hug task next returns A; after done A it returns B
+- [ ] Two members of different roles: each one's hug task next returns its first fit from the same plan, skipping the other's (test)
+- [ ] hug task plan with no ids prints the whole plan numbered, as the foreman's view; ls and the TUI show it numbered on top, then the rest by priority
+- [ ] A new task never re-ranks the plan; the plan has no length cap (a 25-item plan works)
 
 ## Questions
 - 2026-12-18T07:36 question 1 by crab to jhf:
