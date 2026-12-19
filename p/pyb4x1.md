@@ -108,3 +108,4 @@ wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18
 - 2026-12-19T14:47 answer 2 delivered to wren (01a28f91-50d4-77f4-ab56-0f3c1803a936): hug's PiG extension, pid 82281
 - 2026-12-19T14:56 doing/active -> doing/waiting (wait)
 - 2026-12-19T14:56 wren read the answer: hug task wait pyb4x1 "branch pyb4x1 merged"
+- 2026-12-19T14:56 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
