@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.2 - 2026-12-19
 
 - `hug mcp` msg_* from a PiG codemode script with a computed argument (wmvp49, finch): PiG records the script, not the calls it makes, so such a call cannot be verified. The refusal now names the argument that is not literal in the script, its fix: is a call that works (call the tool directly from the conversation, or write every argument as a literal string), and every msg_* refusal carries a `message` field saying it was NOT done. Recording nested calls so computed arguments pass is 1tw4k4.
 - `hug task resume` works on a task taken with `--with` (g4qy60): it no longer counts the task it was taken with as other work, so a question asked on it can be withdrawn and `done` goes through. Before, done said `fix: hug task resume ID` and resume refused that fix.
