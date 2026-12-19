@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.1 - 2026-12-19
 
 - `hug tui` takes the mouse wheel (6q4fbb, jhf): it moves and scrolls as ↑/↓ (a list's cursor, a page, a file) instead of scrolling the terminal's history and hug off the screen. Clicks do nothing yet. Select text with Option-drag (macOS) or Shift-drag, as `?` help now says.
 - Tests: two flaky tests fixed by cause (1w1fd4). The hug mcp end-to-end tests read a reaped hug mcp as running (a kill(0) then ps race) and, under load, started hug mcp after their starter had ended; they now decide in one ps look and wait for hug mcp to watch its starter (HUG_MCP_TEST_READY). 24 stress runs pass. The product side of the second is 0zey06.
