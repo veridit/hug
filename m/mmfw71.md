@@ -63,3 +63,4 @@ crab ruling (21:05). Q1: B now (jhf's 'never by itself' 2026-11-16 stands until 
 - 2026-12-19T16:19 answered asked, by jhf, for crab (doing/asked -> doing/active):
   > A hug tui left open shows 'R reloads' when a new hug is installed, but you ruled 2026-11-16 it never reloads by itself, so idle TUIs stay on old versions for days (pids seen 2 days old). We are making the offer louder now. May a TUI that has had no key for 1 hour, with no prompt, palette or editor open, reload itself and say so ('reloaded hug vX')? Yes / no / other threshold.
   Yes
+- 2026-12-19T16:19 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
