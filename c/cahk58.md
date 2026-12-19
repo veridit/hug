@@ -44,5 +44,6 @@ mechanic: swift. crab rulings: (1) take --from OWNER --reason TEXT on a doing ta
 
 check 1: ae484b650 TestTakeFromHandsOverInOneCommit (1 commit; header calf/claude-opus-5-5/calf-b//w/calf; note names both), CI run 50550278319 18/18
 check 2: ae484b650 TestTakenRefusalNamesTakeFrom, TestSetAssigneeOnDoingWarns; CI 50550278319 18/18
+swift: done at ae484b650 (branch cahk58, ci/cahk58), CI run 50550278319 18/18 on that SHA. Fail-first seen for all 4 CLI tests; MCP test TestTakeFromOverMCP too. Mutants each killed: holder guard, reason guard, note, taken fix; the set-warn state guard survived until I added a todo-with-assignee case (then killed). Rulings 1-5 done. Judgement calls for crab/architect: (a) the gone-owner 'taken by' fix was 'set --assignee && take'; since set now warns, it is now 'take --from OWNER --reason "why" --as NAME --model M' (staleowner_test updated). (b) take --reason without --from is refused (usage). (c) A handover from a taker with no git place leaves the old branch/worktree in the header, as a plain take does; not changed. (d) JSON/MCP set puts the warning in reply warnings. Check 3 (Seid) open for crab. Not checked: gofmt flags huginn/agylive/agylive.go, pre-existing, untouched.
 ## History
 - 2026-12-19T17:37 todo -> doing/active (take)
