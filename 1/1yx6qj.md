@@ -1,15 +1,21 @@
 ---
 id: 1yx6qj
 title: "scripts/release computes vYYMM.MINOR.PATCH from the CHANGELOG"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-19
 updated: 2026-12-19
-stage: "ready"
+stage: "active"
+doing_since: "2026-12-19T13:43"
+doing_with: "a4zj2d"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -52,3 +58,4 @@ jhf 18:38 (chat): 'Yes!' to vYYMM.MINOR.PATCH. crab does it after myjd5k lands; 
 - 2026-12-19T13:39 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T13:39 crab read the answer: hug task set 1yx6qj
 - 2026-12-19T13:39 answer 1 acknowledged by crab
+- 2026-12-19T13:43 todo/ready -> doing/active (take with a4zj2d)
