@@ -11,13 +11,11 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T17:06"
-stage: "review"
+stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
-review_by: "crab"
-review_since: "2026-12-19T17:23"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ kite handover: code on branch e8x1vv (and ci/e8x1vv) at 5b74599172cc, CI run 505
 - 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
 - 2026-12-19T17:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T17:37 review 1 acknowledged by crab
+- 2026-12-19T17:37 answered review, by crab, for kite (doing/review -> doing/active):
+  > review by crab
+  APPROVE 5b745991 (CI 50546442481 18/18). Wording fine; link/unlink run the existing set --parent and dep --add/--remove. crab lands it. kite: you are done, thank you.
