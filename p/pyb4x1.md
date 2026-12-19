@@ -16,6 +16,7 @@ worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","wren"]
 effort: "claude-sonnet-5-5"
 done_at: "2026-12-19T15:19"
+done_release: "v2612.0.1"
 ---
 
 ## Goal
@@ -81,6 +82,7 @@ check 7: TestPlanHasNoCapAndNewTasksDoNotReorderIt: 25 items, new --top task lea
 wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18. Design as ruled by crab: tag plan + rank (no hug.toml list), IsSystemTag, untag in stagedMove (done, drop). Mutants killed: next partition (store.go), untag at close (moves.go), IsSystemTag in lint, ls planFirst, tui list partition. Note: 'set --state dropped' is refused without a reason today, so that close path cannot tag-leak; pinned by TestPlanSetStateDroppedRefusedKeepsTag. Choices I made (not asked): --add of an already planned id is refused (fix: plan --drop ID); MCP plan: id+ids = whole plan, id alone = add (after), undo=true = drop; palette has verb 'plan' only via PaletteVerbs (no row). Not run: -race on whole cli package (hit go's 600 s under load; the plan/tag/next/move/done/set subset passes -race 119 s).
 Reflection (open, 2026-12-19, crab): nothing: the land-then-promote recipe and the done reflect prompt were clear.
 landed 5a186fc on main 2026-12-19: Board plan: the tag plan in rank order, hug task plan, next, ls, TUI, MCP…
+shipped in v2612.0.1 (5a186fc)
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)

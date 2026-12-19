@@ -12,11 +12,16 @@ updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T14:06"
 doing_with: "a4zj2d"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+asked_for: "jhf"
+asked_since: "2026-12-19T16:03"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)"
 ---
 
 ## Goal
@@ -39,11 +44,19 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
 - [x] ? help names Option-drag (macOS) / Shift-drag to select text (golden)
 - [ ] jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
 
+## Questions
+- 2026-12-19T16:03 question 1 by crab to jhf (check 4):
+  jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
+
 ## Notes
 
 
 check 1: crab-6q4fbb b0a6428c: TestWheelMovesTheListCursor (wheel = ↓ then ↑, a click moves nothing) and TestWheelScrollsThePage (offset +1) pass; mutant without the wheel mapping fails both ('wheel down: cursor 1, ↓ gives 0', 'offset 4, want 5')
 check 2: TestTUIAsksForTheMouse runs screenOptions() (what hug tui uses) and finds CSI ?1002h; mutant without WithMouseCellMotion fails it
 check 3: EVERYWHERE help row 'wheel  moves and scrolls as ↑/↓; select text with Option-drag (macOS) or Shift-drag'; testdata/help/contexts.txt regenerated, diff is only that row (3 widths)
+landed 9d1f172 on main 2026-12-19: tui: the mouse wheel moves and scrolls as up/down (6q4fbb)
+landed 44da5d5 on main 2026-12-19: tui: tmux help goldens gain the wheel row (6q4fbb)
+shipped in v2612.0.1 (9d1f172)
 ## History
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
+- 2026-12-19T16:03 doing/active -> doing/asked (ask)

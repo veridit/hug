@@ -55,6 +55,8 @@ crab 18:36 on jhf's 'skip to the latest push, bisect only on red': works where p
 check 5: main fe6382f8 promoted from land run 50527547484 (18/18); main run 50528692896: secrets success, test/bench/test-shards skipped, 17 s (19:16:48-19:17:05) instead of ~10 min
 crab 19:20: landed fe6382f8 (ci.yml: concurrency per ref, main skip when the commit already passed, scripts/test-land.sh in test-shards). Check 6 needs two pushes to one branch; checks 1-2 (macOS no-runner cancels) need data over the next runs.
 landed 715fc5d on main 2026-12-19: ci: one queue per branch; main skips a commit that already passed (dn8m1e)
+shipped in v2612.0.1 (715fc5d)
+handed on after v2612.0.1: check 1 open, crab's active work
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)

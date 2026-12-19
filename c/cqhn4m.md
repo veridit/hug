@@ -55,6 +55,8 @@ crab: on main 675fb4f9 (land CI 50532612379 18/18). Check 4 promoted to its own 
 landed 16ab96e on main 2026-12-19: The TUI's e runs hug task edit's after-edit guard (cqhn4m)
 landed f7869dc on main 2026-12-19: Register HUG_TEST_EDIT_LOG in the env table (cqhn4m)
 landed 1ebcda8 on main 2026-12-19: TUI edit: one turn over guard and commit; guard judges the file as opened…
+shipped in v2612.0.1 (16ab96e)
+handed on after v2612.0.1: check 4 open, crab's active work
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
 - 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)
