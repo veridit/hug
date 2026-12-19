@@ -1,15 +1,22 @@
 ---
 id: myjd5k
 title: "CI fetches Go modules with retries before go list"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
+doing_since: "2026-12-19T13:30"
+doing_with: "a4zj2d"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ ci.yml test job runs scripts/ci-shard.sh plan K N, which calls go list ./... and
 - [ ] A failing go test is still not retried (the step covers downloads only)
 
 ## Notes
+
+
+## History
+- 2026-12-19T13:30 todo -> doing/active (take with a4zj2d)
