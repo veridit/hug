@@ -32,3 +32,5 @@ Hooks: muninn harness (jcode prompt hook) and the PiG extension both see the age
 - [ ] Live: crab asks Jørgen something only in chat; the next hook line names the ask command with the task id
 
 ## Notes
+
+mechanic: otter, check 1 only this round (setup block + task_ask/task_* MCP descriptions name 'a question for a person: hug task ask ID --to NAME'; test on the generated text; regenerate this repo's AGENTS.md block via hug setup if that is how it is kept). Checks 2-3 (detection, replay table) are an engineer's round after, with finch: leave them open and say so in your handover.
