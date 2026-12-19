@@ -33,3 +33,5 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 - [ ] Jørgen reads p87ngv top to bottom with j/J and reaches any question with h/l without the view jumping away
 
 ## Notes
+
+crab 2026-12-19 19:45: jhf again ('if I scroll ... and then start navigating, I jump back to where I was before I scrolled'). Into the bug run (z4azhr), first in line. Note: the wheel (6q4fbb) sends ↑/↓, so check 2 (j/k scroll, step only inside an entered list) also makes the wheel a pure scroll. vw1y3s keeps focus+offset across Esc back; keep that.
