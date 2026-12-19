@@ -48,6 +48,7 @@ crab ruling (21:04): B now, A as its own task, C never (it verifies nothing abou
 check 2: TestMCPFromPigCodemodeComputedArgument (agents_test.go end): fail-first on base code printed 'no PiG session ... has this msg_name call open' (no literal message, no message field); with fix go test ./huginn/internal/msg ok 75s; mutant (flip the literal check in nonLiteral) fails it; CI run 50539617001 SHA 7cb221298 18/18 success
 lark handover: option B done at 7cb221298 on wmvp49 and ci/wmvp49, CI 50539617001 18/18. Changes: session.go nonLiteral; mcp.go case 0 for pig names the non-literal arg, fix 'MSG_TOOL called directly from your conversation (mcp__hug__TOOL), or write every argument as a literal string'; every msg_* MCP refusal gains a message field 'was refused and NOT done'; CHANGELOG line. Test covers computed refused, literal passes, other session keeps the generic refusal. Not done: A (1tw4k4); no merge to main (foreman's).
 Reflection (open, 2026-12-19, lark): Gap: my worktree had AGENTS.md but the first message said to read it from the worktree while a memory note said the project one is stale; I used the worktree. Nothing else misled me.
+crab: on main 93a2ffc4 (CI 50541495696 18/18). Option A follows in 1tw4k4.
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:17 doing/active -> doing/review (review: lark ticked the last own check)
