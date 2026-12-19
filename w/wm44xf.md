@@ -50,6 +50,8 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 ## Requests
 - 2026-12-19T10:06 request 1 by jhf:
   paste-1005.png: Tell me if you got this.
+  resolved 2026-12-19T10:06 by wren:
+    Got it: this request reached me with the file name as its prefix, 'paste-1005.png: ', and the pasted file is attached (file:paste-1005.png, 14646 bytes). That is what check 4 asks; no ticket change needed, and I leave check 4 open for you to answer yes in the ticket.
 
 ## Notes
 
@@ -76,3 +78,4 @@ file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in 
 - 2026-12-18T08:47 outcome 1 acknowledged by crab
 - 2026-12-19T10:06 request 1 by jhf
 - 2026-12-19T10:06 request 1 delivered to wren (01a28e8c-8943-7532-9f43-b3987964d7c0): hug's PiG extension, pid 14480
+- 2026-12-19T10:06 resolved request 1 by wren
