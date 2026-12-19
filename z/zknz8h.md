@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-19T09:51"
-review_by: "finch"
-review_since: "2026-12-19T10:36"
 ---
 
 ## Goal
@@ -127,3 +125,33 @@ otter round 3, a4f1e4f4 (branch zknz8h-otter, rebased on origin/main a485ce5a; w
 - 2026-12-19T09:51 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T08:36
 - 2026-12-19T09:51 todo/ready -> doing/active (take)
 - 2026-12-19T10:36 doing/active -> doing/review (review)
+- 2026-12-19T11:07 answered review, by finch, for otter (doing/review -> doing/active):
+  > review by finch
+  APPROVE a4f1e4f4 (zknz8h-otter): every item of answer 2 is closed and J, K, B, C, F, L die under my own runs; one new survivor (the held_by write of edit is not pinned to the edit's commit) is a SHOULD with its kill written.
+  
+  FACTS. Rebased, so 6fc17ab9 is no ancestor: git range-diff 6fc17ab9~3..6fc17ab9 a485ce5a..3de73805 says commit 3 '=' and 1-2 differ only in context, so I read git diff 3de73805..a4f1e4f4: CHANGELOG 1 line, cli.go +5 (1777-1781), store.go +34 (RecordEditHolders, 1008-1040), budget_heldby_test.go +146. git merge-base --is-ancestor origin/main(a485ce5a) a4f1e4f4: yes. CI: gh run view 50504946031 -> headSha a4f1e4f4e624, success, 18 of 18 jobs success. CHANGELOG entry under ## Unreleased (line 7; v0.7.153 at line 11), no conflict-marker line, now names hug task edit. Model trailer on 40759099 and a4f1e4f4.
+  
+  ANSWER 2, item by item (my runs, go test -overlay, -run 'Budget|Held|Hold|HandOver|Handover|Edit' over ./huginn/internal/task/ and ./huginn/internal/cli/, log r3/quick.log):
+   MUST 1: J take --with not recorded -> '--- FAIL: TestBudgetHolderViaTakeWith'. K take in review not recorded -> '--- FAIL: TestBudgetHolderTakenInReview'.
+   MUST 2 (ruling a): E1 and E1c are TestBudgetHolderViaEditThenEditAway and ...ViaEditThenDone; both pass on the SHA (CI) and fail under my N5 below.
+   SHOULD 1: B -> '--- FAIL: TestBudgetHandOverRecordsFrom'. C -> '--- FAIL: TestBudgetGiveBackRecordsAssignee'. F -> '--- FAIL: TestBudgetSetAssigneeRecordsOld'.
+   SHOULD 2: L -> '--- FAIL: TestBudgetTodoAssigneeMaySetBudget' and '...TodoAssigneeEditedMaySetBudget'.
+   M5 (budgetGate scans only with a budget or estimate, budget.go:199): otter's reason, a cost property with the same answers, is right and I accept it staying. It is still the only thing behind the comment 'Never scans PiG logs on a board without a budgeted task' (budget.go:193); no MUST.
+  
+  BREAK IT (r3/finch_r3_test.go.txt, go test -run TestFinchX -v, r3/break.log; all hold):
+   X1 after an edit that makes a holder: git status --porcelain "" and git show HEAD:file has held_by: ["tester"]; one commit 'hug task edit ID' per edit.
+   X2 a third name edits the id of a doing task with no held_by: code 0, held_by: ["tester"] written under the new id, status clean, lint says id-mismatch as before.
+   X6 the editor changes nothing on a doing task with an assignee and no held_by: code 0, held_by: ["tester"] written and committed (status "").
+   X4 a past holder edits its own name out of held_by: code 1, '...its edit cannot change id, model, estimate, budget, revised_budget or held_by; the file is as it was, nothing committed' + fix: hug task ask.
+   X9 assignee written as a YAML block list by edit, then state doing by edit, check, done: held_by: ["tester"], tester refused.
+  
+  MY MUTANTS (r3/mut.py; quick run first, the survivors then over the full two packages, r3/full.log):
+   Killed: N2 before side counted only when the task is still doing after (TestBudgetHolderLeavesByEdit); N4 the after side dropped when the before side was doing (TestBudgetHolderViaEditThenDone); N5 recorded only when a budget line changed (ViaEditThenEditAway, ViaEditThenDone, LeavesByEdit).
+   SURVIVES N1: RecordEditHolders called after s.commit instead of before (cli.go:1779 moved below 1789): ok task 12.2s, ok cli 400.3s. The ruling's 'in the same commit' is pinned by nothing; under N1 the line sits uncommitted in the board. Kill: my X1 (TestFinchX1SameCommit, 12 lines): passes on the SHA, under N1 prints 'status: "M r/rg5ga8.md"; HEAD held_by: []' and '--- FAIL: TestFinchX1SameCommit' (r3/kill.log).
+   SURVIVES N3: RecordEditHolders without s.Invalidate() and s.refreshWritten (store.go:1036, 1040): ok task 12.7s, ok cli 398.9s. Equivalent in hug task edit as far as I can see: cli.go:1763 already invalidated, and after the write only commit and lint run in that process, neither reads held_by. Not proved for a future second caller.
+  
+  SHOULD.
+   1. Add X1 as a test (kills N1).
+   2. For crab, not this diff: the TUI's edit (e, and e on marked tasks; tui/actions.go:202-217, tui/marks.go:409-416) starts the editor itself and calls neither editGuard nor RecordEditHolders (rg 'Guard|HeldBy' huginn/internal/tui: no hit outside tests). So E1 is still open by that route, and so is the whole z64afg edit guard; the same is on main. Read, not run. Advice: own task, one shared function for 'after an editor closed' used by both; not a blocker here, the TUI needs a terminal and a person's keys.
+  
+  NOT CHECKED: tui and mcp packages under the mutants; Windows locally; J K B C F L N2 N4 N5 over the full packages (each failed a named test in the quick run, which is enough for a kill); the TUI route by running it. Load was 3-5 at each run (uptime). Worktree: REPO/.hug/wt/finch-zknz8h detached at a4f1e4f4 (branch zknz8h is checked out in otter's worktree, so the first-message command refused; I added mine detached and committed nothing), status clean.
