@@ -219,10 +219,12 @@ func TestEditRunsAfterEditHookBeforeCommit(t *testing.T) {
 		return nil
 	}
 	m.opts.Commit = func(msg string) error { calls = append(calls, "commit"); return nil }
+	m.opts.Turn = func() func() { calls = append(calls, "turn"); return func() { calls = append(calls, "release") } }
 	sel, _ := m.selected()
 	m = editWith(t, m, addDep("task:"+sel.ID))
 	_ = m
-	want := []string{"after " + sel.ID + " todo true", "commit"}
+	// One turn over the guard and the commit.
+	want := []string{"turn", "after " + sel.ID + " todo true", "commit", "release"}
 	if strings.Join(calls, "|") != strings.Join(want, "|") {
 		t.Fatalf("calls %q, want %q", calls, want)
 	}
@@ -259,5 +261,34 @@ func TestEditMarkedRunsAfterEditHookForEach(t *testing.T) {
 	m.Update(m.lastEdit)
 	if len(seen) != 2 || seen[0] == seen[1] {
 		t.Fatalf("hook ran for %q, want the two marked tasks", seen)
+	}
+}
+
+// The guard judges against the file the editor opened, not the TUI's loaded
+// copy: another writer made the task doing after the TUI loaded it.
+func TestEditHookGetsTheTaskAsOnDisk(t *testing.T) {
+	t.Setenv("VISUAL", "true")
+	m := fixture(t)
+	sel, _ := m.selected()
+	file := filepath.Join(m.store.Root, sel.Path)
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte(strings.Replace(string(b), "state: todo", "state: doing", 1)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var got string
+	m.opts.AfterEdit = func(before task.Task, original []byte) error { got = before.State; return nil }
+	m, cmd := key(m, "e")
+	if cmd == nil {
+		m, cmd = key(m, "enter")
+	}
+	if cmd == nil {
+		t.Fatal("no editor: " + m.message)
+	}
+	m.Update(m.lastEdit)
+	if got != "doing" {
+		t.Fatalf("hook got state %q, the disk has doing (the loaded copy todo)", got)
 	}
 }

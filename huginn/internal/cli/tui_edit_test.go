@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -43,8 +42,7 @@ func tuiEdit(t *testing.T, a *App, id string, done func() bool) {
 		t.Helper()
 		for !ok() {
 			if time.Now().After(deadline) {
-				buf := make([]byte, 1<<20)
-				t.Logf("%s", buf[:runtime.Stack(buf, true)])
+				t.Logf("DIAG status %q log %q file:\n%s", git(t, filepath.Join(a.Cwd, TaskDir), "--no-optional-locks", "status", "--porcelain"), git(t, filepath.Join(a.Cwd, TaskDir), "log", "--oneline", "-4"), heldByFile(t, a, id))
 				t.Fatalf("%s never happened; stderr %q", what, errb.String())
 			}
 			time.Sleep(20 * time.Millisecond)
@@ -86,7 +84,7 @@ func TestTUIEditRecordsHolderInTheEditsCommit(t *testing.T) {
 	useEditor(t, a, "assignee: []", `assignee: ["tester"]`)
 	board := filepath.Join(a.Cwd, TaskDir)
 	tuiEdit(t, a, one, func() bool {
-		return len(heldByLines(heldByFile(t, a, one), "held_by")) > 0 && git(t, board, "status", "--porcelain") == ""
+		return len(heldByLines(heldByFile(t, a, one), "held_by")) > 0 && git(t, board, "--no-optional-locks", "status", "--porcelain") == ""
 	})
 	if st := git(t, board, "status", "--porcelain"); st != "" {
 		t.Fatalf("the task checkout is not clean after e:\n%s", st)
