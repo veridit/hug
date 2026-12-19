@@ -2,7 +2,7 @@
 id: pzxk8s
 title: "TUI: a prompt on a task page shifts its scroll by a row, closing leaves it"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
