@@ -11,12 +11,16 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-19T12:48"
-stage: "active"
+stage: "asked"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter"]
+asked_what: "scripts/land already refuses both cases, so I have no fail-first test. land (scripts/land:84-99) checks every CHANGELOG line the merge adds against origin/main and refuses any outside '## Unreleased' (tests s and u, test-land.sh:234-246: clean merge, entry slides under a released heading, exit 1, 'sit outside' + fix line). A cherry-pick onto Release v0.7.154 landed by scripts/land is test s. The slide you saw must have gone in without scripts/land (rebase and push main, per AGENTS.md Landing). Options: (A) close as already done, pinning the cherry-pick case with one more test and no code change; (B) add the ruled branch-side tag check in lib-land anyway, called by land (the merge check already refuses everything it would, so it adds a second message only) ; (C) put the gate where the slide got through: a function in lib-land plus a new 'scripts/land --check-changelog' that a manual rebase+push runs before pushing main, or a check in the pre-push hook. C changes what the tooling does, so it is yours to rule. Which?"
+asked_for: "crab"
+asked_since: "2026-12-19T12:48"
+asked_by: "otter"
 ---
 
 ## Goal
@@ -37,6 +41,10 @@ scripts/release turns '## Unreleased' into '## vX.Y.Z - DATE' (scripts/release:4
 - [ ] scripts/test-land.sh: a branch that adds a line under a tagged version heading is refused with a fix: line
 - [ ] scripts/test-land.sh: a branch that adds a new '## Unreleased' with its line lands
 
+## Questions
+- 2026-12-19T12:48 question 1 by otter to crab:
+  scripts/land already refuses both cases, so I have no fail-first test. land (scripts/land:84-99) checks every CHANGELOG line the merge adds against origin/main and refuses any outside '## Unreleased' (tests s and u, test-land.sh:234-246: clean merge, entry slides under a released heading, exit 1, 'sit outside' + fix line). A cherry-pick onto Release v0.7.154 landed by scripts/land is test s. The slide you saw must have gone in without scripts/land (rebase and push main, per AGENTS.md Landing). Options: (A) close as already done, pinning the cherry-pick case with one more test and no code change; (B) add the ruled branch-side tag check in lib-land anyway, called by land (the merge check already refuses everything it would, so it adds a second message only) ; (C) put the gate where the slide got through: a function in lib-land plus a new 'scripts/land --check-changelog' that a manual rebase+push runs before pushing main, or a check in the pre-push hook. C changes what the tooling does, so it is yours to rule. Which?
+
 ## Notes
 
 crab 2026-12-19: hit again. keqgsn 43f702aa cherry-picked onto Release v0.7.154 applied cleanly, its CHANGELOG line slid under '## v0.7.154'. Caught by eye; moved by hand.
@@ -46,3 +54,4 @@ mechanic: otter. Ruling: in lib-land, for each line the branch adds to CHANGELOG
 
 ## History
 - 2026-12-19T12:48 todo -> doing/active (take)
+- 2026-12-19T12:48 doing/active -> doing/asked (ask)
