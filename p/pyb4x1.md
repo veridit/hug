@@ -38,7 +38,7 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 - [ ] ~~ls and the TUI show the up-next list numbered on top, then the rest by priority~~ (not relevant: renamed to plan and filtered per member, jhf answer 1 (2026-12-19); replaced by the checks below, crab, 2026-12-19)
 - [ ] ~~a new task never re-ranks the up-next list~~ (not relevant: renamed to plan and filtered per member, jhf answer 1 (2026-12-19); replaced by the checks below, crab, 2026-12-19)
 - [x] hug task plan A B C, then hug task next returns A; after done A it returns B
-- [ ] Two members of different roles: each one's hug task next returns its first fit from the same plan, skipping the other's (test)
+- [x] Two members of different roles: each one's hug task next returns its first fit from the same plan, skipping the other's (test)
 - [ ] hug task plan with no ids prints the whole plan numbered, as the foreman's view; ls and the TUI show it numbered on top, then the rest by priority
 - [ ] A new task never re-ranks the plan; the plan has no length cap (a 25-item plan works)
 
@@ -76,6 +76,7 @@ crab rulings on wren's Q1-Q3: Q1 unknown or done/dropped id refuses the whole ca
 crab 2026-12-19 18:35 on jhf ('Why isn't the plan just a tag? That only lives on the to-do items.'): plan = tag 'plan' on the tasks + the existing filename rank for order. No hug.toml key. Supersedes wren's storage plan; Q1-Q3 rulings stand.
 crab 18:52: 'plan' is the first kept system tag (3p2eks, jhf: tags whose meaning hug keeps). For this round: keep the name in one place in internal/task (a const + IsSystemTag) so 3p2eks can grow the table; no more.
 check 4: TestPlanDrivesNext (huginn/internal/cli/plan_test.go): plan B A then next=B, after done B next=A; 5a186fc6c (CI run 50530643496, 18/18 on that headSha)
+check 5: TestPlanFirstFitPerMember + TestPlanTagIsThePlanAndLintAllowsIt: each member's next is its first fit, planned task ranked below an unplanned one still wins; 5a186fc6c (CI run 50530643496, 18/18 on that headSha)
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)
