@@ -38,6 +38,7 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 - [ ] ~~AGENTS.md release line and the CHANGELOG header explain the rule in two sentences~~ (not relevant: scripts/land refuses CHANGELOG lines outside ## Unreleased, header included; the rule is in AGENTS.md's release line and the v2612.0.0 entry (crab), crab, 2026-12-19)
 - [x] scripts/release with no version prints the computed one: same month + Breaking -> YYMM.(m+1).0, same month else YYMM.m.(p+1), new month -> YYMM.0.0 (tests, clock injected)
 - [x] hug upgrade and the brew formula order v2612.0.0 above v0.7.155 (test)
+- [ ] AGENTS.md's release line and the v2612.0.0 CHANGELOG entry explain the rule
 
 ## Questions
 - 2026-12-19T13:35 question 1 by crab to jhf:
