@@ -10,13 +10,15 @@ rank: "zzzzzzzzzzz7"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
-stage: "active"
+stage: "review"
 model: "anthropic"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","wren"]
 doing_since: "2026-12-19T13:30"
 effort: "claude-sonnet-5-5"
+review_by: "crab"
+review_since: "2026-12-19T14:47"
 ---
 
 ## Goal
@@ -40,7 +42,7 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 - [x] hug task plan A B C, then hug task next returns A; after done A it returns B
 - [x] Two members of different roles: each one's hug task next returns its first fit from the same plan, skipping the other's (test)
 - [x] hug task plan with no ids prints the whole plan numbered, as the foreman's view; ls and the TUI show it numbered on top, then the rest by priority
-- [ ] A new task never re-ranks the plan; the plan has no length cap (a 25-item plan works)
+- [x] A new task never re-ranks the plan; the plan has no length cap (a 25-item plan works)
 
 ## Questions
 - 2026-12-18T07:36 question 1 by crab to jhf:
@@ -78,6 +80,7 @@ crab 18:52: 'plan' is the first kept system tag (3p2eks, jhf: tags whose meaning
 check 4: TestPlanDrivesNext (huginn/internal/cli/plan_test.go): plan B A then next=B, after done B next=A; 5a186fc6c (CI run 50530643496, 18/18 on that headSha)
 check 5: TestPlanFirstFitPerMember + TestPlanTagIsThePlanAndLintAllowsIt: each member's next is its first fit, planned task ranked below an unplanned one still wins; 5a186fc6c (CI run 50530643496, 18/18 on that headSha)
 check 6: TestPlanPrintsAndLsShowsItOnTop (plan numbered, ls plan: section, jsonl plan:N), tui TestListViewShowsThePlanNumberedOnTop (PLAN heading); 5a186fc6c (CI run 50530643496, 18/18 on that headSha); no tmux golden changed (no plan task in them)
+check 7: TestPlanHasNoCapAndNewTasksDoNotReorderIt: 25 items, new --top task leaves plan as is; 5a186fc6c (CI run 50530643496, 18/18 on that headSha)
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)
@@ -94,3 +97,4 @@ check 6: TestPlanPrintsAndLsShowsItOnTop (plan numbered, ls plan: section, jsonl
 - 2026-12-19T13:29 resolved request 1 by crab
 - 2026-12-19T13:29 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:35; doing_with: atbme8
 - 2026-12-19T13:30 todo/ready -> doing/active (take)
+- 2026-12-19T14:47 doing/active -> doing/review (review: wren ticked the last own check)
