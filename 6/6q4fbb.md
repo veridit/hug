@@ -47,6 +47,8 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
 ## Questions
 - 2026-12-19T16:03 question 1 by crab to jhf (check 4):
   jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
+- 2026-12-19T16:11 question 2 by crab to jhf (check 4):
+  v2612.0.1 is out: restart hug tui (or press R). Does the mouse wheel scroll lists, a task page and a file, without scrolling the terminal away?
 
 ## Notes
 
@@ -61,3 +63,4 @@ crab: on main 6369db87 (CI 50538516662 18/18), released v2612.0.1 (brew verified
 ## History
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
+- 2026-12-19T16:11 asked question 2 of jhf, 2 open (doing/asked -> doing/asked)
