@@ -33,7 +33,7 @@ Hooks: muninn harness (jcode prompt hook) and the PiG extension both see the age
 ## Depends on
 
 ## Acceptance
-- [ ] hug setup's AGENTS.md block and task_ask's MCP description name hug task ask for questions to a person (test on the generated text)
+- [x] hug setup's AGENTS.md block and task_ask's MCP description name hug task ask for questions to a person (test on the generated text)
 - [ ] Replay: on 20 real foreman sessions the chat-question check flags every question to Jørgen that had no ask, with at most 1 false alarm (table in the note)
 - [ ] Live: crab asks Jørgen something only in chat; the next hook line names the ask command with the task id
 
@@ -42,5 +42,6 @@ Hooks: muninn harness (jcode prompt hook) and the PiG extension both see the age
 mechanic: otter, check 1 only this round (setup block + task_ask/task_* MCP descriptions name 'a question for a person: hug task ask ID --to NAME'; test on the generated text; regenerate this repo's AGENTS.md block via hug setup if that is how it is kept). Checks 2-3 (detection, replay table) are an engineer's round after, with finch: leave them open and say so in your handover.
 
 
+check 1: TestAskRuleWording (cli) and TestTaskUpdateSaysAskRule (mcp): failed before wiring, pass after; CI 50511950489 18/18 on 43f702aa
 ## History
 - 2026-12-19T11:18 todo -> doing/active (take)
