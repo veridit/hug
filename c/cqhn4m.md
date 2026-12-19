@@ -52,5 +52,8 @@ crab review ecfad095: AMEND (1) one turn over AfterEdit + Commit in tui editorMs
 otter round 2 (crab's AMEND ne2xkt): a958161d on cqhn4m + ci/cqhn4m, CI 50529465020 18/18 (headSha checked). (1) tui.go editorMsg: one m.hold() over AfterEdit and Commit; test TestEditRunsAfterEditHookBeforeCommit now has Turn and pins [turn, after, commit, release]; mutant release+re-hold before Commit -> FAIL (calls [turn after release turn commit release]). (2) asOpened (actions.go) parses before from the bytes read when the editor opened, used by runEditor and editMarked; TestEditHookGetsTheTaskAsOnDisk (file made doing on disk after load, before e); mutant 'parse ignored' -> FAIL (hook got todo). Also fixed a defect in my e2e test found by full runs at load 40: it polled git status, which takes the index lock and failed the TUI's commit (7 of 80 runs of TestTUIEdit failed, status 'M ' staged, uncommitted); now --no-optional-locks: 80 of 80 pass (-count=40, 2 tests). Local tui+cli ok. Open: check 4.
 crab review a958161d: APPROVE. One hold now covers AfterEdit and Commit (sequence test + re-hold mutant); before parsed from the opened bytes (asOpened, disk-change test + mutant); --no-optional-locks fix in the e2e poll. crab lands after the v2612.0.1 release (CHANGELOG).
 crab: on main 675fb4f9 (land CI 50532612379 18/18). Check 4 promoted to its own task.
+landed 16ab96e on main 2026-12-19: The TUI's e runs hug task edit's after-edit guard (cqhn4m)
+landed f7869dc on main 2026-12-19: Register HUG_TEST_EDIT_LOG in the env table (cqhn4m)
+landed 1ebcda8 on main 2026-12-19: TUI edit: one turn over guard and commit; guard judges the file as opened…
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
