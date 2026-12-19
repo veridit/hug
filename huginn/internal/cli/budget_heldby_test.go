@@ -121,7 +121,11 @@ func TestBudgetHolderViaTakeWith(t *testing.T) {
 	a, one, two := costBoard(t)
 	allowed(t, a, "take", two)
 	allowed(t, a, "take", one, "--with", two)
-	pastHolderCannotRaise(t, a, one)
+	// Ends done, not by the give-back: the give-back records the assignee
+	// itself, so only the take's own write is seen here (finch, MUST 1, J).
+	allowed(t, a, "check", one, "1", "TestX passes here")
+	allowed(t, a, "done", one)
+	refusedAfter(t, a, one, "tester")
 }
 
 // zknz8h: every holder is recorded, not only the first (kills "only when
@@ -148,13 +152,22 @@ func TestBudgetHolderTakenInReview(t *testing.T) {
 	if _, out := runText(a, "show", one); !strings.Contains(out, "stage: in review by tester") {
 		t.Fatalf("no review stage:\n%s", out)
 	}
-	pastHolderCannotRaise(t, a, one)
+	// Ends done, not by the give-back (finch, MUST 1, K).
+	allowed(t, a, "check", one, "1", "TestX passes here")
+	allowed(t, a, "done", one)
+	refusedAfter(t, a, one, "tester")
 }
 
 // refusedAfter: `who` set a budget of 500 after a third name set 90; refused.
 func refusedAfter(t *testing.T, a *App, one, who string) {
 	t.Helper()
-	a.Env["HUG_USER"] = "third"
+	refusedAfterBy(t, a, one, "third", who)
+}
+
+// refusedAfterBy is refusedAfter with the name that sets the first budget.
+func refusedAfterBy(t *testing.T, a *App, one, setter, who string) {
+	t.Helper()
+	a.Env["HUG_USER"] = setter
 	allowed(t, a, "set", one, "--budget", "90")
 	a.Env["HUG_USER"] = who
 	code, out := runText(a, "set", one, "--budget", "500")
@@ -238,4 +251,132 @@ func TestBudgetHandedToViaHandOverThenDone(t *testing.T) {
 	allowed(t, a, "check", one, "1", "TestX passes here")
 	allowed(t, a, "done", one)
 	refusedAfter(t, a, one, "tester")
+}
+
+// editAs runs hug task edit with an EDITOR that applies one sed expression.
+func editAs(t *testing.T, a *App, id, sedexpr string) {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "ed.sh")
+	if err := os.WriteFile(p, []byte("#!/bin/sh\nsed -i.bak -e '"+sedexpr+"' \"$1\" && rm -f \"$1.bak\"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a.Env["EDITOR"] = p
+	allowed(t, a, "edit", id)
+}
+
+// rawEdit changes the task file with no hug command, as a file written by an
+// older hug: a doing task with an assignee and no held_by.
+func rawEdit(t *testing.T, a *App, id, from, to string) {
+	t.Helper()
+	filepath.Walk(a.Cwd, func(p string, i os.FileInfo, e error) error {
+		if e == nil && !i.IsDir() && strings.HasSuffix(p, ".md") {
+			b, _ := os.ReadFile(p)
+			if strings.Contains(string(b), "id: "+id) {
+				n := strings.Replace(string(b), from, to, 1)
+				if n == string(b) {
+					t.Fatalf("%q not in %s", from, p)
+				}
+				os.WriteFile(p, []byte(n), 0o644)
+			}
+		}
+		return nil
+	})
+}
+
+const (
+	editDoingTester = `s/^state: .*/state: "doing"/;s/^assignee: .*/assignee: ["tester"]/`
+	editTodoNobody  = `s/^state: .*/state: "todo"/;s/^assignee: .*/assignee: []/`
+)
+
+// zknz8h round 3 (finch E1): hug task edit makes a holder: state doing and an
+// assignee by hand, then another edit takes both away.
+func TestBudgetHolderViaEditThenEditAway(t *testing.T) {
+	a, one, _ := costBoard(t)
+	editAs(t, a, one, editDoingTester)
+	editAs(t, a, one, editTodoNobody)
+	if got := heldByLines(heldByFile(t, a, one), "held_by"); len(got) == 0 {
+		t.Fatalf("no held_by after the edits:\n%s", heldByFile(t, a, one))
+	}
+	refusedAfter(t, a, one, "tester")
+}
+
+// E1c: made a holder by edit, the task ends done.
+func TestBudgetHolderViaEditThenDone(t *testing.T) {
+	a, one, _ := costBoard(t)
+	editAs(t, a, one, editDoingTester)
+	allowed(t, a, "check", one, "1", "TestX passes here")
+	allowed(t, a, "done", one)
+	refusedAfter(t, a, one, "tester")
+}
+
+// The assignee a doing task has before an edit is recorded too: a task file
+// written with no held_by, edited back to todo, still has its holder.
+func TestBudgetHolderLeavesByEdit(t *testing.T) {
+	a, one, _ := costBoard(t)
+	rawEdit(t, a, one, "state: todo", "state: doing")
+	rawEdit(t, a, one, "assignee: []", "assignee: [\"tester\"]")
+	editAs(t, a, one, editTodoNobody)
+	refusedAfter(t, a, one, "tester")
+}
+
+// finch SHOULD 1 kill C: the give-back records the assignee it clears, for a
+// doing task written with no held_by.
+func TestBudgetGiveBackRecordsAssignee(t *testing.T) {
+	a, one, _ := costBoard(t)
+	rawEdit(t, a, one, "state: todo", "state: doing")
+	rawEdit(t, a, one, "assignee: []", "assignee: [\"tester\"]")
+	allowed(t, a, "set", one, "--state", "todo")
+	refusedAfter(t, a, one, "tester")
+}
+
+// kill B: HandOver records the name it takes the task from.
+func TestBudgetHandOverRecordsFrom(t *testing.T) {
+	a, one, _ := costBoard(t)
+	rawEdit(t, a, one, "state: todo", "state: doing")
+	rawEdit(t, a, one, "assignee: []", "assignee: [\"leaver\"]")
+	s, e := a.open(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.c.Close()
+	if _, e := s.s.HandOver(task.Handover{ID: one, To: "third", From: "leaver"}); e != nil {
+		t.Fatal(e)
+	}
+	allowed(t, a, "check", one, "1", "TestX passes here")
+	allowed(t, a, "done", one)
+	refusedAfterBy(t, a, one, "fourth", "leaver")
+}
+
+// kill F: set --assignee records the names it replaces.
+func TestBudgetSetAssigneeRecordsOld(t *testing.T) {
+	a, one, _ := costBoard(t)
+	rawEdit(t, a, one, "state: todo", "state: doing")
+	rawEdit(t, a, one, "assignee: []", "assignee: [\"leaver\"]")
+	allowed(t, a, "set", one, "--assignee", "third")
+	allowed(t, a, "check", one, "1", "TestX passes here")
+	allowed(t, a, "done", one)
+	refusedAfterBy(t, a, one, "fourth", "leaver")
+}
+
+// kill L: a name only assigned while the task is todo never held it, and may
+// still set the budget.
+func TestBudgetTodoAssigneeMaySetBudget(t *testing.T) {
+	a, one, _ := costBoard(t)
+	allowed(t, a, "set", one, "--assignee", "tester")
+	a.Env["HUG_USER"] = "third"
+	allowed(t, a, "set", one, "--budget", "90")
+	a.Env["HUG_USER"] = "tester"
+	allowed(t, a, "set", one, "--budget", "500")
+}
+
+// An edit records an assignee only on a doing task: a name assigned while
+// the task is todo, then edited, never held it (kills "no state test").
+func TestBudgetTodoAssigneeEditedMaySetBudget(t *testing.T) {
+	a, one, _ := costBoard(t)
+	allowed(t, a, "set", one, "--assignee", "tester")
+	editAs(t, a, one, `s/^title: .*/title: "Edited"/`)
+	a.Env["HUG_USER"] = "third"
+	allowed(t, a, "set", one, "--budget", "90")
+	a.Env["HUG_USER"] = "tester"
+	allowed(t, a, "set", one, "--budget", "500")
 }

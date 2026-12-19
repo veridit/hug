@@ -1774,6 +1774,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				s.s.Invalidate()
 				return nil, e
 			}
+			// Whoever the task as it was or as it is has doing is a holder
+			// (zknz8h): written in the same commit as the edit.
+			if e = s.s.RecordEditHolders(after.Task.ID, d.Task); e != nil {
+				return nil, e
+			}
 		}
 		// The turn covers the commit, not the editor: a background rebase
 		// meanwhile refuses to start over the edited file (uncommitted).

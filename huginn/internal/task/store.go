@@ -1005,6 +1005,40 @@ func patternSections(o NewOptions) string {
 	return out
 }
 
+// RecordEditHolders is the held_by write of hug task edit (zknz8h, finch's
+// answer 2, E1): after an edit, the assignees of the task as it was (before)
+// and as it is, where that side is doing, go into held_by, so an edit that
+// makes or unmakes a holder leaves its name. It rewrites the edited file
+// only; the caller commits.
+func (s *Store) RecordEditHolders(ref string, before Task) error {
+	d, _, e := s.load(ref)
+	if e != nil {
+		return e
+	}
+	var names []string
+	for _, t := range []Task{before, d.Task} {
+		if t.State == "doing" {
+			names = append(names, t.Assignee...)
+		}
+	}
+	n := len(d.Task.HeldBy)
+	if e := holdBy(d, names...); e != nil {
+		return e
+	}
+	if len(d.Task.HeldBy) == n {
+		return nil
+	}
+	path, e := s.diskPath(d.Task.Path)
+	if e != nil {
+		return e
+	}
+	s.Invalidate()
+	if e := AtomicWrite(path, d.Bytes()); e != nil {
+		return e
+	}
+	return s.refreshWritten(d.Task.Path)
+}
+
 // holdBy records names as having held d's task (held_by), written at every
 // take, budgeted or not (zknz8h): they may not change its budget later
 // (finch's re-review of 2fc85e49, M3). held_by is never read as "is

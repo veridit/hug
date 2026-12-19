@@ -6,7 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
-- A name that ever held a task is in its `held_by`, budgeted or not (zknz8h): `held_by` is written at every `hug task take` and wherever a doing task's assignee is set or leaves (`set --assignee`, a hand-over, the give-back, turning a task doing with an assignee), so a name that held a task without a budget, gave it back and met a budget set while it was todo can no longer raise that budget. A consequence: a past holder of a task that never had a budget may not set even its first budget (`hug task ask` is the way). `held_by` stays "who held it"; the budget and the estimate say whether a task is budgeted, so a task with `held_by` and no budget is never stopped. Boards already written are not backfilled: earlier unbudgeted takers are in History only.
+- A name that ever held a task is in its `held_by`, budgeted or not (zknz8h): `held_by` is written at every `hug task take` and wherever a doing task's assignee is set or leaves (`set --assignee`, a hand-over, the give-back, turning a task doing with an assignee, and `hug task edit`, which records the assignees of a doing task as it was and as it is), so a name that held a task without a budget, gave it back and met a budget set while it was todo can no longer raise that budget. A consequence: a past holder of a task that never had a budget may not set even its first budget (`hug task ask` is the way). `held_by` stays "who held it"; the budget and the estimate say whether a task is budgeted, so a task with `held_by` and no budget is never stopped. Boards already written are not backfilled: earlier unbudgeted takers are in History only.
 
 ## v0.7.153 - 2026-12-19
 
