@@ -59,3 +59,4 @@ Proposal: hug task up ID1 ID2 ... replaces the list (cap 10); hug task up --add 
 - 2026-12-19T13:28 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T13:28 request 1 by jhf
 - 2026-12-19T13:28 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T13:29 answer 1 acknowledged by crab
