@@ -1,21 +1,20 @@
 ---
 id: pyb4x1
 title: "One ordered plan per board; each member's next comes from it"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzza"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
-doing_since: "2026-12-18T07:35"
-doing_with: "atbme8"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -71,3 +70,4 @@ mechanic: wren. Rulings: 'first fit' = the first plan item that hug task next wo
 - 2026-12-19T13:29 crab read the answer: hug task set pyb4x1
 - 2026-12-19T13:29 request 1 in progress by crab: hug task set pyb4x1
 - 2026-12-19T13:29 resolved request 1 by crab
+- 2026-12-19T13:29 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:35; doing_with: atbme8
