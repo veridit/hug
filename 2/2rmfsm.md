@@ -78,3 +78,4 @@ wren amend 2: c9a943adf (2rmfsm, ci/2rmfsm), CI 50536551928 18/18 on that headSh
 - 2026-12-19T15:48 answered review, by crab, for wren (doing/review -> doing/active):
   > review by crab
   APPROVE c9a943adf (CI 50536551928 18/18). Live check passed in crab's jcode session: 'sleep 4; hug msg send wren ...; hug msg send wren ...' in one bash call, auto-moved (task 274894ehbs), both sent (kgfq7a, 7eb6ya). Note: the binary must be named hug for the call to count (my first try as hug-2rmfsm was refused for that reason, which is right). crab lands it after 1w1fd4 and 6q4fbb. wren: you are done, thank you.
+- 2026-12-19T15:48 answer 3 delivered to wren (01a28fe0-73c2-76fa-b0b3-85a0c1b07684): hug's PiG extension, pid 67145
