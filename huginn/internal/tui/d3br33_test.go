@@ -1,0 +1,89 @@
+package tui
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/veridit/hug/huginn/internal/task"
+)
+
+// d3br33 (Jørgen 2026-12-19, on 6841af request 1): N on a task's page makes
+// the new task that task's child, the prompt says so, Tab drops the parent,
+// and Esc after creating comes back to the page N was pressed on.
+
+func titled(m model, title string) (task.Task, bool) {
+	for _, t := range m.all {
+		if t.Title == title {
+			return t, true
+		}
+	}
+	return task.Task{}, false
+}
+
+func TestNOnATaskPageMakesAChildAndEscComesBack(t *testing.T) {
+	t.Parallel()
+	m, ids := idBoard(t)
+	m.height = 11
+	m.resize()
+	m = openID(t, m, ids["Epic"])
+	m = tabUntil(t, m, "the second child", onChild(1))
+	y := m.viewport.YOffset
+	if y == 0 {
+		t.Fatal("fixture: the page is not scrolled; make it longer")
+	}
+	m = press(m, "N")
+	if m.prompt != "new title" || !strings.HasPrefix(m.input.Prompt, "new child of "+ids["Epic"]+": ") {
+		t.Fatalf("prompt %q / %q, want 'new child of %s: '", m.prompt, m.input.Prompt, ids["Epic"])
+	}
+	m = press(m, "Fresh child", "enter", "enter")
+	nt, ok := titled(m, "Fresh child")
+	if !ok || nt.Parent != ids["Epic"] {
+		t.Fatalf("new task parent %q (found %v), want parent %s", nt.Parent, ok, ids["Epic"])
+	}
+	if tk, _ := m.selected(); tk.ID != nt.ID {
+		t.Fatalf("after creating, %s is open, want the new %s", tk.ID, nt.ID)
+	}
+	m = press(m, "esc")
+	if tk, _ := m.selected(); tk.ID != ids["Epic"] || !m.detail || m.viewport.YOffset != y {
+		t.Fatalf("Esc: open %s detail %v offset %d, want the epic at offset %d", tk.ID, m.detail, m.viewport.YOffset, y)
+	}
+}
+
+func TestTabInTheNewChildPromptMakesAPlainTask(t *testing.T) {
+	t.Parallel()
+	m, ids := idBoard(t)
+	m = openID(t, m, ids["Epic"])
+	m = press(m, "N", "tab")
+	if m.prompt != "new title" || strings.Contains(m.input.Prompt, "child") {
+		t.Fatalf("after Tab the prompt is %q, want a plain new title", m.input.Prompt)
+	}
+	m = press(m, "Plain one", "enter", "enter")
+	if nt, ok := titled(m, "Plain one"); !ok || nt.Parent != "" {
+		t.Fatalf("new task parent %q (found %v), want none", nt.Parent, ok)
+	}
+	m = press(m, "esc")
+	if tk, _ := m.selected(); tk.ID != ids["Epic"] || !m.detail {
+		t.Fatalf("Esc: open %s, want the epic", tk.ID)
+	}
+}
+
+// A child cannot be a parent (epic > task > item): on a child's page N is the
+// plain new task, never an offer the store would refuse.
+func TestNOnAChildsPageIsAPlainNew(t *testing.T) {
+	t.Parallel()
+	m, ids := idBoard(t)
+	m = openID(t, m, ids["Main"])
+	m = press(m, "N")
+	if m.prompt != "new title" || strings.Contains(m.input.Prompt, "child") {
+		t.Fatalf("prompt %q on a child's page", m.input.Prompt)
+	}
+}
+
+func TestNInTheListIsUnchanged(t *testing.T) {
+	t.Parallel()
+	m, _ := idBoard(t)
+	m.setView("list")
+	if m = press(m, "N"); m.input.Prompt != "new title " {
+		t.Fatalf("list prompt %q", m.input.Prompt)
+	}
+}
