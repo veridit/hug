@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -65,6 +66,8 @@ type groupHead struct {
 	// section and it is not (in another section, closed, or not
 	// matched). The line names it and where it is.
 	epic string
+	// plan marks the plan's heading (pyb4x1): the list view's first rows.
+	plan bool
 }
 
 func headRow(h int) int   { return -(h + 2) }
@@ -150,6 +153,36 @@ func (m model) epicKey(t task.Task) string {
 // each block's children too, one level down.
 func (m model) buildGroups(raw []int) groupedRows {
 	g := groupedRows{rows: []int{}, tasks: []int{}, tree: map[int]string{}, under: map[int]string{}}
+	// The plan (pyb4x1) leads the list view: its tasks under a PLAN heading,
+	// each numbered by its place in the whole plan, in that order; they are
+	// in no epic block or tag heading below.
+	if m.view == "list" {
+		at := map[string]int{}
+		for n, id := range task.PlanIDsOf(m.all) {
+			at[strings.ToLower(id)] = n + 1
+		}
+		var planned []int
+		var rest []int
+		for _, i := range raw {
+			if at[strings.ToLower(m.visible[i].ID)] > 0 {
+				planned = append(planned, i)
+			} else {
+				rest = append(rest, i)
+			}
+		}
+		if len(planned) > 0 {
+			sort.SliceStable(planned, func(a, b int) bool {
+				return at[strings.ToLower(m.visible[planned[a]].ID)] < at[strings.ToLower(m.visible[planned[b]].ID)]
+			})
+			g.heads = append(g.heads, groupHead{plan: true, count: len(planned)})
+			g.rows = append(g.rows, headRow(len(g.heads)-1))
+			for _, i := range planned {
+				g.tree[i], g.under[i] = strconv.Itoa(at[strings.ToLower(m.visible[i].ID)])+".", task.PlanTag
+				g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
+			}
+			raw = rest
+		}
+	}
 	var order []string // blocks by first row: an epic id, or "#i" for a loose row
 	members := map[string][]int{}
 	head := map[string]int{} // the epic's own row in raw
@@ -290,6 +323,9 @@ func (m model) headText(r, p, width int, _ bool) string {
 		lead += strings.Repeat(" ", idCell) + m.styles.dim.Render(h.mark+" ")
 	}
 	count := fmt.Sprintf("  [%d]", h.count)
+	if h.plan {
+		return fit(lead+m.styles.dim.Render("PLAN"+count), width)
+	}
 	room := max(0, width-ansi.StringWidth(lead)-len(count)-1)
 	return fit(lead+m.styles.dim.Render(ansi.Truncate("#"+oneLine(h.tag), room, "…")+count), width)
 }

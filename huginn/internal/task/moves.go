@@ -589,6 +589,13 @@ func usageErr(id, problem, fix string) error {
 // fields are written and the old node's fields go to History. user is who
 // takes (doing/review sets review_by to them).
 func stagedMove(d *Document, ts []Task, state, user, reason string) error {
+	// A closed task leaves the plan (pyb4x1): it loses the tag in the same
+	// write.
+	if (state == "done" || state == "dropped") && Planned(d.Task) {
+		if e := d.SetField("labels", withoutPlanTag(d.Task.Labels)); e != nil {
+			return e
+		}
+	}
 	set := map[string]string{}
 	why := ""
 	switch state {

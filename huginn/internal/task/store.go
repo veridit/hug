@@ -809,6 +809,9 @@ func Next(tasks []Task, f Filter) (Result, error) {
 	}
 	ts := append([]Task(nil), tasks...)
 	Sort(ts)
+	// The plan (pyb4x1): tasks tagged plan come first, in rank order. Only
+	// the order changes; every filter below applies to them as to the rest.
+	sort.SliceStable(ts, func(i, j int) bool { return Planned(ts[i]) && !Planned(ts[j]) })
 	epics := ChildIndex(tasks)
 	// An open request for me comes before everything (hbgybn, crab 00:58):
 	// the cue is not its only path. Oldest first.

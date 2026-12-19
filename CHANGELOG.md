@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- The board's plan (pyb4x1): the tag `plan` on open tasks, in rank order, is the foreman's ordered list. `hug task plan A B C` tags them, untags the rest and moves them to the top in that order; `--add ID [--after ID]` and `--drop ID` change one place; no ids prints it numbered. `hug task next` offers the first planned task that fits the asker (the same filters), then the rest by rank; `ls` shows the plan numbered on top (`"plan": N` in `--jsonl`), the TUI list view under a PLAN heading, MCP `task_update` has action `plan`. A task that closes loses the tag; an unknown or closed id is refused with the same command minus those ids. `plan` is a system tag (`task.IsSystemTag`): lint never calls it unlisted.
 - CI queues per branch and skips a repeat (dn8m1e, jhf): a push waits for the run before it on the same branch and a newer push replaces the waiting one; a push to main whose commit already passed every job on its ci/X-land branch (every `scripts/land --promote`) runs only the secrets job instead of all 18 again (6 of the last 30 runs were such repeats). scripts/test-land.sh now runs in CI (test-shards job).
 
 ## v2612.0.0 - 2026-12-19
