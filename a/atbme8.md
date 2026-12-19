@@ -1,20 +1,20 @@
 ---
 id: atbme8
 title: "Team pig sessions compact at about 150k tokens"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzxj"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-doing_since: "2026-12-10T15:08"
-stage: "active"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -114,3 +114,4 @@ crab 12-19: checks 2-4 open (live compaction, thresholds from settings, compacti
 - 2026-12-10T15:21 hugr read the answer: hug task note atbme8 "hugr: CORRECTION: the note 'check 2: not yet: waits for a released hug...' above was my mistake: I ran 'hug task check …"
 - 2026-12-10T15:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T15:21 outcome 1 acknowledged by crab
+- 2026-12-19T12:50 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-10T15:08
