@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug task take ID --from OWNER --reason "why" --model M` hands a doing task over in one write and one commit (cahk58, Seid's gk6sve): the assignee, model, branch and worktree become the taker's and a note says `handed over from wyvern (deepseek-v4-pro) to calf (claude-opus-5-5): why`. Without `--reason`, or naming someone who does not hold the task, it is refused with a fix: line. The `taken by X` refusal's fix: now names it (it was `hug task next`), also when X's session is gone (it was `set --assignee` then take). `hug task set ID --assignee NAME` on a doing task warns on stderr that the model and branch stay the old holder's, with the take --from fix. MCP `task_take` takes `from` and `reason`.
+
 ## v2612.0.3 - 2026-12-19
 
 - `hug tui`: `N` on a task's page makes the new task that task's child, and the prompt says so (`new child of ID: `); Tab in the prompt makes a plain new task instead, and Esc after creating comes back to the page `N` was pressed on (d3br33, jhf on 6841af). On a child's page it names the same epic (two levels). The task and its parent are one write and one commit.

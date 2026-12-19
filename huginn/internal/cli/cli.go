@@ -485,7 +485,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1032,6 +1032,8 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// setBefore is the task before a set, so the reply says what it wrote
 	// (zdgw60).
 	var setBefore *setSnapshot
+	// setWarn: what set says besides what it wrote (cahk58).
+	var setWarn []string
 	// reviewStarted: a check's tick handed the task to review (5yh7hr).
 	var reviewStarted bool
 	switch cmd {
@@ -1382,6 +1384,24 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		// for every command that needs a name (three git processes: 0sbvnq).
 		who.At = a.takePlace(f)
 		who.With = f.get("with")
+		if f.has("from") {
+			who.At.From, who.At.Reason = strings.TrimSpace(f.get("from")), strings.TrimSpace(f.get("reason"))
+			if who.At.From == "" || who.At.Reason == "" {
+				fix := "hug task take " + f.args[0] + " --from OWNER --reason \"why\""
+				if who.At.From != "" {
+					fix = "hug task take " + f.args[0] + " --from " + who.At.From + " --reason \"why\""
+				}
+				if who.Name != "" {
+					fix += " --as " + who.Name
+				}
+				if who.Model != "" {
+					fix += " --model " + who.Model
+				}
+				return nil, usage("--from hands a task over and needs --from OWNER and --reason: who holds it now, and why it moves", fix)
+			}
+		} else if f.has("reason") {
+			return nil, usage("--reason goes with --from: take ID --from OWNER --reason \"why\" hands a doing task over", "hug task take "+f.args[0]+" --from OWNER --reason \"why\"")
+		}
 		who.At.Estimate, who.At.Budget = f.get("estimate"), f.get("budget")
 		r, e = a.take(ctx, s, f.args[0], who)
 	case "dep":
@@ -1704,6 +1724,19 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			before := snapshotForSet(d)
 			setBefore = &before
 		}
+		// set --assignee changes one field (cahk58): on a doing task the
+		// model, branch and worktree stay the old holder's. Said on stderr;
+		// take --from is the one-write handover.
+		if f.has("assignee") && setBefore != nil && setBefore.state == "doing" && setBefore.assignee != "" && setBefore.assignee != strings.TrimSpace(f.get("assignee")) {
+			msg := "set --assignee changes only the assignee: the model and branch stay " + setBefore.assignee + "'s on " + f.args[0]
+			fix := "hug task take " + f.args[0] + " --from " + setBefore.assignee + ` --reason "why" --as ` + strings.TrimSpace(f.get("assignee")) + " --model MODEL"
+			if isJSON(args) || a.Out == a.Err {
+				setWarn = append(setWarn, msg+"; fix: "+fix)
+			} else {
+				fmt.Fprintln(a.Err, "warning: "+msg)
+				fmt.Fprintln(a.Err, "fix: "+fix)
+			}
+		}
 		for _, field := range fields {
 			if f.has(field) {
 				r, e = s.s.Set(f.args[0], field, f.get(field))
@@ -1852,6 +1885,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if d, err := s.s.Get(r.Task.ID); err == nil {
 			reply["wrote"] = setWrote(*setBefore, snapshotForSet(d), d.Task.Acceptance)
 		}
+		if len(setWarn) > 0 {
+			reply["warnings"] = append(setWarn, r.Warnings...)
+		}
 	}
 	// A person's request or answer goes to the board's coordinator now
 	// (gmzd87), after its commit, by the one function the TUI uses too.
@@ -1992,8 +2028,12 @@ func ErrorDetails(err error) (int, string, string) {
 	var t *task.Error
 	if errors.As(err, &t) {
 		code = t.ExitCode()
+		if t.Kind == "taken" && t.Field == "from" {
+			// take --from named someone who does not hold the task (cahk58).
+			return 1, "held by " + t.Value + ", not " + t.Closest + " (" + t.ID + ")", t.Fix
+		}
 		if t.Kind == "taken" {
-			return 1, "taken by " + t.Value + " (" + t.ID + ")", "hug task next"
+			return 1, "taken by " + t.Value + " (" + t.ID + ")", t.Fix
 		}
 		if t.Kind == "busy" {
 			return code, "not taking " + t.ID + ": " + t.Value, t.Fix
