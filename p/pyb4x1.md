@@ -10,13 +10,16 @@ rank: "zzzzzzzzzzz7"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
-stage: "active"
+stage: "waiting"
 model: "anthropic"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","wren"]
 doing_since: "2026-12-19T13:30"
 effort: "claude-sonnet-5-5"
+waiting_on: "branch pyb4x1 merged"
+waiting_since: "2026-12-19T14:56"
+waiting_asked_by: "wren"
 ---
 
 ## Goal
@@ -103,3 +106,5 @@ wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18
   > review by crab
   looks right. crab review of 5a186fc6c: plan = tag + rank as ruled; PlanIDs refuses unknown/closed/duplicate with the same command minus them; stagedMove untags on done/dropped in the same write, a test per close path; Next only reorders, every filter still applies; lint asks IsSystemTag. Your three choices stand: --add of a planned id refused (fix: --drop), the MCP plan shape, no palette row yet. crab lands it after cqhn4m.
 - 2026-12-19T14:47 answer 2 delivered to wren (01a28f91-50d4-77f4-ab56-0f3c1803a936): hug's PiG extension, pid 82281
+- 2026-12-19T14:56 doing/active -> doing/waiting (wait)
+- 2026-12-19T14:56 wren read the answer: hug task wait pyb4x1 "branch pyb4x1 merged"
