@@ -5,6 +5,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -466,4 +467,42 @@ func countPrefix(files []string, prefix string) int {
 		}
 	}
 	return n
+}
+
+// wmvp49: pig records a codemode script, not the tool calls it makes, so a
+// call whose arguments the script computes cannot be verified. It is
+// refused saying which argument is not literal, with a fix that works and
+// a message that nothing was done; the same call written out passes; a
+// session whose script is not the caller's stays refused as before.
+func TestMCPFromPigCodemodeComputedArgument(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	p := w.pig(w.repoA)
+	pm := w.mcpUnder(p.pid)
+
+	end := p.call("codemode", map[string]any{"code": "const n = 'f' + 'ox'; return await tools.mcp__hug__msg_name({cwd: " + strconv.Quote(w.repoA) + ", name: n});"})
+	r, isErr, out := pm.raw("msg_name", map[string]any{"cwd": w.repoA, "name": "fox"})
+	end()
+	mcpRefused(t, r, isErr, out, `argument "fox" does not appear literally in the script`, "msg_name")
+	if !strings.Contains(str(r, "message"), "NOT done") {
+		t.Errorf("refusal has no message saying it was not done:\n%s", out)
+	}
+	if f := str(r, "fix"); !strings.Contains(f, "directly") || !strings.Contains(f, "literal") {
+		t.Errorf("fix %q names neither a direct call nor literal arguments", f)
+	}
+
+	r, isErr, out = p.mcp(pm, "msg_name", map[string]any{"cwd": w.repoA, "name": "fox"})
+	if isErr || str(r, "name") != "fox" {
+		t.Errorf("the same call with literal arguments: want name fox, got\n%s", out)
+	}
+
+	q := w.pig(w.repoA)
+	qm := w.mcpUnder(q.pid)
+	end = p.call("codemode", map[string]any{"code": "const n = 'o' + 'wl'; return await tools.mcp__hug__msg_name({cwd: " + strconv.Quote(w.repoA) + ", name: n});"})
+	r, isErr, out = qm.raw("msg_name", map[string]any{"cwd": w.repoA, "name": "owl"})
+	end()
+	mcpRefused(t, r, isErr, out, "has this msg_name call open", "msg_name")
+	if strings.Contains(out, "literally") {
+		t.Errorf("another session's script is not the caller's, yet the refusal blames literals:\n%s", out)
+	}
 }
