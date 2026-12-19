@@ -54,6 +54,7 @@ crab 2026-12-19 19:22 (repro on main): the stray words come from glamour itself,
 mechanic: otter. crab rulings: fail-first unit test on renderMarkdown with kkj0mn's Purpose at 100 and 160 (no line that is one word when the next line's first word would fit). Fix at the root (glamour/reflow wrap), not by a second pass that rejoins lines; if a glamour bump is the fix, check every golden diff and say which changed and why. Check 2 (Details fold count) follows from the same fix; show it.
 
 
+otter 2026-12-19: nothing committed; worktree .hug/wt/otter-zybbxp on zybbxp at origin/main f64346ea3, clean. Root cause is muesli/reflow v0.3.0 wordwrap.go breakpoint branch not counting the hyphen in lineLen (then glamour ansi/blockelement.go:36 re-wraps). Evidence: 'GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -run TestZZ -v .' on renderMarkdown(kkj0mn Purpose,100) printed lines '  3|Run|' and '  3|the|' alone; with a reflow copy patched by one line (w.lineLen++ after the breakpoint write) and a go.mod replace it printed 'Run 45426056166 ... then' on one line, hit... on the next. glamour v1.0.0 has the same code (no bump). Scratch tests and the patched copy: /tmp/otter-zybbxp/. Asked crab on the task (A vendor patched reflow / B U+2011 swap / C wrap ourselves). Next: do the answer: failing unit test on renderMarkdown at 100 and 160, fix, run goldens, list changed goldens, CI 18/18.
 ## History
 - 2026-12-19T14:42 todo -> doing/active (take with cqhn4m)
 - 2026-12-19T14:44 doing/active -> doing/asked (ask)
