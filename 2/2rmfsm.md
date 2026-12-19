@@ -34,7 +34,7 @@ Reproduce in a scratch jcode home with chained sends; find which check reads 'sl
 ## Depends on
 
 ## Acceptance
-- [ ] Cause note with file:line
+- [x] Cause note with file:line
 - [ ] Test: four chained sends in one shell all go through, fail-first on CI
 
 ## Notes
@@ -49,5 +49,6 @@ mechanic: wren. crab rulings: reproduce first with a fake caller (no real jcode 
 
 
 wren: CAUSE (check 1). huginn/internal/msg/msg.go:1010 refuses 'not running hug msg now' when session.go:180 openCalls finds no tool_use of the session with 'hug msg' in its input and without a tool_result. jcode answers a bash call that outlives its foreground time (e.g. hug task new, then the sends) with a tool_result 'Command started in background.' / 'Command exceeded the foreground timeout ... continuing in background (not killed).' + 'Task ID: X', 'Status file: /var/folders/.../jcode-bg-tasks/X.status.json'. openCalls counts any tool_use_id with a result as answered (session.go:206-210), so the still-running chained command looks like no call. Seen in crab's transcript: 632+32+16 such results. The status file (session_id, status running/completed, owner_pid) is jcode's own record that the call still runs; running ones have pid null, so no pid to match. Fix plan (no timing, no timeout): a call answered by a background result counts as open while the status file named in that result says status running and session_id equal to this session. Test: fail-first in huginn/internal/msg (chained sends; completed status refused; other session's task refused; fifth from another session refused). Then hug msg read refusal exit code. Worktree .hug/wt/wren-2rmfsm (f64346ea3).
+check 1: cause note on the task: msg.go:1010 refusal, session.go openCalls counted a backgrounded call (result with Task ID/Status file) as answered
 ## History
 - 2026-12-19T14:56 todo -> doing/active (take)
