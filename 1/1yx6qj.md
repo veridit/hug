@@ -37,7 +37,7 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 - [x] A given version that disagrees with the computed one is refused, fix: line names the right one
 - [ ] AGENTS.md release line and the CHANGELOG header explain the rule in two sentences
 - [x] scripts/release with no version prints the computed one: same month + Breaking -> YYMM.(m+1).0, same month else YYMM.m.(p+1), new month -> YYMM.0.0 (tests, clock injected)
-- [ ] hug upgrade and the brew formula order v2612.0.0 above v0.7.155 (test)
+- [x] hug upgrade and the brew formula order v2612.0.0 above v0.7.155 (test)
 
 ## Questions
 - 2026-12-19T13:35 question 1 by crab to jhf:
@@ -55,6 +55,7 @@ shipped in v2612.0.0 (0a5a9e0)
 handed on after v2612.0.0: check 2 open, crab's active work
 check 2: scripts/test-land.sh (main 9c5e5c74): 'release: a version that is not the next one refuses' + 'names the next one, fix line' (fix: MODEL=... scripts/release v3001.0.1) PASS; 121 PASS rc=0
 check 4: test-land.sh, RELEASE_DATE injected: --next v3001.0.0 (no tag this month), v3001.0.1 (same month), v3002.0.0 (next month), v3001.1.0 (Breaking: line on a pushed SHA) all PASS. Live: scripts/release with no version released v2612.0.0 (run 50526754941)
+check 5: versionOlder (cmd/hug), tui older(), harness versionBefore tables pin 0.7.155 < 2612.0.0 < 2701.0.0; live: brew upgrade went 0.7.155 -> v2612.0.0, hug version prints v2612.0.0
 ## History
 - 2026-12-19T13:35 todo -> todo/design (ask)
 - 2026-12-19T13:39 answered design, by jhf, for crab (todo/design -> todo/ready):
