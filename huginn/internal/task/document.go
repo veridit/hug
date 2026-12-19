@@ -908,6 +908,9 @@ func (d *Document) Note(text string) {
 	d.replace(lines)
 }
 func AtomicWrite(path string, data []byte) error {
+	if err := guardFormat(path); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}

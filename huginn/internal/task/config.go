@@ -160,8 +160,10 @@ func LayoutOf(text string) (int, error) {
 // WithLayout returns hug.toml text with the top-level layout set to n,
 // everything else unchanged. A new key goes first: top-level keys must come
 // before any [table].
-func WithLayout(text string, n int) string {
-	entry := fmt.Sprintf("layout = %d", n)
+func WithLayout(text string, n int) string { return withKey(text, "layout", n) }
+
+func withKey(text, name string, n int) string {
+	entry := fmt.Sprintf("%s = %d", name, n)
 	lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
 	if text == "" {
 		return entry + "\n"
@@ -171,7 +173,7 @@ func WithLayout(text string, n int) string {
 		if strings.HasPrefix(t, "[") {
 			break
 		}
-		if key, _, ok := strings.Cut(t, "="); ok && strings.TrimSpace(key) == "layout" {
+		if key, _, ok := strings.Cut(t, "="); ok && strings.TrimSpace(key) == name {
 			lines[i] = entry
 			return strings.Join(lines, "\n") + "\n"
 		}

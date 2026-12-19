@@ -11,6 +11,9 @@ import (
 var (
 	// layoutLine is hug.toml's first line on a board at this hug's layout.
 	layoutLine = fmt.Sprintf("layout = %d\n", task.Layout)
+	// formatLine is the line a write adds (mmfw71): the board is raised to this
+	// hug's task format, ahead of the layout line.
+	formatLine = fmt.Sprintf("format = %d\n", task.Format)
 	// newerLayout is a board one layout ahead of this hug.
 	newerLayout = task.Layout + 1
 )
