@@ -253,15 +253,14 @@ func TestBudgetHandedToViaHandOverThenDone(t *testing.T) {
 	refusedAfter(t, a, one, "tester")
 }
 
-// editAs runs hug task edit with an EDITOR that applies one sed expression.
-func editAs(t *testing.T, a *App, id, sedexpr string) {
+// editAs runs hug task edit once per from/to pair, each replacing the first
+// from in the task file (useEditor: a Go test binary, so Windows runs it too).
+func editAs(t *testing.T, a *App, id string, pairs ...string) {
 	t.Helper()
-	p := filepath.Join(t.TempDir(), "ed.sh")
-	if err := os.WriteFile(p, []byte("#!/bin/sh\nsed -i.bak -e '"+sedexpr+"' \"$1\" && rm -f \"$1.bak\"\n"), 0o755); err != nil {
-		t.Fatal(err)
+	for i := 0; i < len(pairs); i += 2 {
+		useEditor(t, a, pairs[i], pairs[i+1])
+		allowed(t, a, "edit", id)
 	}
-	a.Env["EDITOR"] = p
-	allowed(t, a, "edit", id)
 }
 
 // rawEdit changes the task file with no hug command, as a file written by an
@@ -283,17 +282,17 @@ func rawEdit(t *testing.T, a *App, id, from, to string) {
 	})
 }
 
-const (
-	editDoingTester = `s/^state: .*/state: "doing"/;s/^assignee: .*/assignee: ["tester"]/`
-	editTodoNobody  = `s/^state: .*/state: "todo"/;s/^assignee: .*/assignee: []/`
+var (
+	editDoingTester = []string{"state: todo", "state: doing", "assignee: []", `assignee: ["tester"]`}
+	editTodoNobody  = []string{"state: doing", "state: todo", `assignee: ["tester"]`, "assignee: []"}
 )
 
 // zknz8h round 3 (finch E1): hug task edit makes a holder: state doing and an
 // assignee by hand, then another edit takes both away.
 func TestBudgetHolderViaEditThenEditAway(t *testing.T) {
 	a, one, _ := costBoard(t)
-	editAs(t, a, one, editDoingTester)
-	editAs(t, a, one, editTodoNobody)
+	editAs(t, a, one, editDoingTester...)
+	editAs(t, a, one, editTodoNobody...)
 	if got := heldByLines(heldByFile(t, a, one), "held_by"); len(got) == 0 {
 		t.Fatalf("no held_by after the edits:\n%s", heldByFile(t, a, one))
 	}
@@ -303,7 +302,7 @@ func TestBudgetHolderViaEditThenEditAway(t *testing.T) {
 // E1c: made a holder by edit, the task ends done.
 func TestBudgetHolderViaEditThenDone(t *testing.T) {
 	a, one, _ := costBoard(t)
-	editAs(t, a, one, editDoingTester)
+	editAs(t, a, one, editDoingTester...)
 	allowed(t, a, "check", one, "1", "TestX passes here")
 	allowed(t, a, "done", one)
 	refusedAfter(t, a, one, "tester")
@@ -315,7 +314,7 @@ func TestBudgetHolderLeavesByEdit(t *testing.T) {
 	a, one, _ := costBoard(t)
 	rawEdit(t, a, one, "state: todo", "state: doing")
 	rawEdit(t, a, one, "assignee: []", "assignee: [\"tester\"]")
-	editAs(t, a, one, editTodoNobody)
+	editAs(t, a, one, editTodoNobody...)
 	refusedAfter(t, a, one, "tester")
 }
 
@@ -374,7 +373,7 @@ func TestBudgetTodoAssigneeMaySetBudget(t *testing.T) {
 func TestBudgetTodoAssigneeEditedMaySetBudget(t *testing.T) {
 	a, one, _ := costBoard(t)
 	allowed(t, a, "set", one, "--assignee", "tester")
-	editAs(t, a, one, `s/^title: .*/title: "Edited"/`)
+	editAs(t, a, one, `title: "First"`, `title: "Edited"`)
 	a.Env["HUG_USER"] = "third"
 	allowed(t, a, "set", one, "--budget", "90")
 	a.Env["HUG_USER"] = "tester"
