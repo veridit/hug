@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-18T08:36"
+review_by: "finch"
+review_since: "2026-12-19T08:34"
 ---
 
 ## Goal
@@ -82,3 +84,4 @@ crab 14:53Z handover (Jørgen travelling, team paused): otter's amend is at 6fc1
 - 2026-12-18T08:36 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:27
 - 2026-12-18T08:36 todo/ready -> doing/active (take)
 - 2026-12-18T09:53 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
+- 2026-12-19T08:34 doing/active -> doing/review (review)
