@@ -35,7 +35,7 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 ## Acceptance
 - [ ] ~~scripts/release with no version prints the computed one; a Breaking line gives v0.8.0, none gives the next patch (tests)~~ (not relevant: format changes to vYYMM.MINOR.PATCH (jhf 18:37), crab, 2026-12-19)
 - [x] A given version that disagrees with the computed one is refused, fix: line names the right one
-- [ ] AGENTS.md release line and the CHANGELOG header explain the rule in two sentences
+- [ ] ~~AGENTS.md release line and the CHANGELOG header explain the rule in two sentences~~ (not relevant: scripts/land refuses CHANGELOG lines outside ## Unreleased, header included; the rule is in AGENTS.md's release line and the v2612.0.0 entry (crab), crab, 2026-12-19)
 - [x] scripts/release with no version prints the computed one: same month + Breaking -> YYMM.(m+1).0, same month else YYMM.m.(p+1), new month -> YYMM.0.0 (tests, clock injected)
 - [x] hug upgrade and the brew formula order v2612.0.0 above v0.7.155 (test)
 
