@@ -103,6 +103,7 @@ landed b36237c on main 2026-12-11: team compaction: HUG_TEAM_PROJECT, PROJECT/NA
 shipped in v0.7.149 (88a943b)
 handed on after v0.7.149: check 1 open, crab's active work
 crab 2026-12-18 04:20Z: released in v0.7.149. Checks 1-3 wait on Seid (team-harness branch, gate23) and fg2ngt costs (now released).
+crab 12-19: checks 1-3 need a Seid team run (orangutan's board); waits on Seid, nothing for crab to do now.
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
