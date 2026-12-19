@@ -33,7 +33,7 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 ## Depends on
 
 ## Acceptance
-- [ ] Palette test: 'link' in a task offers 'as child of (parent)', 'as its dependency', 'as depending on it'; 'unlink' lists the task's parent and dependencies to remove
+- [x] Palette test: 'link' in a task offers 'as child of (parent)', 'as its dependency', 'as depending on it'; 'unlink' lists the task's parent and dependencies to remove
 - [ ] ? help in a task names ': link / unlink' (golden)
 - [ ] jhf links and unlinks two tasks from the palette
 
@@ -42,5 +42,6 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 mechanic: kite. crab rulings: (1) Words in the task palette, no new keys (jhf 2026-12-19: easy keys short, the rest in ? and the palette). 'link' offers three rows: 'as child of' (sets parent; hug keeps two levels, so offer only ids that can be a parent, as parentFor allows), 'as its dependency' (dep add), 'as depending on it' (dep add on the other task); then the id with completion. 'unlink' lists the task's parent and its dependencies (and dependents) to remove. Each runs the existing commands (set --parent, dep --add/--remove): no new store paths. (2) Fail-first palette tests per row; ? help in a task names ': link / unlink' (golden). (3) CHANGELOG under Unreleased; GOMAXPROCS=2 nice -n 19; goldens with HUG_UPDATE_GOLDEN=1, list them in a note.
 
 
+check 1: tests huginn/internal/tui/e8x1vv_test.go (TestLink*, TestUnlinkListsTheLinks), SHA 5b74599172cc, CI run 50546442481 18/18. Mutants each fail a test: parent-less filter, children guard (rows + targets), dependency/dependent exclusion, unlink avail, dependent args order, closed-task filter.
 ## History
 - 2026-12-19T17:06 todo -> doing/active (take)
