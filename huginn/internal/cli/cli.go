@@ -49,7 +49,7 @@ Use --json with any command. IDs, unique prefixes, slugs and aliases work.
 Every command:
   work:   next take show check strike note attach detach done reflections
   people: wait ask resume review design answer request requests resolve coordinator memory
-  shape:  new edit set dep promote move drop rebalance
+  shape:  new edit set dep promote move drop rebalance plan
   find:   ls search board types states people tags models lint deduce
   repo:   setup init sync import upgrade tui mcp install uninstall version help
 New flags: --dep ID (repeatable), --label LABEL (a tag), --top, --after ID.
@@ -61,7 +61,7 @@ Exit: 0 success, 1 error, 2 usage, 3 blocked, 4 no next task, 5 upgrade has chan
 next: hug task next
 `
 
-var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "reflections", "help"}
+var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "reflections", "help"}
 
 type UsageError struct{ Problem, Fix string }
 type OperationError struct{ Problem, Fix string }
@@ -485,7 +485,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
@@ -946,6 +946,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	if cmd == "memory" {
 		return a.runMemory(s, f)
 	}
+	if cmd == "plan" {
+		return a.runPlan(s, f)
+	}
 	if cmd == "requests" {
 		return a.runRequests(s, f)
 	}
@@ -1118,6 +1121,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				tj["cost"] = costReply(piglog.Of(spends, t.ID))
 			}
 			out = append(out, tj)
+		}
+		// The plan (pyb4x1) comes first, numbered by its place in the
+		// whole plan; the rest keep their order.
+		if plan := task.PlanIDsOf(ts); len(plan) > 0 {
+			out = planFirst(out, plan)
 		}
 		reply, e := empty()
 		if f.has("cost") {
@@ -2200,7 +2208,20 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			w = min(40, max(w, len(fmt.Sprint(t["slug"]))))
 		}
 		main := gitbranch.DefaultBranch(a.Cwd)
+		section := ""
 		for _, t := range ts {
+			// The plan is a section on top (pyb4x1), each row numbered.
+			n, planned := t["plan"].(int)
+			if planned && section == "" {
+				section = "plan"
+				fmt.Fprintln(a.Out, "plan:")
+			} else if !planned && section == "plan" {
+				section = "rest"
+				fmt.Fprintln(a.Out, "rest, by priority:")
+			}
+			if planned {
+				fmt.Fprintf(a.Out, "%2d. ", n)
+			}
 			// Who is working: only doing rows name the taker, so done history
 			// does not crowd the list (show always names it), and the branch
 			// only when it is not the main one.
@@ -2359,6 +2380,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	}
 	if rows, ok := reply["requests"].([]RequestRow); ok {
 		fmt.Fprint(a.Out, requestsText(rows))
+	}
+	if rows, ok := reply["plan"].([]PlanRow); ok {
+		writePlan(a.Out, rows)
 	}
 	if rs, ok := reply["reflections"].([]task.Reflection); ok {
 		if len(rs) == 0 {

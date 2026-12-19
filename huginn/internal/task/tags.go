@@ -114,7 +114,7 @@ func TagFindings(list TagList, ts []Task) []Finding {
 			continue
 		}
 		for _, l := range t.Labels {
-			if listed[l] {
+			if listed[l] || IsSystemTag(l) {
 				continue
 			}
 			want, ok := list.Merges[l]

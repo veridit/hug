@@ -218,7 +218,7 @@ func contextItemList() []ctxItem {
 // PaletteVerbs are the hug task commands the palette runs: its context
 // actions and rebalance (05r3pg parity with MCP task_update).
 func PaletteVerbs() []string {
-	out := []string{"rebalance"}
+	out := []string{"rebalance", "plan"}
 	for _, it := range contextItems {
 		if !slices.Contains(out, it.verb) {
 			out = append(out, it.verb)

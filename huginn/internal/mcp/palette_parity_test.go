@@ -29,7 +29,7 @@ func TestPaletteCoversEveryUpdateAction(t *testing.T) {
 	// The least input each action needs to build its command.
 	inputs := map[string]map[string]any{
 		"set": {"title": "T"}, "check": {"item": 1}, "strike": {"item": 1, "reason": "r"}, "promote": {"item": 1},
-		"note": {"text": "n"}, "move": {"top": true},
+		"note": {"text": "n"}, "move": {"top": true}, "plan": {},
 		"dep": {"add_deps": []string{"abc124"}}, "drop": {"text": "why"}, "wait": {"text": "CI"},
 		"ask": {"text": "q", "to": "ann"}, "resume": {}, "review": {"by": "ann"}, "design": {"text": "q", "for": "ann"},
 		"answer": {"text": "a"}, "request": {"text": "r"}, "resolve": {"item": 1, "text": "t"}, "rebalance": {},
