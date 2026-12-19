@@ -162,6 +162,9 @@ func StaleTasks(ts []Task, who string, last map[string]time.Time, c StepConfig, 
 // else ask); else say where it stands or give it back. last is the
 // holder's newest work per task (StaleTasks).
 func staleStep(t Task, ts []Task, kids map[string][]Task, c StepConfig, last map[string]time.Time) (why, fix string) {
+	if a := t.Amend; a != nil && finished(t, ts, kids) {
+		return a.By + " answered " + a.Verdict() + " on " + a.At[:min(10, len(a.At))] + " and nothing was changed since; change what it asks", StepOf(t, c).Next
+	}
 	if finished(t, ts, kids) {
 		return "every check holds", StepOf(t, c).Next
 	}

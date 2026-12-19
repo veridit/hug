@@ -296,6 +296,10 @@ type Task struct {
 	// before one or after a new review: its next step is ship it. Read
 	// from History, never written.
 	Approval *Approval `json:"approval,omitempty"`
+	// Amend is the reviewer's answer that asked for changes (8f9j4d: it
+	// starts AMEND or BLOCK), nil before one or after a new review: its
+	// next step is the amend, never done. Read from History, never written.
+	Amend *Amend `json:"amend,omitempty"`
 }
 
 // Texts of one task file, see Task.Texts.
@@ -626,7 +630,7 @@ func Parse(path string, data []byte) *Document {
 	d.Task.Goal = strings.ToValidUTF8(stripBacklogMarkers(d.Task.Goal), "\ufffd")
 	d.Task.Answer, d.Task.Outcome = readAnswers(d.historyLines())
 	d.Task.Woken = woken(d.historyLines())
-	d.Task.Approval = readApproval(d.historyLines())
+	d.Task.Approval, d.Task.Amend = readVerdict(d.historyLines())
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)
 	d.Task.Requests = parseRequests(d.requestLines())
 	d.Task.Questions = parseQuestions(d.questionLines())

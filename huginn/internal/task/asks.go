@@ -211,6 +211,19 @@ func openQuestionRefusal(t Task) error {
 		Fix:   "hug task resume " + t.ID}
 }
 
+// amendRefusal is done's refusal of t while its latest review answer asks
+// for changes (8f9j4d): the author's checks hold, the reviewer's do not.
+// The fix asks for review again, once the changes are made.
+func amendRefusal(t Task) error {
+	a := t.Amend
+	if a == nil {
+		return nil
+	}
+	return &Error{Kind: "review-amend", ID: t.ID,
+		Value: t.ID + " is not done: " + a.By + " answered " + a.Verdict() + " (" + strconv.Quote(oneLineFix(a.Text)) + "); change what it asks, then ask for review again",
+		Fix:   "hug task review " + t.ID + " --by " + a.By}
+}
+
 // nextQuestion is the number d's next question gets: never a reused one.
 func nextQuestion(d *Document) int {
 	n := 1
