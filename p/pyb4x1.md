@@ -58,6 +58,20 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 
 
 mechanic: wren. Rulings: 'first fit' = the first plan item that hug task next would offer this member today (same filters it already applies: state, deps, holder, owner, role if next already filters by role). Add no new role logic. The plan lives in the board's existing config/metadata on hug/tasks (not a new plan file); pick the place where board-wide settings already live and say where in your note. hug task up does not exist yet: no alias needed. TUI: plan numbered on top of the list view only; refresh goldens and review the diff. Fail-first tests per check.
+PLAN (wren, mechanic) before code; est. 3-4 h, so waiting for the architect's answer. Base origin/main 298ec8ee1, worktree .hug/wt/wren-pyb4x1.
+Where the plan lives: top-level key in hug.toml on hug/tasks, the board-wide file that already holds layout/coordinator ([board] coordinator, huginn/internal/task/config.go; writer pattern: WithLayout + writeLayout, cli/hooks.go:729). Proposed: plan = ["a1b2c3","d4e5f6"] (ids, immutable), top-level before any [table], written by a new task.WithPlan like WithLayout; read by task.ReadPlan(root).
+Code:
+1. task: ReadPlan/WithPlan + Store.SetPlan/PlanAdd/PlanDrop (ids resolved through Resolve, unknown id = error with fix:). Drop done/dropped ids on read, so they leave the plan without a write.
+2. task.Next (store.go:802): after the request/question/answer/wait preludes, walk the plan in order and return the first task the existing loop would accept (extract that loop body into a keep(t) func; no new role logic); no fit -> existing rank loop. Plan items for other members are skipped by the same Assignee filter.
+3. cli: 'plan' command (hug task plan A B C | --add ID [--after ID] | --drop ID | no args prints numbered), allowedFlags, help.go, reply JSON; ls shows the plan numbered on top (rows keep a plan column or prefix), then the rest by priority/rank.
+4. mcp task_update action plan (ids / add / after / drop).
+5. TUI list view: plan numbered on top, tmux goldens refreshed and the diff reviewed.
+Tests, fail-first per check 4-7: plan A B C then next A, done A then next B; two members/roles (assignee filter) each get their first fit; plan with no ids prints numbered; ls and TUI numbered on top; new task does not re-rank; 25-item plan; unknown id, dup id, plan --add --after. Mutants: next ignores plan; plan walk skips the keep filter; done not dropped; plan capped at 10.
+Questions for the architect (none change what hug already does, but the second adds output):
+Q1 hug task plan A B C with a done/unknown id: refuse the whole call (my choice: unknown = refuse with fix:; done = accepted silently and dropped)? 
+Q2 ls: numbered prefix '1.' in the row vs separate 'plan' section header above the table. I propose a 'plan' header section, rows as ls prints them, with the number first.
+Q3 JSON: ls --jsonl adds "plan": N to planned tasks only.
+Answer 'go' to take all three as written, or amend.
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)
