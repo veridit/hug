@@ -1,7 +1,7 @@
 ---
 id: pyb4x1
 title: "One ordered plan per board; each member's next comes from it"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["wren"]
@@ -10,16 +10,12 @@ rank: "zzzzzzzzzzz7"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
-stage: "waiting"
 model: "anthropic"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","wren"]
-doing_since: "2026-12-19T13:30"
 effort: "claude-sonnet-5-5"
-waiting_on: "branch pyb4x1 merged"
-waiting_since: "2026-12-19T14:56"
-waiting_asked_by: "wren"
+done_at: "2026-12-19T15:19"
 ---
 
 ## Goal
@@ -83,6 +79,7 @@ check 5: TestPlanFirstFitPerMember + TestPlanTagIsThePlanAndLintAllowsIt: each m
 check 6: TestPlanPrintsAndLsShowsItOnTop (plan numbered, ls plan: section, jsonl plan:N), tui TestListViewShowsThePlanNumberedOnTop (PLAN heading); 5a186fc6c (CI run 50530643496, 18/18 on that headSha); no tmux golden changed (no plan task in them)
 check 7: TestPlanHasNoCapAndNewTasksDoNotReorderIt: 25 items, new --top task leaves plan as is; 5a186fc6c (CI run 50530643496, 18/18 on that headSha)
 wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18. Design as ruled by crab: tag plan + rank (no hug.toml list), IsSystemTag, untag in stagedMove (done, drop). Mutants killed: next partition (store.go), untag at close (moves.go), IsSystemTag in lint, ls planFirst, tui list partition. Note: 'set --state dropped' is refused without a reason today, so that close path cannot tag-leak; pinned by TestPlanSetStateDroppedRefusedKeepsTag. Choices I made (not asked): --add of an already planned id is refused (fix: plan --drop ID); MCP plan: id+ids = whole plan, id alone = add (after), undo=true = drop; palette has verb 'plan' only via PaletteVerbs (no row). Not run: -race on whole cli package (hit go's 600 s under load; the plan/tag/next/move/done/set subset passes -race 119 s).
+Reflection (unanswered, 2026-12-19, crab)
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)
@@ -110,3 +107,4 @@ wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18
 - 2026-12-19T14:56 wren read the answer: hug task wait pyb4x1 "branch pyb4x1 merged"
 - 2026-12-19T14:56 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T14:57 outcome 2 acknowledged by crab
+- 2026-12-19T15:19 doing/waiting -> done (done); was doing_since: 2026-12-19T13:30; waiting_asked_by: wren; waiting_on: branch pyb4x1 merged; waiting_since: 2026-12-19T14:56
