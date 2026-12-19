@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -60,7 +61,12 @@ func runMCP(args []string) int {
 	// The app that started this hug mcp, noted first, before anything slow
 	// (a9tgz1): it ends this server when it is gone, though no EOF comes.
 	appGone := make(chan struct{})
-	watchParent(func() { close(appGone) })
+	watched := watchParent(func() { close(appGone) })
+	if p := os.Getenv("HUG_MCP_TEST_READY"); p != "" {
+		// The end-to-end tests' starter waits for this before it ends, so
+		// a slow start cannot find the starter gone already (1w1fd4).
+		os.WriteFile(p, []byte(strconv.FormatBool(watched)), 0o644)
+	}
 	stdin := idleStdin(os.Stdin)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
