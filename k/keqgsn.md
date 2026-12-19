@@ -1,15 +1,21 @@
 ---
 id: keqgsn
 title: "A question to a person goes on its ticket, and hug catches one asked in chat"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["otter"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
+doing_since: "2026-12-19T11:18"
+stage: "active"
+model: "anthropic"
+effort: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ Hooks: muninn harness (jcode prompt hook) and the PiG extension both see the age
 ## Notes
 
 mechanic: otter, check 1 only this round (setup block + task_ask/task_* MCP descriptions name 'a question for a person: hug task ask ID --to NAME'; test on the generated text; regenerate this repo's AGENTS.md block via hug setup if that is how it is kept). Checks 2-3 (detection, replay table) are an engineer's round after, with finch: leave them open and say so in your handover.
+
+
+## History
+- 2026-12-19T11:18 todo -> doing/active (take)
