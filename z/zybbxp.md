@@ -35,7 +35,7 @@ Seen in huginn/internal/tui/testdata/hya1st/kkj0mn-100x30.txt and -160x45.txt on
 ## Depends on
 
 ## Acceptance
-- [ ] kkj0mn's page at 100x30 and 160x45 has no line with one word followed by a line that would have fit it (golden), and a test pins it
+- [x] kkj0mn's page at 100x30 and 160x45 has no line with one word followed by a line that would have fit it (golden), and a test pins it
 - [ ] kkj0mn's Details opens at 100 columns once it fits in 6 visible lines
 
 ## Questions
@@ -53,6 +53,7 @@ mechanic: otter. crab rulings: fail-first unit test on renderMarkdown with kkj0m
 
 otter 2026-12-19: nothing committed; worktree .hug/wt/otter-zybbxp on zybbxp at origin/main f64346ea3, clean. Root cause is muesli/reflow v0.3.0 wordwrap.go breakpoint branch not counting the hyphen in lineLen (then glamour ansi/blockelement.go:36 re-wraps). Evidence: 'GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -run TestZZ -v .' on renderMarkdown(kkj0mn Purpose,100) printed lines '  3|Run|' and '  3|the|' alone; with a reflow copy patched by one line (w.lineLen++ after the breakpoint write) and a go.mod replace it printed 'Run 45426056166 ... then' on one line, hit... on the next. glamour v1.0.0 has the same code (no bump). Scratch tests and the patched copy: /tmp/otter-zybbxp/. Asked crab on the task (A vendor patched reflow / B U+2011 swap / C wrap ourselves). Next: do the answer: failing unit test on renderMarkdown at 100 and 160, fix, run goldens, list changed goldens, CI 18/18.
 otter 2026-12-19: crab ruled A. Commit 647820ef (branch zybbxp and ci/zybbxp pushed), CI run 50534135935 queued. Fail-first: TestRenderMarkdownFillsLines (huginn/internal/tui/zybbxp_test.go) failed before the fix: 'width 100: line 2 "Run" leaves room for "45426056166"', 'line 4 "the"', 'width 160: "minutes:"', '"last"'; passes after. third_party/reflow = v0.3.0 + w.lineLen++ (wordwrap.go:137) + wordwrap/hyphen_test.go, README.md, go.mod replace; mutant (delete the line) fails TestHyphenCountsTowardLine ('aa-bb-cc-dd ee' limit 11 stays on one line); CI step 'Test the vendored reflow' on shard 1 (separate module, ./... skips it). go test ./... passes locally, go vet ./... clean. Goldens changed, all re-wrap from the fix: 4ddcwa/page-frame-160x45 and message-mid-page-160x45 (p87ngv Purpose lines refill), detail/p87ngv-five-questions-160x45 and p87ngv-old-answer-160x45 (same text), yp3c09/file-view-160x45 and tmux-160x45 ('check,' moves down with its line refilled), 8a0ybb/notes-open-100x30 (scroll % 45 to 49: page is shorter), hya1st/kkj0mn-160x45 (Purpose refilled, minutes:/last gone) and kkj0mn-100x30 (Run/the gone; Details 5 lines now OPEN, test heading expectation changed from 'DETAILS (1)' to 'DETAILS' in hya1st_test.go; the page at 100x30 now scrolls so the golden shows the scrolled view). Check 1 and 2 await CI 18/18 on 647820ef. replace limit is in third_party/reflow/README.md (ignored for go install module@version; README installs from a clone).
+check 1: TestRenderMarkdownFillsLines fails before (Run/the at 100, minutes:/last at 160) and passes; goldens kkj0mn-100x30/160x45 have no stray word. CI 50534135935 18/18 on 647820ef
 ## History
 - 2026-12-19T14:42 todo -> doing/active (take with cqhn4m)
 - 2026-12-19T14:44 doing/active -> doing/asked (ask)
