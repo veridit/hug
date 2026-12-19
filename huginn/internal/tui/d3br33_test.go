@@ -67,15 +67,23 @@ func TestTabInTheNewChildPromptMakesAPlainTask(t *testing.T) {
 	}
 }
 
-// A child cannot be a parent (epic > task > item): on a child's page N is the
-// plain new task, never an offer the store would refuse.
-func TestNOnAChildsPageIsAPlainNew(t *testing.T) {
+// Two levels (parentFor): on a child's page N makes a sibling, a child of the
+// same epic (crab's review 2026-12-19; jhf's 6841af is a child of an epic).
+func TestNOnAChildsPageMakesAChildOfItsEpic(t *testing.T) {
 	t.Parallel()
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
 	m = press(m, "N")
-	if m.prompt != "new title" || strings.Contains(m.input.Prompt, "child") {
-		t.Fatalf("prompt %q on a child's page", m.input.Prompt)
+	if m.prompt != "new title" || m.input.Prompt != "new child of "+ids["Epic"]+": " {
+		t.Fatalf("prompt %q on a child's page, want 'new child of %s: '", m.input.Prompt, ids["Epic"])
+	}
+	m = press(m, "Sibling", "enter", "enter")
+	if nt, ok := titled(m, "Sibling"); !ok || nt.Parent != ids["Epic"] {
+		t.Fatalf("new task parent %q (found %v), want %s", nt.Parent, ok, ids["Epic"])
+	}
+	m = press(m, "esc")
+	if tk, _ := m.selected(); tk.ID != ids["Main"] || !m.detail {
+		t.Fatalf("Esc: open %s, want the child's page %s", tk.ID, ids["Main"])
 	}
 }
 

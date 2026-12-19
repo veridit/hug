@@ -1293,9 +1293,9 @@ func (m *model) syncDetail() {
 	}
 }
 
-// openNew opens the new-title prompt. On a task page, a task that can be a
-// parent (it has none itself: epic > task > item) is named, and the new task
-// will be its child; Tab in the prompt drops that (d3br33).
+// openNew opens the new-title prompt. On a task page the task, or for a child
+// its epic, is named and the new task will be its child; Tab in the prompt
+// drops that (d3br33).
 func (m *model) openNew() tea.Cmd {
 	var back *detailPlace
 	if m.detail && !m.glance {
@@ -1304,9 +1304,13 @@ func (m *model) openNew() tea.Cmd {
 	}
 	cmd := m.openInput("new title", "")
 	m.newBack = back
-	if t, ok := m.selected(); ok && m.detail && t.Parent == "" {
+	if t, ok := m.selected(); ok && m.detail {
+		// Two levels (parentFor): a child's page offers its epic.
 		m.newParent = t.ID
-		m.input.Prompt = "new child of " + t.ID + ": "
+		if t.Parent != "" {
+			m.newParent = t.Parent
+		}
+		m.input.Prompt = "new child of " + m.newParent + ": "
 	}
 	return cmd
 }
