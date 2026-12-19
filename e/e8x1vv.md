@@ -46,6 +46,7 @@ mechanic: kite. crab rulings: (1) Words in the task palette, no new keys (jhf 20
 
 check 1: tests huginn/internal/tui/e8x1vv_test.go (TestLink*, TestUnlinkListsTheLinks), SHA 5b74599172cc, CI run 50546442481 18/18. Mutants each fail a test: parent-less filter, children guard (rows + targets), dependency/dependent exclusion, unlink avail, dependent args order, closed-task filter.
 check 2: helpkeys.go row ': link / unlink' in IN THIS TASK; golden testdata/help/contexts.txt, SHA 5b74599172cc, CI 18/18
+kite handover: code on branch e8x1vv (and ci/e8x1vv) at 5b74599172cc, CI run 50546442481 18 of 18 on that SHA. Files: huginn/internal/tui/palettelink.go (new), palettetree.go (registers linkItems), helpkeys.go, e8x1vv_test.go, CHANGELOG Unreleased. Goldens updated with HUG_UPDATE_GOLDEN=1: testdata/help/contexts.txt, testdata/palette/context.txt (one more choice: link). Full go test ./internal/tui ./internal/mcp green locally after goldens. Wording choices for architect to confirm (I took them from the ruling): rows are 'link parent|dependency|dependent' with descriptions 'as child of (parent)', 'as its dependency', 'as depending on it'; 'unlink' is one flat list 'unlink parent ID / dependency ID / dependent ID'; 'parent' row hidden for a task with children; targets exclude done/dropped; verb in PaletteVerbs reuses set (mcp parity test passes). Open: check 3 (jhf tries it), land to main (not done by me).
 ## History
 - 2026-12-19T17:06 todo -> doing/active (take)
 - 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
