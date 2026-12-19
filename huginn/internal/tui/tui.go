@@ -128,7 +128,9 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 		}
 		m.bin = startBinWatch(path)
 	}
-	popts := []tea.ProgramOption{tea.WithAltScreen()}
+	// The wheel is hug's (6q4fbb, Jørgen 2026-12-19): without mouse
+	// reporting the terminal scrolled its own history and hug off the screen.
+	popts := screenOptions()
 	if opts.Input != nil {
 		out := opts.Output
 		if out == nil {
@@ -448,6 +450,12 @@ func (m *model) reload() tea.Cmd {
 	m.stale, m.loading, m.refreshSince = false, true, time.Now()
 	s, loads, gen, closes, lint := m.store, m.loads, m.gen, m.closes, m.opts.Lint
 	return func() tea.Msg { return loadedMsg{loadSnapshot(s, loads, closes, lint), gen} }
+}
+
+// screenOptions are how hug tui takes the terminal: the whole screen, and
+// the mouse, for the wheel (6q4fbb).
+func screenOptions() []tea.ProgramOption {
+	return []tea.ProgramOption{tea.WithAltScreen(), tea.WithMouseCellMotion()}
 }
 
 // selectionID is the task to keep selected across a reload: by id, since a
@@ -1495,6 +1503,19 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.editNotice = ""
 			}
 		}
+	case tea.MouseMsg:
+		// The wheel is ↑/↓ wherever the keys are (6q4fbb): a list moves its
+		// cursor, a page or a file scrolls. Clicks and motion do nothing.
+		if msg.Action != tea.MouseActionPress {
+			return m, nil
+		}
+		switch msg.Button {
+		case tea.MouseButtonWheelUp:
+			return m.update(tea.KeyMsg{Type: tea.KeyUp})
+		case tea.MouseButtonWheelDown:
+			return m.update(tea.KeyMsg{Type: tea.KeyDown})
+		}
+		return m, nil
 	case tea.KeyMsg:
 		k := msg.String()
 		if k == "ctrl+c" {

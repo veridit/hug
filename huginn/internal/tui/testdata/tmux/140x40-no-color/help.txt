@@ -25,8 +25,8 @@ c             clear all filters                                        S        
                                                                        ? / F1         this help (F1 in a text field); / finds in it
                                                                        Esc            back one level, never quits
                                                                        q / ctrl-c     quit (q only outside inputs)
-
-
+                                                                       wheel          moves and scrolls as ↑/↓; select text with Option-drag
+                                                                                      (macOS) or Shift-drag
 
 
 

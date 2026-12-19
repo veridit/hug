@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- `hug tui` takes the mouse wheel (6q4fbb, jhf): it moves and scrolls as ↑/↓ (a list's cursor, a page, a file) instead of scrolling the terminal's history and hug off the screen. Clicks do nothing yet. Select text with Option-drag (macOS) or Shift-drag, as `?` help now says.
 - Tests: two flaky tests fixed by cause (1w1fd4). The hug mcp end-to-end tests read a reaped hug mcp as running (a kill(0) then ps race) and, under load, started hug mcp after their starter had ended; they now decide in one ps look and wait for hug mcp to watch its starter (HUG_MCP_TEST_READY). 24 stress runs pass. The product side of the second is 0zey06.
 - `hug tui`: the overview and list footers name N new, and ? help lists N new task right after Enter, on its first screen at 80x24 (6841af, jhf): before, N was row 13 of EVERYWHERE, below the first screen. To make room the footers drop # id, which ? help still lists.
 - The TUI's `e` (and the marked tasks' editor) runs what `hug task edit` runs after its editor closes (cqhn4m, finch's zknz8h round 3): the budget guard puts the file back and refuses an edit by a holder that changes id, model, estimate, budget, revised_budget or held_by, and the assignees of the task as it was and as it is are recorded in held_by, in the edit's own commit. Before, only `hug task edit` did, so the TUI was a way round both. One function (`afterEdit`) serves both.
