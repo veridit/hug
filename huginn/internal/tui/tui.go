@@ -119,8 +119,9 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	// A hug that reloaded into this one left its place (j2vwk0).
 	if h := takeHandoff(); h != nil {
 		m.resume(*h)
-		m.message = "reloaded hug " + opts.Version
+		m.message = reloadedMessage(opts.Version, h)
 	}
+	m.lastKey = idleNow()
 	if !opts.NoReload && canReexec {
 		path := opts.Binary
 		if path == "" {
@@ -334,6 +335,10 @@ type model struct {
 	// reloadTo is its version once R quits the TUI to exec it.
 	bin             *binWatch
 	newer, reloadTo string
+	// lastKey is when a key last came (mmfw71): the idle hour counts from it.
+	// idleReload says the reload under way is the idle one.
+	lastKey    time.Time
+	idleReload bool
 	// closes reads close times from git for RECENTLY DONE (zaec08);
 	// closedAt is the last snapshot's copy.
 	closes   *closeLog
@@ -559,6 +564,13 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tea.Batch(cmd, m.waitChange(), m.spin())
 	case binaryMsg:
 		return m, tea.Batch(m.probe(false), m.waitBinary())
+	case idleTickMsg:
+		if m.idleDue() {
+			m.idleReload = true
+			m.message = "reloading into hug " + m.newer + " (idle " + idleLabel() + ") …"
+			return m, tea.Batch(m.probe(true), idleTick())
+		}
+		return m, idleTick()
 	case probedMsg:
 		cmd := m.probed(msg)
 		return m, cmd
@@ -662,6 +674,9 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 }
 func (m model) Init() tea.Cmd {
 	cmds := []tea.Cmd{m.waitChange(), m.waitBinary()}
+	if m.bin != nil {
+		cmds = append(cmds, idleTick())
+	}
 	if m.opts.Initial != nil {
 		// After the first frame: the refresh, the spinner, then the watch.
 		s, loads, gen, closes, lint, refresh, ctx := m.store, m.loads, m.gen, m.closes, m.opts.Lint, m.opts.Refresh, m.ctx
@@ -1496,6 +1511,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 	case tea.KeyMsg:
+		m.lastKey = idleNow()
 		k := msg.String()
 		if k == "ctrl+c" {
 			return m, tea.Quit
