@@ -12,11 +12,16 @@ updated: 2026-11-20
 parent: "z4azhr"
 doing_since: "2026-12-19T14:44"
 doing_with: "a4zj2d"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+asked_what: "v2612.0.2 is out: after scrolling a task with j/J, l focuses the first thing on screen and h the last, and j/k keep scrolling. Does reading p87ngv top to bottom now work without the view jumping away?"
+asked_for: "jhf"
+asked_since: "2026-12-19T16:43"
+asked_by: "crab"
+asked_check: "4"
 ---
 
 ## Goal
@@ -39,6 +44,10 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 - [ ] Focusable items in view carry one subtle gutter marker; the focused one carries the cursor (golden 100x30)
 - [ ] Jørgen reads p87ngv top to bottom with j/J and reaches any question with h/l without the view jumping away
 
+## Questions
+- 2026-12-19T16:43 question 1 by crab to jhf (check 4):
+  v2612.0.2 is out: after scrolling a task with j/J, l focuses the first thing on screen and h the last, and j/k keep scrolling. Does reading p87ngv top to bottom now work without the view jumping away?
+
 ## Notes
 
 crab 2026-12-19 19:45: jhf again ('if I scroll ... and then start navigating, I jump back to where I was before I scrolled'). Into the bug run (z4azhr), first in line. Note: the wheel (6q4fbb) sends ↑/↓, so check 2 (j/k scroll, step only inside an entered list) also makes the wheel a pure scroll. vw1y3s keeps focus+offset across Esc back; keep that.
@@ -50,3 +59,4 @@ crab: check 1's change landed on main 789d6f7e (batch, CI 50540220029 18/18); un
 crab: released in v2612.0.2 (brew verified).
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
+- 2026-12-19T16:43 doing/active -> doing/asked (ask)
