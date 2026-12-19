@@ -39,6 +39,8 @@ e again        after an edit left a finding: edit at once
 ? / F1         this help (F1 in a text field); / finds in it                    
 Esc            back one level, never quits                                      
 q / ctrl-c     quit (q only outside inputs)                                     
+wheel          moves and scrolls as ↑/↓; select text with Option-drag (macOS) or
+               Shift-drag                                                       
 == task:checks at 80
 IN THIS TASK · ######
 j/k         step through the checks                                             
@@ -81,6 +83,8 @@ e again        after an edit left a finding: edit at once
 ? / F1         this help (F1 in a text field); / finds in it                    
 Esc            back one level, never quits                                      
 q / ctrl-c     quit (q only outside inputs)                                     
+wheel          moves and scrolls as ↑/↓; select text with Option-drag (macOS) or
+               Shift-drag                                                       
 == task:ids at 80
 IN THIS TASK · ######
 Enter       open the task id marked ▸                                           
@@ -120,6 +124,8 @@ e again        after an edit left a finding: edit at once
 ? / F1         this help (F1 in a text field); / finds in it                    
 Esc            back one level, never quits                                      
 q / ctrl-c     quit (q only outside inputs)                                     
+wheel          moves and scrolls as ↑/↓; select text with Option-drag (macOS) or
+               Shift-drag                                                       
 == palette at 80
 IN THE : PALETTE
 Tab          complete the choice                                                
@@ -162,6 +168,8 @@ c             clear all filters                                        : sort   
                                                                        ? / F1         this help (F1 in a text field); / finds in it         
                                                                        Esc            back one level, never quits                           
                                                                        q / ctrl-c     quit (q only outside inputs)                          
+                                                                       wheel          moves and scrolls as ↑/↓; select text with Option-drag
+                                                                                      (macOS) or Shift-drag                                 
 == task:checks at 140
 IN THIS TASK · ######                                                  EVERYWHERE
 j/k         step through the checks                                    v o            view: overview                                        
@@ -188,6 +196,8 @@ E           its files folder in the editor                             N        
                                                                        ? / F1         this help (F1 in a text field); / finds in it         
                                                                        Esc            back one level, never quits                           
                                                                        q / ctrl-c     quit (q only outside inputs)                          
+                                                                       wheel          moves and scrolls as ↑/↓; select text with Option-drag
+                                                                                      (macOS) or Shift-drag                                 
 == task:ids at 140
 IN THIS TASK · ######                                                  EVERYWHERE
 Enter       open the task id marked ▸                                  v o            view: overview                                        
@@ -214,6 +224,8 @@ T           type palette                                               s        
                                                                        ? / F1         this help (F1 in a text field); / finds in it         
                                                                        Esc            back one level, never quits                           
                                                                        q / ctrl-c     quit (q only outside inputs)                          
+                                                                       wheel          moves and scrolls as ↑/↓; select text with Option-drag
+                                                                                      (macOS) or Shift-drag                                 
 == palette at 140
 IN THE : PALETTE                                                       EVERYWHERE
 Tab          complete the choice                                       F1      this help; ? is typed text here; / finds in it               
