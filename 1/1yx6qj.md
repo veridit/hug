@@ -1,6 +1,6 @@
 ---
 id: 1yx6qj
-title: "scripts/release picks the semver bump from the CHANGELOG"
+title: "scripts/release computes vYYMM.MINOR.PATCH from the CHANGELOG"
 state: todo
 type: feature
 priority: ""
@@ -50,3 +50,4 @@ jhf 18:38 (chat): 'Yes!' to vYYMM.MINOR.PATCH. crab does it after myjd5k lands; 
   > Semver rule: before 1.0, a breaking change bumps minor (0.7 -> 0.8), everything else bumps patch; scripts/release computes it from 'Breaking:' lines in the CHANGELOG. Go, or do you want 1.0 now (hug is in daily use) so breaking -> major?
   (jhf in chat with crab, 18:37-18:38, recorded by crab) Use vYYMM.MINOR.PATCH: time replaces major; breaking bumps minor, else patch. 'Yes!'
 - 2026-12-19T13:39 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T13:39 crab read the answer: hug task set 1yx6qj
