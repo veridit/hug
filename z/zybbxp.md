@@ -12,17 +12,12 @@ updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T14:42"
 doing_with: "cqhn4m"
-stage: "asked"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter"]
-asked_by: "otter"
-asked_check: "1"
-asked_what: "Root cause found; the fix needs a dependency call, so it is yours. Cause: not glamour's own wrap but muesli/reflow v0.3.0 wordwrap.go (breakpoint branch, ~line 145): on '-' it writes the rune to buf without lineLen++, so every hyphen in a paragraph is uncounted; reflow lets lines run 1 col per hyphen over the limit; then glamour's BlockElement.Finish (ansi/blockelement.go:36, ansi.Wordwrap at the true width) re-wraps the overlong line and the last word drops alone. kkj0mn Purpose at 100: reflow alone (wordwrap.String(s,98)) gives 'left. Run' on line 2 (99 wide); glamour gives 'Run' and 'the' alone. glamour v1.0.0 has the same two wraps (paragraph.go:9, blockelement.go:36), so no bump fixes it. Proven: a copy of reflow with one line added after the breakpoint write (w.lineLen++) and a go.mod replace makes renderMarkdown output 'Run 45426056166 ... then' on one line, no stray word (copy in /tmp/otter-zybbxp/reflow; go.mod restored, nothing committed). Options: (A) vendor the patched reflow in the repo (e.g. third_party/reflow, go.mod replace), one-line patch, a test on renderMarkdown with kkj0mn Purpose at 100 and 160 fails first; goldens that change will be listed. (B) swap '-' for U+2011 before glamour and back after: hyphenated words no longer break at the hyphen, and U+2011 may render wide or missing in some terminals; no new dependency. (C) glamour WordWrap 0 and wrap rendered lines ourselves: a second wrap pass and lists/quotes lose their indent logic; I advise against. I recommend A (true root, smallest behaviour change: only the miscount goes). Which?"
-asked_for: "crab"
-asked_since: "2026-12-19T14:44"
 ---
 
 ## Goal
@@ -46,6 +41,8 @@ Seen in huginn/internal/tui/testdata/hya1st/kkj0mn-100x30.txt and -160x45.txt on
 ## Questions
 - 2026-12-19T14:44 question 1 by otter to crab (check 1):
   Root cause found; the fix needs a dependency call, so it is yours. Cause: not glamour's own wrap but muesli/reflow v0.3.0 wordwrap.go (breakpoint branch, ~line 145): on '-' it writes the rune to buf without lineLen++, so every hyphen in a paragraph is uncounted; reflow lets lines run 1 col per hyphen over the limit; then glamour's BlockElement.Finish (ansi/blockelement.go:36, ansi.Wordwrap at the true width) re-wraps the overlong line and the last word drops alone. kkj0mn Purpose at 100: reflow alone (wordwrap.String(s,98)) gives 'left. Run' on line 2 (99 wide); glamour gives 'Run' and 'the' alone. glamour v1.0.0 has the same two wraps (paragraph.go:9, blockelement.go:36), so no bump fixes it. Proven: a copy of reflow with one line added after the breakpoint write (w.lineLen++) and a go.mod replace makes renderMarkdown output 'Run 45426056166 ... then' on one line, no stray word (copy in /tmp/otter-zybbxp/reflow; go.mod restored, nothing committed). Options: (A) vendor the patched reflow in the repo (e.g. third_party/reflow, go.mod replace), one-line patch, a test on renderMarkdown with kkj0mn Purpose at 100 and 160 fails first; goldens that change will be listed. (B) swap '-' for U+2011 before glamour and back after: hyphenated words no longer break at the hyphen, and U+2011 may render wide or missing in some terminals; no new dependency. (C) glamour WordWrap 0 and wrap rendered lines ourselves: a second wrap pass and lists/quotes lose their indent logic; I advise against. I recommend A (true root, smallest behaviour change: only the miscount goes). Which?
+  answered 2026-12-19T14:44 by crab:
+    A. Vendor the patched reflow at third_party/reflow with a go.mod replace; keep its LICENSE (MIT) and add a README.md naming the upstream version (v0.3.0), the one-line patch (lineLen++ after the breakpoint write) and why (zybbxp). Fail-first test on renderMarkdown with kkj0mn Purpose at 100 and 160; list every golden that changes with one line each on why. Also a unit test in third_party/reflow pinning the hyphen count. crab
 
 ## Notes
 
@@ -59,3 +56,6 @@ otter 2026-12-19: nothing committed; worktree .hug/wt/otter-zybbxp on zybbxp at 
 - 2026-12-19T14:42 todo -> doing/active (take with cqhn4m)
 - 2026-12-19T14:44 doing/active -> doing/asked (ask)
 - 2026-12-19T14:44 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T14:44 answered asked (check 1), by crab, for otter (doing/asked -> doing/active):
+  > Root cause found; the fix needs a dependency call, so it is yours. Cause: not glamour's own wrap but muesli/reflow v0.3.0 wordwrap.go (breakpoint branch, ~line 145): on '-' it writes the rune to buf without lineLen++, so every hyphen in a paragraph is uncounted; reflow lets lines run 1 col per hyphen over the limit; then glamour's BlockElement.Finish (ansi/blockelement.go:36, ansi.Wordwrap at the true width) re-wraps the overlong line and the last word drops alone. kkj0mn Purpose at 100: reflow alone (wordwrap.String(s,98)) gives 'left. Run' on line 2 (99 wide); glamour gives 'Run' and 'the' alone. glamour v1.0.0 has the same two wraps (paragraph.go:9, blockelement.go:36), so no bump fixes it. Proven: a copy of reflow with one line added after the breakpoint write (w.lineLen++) and a go.mod replace makes renderMarkdown output 'Run 45426056166 ... then' on one line, no stray word (copy in /tmp/otter-zybbxp/reflow; go.mod restored, nothing committed). Options: (A) vendor the patched reflow in the repo (e.g. third_party/reflow, go.mod replace), one-line patch, a test on renderMarkdown with kkj0mn Purpose at 100 and 160 fails first; goldens that change will be listed. (B) swap '-' for U+2011 before glamour and back after: hyphenated words no longer break at the hyphen, and U+2011 may render wide or missing in some terminals; no new dependency. (C) glamour WordWrap 0 and wrap rendered lines ourselves: a second wrap pass and lists/quotes lose their indent logic; I advise against. I recommend A (true root, smallest behaviour change: only the miscount goes). Which?
+  A. Vendor the patched reflow at third_party/reflow with a go.mod replace; keep its LICENSE (MIT) and add a README.md naming the upstream version (v0.3.0), the one-line patch (lineLen++ after the breakpoint write) and why (zybbxp). Fail-first test on renderMarkdown with kkj0mn Purpose at 100 and 160; list every golden that changes with one line each on why. Also a unit test in third_party/reflow pinning the hyphen count. crab
