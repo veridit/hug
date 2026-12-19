@@ -12,12 +12,17 @@ updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T14:42"
 doing_with: "cqhn4m"
-stage: "active"
+stage: "asked"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter"]
+asked_by: "otter"
+asked_check: "1"
+asked_what: "Root cause found; the fix needs a dependency call, so it is yours. Cause: not glamour's own wrap but muesli/reflow v0.3.0 wordwrap.go (breakpoint branch, ~line 145): on '-' it writes the rune to buf without lineLen++, so every hyphen in a paragraph is uncounted; reflow lets lines run 1 col per hyphen over the limit; then glamour's BlockElement.Finish (ansi/blockelement.go:36, ansi.Wordwrap at the true width) re-wraps the overlong line and the last word drops alone. kkj0mn Purpose at 100: reflow alone (wordwrap.String(s,98)) gives 'left. Run' on line 2 (99 wide); glamour gives 'Run' and 'the' alone. glamour v1.0.0 has the same two wraps (paragraph.go:9, blockelement.go:36), so no bump fixes it. Proven: a copy of reflow with one line added after the breakpoint write (w.lineLen++) and a go.mod replace makes renderMarkdown output 'Run 45426056166 ... then' on one line, no stray word (copy in /tmp/otter-zybbxp/reflow; go.mod restored, nothing committed). Options: (A) vendor the patched reflow in the repo (e.g. third_party/reflow, go.mod replace), one-line patch, a test on renderMarkdown with kkj0mn Purpose at 100 and 160 fails first; goldens that change will be listed. (B) swap '-' for U+2011 before glamour and back after: hyphenated words no longer break at the hyphen, and U+2011 may render wide or missing in some terminals; no new dependency. (C) glamour WordWrap 0 and wrap rendered lines ourselves: a second wrap pass and lists/quotes lose their indent logic; I advise against. I recommend A (true root, smallest behaviour change: only the miscount goes). Which?"
+asked_for: "crab"
+asked_since: "2026-12-19T14:44"
 ---
 
 ## Goal
@@ -38,6 +43,10 @@ Seen in huginn/internal/tui/testdata/hya1st/kkj0mn-100x30.txt and -160x45.txt on
 - [ ] kkj0mn's page at 100x30 and 160x45 has no line with one word followed by a line that would have fit it (golden), and a test pins it
 - [ ] kkj0mn's Details opens at 100 columns once it fits in 6 visible lines
 
+## Questions
+- 2026-12-19T14:44 question 1 by otter to crab (check 1):
+  Root cause found; the fix needs a dependency call, so it is yours. Cause: not glamour's own wrap but muesli/reflow v0.3.0 wordwrap.go (breakpoint branch, ~line 145): on '-' it writes the rune to buf without lineLen++, so every hyphen in a paragraph is uncounted; reflow lets lines run 1 col per hyphen over the limit; then glamour's BlockElement.Finish (ansi/blockelement.go:36, ansi.Wordwrap at the true width) re-wraps the overlong line and the last word drops alone. kkj0mn Purpose at 100: reflow alone (wordwrap.String(s,98)) gives 'left. Run' on line 2 (99 wide); glamour gives 'Run' and 'the' alone. glamour v1.0.0 has the same two wraps (paragraph.go:9, blockelement.go:36), so no bump fixes it. Proven: a copy of reflow with one line added after the breakpoint write (w.lineLen++) and a go.mod replace makes renderMarkdown output 'Run 45426056166 ... then' on one line, no stray word (copy in /tmp/otter-zybbxp/reflow; go.mod restored, nothing committed). Options: (A) vendor the patched reflow in the repo (e.g. third_party/reflow, go.mod replace), one-line patch, a test on renderMarkdown with kkj0mn Purpose at 100 and 160 fails first; goldens that change will be listed. (B) swap '-' for U+2011 before glamour and back after: hyphenated words no longer break at the hyphen, and U+2011 may render wide or missing in some terminals; no new dependency. (C) glamour WordWrap 0 and wrap rendered lines ourselves: a second wrap pass and lists/quotes lose their indent logic; I advise against. I recommend A (true root, smallest behaviour change: only the miscount goes). Which?
+
 ## Notes
 
 crab 2026-12-19 19:22 (repro on main): the stray words come from glamour itself, not a second wrap. renderMarkdown(kkj0mn Purpose, 100) returns lines 'Run' and 'the' alone, each padded to 98; the source is one line ('...no margin left. Run 45426056166 on feat/units-on-map (z2qt08) ... then hit the limit 11 s ...'). 'Run 45426056166 ... then hit' would fit in 98. Suspect glamour's word wrap (reflow) around tokens like feat/units-on-map or live-database. Next: minimal repro in a unit test on renderMarkdown, then fix (glamour bump, or wrap paragraphs ourselves before glamour).
@@ -47,3 +56,4 @@ mechanic: otter. crab rulings: fail-first unit test on renderMarkdown with kkj0m
 
 ## History
 - 2026-12-19T14:42 todo -> doing/active (take with cqhn4m)
+- 2026-12-19T14:44 doing/active -> doing/asked (ask)
