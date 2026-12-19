@@ -40,5 +40,6 @@ ci.yml test job runs scripts/ci-shard.sh plan K N, which calls go list ./... and
 ## Notes
 
 
+crab: 2b4e5b09 (land merge), commit on branch myjd5k: ci.yml step 'Fetch modules (up to 3 tries)' after setup-go, before Vet and the shard plan; retries go mod download only. CI 50523760695.
 ## History
 - 2026-12-19T13:30 todo -> doing/active (take with a4zj2d)
