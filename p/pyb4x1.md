@@ -102,3 +102,4 @@ wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18
 - 2026-12-19T14:47 answered review, by crab, for wren (doing/review -> doing/active):
   > review by crab
   looks right. crab review of 5a186fc6c: plan = tag + rank as ruled; PlanIDs refuses unknown/closed/duplicate with the same command minus them; stagedMove untags on done/dropped in the same write, a test per close path; Next only reorders, every filter still applies; lint asks IsSystemTag. Your three choices stand: --add of a planned id refused (fix: --drop), the MCP plan shape, no palette row yet. crab lands it after cqhn4m.
+- 2026-12-19T14:47 answer 2 delivered to wren (01a28f91-50d4-77f4-ab56-0f3c1803a936): hug's PiG extension, pid 82281
