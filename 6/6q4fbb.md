@@ -1,0 +1,34 @@
+---
+id: 6q4fbb
+title: "TUI: the mouse wheel scrolls hug, not the terminal behind it"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-19
+updated: 2026-12-19
+---
+
+## Goal
+In hug tui the wheel moves the list cursor or scrolls the detail, file and glance views, as in jcode; it never scrolls the terminal away
+
+## Purpose
+jhf 2026-12-19 (screenshot): the wheel scrolls the terminal's scrollback, leaving hug half off screen; jcode handles the wheel itself
+
+## Principle
+Capture wheel events only (tea.WithMouseCellMotion), map them to the existing j/k and scroll actions; no click behaviour this round
+
+## Details
+tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal owns the wheel. Add the mouse option and handle tea.MouseMsg wheel up/down: list views move the cursor, detail/file/glance scroll the viewport 3 lines. Text selection then needs Option/Shift-drag, as in jcode; say so in ? help.
+
+## Depends on
+
+## Acceptance
+- [ ] A wheel-down MouseMsg in the list moves the cursor down one, in the detail scrolls the viewport (tests)
+- [ ] The program is started with mouse reporting on (test on the options)
+- [ ] ? help names Option-drag (macOS) / Shift-drag to select text (golden)
+- [ ] jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
+
+## Notes
