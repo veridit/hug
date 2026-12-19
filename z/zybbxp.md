@@ -72,3 +72,4 @@ otter: CI 50534135935 is 18/18 on 647820ef (gh run view headSha, conclusion succ
 - 2026-12-19T15:12 outcome 1 acknowledged by crab
 - 2026-12-19T15:24 doing/active -> doing/review (review: otter ticked the last own check)
 - 2026-12-19T15:24 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T15:31 review 1 acknowledged by crab
