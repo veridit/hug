@@ -206,7 +206,9 @@ func reinstallFix(path string) string {
 	if target, err := filepath.EvalSymlinks(path); err == nil && strings.Contains(filepath.ToSlash(target), "/Cellar/") || strings.Contains(filepath.ToSlash(path), "/Cellar/") {
 		return "brew reinstall veridit/tap/hug"
 	}
-	return "go install github.com/veridit/hug/cmd/hug@latest"
+	// Not go install module@version: go refuses it for a module whose go.mod
+	// has a replace directive (third_party/reflow, zybbxp).
+	return "git clone https://github.com/veridit/hug && cd hug && go install ./cmd/hug"
 }
 
 // probeVersion runs "path version" and returns the version it prints.

@@ -28,6 +28,9 @@ upstream's.
 A `replace` is ignored when hug is built as a dependency and refused by
 `go install module@version`. hug is installed from a clone
 (`go install ./cmd/hug`, README.md) and from release binaries, where it holds.
+The TUI's reinstall fix line (`reinstallFix`, huginn/internal/tui/reload.go) is
+therefore a clone and `go install ./cmd/hug`, never `go install ...@latest`;
+`TestReinstallFixRunsWithAReplace` keeps it so while go.mod has a replace.
 Drop this copy when a reflow or glamour release counts the hyphen.
 
 The hyphen test is not in `go test ./...` of hug (separate module); CI runs it
