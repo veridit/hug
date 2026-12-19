@@ -80,3 +80,4 @@ file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in 
   > v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a line, Enter. Does the request reach the task with the file name? Answer yes, or what you saw.
   answered by ticking check 4
 - 2026-12-19T10:06 doing/active -> done (done after jhf ticked check 4 (release v0.7.152)); was doing_since: 2026-12-18T07:50
+- 2026-12-19T10:06 answer 2 delivered to wren (01a28e8c-8943-7532-9f43-b3987964d7c0): hug's PiG extension, pid 14480
