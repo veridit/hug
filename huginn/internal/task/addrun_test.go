@@ -67,3 +67,30 @@ func TestAddRun(t *testing.T) {
 		}
 	})
 }
+
+// ztqsn7: Known is a liveness source read, not a non-empty name map.
+func TestLivenessKnown(t *testing.T) {
+	var nilL *Liveness
+	if nilL.Known() {
+		t.Error("nil is known")
+	}
+	if (&Liveness{Names: map[string]Session{}}).Known() {
+		t.Error("an empty jcode list and no pig runs is known")
+	}
+	if !(&Liveness{Names: map[string]Session{"macaque": {}}}).Known() {
+		t.Error("a jcode list with a session is not known")
+	}
+	l := &Liveness{PigRead: true}
+	if !l.Known() {
+		t.Error("a pig run list read is not known")
+	}
+	now := time.Now()
+	root := t.TempDir()
+	l.AddRun("finch", root, []string{root}, now)
+	if gone, ok := l.Gone("finch", now); gone || !ok {
+		t.Errorf("finch with a live run: gone=%v known=%v", gone, ok)
+	}
+	if _, ok := l.Gone("heron", now); ok {
+		t.Error("heron, with no run, is known to the list")
+	}
+}

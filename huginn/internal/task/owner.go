@@ -41,6 +41,10 @@ type Liveness struct {
 	// Read is the session folders that were read; Unread those that exist
 	// but could not be (9ahvgt: say so once rather than stay silent).
 	Read, Unread []string
+	// PigRead is set when the pig run list was read and had runs in it: a
+	// liveness source of its own, so a repository whose team runs only under
+	// pig (no jcode session) still knows who is gone (ztqsn7).
+	PigRead bool
 	// Sessions is each counted session, for At (offline replays, agh2h7).
 	Sessions []SessionRecord
 }
@@ -143,8 +147,8 @@ func RepoRoots(root, common string) []string {
 // session, yet hug msg who lists it. A live run in roots (this repository's
 // worktrees) makes the name live whatever jcode says: an old or closed jcode
 // session of the same name (names repeat: animals) is replaced by Seen=now,
-// not closed. Only when the session list was read at all (Known): a machine
-// with no jcode list stays silent as before. A run outside roots (another
+// not closed. Only when a liveness source was read at all (Known): a machine
+// with no jcode list and no pig runs stays silent as before. A run outside roots (another
 // repository), with no folder or with no name is not counted. hug msg who
 // also asks that the run has a session and may take the name (nameBlock);
 // here that is not asked, as a person or a model name is never judged anyway.
@@ -153,11 +157,15 @@ func (l *Liveness) AddRun(name, cwd string, roots []string, now time.Time) {
 	if !l.Known() || name == "" || cwd == "" || !inRoots(cwd, roots) {
 		return
 	}
+	if l.Names == nil {
+		l.Names = map[string]Session{}
+	}
 	l.Names[name] = Session{Seen: now}
 }
 
-// Known reports whether the session list was read at all.
-func (l *Liveness) Known() bool { return l != nil && len(l.Names) > 0 }
+// Known reports whether a liveness source was read: a jcode session list or
+// a pig run list (ztqsn7).
+func (l *Liveness) Known() bool { return l != nil && (len(l.Names) > 0 || l.PigRead) }
 
 // JcodeLiveness reads jcode's session list (JCODE_HOME or ~/.jcode), every
 // repository's sessions.

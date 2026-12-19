@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A repository whose team runs only under pig reports a gone owner (ztqsn7): the owner check counts as known when a jcode session list or a pig run list was read, not only a jcode list, so `hug task next` and `hug task lint` name a doing task whose owner has no live session even where no jcode session ever ran.
+
 ## v0.7.155 - 2026-12-19
 
 - A question for a person goes on a ticket (keqgsn): the AGENTS.md block `hug setup` writes and the `task_update` MCP description now say "A question for a person: hug task ask ID --to NAME", so an agent does not ask only in chat, where `hug tui` shows nothing to answer. Detecting a question asked only in chat is a later round.

@@ -113,3 +113,27 @@ func TestOwnerLivenessReadsOtherJcodeInstances(t *testing.T) {
 		}
 	}
 }
+
+// ztqsn7: no jcode session in the repository, one live pig run: the list is
+// known (the run is the source); with no run at all it stays nil.
+func TestOwnerLivenessPigOnly(t *testing.T) {
+	repo := t.TempDir()
+	jh := t.TempDir()
+	pig := t.TempDir()
+	if l := OwnerLiveness(jh, "", []string{repo}, []string{pig}, time.Now()); l != nil {
+		t.Fatalf("no jcode session and no run: %+v", l)
+	}
+	if _, err := piginbox.RegisterRun(pig, piginbox.Presence{PID: os.Getpid(), Session: "01a", Name: "finch", Cwd: repo, Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	l := OwnerLiveness(jh, "", []string{repo}, []string{pig}, time.Now())
+	if gone, known := l.Gone("finch", time.Now()); gone || !known {
+		t.Errorf("finch: gone=%v known=%v", gone, known)
+	}
+	if _, known := l.Gone("heron", time.Now()); known {
+		t.Error("heron is known")
+	}
+	if !l.Known() {
+		t.Error("list not known")
+	}
+}
