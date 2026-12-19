@@ -74,3 +74,4 @@ check 2: TestOlderFormatRefusesToWrite (cli/format_test.go): an older hug exits 
 - 2026-12-19T16:23 crab read the answer: hug task note mmfw71 "crab 21:23: jhf answered Yes: a TUI with no key for 1 hour, with no prompt, palette, confirm, help or editor open, relo…"
 - 2026-12-19T16:56 doing/active -> doing/review (review: heron ticked the last own check)
 - 2026-12-19T16:56 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T16:56 review 1 acknowledged by crab
