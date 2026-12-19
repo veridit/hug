@@ -15,6 +15,7 @@ effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-19T11:18"
+done_release: "v0.7.154"
 ---
 
 ## Goal
@@ -52,6 +53,7 @@ landed 08a48e6 on main 2026-12-19: held_by is written wherever a doing task's as
 landed 3de7380 on main 2026-12-19: Close the store the HandOver tests open (Windows cannot remove an open cache)…
 landed 4075909 on main 2026-12-19: held_by is written by hug task edit; tests kill take --with, review take…
 landed a4f1e4f on main 2026-12-19: The edit tests use the test binary as editor, so Windows runs them (zknz8h)
+shipped in v0.7.154 (e5f5f1d)
 ## History
 - 2026-12-18T07:27 todo -> doing/active (take)
 - 2026-12-18T07:54 doing/active -> doing/review (review: otter ticked the last own check)
