@@ -313,6 +313,10 @@ func TestVersionOlder(t *testing.T) {
 		{"1.0.0", "0.99.99", false},
 		{"", "0.7.1", false},
 		{"0.7.1", "dev", false},
+		// vYYMM.MINOR.PATCH from v2612.0.0 (1yx6qj): above every v0.7.
+		{"0.7.155", "2612.0.0", true},
+		{"2612.0.0", "0.7.155", false},
+		{"2612.3.9", "2701.0.0", true},
 	} {
 		if got := versionOlder(c.a, c.b); got != c.want {
 			t.Errorf("versionOlder(%q, %q) = %v, want %v", c.a, c.b, got, c.want)

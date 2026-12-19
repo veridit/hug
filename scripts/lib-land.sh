@@ -67,3 +67,23 @@ ci_green() {
   done
   return 1
 }
+
+# next_version DATE CHANGELOG-TEXT prints the release after the newest
+# vX.Y.Z tag on $REMOTE (1yx6qj, jhf 2026-12-19): vYYMM.MINOR.PATCH, the year
+# and month of DATE in place of a major number. A new month starts at
+# YYMM.0.0; in the same month a `- Breaking:` line under `## Unreleased`
+# bumps MINOR, anything else PATCH.
+next_version() {
+  local yymm tags last a b c brk
+  yymm="$(printf '%s\n' "$1" | sed -nE 's/^[0-9]{2}([0-9]{2})-([0-9]{2})-[0-9]{2}$/\1\2/p')"
+  [ -n "$yymm" ] || die "date '$1' is not YYYY-MM-DD" "unset RELEASE_DATE   (the release date is today's, UTC)"
+  tags="$(git ls-remote --tags --refs "$REMOTE" 2>&1)" || die "git ls-remote --tags $REMOTE failed: $tags" "git ls-remote --tags $REMOTE   (read its error; network or ssh key)"
+  last="$(printf '%s\n' "$tags" | sed -nE 's#.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)"
+  IFS=. read -r a b c <<<"${last:-0.0.0}"
+  brk="$(printf '%s\n' "$2" | awk '/^## Unreleased$/{f=1;next} /^## /{f=0} f&&/^- Breaking:/{n++} END{print n+0}')"
+  if [ "$((10#$a))" -gt "$((10#$yymm))" ]; then
+    die "the newest tag v$last is from after $1" "git ls-remote --tags $REMOTE   (a tag from the future; check RELEASE_DATE and the clock)"
+  elif [ "$((10#$a))" -lt "$((10#$yymm))" ]; then echo "v$yymm.0.0"
+  elif [ "$brk" -gt 0 ]; then echo "v$yymm.$((b + 1)).0"
+  else echo "v$yymm.$b.$((c + 1))"; fi
+}

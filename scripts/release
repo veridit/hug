@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# Release main as vX.Y.Z in one command.
+# Release main in one command. The script picks the version (1yx6qj):
 #
-#   MODEL=NAME/EFFORT scripts/release vX.Y.Z [SHA]
+#   MODEL=NAME/EFFORT scripts/release [vYYMM.MINOR.PATCH] [SHA]
+#   scripts/release --next [SHA]     (print the next version, change nothing)
+#
+# vYYMM.MINOR.PATCH: the year and month replace the major number. A new month
+# starts at YYMM.0.0; in the same month a `- Breaking:` line under
+# `## Unreleased` bumps MINOR, anything else PATCH. A given version that is not
+# that one is refused.
 #
 # SHA (default origin/main) is the commit already on main that CI passed.
 # Refuses unless: the version is new, origin/main is still SHA (main did not
@@ -14,29 +20,43 @@
 set -euo pipefail
 . "$(dirname "$0")/lib-land.sh"
 
-ver="${1:-}"; want="${2:-}"
-[[ "$ver" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version '$ver' is not vX.Y.Z" "MODEL=NAME/EFFORT scripts/release v0.7.143"
-need_model "$ver"
+date="${RELEASE_DATE:-$(date -u +%F)}"
+if [ "${1:-}" = --next ]; then
+  fetch
+  sha="$(git rev-parse --verify -q "${2:-$REMOTE/main}^{commit}")" || die "no commit ${2:-} here" "git fetch $REMOTE"
+  next_version "$date" "$(git show "$sha:CHANGELOG.md")"
+  exit
+fi
+given=""
+if [[ "${1:-}" =~ ^v?[0-9]+\. ]]; then
+  given="$1"; shift
+  [[ "$given" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version '$given' is not vX.Y.Z" "scripts/release --next   (prints the version to release)"
+fi
+want="${1:-}"
+need_model "$given"
 need_clean_detached
 fetch
-if git rev-parse -q --verify "refs/tags/$ver" >/dev/null || git ls-remote --exit-code --tags "$REMOTE" "$ver" >/dev/null 2>&1; then
-  die "tag $ver already exists" "scripts/release $(echo "$ver" | awk -F. '{printf "%s.%s.%d", $1,$2,$3+1}')   (the next one)"
+if [ -n "$given" ] && { git rev-parse -q --verify "refs/tags/$given" >/dev/null || git ls-remote --exit-code --tags "$REMOTE" "$given" >/dev/null 2>&1; }; then
+  die "tag $given already exists" "scripts/release --next   (prints the version to release)"
 fi
 main="$(git rev-parse "$REMOTE/main")"
 sha="$main"
 if [ -n "$want" ]; then
   sha="$(git rev-parse --verify -q "$want^{commit}")" || die "no commit $want here" "git fetch $REMOTE"
   [ "$sha" = "$main" ] || die "main moved: $REMOTE/main is $main, not $sha" \
-    "git log --oneline $sha..$REMOTE/main   (CI must be all jobs green on the new main, then scripts/release $ver)"
+    "git log --oneline $sha..$REMOTE/main   (CI must be all jobs green on the new main, then MODEL=$MODEL scripts/release)"
 fi
 ci_green "$sha" || die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
   "gh run list --repo $REPO --commit $sha   (wait for all jobs green; never rerun a red job)"
 
+ver="$(next_version "$date" "$(git show "$sha:CHANGELOG.md")")" || exit 1
+[ -z "$given" ] || [ "$given" = "$ver" ] || die "$given is not the next release: $ver (vYYMM.MINOR.PATCH; a '- Breaking:' line bumps MINOR)" \
+  "MODEL=$MODEL scripts/release $ver${want:+ $want}"
+git rev-parse -q --verify "refs/tags/$ver" >/dev/null && die "tag $ver already exists here but not on $REMOTE" "git tag -d $ver   (a local tag from a failed release)"
 git checkout -q --detach "$sha"
 body="$(awk '/^## Unreleased$/{f=1;next} /^## /{f=0} f&&NF{n++} END{print n+0}' CHANGELOG.md)"
 [ "$(grep -c '^## Unreleased$' CHANGELOG.md || true)" = 1 ] && [ "$body" -gt 0 ] || \
   die "CHANGELOG.md has no single non-empty '## Unreleased' on $sha" "hug task show ID   (what shipped?) and add its entry under ## Unreleased via a landed branch"
-date="${RELEASE_DATE:-$(date -u +%F)}"
 sed -i.bak "s/^## Unreleased\$/## $ver - $date/" CHANGELOG.md && rm -f CHANGELOG.md.bak
 git commit -q -am "CHANGELOG: $ver" -m "Model: $MODEL"
 rel="$(git rev-parse HEAD)"
@@ -44,8 +64,8 @@ git checkout -q --detach "$REMOTE/main"
 git merge -q --no-ff -m "Release $ver" -m "Model: $MODEL" "$rel" || { git merge --abort 2>/dev/null || true; die "merge of the CHANGELOG commit failed" "git status"; }
 git tag "$ver"
 fetch
-[ "$(git rev-parse "$REMOTE/main")" = "$main" ] || { git tag -d "$ver" >/dev/null; die "main moved while releasing: now $(git rev-parse "$REMOTE/main")" "scripts/release $ver   (after CI is all jobs green on the new main)"; }
-git push --atomic "$REMOTE" "HEAD:refs/heads/main" "refs/tags/$ver" || { git tag -d "$ver" >/dev/null; die "push of main and $ver was refused; nothing pushed" "git fetch $REMOTE; scripts/release $ver"; }
+[ "$(git rev-parse "$REMOTE/main")" = "$main" ] || { git tag -d "$ver" >/dev/null; die "main moved while releasing: now $(git rev-parse "$REMOTE/main")" "MODEL=$MODEL scripts/release   (after CI is all jobs green on the new main)"; }
+git push --atomic "$REMOTE" "HEAD:refs/heads/main" "refs/tags/$ver" || { git tag -d "$ver" >/dev/null; die "push of main and $ver was refused; nothing pushed" "git fetch $REMOTE; MODEL=$MODEL scripts/release"; }
 echo "released $ver at $(git rev-parse HEAD) (main and tag pushed)"
 
 run=""

@@ -93,7 +93,7 @@ func TestStaleMCPAppFromParent(t *testing.T) {
 	if got := appOf(s, p); got != "jcode /Users/jhf/Veridit/src/seid-lang/.jcode" {
 		t.Fatalf("app: %q", got)
 	}
-	if !versionBefore("0.7.9", "0.7.54") || versionBefore("0.7.54", "0.7.54") || versionBefore("0.8.0", "0.7.54") {
+	if !versionBefore("0.7.9", "0.7.54") || versionBefore("0.7.54", "0.7.54") || versionBefore("0.8.0", "0.7.54") || versionBefore("2612.0.0", "0.7.54") {
 		t.Fatal("versions compare as numbers")
 	}
 }

@@ -1,11 +1,12 @@
 # Changelog
 
-Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
+Releases are tagged `vYYMM.MINOR.PATCH` (from v2612.0.0; before it `v0.7.N`) and ship one `hug` binary. A new month starts at `YYMM.0.0`; a `Breaking:` line bumps MINOR, anything else PATCH. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
 ## Unreleased
 
+- Release numbers are now vYYMM.MINOR.PATCH, the year and month in place of the major number (1yx6qj, jhf): `scripts/release` computes the version from the newest tag, the date and `Breaking:` lines under `## Unreleased`, and refuses a given version that differs; `scripts/release --next` prints it. Before, every release bumped the patch by hand (156 releases on v0.7). `hug upgrade`, the TUI's newer-version corner and brew compare numerically, so v2612.0.0 sorts above v0.7.155.
 - CI fetches Go modules with up to 3 tries before a test shard plans its work, so a Go proxy blip no longer fails a shard; go test itself is never retried (myjd5k).
 - scripts/test-ci-shard.sh pins that only huginn/internal/cli leaves the package list, never a package below it (agwrct).
 - A repository whose team runs only under pig reports a gone owner (ztqsn7): the owner check counts as known when a jcode session list or a pig run list was read, not only a jcode list, so `hug task next` and `hug task lint` name a doing task whose owner has no live session even where no jcode session ever ran.

@@ -51,9 +51,10 @@ compatibility links only. Never tell a user to type them.
   blaming your change. If main CI goes red from your commit, fixing it forward
   comes first; revert if it is not fixed within 30 minutes.
 - Releases: hourly, from the newest main commit green on every job. Add your
-  CHANGELOG.md line under `## Unreleased`; the release turns it into
-  `vX.Y.Z`, tags, pushes, and CI publishes the Homebrew formula
-  (`brew upgrade veridit/tap/hug`).
+  CHANGELOG.md line under `## Unreleased`; start it with `Breaking:` when it
+  breaks a command, flag, file format or MCP tool. `scripts/release` picks
+  the version, vYYMM.MINOR.PATCH (`scripts/release --next` prints it), tags,
+  pushes, and CI publishes the Homebrew formula (`brew upgrade veridit/tap/hug`).
 
 ## Recall changes
 
