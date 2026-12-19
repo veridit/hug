@@ -15,6 +15,7 @@ effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 done_at: "2026-12-19T08:36"
+done_release: "v0.7.153"
 ---
 
 ## Goal
@@ -50,6 +51,7 @@ Reflection (open, 2026-12-19, crab): The role text named the foreman's worktree;
 landed d0a9fc4 on main 2026-12-18: team: role texts name no worktree or scratch path; the first message does…
 landed 6ae6264 on main 2026-12-18: team: worktree under REPO/.hug/wt, and the command works when the branch exists…
 landed 359045d on main 2026-12-18: CHANGELOG: worktree place and existing branch (bz2ae8)
+shipped in v0.7.153 (d0a9fc4)
 ## History
 - 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
 - 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
