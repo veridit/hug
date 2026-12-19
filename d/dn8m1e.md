@@ -12,14 +12,10 @@ updated: 2026-12-18
 parent: "ezjqqz"
 doing_since: "2026-12-18T07:35"
 doing_with: "atbme8"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_what: "CI queueing. The free plan runs 20 jobs at once; one CI run is now 18 (7s66md). Two pushes at once queue: finch measured 8m19 and 13m19. Also today 3 runs lost a macOS shard for 15 min ('not acquired by Runner'). Options: (a) accept it, push review branches one at a time, goal becomes 'a push on its own under 10 min'; (b) fewer shards, slower but less queueing; (c) paid runners. I recommend (a), plus this task to measure macOS no-runner cancels and cut macOS shards if they keep happening. Answer a, b or c."
-asked_for: "jhf"
-asked_since: "2026-12-18T07:35"
-asked_by: "crab"
 ---
 
 ## Goal
@@ -43,6 +39,8 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 ## Questions
 - 2026-12-18T07:35 question 1 by crab to jhf:
   CI queueing. The free plan runs 20 jobs at once; one CI run is now 18 (7s66md). Two pushes at once queue: finch measured 8m19 and 13m19. Also today 3 runs lost a macOS shard for 15 min ('not acquired by Runner'). Options: (a) accept it, push review branches one at a time, goal becomes 'a push on its own under 10 min'; (b) fewer shards, slower but less queueing; (c) paid runners. I recommend (a), plus this task to measure macOS no-runner cancels and cut macOS shards if they keep happening. Answer a, b or c.
+  answered 2026-12-19T13:32 by jhf:
+    And there's no other option where you can kind of say use 20 jobs at maximum with some kind of queuing of sorts?
 
 ## Notes
 
@@ -51,3 +49,6 @@ crab 14:18Z: two more no-runner losses, on main pushes: run 50305639107 (c5e9b41
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
+- 2026-12-19T13:32 answered asked, by jhf, for crab (doing/asked -> doing/active):
+  > CI queueing. The free plan runs 20 jobs at once; one CI run is now 18 (7s66md). Two pushes at once queue: finch measured 8m19 and 13m19. Also today 3 runs lost a macOS shard for 15 min ('not acquired by Runner'). Options: (a) accept it, push review branches one at a time, goal becomes 'a push on its own under 10 min'; (b) fewer shards, slower but less queueing; (c) paid runners. I recommend (a), plus this task to measure macOS no-runner cancels and cut macOS shards if they keep happening. Answer a, b or c.
+  And there's no other option where you can kind of say use 20 jobs at maximum with some kind of queuing of sorts?
