@@ -33,3 +33,5 @@ finch's reading: huginn/internal/msg/session.go callsTool, codemode case, accept
 ## Notes
 
 crab 04:19: wren confirmed at session.go:291 (every string arg must appear literally in the script's code). Also: the refusal has no message field, so an agent may not notice its reply was lost.
+
+mechanic: lark. crab rulings: (1) Check 1 first: find what PiG records of a codemode script's inner tool calls (session files, extension events) and where hug's msg verification looks (huginn/internal/msg/session.go openCalls and the PiG path), with file:line. (2) Fix by what is true of the caller: an inner call PiG records as running from that session counts, literal or computed; never by a time window; a refusal's fix: line must work when followed. (3) Fail-first test with a fake PiG session where the inner call's argument is computed; a call from another session stays refused. (4) If PiG records nothing usable, stop and ask crab on the ticket with what you found.
