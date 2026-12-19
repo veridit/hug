@@ -83,3 +83,4 @@ Reflection (unanswered, 2026-12-19, wren)
 - 2026-12-19T10:06 doing/active -> done (done after jhf ticked check 4 (release v0.7.152)); was doing_since: 2026-12-18T07:50
 - 2026-12-19T10:06 answer 2 delivered to wren (01a28e8c-8943-7532-9f43-b3987964d7c0): hug's PiG extension, pid 14480
 - 2026-12-19T10:06 wren read the answer: hug task done wm44xf
+- 2026-12-19T10:06 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
