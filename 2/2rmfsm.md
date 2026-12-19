@@ -56,3 +56,4 @@ check 2: bea27dd65 CI run 50533248883: 18 of 18 success on that headSha. Test hu
 ## History
 - 2026-12-19T14:56 todo -> doing/active (take)
 - 2026-12-19T15:11 doing/active -> doing/review (review: wren ticked the last own check)
+- 2026-12-19T15:11 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
