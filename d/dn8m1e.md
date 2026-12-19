@@ -35,7 +35,7 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 ## Acceptance
 - [ ] A table of no-runner cancels per run for the last 30 runs, before and after the change
 - [ ] 10 consecutive pushes after the change have no macOS job cancelled for want of a runner
-- [ ] ci.yml has concurrency group ci with queue: max; two pushes 1 min apart: the second run starts when the first ends, and neither is cancelled
+- [ ] ~~ci.yml has concurrency group ci with queue: max; two pushes 1 min apart: the second run starts when the first ends, and neither is cancelled~~ (not relevant: jhf 18:35 chose skip-to-latest per branch over one global queue: group per ref (newest replaces the waiting one); a global queue: max would serialize every task's land run (crab), crab, 2026-12-19)
 - [ ] A run that waited in the queue still finishes in under 10 min once it starts (timestamps from gh run view)
 
 ## Questions
