@@ -25,6 +25,7 @@ const (
 	StepDone   = "done"   // every check holds: the owner closes it, or hands it to the coordinator for review (5yh7hr)
 	StepShip   = "ship"   // a reviewer approved: ship it, the project's way
 	StepAnswer = "answer" // every check holds, a question is open: its answer comes first
+	StepAmend  = "amend"  // every check holds, the latest review answer asked for changes (AMEND or BLOCK): the amend comes first (8f9j4d)
 	StepAsk    = "ask"    // every open check is a person's and no question is open to them: ask them (fxd9xd)
 	StepNone   = "next"   // done or dropped: the next task
 )
@@ -191,6 +192,14 @@ func StepOf(t Task, c StepConfig) Step {
 	if HasOpenQuestion(t) {
 		return Step{Kind: StepAnswer, Next: "hug task next"}
 	}
+	// The latest review answer asked for changes (8f9j4d): every check holds
+	// and still the task is not done. The owner changes what it asks, then
+	// asks for review again.
+	if a := t.Amend; a != nil {
+		next := "hug task review " + t.ID + " --by " + a.By
+		return Step{Kind: StepAmend, For: owner, Next: next,
+			Cue: a.By + " answered " + a.Verdict() + " on " + t.ID + " (" + title + "): change what it asks, then ask for review again: " + next}
+	}
 	// A reviewer approved (erv680 check 5): the stage is ship it, the
 	// project's way, by the coordinator (else the owner). Once it has
 	// shipped the task closes; a project whose ship closes nothing closes
@@ -228,6 +237,34 @@ type Approval struct {
 	Text string `json:"text"`
 }
 
+// Amend is the newest review answer when it asks for changes (8f9j4d): its
+// first word is AMEND or BLOCK, case aside. It stands until a new review,
+// the task given back, or a later review answer.
+type Amend struct {
+	By   string `json:"by"`
+	At   string `json:"at"`
+	Text string `json:"text"`
+}
+
+// Verdict is the answer's first word, upper case: AMEND or BLOCK.
+func (a Amend) Verdict() string { return verdictWord(a.Text) }
+
+// verdictWord is the first word of a review answer, upper case, without
+// the punctuation that ends it ("AMEND:", "block,").
+func verdictWord(text string) string {
+	f := strings.Fields(text)
+	if len(f) == 0 {
+		return ""
+	}
+	return strings.ToUpper(strings.TrimRight(f[0], ",.:;!-"))
+}
+
+// asksChanges reports whether a review answer starts with AMEND or BLOCK.
+func asksChanges(text string) bool {
+	v := verdictWord(text)
+	return v == "AMEND" || v == "BLOCK"
+}
+
 // approvalWords are the clauses of a review answer that approve it
 // ("looks right", the answer hug task review's help names). An answer
 // approves only when every clause is one of them: anything more ("looks
@@ -259,7 +296,22 @@ var moveLine = regexp.MustCompile(`^- \S+ [a-z]+(?:/[a-z]+)? -> ([a-z]+)(?:/([a-
 
 // readApproval is the approval History holds now, or nil.
 func readApproval(history []string) *Approval {
+	a, _ := readVerdict(history)
+	return a
+}
+
+// readAmend is the request for changes History holds now, or nil.
+func readAmend(history []string) *Amend {
+	_, m := readVerdict(history)
+	return m
+}
+
+// readVerdict reads the newest review answer: an approval, a request for
+// changes (8f9j4d), or neither; a new review or the task given back ends
+// either.
+func readVerdict(history []string) (*Approval, *Amend) {
 	var cur *Approval
+	var amend *Amend
 	for i := 0; i < len(history); i++ {
 		line := strings.TrimRight(history[i], "\r\n")
 		if m := answeredHead.FindStringSubmatch(line); m != nil {
@@ -275,26 +327,30 @@ func readApproval(history []string) *Approval {
 				text = append(text, l)
 			}
 			if m[2] == "review" {
-				cur = nil
+				cur, amend = nil, nil
 				if t := strings.Join(text, "\n"); Approves(t) {
 					cur = &Approval{By: m[4], At: m[1], Text: t}
+				} else if asksChanges(t) {
+					amend = &Amend{By: m[4], At: m[1], Text: t}
 				}
 			}
 			continue
 		}
 		if m := answeredLine.FindStringSubmatch(line); m != nil {
 			if m[2] == "review" {
-				cur = nil
+				cur, amend = nil, nil
 				if a, e := strconv.Unquote(m[4]); e == nil && Approves(a) {
 					cur = &Approval{By: m[5], At: m[1], Text: a}
+				} else if e == nil && asksChanges(a) {
+					amend = &Amend{By: m[5], At: m[1], Text: a}
 				}
 			}
 			continue
 		}
 		// A new review, or the task given back, ends the approval.
 		if m := moveLine.FindStringSubmatch(line); m != nil && (m[2] == "review" || m[1] == "todo") {
-			cur = nil
+			cur, amend = nil, nil
 		}
 	}
-	return cur
+	return cur, amend
 }

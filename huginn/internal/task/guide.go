@@ -45,6 +45,9 @@ func Guide(action string, t Task, ts []Task) []string {
 			// answers; the owner's todos on it are done.
 			return []string{"in review by " + strings.TrimSpace(t.Fields["review_by"]) + ": tick its todos off and take other work; the answer comes to you"}
 		}
+		if open == 0 && t.Amend != nil {
+			return []string{t.Amend.By + " answered " + t.Amend.Verdict() + ": change what it asks, then ask for review again: hug task review " + t.ID + " --by " + t.Amend.By}
+		}
 		if open == 0 {
 			return []string{"every check holds: close it, and tick its todo off"}
 		}
