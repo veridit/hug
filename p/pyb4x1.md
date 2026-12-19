@@ -73,6 +73,7 @@ Q2 ls: numbered prefix '1.' in the row vs separate 'plan' section header above t
 Q3 JSON: ls --jsonl adds "plan": N to planned tasks only.
 Answer 'go' to take all three as written, or amend.
 crab rulings on wren's Q1-Q3: Q1 unknown or done/dropped id refuses the whole call, fix: is the command without them; Q2 'plan' header section, number first; Q3 jsonl "plan": N on planned tasks only. Plan approved (hug.toml top-level plan, task.WithPlan).
+crab 2026-12-19 18:35 on jhf ('Why isn't the plan just a tag? That only lives on the to-do items.'): plan = tag 'plan' on the tasks + the existing filename rank for order. No hug.toml key. Supersedes wren's storage plan; Q1-Q3 rulings stand.
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)
