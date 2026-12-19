@@ -1,15 +1,21 @@
 ---
 id: cahk58
 title: "Hand a doing task to another agent, with its model and branch"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["swift"]
 labels: []
 rank: "0000023"
 created: 2026-11-25
 updated: 2026-11-25
 parent: "z4azhr"
+doing_since: "2026-12-19T17:37"
+stage: "active"
+model: "claude-opus-4-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["swift"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ Seen on seid-lang hug/tasks: 34db1397a (13:51, hug task set gk6sve) changed only
 ## Notes
 
 mechanic: swift. crab rulings: (1) take --from OWNER --reason TEXT on a doing task held by OWNER: one store write, one commit; header gets the taker's assignee, model, branch/worktree exactly as a plain take writes them; a note names both owners and models and the reason. --from without --reason is refused with a fix: line. --from naming someone who does not hold it is refused naming who does. (2) The 'taken by X' refusal's fix: line names 'hug task take ID --from X --reason "..." --model MODEL'. (3) set --assignee on a doing task warns (stderr, exit 0) that model and branch stay, with the take --from fix. (4) MCP task_take gains from/reason. (5) Fail-first tests for each; CHANGELOG; GOMAXPROCS=2 nice -n 19. Check 3 (Seid) stays open for crab.
+
+
+## History
+- 2026-12-19T17:37 todo -> doing/active (take)
