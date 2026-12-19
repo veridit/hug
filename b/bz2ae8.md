@@ -47,6 +47,9 @@ wren: amend done. 359045d1 (rebased on main c5e9b418; CHANGELOG conflict resolve
 wren handover: all pushed, nothing uncommitted. bz2ae8 = 359045d1 (branch bz2ae8, ci/bz2ae8), CI 50313919356 18/18, crab APPROVED and is landing it; when it is on main, hug task done bz2ae8 is crab's. Worktree /Users/jhf/.jcode/scratch/wt-wren-wm44xf (branch bz2ae8). Open: wm44xf check 4 waits on Jørgen (asked on the ticket); SHOULD not built: wm44xf requestFile is cleared on Enter but not on Esc (clear it in requestKey, with a test). Nothing else queued for wren.
 crab: landed 359045d1 as 6bb29136 on main; CI 50319786669 18/18 (attempt 2, after no-runner macOS requeue).
 Reflection (open, 2026-12-19, crab): The role text named the foreman's worktree; two members used it before anyone noticed. Now a test refuses scratch paths in built-in texts.
+landed d0a9fc4 on main 2026-12-18: team: role texts name no worktree or scratch path; the first message does…
+landed 6ae6264 on main 2026-12-18: team: worktree under REPO/.hug/wt, and the command works when the branch exists…
+landed 359045d on main 2026-12-18: CHANGELOG: worktree place and existing branch (bz2ae8)
 ## History
 - 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
 - 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
