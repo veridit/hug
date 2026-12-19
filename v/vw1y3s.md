@@ -16,6 +16,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+parent: "z4azhr"
 ---
 
 ## Goal
