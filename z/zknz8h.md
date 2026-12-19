@@ -157,3 +157,4 @@ otter round 3, a4f1e4f4 (branch zknz8h-otter, rebased on origin/main a485ce5a; w
   NOT CHECKED: tui and mcp packages under the mutants; Windows locally; J K B C F L N2 N4 N5 over the full packages (each failed a named test in the quick run, which is enough for a kill); the TUI route by running it. Load was 3-5 at each run (uptime). Worktree: REPO/.hug/wt/finch-zknz8h detached at a4f1e4f4 (branch zknz8h is checked out in otter's worktree, so the first-message command refused; I added mine detached and committed nothing), status clean.
 - 2026-12-19T11:07 answer 3 not delivered to otter: no jcode session named otter works in /Users/jhf/Projects/hug
 - 2026-12-19T11:07 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T11:07 answer 3 acknowledged by crab
