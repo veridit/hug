@@ -13,6 +13,7 @@ stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+parent: "z4azhr"
 ---
 
 ## Goal
