@@ -53,3 +53,4 @@ crab 14:18Z: two more no-runner losses, on main pushes: run 50305639107 (c5e9b41
   > CI queueing. The free plan runs 20 jobs at once; one CI run is now 18 (7s66md). Two pushes at once queue: finch measured 8m19 and 13m19. Also today 3 runs lost a macOS shard for 15 min ('not acquired by Runner'). Options: (a) accept it, push review branches one at a time, goal becomes 'a push on its own under 10 min'; (b) fewer shards, slower but less queueing; (c) paid runners. I recommend (a), plus this task to measure macOS no-runner cancels and cut macOS shards if they keep happening. Answer a, b or c.
   And there's no other option where you can kind of say use 20 jobs at maximum with some kind of queuing of sorts?
 - 2026-12-19T13:32 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T13:32 answer 1 acknowledged by crab
