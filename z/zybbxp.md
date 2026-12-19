@@ -12,12 +12,14 @@ updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T14:42"
 doing_with: "cqhn4m"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter","crab"]
+review_by: "crab"
+review_since: "2026-12-19T16:21"
 ---
 
 ## Goal
@@ -85,3 +87,4 @@ landed 8086a24 on main 2026-12-19: The reinstall fix line works with the go.mod 
 - 2026-12-19T15:52 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T15:53 outcome 2 acknowledged by crab
 - 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)
+- 2026-12-19T16:21 doing/active -> doing/review (review)
