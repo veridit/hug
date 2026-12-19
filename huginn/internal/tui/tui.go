@@ -1444,14 +1444,27 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.resize()
 		}
 	case editorMsg:
-		var refused error
-		if msg.err == nil && m.opts.AfterEdit != nil && len(msg.edited) > 0 {
-			// The turn covers the guard and the commit, not the editor.
+		var refused, commitErr error
+		if msg.err == nil {
+			subject := msg.commit
+			if subject == "" {
+				subject = "hug task edit"
+			}
+			if len(msg.ids) > 1 {
+				subject = "hug task edit " + strings.Join(msg.ids, " ")
+			}
+			// One turn covers the guard and the commit, not the editor, as
+			// hug task edit's turn covers its commit.
 			release := m.hold()
-			for _, ed := range msg.edited {
-				if err := m.opts.AfterEdit(ed.task, ed.original); err != nil && refused == nil {
-					refused = err
+			if m.opts.AfterEdit != nil {
+				for _, ed := range msg.edited {
+					if err := m.opts.AfterEdit(ed.task, ed.original); err != nil && refused == nil {
+						refused = err
+					}
 				}
+			}
+			if m.opts.Commit != nil {
+				commitErr = m.opts.Commit(subject)
 			}
 			release()
 		}
@@ -1464,21 +1477,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if len(msg.ids) > 0 {
 				m.unmark(msg.ids)
 			}
-			if m.opts.Commit != nil {
-				subject := msg.commit
-				if subject == "" {
-					subject = "hug task edit"
-				}
-				if len(msg.ids) > 1 {
-					subject = "hug task edit " + strings.Join(msg.ids, " ")
-				}
-				// The turn covers the commit, not the editor, as hug task edit.
-				release := m.hold()
-				err := m.opts.Commit(subject)
-				release()
-				if err != nil {
-					m.message = err.Error()
-				}
+			if commitErr != nil {
+				m.message = commitErr.Error()
 			}
 			if refused != nil {
 				m.message = refused.Error() // the refusal matters more than "closed"
