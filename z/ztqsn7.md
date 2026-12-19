@@ -16,7 +16,7 @@ model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
-review_by: "crab"
+review_by: "finch"
 review_since: "2026-12-19T13:09"
 ---
 
