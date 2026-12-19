@@ -51,3 +51,4 @@ kite handover: code on branch e8x1vv (and ci/e8x1vv) at 5b74599172cc, CI run 505
 - 2026-12-19T17:06 todo -> doing/active (take)
 - 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
 - 2026-12-19T17:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T17:37 review 1 acknowledged by crab
