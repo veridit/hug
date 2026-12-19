@@ -52,3 +52,4 @@ check 2: TestMCPFromPigCodemodeComputedArgument (agents_test.go end): fail-first
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:17 doing/active -> doing/review (review: lark ticked the last own check)
+- 2026-12-19T16:17 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
