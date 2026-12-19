@@ -64,7 +64,7 @@ func (m *model) followLink() {
 		m.message = "no task has the id " + l.ID + ": hug task ls"
 		return
 	}
-	m.detailStack = append(m.detailStack, t.Path)
+	m.detailStack = append(m.detailStack, m.placeOf(t.Path))
 	m.detailPath = l.Path
 	m.startFocus()
 	m.syncDetail()
