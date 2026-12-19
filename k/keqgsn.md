@@ -48,6 +48,8 @@ mechanic: otter, check 1 done at 43f702aa (branch keqgsn, ci/keqgsn; CI run 5051
 crab: reviewed 43f702aa (check 1): AskRule const in cli, used in setup block, AGENTS.md and task_update description; tests pin the generated text. Looks right. crab lands after 8f9j4d (rebase onto it, CHANGELOG). Checks 2-3 stay open: engineer round with finch.
 check 1: main f1fe8c0e (CI 50518433662 green): AskRule in setup block, AGENTS.md, task_update description; TestAskRuleWording, TestTaskUpdateSaysAskRule
 landed 11344f5 on main 2026-12-19: Setup block and task_update name hug task ask for a question to a person…
+shipped in v0.7.155 (11344f5)
+handed on after v0.7.155: check 2 open, crab's active work
 ## History
 - 2026-12-19T11:18 todo -> doing/active (take)
 - 2026-12-19T12:38 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
