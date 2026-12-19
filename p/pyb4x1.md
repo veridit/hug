@@ -34,7 +34,7 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 
 ## Acceptance
 - [ ] ~~hug task up A B C, then hug task next returns A; after done A it returns B~~ (not relevant: renamed to plan and filtered per member, jhf answer 1 (2026-12-19); replaced by the checks below, crab, 2026-12-19)
-- [ ] ls and the TUI show the up-next list numbered on top, then the rest by priority
+- [ ] ~~ls and the TUI show the up-next list numbered on top, then the rest by priority~~ (not relevant: renamed to plan and filtered per member, jhf answer 1 (2026-12-19); replaced by the checks below, crab, 2026-12-19)
 - [ ] a new task never re-ranks the up-next list
 
 ## Questions
