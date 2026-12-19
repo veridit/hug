@@ -1,14 +1,21 @@
 ---
 id: vw1y3s
 title: "TUI: back from a child task returns to the same row in its parent"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-19
 updated: 2026-12-19
+doing_since: "2026-12-19T13:53"
+doing_with: "a4zj2d"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ tui.go back(): detailStack holds only paths; back calls startFocus() and openTop
 - [ ] If the parent lost rows meanwhile the focus is clamped, no panic (test)
 
 ## Notes
+
+
+## History
+- 2026-12-19T13:53 todo -> doing/active (take with a4zj2d)
