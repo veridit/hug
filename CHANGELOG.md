@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## v2612.0.1 - 2026-12-19
 
+- `hug msg` after a slow command in the same jcode bash call is no longer refused (2rmfsm): when jcode moves the call to the background its result names a status file; a call whose task still runs for that session counts as running hug msg, so chained sends and reads all go through. A finished task or another session's still refuses.
 - `hug tui`: text on a task's page fills each line to the page width, no more one-word lines (zybbxp): the word wrap library counted no hyphen toward the line, so glamour wrapped the overlong line a second time and left its last word alone; a patched copy is in `third_party/reflow`. A Details that now fits in 6 lines opens at 100 columns.
 - `hug tui`: in a task, after you scroll the focus off screen, `l` focuses the first thing in view and `h` the last, and `j`/`k` keep scrolling instead of jumping back to the old focus (zq6pwa, jhf on p87ngv). Before, h/l and j/k went back to where the focus was, out of view.
 - `hug tui` takes the mouse wheel (6q4fbb, jhf): it moves and scrolls as ↑/↓ (a list's cursor, a page, a file) instead of scrolling the terminal's history and hug off the screen. Clicks do nothing yet. Select text with Option-drag (macOS) or Shift-drag, as `?` help now says.
