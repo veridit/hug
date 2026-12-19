@@ -57,6 +57,7 @@ check 3: EVERYWHERE help row 'wheel  moves and scrolls as ↑/↓; select text w
 landed 9d1f172 on main 2026-12-19: tui: the mouse wheel moves and scrolls as up/down (6q4fbb)
 landed 44da5d5 on main 2026-12-19: tui: tmux help goldens gain the wheel row (6q4fbb)
 shipped in v2612.0.1 (9d1f172)
+crab: on main 6369db87 (CI 50538516662 18/18), released v2612.0.1 (brew verified, hug version v2612.0.1).
 ## History
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
