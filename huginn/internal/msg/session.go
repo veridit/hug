@@ -168,6 +168,10 @@ type toolCall struct {
 var (
 	toolUseStart = []byte(`{"type":"tool_use"`)
 	toolResultID = regexp.MustCompile(`"tool_use_id":"([^"\\]+)"`)
+	// backgroundResult is jcode's answer to a bash call it moved to the
+	// background: the command keeps running, and the result names jcode's
+	// record of it (Task ID, Status file).
+	backgroundResult = regexp.MustCompile(`"tool_use_id":"([^"\\]+)","content":"(?:[^"\\]|\\.)*?Task ID: (\w+)(?:[^"\\]|\\.)*?Status file: ([^"\\]+?\.status\.json)`)
 )
 
 // tailBytes is how much of each session file is read for its open calls:
@@ -176,10 +180,14 @@ var (
 const tailBytes = 1 << 20
 
 // openCalls are the tool calls in a session's files with no result yet:
-// the calls it is making now.
+// the calls it is making now. A call jcode moved to the background (a
+// slow command, then hug msg after it in the same bash call) has a result
+// but still runs: it is open while jcode's status file for it says running
+// and names this session (2rmfsm).
 func (s session) openCalls() []toolCall {
 	var calls []toolCall
 	answered := map[string]bool{}
+	background := map[string]bool{} // tool_use id -> its task still runs
 	for _, f := range s.files() {
 		b := tail(f)
 		if !bytes.Contains(b, toolUseStart) {
@@ -200,16 +208,35 @@ func (s session) openCalls() []toolCall {
 		for _, m := range toolResultID.FindAllSubmatch(b, -1) {
 			answered[string(m[1])] = true
 		}
+		for _, m := range backgroundResult.FindAllSubmatch(b, -1) {
+			if s.taskRuns(string(m[2]), string(m[3])) {
+				background[string(m[1])] = true
+			}
+		}
 	}
 	var open []toolCall
 	seen := map[string]bool{}
 	for _, c := range calls {
-		if !answered[c.ID] && !seen[c.ID] {
+		if (!answered[c.ID] || background[c.ID]) && !seen[c.ID] {
 			seen[c.ID] = true
 			open = append(open, c)
 		}
 	}
 	return open
+}
+
+// taskRuns: jcode's status file for task says it runs, for this session.
+func (s session) taskRuns(task, statusFile string) bool {
+	b, err := os.ReadFile(statusFile)
+	if err != nil {
+		return false
+	}
+	var st struct {
+		TaskID    string `json:"task_id"`
+		SessionID string `json:"session_id"`
+		Status    string `json:"status"`
+	}
+	return json.Unmarshal(b, &st) == nil && st.TaskID == task && st.SessionID == s.ID && st.Status == "running"
 }
 
 func tail(path string) []byte {
