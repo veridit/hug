@@ -10,15 +10,13 @@ rank: "zzzzzzzzzzz7"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
-stage: "review"
+stage: "active"
 model: "anthropic"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","wren"]
 doing_since: "2026-12-19T13:30"
 effort: "claude-sonnet-5-5"
-review_by: "crab"
-review_since: "2026-12-19T14:47"
 ---
 
 ## Goal
@@ -101,3 +99,6 @@ wren: pyb4x1 5a186fc6c on ci/pyb4x1 (rebased on fe6382f83), CI 50530643496 18/18
 - 2026-12-19T14:47 doing/active -> doing/review (review: wren ticked the last own check)
 - 2026-12-19T14:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T14:47 review 1 acknowledged by crab
+- 2026-12-19T14:47 answered review, by crab, for wren (doing/review -> doing/active):
+  > review by crab
+  looks right. crab review of 5a186fc6c: plan = tag + rank as ruled; PlanIDs refuses unknown/closed/duplicate with the same command minus them; stagedMove untags on done/dropped in the same write, a test per close path; Next only reorders, every filter still applies; lint asks IsSystemTag. Your three choices stand: --add of a planned id refused (fix: --drop), the MCP plan shape, no palette row yet. crab lands it after cqhn4m.
