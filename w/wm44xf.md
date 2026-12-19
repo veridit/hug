@@ -1,7 +1,7 @@
 ---
 id: wm44xf
 title: "r in the TUI file viewer writes a request about that file"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["wren"]
@@ -10,17 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
-doing_since: "2026-12-18T07:50"
-stage: "asked"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_since: "2026-12-18T08:47"
-asked_by: "wren"
-asked_check: "4"
-asked_what: "v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a line, Enter. Does the request reach the task with the file name? Answer yes, or what you saw."
-asked_for: "jhf"
+done_at: "2026-12-19T10:06"
+done_release: "v0.7.152"
 ---
 
 ## Goal
@@ -41,11 +36,13 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 - [x] Golden/tmux test: in the file view, r opens the request box over the file; Enter stores a request on the task naming the file; Esc keeps the same file shown
 - [x] hug task show ID lists the request with the file name
 - [x] The file view's footer and ? help name r request
-- [ ] Live: Jørgen files a request from an image in a statbus task and the owning agent sees it
+- [x] Live: Jørgen files a request from an image in a statbus task and the owning agent sees it
 
 ## Questions
 - 2026-12-18T08:47 question 1 by wren to jhf (check 4):
   v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a line, Enter. Does the request reach the task with the file name? Answer yes, or what you saw.
+  answered 2026-12-19T10:06 by jhf:
+    answered by ticking check 4
 
 ## Requests
 - 2026-12-19T10:06 request 1 by jhf:
@@ -79,3 +76,7 @@ file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in 
 - 2026-12-19T10:06 request 1 by jhf
 - 2026-12-19T10:06 request 1 delivered to wren (01a28e8c-8943-7532-9f43-b3987964d7c0): hug's PiG extension, pid 14480
 - 2026-12-19T10:06 resolved request 1 by wren
+- 2026-12-19T10:06 answered asked (check 4), by jhf, for wren (doing/asked -> doing/active):
+  > v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a line, Enter. Does the request reach the task with the file name? Answer yes, or what you saw.
+  answered by ticking check 4
+- 2026-12-19T10:06 doing/active -> done (done after jhf ticked check 4 (release v0.7.152)); was doing_since: 2026-12-18T07:50
