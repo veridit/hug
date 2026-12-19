@@ -50,6 +50,8 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 ## Requests
 - 2026-12-19T13:28 request 1 by jhf:
   Or priority.
+  resolved 2026-12-19T13:29 by crab:
+    Renamed 'up' to 'plan' (hug task plan A B C; 'priority' is taken by the coarse label). One plan per board, any length, the foreman sees it whole; each member's hug task next is its first fit from it. Title, goal, principle, details and checks rewritten; old checks 1-3 struck.
 
 ## Notes
 
@@ -67,3 +69,4 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 - 2026-12-19T13:29 request 1 acknowledged by crab
 - 2026-12-19T13:29 crab read the answer: hug task set pyb4x1
 - 2026-12-19T13:29 request 1 in progress by crab: hug task set pyb4x1
+- 2026-12-19T13:29 resolved request 1 by crab
