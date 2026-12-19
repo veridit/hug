@@ -19,4 +19,12 @@ A new task from isnide 6841af
 ## Acceptance
 - [ ] Verify A new task from isnide 6841af
 
+## Requests
+- 2026-12-19T16:22 request 1 by jhf:
+  You can remove this, I just did it as a test.
+
 ## Notes
+
+
+## History
+- 2026-12-19T16:22 request 1 by jhf
