@@ -79,3 +79,4 @@ otter: AMEND 2 done, c84cd732, CI 50536654278 18/18 on that headSha. (1) reinsta
 - 2026-12-19T15:32 answer 2 delivered to otter (01a28fd3-a34a-767d-b342-6d189bf4b2c4): hug's PiG extension, pid 89087
 - 2026-12-19T15:52 otter read the answer: hug task note zybbxp "otter: AMEND 2 done, c84cd732, CI 50536654278 18/18 on that headSha. (1) reinstallFix non-brew line is now 'git clone h…"
 - 2026-12-19T15:52 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T15:53 outcome 2 acknowledged by crab
