@@ -4,9 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## v2612.0.2 - 2026-12-19
+## Unreleased
 
 - `hug tui` left open across a release (mmfw71, jhf): a newer installed hug shows as a reversed-colour corner and one line at the top, "hug vX is installed; R reloads", at every width; and a TUI with no key for an hour and nothing open (no prompt, palette, confirm, help or editor) reloads itself into it and says "reloaded hug vX (idle 1h)". Before, only the dim-blue corner showed and nobody pressed R: three TUIs ran a two-day-old hug. The board's task format is now in hug.toml (`format = N`, beside `layout`): a hug older than the board's format writes nothing to it, from the shell, MCP and the TUI, with `fix: brew upgrade veridit/tap/hug, then R in hug tui`; the first write by a newer hug raises it. A test fails when what task files may contain changes without a bump of `task.Format`.
+
+## v2612.0.2 - 2026-12-19
+
 - `hug mcp` msg_* from a PiG codemode script with a computed argument (wmvp49, finch): PiG records the script, not the calls it makes, so such a call cannot be verified. The refusal now names the argument that is not literal in the script, its fix: is a call that works (call the tool directly from the conversation, or write every argument as a literal string), and every msg_* refusal carries a `message` field saying it was NOT done. Recording nested calls so computed arguments pass is 1tw4k4.
 - `hug task resume` works on a task taken with `--with` (g4qy60): it no longer counts the task it was taken with as other work, so a question asked on it can be withdrawn and `done` goes through. Before, done said `fix: hug task resume ID` and resume refused that fix.
 - `hug msg` after a slow command in the same jcode bash call is no longer refused (2rmfsm): when jcode moves the call to the background (by itself after 3 s, or run in the background) its result names the task, whose status file is under jcode-bg-tasks in the temp folder (TMPDIR, the OS's, on macOS the user temp folder, /tmp); a call whose task still runs for that session counts as running hug msg, so chained sends and reads all go through. A finished task or another session's still refuses.
