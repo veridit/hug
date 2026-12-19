@@ -31,7 +31,7 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 ## Depends on
 
 ## Acceptance
-- [ ] scripts/release with no version prints the computed one; a Breaking line gives v0.8.0, none gives the next patch (tests)
+- [ ] ~~scripts/release with no version prints the computed one; a Breaking line gives v0.8.0, none gives the next patch (tests)~~ (not relevant: format changes to vYYMM.MINOR.PATCH (jhf 18:37), crab, 2026-12-19)
 - [ ] A given version that disagrees with the computed one is refused, fix: line names the right one
 - [ ] AGENTS.md release line and the CHANGELOG header explain the rule in two sentences
 
