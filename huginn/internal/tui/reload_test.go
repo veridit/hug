@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -267,7 +268,7 @@ func TestReloadBrokenBinaryKeepsRunning(t *testing.T) {
 		t.Fatal("reloaded into a broken binary")
 	}
 	screen := ansi.Strip(m.View())
-	for _, want := range []string{"still on hug v0.7.33: the new hug does not start (exit status 1: dyld: Library not loaded", "fix: go install github.com/veridit/hug/cmd/hug@latest"} {
+	for _, want := range []string{"still on hug v0.7.33: the new hug does not start (exit status 1: dyld: Library not loaded", "fix: git clone https://github.com/veridit/hug && cd hug && go install ./cmd/hug"} {
 		if !strings.Contains(screen, want) {
 			t.Fatalf("missing %q:\n%s", want, screen)
 		}
@@ -373,5 +374,24 @@ func TestBinWatchSeesSwap(t *testing.T) {
 	case <-w.C:
 	case <-time.After(2 * time.Second):
 		t.Fatal("replaced file not seen")
+	}
+}
+
+// zybbxp: go refuses 'go install module@version' for a module whose go.mod has
+// replace directives, so while go.mod has one the fix: line must not be that.
+func TestReinstallFixRunsWithAReplace(t *testing.T) {
+	mod, err := os.ReadFile("../../../go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`(?m)^replace\s`).Match(mod) {
+		t.Skip("go.mod has no replace directive")
+	}
+	got := reinstallFix("/home/u/go/bin/hug")
+	if strings.Contains(got, "@") {
+		t.Fatalf("go.mod has a replace, so %q fails: go refuses module@version installs\nfix: git clone https://github.com/veridit/hug && cd hug && go install ./cmd/hug", got)
+	}
+	if got != "git clone https://github.com/veridit/hug && cd hug && go install ./cmd/hug" {
+		t.Fatal(got)
 	}
 }

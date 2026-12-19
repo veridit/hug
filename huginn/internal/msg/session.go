@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -168,6 +169,14 @@ type toolCall struct {
 var (
 	toolUseStart = []byte(`{"type":"tool_use"`)
 	toolResultID = regexp.MustCompile(`"tool_use_id":"([^"\\]+)"`)
+	// backgroundResult is jcode's answer to a bash call it moved to the
+	// background: the command keeps running, and the result names jcode's
+	// record of it (Task ID, Status file).
+	// autoMoveResult is the answer when jcode moves a call itself after its
+	// foreground time (3 s): only the task id, no path. The status file is
+	// <temp dir>/jcode-bg-tasks/<id>.status.json.
+	autoMoveResult   = regexp.MustCompile(`"tool_use_id":"([^"\\]+)","content":"Tool '[^']*' was moved to background automatically after [0-9.]+ seconds \(task_id: (\w+)\)`)
+	backgroundResult = regexp.MustCompile(`"tool_use_id":"([^"\\]+)","content":"(?:[^"\\]|\\.)*?Task ID: (\w+)(?:[^"\\]|\\.)*?Status file: ([^"\\]+?\.status\.json)`)
 )
 
 // tailBytes is how much of each session file is read for its open calls:
@@ -176,10 +185,14 @@ var (
 const tailBytes = 1 << 20
 
 // openCalls are the tool calls in a session's files with no result yet:
-// the calls it is making now.
-func (s session) openCalls() []toolCall {
+// the calls it is making now. A call jcode moved to the background (a
+// slow command, then hug msg after it in the same bash call) has a result
+// but still runs: it is open while jcode's status file for it says running
+// and names this session (2rmfsm).
+func (s session) openCalls(getenv func(string) string) []toolCall {
 	var calls []toolCall
 	answered := map[string]bool{}
+	background := map[string]bool{} // tool_use id -> its task still runs
 	for _, f := range s.files() {
 		b := tail(f)
 		if !bytes.Contains(b, toolUseStart) {
@@ -200,16 +213,84 @@ func (s session) openCalls() []toolCall {
 		for _, m := range toolResultID.FindAllSubmatch(b, -1) {
 			answered[string(m[1])] = true
 		}
+		for _, m := range backgroundResult.FindAllSubmatch(b, -1) {
+			if s.taskRuns(string(m[2]), string(m[3])) {
+				background[string(m[1])] = true
+			}
+		}
+		for _, m := range autoMoveResult.FindAllSubmatch(b, -1) {
+			if s.autoTaskRuns(string(m[2]), getenv) {
+				background[string(m[1])] = true
+			}
+		}
 	}
 	var open []toolCall
 	seen := map[string]bool{}
 	for _, c := range calls {
-		if !answered[c.ID] && !seen[c.ID] {
+		if (!answered[c.ID] || background[c.ID]) && !seen[c.ID] {
 			seen[c.ID] = true
 			open = append(open, c)
 		}
 	}
 	return open
+}
+
+// userTempDir is the daemon's temp folder on macOS (getconf
+// DARWIN_USER_TEMP_DIR), where jcode keeps its background records while its
+// tool shells run with TMPDIR set to jcode's scratch folder. A seam for
+// tests; "" elsewhere.
+var userTempDir = func() string {
+	if runtime.GOOS != "darwin" {
+		return ""
+	}
+	out, err := exec.Command("getconf", "DARWIN_USER_TEMP_DIR").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// bgTaskDirs yields where jcode keeps its background tasks' records
+// (jcode-bg-tasks under): TMPDIR, the OS temp folder, the macOS user temp
+// folder (looked up only when the first two missed), then /tmp. Repeats
+// are skipped.
+func bgTaskDirs(getenv func(string) string) []func() string {
+	return []func() string{
+		func() string { return strings.TrimSpace(getenv("TMPDIR")) },
+		os.TempDir,
+		userTempDir,
+		func() string { return "/tmp" },
+	}
+}
+
+// autoTaskRuns: an auto-moved task runs for s, by the first status file found.
+func (s session) autoTaskRuns(task string, getenv func(string) string) bool {
+	seen := map[string]bool{}
+	for _, f := range bgTaskDirs(getenv) {
+		d := f()
+		if d == "" || seen[d] {
+			continue
+		}
+		seen[d] = true
+		if s.taskRuns(task, filepath.Join(d, "jcode-bg-tasks", task+".status.json")) {
+			return true
+		}
+	}
+	return false
+}
+
+// taskRuns: jcode's status file for task says it runs, for this session.
+func (s session) taskRuns(task, statusFile string) bool {
+	b, err := os.ReadFile(statusFile)
+	if err != nil {
+		return false
+	}
+	var st struct {
+		TaskID    string `json:"task_id"`
+		SessionID string `json:"session_id"`
+		Status    string `json:"status"`
+	}
+	return json.Unmarshal(b, &st) == nil && st.TaskID == task && st.SessionID == s.ID && st.Status == "running"
 }
 
 func tail(path string) []byte {

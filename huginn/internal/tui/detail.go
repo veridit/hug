@@ -6,6 +6,7 @@ import (
 	"github.com/veridit/hug/internal/sharefile"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -825,7 +826,11 @@ func (m *model) cycleFocus(step int) {
 	default:
 		at = (at + step + len(ring)) % len(ring)
 	}
-	s := ring[at]
+	m.setStop(ring[at])
+}
+
+// setStop puts the focus on s.
+func (m *model) setStop(s focusStop) {
 	m.inline = nil // a file shown in line belongs to the link it was shown from (zbdbtm)
 	m.detailPane = s.pane
 	switch s.pane {
@@ -840,6 +845,81 @@ func (m *model) cycleFocus(step int) {
 	case focusFold:
 		m.fold = s.index
 	}
+}
+
+// focusFromView is h and l once the reader has scrolled the focus off
+// screen (zq6pwa, Jørgen 2026-11-20, 2026-12-19: "I jump back to where I
+// was before I scrolled"): l focuses the first focusable thing in view, h
+// the last, each check of a list on its own; with none in view, the first
+// below the view (l) or the last above it (h). It reports false, leaving
+// the ring to step as before, while the focus is in view, on a header id
+// (always on screen), or on the page: the title stands above the scroll,
+// so it is always in view, and from it Tab walks the ring in order
+// (TestTmuxTryItHereLinksOpen tabs from the page to a folded heading above
+// the view).
+func (m *model) focusFromView(step int) bool {
+	t, ok := m.selected()
+	if !ok {
+		return false
+	}
+	y, h := m.viewport.YOffset, m.viewport.Height
+	// In view means its first line is: a check scrolled half away, its >
+	// row gone, reads as left behind (p87ngv, zq6pwa tmux test).
+	s, _, ok := m.markedBlock()
+	if !ok || s >= y && s < y+h {
+		return false
+	}
+	type place struct {
+		stop     focusStop
+		check    int
+		from, to int
+	}
+	var all []place
+	try := func(st focusStop, check int) {
+		c := *m
+		c.setStop(st)
+		if check >= 0 {
+			c.acceptance = check
+		}
+		if s, e, ok := c.markedBlock(); ok {
+			all = append(all, place{st, check, s, e})
+		}
+	}
+	for _, st := range m.focusRing(t) {
+		if st.pane == focusAcceptance {
+			for i := range t.Acceptance {
+				try(st, i)
+			}
+			continue
+		}
+		try(st, -1)
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].from < all[j].from })
+	inView := func(p place) bool { return p.from >= y && p.from < y+h }
+	pick := -1
+	if step > 0 {
+		for i, p := range all {
+			if inView(p) || p.from >= y+h {
+				pick = i
+				break
+			}
+		}
+	} else {
+		for i := len(all) - 1; i >= 0; i-- {
+			if inView(all[i]) || all[i].to < y {
+				pick = i
+				break
+			}
+		}
+	}
+	if pick < 0 {
+		return false
+	}
+	m.setStop(all[pick].stop)
+	if all[pick].check >= 0 {
+		m.acceptance = all[pick].check
+	}
+	return true
 }
 
 // sectionHeading is a section's name in capitals. The focused section gets
