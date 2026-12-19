@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## v2612.0.1 - 2026-12-19
 
+- `hug tui`: text on a task's page fills each line to the page width, no more one-word lines (zybbxp): the word wrap library counted no hyphen toward the line, so glamour wrapped the overlong line a second time and left its last word alone; a patched copy is in `third_party/reflow`. A Details that now fits in 6 lines opens at 100 columns.
 - `hug tui`: in a task, after you scroll the focus off screen, `l` focuses the first thing in view and `h` the last, and `j`/`k` keep scrolling instead of jumping back to the old focus (zq6pwa, jhf on p87ngv). Before, h/l and j/k went back to where the focus was, out of view.
 - `hug tui` takes the mouse wheel (6q4fbb, jhf): it moves and scrolls as ↑/↓ (a list's cursor, a page, a file) instead of scrolling the terminal's history and hug off the screen. Clicks do nothing yet. Select text with Option-drag (macOS) or Shift-drag, as `?` help now says.
 - Tests: two flaky tests fixed by cause (1w1fd4). The hug mcp end-to-end tests read a reaped hug mcp as running (a kill(0) then ps race) and, under load, started hug mcp after their starter had ended; they now decide in one ps look and wait for hug mcp to watch its starter (HUG_MCP_TEST_READY). 24 stress runs pass. The product side of the second is 0zey06.

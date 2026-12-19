@@ -133,6 +133,12 @@ jobs:
         env:
           CGO_ENABLED: "1"
           HUG_REQUIRE_SHELLS: ${{ matrix.os == 'ubuntu' && '1' || '' }}
+      - name: Test the vendored reflow (zybbxp)
+        # third_party/reflow is its own module (go.mod replace), so go test
+        # ./... skips it; its hyphen test runs once per OS.
+        if: matrix.shard == 1
+        working-directory: third_party/reflow
+        run: go test ./...
       - name: Build hug (pure Go)
         if: matrix.shard == 1
         run: go build ./cmd/hug

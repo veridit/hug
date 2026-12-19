@@ -242,14 +242,15 @@ func TestNextPreviousKeepTheDetailsRule(t *testing.T) {
 
 // hya1st: kkj0mn as Jørgen saw it (statbus hug/tasks 2026-11-24): a
 // one-line Goal, a longer Purpose, a two-line Principle, then Details:
-// one paragraph that the page draws in 8 lines at 100 columns (folded)
-// and 4 at 160 (open). Golden at 100x30 and 160x45.
+// one paragraph that the page draws in 5 lines at 100 columns and 3 at 160,
+// both open (zybbxp: it was 8 at 100, folded, while a stray word sat alone on
+// lines). Golden at 100x30 and 160x45.
 func TestKkj0mnPageGolden(t *testing.T) {
 	for _, c := range []struct {
 		w, h  int
 		heads string
 	}{
-		{100, 30, "GOAL|PURPOSE|PRINCIPLE|DETAILS (1)|ACCEPTANCE"},
+		{100, 30, "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE"},
 		{160, 45, "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE"},
 	} {
 		w, h := c.w, c.h
