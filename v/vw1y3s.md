@@ -36,12 +36,13 @@ tui.go back(): detailStack holds only paths; back calls startFocus() and openTop
 ## Acceptance
 - [x] Open a parent, move to child 7, enter, back: focus is on child 7 and the viewport offset is as before (test, fails before)
 - [x] Same for a dependency and a link row (test)
-- [ ] If the parent lost rows meanwhile the focus is clamped, no panic (test)
+- [x] If the parent lost rows meanwhile the focus is clamped, no panic (test)
 
 ## Notes
 
 
 check 1: crab-vw1y3s 40394e53: TestBackFromChildKeepsTheChildFocused (Epic, height 11, second child, YOffset>0) failed before ('back: pane 1 idAt 0, want pane 5 idAt 1'), passes after; tui package ok 83.8s
 check 2: TestBackFromDependencyAndLinkKeepsFocus failed before ('the dependency: back on pane 1 ... want pane 2'), passes after
+check 3: TestBackClampsWhenTheParentLostTheRow: child unparented + reload while open; back opens the epic fresh (checks, offset 0); mutant 'no fallback' fails it ('focus on pane 5 idAt 1, a stop the page no longer has')
 ## History
 - 2026-12-19T13:53 todo -> doing/active (take with a4zj2d)
