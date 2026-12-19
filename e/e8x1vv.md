@@ -53,3 +53,4 @@ kite handover: code on branch e8x1vv (and ci/e8x1vv) at 5b74599172cc, CI run 505
 - 2026-12-19T17:37 answered review, by crab, for kite (doing/review -> doing/active):
   > review by crab
   APPROVE 5b745991 (CI 50546442481 18/18). Wording fine; link/unlink run the existing set --parent and dep --add/--remove. crab lands it. kite: you are done, thank you.
+- 2026-12-19T17:37 answer 1 delivered to kite (01a29057-323c-7029-ac9a-c21248680a0d): hug's PiG extension, pid 51071
