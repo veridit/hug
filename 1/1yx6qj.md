@@ -1,7 +1,7 @@
 ---
 id: 1yx6qj
 title: "scripts/release computes vYYMM.MINOR.PATCH from the CHANGELOG"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,13 +9,12 @@ labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-19
 updated: 2026-12-19
-stage: "active"
-doing_since: "2026-12-19T13:43"
-doing_with: "a4zj2d"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-19T14:05"
+done_release: "v2612.0.0"
 ---
 
 ## Goal
@@ -38,7 +37,7 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 - [ ] ~~AGENTS.md release line and the CHANGELOG header explain the rule in two sentences~~ (not relevant: scripts/land refuses CHANGELOG lines outside ## Unreleased, header included; the rule is in AGENTS.md's release line and the v2612.0.0 entry (crab), crab, 2026-12-19)
 - [x] scripts/release with no version prints the computed one: same month + Breaking -> YYMM.(m+1).0, same month else YYMM.m.(p+1), new month -> YYMM.0.0 (tests, clock injected)
 - [x] hug upgrade and the brew formula order v2612.0.0 above v0.7.155 (test)
-- [ ] AGENTS.md's release line and the v2612.0.0 CHANGELOG entry explain the rule
+- [x] AGENTS.md's release line and the v2612.0.0 CHANGELOG entry explain the rule
 
 ## Questions
 - 2026-12-19T13:35 question 1 by crab to jhf:
@@ -57,6 +56,7 @@ handed on after v2612.0.0: check 2 open, crab's active work
 check 2: scripts/test-land.sh (main 9c5e5c74): 'release: a version that is not the next one refuses' + 'names the next one, fix line' (fix: MODEL=... scripts/release v3001.0.1) PASS; 121 PASS rc=0
 check 4: test-land.sh, RELEASE_DATE injected: --next v3001.0.0 (no tag this month), v3001.0.1 (same month), v3002.0.0 (next month), v3001.1.0 (Breaking: line on a pushed SHA) all PASS. Live: scripts/release with no version released v2612.0.0 (run 50526754941)
 check 5: versionOlder (cmd/hug), tui older(), harness versionBefore tables pin 0.7.155 < 2612.0.0 < 2701.0.0; live: brew upgrade went 0.7.155 -> v2612.0.0, hug version prints v2612.0.0
+check 6: AGENTS.md Releases line: 'start it with Breaking: ... scripts/release picks the version, vYYMM.MINOR.PATCH (scripts/release --next prints it)'; CHANGELOG ## v2612.0.0 first entry
 ## History
 - 2026-12-19T13:35 todo -> todo/design (ask)
 - 2026-12-19T13:39 answered design, by jhf, for crab (todo/design -> todo/ready):
@@ -66,3 +66,4 @@ check 5: versionOlder (cmd/hug), tui older(), harness versionBefore tables pin 0
 - 2026-12-19T13:39 crab read the answer: hug task set 1yx6qj
 - 2026-12-19T13:39 answer 1 acknowledged by crab
 - 2026-12-19T13:43 todo/ready -> doing/active (take with a4zj2d)
+- 2026-12-19T14:05 doing/active -> done (done after crab ticked check 6 (release v2612.0.0)); was doing_since: 2026-12-19T13:43; doing_with: a4zj2d
