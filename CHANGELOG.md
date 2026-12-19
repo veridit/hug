@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug tui`: `:` in a task answers `link` and `unlink` (e8x1vv, jhf on 6841af): `link` offers `parent` (as child of), `dependency` (as its dependency) and `dependent` (as depending on it), then the ids that fit (a parent must have no parent itself, and none is offered to a task with children); `unlink` lists the task's parent, dependencies and dependents. They run `set --parent` and `dep --add/--remove`, after the usual confirm line. No new keys; `?` in a task names `: link / unlink`.
+
 ## v2612.0.3 - 2026-12-19
 
 - `hug tui`: `N` on a task's page makes the new task that task's child, and the prompt says so (`new child of ID: `); Tab in the prompt makes a plain new task instead, and Esc after creating comes back to the page `N` was pressed on (d3br33, jhf on 6841af). On a child's page it names the same epic (two levels). The task and its parent are one write and one commit.

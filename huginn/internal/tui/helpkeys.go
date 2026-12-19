@@ -207,6 +207,7 @@ func (m model) taskHelp() helpSection {
 		row("w", "wait: park the doing task on what it waits on", "w"),
 		row("y", "yank: P/p in the list paste it", "y"),
 		row("T", "type palette", "T"),
+		row(": link / unlink", "as child of, its dependency, depending on it; unlink removes one"),
 	)
 	if len(m.filesOf(t)) > 0 {
 		rows = append(rows, row("E", "its files folder in the editor", "E"))

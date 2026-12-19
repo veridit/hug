@@ -133,6 +133,7 @@ func contextItemList() []ctxItem {
 		{name: "set", verb: "set", desc: "Change a field", arg: "field", avail: always, sub: setSub, args: setArgs},
 		{name: "move", verb: "move", desc: "Change its rank", arg: "where", keyList: "m", avail: always, sub: moveSub, args: moveArgs},
 		{name: "dep", verb: "dep", desc: "Add or remove a dependency", arg: "add|remove", avail: always, sub: depSub, args: depArgs},
+		linkItems[0], linkItems[1],
 		{name: "ask", verb: "ask", desc: "Ask a person; it waits for the answer", arg: "who question", avail: doing,
 			sub: func(m model, _ task.Task, rest string) []completion {
 				if strings.Contains(rest, " ") {
