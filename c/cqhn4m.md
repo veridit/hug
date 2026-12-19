@@ -1,15 +1,22 @@
 ---
 id: cqhn4m
 title: "The TUI's editor and hug task edit share one after-edit guard"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["otter"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
+doing_since: "2026-12-19T12:50"
+stage: "active"
+model: "anthropic"
+effort: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["otter"]
 ---
 
 ## Goal
@@ -35,3 +42,7 @@ finch files: /Users/jhf/.jcode/scratch/finch-zknz8h/r3/ (finch_r3_test.go.txt ha
 ## Notes
 
 mechanic: otter, checks 1-3 this round. Ruling: move what cli's hug task edit does after the editor closes (editGuard + RecordEditHolders + commit) into one exported function in internal/task (or cli, wherever both can import without a cycle), and call it from tui/actions.go and tui/marks.go too; no new rules. Copy TestFinchX1SameCommit from /Users/jhf/.jcode/scratch/finch-zknz8h/r3/finch_r3_test.go.txt; show N1 fails it in your note. Check 4 (reviewer detached worktree) stays open for a later round. First check there is no existing shared after-edit function (mmxyx6 was a duplicate).
+
+
+## History
+- 2026-12-19T12:50 todo -> doing/active (take)
