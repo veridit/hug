@@ -35,7 +35,7 @@ esac
 exit 0
 G
 printf '#!/bin/sh\necho brew "$@"\n' > "$FAKE/bin/brew"
-printf '#!/bin/sh\necho "hug 0.7.143"\n' > "$FAKE/bin/hug"
+printf '#!/bin/sh\necho "hug 3001.0.0"\n' > "$FAKE/bin/hug"
 chmod +x "$FAKE/bin/"*
 export PATH="$FAKE/bin:$PATH"
 
@@ -182,54 +182,68 @@ check "promote: says main moved, naming the first parent" has "the first parent 
 check "promote: fix line (land again)" has "fix: MODEL=NAME/EFFORT scripts/land BRANCH"
 
 # --- release
+# the version is computed (1yx6qj): vYYMM.MINOR.PATCH, RELEASE_DATE=2030-01-02 -> 3001
+out "$R" --next; check "release --next: exit 0" rc 0
+check "release --next: no tag this month -> v3001.0.0" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.0 ]"
+check "release --next: needs no MODEL" bash -c "MODEL= '$R' --next | grep -qx v3001.0.0"
 git fetch -q; m1="$(git rev-parse origin/main)"
 printf 'secrets\tsuccess\nbench\tsuccess\nx\tin_progress\n' > "$FAKE/jobs-1"; echo 1 > "$FAKE/ids-$m1"
-out "$R" v0.7.143; check "release: not 8/8 refuses" rc 1
+out "$R"; check "release: not 8/8 refuses" rc 1
 check "release: names the SHA and jobs" has "$m1"
 check "release: fix line" has "fix: gh run list"
-check "release: nothing tagged" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+check "release: nothing tagged" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
 rm -f "$FAKE/ids-$m1"; green "$a_sha"
-out "$R" v0.7.143; check "release: green run on ANOTHER sha only: refuses" rc 1
+out "$R"; check "release: green run on ANOTHER sha only: refuses" rc 1
 check "release: says no ci run on main's sha" has "no ci run on $m1"
-check "release: nothing tagged (other sha)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+check "release: nothing tagged (other sha)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
 green "$m1"
-out "$R" v0.7.143 "$main0"; check "release: main moved (given SHA stale) refuses" rc 1
+out "$R" "$main0"; check "release: main moved (given SHA stale) refuses" rc 1
 check "release: says main moved" has "main moved"
 out "$R" 0.7.143; check "release: bad version refuses" rc 1
+check "release: bad version says vX.Y.Z" has "is not vX.Y.Z"
 # Unreleased empty on main
 "$T/mover" empty; git fetch -q; m2="$(git rev-parse origin/main)"; green "$m2"
-out "$R" v0.7.143; check "release: no non-empty ## Unreleased refuses" rc 1
+out "$R"; check "release: no non-empty ## Unreleased refuses" rc 1
 check "release: says so, fix line" bash -c "grep -q \"no single non-empty '## Unreleased'\" '$T/o' && grep -q '^fix: hug task show' '$T/o'"
-check "release: nothing tagged (empty Unreleased)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+check "release: nothing tagged (empty Unreleased)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
 "$T/mover" restore; git fetch -q; m3="$(git rev-parse origin/main)"; green "$m3"
 # main moves after the checks (fake gh side effect): release must see it before pushing
 printf '#!/bin/bash\n"$T/mover" plain\n' > "$FAKE/on-view"
-out "$R" v0.7.143; check "release: main moved while releasing: refuses" rc 1
+out "$R"; check "release: main moved while releasing: refuses" rc 1
 check "release: says main moved while releasing" has "main moved while releasing"
-check "release: no tag on the remote" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+check "release: no tag on the remote" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
 check "release: main is the mover's commit" bash -c "[ \"\$(git -C '$O' log -1 --format=%s main)\" = 'mover plain' ]"
 # main moves between the last check and the push (pre-push hook): tag and main go together or not at all
 git fetch -q; m4="$(git rev-parse origin/main)"; green "$m4"
 printf '#!/bin/sh\n"$T/mover" plain\n' > "$T/op/.git/hooks/pre-push"; chmod +x "$T/op/.git/hooks/pre-push"
-out "$R" v0.7.143; check "release: main moved at the push: refuses" rc 1
-check "release: no tag on the remote without its main" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v0.7.143"
+out "$R"; check "release: main moved at the push: refuses" rc 1
+check "release: no tag on the remote without its main" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
 check "release: main is the mover's commit (not the release)" bash -c "[ \"\$(git -C '$O' log -1 --format=%s main)\" = 'mover plain' ]"
 rm -f "$T/op/.git/hooks/pre-push"
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
-out "$R" v0.7.143; check "release: 8/8, current, Unreleased filled: exit 0" rc 0
-check "release: tag pushed" remote_has refs/tags/v0.7.143
-check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main | grep -q 'Release v0.7.143'"
+out "$R"; check "release: 8/8, current, Unreleased filled: exit 0" rc 0
+check "release: tag pushed" remote_has refs/tags/v3001.0.0
+check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main | grep -q 'Release v3001.0.0'"
 git -C "$O" show main:CHANGELOG.md > "$T/cl2"
-check "release: Unreleased became version+date" grep -q '^## v0.7.143 - 2030-01-02$' "$T/cl2"
+check "release: Unreleased became version+date" grep -q '^## v3001.0.0 - 2030-01-02$' "$T/cl2"
 check "release: no ## Unreleased left" bash -c "! grep -q '^## Unreleased' '$T/cl2'"
 check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --format=%B main | grep -q '^Model: test-model/none'"
-check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 0.7.143' '$T/o'"
-out "$R" v0.7.143; check "release: existing tag refuses" rc 1
-check "release: tag fix names next version" has "v0.7.144"
+check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 3001.0.0' '$T/o'"
+out "$R" v3001.0.0; check "release: existing tag refuses" rc 1
+check "release: tag fix names release --next" has "fix: scripts/release --next"
+out "$R" --next; check "release --next: same month, no Breaking -> v3001.0.1" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.1 ]"
+RELEASE_DATE=2030-02-11 out "$R" --next; check "release --next: next month -> v3002.0.0" bash -c "[ \"\$(cat '$T/o')\" = v3002.0.0 ]"
+cd "$T/work"; git fetch -q; git checkout -q -B brk origin/main
+awk '/^## v/&&!d{print "## Unreleased\n\n- Breaking: hug task foo is now hug task bar\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam brk; git push -q origin brk
+cd "$T/op"
+out "$R" --next "$(git -C "$T/work" rev-parse HEAD)"; check "release --next SHA: a Breaking: line -> v3001.1.0" bash -c "[ \"\$(cat '$T/o')\" = v3001.1.0 ]"
 # a red release.yml
 "$T/mover" restore; git fetch -q; m6="$(git rev-parse origin/main)"; green "$m6"; echo 1 > "$FAKE/watch-rc"
-out "$R" v0.7.144; check "release: red release.yml refuses" rc 1
+out "$R" v3001.1.0; check "release: a version that is not the next one refuses" rc 1
+check "release: names the next one, fix line" bash -c "grep -q 'not the next release: v3001.0.1' '$T/o' && grep -q '^fix: MODEL=test-model/none scripts/release v3001.0.1' '$T/o'"
+check "release: nothing tagged (wrong version)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.1.0"
+out "$R"; check "release: red release.yml refuses" rc 1
 check "release: says run did not succeed" has "release.yml run 9 did not succeed"
 # --- a CLEAN merge that files a CHANGELOG entry under a released version (finch s1, 1kgdex)
 "$T/mover" restore
@@ -269,14 +283,14 @@ git clone -q "$O" "$T/onbranch" 2>/dev/null
 head_b="$(git -C "$T/onbranch" rev-parse HEAD)"
 (cd "$T/onbranch" && out "$L" p); check "land in a clone on a branch: refuses" rc 1
 check "land on a branch: names the branch, fix line" bash -c "grep -q 'is on branch main' '$T/o' && grep -q '^fix: cd your own detached worktree' '$T/o'"
-(cd "$T/onbranch" && out "$R" v0.8.0); check "release in a clone on a branch: refuses" rc 1
+(cd "$T/onbranch" && out "$R"); check "release in a clone on a branch: refuses" rc 1
 check "release on a branch: fix line" has "fix: cd your own detached worktree"
 check "branch clone: HEAD and branch unchanged" bash -c "[ \"\$(git -C '$T/onbranch' rev-parse HEAD)\" = '$head_b' ] && [ \"\$(git -C '$T/onbranch' symbolic-ref --short HEAD)\" = main ]"
 git clone -q "$O" "$T/dirty" 2>/dev/null; git -C "$T/dirty" checkout -q --detach origin/main
 echo changed >> "$T/dirty/code.txt"; head_d="$(git -C "$T/dirty" rev-parse HEAD)"; sum_d="$(cksum < "$T/dirty/code.txt")"
 (cd "$T/dirty" && out "$L" p); check "land with an uncommitted change: refuses" rc 1
 check "land dirty: says uncommitted, fix line" bash -c "grep -q 'uncommitted changes' '$T/o' && grep -q '^fix: git -C' '$T/o'"
-(cd "$T/dirty" && out "$R" v0.8.0); check "release with an uncommitted change: refuses" rc 1
+(cd "$T/dirty" && out "$R"); check "release with an uncommitted change: refuses" rc 1
 check "release dirty: says uncommitted" has "uncommitted changes"
 check "dirty clone: HEAD and file unchanged" bash -c "[ \"\$(git -C '$T/dirty' rev-parse HEAD)\" = '$head_d' ] && [ \"\$(cksum < '$T/dirty/code.txt')\" = '$sum_d' ]"
 exit $fail

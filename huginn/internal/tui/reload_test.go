@@ -305,7 +305,7 @@ func TestReloadRefusesOlder(t *testing.T) {
 	for _, c := range []struct {
 		a, b string
 		want bool
-	}{{"v0.7.9", "v0.7.33", true}, {"v0.7.33", "v0.7.33", false}, {"v0.8.0", "v0.7.33", false}, {"dev", "v0.7.33", false}, {"v0.7.33", "dev", false}} {
+	}{{"v0.7.9", "v0.7.33", true}, {"v0.7.33", "v0.7.33", false}, {"v0.8.0", "v0.7.33", false}, {"dev", "v0.7.33", false}, {"v0.7.33", "dev", false}, {"v0.7.155", "v2612.0.0", true}, {"v2612.0.0", "v0.7.155", false}, {"v2612.0.9", "v2612.1.0", true}} {
 		if older(c.a, c.b) != c.want {
 			t.Errorf("older(%s, %s) != %v", c.a, c.b, c.want)
 		}
