@@ -863,8 +863,10 @@ func (m *model) focusFromView(step int) bool {
 		return false
 	}
 	y, h := m.viewport.YOffset, m.viewport.Height
-	s, e, ok := m.markedBlock()
-	if !ok || e >= y && s < y+h {
+	// In view means its first line is: a check scrolled half away, its >
+	// row gone, reads as left behind (p87ngv, zq6pwa tmux test).
+	s, _, ok := m.markedBlock()
+	if !ok || s >= y && s < y+h {
 		return false
 	}
 	type place struct {
@@ -893,7 +895,7 @@ func (m *model) focusFromView(step int) bool {
 		try(st, -1)
 	}
 	sort.SliceStable(all, func(i, j int) bool { return all[i].from < all[j].from })
-	inView := func(p place) bool { return p.to >= y && p.from < y+h }
+	inView := func(p place) bool { return p.from >= y && p.from < y+h }
 	pick := -1
 	if step > 0 {
 		for i, p := range all {
