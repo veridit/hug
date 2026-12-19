@@ -54,6 +54,17 @@ jobs:
           # Windows: no cache; restoring it took 1-1.5 min of every job, a
           # cold start 0.5 min (runs 50227320340, 50228456310; 7s66md).
           cache: ${{ matrix.os != 'windows' }}
+      - name: Fetch modules (up to 3 tries)
+        # A Go proxy blip is no test failure: run 50519761838 lost windows 6/8
+        # to one in go list (myjd5k). Only the download is retried; go test
+        # never is.
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            go mod download && exit 0
+            echo "go mod download failed (try $i of 3)"; sleep $((i * 10))
+          done
+          exit 1
       - name: Vet
         # Once per OS: vet checks the whole tree, not a shard.
         if: matrix.shard == 1
