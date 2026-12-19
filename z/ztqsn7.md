@@ -32,3 +32,5 @@ finch's mutant M1 (Known -> Names==nil) survives today. Fix: known when a jcode 
 - [ ] Mutant M1 from scratch/finch-03jf9f is killed
 
 ## Notes
+
+mechanic: wren. Mutant M1 is /Users/jhf/.jcode/scratch/finch-03jf9f/M1.go (+M1.json for where it goes). Ruling as in details: the owner check counts as known when either a jcode session list or a pig run list was read; no other change. Fail-first test as check 1; show M1 fails it in your note. Machine is shared: niced, GOMAXPROCS=2.
