@@ -32,3 +32,5 @@ Model recap: type = what (feature/bug/chore/spike/docs, one); state; priority; t
 - [ ] hug task show prints 'epic: N/M children done' (test)
 
 ## Notes
+
+crab: epic becomes a derived system tag (3p2eks): the badge is how a system tag draws; [epic 9/9] keeps the progress count.
