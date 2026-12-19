@@ -93,4 +93,5 @@ task next. Turn it into changes to the ticket, then hug task resolve ID N
 "what changed"; if it is unclear, hug task ask instead.
 hug task ls --asked lists the questions waiting for you.
 Old backlog ids (TASK-123) work as aliases.
+A question for a person: hug task ask ID --to NAME "the question", never only in chat, where hug tui cannot show it.
 Never edit .hug/tasks/ files by hand while another agent may be writing; use the commands.

@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A question for a person goes on a ticket (keqgsn): the AGENTS.md block `hug setup` writes and the `task_update` MCP description now say "A question for a person: hug task ask ID --to NAME", so an agent does not ask only in chat, where `hug tui` shows nothing to answer. Detecting a question asked only in chat is a later round.
+
 ## v0.7.154 - 2026-12-19
 
 - A name that ever held a task is in its `held_by`, budgeted or not (zknz8h): `held_by` is written at every `hug task take` and wherever a doing task's assignee is set or leaves (`set --assignee`, a hand-over, the give-back, turning a task doing with an assignee, and `hug task edit`, which records the assignees of a doing task as it was and as it is), so a name that held a task without a budget, gave it back and met a budget set while it was todo can no longer raise that budget. A consequence: a past holder of a task that never had a budget may not set even its first budget (`hug task ask` is the way). `held_by` stays "who held it"; the budget and the estimate say whether a task is budgeted, so a task with `held_by` and no budget is never stopped. Boards already written are not backfilled: earlier unbudgeted takers are in History only.
