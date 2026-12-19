@@ -1557,9 +1557,9 @@ func (m model) detailTrail() string {
 	if pane := m.paneCrumb(); pane != "" && !m.glance {
 		parts = append(parts, m.styles.dim.Render(oneLine(pane)))
 	}
-	for _, path := range m.detailStack {
+	for _, p := range m.detailStack {
 		for _, v := range m.all {
-			if v.Path == path {
+			if v.Path == p.path {
 				parts = append(parts, m.styles.dim.Render(oneLine(v.ID)))
 			}
 		}

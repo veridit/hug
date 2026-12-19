@@ -238,7 +238,7 @@ type model struct {
 	memo            [2][maxSections]sectionMemo // overview and board: each section's scroll and row (h9zghj)
 	sort, sortDraft []sortKey                   // the order rows are in, and the one being built (mkzcqr)
 	sortMoved       bool                        // j/k moved the sort picker's highlight since the last pick: Enter picks it (17w9r6)
-	detailStack     []string
+	detailStack     []detailPlace               // pages left by following a link, with their focus (vw1y3s)
 	width, height   int
 	view            string
 	pane            int
@@ -1356,11 +1356,10 @@ func (m *model) back() {
 		m.inline = nil
 		m.syncDetail()
 	case m.detail && len(m.detailStack) > 0:
-		m.detailPath = m.detailStack[len(m.detailStack)-1]
+		p := m.detailStack[len(m.detailStack)-1]
 		m.detailStack = m.detailStack[:len(m.detailStack)-1]
-		m.startFocus()
-		m.syncDetail()
-		m.openTop()
+		m.detailPath = p.path
+		m.restorePlace(p)
 	case m.detail && m.gap() != nil:
 		// The open task left the pane: back on the row after its slot,
 		// in the pane the reader came from (24403z), not in its new one.

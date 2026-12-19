@@ -1404,7 +1404,7 @@ func (m *model) followDependency() {
 		m.message = err.Error()
 		return
 	}
-	m.detailStack = append(m.detailStack, t.Path)
+	m.detailStack = append(m.detailStack, m.placeOf(t.Path))
 	m.detailPath = target.Path
 	m.startFocus()
 	m.syncDetail()

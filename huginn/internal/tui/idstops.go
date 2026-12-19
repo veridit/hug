@@ -304,7 +304,7 @@ func (m *model) followID() {
 		m.openFileLink(t, s)
 		return
 	}
-	m.detailStack = append(m.detailStack, t.Path)
+	m.detailStack = append(m.detailStack, m.placeOf(t.Path))
 	m.detailPath = s.target.Path
 	m.startFocus()
 	m.syncDetail()
