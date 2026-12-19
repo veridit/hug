@@ -12,14 +12,10 @@ updated: 2026-12-17
 parent: "g681hf"
 doing_since: "2026-12-18T07:35"
 doing_with: "atbme8"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-asked_what: "Scope of the up-next list (hug task up A B C, at most 10). (1) One list per board: the foreman orders the team's next 10, members take from it. (2) One list per member: each keeps its own. I recommend (1): one place to steer, and members already pick by role. Answer 1 or 2."
-asked_for: "jhf"
-asked_since: "2026-12-18T07:36"
-asked_by: "crab"
 ---
 
 ## Goal
@@ -44,6 +40,8 @@ Proposal: hug task up ID1 ID2 ... replaces the list (cap 10); hug task up --add 
 ## Questions
 - 2026-12-18T07:36 question 1 by crab to jhf:
   Scope of the up-next list (hug task up A B C, at most 10). (1) One list per board: the foreman orders the team's next 10, members take from it. (2) One list per member: each keeps its own. I recommend (1): one place to steer, and members already pick by role. Answer 1 or 2.
+  answered 2026-12-19T13:28 by jhf:
+    So I think that if the foreman says what's up next and gives let's say 20 items or however many he chooses, which he's planning to do in this round. Then each role or each member would only get their own next from that list, right? So there's only one list, but you can filter on it to get your relevant pieces, and the foreman has the whole view. The only thing I question is the word up. Hug task next, hug task plan. Maybe plan is better?
 
 ## Notes
 
@@ -51,3 +49,6 @@ Proposal: hug task up ID1 ID2 ... replaces the list (cap 10); hug task up --add 
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)
+- 2026-12-19T13:28 answered asked, by jhf, for crab (doing/asked -> doing/active):
+  > Scope of the up-next list (hug task up A B C, at most 10). (1) One list per board: the foreman orders the team's next 10, members take from it. (2) One list per member: each keeps its own. I recommend (1): one place to steer, and members already pick by role. Answer 1 or 2.
+  So I think that if the foreman says what's up next and gives let's say 20 items or however many he chooses, which he's planning to do in this round. Then each role or each member would only get their own next from that list, right? So there's only one list, but you can filter on it to get your relevant pieces, and the foreman has the whole view. The only thing I question is the word up. Hug task next, hug task plan. Maybe plan is better?
