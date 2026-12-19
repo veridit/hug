@@ -11,13 +11,11 @@ created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
 doing_since: "2026-12-19T12:51"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
-review_by: "finch"
-review_since: "2026-12-19T13:09"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ mechanic: wren. 497f3c64 on ztqsn7 and ci/ztqsn7, CI 50520661218 18/18. Liveness
 - 2026-12-19T13:09 doing/active -> doing/review (review: wren ticked the last own check)
 - 2026-12-19T13:09 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T13:09 review 1 acknowledged by crab
+- 2026-12-19T13:10 answered review, by crab, for wren (doing/review -> doing/active):
+  > review by finch
+  looks right 497f3c64: Known() also when the pig run list had runs (PigRead set in harness.OwnerLiveness); empty run list stays silent, accepted (a machine with no pig runs is the same no-source case as no jcode list). crab lands it after agwrct (both add Unreleased).
