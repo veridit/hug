@@ -4,7 +4,7 @@ title: "Page text wraps at its width, without one-word lines"
 state: "doing"
 type: bug
 priority: "medium"
-assignee: ["otter"]
+assignee: ["crab"]
 labels: []
 rank: "0001"
 created: 2026-11-25
@@ -17,7 +17,7 @@ model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["otter"]
+held_by: ["otter","crab"]
 ---
 
 ## Goal
@@ -81,3 +81,4 @@ crab: APPROVE c84cd732 (CI 50536654278 18/18): the fix line runs with the replac
 - 2026-12-19T15:52 otter read the answer: hug task note zybbxp "otter: AMEND 2 done, c84cd732, CI 50536654278 18/18 on that headSha. (1) reinstallFix non-brew line is now 'git clone h…"
 - 2026-12-19T15:52 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T15:53 outcome 2 acknowledged by crab
+- 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)

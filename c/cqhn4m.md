@@ -4,7 +4,7 @@ title: "The TUI's editor and hug task edit share one after-edit guard"
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["otter"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzm"
 created: 2026-12-19
@@ -16,7 +16,7 @@ model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["otter"]
+held_by: ["otter","crab"]
 ---
 
 ## Goal
@@ -57,3 +57,4 @@ landed f7869dc on main 2026-12-19: Register HUG_TEST_EDIT_LOG in the env table (
 landed 1ebcda8 on main 2026-12-19: TUI edit: one turn over guard and commit; guard judges the file as opened…
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
+- 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)
