@@ -56,6 +56,7 @@ jhf 2026-12-19 on question 1: one list, the foreman chooses how many (say 20), e
 ## Notes
 
 
+mechanic: wren. Rulings: 'first fit' = the first plan item that hug task next would offer this member today (same filters it already applies: state, deps, holder, owner, role if next already filters by role). Add no new role logic. The plan lives in the board's existing config/metadata on hug/tasks (not a new plan file); pick the place where board-wide settings already live and say where in your note. hug task up does not exist yet: no alias needed. TUI: plan numbered on top of the list view only; refresh goldens and review the diff. Fail-first tests per check.
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:36 doing/active -> doing/asked (ask)
