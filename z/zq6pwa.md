@@ -2,13 +2,14 @@
 id: zq6pwa
 title: "In a task, focus follows the screen: h/l pick what is in view"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzn1"
 created: 2026-11-20
 updated: 2026-11-20
+parent: "z4azhr"
 ---
 
 ## Goal
