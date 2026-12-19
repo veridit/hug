@@ -530,6 +530,9 @@ func (s *Store) TakeAs(ref, name, model string) (Result, error) {
 type Place struct {
 	Branch, Worktree string
 	Estimate, Budget string
+	// From and Reason hand a doing task over (cahk58): From is the agent
+	// that holds it now, Reason is why it moves.
+	From, Reason string
 }
 
 // TakeAt is TakeAs that also records where the work happens. A take from a
@@ -579,6 +582,14 @@ func (s *Store) transitionAt(ref, status, user, model string, at Place) (Result,
 // transitionWhy is a transition with a reason (drop's dropped_reason).
 func (s *Store) transitionWhy(ref, status, reason string) (Result, error) {
 	return s.transitionFull(ref, status, "", "", Place{}, reason, "")
+}
+
+// modelOr names a missing model in a handover note.
+func modelOr(m string) string {
+	if m == "" {
+		return "no model recorded"
+	}
+	return m
 }
 
 func (s *Store) transitionFull(ref, status, user, model string, at Place, reason, with string) (Result, error) {
@@ -637,8 +648,20 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		}
 		return s.finish(d, false)
 	}
-	if status == "doing" && user != "" && len(d.Task.Assignee) > 0 && !contains(d.Task.Assignee, user) {
-		return Result{}, &Error{Kind: "taken", ID: d.Task.ID, Value: strings.Join(d.Task.Assignee, ", "), Fix: "hug task next"}
+	handover := ""
+	if at.From != "" && status == "doing" && user != "" {
+		// take --from (cahk58): the holder named must be the holder.
+		if d.Task.State != "doing" {
+			return Result{}, usageErr(d.Task.ID, "--from hands over a doing task, and this one is "+d.Task.State, "hug task take "+d.Task.ID+" --model MODEL")
+		}
+		if !contains(d.Task.Assignee, at.From) {
+			holder := strings.Join(d.Task.Assignee, ", ")
+			fix := "hug task take " + d.Task.ID + " --from " + d.Task.Assignee[0] + " --reason " + strconv.Quote(at.Reason) + " --as " + user + " --model " + model
+			return Result{}, &Error{Kind: "taken", ID: d.Task.ID, Value: holder, Field: "from", Closest: at.From, Fix: fix}
+		}
+		handover = "handed over from " + at.From + " (" + modelOr(d.Task.ModelLabel()) + ") to " + user + " (" + modelOr(model) + "): " + strings.TrimSpace(at.Reason)
+	} else if status == "doing" && user != "" && len(d.Task.Assignee) > 0 && !contains(d.Task.Assignee, user) {
+		return Result{}, &Error{Kind: "taken", ID: d.Task.ID, Value: strings.Join(d.Task.Assignee, ", "), Fix: "hug task take " + d.Task.ID + " --from " + d.Task.Assignee[0] + ` --reason "why" --model MODEL`}
 	}
 	// One ticket in doing per agent (n2hq8p): a take that would give user a
 	// second active ticket is refused. Taking a todo/review task makes it
@@ -773,6 +796,9 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 			if e = holdBy(d, user); e != nil {
 				return Result{}, e
 			}
+		}
+		if handover != "" {
+			d.Note(handover)
 		}
 	}
 	if status == "done" {

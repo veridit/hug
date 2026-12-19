@@ -70,7 +70,7 @@ func (a *App) take(ctx context.Context, s *session, ref string, who taker) (task
 		if err != nil {
 			return task.Result{}, err
 		}
-		return task.Result{}, &OperationError{Problem: "taken by " + strings.Join(d.Task.Assignee, ", ") + " (" + d.Task.ID + ")", Fix: "hug task next"}
+		return task.Result{}, &OperationError{Problem: "taken by " + strings.Join(d.Task.Assignee, ", ") + " (" + d.Task.ID + ")", Fix: "hug task take " + d.Task.ID + " --from " + strings.Join(d.Task.Assignee, ", ") + ` --reason "why" --model MODEL`}
 	}
 	// The pull and the take changed files behind the Store's back.
 	s.s.Invalidate()
@@ -85,10 +85,10 @@ func (a *App) take(ctx context.Context, s *session, ref string, who taker) (task
 		if d, err := s.s.Get(te.ID); err == nil {
 			people, _ := task.People(s.r.Dir)
 			if fs := task.OwnerFindings(s.liveness(a), []task.Task{d.Task}, time.Now(), people...); len(fs) > 0 {
-				takeAgain := "hug task take " + d.Task.ID + " --as " + who.Name + " --model " + who.Model
+				takeOver := "hug task take " + d.Task.ID + " --from " + te.Value + ` --reason "why" --as ` + who.Name + " --model " + who.Model
 				return task.Result{}, &OperationError{
 					Problem: "taken by " + te.Value + " (" + d.Task.ID + "), but " + strings.TrimPrefix(fs[0].Problem, "owner "+te.Value+" of "+d.Task.ID+" "),
-					Fix:     "hug task set " + d.Task.ID + " --assignee " + who.Name + " && " + takeAgain,
+					Fix:     takeOver,
 				}
 			}
 		}
