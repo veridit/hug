@@ -46,6 +46,7 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 
 
 crab 14:18Z: two more no-runner losses, on main pushes: run 50305639107 (c5e9b418, macos 2/3 and 3/3 cancelled) and 50305623988 (e82ee91e, macos 1/3). Both SHAs had already passed 18/18 on their ci/*-land run; the push to main reruns the same tree. Option to weigh here: skip ci on main when the pushed SHA is a promoted land SHA with a green run (halves macOS demand).
+crab 2026-12-19, on jhf's answer ('use 20 jobs at maximum with some kind of queuing'): yes. Since 2026-05-07 GitHub concurrency groups take 'queue: max': up to 100 runs wait in one group and run one at a time, in order (docs: control-the-concurrency-of-workflows-and-jobs). ci.yml gets concurrency: {group: ci, queue: max}: one run (18 jobs, under the free plan's 20, 3 macOS under its 5 macOS) at a time, the next waits instead of competing. Each run then gets the whole pool, so a run on its own stays ~8-10 min; a second push waits for the first instead of both slowing down. The macOS no-runner cancels are GitHub's arm64 pool running short; measuring them stays as checks 1-2.
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
@@ -54,3 +55,4 @@ crab 14:18Z: two more no-runner losses, on main pushes: run 50305639107 (c5e9b41
   And there's no other option where you can kind of say use 20 jobs at maximum with some kind of queuing of sorts?
 - 2026-12-19T13:32 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T13:32 answer 1 acknowledged by crab
+- 2026-12-19T13:33 crab read the answer: hug task note dn8m1e "crab 2026-12-19, on jhf's answer ('use 20 jobs at maximum with some kind of queuing'): yes. Since 2026-05-07 GitHub con…"
