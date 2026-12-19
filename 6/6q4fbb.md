@@ -35,7 +35,7 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
 
 ## Acceptance
 - [x] A wheel-down MouseMsg in the list moves the cursor down one, in the detail scrolls the viewport (tests)
-- [ ] The program is started with mouse reporting on (test on the options)
+- [x] The program is started with mouse reporting on (test on the options)
 - [ ] ? help names Option-drag (macOS) / Shift-drag to select text (golden)
 - [ ] jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
 
@@ -43,5 +43,6 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
 
 
 check 1: crab-6q4fbb b0a6428c: TestWheelMovesTheListCursor (wheel = ↓ then ↑, a click moves nothing) and TestWheelScrollsThePage (offset +1) pass; mutant without the wheel mapping fails both ('wheel down: cursor 1, ↓ gives 0', 'offset 4, want 5')
+check 2: TestTUIAsksForTheMouse runs screenOptions() (what hug tui uses) and finds CSI ?1002h; mutant without WithMouseCellMotion fails it
 ## History
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
