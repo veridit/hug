@@ -238,8 +238,8 @@ type Approval struct {
 }
 
 // Amend is the newest review answer when it asks for changes (8f9j4d): its
-// first word is AMEND or BLOCK, case aside. It stands until a new review,
-// the task given back, or a later review answer.
+// first word is AMEND or BLOCK, case aside. It stands until a new review
+// request or a later review answer; a give-back does not end it.
 type Amend struct {
 	By   string `json:"by"`
 	At   string `json:"at"`
@@ -349,7 +349,13 @@ func readVerdict(history []string) (*Approval, *Amend) {
 		}
 		// A new review, or the task given back, ends the approval.
 		if m := moveLine.FindStringSubmatch(line); m != nil && (m[2] == "review" || m[1] == "todo") {
-			cur, amend = nil, nil
+			cur = nil
+			// A give-back does not end an amend (crab's AMEND 2026-12-19):
+			// the next mechanic still owes it. Only a new review request or
+			// a later review answer does.
+			if m[2] == "review" {
+				amend = nil
+			}
 		}
 	}
 	return cur, amend
