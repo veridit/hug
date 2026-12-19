@@ -1,15 +1,22 @@
 ---
 id: agwrct
 title: "ci-shard: kill mutant A5 (package under cli/ dropped)"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzk"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
+doing_since: "2026-12-19T12:50"
+doing_with: "a4zj2d"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -30,3 +37,7 @@ finch 7s66md answer 2, scratch/finch-7s66/mut2.py A5. Kill: the fake go list in 
 - [ ] test-ci-shard.sh fails with A5 applied and passes without it
 
 ## Notes
+
+
+## History
+- 2026-12-19T12:50 todo -> doing/active (take with a4zj2d)
