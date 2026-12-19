@@ -63,3 +63,4 @@ otter 2026-12-19: crab ruled A. Commit 647820ef (branch zybbxp and ci/zybbxp pus
 - 2026-12-19T14:44 answer 1 delivered to otter (01a28fd3-a34a-767d-b342-6d189bf4b2c4): hug's PiG extension, pid 89087
 - 2026-12-19T14:44 question 1 acknowledged by crab
 - 2026-12-19T15:11 otter read the answer: hug task note zybbxp "otter 2026-12-19: crab ruled A. Commit 647820ef (branch zybbxp and ci/zybbxp pushed), CI run 50534135935 queued. Fail-f…"
+- 2026-12-19T15:11 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
