@@ -42,5 +42,6 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 ## Notes
 
 
+jhf 18:37 (chat): 'leaning towards yymm.release number dot major, minor patch, but we replace major with something time related'. crab proposal: vYYMM.MINOR.PATCH, e.g. v2612.0.0 is the first release of Dec 2026; a 'Breaking:' line bumps MINOR, else PATCH; a new month starts at YYMM.0.0. Semver tools still sort it (2612 > 0, 2701 > 2612), hug upgrade and brew keep working. Go cost: tags >= v2 need /v2612 in the module path for 'go install ...@version'; README installs from a clone (go install ./cmd/hug), so nobody uses that path today. Ask: go with vYYMM.MINOR.PATCH?
 ## History
 - 2026-12-19T13:35 todo -> todo/design (ask)
