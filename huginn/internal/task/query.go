@@ -87,6 +87,8 @@ func (e *Error) ExitCode() int {
 		return 3
 	case "nothing-matches":
 		return 4
+	case kindFormatNewer:
+		return 1 // as the layout refusal: an older hug, not a wrong command
 	default:
 		return 2
 	}

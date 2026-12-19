@@ -217,9 +217,14 @@ func TestReloadOnlyOnR(t *testing.T) {
 		t.Fatalf("corner: %q", bar(after))
 	}
 	lines, was := strings.Split(after, "\n"), strings.Split(before, "\n")
-	for i := range lines[:len(lines)-1] {
-		if lines[i] != was[i] {
-			t.Fatalf("line %d changed, only the corner may:\n%q\n%q", i, was[i], lines[i])
+	// Only the corner and the one offer line over the header change (mmfw71):
+	// the header lines are the same, one row lower; the body loses its last row.
+	if !strings.HasPrefix(lines[0], "hug v0.7.34 is installed; R reloads") {
+		t.Fatalf("offer line: %q", lines[0])
+	}
+	for i := 0; i < 3; i++ {
+		if lines[i+1] != was[i] {
+			t.Fatalf("header line %d changed, only the offer may:\n%q\n%q", i, was[i], lines[i+1])
 		}
 	}
 	if help := ansi.Strip(press(m, "?").View()); !strings.Contains(help, "reload into hug v0.7.34") {

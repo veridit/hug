@@ -60,7 +60,13 @@ func Layout3Names(paths []string) map[string]string {
 func Layout3Content(p, to string, b []byte) []byte {
 	switch {
 	case p == ConfigName:
-		return []byte(WithLayout(string(b), Layout))
+		// Raised to this hug's format too (mmfw71): hug upgrade's own
+		// writes raise it, so a pure layout move stays one.
+		out := WithLayout(string(b), Layout)
+		if n, e := FormatOf(out); e == nil && n < Format {
+			out = WithFormat(out, Format)
+		}
+		return []byte(out)
 	case OldName(p):
 		r, i, _, _ := ParseName(p)
 		if to != PathFor(i) {

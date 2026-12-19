@@ -1052,7 +1052,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				if e != nil && !os.IsNotExist(e) {
 					return nil, e
 				}
-				if e = os.WriteFile(path, []byte(task.WithLayout(string(b), known)), 0o644); e != nil {
+				if e = os.WriteFile(path, []byte(task.WithFormat(task.WithLayout(string(b), known), task.Format)), 0o644); e != nil {
 					return nil, e
 				}
 			}

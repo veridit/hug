@@ -121,7 +121,7 @@ func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 	if st := git(t, board, "status", "--porcelain"); st != "" {
 		t.Fatalf("not committed: %s", st)
 	}
-	if toml, _ := os.ReadFile(filepath.Join(board, "hug.toml")); string(toml) != "layout = 3\n" {
+	if toml, _ := os.ReadFile(filepath.Join(board, "hug.toml")); string(toml) != formatLine+"layout = 3\n" {
 		t.Fatalf("hug.toml: %s", toml)
 	}
 	for n, id := range ids {
