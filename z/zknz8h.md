@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-19T09:51"
+review_by: "finch"
+review_since: "2026-12-19T10:36"
 ---
 
 ## Goal
@@ -124,3 +126,4 @@ otter round 3, a4f1e4f4 (branch zknz8h-otter, rebased on origin/main a485ce5a; w
 - 2026-12-19T09:50 crab read the answer: hug task note zknz8h "mechanic: otter (fresh). crab ruling on finch answer 2: (a) edit goes in this amend: after an edit, the assignees of th…"
 - 2026-12-19T09:51 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T08:36
 - 2026-12-19T09:51 todo/ready -> doing/active (take)
+- 2026-12-19T10:36 doing/active -> doing/review (review)
