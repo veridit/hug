@@ -170,6 +170,7 @@ func (m model) probe(reload bool) tea.Cmd {
 func (m *model) probed(msg probedMsg) tea.Cmd {
 	current := m.opts.Version
 	m.newer = ""
+	defer m.resize() // the offer line takes a row of the body (mmfw71)
 	if msg.err != nil {
 		m.message = fmt.Sprintf("still on hug %s: the new hug does not start (%s) at %s\nfix: %s", current, oneLine(msg.err.Error()), m.bin.path, reinstallFix(m.bin.path))
 		return nil

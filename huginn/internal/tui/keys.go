@@ -121,7 +121,7 @@ func (m model) withVersion(bar string) string {
 	}
 	style := m.styles.dim
 	if m.newer != "" {
-		style = m.styles.accent
+		style = m.styles.focus // seen from across the room (mmfw71)
 	}
 	return bar + strings.Repeat(" ", gap) + style.Render(corner)
 }
