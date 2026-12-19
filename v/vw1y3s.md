@@ -43,6 +43,7 @@ check 1: crab-vw1y3s 40394e53: TestBackFromChildKeepsTheChildFocused (Epic, heig
 check 2: TestBackFromDependencyAndLinkKeepsFocus failed before ('the dependency: back on pane 1 ... want pane 2'), passes after
 check 3: TestBackClampsWhenTheParentLostTheRow: child unparented + reload while open; back opens the epic fresh (checks, offset 0); mutant 'no fallback' fails it ('focus on pane 5 idAt 1, a stop the page no longer has')
 crab: on main f64346ea (land CI 50529082225 18/18).
+landed a26699f on main 2026-12-19: tui: Esc back returns to the row the task was opened from (vw1y3s)
 ## History
 - 2026-12-19T13:53 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T14:30 doing/active -> done (done); was doing_since: 2026-12-19T13:53; doing_with: a4zj2d
