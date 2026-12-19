@@ -65,6 +65,7 @@ crab: on main 8d9d961f (CI 50545581086 18/18).
 landed cb9097e on main 2026-12-19: tui: a newer hug is a coloured corner and one line at the top (mmfw71)
 landed 245e670 on main 2026-12-19: task: hug.toml format key; an older hug writes nothing to a newer format…
 landed 055c6fc on main 2026-12-19: tui: reload by itself after an hour with no key and nothing open (mmfw71)
+crab: released in v2612.0.3 (brew verified).
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
