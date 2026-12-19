@@ -46,6 +46,7 @@ mechanic: wren. Mutant M1 is /Users/jhf/.jcode/scratch/finch-03jf9f/M1.go (+M1.j
 
 check 1: TestCoordinatorNextAllPigRepoReportsGoneOwner (cli), TestLivenessKnown (task), TestOwnerLivenessPigOnly (harness); fail-first: before the change heron was 'nothing-matches'. SHA 497f3c64
 check 2: Known mutants die: 'l != nil && l.Names != nil' fails TestAddRun, TestLivenessKnown; without '|| l.PigRead' fails TestLivenessKnown, TestOwnerLivenessPigOnly, cli all-pig test. CI run 50520661218 on 497f3c64: 18/18. Choice made: PigRead set only when the run list has at least one run (an empty list stays silent as before). Note: finch's M1.go in scratch is an older owner.go, I applied M1 by hand.
+mechanic: wren. 497f3c64 on ztqsn7 and ci/ztqsn7, CI 50520661218 18/18. Liveness.PigRead (owner.go), set in harness.OwnerLiveness when piginbox.Runs is non-empty; Known = Names>0 || PigRead; AddRun inits Names. CHANGELOG under Unreleased. Open: review by finch.
 ## History
 - 2026-12-19T12:51 todo -> doing/active (take)
 - 2026-12-19T13:09 doing/active -> doing/review (review: wren ticked the last own check)
