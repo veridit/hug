@@ -32,3 +32,5 @@ Seen on seid-lang hug/tasks: 34db1397a (13:51, hug task set gk6sve) changed only
 - [ ] Seid's coordinator hands a task over with it and the header is right without a second command
 
 ## Notes
+
+mechanic: swift. crab rulings: (1) take --from OWNER --reason TEXT on a doing task held by OWNER: one store write, one commit; header gets the taker's assignee, model, branch/worktree exactly as a plain take writes them; a note names both owners and models and the reason. --from without --reason is refused with a fix: line. --from naming someone who does not hold it is refused naming who does. (2) The 'taken by X' refusal's fix: line names 'hug task take ID --from X --reason "..." --model MODEL'. (3) set --assignee on a doing task warns (stderr, exit 0) that model and branch stay, with the take --from fix. (4) MCP task_take gains from/reason. (5) Fail-first tests for each; CHANGELOG; GOMAXPROCS=2 nice -n 19. Check 3 (Seid) stays open for crab.
