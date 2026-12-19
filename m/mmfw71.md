@@ -11,11 +11,13 @@ created: 2026-11-19
 updated: 2026-11-19
 parent: "z4azhr"
 doing_since: "2026-12-19T15:55"
-stage: "active"
+stage: "review"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+review_since: "2026-12-19T16:56"
+review_by: "crab"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
 
 ## Acceptance
 - [x] A test or scripted repro shows a TUI started on version N notices version N+1 installed
-- [ ] An old binary refuses to write a board that a newer hug has written (fix: line names the restart)
+- [x] An old binary refuses to write a board that a newer hug has written (fix: line names the restart)
 - [ ] Jørgen leaves hug tui open across a release and sees it move forward
 
 ## Questions
@@ -60,6 +62,7 @@ crab ruling (21:05). Q1: B now (jhf's 'never by itself' 2026-11-16 stands until 
 crab 21:23: jhf answered Yes: a TUI with no key for 1 hour, with no prompt, palette, confirm, help or editor open, reloads itself into the installed hug and says 'reloaded hug vX (idle 1h)'. Add it to B and the format key: fail-first test with the idle clock injected (no real hour); comment at reload.go:18-30 names jhf's 2026-12-19 answer next to the 2026-11-16 ruling.
 check 1: TestBinWatchSeesSwap (reload_test.go:336) plus my fake-Cellar tmux repro (note above): symlink repointed, footer showed 'hug v0.7.200 → v0.7.201 · R reloads' at 50/80/120 columns, R re-exec'd.
 heron: DONE, CI 18/18 on 4b88f8c7b0d8b884e6225e97986be61976942116 (run 50543606340, ci/mmfw71, branch mmfw71; headSha checked, 18 success). Commits: 768fc96b4 B (offer), e7d1dde83 format key, 4b88f8c7b idle reload. B: huginn/internal/tui/render.go offerLine/headLines, keys.go corner in the focus style; TestReloadOfferIsSeen + goldens testdata/mmfw71/offer-80.txt, offer-140.txt; reload_test.go TestReloadOnlyOnR and tmux TestTmuxReload updated for the extra line. FORMAT: huginn/internal/task/format.go (Format=1, guardFormat in AtomicWrite = every task-file write), hug.toml 'format = N'; refusal 'this board's task format is newer than this hug ... fix: brew upgrade veridit/tap/hug, then R in hug tui', exit 1; first write raises; init writes it; Layout3Content raises it too so catch-up still sees a pure layout move (TestCatchUp* passed after that). Gate: TestFormatFingerprintGate hashes the case labels of parseFrontmatter (frontmatter.go), SectionOrder, TailSections, DescriptionSections, StateList, Types; fails naming 'raise Format ... set formatFingerprint to X'. Mutants each failed their test: newer-guard off (TestWriteRefusesNewerFormat), raise off (TestWriteRaisesLowerFormat), extra front-matter key (gate), busy check off / key-reset off / half hour / handoff idle off (TestIdleReloadAfterAnHour). IDLE (jhf Yes): reload.go idleDue/idleTickMsg (every 1 min, clock idleNow injected), 'reloaded hug vX (idle 1h)' via handoff.Idle; comment at reload.go:18-36 names 2026-12-19 next to 2026-11-16; TestIdleReloadAfterAnHour, TestIdleReloadBrokenBinaryStays. go test ./... all ok locally. NOT checked: a real hour in a real terminal (check 3 is jhf's); the idle tick has no tmux test (real clock). Known limit: only fingerprint keys read from the frontmatter.go switch; a field written elsewhere is not gated. Scratch: /Users/jhf/.jcode/scratch/heron-mmfw71 (fixture, removable). Open: crab to land; check 2 is met by TestOlderFormatRefusesToWrite.
+check 2: TestOlderFormatRefusesToWrite (cli/format_test.go): an older hug exits 1 on note/take/new/set with the format refusal and 'fix: brew upgrade veridit/tap/hug, then R in hug tui'; board unchanged. CI 18/18 on 4b88f8c7b.
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
@@ -69,3 +72,4 @@ heron: DONE, CI 18/18 on 4b88f8c7b0d8b884e6225e97986be61976942116 (run 505436063
 - 2026-12-19T16:19 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T16:21 answer 1 acknowledged by crab
 - 2026-12-19T16:23 crab read the answer: hug task note mmfw71 "crab 21:23: jhf answered Yes: a TUI with no key for 1 hour, with no prompt, palette, confirm, help or editor open, relo…"
+- 2026-12-19T16:56 doing/active -> doing/review (review: heron ticked the last own check)
