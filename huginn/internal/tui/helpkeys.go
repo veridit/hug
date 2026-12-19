@@ -275,6 +275,7 @@ func (m model) globalHelp() helpSection {
 		row("? / F1", "this help (F1 in a text field); / finds in it", "?", "f1"),
 		row("Esc", "back one level, never quits", "esc"),
 		row("q / ctrl-c", "quit (q only outside inputs)"),
+		row("wheel", "moves and scrolls as ↑/↓; select text with Option-drag (macOS) or Shift-drag"),
 	}
 	if m.newer != "" {
 		// R exists only while a newer hug is installed (j2vwk0).
