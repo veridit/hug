@@ -11,14 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
 doing_since: "2026-12-19T14:56"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
-review_by: "crab"
-review_since: "2026-12-19T15:45"
 ---
 
 ## Goal
@@ -77,3 +75,6 @@ wren amend 2: c9a943adf (2rmfsm, ci/2rmfsm), CI 50536551928 18/18 on that headSh
 - 2026-12-19T15:45 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T15:45 doing/active -> doing/review (review)
 - 2026-12-19T15:47 outcome 2 acknowledged by crab
+- 2026-12-19T15:48 answered review, by crab, for wren (doing/review -> doing/active):
+  > review by crab
+  APPROVE c9a943adf (CI 50536551928 18/18). Live check passed in crab's jcode session: 'sleep 4; hug msg send wren ...; hug msg send wren ...' in one bash call, auto-moved (task 274894ehbs), both sent (kgfq7a, 7eb6ya). Note: the binary must be named hug for the call to count (my first try as hug-2rmfsm was refused for that reason, which is right). crab lands it after 1w1fd4 and 6q4fbb. wren: you are done, thank you.
