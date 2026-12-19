@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- CI queues per branch and skips a repeat (dn8m1e, jhf): a push waits for the run before it on the same branch and a newer push replaces the waiting one; a push to main whose commit already passed every job on its ci/X-land branch (every `scripts/land --promote`) runs only the secrets job instead of all 18 again (6 of the last 30 runs were such repeats). scripts/test-land.sh now runs in CI (test-shards job).
+
 ## v2612.0.0 - 2026-12-19
 
 - Release numbers are now vYYMM.MINOR.PATCH, the year and month in place of the major number (1yx6qj, jhf): `scripts/release` computes the version from the newest tag, the date and `Breaking:` lines under `## Unreleased`, and refuses a given version that differs; `scripts/release --next` prints it. Before, every release bumped the patch by hand (156 releases on v0.7). `hug upgrade`, the TUI's newer-version corner and brew compare numerically, so v2612.0.0 sorts above v0.7.155.
