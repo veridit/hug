@@ -62,7 +62,7 @@ landed 69cd7a8 on main 2026-12-18: tui: r in the file view writes a request abou
 shipped in v0.7.152 (69cd7a8)
 handed on after v0.7.152: check 4 open, wren's active work
 file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in hug tui
-Reflection (unanswered, 2026-12-19, wren)
+Reflection (open, 2026-12-19, wren): Nothing misled me on this ticket; the one gap was that a request's attachment and the file-name prefix are both shown by hug task show, so check 4 could be proved from the request itself.
 ## History
 - 2026-12-18T07:50 todo -> doing/active (take)
 - 2026-12-18T08:21 doing/active -> doing/review (review)
