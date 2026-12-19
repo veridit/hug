@@ -37,6 +37,8 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 - [ ] 10 consecutive pushes after the change have no macOS job cancelled for want of a runner
 - [ ] ~~ci.yml has concurrency group ci with queue: max; two pushes 1 min apart: the second run starts when the first ends, and neither is cancelled~~ (not relevant: jhf 18:35 chose skip-to-latest per branch over one global queue: group per ref (newest replaces the waiting one); a global queue: max would serialize every task's land run (crab), crab, 2026-12-19)
 - [ ] A run that waited in the queue still finishes in under 10 min once it starts (timestamps from gh run view)
+- [ ] A promote to main runs only the secrets job when the commit passed on its land branch (gh run view: secrets success, the rest skipped)
+- [ ] ci.yml groups runs per branch (concurrency: ci-${{ github.ref }}): a second push to one branch while a run is going waits, a third replaces it
 
 ## Questions
 - 2026-12-18T07:35 question 1 by crab to jhf:
