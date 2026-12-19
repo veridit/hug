@@ -56,3 +56,4 @@ mechanic: otter. Ruling: in lib-land, for each line the branch adds to CHANGELOG
 - 2026-12-19T12:48 todo -> doing/active (take)
 - 2026-12-19T12:48 doing/active -> doing/asked (ask)
 - 2026-12-19T12:48 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T12:48 question 1 acknowledged by crab
