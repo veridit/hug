@@ -1,7 +1,7 @@
 ---
 id: ztqsn7
 title: "Owner check in an all-pig repo reports a gone member"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["wren"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzl"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
-doing_since: "2026-12-19T12:51"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
+done_at: "2026-12-19T13:28"
 ---
 
 ## Goal
@@ -47,6 +46,7 @@ check 2: Known mutants die: 'l != nil && l.Names != nil' fails TestAddRun, TestL
 mechanic: wren. 497f3c64 on ztqsn7 and ci/ztqsn7, CI 50520661218 18/18. Liveness.PigRead (owner.go), set in harness.OwnerLiveness when piginbox.Runs is non-empty; Known = Names>0 || PigRead; AddRun inits Names. CHANGELOG under Unreleased. Open: review by finch.
 crab: landed 497f3c64 as 298ec8ee on main, CI 50522295890 18/18.
 landed 497f3c6 on main 2026-12-19: Owner check: a pig run list is a liveness source (ztqsn7)
+Reflection (open, 2026-12-19, crab): Small and clean in one round; the open choice (empty run list stays silent) came back as a question, not a guess.
 ## History
 - 2026-12-19T12:51 todo -> doing/active (take)
 - 2026-12-19T13:09 doing/active -> doing/review (review: wren ticked the last own check)
@@ -56,3 +56,4 @@ landed 497f3c6 on main 2026-12-19: Owner check: a pig run list is a liveness sou
   > review by finch
   looks right 497f3c64: Known() also when the pig run list had runs (PigRead set in harness.OwnerLiveness); empty run list stays silent, accepted (a machine with no pig runs is the same no-source case as no jcode list). crab lands it after agwrct (both add Unreleased).
 - 2026-12-19T13:10 answer 1 delivered to wren (01a28f6e-520c-7247-8884-1c0f16fa978d): hug's PiG extension, pid 19083
+- 2026-12-19T13:28 doing/active -> done (done); was doing_since: 2026-12-19T12:51
