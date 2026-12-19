@@ -1007,7 +1007,7 @@ func (e Env) cliCaller(cmd string, args []string) (me, error) {
 	if s.Owner <= 0 || !ancestor {
 		return me{}, refuse("JCODE_SESSION_ID names "+sid+", owned by jcode daemon "+strconv.Itoa(s.Owner)+", which did not start this hug msg", "hug msg from that session's own bash tool")
 	}
-	if !runsHugMsg(s.openCalls()) {
+	if !runsHugMsg(s.openCalls(e.Getenv)) {
 		return me{}, refuse("JCODE_SESSION_ID names "+sid+", which is not running hug msg now (no open tool call of it does; jcode closes a bash call it moves to the background after 3s, so hug msg after a slow command looks like no call)",
 			"hug msg as its own bash command in that session, not after a slow one")
 	}

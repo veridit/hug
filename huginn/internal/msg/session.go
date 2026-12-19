@@ -171,6 +171,10 @@ var (
 	// backgroundResult is jcode's answer to a bash call it moved to the
 	// background: the command keeps running, and the result names jcode's
 	// record of it (Task ID, Status file).
+	// autoMoveResult is the answer when jcode moves a call itself after its
+	// foreground time (3 s): only the task id, no path. The status file is
+	// <temp dir>/jcode-bg-tasks/<id>.status.json.
+	autoMoveResult   = regexp.MustCompile(`"tool_use_id":"([^"\\]+)","content":"Tool '[^']*' was moved to background automatically after [0-9.]+ seconds \(task_id: (\w+)\)`)
 	backgroundResult = regexp.MustCompile(`"tool_use_id":"([^"\\]+)","content":"(?:[^"\\]|\\.)*?Task ID: (\w+)(?:[^"\\]|\\.)*?Status file: ([^"\\]+?\.status\.json)`)
 )
 
@@ -184,7 +188,7 @@ const tailBytes = 1 << 20
 // slow command, then hug msg after it in the same bash call) has a result
 // but still runs: it is open while jcode's status file for it says running
 // and names this session (2rmfsm).
-func (s session) openCalls() []toolCall {
+func (s session) openCalls(getenv func(string) string) []toolCall {
 	var calls []toolCall
 	answered := map[string]bool{}
 	background := map[string]bool{} // tool_use id -> its task still runs
@@ -213,6 +217,14 @@ func (s session) openCalls() []toolCall {
 				background[string(m[1])] = true
 			}
 		}
+		for _, m := range autoMoveResult.FindAllSubmatch(b, -1) {
+			for _, d := range bgTaskDirs(getenv) {
+				if s.taskRuns(string(m[2]), filepath.Join(d, string(m[2])+".status.json")) {
+					background[string(m[1])] = true
+					break
+				}
+			}
+		}
 	}
 	var open []toolCall
 	seen := map[string]bool{}
@@ -223,6 +235,16 @@ func (s session) openCalls() []toolCall {
 		}
 	}
 	return open
+}
+
+// bgTaskDirs are where jcode keeps its background tasks' records: the temp
+// folder it runs in (TMPDIR, else the OS's) under jcode-bg-tasks.
+func bgTaskDirs(getenv func(string) string) []string {
+	var dirs []string
+	if t := strings.TrimSpace(getenv("TMPDIR")); t != "" {
+		dirs = append(dirs, filepath.Join(t, "jcode-bg-tasks"))
+	}
+	return append(dirs, filepath.Join(os.TempDir(), "jcode-bg-tasks"))
 }
 
 // taskRuns: jcode's status file for task says it runs, for this session.

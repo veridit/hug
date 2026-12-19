@@ -249,7 +249,7 @@ func (e Env) mcpCaller(tool string, args map[string]any) (me, error) {
 			if !s.writtenSince(time.Now().Add(-time.Hour)) {
 				continue
 			}
-			if callsTool(s.openCalls(), tool, args) {
+			if callsTool(s.openCalls(e.Getenv), tool, args) {
 				found = append(found, s)
 			}
 		}
