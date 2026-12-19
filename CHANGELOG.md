@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- `hug tui`: text on a task's page fills each line to the page width, no more one-word lines (zybbxp): the word wrap library counted no hyphen toward the line, so glamour wrapped the overlong line a second time and left its last word alone; a patched copy is in `third_party/reflow`. A Details that now fits in 6 lines opens at 100 columns.
 - `hug tui`: Esc back from a task opened from a parent's Children, a dependency, a link or an id returns to the row it was opened from, scrolled as it was (vw1y3s, jhf): walking an epic's children is Enter, Esc, Tab, Enter. Before, the parent opened at its top each time. If that row is gone meanwhile, the parent opens as a fresh page.
 - CI queues per branch and skips a repeat (dn8m1e, jhf): a push waits for the run before it on the same branch and a newer push replaces the waiting one; a push to main whose commit already passed every job on its ci/X-land branch (every `scripts/land --promote`) runs only the secrets job instead of all 18 again (6 of the last 30 runs were such repeats). scripts/test-land.sh now runs in CI (test-shards job).
 

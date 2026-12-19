@@ -24,8 +24,8 @@ Goal
                                                                                                                                                                 
 hug task lint flags an acceptance check that is really a question to a person. Today a check like 'Should the ASKED row show the count?' sits among the         
 checks, is easy to tick by mistake, and nobody is asked, so the question waits for someone to notice it and turn it into a hug task ask, which in practice      
-happens late or never. .Request .by:jhf .at:2026-11-19T09:40Z .prev:.Sentence .msg:"Make it concise: say the harm in a few words." The finding names the check, 
-and its fix: line runs hug task ask with the check's text.                                                                                                      
+happens late or never. .Request .by:jhf .at:2026-11-19T09:40Z .prev:.Sentence .msg:"Make it concise: say the harm in a few words." The finding names the        
+check, and its fix: line runs hug task ask with the check's text.                                                                                               
                                                                                                                                                                 
 Purpose                                                                                                                                                         
                                                                                                                                                                 

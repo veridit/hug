@@ -26,5 +26,5 @@ mock/8a0ybb f6641b2f
 file:a2-scrolled-100x30.ans (3798 bytes, sha256:89006ecc) mock (a2) the same page scrolled with J:  
 Goal, Acceptance with ? on check 5, Files, long sections folded to one line                         
                                                                                                     
-↓── Task 1 of 1 · 45% · next · previous · Esc back ─────────────────────────────────────────────────
+↓── Task 1 of 1 · 49% · next · previous · Esc back ─────────────────────────────────────────────────
 Enter open/fold · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request …    
