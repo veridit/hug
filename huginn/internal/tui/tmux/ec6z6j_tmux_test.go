@@ -2,6 +2,7 @@ package tmux
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -121,8 +122,14 @@ func TestTmuxMarkedRequest(t *testing.T) {
 	wait("start", []string{"HUG · repo"})
 	send("v!")
 	wait("lint", []string{"HUG · repo · lint"})
-	send("Space", "Space", "Space")
-	s := wait("marked", []string{"3 marked · "})
+	// One Space at a time, each seen marked: a lost key then names its
+	// step (1w1fd4: in CI run 50531338728 three Spaces sent at once marked
+	// nothing, and the screen could not say which went missing).
+	var s string
+	for n := 1; n <= 3; n++ {
+		send("Space")
+		s = wait(fmt.Sprintf("marked-%d", n), []string{fmt.Sprintf("%d marked · ", n)})
+	}
 	markedRow := regexp.MustCompile(`(?m)^◆ .(\w{6}) `)
 	var ids []string
 	for _, m := range markedRow.FindAllStringSubmatch(s, -1) {

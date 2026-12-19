@@ -33,12 +33,14 @@ func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 	home := filepath.Join(dir, "home")
 	os.MkdirAll(home, 0o700)
 	pidFile := filepath.Join(dir, "pid")
-	sh := exec.Command("sh", "-c", `sleep 300 </dev/null 2>/dev/null | "$HUG" mcp >/dev/null 2>&1 & echo $! > "$PIDFILE"; sleep 2; exit 0`)
-	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s")
+	ready := filepath.Join(dir, "ready")
+	sh := exec.Command("sh", "-c", `sleep 300 </dev/null 2>/dev/null | "$HUG" mcp >/dev/null 2>&1 & echo $! > "$PIDFILE"; i=0; while [ ! -s "$READY" ] && [ $i -lt 600 ]; do sleep 0.1; i=$((i+1)); done; exit 0`)
+	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s", "READY="+ready, "HUG_MCP_TEST_READY="+ready)
 	sh.Dir = dir
 	if out, err := sh.CombinedOutput(); err != nil {
 		t.Fatalf("the app: %v %s", err, out)
 	}
+	mustWatch(t, ready)
 	out, _ := os.ReadFile(pidFile)
 	pid, err := strconv.Atoi(strings.TrimSpace(string(out)))
 	if err != nil {
@@ -48,23 +50,48 @@ func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 		syscall.Kill(pid, syscall.SIGKILL)
 		exec.Command("pkill", "-f", "^sleep 300$").Run()
 	})
-	alive := func() bool { return syscall.Kill(pid, 0) == nil && !zombie(pid) }
+	alive := func() bool { return alivePID(pid) }
 	// Nobody answers the ping here: the watch (5 s), the ping's window (2 s
 	// here, HUG_MCP_TEST_PING_WAIT), the drain and the close's bound.
 	deadline := time.Now().Add(60 * time.Second)
-	for alive() && time.Now().Before(deadline) {
+	running := alive()
+	for running && time.Now().Before(deadline) {
 		time.Sleep(200 * time.Millisecond)
+		running = alive()
 	}
-	if alive() {
+	if running {
 		ppid, _ := exec.Command("ps", "-o", "ppid=", "-p", strconv.Itoa(pid)).Output()
 		t.Fatalf("hug mcp %d still runs 60 s after its app ended (its parent now %s)", pid, strings.TrimSpace(string(ppid)))
 	}
 }
 
-// zombie reports a process that has exited but is not reaped yet.
-func zombie(pid int) bool {
+// mustWatch fails at once, with the cause, when hug mcp did not watch its
+// starter: before 1w1fd4 the starter slept a fixed 1 or 2 s, and a hug mcp
+// slower to start than that found its parent gone already (pid 1), was
+// not watched, and the test waited out its 60 s.
+func mustWatch(t *testing.T, ready string) {
+	t.Helper()
+	b, err := os.ReadFile(ready)
+	if err != nil {
+		t.Fatalf("hug mcp never wrote %s within the starter's 60 s: %v", ready, err)
+	}
+	if string(b) != "true" {
+		t.Fatalf("hug mcp does not watch its starter (ready file %q): its parent was gone before it looked", b)
+	}
+}
+
+// alivePID reports a process that runs: ps lists it, and not as a zombie
+// (exited, not reaped yet). One look, one answer: before 1w1fd4 a signal-0
+// probe said "exists" for the zombie, its parent reaped it, and the ps
+// that followed failed and was read as "not a zombie", so an ended hug mcp
+// counted as running (CI run 50531338728).
+func alivePID(pid int) bool {
 	st, err := exec.Command("ps", "-o", "stat=", "-p", strconv.Itoa(pid)).Output()
-	return err == nil && strings.HasPrefix(strings.TrimSpace(string(st)), "Z")
+	if err != nil { // ps exits non-zero when no such process
+		return false
+	}
+	stat := strings.TrimSpace(string(st))
+	return stat != "" && !strings.HasPrefix(stat, "Z")
 }
 
 // mcpBehindStarter starts hug mcp from a shell (the starter) that hands it
@@ -78,8 +105,9 @@ func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Read
 	home := filepath.Join(dir, "home")
 	os.MkdirAll(home, 0o700)
 	pidFile := filepath.Join(dir, "pid")
-	sh := exec.Command("sh", "-c", `exec 3<&0; "$HUG" mcp <&3 2>/dev/null & echo $! > "$PIDFILE"; sleep 1; exit 0`)
-	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s")
+	ready := filepath.Join(dir, "ready")
+	sh := exec.Command("sh", "-c", `exec 3<&0; "$HUG" mcp <&3 2>/dev/null & echo $! > "$PIDFILE"; i=0; while [ ! -s "$READY" ] && [ $i -lt 600 ]; do sleep 0.1; i=$((i+1)); done; exit 0`)
+	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s", "READY="+ready, "HUG_MCP_TEST_READY="+ready)
 	sh.Dir = dir
 	// Pipes this test owns (exec's StdinPipe and StdoutPipe close when the
 	// starter is waited for): their other ends go to the starter and on to
@@ -101,6 +129,7 @@ func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Read
 	if err := sh.Wait(); err != nil { // the starter ends; the pipes stay with this test
 		t.Fatalf("the starter: %v", err)
 	}
+	mustWatch(t, ready)
 	in = inW
 	stdout := outR
 	t.Cleanup(func() { outR.Close() })
@@ -111,8 +140,6 @@ func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Read
 	t.Cleanup(func() { syscall.Kill(pid, syscall.SIGKILL); in.Close() })
 	return pid, in, bufio.NewReader(stdout)
 }
-
-func alivePID(pid int) bool { return syscall.Kill(pid, 0) == nil && !zombie(pid) }
 
 // crab 10:49 (finch's e5): the process that started hug mcp ends, but the
 // client holding its pipes is alive and answers hug mcp's ping: hug mcp
@@ -185,10 +212,13 @@ func TestMCPEndsWhenNobodyReadsItsAnswers(t *testing.T) {
 	// The watch (5 s), the ping's window (2 s here), the drain (5 s) and
 	// the close's bound (5 s).
 	deadline := time.Now().Add(60 * time.Second)
-	for alivePID(pid) && time.Now().Before(deadline) {
+	running := alivePID(pid)
+	for running && time.Now().Before(deadline) {
 		time.Sleep(200 * time.Millisecond)
+		running = alivePID(pid)
 	}
-	if alivePID(pid) {
-		t.Fatal("hug mcp still runs 60 s after its app ended, its answers unread")
+	if running {
+		st, _ := exec.Command("ps", "-o", "stat=,ppid=", "-p", strconv.Itoa(pid)).Output()
+		t.Fatalf("hug mcp %d still runs 60 s after its app ended, its answers unread (ps stat, ppid: %q)", pid, strings.TrimSpace(string(st)))
 	}
 }
