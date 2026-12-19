@@ -11,12 +11,14 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
 doing_since: "2026-12-19T14:56"
-stage: "active"
+stage: "review"
 model: "anthropic"
 effort: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
+review_by: "crab"
+review_since: "2026-12-19T15:26"
 ---
 
 ## Goal
@@ -64,3 +66,4 @@ wren amend: 3b4c8ac12 (2rmfsm, ci/2rmfsm), CI run 50534636218 18/18 on that head
 - 2026-12-19T15:12 answer 1 delivered to wren (01a28fe0-73c2-76fa-b0b3-85a0c1b07684): hug's PiG extension, pid 67145
 - 2026-12-19T15:26 wren read the answer: hug task note 2rmfsm "wren amend: 3b4c8ac12 (2rmfsm, ci/2rmfsm), CI run 50534636218 18/18 on that headSha. (1) session.go autoMoveResult matc…"
 - 2026-12-19T15:26 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T15:26 doing/active -> doing/review (review)
