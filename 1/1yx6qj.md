@@ -9,11 +9,7 @@ labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-19
 updated: 2026-12-19
-design_for: "jhf"
-design_since: "2026-12-19T13:35"
-design_asked_by: "crab"
-design_question: "Semver rule: before 1.0, a breaking change bumps minor (0.7 -\u003e 0.8), everything else bumps patch; scripts/release computes it from 'Breaking:' lines in the CHANGELOG. Go, or do you want 1.0 now (hug is in daily use) so breaking -\u003e major?"
-stage: "design"
+stage: "ready"
 ---
 
 ## Goal
@@ -40,6 +36,8 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 ## Questions
 - 2026-12-19T13:35 question 1 by crab to jhf:
   Semver rule: before 1.0, a breaking change bumps minor (0.7 -> 0.8), everything else bumps patch; scripts/release computes it from 'Breaking:' lines in the CHANGELOG. Go, or do you want 1.0 now (hug is in daily use) so breaking -> major?
+  answered 2026-12-19T13:39 by jhf:
+    (jhf in chat with crab, 18:37-18:38, recorded by crab) Use vYYMM.MINOR.PATCH: time replaces major; breaking bumps minor, else patch. 'Yes!'
 
 ## Notes
 
@@ -48,3 +46,6 @@ jhf 18:37 (chat): 'leaning towards yymm.release number dot major, minor patch, b
 jhf 18:38 (chat): 'Yes!' to vYYMM.MINOR.PATCH. crab does it after myjd5k lands; the planned v0.7.156 becomes v2612.0.0 if this lands first.
 ## History
 - 2026-12-19T13:35 todo -> todo/design (ask)
+- 2026-12-19T13:39 answered design, by jhf, for crab (todo/design -> todo/ready):
+  > Semver rule: before 1.0, a breaking change bumps minor (0.7 -> 0.8), everything else bumps patch; scripts/release computes it from 'Breaking:' lines in the CHANGELOG. Go, or do you want 1.0 now (hug is in daily use) so breaking -> major?
+  (jhf in chat with crab, 18:37-18:38, recorded by crab) Use vYYMM.MINOR.PATCH: time replaces major; breaking bumps minor, else patch. 'Yes!'
