@@ -25,7 +25,14 @@ func OwnerLiveness(jcodeHome, home string, roots, pigDirs []string, now time.Tim
 		}
 	}
 	l := task.JcodeLivenessAt(jcodeHome, roots, more...)
-	for _, r := range piginbox.Runs(pigDirs) {
+	runs := piginbox.Runs(pigDirs)
+	if l == nil && len(runs) > 0 {
+		l = &task.Liveness{Names: map[string]task.Session{}, Aliases: map[string]string{}}
+	}
+	if l != nil && len(runs) > 0 {
+		l.PigRead = true
+	}
+	for _, r := range runs {
 		// Either folder places the run here: a false "gone" moves live work.
 		l.AddRun(r.Name, headerFolder(r), roots, now)
 		l.AddRun(r.Name, r.Cwd, roots, now)

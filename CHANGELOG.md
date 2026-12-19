@@ -7,6 +7,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 ## Unreleased
 
 - scripts/test-ci-shard.sh pins that only huginn/internal/cli leaves the package list, never a package below it (agwrct).
+- A repository whose team runs only under pig reports a gone owner (ztqsn7): the owner check counts as known when a jcode session list or a pig run list was read, not only a jcode list, so `hug task next` and `hug task lint` name a doing task whose owner has no live session even where no jcode session ever ran.
 
 ## v0.7.155 - 2026-12-19
 

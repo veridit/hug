@@ -194,6 +194,35 @@ func TestCoordinatorNextPigRunOwnerIsLive(t *testing.T) {
 	}
 }
 
+// ztqsn7 (finch 03jf9f M1): a repository whose team runs only under pig has no
+// jcode session. The pig run list is a liveness source too: heron, with no run,
+// is reported; finch, with a live run, is not.
+func TestCoordinatorNextAllPigRepoReportsGoneOwner(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	pig := t.TempDir()
+	a.PigAgentDirs = []string{pig}
+	if _, err := piginbox.RegisterRun(pig, piginbox.Presence{PID: os.Getpid(), Session: "01a285fa", Name: "finch", Cwd: a.Cwd, Started: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	ids := map[string]string{}
+	for _, who := range []string{"finch", "heron"} {
+		id := execute(t, a, "new", "Owned by "+who, "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
+		execute(t, a, "take", id, "--as", who, "--model", "claude-opus-5-5")
+		ids[who] = id
+	}
+	age(t, a, 48*time.Hour)
+	_, out := runText(a, "next", "--mine", "--as", "crab")
+	if strings.Contains(out, ids["finch"]) {
+		t.Errorf("finch has a live pig run but his task is reported:\n%s", out)
+	}
+	if !strings.Contains(out, ids["heron"]) || !strings.Contains(out, "no live session") {
+		t.Errorf("heron has no run and no session: his task must be reported:\n%s", out)
+	}
+}
+
 // 03jf9f S5 (tm3f64, finch I): the coordinator's next --mine reads the jcode
 // instances HOME's .zshrc names: an owner whose live session is in a second
 // instance is not reported, one nobody runs still is.
