@@ -58,3 +58,4 @@ wren handover: bea27dd65 on 2rmfsm and ci/2rmfsm, CI 18/18 (50533248883). CHANGE
 - 2026-12-19T14:56 todo -> doing/active (take)
 - 2026-12-19T15:11 doing/active -> doing/review (review: wren ticked the last own check)
 - 2026-12-19T15:11 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T15:12 review 1 acknowledged by crab
