@@ -1,7 +1,7 @@
 ---
 id: zybbxp
 title: "Page text wraps at its width, without one-word lines"
-state: "doing"
+state: "done"
 type: bug
 priority: "medium"
 assignee: ["crab"]
@@ -10,14 +10,12 @@ rank: "0001"
 created: 2026-11-25
 updated: 2026-11-25
 parent: "z4azhr"
-doing_since: "2026-12-19T14:42"
-doing_with: "cqhn4m"
-stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter","crab"]
+done_at: "2026-12-19T16:21"
 ---
 
 ## Goal
@@ -62,6 +60,7 @@ crab: APPROVE c84cd732 (CI 50536654278 18/18): the fix line runs with the replac
 crab: landed on main 789d6f7e (batch, CI 50540220029 18/18).
 landed a5b6b62 on main 2026-12-19: Page text fills each line: a vendored reflow counts the hyphen (zybbxp)
 landed 8086a24 on main 2026-12-19: The reinstall fix line works with the go.mod replace (zybbxp)
+Reflection (open, 2026-12-19, crab): The AMEND guard held done until a fresh review round, which my APPROVE-as-note had skipped: right, but the note path should say so.
 ## History
 - 2026-12-19T14:42 todo -> doing/active (take with cqhn4m)
 - 2026-12-19T14:44 doing/active -> doing/asked (ask)
@@ -89,3 +88,4 @@ landed 8086a24 on main 2026-12-19: The reinstall fix line works with the go.mod 
 - 2026-12-19T16:21 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE c84cd732 (CI 50536654278 18/18); landed in main 789d6f7e (CI 50540220029 18/18).
+- 2026-12-19T16:21 doing/active -> done (done); was doing_since: 2026-12-19T14:42; doing_with: cqhn4m
