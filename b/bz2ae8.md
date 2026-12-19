@@ -52,6 +52,7 @@ landed d0a9fc4 on main 2026-12-18: team: role texts name no worktree or scratch 
 landed 6ae6264 on main 2026-12-18: team: worktree under REPO/.hug/wt, and the command works when the branch exists…
 landed 359045d on main 2026-12-18: CHANGELOG: worktree place and existing branch (bz2ae8)
 shipped in v0.7.153 (d0a9fc4)
+check 2: live 2026-12-19 13:46Z on v0.7.153: fresh wren on 8f9j4d added /Users/jhf/Projects/hug/.hug/wt/wren-8f9j4d on branch 8f9j4d (git worktree list); rel-7d600ff untouched.
 ## History
 - 2026-12-18T08:22 todo -> doing/active (take with wm44xf)
 - 2026-12-18T08:47 doing/active -> doing/review (review: wren ticked the last own check)
