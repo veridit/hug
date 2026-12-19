@@ -31,3 +31,5 @@ scripts/release turns '## Unreleased' into '## vX.Y.Z - DATE' (scripts/release:4
 - [ ] scripts/test-land.sh: a branch that adds a new '## Unreleased' with its line lands
 
 ## Notes
+
+crab 2026-12-19: hit again. keqgsn 43f702aa cherry-picked onto Release v0.7.154 applied cleanly, its CHANGELOG line slid under '## v0.7.154'. Caught by eye; moved by hand.
