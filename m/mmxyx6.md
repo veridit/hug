@@ -33,3 +33,5 @@ scripts/release turns '## Unreleased' into '## vX.Y.Z - DATE' (scripts/release:4
 ## Notes
 
 crab 2026-12-19: hit again. keqgsn 43f702aa cherry-picked onto Release v0.7.154 applied cleanly, its CHANGELOG line slid under '## v0.7.154'. Caught by eye; moved by hand.
+
+mechanic: otter. Ruling: in lib-land, for each line the branch adds to CHANGELOG.md (diff merge-base..branch), find the nearest '## ' heading above it in the branch's file; if that heading is '## vX.Y.Z...' and tag vX.Y.Z exists, refuse with a fix: line that says to add '## Unreleased' above it and move the line. Also cover the clean cherry-pick case in the note above (the line applies under the released heading with no conflict). Fail-first in scripts/test-land.sh, run niced.
