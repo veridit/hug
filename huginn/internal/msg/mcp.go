@@ -89,7 +89,8 @@ func Register(s *sdk.Server, e Env) {
 					me = &Error{Problem: err.Error(), Fix: "msg_" + t.name}
 				}
 				fix := mcpFix(me.Fix)
-				r = Reply{"error": me.Problem, "fix": fix, "next": fix}
+				r = Reply{"error": me.Problem, "fix": fix, "next": fix,
+					"message": "msg_" + t.name + " was refused and NOT done (nothing was sent, filed or marked read): " + me.Problem}
 			} else if n, ok := r["next"].(string); ok {
 				r["next"] = mcpFix(n)
 			}
@@ -227,6 +228,12 @@ func (e Env) mcpCaller(tool string, args map[string]any) (me, error) {
 		case 1:
 			return e.agentMe(refs[0])
 		case 0:
+			if n.kind == hPig {
+				if arg := nonLiteral(pigOpenCalls(n.run.SessionFile), tool, args); arg != "" {
+					return me{}, refuse("this "+tool+" call is made from a codemode script, and its argument "+strconv.Quote(arg)+" does not appear literally in the script (it is computed), so hug cannot verify who sends; nothing was done",
+						tool+" called directly from your conversation (mcp__hug__"+tool+"), or write every argument as a literal string in the script")
+				}
+			}
 			return me{}, refuse("no "+harnessLabel(n.kind)+" of the "+map[string]string{hAgy: "agy", hPig: "pig"}[n.kind]+" that runs this hug mcp (pid "+strconv.Itoa(n.pid)+") has this "+tool+" call open, so hug cannot verify who sends",
 				tool+" again from your conversation; or hug msg in its shell")
 		}

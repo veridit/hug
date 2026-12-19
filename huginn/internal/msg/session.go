@@ -377,6 +377,27 @@ func callsTool(calls []toolCall, tool string, args map[string]any) bool {
 	return false
 }
 
+// nonLiteral: the first string argument that an open codemode call naming
+// tool does not hold literally in its script, "" when there is none (no such
+// call, or every argument is written out). Such a call cannot be verified:
+// pig records the script, not the calls it makes (wmvp49).
+func nonLiteral(calls []toolCall, tool string, args map[string]any) string {
+	bad := ""
+	for _, c := range calls {
+		code, _ := c.Input["code"].(string)
+		if c.Name != "codemode" || !strings.Contains(code, tool) {
+			continue
+		}
+		anyString(args, func(s string) bool {
+			if bad == "" && !strings.Contains(code, s) {
+				bad = s
+			}
+			return false
+		})
+	}
+	return bad
+}
+
 // subset: every argument is in the recorded input with the same value.
 func subset(args, input map[string]any) bool {
 	if input == nil {
