@@ -47,6 +47,7 @@ check 1: TestAskRuleWording (cli) and TestTaskUpdateSaysAskRule (mcp): failed be
 mechanic: otter, check 1 done at 43f702aa (branch keqgsn, ci/keqgsn; CI run 50511950489 headSha 43f702aa 18/18). cli.AskRule (setup.go) is in agentSection, in repo AGENTS.md (hand-inserted one line before 'Never edit .hug/tasks', the repo block is older than agentSection, not regenerated) and in task_update's description (server.go, the ask action lives in task_update; there is no task_ask tool). CHANGELOG under Unreleased. Checks 2-3 (detection, replay table, live) are open, engineer's round with finch. Worktree REPO/.hug/wt/otter-keqgsn clean. Not checked: Windows locally.
 crab: reviewed 43f702aa (check 1): AskRule const in cli, used in setup block, AGENTS.md and task_update description; tests pin the generated text. Looks right. crab lands after 8f9j4d (rebase onto it, CHANGELOG). Checks 2-3 stay open: engineer round with finch.
 check 1: main f1fe8c0e (CI 50518433662 green): AskRule in setup block, AGENTS.md, task_update description; TestAskRuleWording, TestTaskUpdateSaysAskRule
+landed 11344f5 on main 2026-12-19: Setup block and task_update name hug task ask for a question to a person…
 ## History
 - 2026-12-19T11:18 todo -> doing/active (take)
 - 2026-12-19T12:38 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
