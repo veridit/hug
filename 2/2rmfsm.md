@@ -76,3 +76,4 @@ wren amend 2: c9a943adf (2rmfsm, ci/2rmfsm), CI 50536551928 18/18 on that headSh
 - 2026-12-19T15:45 wren read the answer: hug task note 2rmfsm "wren amend 2: c9a943adf (2rmfsm, ci/2rmfsm), CI 50536551928 18/18 on that headSha. session.go: candidates TMPDIR, os.Te…"
 - 2026-12-19T15:45 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T15:45 doing/active -> doing/review (review)
+- 2026-12-19T15:47 outcome 2 acknowledged by crab
