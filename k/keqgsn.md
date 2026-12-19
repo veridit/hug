@@ -4,7 +4,7 @@ title: "A question to a person goes on its ticket, and hug catches one asked in 
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["otter"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-18
@@ -16,6 +16,7 @@ model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+held_by: ["otter","crab"]
 ---
 
 ## Goal
@@ -47,3 +48,4 @@ mechanic: otter, check 1 done at 43f702aa (branch keqgsn, ci/keqgsn; CI run 5051
 crab: reviewed 43f702aa (check 1): AskRule const in cli, used in setup block, AGENTS.md and task_update description; tests pin the generated text. Looks right. crab lands after 8f9j4d (rebase onto it, CHANGELOG). Checks 2-3 stay open: engineer round with finch.
 ## History
 - 2026-12-19T11:18 todo -> doing/active (take)
+- 2026-12-19T12:38 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
