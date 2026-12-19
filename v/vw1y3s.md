@@ -1,7 +1,7 @@
 ---
 id: vw1y3s
 title: "TUI: back from a child task returns to the same row in its parent"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -9,14 +9,12 @@ labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-19
 updated: 2026-12-19
-doing_since: "2026-12-19T13:53"
-doing_with: "a4zj2d"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
 parent: "z4azhr"
+done_at: "2026-12-19T14:30"
 ---
 
 ## Goal
@@ -47,3 +45,4 @@ check 3: TestBackClampsWhenTheParentLostTheRow: child unparented + reload while 
 crab: on main f64346ea (land CI 50529082225 18/18).
 ## History
 - 2026-12-19T13:53 todo -> doing/active (take with a4zj2d)
+- 2026-12-19T14:30 doing/active -> done (done); was doing_since: 2026-12-19T13:53; doing_with: a4zj2d
