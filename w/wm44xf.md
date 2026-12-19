@@ -58,6 +58,7 @@ wren: 69cd7a87 on wm44xf and ci/wm44xf, CI 50301269782 18/18 (gh run view: headS
 landed 69cd7a8 on main 2026-12-18: tui: r in the file view writes a request about the shown file (wm44xf)
 shipped in v0.7.152 (69cd7a8)
 handed on after v0.7.152: check 4 open, wren's active work
+file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in hug tui
 ## History
 - 2026-12-18T07:50 todo -> doing/active (take)
 - 2026-12-18T08:21 doing/active -> doing/review (review)
