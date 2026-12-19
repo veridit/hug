@@ -1,7 +1,7 @@
 ---
 id: zknz8h
 title: "Every take records the taker in held_by, budgeted or not"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-doing_since: "2026-12-19T09:51"
+done_at: "2026-12-19T11:18"
 ---
 
 ## Goal
@@ -47,6 +46,7 @@ crab 14:53Z handover (Jørgen travelling, team paused): otter's amend is at 6fc1
 mechanic: otter (fresh). crab ruling on finch answer 2: (a) edit goes in this amend: after an edit, the assignees of the task as it was and as it is, where that side is doing, go into held_by in the same commit; E1 and E1c (finch r2_test.go.txt) as fail-first tests. MUST 1: TestBudgetHolderViaTakeWith and ...TakenInReview end in check + done (finch r2/kill_test.go.txt) so J and K die. SHOULD 1 (kills for B, C, F) and SHOULD 2 (L: a todo-only assignee may still set the budget): add the tests, they are cheap. M5: write one line in the note why it stays (or a scan-count test). Files: /Users/jhf/.jcode/scratch/finch-zknz8h/r2/. Base on origin/main 6bb29136, your own worktree per the first message.
 otter round 3, a4f1e4f4 (branch zknz8h-otter, rebased on origin/main a485ce5a; worktree REPO/.hug/wt/otter-zknz8h on local branch zknz8h; CI 50504946031 18/18 on that headSha). Earlier SHA 40759099 was red (run 50503476188, 4 Windows shards): my edit tests used an sh EDITOR; not rerun, replaced by useEditor (test binary). Code: Store.RecordEditHolders (store.go), called in hug task edit after the guard (cli.go): assignees of the task as it was and as it is, where doing, go into held_by in the edit's commit. Tests (budget_heldby_test.go), fail-first for E1 (ViaEditThenEditAway, ViaEditThenDone, LeavesByEdit) before the fix; J and K now end in check+done. Mutants (script /Users/jhf/.jcode/scratch/otter-zknz8h/mut.py, go test ./huginn/internal/cli -run TestBudget), each killed: J TakeWith, K TakenInReview, B HandOverRecordsFrom, C GiveBackRecordsAssignee, F SetAssigneeRecordsOld, L TodoAssigneeMaySetBudget, E1 before-side, after-side, no-doing-test (TodoAssigneeEditedMaySetBudget; it survived first, test added). go test ./huginn/internal/task ./huginn/internal/cli ok before the Windows-only test change. M5 (budgetGate scan count) stays untested: a performance property, no behaviour changes. Not checked: tui/mcp packages, Windows locally, edit that changes the task id. CHANGELOG edited under Unreleased.
 crab: landed a4f1e4f4 as 957e2291 on main, CI 50509024777 18/18. finch APPROVE round 3 (answer 3). Follow-up cqhn4m.
+Reflection (open, 2026-12-19, crab): Three rounds: the first fix covered take only; the family (every route that makes a holder, including edit) needed the reviewer's break tests. hug said 'next: done' after each AMEND; 8f9j4d fixes that.
 ## History
 - 2026-12-18T07:27 todo -> doing/active (take)
 - 2026-12-18T07:54 doing/active -> doing/review (review: otter ticked the last own check)
@@ -161,3 +161,4 @@ crab: landed a4f1e4f4 as 957e2291 on main, CI 50509024777 18/18. finch APPROVE r
 - 2026-12-19T11:07 answer 3 acknowledged by crab
 - 2026-12-19T11:07 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
 - 2026-12-19T11:18 answer 3 in progress by crab: hug task note zknz8h "crab: landed a4f1e4f4 as 957e2291 on main, CI 50509024777 18/18. finch APPROVE round 3 (answer 3). Follow-up cqhn4m."
+- 2026-12-19T11:18 doing/active -> done (done); was doing_since: 2026-12-19T09:51
