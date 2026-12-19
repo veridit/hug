@@ -191,10 +191,21 @@ func (m model) viewHeight() int {
 // only the breadcrumb draws (e3sevr, header-spec.md). A palette or picker
 // opened from a task lists, so it keeps three.
 func (m model) headLines() int {
+	n := 3
 	if m.taskScreen() {
-		return 1
+		n = 1
 	}
-	return 3
+	if m.newer != "" {
+		n++ // the offer (mmfw71)
+	}
+	return n
+}
+
+// offerLine is the top line while a newer hug is installed (mmfw71): a TUI
+// left open for days showed the corner and nobody pressed R. It only says;
+// the reload still waits for R (Jørgen 2026-11-16).
+func (m model) offerLine() string {
+	return m.styles.focus.Render(ansi.Truncate("hug "+m.newer+" is installed; "+reloadKey+" reloads", m.width, "…"))
 }
 
 // taskScreen says whether the screen shows the open task (or one of its
@@ -1137,6 +1148,9 @@ func (m model) frameView() string {
 	lines := []string{header, m.viewLine(m.stateCounts()), m.filterBar()}
 	if m.taskScreen() {
 		lines = []string{m.breadcrumb()} // the global band goes in a task
+	}
+	if m.newer != "" {
+		lines = append([]string{m.offerLine()}, lines...)
 	}
 	body := strings.Split(content, "\n")
 	foot, spare := m.footRows()
