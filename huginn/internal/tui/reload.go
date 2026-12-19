@@ -29,10 +29,22 @@ import (
 // since), writes the TUI's place to a small file and execs the same path
 // with the same arguments. The new hug reads the file, deletes it and opens
 // where the old one was, saying "reloaded hug vX.Y.Z". A binary that does
-// not start leaves this one running with a fix: line. State goes only to
+// not start leaves this one running with a fix: line. One exception to
+// "never by itself": jhf's answer of 2026-12-19 (Yes, mmfw71) to a TUI left
+// open for days (pids 32504, 19901, 90079 ran a hug two days and many
+// releases old): with a newer hug installed, no key for an hour and nothing
+// open (no prompt, palette, confirm, help or editor), the TUI reloads itself
+// and says "reloaded hug vX (idle 1h)". A key restarts the hour. State goes only to
 // the same or a newer hug (Jørgen: no backwards compatibility), so there
 // is one format and no old-format reader.
 var (
+	// idleAfter is how long without a key before a newer hug is loaded by
+	// itself; idleEvery how often that is looked at; idleNow the clock (a
+	// test sets it, so no test waits an hour).
+	idleAfter = time.Hour
+	idleEvery = time.Minute
+	idleNow   = time.Now
+
 	binPoll     = 2 * time.Second
 	probeBinary = probeVersion
 	execBinary  = reexec
@@ -129,6 +141,35 @@ func (w *binWatch) run(last binStamp) {
 }
 
 type binaryMsg struct{}
+
+// idleTickMsg is the look at the idle clock, every idleEvery.
+type idleTickMsg struct{}
+
+func idleTick() tea.Cmd {
+	return tea.Tick(idleEvery, func(time.Time) tea.Msg { return idleTickMsg{} })
+}
+
+// idleDue says an idle reload is due: a newer hug is installed, no key for
+// idleAfter, and nothing open that a reload would interrupt.
+func (m model) idleDue() bool {
+	return m.newer != "" && !m.busy() && !m.help && !m.lastKey.IsZero() && idleNow().Sub(m.lastKey) >= idleAfter
+}
+
+// reloadedMessage is what the new hug says on its first screen.
+func reloadedMessage(version string, h *handoff) string {
+	if h != nil && h.Idle {
+		return "reloaded hug " + version + " (idle " + idleLabel() + ")"
+	}
+	return "reloaded hug " + version
+}
+
+func idleLabel() string {
+	if idleAfter%time.Hour == 0 {
+		return fmt.Sprintf("%dh", int(idleAfter/time.Hour))
+	}
+	return idleAfter.String()
+}
+
 type probedMsg struct {
 	version string
 	err     error
@@ -170,6 +211,8 @@ func (m model) probe(reload bool) tea.Cmd {
 func (m *model) probed(msg probedMsg) tea.Cmd {
 	current := m.opts.Version
 	m.newer = ""
+	idle := m.idleReload
+	m.idleReload = false
 	defer m.resize() // the offer line takes a row of the body (mmfw71)
 	if msg.err != nil {
 		m.message = fmt.Sprintf("still on hug %s: the new hug does not start (%s) at %s\nfix: %s", current, oneLine(msg.err.Error()), m.bin.path, reinstallFix(m.bin.path))
@@ -187,6 +230,7 @@ func (m *model) probed(msg probedMsg) tea.Cmd {
 		return nil
 	}
 	m.reloadTo = msg.version
+	m.idleReload = idle
 	return tea.Quit
 }
 
@@ -278,7 +322,8 @@ func withoutHandoff(env []string) []string {
 
 // handoff is the TUI's place, carried to the hug it execs into.
 type handoff struct {
-	From       string      `json:"from"` // the hug that wrote it
+	From       string      `json:"from"`           // the hug that wrote it
+	Idle       bool        `json:"idle,omitempty"` // it reloaded by itself after an idle hour (mmfw71)
 	View       string      `json:"view"`
 	Pane       int         `json:"pane"`
 	Row        string      `json:"row,omitempty"`    // the selected row's task id
@@ -321,7 +366,7 @@ func (m model) rowID() string {
 }
 
 func (m model) handoff() handoff {
-	h := handoff{From: m.opts.Version, View: m.view, Pane: m.pane, Row: m.rowID(), Offset: m.offset, Query: m.query, Results: m.results}
+	h := handoff{From: m.opts.Version, Idle: m.idleReload, View: m.view, Pane: m.pane, Row: m.rowID(), Offset: m.offset, Query: m.query, Results: m.results}
 	if v := memoView(m.view); v >= 0 {
 		m.remember()
 		// The start drawn, not the one remembered: an unfocused section
