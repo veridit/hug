@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## v2612.0.1 - 2026-12-19
 
+- `hug tui`: in a task, after you scroll the focus off screen, `l` focuses the first thing in view and `h` the last, and `j`/`k` keep scrolling instead of jumping back to the old focus (zq6pwa, jhf on p87ngv). Before, h/l and j/k went back to where the focus was, out of view.
 - `hug tui` takes the mouse wheel (6q4fbb, jhf): it moves and scrolls as ↑/↓ (a list's cursor, a page, a file) instead of scrolling the terminal's history and hug off the screen. Clicks do nothing yet. Select text with Option-drag (macOS) or Shift-drag, as `?` help now says.
 - Tests: two flaky tests fixed by cause (1w1fd4). The hug mcp end-to-end tests read a reaped hug mcp as running (a kill(0) then ps race) and, under load, started hug mcp after their starter had ended; they now decide in one ps look and wait for hug mcp to watch its starter (HUG_MCP_TEST_READY). 24 stress runs pass. The product side of the second is 0zey06.
 - `hug tui`: the overview and list footers name N new, and ? help lists N new task right after Enter, on its first screen at 80x24 (6841af, jhf): before, N was row 13 of EVERYWHERE, below the first screen. To make room the footers drop # id, which ? help still lists.
