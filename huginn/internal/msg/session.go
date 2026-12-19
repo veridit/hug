@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -218,11 +219,8 @@ func (s session) openCalls(getenv func(string) string) []toolCall {
 			}
 		}
 		for _, m := range autoMoveResult.FindAllSubmatch(b, -1) {
-			for _, d := range bgTaskDirs(getenv) {
-				if s.taskRuns(string(m[2]), filepath.Join(d, string(m[2])+".status.json")) {
-					background[string(m[1])] = true
-					break
-				}
+			if s.autoTaskRuns(string(m[2]), getenv) {
+				background[string(m[1])] = true
 			}
 		}
 	}
@@ -237,14 +235,48 @@ func (s session) openCalls(getenv func(string) string) []toolCall {
 	return open
 }
 
-// bgTaskDirs are where jcode keeps its background tasks' records: the temp
-// folder it runs in (TMPDIR, else the OS's) under jcode-bg-tasks.
-func bgTaskDirs(getenv func(string) string) []string {
-	var dirs []string
-	if t := strings.TrimSpace(getenv("TMPDIR")); t != "" {
-		dirs = append(dirs, filepath.Join(t, "jcode-bg-tasks"))
+// userTempDir is the daemon's temp folder on macOS (getconf
+// DARWIN_USER_TEMP_DIR), where jcode keeps its background records while its
+// tool shells run with TMPDIR set to jcode's scratch folder. A seam for
+// tests; "" elsewhere.
+var userTempDir = func() string {
+	if runtime.GOOS != "darwin" {
+		return ""
 	}
-	return append(dirs, filepath.Join(os.TempDir(), "jcode-bg-tasks"))
+	out, err := exec.Command("getconf", "DARWIN_USER_TEMP_DIR").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// bgTaskDirs yields where jcode keeps its background tasks' records
+// (jcode-bg-tasks under): TMPDIR, the OS temp folder, the macOS user temp
+// folder (looked up only when the first two missed), then /tmp. Repeats
+// are skipped.
+func bgTaskDirs(getenv func(string) string) []func() string {
+	return []func() string{
+		func() string { return strings.TrimSpace(getenv("TMPDIR")) },
+		os.TempDir,
+		userTempDir,
+		func() string { return "/tmp" },
+	}
+}
+
+// autoTaskRuns: an auto-moved task runs for s, by the first status file found.
+func (s session) autoTaskRuns(task string, getenv func(string) string) bool {
+	seen := map[string]bool{}
+	for _, f := range bgTaskDirs(getenv) {
+		d := f()
+		if d == "" || seen[d] {
+			continue
+		}
+		seen[d] = true
+		if s.taskRuns(task, filepath.Join(d, "jcode-bg-tasks", task+".status.json")) {
+			return true
+		}
+	}
+	return false
 }
 
 // taskRuns: jcode's status file for task says it runs, for this session.
