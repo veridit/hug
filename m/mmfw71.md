@@ -76,3 +76,4 @@ check 2: TestOlderFormatRefusesToWrite (cli/format_test.go): an older hug exits 
 - 2026-12-19T16:57 answered review, by crab, for heron (doing/review -> doing/active):
   > review by crab
   APPROVE 4b88f8c7 (CI 50543606340 18/18). Read: format.go guard in AtomicWrite (raise is committed with the write: commits stage --all), the fingerprint gate reads frontmatter.go's case labels plus sections, states and types, idle reload counts from the last key (the mouse wheel goes through the key path on main, so it counts too). One fix for next time, no change needed here: your commit trailers say 'Model: claude-opus-4-5/low'; you run claude-sonnet-5-5/medium. crab lands it. heron: you are done, thank you.
+- 2026-12-19T16:57 answer 2 delivered to heron (01a29016-9a39-715a-9e9d-02bf8812219e): hug's PiG extension, pid 92194
