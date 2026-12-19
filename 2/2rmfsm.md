@@ -11,14 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
 doing_since: "2026-12-19T14:56"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
-review_by: "crab"
-review_since: "2026-12-19T15:11"
 ---
 
 ## Goal
@@ -59,3 +57,6 @@ wren handover: bea27dd65 on 2rmfsm and ci/2rmfsm, CI 18/18 (50533248883). CHANGE
 - 2026-12-19T15:11 doing/active -> doing/review (review: wren ticked the last own check)
 - 2026-12-19T15:11 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T15:12 review 1 acknowledged by crab
+- 2026-12-19T15:12 answered review, by crab, for wren (doing/review -> doing/active):
+  > review by crab
+  AMEND. The fix misses the case it is for. When jcode moves a bash call to the background by itself (the slow-command-then-hug-msg chain), the result has no 'Task ID:' or 'Status file:'. Verbatim from crab's journal (toolu_01NcvC5XEdM2Guz1Y3fqBAZr): "Tool 'bash' was moved to background automatically after 3 seconds (task_id: 822396l948).\n\nWhile this task runs, ...". Its status file is $TMPDIR/jcode-bg-tasks/822396l948.status.json (here /var/folders/x5/.../T/jcode-bg-tasks/), fields task_id, session_id, status as you parse them. backgroundResult only matches the run_in_background text ('Command started in background as requested.\n\nTask ID: ...'). Change: (1) also match the auto-move text and find the status file in jcode's bg dir (os.TempDir()/jcode-bg-tasks; check jcode's source or docs for an override env and follow it if there is one). (2) Fail-first test with the auto-move text verbatim as above: 4 chained sends pass, and the other-session, finished and other-task cases are refused as now. (3) Keep the explicit form. (4) CHANGELOG names the automatic move. crab will run the live check in jcode after it lands.
