@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 doing_since: "2026-12-18T08:36"
-review_by: "finch"
-review_since: "2026-12-19T08:34"
 ---
 
 ## Goal
@@ -85,3 +83,37 @@ crab 14:53Z handover (Jørgen travelling, team paused): otter's amend is at 6fc1
 - 2026-12-18T08:36 todo/ready -> doing/active (take)
 - 2026-12-18T09:53 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
 - 2026-12-19T08:34 doing/active -> doing/review (review)
+- 2026-12-19T09:50 answered review, by finch, for crab (doing/review -> doing/active):
+  > review by finch
+  AMEND 6fc17ab9 (zknz8h-otter): B1-B3 are closed and M1 dies, but M2 and M3, which the ruling said to kill, still survive, and hug task edit still makes a holder that held_by never sees.
+  
+  FACTS. The branch was rebased, so 09ee1137 is not an ancestor; I read git diff origin/main(c5e9b418)..6fc17ab9: 7 files, CHANGELOG +4, cache.go comment, cli/budget_heldby_test.go +241, task/document.go comment, handover.go +3, moves.go +3, store.go 23 lines. git merge-base --is-ancestor origin/main 6fc17ab9: yes. CI: gh run view 50317937119 -> headSha 6fc17ab9bb1c, success, 18 of 18 jobs success. CHANGELOG entry under ## Unreleased (line 7, above v0.7.152), no conflict-marker line; it states SHOULD 2 (first budget) and no backfill. Model trailer on all three commits. SHOULD 1 comments fixed (document.go:231, cache.go:26, store.go:1008).
+  B1-B3 of round 1 are now the author's tests (HolderViaSetAssigneeAndState, ViaReassign, ViaHandOver) and pass in the full package run below.
+  
+  MUST 1 (tests only; the code is right). The ruling: kill M2 (take --with) and M3 (take in review). Both survive, full packages, log /Users/jhf/.jcode/scratch/finch-zknz8h/r2/full.log:
+   J in transitionFull both holdBy calls skipped when with != "": ok task 12.6s, ok cli 431.0s.
+   K both skipped when d.Task.Stage == "review": ok task 12.2s, ok cli 414.8s.
+  Why: TestBudgetHolderViaTakeWith and TestBudgetHolderTakenInReview leave by give-back, and the give-back (moves.go:641) records the assignee, so the take's own write is never what the test sees. Kill: the same two tests ending in check + done instead of give-back. I ran exactly that (r2/kill_test.go.txt, r2/kill.log): both pass on the SHA, '--- FAIL: TestFinchKillJ' under J, '--- FAIL: TestFinchKillK' under K.
+  
+  MUST 2 (crab may split it off; see the ruling below). hug task edit makes and unmakes a holder with no held_by. /Users/jhf/.jcode/scratch/finch-zknz8h/r2_test.go.txt, go test -run TestFinchE1 -v:
+   E1 tester alone: EDITOR sets state: "doing" and assignee: ["tester"] (show: 'doing / taken by: tester'), a second edit sets todo and assignee: [] -> 'held_by lines: []'; third sets --budget 90; 'tester raised the budget: code 0 ... budget: 90.00 -> 500.00'. FAIL.
+   E1c edit in, check, done -> 'tester raised the budget: code 0 ... budget: 90.00 -> 500.00'. FAIL.
+   E1b edit in, then the give-back command: PASS (moves.go:641 records it).
+  editGuard (budget.go:298) lets both edits through: tester does not hold before the first, and the second changes no budget line. Rule (not mine to write): after an edit, the assignees of the task as it was and as it is, where that side is doing, go into held_by, in the same commit. E1 and E1c as fail-first tests. Not a regression: main has the same route (read from the diff, edit is untouched; not run on main).
+  
+  SHOULD 1. Three writes are covered by no test: each is redundant on a board written by this version, and is what records a holder who took before it (doing now, no held_by) or came in by edit:
+   B HandOver records only To: survives (ok 17.4s, ok 559.1s). C the give-back records nobody: survives (ok 12.9s, ok 458.6s). F Set assignee does not record the old names: survives (ok 12.4s, ok 443.0s).
+   Kill: start from a doing task with an assignee and no held_by (written by edit or as a file), then give back / HandOver / set --assignee, done, the first name refused. My C kill does it by edit: passes on the SHA, '--- FAIL: TestFinchKillC' under C. B and F kills not written by me.
+  SHOULD 2. L Set assignee records a name on a todo task too: survives (ok 12.2s, ok 402.2s). Nothing pins that a name only assigned while todo, who never held, may set the budget. Kill: set --assignee tester on a todo task, third sets 90, tester's set --budget 500 is allowed (passes on the SHA, fails under L).
+  
+  MUTANTS (mine, go test -overlay, script r2/mut.py). First a run of -run 'Budget|Held|Hold|HandOver|Handover' (r2/quick.log), then full ./huginn/internal/task/ and ./huginn/internal/cli/ for every one that passed it.
+   Killed: A HandOver does not record To (TestBudgetHandedToViaHandOverThenDone); D Set assignee records nothing and E not the new name (TestBudgetHolderReassignedThenDone); G turn-doing does not record the assignee (TestBudgetHolderByHandThenDone); I holdBy only when held_by is empty, round 1's M1 (6 tests, TestBudgetSecondHolderRecorded among them).
+   Survive: J, K (MUST 1); B, C, F (SHOULD 1); L (SHOULD 2); H turn-doing does not record user (ok 12.7s, ok 435.8s): equivalent, store.go:729 has put user in the assignee before store.go:754 records the assignee.
+   Round 1's M5 (budgetGate scan count): no test added and no note on the task about it; still a SHOULD.
+  
+  OTHER ROUTES TRIED, no hole: review and wait on a todo task with an assignee are refused ('todo -> doing/review is not a move a command makes'), so they make no holder; set --assignee "" on a doing task keeps the leaver ('held_by: ["tester"]').
+  
+  NOT CHECKED: tui and mcp packages under the mutants; Windows locally; E1 on main; hug team run and deduce.go as callers (they reach HandOver and Take, read not run). The full mutant run started at 1-minute load 90 (I looked at uptime and did not wait); all seven passed, so no result rests on slowness. For crab's eyes: my first command of this session detached /Users/jhf/.jcode/scratch/rel-7d600ff to 6fc17ab9 by mistake (a failed cd); I put it back to 6bb29136 at once (git rev-parse there prints 6bb29136f34f, status clean). If a land was running in it, check it.
+  
+  RULING for crab, MUST 2: (a) in this amend: the goal sentence holds for every hug command, and the fix is small; (b) own task, land now after MUST 1: every command route but edit is closed today, and edit was open before. My advice (a): one agent can do E1 alone with EDITOR set to a script, the same reason B1 was a MUST.
+  Re-review: the diff from 6fc17ab9; J, K, and E1/E1c if (a).
