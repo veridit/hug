@@ -7,14 +7,41 @@ on:
 
 permissions:
   contents: read
+  actions: read # the secrets job asks whether this commit already passed
+
+# One queue per branch (dn8m1e, jhf 2026-12-19): a push waits for the run
+# before it on the same branch, and a newer push replaces the one waiting.
+# Each land branch ci/X-land is its own group, so no task's run is dropped.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   secrets:
     runs-on: ubuntu-latest
+    outputs:
+      tested: ${{ steps.tested.outputs.tested }}
     steps:
       - uses: actions/checkout@v4
       - name: No-secrets gate (whole repository)
         run: ./muninn/scripts/check-secrets.sh --all
+      - name: Already passed on a land branch? (main only)
+        # scripts/land --promote moves main to a commit whose ci run on
+        # ci/X-land passed every job; running all 18 jobs again on main is
+        # the same test twice (6 of 30 runs, 2026-12-19). A commit pushed to
+        # main without a green run (a release merge, a direct push) runs in full.
+        id: tested
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_id }}
+        run: |
+          n="$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&status=success&per_page=100" \
+            --jq "[.workflow_runs[] | select(.path == \".github/workflows/ci.yml\" and .id != $RUN)] | length")"
+          echo "green ci runs on $SHA: $n"
+          if [ "$n" -gt 0 ]; then echo tested=yes >> "$GITHUB_OUTPUT"; fi
 
   test:
     # The suite in shards (7s66md): one OS run was 14 minutes on one runner.
@@ -25,6 +52,7 @@ jobs:
     # tests, no skips, no retries. Each shard lists the units it ran;
     # test-shards checks every unit ran in exactly one shard on each OS.
     needs: secrets
+    if: needs.secrets.outputs.tested != 'yes'
     name: test (${{ matrix.os }} ${{ matrix.shard }}/${{ matrix.shards }})
     strategy:
       fail-fast: false
@@ -124,8 +152,8 @@ jobs:
     # on an OS ran in exactly one of its shards: a unit the plan misses or
     # gives two shards fails here (scripts/ci-shard-check.sh, tested by
     # scripts/test-ci-shard.sh).
-    needs: test
-    if: always()
+    needs: [secrets, test]
+    if: always() && needs.secrets.outputs.tested != 'yes'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -136,6 +164,8 @@ jobs:
       - name: The shard scripts' own tests (no go needed)
         # Also pins that scripts/lib-land.sh expects as many jobs as this file makes.
         run: scripts/test-ci-shard.sh
+      - name: scripts/land and scripts/release tests (fake gh, scratch repos)
+        run: scripts/test-land.sh
       - name: Each unit ran in exactly one shard
         run: scripts/ci-shard-check.sh . ubuntu macos windows
 
@@ -146,6 +176,7 @@ jobs:
     # process (a ratio, never an absolute time: runners differ 2-10x, CI
     # runs 44054586997 and 44057678727). Tests skip them without HUG_BENCH=1.
     needs: secrets
+    if: needs.secrets.outputs.tested != 'yes'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
