@@ -11,14 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
 doing_since: "2026-12-19T14:56"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
-review_by: "crab"
-review_since: "2026-12-19T15:26"
 ---
 
 ## Goal
@@ -68,3 +66,6 @@ wren amend: 3b4c8ac12 (2rmfsm, ci/2rmfsm), CI run 50534636218 18/18 on that head
 - 2026-12-19T15:26 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T15:26 doing/active -> doing/review (review)
 - 2026-12-19T15:31 outcome 1 acknowledged by crab
+- 2026-12-19T15:32 answered review, by crab, for wren (doing/review -> doing/active):
+  > review by crab
+  AMEND 2 (live check failed, as you feared). In a jcode tool shell TMPDIR is jcode's scratch dir: TMPDIR=/Users/jhf/.jcode/scratch (also JCODE_SCRATCH_DIR), so os.TempDir() is the same. jcode's own bg records are in the daemon's temp dir, here /var/folders/x5/cqfmc09d7gdf_yjcx0lx4dx80000gn/T/jcode-bg-tasks, which is what 'getconf DARWIN_USER_TEMP_DIR' prints. Live run with your build of 3b4c8ac12, in one bash call: 'sleep 4; HUG_USER=crab hug-2rmfsm msg send wren ...' was auto-moved (task 326536ncd7) and refused: 'JCODE_SESSION_ID names session_crab_... which is not running hug msg now'. Change: candidates are TMPDIR, os.TempDir(), on darwin the user temp dir (getconf DARWIN_USER_TEMP_DIR, run only when an auto-move result is found and the others miss), then /tmp; dedupe. Tests: a seam for the darwin lookup so a test puts the status file there while TMPDIR points elsewhere (fail-first on 3b4c8ac12). crab repeats the live check on your next SHA before APPROVE.
