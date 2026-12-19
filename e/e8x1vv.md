@@ -32,3 +32,5 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 - [ ] jhf links and unlinks two tasks from the palette
 
 ## Notes
+
+mechanic: kite. crab rulings: (1) Words in the task palette, no new keys (jhf 2026-12-19: easy keys short, the rest in ? and the palette). 'link' offers three rows: 'as child of' (sets parent; hug keeps two levels, so offer only ids that can be a parent, as parentFor allows), 'as its dependency' (dep add), 'as depending on it' (dep add on the other task); then the id with completion. 'unlink' lists the task's parent and its dependencies (and dependents) to remove. Each runs the existing commands (set --parent, dep --add/--remove): no new store paths. (2) Fail-first palette tests per row; ? help in a task names ': link / unlink' (golden). (3) CHANGELOG under Unreleased; GOMAXPROCS=2 nice -n 19; goldens with HUG_UPDATE_GOLDEN=1, list them in a note.
