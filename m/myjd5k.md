@@ -1,0 +1,32 @@
+---
+id: myjd5k
+title: "CI fetches Go modules with retries before go list"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-19
+updated: 2026-12-19
+---
+
+## Goal
+A Go proxy blip during module download is retried in CI, so it never fails a shard
+
+## Purpose
+Run 50519761838 (agwrct), test (windows 6/8): go list failed on 'Get https://storage.googleapis.com/proxy-golang...' for segmentio/encoding; test-shards failed after it. No test ran. A rerun by hand costs a CI cycle and a judgment call each time.
+
+## Principle
+Tool, not doctrine: one 'go mod download' step with bounded retries before ci-shard.sh plan; never retry go test itself
+
+## Details
+ci.yml test job runs scripts/ci-shard.sh plan K N, which calls go list ./... and go test -list. Log: /Users/jhf/.jcode/scratch/crab-agwrct-win6.log line 241. Related: dn8m1e (runner queueing).
+
+## Depends on
+
+## Acceptance
+- [ ] ci.yml runs go mod download with up to 3 tries before ci-shard.sh plan, on every OS
+- [ ] A failing go test is still not retried (the step covers downloads only)
+
+## Notes
