@@ -1778,7 +1778,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if k == "h" || k == "left" || k == "shift+tab" {
 					step = -1
 				}
-				m.cycleFocus(step)
+				if !m.focusFromView(step) {
+					m.cycleFocus(step)
+				}
 				m.syncDetail()
 				m.revealAcceptance()
 			case "enter":
@@ -1926,6 +1928,13 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				// and keeps it; only once it is in view does k step. j, the
 				// same way, reads a marked item taller than the view to its
 				// last line before it steps (check 4).
+				// A focus scrolled wholly off screen stays where it is and j/k
+				// scroll on: stepping it would pull the view back to it
+				// (zq6pwa, Jørgen 2026-12-19); l and h pick up what is in view.
+				if s, e, ok := m.markedBlock(); ok && (e < m.viewport.YOffset || s >= m.viewport.YOffset+m.viewport.Height) {
+					m.scroll(&m.viewport, k)
+					return m, nil
+				}
 				if s, e, ok := m.markedBlock(); ok && (step < 0 && s < m.viewport.YOffset || step > 0 && e >= m.viewport.YOffset+m.viewport.Height) {
 					m.scroll(&m.viewport, k)
 					return m, nil
