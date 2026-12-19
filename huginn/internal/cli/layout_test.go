@@ -127,7 +127,7 @@ func TestUpgradeMarksStateBoardLayoutTwo(t *testing.T) {
 
 	b := app(t)
 	execute(t, b, "init")
-	if toml, _ := os.ReadFile(filepath.Join(b.Cwd, TaskDir, "hug.toml")); string(toml) != layoutLine {
+	if toml, _ := os.ReadFile(filepath.Join(b.Cwd, TaskDir, "hug.toml")); string(toml) != formatLine+layoutLine {
 		t.Fatalf("init's hug.toml:\n%s", toml)
 	}
 	if code, out := runText(b, "upgrade"); code != 0 || strings.Contains(out, "board layout") {
@@ -155,7 +155,7 @@ func TestUpgradeRecordsBoardLayout(t *testing.T) {
 		t.Fatalf("upgrade --apply: exit %d\n%s", code, out)
 	}
 	toml, e := os.ReadFile(filepath.Join(a.Cwd, TaskDir, "hug.toml"))
-	if e != nil || !strings.HasPrefix(string(toml), fmt.Sprintf("layout = %d\n\n[people.jhf]\n", newerLayout)) {
+	if e != nil || !strings.HasPrefix(string(toml), formatLine+fmt.Sprintf("layout = %d\n\n[people.jhf]\n", newerLayout)) {
 		t.Fatalf("hug.toml (%v):\n%s", e, toml)
 	}
 	if code, out := runText(&newer, "upgrade"); code != 0 || !strings.Contains(out, "tasks: nothing to do") {
