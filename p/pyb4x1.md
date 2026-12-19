@@ -98,3 +98,4 @@ check 7: TestPlanHasNoCapAndNewTasksDoNotReorderIt: 25 items, new --top task lea
 - 2026-12-19T13:29 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:35; doing_with: atbme8
 - 2026-12-19T13:30 todo/ready -> doing/active (take)
 - 2026-12-19T14:47 doing/active -> doing/review (review: wren ticked the last own check)
+- 2026-12-19T14:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
