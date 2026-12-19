@@ -2,7 +2,7 @@
 id: 6q4fbb
 title: "TUI: the mouse wheel scrolls hug, not the terminal behind it"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
