@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
 done_at: "2026-12-19T13:43"
+done_release: "v2612.0.0"
 ---
 
 ## Goal
@@ -42,6 +43,7 @@ crab: 2b4e5b09 (land merge), commit on branch myjd5k: ci.yml step 'Fetch modules
 check 1: main 2b4e5b09 ci.yml:57-65 'Fetch modules (up to 3 tries)' loops go mod download x3, before the shard plan; CI run 50523760695: the step concluded success:15 (every job of every OS that has it)
 check 2: The loop wraps only 'go mod download' (ci.yml:63-65); go test steps unchanged, no retry around them; scripts/land still says never rerun a red job
 landed 9b1c077 on main 2026-12-19: ci: fetch Go modules with up to 3 tries before a shard plans (myjd5k)
+shipped in v2612.0.0 (9b1c077)
 ## History
 - 2026-12-19T13:30 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T13:43 doing/active -> done (done); was doing_since: 2026-12-19T13:30; doing_with: a4zj2d

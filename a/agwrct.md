@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
 done_at: "2026-12-19T13:14"
+done_release: "v2612.0.0"
 ---
 
 ## Goal
@@ -41,6 +42,7 @@ crab: 335f12bc adds huginn/internal/cli/sub to the fake go list; both live check
 check 1: main cc2c4547 (CI 50519761838 18/18, attempt 2 after a Go proxy download failure on windows 6/8): A5 applied gives 2 FAIL, clean 50 PASS
 Reflection (open, 2026-12-19, crab): One line in a fake go list killed the mutant. The first CI run lost a shard to a Go proxy download; filed myjd5k so CI retries downloads.
 landed 335f12b on main 2026-12-19: test-ci-shard: a package below cli stays in the pkg list (agwrct, kills finch…
+shipped in v2612.0.0 (335f12b)
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T13:14 doing/active -> done (done); was doing_since: 2026-12-19T12:50; doing_with: a4zj2d

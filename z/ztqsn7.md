@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
 done_at: "2026-12-19T13:28"
+done_release: "v2612.0.0"
 ---
 
 ## Goal
@@ -47,6 +48,7 @@ mechanic: wren. 497f3c64 on ztqsn7 and ci/ztqsn7, CI 50520661218 18/18. Liveness
 crab: landed 497f3c64 as 298ec8ee on main, CI 50522295890 18/18.
 landed 497f3c6 on main 2026-12-19: Owner check: a pig run list is a liveness source (ztqsn7)
 Reflection (open, 2026-12-19, crab): Small and clean in one round; the open choice (empty run list stays silent) came back as a question, not a guess.
+shipped in v2612.0.0 (497f3c6)
 ## History
 - 2026-12-19T12:51 todo -> doing/active (take)
 - 2026-12-19T13:09 doing/active -> doing/review (review: wren ticked the last own check)
