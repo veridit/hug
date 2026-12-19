@@ -379,6 +379,10 @@ func taskSection(text string) (string, bool) {
 }
 
 // agentSection is the text projects paste into AGENTS.md.
+// AskRule is the sentence every agent-facing text says about a question to a
+// person (keqgsn): it goes on a ticket, where hug tui shows it.
+const AskRule = `A question for a person: hug task ask ID --to NAME "the question", never only in chat, where hug tui cannot show it.`
+
 const agentSection = `## Tasks: hug
 Track all work with hug tasks (on the git branch "hug/tasks", at .hug/tasks/).
 Start: hug task next, then hug task take ID --model MODEL (the model you are, e.g.
@@ -422,6 +426,7 @@ Questions: one question per ask (hug task ask ID --to NAME "..."), never a
 numbered list in one; each is numbered on the task and the person answers each
 on its own (hug task answer ID N "..."). A todo task is asked without taking it.
 hug task ls --asked lists the questions waiting for you.
+` + AskRule + `
 ` + DeliveryFlow + `
 Old backlog ids (TASK-123) work as aliases.
 Never edit .hug/tasks/ files by hand while another agent may be writing; use the commands.`
