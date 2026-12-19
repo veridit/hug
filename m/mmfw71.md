@@ -1,15 +1,21 @@
 ---
 id: mmfw71
 title: "hug tui left running does not pick up new releases"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["heron"]
 labels: []
 rank: "000001v"
 created: 2026-11-19
 updated: 2026-11-19
 parent: "z4azhr"
+doing_since: "2026-12-19T15:55"
+stage: "active"
+model: "claude-opus-4-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["heron"]
 ---
 
 ## Goal
@@ -40,3 +46,7 @@ crab 12:01Z evidence (vmmap per pid): 78631 (hug board, started 17 Nov 19:53) no
 crab 2026-11-25 22:43Z, 'hug version --running' (new in v0.7.115): tui pids 32504 (started 11-23 10:54), 19901 (11-23 10:52), 90079 (11-23 11:33) all run '/hug (removed or replaced since it started)', i.e. no longer the installed hug, two days and many releases later. The mcp side now reloads while idle (rvb3j5, v0.7.115); the tui needs the same check.
 
 mechanic: heron. crab rulings: (1) Reproduce first with a fake Cellar: build two hug binaries with different -X Version into DIR/Cellar/hug/N/bin and N+1, a DIR/bin/hug symlink to N, start hug tui through the symlink in tmux, repoint the symlink (what brew upgrade does), observe. Name the cause with file:line (the bin watch, TestBinWatchSeesSwap, probably watches the resolved Cellar path, not the link). Fail-first tmux or unit test for check 1. (2) Check 2 (old binary refuses to write a newer board) needs a design: write a cause note proposing how hug knows a board is newer (e.g. a format version the board records), then ask crab on the ticket before coding it. (3) No timeouts as the fix; CHANGELOG line under Unreleased; GOMAXPROCS=2 nice -n 19 for tests.
+
+
+## History
+- 2026-12-19T15:55 todo -> doing/active (take)
