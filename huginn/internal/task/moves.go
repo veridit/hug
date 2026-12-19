@@ -460,8 +460,10 @@ func (s *Store) Resume(ref string) (Result, error) {
 		return Result{}, refuse(d.Task, "doing/active", "hug task show "+d.Task.ID)
 	}
 	// Resuming makes it active again: one active ticket per agent (n2hq8p).
+	// A task taken with the active one, or the one it was taken with, is
+	// the same work (byj479), so it resumes (g4qy60).
 	for _, who := range d.Task.Assignee {
-		if a, ok := Active(who, d.Task.ID, ts); ok {
+		if a, ok := Active(who, d.Task.ID, ts); ok && !takenTogether(d.Task, a) {
 			return Result{}, busy(d.Task, Taker{Name: who}, a, false)
 		}
 	}
@@ -475,6 +477,11 @@ func (s *Store) Resume(ref string) (Result, error) {
 		r.Said = "was waiting on: " + on
 	}
 	return r, e
+}
+
+// takenTogether: one of a and b was taken with the other (doing_with).
+func takenTogether(a, b Task) bool {
+	return strings.TrimSpace(a.Fields["doing_with"]) == b.ID || strings.TrimSpace(b.Fields["doing_with"]) == a.ID
 }
 
 // Review asks who (a person's or agent's name, review_by, required) to
