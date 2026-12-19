@@ -45,5 +45,6 @@ crab 2026-12-19 19:45: jhf again ('if I scroll ... and then start navigating, I 
 
 
 check 1: crab-zq6pwa: TestTmuxFocusFollowsTheScreen on p87ngv's board copy (J until the focus is off screen; j scrolls one line; l keeps the view and marks a thing in view) passes; on the branch without the fix it fails 'j with the focus off screen did not scroll one line (it jumped?)'. Model tests TestLFocusesTheFirstItemInView / TestHFocusesTheLastItemInView (each check on its own) fail before ('pane 0 check 1, want check 7').
+landed 821431e on main 2026-12-19: tui: after scrolling, h/l pick from what is in view; j/k scroll past an…
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
