@@ -9,6 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-19
 updated: 2026-12-19
+design_for: "jhf"
+design_since: "2026-12-19T13:35"
+design_asked_by: "crab"
+design_question: "Semver rule: before 1.0, a breaking change bumps minor (0.7 -\u003e 0.8), everything else bumps patch; scripts/release computes it from 'Breaking:' lines in the CHANGELOG. Go, or do you want 1.0 now (hug is in daily use) so breaking -\u003e major?"
+stage: "design"
 ---
 
 ## Goal
@@ -30,4 +35,12 @@ CHANGELOG lines that break a command, flag, file format or MCP tool start with '
 - [ ] A given version that disagrees with the computed one is refused, fix: line names the right one
 - [ ] AGENTS.md release line and the CHANGELOG header explain the rule in two sentences
 
+## Questions
+- 2026-12-19T13:35 question 1 by crab to jhf:
+  Semver rule: before 1.0, a breaking change bumps minor (0.7 -> 0.8), everything else bumps patch; scripts/release computes it from 'Breaking:' lines in the CHANGELOG. Go, or do you want 1.0 now (hug is in daily use) so breaking -> major?
+
 ## Notes
+
+
+## History
+- 2026-12-19T13:35 todo -> todo/design (ask)
