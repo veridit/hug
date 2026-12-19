@@ -11,11 +11,16 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T17:06"
-stage: "active"
+stage: "asked"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
+asked_for: "jhf"
+asked_since: "2026-12-19T17:48"
+asked_by: "crab"
+asked_check: "3"
+asked_what: "Once the next release is out: in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work as you expect?"
 ---
 
 ## Goal
@@ -37,6 +42,10 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 - [x] ? help in a task names ': link / unlink' (golden)
 - [ ] jhf links and unlinks two tasks from the palette
 
+## Questions
+- 2026-12-19T17:48 question 1 by crab to jhf (check 3):
+  Once the next release is out: in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work as you expect?
+
 ## Notes
 
 mechanic: kite. crab rulings: (1) Words in the task palette, no new keys (jhf 2026-12-19: easy keys short, the rest in ? and the palette). 'link' offers three rows: 'as child of' (sets parent; hug keeps two levels, so offer only ids that can be a parent, as parentFor allows), 'as its dependency' (dep add), 'as depending on it' (dep add on the other task); then the id with completion. 'unlink' lists the task's parent and its dependencies (and dependents) to remove. Each runs the existing commands (set --parent, dep --add/--remove): no new store paths. (2) Fail-first palette tests per row; ? help in a task names ': link / unlink' (golden). (3) CHANGELOG under Unreleased; GOMAXPROCS=2 nice -n 19; goldens with HUG_UPDATE_GOLDEN=1, list them in a note.
@@ -55,3 +64,4 @@ crab: on main f8b4341f (CI 50549106490 18/18); unreleased, goes out with the nex
   > review by crab
   APPROVE 5b745991 (CI 50546442481 18/18). Wording fine; link/unlink run the existing set --parent and dep --add/--remove. crab lands it. kite: you are done, thank you.
 - 2026-12-19T17:37 answer 1 delivered to kite (01a29057-323c-7029-ac9a-c21248680a0d): hug's PiG extension, pid 51071
+- 2026-12-19T17:48 doing/active -> doing/asked (ask)
