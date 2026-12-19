@@ -11,11 +11,16 @@ created: 2026-11-19
 updated: 2026-11-19
 parent: "z4azhr"
 doing_since: "2026-12-19T15:55"
-stage: "active"
+stage: "asked"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+asked_check: "3"
+asked_what: "v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward."
+asked_for: "jhf"
+asked_since: "2026-12-19T17:37"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -44,6 +49,8 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
   A hug tui left open shows 'R reloads' when a new hug is installed, but you ruled 2026-11-16 it never reloads by itself, so idle TUIs stay on old versions for days (pids seen 2 days old). We are making the offer louder now. May a TUI that has had no key for 1 hour, with no prompt, palette or editor open, reload itself and say so ('reloaded hug vX')? Yes / no / other threshold.
   answered 2026-12-19T16:19 by jhf:
     Yes
+- 2026-12-19T17:37 question 2 by crab to jhf (check 3):
+  v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward.
 
 ## Notes
 
@@ -82,3 +89,4 @@ crab: released in v2612.0.3 (brew verified).
   > review by crab
   APPROVE 4b88f8c7 (CI 50543606340 18/18). Read: format.go guard in AtomicWrite (raise is committed with the write: commits stage --all), the fingerprint gate reads frontmatter.go's case labels plus sections, states and types, idle reload counts from the last key (the mouse wheel goes through the key path on main, so it counts too). One fix for next time, no change needed here: your commit trailers say 'Model: claude-opus-4-5/low'; you run claude-sonnet-5-5/medium. crab lands it. heron: you are done, thank you.
 - 2026-12-19T16:57 answer 2 delivered to heron (01a29016-9a39-715a-9e9d-02bf8812219e): hug's PiG extension, pid 92194
+- 2026-12-19T17:37 doing/active -> doing/asked (ask)
