@@ -1759,26 +1759,8 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = c.Run(); e != nil {
 			return nil, e
 		}
-		s.s.Invalidate() // the editor changed the file
-		// The file as edited, read by its path: an edited id must not
-		// slip past the guard (finch's re-review of 8b476285, M2).
-		edited, err := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
-		if err != nil {
-			return nil, err
-		}
-		if after := task.Parse(d.Task.Path, edited); after != nil {
-			if e = a.editGuard(ctx, s, d.Task, after.Task); e != nil {
-				if err := os.WriteFile(filepath.Join(s.r.Dir, d.Task.Path), original, 0o644); err != nil {
-					return nil, err
-				}
-				s.s.Invalidate()
-				return nil, e
-			}
-			// Whoever the task as it was or as it is has doing is a holder
-			// (zknz8h): written in the same commit as the edit.
-			if e = s.s.RecordEditHolders(after.Task.ID, d.Task); e != nil {
-				return nil, e
-			}
+		if e = a.afterEdit(ctx, s, d.Task, original); e != nil {
+			return nil, e
 		}
 		// The turn covers the commit, not the editor: a background rebase
 		// meanwhile refuses to start over the edited file (uncommitted).

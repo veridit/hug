@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 
@@ -387,6 +388,7 @@ func (m *model) bulkOne(k, action, id, value, with string) error {
 // edit is committed once and the marks go.
 func (m *model) editMarked(ids []string) tea.Cmd {
 	var files []string
+	var edited []editedTask
 	first := ""
 	for _, t := range m.all {
 		if !contains(ids, t.ID) {
@@ -400,6 +402,12 @@ func (m *model) editMarked(ids []string) tea.Cmd {
 		if first == "" {
 			first = t.Path
 		}
+		original, err := os.ReadFile(f)
+		if err != nil {
+			m.message = t.ID + ": " + err.Error()
+			return nil
+		}
+		edited = append(edited, asOpened(t, original))
 		files = append(files, f)
 	}
 	if len(files) == 0 {
@@ -413,7 +421,9 @@ func (m *model) editMarked(ids []string) tea.Cmd {
 		m.editBefore[f.Problem] = true
 	}
 	m.editing = true
-	return tea.ExecProcess(cmd, func(e error) tea.Msg { return editorMsg{path: first, err: e, ids: ids} })
+	done := editorMsg{path: first, ids: ids, edited: edited}
+	m.lastExec, m.lastEdit = cmd, done
+	return tea.ExecProcess(cmd, func(e error) tea.Msg { done.err = e; return done })
 }
 
 // grabMarked grabs the marked tasks as one block (check 4): they gather at

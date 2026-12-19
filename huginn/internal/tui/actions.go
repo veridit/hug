@@ -214,8 +214,15 @@ func (m *model) runEditor(t task.Task) tea.Cmd {
 	for _, f := range m.editFindings(path) {
 		m.editBefore[f.Problem] = true
 	}
+	original, err := os.ReadFile(filename)
+	if err != nil {
+		m.message = err.Error()
+		return nil
+	}
+	done := editorMsg{path: path, edited: []editedTask{asOpened(t, original)}}
+	m.lastExec, m.lastEdit = cmd, done
 	m.editing = true // a change on disk meanwhile waits for the editor to close
-	return tea.ExecProcess(cmd, func(e error) tea.Msg { return editorMsg{path: path, err: e} })
+	return tea.ExecProcess(cmd, func(e error) tea.Msg { done.err = e; return done })
 }
 
 // editFindings are the lint findings of the task file at path (an open
@@ -529,4 +536,15 @@ func pastTense(action string) string {
 		return p
 	}
 	return action
+}
+
+// asOpened is the task as the editor opened it: parsed from the file's bytes,
+// not m.all's copy, which another writer may have made stale since the TUI
+// loaded it (crab's review of cqhn4m). The loaded task stands for a file that
+// is not a task.
+func asOpened(loaded task.Task, original []byte) editedTask {
+	if d := task.Parse(loaded.Path, original); d != nil {
+		return editedTask{d.Task, original}
+	}
+	return editedTask{loaded, original}
 }

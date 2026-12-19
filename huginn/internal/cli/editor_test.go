@@ -18,6 +18,8 @@ import (
 const (
 	editFrom = "HUG_TEST_EDIT_FROM"
 	editTo   = "HUG_TEST_EDIT_TO"
+	// editLog names a file the fake editor writes once it has changed the file.
+	editLog = "HUG_TEST_EDIT_LOG"
 )
 
 func TestMain(m *testing.M) {
@@ -25,7 +27,12 @@ func TestMain(m *testing.M) {
 		runSyncChild() // a background pass spawned by sync_test.go
 	}
 	if from, ok := os.LookupEnv(editFrom); ok && len(os.Args) > 1 {
-		os.Exit(fakeEdit(os.Args[len(os.Args)-1], from, os.Getenv(editTo)))
+		code := fakeEdit(os.Args[len(os.Args)-1], from, os.Getenv(editTo))
+		if log := os.Getenv(editLog); log != "" && code == 0 {
+			// After the change, so a test can tell the editor has run.
+			_ = os.WriteFile(log, []byte("ran\n"), 0o644)
+		}
+		os.Exit(code)
 	}
 	quietGit()
 	// A member under hug team run has HUG_TEAM_RESTART and HUG_USER in its
