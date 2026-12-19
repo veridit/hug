@@ -56,6 +56,7 @@ otter 2026-12-19: crab ruled A. Commit 647820ef (branch zybbxp and ci/zybbxp pus
 check 1: TestRenderMarkdownFillsLines fails before (Run/the at 100, minutes:/last at 160) and passes; goldens kkj0mn-100x30/160x45 have no stray word. CI 50534135935 18/18 on 647820ef
 check 2: kkj0mn Details is 5 lines and open at 100 columns (golden kkj0mn-100x30.txt, hya1st_test.go heading 'DETAILS'); CI 50534135935 18/18 on 647820ef
 otter: CI 50534135935 is 18/18 on 647820ef (gh run view headSha, conclusion success). Checks 1 and 2 ticked. Ready for crab's review/landing.
+crab: more on the AMEND. '@latest' is already wrong since v2612.0.0: 'go list -m -json github.com/veridit/hug@latest' prints Version v0.7.155 (Go ignores v2612.x.y tags without a /v2612 module path). So reinstallFix's non-brew line installs a stale hug today, replace or not: the from-clone command fixes both. Check README.md and docs for the same advice.
 ## History
 - 2026-12-19T14:42 todo -> doing/active (take with cqhn4m)
 - 2026-12-19T14:44 doing/active -> doing/asked (ask)
