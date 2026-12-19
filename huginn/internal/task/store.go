@@ -41,6 +41,9 @@ type NewOptions struct {
 	Acceptance, Deps, Labels    []string
 	Top                         bool
 	After                       string
+	// Parent, when set, makes the new task that epic's child in the same
+	// write (d3br33): one commit, never a task and then a set.
+	Parent string
 	// Pattern holds the task to the whole description pattern: Purpose and
 	// Principle are required too (hug task new, MCP task_new; fkpyg3).
 	Pattern bool
@@ -359,6 +362,15 @@ func (s *Store) New(o NewOptions) (Result, error) {
 	}
 	body += "\n## Notes\n"
 	d := Parse(path, []byte(body))
+	if o.Parent != "" {
+		p, e := parentFor(Task{ID: i}, ts, o.Parent)
+		if e != nil {
+			return Result{}, e
+		}
+		if e := d.SetField("parent", p); e != nil {
+			return Result{}, e
+		}
+	}
 	if len(d.Findings) > 0 {
 		return Result{}, &Error{Kind: "invalid-task-content", ID: i, Value: d.Findings[0].Problem, Fix: "hug task new \"title\" --goal \"outcome\" --accept \"observable check\""}
 	}

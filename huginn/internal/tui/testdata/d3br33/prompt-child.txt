@@ -1,0 +1,24 @@
+HUG · repo · overview › NEXT UP › 000001
+[todo]  [feature]  [critical]  unassigned
+created 2026-11-01 · updated 2026-11-10 · feature-item-01-make
+⚠ line 1: Goal is 247 characters in 4 sentences: the Goal is one sentence of at…
+  fix: hug task set 000001 --goal "one sentence" --details "..."
+────────────────────────────────────────────────────────────────────────────────
+Feature task 01: make the terminal workflow observable with a deliberately long…
+↑───────────────────────────────────────────────────────────────────────────────
+fmt.Println("synthetic acceptance")
+
+PURPOSE
+Operators can see why the workflow exists.
+
+PRINCIPLE
+Show what the task is about before its checks.
+
+DETAILS
+Synthetic fixture: 60 tasks, two files on 000001.
+
+▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out
+> ☐ 1. First acceptance check
+new child of 000001:                                                           …
+↓── Task 1 of 15 · 42% · next · previous · Esc back ────────────────────────────
+Enter submit · Esc cancel · F1 help                                      hug dev

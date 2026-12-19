@@ -256,6 +256,8 @@ type model struct {
 	memo            [2][maxSections]sectionMemo // overview and board: each section's scroll and row (h9zghj)
 	sort, sortDraft []sortKey                   // the order rows are in, and the one being built (mkzcqr)
 	sortMoved       bool                        // j/k moved the sort picker's highlight since the last pick: Enter picks it (17w9r6)
+	newBack         *detailPlace                // the page N was pressed on and where it was scrolled, taken before the prompt takes a row (d3br33)
+	newParent       string                      // N on a task page: the task the new one will be a child of, "" for a plain new (d3br33)
 	detailStack     []detailPlace               // pages left by following a link, with their focus (vw1y3s)
 	width, height   int
 	view            string
@@ -1305,8 +1307,27 @@ func (m *model) syncDetail() {
 		}
 	}
 }
+
+// openNew opens the new-title prompt. On a task page, a task that can be a
+// parent (it has none itself: epic > task > item) is named, and the new task
+// will be its child; Tab in the prompt drops that (d3br33).
+func (m *model) openNew() tea.Cmd {
+	var back *detailPlace
+	if m.detail && !m.glance {
+		p := m.placeOf(m.detailPath)
+		back = &p
+	}
+	cmd := m.openInput("new title", "")
+	m.newBack = back
+	if t, ok := m.selected(); ok && m.detail && t.Parent == "" {
+		m.newParent = t.ID
+		m.input.Prompt = "new child of " + t.ID + ": "
+	}
+	return cmd
+}
 func (m *model) openInput(prompt, value string) tea.Cmd {
 	m.bulk = nil // a prompt for the marked sets it after (rxr4z8)
+	m.newParent, m.newBack = "", nil
 	m.prompt = prompt
 	m.jumpPending = false
 	m.completion = 0
@@ -1891,7 +1912,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.stepHit(-1) // N steps back through the matches while a find is on
 					return m, nil
 				}
-				return m, m.openInput("new title", "")
+				return m, m.openNew()
 			case "s":
 				m.openSort() // sorts the list it came from, as f filters it (ahejza)
 				return m, nil
@@ -2085,6 +2106,11 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	k := msg.String()
 	if m.boxPrompt() {
 		return m.updateAnswer(msg)
+	}
+	if k == "tab" && m.prompt == "new title" && m.newParent != "" {
+		m.newParent = ""
+		m.input.Prompt = "new title "
+		return m, nil
 	}
 	if m.prompt == capturePrompt || m.prompt == captureTitlePrompt {
 		return m.updateCapture(msg)
