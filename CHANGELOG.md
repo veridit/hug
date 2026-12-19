@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- scripts/test-ci-shard.sh pins that only huginn/internal/cli leaves the package list, never a package below it (agwrct).
+
 ## v0.7.155 - 2026-12-19
 
 - A question for a person goes on a ticket (keqgsn): the AGENTS.md block `hug setup` writes and the `task_update` MCP description now say "A question for a person: hug task ask ID --to NAME", so an agent does not ask only in chat, where `hug tui` shows nothing to answer. Detecting a question asked only in chat is a later round.
