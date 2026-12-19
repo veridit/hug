@@ -11,11 +11,13 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T17:06"
-stage: "active"
+stage: "review"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
+review_by: "crab"
+review_since: "2026-12-19T17:23"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 
 ## Acceptance
 - [x] Palette test: 'link' in a task offers 'as child of (parent)', 'as its dependency', 'as depending on it'; 'unlink' lists the task's parent and dependencies to remove
-- [ ] ? help in a task names ': link / unlink' (golden)
+- [x] ? help in a task names ': link / unlink' (golden)
 - [ ] jhf links and unlinks two tasks from the palette
 
 ## Notes
@@ -43,5 +45,7 @@ mechanic: kite. crab rulings: (1) Words in the task palette, no new keys (jhf 20
 
 
 check 1: tests huginn/internal/tui/e8x1vv_test.go (TestLink*, TestUnlinkListsTheLinks), SHA 5b74599172cc, CI run 50546442481 18/18. Mutants each fail a test: parent-less filter, children guard (rows + targets), dependency/dependent exclusion, unlink avail, dependent args order, closed-task filter.
+check 2: helpkeys.go row ': link / unlink' in IN THIS TASK; golden testdata/help/contexts.txt, SHA 5b74599172cc, CI 18/18
 ## History
 - 2026-12-19T17:06 todo -> doing/active (take)
+- 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
