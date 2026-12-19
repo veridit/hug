@@ -57,3 +57,4 @@ mechanic: otter. crab rulings: fail-first unit test on renderMarkdown with kkj0m
 ## History
 - 2026-12-19T14:42 todo -> doing/active (take with cqhn4m)
 - 2026-12-19T14:44 doing/active -> doing/asked (ask)
+- 2026-12-19T14:44 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
