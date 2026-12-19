@@ -47,6 +47,10 @@ tui.go:1834 binds r on the task page; the file view's key switch and footer lack
 - 2026-12-18T08:47 question 1 by wren to jhf (check 4):
   v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a line, Enter. Does the request reach the task with the file name? Answer yes, or what you saw.
 
+## Requests
+- 2026-12-19T10:06 request 1 by jhf:
+  paste-1005.png: Tell me if you got this.
+
 ## Notes
 
 
@@ -70,3 +74,4 @@ file:paste-1005.png (14646 bytes, sha256:b6f1b626) pasted from the clipboard in 
 - 2026-12-18T08:47 wren read the answer: hug task ask wm44xf "v0.7.152 is installed. In hug tui open a statbus task's picture (e.g. gwn5mm 03-after-review.png), press r, write a lin…"
 - 2026-12-18T08:47 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-18T08:47 outcome 1 acknowledged by crab
+- 2026-12-19T10:06 request 1 by jhf
