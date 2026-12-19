@@ -1,15 +1,21 @@
 ---
 id: ztqsn7
 title: "Owner check in an all-pig repo reports a gone member"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["wren"]
 labels: []
 rank: "zzzzzzzzzzzl"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
+doing_since: "2026-12-19T12:51"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["wren"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ finch's mutant M1 (Known -> Names==nil) survives today. Fix: known when a jcode 
 ## Notes
 
 mechanic: wren. Mutant M1 is /Users/jhf/.jcode/scratch/finch-03jf9f/M1.go (+M1.json for where it goes). Ruling as in details: the owner check counts as known when either a jcode session list or a pig run list was read; no other change. Fail-first test as check 1; show M1 fails it in your note. Machine is shared: niced, GOMAXPROCS=2.
+
+
+## History
+- 2026-12-19T12:51 todo -> doing/active (take)
