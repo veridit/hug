@@ -49,6 +49,7 @@ check 2: TestMCPFromPigCodemodeComputedArgument (agents_test.go end): fail-first
 lark handover: option B done at 7cb221298 on wmvp49 and ci/wmvp49, CI 50539617001 18/18. Changes: session.go nonLiteral; mcp.go case 0 for pig names the non-literal arg, fix 'MSG_TOOL called directly from your conversation (mcp__hug__TOOL), or write every argument as a literal string'; every msg_* MCP refusal gains a message field 'was refused and NOT done'; CHANGELOG line. Test covers computed refused, literal passes, other session keeps the generic refusal. Not done: A (1tw4k4); no merge to main (foreman's).
 Reflection (open, 2026-12-19, lark): Gap: my worktree had AGENTS.md but the first message said to read it from the worktree while a memory note said the project one is stale; I used the worktree. Nothing else misled me.
 crab: on main 93a2ffc4 (CI 50541495696 18/18). Option A follows in 1tw4k4.
+landed b77cf39 on main 2026-12-19: hug mcp: a PiG codemode call with a computed argument is refused naming it, with…
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:17 doing/active -> doing/review (review: lark ticked the last own check)
