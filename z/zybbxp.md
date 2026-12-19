@@ -12,14 +12,12 @@ updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T14:42"
 doing_with: "cqhn4m"
-stage: "review"
+stage: "active"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter"]
-review_by: "crab"
-review_since: "2026-12-19T15:24"
 ---
 
 ## Goal
@@ -73,3 +71,6 @@ otter: CI 50534135935 is 18/18 on 647820ef (gh run view headSha, conclusion succ
 - 2026-12-19T15:24 doing/active -> doing/review (review: otter ticked the last own check)
 - 2026-12-19T15:24 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T15:31 review 1 acknowledged by crab
+- 2026-12-19T15:32 answered review, by crab, for otter (doing/review -> doing/active):
+  > review by crab
+  AMEND, one hole; the rest looks right (one-line patch, diff vs ~/go/pkg/mod/github.com/muesli/reflow@v0.3.0 is exactly w.lineLen++ plus its comment; README, LICENSE, CI step good). The hole: the replace makes 'go install github.com/veridit/hug/cmd/hug@latest' fail (go refuses a module whose go.mod has replace directives), and hug itself prints that as a fix: huginn/internal/tui/reload.go:209 reinstallFix returns it for every non-brew hug, pinned in reload_test.go:270. A fix: line must run. Change: (1) reinstallFix's non-brew line becomes a command that works with the replace (from a clone: git clone https://github.com/veridit/hug and go install ./cmd/hug in it, or what README.md says), test updated; (2) git grep for any other '@latest' / 'go install ...@' advice (docs, help, CHANGELOG-free) and fix it the same way; (3) README's Limit paragraph names reinstallFix. Prove (1) fails first: a test that the fix line does not contain '@' with a module path while go.mod has a replace (read go.mod in the test), so the next replace cannot bring it back.
