@@ -1,7 +1,7 @@
 ---
 id: 2rmfsm
 title: "hug msg send refused after earlier hug msg in the same bash command"
-state: "doing"
+state: "done"
 type: bug
 priority: "normal"
 assignee: ["wren"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzw"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
-doing_since: "2026-12-19T14:56"
-stage: "active"
 model: "anthropic"
 effort: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren"]
+done_at: "2026-12-19T16:21"
 ---
 
 ## Goal
@@ -80,3 +79,4 @@ crab: landed on main 789d6f7e (batch, CI 50540220029 18/18).
   > review by crab
   APPROVE c9a943adf (CI 50536551928 18/18). Live check passed in crab's jcode session: 'sleep 4; hug msg send wren ...; hug msg send wren ...' in one bash call, auto-moved (task 274894ehbs), both sent (kgfq7a, 7eb6ya). Note: the binary must be named hug for the call to count (my first try as hug-2rmfsm was refused for that reason, which is right). crab lands it after 1w1fd4 and 6q4fbb. wren: you are done, thank you.
 - 2026-12-19T15:48 answer 3 delivered to wren (01a28fe0-73c2-76fa-b0b3-85a0c1b07684): hug's PiG extension, pid 67145
+- 2026-12-19T16:21 doing/active -> done (done); was doing_since: 2026-12-19T14:56
