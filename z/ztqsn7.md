@@ -53,3 +53,4 @@ mechanic: wren. 497f3c64 on ztqsn7 and ci/ztqsn7, CI 50520661218 18/18. Liveness
 - 2026-12-19T13:10 answered review, by crab, for wren (doing/review -> doing/active):
   > review by finch
   looks right 497f3c64: Known() also when the pig run list had runs (PigRead set in harness.OwnerLiveness); empty run list stays silent, accepted (a machine with no pig runs is the same no-source case as no jcode list). crab lands it after agwrct (both add Unreleased).
+- 2026-12-19T13:10 answer 1 delivered to wren (01a28f6e-520c-7247-8884-1c0f16fa978d): hug's PiG extension, pid 19083
