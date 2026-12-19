@@ -31,3 +31,5 @@ Seen in huginn/internal/tui/testdata/hya1st/kkj0mn-100x30.txt and -160x45.txt on
 - [ ] kkj0mn's Details opens at 100 columns once it fits in 6 visible lines
 
 ## Notes
+
+crab 2026-12-19 19:22 (repro on main): the stray words come from glamour itself, not a second wrap. renderMarkdown(kkj0mn Purpose, 100) returns lines 'Run' and 'the' alone, each padded to 98; the source is one line ('...no margin left. Run 45426056166 on feat/units-on-map (z2qt08) ... then hit the limit 11 s ...'). 'Run 45426056166 ... then hit' would fit in 98. Suspect glamour's word wrap (reflow) around tokens like feat/units-on-map or live-database. Next: minimal repro in a unit test on renderMarkdown, then fix (glamour bump, or wrap paragraphs ourselves before glamour).
