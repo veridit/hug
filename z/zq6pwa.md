@@ -34,7 +34,7 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 ## Depends on
 
 ## Acceptance
-- [ ] After scrolling with j or J so the old focus is off screen, l focuses the first focusable item in view, h the last; with none in view, the next or previous beyond it (tmux test)
+- [x] After scrolling with j or J so the old focus is off screen, l focuses the first focusable item in view, h the last; with none in view, the next or previous beyond it (tmux test)
 - [ ] j and k scroll the page through ## Questions and Acceptance; they step item by item only inside a list you entered with l or Enter (tmux test)
 - [ ] Focusable items in view carry one subtle gutter marker; the focused one carries the cursor (golden 100x30)
 - [ ] Jørgen reads p87ngv top to bottom with j/J and reaches any question with h/l without the view jumping away
@@ -44,5 +44,6 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 crab 2026-12-19 19:45: jhf again ('if I scroll ... and then start navigating, I jump back to where I was before I scrolled'). Into the bug run (z4azhr), first in line. Note: the wheel (6q4fbb) sends ↑/↓, so check 2 (j/k scroll, step only inside an entered list) also makes the wheel a pure scroll. vw1y3s keeps focus+offset across Esc back; keep that.
 
 
+check 1: crab-zq6pwa: TestTmuxFocusFollowsTheScreen on p87ngv's board copy (J until the focus is off screen; j scrolls one line; l keeps the view and marks a thing in view) passes; on the branch without the fix it fails 'j with the focus off screen did not scroll one line (it jumped?)'. Model tests TestLFocusesTheFirstItemInView / TestHFocusesTheLastItemInView (each check on its own) fail before ('pane 0 check 1, want check 7').
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
