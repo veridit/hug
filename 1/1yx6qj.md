@@ -57,6 +57,7 @@ check 2: scripts/test-land.sh (main 9c5e5c74): 'release: a version that is not t
 check 4: test-land.sh, RELEASE_DATE injected: --next v3001.0.0 (no tag this month), v3001.0.1 (same month), v3002.0.0 (next month), v3001.1.0 (Breaking: line on a pushed SHA) all PASS. Live: scripts/release with no version released v2612.0.0 (run 50526754941)
 check 5: versionOlder (cmd/hug), tui older(), harness versionBefore tables pin 0.7.155 < 2612.0.0 < 2701.0.0; live: brew upgrade went 0.7.155 -> v2612.0.0, hug version prints v2612.0.0
 check 6: AGENTS.md Releases line: 'start it with Breaking: ... scripts/release picks the version, vYYMM.MINOR.PATCH (scripts/release --next prints it)'; CHANGELOG ## v2612.0.0 first entry
+Reflection (open, 2026-12-19, crab): scripts/land's outside-Unreleased gate also blocks intended edits to the CHANGELOG header; I dropped the header edit instead of adding an exception.
 ## History
 - 2026-12-19T13:35 todo -> todo/design (ask)
 - 2026-12-19T13:39 answered design, by jhf, for crab (todo/design -> todo/ready):
