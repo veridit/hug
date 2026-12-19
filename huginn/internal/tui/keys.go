@@ -90,11 +90,14 @@ func (m model) barHints() []bkey.Binding {
 	default:
 		// h/l are the panes, as Tab and Shift-Tab are (e3sevr); the bar
 		// names h/l only, so 140 columns keep the version (rxr4z8, crab
-		// 21:26), and ? lists Tab.
-		hints = []bkey.Binding{hint("j/k", "move"), hint("Space", "mark"), hint("Enter", "open"), hint("h/l", "pane"), hint("f/#", "filter/id"), hint("/", "find"), hint(":", "cmd"), hint("?", "help"), hint("q", "quit"), hint("H/L", "column"), hint("o", "order"), hint("r", "request")}
+		// 21:26), and ? lists Tab. N new took # id's room (6841af): # is
+		// in ? help.
+		hints = []bkey.Binding{hint("j/k", "move"), hint("Space", "mark"), hint("Enter", "open"), hint("N", "new"), hint("h/l", "pane"), hint("f", "filter"), hint("/", "find"), hint(":", "cmd"), hint("?", "help"), hint("q", "quit"), hint("H/L", "column"), hint("o", "order"), hint("r", "request")}
 	}
+	// Under 100 columns N new takes # id's place, so ? help still fits
+	// at 80 (6841af); # stays in ? help.
 	if m.width < 100 && !m.help && m.prompt == "" && m.confirm == "" && !m.detail && !m.grab.active && m.yanked == "" && !m.pendingV && !m.picking && !m.resultsShown() {
-		hints = []bkey.Binding{hint("j/k", "move"), hint("Space", "mark"), hint("Enter", "open"), hint("f", "find"), hint("#", "id"), hint("/", "search"), hint(":", "cmd"), hint("?", "help"), hint("q", "quit")}
+		hints = []bkey.Binding{hint("j/k", "move"), hint("Space", "mark"), hint("Enter", "open"), hint("N", "new"), hint("f", "find"), hint("/", "search"), hint(":", "cmd"), hint("?", "help"), hint("q", "quit")}
 	}
 	return hints
 }

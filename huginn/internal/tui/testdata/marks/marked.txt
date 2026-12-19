@@ -22,7 +22,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ↓───────────────────────────────────────────────────────────────────────────────
 3 marked · move · edit · request · Esc unmark                                   
                                                                                 
-j/k move · Space mark · Enter open · find · # id · / search · : cmd · ? help …  
+j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == overview at 80
 HUG · overview   60/60 tasks · ! 2 broken · 35 advice                           
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
@@ -47,7 +47,7 @@ filter: none · sort: rank
 ↓───────────────────────────────────────────────────────────────────────────────
 3 marked · edit · request · Esc unmark                                          
                                                                                 
-j/k move · Space mark · Enter open · find · # id · / search · : cmd · ? help …  
+j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == list at 140
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                                                                                           
 view: overview  list  board  !lint                                         │ todo 8 · doing 15 (1 depends) · depends 7 · done 0 · dropped 15
@@ -72,7 +72,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 3 marked · move · edit · request · Esc unmark                                                                                               
                                                                                                                                             
-j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · : cmd · ? help · quit · H/L column · order · request               
+j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
 == overview at 140
 HUG · overview   60/60 tasks · ! 2 broken · 35 advice                                                                                       
 view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
@@ -97,7 +97,7 @@ filter: none · sort: rank
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 3 marked · edit · request · Esc unmark                                                                                                      
                                                                                                                                             
-j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · : cmd · ? help · quit · H/L column · order · request               
+j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
 == list at 60
 HUG · list   45/60 tasks · ! 2 broken · 35 advice           
 view: overview  list  board  !lint                  │ todo 8
@@ -122,7 +122,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ↓───────────────────────────────────────────────────────────
 3 marked · ? actions · Esc unmark                           
                                                             
-j/k move · Space mark · Enter open · find · # id · / search 
+j/k move · Space mark · Enter open · New · find · / search  
 == overview at 60
 HUG · overview   60/60 tasks · ! 2 broken · 35 advice       
 view: overview  list  board  !lint                  │ todo 8
@@ -147,4 +147,4 @@ filter: none · sort: rank
 ↓───────────────────────────────────────────────────────────
 3 marked · ? actions · Esc unmark                           
                                                             
-j/k move · Space mark · Enter open · find · # id · / search 
+j/k move · Space mark · Enter open · New · find · / search  

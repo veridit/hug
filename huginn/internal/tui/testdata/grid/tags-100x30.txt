@@ -28,7 +28,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                     
 state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
                                                                                                     
-j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · : cmd · ? help · quit …    
+j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit …     
 == overview
 HUG · overview   5/5 tasks · ! 0 broken · 10 advice                                                 
 view: overview  list  board  !lint               │ todo 4 · doing 0 · depends 1 · done 0 · dropped 0
@@ -59,7 +59,7 @@ filter: none · sort: rank
                                                                                                     
 All tasks · : filters and commands · ! lint finding · ↳ epic                                        
                                                                                                     
-j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · : cmd · ? help · quit …    
+j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit …     
 == board
 HUG · board   5/5 tasks · ! 0 broken · 10 advice                                                    
 view: overview  list  board  !lint               │ todo 4 · doing 0 · depends 1 · done 0 · dropped 0
@@ -90,4 +90,4 @@ Type: F feature B bug C chore S spike D docs · Priority: C critical H high M me
 Columns 1–2 of 5 · h/l reveals other columns                                                        
 All tasks · : filters and commands                                                                  
                                                                                                     
-j/k move · Space mark · Enter open · h/l pane · filter · # id · / find · : cmd · ? help · quit …    
+j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit …     

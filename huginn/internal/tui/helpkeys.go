@@ -202,6 +202,7 @@ func (m model) taskHelp() helpSection {
 		row("u / Esc", "up: back from a followed id, else to the view", "u"),
 		row("/", "find in this task; n / N step the matches", "/"),
 		row("t / d / x", "take / done / drop it", "t", "d", "x"),
+		row("N", "new task", "N"),
 		row("e", "edit in $VISUAL, else $EDITOR, git core.editor, vi", "e"),
 		row("w", "wait: park the doing task on what it waits on", "w"),
 		row("y", "yank: P/p in the list paste it", "y"),
@@ -220,6 +221,9 @@ func (m model) rowsHelp() helpSection {
 		row("j/k ↑/↓", "move", "j", "k"), row("< > Home End", "top / bottom", "<", ">", "home", "end"),
 		row("ctrl-d/u", "half page down / up", "ctrl+d", "ctrl+u"), row("PgDn / PgUp", "page down / up", "pgdown", "pgup"),
 		row("Enter", "open the task", "enter"),
+		// N first among the actions (6841af, Jørgen on ht3cdx): it was row
+		// 13 of EVERYWHERE, below the first screen at 80x24.
+		row("N", "new task", "N"),
 		row("Space", "mark the task, then the next row; the footer acts on the marked", " "),
 	}
 	rows = append(rows, row("J / K", "page down / up", "J", "K"))
@@ -263,7 +267,6 @@ func (m model) globalHelp() helpSection {
 		row("s", "sort picker: c column, p t s u d a n; again flips", "s"),
 		row("Backspace / F", "remove the last chip / clear all filters", "backspace", "F"),
 		row(": sort", "order by fields; s r or : sort rank goes back"),
-		row("N", "new task", "N"),
 		row("S", "copy the screen, attach: id, s select, c create", "S"),
 		row(clipKey, "paste the clipboard (image, text); in a list: id, s, c", clipKey),
 		row("r", "request: ask the agents for a change; Enter sends", "r"),
