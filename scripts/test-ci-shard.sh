@@ -36,12 +36,13 @@ out="$("$S" nope 2>&1)"; rc=$?; check "unknown command refuses" 2 "$rc"; check "
 
 # The live lists, through a fake go: every Test, Example and Fuzz name of cli is a unit
 # (an Example or Fuzz missing here would run on no OS, finch 7s66md MUST 1); Benchmarks and go's ok line are not.
+# Only cli itself leaves the pkg list: a package below it (cli/sub) stays a pkg (agwrct, finch A5).
 mkdir "$T/fakebin"
 cat > "$T/fakebin/go" <<'G'
 #!/usr/bin/env bash
 case "$1 $2" in
   "list ./...") [ "${FAKE_GO_FAIL:-}" = list ] && { echo "go: list broke"; exit 1; }
-    printf '%s\n' github.com/veridit/hug/a github.com/veridit/hug/huginn/internal/cli ;;
+    printf '%s\n' github.com/veridit/hug/a github.com/veridit/hug/huginn/internal/cli github.com/veridit/hug/huginn/internal/cli/sub ;;
   "test -list") [ "${FAKE_GO_FAIL:-}" = test ] && { echo "cli.go:1: syntax error"; exit 1; }
     printf '%s\n' TestA ExampleB FuzzC BenchmarkD "ok  	github.com/veridit/hug/huginn/internal/cli	0.01s" ;;
 esac
@@ -51,11 +52,13 @@ live() { env -u CI_SHARD_UNITS PATH="$T/fakebin:$PATH" "$S" "$@"; }
 check "live list: pkgs, and cli Test, Example and Fuzz" "cli ExampleB
 cli FuzzC
 cli TestA
-pkg github.com/veridit/hug/a" "$(live all)"
+pkg github.com/veridit/hug/a
+pkg github.com/veridit/hug/huginn/internal/cli/sub" "$(live all)"
 check "live plan 1 1 plans Example and Fuzz too" "cli ExampleB
 cli FuzzC
 cli TestA
-pkg github.com/veridit/hug/a" "$(live plan 1 1)"
+pkg github.com/veridit/hug/a
+pkg github.com/veridit/hug/huginn/internal/cli/sub" "$(live plan 1 1)"
 out="$(FAKE_GO_FAIL=list live plan 1 2 2>&1)"; rc=$?; check "plan: go list failing is exit 2" 2 "$rc"
 check "plan: go list failing says so" 1 "$(echo "$out" | grep -c '^ci-shard: go list failed')"
 check "plan: go list failing ends with fix:" fix "$(echo "$out" | tail -1 | cut -c1-3)"
