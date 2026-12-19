@@ -34,7 +34,7 @@ finch's mutant M1 (Known -> Names==nil) survives today. Fix: known when a jcode 
 - 03jf9f
 
 ## Acceptance
-- [ ] Test: repo with no jcode session, live pig run finch, task owned by heron: next reports heron and not finch
+- [x] Test: repo with no jcode session, live pig run finch, task owned by heron: next reports heron and not finch
 - [ ] Mutant M1 from scratch/finch-03jf9f is killed
 
 ## Notes
@@ -42,5 +42,6 @@ finch's mutant M1 (Known -> Names==nil) survives today. Fix: known when a jcode 
 mechanic: wren. Mutant M1 is /Users/jhf/.jcode/scratch/finch-03jf9f/M1.go (+M1.json for where it goes). Ruling as in details: the owner check counts as known when either a jcode session list or a pig run list was read; no other change. Fail-first test as check 1; show M1 fails it in your note. Machine is shared: niced, GOMAXPROCS=2.
 
 
+check 1: TestCoordinatorNextAllPigRepoReportsGoneOwner (cli), TestLivenessKnown (task), TestOwnerLivenessPigOnly (harness); fail-first: before the change heron was 'nothing-matches'. SHA 497f3c64
 ## History
 - 2026-12-19T12:51 todo -> doing/active (take)
