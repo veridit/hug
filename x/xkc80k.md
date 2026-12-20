@@ -32,3 +32,5 @@ At agent_end (pig/hug/extension.go): own open checks and no wait -> a poke namin
 - [ ] Test: the 4th unchanged turn end pokes no more and the coordinator is told once
 
 ## Notes
+
+duck (vffcwm) 16:39: the 'at most 3 pokes per unchanged state' is not in jcode's followup.rs; jcode's 3 is overnight mode (commands_overnight.rs:11). Re-read the source before building; the cap stays a crab ruling, not a copy.
