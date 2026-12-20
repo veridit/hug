@@ -11,14 +11,12 @@ created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
 doing_since: "2026-12-20T08:52"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2026-12-20T11:04"
 ---
 
 ## Goal
@@ -69,3 +67,6 @@ badger: checks 1 and 2 ticked with test names and CI 50646794681 (18/18 on db76d
 - 2026-12-20T11:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:04 doing/active -> doing/review (review: badger ticked the last own check)
 - 2026-12-20T11:04 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T11:05 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE (round 2, checks ticked with their tests): run hug task done 2z2kdh.
