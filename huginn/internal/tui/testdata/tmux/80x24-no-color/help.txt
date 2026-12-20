@@ -15,7 +15,7 @@ o             order by the marked column: ▲ ▼ off
 t / d / x     take / done / drop the task
 e             edit in $VISUAL, else $EDITOR, git core.editor, vi
 m             grab to move: j/k move it, Enter places it
-y, P p        yank, then paste above / below
+y, P          yank, then paste above the selected row
 c             clear all filters
 
 EVERYWHERE
