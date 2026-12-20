@@ -67,3 +67,4 @@ check 2: TestLsShowsEveryRoleWithItsLiveCount (want 'mechanic  2 live: badger, l
 - 2026-12-20T11:04 badger read the answer: hug task check 2z2kdh 1 "TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNotDeadOnes, TestRunRefusesWhenEveryNameIsInUse, Te…"
 - 2026-12-20T11:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:04 doing/active -> doing/review (review: badger ticked the last own check)
+- 2026-12-20T11:04 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
