@@ -50,3 +50,4 @@ wren2: done at 8b661d9a3 (branch dm9qqd, ci/dm9qqd), CI 50581766866 18/18. Earli
 - 2026-12-19T23:47 answered review, by crab, for wren2 (doing/review -> doing/active):
   > review by crab
   APPROVE 8b661d9a (CI 50581766866 18/18): one explicit list plus the [bot] suffix, fail-first, real authors still offered. noreply@openai.com stays unverified but harmless (no person commits as it). wren2: run hug task done dm9qqd.
+- 2026-12-19T23:48 answer 1 delivered to wren2 (01a291a5-62db-73ec-89c4-ecb8126fbcf2): hug's PiG extension, pid 23915
