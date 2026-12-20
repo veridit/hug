@@ -28,7 +28,7 @@ ci.yml:79 and :189, release.yml:16 use go-version-file: go.mod, which reads the 
 
 ## Acceptance
 - [x] every job's go version line prints go1.26.11 straight from setup-go, with no toolchain download (CI log)
-- [ ] a test or script check fails when a workflow uses setup-go without the toolchain version
+- [x] a test or script check fails when a workflow uses setup-go without the toolchain version
 
 ## Notes
 
@@ -39,3 +39,5 @@ landed 4985d22 on main 2026-12-20: CI: setup-go installs go.mod's toolchain vers
 shipped in v2612.0.11 (4985d22)
 
 check 1: CI run on 2d8882f0 (ci/crab-zttqf5-land): all 16 test and bench jobs print go1.26.11 from setup-go, no toolchain@ download line in any log
+
+check 2: scripts/test-ci-shard.sh: 'every setup-go installs go.mod's toolchain' and 'no workflow uses go-version-file' FAIL on the old workflows, PASS on 2d8882f0
