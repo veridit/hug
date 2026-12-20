@@ -102,3 +102,4 @@ shipped in v2612.0.3 (cb9097e)
 - 2026-12-20T12:13 answered asked (question 2, check 3), by jhf, for crab (doing/asked -> doing/active):
   > v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward.
   If it passes your tests, that's okay. I don't want to wait for this. I'm using the agents pretty consistently, but otherwise you can tell me here. If it will not be retractive, so I need to reload first and then I need to have another release. And then I can see it happen, right? And then you can list which ones are sensible to look at that. I don't reload that often.
+- 2026-12-20T12:13 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
