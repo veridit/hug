@@ -33,3 +33,5 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 ## Notes
 
 crab: on main d8e53fce8463e1f48df46fd6ccd59aef1bdeafcd (CI 50676100529 18/18).
+
+landed b3c6b3b on main 2026-12-20: tui: RECENTLY CLOSED · done or dropped, not RECENTLY DONE (yyf4kn)
