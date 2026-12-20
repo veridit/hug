@@ -11,11 +11,16 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T17:06"
-stage: "active"
+stage: "asked"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
+asked_what: "On v2612.0.10 (what you run now): in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work? The › wording, ? for help and id matching anywhere come later with ysct15 and are not part of this check."
+asked_for: "jhf"
+asked_since: "2026-12-20T12:03"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -46,6 +51,8 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
   link/unlink is out (v2612.0.4). In a task, : then link (parent / dependency / dependent) and unlink: does linking and unlinking two tasks work as you expect? (ysct15 fixes the › wording, ? for help and id matching anywhere.)
   answered 2026-12-20T12:01 by jhf:
     This question probably needs to adjust with what version I can test on, because I'm running the one I'm running now, I can't see this, the latest improvements.
+- 2026-12-20T12:03 question 3 by crab to jhf (check 3):
+  On v2612.0.10 (what you run now): in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work? The › wording, ? for help and id matching anywhere come later with ysct15 and are not part of this check.
 
 ## Requests
 - 2026-12-20T11:35 request 1 by jhf:
@@ -106,3 +113,4 @@ crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 ch
 - 2026-12-20T12:01 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:03 answer 3 acknowledged by crab
 - 2026-12-20T12:03 crab read the answer: hug task note e8x1vv "crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 changes I named are not built yet; my que…"
+- 2026-12-20T12:03 doing/active -> doing/asked (ask)
