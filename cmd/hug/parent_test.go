@@ -65,6 +65,60 @@ func TestMCPEndsWhenItsAppIsGone(t *testing.T) {
 	}
 }
 
+// 0zey06: the app ends before hug mcp looks at its parent (a slow start under
+// load): its parent is pid 1 by then, as if it was started detached. The
+// client behind the pipe (here a sleep that never answers) tells the two
+// apart: hug mcp pings it and ends. HUG_MCP_TEST_BEFORE_WATCH holds hug mcp
+// before it looks until the starter has ended: the window is certain.
+func TestMCPEndsWhenItsAppEndedBeforeItWatched(t *testing.T) {
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "hug")
+	buildHug(t, bin, "test")
+	home := filepath.Join(dir, "home")
+	os.MkdirAll(home, 0o700)
+	pidFile := filepath.Join(dir, "pid")
+	ready := filepath.Join(dir, "ready")
+	look := filepath.Join(dir, "look")
+	sh := exec.Command("sh", "-c", `sleep 300 </dev/null 2>/dev/null | "$HUG" mcp >/dev/null 2>&1 & echo $! > "$PIDFILE"; exit 0`)
+	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s", "HUG_MCP_TEST_READY="+ready, "HUG_MCP_TEST_BEFORE_WATCH="+look)
+	sh.Dir = dir
+	if out, err := sh.CombinedOutput(); err != nil {
+		t.Fatalf("the app: %v %s", err, out)
+	}
+	out, _ := os.ReadFile(pidFile)
+	pid, err := strconv.Atoi(strings.TrimSpace(string(out)))
+	if err != nil {
+		t.Fatalf("hug mcp pid: %q", out)
+	}
+	t.Cleanup(func() {
+		syscall.Kill(pid, syscall.SIGKILL)
+		exec.Command("pkill", "-f", "^sleep 300$").Run()
+	})
+	if err := os.WriteFile(look, nil, 0o644); err != nil { // the starter has ended: now it may look
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(60 * time.Second)
+	for {
+		if _, err := os.Stat(ready); err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("hug mcp never looked at its parent")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	deadline = time.Now().Add(60 * time.Second)
+	running := alivePID(pid)
+	for running && time.Now().Before(deadline) {
+		time.Sleep(200 * time.Millisecond)
+		running = alivePID(pid)
+	}
+	if running {
+		ppid, _ := exec.Command("ps", "-o", "ppid=", "-p", strconv.Itoa(pid)).Output()
+		t.Fatalf("hug mcp %d still runs 60 s after its app ended before it looked (its parent now %s)", pid, strings.TrimSpace(string(ppid)))
+	}
+}
+
 // mustWatch fails at once, with the cause, when hug mcp did not watch its
 // starter: before 1w1fd4 the starter slept a fixed 1 or 2 s, and a hug mcp
 // slower to start than that found its parent gone already (pid 1), was
@@ -99,6 +153,14 @@ func alivePID(pid int) bool {
 // holds hug mcp's pipes while the process that started it is gone.
 func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Reader) {
 	t.Helper()
+	return mcpBehindStarterAt(t, false)
+}
+
+// mcpBehindStarterAt: with endedFirst the starter ends before hug mcp looks
+// at its parent (HUG_MCP_TEST_BEFORE_WATCH, 0zey06), so its parent is pid 1
+// when it does.
+func mcpBehindStarterAt(t *testing.T, endedFirst bool) (pid int, in io.WriteCloser, out *bufio.Reader) {
+	t.Helper()
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "hug")
 	buildHug(t, bin, "test")
@@ -109,6 +171,10 @@ func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Read
 	sh := exec.Command("sh", "-c", `exec 3<&0; "$HUG" mcp <&3 2>/dev/null & echo $! > "$PIDFILE"; i=0; while [ ! -s "$READY" ] && [ $i -lt 600 ]; do sleep 0.1; i=$((i+1)); done; exit 0`)
 	sh.Env = append(os.Environ(), "HUG="+bin, "PIDFILE="+pidFile, "HOME="+home, "HUG_HOME="+filepath.Join(dir, "store"), "JCODE_HOME=", "HUG_NO_EMBED=1", "HUG_SYNC=off", "HUG_MCP_TEST_PING_WAIT=2s", "READY="+ready, "HUG_MCP_TEST_READY="+ready)
 	sh.Dir = dir
+	look := filepath.Join(dir, "look")
+	if endedFirst {
+		sh.Env = append(sh.Env, "HUG_MCP_TEST_BEFORE_WATCH="+look)
+	}
 	// Pipes this test owns (exec's StdinPipe and StdoutPipe close when the
 	// starter is waited for): their other ends go to the starter and on to
 	// hug mcp.
@@ -129,7 +195,23 @@ func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Read
 	if err := sh.Wait(); err != nil { // the starter ends; the pipes stay with this test
 		t.Fatalf("the starter: %v", err)
 	}
-	mustWatch(t, ready)
+	if endedFirst {
+		if err := os.WriteFile(look, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		deadline := time.Now().Add(60 * time.Second)
+		for {
+			if b, err := os.ReadFile(ready); err == nil && len(b) > 0 {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("hug mcp never looked at its parent")
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	} else {
+		mustWatch(t, ready)
+	}
 	in = inW
 	stdout := outR
 	t.Cleanup(func() { outR.Close() })
@@ -145,7 +227,18 @@ func mcpBehindStarter(t *testing.T) (pid int, in io.WriteCloser, out *bufio.Read
 // client holding its pipes is alive and answers hug mcp's ping: hug mcp
 // serves on.
 func TestMCPServesOnWhenItsClientAnswers(t *testing.T) {
-	pid, in, out := mcpBehindStarter(t)
+	servesOnWhenItsClientAnswers(t, false)
+}
+
+// 0zey06 check 2: the same when the starter ended before hug mcp looked, so
+// its parent is pid 1 (a container's client is pid 1 for good): the client
+// answers the ping and hug mcp serves on.
+func TestMCPServesOnWhenItsParentIsPid1AndTheClientAnswers(t *testing.T) {
+	servesOnWhenItsClientAnswers(t, true)
+}
+
+func servesOnWhenItsClientAnswers(t *testing.T, endedFirst bool) {
+	pid, in, out := mcpBehindStarterAt(t, endedFirst)
 	var mu sync.Mutex
 	got := map[string]bool{}
 	go func() { // a client: answers pings, records the answers it gets

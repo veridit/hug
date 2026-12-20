@@ -21,8 +21,21 @@ func TestWatchParentFiresOnceWhenReparented(t *testing.T) {
 	t.Setenv(starterEnv, "")
 	parentTick = time.Millisecond
 	getppid = func() int { return 1 }
-	if watchParent(func() { t.Error("a detached hug mcp was ended") }) {
-		t.Fatal("a hug mcp started detached (parent pid 1) watches its parent")
+	// Parent pid 1 at start (0zey06): the starter may have ended already, so
+	// gone fires once, at the first tick, and the client's ping decides.
+	first := make(chan struct{}, 2)
+	if !watchParent(func() { first <- struct{}{} }) {
+		t.Fatal("a hug mcp whose parent is pid 1 does not check its client")
+	}
+	select {
+	case <-first:
+	case <-time.After(10 * time.Second):
+		t.Fatal("gone did not fire for a hug mcp whose parent is pid 1")
+	}
+	select {
+	case <-first:
+		t.Fatal("gone fired twice for a parent of pid 1")
+	case <-time.After(50 * time.Millisecond):
 	}
 	for _, to := range []int64{1, 777} { // launchd/init, or a subreaper
 		t.Setenv(starterEnv, "")
