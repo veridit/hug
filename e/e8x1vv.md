@@ -11,16 +11,11 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T17:06"
-stage: "asked"
+stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
-asked_what: "On v2612.0.10 (what you run now): in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work? The › wording, ? for help and id matching anywhere come later with ysct15 and are not part of this check."
-asked_for: "jhf"
-asked_since: "2026-12-20T12:03"
-asked_by: "crab"
-asked_check: "3"
 ---
 
 ## Goal
@@ -53,6 +48,8 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
     This question probably needs to adjust with what version I can test on, because I'm running the one I'm running now, I can't see this, the latest improvements.
 - 2026-12-20T12:03 question 3 by crab to jhf (check 3):
   On v2612.0.10 (what you run now): in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work? The › wording, ? for help and id matching anywhere come later with ysct15 and are not part of this check.
+  answered 2026-12-20T12:06 by jhf:
+    Yes, linking and unlinking works. There are, however, two different problems. One, if I'm looking at a dependency and I open the command palette, it suggests to unlink the parent first and that is highlighted. It should suggest the thing that is currently focus. So if I'm highlighting a particular dependency, that is the dependency. I would like the command palette and link to focus on first, it is context sensitive. Secondarily, when I link I can only search for the ticket number, I cannot search for the ticket title for instance, and I cannot use slash to search. And that makes no sense. I really do need to be able to either type the ticket number or type a slash and then get a search window so I can search the tickets using free text or such as a title search that we're using other places.
 
 ## Requests
 - 2026-12-20T11:35 request 1 by jhf:
@@ -114,3 +111,6 @@ crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 ch
 - 2026-12-20T12:03 answer 3 acknowledged by crab
 - 2026-12-20T12:03 crab read the answer: hug task note e8x1vv "crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 changes I named are not built yet; my que…"
 - 2026-12-20T12:03 doing/active -> doing/asked (ask)
+- 2026-12-20T12:06 answered asked (question 3, check 3), by jhf, for crab (doing/asked -> doing/active):
+  > On v2612.0.10 (what you run now): in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work? The › wording, ? for help and id matching anywhere come later with ysct15 and are not part of this check.
+  Yes, linking and unlinking works. There are, however, two different problems. One, if I'm looking at a dependency and I open the command palette, it suggests to unlink the parent first and that is highlighted. It should suggest the thing that is currently focus. So if I'm highlighting a particular dependency, that is the dependency. I would like the command palette and link to focus on first, it is context sensitive. Secondarily, when I link I can only search for the ticket number, I cannot search for the ticket title for instance, and I cannot use slash to search. And that makes no sense. I really do need to be able to either type the ticket number or type a slash and then get a search window so I can search the tickets using free text or such as a title search that we're using other places.
