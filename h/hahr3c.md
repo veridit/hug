@@ -85,3 +85,4 @@ check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnA
 - 2026-12-20T16:49 penguin read the answer: hug task check hahr3c 3 "list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnAnEpicChildMakesATaskItWaitsFor + tmux test (page…"
 - 2026-12-20T16:49 doing/active -> doing/asked (ask)
 - 2026-12-20T16:49 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T16:49 outcome 1 acknowledged by crab
