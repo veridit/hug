@@ -80,3 +80,4 @@ check 2: SHA 2bf5a2a1b, CI run 50647153398 18/18 success. team/ci_test.go TestRu
 - 2026-12-20T09:19 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T09:19 outcome 2 acknowledged by crab
 - 2026-12-20T11:10 doing/active -> doing/review (review: lynx ticked the last own check)
+- 2026-12-20T11:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
