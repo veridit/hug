@@ -1,15 +1,22 @@
 ---
 id: hahr3c
 title: "N opens the task it creates; Esc comes back with the cursor on it"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["penguin"]
 labels: []
 rank: "zzzzzzzzzzzi"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T14:11"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["penguin"]
 ---
 
 ## Goal
@@ -49,3 +56,4 @@ mechanic: picked by hug team run (crab 18:10). Do hahr3c, then w5bgjj (same code
 - 2026-12-20T11:41 request 1 acknowledged by crab
 - 2026-12-20T11:42 request 1 in progress by crab: hug task set hahr3c
 - 2026-12-20T11:42 resolved request 1 by crab
+- 2026-12-20T14:11 todo -> doing/active (take)
