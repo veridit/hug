@@ -298,8 +298,8 @@ func WaitFindings(ts []Task) []Finding {
 			if !w.Unknown {
 				continue
 			}
-			if _, err := cond.Parse(w.Text); err != nil {
-				continue // the parse finding says so
+			if c, err := cond.Parse(w.Text); err != nil || c.Kind == cond.CI {
+				continue // the parse finding says so; a CI run only hug team run checks (h31csj)
 			}
 			out = append(out, Finding{Path: t.Path, Line: w.Line, Code: "unknown-condition",
 				Problem: fmt.Sprintf("unknown condition: %q cannot be checked here (%s), so %s waits", "when "+w.Text, strings.TrimPrefix(w.Seen, "unknown: "), t.ID),

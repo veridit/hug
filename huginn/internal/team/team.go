@@ -67,6 +67,7 @@ type Config struct {
 	Next     bool                 // a restart under hug team run: the member takes the next task queued for it
 	Restart  string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
 	IdleTick <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
+	GH       string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
 	Board    string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
 	Model    string               // pig --model, same for base and fork
 	Thinking string               // pig --thinking, same for base and fork
