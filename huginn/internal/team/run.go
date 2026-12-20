@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"strings"
 
 	"github.com/veridit/hug/huginn/piginbox"
 )
@@ -35,6 +36,7 @@ func (c Config) Run(arg string) error {
 	os.Remove(c.Restart) // a marker from an earlier run is not this run's
 	for {
 		if err := c.Fork(role); err != nil {
+			c.tellCoordinator(err)
 			return err
 		}
 		r, ok := piginbox.TakeRestart(c.Restart)
@@ -63,4 +65,31 @@ func childExec(pig string, args []string, dir string, env []string) error {
 		return nil
 	}
 	return err
+}
+
+// tellCoordinator says to the board's coordinator that this run could not
+// start: the pane is read by nobody for hours (1fgspk). Its own failure is
+// said in the pane and changes nothing else.
+func (c Config) tellCoordinator(cause error) {
+	if c.Notify == nil {
+		return
+	}
+	text := "hug team run: " + c.Name + " could not start and is waiting for you.\n" + cause.Error()
+	if err := c.Notify(text); err != nil {
+		fmt.Fprintf(c.Out, "hug team run: could not tell the coordinator: %v\n", err)
+	}
+}
+
+// notifyCoordinator is the real Notify: hug msg send board@coordinator, from
+// the member's worktree and as the member.
+func notifyCoordinator(hug, dir, name string) func(string) error {
+	return func(text string) error {
+		cmd := exec.Command(hug, "msg", "send", "board@coordinator", text)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "HUG_USER="+name)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+		}
+		return nil
+	}
 }

@@ -18,6 +18,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"github.com/veridit/hug/internal/flock"
 	"io"
 	"os"
 	"os/exec"
@@ -72,6 +73,9 @@ type Config struct {
 	// Exec runs the fork: it replaces this process, or in tests records and
 	// returns. A real fork is interactive.
 	Exec func(pig string, args []string, dir string, env []string) error
+	// Notify tells the board's coordinator (hug msg send board@coordinator)
+	// that a hug team run could not start. nil: nobody is told.
+	Notify func(text string) error
 }
 
 // Error is a refusal: what is wrong and a fix: line that works.
@@ -229,6 +233,12 @@ func (c Config) Fork(arg string) error {
 	if fi, err := os.Stat(c.Cwd); err != nil || !fi.IsDir() {
 		return refuse(c.Cwd+" is not a folder", "hug team fork "+role+" --cwd an-existing-worktree (the member's worktree)")
 	}
+	// Two runs started together share one base: the first builds it under
+	// the lock, the second waits for the lock and finds the record (1fgspk).
+	release, err := flock.Acquire(c.BuildDir() + ".lock")
+	if err != nil {
+		return refuse("cannot lock the base build: "+err.Error(), "chmod u+w "+filepath.Dir(c.BuildDir()))
+	}
 	rec, have := c.loadBase(role, fp)
 	switch {
 	case have && rec.Fingerprint == fp:
@@ -236,10 +246,12 @@ func (c Config) Fork(arg string) error {
 	default:
 		fmt.Fprintf(c.Out, "building base %s (no base yet for these inputs)\n", session)
 		if err := c.build(role, session, fp); err != nil {
+			release()
 			return err
 		}
 		rec = Base{Session: session}
 	}
+	release()
 	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
 	args = append(args, "--", startMessage(c.Name, role, c.Task, repoRoot(c.Cwd), c.Next, c.projectCommon()))
 	env := []string{}
