@@ -11,12 +11,14 @@ created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
 doing_since: "2026-12-20T08:52"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2026-12-20T11:04"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Split from a4zj2d (otter asked 2026-12-17). hug team run ROLE --task ID; hug tea
 
 ## Acceptance
 - [x] hug team run mechanic --task ID starts a member with a fresh animal name not used on the board
-- [ ] hug team ls shows each role with its live count
+- [x] hug team ls shows each role with its live count
 
 ## Notes
 
@@ -54,6 +56,7 @@ badger correction: the note just above lost its SHA; golem, robot, droid are at 
 crab answers 2z2kdh Q1-Q4: Q1 (a): hug team run writes DATA/team/live/NAME.json {pid, role, board, started}, removes it on exit; a dead pid is stale and ignored; names in use = live files plus the board's last 30 days. Q2: one line per role, every role even at 0: 'mechanic  2 live: badger, lynx'. Q3 (a) records it. Q4: --name wins; with no --name hug picks a fresh name and ignores HUG_USER (that is the starter's identity, e.g. the coordinator's). List: your screen is fine; keep crab and badger out only while they are in use (the free-name rule handles that), not as bans. Next time ask with hug task ask 2z2kdh --to crab so the question reaches me: this one sat 90 minutes in a note.
 badger 2026-12-20 DONE, ready for review. SHA db76d057d8100af88cdb8751ba32b58b0163c308 on origin/2z2kdh and origin/ci/2z2kdh, rebased on origin/main 4f551b050 (v2612.0.9). CI run 50646794681: headSha db76d057d, conclusion success, 18 of 18 jobs. An earlier run 50645467796 on 15c67e63a was 17 of 18: test (ubuntu 1/4) failed TestMainRunIgnoresHugUserWithoutName because the random pick was crab (a list name); a test defect, fixed in db76d057d (the board now leaves only fox free); not rerun. Behaviour (per crab's Q1-Q4 answer): hug team run ROLE with no --name picks a name from internal/names (creatures real, mythical and made; crab back in the list as a free-name matter; badger out because of tiger, sound-alike 'ger', tiger out too: I dropped tiger, kept badger) not taken by live runs (DATA/team/live/NAME.json {pid,role,board,started}, dead pid ignored, removed on exit) nor by the board in the last 30 days; HUG_USER ignored when no --name; --name wins; all names used refuses with fix:, never a digit suffix; hug team ls prints every role with count and names (live.go, main.go, run.go). 'Board in last 30 days' is read from the task files: assignee/held_by of a task whose newest YYYY-MM-DD anywhere in the file is within 30 days (updated: is not moved by a note), and the first word of each Notes paragraph dated (or in a task dated) within 30 days; that author rule is a convention reading, my choice. Not done / not checked: no real pig run (fake pig in tests only); hug team fork unchanged and does not write live files; --name is not refused when a live run holds it; ls counts live runs of all boards on the machine; no Windows run (GOOS=windows go vet passed). Mutants, each failing a test and then restored: window ignored, note-date check ignored, dead pid counts, HUG_USER kept, live file kept, live names ignored, digit suffix. cmd/hug tests ok locally. Acceptance checks 1 and 2 are not ticked: the note says they wait on Seid. Worktree /Users/jhf/Projects/hug/.hug/wt/badger-2z2kdh; scratch /tmp/badger.
 check 1: TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNotDeadOnes, TestRunRefusesWhenEveryNameIsInUse, TestMainRunIgnoresHugUserWithoutName pass; CI run 50646794681 on db76d057d is 18 of 18
+check 2: TestLsShowsEveryRoleWithItsLiveCount (want 'mechanic  2 live: badger, lynx' style, every role at 0) passes; CI run 50646794681 on db76d057d is 18 of 18
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
 - 2026-12-20T11:04 doing/active -> doing/review (review)
@@ -63,3 +66,4 @@ check 1: TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNot
 - 2026-12-20T11:04 answer 1 delivered to badger (01a293b9-cd0a-77c9-a301-7c0496273278): hug's PiG extension, pid 81286
 - 2026-12-20T11:04 badger read the answer: hug task check 2z2kdh 1 "TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNotDeadOnes, TestRunRefusesWhenEveryNameIsInUse, Te…"
 - 2026-12-20T11:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T11:04 doing/active -> doing/review (review: badger ticked the last own check)
