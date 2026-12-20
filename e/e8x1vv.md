@@ -71,6 +71,7 @@ shipped in v2612.0.4 (4223ff4)
 file:paste-1135.png (39259 bytes, sha256:53cbd452) pasted from the clipboard in hug tui
 file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard in hug tui
 crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are all a person's is asked of that person after the release (afterrelease.go, yf39ya), so it shows in ASKED only once the code is out. My mistake was asking before the release. Rule for crab and the team: never hug task ask a person's check before its release; leave the @jhf check and let the release ask it. This one is out (link/unlink shipped in v2612.0.4).
+crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 changes I named are not built yet; my question mixed them in. Rule for crab: a question names only what is in the version the person runs, with that version.
 ## History
 - 2026-12-19T17:06 todo -> doing/active (take)
 - 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
@@ -104,3 +105,4 @@ crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are 
   This question probably needs to adjust with what version I can test on, because I'm running the one I'm running now, I can't see this, the latest improvements.
 - 2026-12-20T12:01 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:03 answer 3 acknowledged by crab
+- 2026-12-20T12:03 crab read the answer: hug task note e8x1vv "crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 changes I named are not built yet; my que…"
