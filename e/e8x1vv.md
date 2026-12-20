@@ -49,6 +49,8 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 ## Requests
 - 2026-12-20T11:35 request 1 by jhf:
   paste-1135-2.png: What does open level mean here?
+- 2026-12-20T11:36 request 2 by jhf:
+  paste-1135.png: Here, several things stand out. One, I can't easily press F1 on a terminal, so ? would be better. Substring match on task id would be helpful.
 
 ## Notes
 
@@ -76,3 +78,4 @@ file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard 
 - 2026-12-20T11:35 request 1 by jhf
 - 2026-12-20T11:35 request 1 not delivered to kite: no jcode session named kite on this machine
 - 2026-12-20T11:35 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T11:36 request 2 by jhf
