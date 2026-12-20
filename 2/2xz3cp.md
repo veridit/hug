@@ -2,13 +2,14 @@
 id: 2xz3cp
 title: "TUI: an epic line between rows reads as belonging to the row above"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
