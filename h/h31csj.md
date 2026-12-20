@@ -88,3 +88,4 @@ lynx AMEND done: SHA 0b339719d (h31csj, ci/h31csj), CI run 50649476922 18/18 suc
 - 2026-12-20T11:18 answer 3 delivered to lynx (01a293c9-b0d4-772f-97db-3d05b8bf776d): hug's PiG extension, pid 38098
 - 2026-12-20T11:32 lynx read the answer: hug task note h31csj "lynx AMEND done: SHA 0b339719d (h31csj, ci/h31csj), CI run 50649476922 18/18 success. MCP task_update action wait takes…"
 - 2026-12-20T11:32 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T11:32 outcome 3 acknowledged by crab
