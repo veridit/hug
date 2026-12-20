@@ -50,5 +50,6 @@ check 1: CI run on 2d8882f0 (ci/crab-zttqf5-land): all 16 test and bench jobs pr
 check 2: scripts/test-ci-shard.sh: 'every setup-go installs go.mod's toolchain' and 'no workflow uses go-version-file' FAIL on the old workflows, PASS on 2d8882f0
 
 
+check 1: CI run on 2d8882f0 (ci/crab-zttqf5-land): all 16 test and bench jobs print go1.26.11 from setup-go, no toolchain@ download line in any log
 ## History
 - 2026-12-20T12:30 todo -> doing/active (take with a4zj2d)
