@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug mcp` whose app ended before it looked at its parent now ends when its client does not answer (0zey06): a parent of pid 1 at start was read as started on purpose and never watched, so under load (a slow start) it lived on under launchd. A hug mcp whose parent is pid 1 now pings its client once, at the first 5 s tick; a client that answers (a container's pid-1 client) keeps it serving, one that does not ends it as at the end of input.
+
 ## v2612.0.4 - 2026-12-20
 
 - A member that ticks its last own check now starts review even when a check is left that names another party (2k8hqd, crab on cahk58): the check "Seid's coordinator hands a task over ..." named nobody in hug.toml [people], so hug counted it as the member's own and the task stayed active, unseen, for 2.5 h. A check with no owner mark that opens on the coordinator ("crab reads ...") or on a plain name's possessive ("Seid's ...") is now another party's; code names ("TestRetry's output") stay own.
