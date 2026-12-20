@@ -119,4 +119,11 @@ root="$here/.."
 stale="$(grep -noE '[0-9]+ (of [0-9]+|jobs)|[0-9]+/[0-9]+ success|\b[0-9]+/[0-9]+\b' "$root"/huginn/internal/team/texts/*.md "$root/scripts/land" "$root/scripts/release" | grep -vE "\b$want( of $want| jobs|/$want)" || true)"
 check "team texts and land/release name no job count but ci.yml's ($want)" "" "$stale"
 check "common.md says green is $want of $want" 1 "$(grep -c "green means that exact SHA has $want of $want" "$root/huginn/internal/team/texts/common.md")"
+# zttqf5: every setup-go installs go.mod's toolchain version (never setup-go's go.mod file option,
+# which reads the go line and makes go download the toolchain mid-job).
+gosetup="$(grep -c 'uses: actions/setup-go' "$root"/.github/workflows/*.yml | awk -F: '{n+=$2} END{print n}')"
+gopinned="$(grep -c 'go-version: \${{ steps.go.outputs.version }}' "$root"/.github/workflows/*.yml | awk -F: '{n+=$2} END{print n}')"
+check "every setup-go installs go.mod's toolchain ($gosetup)" "$gosetup" "$gopinned"
+check "no workflow uses go-version-file" "" "$(grep -ln 'go-version-file' "$root"/.github/workflows/*.yml || true)"
+check "go.mod has a toolchain line" 1 "$(grep -c '^toolchain go' "$root/go.mod")"
 exit $fail
