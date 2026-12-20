@@ -27,6 +27,12 @@
 //     session from the role's base. Nothing is read from a bash command or
 //     its exit status. pig lets an extension shut a session down but not
 //     switch it. A session without HUG_TEAM_RESTART is never shut down.
+//   - Idle (h31csj): under `hug team run` (HUG_TEAM_IDLE names a marker file),
+//     the end of a run that nothing follows leaves the marker when the member
+//     has a doing task in stage active (no wait, question or review); the
+//     next run's start removes it. hug team run tells the coordinator when it
+//     has stood for five minutes: a member that stops to wait for CI is not
+//     silent.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -49,6 +55,7 @@ import (
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
 	e.OnEvent("before_agent_start", func(ctx sdk.Context, data map[string]any) (any, error) {
+		piginbox.ClearIdle(os.Getenv(piginbox.IdleEnv)) // a turn starts: the member is not idle
 		bin, err := exec.LookPath("hug")
 		if err != nil {
 			return nil, nil
@@ -79,6 +86,12 @@ func Extension() *sdk.Extension {
 			ctx.Notify("hug: the task is done: ending this session; hug team run starts a fresh one", "info")
 			ctx.Shutdown()
 			return nil, nil
+		}
+		// Idle: nothing follows this end and the task is active, no wait.
+		if p := os.Getenv(piginbox.IdleEnv); p != "" && !busy {
+			if rows, ok := doingRows(ctx.Cwd(), member); ok {
+				piginbox.MarkIdle(p, member, busy, rows, time.Now())
+			}
 		}
 		usage, err := ctx.GetContextUsage()
 		if err != nil || usage == nil {
@@ -251,17 +264,24 @@ var afters = &piginbox.AfterMarks{}
 // doingTasks is the ids of the tasks member is doing, for the compaction log: ""
 // when hug cannot say (not a hug repository, no hug, no task, a slow answer).
 func doingTasks(cwd, member string) string {
+	out, ok := doingRows(cwd, member)
+	if !ok {
+		return ""
+	}
+	return piginbox.DoingIDs(out)
+}
+
+// doingRows is `hug task ls --state doing --mine --jsonl` for member; ok is
+// false when hug cannot say (no hug, not a hug repository, a slow answer).
+func doingRows(cwd, member string) ([]byte, bool) {
 	bin, err := exec.LookPath("hug")
 	if err != nil {
-		return ""
+		return nil, false
 	}
 	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(c, bin, "task", "ls", "--state", "doing", "--mine", "--as", member, "--jsonl")
 	cmd.Dir = cwd
 	out, err := cmd.Output()
-	if err != nil {
-		return ""
-	}
-	return piginbox.DoingIDs(out)
+	return out, err == nil
 }

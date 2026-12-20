@@ -121,4 +121,14 @@ func TestAskOverMCP(t *testing.T) {
 	if f = file(); !strings.Contains(f, `waiting_until: "2099-01-03"`) || !strings.Contains(f, `waiting_ask_what: "look again?"`) || strings.Contains(f, "\nasked_") {
 		t.Fatalf("ask after over MCP:\n%s", f)
 	}
+	// h31csj: wait takes ci, the run id, as hug task wait --ci does.
+	if text, bad := call("update", map[string]any{"id": id, "action": "wait", "ci": "50608783763"}); bad {
+		t.Fatal(text)
+	}
+	if f = file(); !strings.Contains(f, `waiting_on: "CI run 50608783763"`) || !strings.Contains(f, "when ci run 50608783763 finished") {
+		t.Fatalf("wait ci over MCP:\n%s", f)
+	}
+	if text, bad := call("update", map[string]any{"id": id, "action": "wait", "ci": "latest"}); !bad || !strings.Contains(text, "--ci takes a CI run id") {
+		t.Fatalf("wait ci latest: %v %s", bad, text)
+	}
 }

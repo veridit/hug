@@ -525,7 +525,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1514,6 +1514,29 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				ref = f.args[0]
 			}
 			return nil, usage("wait is for things with no person to answer (CI, a release); a question to a person is hug task ask", "hug task ask "+ref+" --to "+who+" "+strconv.Quote(q))
+		}
+		// --ci RUN (h31csj): the wait names a CI run; hug team run checks it
+		// with gh and wakes the member's session when the run has finished.
+		if run := strings.TrimSpace(f.get("ci")); run != "" {
+			if len(f.args) == 0 {
+				return nil, usage("wait needs a task", "hug task wait ID --ci "+run)
+			}
+			if _, err := strconv.ParseUint(run, 10, 64); err != nil {
+				return nil, usage("--ci takes a CI run id (digits), not "+strconv.Quote(run), "hug task wait "+f.args[0]+" --ci 50608783763")
+			}
+			if len(f.args) > 1 {
+				if e = f.count(2); e != nil {
+					return nil, e
+				}
+			}
+			text := "CI run " + run
+			if len(f.args) > 1 && strings.TrimSpace(f.args[1]) != "" {
+				text = f.args[1]
+			}
+			if r, e = s.s.WaitUntil(f.args[0], text, strings.TrimSpace(f.get("until")), a.whoTakes(f).assignee()); e == nil {
+				r, e = s.s.AddDependencies(f.args[0], []string{"when ci run " + run + " finished"})
+			}
+			break
 		}
 		if len(f.args) == 1 {
 			return nil, usage("wait needs what it waits on", "hug task wait "+f.args[0]+` "CI run 123"`)

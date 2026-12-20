@@ -26,10 +26,11 @@ const (
 	Tag    = "tag"    // tag Ref exists (a release is a tag)
 	Task   = "task"   // task Ref is done or dropped
 	Group  = "group"  // every task in group Ref (and its subgroups) is done or dropped
+	CI     = "ci"     // CI run Ref has finished (h31csj): only hug team run checks it, with gh
 )
 
 // Kinds lists the predicates Parse reads, as they are written.
-const Kinds = "date YYYY-MM-DD, load below N, branch NAME merged, release NAME exists, tag NAME exists, task:ID closed, group NAME closed"
+const Kinds = "date YYYY-MM-DD, load below N, branch NAME merged, release NAME exists, tag NAME exists, task:ID closed, group NAME closed, ci run ID finished"
 
 // Cond is one parsed condition. Text is its canonical form, as stored.
 type Cond struct {
@@ -49,6 +50,7 @@ var (
 	branchRe = regexp.MustCompile(`^(?i:branch) ([A-Za-z0-9][A-Za-z0-9._/\-]*) (?i:(?:is )?merged(?: at ([0-9a-f]{7,40}))?)$`)
 	tagRe    = regexp.MustCompile(`^(?i:(tag|release)) ([A-Za-z0-9][A-Za-z0-9._/\-+]*) (?i:exists|is published|published)$`)
 	taskRe   = regexp.MustCompile(`^task[: ]([A-Za-z0-9][A-Za-z0-9._\-]*) (?:is )?(?:closed|done)$`)
+	ciRe     = regexp.MustCompile(`^ci run ([0-9]+) (?:is )?(?:finished|done|complete|completed)$`)
 	groupRe  = regexp.MustCompile(`^(?i:group)[: ]([A-Za-z0-9][A-Za-z0-9._/\-]*)(?i:(?: (?:is )?(?:closed|done))?)$`)
 )
 
@@ -75,6 +77,9 @@ func Parse(s string) (Cond, error) {
 	}
 	if m := taskRe.FindStringSubmatch(low); m != nil {
 		return Cond{Kind: Task, Ref: m[1], Text: "task:" + m[1] + " closed"}, nil
+	}
+	if m := ciRe.FindStringSubmatch(low); m != nil {
+		return Cond{Kind: CI, Ref: m[1], Text: "ci run " + m[1] + " finished"}, nil
 	}
 	if m := groupRe.FindStringSubmatch(s); m != nil {
 		return Cond{Kind: Group, Ref: m[1], Text: "group " + m[1] + " closed"}, nil
@@ -106,6 +111,9 @@ type State struct {
 	// GroupOpen counts the open tasks in a group; known false when the
 	// group has no task at all.
 	GroupOpen func(name string) (open int, known bool)
+	// CI reports whether a CI run has finished; seen says what gh said. nil:
+	// a read never asks the network, hug team run does (h31csj).
+	CI func(run string) (finished bool, seen string, known bool)
 }
 
 // Met reports whether c holds now, and what was seen ("load is 23.5",
@@ -176,6 +184,15 @@ func (c Cond) Met(st State) (met bool, seen string) {
 			return false, fmt.Sprintf("%d open in group %s", n, c.Ref)
 		}
 		return true, "every task in group " + c.Ref + " is closed"
+	case CI:
+		if st.CI == nil {
+			return unknown("CI run " + c.Ref + " is checked by hug team run, not by a read")
+		}
+		fin, seen, ok := st.CI(c.Ref)
+		if !ok {
+			return unknown(seen)
+		}
+		return fin, seen
 	}
 	return unknown("not a condition hug can check")
 }

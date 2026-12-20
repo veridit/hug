@@ -45,3 +45,25 @@ func TestTeamMessageIsMineForTheMember(t *testing.T) {
 		}
 	}
 }
+
+// h31csj: hug team run wakes a member that waited on a CI run with a message
+// from "ci" (harness team), addressed to the member by name: the member's
+// session gets it, and the line says hug spoke, not the member or a person.
+func TestSendAsCINamesCIAndReachesTheMember(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alfred")
+	r, err := w.env(w.repoA).SendAsMember("ci", w.worktreeA, "alfred", "hug: CI run 777 finished")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m Message
+	if err := json.Unmarshal([]byte(w.show(w.repoOffice(w.repoA), "msg/"+r["id"].(string)+".json")), &m); err != nil {
+		t.Fatal(err)
+	}
+	if m.From.Name != "ci" || m.From.Harness != "team" || m.To.Session != w.sessions["alfred"] {
+		t.Errorf("stored = from %+v to %+v; want from ci (team) to alfred's session %s", m.From, m.To, w.sessions["alfred"])
+	}
+	if got := pushText(m); !strings.HasPrefix(got, "hug msg from ci (team, ") {
+		t.Errorf("pushText = %q", got)
+	}
+}
