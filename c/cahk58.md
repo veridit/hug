@@ -11,11 +11,13 @@ created: 2026-11-25
 updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T17:37"
-stage: "active"
+stage: "review"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swift"]
+review_by: "crab"
+review_since: "2026-12-19T20:27"
 ---
 
 ## Goal
@@ -56,3 +58,4 @@ swift: amend done at 4df82c48a (cahk58, ci/cahk58), CI run 50564151128 18/18 on 
 - 2026-12-19T20:27 swift read the answer: hug task note cahk58 "swift: amend done at 4df82c48a (cahk58, ci/cahk58), CI run 50564151128 18/18 on that SHA. A handover clears the old hol…"
 - 2026-12-19T20:27 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T20:27 outcome 1 acknowledged by crab
+- 2026-12-19T20:27 doing/active -> doing/review (review)
