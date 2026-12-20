@@ -195,17 +195,7 @@ func (m model) headLines() int {
 	if m.taskScreen() {
 		n = 1
 	}
-	if m.newer != "" {
-		n++ // the offer (mmfw71)
-	}
 	return n
-}
-
-// offerLine is the top line while a newer hug is installed (mmfw71): a TUI
-// left open for days showed the corner and nobody pressed R. It only says;
-// the reload still waits for R (Jørgen 2026-11-16).
-func (m model) offerLine() string {
-	return m.styles.focus.Render(ansi.Truncate("hug "+m.newer+" is installed; "+reloadKey+" reloads", m.width, "…"))
 }
 
 // taskScreen says whether the screen shows the open task (or one of its
@@ -1149,9 +1139,9 @@ func (m model) frameView() string {
 	if m.taskScreen() {
 		lines = []string{m.breadcrumb()} // the global band goes in a task
 	}
-	if m.newer != "" {
-		lines = append([]string{m.offerLine()}, lines...)
-	}
+	// A newer hug shows only in the version corner (cv7nwz, jhf
+	// 2026-12-20: a top line said the same as the corner); an idle TUI
+	// reloads itself after an hour (mmfw71), so nobody is left behind.
 	body := strings.Split(content, "\n")
 	foot, spare := m.footRows()
 	rows := m.bodyHeight() + spare

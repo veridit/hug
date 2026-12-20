@@ -154,13 +154,10 @@ func TestTmuxReload(t *testing.T) {
 	if lines, was := strings.Split(strings.TrimSuffix(offered, "\n"), "\n"), strings.Split(strings.TrimSuffix(before, "\n"), "\n"); len(lines) != len(was) {
 		t.Fatal("screen size changed")
 	} else {
-		// mmfw71: one offer line over the breadcrumb, which is the same
-		// one row lower; the page under it loses its last row.
-		if !strings.HasPrefix(lines[0], "hug v0.0.2 is installed; R reloads") {
-			t.Fatalf("offer line: %q", lines[0])
-		}
-		if lines[1] != was[0] {
-			t.Fatalf("breadcrumb changed before R; only the offer may:\n%q\n%q", was[0], lines[1])
+		// cv7nwz: only the corner says it; the breadcrumb and the page
+		// stay where they were.
+		if lines[0] != was[0] {
+			t.Fatalf("breadcrumb changed before R; only the corner may:\n%q\n%q", was[0], lines[0])
 		}
 	}
 	// R with the palette open is typed into the palette: no reload (check 2).
