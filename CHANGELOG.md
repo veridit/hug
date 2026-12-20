@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.5 - 2026-12-20
 
 - `hug task resume ID` on a todo task that was asked without taking it (7n03x9) withdraws your open question and the stage goes back to ready; it no longer fails with `todo/design -> doing/active is not a move a command makes`. It never takes the task. A todo task with nothing to withdraw is still refused, now with `fix: hug task take ID --model MODEL` (it was `hug task show ID`). A doing task held with `--with` another already resumed without the one-ticket refusal (g4qy60).
 - `hug team run` tells the board's coordinator (hug msg send board@coordinator, as the member) when a member's session ends without `hug task done`, naming the member and its task with a fix: line, so the coordinator needs no watcher of its own (g3j22b, jhf).
