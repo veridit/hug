@@ -1,7 +1,7 @@
 ---
 id: mmfw71
 title: "hug tui left running does not pick up new releases"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["heron"]
@@ -10,12 +10,11 @@ rank: "000001v"
 created: 2026-11-19
 updated: 2026-11-19
 parent: "z4azhr"
-doing_since: "2026-12-19T15:55"
-stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+done_at: "2026-12-20T12:14"
 ---
 
 ## Goal
@@ -105,3 +104,4 @@ check 3: jhf 2026-12-20 12:13 accepts the evidence: hug tui pid 86012, started 2
   If it passes your tests, that's okay. I don't want to wait for this. I'm using the agents pretty consistently, but otherwise you can tell me here. If it will not be retractive, so I need to reload first and then I need to have another release. And then I can see it happen, right? And then you can list which ones are sensible to look at that. I don't reload that often.
 - 2026-12-20T12:13 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:14 crab read the answer: hug task check mmfw71 3 "jhf 2026-12-20 12:13 accepts the evidence: hug tui pid 86012, started 2026-12-19 14:40, ran /opt/homebrew/Cellar/hug/26…"
+- 2026-12-20T12:14 doing/active -> done (done); was doing_since: 2026-12-19T15:55
