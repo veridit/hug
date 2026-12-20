@@ -12,16 +12,11 @@ updated: 2026-11-20
 parent: "z4azhr"
 doing_since: "2026-12-19T14:44"
 doing_with: "a4zj2d"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-asked_what: "v2612.0.2 is out: after scrolling a task with j/J, l focuses the first thing on screen and h the last, and j/k keep scrolling. Does reading p87ngv top to bottom now work without the view jumping away?"
-asked_for: "jhf"
-asked_since: "2026-12-19T16:43"
-asked_by: "crab"
-asked_check: "4"
 ---
 
 ## Goal
@@ -47,6 +42,8 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 ## Questions
 - 2026-12-19T16:43 question 1 by crab to jhf (check 4):
   v2612.0.2 is out: after scrolling a task with j/J, l focuses the first thing on screen and h the last, and j/k keep scrolling. Does reading p87ngv top to bottom now work without the view jumping away?
+  answered 2026-12-20T11:47 by jhf:
+    Yes, this works as advertised, but I still didn't get my wish of being able to jump between the headlines. Using capital H and capital L for the thing in view. I'm not sure if that's another task. I.e. h/l jumps between anything linkable, and H/L jumps between the headlines only. Then j/k goes down/up and J/K goes page down/page up (as now)
 
 ## Notes
 
@@ -61,3 +58,6 @@ shipped in v2612.0.2 (821431e)
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
+- 2026-12-20T11:47 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > v2612.0.2 is out: after scrolling a task with j/J, l focuses the first thing on screen and h the last, and j/k keep scrolling. Does reading p87ngv top to bottom now work without the view jumping away?
+  Yes, this works as advertised, but I still didn't get my wish of being able to jump between the headlines. Using capital H and capital L for the thing in view. I'm not sure if that's another task. I.e. h/l jumps between anything linkable, and H/L jumps between the headlines only. Then j/k goes down/up and J/K goes page down/page up (as now)
