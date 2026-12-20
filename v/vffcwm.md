@@ -31,3 +31,5 @@ Open source: T3 Code, Herder, jcode (jcode-todo-policy followup.rs), OpenHands, 
 - [ ] @crab: crab has read it and filed or amended tasks from it
 
 ## Notes
+
+architect: picked by hug team run. Rulings: research only, no code. Use web search and fetch; clone repos shallow under $TMPDIR, never into this repo. Keep it to one doc, cited. Commit the doc on a branch vffcwm and push it; tick checks 1-2 with evidence and stop; after crab's APPROVE run hug task done yourself.
