@@ -27,7 +27,7 @@ render.go:204-208 offerLine ('hug vX is installed; R reloads', mmfw71) is the to
 ## Depends on
 
 ## Acceptance
-- [ ] Verify Double reload notification adds nothing - remove the top one
+- [ ] ~~Verify Double reload notification adds nothing - remove the top one~~ (not relevant: replaced by checks 2-4, crab, 2026-12-20)
 - [ ] golden 100x30 with a newer hug: no top line, the corner reads hug vOLD → vNEW · R
 - [ ] test: R still reloads and the idle reload still fires
 - [ ] @jhf: one reload notice, bottom right
