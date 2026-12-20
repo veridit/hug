@@ -60,6 +60,7 @@ landed a10fa0d on main 2026-12-20: lint: no goal-too-long on a task written befo
 landed d791c0f on main 2026-12-20: upgrade: the commit names who ran it; hug task next shows the newest upgrade for…
 landed e2d1f2f on main 2026-12-20: next: the upgrade line also on an empty queue and in MCP task_next (8dmgp2)
 shipped in v2612.0.9 (a10fa0d)
+crab: on main 4ccfbba9 (CI 50633556451 18/18); released v2612.0.9 (hug version v2612.0.9).
 ## History
 - 2026-12-20T03:46 todo -> doing/active (take)
 - 2026-12-20T04:32 doing/active -> doing/review (review: plover2 ticked the last own check)
