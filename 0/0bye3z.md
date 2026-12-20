@@ -57,3 +57,4 @@ heron2: 6269a9f8 on 0bye3z and ci/0bye3z, CI 18/18 run 50591736639. CheckMark in
 - 2026-12-20T01:43 answer 1 delivered to heron2 (01a2921e-5e49-7530-92a4-b6dffd8f23ba): hug's PiG extension, pid 96612
 - 2026-12-20T01:43 doing/active -> done (done); was doing_since: 2026-12-20T01:23
 - 2026-12-20T01:43 heron2 read the answer: hug task done 0bye3z
+- 2026-12-20T01:43 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
