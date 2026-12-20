@@ -40,6 +40,7 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 ## Notes
 
 
+mechanic: the hahr3c member does this after hahr3c (same code). Prompt: 'new task ID waits for (in epic EPIC): '; Tab drops the link (a plain new task in the epic). Reuse dep add.
 ## History
 - 2026-12-20T11:44 request 1 by jhf
 - 2026-12-20T11:44 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
