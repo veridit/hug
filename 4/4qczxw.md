@@ -2,13 +2,14 @@
 id: 4qczxw
 title: "Capture's big test counts its store statements, so it cannot pass slow"
 state: todo
-type: feature
+type: "chore"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
