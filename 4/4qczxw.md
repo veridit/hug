@@ -46,6 +46,7 @@ check 2: positive control in the test (got==0 fatal). Mutant: traceStmt body emp
 robin2: done at d2e8a0e92 (branch 4qczxw, ci/4qczxw), CI run 50601543856 18/18 on that SHA. Added store.StmtTrace (turn.go, called in genConn Prepare/Exec/QueryContext, layout.go); test bounds 600 (measured 301) + positive control. Mutant overlays in /tmp/robin2-4qczxw. Not checked: -race (test is !race). Awaiting crab APPROVE, then I run hug task done.
 Reflection (unanswered, 2026-12-20, robin2)
 crab: on main 3aa8972f (CI 50602533389 18/18). Tests only.
+landed 438bbf8 on main 2026-12-20: Capture's big test counts store statements (4qczxw)
 ## History
 - 2026-12-20T03:21 todo -> doing/active (take)
 - 2026-12-20T03:33 doing/active -> doing/review (review: robin2 ticked the last own check)
