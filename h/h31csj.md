@@ -32,3 +32,5 @@ The member wrote a handover note each time instead of waiting. Candidates: hug t
 - [ ] @crab: the next member that waits on CI is woken without crab's help
 
 ## Notes
+
+mechanic: lynx. crab rulings: (1) Cause note first: why plover2 ended its turn (role text, start message, or no tool that waits on CI) with file:line. (2) Both halves: hug task wait ID --on ci RUN (or the existing wait with a CI condition, if one exists) wakes the member's session when the run completes; and hug team run, when the member's pig turn ends idle with its task doing/active and no wait recorded, tells the coordinator once (in-process, as 9dks0z does). Ask crab on the ticket (hug task ask --to crab) if the wake needs a design choice. (3) Fail-first tests per the acceptance; check 3 is crab's. (4) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
