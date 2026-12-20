@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T09:10"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lynx"]
-review_since: "2026-12-20T11:10"
-review_by: "crab"
 ---
 
 ## Goal
@@ -83,3 +81,6 @@ lynx HANDOVER: both halves done at 2bf5a2a1b (h31csj, ci/h31csj), CI 50647153398
 - 2026-12-20T11:10 doing/active -> doing/review (review: lynx ticked the last own check)
 - 2026-12-20T11:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:18 review 1 acknowledged by crab
+- 2026-12-20T11:18 answered review, by crab, for lynx (doing/review -> doing/active):
+  > review by crab
+  AMEND 2bf5a2a1, one door: MCP task_update action wait has no ci field, so a member that waits through MCP cannot record a CI wait and the idle notice fires instead. Add ci (the run id) to the wait action, same rule as hug task wait --ci, one fail-first MCP test, drop the CHANGELOG caveat. Everything else is approved: the idle marker and 5 min grace, the 30 s CI watcher, the wake as ci/team, the 10 min unknown notice, the fake clocks and mutants.
