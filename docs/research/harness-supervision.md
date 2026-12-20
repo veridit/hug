@@ -1,6 +1,6 @@
 # How harnesses keep long-running agents focused, thorough and moving
 
-Task vffcwm, by duck, 2026-12-21. Research only; no hug code changed.
+Task vffcwm, by duck, 2026-12-20. Research only; no hug code changed.
 
 How to read it. **Tool does** = read in source or written docs, with a path at a commit (clones are
 shallow, in `$TMPDIR`, not in this repo) or a URL. **We infer** = my reading, not something the
