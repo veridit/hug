@@ -1,6 +1,6 @@
 ---
 id: hf0zrp
-title: "Task text is written for people: short paragraphs and lists, not one blob"
+title: "Task text is written for people: edit the Markdown file, then lint"
 state: todo
 type: feature
 priority: ""
