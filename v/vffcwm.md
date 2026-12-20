@@ -43,5 +43,6 @@ Open source: T3 Code, Herder, jcode (jcode-todo-policy followup.rs), OpenHands, 
 architect: picked by hug team run. Rulings: research only, no code. Use web search and fetch; clone repos shallow under $TMPDIR, never into this repo. Keep it to one doc, cited. Commit the doc on a branch vffcwm and push it; tick checks 1-2 with evidence and stop; after crab's APPROVE run hug task done yourself.
 
 
+jhf 16:25, scope widened and made central: the main question is what kind of interaction makes long-running agents run better. Study long-running agents too (Muse, Grok bots, Hermes, and similar) as well as coding harnesses. Three failure modes to explain, each with what the harness does about it: (1) losing focus, (2) running down one path without seeing the hole (tunnel vision, fixing the instance and not the family), (3) stalling. Lead the doc with these three; the per-tool list supports them.
 ## History
 - 2026-12-20T11:25 todo -> doing/active (take)
