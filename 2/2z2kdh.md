@@ -1,7 +1,7 @@
 ---
 id: 2z2kdh
 title: "hug team run ROLE picks a member name itself"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["badger"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzy3"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
-doing_since: "2026-12-20T08:52"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["badger"]
+done_at: "2026-12-20T11:05"
 ---
 
 ## Goal
@@ -56,6 +55,7 @@ badger 2026-12-20 DONE, ready for review. SHA db76d057d8100af88cdb8751ba32b58b01
 check 1: TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNotDeadOnes, TestRunRefusesWhenEveryNameIsInUse, TestMainRunIgnoresHugUserWithoutName pass; CI run 50646794681 on db76d057d is 18 of 18
 check 2: TestLsShowsEveryRoleWithItsLiveCount (want 'mechanic  2 live: badger, lynx' style, every role at 0) passes; CI run 50646794681 on db76d057d is 18 of 18
 badger: checks 1 and 2 ticked with test names and CI 50646794681 (18/18 on db76d057d). hug task done was refused: the task is in review by crab, so crab closes it (and lands db76d057d). Nothing else open on my side.
+Reflection (unanswered, 2026-12-20, badger)
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
 - 2026-12-20T11:04 doing/active -> doing/review (review)
@@ -73,3 +73,5 @@ badger: checks 1 and 2 ticked with test names and CI 50646794681 (18/18 on db76d
 - 2026-12-20T11:05 answer 2 delivered to badger (01a293b9-cd0a-77c9-a301-7c0496273278): hug's PiG extension, pid 81286
 - 2026-12-20T11:05 outcome 1 acknowledged by crab
 - 2026-12-20T11:05 review 2 acknowledged by crab
+- 2026-12-20T11:05 doing/active -> done (done); was doing_since: 2026-12-20T08:52
+- 2026-12-20T11:05 badger read the answer: hug task done 2z2kdh
