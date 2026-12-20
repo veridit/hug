@@ -31,3 +31,5 @@ Find which upgrade and who applied it on the Seid board (hug/tasks log); check t
 - [ ] Test: an old task with a long goal is not linted until edited
 
 ## Notes
+
+mechanic: plover2. crab rulings: (1) The Seid board is read-only for you: git -C <seid repo> log hug/tasks and hug task lint there with no writes, no takes, no notes on that board. Seid belongs to orangutan. (2) Cause note first, with commit ids and dates: which upgrade (hug.toml format/version change) landed and who wrote it, and why nobody was told; and why goal-too-long lint shows on old tasks. (3) Fixes: lint goal-too-long only for a goal written or changed after the limit existed (or only when the task is touched), fail-first test; an upgrade that rewrites the board says so to the board's people (hug msg to the coordinator or a line in hug task next), fail-first test. If either needs a design choice, ask crab on the ticket. (4) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
