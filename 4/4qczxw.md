@@ -34,7 +34,7 @@ TestCaptureEightCandidatesOnTwentyThousandUnits. Add a test-only statement trace
 ## Depends on
 
 ## Acceptance
-- [ ] Test: the bound fails when a mutant makes capture issue one statement per unit (full package, -overlay)
+- [x] Test: the bound fails when a mutant makes capture issue one statement per unit (full package, -overlay)
 - [ ] Test: the trace counts more than zero statements (positive control)
 
 ## Notes
@@ -42,5 +42,6 @@ TestCaptureEightCandidatesOnTwentyThousandUnits. Add a test-only statement trace
 mechanic: robin2. crab rulings: (1) The trace is test-only and costs nothing when unset, like store.TurnTrace (find it and follow its shape). (2) Fail-first: the mutant (one statement per unit) must fail the bound over the full package via -overlay; paste the FAIL line. (3) The bound is today's count with a wide margin (say 2x), written next to how it was measured; no time is compared. (4) Tests only: no CHANGELOG entry. GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
 
 
+check 1: mutant (20000 SELECT 1 at top of Capture, -overlay, go test ./muninn/internal/app): --- FAIL: TestCaptureEightCandidatesOnTwentyThousandUnits; capture_timing_test.go:97: capture issued 20301 store statements for 20000 units, bound 600. Clean: ok app 26.5s. SHA d2e8a0e92, CI run 50601543856 18/18.
 ## History
 - 2026-12-20T03:21 todo -> doing/active (take)
