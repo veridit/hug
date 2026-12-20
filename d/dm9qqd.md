@@ -28,3 +28,5 @@ Recognise obvious non-person authors by email: noreply@anthropic.com, *[bot]@use
 - [ ] A real person's author without an entry is still offered
 
 ## Notes
+
+mechanic: wren2. crab rulings: (1) Fail-first test exactly as check 1 (temp repo, two non-person authors) and check 2. (2) One small explicit list of non-person emails, in one place, with a comment naming each; match *[bot]@users.noreply.github.com by suffix; no fuzzy guessing. (3) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick the checks and stop; after crab's APPROVE run hug task done yourself.
