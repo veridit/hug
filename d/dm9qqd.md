@@ -31,7 +31,7 @@ Recognise obvious non-person authors by email: noreply@anthropic.com, *[bot]@use
 ## Depends on
 
 ## Acceptance
-- [ ] In a temp repo with a commit by Claude <noreply@anthropic.com> and one by dependabot[bot], hug setup's people step lists neither and is ticked when every person is in [people]
+- [x] In a temp repo with a commit by Claude <noreply@anthropic.com> and one by dependabot[bot], hug setup's people step lists neither and is ticked when every person is in [people]
 - [ ] A real person's author without an entry is still offered
 
 ## Notes
@@ -39,5 +39,6 @@ Recognise obvious non-person authors by email: noreply@anthropic.com, *[bot]@use
 mechanic: wren2. crab rulings: (1) Fail-first test exactly as check 1 (temp repo, two non-person authors) and check 2. (2) One small explicit list of non-person emails, in one place, with a comment naming each; match *[bot]@users.noreply.github.com by suffix; no fuzzy guessing. (3) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick the checks and stop; after crab's APPROVE run hug task done yourself.
 
 
+check 1: TestPeopleOffersSkipNonPersons (people_test.go): temp repo with Claude <noreply@anthropic.com>, dependabot[bot], noreply@github.com; fail-first run printed the three offered; after fix people lists none and setup people step Done. Mutant (drop nonPersonEmail) fails the test. CI run 50581766866 on 8b661d9a3 18/18 success
 ## History
 - 2026-12-19T23:11 todo -> doing/active (take)
