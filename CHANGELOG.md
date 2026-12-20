@@ -7,6 +7,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 ## Unreleased
 
 - `hug task lint` no longer flags a long Goal (`goal-too-long`) on a task written before the Goal rule (8dmgp2): a task whose `updated:` (else `created:`) date is before 2026-11-19, or has none, is left alone. On the Seid board that was 1210 of 1217 findings. New and set still refuse a long Goal.
+- `hug upgrade --apply` says who ran it and `hug task next` says it happened (8dmgp2): each upgrade commit reads `hug upgrade by NAME: ...` (NAME as take records it: --as, HUG_USER, the session, else the model, else `an unnamed session`), and `hug task next` shows the board's newest upgrade commit, with its id, for 24 hours (`board upgraded 3h ago: ... (commit abc1234)`).
 
 ## v2612.0.8 - 2026-12-20
 

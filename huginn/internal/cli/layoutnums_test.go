@@ -21,5 +21,5 @@ var (
 // upgradedFrom is hug upgrade's commit subject for a board with no task
 // files to move (layout from -> this hug's).
 func upgradedFrom(from int) string {
-	return fmt.Sprintf("hug upgrade: board layout %d -> %d", from, task.Layout)
+	return fmt.Sprintf("hug upgrade by tester: board layout %d -> %d", from, task.Layout)
 }

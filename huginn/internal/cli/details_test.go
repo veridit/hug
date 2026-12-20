@@ -106,7 +106,7 @@ func TestBothDetailsHeadingsShownLintedMerged(t *testing.T) {
 	if st := git(t, filepath.Join(a.Cwd, TaskDir), "status", "--porcelain"); st != "" {
 		t.Fatalf("not committed: %s", st)
 	}
-	if log := git(t, filepath.Join(a.Cwd, TaskDir), "log", "--format=%s"); !strings.Contains("\n"+log+"\n", "\nhug upgrade: two Details sections merged in 1 tasks\n") {
+	if log := git(t, filepath.Join(a.Cwd, TaskDir), "log", "--format=%s"); !strings.Contains("\n"+log+"\n", "\nhug upgrade by tester: two Details sections merged in 1 tasks\n") {
 		t.Fatalf("no merge commit:\n%s", log)
 	}
 	if code, out := runText(a, "lint", id); code != 0 || strings.Contains(out, "Details") {

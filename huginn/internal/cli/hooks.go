@@ -275,6 +275,15 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		return nil, e
 	}
 	dry := !f.has("apply")
+	// The commits say who ran the upgrade (8dmgp2): the git identity is
+	// shared, so the member is named as take names it, never empty.
+	by := a.actor(f)
+	if by == "" {
+		by = "an unnamed session"
+	}
+	upf := func(format string, args ...any) string {
+		return strings.Replace(fmt.Sprintf(format, args...), "hug upgrade: ", "hug upgrade by "+by+": ", 1)
+	}
 	// This machine's files (hook and MCP configs, the memory store) change
 	// only with --apply --machine (f5vx4x, crab 04:04): a board's upgrade
 	// never reaches them. 2026-11-18 04:53 an upgrade in a scratch clone
@@ -373,7 +382,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 					if out, e := exec.CommandContext(ctx, "git", "-C", dir, "mv", "huginn.toml", task.ConfigName).CombinedOutput(); e != nil {
 						return nil, &OperationError{Problem: "rename huginn.toml: " + strings.TrimSpace(string(out)), Fix: "git -C " + dir + " mv huginn.toml " + task.ConfigName}
 					}
-					if out, e := exec.CommandContext(ctx, "git", "-C", dir, "commit", "-q", "-m", "hug upgrade: huginn.toml -> "+task.ConfigName).CombinedOutput(); e != nil {
+					if out, e := exec.CommandContext(ctx, "git", "-C", dir, "commit", "-q", "-m", upf("hug upgrade: huginn.toml -> %s", task.ConfigName)).CombinedOutput(); e != nil {
 						return nil, &OperationError{Problem: "commit rename: " + strings.TrimSpace(string(out)), Fix: "git -C " + dir + " status"}
 					}
 				}
@@ -433,7 +442,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		// so every later step reads the new key.
 		changed, lines, e := s.s.MigrateState(dry)
 		if e == nil && len(changed) > 0 && !dry {
-			e = s.r.Commit(changed, fmt.Sprintf("hug upgrade: status: -> state: in %d tasks", len(changed)))
+			e = s.r.Commit(changed, upf("hug upgrade: status: -> state: in %d tasks", len(changed)))
 		}
 		if e != nil {
 			return nil, e
@@ -447,7 +456,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		// holds both texts, before the order is tidied.
 		changed, diff, e := s.s.MergeDetailsAll(dry)
 		if e == nil && len(changed) > 0 && !dry {
-			e = s.r.Commit(changed, fmt.Sprintf("hug upgrade: two Details sections merged in %d tasks", len(changed)))
+			e = s.r.Commit(changed, upf("hug upgrade: two Details sections merged in %d tasks", len(changed)))
 		}
 		if e != nil {
 			return nil, e
@@ -461,7 +470,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		// section's text unchanged; backlog leftovers go.
 		changed, diff, e = s.s.Tidy(dry)
 		if e == nil && len(changed) > 0 && !dry {
-			e = s.r.Commit(changed, fmt.Sprintf("hug upgrade: backlog leftovers and section order in %d tasks", len(changed)))
+			e = s.r.Commit(changed, upf("hug upgrade: backlog leftovers and section order in %d tasks", len(changed)))
 		}
 		if e != nil {
 			return nil, e
@@ -477,7 +486,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		moved, wlines, left, e := s.s.MoveToAsked(people, dry)
 		asked := len(moved) - len(left)
 		if e == nil && len(moved) > 0 && !dry {
-			msg := fmt.Sprintf("hug upgrade: %d questions to a person moved from waiting to asked", asked)
+			msg := upf("hug upgrade: %d questions to a person moved from waiting to asked", asked)
 			if len(left) > 0 {
 				msg += fmt.Sprintf(", %d waits left waiting (no question)", len(left))
 			}
@@ -527,7 +536,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 					paths = append(paths, task.ConfigName)
 				}
 				if e == nil {
-					e = s.r.Commit(paths, fmt.Sprintf("hug upgrade: %d tasks to C/ID.md, rank: in the file, groups tags (layout %d)", len(plan.Moves), task.Layout))
+					e = s.r.Commit(paths, upf("hug upgrade: %d tasks to C/ID.md, rank: in the file, groups tags (layout %d)", len(plan.Moves), task.Layout))
 				}
 				if e != nil {
 					return nil, e
@@ -556,7 +565,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		// old board's group folders as it moves the files.
 		groups, e := s.s.MigrateGroups(dry)
 		if e == nil && len(groups.Changed) > 0 && !dry {
-			e = s.r.Commit(groups.Changed, fmt.Sprintf("hug upgrade: groups become tags in %d tasks", len(groups.Changed)))
+			e = s.r.Commit(groups.Changed, upf("hug upgrade: groups become tags in %d tasks", len(groups.Changed)))
 		}
 		if e != nil {
 			return nil, e
@@ -572,7 +581,7 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 				if e := writeLayout(s.r.Dir, known); e != nil {
 					return nil, e
 				}
-				if e := s.r.Commit([]string{task.ConfigName}, fmt.Sprintf("hug upgrade: board layout %d -> %d", board, known)); e != nil {
+				if e := s.r.Commit([]string{task.ConfigName}, upf("hug upgrade: board layout %d -> %d", board, known)); e != nil {
 					return nil, e
 				}
 			}

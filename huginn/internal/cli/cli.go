@@ -1921,6 +1921,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 	}
 	reply, e = resultJSON(r, s)
+	if e == nil && cmd == "next" {
+		if l := s.upgradedLine(time.Now()); l != "" {
+			reply["upgraded"] = l
+		}
+	}
 	if e == nil && cmd == "take" && s.takeFix != "" {
 		reply["fix"] = s.takeFix
 	}
@@ -2593,6 +2598,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		if d, ok := reply["diff"].(string); ok {
 			fmt.Fprint(a.Out, d)
 		}
+	}
+	if u, ok := reply["upgraded"].(string); ok {
+		fmt.Fprintln(a.Out, u)
 	}
 	if ws, ok := reply["warnings"].([]string); ok {
 		for _, v := range ws {
