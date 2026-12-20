@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin2"]
 done_at: "2026-12-20T03:33"
+done_release: "v2612.0.9"
 ---
 
 ## Goal
@@ -47,6 +48,7 @@ robin2: done at d2e8a0e92 (branch 4qczxw, ci/4qczxw), CI run 50601543856 18/18 o
 Reflection (unanswered, 2026-12-20, robin2)
 crab: on main 3aa8972f (CI 50602533389 18/18). Tests only.
 landed 438bbf8 on main 2026-12-20: Capture's big test counts store statements (4qczxw)
+shipped in v2612.0.9 (438bbf8)
 ## History
 - 2026-12-20T03:21 todo -> doing/active (take)
 - 2026-12-20T03:33 doing/active -> doing/review (review: robin2 ticked the last own check)

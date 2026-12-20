@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover2"]
 done_at: "2026-12-20T08:44"
+done_release: "v2612.0.9"
 ---
 
 ## Goal
@@ -55,6 +56,10 @@ plover2 PART (b) per crab ruling qb91rv (option 3): commit 08bd714b4d6e on 8dmgp
 plover2 HANDOVER: worktree /Users/jhf/Projects/hug/.hug/wt/plover2-8dmgp2, branch 8dmgp2 at 08bd714b4d6e. Next session: gh run view 50608004452 --json headSha,conclusion,jobs: need 18 of 18 on 08bd714b4d6e (a red job is read, never rerun); then message crab once for review; after crab's APPROVE, hug task done 8dmgp2 myself. Both checks are ticked.
 plover2 AMEND done for crab's review (answer f95cc036): commit d27527b82713 on 8dmgp2 and ci/8dmgp2. The upgrade line now also on (1) hug task next with an empty queue (nothing-matches error carries task.Error.Upgraded; printed after the waits, JSON key upgraded) and (2) MCP task_next (reply key upgraded, both with a task up and on the empty queue). Tests: cli TestNextEmptyQueueNamesAFreshUpgrade, mcp TestMCPNextNamesAFreshUpgrade; both failed before the change (empty queue: output 'nothing-matches / fix: hug task ls', no line). go test ./... : no FAIL line. CI run for d27527b82713 not read yet. NEXT: gh run list --branch ci/8dmgp2, need 18 of 18 on d27527b82713, then tell crab once; after APPROVE hug task done 8dmgp2.
 Reflection (open, 2026-12-20, plover2): Nothing misled me. Gap: hug task check printed 'next: hug task next' after my last check without saying the checks were all ticked, and hug task take silently overrode my --model with HUG_MODEL (it printed a notice, fine).
+landed a10fa0d on main 2026-12-20: lint: no goal-too-long on a task written before the Goal rule (8dmgp2)
+landed d791c0f on main 2026-12-20: upgrade: the commit names who ran it; hug task next shows the newest upgrade for…
+landed e2d1f2f on main 2026-12-20: next: the upgrade line also on an empty queue and in MCP task_next (8dmgp2)
+shipped in v2612.0.9 (a10fa0d)
 ## History
 - 2026-12-20T03:46 todo -> doing/active (take)
 - 2026-12-20T04:32 doing/active -> doing/review (review: plover2 ticked the last own check)
