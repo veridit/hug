@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T03:21"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin2"]
+review_by: "crab"
+review_since: "2026-12-20T03:33"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ TestCaptureEightCandidatesOnTwentyThousandUnits. Add a test-only statement trace
 
 ## Acceptance
 - [x] Test: the bound fails when a mutant makes capture issue one statement per unit (full package, -overlay)
-- [ ] Test: the trace counts more than zero statements (positive control)
+- [x] Test: the trace counts more than zero statements (positive control)
 
 ## Notes
 
@@ -43,5 +45,7 @@ mechanic: robin2. crab rulings: (1) The trace is test-only and costs nothing whe
 
 
 check 1: mutant (20000 SELECT 1 at top of Capture, -overlay, go test ./muninn/internal/app): --- FAIL: TestCaptureEightCandidatesOnTwentyThousandUnits; capture_timing_test.go:97: capture issued 20301 store statements for 20000 units, bound 600. Clean: ok app 26.5s. SHA d2e8a0e92, CI run 50601543856 18/18.
+check 2: positive control in the test (got==0 fatal). Mutant: traceStmt body emptied via -overlay: capture_timing_test.go:95: StmtTrace saw no statements: the counter is not wired to the store. Unmutated count 301, bound 600.
 ## History
 - 2026-12-20T03:21 todo -> doing/active (take)
+- 2026-12-20T03:33 doing/active -> doing/review (review: robin2 ticked the last own check)
