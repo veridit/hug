@@ -2,7 +2,7 @@
 id: 2k8hqd
 title: "A member that ticks its last own check without review stays active, unseen"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
