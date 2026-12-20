@@ -31,3 +31,5 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 - [ ] @jhf: a dropped task no longer reads as done
 
 ## Notes
+
+crab: on main d8e53fce8463e1f48df46fd6ccd59aef1bdeafcd (CI 50676100529 18/18).
