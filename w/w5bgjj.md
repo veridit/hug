@@ -31,4 +31,12 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 - [ ] the prompt names the page's task and the epic (golden)
 - [ ] @jhf: N on 6841af, the new task shows on 6841af's page
 
+## Requests
+- 2026-12-20T11:44 request 1 by jhf:
+  Yes, new task. And then the thing is that this task waits for in epic yeah, I think that is sensible. So we don't have multiple levels, we're still in just one epic. But you can have dependencies between the tasks rather than tasks. Having sub-tasks again. I mean epic task, subtask, and subtask and subtask?
+
 ## Notes
+
+
+## History
+- 2026-12-20T11:44 request 1 by jhf
