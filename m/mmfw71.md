@@ -96,3 +96,5 @@ shipped in v2612.0.3 (cb9097e)
 - 2026-12-19T16:57 answer 2 delivered to heron (01a29016-9a39-715a-9e9d-02bf8812219e): hug's PiG extension, pid 92194
 - 2026-12-19T17:37 doing/active -> doing/asked (ask)
 - 2026-12-20T12:01 request 1 by jhf
+- 2026-12-20T12:01 request 1 not delivered to heron: no jcode session named heron on this machine
+- 2026-12-20T12:01 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
