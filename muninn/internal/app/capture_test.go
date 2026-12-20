@@ -3,7 +3,9 @@ package app_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,7 +15,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/veridit/hug/internal/timing"
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/extract"
 	"github.com/veridit/hug/muninn/internal/harness"
@@ -191,8 +192,11 @@ func TestCaptureClientRootBoundAndSecretDropped(t *testing.T) {
 	t.Log("CAPTURE client/secret: stored client:acme only; foreign known memories and credential block withheld; secret candidate dropped")
 }
 
+// The timeout tail: the extractor answers nothing until the capture's
+// caller gives up (or 30 s, far under the call timeout). Capture returns
+// the caller's deadline error and the server sees the call given up; no
+// elapsed time is compared (967881).
 func TestCaptureDryRunPeriodicAndTimeout(t *testing.T) {
-	timing.Budget(t)
 	f := scopetest.New(t)
 	b := f.Bind(t, "alpha")
 	m := fakeCapture(t, f, line("fact", "medium", "Quartz uses the stable deployment protocol.", ""))
@@ -224,15 +228,27 @@ func TestCaptureDryRunPeriodicAndTimeout(t *testing.T) {
 	if err != nil || len(r.Actions) != 1 {
 		t.Fatalf("session-end capture %+v %v", r, err)
 	}
-	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { time.Sleep(200 * time.Millisecond) }))
+	gone := make(chan struct{})
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.Copy(io.Discard, r.Body) // the server notices a closed connection only after the body is read
+		select {
+		case <-r.Context().Done():
+			close(gone)
+		case <-time.After(30 * time.Second):
+		}
+	}))
 	defer slow.Close()
 	f.App.Cfg.Extract.BaseURL = slow.URL
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
-	start := time.Now()
 	_, err = b.Capture(ctx, f.App, captureOpts("timeout"))
-	if err == nil || time.Since(start) > time.Second {
-		t.Fatalf("timeout did not return: %v", err)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("timeout did not return its deadline error: %v", err)
+	}
+	select {
+	case <-gone:
+	case <-time.After(20 * time.Second):
+		t.Fatal("Capture returned, but the extractor never saw the call given up: it did not cancel it")
 	}
 	f.App.DB.QueryRow(`SELECT count(*) FROM capture_seen`).Scan(&count)
 	if count != 1 {
