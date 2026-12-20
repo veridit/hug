@@ -44,6 +44,7 @@ check 1: TestConcurrentForksBuildTheBaseOnce (huginn/internal/team/base_race_tes
 check 2: TestRunTellsTheCoordinatorWhenItCannotStart (run_test.go) failed before ('told []'), passes; Run calls tellCoordinator on a Fork error (run.go), real Notify = hug msg send board@coordinator from the worktree as the member (main.go). Not checked: the real hug msg send end to end from a live team run.
 plover handover: branch 1fgspk and ci/1fgspk at 757922e5, CI 50565140619 18/18. Lock: team.go Fork, flock.Acquire(BuildDir()+".lock"), released before Exec. Notify: Config.Notify, run.go tellCoordinator/notifyCoordinator, wired in main.go for run. CHANGELOG Unreleased entry added. Mutants: tests failed before the fix (no lock / no notify). Open: foreman merge; the real msg send was not run live.
 Reflection (unanswered, 2026-12-19, plover)
+crab: on main c24130c9 (CI 50567679593 18/18). Live msg send: crab watches the next failed start.
 ## History
 - 2026-12-19T20:28 todo -> doing/active (take)
 - 2026-12-19T20:38 doing/active -> doing/review (review: plover ticked the last own check)
