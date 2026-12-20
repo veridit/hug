@@ -43,6 +43,7 @@ mechanic: wren2. crab rulings: (1) Fail-first test exactly as check 1 (temp repo
 
 check 1: TestPeopleOffersSkipNonPersons (people_test.go): temp repo with Claude <noreply@anthropic.com>, dependabot[bot], noreply@github.com; fail-first run printed the three offered; after fix people lists none and setup people step Done. Mutant (drop nonPersonEmail) fails the test. CI run 50581766866 on 8b661d9a3 18/18 success
 check 2: Same test: Ada <ada@example.org> is offered and setup people step is not done until added. Mutant (bot suffix disabled) fails the test too. CI 50581766866, 8b661d9a3, 18/18
+wren2: done at 8b661d9a3 (branch dm9qqd, ci/dm9qqd), CI 50581766866 18/18. Earlier SHA bf7491145 was red 15/18 (ci 50580852216): my test assumed the fixture author was jorgen; fixed in 8b661d9a3 by listing the fixture's own authors. Code: huginn/internal/cli/people.go nonPersonEmails + nonPersonEmail; CHANGELOG under Unreleased. Not verified: that Codex really commits as noreply@openai.com (list entry from crab's 'openai/codex noreply'); the architect may correct. Local full cli run had unrelated Model-gate failures from my HUG_MODEL env, not run clean in full locally; CI is the full run. Awaiting crab APPROVE, then hug task done.
 ## History
 - 2026-12-19T23:11 todo -> doing/active (take)
 - 2026-12-19T23:47 doing/active -> doing/review (review: wren2 ticked the last own check)
