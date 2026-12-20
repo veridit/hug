@@ -41,6 +41,9 @@ type Error struct {
 	// Went: requests on the asker's tasks another session received
 	// (anrxa8), said so nothing is mistaken for lost.
 	Went []string `json:"went,omitempty"`
+	// Upgraded: a next with nothing to offer still names a fresh upgrade
+	// of the board (8dmgp2).
+	Upgraded string `json:"upgraded,omitempty"`
 }
 
 func (e *Error) Error() string {
