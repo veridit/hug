@@ -2,13 +2,14 @@
 id: vffcwm
 title: "Survey how other agent harnesses poke, supervise and gate quality"
 state: todo
-type: feature
+type: "feature"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "g681hf"
 ---
 
 ## Goal
