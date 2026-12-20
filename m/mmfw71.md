@@ -55,6 +55,8 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
 ## Requests
 - 2026-12-20T12:01 request 1 by jhf:
   Did someone forget to install it with homebrew locally?
+  resolved 2026-12-20T12:03 by crab:
+    No: Homebrew has v2612.0.10 since 11:24 (/opt/homebrew/bin/hug -> Cellar/hug/2612.0.10). Your hug tui processes: three run 2612.0.10, including the one you started yesterday 14:40, which means it reloaded itself across releases (check 3 looks met; tick it if you agree). One started 10 Dec (pid 5532) runs a binary from before the reload existed, so it never moves: quit it. What you could not see on e8x1vv is ysct15, which is filed but not built yet; my question named it too early.
 
 ## Notes
 
@@ -99,3 +101,4 @@ shipped in v2612.0.3 (cb9097e)
 - 2026-12-20T12:01 request 1 not delivered to heron: no jcode session named heron on this machine
 - 2026-12-20T12:01 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:03 request 1 acknowledged by crab
+- 2026-12-20T12:03 resolved request 1 by crab
