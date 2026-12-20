@@ -58,7 +58,7 @@ func TestUpgradeMigratesStateKey(t *testing.T) {
 	if after := taskFile(t, a, id); after != strings.Replace(old, "\nstatus: todo\n", "\nstate: todo\n", 1) {
 		t.Fatalf("migrated:\n%s", after)
 	}
-	if log := git(t, board, "log", "-1", "--format=%s"); log != "hug upgrade: status: -> state: in 1 tasks" {
+	if log := git(t, board, "log", "-1", "--format=%s"); log != "hug upgrade by tester: status: -> state: in 1 tasks" {
 		t.Fatalf("commit %q", log)
 	}
 	if st := git(t, board, "status", "--porcelain"); st != "" {

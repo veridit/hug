@@ -152,6 +152,9 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 				if waiting := cli.ErrorWaiting(err); waiting != nil {
 					reply["waiting"] = waiting
 				}
+				if u := cli.ErrorUpgraded(err); u != "" {
+					reply["upgraded"] = u
+				}
 			}
 			// A board behind this hug (19z3db): said once, beside the reply.
 			var content []sdk.Content

@@ -39,6 +39,23 @@ const (
 // v0.7.111); hug setup lists replacing it as an open step.
 const OldSectionsRule = "Describe a task with Goal (where we aim), Purpose (why), Principle (what we do and do not do), Details, then Acceptance."
 
+// GoalRuleDate is the day the Goal rule was ruled (0pr03h, 2026-11-19; shipped in
+// v0.7.86 on 11-20). A task whose
+// newest date (updated:, else created:) is earlier was written before the
+// rule: lint leaves its Goal alone until it is written again (8dmgp2: the
+// Seid board had 1210 such tasks among 1217 goal-too-long findings).
+const GoalRuleDate = "2026-11-19"
+
+// GoalLinted reports whether lint holds t's Goal to the rule: its newest
+// date is on or after GoalRuleDate. A task with no readable date is old.
+func GoalLinted(t Task) bool {
+	d := strings.Trim(strings.TrimSpace(t.Updated), `"'`)
+	if c := strings.Trim(strings.TrimSpace(t.Created), `"'`); c > d {
+		d = c
+	}
+	return len(d) >= len(GoalRuleDate) && d[:len(GoalRuleDate)] >= GoalRuleDate
+}
+
 // goalFlag is the fix for a Goal that breaks the rule.
 const goalFlag = `--goal "one sentence" --details "..."`
 

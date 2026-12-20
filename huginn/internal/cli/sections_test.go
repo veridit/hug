@@ -78,7 +78,7 @@ func TestUpgradeReordersSections(t *testing.T) {
 		t.Fatalf("not committed: %s", st)
 	}
 	// A board from before layout = N gets it last, after the files move (dx9vw2).
-	if log := git(t, filepath.Join(a.Cwd, TaskDir), "log", "-2", "--format=%s"); log != upgradedFrom(1)+"\nhug upgrade: backlog leftovers and section order in 1 tasks" {
+	if log := git(t, filepath.Join(a.Cwd, TaskDir), "log", "-2", "--format=%s"); log != upgradedFrom(1)+"\nhug upgrade by tester: backlog leftovers and section order in 1 tasks" {
 		t.Fatalf("commits %q", log)
 	}
 	if got := did(); strings.Contains(got, "tidied") {

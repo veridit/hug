@@ -976,6 +976,18 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if reply != nil && err == nil {
 			s.syncStatus(reply)
 		}
+		// Every next reply, the empty queue and the stale one too, names
+		// a fresh upgrade (8dmgp2).
+		if cmd == "next" {
+			if l := s.upgradedLine(time.Now()); l != "" {
+				var te *task.Error
+				if reply != nil && err == nil {
+					reply["upgraded"] = l
+				} else if errors.As(err, &te) {
+					te.Upgraded = l
+				}
+			}
+		}
 	}()
 	if cmd == "people" {
 		return a.runPeople(ctx, s, f)
@@ -2047,6 +2059,16 @@ func ErrorFixes(err error) []string {
 	return nil
 }
 
+// ErrorUpgraded is the fresh-upgrade line a next with nothing to offer
+// carries (8dmgp2), else "".
+func ErrorUpgraded(err error) string {
+	var t *task.Error
+	if errors.As(err, &t) {
+		return t.Upgraded
+	}
+	return ""
+}
+
 // ErrorWaiting are the lines an error lists under its problem, one each:
 // next --mine with nothing to work on, my waits (4tycwd); nil otherwise.
 func ErrorWaiting(err error) []string {
@@ -2199,11 +2221,17 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			if waiting != nil {
 				r["waiting"] = waiting
 			}
+			if u := ErrorUpgraded(e); u != "" {
+				r["upgraded"] = u
+			}
 			_ = json.NewEncoder(a.Out).Encode(r)
 		} else {
 			fmt.Fprintln(a.Err, p)
 			for _, w := range waiting {
 				fmt.Fprintln(a.Err, w)
+			}
+			if u := ErrorUpgraded(e); u != "" {
+				fmt.Fprintln(a.Err, u)
 			}
 			if fixes == nil {
 				fixes = []string{fix}
@@ -2593,6 +2621,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		if d, ok := reply["diff"].(string); ok {
 			fmt.Fprint(a.Out, d)
 		}
+	}
+	if u, ok := reply["upgraded"].(string); ok {
+		fmt.Fprintln(a.Out, u)
 	}
 	if ws, ok := reply["warnings"].([]string); ok {
 		for _, v := range ws {

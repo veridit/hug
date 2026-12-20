@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -78,5 +79,46 @@ func TestGoalRuleWording(t *testing.T) {
 	}
 	if !strings.Contains(flat(commandHelp("set")), "the Goal is one sentence of at most 140 characters; detail goes in Details") {
 		t.Errorf("help set:\n%s", commandHelp("set"))
+	}
+}
+
+// 8dmgp2 check 2: the Goal rule was ruled on 2026-11-19 (v0.7.86). A task
+// written before it is not linted for a long Goal (the Seid board had 1210
+// of them); one written or updated on or after it still is.
+func TestLintGoalTooLongSkipsTasksOlderThanTheRule(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	id := execute(t, a, "new", "T", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
+	useEditor(t, a, "## Goal\nG\n", "## Goal\nIt works. Then it ships. "+strings.Repeat("More words here ", 10)+"\n")
+	execute(t, a, "edit", id)
+	p := filepath.Join(a.Cwd, ".hug", "tasks", id[:1], id+".md")
+	raw, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dates := regexp.MustCompile(`(?m)^(created|updated): .*$`)
+	setDates := func(created, updated string) {
+		s := dates.ReplaceAllStringFunc(string(raw), func(l string) string {
+			if strings.HasPrefix(l, "created") {
+				return "created: " + created
+			}
+			return "updated: " + updated
+		})
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setDates("2026-11-18", "2026-11-18")
+	if _, out := runText(a, "lint", "--code", "goal-too-long"); strings.Contains(out, "[goal-too-long]") {
+		t.Fatalf("a task from 2026-11-18 is linted:\n%s", out)
+	}
+	setDates("2026-11-18", "2026-11-19")
+	if _, out := runText(a, "lint", "--code", "goal-too-long"); !strings.Contains(out, "[goal-too-long]") {
+		t.Fatalf("a task updated 2026-11-19 is not linted:\n%s", out)
+	}
+	setDates("2026-12-01", "2026-12-01")
+	if _, out := runText(a, "lint", "--code", "goal-too-long"); !strings.Contains(out, "[goal-too-long]") {
+		t.Fatalf("a task created 2026-12-01 is not linted:\n%s", out)
 	}
 }

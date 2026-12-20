@@ -41,6 +41,9 @@ type Error struct {
 	// Went: requests on the asker's tasks another session received
 	// (anrxa8), said so nothing is mistaken for lost.
 	Went []string `json:"went,omitempty"`
+	// Upgraded: a next with nothing to offer still names a fresh upgrade
+	// of the board (8dmgp2).
+	Upgraded string `json:"upgraded,omitempty"`
 }
 
 func (e *Error) Error() string {
@@ -356,8 +359,9 @@ func Lint(docs []*Document) []Finding {
 			out = append(out, Finding{Path: t.Path, Line: 1, Problem: p.Text, Fix: "hug task set " + t.ID + " " + p.Flag})
 		}
 		// A Goal over one sentence or 140 characters (0pr03h): a warning
-		// with the fix; lint never rewrites it.
-		if p, ok := GoalProblem(t.Goal); ok {
+		// with the fix; lint never rewrites it, and skips a task written before
+		// the rule (GoalLinted, 8dmgp2).
+		if p, ok := GoalProblem(t.Goal); ok && GoalLinted(t) {
 			out = append(out, Finding{Path: t.Path, Line: 1, Problem: p.Text, Fix: "hug task set " + t.ID + " " + p.Flag})
 		}
 	}

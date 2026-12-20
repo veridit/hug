@@ -115,7 +115,7 @@ func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "tasks: 4 tasks move to C/ID.md") || !strings.Contains(out, "tasks: board layout 2 -> 3 in hug.toml, in the same commit") {
 		t.Fatalf("--apply: exit %d\n%s", code, out)
 	}
-	if log := git(t, board, "log", "--format=%s", head+"..HEAD"); log != "hug upgrade: 4 tasks to C/ID.md, rank: in the file, groups tags (layout 3)" {
+	if log := git(t, board, "log", "--format=%s", head+"..HEAD"); log != "hug upgrade by tester: 4 tasks to C/ID.md, rank: in the file, groups tags (layout 3)" {
 		t.Fatalf("commits after the preview: %q", log)
 	}
 	if st := git(t, board, "status", "--porcelain"); st != "" {
@@ -146,7 +146,13 @@ func TestUpgradeMovesBoardToLayout3(t *testing.T) {
 	if got := ls(); got != beforeLs {
 		t.Fatalf("ls changed:\n%s\nwas\n%s", got, beforeLs)
 	}
-	if _, got := runText(a, "next"); got != beforeNext {
+	// next now also names the upgrade just applied (8dmgp2); the rest is as before.
+	_, got := runText(a, "next")
+	if i := strings.Index(got, "board upgraded "); i >= 0 {
+		j := strings.Index(got[i:], "\n")
+		got = got[:i] + got[i+j+1:]
+	}
+	if got != beforeNext {
 		t.Fatalf("next changed:\n%s\nwas\n%s", got, beforeNext)
 	}
 	if code, got := runText(a, "show", "a."+ids[0]+".first-look"); code != 0 || !strings.Contains(got, "First look  "+ids[0]) {

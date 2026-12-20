@@ -116,7 +116,7 @@ func TestUpgradeTurnsGroupsIntoTags(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "tasks: 3 tasks: groups become tags (later 2, ops 1)") || strings.Contains(out, "would:") {
 		t.Fatalf("--apply: exit %d\n%s", code, out)
 	}
-	if log := git(t, board, "log", "--format=%s", head+"..HEAD"); !strings.HasPrefix(log, "hug upgrade: groups become tags in 3 tasks") || strings.Contains(log, "\n") {
+	if log := git(t, board, "log", "--format=%s", head+"..HEAD"); !strings.HasPrefix(log, "hug upgrade by tester: groups become tags in 3 tasks") || strings.Contains(log, "\n") {
 		t.Fatalf("commits after the preview: %q", log)
 	}
 	if st := git(t, board, "status", "--porcelain"); st != "" {
