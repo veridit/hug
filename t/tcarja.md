@@ -1,0 +1,34 @@
+---
+id: tcarja
+title: "hug land ID lands an approved task's commits on main after CI"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+hug land ID takes an approved task to main: replay, CI on the exact commit, fast-forward, a note and a message
+
+## Purpose
+jhf 2026-12-20: landing is crab's shell chains (scripts/land, crab-ci-wait.py, cherry-pick loops, CHANGELOG resolve), rewritten each time and invisible to hug; a red CI or a conflict surfaces only if crab is watching
+
+## Principle
+Land only an approved SHA whose CI is all green; never rerun a red job; main moves by fast-forward only; every outcome is a note on the task and a message to whoever ran it
+
+## Details
+Steps: (1) refuse unless the task has an APPROVE answer naming a SHA on its branch. (2) replay that branch's commits onto origin/main in a scratch worktree; CHANGELOG.md conflicts keep both sides under ## Unreleased, one line per task; any other conflict stops with the file list. (3) push ci/ID-land and wait for every job (the same wait as hug task wait --ci). (4) promote that exact SHA to main fast-forward only, retrying network errors up to 3 times. (5) note 'on main SHA (CI RUN N/N)' and message the caller; red or conflict: a note with the failing job or files and a fix: line. One land at a time per repo; a second waits and replays on the newer main. Today: scripts/land, crab-ci-wait.py, cl-resolve.py.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: an approved task with a green CI fake lands by fast-forward and gets the on-main note
+- [ ] Test: a red job stops it with the job's name in a note, no rerun, main unchanged
+- [ ] Test: a CHANGELOG conflict is resolved keep-both under ## Unreleased; a code conflict stops with the files
+- [ ] @crab: lands three tasks in a row with hug land and no shell chain
+
+## Notes
