@@ -15,10 +15,10 @@ func TestBoardCommitsCarryModelTrailer(t *testing.T) {
 	id := execute(t, a, "new", "Trailer", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	a.Env["HUG_MODEL"] = "gpt-6.1-sol"
 	execute(t, a, "note", id, "a note")
-	execute(t, a, "take", id, "--model", "claude-opus-5-5")
+	execute(t, a, "take", id, "--model", "claude-opus-5-5") // HUG_MODEL wins (33320s)
 	board := a.Cwd + "/" + TaskDir
 	got := git(t, board, "log", "-3", "--format=%s|%(trailers:key=Model,valueonly,separator=%x2C)")
-	want := "hug task take " + id + "|claude-opus-5-5\nhug task note " + id + "|gpt-6.1-sol\nhug task new " + id + "|test-model"
+	want := "hug task take " + id + "|gpt-6.1-sol\nhug task note " + id + "|gpt-6.1-sol\nhug task new " + id + "|test-model"
 	if got != want {
 		t.Fatalf("board commits:\n%s\nwant:\n%s", got, want)
 	}

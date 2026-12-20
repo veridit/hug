@@ -16,6 +16,7 @@ const (
 	Home       = "HUG_HOME"       // the memory store's folder
 	User       = "HUG_USER"       // who takes tasks
 	Model      = "HUG_MODEL"      // the model doing the work
+	Effort     = "HUG_EFFORT"     // the effort (thinking level) the model runs at; hug team run sets it
 	Sync       = "HUG_SYNC"       // off: no background sync
 	NoEmbed    = "HUG_NO_EMBED"   // no embedding model, keyword recall only
 	FullSpeed  = "HUG_FULL_SPEED" // background work is not throttled
@@ -60,6 +61,7 @@ var Known = []Var{
 	{Home, UserSet, "$HOME/hug-store", "the memory store's folder (default: the platform's data folder)"},
 	{User, UserSet, "poodle", "who takes tasks and writes requests (else the agent session, else the model)"},
 	{Model, UserSet, "claude-opus-5-5", "the model doing the work, for take and for board commits' Model: trailer"},
+	{Effort, Internal, "", "hug team run sets it to the member's --thinking level: take records it as the effort, and the commit-msg gate offers it in its fix"},
 	{Sync, UserSet, "off", "off: no background sync of tasks or memories with the remote"},
 	{NoEmbed, UserSet, "1", "any value: no embedding model, keyword recall only"},
 	{FullSpeed, UserSet, "1", "any value: background work is not throttled"},

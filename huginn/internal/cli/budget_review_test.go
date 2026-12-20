@@ -87,6 +87,7 @@ func TestBudgetWaitUnblocks(t *testing.T) {
 // Z8: a person's own take is never stopped.
 func TestBudgetPersonNeverStopped(t *testing.T) {
 	a, one, _ := costBoard(t)
+	a.Env["HUG_MODEL"] = "" // a person has no harness model (33320s)
 	execute(t, a, "take", one, "--model", "human", "--estimate", "80", "--budget", "90")
 	allowed(t, a, "next")
 }
