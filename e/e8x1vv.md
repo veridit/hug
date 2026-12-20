@@ -49,6 +49,8 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 ## Requests
 - 2026-12-20T11:35 request 1 by jhf:
   paste-1135-2.png: What does open level mean here?
+  resolved 2026-12-20T11:41 by crab:
+    '› opens a level' meant: a row ending in › has more choices, Enter shows them. Unclear wording; ysct15 rewrites it in plain words.
 - 2026-12-20T11:36 request 2 by jhf:
   paste-1135.png: Here, several things stand out. One, I can't easily press F1 on a terminal, so ? would be better. Substring match on task id would be helpful.
 
@@ -83,3 +85,5 @@ file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard 
 - 2026-12-20T11:36 request 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:39 request 1 acknowledged by crab
 - 2026-12-20T11:39 request 2 acknowledged by crab
+- 2026-12-20T11:41 resolved request 1 by crab
+- 2026-12-20T11:41 request 2 in progress by crab: hug task resolve e8x1vv 1 "'› opens a level' meant: a row ending in › has more choices, Enter shows them. Unclear wording; ysct15 rewrites it in p…"
