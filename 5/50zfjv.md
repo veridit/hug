@@ -2,13 +2,14 @@
 id: 50zfjv
 title: "scripts/release calls a running release a failure when gh run watch drops"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
