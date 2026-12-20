@@ -55,7 +55,7 @@ func messagesOf(cmd tea.Cmd) <-chan tea.Msg {
 }
 
 // adqdfe check 2: a reload does not wait on git. The board lands while
-// git cannot start; the close times follow once it can, and RECENTLY DONE
+// git cannot start; the close times follow once it can, and RECENTLY CLOSED
 // takes their order then.
 func TestReloadDoesNotWaitOnGit(t *testing.T) {
 	m, ids, commit := closeBoard(t)
@@ -85,7 +85,7 @@ func TestReloadDoesNotWaitOnGit(t *testing.T) {
 	next, after := m.Update(msg)
 	m = next.(model)
 	if !strings.Contains(strings.Join(sectionIDs(m, sectionRecent), " "), ids["November"]) {
-		t.Fatalf("the reload does not show November done: RECENTLY DONE %v", sectionIDs(m, sectionRecent))
+		t.Fatalf("the reload does not show November done: RECENTLY CLOSED %v", sectionIDs(m, sectionRecent))
 	}
 	afterMsgs := messagesOf(after)
 	release()

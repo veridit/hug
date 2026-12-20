@@ -90,7 +90,7 @@ func TestOverviewFocusedSectionGrows(t *testing.T) {
 			t.Fatalf("focus %d: %d lines in a body of %d", focus, len(lines), m.bodyHeight())
 		}
 	}
-	// On a short terminal it still fits: RECENTLY DONE gives way first.
+	// On a short terminal it still fits: RECENTLY CLOSED gives way first.
 	m = overviewAt(t, 80, 24)
 	if rows := m.overviewRows(); rows[sectionRecent] != 1 || rows[sectionDoing] < 1 {
 		t.Fatalf("80x24: %v", rows)
@@ -100,7 +100,7 @@ func TestOverviewFocusedSectionGrows(t *testing.T) {
 	}
 }
 
-// h9zghj check 2: focused, RECENTLY DONE scrolls through every closed task
+// h9zghj check 2: focused, RECENTLY CLOSED scrolls through every closed task
 // newest first; unfocused it shows 3.
 func TestRecentlyDoneScrollsThroughAll(t *testing.T) {
 	t.Parallel()
@@ -113,7 +113,7 @@ func TestRecentlyDoneScrollsThroughAll(t *testing.T) {
 	}
 	all := m.paneIndices(sectionRecent)
 	if len(all) != closed || closed != 30 {
-		t.Fatalf("RECENTLY DONE holds %d of %d closed tasks", len(all), closed)
+		t.Fatalf("RECENTLY CLOSED holds %d of %d closed tasks", len(all), closed)
 	}
 	for i := 1; i < len(all); i++ {
 		if m.closedKey(m.visible[all[i-1]]) < m.closedKey(m.visible[all[i]]) {
@@ -121,7 +121,7 @@ func TestRecentlyDoneScrollsThroughAll(t *testing.T) {
 		}
 	}
 	if shownRows(m)[sectionRecent] != 3 {
-		t.Fatalf("unfocused RECENTLY DONE shows %d rows, want 3", shownRows(m)[sectionRecent])
+		t.Fatalf("unfocused RECENTLY CLOSED shows %d rows, want 3", shownRows(m)[sectionRecent])
 	}
 	m = press(m, "l", "l", "l")
 	if m.pane != sectionRecent {
@@ -203,7 +203,7 @@ func TestEmptySectionIsOneLine(t *testing.T) {
 	m.resize()
 	m.setView("overview")
 	view := ansi.Strip(m.overviewText())
-	for _, name := range []string{"IN PROGRESS · assigned to", "RECENTLY DONE · last closed"} {
+	for _, name := range []string{"IN PROGRESS · assigned to", "RECENTLY CLOSED · done or dropped"} {
 		want := name + "  [0] · None"
 		if !strings.Contains(view, want) {
 			t.Fatalf("missing %q:\n%s", want, view)

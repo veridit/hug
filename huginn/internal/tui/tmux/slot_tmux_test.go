@@ -59,7 +59,7 @@ func TestTmuxActionKeepsTheSlot(t *testing.T) {
 	for _, p := range []pane{
 		{name: "overview", ask: true, act: []string{"a", "ok", "Enter"}, where: "ASKED", gone: "NEXT UP"},
 		// Drop, not take: one ticket in doing at a time (n2hq8p).
-		{name: "list", open: "vl", setup: []string{"/", "state:todo", "Tab"}, act: []string{"x", "dup", "Enter", "Enter"}, where: "the list (filtered)", gone: "RECENTLY DONE (outside this filter)"},
+		{name: "list", open: "vl", setup: []string{"/", "state:todo", "Tab"}, act: []string{"x", "dup", "Enter", "Enter"}, where: "the list (filtered)", gone: "RECENTLY CLOSED (outside this filter)"},
 		{name: "board", open: "vb", act: []string{"x", "dup", "Enter", "Enter"}, where: "the TODO column", gone: "DROPPED"},
 	} {
 		t.Run(p.name, func(t *testing.T) {

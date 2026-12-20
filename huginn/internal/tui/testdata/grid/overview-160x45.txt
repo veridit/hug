@@ -30,7 +30,7 @@ filter: none · sort: rank
   ·000009   ├ docs · Spike task 09: make the terminal workflow observable                                                      ready     ○ 2   spike   high     
   !000013   ├ runtime · Chore task 13: make the terminal workflow observable                                                   depends   ○ 2   chore   medium   
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [30] · 1–2 shown ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [30] · 1–2 shown ────────────────────────────────────────────────────────────────────────────────────────────────────────
    #terminal  [30]                                                                                                                                              
    000003   ├ compiler · Render compiler-lang task detail without storage markers                                              done            feature medium   
    000004   ├ runtime · Spike task 04: make the terminal workflow observable                                                   dropped         spike   critical 

@@ -16,7 +16,7 @@ filter: none · sort: rank
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal wo… ready     ○ 2   feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflow … depends   ○ 2   docs    critical 
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [30] · 1–1 shown ──────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [30] · 1–1 shown ────────────────────────────────────────────
    #terminal  [30]                                                                                  
    000003   ├ compiler · Render compiler-lang task detail without… done            feature medium   
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────

@@ -31,7 +31,7 @@ filter: none · sort: rank
   ·000021   ├ compiler · Feature task 21: make the terminal workflow observable                                                depends   ○ 2   feature critical 
   ·000025   ├ docs · Docs task 25: make the terminal workflow observable                                                       ready     ○ 2   docs    critical 
   ·000029   ├ compiler · Spike task 29: make the terminal workflow observable with a deliberately long title that must trunca… depends   ○ 2   spike   high     
-↓── RECENTLY DONE · last closed  [30] · 1–2 shown ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+↓── RECENTLY CLOSED · done or dropped  [30] · 1–2 shown ────────────────────────────────────────────────────────────────────────────────────────────────────────
    #terminal  [30]                                                                                                                                              
    000003   ├ compiler · Render compiler-lang task detail without storage markers                                              done            feature medium   
    000004   ├ runtime · Spike task 04: make the terminal workflow observable                                                   dropped         spike   critical 

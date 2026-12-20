@@ -1,4 +1,4 @@
-HUG · repo · list › state:!done › 000003 · now RECENTLY DONE
+HUG · repo · list › state:!done › 000003 · now RECENTLY CLOSED
 [done]  [feature]  [medium]  unassigned
 created 2026-11-01 · updated 2026-11-19 · render-compiler-lang-task
 ────────────────────────────────────────────────────────────────────────────────

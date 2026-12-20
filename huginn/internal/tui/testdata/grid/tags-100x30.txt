@@ -43,7 +43,7 @@ filter: none · sort: rank
   ·cccccc   backend codegen runti… · Long tags                     ready     ○ 1   feature medium   
   ·dddddd   zzz · Odd one                                          depends   ○ 1   feature high     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────────────────────────
 ─── LINT · tasks needing attention  [5] · 0 broken · 10 advice ─────────────────────────────────────
   ·eeeeee   Bare                                                   ready     ○ 1   chore   low      
   ·aaaaaa   lexer · Lex the input                                  ready     ○ 1   bug     high     

@@ -104,7 +104,7 @@ func TestOverviewOneSectionPerTask(t *testing.T) {
 	if !regexp.MustCompile(bravo + `\s+Bravo\s+depends`).MatchString(waits) { // 911j70: ID TITLE STAGE
 		t.Fatalf("Bravo not drawn depends in WAITING:\n%s", waits)
 	}
-	nextUp := view[strings.Index(view, "NEXT UP"):strings.Index(view, "RECENTLY DONE")]
+	nextUp := view[strings.Index(view, "NEXT UP"):strings.Index(view, "RECENTLY CLOSED")]
 	if !regexp.MustCompile(charlie + `\s+Charlie\s+depends`).MatchString(nextUp) {
 		t.Fatalf("Charlie not drawn depends in NEXT UP:\n%s", nextUp)
 	}
@@ -283,7 +283,7 @@ func closeBoard(t *testing.T) (model, map[string]string, func(at time.Time, msg 
 	return m, ids, commit
 }
 
-// Check 3: RECENTLY DONE lists every closed task, newest first, by the
+// Check 3: RECENTLY CLOSED lists every closed task, newest first, by the
 // commit that closed them (h9zghj: all of them, not the last 3).
 func TestRecentlyDoneNewestFirst(t *testing.T) {
 	m, ids, commit := closeBoard(t)
@@ -291,12 +291,12 @@ func TestRecentlyDoneNewestFirst(t *testing.T) {
 	got := strings.Join(sectionIDs(m, sectionRecent), " ")
 	want := strings.Join([]string{ids["Mike"], ids["Lima"], ids["Kilo"], ids["Old"]}, " ")
 	if got != want {
-		t.Fatalf("RECENTLY DONE %s, want Mike Lima Kilo Old %s (Old's late note is not a close)", got, want)
+		t.Fatalf("RECENTLY CLOSED %s, want Mike Lima Kilo Old %s (Old's late note is not a close)", got, want)
 	}
 	view := ansi.Strip(m.overviewText())
-	at := strings.Index(view, "RECENTLY DONE · last closed  [4]")
+	at := strings.Index(view, "RECENTLY CLOSED · done or dropped  [4]")
 	if at < 0 || at < strings.Index(view, "NEXT UP") || at > strings.Index(view, "LINT") {
-		t.Fatalf("RECENTLY DONE not between NEXT UP and LINT:\n%s", view)
+		t.Fatalf("RECENTLY CLOSED not between NEXT UP and LINT:\n%s", view)
 	}
 	// A task closed since the last read comes first: only the new commits
 	// are read.
@@ -319,7 +319,7 @@ func TestRecentlyDoneNewestFirst(t *testing.T) {
 	}
 }
 
-// Check 3 at a small terminal: RECENTLY DONE gives way first.
+// Check 3 at a small terminal: RECENTLY CLOSED gives way first.
 func TestRecentlyDoneShrinksFirst(t *testing.T) {
 	t.Parallel()
 	m := manyModel(t)
@@ -328,12 +328,12 @@ func TestRecentlyDoneShrinksFirst(t *testing.T) {
 	m.setView("overview")
 	rows := m.overviewRows()
 	if rows[sectionRecent] != 1 {
-		t.Fatalf("RECENTLY DONE got %d rows at 80x24, want 1 (it shrinks first): %v", rows[sectionRecent], rows)
+		t.Fatalf("RECENTLY CLOSED got %d rows at 80x24, want 1 (it shrinks first): %v", rows[sectionRecent], rows)
 	}
 	m.height = 60
 	m.resize()
 	if rows = m.overviewRows(); rows[sectionRecent] < recentDone {
-		t.Fatalf("RECENTLY DONE got %d rows at 80x60, want at least %d: %v", rows[sectionRecent], recentDone, rows)
+		t.Fatalf("RECENTLY CLOSED got %d rows at 80x60, want at least %d: %v", rows[sectionRecent], recentDone, rows)
 	}
 }
 

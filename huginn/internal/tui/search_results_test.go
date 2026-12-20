@@ -13,12 +13,12 @@ import (
 )
 
 // resultsBoard is the statbus case of 5cjy88 (Jørgen 2026-11-21 08:34Z:
-// '/ k5q120' selected hmgadt in RECENTLY DONE, whose notes mention
+// '/ k5q120' selected hmgadt in RECENTLY CLOSED, whose notes mention
 // k5q120, while k5q120 itself sat in LINT). Target is the task whose id
 // is typed: assigned and todo, with a lint finding, so in the overview it
-// is in LINT only. Two done tasks (RECENTLY DONE) mention its id, one in
+// is in LINT only. Two done tasks (RECENTLY CLOSED) mention its id, one in
 // its title (so, as among statbus's 599 tasks, every prefix typed on the
-// way to the id matches in RECENTLY DONE) and one in its notes; one todo
+// way to the id matches in RECENTLY CLOSED) and one in its notes; one todo
 // task (NEXT UP) mentions it in its notes; three fillers mention nothing.
 // / ranks through the task cache's index, as hug tui does, so a word in
 // the notes finds its task. 120x30, the overview, the cursor in RECENTLY
@@ -82,7 +82,7 @@ func resultsBoard(t *testing.T) (model, map[string]string) {
 	m.pane = sectionRecent
 	m.clamp()
 	if sel, ok := m.selected(); !ok || m.visible[m.cursor].State != "done" {
-		t.Fatalf("fixture: cursor not in RECENTLY DONE: %v %s", ok, sel.Title)
+		t.Fatalf("fixture: cursor not in RECENTLY CLOSED: %v %s", ok, sel.Title)
 	}
 	if !m.linted[m.visible[slices.IndexFunc(m.visible, func(v task.Task) bool { return v.ID == target })].Path] {
 		t.Fatal("fixture: Target has no lint finding")
@@ -183,7 +183,7 @@ func TestSearchPromptArrowsPickMatches(t *testing.T) {
 }
 
 // 5cjy88 checks 3 and 6: Enter closes the prompt and leaves the results on
-// screen. j/k walk every match in order across sections (RECENTLY DONE
+// screen. j/k walk every match in order across sections (RECENTLY CLOSED
 // down into LINT), < and > go to the first and last, Enter opens the task
 // and Esc there comes back to the results.
 func TestSearchEnterShowsResults(t *testing.T) {
@@ -219,10 +219,10 @@ func TestSearchEnterShowsResults(t *testing.T) {
 	if m.pane != sectionLint {
 		t.Fatalf("the last match is in pane %d, want LINT", m.pane)
 	}
-	// RECENTLY DONE then LINT: j crossed into LINT without h/l.
+	// RECENTLY CLOSED then LINT: j crossed into LINT without h/l.
 	m = press(m, "k")
 	if m.pane != sectionRecent {
-		t.Fatalf("k from LINT: pane %d, want RECENTLY DONE", m.pane)
+		t.Fatalf("k from LINT: pane %d, want RECENTLY CLOSED", m.pane)
 	}
 	m = press(m, ">")
 	if selID(m) != target {

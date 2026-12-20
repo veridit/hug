@@ -151,7 +151,7 @@ func TestRowsSharingATagSitUnderIt(t *testing.T) {
 		m.width, m.height = w, 60
 		m.resize()
 		m = nextUp(m)
-		checkTagNesting(t, "NEXT UP at "+strconv.Itoa(w), sectionLines(t, screen(m), "─── NEXT UP", "─── RECENTLY DONE"), ids)
+		checkTagNesting(t, "NEXT UP at "+strconv.Itoa(w), sectionLines(t, screen(m), "─── NEXT UP", "─── RECENTLY CLOSED"), ids)
 		m.setView("list")
 		checkTagNesting(t, "list at "+strconv.Itoa(w), sectionLines(t, screen(m), "─── TASKS", ""), ids)
 	}

@@ -64,7 +64,7 @@ filter: none · sort: rank
   ·OPS001   ├ Ops one                                            ○ 1            
   ·OPS002   └ Ops two                                            ○ 1            
 ↓───────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────
 ─── LINT · tasks needing attention  [6] · 0 broken · 12 advice · 1–2 shown · al…
   ·LAUNCH   Launch                                               ○ 1            
             └ #later  [2]                                                       
@@ -89,7 +89,7 @@ filter: none · sort: rank
   ·OPS001   ├ Ops one                                                                                                        ○ 1            
   ·OPS002   └ Ops two                                                                                                        ○ 1            
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────────────────────────────────────────────────────────────────
 ─── LINT · tasks needing attention  [6] · 0 broken · 12 advice · 1–2 shown · all ready · all feature ───────────────────────────────────────
   ·LAUNCH   Launch                                                                                                           ○ 1            
             └ #later  [2]                                                                                                                   

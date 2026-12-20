@@ -18,7 +18,7 @@ filter: none · sort: rank
    ↳OPS000 Ops · IN PROGRESS                                                    
   ·OPSKID   └ Ops child                                          ○ 1            
 ────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────
 ─── LINT · tasks needing attention  [8] · 0 broken · 16 advice · 1–5 shown · al…
   ·ALPHA0   Alpha                                      ready     ○ 1            
   ·LAUNCH   Launch                                     ready     ○ 1            
@@ -71,7 +71,7 @@ found: / Launch m · 1 match · Esc all tasks
    ↳LAUNCH Launch · not shown                                                   
 > ·MAIL00   └ Launch mail                      ready     ○ 1   feature          
 ────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None with /Launch m ─────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None with /Launch m ───────────────
 ─── LINT · tasks needing attention  [1] · 0 broken · 16 advice ─────────────────
    ↳LAUNCH Launch · not shown                                                   
   ·MAIL00   └ Launch mail                      ready     ○ 1   feature          
@@ -111,7 +111,7 @@ filter: none · sort: rank
    ↳OPS000 Ops · IN PROGRESS                                                                                                                
   ·OPSKID   └ Ops child                                                                                                      ○ 1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────────────────────────────────────────────────────────────────
 ─── LINT · tasks needing attention  [8] · 0 broken · 16 advice · 1–5 shown · all feature ───────────────────────────────────────────────────
   ·ALPHA0   Alpha                                                                                                  ready     ○ 1            
   ·LAUNCH   Launch                                                                                                 ready     ○ 1            
@@ -164,7 +164,7 @@ found: / Launch m · 1 match · Esc all tasks
    ↳LAUNCH Launch · not shown                                                                                                               
 > ·MAIL00   └ Launch mail                                                                                  ready     ○ 1   feature          
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None with /Launch m ─────────────────────────────────────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None with /Launch m ───────────────────────────────────────────────────────────────────────────
 ─── LINT · tasks needing attention  [1] · 0 broken · 16 advice ─────────────────────────────────────────────────────────────────────────────
    ↳LAUNCH Launch · not shown                                                                                                               
   ·MAIL00   └ Launch mail                                                                                  ready     ○ 1   feature          

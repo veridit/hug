@@ -17,7 +17,7 @@ import (
 // 5cjy88 checks 3, 4, 6 and 7 in a real terminal: the hug binary in tmux at
 // 120x30 on a board shaped like Jørgen's statbus case (2026-11-21 08:34Z).
 // k5q120 is assigned with a lint finding, so in the overview it is in LINT
-// only; hmgadt (done, RECENTLY DONE) names it in its title and notes,
+// only; hmgadt (done, RECENTLY CLOSED) names it in its title and notes,
 // hm2dne (done) in its notes. On v0.7.93 typing '/ k5q120' kept the cursor
 // on hmgadt, ↑↓ did nothing and Enter jumped back to the board.
 //
@@ -111,9 +111,9 @@ func TestTmuxSearchResults(t *testing.T) {
 	isSel := func(screen, id string) bool { return selected(screen) == id }
 
 	wait("HUG · repo")
-	// The cursor in RECENTLY DONE, on hmgadt, as on Jørgen's board.
+	// The cursor in RECENTLY CLOSED, on hmgadt, as on Jørgen's board.
 	send("l", "l", "l", "l")
-	if s := wait("RECENTLY DONE"); !isSel(s, "hmgadt") && !isSel(s, "hm2dne") {
+	if s := wait("RECENTLY CLOSED"); !isSel(s, "hmgadt") && !isSel(s, "hm2dne") {
 		send("j")
 	}
 	// Check 1, typing: the task with that id, in LINT.
