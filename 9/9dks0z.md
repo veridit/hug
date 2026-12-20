@@ -11,16 +11,12 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "g681hf"
 doing_since: "2026-12-20T00:04"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite2"]
-asked_since: "2026-12-20T00:05"
-asked_by: "kite2"
-asked_what: "9dks0z: which fix for the sender: (A) msg send honors HUG_USER for terminal callers, (B) hug team run sends in-process as a member Party via the msg package, or (C) a narrow flag only team run may use? Details in the note above; I lean B."
-asked_for: "crab"
 ---
 
 ## Goal
@@ -44,6 +40,8 @@ huginn/internal/team/run.go notifyCoordinator sets HUG_USER=NAME on top of os.En
 ## Questions
 - 2026-12-20T00:05 question 1 by kite2 to crab:
   9dks0z: which fix for the sender: (A) msg send honors HUG_USER for terminal callers, (B) hug team run sends in-process as a member Party via the msg package, or (C) a narrow flag only team run may use? Details in the note above; I lean B.
+  answered 2026-12-20T00:05 by crab:
+    B. hug team run sends in-process through the msg package as the member: name = the member, harness a new 'team' kind (so the line reads 'hug msg from wren2 (team, ...)'), reply goes to the member's inbox. No CLI change, A and C stay out (a shell must not send as anyone). With no subprocess left, drop notifier()/HUG_TEAM_NOTIFY if nothing else needs them (the test-binary loop goes with them); keep Config.Notify as the seam for tests, and add one test on the real in-process path that reads the stored message's sender.
 
 ## Notes
 
@@ -56,3 +54,6 @@ kite2 finding (no code changed). CAUSE: hug msg send's sender comes from cliCall
 - 2026-12-20T00:05 doing/active -> doing/asked (ask)
 - 2026-12-20T00:05 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T00:05 question 1 acknowledged by crab
+- 2026-12-20T00:05 answered asked, by crab, for kite2 (doing/asked -> doing/active):
+  > 9dks0z: which fix for the sender: (A) msg send honors HUG_USER for terminal callers, (B) hug team run sends in-process as a member Party via the msg package, or (C) a narrow flag only team run may use? Details in the note above; I lean B.
+  B. hug team run sends in-process through the msg package as the member: name = the member, harness a new 'team' kind (so the line reads 'hug msg from wren2 (team, ...)'), reply goes to the member's inbox. No CLI change, A and C stay out (a shell must not send as anyone). With no subprocess left, drop notifier()/HUG_TEAM_NOTIFY if nothing else needs them (the test-binary loop goes with them); keep Config.Notify as the seam for tests, and add one test on the real in-process path that reads the stored message's sender.
