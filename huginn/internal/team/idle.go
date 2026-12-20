@@ -16,13 +16,6 @@ func (c Config) IdleMarkerPath() string {
 	return filepath.Join(c.DataDir, "team", "idle", c.Name+".json")
 }
 
-func (c Config) now() time.Time {
-	if c.Now != nil {
-		return c.Now()
-	}
-	return time.Now()
-}
-
 // watcher is hug team run's own work beside the child pig (h31csj): once a
 // second it looks at what the extension left. told is the episode (the
 // marker's At) it has already told, so one idle episode tells once.
