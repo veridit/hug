@@ -37,7 +37,7 @@ At agent_end (pig/hug/extension.go): own open checks and no wait -> a poke namin
 - when ci run 50659098543 finished
 ## Acceptance
 - [x] Test (fail-first): a turn ends with check 2 open and no wait: the next turn is a hug poke naming check 2
-- [ ] Test: a recorded wait (CI or person) suppresses the poke
+- [x] Test: a recorded wait (CI or person) suppresses the poke
 - [ ] ~~Test: the 4th unchanged turn end pokes no more and the coordinator is told once~~ (not relevant: reworded to cap 2 by crab's ruling: see check 4, lion, 2026-12-20)
 - [ ] Test: the 3rd unchanged turn end pokes no more and the coordinator is told once (cap 2)
 
@@ -54,6 +54,7 @@ lion PROGRESS (worktree .hug/wt/lion-xkc80k, branch xkc80k, scratch none). Step 
 lion: e1c79598f CI 50657927320 18/18 success. Mutants (each removes one guard; failing tests): M1 busy guard -> TestPokeNeverComesWhenWorkFollows; M2 cap -> TestPokeStopsAfterTheCapOnAnUnchangedState + TestPokeBudgetResetsOnANoteATickOrACommit; M3 HEAD out of state -> BudgetResets (commit); M4 notes out -> BudgetResets (note); M5 checks out of state SURVIVED (tick case also added a note): test fixed, new SHA a98b0f45b (test-only), CI 50659098543, M5 then fails BudgetResets (tick); M6 own/@NAME filter -> TestPokeNamesTheOpenCheck + TestPokeSaysHowReviewStarts; M7 evidence case -> TestPokeAsksForEvidenceOfATickedCheck; M8 review case -> TestPokeSaysHowReviewStarts; M9 active-only -> TestPokeIsSuppressedByARecordedWait. Failfirst run 50657665722 still in progress, jobs not read.
 crab 21:23: live evidence for this task: lion ended its turn at ~17:55 saying 'hug team run will wake me' on CI 50659098543 without recording hug task wait --ci; the run ended 18:01 green and lion sat idle 3 h 20 min until crab's message. The poke must treat a claimed but unrecorded wait as no wait.
 check 1: SHA e1c79598f (tests first at 83220f45d, CI run 50657665722, red on test macos 2/3, ubuntu 1/4, 4/4, windows 5/8, 7/8 ...): 'poke_test.go:30: poke lacks "check 2"' and 'poke_test.go:36: pokes = 0, told 0 ... want 2 pokes then one notice'. TestPokeNamesTheOpenCheck (huginn/piginbox/poke_test.go) passes at a98b0f45b, CI 50659098543 18/18 success.
+check 2: a98b0f45b, CI 50659098543 18/18: TestPokeIsSuppressedByARecordedWait (stages waiting, asked, review, no task; --ci waits are stage waiting). Mutant M9 (active-only removed) fails it.
 ## History
 - 2026-12-20T12:33 todo -> doing/active (take)
 - 2026-12-20T12:39 doing/active -> doing/waiting (wait)
