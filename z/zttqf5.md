@@ -27,7 +27,7 @@ ci.yml:79 and :189, release.yml:16 use go-version-file: go.mod, which reads the 
 ## Depends on
 
 ## Acceptance
-- [ ] every job's go version line prints go1.26.11 straight from setup-go, with no toolchain download (CI log)
+- [x] every job's go version line prints go1.26.11 straight from setup-go, with no toolchain download (CI log)
 - [ ] a test or script check fails when a workflow uses setup-go without the toolchain version
 
 ## Notes
@@ -37,3 +37,5 @@ crab: on main 2d8882f0495d2c4bd8fbb7f42375678740dfc1b4 (CI 50655008902).
 landed 4985d22 on main 2026-12-20: CI: setup-go installs go.mod's toolchain version, never a mid-job download…
 
 shipped in v2612.0.11 (4985d22)
+
+check 1: CI run on 2d8882f0 (ci/crab-zttqf5-land): all 16 test and bench jobs print go1.26.11 from setup-go, no toolchain@ download line in any log
