@@ -34,7 +34,7 @@ Find which upgrade and who applied it on the Seid board (hug/tasks log); check t
 ## Depends on
 
 ## Acceptance
-- [ ] Cause note for both, with the Seid board's evidence
+- [x] Cause note for both, with the Seid board's evidence
 - [ ] Test: an old task with a long goal is not linted until edited
 
 ## Notes
@@ -46,5 +46,6 @@ plover2 CAUSE NOTE (read-only on Seid /Users/jhf/Veridit/src/seid-lang; hug v261
 UPGRADE: git log hug/tasks there: bb5a60504b 2026-12-09 23:50:21 +0100 'hug upgrade: groups become tags in 32 tasks' (32 files, each only loses a 'group: ""' line; no updated: change), author/committer Jørgen H. Fjeld <jorgen@veridit.no> = the shared git identity, so the commit does not say which member ran it. Previous commit bc181531ec 23:46 'hug task take 47ann3', next 8f7fe13a90 23:51. Earlier runs: c57ac98814 2026-12-07 15:42:39 'groups become tags in 2690 tasks' and 8eedf7b6bb 15:42:18 'backlog leftovers and section order in 28 tasks'. The 32 are tasks an older hug binary wrote with group: after the 12-07 run, so it is an ordinary hug upgrade --apply (the only writer of that message: huginn/internal/cli/hooks.go:559, runUpgrade). Why nobody was told: runUpgrade announces PENDING work (19z3db, mcp upgradeline_test.go) but after --apply it only prints to the caller's terminal and commits; no hug msg, no line in hug task next for the board's people.
 LINT: huginn/internal/task/query.go:360 calls GoalProblem(t.Goal) for every open Pattern task, no date test (limit came in v0.7.86, 2026-11-20, 00dfa4cf8, 0pr03h; fkpyg3 removed the earlier cutoff for the pattern lint). On Seid: hug task lint --summary => '1217 advice goal-too-long' of 1549 findings. By file dates: 747 have no updated: and created before 2026-11-19, 463 updated before 2026-11-19, only 7 updated and created on/after it. So the lint is not new; the board is simply 1210 tasks older than the limit. (The upgrade did not cause the lint.)
 PLAN: (a) lint goal-too-long only when the task's updated (else created) date is on/after 2026-11-20; fail-first test. (b) hug upgrade --apply that commits to the board sends a hug msg to the board coordinator naming what changed (commit ids, count); fail-first test. Starting (a) now; if (b) needs a different channel than msg I will ask here.
+check 1: Cause note above (plover2): upgrade = bb5a60504b 2026-12-09 23:50:21 +0100 on Seid hug/tasks, 'hug upgrade: groups become tags in 32 tasks' under the shared git identity (does not name the member); lint = query.go:360 had no date test, 1217 goal-too-long on Seid of which 1210 are tasks dated before 2026-11-19.
 ## History
 - 2026-12-20T03:46 todo -> doing/active (take)
