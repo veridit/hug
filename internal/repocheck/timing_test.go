@@ -38,6 +38,9 @@ var notBudgets = map[string]string{
 	"huginn/internal/cli/sync_timeout_output_test.go:TestSettleWaitsOnProgressNotAClock": "synctest's fake clock: no wall clock is read",
 	"huginn/internal/cli/sync_test.go:settleWait":                                        "the sync settle deadline (30 s stall, 3 min cap): waits for an event, says why it gave up",
 	"cmd/hug/sync_test.go:busySyncers":                                                   "a pending file's age, not a measured duration",
+	"huginn/internal/tui/tmux/tmux_test.go:guard":                                        "the load guard's 3-minute bound on the sleeps it asked for, a hang guard: it skips, never fails (9zmq16)",
+	"huginn/internal/tui/tmux/loadguard_test.go:guarded":                                 "a fake sleep adds up the waits the guard asks for; no wall clock is read (9zmq16)",
+	"huginn/internal/tui/tmux/loadguard_test.go:TestLoadGuardSkipsAfterItsBound":         "the fake sleep's sum checked against the guard's 3-minute bound; no wall clock is read (9zmq16)",
 	"muninn/run/remember_during_index_test.go:TestRememberDuringFullReindexIsNotStarved": "judged by write-turn events (rsb08b); its 2 s only picks which remembers log their stacks, its 3 min is a hang guard",
 }
 
