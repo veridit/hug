@@ -2,13 +2,14 @@
 id: ysct15
 title: "Palette: say what › does, ? for help, ids match anywhere"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
