@@ -65,3 +65,4 @@ check 4: a98b0f45b, CI 50659098543 18/18: TestPokeStopsAfterTheCapOnAnUnchangedS
 - 2026-12-20T12:50 doing/active -> doing/waiting (wait)
 - 2026-12-20T12:50 doing/waiting -> doing/active (resume); was waiting_asked_by: lion; waiting_on: CI run 50659098543; waiting_since: 2026-12-20T12:50
 - 2026-12-20T16:23 doing/active -> doing/review (review: lion ticked the last own check)
+- 2026-12-20T16:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
