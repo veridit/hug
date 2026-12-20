@@ -44,5 +44,6 @@ architect: picked by hug team run. Rulings: research only, no code. Use web sear
 
 
 jhf 16:25, scope widened and made central: the main question is what kind of interaction makes long-running agents run better. Study long-running agents too (Muse, Grok bots, Hermes, and similar) as well as coding harnesses. Three failure modes to explain, each with what the harness does about it: (1) losing focus, (2) running down one path without seeing the hole (tunnel vision, fixing the instance and not the family), (3) stalling. Lead the doc with these three; the per-tool list supports them.
+jhf 16:25: anything else worth showing jhf goes in a last section 'Other findings for jhf', short, each with its source.
 ## History
 - 2026-12-20T11:25 todo -> doing/active (take)
