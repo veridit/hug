@@ -41,6 +41,7 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 ## Notes
 
 
+file:screen-1202.ans (11134 bytes, sha256:a076136e)
 ## History
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
