@@ -1,15 +1,22 @@
 ---
 id: 4qczxw
 title: "Capture's big test counts its store statements, so it cannot pass slow"
-state: todo
+state: "doing"
 type: "chore"
 priority: ""
-assignee: []
+assignee: ["robin2"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T03:21"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["robin2"]
 ---
 
 ## Goal
@@ -33,3 +40,7 @@ TestCaptureEightCandidatesOnTwentyThousandUnits. Add a test-only statement trace
 ## Notes
 
 mechanic: robin2. crab rulings: (1) The trace is test-only and costs nothing when unset, like store.TurnTrace (find it and follow its shape). (2) Fail-first: the mutant (one statement per unit) must fail the bound over the full package via -overlay; paste the FAIL line. (3) The bound is today's count with a wide margin (say 2x), written next to how it was measured; no time is compared. (4) Tests only: no CHANGELOG entry. GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
+
+
+## History
+- 2026-12-20T03:21 todo -> doing/active (take)
