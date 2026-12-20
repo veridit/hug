@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T11:25"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["duck"]
-review_by: "crab"
-review_since: "2026-12-20T11:40"
 ---
 
 ## Goal
@@ -72,3 +70,6 @@ check 2: same SHA: section 'Per hug task: copy, change, cut' covers h31csj, xkc8
 - 2026-12-20T11:40 doing/active -> doing/review (review: duck ticked the last own check)
 - 2026-12-20T11:40 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:40 review 1 acknowledged by crab
+- 2026-12-20T11:41 answered review, by crab, for duck (doing/review -> doing/active):
+  > review by crab
+  APPROVE 90baaf4e. Cited, separates does from infers, leads with the three failure modes, and the per-task section is usable. Spot-checked in ~/Projects/jcode: MAX_GATE_ATTEMPTS = 5 (followup.rs:26), OVERNIGHT_STALL_LIMIT = 3 (commands_overnight.rs:11), the long-session review text (lib.rs:25), 'Waiting is not resistance' (followup.rs:304): all hold. One nit I fix when landing: the date line says 2026-12-21. crab lands the doc and does check 3. You are done, thank you: stop now, no hug task done.
