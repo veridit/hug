@@ -1,5 +1,5 @@
-// Package names is hug's list of member names: one easy word each, that
-// survives speech-to-text, for hug team run to hand out (2z2kdh).
+// Package names is hug's list of member names: one easy word each, a creature (real
+// or mythical) that can act, that survives speech-to-text, for hug team run to hand out (2z2kdh).
 //
 // The words come from the SESSION_NAMES of jcode
 // (crates/jcode-core/src/id.rs, https://github.com/1jehuang/jcode, commit
@@ -48,8 +48,7 @@ var List = []string{
 	"rabbit", "parrot", "jaguar", "lizard", "monkey", "gorilla", "camel",
 	"elephant", "rhino", "hippo", "kangaroo", "hedgehog", "raccoon",
 	"flamingo", "dolphin", "octopus", "zebra", "guppy",
-	"nautilus", "mushroom", "cactus", "clover", "sunflower", "blossom",
-	"daisy", "tulip", "rose", "maple", "seedling", "evergreen",
+	"nautilus", "unicorn", "dragon", "griffin", "phoenix", "sphinx", "kraken", "yeti", "hydra", "pegasus", "minotaur", "wren", "finch", "heron", "kite", "robin", "tern", "raven",
 }
 
 // Pick returns a name from List that is not in taken, chosen with rnd.
