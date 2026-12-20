@@ -1,15 +1,22 @@
 ---
 id: y5hkqc
 title: "Task page: the epic sits above the title, not in the meta line"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzz8"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T16:34"
+doing_with: "zq6pwa"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -32,3 +39,7 @@ Meta line today: [doing] [asked] [bug] [high] assigned:crab · model · main  ep
 - [ ] @jhf: the epic's place reads right on a task page
 
 ## Notes
+
+
+## History
+- 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
