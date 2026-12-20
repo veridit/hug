@@ -17,6 +17,14 @@ this command forks a fresh one from the base, which takes the next task. It
 stops when pig ends without a finished task (you quit). Load the extension
 (pig -e or pig install, hug apps) for the restart to happen.
 
+hug team run ROLE with no --name picks a free name itself (never HUG_USER, which is the
+starter's): a name from hug's list of creatures that no task on the board has as
+assignee or note author in the last 30 days and no running hug team run holds;
+never a digit suffix. While it runs, DATA/team/live/NAME.json holds its pid,
+role, board and start; a file whose pid is dead counts for nothing.
+
+hug team ls prints each role with how many members are running and their names.
+
 hug team fork ROLE [--name NAME] [--task ID] [--cwd DIR] [--model M] [--thinking L] [--pig PATH]
 
 Starts a team member as a pig session forked from its role's base session
@@ -51,6 +59,16 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		fmt.Fprint(out, help)
 		return 0
 	}
+	if args[0] == "ls" {
+		cwd, _ := os.Getwd()
+		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out}
+		if len(args) > 1 {
+			fmt.Fprintf(errOut, "hug team ls: unexpected %q\nfix: hug team ls\n", args[1])
+			return 2
+		}
+		c.Ls()
+		return 0
+	}
 	if args[0] != "fork" && args[0] != "run" {
 		fmt.Fprintf(errOut, "hug team: unknown command %q\nfix: hug team help\n", args[0])
 		return 2
@@ -60,6 +78,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	c.Pig, _ = exec.LookPath("pig")
 	if args[0] == "run" {
 		c.Exec = childExec
+		c.Name = "" // the starter's HUG_USER is not the member's name: --name or a free pick (2z2kdh)
 	}
 	var role string
 	rest := args[1:]
@@ -115,10 +134,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		if loc, err := gitbranch.Locate(c.Cwd); err == nil {
 			c.Board = loc.Common
 		}
-		if Tell != nil {
-			name, dir := c.Name, c.Cwd
-			c.Notify = func(text string) error { return Tell(name, dir, text) }
-		}
+		c.TellAs = Tell
 	}
 	do := c.Fork
 	if args[0] == "run" {
