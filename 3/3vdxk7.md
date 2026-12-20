@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["tern2"]
 done_at: "2026-12-20T00:45"
+done_release: "v2612.0.7"
 ---
 
 ## Goal
@@ -46,6 +47,7 @@ crab: on main ad0f08ab (CI 50587998576 18/18). Unreleased.
 landed 9ae112f on main 2026-12-20: cli tests: clear the member's HUG_TEAM_ROLE, HUG_MODEL, HUG_EFFORT in TestMain…
 landed 0aea45b on main 2026-12-20: harness guard test: marker variable without a HUG_ prefix (3vdxk7)
 crab: released v2612.0.7 (hug version v2612.0.7).
+shipped in v2612.0.7 (9ae112f)
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
 - 2026-12-20T00:39 doing/active -> doing/review (review: tern2 ticked the last own check)

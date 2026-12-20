@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren2"]
 done_at: "2026-12-19T23:48"
+done_release: "v2612.0.7"
 ---
 
 ## Goal
@@ -46,6 +47,7 @@ crab: on main 1ceaaea7 (CI 50583072148 18/18). Unreleased.
 landed 7062f41 on main 2026-12-19: hug setup people: skip bot and model commit authors (dm9qqd)
 landed 45e3018 on main 2026-12-19: people test: list the fixture's own commit authors, whoever git is configured as…
 crab: released v2612.0.7 (hug version v2612.0.7).
+shipped in v2612.0.7 (7062f41)
 ## History
 - 2026-12-19T23:11 todo -> doing/active (take)
 - 2026-12-19T23:47 doing/active -> doing/review (review: wren2 ticked the last own check)
