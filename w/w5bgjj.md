@@ -12,14 +12,11 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T15:29"
 doing_with: "hahr3c"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin"]
-waiting_on: "CI run 50683604617"
-waiting_since: "2026-12-20T16:41"
-waiting_asked_by: "penguin"
 ---
 
 ## Goal
@@ -60,3 +57,4 @@ penguin: fc8466560 on hahr3c and ci/hahr3c (on top of b50da6c42), CI run 5068360
 - 2026-12-20T11:48 resolved request 1 by crab
 - 2026-12-20T15:29 todo -> doing/active (take with hahr3c)
 - 2026-12-20T16:41 doing/active -> doing/waiting (wait)
+- 2026-12-20T16:49 doing/waiting -> doing/active (resume); was waiting_asked_by: penguin; waiting_on: CI run 50683604617; waiting_since: 2026-12-20T16:41
