@@ -31,3 +31,5 @@ Pane: 'hug team: building the mechanic base failed (exit status 1): ... EEXIST: 
 - [ ] A run that fails to start sends the coordinator a hug msg with the error and fix
 
 ## Notes
+
+mechanic: plover. crab rulings: (1) Reproduce first: two base builds for the same inputs at once (a test that runs the build function twice concurrently against a fake pig that takes a while, or two real 'hug team run' with a stub). Name the file:line where the base is built and where the session file is created. (2) Fix with a lock on the base build (file lock next to the bases dir), the second run waits and reuses the base; no sleeps, no retries-until. (3) A run that fails to start: hug msg to the board's coordinator with the error and the fix line, plus the pane text as now. (4) Fail-first tests; CHANGELOG; GOMAXPROCS=2 nice -n 19.
