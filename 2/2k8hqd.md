@@ -11,11 +11,13 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T20:34"
-stage: "active"
+stage: "review"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wagtail"]
+review_by: "crab"
+review_since: "2026-12-19T20:51"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ cahk58 checks: 1 [x], 2 [x], 3 [ ] 'Seid's coordinator hands a task over with it
 ## Depends on
 
 ## Acceptance
-- [ ] Fail-first test: a task whose remaining check names another party (or the coordinator) goes to review when the member ticks its last own check, with the same announcement
+- [x] Fail-first test: a task whose remaining check names another party (or the coordinator) goes to review when the member ticks its last own check, with the same announcement
 
 ## Notes
 
@@ -41,5 +43,7 @@ mechanic: wagtail. crab rulings: (1) Fail-first test first, using cahk58's real 
 
 
 wagtail, cause (before the fix): 'own' is decided by one test, huginn/internal/task/autoreview.go:48 onlyPersonsOpen: an open check is not own only if AddressesPerson (personq.go:165) finds a [people] person (hug.toml has only jhf) addressed: 'NAME:', 'NAME's decision|answer|...' (possessive, personq.go:105 whitelist of nouns), 'NAME verb'. cahk58 check 3 'Seid's coordinator hands a task over...' matches none (Seid is not in [people]; 'coordinator' is not in the possessive noun list), so it counted as an own open check and ReviewDue returned false. mmfw71/d3br33/e8x1vv had no open check or only a [people] one left. Fail-first test: TestReviewDue cases from cahk58's real text (wagtail worktree, red: 'ReviewDue = "", false; want true'). Plan: a check that opens (after 'check N:'/'the') on a capitalised plain word + 's, or on the coordinator's name, is another party's; code-like names (TestRetry's, CI's) stay own.
+check 1: f33ba376f TestReviewDue cases (cahk58 real text, coordinator-named, code-name stays own); fail-first seen red, green after; CI run 50566426680 18/18 on that SHA; mutants killed: possessive, coordinator, code-name guard
 ## History
 - 2026-12-19T20:34 todo -> doing/active (take)
+- 2026-12-19T20:51 doing/active -> doing/review (review: wagtail ticked the last own check)
