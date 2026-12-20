@@ -55,3 +55,4 @@ swift: amend done at 4df82c48a (cahk58, ci/cahk58), CI run 50564151128 18/18 on 
 - 2026-12-19T20:08 answer 1 delivered to swift (01a29074-0ef9-702f-8e46-2e80a308dc4b): hug's PiG extension, pid 11345
 - 2026-12-19T20:27 swift read the answer: hug task note cahk58 "swift: amend done at 4df82c48a (cahk58, ci/cahk58), CI run 50564151128 18/18 on that SHA. A handover clears the old hol…"
 - 2026-12-19T20:27 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T20:27 outcome 1 acknowledged by crab
