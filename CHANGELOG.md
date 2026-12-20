@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug tui`: a task page shows its epic on its own line right above the title (`epic ID  title`), as the crumbs read overview › epic › task, and the meta line no longer ends in `epic:ID` (y5hkqc). Tab reaches the epic last in the header, right before the title.
+
 ## v2612.0.12 - 2026-12-20
 
 - `hug tui`: N from the overview or a list opens the new task's page, and Esc comes back to the rows with the cursor on the new task, not on the row N was pressed on (hahr3c). From a task page it is as before.

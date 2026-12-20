@@ -163,13 +163,9 @@ func (m model) idStops(t task.Task) []idStop {
 			out = append(out, s)
 		}
 	}
-	// The header: the epic badge, the stage's line (asked of you it is
-	// not drawn, 0gztsy), the finding, an unread answer, the title.
-	if p := strings.TrimSpace(t.Parent); p != "" {
-		if target, err := task.ResolveDependency(m.all, p); err == nil {
-			out = append(out, idStop{where: stopParent, shown: target.ID, target: target})
-		}
-	}
+	// The header: the stage's line (asked of you it is not drawn,
+	// 0gztsy), the finding, an unread answer, the epic line right above
+	// the title (y5hkqc), the title.
 	_, mine := m.askedOf(t)
 	if !mine {
 		add(stopStage, 0, m.stageWords(t), false)
@@ -180,6 +176,11 @@ func (m model) idStops(t task.Task) []idStop {
 	}
 	if a := t.Answer; a != nil {
 		add(stopAnswer, 0, safe(a.Text), false)
+	}
+	if p := strings.TrimSpace(t.Parent); p != "" {
+		if target, err := task.ResolveDependency(m.all, p); err == nil {
+			out = append(out, idStop{where: stopParent, shown: target.ID, target: target})
+		}
 	}
 	add(stopTitle, 0, oneLine(t.Title), false)
 	// The details, top down, as detailText draws them.
