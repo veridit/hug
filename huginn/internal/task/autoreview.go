@@ -40,23 +40,45 @@ func ReviewDue(t Task, people []Person, who, coordinator string) (string, bool) 
 	if !IsAssignee(t, who) || SameName(who, coordinator) || IsAssignee(t, coordinator) {
 		return "", false
 	}
-	if !onlyOthersOpen(t, people, coordinator) {
+	if !onlyOthersOpen(t, people, who, coordinator) {
 		return "", false
 	}
 	return coordinator, true
 }
 
+// partyMark opens a check on who does it: "@crab: ..." (0bye3z).
+var partyMark = regexp.MustCompile(`^\s*@([\p{L}\p{N}][\p{L}\p{N}._-]*):\s`)
+
+// CheckMark is the name a check's text opens on as its party mark
+// ("@crab: Go's race detector passes" -> "crab"); "" with no mark. A mark
+// decides who does the check before any prose rule (onlyOthersOpen,
+// firstPersonCheck).
+func CheckMark(text string) string {
+	if m := partyMark.FindStringSubmatch(text); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
 // onlyOthersOpen: every open check of t is another party's, or none is
-// open. Another party's is a check that addresses a person (people), or
+// open. A check with a party mark (CheckMark) is who it names: who's own
+// when it names who, another party's otherwise; the rest by prose. Another
+// party's is a check that addresses a person (people), or
 // has no owner mark and opens on another party by name (2k8hqd: cahk58's
 // "Seid's coordinator hands a task over ..." named nobody in [people], so
 // it counted as the member's own and review never started): the
 // coordinator doing something ("crab reads ..."), or a plain capitalised
 // word's possessive ("Seid's coordinator ..."). A code name ("TestRetry's
 // output", "CI's jobs") is not a party and stays own.
-func onlyOthersOpen(t Task, people []Person, coordinator string) bool {
+func onlyOthersOpen(t Task, people []Person, who, coordinator string) bool {
 	for _, a := range t.Acceptance {
 		if a.Settled() {
+			continue
+		}
+		if m := CheckMark(a.Text); m != "" {
+			if SameName(m, who) {
+				return false
+			}
 			continue
 		}
 		if _, is := AddressesPerson(people, a.Text, len(t.Acceptance)); is || namesOtherParty(a.Text, coordinator) {

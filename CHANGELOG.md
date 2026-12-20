@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A check can name who does it (0bye3z): opening with `@NAME: ` (`--accept '@crab: Go's race detector passes'`) marks it as NAME's. Review and the after-release ask read the mark before any prose rule: a check marked for another party is theirs (a member's last own tick sends review; after a release it is asked of NAME), one marked for the member keeps review from starting. `Seid hands over ...` and `Go's race detector passes` no longer depend on a guess when marked. Checks without a mark behave as before. `hug task help new` and the engineer role text name the mark.
+
 ## v2612.0.7 - 2026-12-20
 
 - `hug team run` tells the coordinator as the member (9dks0z): wren2's 'session ended' message arrived as `hug msg from jhf (terminal)` because `hug msg send` takes a caller with no pig above it for the person at the terminal and ignores `HUG_USER`. The run now files the message in-process through the msg package, from the member's folder, with harness `team`: the line reads `hug msg from wren2 (team, FOLDER)`, and `hug msg reply` reaches the member's pig session of that name in that repository (filed; read it with `hug msg inbox`). `hug msg send` is unchanged: no flag and no variable sends as another name. `HUG_TEAM_NOTIFY` and the test-binary guard are gone with the subprocess.
