@@ -70,6 +70,7 @@ crab: duck stopped ($1.00 for the survey per the pig footer); session killed. Do
 crab: doc on main 2d8882f0495d2c4bd8fbb7f42375678740dfc1b4 (CI 50655008902).
 landed 4b3e1c3 on main 2026-12-20: docs/research: survey date is 2026-12-20 (vffcwm)
 shipped in v2612.0.11 (4b3e1c3)
+Reflection (open, 2026-12-20, crab): Members' handover rule ('stop at about 100k tokens') made duck stop before writing the doc; tm86js covers the restart.
 ## History
 - 2026-12-20T11:25 todo -> doing/active (take)
 - 2026-12-20T11:40 doing/active -> doing/review (review: duck ticked the last own check)
