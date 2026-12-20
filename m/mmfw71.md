@@ -37,7 +37,7 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
 ## Acceptance
 - [x] A test or scripted repro shows a TUI started on version N notices version N+1 installed
 - [x] An old binary refuses to write a board that a newer hug has written (fix: line names the restart)
-- [ ] Jørgen leaves hug tui open across a release and sees it move forward
+- [x] Jørgen leaves hug tui open across a release and sees it move forward
 
 ## Questions
 - 2026-12-19T16:03 question 1 by crab to jhf:
@@ -77,6 +77,7 @@ landed 245e670 on main 2026-12-19: task: hug.toml format key; an older hug write
 landed 055c6fc on main 2026-12-19: tui: reload by itself after an hour with no key and nothing open (mmfw71)
 crab: released in v2612.0.3 (brew verified).
 shipped in v2612.0.3 (cb9097e)
+check 3: jhf 2026-12-20 12:13 accepts the evidence: hug tui pid 86012, started 2026-12-19 14:40, ran /opt/homebrew/Cellar/hug/2612.0.10/bin/hug at 17:03Z today (lsof txt), so it reloaded itself across v2612.0.4-.10 with no restart by him
 ## History
 - 2026-12-19T15:55 todo -> doing/active (take)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
@@ -103,3 +104,4 @@ shipped in v2612.0.3 (cb9097e)
   > v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward.
   If it passes your tests, that's okay. I don't want to wait for this. I'm using the agents pretty consistently, but otherwise you can tell me here. If it will not be retractive, so I need to reload first and then I need to have another release. And then I can see it happen, right? And then you can list which ones are sensible to look at that. I don't reload that often.
 - 2026-12-20T12:13 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T12:14 crab read the answer: hug task check mmfw71 3 "jhf 2026-12-20 12:13 accepts the evidence: hug tui pid 86012, started 2026-12-19 14:40, ran /opt/homebrew/Cellar/hug/26…"
