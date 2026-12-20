@@ -119,3 +119,4 @@ Reflection (open, 2026-12-20, crab): My first live-check question named unreleas
 - 2026-12-20T12:06 answer 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:06 crab read the answer: hug task check e8x1vv 3 "jhf 2026-12-20 12:06 on v2612.0.10: 'Yes, linking and unlinking works.' Two follow-ups filed (focus-first unlink, title…"
 - 2026-12-20T12:06 doing/active -> done (done); was doing_since: 2026-12-19T17:06
+- 2026-12-20T12:06 answer 4 acknowledged by crab
