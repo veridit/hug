@@ -1,0 +1,33 @@
+---
+id: w5bgjj
+title: "N on a task inside an epic makes a task it waits for, shown on return"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+N on the page of a task that sits in an epic creates a task in that epic which the page's task depends on, and the page shows it on return
+
+## Purpose
+jhf 2026-12-20 on 6841af (requests 4-5): N on 6841af made 0k09qq a sibling in epic z4azhr (two levels), so the page said no dependencies and the new task looked lost
+
+## Principle
+Keep two levels; say where the task goes before it is created; reuse dep add; no new keys
+
+## Details
+tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z4azhr', which reads as the page's task. Prompt becomes 'new task 6841af waits for (in epic z4azhr): '. Tab drops the link (as d3br33).
+
+## Depends on
+
+## Acceptance
+- [ ] tmux test: N on a task in an epic, type a title, Enter, Esc: the page lists the new task under its dependencies
+- [ ] the prompt names the page's task and the epic (golden)
+- [ ] @jhf: N on 6841af, the new task shows on 6841af's page
+
+## Notes
