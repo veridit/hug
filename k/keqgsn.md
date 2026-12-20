@@ -1,17 +1,16 @@
 ---
 id: keqgsn
 title: "A question to a person goes on its ticket, and hug catches one asked in chat"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzx8"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"
-doing_since: "2026-12-19T11:18"
-stage: "active"
+stage: "ready"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
@@ -53,3 +52,4 @@ handed on after v0.7.155: check 2 open, crab's active work
 ## History
 - 2026-12-19T11:18 todo -> doing/active (take)
 - 2026-12-19T12:38 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
+- 2026-12-20T13:33 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-19T11:18
