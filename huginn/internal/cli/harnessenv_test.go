@@ -18,7 +18,7 @@ var harnessVars = []string{"HUG_TEAM_ROLE", "HUG_MODEL", "HUG_EFFORT"}
 func TestHarnessEnvClearedWhateverTheCaller(t *testing.T) {
 	t.Parallel()
 	c := exec.Command(os.Args[0], "-test.run=^TestHarnessEnvChild$")
-	c.Env = append(os.Environ(), "HUG_TEAM_ROLE=mechanic", "HUG_MODEL=claude-sonnet-5-5", "HUG_EFFORT=medium", "HUG_TEST_HARNESS_CHILD=1")
+	c.Env = append(os.Environ(), "HUG_TEAM_ROLE=mechanic", "HUG_MODEL=claude-sonnet-5-5", "HUG_EFFORT=medium", "CLI_TEST_HARNESS_CHILD=1")
 	out, e := c.CombinedOutput()
 	if e != nil {
 		t.Fatalf("a cli test process kept the caller's harness variables: %v\n%s\nfix: clear them in TestMain (editor_test.go), or set them on the App or command that wants them", e, out)
@@ -26,7 +26,7 @@ func TestHarnessEnvClearedWhateverTheCaller(t *testing.T) {
 }
 
 func TestHarnessEnvChild(t *testing.T) {
-	if os.Getenv("HUG_TEST_HARNESS_CHILD") == "" {
+	if os.Getenv("CLI_TEST_HARNESS_CHILD") == "" {
 		t.Skip("run by TestHarnessEnvClearedWhateverTheCaller")
 	}
 	for _, k := range harnessVars {
