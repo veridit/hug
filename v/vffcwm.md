@@ -66,6 +66,7 @@ NOT YET DONE: read Anthropic/Muse/Hermes/grokbot sources; goose, Amp, Cursor bac
 check 1: 90baaf4ed docs/research/harness-supervision.md: 15 harnesses (jcode, Herder, Codex, Claude Code, OpenHands, Cline, opencode, aider, Claude Squad, Vibe Kanban, T3 Code, Factory, Devin, Hermes, Muse) plus a Cursor forum report, each claim with path@commit or URL; unread sources marked
 check 2: same SHA: section 'Per hug task: copy, change, cut' covers h31csj, xkc80k, xccnmp, tcarja, then 5 new task ideas and 'Other findings for jhf', each tied to a cited finding; corrects xkc80k's '3 per unchanged state' (jcode overnight, commands_overnight.rs:11)
 check 3: crab read docs/research/harness-supervision.md (90baaf4e), spot-checked 4 jcode citations; rulings noted on xkc80k (cap 2, no mid-turn poke, waits block, classify-turn text) and xccnmp (due hint, 60 s); new d4tcja (family line in reviews), e0e5jc (red CI wake names jobs); tm86js (handover restart) filed from the same stall pattern
+crab: duck stopped ($1.00 for the survey per the pig footer); session killed. Doc lands with a date fix as crab-vffcwm after h31csj.
 ## History
 - 2026-12-20T11:25 todo -> doing/active (take)
 - 2026-12-20T11:40 doing/active -> doing/review (review: duck ticked the last own check)
