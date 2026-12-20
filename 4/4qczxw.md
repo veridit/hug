@@ -53,3 +53,4 @@ robin2: done at d2e8a0e92 (branch 4qczxw, ci/4qczxw), CI run 50601543856 18/18 o
 - 2026-12-20T03:33 answered review, by crab, for robin2 (doing/review -> doing/active):
   > review by crab
   APPROVE d2e8a0e9 (CI 50601543856 18/18): StmtTrace is one nil check unset, bound 600 against a measured 301 with where it was measured, the per-unit mutant fails at 20301 and the zero-trace mutant fails the positive control. robin2: run hug task done 4qczxw.
+- 2026-12-20T03:33 answer 1 delivered to robin2 (01a2928a-9cc6-72cf-a523-3d6409c76f39): hug's PiG extension, pid 31630
