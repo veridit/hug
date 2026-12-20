@@ -88,6 +88,7 @@ func TestCoordinatorNextStaleOwnerSessions(t *testing.T) {
 func TestTakeFromGoneOwner(t *testing.T) {
 	t.Parallel()
 	a := app(t)
+	a.Env["HUG_MODEL"] = "" // --model is the model here; a harness HUG_MODEL would win (33320s)
 	execute(t, a, "init")
 	sessions := filepath.Join(a.Env["JCODE_HOME"], "sessions")
 	if err := os.MkdirAll(sessions, 0o700); err != nil {

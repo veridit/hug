@@ -154,3 +154,76 @@ func TestDoneSaysWhenItCannotLeaveTheMarker(t *testing.T) {
 		t.Fatalf("guide %q does not say the marker could not be left", g)
 	}
 }
+
+// 7f21nd: a member's last tick puts its task in review by the coordinator;
+// the member's done is then refused (no marker, the task stays in review),
+// and the coordinator's APPROVE then done closes it. Today's marker is the
+// closer's own (HUG_USER, HUG_TEAM_RESTART of the process that runs done):
+// the coordinator's done leaves the coordinator's marker, never the member's.
+func TestMemberDoneInCoordinatorReviewIsRefused(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	marker := filepath.Join(t.TempDir(), "restart", "nautilus.json")
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	a.Env[piginbox.RestartEnv] = marker
+	a.Env[piginbox.BoardEnv] = boardOf(t, a)
+	a.Env["HUG_USER"] = "nautilus"
+	id := newTicket(t, a, "Reviewed")
+	execute(t, a, "take", id, "--model", "m")
+	execute(t, a, "check", id, "1", "evidence: it holds")
+	if tk := stateOf(t, a, id); tk.State != "doing" || tk.Stage != "review" || tk.Fields["review_by"] != "crab" {
+		t.Fatalf("after the last tick: %s/%s %v", tk.State, tk.Stage, tk.Fields)
+	}
+	_, e := a.Execute(context.Background(), []string{"done", id})
+	if e == nil {
+		t.Fatal("the member's done closed a task in review by the coordinator")
+	}
+	if _, p, fix := ErrorDetails(e); !strings.Contains(p, "in review by crab") || fix != "hug task next" {
+		t.Fatalf("refusal: %q fix %q", p, fix)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a refused done left the restart marker")
+	}
+	if tk := stateOf(t, a, id); tk.State != "doing" || tk.Stage != "review" {
+		t.Fatalf("after the refusal: %s/%s", tk.State, tk.Stage)
+	}
+	// The coordinator answers and closes it; its marker names it.
+	a.Env["HUG_USER"] = "crab"
+	execute(t, a, "answer", id, "APPROVE")
+	execute(t, a, "done", id)
+	if tk := stateOf(t, a, id); tk.State != "done" {
+		t.Fatalf("after the coordinator's done: %s", tk.State)
+	}
+	if r, ok := piginbox.TakeRestart(marker); !ok || r.Member != "crab" || r.Task != id {
+		t.Fatalf("marker after the coordinator's done: %+v %v", r, ok)
+	}
+}
+
+// 7f21nd (crab's AMEND): set --state done is the same close as done, and the
+// same refusal; the coordinator's set --state done goes through.
+func TestMemberSetStateDoneInCoordinatorReviewIsRefused(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	a.Env["HUG_USER"] = "nautilus"
+	id := newTicket(t, a, "Reviewed")
+	execute(t, a, "take", id, "--model", "m")
+	execute(t, a, "check", id, "1", "evidence: it holds")
+	_, e := a.Execute(context.Background(), []string{"set", id, "--state", "done"})
+	if e == nil {
+		t.Fatal("the member's set --state done closed a task in review by the coordinator")
+	}
+	if _, p, fix := ErrorDetails(e); !strings.Contains(p, "in review by crab") || fix != "hug task next" {
+		t.Fatalf("refusal: %q fix %q", p, fix)
+	}
+	if tk := stateOf(t, a, id); tk.State != "doing" || tk.Stage != "review" {
+		t.Fatalf("after the refusal: %s/%s", tk.State, tk.Stage)
+	}
+	a.Env["HUG_USER"] = "crab"
+	execute(t, a, "set", id, "--state", "done")
+	if tk := stateOf(t, a, id); tk.State != "done" {
+		t.Fatalf("after the coordinator's set: %s", tk.State)
+	}
+}

@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug task done` by a task's assignee is refused while the task is in review by the board's coordinator (7f21nd): six members closed their tasks seconds after the review request, so the coordinator's answer found nothing to answer and an AMEND needed a manual reopen. The refusal says who closes it and ends `fix: hug task next`; the coordinator's own done (after APPROVE, or in review) and a person's done are unchanged, and an AMEND still returns the task to the same member in doing/active. The guard is in the store write, so `hug task set ID --state done`, MCP `task_done` and `task_update` set state done are refused the same way (the TUI's done is a person's and unguarded). The coordinator does not close a member's task: the APPROVE delivery to the member now ends `approved: run hug task done ID`, and the member's own done restarts its `hug team run` session.
+- `hug team run`/`fork`: a member records the model it really runs on (33320s, robin on pzxk8s, heron on mmfw71). The member's environment now carries `HUG_MODEL` (the `--model` id without its provider, `anthropic/claude-sonnet-5-5` is `claude-sonnet-5-5`) and the new `HUG_EFFORT` (the `--thinking` level), replacing any the parent had. When `HUG_MODEL` is set and `--model` names another model, `hug task take` and every other command record `HUG_MODEL` (with `HUG_EFFORT`) and say so in one line on stderr naming both. The commit-msg gate refuses a `Model:` trailer, `human` included, whose model is not `HUG_MODEL`, with a fix: line naming the right trailer. Unset `HUG_MODEL` leaves everything as it was.
+
 ## v2612.0.5 - 2026-12-20
 
 - `hug task resume ID` on a todo task that was asked without taking it (7n03x9) withdraws your open question and the stage goes back to ready; it no longer fails with `todo/design -> doing/active is not a move a command makes`. It never takes the task. A todo task with nothing to withdraw is still refused, now with `fix: hug task take ID --model MODEL` (it was `hug task show ID`). A doing task held with `--with` another already resumed without the one-ticket refusal (g4qy60).

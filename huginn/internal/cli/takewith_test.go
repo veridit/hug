@@ -13,6 +13,7 @@ import (
 func takeWithBoard(t *testing.T) (*App, string, string) {
 	t.Helper()
 	a := app(t)
+	a.Env["HUG_MODEL"] = "" // --model is the model here; a harness HUG_MODEL would win (33320s)
 	execute(t, a, "init")
 	first := execute(t, a, "new", "First", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C", "--accept", "D")["task"].(Reply)["id"].(string)
 	second := execute(t, a, "new", "Second", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C", "--accept", "D")["task"].(Reply)["id"].(string)

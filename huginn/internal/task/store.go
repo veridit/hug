@@ -566,7 +566,20 @@ func (s *Store) TakeAtWith(ref, with, name, model string, at Place) (Result, err
 	}
 	return s.transitionFull(ref, "doing", name, model, at, "", with)
 }
-func (s *Store) Done(ref string) (Result, error)         { return s.Transition(ref, "done", "") }
+func (s *Store) Done(ref string) (Result, error) { return s.Transition(ref, "done", "") }
+
+// reviewDoneRefusal is done's refusal of t for who (7f21nd): t waits in
+// doing/review for the coordinator, and who is its assignee and not the
+// reviewer. The fix is other work; the reviewer's answer comes to the member.
+func reviewDoneRefusal(t Task, who, coordinator string) error {
+	by := strings.TrimSpace(t.Fields["review_by"])
+	if t.State != "doing" || t.Stage != "review" || !SameName(by, coordinator) || SameName(who, by) || !IsAssignee(t, who) {
+		return nil
+	}
+	return &Error{Kind: "in-review", ID: t.ID,
+		Value: t.ID + " is in review by " + by + ": " + by + " closes it after the answer (APPROVE, then done); your answer comes to you as a message, so take other work meanwhile",
+		Fix:   "hug task next"}
+}
 func (s *Store) Drop(ref, reason string) (Result, error) { return s.DropBecause(ref, reason) }
 func (s *Store) Transition(ref, status, user string) (Result, error) {
 	return s.transition(ref, status, user, "")
@@ -617,6 +630,10 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 			return Result{}, e
 		}
 		if e := amendRefusal(d.Task); e != nil {
+			return Result{}, e
+		}
+		coord, _ := Coordinator(s.Root)
+		if e := reviewDoneRefusal(d.Task, s.Actor, coord); e != nil {
 			return Result{}, e
 		}
 	}

@@ -69,7 +69,7 @@ problem=$({
 	git cat-file -p hug/tasks:hug.toml 2>/dev/null
 	echo "@@hug-trailers@@"
 	git interpret-trailers --parse "$msg"
-} | awk -v words="` + strings.Join(task.EffortWords, " ") + `" '
+} | awk -v hm="${HUG_TEAM_ROLE:+${HUG_MODEL%%/*}}" -v he="$HUG_EFFORT" -v words="` + strings.Join(task.EffortWords, " ") + `" '
 	$0 == "@@hug-trailers@@" { t = 1; next }
 	!t {
 		line = $0; sub(/#.*/, "", line); sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
@@ -86,9 +86,15 @@ problem=$({
 		if (n == 0) { print "no Model: trailer"; print "<model-id>/<effort>"; exit }
 		if (n > 1) { print n " Model: trailers, want exactly one"; print "<model-id>/<effort>"; exit }
 		if (first == "" || first ~ /</) { print "Model: " first " names no model (replace the <...> slot)"; print "<model-id>/<effort>"; exit }
-		if (first == "human") exit
 		id = first; eff = ""
 		if (match(first, /\/[^\/]*$/)) { id = substr(first, 1, RSTART - 1); eff = substr(first, RSTART + 1) }
+		# The harness knows the model (33320s): a trailer naming another one is the member guessing.
+		if (hm != "" && hm != "human" && id != hm) {
+			print "Model: " first " disagrees with HUG_MODEL=" hm ": this session runs as " hm
+			print hm "/" (he != "" ? he : (eff != "" && first != "human" ? eff : "<effort>"))
+			exit
+		}
+		if (first == "human") exit
 		known = !roster || (id in levels)
 		allowed = words; gsub(/ /, ",", allowed)
 		if (roster && known) allowed = levels[id]

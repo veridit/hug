@@ -390,10 +390,7 @@ func harnessName(sessionID string) string {
 }
 
 func (a *App) whoTakes(f flags) taker {
-	t := taker{Name: strings.TrimSpace(f.get("as")), Model: strings.TrimSpace(f.get("model"))}
-	if t.Model == "" {
-		t.Model = a.takerModel(f)
-	}
+	t := taker{Name: strings.TrimSpace(f.get("as")), Model: a.takerModel(f)}
 	if t.Name == "" {
 		t.Name = a.envName()
 	}
@@ -451,12 +448,55 @@ func (a *App) actor(f flags) string {
 	return a.takerModel(f)
 }
 
-// takerModel is the model a command runs as: --model, else HUG_MODEL.
+// takerModel is the model a command runs as: --model, else HUG_MODEL. When
+// the harness set HUG_MODEL and --model names another model, HUG_MODEL wins
+// (with HUG_EFFORT as its effort): the model's belief about itself is not
+// evidence (33320s). modelDisagrees says so.
 func (a *App) takerModel(f flags) string {
-	if m := strings.TrimSpace(f.get("model")); m != "" {
+	m := strings.TrimSpace(f.get("model"))
+	if h, hm := a.harnessModel(); hm && m != "" {
+		if base, _, _ := strings.Cut(m, "/"); base != h {
+			return a.harnessModelEffort(h)
+		}
+	}
+	if m != "" {
 		return m
 	}
 	return strings.TrimSpace(a.getenv(env.Model))
+}
+
+// harnessModel is HUG_MODEL (without an effort) when the harness set one:
+// only a session hug team run started (HUG_TEAM_ROLE set) is the harness's;
+// a person or another agent may export HUG_MODEL and keeps their --model.
+func (a *App) harnessModel() (string, bool) {
+	if strings.TrimSpace(a.getenv(env.TeamRole)) == "" {
+		return "", false
+	}
+	h := strings.TrimSpace(a.getenv(env.Model))
+	h, _, _ = strings.Cut(h, "/")
+	return h, h != "" && h != "human"
+}
+
+func (a *App) harnessModelEffort(h string) string {
+	if e := strings.TrimSpace(a.getenv(env.Effort)); e != "" {
+		return h + "/" + e
+	}
+	return h
+}
+
+// modelDisagrees is the one line a command says when --model gave another
+// model than HUG_MODEL: both are named, and the recorded one.
+func (a *App) modelDisagrees(f flags) string {
+	m := strings.TrimSpace(f.get("model"))
+	if m == "" {
+		return ""
+	}
+	if h, ok := a.harnessModel(); ok {
+		if base, _, _ := strings.Cut(m, "/"); base != h {
+			return "hug: --model " + m + " disagrees with HUG_MODEL=" + h + "; recording " + a.harnessModelEffort(h) + "\n"
+		}
+	}
+	return ""
 }
 
 // assignee is the name the board records for t: the name, else the model.
@@ -891,6 +931,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// 44059170996: ls 4.84 s over 4.8 s under -race).
 	if m := a.takerModel(f); m != "" {
 		s.r.Trailers = []string{"Model: " + m}
+	}
+	if line := a.modelDisagrees(f); line != "" && a.Err != nil {
+		io.WriteString(a.Err, line)
 	}
 	// Who writes: the asker's own write marks an answer read (3jtfw9).
 	s.s.Actor = a.actor(f)

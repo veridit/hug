@@ -91,6 +91,7 @@ func TestBudgetSetLaterRecordsHolder(t *testing.T) {
 // F5: a person's own take may change its budget.
 func TestBudgetPersonSetsOwn(t *testing.T) {
 	a, one, _ := costBoard(t)
+	a.Env["HUG_MODEL"] = "" // a person has no harness model (33320s)
 	execute(t, a, "take", one, "--model", "human", "--budget", "90")
 	allowed(t, a, "set", one, "--budget", "200")
 }
@@ -240,7 +241,9 @@ func TestBudgetPersonModelDoesNotFreeAgent(t *testing.T) {
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
 	execute(t, a, "set", one, "--state", "todo")
 	a.Env["HUG_USER"] = "pat"
+	a.Env["HUG_MODEL"] = "" // a person has no harness model (33320s)
 	execute(t, a, "take", one, "--model", "human")
+	a.Env["HUG_MODEL"] = "test-model"
 	execute(t, a, "set", one, "--state", "todo")
 	allowed(t, a, "check", one, "1", "a person is never stopped")
 	a.Env["HUG_USER"] = "tester"
@@ -257,7 +260,9 @@ func TestBudgetPersonTakeExemptsOnlyThePerson(t *testing.T) {
 		execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
 		execute(t, a, "set", one, "--state", "todo")
 		a.Env["HUG_USER"] = "pat"
+		a.Env["HUG_MODEL"] = "" // a person has no harness model (33320s)
 		execute(t, a, "take", one, "--model", "human")
+		a.Env["HUG_MODEL"] = "test-model"
 		a.Env["HUG_USER"] = "tester"
 		if verified {
 			a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
