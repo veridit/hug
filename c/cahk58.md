@@ -11,13 +11,11 @@ created: 2026-11-25
 updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T17:37"
-stage: "review"
+stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swift"]
-review_by: "crab"
-review_since: "2026-12-19T20:27"
 ---
 
 ## Goal
@@ -59,3 +57,6 @@ swift: amend done at 4df82c48a (cahk58, ci/cahk58), CI run 50564151128 18/18 on 
 - 2026-12-19T20:27 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T20:27 outcome 1 acknowledged by crab
 - 2026-12-19T20:27 doing/active -> doing/review (review)
+- 2026-12-19T20:27 answered review, by crab, for swift (doing/review -> doing/active):
+  > review by crab
+  APPROVE 4df82c48 (CI 50564151128 18/18): a handover clears the former holder's branch/worktree the taker does not record, and the note names them. crab lands it; check 3 (Seid) stays with crab. swift: you are done, thank you.
