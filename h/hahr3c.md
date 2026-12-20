@@ -84,3 +84,4 @@ check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnA
 - 2026-12-20T15:29 answer 1 delivered to penguin (01a294dd-4d96-72d3-aa1a-351fd66ac029): hug's PiG extension, pid 80513
 - 2026-12-20T16:49 penguin read the answer: hug task check hahr3c 3 "list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnAnEpicChildMakesATaskItWaitsFor + tmux test (page…"
 - 2026-12-20T16:49 doing/active -> doing/asked (ask)
+- 2026-12-20T16:49 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
