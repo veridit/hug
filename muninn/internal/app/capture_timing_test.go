@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -56,9 +57,12 @@ func TestCaptureEightCandidatesOnTwentyThousandUnits(t *testing.T) {
 	}
 	o := captureOpts("twenty-thousand")
 	o.Trigger = "session_end"
+	var stmts atomic.Int64
+	store.StmtTrace = func(string) { stmts.Add(1) }
 	start := time.Now()
 	r, err := f.Bind(t, "alpha").Capture(context.Background(), f.App, o)
 	elapsed := time.Since(start)
+	store.StmtTrace = nil
 	if err != nil || len(r.Actions) != 8 || r.Processed != 1 {
 		t.Fatalf("report=%+v err=%v", r, err)
 	}
@@ -80,5 +84,18 @@ func TestCaptureEightCandidatesOnTwentyThousandUnits(t *testing.T) {
 	if runs[0].CaptureTimings != r.CaptureTimings {
 		t.Fatal("audit timing breakdown differs from report")
 	}
+	// The slowdown guard (4qczxw): work counted, never time. Today's capture
+	// of 8 candidates beside 20,000 units issues 301 statements (go test -v
+	// run, main 0511ae788, this test's log line "stmts="); the bound is about
+	// 2x that. A capture that touches each unit with a statement issues at
+	// least 20,000. The count was positive-controlled: zero means the trace
+	// is not wired and the bound proves nothing.
+	const maxStmts = 600
+	if got := stmts.Load(); got == 0 {
+		t.Fatal("StmtTrace saw no statements: the counter is not wired to the store")
+	} else if got > maxStmts {
+		t.Fatalf("capture issued %d store statements for 20000 units, bound %d: it does work per unit", got, maxStmts)
+	}
+	t.Logf("CAPTURE 20k: stmts=%d", stmts.Load())
 	t.Logf("CAPTURE 20k: units=%d proposals=8 processed=1 native_added=8 elapsed=%s extract_ms=%d plan_ms=%d apply_ms=%d reindex_ms=%d", unitsBefore, elapsed, r.ExtractMS, r.PlanMS, r.ApplyMS, r.ReindexMS)
 }

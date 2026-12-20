@@ -61,6 +61,17 @@ func traceTurn(event string) {
 	}
 }
 
+// StmtTrace, when set (tests), is told the SQL of each statement the
+// store's pooled connections prepare, exec or query. Unset it costs one
+// nil check. Tests count work with it instead of timing it.
+var StmtTrace func(query string)
+
+func traceStmt(query string) {
+	if StmtTrace != nil {
+		StmtTrace(query)
+	}
+}
+
 // BusyTimeout is the SQLite busy_timeout in milliseconds for every connection.
 // Inside the turn a writer only waits for short statements outside it.
 const BusyTimeout = 30000
