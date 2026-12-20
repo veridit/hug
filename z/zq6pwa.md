@@ -37,7 +37,7 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 - [x] After scrolling with j or J so the old focus is off screen, l focuses the first focusable item in view, h the last; with none in view, the next or previous beyond it (tmux test)
 - [ ] j and k scroll the page through ## Questions and Acceptance; they step item by item only inside a list you entered with l or Enter (tmux test)
 - [ ] Focusable items in view carry one subtle gutter marker; the focused one carries the cursor (golden 100x30)
-- [ ] Jørgen reads p87ngv top to bottom with j/J and reaches any question with h/l without the view jumping away
+- [x] Jørgen reads p87ngv top to bottom with j/J and reaches any question with h/l without the view jumping away
 
 ## Questions
 - 2026-12-19T16:43 question 1 by crab to jhf (check 4):
@@ -55,6 +55,7 @@ landed 821431e on main 2026-12-19: tui: after scrolling, h/l pick from what is i
 crab: check 1's change landed on main 789d6f7e (batch, CI 50540220029 18/18); unreleased. Checks 2-3 next round.
 crab: released in v2612.0.2 (brew verified).
 shipped in v2612.0.2 (821431e)
+check 4: jhf 2026-12-20 11:47: 'Yes, this works as advertised' (reading p87ngv with j/J, h/l reach questions without the view jumping)
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
@@ -63,3 +64,4 @@ shipped in v2612.0.2 (821431e)
   Yes, this works as advertised, but I still didn't get my wish of being able to jump between the headlines. Using capital H and capital L for the thing in view. I'm not sure if that's another task. I.e. h/l jumps between anything linkable, and H/L jumps between the headlines only. Then j/k goes down/up and J/K goes page down/page up (as now)
 - 2026-12-20T11:47 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:47 answer 1 acknowledged by crab
+- 2026-12-20T11:48 crab read the answer: hug task check zq6pwa 4 "jhf 2026-12-20 11:47: 'Yes, this works as advertised' (reading p87ngv with j/J, h/l reach questions without the view ju…"
