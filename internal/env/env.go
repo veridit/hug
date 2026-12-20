@@ -75,6 +75,7 @@ var Known = []Var{
 	{"HUG_TEAM_PROJECT", Internal, "", "the project (the folder that holds .hug/team) hug team fork started this pig session in: per-project compaction thresholds (team.compact.members PROJECT/NAME) read it, and compactions.jsonl logs it"},
 	{"HUG_TEAM_BOARD", Internal, "", "hug team run sets it to the board it serves (the repository's git common dir): hug leaves the restart marker only for a done on that board, so a test store or a scratch repo run by the member never ends its session"},
 	{"HUG_TEAM_RESTART", Internal, "", "hug team run sets it to the marker file hug itself writes when hug task done (the CLI or the task_done tool) has recorded the member's task as done: hug's PiG extension then ends pig at the end of that run and hug team run forks a fresh session. Without it a session is never ended by hug"},
+	{"HUG_TEAM_IDLE", Internal, "", "hug team run sets it to the marker file hug's PiG extension leaves at the end of a turn that nothing follows, when the member has a doing task in stage active (no wait, question or review); a new turn removes it, and when it has stood for 5 minutes hug team run tells the coordinator once. Without it the extension leaves no marker"},
 	{TUIState, Internal, "", "the TUI's reload hand-off file"},
 	{"HUG_MCP_RESUME", Internal, "", "the hand-off file a reloading hug mcp passes to the next one"},
 	{"HUG_MCP_STARTER", Internal, "", "the pid of the process that started hug mcp, carried across its reload (a9tgz1)"},

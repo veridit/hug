@@ -59,7 +59,22 @@ func (c Config) watch() (stop func()) {
 	var t *time.Ticker
 	if tick == nil {
 		t = time.NewTicker(time.Second)
-		tick = t.C
+		ts := make(chan chan struct{})
+		tick = ts
+		go func() {
+			for {
+				select {
+				case <-t.C:
+					select {
+					case ts <- nil:
+					case <-quit:
+						return
+					}
+				case <-quit:
+					return
+				}
+			}
+		}()
 	}
 	go func() {
 		defer close(done)
@@ -67,8 +82,11 @@ func (c Config) watch() (stop func()) {
 			select {
 			case <-quit:
 				return
-			case <-tick:
+			case ack := <-tick:
 				w.idleStep()
+				if ack != nil {
+					close(ack)
+				}
 			}
 		}
 	}()
