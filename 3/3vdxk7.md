@@ -1,0 +1,31 @@
+---
+id: 3vdxk7
+title: "Members' cli tests fail locally under HUG_TEAM_ROLE and HUG_MODEL"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-19
+updated: 2026-12-19
+---
+
+## Goal
+go test ./huginn/internal/cli passes inside a hug team run session as it does in CI
+
+## Purpose
+wren2 on dm9qqd 2026-12-20: 'Local full cli run had unrelated Model-gate failures from my HUG_MODEL env'. Since 33320s (v2612.0.6) every member session exports HUG_TEAM_ROLE, HUG_MODEL and HUG_EFFORT, and the commit-msg gate and take read them, so tests that commit or take see the member's model
+
+## Principle
+Tests own their environment: a test that runs hug or the gate clears the harness variables unless it sets them on purpose
+
+## Details
+Likely the commit-msg hook tests (real sh hook reads the process env) and take tests via app().
+
+## Depends on
+
+## Acceptance
+- [ ] Test run with HUG_TEAM_ROLE=mechanic HUG_MODEL=claude-sonnet-5-5 HUG_EFFORT=medium exported: go test ./huginn/internal/cli passes (fails first on v2612.0.6)
+
+## Notes
