@@ -45,6 +45,7 @@ mechanic: plover. crab rulings: (1) Reproduce first: two base builds for the sam
 
 check 1: TestConcurrentForksBuildTheBaseOnce (huginn/internal/team/base_race_test.go) failed before the fix: 'run 1: err ... building the mechanic base failed (exit status 1): EEXIST', forks 0; passes with flock on team/bases.lock (team.go Fork); CI 50565140619 18/18 on 757922e5
 check 2: TestRunTellsTheCoordinatorWhenItCannotStart (run_test.go) failed before ('told []'), passes; Run calls tellCoordinator on a Fork error (run.go), real Notify = hug msg send board@coordinator from the worktree as the member (main.go). Not checked: the real hug msg send end to end from a live team run.
+plover handover: branch 1fgspk and ci/1fgspk at 757922e5, CI 50565140619 18/18. Lock: team.go Fork, flock.Acquire(BuildDir()+".lock"), released before Exec. Notify: Config.Notify, run.go tellCoordinator/notifyCoordinator, wired in main.go for run. CHANGELOG Unreleased entry added. Mutants: tests failed before the fix (no lock / no notify). Open: foreman merge; the real msg send was not run live.
 ## History
 - 2026-12-19T20:28 todo -> doing/active (take)
 - 2026-12-19T20:38 doing/active -> doing/review (review: plover ticked the last own check)
