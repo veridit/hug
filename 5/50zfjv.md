@@ -31,3 +31,5 @@ scripts/release line ~79
 - [ ] a completed failure still stops with the log-failed fix line
 
 ## Notes
+
+taken by crab: small, doing it myself
