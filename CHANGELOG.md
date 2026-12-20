@@ -14,7 +14,6 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 - hug tui says a newer hug once, in the bottom-right version corner; the top line that said the same is gone (cv7nwz).
 - n and p are next and previous on every screen, the board's lists too; after y, P pastes above the selected row (p no longer pastes) (0515h3).
 - The overview's last section is RECENTLY CLOSED · done or dropped (was RECENTLY DONE), so a dropped task no longer reads as done (yyf4kn).
-||||||| parent of e1c79598f (xkc80k: the turn-end poke from a task's open checks)
 
 ## v2612.0.11 - 2026-12-20
 
