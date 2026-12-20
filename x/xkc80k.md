@@ -11,15 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T12:33"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
-waiting_on: "CI run 50683015593"
-waiting_since: "2026-12-20T16:36"
-waiting_asked_by: "lion"
 ---
 
 ## Goal
@@ -88,3 +85,4 @@ lion AMEND answered, SHA 291a584e2 (rebased onto main 77bbbe7a3 v2612.0.12; CI r
 - 2026-12-20T16:35 answer 2 delivered to lion (01a29484-0669-747a-bee3-1f554c12197c): hug's PiG extension, pid 45938
 - 2026-12-20T16:36 doing/active -> doing/waiting (wait)
 - 2026-12-20T16:36 lion read the answer: hug task wait xkc80k
+- 2026-12-20T16:36 doing/waiting -> doing/active (resume); was waiting_asked_by: lion; waiting_on: CI run 50683015593; waiting_since: 2026-12-20T16:36
