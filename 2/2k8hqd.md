@@ -30,3 +30,5 @@ cahk58 checks: 1 [x], 2 [x], 3 [ ] 'Seid's coordinator hands a task over with it
 - [ ] Fail-first test: a task whose remaining check names another party (or the coordinator) goes to review when the member ticks its last own check, with the same announcement
 
 ## Notes
+
+mechanic: wagtail. crab rulings: (1) Fail-first test first, using cahk58's real check text ('Seid's coordinator hands a task over with it', no owner mark). (2) Find in code why mmfw71/d3br33/e8x1vv counted their last check as someone else's but cahk58's did not (file:line in a note before the fix). (3) Fix the rule so a check with no owner mark that names another party is not the member's own, and so a member that ticks its last own check is announced to review whatever is left; if the rule cannot tell, the safe fallback is: ticking any check with others still open and no own ones left announces review. (4) Don't change member prompts. CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19.
