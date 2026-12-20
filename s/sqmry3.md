@@ -1,0 +1,32 @@
+---
+id: sqmry3
+title: "hug team run picks a name already live; hug msg cannot reach it"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+A member name picked by hug team run is unique among live sessions, and hug msg can still reach a session when two share a name.
+
+## Purpose
+21:22 a pig member lion (repo, hug) and a jcode lion (global, iTerm2 review) were both live; hug msg send lion went to neither and refused, and there is no address by session id. crab had to type into the tmux pane.
+
+## Principle
+Pick against every live name in hug msg who, global and repo. Never guess between two sessions: refuse and name both with an address that works.
+
+## Details
+hug msg who shows both lion rows; send by id says not an address.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: hug team run never picks a name in hug msg who
+- [ ] Test: with two live sessions named X, hug msg send X refuses and its fix line gives an address (X@repo or the id) that delivers
+
+## Notes
