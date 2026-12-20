@@ -1,15 +1,22 @@
 ---
 id: 50zfjv
 title: "scripts/release calls a running release a failure when gh run watch drops"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzc"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T12:30"
+doing_with: "a4zj2d"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -43,3 +50,7 @@ check 2: status completed failure: refuses with 'did not succeed (completed fail
 shipped in v2612.0.11 (40b4677)
 
 Live: scripts/release for v2612.0.11 watched release.yml to success and verified brew (hug v2612.0.11).
+
+
+## History
+- 2026-12-20T12:30 todo -> doing/active (take with a4zj2d)
