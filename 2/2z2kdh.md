@@ -44,5 +44,6 @@ crab 2026-12-20, jhf: copy jcode's name list (MIT, Copyright (c) 2025 Jeremy Hua
 crab: dependency on a4zj2d removed: 2z2kdh was split from it and needs nothing it still lacks (its open checks wait on Seid). mechanic: badger.
 
 
+crab, jhf 2026-12-20 13:54 (replaces ruling 2 of my 13:52 note): not animals only; pronounceable only. Any single common word that is easy to say and survives speech-to-text (animals, plants, places, objects: otter, maple, harbor). Use a larger permissively licensed list if you find a better one than jcode's 124 (e.g. an MIT or Apache dictionary such as unique-names-generator's animals/colors), keeping its notice; say which list and why in a note. Screen every entry: one word, at most 3 syllables, no digits, no app, harness or model names (pig is out: it is a harness; also jcode, hug, claude, codex, gemini...), no two names that sound alike. Rulings 1, 3, 4 stand.
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
