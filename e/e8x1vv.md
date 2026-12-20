@@ -102,3 +102,4 @@ crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are 
 - 2026-12-20T12:01 answered asked (question 2, check 3), by jhf, for crab (doing/asked -> doing/active):
   > link/unlink is out (v2612.0.4). In a task, : then link (parent / dependency / dependent) and unlink: does linking and unlinking two tasks work as you expect? (ysct15 fixes the › wording, ? for help and id matching anywhere.)
   This question probably needs to adjust with what version I can test on, because I'm running the one I'm running now, I can't see this, the latest improvements.
+- 2026-12-20T12:01 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
