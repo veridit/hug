@@ -1,15 +1,22 @@
 ---
 id: yyf4kn
 title: "Overview: a dropped task does not show as done"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzl"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T15:45"
+doing_with: "zq6pwa"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -39,3 +46,7 @@ landed b3c6b3b on main 2026-12-20: tui: RECENTLY CLOSED · done or dropped, not 
 check 1: on main d8e53fce (CI 50676100529 18/18): section reads 'RECENTLY CLOSED · done or dropped' in every overview golden (e.g. testdata/rows/stages.txt); a dropped row keeps its 'dropped' stage cell where the width shows it
 
 crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section reads 'RECENTLY CLOSED · done or dropped' (51 files, goldens refreshed). Not done yet: a dropped row showing its reason, dimmed; the stage cell says 'dropped' only at widths that draw it. That half stays open.
+
+
+## History
+- 2026-12-20T15:45 todo -> doing/active (take with zq6pwa)
