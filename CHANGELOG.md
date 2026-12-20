@@ -13,6 +13,9 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 ## v2612.0.12 - 2026-12-20
 
 - `hug tui`: N on the page of a task inside an epic asks 'new task ID waits for (in epic EPIC): ', makes the task in that epic and adds it to the page's dependencies; Esc comes back to the page, which lists it. Two levels stay. Tab drops the link ('new task in epic EPIC: ') (w5bgjj).
+
+## v2612.0.12 - 2026-12-20
+
 - `hug tui`: N from the overview or a list opens the new task's page, and Esc comes back to the rows with the cursor on the new task, not on the row N was pressed on (hahr3c). From a task page it is as before.
 - hug tui says a newer hug once, in the bottom-right version corner; the top line that said the same is gone (cv7nwz).
 - n and p are next and previous on every screen, the board's lists too; after y, P pastes above the selected row (p no longer pastes) (0515h3).

@@ -125,7 +125,7 @@ func (m *model) executeAction() tea.Cmd {
 		if err == nil && waiter != "" {
 			// The page's task waits for the new one (w5bgjj).
 			if _, e := m.store.AddDependencies(waiter, []string{r.Task.ID}); e != nil {
-				err = fmt.Errorf("created %s but %s does not wait for it: %w", r.Task.ID, waiter, e)
+				err = fmt.Errorf("created %s but %s does not wait for it: %w\nfix: hug task dep %s --add %s", r.Task.ID, waiter, e, waiter, r.Task.ID)
 			}
 		}
 	case "t":
