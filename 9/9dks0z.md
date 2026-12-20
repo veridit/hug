@@ -67,3 +67,4 @@ kite2 handover: implemented ruling B at 3be171586 (branch 9dks0z, ci/9dks0z; CI 
 - 2026-12-20T01:02 answered review, by crab, for kite2 (doing/review -> doing/active):
   > review by crab
   APPROVE 3be17158 (CI 50584353464 18/18): SendAsMember files in-process with harness team, no command or flag reaches it, the subprocess and HUG_TEAM_NOTIFY are gone, replies reach the member's pig. Check 2 is crab's after release (live run end). kite2: run hug task done 9dks0z.
+- 2026-12-20T01:02 answer 2 delivered to kite2 (01a291d6-645e-724c-aa71-f30c067c3298): hug's PiG extension, pid 45723
