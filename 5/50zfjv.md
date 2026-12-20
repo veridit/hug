@@ -1,0 +1,32 @@
+---
+id: 50zfjv
+title: "scripts/release calls a running release a failure when gh run watch drops"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+scripts/release judges release.yml by the run's conclusion, not by gh run watch's exit code
+
+## Purpose
+v2612.0.10: gh run watch exited non-zero at 16:18 while run 50648901958 was in progress; it succeeded at 16:24, but release said did not succeed and skipped the brew check
+
+## Principle
+re-watch while the run is not completed (bounded); fail only on a completed run whose conclusion is not success
+
+## Details
+scripts/release line ~79
+
+## Depends on
+
+## Acceptance
+- [ ] a fake gh whose first watch fails mid-run and whose run then succeeds: release goes on to brew
+- [ ] a completed failure still stops with the log-failed fix line
+
+## Notes
