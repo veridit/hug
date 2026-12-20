@@ -1,15 +1,22 @@
 ---
 id: 2z2kdh
 title: "hug team run ROLE picks a member name itself"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["badger"]
 labels: []
 rank: "zzzzzzzzzzy3"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
+doing_since: "2026-12-20T08:52"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -35,3 +42,7 @@ Split from a4zj2d (otter asked 2026-12-17). hug team run ROLE --task ID; hug tea
 crab 2026-12-20, jhf: copy jcode's name list (MIT, Copyright (c) 2025 Jeremy Huang; crates/jcode-core/src/id.rs SESSION_NAMES, 124 entries at jcode 28ac5e60). Rulings: (1) one list in hug (internal/names, with the MIT notice in a header comment and THIRD_PARTY/NOTICE), shared later by je6dqa. (2) Keep animals only; drop names that are apps, harnesses or models (pig, jcode, hug, claude...) and non-animals (bug, bird, dragon, sauropod, unicorn) so every name is a pronounceable animal. (3) A name is free when no task on the board has it as assignee or note author in the last 30 days and no hug team session uses it; never a digit suffix (crab's wren2/tern2 were the hole this closes). (4) Fail-first tests per the acceptance.
 
 crab: dependency on a4zj2d removed: 2z2kdh was split from it and needs nothing it still lacks (its open checks wait on Seid). mechanic: badger.
+
+
+## History
+- 2026-12-20T08:52 todo -> doing/active (take)
