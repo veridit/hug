@@ -33,6 +33,7 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 - [ ] @jhf: a week of new tasks reads well on a task page
 - [ ] test: an agent edits a task file on disk, hug task edit ID --no-editor commits it and prints its lint findings; a file changed by another writer meanwhile is refused with a fix: line
 - [ ] AGENTS.md block and task help say: write sections in the file, then hug task edit ID --no-editor (golden)
+- [ ] test: the same wall-of-text section written by set --details -, by MCP task_update set and by a file edit then edit --no-editor gives the same finding
 
 ## Notes
 
