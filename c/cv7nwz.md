@@ -50,6 +50,7 @@ render.go:204-208 offerLine ('hug vX is installed; R reloads', mmfw71) is the to
 file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
 
 
+crab doing it (small): c5ae6e7f-ish on crab-cv7nwz removes offerLine (render.go) and its row; TestReloadOfferIsSeen now asserts no top line and the corner in the focus style (goldens offer-80/140 updated with HUG_UPDATE_GOLDEN=1); reload_test and the tmux reload test assert only the corner changes. Landing after full tests.
 ## History
 - 2026-12-20T12:37 request 1 by jhf
 - 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
