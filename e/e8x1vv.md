@@ -11,16 +11,11 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T17:06"
-stage: "asked"
+stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
-asked_for: "jhf"
-asked_since: "2026-12-19T17:48"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "Once the next release is out: in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work as you expect?"
 ---
 
 ## Goal
@@ -45,6 +40,8 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 ## Questions
 - 2026-12-19T17:48 question 1 by crab to jhf (check 3):
   Once the next release is out: in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work as you expect?
+  answered 2026-12-20T11:52 by jhf:
+    Should this be marked as waiting on the next release so that it appears in waiting and then goes into ask once the release is there? Do we have that possible structurally? Maybe not.
 
 ## Requests
 - 2026-12-20T11:35 request 1 by jhf:
@@ -90,3 +87,6 @@ file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard 
 - 2026-12-20T11:41 resolved request 1 by crab
 - 2026-12-20T11:41 request 2 in progress by crab: hug task resolve e8x1vv 1 "'› opens a level' meant: a row ending in › has more choices, Enter shows them. Unclear wording; ysct15 rewrites it in p…"
 - 2026-12-20T11:41 resolved request 2 by crab
+- 2026-12-20T11:52 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Once the next release is out: in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work as you expect?
+  Should this be marked as waiting on the next release so that it appears in waiting and then goes into ask once the release is there? Do we have that possible structurally? Maybe not.
