@@ -30,3 +30,4 @@ file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
 
 ## History
 - 2026-12-20T12:37 request 1 by jhf
+- 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
