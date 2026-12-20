@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -137,13 +138,25 @@ func TestPeopleOffersSkipNonPersons(t *testing.T) {
 		t.Fatal("setup has no people step")
 		return SetupStep{}
 	}
+	// The fixture repo's own commits are by whoever git is configured as
+	// (differs by machine): list each as a person.
+	own, err := exec.Command("git", "-C", a.Cwd, "log", "--format=%aE").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for i, email := range strings.Fields(string(own)) {
+		if seen[email] {
+			continue
+		}
+		seen[email] = true
+		if code, out := runText(a, "people", "add", fmt.Sprintf("own%d", i), email); code != 0 {
+			t.Fatalf("people add %s: %d\n%s", email, code, out)
+		}
+	}
 	commit("Claude", "noreply@anthropic.com")
 	commit("dependabot[bot]", "49699333+dependabot[bot]@users.noreply.github.com")
 	commit("GitHub", "noreply@github.com")
-	// The fixture repo's own commit is by a real person: list them.
-	if code, out := runText(a, "people", "add", "jorgen", "jorgen@veridit.no"); code != 0 {
-		t.Fatalf("people add: %d\n%s", code, out)
-	}
 	// Check 1: neither is listed, and the step is done with no person at all.
 	_, out := runText(a, "people")
 	for _, bad := range []string{"anthropic", "dependabot", "noreply@github.com"} {
