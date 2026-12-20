@@ -11,18 +11,16 @@ import (
 )
 
 // idleRig drives Run with a fake clock and a tick channel the test feeds:
-// no sleeps. A send on the unbuffered channel returns once the watcher has
-// finished the previous tick, so after tick() returns twice the first step
-// is done.
+// no sleeps. step() returns when the watcher has finished that one step.
 type idleRig struct {
 	*rig
 	now  time.Time
-	tick chan time.Time
+	tick chan chan struct{}
 	sent []string
 }
 
 func newIdleRig(t *testing.T) *idleRig {
-	r := &idleRig{rig: newRig(t), now: time.Date(2030, 1, 2, 3, 4, 0, 0, time.UTC), tick: make(chan time.Time)}
+	r := &idleRig{rig: newRig(t), now: time.Date(2030, 1, 2, 3, 4, 0, 0, time.UTC), tick: make(chan chan struct{})}
 	r.c.Task = "abc123"
 	r.c.Now = func() time.Time { return r.now }
 	r.c.IdleTick = r.tick
@@ -30,7 +28,11 @@ func newIdleRig(t *testing.T) *idleRig {
 	return r
 }
 
-func (r *idleRig) step() { r.tick <- r.now; r.tick <- r.now }
+func (r *idleRig) step() {
+	ack := make(chan struct{})
+	r.tick <- ack
+	<-ack
+}
 
 func (r *idleRig) idleTold() (n int, last string) {
 	for _, s := range r.sent {
