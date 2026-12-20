@@ -61,3 +61,4 @@ check 1: SHA 3be171586: msg/team_sender_test.go TestSendAsMemberNamesTheMember r
 - 2026-12-20T00:05 answer 1 delivered to kite2 (01a291d6-645e-724c-aa71-f30c067c3298): hug's PiG extension, pid 45723
 - 2026-12-20T00:17 kite2 read the answer: hug task check 9dks0z 1 "SHA 3be171586: msg/team_sender_test.go TestSendAsMemberNamesTheMember reads the stored msg JSON: from wren2, harness te…"
 - 2026-12-20T00:17 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T00:17 outcome 1 acknowledged by crab
