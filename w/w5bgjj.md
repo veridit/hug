@@ -1,15 +1,22 @@
 ---
 id: w5bgjj
 title: "N on a task inside an epic makes a task it waits for, shown on return"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["penguin"]
 labels: []
 rank: "zzzzzzzzzzyv"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T15:29"
+doing_with: "hahr3c"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["penguin"]
 ---
 
 ## Goal
@@ -46,3 +53,4 @@ mechanic: the hahr3c member does this after hahr3c (same code). Prompt: 'new tas
 - 2026-12-20T11:44 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:47 request 1 acknowledged by crab
 - 2026-12-20T11:48 resolved request 1 by crab
+- 2026-12-20T15:29 todo -> doing/active (take with hahr3c)
