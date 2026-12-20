@@ -11,12 +11,15 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T12:33"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
+waiting_on: "CI run 50659098543"
+waiting_since: "2026-12-20T12:50"
+waiting_asked_by: "lion"
 ---
 
 ## Goal
@@ -34,6 +37,7 @@ At agent_end (pig/hug/extension.go): own open checks and no wait -> a poke namin
 ## Depends on
 
 - when ci run 50657927320 finished
+- when ci run 50659098543 finished
 ## Acceptance
 - [ ] Test (fail-first): a turn ends with check 2 open and no wait: the next turn is a hug poke naming check 2
 - [ ] Test: a recorded wait (CI or person) suppresses the poke
@@ -54,3 +58,4 @@ lion: e1c79598f CI 50657927320 18/18 success. Mutants (each removes one guard; f
 - 2026-12-20T12:33 todo -> doing/active (take)
 - 2026-12-20T12:39 doing/active -> doing/waiting (wait)
 - 2026-12-20T12:49 doing/waiting -> doing/active (resume); was waiting_asked_by: lion; waiting_on: CI run 50657927320; waiting_since: 2026-12-20T12:39
+- 2026-12-20T12:50 doing/active -> doing/waiting (wait)
