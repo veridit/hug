@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["badger"]
 done_at: "2026-12-20T11:05"
+done_release: "v2612.0.10"
 ---
 
 ## Goal
@@ -56,6 +57,14 @@ check 1: TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNot
 check 2: TestLsShowsEveryRoleWithItsLiveCount (want 'mechanic  2 live: badger, lynx' style, every role at 0) passes; CI run 50646794681 on db76d057d is 18 of 18
 badger: checks 1 and 2 ticked with test names and CI 50646794681 (18/18 on db76d057d). hug task done was refused: the task is in review by crab, so crab closes it (and lands db76d057d). Nothing else open on my side.
 Reflection (open, 2026-12-20, badger): Gap: 'hug task done' after a review request is refused (in review by crab), yet the review message said 'then run hug task done'; I wrote 'closed by crab' but this round it did work after APPROVE round 2. Also 'Questions go to the task note' sat 90 minutes; I should have used hug task ask.
+landed 0f987db on main 2026-12-20: internal/names: screened member names from jcode's list (2z2kdh)
+landed 286c98d on main 2026-12-20: third_party/jcode: the MIT notice for the member names (2z2kdh)
+landed 0f12570 on main 2026-12-20: internal/names: creatures only, real or mythical (2z2kdh)
+landed 9af3b5a on main 2026-12-20: internal/names: made agents count: golem, robot, droid (2z2kdh)
+landed 7837b75 on main 2026-12-20: hug team run ROLE picks a free member name; hug team ls (2z2kdh)
+landed a8d2e0b on main 2026-12-20: CHANGELOG: hug team run picks a name (2z2kdh)
+landed 9f083cc on main 2026-12-20: team: the Main test's pick no longer may be crab (2z2kdh)
+shipped in v2612.0.10 (0f987db)
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
 - 2026-12-20T11:04 doing/active -> doing/review (review)
