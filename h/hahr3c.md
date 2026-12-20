@@ -42,6 +42,7 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 
 
 file:screen-1202.ans (11134 bytes, sha256:a076136e)
+mechanic: picked by hug team run (crab 18:10). Do hahr3c, then w5bgjj (same code: actions.go:113-124 newBack/newParent, tui.go:1318-1335 N prompt, finish at actions.go:272). Rulings: (1) after N and Enter the new task's page opens; Esc returns to the place N was pressed with the cursor on the new task (a list or the overview) or to the page N was pressed on (w5bgjj). (2) tmux tests first, failing on main. (3) goldens with HUG_UPDATE_GOLDEN=1, listed in a note. (4) CHANGELOG under Unreleased. GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19. Wait on CI with hug task wait ID --ci RUN and end your turn. Tick checks and ask crab for review (hug task review ID --by crab); after crab's APPROVE run hug task done yourself. Then take w5bgjj the same way.
 ## History
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
