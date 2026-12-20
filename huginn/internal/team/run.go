@@ -29,8 +29,19 @@ func (c Config) Run(arg string) error {
 		return err
 	}
 	if c.Board == "" {
-		return &Error{Problem: "hug team run serves one task board and " + c.Cwd + " is not in a git checkout", Fix: "hug team run " + role + " --name " + c.Name + " --cwd /path/to/your/git/repo"}
+		return &Error{Problem: "hug team run serves one task board and " + c.Cwd + " is not in a git checkout", Fix: "hug team run " + role + c.nameFlag() + " --cwd /path/to/your/git/repo"}
 	}
+	// With no name hug picks a free one (2z2kdh); a name given wins.
+	c, unregister, err := c.register(role)
+	if err != nil {
+		return err
+	}
+	defer unregister()
+	if c.Notify == nil && c.TellAs != nil {
+		name, dir, tell := c.Name, c.Cwd, c.TellAs
+		c.Notify = func(text string) error { return tell(name, dir, text) }
+	}
+	fmt.Fprintf(c.Out, "hug team run: %s starts as %s\n", role, c.Name)
 	c.Restart = c.MarkerPath()
 	os.Remove(c.Restart) // a marker from an earlier run is not this run's
 	for {
@@ -97,4 +108,12 @@ func (c Config) tellEnded() {
 	if err := c.Notify(text); err != nil {
 		fmt.Fprintf(c.Out, "hug team run: could not tell the coordinator: %v\n", err)
 	}
+}
+
+// nameFlag is " --name NAME" when the run has a name, else nothing.
+func (c Config) nameFlag() string {
+	if c.Name == "" {
+		return ""
+	}
+	return " --name " + c.Name
 }

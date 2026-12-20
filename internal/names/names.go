@@ -39,12 +39,12 @@ import (
 // List is every name hug may give a member. A name is never changed by a
 // digit: when all are in use Pick refuses.
 var List = []string{
-	"owl", "fox", "cat", "chipmunk", "cricket", "dove", "eagle",
+	"owl", "crab", "badger", "fox", "cat", "chipmunk", "cricket", "dove", "eagle",
 	"fish", "giraffe", "ladybug", "mosquito",
 	"shrimp", "buffalo", "butterfly", "bear", "deer", "duck",
 	"frog", "goat", "lion", "wolf", "horse", "koala", "llama", "mouse",
 	"otter", "panda", "peacock", "penguin", "shark", "sheep", "sloth",
-	"snail", "snake", "spider", "squid", "swan", "tiger", "whale", "turtle",
+	"snail", "snake", "spider", "squid", "swan", "whale", "turtle",
 	"rabbit", "parrot", "jaguar", "lizard", "monkey", "gorilla", "camel",
 	"elephant", "rhino", "hippo", "kangaroo", "hedgehog", "raccoon",
 	"flamingo", "dolphin", "octopus", "zebra", "guppy",

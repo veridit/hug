@@ -21,6 +21,7 @@ import (
 	envpkg "github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/flock"
 	"io"
+	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -71,12 +72,15 @@ type Config struct {
 	Env      []string  // the environment pig runs in
 	Out      io.Writer // what hug says
 	Now      func() time.Time
+	Rand     *rand.Rand // picks a member name; nil: seeded from the clock
 	// Exec runs the fork: it replaces this process, or in tests records and
 	// returns. A real fork is interactive.
 	Exec func(pig string, args []string, dir string, env []string) error
 	// Notify tells the board's coordinator (hug msg send board@coordinator)
 	// that a hug team run could not start. nil: nobody is told.
 	Notify func(text string) error
+	// TellAs builds Notify once the run has its name (hug sets it to Tell).
+	TellAs func(name, dir, text string) error
 }
 
 // Error is a refusal: what is wrong and a fix: line that works.
