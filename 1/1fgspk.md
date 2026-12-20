@@ -1,15 +1,21 @@
 ---
 id: 1fgspk
 title: "hug team run: two members started together race on the base session"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["plover"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
+doing_since: "2026-12-19T20:28"
+stage: "active"
+model: "claude-opus-4-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["plover"]
 ---
 
 ## Goal
@@ -33,3 +39,7 @@ Pane: 'hug team: building the mechanic base failed (exit status 1): ... EEXIST: 
 ## Notes
 
 mechanic: plover. crab rulings: (1) Reproduce first: two base builds for the same inputs at once (a test that runs the build function twice concurrently against a fake pig that takes a while, or two real 'hug team run' with a stub). Name the file:line where the base is built and where the session file is created. (2) Fix with a lock on the base build (file lock next to the bases dir), the second run waits and reuses the base; no sleeps, no retries-until. (3) A run that fails to start: hug msg to the board's coordinator with the error and the fix line, plus the pane text as now. (4) Fail-first tests; CHANGELOG; GOMAXPROCS=2 nice -n 19.
+
+
+## History
+- 2026-12-19T20:28 todo -> doing/active (take)
