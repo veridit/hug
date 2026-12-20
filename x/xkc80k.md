@@ -11,12 +11,15 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T12:33"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
+waiting_since: "2026-12-20T12:39"
+waiting_asked_by: "lion"
+waiting_on: "CI run 50657927320"
 ---
 
 ## Goal
@@ -33,6 +36,7 @@ At agent_end (pig/hug/extension.go): own open checks and no wait -> a poke namin
 
 ## Depends on
 
+- when ci run 50657927320 finished
 ## Acceptance
 - [ ] Test (fail-first): a turn ends with check 2 open and no wait: the next turn is a hug poke naming check 2
 - [ ] Test: a recorded wait (CI or person) suppresses the poke
@@ -50,3 +54,4 @@ engineer: picked by hug team run (crab 17:31). Rulings: build in pig/hug/extensi
 lion PROGRESS (worktree .hug/wt/lion-xkc80k, branch xkc80k, scratch none). Step 1: failfirst 83220f45d pushed to ci/xkc80k-failfirst, CI run 50657665722 (not read yet): huginn/piginbox/poke_test.go (6 red, local: 'pokes per unchanged turn end = [false false false false false]; want [true true false false false]') and team/poke_test.go TestRunTellsTheCoordinatorOnceWhenThePokesRunOut ('pokes = 0, told 0 ... want 2 pokes then one notice'), stub Poker.End returns "". Step 2: fix e1c79598f pushed to xkc80k and ci/xkc80k, CI run 50657927320 (queued). Local: go test -count=5 ./huginn/piginbox ./huginn/internal/team ok; TestPigExtensionCopy ok; go vet huginn cmd clean. Design: piginbox/poke.go Poker.End (cap 2, state = task id+HEAD+notes+checks, own checks = not '@NAME:'), extension glue at agent_end sends the poke last (idle -> turn, else followUp); after the cap the h31csj idle marker stands and the 5-min notice tells crab. Open: (a) ruling 'reset by a message from the member' NOT built: no way found to see the member's sent messages; asking crab in the review request. (b) check 3 text says 4th unchanged end; the ruling cap 2 makes it the 3rd (test pins 2 pokes then notice). (c) extension.go not compiled here (PiG sdk absent locally; go vet in pig/hug: missing go.sum); SendUserMessage(text,"followUp") at a non-idle end not run in a live pig. Next: CI both runs; mutants; tick checks; review ask.
 ## History
 - 2026-12-20T12:33 todo -> doing/active (take)
+- 2026-12-20T12:39 doing/active -> doing/waiting (wait)
