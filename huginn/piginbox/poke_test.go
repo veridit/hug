@@ -2,6 +2,9 @@ package piginbox
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -18,7 +21,7 @@ func row(stage, notes string, checks ...string) []byte {
 }
 
 func end(p *Poker, rows []byte, head string) string {
-	return p.End(TurnEnd{Member: "wren", Rows: rows, Head: head, Now: time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)})
+	return p.End(TurnEnd{Path: filepath.Join(os.TempDir(), "xkc80k-idle-test", "marker.json"), Member: "wren", Rows: rows, Head: head, Now: time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)})
 }
 
 // Check 1: a turn ends with check 2 open and no wait: the next turn is a poke naming check 2.
@@ -54,7 +57,7 @@ func TestPokeNeverComesWhenWorkFollows(t *testing.T) {
 	p := &Poker{}
 	rows := row("active", "", "open|second thing")
 	for i := 0; i < 5; i++ {
-		if got := p.End(TurnEnd{Member: "wren", Busy: true, Rows: rows}); got != "" {
+		if got := p.End(TurnEnd{Path: filepath.Join(t.TempDir(), "m.json"), Member: "wren", Busy: true, Rows: rows}); got != "" {
 			t.Fatalf("busy end %d poked %q", i, got)
 		}
 	}
@@ -116,5 +119,49 @@ func TestPokeSaysHowReviewStarts(t *testing.T) {
 	}
 	if got := end(&Poker{}, row("active", "", "open|@crab: live"), "h1"); got != "" {
 		t.Errorf("a task with no own check poked %q", got)
+	}
+}
+
+// A person's own pig (no HUG_TEAM_IDLE: not under hug team run) is never poked.
+func TestPokeOnlyUnderHugTeamRun(t *testing.T) {
+	rows := row("active", "", "open|second thing")
+	if got := (&Poker{}).End(TurnEnd{Member: "wren", Rows: rows, Head: "h1"}); got != "" {
+		t.Errorf("no idle marker path: poked %q", got)
+	}
+	if got := (&Poker{}).End(TurnEnd{Path: filepath.Join(t.TempDir(), "m.json"), Member: "wren", Rows: rows, Head: "h1"}); got == "" {
+		t.Error("under hug team run: not poked")
+	}
+}
+
+func git(t *testing.T, dir string, args ...string) string {
+	t.Helper()
+	cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"}, args...)...)
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// The pig runs in the project folder; the member commits on branch ID in its
+// own worktree. A commit there moves the head the budget sees.
+func TestTaskHeadFollowsTheTaskBranchInAnotherWorktree(t *testing.T) {
+	repo := t.TempDir()
+	git(t, repo, "init", "-q", "-b", "main")
+	git(t, repo, "commit", "-q", "--allow-empty", "-m", "base")
+	wt := filepath.Join(t.TempDir(), "wt")
+	git(t, repo, "worktree", "add", "-q", wt, "-b", "abc123")
+	rows := []byte(`{"id":"abc123","state":"doing","stage":"active","branch":"main","worktree":` + fmt.Sprintf("%q", repo) + `}` + "\n")
+	before := TaskHead(repo, rows)
+	git(t, wt, "commit", "-q", "--allow-empty", "-m", "work")
+	after := TaskHead(repo, rows)
+	if want := git(t, wt, "rev-parse", "HEAD"); after != want || after == before {
+		t.Fatalf("head before %s, after %s; want it to move to the worktree's commit %s", before, after, want)
+	}
+	// No branch named by the task: the row's worktree decides.
+	other := []byte(`{"id":"nobranch","state":"doing","stage":"active","worktree":` + fmt.Sprintf("%q", wt) + `}` + "\n")
+	if got, want := TaskHead(repo, other), git(t, wt, "rev-parse", "HEAD"); got != want {
+		t.Errorf("no task branch: head %s; want the row's worktree head %s", got, want)
 	}
 }

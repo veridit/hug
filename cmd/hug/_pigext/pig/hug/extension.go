@@ -97,7 +97,7 @@ func Extension() *sdk.Extension {
 		// task is active (no wait), and the open checks poke the member on
 		// (xkc80k); sent last, after any compaction this end starts.
 		if rows, ok := doingRows(ctx.Cwd(), member); ok && !busy {
-			if text := pokes.End(piginbox.TurnEnd{Path: os.Getenv(piginbox.IdleEnv), Member: member, Busy: busy, Rows: rows, Head: gitHead(ctx.Cwd()), Now: time.Now()}); text != "" {
+			if text := pokes.End(piginbox.TurnEnd{Path: os.Getenv(piginbox.IdleEnv), Member: member, Busy: busy, Rows: rows, Head: piginbox.TaskHead(ctx.Cwd(), rows), Now: time.Now()}); text != "" {
 				defer func() {
 					if idle, err := ctx.IsIdle(); err == nil && idle {
 						ctx.SendUserMessage(text, "")
@@ -277,19 +277,6 @@ var afters = &piginbox.AfterMarks{}
 
 // pokes is this session's turn-end poke budget (xkc80k).
 var pokes = &piginbox.Poker{}
-
-// gitHead is cwd's HEAD, "" when it cannot say: a commit is progress for the poke budget.
-func gitHead(cwd string) string {
-	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(c, "git", "rev-parse", "HEAD")
-	cmd.Dir = cwd
-	out, err := cmd.Output()
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(string(out))
-}
 
 // doingTasks is the ids of the tasks member is doing, for the compaction log: ""
 // when hug cannot say (not a hug repository, no hug, no task, a slow answer).

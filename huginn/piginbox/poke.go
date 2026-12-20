@@ -1,10 +1,13 @@
 package piginbox
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -44,6 +47,7 @@ type pokeRow struct {
 	ID         string `json:"id"`
 	Stage      string `json:"stage"`
 	Notes      string `json:"notes"`
+	Worktree   string `json:"worktree"`
 	Acceptance []struct {
 		Text  string `json:"text"`
 		State string `json:"state"`
@@ -53,7 +57,9 @@ type pokeRow struct {
 // End leaves the idle marker as MarkIdle does and returns the text to send
 // the member as its next turn, "" for none. A busy end changes nothing.
 func (p *Poker) End(t TurnEnd) string {
-	if t.Busy {
+	// Only under hug team run (the idle marker names the run): a person's own
+	// pig with a doing task is never poked.
+	if t.Busy || t.Path == "" {
 		return ""
 	}
 	MarkIdle(t.Path, t.Member, false, t.Rows, t.Now)
@@ -105,6 +111,9 @@ func acceptanceKey(r pokeRow) string {
 	return b.String()
 }
 
+// evidenceNote is the line hug task check ID N "evidence" notes.
+var evidenceNote = regexp.MustCompile(`(?m)^check (\d+):`)
+
 // otherCheck: a check another party does opens with "@NAME:".
 var otherCheck = regexp.MustCompile(`^@[^\s:]+:`)
 
@@ -113,6 +122,11 @@ var otherCheck = regexp.MustCompile(`^@[^\s:]+:`)
 func pokeReason(r pokeRow) string {
 	var open, bare []string
 	own, settled := 0, 0
+	evidenced := map[int]bool{}
+	for _, m := range evidenceNote.FindAllStringSubmatch(r.Notes, -1) {
+		n, _ := strconv.Atoi(m[1])
+		evidenced[n] = true
+	}
 	for i, a := range r.Acceptance {
 		if otherCheck.MatchString(strings.TrimSpace(a.Text)) {
 			continue
@@ -124,7 +138,7 @@ func pokeReason(r pokeRow) string {
 			open = append(open, fmt.Sprintf("check %d: %s", n, a.Text))
 		case "ticked":
 			settled++
-			if !regexp.MustCompile(fmt.Sprintf(`(?m)^check %d:`, n)).MatchString(r.Notes) {
+			if !evidenced[n] {
 				bare = append(bare, fmt.Sprintf("check %d", n))
 			}
 		default:
@@ -140,4 +154,37 @@ func pokeReason(r pokeRow) string {
 		return "all your checks are ticked and the task is not in review.\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's)"
 	}
 	return ""
+}
+
+// TaskHead is the head that says whether the member committed: the tip of
+// the branch named by the active task (refs/heads/ID, seen from cwd, which
+// shares refs with the member's worktree), else HEAD of the row's worktree,
+// else of cwd. "" when git cannot say. The pig runs in the project folder, not
+// in the member's worktree, so cwd's own HEAD would never move.
+func TaskHead(cwd string, rows []byte) string {
+	row, ok := activeRow(rows)
+	if !ok {
+		return gitOut(cwd, "rev-parse", "HEAD")
+	}
+	if h := gitOut(cwd, "rev-parse", "--verify", "-q", "refs/heads/"+row.ID); h != "" {
+		return h
+	}
+	if row.Worktree != "" {
+		if h := gitOut(row.Worktree, "rev-parse", "HEAD"); h != "" {
+			return h
+		}
+	}
+	return gitOut(cwd, "rev-parse", "HEAD")
+}
+
+func gitOut(dir string, args ...string) string {
+	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(c, "git", args...)
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
 }
