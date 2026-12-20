@@ -74,6 +74,7 @@ landed 2fc85e4 on main 2026-12-17: Address finch's review of 56481f37 (fg2ngt, z
 shipped in v0.7.149 (b325a18)
 handed on after v0.7.149: check 3 open, crab's active work
 crab 2026-12-18 04:20Z: released in v0.7.149 (main 368178ea, CI 50221072934 9/9; brew 0.7.148 -> 0.7.149, hug version v0.7.149; PiG extension refreshed by hug apps install). Check 3 (a week of landed tasks: estimate vs actual) open until 2026-12-25. Follow-ups vnn2f6.
+crab 20:45: still mine; waits behind the bug run's landing queue (load 220+ from other projects today).
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)
