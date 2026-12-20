@@ -31,6 +31,8 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 - [ ] hug task set ID --details - and hug task note ID - read multi-line text from stdin (test)
 - [ ] the rules appear in hug task help new, the AGENTS.md block and MCP task_new/task_update descriptions (golden)
 - [ ] @jhf: a week of new tasks reads well on a task page
+- [ ] test: an agent edits a task file on disk, hug task edit ID --no-editor commits it and prints its lint findings; a file changed by another writer meanwhile is refused with a fix: line
+- [ ] AGENTS.md block and task help say: write sections in the file, then hug task edit ID --no-editor (golden)
 
 ## Notes
 
