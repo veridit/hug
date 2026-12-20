@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug team run` tells the coordinator when a member sits idle with its task active (h31csj): a member that ended a turn with a doing task in stage active (no wait, question or review) and was not woken for 5 minutes (`piginbox.IdleGrace`) is told once, naming the member and task with a fix: line, as `hug msg from NAME (team, FOLDER)`. plover2 stopped with CI running and its pig stayed alive, so the run-end message never fired and crab heard nothing for 4 hours. The pig extension leaves the marker (`HUG_TEAM_IDLE`) at the end of the turn and removes it when a turn starts; it is `hug apps install` that updates the extension.
+
 ## v2612.0.9 - 2026-12-20
 
 - `hug task lint` no longer flags a long Goal (`goal-too-long`) on a task written before the Goal rule (8dmgp2): a task whose `updated:` (else `created:`) date is before 2026-11-19, or has none, is left alone. On the Seid board that was 1210 of 1217 findings. New and set still refuse a long Goal.

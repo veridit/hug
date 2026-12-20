@@ -18,6 +18,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"github.com/veridit/hug/huginn/piginbox"
 	envpkg "github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/flock"
 	"io"
@@ -57,19 +58,20 @@ func defaultText(role string) string {
 
 // Config is what fork needs from the machine; tests give their own.
 type Config struct {
-	DataDir  string    // hug's data folder: team/ROLE.md overrides, team/bases/ROLE.json
-	Cwd      string    // where pig runs (the member's worktree)
-	Pig      string    // the pig binary
-	Version  string    // this hug's version
-	Name     string    // the member's name
-	Task     string    // a task to start on, optional
-	Next     bool      // a restart under hug team run: the member takes the next task queued for it
-	Restart  string    // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
-	Board    string    // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
-	Model    string    // pig --model, same for base and fork
-	Thinking string    // pig --thinking, same for base and fork
-	Env      []string  // the environment pig runs in
-	Out      io.Writer // what hug says
+	DataDir  string           // hug's data folder: team/ROLE.md overrides, team/bases/ROLE.json
+	Cwd      string           // where pig runs (the member's worktree)
+	Pig      string           // the pig binary
+	Version  string           // this hug's version
+	Name     string           // the member's name
+	Task     string           // a task to start on, optional
+	Next     bool             // a restart under hug team run: the member takes the next task queued for it
+	Restart  string           // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
+	IdleTick <-chan time.Time // tests: drives the watcher instead of a one-second ticker
+	Board    string           // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
+	Model    string           // pig --model, same for base and fork
+	Thinking string           // pig --thinking, same for base and fork
+	Env      []string         // the environment pig runs in
+	Out      io.Writer        // what hug says
 	Now      func() time.Time
 	// Exec runs the fork: it replaces this process, or in tests records and
 	// returns. A real fork is interactive.
@@ -274,7 +276,7 @@ func (c Config) Fork(arg string) error {
 		env = append(env, "HUG_TEAM_PROJECT="+p)
 	}
 	if c.Restart != "" {
-		env = append(env, "HUG_TEAM_RESTART="+c.Restart, "HUG_TEAM_BOARD="+c.Board)
+		env = append(env, "HUG_TEAM_RESTART="+c.Restart, "HUG_TEAM_BOARD="+c.Board, piginbox.IdleEnv+"="+c.IdleMarkerPath())
 	}
 	return c.Exec(c.Pig, args, c.Cwd, env)
 }
