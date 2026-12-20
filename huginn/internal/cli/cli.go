@@ -465,8 +465,13 @@ func (a *App) takerModel(f flags) string {
 	return strings.TrimSpace(a.getenv(env.Model))
 }
 
-// harnessModel is HUG_MODEL (without an effort) when the harness set one.
+// harnessModel is HUG_MODEL (without an effort) when the harness set one:
+// only a session hug team run started (HUG_TEAM_ROLE set) is the harness's;
+// a person or another agent may export HUG_MODEL and keeps their --model.
 func (a *App) harnessModel() (string, bool) {
+	if strings.TrimSpace(a.getenv(env.TeamRole)) == "" {
+		return "", false
+	}
 	h := strings.TrimSpace(a.getenv(env.Model))
 	h, _, _ = strings.Cut(h, "/")
 	return h, h != "" && h != "human"

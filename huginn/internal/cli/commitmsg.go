@@ -69,7 +69,7 @@ problem=$({
 	git cat-file -p hug/tasks:hug.toml 2>/dev/null
 	echo "@@hug-trailers@@"
 	git interpret-trailers --parse "$msg"
-} | awk -v hm="${HUG_MODEL%%/*}" -v he="$HUG_EFFORT" -v words="` + strings.Join(task.EffortWords, " ") + `" '
+} | awk -v hm="${HUG_TEAM_ROLE:+${HUG_MODEL%%/*}}" -v he="$HUG_EFFORT" -v words="` + strings.Join(task.EffortWords, " ") + `" '
 	$0 == "@@hug-trailers@@" { t = 1; next }
 	!t {
 		line = $0; sub(/#.*/, "", line); sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
