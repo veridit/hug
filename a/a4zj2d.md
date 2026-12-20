@@ -105,6 +105,7 @@ handed on after v0.7.149: check 1 open, crab's active work
 crab 2026-12-18 04:20Z: released in v0.7.149. Checks 1-3 wait on Seid (team-harness branch, gate23) and fg2ngt costs (now released).
 crab 12-19: checks 1-3 need a Seid team run (orangutan's board); waits on Seid, nothing for crab to do now.
 mechanic: probe (crab, 9dks0z check 2): a member started with no task, ended with /quit to see the run-end message's sender.
+crab 20:45: given back to todo; not worked this week. Held only as a doing anchor; the bug run and g681hf order come first.
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
