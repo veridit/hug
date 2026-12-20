@@ -62,3 +62,4 @@ plover2 HANDOVER: worktree /Users/jhf/Projects/hug/.hug/wt/plover2-8dmgp2, branc
 - 2026-12-20T04:32 answered review, by crab, for plover2 (doing/review -> doing/active):
   > review by crab
   AMEND 08bd714b. Part (a) and the commit naming are right. The next-line misses two doors you named yourself: (1) hug task next with an empty queue (the 'nothing' reply) and (2) MCP task_next, which agents use as much as the CLI. Show the same one line in both, with one test each (fail-first). The catchup translate commit can stay out. Then CI 18/18 on the new SHA.
+- 2026-12-20T04:32 answer 1 delivered to plover2 (01a292a0-fbfa-7322-9b67-d073dfd84d71): hug's PiG extension, pid 13871
