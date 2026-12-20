@@ -36,7 +36,7 @@ func app(t *testing.T) *App {
 	return &App{Cwd: dir, In: strings.NewReader(""), Out: &bytes.Buffer{}, Err: &bytes.Buffer{},
 		// No machine's real session list in tests (v3k6cp stale-owner), nor
 		// the jcode instances its ~/.zshrc names (9ahvgt).
-		Env: map[string]string{"HUG_USER": "tester", "HUG_MODEL": "test-model", "JCODE_SESSION_ID": "", "JCODE_HOME": filepath.Join(dir, ".no-jcode"), "HOME": filepath.Join(dir, ".no-home")}}
+		Env: map[string]string{"HUG_USER": "tester", "HUG_MODEL": "test-model", "HUG_TEAM_ROLE": "", "JCODE_SESSION_ID": "", "JCODE_HOME": filepath.Join(dir, ".no-jcode"), "HOME": filepath.Join(dir, ".no-home")}}
 }
 func execute(t *testing.T, a *App, args ...string) Reply {
 	t.Helper()

@@ -14,6 +14,7 @@ func TestTakeRecordsHarnessModelOverSelfReport(t *testing.T) {
 	a, id := takeFixture(t)
 	a.Env["HUG_MODEL"] = "claude-sonnet-5-5"
 	a.Env["HUG_EFFORT"] = "high"
+	a.Env["HUG_TEAM_ROLE"] = "mechanic"
 	r := execute(t, a, "take", id, "--as", "robin", "--model", "claude-opus-4-5/low")
 	tk := r["task"].(Reply)
 	if tk["model"] != "claude-sonnet-5-5" || tk["effort"] != "high" {
@@ -45,7 +46,7 @@ func TestCommitMsgGateRefusesTrailerAgainstHarnessModel(t *testing.T) {
 		out, e := c.CombinedOutput()
 		return string(out), e == nil
 	}
-	h := []string{"HUG_MODEL=claude-sonnet-5-5", "HUG_EFFORT=high"}
+	h := []string{"HUG_MODEL=claude-sonnet-5-5", "HUG_EFFORT=high", "HUG_TEAM_ROLE=mechanic"}
 	out, ok := try(h, "Model: claude-opus-4-5/low")
 	if ok || !strings.Contains(out, "commit refused: Model: claude-opus-4-5/low disagrees with HUG_MODEL=claude-sonnet-5-5") || !strings.Contains(out, "--trailer 'Model: claude-sonnet-5-5/high'") {
 		t.Fatalf("disagreeing trailer: ok=%v\n%s", ok, out)
@@ -56,7 +57,33 @@ func TestCommitMsgGateRefusesTrailerAgainstHarnessModel(t *testing.T) {
 	if out, ok := try(h, "Model: claude-sonnet-5-5/low"); !ok {
 		t.Fatalf("the harness's model was refused:\n%s", out)
 	}
+	// Round 2: HUG_MODEL exported without HUG_TEAM_ROLE (a person, a non-team
+	// agent) leaves the gate as on main: Model: human and any model go.
+	own := []string{"HUG_MODEL=claude-sonnet-5-5", "HUG_EFFORT=high", "HUG_TEAM_ROLE="}
+	if out, ok := try(own, "Model: human"); !ok {
+		t.Fatalf("Model: human refused without HUG_TEAM_ROLE:\n%s", out)
+	}
+	if out, ok := try(own, "Model: claude-opus-4-5/low"); !ok {
+		t.Fatalf("explicit trailer refused without HUG_TEAM_ROLE:\n%s", out)
+	}
 	if out, ok := try([]string{"HUG_MODEL="}, "Model: claude-opus-4-5/low"); !ok {
 		t.Fatalf("no HUG_MODEL must leave the gate as it was:\n%s", out)
+	}
+}
+
+// 33320s round 2, take side: HUG_MODEL exported by a person or a non-team
+// agent (no HUG_TEAM_ROLE) does not override their explicit --model.
+func TestTakeKeepsExplicitModelWithoutTeamRole(t *testing.T) {
+	t.Parallel()
+	a, id := takeFixture(t)
+	a.Env["HUG_MODEL"] = "claude-sonnet-5-5"
+	a.Env["HUG_EFFORT"] = "high"
+	a.Env["HUG_TEAM_ROLE"] = ""
+	r := execute(t, a, "take", id, "--as", "robin", "--model", "human")
+	if m := r["task"].(Reply)["model"]; m != "human" {
+		t.Fatalf("recorded model %v, want human (no HUG_TEAM_ROLE)", m)
+	}
+	if s := a.Err.(interface{ String() string }).String(); s != "" {
+		t.Fatalf("said %q, want nothing", s)
 	}
 }

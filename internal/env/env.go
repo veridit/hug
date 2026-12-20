@@ -17,6 +17,7 @@ const (
 	User       = "HUG_USER"       // who takes tasks
 	Model      = "HUG_MODEL"      // the model doing the work
 	Effort     = "HUG_EFFORT"     // the effort (thinking level) the model runs at; hug team run sets it
+	TeamRole   = "HUG_TEAM_ROLE"  // the role hug team run started this session in: only then is HUG_MODEL the harness's word
 	Sync       = "HUG_SYNC"       // off: no background sync
 	NoEmbed    = "HUG_NO_EMBED"   // no embedding model, keyword recall only
 	FullSpeed  = "HUG_FULL_SPEED" // background work is not throttled
@@ -70,7 +71,7 @@ var Known = []Var{
 	{BinDir, UserSet, "$HOME/.local/bin", "install.sh: where to put hug"},
 	{"HUG_VERSION", UserSet, "v0.7.0", "install.sh: the release to install (default: the latest)"},
 	{Serve, Internal, "", "set inside hug mem serve"},
-	{"HUG_TEAM_ROLE", Internal, "", "the role (architect, engineer, mechanic) hug team fork started this pig session in: per-role compaction thresholds read it"},
+	{"HUG_TEAM_ROLE", Internal, "", "the role (architect, engineer, mechanic) hug team fork started this pig session in: per-role compaction thresholds read it; take and the commit-msg gate trust HUG_MODEL over --model and the Model: trailer only when it is set"},
 	{"HUG_TEAM_PROJECT", Internal, "", "the project (the folder that holds .hug/team) hug team fork started this pig session in: per-project compaction thresholds (team.compact.members PROJECT/NAME) read it, and compactions.jsonl logs it"},
 	{"HUG_TEAM_BOARD", Internal, "", "hug team run sets it to the board it serves (the repository's git common dir): hug leaves the restart marker only for a done on that board, so a test store or a scratch repo run by the member never ends its session"},
 	{"HUG_TEAM_RESTART", Internal, "", "hug team run sets it to the marker file hug itself writes when hug task done (the CLI or the task_done tool) has recorded the member's task as done: hug's PiG extension then ends pig at the end of that run and hug team run forks a fresh session. Without it a session is never ended by hug"},

@@ -86,7 +86,7 @@ func clones(t *testing.T) (a, b *App, bare string) {
 			t.Fatal(e)
 		}
 		return &App{Cwd: dir, In: strings.NewReader(""), Out: &bytes.Buffer{}, Err: &bytes.Buffer{},
-			Env: map[string]string{"HUG_USER": "tester", "HUG_MODEL": "test-model", "JCODE_SESSION_ID": "", "JCODE_HOME": filepath.Join(base, ".no-jcode")},
+			Env: map[string]string{"HUG_USER": "tester", "HUG_MODEL": "test-model", "HUG_TEAM_ROLE": "", "JCODE_SESSION_ID": "", "JCODE_HOME": filepath.Join(base, ".no-jcode")},
 			Sync: &SyncSettings{Spawn: []string{exe, "task", "sync", SyncChildArg}, FetchAfter: 500 * time.Millisecond,
 				Env: []string{"GIT_CONFIG_GLOBAL=" + os.DevNull, "GIT_CONFIG_NOSYSTEM=1", childSettle + "=" + testSettle, "GIT_TRACE2_EVENT=" + trace}}}
 	}
