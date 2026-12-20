@@ -48,7 +48,7 @@ var List = []string{
 	"rabbit", "parrot", "jaguar", "lizard", "monkey", "gorilla", "camel",
 	"elephant", "rhino", "hippo", "kangaroo", "hedgehog", "raccoon",
 	"flamingo", "dolphin", "octopus", "zebra", "guppy",
-	"nautilus", "unicorn", "dragon", "griffin", "phoenix", "sphinx", "kraken", "yeti", "hydra", "pegasus", "minotaur", "wren", "finch", "heron", "kite", "robin", "tern", "raven",
+	"nautilus", "unicorn", "dragon", "griffin", "phoenix", "sphinx", "kraken", "yeti", "hydra", "pegasus", "minotaur", "golem", "robot", "droid", "wren", "finch", "heron", "kite", "robin", "tern", "raven",
 }
 
 // Pick returns a name from List that is not in taken, chosen with rnd.
