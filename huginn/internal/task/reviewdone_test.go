@@ -29,7 +29,7 @@ func coordinatedReview(t *testing.T) (*Store, string) {
 // coordinator is refused, and the task stays in doing/review.
 func TestAssigneeDoneRefusedInCoordinatorReview(t *testing.T) {
 	s, id := coordinatedReview(t)
-	_, e := s.DoneBy(id, "nautilus")
+	_, e := doneAs(s, id, "nautilus")
 	if e == nil {
 		t.Fatal("assignee's done closed a task in review by the coordinator")
 	}
@@ -50,14 +50,14 @@ func TestCoordinatorApproveThenDoneCloses(t *testing.T) {
 	if _, e := s.Answer(id, "APPROVE", "crab"); e != nil {
 		t.Fatal(e)
 	}
-	if _, e := s.DoneBy(id, "crab"); e != nil {
+	if _, e := doneAs(s, id, "crab"); e != nil {
 		t.Fatalf("coordinator's done after APPROVE: %v", e)
 	}
 	if d, _ := s.Get(id); d.Task.State != "done" {
 		t.Fatalf("state %s", d.Task.State)
 	}
 	s, id = coordinatedReview(t)
-	if _, e := s.DoneBy(id, "crab"); e != nil {
+	if _, e := doneAs(s, id, "crab"); e != nil {
 		t.Fatalf("coordinator's done in review: %v", e)
 	}
 }
@@ -73,7 +73,7 @@ func TestAmendReturnsToMember(t *testing.T) {
 	if d.Task.State != "doing" || d.Task.Stage != "active" || !IsAssignee(d.Task, "nautilus") {
 		t.Fatalf("after AMEND: %s/%s assignee %v", d.Task.State, d.Task.Stage, d.Task.Assignee)
 	}
-	if _, e := s.DoneBy(id, "nautilus"); e == nil || !strings.Contains(e.Error(), "AMEND") {
+	if _, e := doneAs(s, id, "nautilus"); e == nil || !strings.Contains(e.Error(), "AMEND") {
 		t.Fatalf("member's done after AMEND: %v", e)
 	}
 }
@@ -82,7 +82,7 @@ func TestAmendReturnsToMember(t *testing.T) {
 // today's rule: the guard is for the coordinator's review only.
 func TestDoneByOutsideCoordinatorReview(t *testing.T) {
 	s, id := reviewedStore(t) // review by jhf, no coordinator
-	if _, e := s.DoneBy(id, "nautilus"); e != nil {
+	if _, e := doneAs(s, id, "nautilus"); e != nil {
 		t.Fatalf("done in review by a person: %v", e)
 	}
 }
@@ -107,5 +107,23 @@ func TestReviewDoneRefusalWho(t *testing.T) {
 	active.Stage = "active"
 	if e := reviewDoneRefusal(active, "nautilus", "crab"); e != nil {
 		t.Errorf("done on an active task: %v", e)
+	}
+}
+
+// doneAs runs done as who, the way the CLI sets the store's actor.
+func doneAs(s *Store, id, who string) (Result, error) {
+	s.Actor = who
+	return s.Done(id)
+}
+
+// Set --state done is the same close: the guard is in the store write.
+func TestAssigneeSetStateDoneRefusedInCoordinatorReview(t *testing.T) {
+	s, id := coordinatedReview(t)
+	s.Actor = "nautilus"
+	if _, e := s.Set(id, "state", "done"); e == nil || !strings.Contains(e.Error(), "in review by crab") {
+		t.Fatalf("set state done by the assignee: %v", e)
+	}
+	if d, _ := s.Get(id); d.Task.State != "doing" {
+		t.Fatalf("state %s", d.Task.State)
 	}
 }

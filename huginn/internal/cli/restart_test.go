@@ -199,3 +199,31 @@ func TestMemberDoneInCoordinatorReviewIsRefused(t *testing.T) {
 		t.Fatalf("marker after the coordinator's done: %+v %v", r, ok)
 	}
 }
+
+// 7f21nd (crab's AMEND): set --state done is the same close as done, and the
+// same refusal; the coordinator's set --state done goes through.
+func TestMemberSetStateDoneInCoordinatorReviewIsRefused(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	a.Env["HUG_USER"] = "nautilus"
+	id := newTicket(t, a, "Reviewed")
+	execute(t, a, "take", id, "--model", "m")
+	execute(t, a, "check", id, "1", "evidence: it holds")
+	_, e := a.Execute(context.Background(), []string{"set", id, "--state", "done"})
+	if e == nil {
+		t.Fatal("the member's set --state done closed a task in review by the coordinator")
+	}
+	if _, p, fix := ErrorDetails(e); !strings.Contains(p, "in review by crab") || fix != "hug task next" {
+		t.Fatalf("refusal: %q fix %q", p, fix)
+	}
+	if tk := stateOf(t, a, id); tk.State != "doing" || tk.Stage != "review" {
+		t.Fatalf("after the refusal: %s/%s", tk.State, tk.Stage)
+	}
+	a.Env["HUG_USER"] = "crab"
+	execute(t, a, "set", id, "--state", "done")
+	if tk := stateOf(t, a, id); tk.State != "done" {
+		t.Fatalf("after the coordinator's set: %s", tk.State)
+	}
+}

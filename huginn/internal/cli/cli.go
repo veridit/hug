@@ -1425,7 +1425,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		if cmd == "done" {
-			r, e = s.s.DoneBy(f.args[0], a.actor(f))
+			r, e = s.s.Done(f.args[0])
 			doneNow = e == nil && r.Changed
 			// The reflection is stored only once done succeeded (tb0dra):
 			// a blocked done keeps the answer for the next try. No answer is
