@@ -48,5 +48,6 @@ check 1: on main d8e53fce (CI 50676100529 18/18): section reads 'RECENTLY CLOSED
 crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section reads 'RECENTLY CLOSED · done or dropped' (51 files, goldens refreshed). Not done yet: a dropped row showing its reason, dimmed; the stage cell says 'dropped' only at widths that draw it. That half stays open.
 
 
+crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section reads 'RECENTLY CLOSED · done or dropped'. Not done yet: a dropped row showing its reason, dimmed; the stage cell says 'dropped' only at widths that draw it. That half stays open.
 ## History
 - 2026-12-20T15:45 todo -> doing/active (take with zq6pwa)
