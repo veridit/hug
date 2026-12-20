@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug task resume ID` on a todo task that was asked without taking it (7n03x9) withdraws your open question and the stage goes back to ready; it no longer fails with `todo/design -> doing/active is not a move a command makes`. It never takes the task. A todo task with nothing to withdraw is still refused, now with `fix: hug task take ID --model MODEL` (it was `hug task show ID`). A doing task held with `--with` another already resumed without the one-ticket refusal (g4qy60).
+
 ## v2612.0.4 - 2026-12-20
 
 - A member that ticks its last own check now starts review even when a check is left that names another party (2k8hqd, crab on cahk58): the check "Seid's coordinator hands a task over ..." named nobody in hug.toml [people], so hug counted it as the member's own and the task stayed active, unseen, for 2.5 h. A check with no owner mark that opens on the coordinator ("crab reads ...") or on a plain name's possessive ("Seid's ...") is now another party's; code names ("TestRetry's output") stay own.
