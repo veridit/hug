@@ -65,6 +65,7 @@ landed 7837b75 on main 2026-12-20: hug team run ROLE picks a free member name; h
 landed a8d2e0b on main 2026-12-20: CHANGELOG: hug team run picks a name (2z2kdh)
 landed 9f083cc on main 2026-12-20: team: the Main test's pick no longer may be crab (2z2kdh)
 shipped in v2612.0.10 (0f987db)
+released in v2612.0.10 (f41e98f6 on main, CI 50647900222 18/18, release.yml 50648901958 success, brew hug v2612.0.10)
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
 - 2026-12-20T11:04 doing/active -> doing/review (review)
