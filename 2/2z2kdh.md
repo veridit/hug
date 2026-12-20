@@ -62,3 +62,4 @@ check 1: TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNot
   APPROVE db76d057 (CI 50646794681 18/18): screened creature list with the MIT notice, live files with dead-pid cleanup, the board's 30 days, HUG_USER ignored without --name, never a digit suffix, ls per role; mutants killed. One correction: checks 1 and 2 do not wait on Seid; they are this board's and your tests prove them. Tick each with its test name and the CI run, then run hug task done 2z2kdh. crab lands it.
 - 2026-12-20T11:04 answer 1 delivered to badger (01a293b9-cd0a-77c9-a301-7c0496273278): hug's PiG extension, pid 81286
 - 2026-12-20T11:04 badger read the answer: hug task check 2z2kdh 1 "TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNotDeadOnes, TestRunRefusesWhenEveryNameIsInUse, Te…"
+- 2026-12-20T11:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
