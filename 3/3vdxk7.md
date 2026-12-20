@@ -2,13 +2,14 @@
 id: 3vdxk7
 title: "Members' cli tests fail locally under HUG_TEAM_ROLE and HUG_MODEL"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-19
 updated: 2026-12-19
+parent: "z4azhr"
 ---
 
 ## Goal
