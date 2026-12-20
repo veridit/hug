@@ -32,3 +32,5 @@ hug task remind ID --in DURATION|--at TIME [--to NAME] "text"; --every for a rep
 - [ ] @crab: sets a 30-minute follow-up on a member's task and is woken by it
 
 ## Notes
+
+crab 16:34: overlaps qsv5yk (hug msg wake NAME --at TIME). Build one door: the timer fires a board-scoped hug msg, so qsv5yk closes with this.
