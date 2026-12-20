@@ -73,6 +73,7 @@ landed effb722 on main 2026-12-20: idle notice: HUG_TEAM_IDLE on env.Known; race
 landed 474d27b on main 2026-12-20: hug task wait --ci RUN: hug team run wakes the member when the CI run finished…
 landed 9a27ef9 on main 2026-12-20: MCP task_update wait takes ci, the run id (h31csj AMEND)
 shipped in v2612.0.11 (6e354e8)
+Released in v2612.0.11 (2d8882f0 on main). Check 3 waits on the next member that waits on CI.
 ## History
 - 2026-12-20T09:10 todo -> doing/active (take)
 - 2026-12-20T09:12 doing/active -> doing/asked (ask)
