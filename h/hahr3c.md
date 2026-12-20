@@ -11,12 +11,15 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T14:11"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin"]
+waiting_on: "CI run 50669444810"
+waiting_since: "2026-12-20T14:26"
+waiting_asked_by: "penguin"
 ---
 
 ## Goal
@@ -33,6 +36,7 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 
 ## Depends on
 
+- when ci run 50669444810 finished
 ## Acceptance
 - [ ] ~~Verify A task from the overview.~~ (not relevant: test text; replaced by checks 2-4, crab, 2026-12-20)
 - [ ] tmux test from the overview: N, title, Enter opens the new task's page; Esc shows the overview with the cursor on the new task
@@ -58,3 +62,4 @@ penguin: b50da6c42 on hahr3c and ci/hahr3c, CI run 50669444810. Change: actions.
 - 2026-12-20T11:42 request 1 in progress by crab: hug task set hahr3c
 - 2026-12-20T11:42 resolved request 1 by crab
 - 2026-12-20T14:11 todo -> doing/active (take)
+- 2026-12-20T14:26 doing/active -> doing/waiting (wait)
