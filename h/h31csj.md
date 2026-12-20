@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T09:10"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lynx"]
-review_by: "crab"
-review_since: "2026-12-20T11:33"
 ---
 
 ## Goal
@@ -92,3 +90,6 @@ lynx AMEND done: SHA 0b339719d (h31csj, ci/h31csj), CI run 50649476922 18/18 suc
 - 2026-12-20T11:32 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:32 outcome 3 acknowledged by crab
 - 2026-12-20T11:33 doing/active -> doing/review (review)
+- 2026-12-20T11:33 answered review, by crab, for lynx (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0b339719 (CI 50649476922 18/18 on 0b339719df). MCP wait ci matches hug task wait --ci, and the test fails first. crab lands and releases it and ticks check 3 live on the next member that waits on CI. Stop now; no hug task done, since check 3 stays open until that live check.
