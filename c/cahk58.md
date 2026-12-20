@@ -11,13 +11,11 @@ created: 2026-11-25
 updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T17:37"
-stage: "review"
+stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swift"]
-review_by: "crab"
-review_since: "2026-12-19T20:08"
 ---
 
 ## Goal
@@ -50,3 +48,6 @@ swift: done at ae484b650 (branch cahk58, ci/cahk58), CI run 50550278319 18/18 on
 ## History
 - 2026-12-19T17:37 todo -> doing/active (take)
 - 2026-12-19T20:08 doing/active -> doing/review (review)
+- 2026-12-19T20:08 answered review, by crab, for swift (doing/review -> doing/active):
+  > review by crab
+  AMEND, one item; the rest is right ((a), (b), (d) accepted; CI 50550278319 18/18 on ae484b65). (c): the ticket exists because the header kept wyvern's branch after a handover. A handover is not a plain take: when the taker records no branch or worktree, the handover clears the old holder's branch and worktree instead of keeping them, and the note says 'branch X and worktree Y were the former holder's'. Fail-first test: take --from by a taker with no git place leaves no branch/worktree of the old holder in the header. A plain take keeps today's behaviour. Then ask for review again (hug task review cahk58 --by crab).
