@@ -1420,6 +1420,49 @@ func (m model) pageHeight(t task.Task) int {
 	return max(1, m.viewHeight()+spare-len(m.detailHeader(t))-1)
 }
 
+// pageHome is the place a page had when a prompt, confirm or palette made it
+// shorter (pzxk8s): the offset before, the height before, and the offset the
+// shrinking left it at.
+type pageHome struct {
+	id         string
+	y, h, left int
+	set        bool
+}
+
+// pagePlace is the open page's task, offset and height now.
+func (m model) pagePlace() pageHome {
+	t, ok := m.selected()
+	if !ok || !m.detail || m.glance {
+		return pageHome{}
+	}
+	return pageHome{id: t.ID, y: m.viewport.YOffset, h: m.viewport.Height, set: true}
+}
+
+// keepPlace gives a page back its place when what shrank it goes: opening
+// a prompt moves the page to keep the focus in sight, and the page's rows
+// are "where they were" once it closes (tui.go, 05r3pg). from is the place
+// before the step. The offset comes back only if nothing else moved it
+// since the shrinking.
+func (m *model) keepPlace(from pageHome) {
+	now := m.pagePlace()
+	if !now.set || !from.set || from.id != now.id {
+		m.home = pageHome{}
+		return
+	}
+	switch {
+	case now.h < from.h && !m.home.set:
+		m.home = pageHome{id: now.id, y: from.y, h: from.h, left: now.y, set: true}
+	case m.home.set && now.h >= m.home.h:
+		if now.y == m.home.left {
+			m.viewport.SetYOffset(m.home.y)
+		}
+		m.home = pageHome{}
+	case m.home.set && now.y != from.y:
+		m.home.left = now.y // the reader scrolled meanwhile: nothing to give back
+		m.home.y = now.y
+	}
+}
+
 // fitPage makes the page as tall as its frame leaves now: a prompt or a
 // confirm coming takes a row, its going gives it back. What the focus
 // marks, or the find's match, stays in sight; at the end it stays there.
