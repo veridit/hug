@@ -2,13 +2,14 @@
 id: w5bgjj
 title: "N on a task inside an epic makes a task it waits for, shown on return"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
