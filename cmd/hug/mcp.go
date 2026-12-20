@@ -61,6 +61,16 @@ func runMCP(args []string) int {
 	// The app that started this hug mcp, noted first, before anything slow
 	// (a9tgz1): it ends this server when it is gone, though no EOF comes.
 	appGone := make(chan struct{})
+	if p := os.Getenv("HUG_MCP_TEST_BEFORE_WATCH"); p != "" {
+		// A test holds hug mcp here until the file exists, so its starter
+		// can end before the watch looks (0zey06): the window made certain.
+		for {
+			if _, err := os.Stat(p); err == nil {
+				break
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
 	watched := watchParent(func() { close(appGone) })
 	if p := os.Getenv("HUG_MCP_TEST_READY"); p != "" {
 		// The end-to-end tests' starter waits for this before it ends, so
