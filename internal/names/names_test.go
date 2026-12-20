@@ -41,7 +41,7 @@ func TestEveryNameIsOneEasyWord(t *testing.T) {
 }
 
 func TestNoAppHarnessModelOrMemberNames(t *testing.T) {
-	banned := []string{"pig", "pi", "jcode", "hug", "huginn", "muninn", "claude", "codex", "gemini", "crab", "badger", "bug", "bird", "dragon", "unicorn", "sauropod"}
+	banned := []string{"pig", "pi", "jcode", "hug", "huginn", "muninn", "claude", "codex", "gemini", "crab", "badger", "bug", "bird", "sauropod", "maple", "harbor", "rose", "cactus", "mushroom"}
 	in := map[string]bool{}
 	for _, n := range List {
 		in[n] = true
