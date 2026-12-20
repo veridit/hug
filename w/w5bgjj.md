@@ -34,6 +34,8 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 ## Requests
 - 2026-12-20T11:44 request 1 by jhf:
   Yes, new task. And then the thing is that this task waits for in epic yeah, I think that is sensible. So we don't have multiple levels, we're still in just one epic. But you can have dependencies between the tasks rather than tasks. Having sub-tasks again. I mean epic task, subtask, and subtask and subtask?
+  resolved 2026-12-20T11:48 by crab:
+    Confirmed: two levels stay (epic, task). Inside an epic, tasks relate by dependencies ('6841af waits for the new task'), not by a third level of subtasks. w5bgjj builds exactly that.
 
 ## Notes
 
@@ -42,3 +44,4 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 - 2026-12-20T11:44 request 1 by jhf
 - 2026-12-20T11:44 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:47 request 1 acknowledged by crab
+- 2026-12-20T11:48 resolved request 1 by crab
