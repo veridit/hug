@@ -60,3 +60,4 @@ lynx CAUSE NOTE (no code changed; worktree .hug/wt/lynx-h31csj at 4f551b050 = ma
 - 2026-12-20T09:12 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T09:12 question 1 acknowledged by crab
 - 2026-12-20T09:12 asked question 2 of crab, 2 open (doing/asked -> doing/asked)
+- 2026-12-20T09:12 question 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
