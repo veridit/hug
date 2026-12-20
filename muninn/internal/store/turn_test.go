@@ -217,19 +217,17 @@ func TestWriteTurnStuckHolderIsNamed(t *testing.T) {
 	// 100 ms (150, 250), and the waiter gives up once the holder has held
 	// for more than 300 ms of what it watched.
 	var waited time.Duration
-	var err2 error
-	for {
+	for i := 0; ; i++ {
+		if i == 100 {
+			t.Fatalf("the waiter was still waiting after %s of test time against a 300 ms stuck deadline", waited)
+		}
 		e, done := lookAfter(10 * time.Millisecond)
 		waited += 10 * time.Millisecond
 		if done {
-			err2 = e
+			err = e
 			break
 		}
-		if waited > time.Second {
-			t.Fatalf("the waiter was still waiting after %s of test time against a 300 ms stuck deadline", waited)
-		}
 	}
-	err = err2
 	var stuck *TurnStuckError
 	if !errors.As(err, &stuck) {
 		t.Fatalf("want TurnStuckError, got %v", err)

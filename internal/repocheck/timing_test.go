@@ -222,7 +222,7 @@ func TestEveryWallClockBudgetUsesTimingBudget(t *testing.T) {
 			t.Errorf("notBudgets lists %s, which the scan no longer flags\nfix: delete its line in internal/repocheck/timing_test.go", key)
 		}
 	}
-	if gates < 10 {
+	if gates < 5 { // 967881: audited budgets left 8; the floor only says the scan found the checkout's tests
 		t.Fatalf("the scan found only %d functions with a wall-clock comparison: is the root right (%s)?", gates, root)
 	}
 	t.Logf("%d functions compare a measured time, %d call timing.Budget, %d listed as no budget", gates, budgets, len(notBudgets))
