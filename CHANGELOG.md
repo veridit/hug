@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.4 - 2026-12-20
 
 - A member that ticks its last own check now starts review even when a check is left that names another party (2k8hqd, crab on cahk58): the check "Seid's coordinator hands a task over ..." named nobody in hug.toml [people], so hug counted it as the member's own and the task stayed active, unseen, for 2.5 h. A check with no owner mark that opens on the coordinator ("crab reads ...") or on a plain name's possessive ("Seid's ...") is now another party's; code names ("TestRetry's output") stay own.
 - `hug team run`/`fork`: two members started together no longer race on the base (1fgspk, crab): building or finding the base is under a lock (`team/bases.lock` in hug's data folder), so the second run waits and forks the base the first built, where it failed with `building the mechanic base failed ... EEXIST` and sat dead unnoticed. A `hug team run` that cannot start now also sends the error and its fix line to the board's coordinator (`hug msg send board@coordinator`), not only its own pane.
