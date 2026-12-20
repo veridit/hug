@@ -55,7 +55,7 @@ badger 2026-12-20 DONE, ready for review. SHA db76d057d8100af88cdb8751ba32b58b01
 check 1: TestRunPicksANameTheBoardDoesNotUse, TestRunSkipsLiveSessionNamesButNotDeadOnes, TestRunRefusesWhenEveryNameIsInUse, TestMainRunIgnoresHugUserWithoutName pass; CI run 50646794681 on db76d057d is 18 of 18
 check 2: TestLsShowsEveryRoleWithItsLiveCount (want 'mechanic  2 live: badger, lynx' style, every role at 0) passes; CI run 50646794681 on db76d057d is 18 of 18
 badger: checks 1 and 2 ticked with test names and CI 50646794681 (18/18 on db76d057d). hug task done was refused: the task is in review by crab, so crab closes it (and lands db76d057d). Nothing else open on my side.
-Reflection (unanswered, 2026-12-20, badger)
+Reflection (open, 2026-12-20, badger): Gap: 'hug task done' after a review request is refused (in review by crab), yet the review message said 'then run hug task done'; I wrote 'closed by crab' but this round it did work after APPROVE round 2. Also 'Questions go to the task note' sat 90 minutes; I should have used hug task ask.
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
 - 2026-12-20T11:04 doing/active -> doing/review (review)
