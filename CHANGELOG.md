@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.12 - 2026-12-20
 
 - `hug tui`: N from the overview or a list opens the new task's page, and Esc comes back to the rows with the cursor on the new task, not on the row N was pressed on (hahr3c). From a task page it is as before.
 - hug tui says a newer hug once, in the bottom-right version corner; the top line that said the same is gone (cv7nwz).
