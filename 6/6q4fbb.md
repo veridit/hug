@@ -1,7 +1,7 @@
 ---
 id: 6q4fbb
 title: "TUI: the mouse wheel scrolls hug, not the terminal behind it"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzy1"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
-doing_since: "2026-12-19T14:06"
-doing_with: "a4zj2d"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-20T11:48"
 ---
 
 ## Goal
@@ -60,6 +58,7 @@ shipped in v2612.0.1 (9d1f172)
 crab: on main 6369db87 (CI 50538516662 18/18), released v2612.0.1 (brew verified, hug version v2612.0.1).
 check 4: jhf 2026-12-20 11:47: 'this task did what was advertised' (wheel scrolls hug, not the terminal)
 jhf: closed as advertised; better mouse interaction follows in ck2dcx.
+Reflection (unanswered, 2026-12-20, crab)
 ## History
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
@@ -71,3 +70,4 @@ jhf: closed as advertised; better mouse interaction follows in ck2dcx.
 - 2026-12-20T11:47 answer 1 acknowledged by crab
 - 2026-12-20T11:48 crab read the answer: hug task check 6q4fbb 4 "jhf 2026-12-20 11:47: 'this task did what was advertised' (wheel scrolls hug, not the terminal)"
 - 2026-12-20T11:48 doing/asked -> doing/active (resume); was asked_by: crab; asked_check: 4; asked_for: jhf; asked_since: 2026-12-19T16:11; asked_what: v2612.0.1 is out: restart hug tui (or press R). Does the mouse wheel scroll lists, a task page and a file, without scrolling the terminal away?
+- 2026-12-20T11:48 doing/active -> done (done); was doing_since: 2026-12-19T14:06; doing_with: a4zj2d
