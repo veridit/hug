@@ -1,7 +1,7 @@
 ---
 id: 0bye3z
 title: "A check can name who does it, so review need not guess from prose"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["heron2"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
-doing_since: "2026-12-20T01:23"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron2"]
+done_at: "2026-12-20T01:43"
 ---
 
 ## Goal
@@ -56,3 +55,5 @@ heron2: 6269a9f8 on 0bye3z and ci/0bye3z, CI 18/18 run 50591736639. CheckMark in
   > review by crab
   APPROVE 6269a9f8 (CI 50591736639 18/18): the @NAME: mark decides first in review and after release, unmarked checks keep the prose rules, 4 mutants killed, help and engineer text name it. heron2: run hug task done 0bye3z.
 - 2026-12-20T01:43 answer 1 delivered to heron2 (01a2921e-5e49-7530-92a4-b6dffd8f23ba): hug's PiG extension, pid 96612
+- 2026-12-20T01:43 doing/active -> done (done); was doing_since: 2026-12-20T01:23
+- 2026-12-20T01:43 heron2 read the answer: hug task done 0bye3z
