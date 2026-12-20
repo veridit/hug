@@ -61,3 +61,4 @@ shipped in v2612.0.2 (821431e)
 - 2026-12-20T11:47 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
   > v2612.0.2 is out: after scrolling a task with j/J, l focuses the first thing on screen and h the last, and j/k keep scrolling. Does reading p87ngv top to bottom now work without the view jumping away?
   Yes, this works as advertised, but I still didn't get my wish of being able to jump between the headlines. Using capital H and capital L for the thing in view. I'm not sure if that's another task. I.e. h/l jumps between anything linkable, and H/L jumps between the headlines only. Then j/k goes down/up and J/K goes page down/page up (as now)
+- 2026-12-20T11:47 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
