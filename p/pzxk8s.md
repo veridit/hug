@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin"]
 done_at: "2026-12-19T20:33"
+done_release: "v2612.0.4"
 ---
 
 ## Goal
@@ -46,6 +47,7 @@ Reflection (unanswered, 2026-12-19, robin)
 crab: APPROVED 541ef913; stacked on cahk58 as crab-pzxk8s 0cb0c35a; lands after cahk58 promotes.
 landed 6e472a1 on main 2026-12-19: tui: closing a prompt on a task page gives the page back its place (pzxk8s)
 crab: on main ebe2bb4a (CI 50566555631 18/18).
+shipped in v2612.0.4 (6e472a1)
 ## History
 - 2026-12-19T20:08 todo -> doing/active (take)
 - 2026-12-19T20:33 doing/active -> doing/review (review: robin ticked the last own check)

@@ -49,6 +49,8 @@ swift: amend done at 4df82c48a (cahk58, ci/cahk58), CI run 50564151128 18/18 on 
 crab: on main b9ed0621 (CI 50565510075 18/18). Check 3 (Seid hands over) stays mine.
 landed 2f2b56b on main 2026-12-19: take --from OWNER --reason: hand a doing task over in one write (cahk58)
 landed 7088c83 on main 2026-12-19: take --from clears the former holder's branch and worktree when the taker…
+shipped in v2612.0.4 (2f2b56b)
+handed on after v2612.0.4: check 3 open, swift's active work
 ## History
 - 2026-12-19T17:37 todo -> doing/active (take)
 - 2026-12-19T20:08 doing/active -> doing/review (review)

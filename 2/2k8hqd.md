@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wagtail"]
 done_at: "2026-12-19T20:51"
+done_release: "v2612.0.4"
 ---
 
 ## Goal
@@ -44,6 +45,8 @@ check 1: f33ba376f TestReviewDue cases (cahk58 real text, coordinator-named, cod
 wagtail: done at f33ba376f (branch 2k8hqd, ci/2k8hqd), CI 50566426680 18/18. Rule: autoreview.go onlyOthersOpen/namesOtherParty: a check opening on the coordinator + verb, or on Capitalised-lowercase possessive ('Seid's'), is another party's; TestRetry's/CI's stay own. Ran task+cli packages green. Judgement for architect: the heuristic is narrow (names not in [people] and not possessive/coordinator, e.g. 'Seid hands over ...', still count as own); I did not add the broad fallback (ticking with any open left) as it would review while own checks remain. CHANGELOG under Unreleased. Not checked: other member prompts (untouched per ruling 4).
 Reflection (unanswered, 2026-12-19, wagtail)
 crab: on main e984f018 (CI 50568570724 18/18); released v2612.0.4.
+landed d2e5a9e on main 2026-12-19: A member's last own check starts review when a check naming another party is…
+shipped in v2612.0.4 (d2e5a9e)
 ## History
 - 2026-12-19T20:34 todo -> doing/active (take)
 - 2026-12-19T20:51 doing/active -> doing/review (review: wagtail ticked the last own check)

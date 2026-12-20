@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover"]
 done_at: "2026-12-19T20:38"
+done_release: "v2612.0.4"
 ---
 
 ## Goal
@@ -46,6 +47,7 @@ plover handover: branch 1fgspk and ci/1fgspk at 757922e5, CI 50565140619 18/18. 
 Reflection (unanswered, 2026-12-19, plover)
 crab: on main c24130c9 (CI 50567679593 18/18). Live msg send: crab watches the next failed start.
 landed c0a33a1 on main 2026-12-19: hug team: lock the base build, tell the coordinator when a run cannot start…
+shipped in v2612.0.4 (c0a33a1)
 ## History
 - 2026-12-19T20:28 todo -> doing/active (take)
 - 2026-12-19T20:38 doing/active -> doing/review (review: plover ticked the last own check)
