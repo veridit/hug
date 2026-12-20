@@ -178,3 +178,20 @@ func TestRunRefusesWithoutABoard(t *testing.T) {
 		t.Fatal("a pig was started without a board")
 	}
 }
+
+// 1fgspk check 2: a run that fails to start tells the coordinator, with the
+// error and its fix line, not only its own pane.
+func TestRunTellsTheCoordinatorWhenItCannotStart(t *testing.T) {
+	r := newRig(t)
+	r.c.Board = filepath.Join(filepath.Dir(r.log), "repo", ".git")
+	r.c.Env = append(r.c.Env, "FAKE_PIG_FAIL=1")
+	var sent []string
+	r.c.Notify = func(text string) error { sent = append(sent, text); return nil }
+	err := r.c.Run("mechanic")
+	if err == nil {
+		t.Fatal("a failed build must fail the run")
+	}
+	if len(sent) != 1 || !strings.Contains(sent[0], "building the mechanic base failed") || !strings.Contains(sent[0], "fix: run it yourself") || !strings.Contains(sent[0], "wren") {
+		t.Fatalf("the coordinator was told %q; want the member, the error and its fix line", sent)
+	}
+}

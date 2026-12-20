@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- `hug team run`/`fork`: two members started together no longer race on the base (1fgspk, crab): building or finding the base is under a lock (`team/bases.lock` in hug's data folder), so the second run waits and forks the base the first built, where it failed with `building the mechanic base failed ... EEXIST` and sat dead unnoticed. A `hug team run` that cannot start now also sends the error and its fix line to the board's coordinator (`hug msg send board@coordinator`), not only its own pane.
 - `hug tui`: `:` in a task answers `link` and `unlink` (e8x1vv, jhf on 6841af): `link` offers `parent` (as child of), `dependency` (as its dependency) and `dependent` (as depending on it), then the ids that fit (a parent must have no parent itself, and none is offered to a task with children); `unlink` lists the task's parent, dependencies and dependents. They run `set --parent` and `dep --add/--remove`, after the usual confirm line. No new keys; `?` in a task names `: link / unlink`.
 
 ## v2612.0.3 - 2026-12-19
