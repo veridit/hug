@@ -49,6 +49,7 @@ check 1: main f1fe8c0e (CI 50518433662 green): AskRule in setup block, AGENTS.md
 landed 11344f5 on main 2026-12-19: Setup block and task_update name hug task ask for a question to a person…
 shipped in v0.7.155 (11344f5)
 handed on after v0.7.155: check 2 open, crab's active work
+crab 18:33: given back to todo; checks 2-3 (replay on 20 foreman sessions, live hook line) not started. Picks up after the g681hf order (xkc80k, xccnmp, tcarja).
 ## History
 - 2026-12-19T11:18 todo -> doing/active (take)
 - 2026-12-19T12:38 handed to crab: otter's session went silent (last seen 2026-12-02 09:16)
