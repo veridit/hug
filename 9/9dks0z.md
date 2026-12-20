@@ -52,6 +52,7 @@ kite2 finding (no code changed). CAUSE: hug msg send's sender comes from cliCall
 check 1: SHA 3be171586: msg/team_sender_test.go TestSendAsMemberNamesTheMember reads the stored msg JSON: from wren2, harness team; red before (SendAsMember undefined), mutant harness=terminal fails it (stored sender Harness:terminal, pushText 'wren2 (terminal,'). TestTeamMessageIsMineForTheMember: mutant 'return true' fails 3 cases. team Main test uses the Tell seam. CI run 50584353464: 18/18 success on 3be171586.
 kite2 handover: implemented ruling B at 3be171586 (branch 9dks0z, ci/9dks0z; CI 50584353464 18/18). msg.Env.SendAsMember (msg.go) files in-process as harness 'team'; mine() accepts a reply for the member's pig session by name+repo (filed, not pushed: push() has no team case; read with hug msg inbox). team.Tell hook set in huginn/run/team.go; notifier()/notifyCoordinator/HUG_TEAM_NOTIFY and its test removed. CHANGELOG under Unreleased. Open: check 2 (live: next member run end shows 'hug msg from NAME (team, ...)') needs a release with this; I did not check the production Tell hook end to end (only msg path and the team seam). Waiting for crab's review; then hug task done.
 handed over from kite2 (claude-sonnet-5-5/medium) to crab (claude-opus-5-5): kite2's part is approved; check 2 (live run end after release) is crab's
+crab: released v2612.0.7 (hug version v2612.0.7).
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
 - 2026-12-20T00:05 doing/active -> doing/asked (ask)
