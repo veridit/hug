@@ -91,3 +91,4 @@ file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard 
   > Once the next release is out: in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work as you expect?
   Should this be marked as waiting on the next release so that it appears in waiting and then goes into ask once the release is there? Do we have that possible structurally? Maybe not.
 - 2026-12-20T11:52 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T11:53 answer 2 acknowledged by crab
