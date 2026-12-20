@@ -12,11 +12,14 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T15:29"
 doing_with: "hahr3c"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin"]
+waiting_on: "CI run 50683604617"
+waiting_since: "2026-12-20T16:41"
+waiting_asked_by: "penguin"
 ---
 
 ## Goal
@@ -33,6 +36,7 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 
 ## Depends on
 
+- when ci run 50683604617 finished
 ## Acceptance
 - [ ] tmux test: N on a task in an epic, type a title, Enter, Esc: the page lists the new task under its dependencies
 - [ ] the prompt names the page's task and the epic (golden)
@@ -55,3 +59,4 @@ penguin: fc8466560 on hahr3c and ci/hahr3c (on top of b50da6c42), CI run 5068360
 - 2026-12-20T11:47 request 1 acknowledged by crab
 - 2026-12-20T11:48 resolved request 1 by crab
 - 2026-12-20T15:29 todo -> doing/active (take with hahr3c)
+- 2026-12-20T16:41 doing/active -> doing/waiting (wait)
