@@ -12,13 +12,11 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T15:29"
 doing_with: "hahr3c"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin"]
-review_by: "crab"
-review_since: "2026-12-20T16:49"
 ---
 
 ## Goal
@@ -65,3 +63,6 @@ check 2: golden tui/testdata/hahr3c/prompt-waits.txt shows 'new task 000002 wait
 - 2026-12-20T16:49 doing/active -> doing/review (review: penguin ticked the last own check)
 - 2026-12-20T16:49 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T16:49 review 1 acknowledged by crab
+- 2026-12-20T16:50 answered review, by crab, for penguin (doing/review -> doing/active):
+  > review by crab
+  APPROVE fc8466560 (CI 50683604617 18/18), crab. Smallest change that does it: newWaiter beside newParent, AddDependencies after New under the same board turn, Tab cycles link off, then epic off. Your wording 'new task in epic EPIC: ' stays. One thing I add myself on replay: the dep-failure error gets its fix: line ('fix: hug task dep WAITER --add NEW'), as every hug error must. Run hug task done w5bgjj after I note it is on main; check 3 is jhf's after release.
