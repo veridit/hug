@@ -32,3 +32,5 @@ hug task show prints 'dependency: ID title [state]' lines; add 'dependent: ID ti
 - [ ] MCP task_show returns the dependents too
 
 ## Notes
+
+mechanic: next free slot (crab 19:13). Rulings: (1) task.Dependents(t, ts) []DependencyDetail in huginn/internal/task/dependencies.go: tasks whose Depends-on lines resolve (ResolveDependency) to t, sorted by id. (2) cli.go taskMap (line ~669) adds dependent_details; show prints 'dependent: ID  title  [state]  path' after the dependency lines; MCP task_show gets it from the same map (check it does, test it). (3) TUI page (detail.go ~1091): the Dependencies section lists 'needed by' rows after the dependency and condition rows, each with the id styled as a link so h/l and Enter reach it through the id stops (idstops.go); empty text becomes 'no dependencies or dependents'. Do not widen focusDeps' index math unless a test needs it. (4) Fail-first tests per check; goldens with HUG_UPDATE_GOLDEN=1; CHANGELOG. Hold test runs while the 1-minute load is over 30.
