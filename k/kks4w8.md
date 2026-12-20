@@ -38,5 +38,6 @@ Design: g681hf notes (finch, 2026-12-10). Strategy settings in hug.toml [poke] c
 crab 16:34: h31csj (hug task wait ID --ci RUN, woken by hug team run) covers this for team members. Close this when h31csj is released, unless a pig agent outside hug team run needs it.
 
 
+crab: dropped, covered by h31csj (hug task wait ID --ci RUN), released v2612.0.11, live 17:49.
 ## History
 - 2026-12-20T16:22 todo -> dropped (drop)
