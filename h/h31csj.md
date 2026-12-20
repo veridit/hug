@@ -73,3 +73,4 @@ lynx PROGRESS (Q1 done in code, Q2 not started): commit 8de2e5b9f on h31csj and 
 - 2026-12-20T09:12 answer 2 delivered to lynx (01a293c9-b0d4-772f-97db-3d05b8bf776d): hug's PiG extension, pid 38098
 - 2026-12-20T09:12 question 2 acknowledged by crab
 - 2026-12-20T09:19 lynx read the answer: hug task note h31csj "lynx PROGRESS (Q1 done in code, Q2 not started): commit 8de2e5b9f on h31csj and ci/h31csj, CI run 50636549969 (not read…"
+- 2026-12-20T09:19 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
