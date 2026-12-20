@@ -76,9 +76,16 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+      - name: Go version from go.mod's toolchain line (zttqf5)
+        # setup-go reading go.mod takes the go line (the minimum), so go
+        # then downloaded the toolchain mid-job and a sum.golang.org timeout
+        # failed run 50653073060 (test macos 3/3). Install it directly.
+        id: go
+        shell: bash
+        run: echo "version=$(sed -n 's/^toolchain go//p' go.mod)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ steps.go.outputs.version }}
           # Windows: no cache; restoring it took 1-1.5 min of every job, a
           # cold start 0.5 min (runs 50227320340, 50228456310; 7s66md).
           cache: ${{ matrix.os != 'windows' }}
@@ -186,9 +193,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Go version from go.mod's toolchain line (zttqf5)
+        # setup-go reading go.mod takes the go line (the minimum), so go
+        # then downloaded the toolchain mid-job and a sum.golang.org timeout
+        # failed run 50653073060 (test macos 3/3). Install it directly.
+        id: go
+        shell: bash
+        run: echo "version=$(sed -n 's/^toolchain go//p' go.mod)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ steps.go.outputs.version }}
       - name: Benchmarks (HUG_BENCH=1)
         run: go test -count=1 -v -timeout 30m -run 'Bench' ./...
         env:
