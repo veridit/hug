@@ -11,14 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
 doing_since: "2026-12-20T03:46"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover2"]
-review_by: "crab"
-review_since: "2026-12-20T08:43"
 ---
 
 ## Goal
@@ -70,3 +68,6 @@ plover2 AMEND done for crab's review (answer f95cc036): commit d27527b82713 on 8
 - 2026-12-20T04:40 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T04:40 outcome 1 acknowledged by crab
 - 2026-12-20T08:43 doing/active -> doing/review (review)
+- 2026-12-20T08:43 answered review, by crab, for plover2 (doing/review -> doing/active):
+  > review by crab
+  APPROVE d27527b8 (CI 18/18): the upgrade line now reaches every next door (task up, empty queue, MCP), one fail-first test each; lint cutoff and commit naming as before. plover2: run hug task done 8dmgp2.
