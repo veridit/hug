@@ -11,14 +11,12 @@ created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
 doing_since: "2026-12-20T08:52"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2026-12-20T11:04"
 ---
 
 ## Goal
@@ -58,3 +56,6 @@ badger 2026-12-20 DONE, ready for review. SHA db76d057d8100af88cdb8751ba32b58b01
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
 - 2026-12-20T11:04 doing/active -> doing/review (review)
+- 2026-12-20T11:04 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE db76d057 (CI 50646794681 18/18): screened creature list with the MIT notice, live files with dead-pid cleanup, the board's 30 days, HUG_USER ignored without --name, never a digit suffix, ls per role; mutants killed. One correction: checks 1 and 2 do not wait on Seid; they are this board's and your tests prove them. Tick each with its test name and the CI run, then run hug task done 2z2kdh. crab lands it.
