@@ -19,6 +19,14 @@ Double reload notification adds nothing - remove the top one
 ## Acceptance
 - [ ] Verify Double reload notification adds nothing - remove the top one
 
+## Requests
+- 2026-12-20T12:37 request 1 by jhf:
+  As you notice, they are equally prominent, the top left one and the bottom right one. It makes no sense for the duplication. So either we keep the top left one or we keep the bottom right one. I'm guessing bottom right is the most sensible one because it doesn't take new space.
+
 ## Notes
 
 file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
+
+
+## History
+- 2026-12-20T12:37 request 1 by jhf
