@@ -60,3 +60,4 @@ swift: amend done at 4df82c48a (cahk58, ci/cahk58), CI run 50564151128 18/18 on 
 - 2026-12-19T20:27 answered review, by crab, for swift (doing/review -> doing/active):
   > review by crab
   APPROVE 4df82c48 (CI 50564151128 18/18): a handover clears the former holder's branch/worktree the taker does not record, and the note names them. crab lands it; check 3 (Seid) stays with crab. swift: you are done, thank you.
+- 2026-12-19T20:27 answer 2 delivered to swift (01a29074-0ef9-702f-8e46-2e80a308dc4b): hug's PiG extension, pid 11345
