@@ -33,3 +33,5 @@ scripts/release line ~79
 ## Notes
 
 taken by crab: small, doing it myself
+
+landed 40b4677 on main 2026-12-20: scripts/release: judge release.yml by its conclusion, re-watch a dropped gh run…
