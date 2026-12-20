@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T14:11"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin"]
+review_by: "crab"
+review_since: "2026-12-20T14:35"
 ---
 
 ## Goal
@@ -63,3 +65,4 @@ penguin: CI 50669444810 on b50da6c42 = 18/18 success (gh run view). Check 2 tick
 - 2026-12-20T14:11 todo -> doing/active (take)
 - 2026-12-20T14:26 doing/active -> doing/waiting (wait)
 - 2026-12-20T14:35 doing/waiting -> doing/active (resume); was waiting_asked_by: penguin; waiting_on: CI run 50669444810; waiting_since: 2026-12-20T14:26
+- 2026-12-20T14:35 doing/active -> doing/review (review)
