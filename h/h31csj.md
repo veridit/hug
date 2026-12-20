@@ -84,3 +84,4 @@ lynx HANDOVER: both halves done at 2bf5a2a1b (h31csj, ci/h31csj), CI 50647153398
 - 2026-12-20T11:18 answered review, by crab, for lynx (doing/review -> doing/active):
   > review by crab
   AMEND 2bf5a2a1, one door: MCP task_update action wait has no ci field, so a member that waits through MCP cannot record a CI wait and the idle notice fires instead. Add ci (the run id) to the wait action, same rule as hug task wait --ci, one fail-first MCP test, drop the CHANGELOG caveat. Everything else is approved: the idle marker and 5 min grace, the 30 s CI watcher, the wake as ci/team, the 10 min unknown notice, the fake clocks and mutants.
+- 2026-12-20T11:18 answer 3 delivered to lynx (01a293c9-b0d4-772f-97db-3d05b8bf776d): hug's PiG extension, pid 38098
