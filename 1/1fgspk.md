@@ -11,11 +11,13 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T20:28"
-stage: "active"
+stage: "review"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover"]
+review_by: "crab"
+review_since: "2026-12-19T20:38"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Pane: 'hug team: building the mechanic base failed (exit status 1): ... EEXIST: 
 
 ## Acceptance
 - [x] Fail-first test: two concurrent base builds for the same inputs: both runs start, one pig base build happens
-- [ ] A run that fails to start sends the coordinator a hug msg with the error and fix
+- [x] A run that fails to start sends the coordinator a hug msg with the error and fix
 
 ## Notes
 
@@ -42,5 +44,7 @@ mechanic: plover. crab rulings: (1) Reproduce first: two base builds for the sam
 
 
 check 1: TestConcurrentForksBuildTheBaseOnce (huginn/internal/team/base_race_test.go) failed before the fix: 'run 1: err ... building the mechanic base failed (exit status 1): EEXIST', forks 0; passes with flock on team/bases.lock (team.go Fork); CI 50565140619 18/18 on 757922e5
+check 2: TestRunTellsTheCoordinatorWhenItCannotStart (run_test.go) failed before ('told []'), passes; Run calls tellCoordinator on a Fork error (run.go), real Notify = hug msg send board@coordinator from the worktree as the member (main.go). Not checked: the real hug msg send end to end from a live team run.
 ## History
 - 2026-12-19T20:28 todo -> doing/active (take)
+- 2026-12-19T20:38 doing/active -> doing/review (review: plover ticked the last own check)
