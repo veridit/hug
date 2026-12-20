@@ -27,7 +27,7 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 ## Depends on
 
 ## Acceptance
-- [ ] Verify A task from the overview.
+- [ ] ~~Verify A task from the overview.~~ (not relevant: test text; replaced by checks 2-4, crab, 2026-12-20)
 - [ ] tmux test from the overview: N, title, Enter opens the new task's page; Esc shows the overview with the cursor on the new task
 - [ ] the same from a list and from a task page (Esc back to that page, w5bgjj's dependency shown)
 - [ ] @jhf: N from the overview opens the new task, Esc lands on it
