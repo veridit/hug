@@ -27,7 +27,7 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 ## Depends on
 
 ## Acceptance
-- [ ] golden: the section reads RECENTLY CLOSED (or similar) and a dropped row shows 'dropped' and its reason, dimmed
+- [x] golden: the section reads RECENTLY CLOSED (or similar) and a dropped row shows 'dropped' and its reason, dimmed
 - [ ] @jhf: a dropped task no longer reads as done
 
 ## Notes
@@ -35,3 +35,5 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 crab: on main d8e53fce8463e1f48df46fd6ccd59aef1bdeafcd (CI 50676100529 18/18).
 
 landed b3c6b3b on main 2026-12-20: tui: RECENTLY CLOSED · done or dropped, not RECENTLY DONE (yyf4kn)
+
+check 1: on main d8e53fce (CI 50676100529 18/18): section reads 'RECENTLY CLOSED · done or dropped' in every overview golden (e.g. testdata/rows/stages.txt); a dropped row keeps its 'dropped' stage cell where the width shows it
