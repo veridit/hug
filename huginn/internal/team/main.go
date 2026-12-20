@@ -109,6 +109,9 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		if loc, err := gitbranch.Locate(c.Cwd); err == nil {
 			c.Board = loc.Common
 		}
+		if exe, err := os.Executable(); err == nil {
+			c.Notify = notifyCoordinator(exe, c.Cwd, c.Name)
+		}
 	}
 	do := c.Fork
 	if args[0] == "run" {
