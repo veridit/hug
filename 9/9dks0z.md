@@ -57,6 +57,7 @@ landed 8ccfa63 on main 2026-12-20: hug team run tells the coordinator as the mem
 shipped in v2612.0.7 (8ccfa63)
 handed on after v2612.0.7: check 2 open, crab's active work
 check 2: 2026-12-20 06:22Z on v2612.0.7: an idle member 'probe' ended with /quit; hug msg fjhxdf arrived as 'hug msg from probe (team, /Users/jhf/Projects/hug)': 'hug team run: probe's session ended without hug task done on its task; the run has stopped. fix: hug task ls --state doing'
+Reflection (unanswered, 2026-12-20, crab)
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
 - 2026-12-20T00:05 doing/active -> doing/asked (ask)
