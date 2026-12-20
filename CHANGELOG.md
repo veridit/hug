@@ -4,12 +4,17 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- A team member's turn end is followed up from its task (xkc80k), as jcode pokes from todos: when a turn ends that nothing follows and the member's doing task is active (a recorded wait, question or review is a blocker, never a poke) with an own check open, a check ticked without its `check N:` note, or every own check ticked and no review, the pig extension sends the member a poke as its next turn: it names what is open and asks it to classify its last turn as progress, a verified wait (a live handle) or no progress. Two pokes per unchanged state (`piginbox.PokeCap`); a new note, tick or commit resets that; after the cap the idle notice (h31csj) tells the coordinator once. `hug apps install` updates the extension.
+
 ## v2612.0.12 - 2026-12-20
 
 - `hug tui`: N from the overview or a list opens the new task's page, and Esc comes back to the rows with the cursor on the new task, not on the row N was pressed on (hahr3c). From a task page it is as before.
 - hug tui says a newer hug once, in the bottom-right version corner; the top line that said the same is gone (cv7nwz).
 - n and p are next and previous on every screen, the board's lists too; after y, P pastes above the selected row (p no longer pastes) (0515h3).
 - The overview's last section is RECENTLY CLOSED · done or dropped (was RECENTLY DONE), so a dropped task no longer reads as done (yyf4kn).
+||||||| parent of e1c79598f (xkc80k: the turn-end poke from a task's open checks)
 
 ## v2612.0.11 - 2026-12-20
 

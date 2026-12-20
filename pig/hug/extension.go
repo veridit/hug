@@ -33,6 +33,12 @@
 //     next run's start removes it. hug team run tells the coordinator when it
 //     has stood for five minutes: a member that stops to wait for CI is not
 //     silent.
+//   - Poke (xkc80k): at the same turn end, a member whose doing task is
+//     active (no wait) with an own check open, a check ticked without its
+//     evidence note, or all own checks ticked and no review, is sent a poke as
+//     its next turn (piginbox.Poker): two per unchanged state, reset by a
+//     note, a tick or a commit; after that the idle notice above tells the
+//     coordinator. A recorded wait is a blocker, never a poke.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -87,10 +93,18 @@ func Extension() *sdk.Extension {
 			ctx.Shutdown()
 			return nil, nil
 		}
-		// Idle: nothing follows this end and the task is active, no wait.
-		if p := os.Getenv(piginbox.IdleEnv); p != "" && !busy {
-			if rows, ok := doingRows(ctx.Cwd(), member); ok {
-				piginbox.MarkIdle(p, member, busy, rows, time.Now())
+		// Idle and poke: nothing follows this end. The marker is left when the
+		// task is active (no wait), and the open checks poke the member on
+		// (xkc80k); sent last, after any compaction this end starts.
+		if rows, ok := doingRows(ctx.Cwd(), member); ok && !busy {
+			if text := pokes.End(piginbox.TurnEnd{Path: os.Getenv(piginbox.IdleEnv), Member: member, Busy: busy, Rows: rows, Head: gitHead(ctx.Cwd()), Now: time.Now()}); text != "" {
+				defer func() {
+					if idle, err := ctx.IsIdle(); err == nil && idle {
+						ctx.SendUserMessage(text, "")
+						return
+					}
+					ctx.SendUserMessage(text, "followUp")
+				}()
 			}
 		}
 		usage, err := ctx.GetContextUsage()
@@ -260,6 +274,22 @@ func Extension() *sdk.Extension {
 }
 
 var afters = &piginbox.AfterMarks{}
+
+// pokes is this session's turn-end poke budget (xkc80k).
+var pokes = &piginbox.Poker{}
+
+// gitHead is cwd's HEAD, "" when it cannot say: a commit is progress for the poke budget.
+func gitHead(cwd string) string {
+	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(c, "git", "rev-parse", "HEAD")
+	cmd.Dir = cwd
+	out, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
+}
 
 // doingTasks is the ids of the tasks member is doing, for the compaction log: ""
 // when hug cannot say (not a hug repository, no hug, no task, a slow answer).

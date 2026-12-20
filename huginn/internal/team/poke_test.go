@@ -17,13 +17,16 @@ func TestRunTellsTheCoordinatorOnceWhenThePokesRunOut(t *testing.T) {
 	r.c.Exec = func(_ string, _ []string, _ string, env []string) error {
 		path := idlePath(t, env)
 		p := &piginbox.Poker{}
-		for i := 0; i < 6; i++ {
-			text := p.End(piginbox.TurnEnd{Path: path, Member: "wren", Rows: rows, Head: "h1", Now: r.now})
+		// A turn end per loop; after the cap no poke starts a turn, so the member
+		// ends no more turns and the marker of the last end stands.
+		for text := "x"; text != ""; {
+			text = p.End(piginbox.TurnEnd{Path: path, Member: "wren", Rows: rows, Head: "h1", Now: r.now})
 			if text != "" {
 				pokes++
 				piginbox.ClearIdle(path) // the poke starts a turn: before_agent_start
-				continue
 			}
+		}
+		for i := 0; i < 3; i++ {
 			r.now = r.now.Add(piginbox.IdleGrace)
 			r.step()
 		}
