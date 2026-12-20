@@ -34,7 +34,7 @@ huginn/internal/team/run.go notifyCoordinator sets HUG_USER=NAME on top of os.En
 ## Depends on
 
 ## Acceptance
-- [ ] Test (fail-first): notifyCoordinator's hug msg send is recorded with the member as sender
+- [x] Test (fail-first): notifyCoordinator's hug msg send is recorded with the member as sender
 - [ ] Live: the next member run end shows 'hug msg from NAME'
 
 ## Questions
@@ -49,6 +49,7 @@ mechanic: kite2. crab rulings: (1) Find what hug msg send reads for the sender (
 
 
 kite2 finding (no code changed). CAUSE: hug msg send's sender comes from cliCaller (huginn/internal/msg/msg.go:947-1000). It reads no HUG_USER. With a pig ancestor it uses that run's name; with none, a person at a terminal: the OS user (jhf), harness 'terminal' (msg.go:985-997). notifyCoordinator (team/run.go:124) runs from hug team run, which has no pig ancestor once pig has exited, so HUG_USER=NAME is ignored and the message goes out as the OS user (jhf). The existing test (team/run_test.go:136) only checks the env the notify program receives, so it misses this. DESIGN CHOICE (changes what hug msg does), options: (A) msg send honors HUG_USER for a terminal caller: any shell can then send as anyone; contradicts msg.go:977 'never the person at the terminal'/agents.go:547 'a person's name is the OS user'. (B) hug team run sends in-process through the msg package as a member Party (harness pig or a new 'team' kind), no CLI change. (C) a new narrow hug msg send flag or env that only hug team run uses (e.g. --as-member NAME), refused unless the caller is a hug team run. My lean: B. Stopped; waiting for the architect's pick.
+check 1: SHA 3be171586: msg/team_sender_test.go TestSendAsMemberNamesTheMember reads the stored msg JSON: from wren2, harness team; red before (SendAsMember undefined), mutant harness=terminal fails it (stored sender Harness:terminal, pushText 'wren2 (terminal,'). TestTeamMessageIsMineForTheMember: mutant 'return true' fails 3 cases. team Main test uses the Tell seam. CI run 50584353464: 18/18 success on 3be171586.
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
 - 2026-12-20T00:05 doing/active -> doing/asked (ask)
@@ -58,3 +59,4 @@ kite2 finding (no code changed). CAUSE: hug msg send's sender comes from cliCall
   > 9dks0z: which fix for the sender: (A) msg send honors HUG_USER for terminal callers, (B) hug team run sends in-process as a member Party via the msg package, or (C) a narrow flag only team run may use? Details in the note above; I lean B.
   B. hug team run sends in-process through the msg package as the member: name = the member, harness a new 'team' kind (so the line reads 'hug msg from wren2 (team, ...)'), reply goes to the member's inbox. No CLI change, A and C stay out (a shell must not send as anyone). With no subprocess left, drop notifier()/HUG_TEAM_NOTIFY if nothing else needs them (the test-binary loop goes with them); keep Config.Notify as the seam for tests, and add one test on the real in-process path that reads the stored message's sender.
 - 2026-12-20T00:05 answer 1 delivered to kite2 (01a291d6-645e-724c-aa71-f30c067c3298): hug's PiG extension, pid 45723
+- 2026-12-20T00:17 kite2 read the answer: hug task check 9dks0z 1 "SHA 3be171586: msg/team_sender_test.go TestSendAsMemberNamesTheMember reads the stored msg JSON: from wren2, harness te…"
