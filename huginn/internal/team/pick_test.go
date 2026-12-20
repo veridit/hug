@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/internal/names"
 )
@@ -217,6 +218,9 @@ func TestMainRunIgnoresHugUserWithoutName(t *testing.T) {
 			t.Fatalf("git %v: %s %v", g, o, err)
 		}
 	}
+	// Every name but fox is in use, so the pick is fox; "crab" is in the list
+	// and in use, and the member must not be it.
+	r.board(map[string]string{"aaaaaa": taskFile("aaaaaa", "doing", time.Now().UTC().Format("2006-01-02"), allBut("fox"), "")})
 	old := Tell
 	Tell = nil
 	t.Cleanup(func() { Tell = old })
@@ -225,7 +229,7 @@ func TestMainRunIgnoresHugUserWithoutName(t *testing.T) {
 		t.Fatalf("exit %d: %s%s", code, out.String(), errOut.String())
 	}
 	logs := strings.Join(r.builds(), "\n")
-	if !strings.Contains(logs, "--fork") || strings.Contains(logs, "--name crab ") {
+	if !strings.Contains(logs, "--fork") || !strings.Contains(logs, "--name fox ") {
 		t.Fatalf("the member was started as the coordinator:\n%s", logs)
 	}
 }
