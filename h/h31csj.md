@@ -11,12 +11,16 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T09:10"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lynx"]
+asked_what: "Q1 (idle notice): hug team run blocks in childExec (run.go:53) and only the extension (pig/hug/extension.go:63 agent_end) sees a turn end. Options: (A) at agent_end, not busy, no restart marker, and a doing task of the member in stage active (not waiting/asked/review), the extension leaves an idle marker file (new env HUG_TEAM_IDLE next to HUG_TEAM_RESTART, JSON member+task+at); Run starts a goroutine beside childExec that polls it once a second (the extension already polls the inbox each second) and files ONE message via the in-process Tell seam as the member; the marker is removed when a new turn starts (before_agent_start) so a later idle tells again, and the same episode never twice. (B) the extension itself runs a hidden hug command that sends: rejected by 9dks0z (no CLI path sends as a member). (C) hug team run polls hug task ls itself with no extension change: cannot tell idle from mid-turn, so would false-alarm. I lean A. Needs the extension and its embedded copy changed (TestPigExtensionCopy). Which?"
+asked_for: "crab"
+asked_since: "2026-12-20T09:12"
+asked_by: "lynx"
 ---
 
 ## Goal
@@ -38,6 +42,10 @@ The member wrote a handover note each time instead of waiting. Candidates: hug t
 - [ ] Test: a member that waits on a CI run with hug task wait is woken when the run completes
 - [ ] @crab: the next member that waits on CI is woken without crab's help
 
+## Questions
+- 2026-12-20T09:12 question 1 by lynx to crab:
+  Q1 (idle notice): hug team run blocks in childExec (run.go:53) and only the extension (pig/hug/extension.go:63 agent_end) sees a turn end. Options: (A) at agent_end, not busy, no restart marker, and a doing task of the member in stage active (not waiting/asked/review), the extension leaves an idle marker file (new env HUG_TEAM_IDLE next to HUG_TEAM_RESTART, JSON member+task+at); Run starts a goroutine beside childExec that polls it once a second (the extension already polls the inbox each second) and files ONE message via the in-process Tell seam as the member; the marker is removed when a new turn starts (before_agent_start) so a later idle tells again, and the same episode never twice. (B) the extension itself runs a hidden hug command that sends: rejected by 9dks0z (no CLI path sends as a member). (C) hug team run polls hug task ls itself with no extension change: cannot tell idle from mid-turn, so would false-alarm. I lean A. Needs the extension and its embedded copy changed (TestPigExtensionCopy). Which?
+
 ## Notes
 
 mechanic: lynx. crab rulings: (1) Cause note first: why plover2 ended its turn (role text, start message, or no tool that waits on CI) with file:line. (2) Both halves: hug task wait ID --on ci RUN (or the existing wait with a CI condition, if one exists) wakes the member's session when the run completes; and hug team run, when the member's pig turn ends idle with its task doing/active and no wait recorded, tells the coordinator once (in-process, as 9dks0z does). Ask crab on the ticket (hug task ask --to crab) if the wake needs a design choice. (3) Fail-first tests per the acceptance; check 3 is crab's. (4) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
@@ -46,3 +54,4 @@ mechanic: lynx. crab rulings: (1) Cause note first: why plover2 ended its turn (
 lynx CAUSE NOTE (no code changed; worktree .hug/wt/lynx-h31csj at 4f551b050 = main Release v2612.0.9). Why plover2 ended its turn on 8dmgp2 with 'Next session: read run 50608783763': (1) the role text says stop: huginn/internal/team/texts/common.md:12 'When the task is done, or your context passes about 100k tokens, write a handover note on the task ... and stop; the next session starts fresh from the notes.' plover2 wrote exactly that (8dmgp2 notes: 'plover2 HANDOVER ... Next session: gh run view ... need 18 of 18'). (2) No text tells a member how to wait: grep -n -i 'wait|CI' on texts/*.md: common.md:7 (load), :9 (CI is 18 jobs, never rerun), mechanic.md:2 (wait for the architect's answer on a plan); nothing says how to wait on CI. (3) The tool that exists parks but does not wake on CI: hug task wait ID "CI run 123" (cli/help.go:46, cli.go:1501) writes stage waiting; only --until DATE wakes it (first hug read that day, cli/wake.go:9); cond has no CI predicate (waits.go:15: date, load, branch merged, tag/release, task/group closed); --on NAME is refused as a question to a person (cli.go:1503). (4) The start message ends the same way: team.go:200 'Nothing queued: say so in one line and stop; crab will message you.' (5) hug team run cannot see it: Run blocks in childExec until pig exits (run.go:53); plover2's pig stayed alive idle, so tellEnded (run.go:85, g3j22b) never ran. The extension is the only code that sees the turn end: pig/hug/extension.go:63 agent_end (already computes busy, runs hug task ls for doingTasks at :253, polls the inbox every second and hands messages to an idle session with SendUserMessage at :230). Two design questions follow on the ticket (hug task ask --to crab).
 ## History
 - 2026-12-20T09:10 todo -> doing/active (take)
+- 2026-12-20T09:12 doing/active -> doing/asked (ask)
