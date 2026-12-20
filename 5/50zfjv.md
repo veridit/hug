@@ -53,5 +53,6 @@ Live: scripts/release for v2612.0.11 watched release.yml to success and verified
 
 
 check 1: fake gh: watch rc 1 then 0, status in_progress then completed success: release re-watches and brews (test-land.sh 123 PASS, old script fails 4); on main 836c80d4, CI 50650327713 18/18; live in v2612.0.11 release
+check 2: status completed failure: refuses with 'did not succeed (completed failure)' and the --log-failed fix line; 836c80d4
 ## History
 - 2026-12-20T12:30 todo -> doing/active (take with a4zj2d)
