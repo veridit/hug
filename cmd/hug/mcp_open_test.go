@@ -11,11 +11,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/veridit/hug/internal/timing"
 	_ "modernc.org/sqlite"
 )
 
@@ -57,13 +57,18 @@ func heldStore(t *testing.T, hugHome string) (release func()) {
 	return release
 }
 
-// slowEmbedder is an Ollama that answers its probe only after a while, set
-// in a config.json under hugHome.
-func slowEmbedder(t *testing.T, hugHome string, delay time.Duration) {
+// gatedEmbedder is an Ollama that answers its probe only once the test calls
+// open (967881: a gate, not a delay, so what the server answered before it
+// is a matter of order). It is set in a config.json under hugHome.
+func gatedEmbedder(t *testing.T, hugHome string) (open func()) {
 	t.Helper()
+	gate := make(chan struct{})
+	var once sync.Once
+	open = func() { once.Do(func() { close(gate) }) }
+	t.Cleanup(open)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
-		case <-time.After(delay):
+		case <-gate:
 		case <-r.Context().Done():
 			return
 		}
@@ -78,6 +83,7 @@ func slowEmbedder(t *testing.T, hugHome string, delay time.Duration) {
 	if err := os.WriteFile(filepath.Join(cfg, "config.json"), b, 0o600); err != nil {
 		t.Fatal(err)
 	}
+	return open
 }
 
 // mcpTestRepo is a throwaway home, memory home and git repository, the
@@ -112,20 +118,23 @@ type mcpStart struct {
 }
 
 // TestMCPAnswersBeforeMemoryOpens (vrx1ja check 1): with the memory
-// database write-locked and the embedder slow, hug mcp answers initialize
-// within a second, tools/list has the task tools (and the memory tools,
-// same names as when memory is up), and a memory tool says memory is still
-// opening, with a fix: line, instead of hanging. Once the lock goes, memory
-// opens and the same tool works.
+// database write-locked and the embedder shut, hug mcp answers initialize,
+// tools/list has the task tools (and the memory tools, same names as when
+// memory is up), and a memory tool says memory is still opening, with a
+// fix: line, instead of hanging. Once the lock goes and the embedder
+// answers, memory opens and the same tool works.
+//
+// Judged by order (967881), not by elapsed time: every answer is in while
+// the lock is held and the embedder shut, and neither is let go before. The
+// guards below only bound a hang: a server that waited for memory would sit
+// on the lock for the 30 s busy_timeout.
 func TestMCPAnswersBeforeMemoryOpens(t *testing.T) {
-	timing.Budget(t)
 	hugHome := mcpTestRepo(t)
-	slowEmbedder(t, hugHome, 3*time.Second)
+	openEmbedder := gatedEmbedder(t, hugHome)
 	release := heldStore(t, hugHome)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	start := time.Now()
 	started := make(chan mcpStart, 1)
 	go func() {
 		s, closeFn, err := newMCPServer(ctx, "")
@@ -134,14 +143,15 @@ func TestMCPAnswersBeforeMemoryOpens(t *testing.T) {
 	var st mcpStart
 	select {
 	case st = <-started:
-	case <-time.After(time.Second):
+	case <-time.After(20 * time.Second):
 		// Let the blocked open finish before the temp dirs go.
 		release()
+		openEmbedder()
 		st = <-started
 		if st.closeFn != nil {
 			st.closeFn()
 		}
-		t.Fatalf("hug mcp was not ready to answer initialize after 1 s: it waited %s for memory", time.Since(start).Round(time.Millisecond))
+		t.Fatal("hug mcp was not ready to answer initialize while memory was still locked and its embedder shut: it waited for memory")
 	}
 	if st.err != nil {
 		t.Fatal(st.err)
@@ -156,9 +166,6 @@ func TestMCPAnswersBeforeMemoryOpens(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer cs.Close()
-	if d := time.Since(start); d > time.Second {
-		t.Fatalf("initialize answered after %s, want under 1 s", d.Round(time.Millisecond))
-	}
 	if !strings.Contains(cs.InitializeResult().Instructions, "task_next") {
 		t.Errorf("instructions do not name the task tools:\n%s", cs.InitializeResult().Instructions)
 	}
@@ -166,9 +173,6 @@ func TestMCPAnswersBeforeMemoryOpens(t *testing.T) {
 	tools, err := cs.ListTools(ctx, nil)
 	if err != nil {
 		t.Fatal(err)
-	}
-	if d := time.Since(start); d > 2*time.Second {
-		t.Errorf("tools/list answered %s after start, want it without waiting for memory", d.Round(time.Millisecond))
 	}
 	var names []string
 	for _, tl := range tools.Tools {
@@ -196,6 +200,7 @@ func TestMCPAnswersBeforeMemoryOpens(t *testing.T) {
 	}
 
 	release()
+	openEmbedder()
 	deadline := time.Now().Add(60 * time.Second)
 	for {
 		r, err := cs.CallTool(ctx, &sdk.CallToolParams{Name: "memory_stats", Arguments: map[string]any{}})
