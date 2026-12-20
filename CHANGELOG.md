@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug setup` and `hug task people` no longer offer a bot or an AI model as a person for hug.toml [people] (dm9qqd): in lodgebook the people step asked to add `Claude <noreply@anthropic.com>` and could never be ticked. The skipped addresses are an explicit list (`noreply@anthropic.com`, `noreply@openai.com`, `noreply@github.com`) and any address ending `[bot]@users.noreply.github.com`; every other author is offered as before.
+
 ## v2612.0.6 - 2026-12-20
 
 - `hug task done` by a task's assignee is refused while the task is in review by the board's coordinator (7f21nd): six members closed their tasks seconds after the review request, so the coordinator's answer found nothing to answer and an AMEND needed a manual reopen. The refusal says who closes it and ends `fix: hug task next`; the coordinator's own done (after APPROVE, or in review) and a person's done are unchanged, and an AMEND still returns the task to the same member in doing/active. The guard is in the store write, so `hug task set ID --state done`, MCP `task_done` and `task_update` set state done are refused the same way (the TUI's done is a person's and unguarded). The coordinator does not close a member's task: the APPROVE delivery to the member now ends `approved: run hug task done ID`, and the member's own done restarts its `hug team run` session.
