@@ -43,6 +43,7 @@ wagtail, cause (before the fix): 'own' is decided by one test, huginn/internal/t
 check 1: f33ba376f TestReviewDue cases (cahk58 real text, coordinator-named, code-name stays own); fail-first seen red, green after; CI run 50566426680 18/18 on that SHA; mutants killed: possessive, coordinator, code-name guard
 wagtail: done at f33ba376f (branch 2k8hqd, ci/2k8hqd), CI 50566426680 18/18. Rule: autoreview.go onlyOthersOpen/namesOtherParty: a check opening on the coordinator + verb, or on Capitalised-lowercase possessive ('Seid's'), is another party's; TestRetry's/CI's stay own. Ran task+cli packages green. Judgement for architect: the heuristic is narrow (names not in [people] and not possessive/coordinator, e.g. 'Seid hands over ...', still count as own); I did not add the broad fallback (ticking with any open left) as it would review while own checks remain. CHANGELOG under Unreleased. Not checked: other member prompts (untouched per ruling 4).
 Reflection (unanswered, 2026-12-19, wagtail)
+crab: on main e984f018 (CI 50568570724 18/18); released v2612.0.4.
 ## History
 - 2026-12-19T20:34 todo -> doing/active (take)
 - 2026-12-19T20:51 doing/active -> doing/review (review: wagtail ticked the last own check)
