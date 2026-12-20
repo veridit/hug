@@ -1,8 +1,7 @@
-hug v0.7.34 is installed; R reloads                                             
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                               
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
-─── TASKS  [45] · 1–29 shown ───────────────────────────────────────────────────
+─── TASKS  [45] · 1–30 shown ───────────────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE    PRIORITY 
    #terminal  [45]                                                              
 > ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2   feature critical 
@@ -34,6 +33,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
    000036   ├ docs · Feature task 36: make th… dropped         feature low      
   ·000037   ├ compiler · Bug task 37: make th… depends   ○ 2   bug     low      
   ·000038   ├ compiler · Chore task 38: make … active    ◑ 1/2 chore   low      
+   000040   ├ runtime · Docs task 40: make th… dropped         docs    low      
 ↓───────────────────────────────────────────────────────────────────────────────
 state=!done · F clears · ! lint finding · ↳ epic                                
                                                                                 

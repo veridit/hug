@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- hug tui says a newer hug once, in the bottom-right version corner; the top line that said the same is gone (cv7nwz).
+
 ## v2612.0.11 - 2026-12-20
 
 - CI installs the Go toolchain named in go.mod (go1.26.11) directly, so no job downloads Go mid-run; a sum.golang.org timeout had failed a macOS shard (zttqf5).
