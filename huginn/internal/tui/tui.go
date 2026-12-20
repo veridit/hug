@@ -179,6 +179,7 @@ type editedTask struct {
 }
 
 type model struct {
+	home            pageHome // where the page stood before a prompt shrank it (pzxk8s)
 	store           *task.Store
 	opts            Options
 	all, visible    []task.Task
@@ -535,6 +536,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	before := m.message
 	height := m.viewHeight()
+	page := m.pagePlace()
 	next, cmd := m.step(msg)
 	if n, ok := next.(model); ok {
 		n.clearStaleMessage(before)
@@ -556,6 +558,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if n.detail && !n.glance {
 			n.fitPage() // a prompt or confirm takes a row from the page (4ddcwa)
+			n.keepPlace(page)
 		}
 		return n, cmd
 	}
