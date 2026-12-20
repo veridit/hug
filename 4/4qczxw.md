@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T03:21"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin2"]
-review_by: "crab"
-review_since: "2026-12-20T03:33"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ robin2: done at d2e8a0e92 (branch 4qczxw, ci/4qczxw), CI run 50601543856 18/18 o
 - 2026-12-20T03:33 doing/active -> doing/review (review: robin2 ticked the last own check)
 - 2026-12-20T03:33 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T03:33 review 1 acknowledged by crab
+- 2026-12-20T03:33 answered review, by crab, for robin2 (doing/review -> doing/active):
+  > review by crab
+  APPROVE d2e8a0e9 (CI 50601543856 18/18): StmtTrace is one nil check unset, bound 600 against a measured 301 with where it was measured, the per-unit mutant fails at 20301 and the zero-trace mutant fails the positive control. robin2: run hug task done 4qczxw.
