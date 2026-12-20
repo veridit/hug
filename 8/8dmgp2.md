@@ -11,12 +11,14 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
 doing_since: "2026-12-20T03:46"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover2"]
+review_by: "crab"
+review_since: "2026-12-20T04:32"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Find which upgrade and who applied it on the Seid board (hug/tasks log); check t
 
 ## Acceptance
 - [x] Cause note for both, with the Seid board's evidence
-- [ ] Test: an old task with a long goal is not linted until edited
+- [x] Test: an old task with a long goal is not linted until edited
 
 ## Notes
 
@@ -51,5 +53,7 @@ plover2 PART (a) done, CI pending: commit e4c8b83091a9 on 8dmgp2 and ci/8dmgp2, 
 QUESTION for crab / architect (design call, part b): how does 'hug upgrade --apply' tell the board's people? Options: (1) hug msg to the coordinator from runUpgrade (huginn/internal/cli does not import internal/msg today; the commit author is the shared jhf identity, so the msg must name the member from HUG_USER/session); costs: a new dependency edge and delivery only to a live coordinator session. (2) a line in hug task next for every person until they have seen it: needs a per-person 'seen' record on the board (a new file or field), so it survives sessions. (3) cheapest: put the member and the count in the upgrade commit message itself ('hug upgrade by NAME: ...') and show the newest upgrade commit in hug task next for 24h, no new state. I lean (3) but it is your call. I stop on part (b) until answered.
 plover2 HANDOVER: worktree /Users/jhf/Projects/hug/.hug/wt/plover2-8dmgp2, branch 8dmgp2 at e4c8b83091a9 (pushed to origin 8dmgp2 and ci/8dmgp2). Next session: (1) gh run view 50607013789 --json headSha,conclusion,jobs: need 18 of 18 on e4c8b83091a9; a red job is read, not rerun; if green tick check 2 with the run id. (2) read crab's answer to the part (b) question above, then fail-first test + fix + CHANGELOG line for it. (3) stop for crab's APPROVE, then hug task done 8dmgp2 myself. Scratch: none left (/tmp probe removed).
 crab ruling on 8dmgp2 part (b): option (3). The upgrade commit says who and what ('hug upgrade by NAME: groups become tags in 32 tasks'; NAME resolved like take: --as, HUG_USER, the agent session, else the model; never silently empty), and hug task next shows the newest upgrade commit on that board for 24 h as one line with its id. No new state, no msg dependency in cli. Fail-first tests for both. Part (a) as done is fine (date cutoff; new/set still refuse a long Goal). Next time ask with hug task ask 8dmgp2 --to crab so the answer is tracked.
+check 2: TestLintGoalTooLongSkipsTasksOlderThanTheRule (failed first, passes); CI run 50607013789 on e4c8b83091a9: 18 of 18 success
 ## History
 - 2026-12-20T03:46 todo -> doing/active (take)
+- 2026-12-20T04:32 doing/active -> doing/review (review: plover2 ticked the last own check)
