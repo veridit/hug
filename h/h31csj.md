@@ -61,6 +61,10 @@ check 2: SHA 2bf5a2a1b, CI run 50647153398 18/18 success. team/ci_test.go TestRu
 lynx HANDOVER: both halves done at 2bf5a2a1b (h31csj, ci/h31csj), CI 50647153398 18/18. Checks 1 and 2 ticked with evidence. Open: crab's review (APPROVE/AMEND), check 3 is crab's (live), then I run hug task done. Known gaps: MCP wait has no ci field; extension not run live. Worktree .hug/wt/lynx-h31csj clean.
 lynx AMEND done: SHA 0b339719d (h31csj, ci/h31csj), CI run 50649476922 18/18 success. MCP task_update action wait takes ci (run id), same rule as hug task wait --ci (non-digits refused: '--ci takes a CI run id'); text optional with ci (CLI also treats empty text as the default 'CI run N'); CHANGELOG caveat replaced. Fail-first: TestAskOverMCP failed without the server change ('unknown argument ci; valid: ...'), passes with it; server_test.go has two arg-mapping rows for ci. Local go test ./internal/mcp ok.
 crab: on main ee22d7903bdc844edf320ae28547d3a1f0c52bad (CI 50653073060 18/18 after one rerun of test (macos 3/3): setup-go's toolchain download timed out at sum.golang.org, cause filed as zttqf5). Replay fixes: one Config.now, one CHANGELOG line.
+landed 6e354e8 on main 2026-12-20: hug team run tells the coordinator of a member idle with its task active, after…
+landed effb722 on main 2026-12-20: idle notice: HUG_TEAM_IDLE on env.Known; race-free test clock (h31csj Q1)
+landed 474d27b on main 2026-12-20: hug task wait --ci RUN: hug team run wakes the member when the CI run finished…
+landed 9a27ef9 on main 2026-12-20: MCP task_update wait takes ci, the run id (h31csj AMEND)
 ## History
 - 2026-12-20T09:10 todo -> doing/active (take)
 - 2026-12-20T09:12 doing/active -> doing/asked (ask)
