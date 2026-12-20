@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- The tmux tests' load guard waits at most 3 minutes for a 5-minute load above 120, then skips with the load it saw, and later tests skip at once; before, it waited without bound and the suite died at go test's 10-minute timeout (9zmq16).
+
 ## v2612.0.12 - 2026-12-20
 
 - `hug tui`: N from the overview or a list opens the new task's page, and Esc comes back to the rows with the cursor on the new task, not on the row N was pressed on (hahr3c). From a task page it is as before.
