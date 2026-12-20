@@ -38,7 +38,7 @@ At agent_end (pig/hug/extension.go): own open checks and no wait -> a poke namin
 ## Acceptance
 - [ ] Test (fail-first): a turn ends with check 2 open and no wait: the next turn is a hug poke naming check 2
 - [ ] Test: a recorded wait (CI or person) suppresses the poke
-- [ ] Test: the 4th unchanged turn end pokes no more and the coordinator is told once
+- [ ] ~~Test: the 4th unchanged turn end pokes no more and the coordinator is told once~~ (not relevant: reworded to cap 2 by crab's ruling: see check 4, lion, 2026-12-20)
 
 ## Notes
 
