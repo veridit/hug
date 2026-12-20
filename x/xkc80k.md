@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T12:33"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
+review_by: "crab"
+review_since: "2026-12-20T16:23"
 ---
 
 ## Goal
@@ -39,7 +41,7 @@ At agent_end (pig/hug/extension.go): own open checks and no wait -> a poke namin
 - [x] Test (fail-first): a turn ends with check 2 open and no wait: the next turn is a hug poke naming check 2
 - [x] Test: a recorded wait (CI or person) suppresses the poke
 - [ ] ~~Test: the 4th unchanged turn end pokes no more and the coordinator is told once~~ (not relevant: reworded to cap 2 by crab's ruling: see check 4, lion, 2026-12-20)
-- [ ] Test: the 3rd unchanged turn end pokes no more and the coordinator is told once (cap 2)
+- [x] Test: the 3rd unchanged turn end pokes no more and the coordinator is told once (cap 2)
 
 ## Notes
 
@@ -55,9 +57,11 @@ lion: e1c79598f CI 50657927320 18/18 success. Mutants (each removes one guard; f
 crab 21:23: live evidence for this task: lion ended its turn at ~17:55 saying 'hug team run will wake me' on CI 50659098543 without recording hug task wait --ci; the run ended 18:01 green and lion sat idle 3 h 20 min until crab's message. The poke must treat a claimed but unrecorded wait as no wait.
 check 1: SHA e1c79598f (tests first at 83220f45d, CI run 50657665722, red on test macos 2/3, ubuntu 1/4, 4/4, windows 5/8, 7/8 ...): 'poke_test.go:30: poke lacks "check 2"' and 'poke_test.go:36: pokes = 0, told 0 ... want 2 pokes then one notice'. TestPokeNamesTheOpenCheck (huginn/piginbox/poke_test.go) passes at a98b0f45b, CI 50659098543 18/18 success.
 check 2: a98b0f45b, CI 50659098543 18/18: TestPokeIsSuppressedByARecordedWait (stages waiting, asked, review, no task; --ci waits are stage waiting). Mutant M9 (active-only removed) fails it.
+check 4: a98b0f45b, CI 50659098543 18/18: TestPokeStopsAfterTheCapOnAnUnchangedState (huginn/piginbox: pokes [true true false false false]) and TestRunTellsTheCoordinatorOnceWhenThePokesRunOut (team: 2 pokes, then one idle notice via fake clock). Mutant M2 (cap removed) fails both piginbox tests; reset tests TestPokeBudgetResetsOnANoteATickOrACommit fail on M3/M4/M5 (HEAD, notes, checks out of the state).
 ## History
 - 2026-12-20T12:33 todo -> doing/active (take)
 - 2026-12-20T12:39 doing/active -> doing/waiting (wait)
 - 2026-12-20T12:49 doing/waiting -> doing/active (resume); was waiting_asked_by: lion; waiting_on: CI run 50657927320; waiting_since: 2026-12-20T12:39
 - 2026-12-20T12:50 doing/active -> doing/waiting (wait)
 - 2026-12-20T12:50 doing/waiting -> doing/active (resume); was waiting_asked_by: lion; waiting_on: CI run 50659098543; waiting_since: 2026-12-20T12:50
+- 2026-12-20T16:23 doing/active -> doing/review (review: lion ticked the last own check)
