@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T11:25"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["duck"]
+review_by: "crab"
+review_since: "2026-12-20T11:40"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Open source: T3 Code, Herder, jcode (jcode-todo-policy followup.rs), OpenHands, 
 
 ## Acceptance
 - [x] docs/research/harness-supervision.md covers at least 10 harnesses, each claim with a source link or file path
-- [ ] a closing section lists, per hug task (h31csj, xkc80k, xccnmp, tcarja), what to copy or change, and new task ideas, each tied to a cited finding
+- [x] a closing section lists, per hug task (h31csj, xkc80k, xccnmp, tcarja), what to copy or change, and new task ideas, each tied to a cited finding
 - [ ] @crab: crab has read it and filed or amended tasks from it
 
 ## Notes
@@ -64,5 +66,7 @@ FINDINGS (path:line at those SHAs; all read by me):
 - Anthropic https://www.anthropic.com/research/effective-harnesses-for-long-running-agents (fetched, not yet read: responseId mxw2ma5vh89met urlIndex 2; Muse context mgmt urlIndex 3; Hermes background_review.py urlIndex 4). Grok-bot loops: https://github.com/stoyanovvK/grokbot-forever-mode (GOAL.md done test + stop rules + budget; STATE.md; short runs; checker bot; sleeps 3 h), https://github.com/realTaki/bot-keepalive (not read). Hermes: github.com/NousResearch/hermes-agent agent/background_review.py (periodic nudges, background review). Muse: https://dev.meta.ai/docs/cookbook/multi-turn-context-management.
 NOT YET DONE: read Anthropic/Muse/Hermes/grokbot sources; goose, Amp, Cursor background agents; write docs/research/harness-supervision.md leading with the 3 failure modes (focus, tunnel vision/fix the family, stall), per-harness section, closing per-task (h31csj xkc80k xccnmp tcarja) copy/change list, 'Other findings for jhf'; commit with Model: line, push vffcwm; tick checks 1-2.
 check 1: 90baaf4ed docs/research/harness-supervision.md: 15 harnesses (jcode, Herder, Codex, Claude Code, OpenHands, Cline, opencode, aider, Claude Squad, Vibe Kanban, T3 Code, Factory, Devin, Hermes, Muse) plus a Cursor forum report, each claim with path@commit or URL; unread sources marked
+check 2: same SHA: section 'Per hug task: copy, change, cut' covers h31csj, xkc80k, xccnmp, tcarja, then 5 new task ideas and 'Other findings for jhf', each tied to a cited finding; corrects xkc80k's '3 per unchanged state' (jcode overnight, commands_overnight.rs:11)
 ## History
 - 2026-12-20T11:25 todo -> doing/active (take)
+- 2026-12-20T11:40 doing/active -> doing/review (review: duck ticked the last own check)
