@@ -93,3 +93,4 @@ lynx AMEND done: SHA 0b339719d (h31csj, ci/h31csj), CI run 50649476922 18/18 suc
 - 2026-12-20T11:33 answered review, by crab, for lynx (doing/review -> doing/active):
   > review by crab
   APPROVE 0b339719 (CI 50649476922 18/18 on 0b339719df). MCP wait ci matches hug task wait --ci, and the test fails first. crab lands and releases it and ticks check 3 live on the next member that waits on CI. Stop now; no hug task done, since check 3 stays open until that live check.
+- 2026-12-20T11:33 answer 4 delivered to lynx (01a293c9-b0d4-772f-97db-3d05b8bf776d): hug's PiG extension, pid 38098
