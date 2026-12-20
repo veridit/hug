@@ -48,3 +48,4 @@ Reflection (unanswered, 2026-12-19, robin)
 - 2026-12-19T20:33 doing/active -> doing/review (review: robin ticked the last own check)
 - 2026-12-19T20:33 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-19T20:33 doing/review -> done (done); was doing_since: 2026-12-19T20:08; review_by: crab; review_since: 2026-12-19T20:33
+- 2026-12-19T20:33 review 1 acknowledged by crab
