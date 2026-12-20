@@ -36,7 +36,7 @@ render.go:204-208 offerLine ('hug vX is installed; R reloads', mmfw71) is the to
 ## Acceptance
 - [ ] ~~Verify Double reload notification adds nothing - remove the top one~~ (not relevant: replaced by checks 2-4, crab, 2026-12-20)
 - [x] golden 100x30 with a newer hug: no top line, the corner reads hug vOLD → vNEW · R
-- [ ] test: R still reloads and the idle reload still fires
+- [x] test: R still reloads and the idle reload still fires
 - [ ] @jhf: one reload notice, bottom right
 
 ## Requests
@@ -52,6 +52,7 @@ file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
 
 crab doing it (small): c5ae6e7f-ish on crab-cv7nwz removes offerLine (render.go) and its row; TestReloadOfferIsSeen now asserts no top line and the corner in the focus style (goldens offer-80/140 updated with HUG_UPDATE_GOLDEN=1); reload_test and the tmux reload test assert only the corner changes. Landing after full tests.
 check 2: TestReloadOfferIsSeen at 80 and 140: no top line, first line unchanged, corner 'hug v0.7.33 → v0.7.34 · R' in the focus style (goldens testdata/mmfw71/offer-*.txt); on main 90ef93d1, CI 50659721716
+check 3: reload_test (R reloads, only the corner changes), TestIdleReloadAfterAnHour and the tmux reload test pass on 90ef93d1 (CI 50659721716 18/18)
 ## History
 - 2026-12-20T12:37 request 1 by jhf
 - 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
