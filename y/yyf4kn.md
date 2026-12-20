@@ -1,0 +1,32 @@
+---
+id: yyf4kn
+title: "Overview: a dropped task does not show as done"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+The overview's RECENTLY DONE section is named for what it holds and marks a dropped task as dropped, with its reason, not as done
+
+## Purpose
+jhf 2026-12-20 on 0k09qq: he dropped a test task with a reason and it showed under RECENTLY DONE, which reads as done
+
+## Principle
+The word on screen matches the state; one section is fine if it says closed and each row shows done or dropped
+
+## Details
+huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state dropped, dropped_reason 'This was a test task.'
+
+## Depends on
+
+## Acceptance
+- [ ] golden: the section reads RECENTLY CLOSED (or similar) and a dropped row shows 'dropped' and its reason, dimmed
+- [ ] @jhf: a dropped task no longer reads as done
+
+## Notes
