@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T09:10"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lynx"]
+review_by: "crab"
+review_since: "2026-12-20T11:33"
 ---
 
 ## Goal
@@ -89,3 +91,4 @@ lynx AMEND done: SHA 0b339719d (h31csj, ci/h31csj), CI run 50649476922 18/18 suc
 - 2026-12-20T11:32 lynx read the answer: hug task note h31csj "lynx AMEND done: SHA 0b339719d (h31csj, ci/h31csj), CI run 50649476922 18/18 success. MCP task_update action wait takes…"
 - 2026-12-20T11:32 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:32 outcome 3 acknowledged by crab
+- 2026-12-20T11:33 doing/active -> doing/review (review)
