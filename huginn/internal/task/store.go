@@ -649,6 +649,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		return s.finish(d, false)
 	}
 	handover := ""
+	oldBranch, oldWorktree := d.Task.Branch, d.Task.Worktree
 	if at.From != "" && status == "doing" && user != "" {
 		// take --from (cahk58): the holder named must be the holder.
 		if d.Task.State != "doing" {
@@ -798,6 +799,21 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 			}
 		}
 		if handover != "" {
+			// The former holder's place is not the taker's (cahk58, crab's
+			// review): a branch or worktree the taker does not record is
+			// cleared, and the note says whose it was.
+			var left []string
+			for _, f := range [][3]string{{"branch", at.Branch, oldBranch}, {"worktree", at.Worktree, oldWorktree}} {
+				if f[1] == "" && f[2] != "" {
+					if e = d.SetField(f[0], ""); e != nil {
+						return Result{}, e
+					}
+					left = append(left, f[0]+" "+f[2])
+				}
+			}
+			if len(left) > 0 {
+				handover += "; " + strings.Join(left, " and ") + " " + map[bool]string{true: "were", false: "was"}[len(left) > 1] + " the former holder's"
+			}
 			d.Note(handover)
 		}
 	}
