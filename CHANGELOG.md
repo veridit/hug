@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.8 - 2026-12-20
 
 - A check can name who does it (0bye3z): opening with `@NAME: ` (`--accept '@crab: Go's race detector passes'`) marks it as NAME's. Review and the after-release ask read the mark before any prose rule: a check marked for another party is theirs (a member's last own tick sends review; after a release it is asked of NAME), one marked for the member keeps review from starting. `Seid hands over ...` and `Go's race detector passes` no longer depend on a guess when marked. Checks without a mark behave as before. `hug task help new` and the engineer role text name the mark.
 
