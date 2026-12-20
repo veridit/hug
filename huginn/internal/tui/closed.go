@@ -14,7 +14,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
-// closeLog knows when tasks were closed, for RECENTLY DONE (zaec08). The
+// closeLog knows when tasks were closed, for RECENTLY CLOSED (zaec08). The
 // updated date is set only when a task is created, so the close time comes
 // from git: the commit time of "hug task done|drop ID", or of a commit whose
 // diff turns a task's status from open to done or dropped (set, edit). A
@@ -24,7 +24,7 @@ import (
 // A reload does not wait on git (adqdfe): it draws with the times already
 // known, and readCloses asks git after it, off the UI thread. Starting a
 // process can take seconds on a loaded machine, and a board on screen does
-// not need the order of RECENTLY DONE to be current first.
+// not need the order of RECENTLY CLOSED to be current first.
 type closeLog struct {
 	mu    sync.Mutex
 	head  string
@@ -114,7 +114,7 @@ func (m model) readCloses() tea.Cmd {
 }
 
 // applyCloses takes the newest close times read (an older read landing late
-// cannot undo a newer one): RECENTLY DONE is ordered again.
+// cannot undo a newer one): RECENTLY CLOSED is ordered again.
 func (m *model) applyCloses() {
 	at := m.closes.latest()
 	if sameCloses(m.closedAt, at) {
@@ -205,7 +205,7 @@ func (m model) recentIndices() []int {
 	return out
 }
 
-// closedKey orders closed tasks for RECENTLY DONE: the close time from git,
+// closedKey orders closed tasks for RECENTLY CLOSED: the close time from git,
 // else the updated date (imported boards carry it), else nothing.
 func (m model) closedKey(t task.Task) int64 {
 	if at := m.closedAt[strings.ToLower(t.ID)]; at > 0 {

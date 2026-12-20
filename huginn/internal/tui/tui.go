@@ -344,7 +344,7 @@ type model struct {
 	// idleReload says the reload under way is the idle one.
 	lastKey    time.Time
 	idleReload bool
-	// closes reads close times from git for RECENTLY DONE (zaec08);
+	// closes reads close times from git for RECENTLY CLOSED (zaec08);
 	// closedAt is the last snapshot's copy.
 	closes   *closeLog
 	closedAt map[string]int64
@@ -938,7 +938,7 @@ var boardStates = []string{"todo", "doing", "depends", "done", "dropped"}
 // (forYou: asked, a design question or a review naming them), oldest
 // first. WAITING keeps the waits with no person and what is asked of
 // others ("a place to live for things that aren't active right now").
-var overviewSections = []string{"ASKED · for you", "IN PROGRESS · assigned to", "WAITING", "NEXT UP · rank order", "RECENTLY DONE · last closed", "LINT · tasks needing attention"}
+var overviewSections = []string{"ASKED · for you", "IN PROGRESS · assigned to", "WAITING", "NEXT UP · rank order", "RECENTLY CLOSED · done or dropped", "LINT · tasks needing attention"}
 
 const (
 	sectionAsked = iota
@@ -953,7 +953,7 @@ const (
 // ASKED, IN PROGRESS and WAITING hold tasks someone has (102bc0, tje4sx).
 func ownerSection(p int) bool { return p == sectionAsked || p == sectionDoing || p == sectionWaiting }
 
-// recentDone is how many closed tasks RECENTLY DONE shows while the cursor
+// recentDone is how many closed tasks RECENTLY CLOSED shows while the cursor
 // is in another section; focused, it scrolls through all of them (h9zghj).
 // Every other unfocused section shows as many rows.
 const recentDone = 3

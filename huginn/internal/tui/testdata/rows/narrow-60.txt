@@ -12,7 +12,7 @@ filter: none · sort: rank
   ·######   🚀🔥 emoji rocket fir… ○ 12    feature critical 
   ·######   files A very long tit… ○ 12    bug     high     
 ────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [1] ───────────────────────
+─── RECENTLY CLOSED · done or dropped  [1] ─────────────────
    ######   done A very long ti… done      ● 12    critical 
 ────────────────────────────────────────────────────────────
 ─── LINT · tasks needing attention  [4] · 0 broken · 12 adv…

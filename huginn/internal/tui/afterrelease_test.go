@@ -50,7 +50,7 @@ func TestShippedAskedClosesOnTick(t *testing.T) {
 	m = press(m, "enter")
 	// Closed by the release: where it went, then what the release did
 	// (24403z, crab 2026-11-20 20:07Z).
-	if m.message != "aaaaaa moved to RECENTLY DONE · after the release: done" {
+	if m.message != "aaaaaa moved to RECENTLY CLOSED · after the release: done" {
 		t.Fatalf("message %q", m.message)
 	}
 	d, err := m.store.Get("aaaaaa")

@@ -700,7 +700,7 @@ func (m model) sectionStyle(p int) lipgloss.Style {
 // cursor is not in shows at least min(count, recentDone) rows, an empty one
 // none (None sits on its title line), and the focused section takes all the
 // rows it needs. Rows still left go to IN PROGRESS, then NEXT UP (z6kz20).
-// When even the minimum does not fit, RECENTLY DONE gives way first,
+// When even the minimum does not fit, RECENTLY CLOSED gives way first,
 // then the largest of the others, down to one row each (zaec08).
 func (m model) overviewRows() []int {
 	n := len(overviewSections)

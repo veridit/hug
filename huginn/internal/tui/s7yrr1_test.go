@@ -91,7 +91,7 @@ func TestEpicHeadsItsChildrenInNextUpAndList(t *testing.T) {
 		// NEXT UP's lines only: IN PROGRESS and LINT show some ids too.
 		from := lineOf(all, "─── NEXT UP")
 		lines := all[from:]
-		lines = lines[:lineOf(lines, "─── RECENTLY DONE")]
+		lines = lines[:lineOf(lines, "─── RECENTLY CLOSED")]
 		at := map[string]int{}
 		for _, title := range want {
 			at[title] = lineOf(lines, ids[title])

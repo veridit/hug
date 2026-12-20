@@ -16,7 +16,7 @@
   ·######   Advice 12                                                      ready     ○ 1            
   ·######   Advice 13                                                      ready     ○ 1            
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────────────────────────
 ─── LINT · tasks needing attention  [31] · 1 broken · 30 advice · 1–3 shown · all feature ──────────
   !######   Broken last                                                    depends   ○ 1            
   ·######   Advice 01                                                      ready     ○ 1            

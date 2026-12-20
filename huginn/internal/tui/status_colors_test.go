@@ -65,7 +65,7 @@ func TestSectionTitlesShareStatusColours(t *testing.T) {
 		r := m.styles.status[style].Bold(true).Render("X")
 		return r[:strings.Index(r, "X")]
 	}
-	for title, status := range map[string]string{"IN PROGRESS": "doing", "NEXT UP": "todo", "RECENTLY DONE": "done"} {
+	for title, status := range map[string]string{"IN PROGRESS": "doing", "NEXT UP": "todo", "RECENTLY CLOSED": "done"} {
 		line := ""
 		for _, l := range strings.Split(screen, "\n") {
 			if strings.Contains(ansi.Strip(l), title) {

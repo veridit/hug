@@ -15,7 +15,7 @@ import (
 
 // ht3cdx checks 2-5 in a real terminal: the hug binary in tmux at 120x30
 // on five tasks. aaaaaa is taken (IN PROGRESS, DOING), bbbbbb dropped
-// (RECENTLY DONE, DROPPED), cccccc..eeeeee todo (NEXT UP, TODO). In the
+// (RECENTLY CLOSED, DROPPED), cccccc..eeeeee todo (NEXT UP, TODO). In the
 // overview and on the board, a filter (the picker's Enter, ': todo', ':
 // state X'), a sort from the s picker, a task created with S c, # and ':
 // goto' leave the view as it was (Jørgen 2026-11-20: "I think I should
@@ -53,7 +53,7 @@ func TestTmuxActionsKeepTheView(t *testing.T) {
 func keepView(t *testing.T, tmux func(...string) string, socket, dir, binary, view, check string) {
 	// The pane each task is in, by view: the breadcrumb's second crumb.
 	panes := map[string]map[string]string{
-		"overview": {"bbbbbb": "RECENTLY DONE", "dddddd": "NEXT UP"},
+		"overview": {"bbbbbb": "RECENTLY CLOSED", "dddddd": "NEXT UP"},
 		"board":    {"bbbbbb": "DROPPED", "dddddd": "TODO"},
 	}[view]
 	repo := viewRepo(t, dir, binary)

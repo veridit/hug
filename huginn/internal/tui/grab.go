@@ -34,7 +34,7 @@ func (m model) moveRefusal() string {
 		return sortRefusal // a move changes rank, which these rows are not in (mkzcqr)
 	}
 	if m.view == "overview" && m.pane == sectionRecent {
-		return "RECENTLY DONE is ordered by close time: move tasks in NEXT UP or the list"
+		return "RECENTLY CLOSED is ordered by close time: move tasks in NEXT UP or the list"
 	}
 	return ""
 }

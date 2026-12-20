@@ -16,7 +16,7 @@ filter: none · sort: rank
 ─── NEXT UP · rank order  [1] ──────────────────────────────────────────────────────────────────────
    gggggg   Answer a question in place                             deferred  ◑ 1/2 feature high     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-─── RECENTLY DONE · last closed  [0] · None ────────────────────────────────────────────────────────
+─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────────────────────────
 ─── LINT · tasks needing attention  [0] · 0 broken · 0 advice · None ───────────────────────────────
                                                                                                     
                                                                                                     
