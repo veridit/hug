@@ -18,6 +18,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	envpkg "github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/flock"
 	"io"
 	"os"
@@ -256,11 +257,19 @@ func (c Config) Fork(arg string) error {
 	args = append(args, "--", startMessage(c.Name, role, c.Task, repoRoot(c.Cwd), c.Next, c.projectCommon()))
 	env := []string{}
 	for _, e := range c.Env { // Fork decides the project: the caller's never leaks in
-		if !strings.HasPrefix(e, "HUG_TEAM_PROJECT=") {
+		if !strings.HasPrefix(e, "HUG_TEAM_PROJECT=") && !strings.HasPrefix(e, envpkg.Model+"=") && !strings.HasPrefix(e, envpkg.Effort+"=") {
 			env = append(env, e)
 		}
 	}
 	env = append(env, "HUG_USER="+c.Name, "HUG_TEAM_ROLE="+role)
+	// The harness knows the model; the member's belief about itself is not
+	// evidence (33320s): take and the commit-msg gate hold it to these.
+	if m := c.Model; m != "" {
+		env = append(env, envpkg.Model+"="+m[strings.LastIndex(m, "/")+1:])
+	}
+	if c.Thinking != "" {
+		env = append(env, envpkg.Effort+"="+c.Thinking)
+	}
 	if p := projectName(ProjectDir(c.Cwd)); p != "" {
 		env = append(env, "HUG_TEAM_PROJECT="+p)
 	}

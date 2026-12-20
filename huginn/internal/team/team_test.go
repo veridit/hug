@@ -120,6 +120,29 @@ func TestForkBuildsMissingBaseThenForks(t *testing.T) {
 	}
 }
 
+// 33320s check 1: the member's env carries the model it really runs on
+// (the id without the provider) and its effort, whatever it believes.
+func TestForkSetsHarnessModelAndEffort(t *testing.T) {
+	r := newRig(t)
+	r.c.Model, r.c.Thinking = "anthropic/claude-sonnet-5-5", "high"
+	r.c.Env = append(r.c.Env, "HUG_MODEL=claude-opus-4-5", "HUG_EFFORT=low") // a stale parent's
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	var m, e []string
+	for _, v := range r.envs[0] {
+		if strings.HasPrefix(v, "HUG_MODEL=") {
+			m = append(m, v)
+		}
+		if strings.HasPrefix(v, "HUG_EFFORT=") {
+			e = append(e, v)
+		}
+	}
+	if strings.Join(m, ",") != "HUG_MODEL=claude-sonnet-5-5" || strings.Join(e, ",") != "HUG_EFFORT=high" {
+		t.Fatalf("env models %q efforts %q", m, e)
+	}
+}
+
 // check 1(b): a current base is forked as it is: no build, the same session.
 func TestForkUsesCurrentBase(t *testing.T) {
 	r := newRig(t)

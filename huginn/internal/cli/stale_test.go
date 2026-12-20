@@ -56,6 +56,7 @@ func staleBoard(t *testing.T) staleFixture {
 	now := time.Now().Truncate(time.Minute)
 	staleClock(t, now.Add(-48*time.Hour))
 	a := app(t)
+	a.Env["HUG_MODEL"] = "" // --model is the model here; a harness HUG_MODEL would win (33320s)
 	execute(t, a, "init")
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	f := staleFixture{a: a, now: now}
