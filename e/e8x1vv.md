@@ -35,7 +35,7 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 ## Acceptance
 - [x] Palette test: 'link' in a task offers 'as child of (parent)', 'as its dependency', 'as depending on it'; 'unlink' lists the task's parent and dependencies to remove
 - [x] ? help in a task names ': link / unlink' (golden)
-- [ ] jhf links and unlinks two tasks from the palette
+- [x] jhf links and unlinks two tasks from the palette
 
 ## Questions
 - 2026-12-19T17:48 question 1 by crab to jhf (check 3):
@@ -76,6 +76,7 @@ file:paste-1135.png (39259 bytes, sha256:53cbd452) pasted from the clipboard in 
 file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard in hug tui
 crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are all a person's is asked of that person after the release (afterrelease.go, yf39ya), so it shows in ASKED only once the code is out. My mistake was asking before the release. Rule for crab and the team: never hug task ask a person's check before its release; leave the @jhf check and let the release ask it. This one is out (link/unlink shipped in v2612.0.4).
 crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 changes I named are not built yet; my question mixed them in. Rule for crab: a question names only what is in the version the person runs, with that version.
+check 3: jhf 2026-12-20 12:06 on v2612.0.10: 'Yes, linking and unlinking works.' Two follow-ups filed (focus-first unlink, title search in link).
 ## History
 - 2026-12-19T17:06 todo -> doing/active (take)
 - 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
@@ -115,3 +116,4 @@ crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 ch
   > On v2612.0.10 (what you run now): in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work? The › wording, ? for help and id matching anywhere come later with ysct15 and are not part of this check.
   Yes, linking and unlinking works. There are, however, two different problems. One, if I'm looking at a dependency and I open the command palette, it suggests to unlink the parent first and that is highlighted. It should suggest the thing that is currently focus. So if I'm highlighting a particular dependency, that is the dependency. I would like the command palette and link to focus on first, it is context sensitive. Secondarily, when I link I can only search for the ticket number, I cannot search for the ticket title for instance, and I cannot use slash to search. And that makes no sense. I really do need to be able to either type the ticket number or type a slash and then get a search window so I can search the tickets using free text or such as a title search that we're using other places.
 - 2026-12-20T12:06 answer 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T12:06 crab read the answer: hug task check e8x1vv 3 "jhf 2026-12-20 12:06 on v2612.0.10: 'Yes, linking and unlinking works.' Two follow-ups filed (focus-first unlink, title…"
