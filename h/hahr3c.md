@@ -35,6 +35,8 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 ## Requests
 - 2026-12-20T11:41 request 1 by jhf:
   After creating this task using the N Key, I was back at the I never entered into the task I only was only back at the overview. I think I should have entered into the task I created and even if I didn't enter, the focus was not on the new task, I was on the task I was at before. So I think it would be sensible. When you create a new task, you create a task and you shift to the task so it's focused, or we just open it directly and you go back, you are back at the task that you created.
+  resolved 2026-12-20T11:42 by crab:
+    Turned this task into the ticket: N opens the new task's page, and Esc comes back to where you pressed N with the cursor on the new task. Checks 2-4; same flow from a task page as w5bgjj.
 
 ## Notes
 
@@ -44,3 +46,4 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:41 request 1 acknowledged by crab
 - 2026-12-20T11:42 request 1 in progress by crab: hug task set hahr3c
+- 2026-12-20T11:42 resolved request 1 by crab
