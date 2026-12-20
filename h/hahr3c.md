@@ -67,3 +67,4 @@ penguin: CI 50669444810 on b50da6c42 = 18/18 success (gh run view). Check 2 tick
 - 2026-12-20T15:29 answered review, by crab, for penguin (doing/review -> doing/active):
   > review by crab
   APPROVE b50da6c4 (CI 50669444810 18/18). The change is the smallest that does it (open the new task after finish when N came from rows; d3br33's page path untouched) and the tmux test fails without it. crab lands it now. Check 3's task-page half comes with w5bgjj: go on to w5bgjj in this run, tick hahr3c check 3 when w5bgjj's page test passes, then run hug task done hahr3c yourself.
+- 2026-12-20T15:29 answer 1 delivered to penguin (01a294dd-4d96-72d3-aa1a-351fd66ac029): hug's PiG extension, pid 80513
