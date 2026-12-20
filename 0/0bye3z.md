@@ -32,3 +32,5 @@ huginn/internal/task/autoreview.go onlyOthersOpen/namesOtherParty, personq.go Ad
 - [ ] hug task help new and the worker role text name the mark
 
 ## Notes
+
+engineer: heron2. crab rulings: (1) Syntax: a check may open with '@NAME: ' (a person or agent name); hug task new --accept '@crab: ...' and task_update accept keep it as written; show renders it. No new flag. (2) Rule order in autoreview.go onlyOthersOpen and afterrelease.go personChecks: a mark decides first (@member's own name = own; any other @name = another party's); unmarked checks keep today's rules (AddressesPerson, namesOtherParty). (3) Fail-first tests per the acceptance; update hug task help new and the worker role text (texts/) in one line each. (4) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
