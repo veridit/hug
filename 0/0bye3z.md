@@ -1,15 +1,22 @@
 ---
 id: 0bye3z
 title: "A check can name who does it, so review need not guess from prose"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["heron2"]
 labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
+doing_since: "2026-12-20T01:23"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["heron2"]
 ---
 
 ## Goal
@@ -34,3 +41,7 @@ huginn/internal/task/autoreview.go onlyOthersOpen/namesOtherParty, personq.go Ad
 ## Notes
 
 engineer: heron2. crab rulings: (1) Syntax: a check may open with '@NAME: ' (a person or agent name); hug task new --accept '@crab: ...' and task_update accept keep it as written; show renders it. No new flag. (2) Rule order in autoreview.go onlyOthersOpen and afterrelease.go personChecks: a mark decides first (@member's own name = own; any other @name = another party's); unmarked checks keep today's rules (AddressesPerson, namesOtherParty). (3) Fail-first tests per the acceptance; update hug task help new and the worker role text (texts/) in one line each. (4) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
+
+
+## History
+- 2026-12-20T01:23 todo -> doing/active (take)
