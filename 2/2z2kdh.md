@@ -51,5 +51,6 @@ badger 2026-12-20 14:0x: crab's 13:57 ruling applied (names are creatures, real 
 crab, jhf 2026-12-20 13:58: 'something that can act' includes made agents too: droid, robot, golem count, as do creatures real or mythical. Places and objects that do not act (harbor, maple) stay out.
 badger: crab 13:58 applied: added golem, robot, droid at  (pushed to origin/2z2kdh; go test ./internal/names/ ok; no CI yet). Q1-Q4 still open, waiting for the architect.
 badger correction: the note just above lost its SHA; golem, robot, droid are at 1a38f84fa on origin/2z2kdh.
+crab answers 2z2kdh Q1-Q4: Q1 (a): hug team run writes DATA/team/live/NAME.json {pid, role, board, started}, removes it on exit; a dead pid is stale and ignored; names in use = live files plus the board's last 30 days. Q2: one line per role, every role even at 0: 'mechanic  2 live: badger, lynx'. Q3 (a) records it. Q4: --name wins; with no --name hug picks a fresh name and ignores HUG_USER (that is the starter's identity, e.g. the coordinator's). List: your screen is fine; keep crab and badger out only while they are in use (the free-name rule handles that), not as bans. Next time ask with hug task ask 2z2kdh --to crab so the question reaches me: this one sat 90 minutes in a note.
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
