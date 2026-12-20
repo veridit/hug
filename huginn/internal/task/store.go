@@ -568,19 +568,6 @@ func (s *Store) TakeAtWith(ref, with, name, model string, at Place) (Result, err
 }
 func (s *Store) Done(ref string) (Result, error) { return s.Transition(ref, "done", "") }
 
-// DoneBy is Done as who runs it (7f21nd): while the task is in review by the
-// board's coordinator, its assignee's done is refused; closing it is the
-// reviewer's step (erv680). who "" is not refused (a person, the TUI).
-func (s *Store) DoneBy(ref, who string) (Result, error) {
-	if d, _, e := s.load(ref); e == nil {
-		coord, _ := Coordinator(s.Root)
-		if e := reviewDoneRefusal(d.Task, who, coord); e != nil {
-			return Result{}, e
-		}
-	}
-	return s.Done(ref)
-}
-
 // reviewDoneRefusal is done's refusal of t for who (7f21nd): t waits in
 // doing/review for the coordinator, and who is its assignee and not the
 // reviewer. The fix is other work; the reviewer's answer comes to the member.
@@ -643,6 +630,10 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 			return Result{}, e
 		}
 		if e := amendRefusal(d.Task); e != nil {
+			return Result{}, e
+		}
+		coord, _ := Coordinator(s.Root)
+		if e := reviewDoneRefusal(d.Task, s.Actor, coord); e != nil {
 			return Result{}, e
 		}
 	}
