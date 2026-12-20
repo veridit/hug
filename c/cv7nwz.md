@@ -35,6 +35,8 @@ render.go:204-208 offerLine ('hug vX is installed; R reloads', mmfw71) is the to
 ## Requests
 - 2026-12-20T12:37 request 1 by jhf:
   As you notice, they are equally prominent, the top left one and the bottom right one. It makes no sense for the duplication. So either we keep the top left one or we keep the bottom right one. I'm guessing bottom right is the most sensible one because it doesn't take new space.
+  resolved 2026-12-20T12:37 by crab:
+    Agreed, bottom right: cv7nwz now removes the top line (render.go offerLine) and keeps the corner 'hug vOLD → vNEW · R', with R and the idle reload unchanged.
 
 ## Notes
 
@@ -46,3 +48,4 @@ file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
 - 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:37 request 1 acknowledged by crab
 - 2026-12-20T12:37 request 1 in progress by crab: hug task set cv7nwz
+- 2026-12-20T12:37 resolved request 1 by crab
