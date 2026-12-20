@@ -30,8 +30,11 @@ import (
 const (
 	hJcode    = "jcode"
 	hTerminal = "terminal"
-	hAgy      = agents.Antigravity
-	hPig      = agents.Pig
+	// hTeam is a member as hug team run speaks for it (9dks0z): the run
+	// tells the coordinator in the member's name, with no pig above it.
+	hTeam = "team"
+	hAgy  = agents.Antigravity
+	hPig  = agents.Pig
 )
 
 func harnessLabel(h string) string {

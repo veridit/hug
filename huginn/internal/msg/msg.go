@@ -291,6 +291,26 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	return r, nil
 }
 
+// SendAsMember files text to the address to (board@coordinator, a name) as
+// member name of the team, from the member's folder (9dks0z). It is for hug
+// team run, which tells the coordinator in the member's name after the
+// member's pig has ended: harness "team", so the line reads 'hug msg from
+// NAME (team, FOLDER)'. No command and no flag reaches it: a shell never
+// sends as anyone but who hug verified.
+func (e Env) SendAsMember(name, folder, to, text string) (Reply, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, usage("a member's message needs the member's name", "hug team run NAME ... (--name NAME)")
+	}
+	folder = canonical(folder)
+	p, err := locate(folder)
+	if err != nil {
+		return nil, refuse("cannot place "+folder+": "+err.Error(), "hug team run from a folder whose .muninn/client is readable")
+	}
+	c := me{Party: Party{Name: name, Harness: hTeam, Folder: folder, Repo: p.Repo, Client: p.Client}, at: p}
+	return e.send(c, sendArgs{To: to, Text: text, Base: folder})
+}
+
 // deliveredPath is the receipt a push files, once per message and
 // addressee.
 func deliveredPath(id string, to Party) string {
@@ -628,6 +648,10 @@ type stored struct {
 // c's name in c's repository while the session it was sent to has ended
 // (its successor takes over), or, at a terminal, to c's user.
 func (e Env) mine(c me, m Message) bool {
+	if m.To.Harness == hTeam {
+		// A reply to hug team run's message: the member's pig session.
+		return c.Harness == hPig && c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo
+	}
 	if m.To.Harness == "terminal" {
 		return c.Session == "" && m.To.Name == c.Name
 	}

@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
-	"strings"
 
 	"github.com/veridit/hug/huginn/piginbox"
 )
@@ -97,34 +96,5 @@ func (c Config) tellEnded() {
 	text := "hug team run: " + c.Name + "'s session ended without hug task done on " + on + "; the run has stopped.\nfix: " + fix
 	if err := c.Notify(text); err != nil {
 		fmt.Fprintf(c.Out, "hug team run: could not tell the coordinator: %v\n", err)
-	}
-}
-
-// notifier is the program that tells the coordinator: HUG_TEAM_NOTIFY, else
-// the hug running this. A Go test binary (NAME.test, NAME.test.exe) is never hug: running
-// it as "msg send" runs its tests again, which end runs again, without end
-// (g3j22b found it), so from a test binary nobody is told.
-func notifier() string {
-	if p := os.Getenv("HUG_TEAM_NOTIFY"); p != "" {
-		return p
-	}
-	exe, err := os.Executable()
-	if err != nil || strings.HasSuffix(strings.TrimSuffix(filepath.Base(exe), ".exe"), ".test") {
-		return ""
-	}
-	return exe
-}
-
-// notifyCoordinator is the real Notify: hug msg send board@coordinator, from
-// the member's worktree and as the member.
-func notifyCoordinator(hug, dir, name string) func(string) error {
-	return func(text string) error {
-		cmd := exec.Command(hug, "msg", "send", "board@coordinator", text)
-		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "HUG_USER="+name)
-		if out, err := cmd.CombinedOutput(); err != nil {
-			return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
-		}
-		return nil
 	}
 }

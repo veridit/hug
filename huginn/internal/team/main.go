@@ -39,6 +39,12 @@ project common.md the member's first message points at its Start of every
 session instead of hug tasks.
 `
 
+// Tell sends text to the board's coordinator as member name, from the
+// member's folder dir (9dks0z). hug sets it to the msg package's in-process
+// send, so the message's sender is the member, not the OS user; nil (tests
+// that do not set it) tells nobody.
+var Tell func(name, dir, text string) error
+
 // Main is hug team's entry: args are those after "team".
 func Main(args []string, version string, out, errOut io.Writer) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
@@ -109,8 +115,9 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		if loc, err := gitbranch.Locate(c.Cwd); err == nil {
 			c.Board = loc.Common
 		}
-		if exe := notifier(); exe != "" {
-			c.Notify = notifyCoordinator(exe, c.Cwd, c.Name)
+		if Tell != nil {
+			name, dir := c.Name, c.Cwd
+			c.Notify = func(text string) error { return Tell(name, dir, text) }
 		}
 	}
 	do := c.Fork

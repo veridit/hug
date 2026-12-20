@@ -128,12 +128,13 @@ func TestMainRunLoopsWithARealChild(t *testing.T) {
 			t.Fatalf("git %v: %s %v", g, o, err)
 		}
 	}
-	told := filepath.Join(home, "told")
-	notify := filepath.Join(home, "notify")
-	if err := os.WriteFile(notify, []byte("#!/bin/sh\necho \"$HUG_USER|$*\" >> '"+told+"'\n"), 0o755); err != nil {
-		t.Fatal(err)
+	var told []string
+	old := Tell
+	Tell = func(name, dir, text string) error {
+		told = append(told, name+"|"+dir+"|"+text)
+		return nil
 	}
-	t.Setenv("HUG_TEAM_NOTIFY", notify)
+	t.Cleanup(func() { Tell = old })
 	var out, errOut bytes.Buffer
 	code := Main([]string{"run", "mechanic", "--name", "wren", "--cwd", r.c.Cwd, "--pig", r.c.Pig, "--task", "abc123"}, "v1", &out, &errOut)
 	if code != 0 {
@@ -144,10 +145,9 @@ func TestMainRunLoopsWithARealChild(t *testing.T) {
 		t.Fatalf("pig forked %q times, want 3\n%s", strings.TrimSpace(string(b)), out.String())
 	}
 	// g3j22b: the third pig ended without a task done; the real Notify told
-	// the coordinator once, as the member, through msg send.
-	m, _ := os.ReadFile(told)
-	if s := string(m); strings.Count(s, "msg send") != 1 || !strings.HasPrefix(s, "wren|msg send board@coordinator hug team run: wren's session ended") || !strings.Contains(s, "\nfix: hug task ls --state doing") {
-		t.Fatalf("the coordinator was told %q; want one msg send as wren", m)
+	// the coordinator once, as the member, from the member's folder.
+	if len(told) != 1 || !strings.HasPrefix(told[0], "wren|"+r.c.Cwd+"|hug team run: wren's session ended") || !strings.Contains(told[0], "\nfix: hug task ls --state doing") {
+		t.Fatalf("the coordinator was told %q; want one message as wren from %s", told, r.c.Cwd)
 	}
 }
 
@@ -249,18 +249,5 @@ func TestRunSaysNothingOfATaskDone(t *testing.T) {
 	}
 	if len(sent) != 1 || strings.Contains(sent[0], "abc123") || !strings.Contains(sent[0], "wren") || !strings.Contains(sent[0], "\nfix: hug task ls --state doing") {
 		t.Fatalf("the coordinator was told %q; want one message for the second pig, not naming the finished abc123", sent)
-	}
-}
-
-// g3j22b: from a test binary nobody is told unless HUG_TEAM_NOTIFY says
-// how: running NAME.test as "msg send" ran the tests again, without end.
-func TestATestBinaryIsNoNotifier(t *testing.T) {
-	t.Setenv("HUG_TEAM_NOTIFY", "")
-	if p := notifier(); p != "" {
-		t.Fatalf("notifier() = %q from a test binary; want none", p)
-	}
-	t.Setenv("HUG_TEAM_NOTIFY", "/bin/echo")
-	if p := notifier(); p != "/bin/echo" {
-		t.Fatalf("notifier() = %q, want HUG_TEAM_NOTIFY", p)
 	}
 }
