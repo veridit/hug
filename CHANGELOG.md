@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- `hug team run` tells the board's coordinator (hug msg send board@coordinator, as the member) when a member's session ends without `hug task done`, naming the member and its task with a fix: line, so the coordinator needs no watcher of its own (g3j22b, jhf).
 - `hug mcp` whose app ended before it looked at its parent now ends when its client does not answer (0zey06): a parent of pid 1 at start was read as started on purpose and never watched, so under load (a slow start) it lived on under launchd. A hug mcp whose parent is pid 1 now pings its client once, at the first 5 s tick; a client that answers (a container's pid-1 client) keeps it serving, one that does not ends it as at the end of input.
 
 ## v2612.0.4 - 2026-12-20
