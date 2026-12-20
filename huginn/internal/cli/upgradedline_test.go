@@ -60,3 +60,22 @@ func TestNextDropsTheUpgradeLineAfterADay(t *testing.T) {
 		t.Fatalf("an old upgrade is still shown:\n%s", out)
 	}
 }
+
+// 8dmgp2: the empty queue's next says it too.
+func TestNextEmptyQueueNamesAFreshUpgrade(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	a.Env["HOME"] = t.TempDir()
+	a.Env["HUG_USER"] = "plover9"
+	ids := groupedBoard(t, a)
+	runText(a, "upgrade", "--apply")
+	for _, id := range ids {
+		execute(t, a, "take", id, "--model", "m")
+		execute(t, a, "check", id, "1", "a test passed")
+		execute(t, a, "done", id)
+	}
+	code, out := runText(a, "next")
+	if code != 4 || !strings.Contains(out, "board upgraded 0h ago: hug upgrade by plover9: groups become tags in 3 tasks (commit ") {
+		t.Fatalf("empty queue:\n%s", out)
+	}
+}
