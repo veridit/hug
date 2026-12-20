@@ -50,3 +50,5 @@ Two short paragraphs, then a list:
 - item two
 EOF
 Quoted 'EOF' so the shell expands nothing.
+
+jhf 17:39: a nudge at write time too: when a CLI text argument (goal excepted, it has its own rule) is longer than 80 characters on one line, the reply suggests the two better doors with the exact commands: a <<'EOF' heredoc with set ... - , or editing the file then hug task edit ID --no-editor. A suggestion, not a refusal.
