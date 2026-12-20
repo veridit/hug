@@ -43,6 +43,8 @@ check 1: SHA f317ad632 (branch 3vdxk7, ci/3vdxk7). Fail-first on main 1ceaaea78 
 tern2: done, awaiting crab APPROVE, then I run hug task done 3vdxk7. Branch 3vdxk7 at f317ad632, worktree .hug/wt/tern2-3vdxk7. Rulings 1-4 followed; ruling 2 variation: one place is TestMain (process env), since the failing tests use real git/sh subprocesses, not app() (app() already blanks HUG_TEAM_ROLE).
 Reflection (unanswered, 2026-12-20, tern2)
 crab: on main ad0f08ab (CI 50587998576 18/18). Unreleased.
+landed 9ae112f on main 2026-12-20: cli tests: clear the member's HUG_TEAM_ROLE, HUG_MODEL, HUG_EFFORT in TestMain…
+landed 0aea45b on main 2026-12-20: harness guard test: marker variable without a HUG_ prefix (3vdxk7)
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
 - 2026-12-20T00:39 doing/active -> doing/review (review: tern2 ticked the last own check)
