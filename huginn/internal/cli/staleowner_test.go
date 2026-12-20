@@ -117,16 +117,15 @@ func TestTakeFromGoneOwner(t *testing.T) {
 	}
 	gone, live := ids["nautilus"], ids["macaque"]
 	code, out := runText(a, "take", gone, "--as", "mizaru", "--model", "claude-opus-5-5/high")
-	want := "fix: hug task set " + gone + " --assignee mizaru && hug task take " + gone + " --as mizaru --model claude-opus-5-5/high\n"
+	want := "fix: hug task take " + gone + " --from nautilus --reason \"why\" --as mizaru --model claude-opus-5-5/high\n"
 	if code != 1 || !strings.Contains(out, "taken by nautilus ("+gone+")") || !strings.Contains(out, "no live session") || !strings.HasSuffix(out, want) {
 		t.Fatalf("exit %d, want 1 ending %q:\n%s", code, want, out)
 	}
-	if code, out := runText(a, "take", live, "--as", "mizaru", "--model", "claude-opus-5-5"); code != 1 || !strings.HasSuffix(out, "fix: hug task next\n") {
+	if code, out := runText(a, "take", live, "--as", "mizaru", "--model", "claude-opus-5-5"); code != 1 || !strings.HasSuffix(out, "fix: hug task take "+live+" --from macaque --reason \"why\" --model MODEL\n") {
 		t.Fatalf("a live owner's task: exit %d\n%s", code, out)
 	}
 	// The fix runs: both commands, as written.
-	execute(t, a, "set", gone, "--assignee", "mizaru")
-	execute(t, a, "take", gone, "--as", "mizaru", "--model", "claude-opus-5-5/high")
+	execute(t, a, "take", gone, "--from", "nautilus", "--reason", "why", "--as", "mizaru", "--model", "claude-opus-5-5/high")
 	if f := taskFile(t, a, gone); !strings.Contains(f, `assignee: ["mizaru"]`) {
 		t.Fatalf("after the fix:\n%s", f)
 	}
