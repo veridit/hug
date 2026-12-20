@@ -12,16 +12,11 @@ updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T14:06"
 doing_with: "a4zj2d"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-asked_for: "jhf"
-asked_since: "2026-12-19T16:11"
-asked_by: "crab"
-asked_check: "4"
-asked_what: "v2612.0.1 is out: restart hug tui (or press R). Does the mouse wheel scroll lists, a task page and a file, without scrolling the terminal away?"
 ---
 
 ## Goal
@@ -51,6 +46,7 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
     It works as advertised. I still think that we can discuss mouse interaction if we should be able to click things to focus on them. And I see that when I scrolled now, I'm scrolling the acceptance focus, but I can't go between major. Pieces like goal, purpose, principle, and details. So, this is, I think someone can have a go at a better mouse interaction. This task is probably closed unless you want to drag it on and expand it. And then you can also expand the task. I'm fine either way. And then I think once an agent has kind of made a sensible this is how mouse interaction can work. You can let me know and I can test it, but I will say that this task did what was advertised.
 - 2026-12-19T16:11 question 2 by crab to jhf (check 4):
   v2612.0.1 is out: restart hug tui (or press R). Does the mouse wheel scroll lists, a task page and a file, without scrolling the terminal away?
+  withdrawn 2026-12-20T11:48 (doing/asked -> doing/active)
 
 ## Notes
 
@@ -74,3 +70,4 @@ jhf: closed as advertised; better mouse interaction follows in ck2dcx.
 - 2026-12-20T11:45 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:47 answer 1 acknowledged by crab
 - 2026-12-20T11:48 crab read the answer: hug task check 6q4fbb 4 "jhf 2026-12-20 11:47: 'this task did what was advertised' (wheel scrolls hug, not the terminal)"
+- 2026-12-20T11:48 doing/asked -> doing/active (resume); was asked_by: crab; asked_check: 4; asked_for: jhf; asked_since: 2026-12-19T16:11; asked_what: v2612.0.1 is out: restart hug tui (or press R). Does the mouse wheel scroll lists, a task page and a file, without scrolling the terminal away?
