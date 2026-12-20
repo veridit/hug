@@ -26,6 +26,7 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 
 ## Depends on
 
+- ysct15
 ## Acceptance
 - [ ] test: 'link dependency cost est' offers z64afg (title 'Tasks carry a cost estimate…')
 - [ ] test: / in the link step opens the task search; Enter on a hit fills the id
