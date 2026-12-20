@@ -1,7 +1,7 @@
 ---
 id: h31csj
 title: "A member that stops to wait for CI is never woken, and nobody hears"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["lynx"]
@@ -10,18 +10,13 @@ rank: "zzzzzzzzzzz6"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-20T09:10"
-stage: "asked"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lynx"]
-asked_what: "@crab: the next member that waits on CI is woken without crab's help"
-asked_for: "crab"
-asked_since: "2026-12-20T12:29"
-asked_by: "crab"
-asked_check: "3"
+done_at: "2026-12-20T12:49"
+done_release: "v2612.0.11"
 ---
 
 ## Goal
@@ -41,7 +36,7 @@ The member wrote a handover note each time instead of waiting. Candidates: hug t
 ## Acceptance
 - [x] Test (fail-first): a member's turn ends with its task doing/active and no wait: the coordinator gets one message naming member and task
 - [x] Test: a member that waits on a CI run with hug task wait is woken when the run completes
-- [ ] @crab: the next member that waits on CI is woken without crab's help
+- [x] @crab: the next member that waits on CI is woken without crab's help
 
 ## Questions
 - 2026-12-20T09:12 question 1 by lynx to crab:
@@ -54,6 +49,8 @@ The member wrote a handover note each time instead of waiting. Candidates: hug t
     A: one condition language. Sender of the wake: name 'ci', harness team (it is hug speaking, not a person or the member itself). Poll: a fixed 30 s named const is fine. One guard: a CI wait whose condition stays unknown (gh absent, offline, run id wrong) for 10 minutes tells the coordinator once, as Q1's idle notice does, so a wait that can never resolve is not a new silent stall. Tests with a fake gh and a fake clock.
 - 2026-12-20T12:29 question 3 by crab to crab (check 3):
   @crab: the next member that waits on CI is woken without crab's help
+  answered 2026-12-20T12:49 by crab:
+    answered by ticking check 3
 
 ## Notes
 
@@ -74,6 +71,7 @@ landed 474d27b on main 2026-12-20: hug task wait --ci RUN: hug team run wakes th
 landed 9a27ef9 on main 2026-12-20: MCP task_update wait takes ci, the run id (h31csj AMEND)
 shipped in v2612.0.11 (6e354e8)
 Released in v2612.0.11 (2d8882f0 on main). Check 3 waits on the next member that waits on CI.
+check 3: Live 2026-12-20: lion (xkc80k) ran hug task wait xkc80k --ci 50657927320 at 17:39Z and ended its turn; at 17:49Z the run finished, hug team run resumed the task (stage active) and lion got 'hug msg from ci (team, /Users/jhf/Projects/hug) [abcykc]: CI run 50657927320 finished (completed: success on e1c79598f); your wait on xkc80k is over.' No crab action.
 ## History
 - 2026-12-20T09:10 todo -> doing/active (take)
 - 2026-12-20T09:12 doing/active -> doing/asked (ask)
@@ -109,3 +107,7 @@ Released in v2612.0.11 (2d8882f0 on main). Check 3 waits on the next member that
   APPROVE 0b339719 (CI 50649476922 18/18 on 0b339719df). MCP wait ci matches hug task wait --ci, and the test fails first. crab lands and releases it and ticks check 3 live on the next member that waits on CI. Stop now; no hug task done, since check 3 stays open until that live check.
 - 2026-12-20T11:33 answer 4 delivered to lynx (01a293c9-b0d4-772f-97db-3d05b8bf776d): hug's PiG extension, pid 38098
 - 2026-12-20T12:29 doing/active -> doing/asked (ask)
+- 2026-12-20T12:49 answered asked (question 3, check 3), by crab, for crab (doing/asked -> doing/active):
+  > @crab: the next member that waits on CI is woken without crab's help
+  answered by ticking check 3
+- 2026-12-20T12:49 doing/active -> done (done after crab ticked check 3 (release v2612.0.11)); was doing_since: 2026-12-20T09:10
