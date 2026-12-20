@@ -456,6 +456,18 @@ func (s *Store) Resume(ref string) (Result, error) {
 	if e != nil {
 		return Result{}, e
 	}
+	// A todo task asked without taking it (yphbra) keeps the question in
+	// design_*: resume only withdraws it, the stage goes back to what it
+	// was, and nobody takes the task (7n03x9).
+	if d.Task.State == "todo" && ownHolds(d.Task, "design") && len(OpenQuestions(d.Task)) > 0 {
+		if e = applyMove(d, ts, move{state: "todo", clear: []string{"design_question", "design_since", "design_asked_by", "design_for", "design_show"}, why: "resume"}); e != nil {
+			return Result{}, e
+		}
+		return s.finish(d, true)
+	}
+	if d.Task.State == "todo" {
+		return Result{}, refuse(d.Task, "doing/active", "hug task take "+d.Task.ID+" --model MODEL")
+	}
 	if d.Task.State != "doing" || !(ownHolds(d.Task, "waiting") || ownHolds(d.Task, "asked")) {
 		return Result{}, refuse(d.Task, "doing/active", "hug task show "+d.Task.ID)
 	}
