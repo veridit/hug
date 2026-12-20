@@ -44,7 +44,11 @@ func (c Config) Run(arg string) error {
 	fmt.Fprintf(c.Out, "hug team run: %s starts as %s\n", role, c.Name)
 	c.Restart = c.MarkerPath()
 	os.Remove(c.Restart) // a marker from an earlier run is not this run's
+	os.Remove(c.IdleMarkerPath())
+	stop := c.watch()
+	defer stop()
 	for {
+		os.Remove(c.IdleMarkerPath()) // the next pig's idleness is its own
 		if err := c.Fork(role); err != nil {
 			c.tellCoordinator(err)
 			return err
