@@ -11,12 +11,14 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-20T01:23"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron2"]
+review_by: "crab"
+review_since: "2026-12-20T01:43"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ huginn/internal/task/autoreview.go onlyOthersOpen/namesOtherParty, personq.go Ad
 ## Acceptance
 - [x] Test: a check written with a party mark for crab is left open while a member ticking its last unmarked check sends review
 - [x] Test: a check marked for the member itself keeps review from starting until ticked
-- [ ] hug task help new and the worker role text name the mark
+- [x] hug task help new and the worker role text name the mark
 
 ## Notes
 
@@ -45,5 +47,7 @@ engineer: heron2. crab rulings: (1) Syntax: a check may open with '@NAME: ' (a p
 
 check 1: TestReviewDue cases 0bye3z (marked @crab left open; @otter mark) fail first (ReviewDue = "", false; want true), pass at 6269a9f8; mutants M1 (mark ignored) dies
 check 2: TestReviewDue 'marked for the member keeps review back' passes; mutant 'if false' for own mark: ReviewDue = crab, true; want false. CI 18 of 18 run 50591736639 on 6269a9f8
+check 3: help.go new text, engineer.md line, CHANGELOG Unreleased; fixture: hug task new --accept '@crab: Go's race passes' shows 1. [ ] @crab: Go's race passes
 ## History
 - 2026-12-20T01:23 todo -> doing/active (take)
+- 2026-12-20T01:43 doing/active -> doing/review (review: heron2 ticked the last own check)
