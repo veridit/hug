@@ -11,16 +11,11 @@ created: 2026-11-19
 updated: 2026-11-19
 parent: "z4azhr"
 doing_since: "2026-12-19T15:55"
-stage: "asked"
+stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
-asked_check: "3"
-asked_what: "v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward."
-asked_for: "jhf"
-asked_since: "2026-12-19T17:37"
-asked_by: "crab"
 ---
 
 ## Goal
@@ -51,6 +46,8 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
     Yes
 - 2026-12-19T17:37 question 2 by crab to jhf (check 3):
   v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward.
+  answered 2026-12-20T12:13 by jhf:
+    If it passes your tests, that's okay. I don't want to wait for this. I'm using the agents pretty consistently, but otherwise you can tell me here. If it will not be retractive, so I need to reload first and then I need to have another release. And then I can see it happen, right? And then you can list which ones are sensible to look at that. I don't reload that often.
 
 ## Requests
 - 2026-12-20T12:01 request 1 by jhf:
@@ -102,3 +99,6 @@ shipped in v2612.0.3 (cb9097e)
 - 2026-12-20T12:01 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:03 request 1 acknowledged by crab
 - 2026-12-20T12:03 resolved request 1 by crab
+- 2026-12-20T12:13 answered asked (question 2, check 3), by jhf, for crab (doing/asked -> doing/active):
+  > v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward.
+  If it passes your tests, that's okay. I don't want to wait for this. I'm using the agents pretty consistently, but otherwise you can tell me here. If it will not be retractive, so I need to reload first and then I need to have another release. And then I can see it happen, right? And then you can list which ones are sensible to look at that. I don't reload that often.
