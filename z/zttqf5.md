@@ -1,0 +1,32 @@
+---
+id: zttqf5
+title: "CI installs go.mod's toolchain version, so no job downloads Go mid-run"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+setup-go installs the toolchain line of go.mod (go1.26.11), so go never switches toolchains and fetches from proxy.golang.org during a job
+
+## Purpose
+run 50653073060 test (macos 3/3) failed in setup-go: go 1.26.4 switched to toolchain go1.26.11 and the sum.golang.org check timed out; test-shards failed after it. Infrastructure, not code, and it can recur on any job
+
+## Principle
+One source of truth (go.mod's toolchain line); fix every setup-go in ci.yml and release.yml; no blind reruns
+
+## Details
+ci.yml:79 and :189, release.yml:16 use go-version-file: go.mod, which reads the go line (1.26.4). Read the toolchain line in a step (shell: bash, Windows too) and pass go-version.
+
+## Depends on
+
+## Acceptance
+- [ ] every job's go version line prints go1.26.11 straight from setup-go, with no toolchain download (CI log)
+- [ ] a test or script check fails when a workflow uses setup-go without the toolchain version
+
+## Notes
