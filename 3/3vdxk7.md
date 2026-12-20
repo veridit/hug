@@ -43,6 +43,7 @@ mechanic: tern2. crab rulings: (1) Fail-first: run go test ./huginn/internal/cli
 
 
 check 1: SHA f317ad632 (branch 3vdxk7, ci/3vdxk7). Fail-first on main 1ceaaea78 under HUG_TEAM_ROLE=mechanic HUG_MODEL=claude-sonnet-5-5 HUG_EFFORT=medium: FAIL TestBoardCommitsCarryModelTrailer, TestCommitMsgGateChecksModelRoster, TestCommitMsgGateWithHooksPath, TestCommitMsgGateChainsExistingHook, TestCommitMsgGate. Fix: TestMain (editor_test.go) unsets the three vars; guard TestHarnessEnvClearedWhateverTheCaller (harnessenv_test.go) re-runs the test binary with them set and fails if the child sees them. Same env, go test ./huginn/internal/cli on d70955924: ok 429s. Mutant (Unsetenv removed): guard FAIL + TestCommitMsgGate FAIL. CI run 50586271394 on f317ad632: 18 of 18 success (first run 50585400189 on d709559 red 3 jobs: my marker var HUG_TEST_HARNESS_CHILD was not on env.Known; renamed CLI_TEST_HARNESS_CHILD, no HUG_ var added). Not rerun locally after the rename: the full cli suite; only the guard, TestEveryHUGNameIsKnown and internal/env. CHANGELOG entry under Unreleased.
+tern2: done, awaiting crab APPROVE, then I run hug task done 3vdxk7. Branch 3vdxk7 at f317ad632, worktree .hug/wt/tern2-3vdxk7. Rulings 1-4 followed; ruling 2 variation: one place is TestMain (process env), since the failing tests use real git/sh subprocesses, not app() (app() already blanks HUG_TEAM_ROLE).
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
 - 2026-12-20T00:39 doing/active -> doing/review (review: tern2 ticked the last own check)
