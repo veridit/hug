@@ -1,18 +1,28 @@
 ---
 id: hahr3c
-title: "A task from the overview."
+title: "N opens the task it creates; Esc comes back with the cursor on it"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
-A task from the overview.
+After N and a title, the new task's page opens; Esc returns to where N was pressed with the cursor on the new task
+
+## Purpose
+jhf 2026-12-20 (request 1, this task was his test): after N from the overview he stayed on the overview, cursor on the old row, and had to hunt for the new task
+
+## Principle
+One flow from the overview, a list and a task page; reuse the vw1y3s/d3br33 back place; no new keys
+
+## Details
+actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leaves the selection on the old row. ht3cdx check 4 and 6841af check 2 assumed it opens; it does not.
 
 ## Depends on
 
@@ -30,3 +40,4 @@ A task from the overview.
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:41 request 1 acknowledged by crab
+- 2026-12-20T11:42 request 1 in progress by crab: hug task set hahr3c
