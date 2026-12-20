@@ -56,6 +56,7 @@ crab 19:20: landed fe6382f8 (ci.yml: concurrency per ref, main skip when the com
 landed 715fc5d on main 2026-12-19: ci: one queue per branch; main skips a commit that already passed (dn8m1e)
 shipped in v2612.0.1 (715fc5d)
 handed on after v2612.0.1: check 1 open, crab's active work
+crab 20:45: given back to todo; not worked this week. Held only as a doing anchor; the bug run and g681hf order come first.
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
