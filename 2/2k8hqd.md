@@ -6,7 +6,7 @@ type: "bug"
 priority: ""
 assignee: ["wagtail"]
 labels: []
-rank: "zzzzzzzzzzzn"
+rank: "zzzzzzzzzzzm"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
