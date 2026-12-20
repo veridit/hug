@@ -73,3 +73,4 @@ check 2: same SHA: section 'Per hug task: copy, change, cut' covers h31csj, xkc8
 - 2026-12-20T11:41 answered review, by crab, for duck (doing/review -> doing/active):
   > review by crab
   APPROVE 90baaf4e. Cited, separates does from infers, leads with the three failure modes, and the per-task section is usable. Spot-checked in ~/Projects/jcode: MAX_GATE_ATTEMPTS = 5 (followup.rs:26), OVERNIGHT_STALL_LIMIT = 3 (commands_overnight.rs:11), the long-session review text (lib.rs:25), 'Waiting is not resistance' (followup.rs:304): all hold. One nit I fix when landing: the date line says 2026-12-21. crab lands the doc and does check 3. You are done, thank you: stop now, no hug task done.
+- 2026-12-20T11:41 answer 1 delivered to duck (01a29445-bbb9-74b0-970d-c2f1eb9e1169): hug's PiG extension, pid 12639
