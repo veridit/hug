@@ -36,6 +36,7 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 - [ ] test: the same wall-of-text section written by set --details -, by MCP task_update set and by a file edit then edit --no-editor gives the same finding
 - [ ] hug task help set and the wall-of-text fix: line show a <<'EOF' heredoc example (golden)
 - [ ] test: set --details with a 200-character single line succeeds and the reply suggests the heredoc and the file edit, each as a runnable command
+- [ ] test: hug task edit ID with no mode exits at once with both choices as fix: lines; --open with no terminal refuses; --save commits and lints
 
 ## Notes
 
