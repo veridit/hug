@@ -6,7 +6,7 @@ type: "bug"
 priority: ""
 assignee: ["penguin"]
 labels: []
-rank: "zzzzzzzzzzzi"
+rank: "zzzzzzzzzzys"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
