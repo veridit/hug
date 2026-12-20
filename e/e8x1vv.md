@@ -77,6 +77,7 @@ file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard 
 crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are all a person's is asked of that person after the release (afterrelease.go, yf39ya), so it shows in ASKED only once the code is out. My mistake was asking before the release. Rule for crab and the team: never hug task ask a person's check before its release; leave the @jhf check and let the release ask it. This one is out (link/unlink shipped in v2612.0.4).
 crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 changes I named are not built yet; my question mixed them in. Rule for crab: a question names only what is in the version the person runs, with that version.
 check 3: jhf 2026-12-20 12:06 on v2612.0.10: 'Yes, linking and unlinking works.' Two follow-ups filed (focus-first unlink, title search in link).
+crab: jhf's two follow-ups are ggy459 (focused item first in the palette) and 2vjb3c (link by title, / opens search).
 ## History
 - 2026-12-19T17:06 todo -> doing/active (take)
 - 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
