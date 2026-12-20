@@ -34,6 +34,8 @@ Today (v0.7.112): Details folds when over 6 wrapped lines (hya1st); answered Que
 ## Requests
 - 2026-12-20T11:48 request 1 by crab:
   jhf 2026-12-20 on zq6pwa: I still didn't get my wish of being able to jump between the headlines. h/l jumps between anything linkable, and H/L jumps between the headlines only. Then j/k goes down/up and J/K goes page down/page up (as now)
+  resolved 2026-12-20T12:00 by crab:
+    Key map written as a crab note on qs6xxh: h/l anything focusable, H/L headings only, j/k lines, J/K pages.
 
 ## Notes
 
@@ -43,3 +45,4 @@ Jørgen 2026-11-25 10:42 (request 1 on 9a479v): 'a bit like when I jump to the a
 crab: jhf's key map (zq6pwa answer 2026-12-20): h/l = next/previous focusable thing (link, question, check); H/L = next/previous heading only (Goal, Purpose, Principle, Details, Acceptance, Notes...); j/k = line down/up; J/K = page down/up. This is the next TUI task after the bug run's TUI items.
 ## History
 - 2026-12-20T11:48 request 1 by crab
+- 2026-12-20T12:00 resolved request 1 by crab
