@@ -32,3 +32,5 @@ Split from a4zj2d (otter asked 2026-12-17). hug team run ROLE --task ID; hug tea
 - [ ] hug team ls shows each role with its live count
 
 ## Notes
+
+crab 2026-12-20, jhf: copy jcode's name list (MIT, Copyright (c) 2025 Jeremy Huang; crates/jcode-core/src/id.rs SESSION_NAMES, 124 entries at jcode 28ac5e60). Rulings: (1) one list in hug (internal/names, with the MIT notice in a header comment and THIRD_PARTY/NOTICE), shared later by je6dqa. (2) Keep animals only; drop names that are apps, harnesses or models (pig, jcode, hug, claude...) and non-animals (bug, bird, dragon, sauropod, unicorn) so every name is a pronounceable animal. (3) A name is free when no task on the board has it as assignee or note author in the last 30 days and no hug team session uses it; never a digit suffix (crab's wren2/tern2 were the hole this closes). (4) Fail-first tests per the acceptance.
