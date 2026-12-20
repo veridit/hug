@@ -130,7 +130,7 @@ func TestSetRefusesLongGoalAndKeepsOld(t *testing.T) {
 // 0pr03h check 2: lint warns on a long Goal of an open task (advice, with
 // the fix, on the Goal's line), not on a closed one, and never rewrites.
 func TestLintGoalTooLong(t *testing.T) {
-	body := "\nstate: todo\n---\n\n## Goal\nIt works. Then it ships.\n\n## Purpose\np\n\n## Principle\nq\n\n## Acceptance\n- [ ] a\n"
+	body := "\nstate: todo\ncreated: 2026-12-01\nupdated: 2026-12-01\n---\n\n## Goal\nIt works. Then it ships.\n\n## Purpose\np\n\n## Principle\nq\n\n## Acceptance\n- [ ] a\n"
 	open := Parse("q.abc123.t.md", []byte("---\nid: abc123\ntitle: T"+body))
 	closed := Parse("q.def456.t.md", []byte("---\nid: def456\ntitle: T"+strings.Replace(body, "state: todo", "state: done", 1)))
 	fine := Parse("q.ghi789.t.md", []byte("---\nid: ghi789\ntitle: T"+strings.Replace(body, "It works. Then it ships.", "Ship it, e.g. as v0.7.85 in main.go.", 1)))
@@ -152,5 +152,14 @@ func TestLintGoalTooLong(t *testing.T) {
 	}
 	if strings.TrimSpace(open.Task.Goal) != "It works. Then it ships." {
 		t.Fatal("lint changed the Goal")
+	}
+	// 8dmgp2: a task last written before the rule (2026-11-19), or with no date, is not linted.
+	for _, dates := range []string{"created: 2026-11-18\nupdated: 2026-11-18\n", ""} {
+		old := Parse("q.old000.t.md", []byte("---\nid: old000\ntitle: T"+strings.Replace(body, "created: 2026-12-01\nupdated: 2026-12-01\n", dates, 1)))
+		for _, f := range Lint([]*Document{old}) {
+			if FindingCode(f.Problem) == "goal-too-long" {
+				t.Fatalf("dates %q: %+v", dates, f)
+			}
+		}
 	}
 }

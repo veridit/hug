@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -229,7 +230,7 @@ func searchRepo(t *testing.T, dir, binary string) string {
 		if tk.notes != "" {
 			notes = "\n## Notes\n" + tk.notes + "\n"
 		}
-		body := "---\nid: \"" + tk.id + "\"\ntitle: \"" + tk.title + "\"\nstate: \"" + tk.state + "\"\ntype: \"feature\"\npriority: \"high\"\nlabels: []\nassignee: " + assignee + "\ncreated: \"2026-11-01\"\nupdated: \"2026-11-0" + string(rune('1'+i)) + "\"\n---\n\n## Goal\n" + tk.goal + "\n\n## Purpose\np\n\n## Principle\nq\n\n## Acceptance\n- [" + check + "] one\n" + notes
+		body := "---\nid: \"" + tk.id + "\"\ntitle: \"" + tk.title + "\"\nstate: \"" + tk.state + "\"\ntype: \"feature\"\npriority: \"high\"\nlabels: []\nassignee: " + assignee + "\ncreated: \"2026-11-01\"\nupdated: \"2026-11-" + strconv.Itoa(19+i) + "\"\n---\n\n## Goal\n" + tk.goal + "\n\n## Purpose\np\n\n## Principle\nq\n\n## Acceptance\n- [" + check + "] one\n" + notes
 		if err := os.WriteFile(filepath.Join(tasks, "0"+string(rune('a'+i))+"."+tk.id+".t.md"), []byte(body), 0o644); err != nil {
 			t.Fatal(err)
 		}
