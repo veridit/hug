@@ -2,13 +2,14 @@
 id: 9dks0z
 title: "hug team run's message to the coordinator names the wrong sender"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-19
 updated: 2026-12-19
+parent: "g681hf"
 ---
 
 ## Goal
