@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: []
 labels: []
-rank: "zzzzzzzzzzw3"
+rank: "zzzzzzzzzzth"
 created: 2026-12-10
 updated: 2026-12-10
 stage: "ready"

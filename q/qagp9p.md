@@ -6,7 +6,7 @@ type: feature
 priority: "normal"
 assignee: []
 labels: []
-rank: "zzzzzzzzzzvn"
+rank: "zzzzzzzzzzt3"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"

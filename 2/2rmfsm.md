@@ -6,7 +6,7 @@ type: bug
 priority: "normal"
 assignee: ["wren"]
 labels: []
-rank: "zzzzzzzzzzw"
+rank: "zzzzzzzzzztc"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"

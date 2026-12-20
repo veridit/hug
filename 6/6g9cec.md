@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["dragon"]
 labels: []
-rank: "zzzzzzzzzzt8"
+rank: "zzzzzzzzzzps"
 created: 2026-12-06
 updated: 2026-12-06
 model: "claude-opus-5-5"
