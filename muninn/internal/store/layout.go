@@ -340,6 +340,7 @@ func (g *genConn) stale() bool { return !g.inTx && g.c.current() != g.gen }
 
 func (g *genConn) Prepare(q string) (driver.Stmt, error) { return g.inner.Prepare(q) }
 func (g *genConn) PrepareContext(ctx context.Context, q string) (driver.Stmt, error) {
+	traceStmt(q)
 	return g.inner.(driver.ConnPrepareContext).PrepareContext(ctx, q)
 }
 func (g *genConn) Close() error {
@@ -359,11 +360,13 @@ func (g *genConn) BeginTx(ctx context.Context, o driver.TxOptions) (driver.Tx, e
 	return genTx{tx, g}, nil
 }
 func (g *genConn) ExecContext(ctx context.Context, q string, args []driver.NamedValue) (driver.Result, error) {
+	traceStmt(q)
 	r, err := g.inner.(driver.ExecerContext).ExecContext(ctx, q, args)
 	g.track(q, err)
 	return r, err
 }
 func (g *genConn) QueryContext(ctx context.Context, q string, args []driver.NamedValue) (driver.Rows, error) {
+	traceStmt(q)
 	return g.inner.(driver.QueryerContext).QueryContext(ctx, q, args)
 }
 func (g *genConn) Ping(ctx context.Context) error { return g.inner.(driver.Pinger).Ping(ctx) }
