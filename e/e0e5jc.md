@@ -26,6 +26,7 @@ huginn/internal/team/ci.go ci() and ciStep text.
 
 ## Depends on
 
+- h31csj
 ## Acceptance
 - [ ] fake gh: a failed run's wake lists the failed job names and 'fix: gh run view RUN --log-failed' (test)
 
