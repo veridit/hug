@@ -15,3 +15,12 @@ func execPig(pig string, args []string, dir string, env []string) error {
 	}
 	return syscall.Exec(pig, append([]string{pig}, args...), env)
 }
+
+// pidAlive: a process with this pid exists (a process of another user too).
+func pidAlive(pid int) bool {
+	if pid <= 0 {
+		return false
+	}
+	err := syscall.Kill(pid, 0)
+	return err == nil || err == syscall.EPERM
+}

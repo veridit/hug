@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug team run ROLE` picks the member's name itself (2z2kdh): with no `--name` it takes a name from hug's list of creatures (real, mythical or made: otter, griffin, golem; `internal/names`, adapted from jcode's session names, MIT, notice in `third_party/jcode`) that no task on the board has as assignee or note author in the last 30 days and no running `hug team run` holds, never a digit suffix; when all are in use it refuses with a `fix:` line. The starter's `HUG_USER` (the coordinator's, say) is no longer the member's name; `--name` still wins. A run leaves `DATA/team/live/NAME.json` (pid, role, board, start) while it works; a file with a dead pid is ignored. `hug team ls` prints every role with its live count and names (`mechanic  2 live: badger, lynx`).
+
 ## v2612.0.9 - 2026-12-20
 
 - `hug task lint` no longer flags a long Goal (`goal-too-long`) on a task written before the Goal rule (8dmgp2): a task whose `updated:` (else `created:`) date is before 2026-11-19, or has none, is left alone. On the Seid board that was 1210 of 1217 findings. New and set still refuse a long Goal.
