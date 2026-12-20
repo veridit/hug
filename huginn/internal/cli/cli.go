@@ -1530,7 +1530,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				}
 			}
 			text := "CI run " + run
-			if len(f.args) > 1 {
+			if len(f.args) > 1 && strings.TrimSpace(f.args[1]) != "" {
 				text = f.args[1]
 			}
 			if r, e = s.s.WaitUntil(f.args[0], text, strings.TrimSpace(f.get("until")), a.whoTakes(f).assignee()); e == nil {

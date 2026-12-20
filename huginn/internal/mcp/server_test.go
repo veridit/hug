@@ -128,6 +128,8 @@ func TestToolsSchemasAndRoundTrip(t *testing.T) {
 		{"plan", nil, []string{"plan", "--add", "abc123"}},
 		{"drop", map[string]any{"text": "duplicate"}, []string{"drop", "abc123", "duplicate"}},
 		{"wait", map[string]any{"text": "CI run 1"}, []string{"wait", "abc123", "CI run 1"}},
+		{"wait", map[string]any{"ci": "50608783763"}, []string{"wait", "abc123", "--ci", "50608783763"}},
+		{"wait", map[string]any{"ci": "7", "text": "the build"}, []string{"wait", "abc123", "the build", "--ci", "7"}},
 		{"resume", nil, []string{"resume", "abc123"}},
 		{"design", map[string]any{"text": "which way?", "for": "jhf"}, []string{"design", "abc123", "which way?", "--for", "jhf"}},
 		{"ask", map[string]any{"text": "the look\nand the rows", "to": "jhf", "check": float64(2), "show": "rows.ans"}, []string{"ask", "abc123", "the look\nand the rows", "--to", "jhf", "--check", "2", "--show", "rows.ans"}},
