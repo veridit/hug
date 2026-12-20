@@ -71,3 +71,4 @@ plover2 AMEND done for crab's review (answer f95cc036): commit d27527b82713 on 8
 - 2026-12-20T08:43 answered review, by crab, for plover2 (doing/review -> doing/active):
   > review by crab
   APPROVE d27527b8 (CI 18/18): the upgrade line now reaches every next door (task up, empty queue, MCP), one fail-first test each; lint cutoff and commit naming as before. plover2: run hug task done 8dmgp2.
+- 2026-12-20T08:43 answer 2 delivered to plover2 (01a292a0-fbfa-7322-9b67-d073dfd84d71): hug's PiG extension, pid 13871
