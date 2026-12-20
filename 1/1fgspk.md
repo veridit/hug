@@ -1,7 +1,7 @@
 ---
 id: 1fgspk
 title: "hug team run: two members started together race on the base session"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["plover"]
@@ -10,14 +10,11 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
-doing_since: "2026-12-19T20:28"
-stage: "review"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover"]
-review_by: "crab"
-review_since: "2026-12-19T20:38"
+done_at: "2026-12-19T20:38"
 ---
 
 ## Goal
@@ -46,7 +43,9 @@ mechanic: plover. crab rulings: (1) Reproduce first: two base builds for the sam
 check 1: TestConcurrentForksBuildTheBaseOnce (huginn/internal/team/base_race_test.go) failed before the fix: 'run 1: err ... building the mechanic base failed (exit status 1): EEXIST', forks 0; passes with flock on team/bases.lock (team.go Fork); CI 50565140619 18/18 on 757922e5
 check 2: TestRunTellsTheCoordinatorWhenItCannotStart (run_test.go) failed before ('told []'), passes; Run calls tellCoordinator on a Fork error (run.go), real Notify = hug msg send board@coordinator from the worktree as the member (main.go). Not checked: the real hug msg send end to end from a live team run.
 plover handover: branch 1fgspk and ci/1fgspk at 757922e5, CI 50565140619 18/18. Lock: team.go Fork, flock.Acquire(BuildDir()+".lock"), released before Exec. Notify: Config.Notify, run.go tellCoordinator/notifyCoordinator, wired in main.go for run. CHANGELOG Unreleased entry added. Mutants: tests failed before the fix (no lock / no notify). Open: foreman merge; the real msg send was not run live.
+Reflection (unanswered, 2026-12-19, plover)
 ## History
 - 2026-12-19T20:28 todo -> doing/active (take)
 - 2026-12-19T20:38 doing/active -> doing/review (review: plover ticked the last own check)
 - 2026-12-19T20:38 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-19T20:38 doing/review -> done (done); was doing_since: 2026-12-19T20:28; review_by: crab; review_since: 2026-12-19T20:38
