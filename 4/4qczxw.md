@@ -46,6 +46,7 @@ mechanic: robin2. crab rulings: (1) The trace is test-only and costs nothing whe
 
 check 1: mutant (20000 SELECT 1 at top of Capture, -overlay, go test ./muninn/internal/app): --- FAIL: TestCaptureEightCandidatesOnTwentyThousandUnits; capture_timing_test.go:97: capture issued 20301 store statements for 20000 units, bound 600. Clean: ok app 26.5s. SHA d2e8a0e92, CI run 50601543856 18/18.
 check 2: positive control in the test (got==0 fatal). Mutant: traceStmt body emptied via -overlay: capture_timing_test.go:95: StmtTrace saw no statements: the counter is not wired to the store. Unmutated count 301, bound 600.
+robin2: done at d2e8a0e92 (branch 4qczxw, ci/4qczxw), CI run 50601543856 18/18 on that SHA. Added store.StmtTrace (turn.go, called in genConn Prepare/Exec/QueryContext, layout.go); test bounds 600 (measured 301) + positive control. Mutant overlays in /tmp/robin2-4qczxw. Not checked: -race (test is !race). Awaiting crab APPROVE, then I run hug task done.
 ## History
 - 2026-12-20T03:21 todo -> doing/active (take)
 - 2026-12-20T03:33 doing/active -> doing/review (review: robin2 ticked the last own check)
