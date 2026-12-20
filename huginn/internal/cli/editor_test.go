@@ -35,6 +35,12 @@ func TestMain(m *testing.M) {
 		os.Exit(code)
 	}
 	quietGit()
+	// A member's HUG_TEAM_ROLE, HUG_MODEL and HUG_EFFORT (33320s) must not reach
+	// the gate or take through the real git and sh these tests start (3vdxk7).
+	// A test that wants them sets them itself.
+	for _, k := range harnessVars {
+		os.Unsetenv(k)
+	}
 	// A member under hug team run has HUG_TEAM_RESTART and HUG_USER in its
 	// environment and may run these tests (finch, snn616 re-review M1): no
 	// test may leave its restart marker. The process environment names a
