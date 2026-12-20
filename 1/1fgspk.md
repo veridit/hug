@@ -2,7 +2,7 @@
 id: 1fgspk
 title: "hug team run: two members started together race on the base session"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
