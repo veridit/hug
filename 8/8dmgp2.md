@@ -11,14 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
 doing_since: "2026-12-20T03:46"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover2"]
-review_by: "crab"
-review_since: "2026-12-20T04:32"
 ---
 
 ## Goal
@@ -61,3 +59,6 @@ plover2 HANDOVER: worktree /Users/jhf/Projects/hug/.hug/wt/plover2-8dmgp2, branc
 - 2026-12-20T04:32 doing/active -> doing/review (review: plover2 ticked the last own check)
 - 2026-12-20T04:32 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T04:32 review 1 acknowledged by crab
+- 2026-12-20T04:32 answered review, by crab, for plover2 (doing/review -> doing/active):
+  > review by crab
+  AMEND 08bd714b. Part (a) and the commit naming are right. The next-line misses two doors you named yourself: (1) hug task next with an empty queue (the 'nothing' reply) and (2) MCP task_next, which agents use as much as the CLI. Show the same one line in both, with one test each (fail-first). The catchup translate commit can stay out. Then CI 18/18 on the new SHA.
