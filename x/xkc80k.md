@@ -11,15 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T12:33"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
-waiting_on: "CI run 50683015593"
-waiting_since: "2026-12-20T16:35"
-waiting_asked_by: "lion"
 ---
 
 ## Goal
@@ -79,3 +76,4 @@ lion AMEND answered, SHA 291a584e2 (rebased onto main 77bbbe7a3 v2612.0.12; CI r
 - 2026-12-20T16:35 lion read the answer: hug task note xkc80k "lion AMEND answered, SHA 291a584e2 (rebased onto main 77bbbe7a3 v2612.0.12; CI run 50683015593). (1) head: piginbox.Tas…"
 - 2026-12-20T16:35 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T16:35 doing/active -> doing/waiting (wait)
+- 2026-12-20T16:35 doing/waiting -> doing/active (resume); was waiting_asked_by: lion; waiting_on: CI run 50683015593; waiting_since: 2026-12-20T16:35
