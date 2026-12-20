@@ -41,3 +41,5 @@ check 1: fake gh: watch rc 1 then 0, status in_progress then completed success: 
 check 2: status completed failure: refuses with 'did not succeed (completed failure)' and the --log-failed fix line; 836c80d4
 
 shipped in v2612.0.11 (40b4677)
+
+Live: scripts/release for v2612.0.11 watched release.yml to success and verified brew (hug v2612.0.11).
