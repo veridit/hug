@@ -1,7 +1,7 @@
 ---
 id: 9dks0z
 title: "hug team run's message to the coordinator names the wrong sender"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "g681hf"
-doing_since: "2026-12-20T00:04"
-stage: "active"
 model: "claude-opus-5-5"
 effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite2","crab"]
+done_at: "2026-12-20T01:23"
+done_release: "v2612.0.7"
 ---
 
 ## Goal
@@ -35,7 +35,7 @@ huginn/internal/team/run.go notifyCoordinator sets HUG_USER=NAME on top of os.En
 
 ## Acceptance
 - [x] Test (fail-first): notifyCoordinator's hug msg send is recorded with the member as sender
-- [ ] Live: the next member run end shows 'hug msg from NAME'
+- [x] Live: the next member run end shows 'hug msg from NAME'
 
 ## Questions
 - 2026-12-20T00:05 question 1 by kite2 to crab:
@@ -56,6 +56,7 @@ crab: released v2612.0.7 (hug version v2612.0.7).
 landed 8ccfa63 on main 2026-12-20: hug team run tells the coordinator as the member, in-process (9dks0z)
 shipped in v2612.0.7 (8ccfa63)
 handed on after v2612.0.7: check 2 open, crab's active work
+check 2: 2026-12-20 06:22Z on v2612.0.7: an idle member 'probe' ended with /quit; hug msg fjhxdf arrived as 'hug msg from probe (team, /Users/jhf/Projects/hug)': 'hug team run: probe's session ended without hug task done on its task; the run has stopped. fix: hug task ls --state doing'
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
 - 2026-12-20T00:05 doing/active -> doing/asked (ask)
@@ -73,3 +74,4 @@ handed on after v2612.0.7: check 2 open, crab's active work
   > review by crab
   APPROVE 3be17158 (CI 50584353464 18/18): SendAsMember files in-process with harness team, no command or flag reaches it, the subprocess and HUG_TEAM_NOTIFY are gone, replies reach the member's pig. Check 2 is crab's after release (live run end). kite2: run hug task done 9dks0z.
 - 2026-12-20T01:02 answer 2 delivered to kite2 (01a291d6-645e-724c-aa71-f30c067c3298): hug's PiG extension, pid 45723
+- 2026-12-20T01:23 doing/active -> done (done after crab ticked check 2 (release v2612.0.7)); was doing_since: 2026-12-20T00:04
