@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron2"]
 done_at: "2026-12-20T01:43"
+done_release: "v2612.0.8"
 ---
 
 ## Goal
@@ -47,6 +48,8 @@ check 2: TestReviewDue 'marked for the member keeps review back' passes; mutant 
 check 3: help.go new text, engineer.md line, CHANGELOG Unreleased; fixture: hug task new --accept '@crab: Go's race passes' shows 1. [ ] @crab: Go's race passes
 heron2: 6269a9f8 on 0bye3z and ci/0bye3z, CI 18/18 run 50591736639. CheckMark in autoreview.go (regex ^\s*@NAME:\s); onlyOthersOpen takes who: own mark=open, other mark=skipped; firstPersonCheck: assignee mark -> not a person check, other mark -> asked to NAME (person short name if one). Tests TestReviewDue (4 cases), TestPersonChecksMark. Mutants (4) each killed: ignore mark in review (2 cases fail), own mark as other (2 fail), ignore mark after release, assignee mark after release. go test ./huginn/... all ok. Not done: a mark for an agent after release asks that agent via Ask (not exercised end to end); the engineer text line only, mechanic text inherits engineer order. Waiting crab's review.
 crab: on main 0eadb9ca (CI 50592678910 18/18); released v2612.0.8 (hug version v2612.0.8).
+landed 1ef7ecd on main 2026-12-20: A check can name who does it: @NAME: mark read before prose (0bye3z)
+shipped in v2612.0.8 (1ef7ecd)
 ## History
 - 2026-12-20T01:23 todo -> doing/active (take)
 - 2026-12-20T01:43 doing/active -> doing/review (review: heron2 ticked the last own check)
