@@ -64,3 +64,4 @@ check 2: golden tui/testdata/hahr3c/prompt-waits.txt shows 'new task 000002 wait
 - 2026-12-20T16:49 doing/waiting -> doing/active (resume); was waiting_asked_by: penguin; waiting_on: CI run 50683604617; waiting_since: 2026-12-20T16:41
 - 2026-12-20T16:49 doing/active -> doing/review (review: penguin ticked the last own check)
 - 2026-12-20T16:49 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T16:49 review 1 acknowledged by crab
