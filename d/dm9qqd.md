@@ -1,15 +1,22 @@
 ---
 id: dm9qqd
 title: "hug setup people: skip bot and model commit authors"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["wren2"]
 labels: []
 rank: "zzzzzzzzzzuc"
 created: 2026-12-08
 updated: 2026-12-08
 parent: "z4azhr"
+doing_since: "2026-12-19T23:11"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["wren2"]
 ---
 
 ## Goal
@@ -30,3 +37,7 @@ Recognise obvious non-person authors by email: noreply@anthropic.com, *[bot]@use
 ## Notes
 
 mechanic: wren2. crab rulings: (1) Fail-first test exactly as check 1 (temp repo, two non-person authors) and check 2. (2) One small explicit list of non-person emails, in one place, with a comment naming each; match *[bot]@users.noreply.github.com by suffix; no fuzzy guessing. (3) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick the checks and stop; after crab's APPROVE run hug task done yourself.
+
+
+## History
+- 2026-12-19T23:11 todo -> doing/active (take)
