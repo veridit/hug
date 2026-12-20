@@ -16,7 +16,7 @@ o             order by the marked column: ▲ ▼ off                      #    
 t / d / x     take / done / drop the task                              f              filter picker: s t p l a e (state type priority …)
 e             edit in $VISUAL, else $EDITOR, git core.editor, vi       s              sort picker: c column, p t s u d a n; again flips
 m             grab to move: j/k move it, Enter places it               Backspace / F  remove the last chip / clear all filters
-y, P p        yank, then paste above / below                           : sort         order by fields; s r or : sort rank goes back
+y, P          yank, then paste above the selected row                  : sort         order by fields; s r or : sort rank goes back
 c             clear all filters                                        S              copy the screen, attach: id, s select, c create
                                                                        V              paste the clipboard (image, text); in a list: id, s, c
                                                                        r              request: ask the agents for a change; Enter sends

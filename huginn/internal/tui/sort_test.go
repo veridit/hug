@@ -124,7 +124,11 @@ func TestSortRefusesMoves(t *testing.T) {
 	if !strings.Contains(text, ": sort rank") {
 		t.Fatal("sorted: help lacks the way back to rank order")
 	}
-	for _, k := range []string{"m", "y", "P", "p"} {
+	// p is previous since 0515h3, not a paste: it moves the cursor, refuses nothing.
+	if got := press(m, "p"); got.message == sortRefusal || strings.Join(listIDs(got), " ") != strings.Join(listIDs(m), " ") {
+		t.Fatalf("p while sorted: message %q", got.message)
+	}
+	for _, k := range []string{"m", "y", "P"} {
 		got := press(m, k)
 		if got.message != sortRefusal || got.grab.active || got.yanked != "" || got.confirm != "" {
 			t.Fatalf("%s while sorted: message %q grab %v yanked %q confirm %q", k, got.message, got.grab.active, got.yanked, got.confirm)

@@ -158,14 +158,14 @@ func TestGrabCountsAndEnds(t *testing.T) {
 	}
 }
 
-// Check: y then P/p moves the yanked task above/below the selected row with
-// one commit; Esc forgets the yank.
+// Check: y then P moves the yanked task above the selected row with one
+// commit (p is previous since 0515h3); Esc forgets the yank.
 func TestYankAndPaste(t *testing.T) {
 	t.Parallel()
 	m, o, commits := grabBoard(t)
 	m = selectRow(t, m, o[5])
 	m = press(m, "y")
-	if m.yanked != o[5] || !strings.Contains(m.message, "P puts it above the selected row, p below") {
+	if m.yanked != o[5] || !strings.Contains(m.message, "P puts it above the selected row · Esc") {
 		t.Fatalf("yank: %q %q", m.yanked, m.message)
 	}
 	if bar := m.keyBar(); !strings.Contains(plainMarks(bar), "Paste above") || !strings.Contains(bar, "Esc forget "+o[5]) {
@@ -182,15 +182,18 @@ func TestYankAndPaste(t *testing.T) {
 	m = selectRow(t, m, o[0])
 	m = press(m, "y")
 	m = selectRow(t, m, o[4])
-	m = press(m, "p")
-	if got := rankOrder(t, m); got != pick(o, 5, 1, 2, 3, 4, 0) || *commits != 2 {
-		t.Fatalf("p: %s, commits %d", got, *commits)
+	m = press(m, "P")
+	if got := rankOrder(t, m); got != pick(o, 5, 1, 2, 3, 0, 4) || *commits != 2 {
+		t.Fatalf("second P: %s, commits %d", got, *commits)
 	}
-	// Without a yank, p and P say so and do nothing else; k moves up.
+	// Without a yank, P says so and does nothing else; p moves up.
 	cursor := m.cursor
-	m = press(m, "p")
+	m = press(m, "P")
 	if m.cursor != cursor || *commits != 2 || m.message != "nothing yanked: y on a task first" {
-		t.Fatalf("p without a yank: cursor %d -> %d, commits %d, message %q", cursor, m.cursor, *commits, m.message)
+		t.Fatalf("P without a yank: cursor %d -> %d, commits %d, message %q", cursor, m.cursor, *commits, m.message)
+	}
+	if m = press(m, "p"); m.cursor != cursor-1 || *commits != 2 {
+		t.Fatalf("p must move up: cursor %d -> %d, commits %d", cursor, m.cursor, *commits)
 	}
 	if bar := m.keyBar(); strings.Contains(bar, "paste") {
 		t.Fatalf("paste keys shown with nothing yanked:\n%s", bar)
@@ -200,7 +203,7 @@ func TestYankAndPaste(t *testing.T) {
 		t.Fatalf("Esc after yank: %q %q", m.yanked, m.message)
 	}
 	// Pasting next to itself says what to do.
-	m = press(m, "y", "p")
+	m = press(m, "y", "P")
 	if *commits != 2 || !strings.Contains(m.message, "select the row to paste it next to") {
 		t.Fatalf("paste on itself: %q", m.message)
 	}
@@ -215,7 +218,7 @@ func TestMoveFarRefusals(t *testing.T) {
 	m = selectRow(t, m, ids["Beta"])
 	m = press(m, "y", "/", "Alpha", "tab")
 	m = selectRow(t, m, ids["Alpha two"])
-	m = press(m, "p")
+	m = press(m, "P")
 	if *commits != 0 || m.message != ids["Beta"]+" is not shown in the list (filtered): paste it where it is shown, or Esc forgets it" {
 		t.Fatalf("paste of a hidden task: commits %d %q", *commits, m.message)
 	}

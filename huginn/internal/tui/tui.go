@@ -279,7 +279,7 @@ type model struct {
 	confirm, confirmPath, pendingValue string
 	// pendingArgs is the hug task command a run confirm asks about (05r3pg).
 	pendingArgs []string
-	yanked      string // y: the task id P and p paste (3xcesq)
+	yanked      string // y: the task id P pastes (3xcesq, 0515h3)
 	// marks are the task ids Space marked in a list, in the order
 	// marked; the footer acts on them (rxr4z8).
 	marks []string
@@ -2018,7 +2018,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch {
 		case bkey.Matches(msg, keys.down) || k == "n":
 			m.move(1, false)
-		case bkey.Matches(msg, keys.up):
+		case bkey.Matches(msg, keys.up) || k == "p":
+			// n and p are next and previous on every screen (0515h3,
+			// jhf 2026-12-20); P pastes.
 			m.move(-1, false)
 		case bkey.Matches(msg, keys.top):
 			m.move(0, true)
@@ -2059,11 +2061,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// f is its filter; the state palette is ": state".
 			m.openSort()
 		case k == "y":
-			// y yanks the selected task; P and p paste it (3xcesq). The
+			// y yanks the selected task; P pastes it (3xcesq). The
 			// type palette is :type, f t, or y inside a task.
 			m.yank()
-		case k == "P" || k == "p":
-			// In lists P and p only paste; k moves up (crab, 2026-11-16).
+		case k == "P":
+			// In lists P pastes; p is previous (0515h3).
 			if why := m.moveRefusal(); why != "" && len(m.sort) > 0 {
 				m.message = why
 			} else if m.yanked == "" {

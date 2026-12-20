@@ -542,7 +542,8 @@ func TestBoardLegendNamesColumns(t *testing.T) {
 	}
 }
 
-// n moves the list selection down like j; p only pastes (3xcesq); N creates a task.
+// n and p move the list selection down and up like j and k, as they step
+// tasks and files elsewhere (0515h3, jhf 2026-12-20); P pastes; N creates.
 func TestNAndPMoveInListsAndNCreates(t *testing.T) {
 	t.Parallel()
 	m, _ := focusModel(t)
@@ -551,8 +552,8 @@ func TestNAndPMoveInListsAndNCreates(t *testing.T) {
 	if m = press(m, "n"); m.cursor == start {
 		t.Fatal("n did not move down")
 	}
-	if m = press(m, "p"); m.cursor == start || m.message != "nothing yanked: y on a task first" {
-		t.Fatalf("p in a list must only paste: cursor %d message %q", m.cursor, m.message)
+	if m = press(m, "p"); m.cursor != start || m.message == "nothing yanked: y on a task first" {
+		t.Fatalf("p in a list must move up, not paste: cursor %d (start %d) message %q", m.cursor, start, m.message)
 	}
 	if m = press(m, "N"); m.prompt != "new title" {
 		t.Fatalf("N opened %q", m.prompt)
