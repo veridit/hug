@@ -57,6 +57,7 @@ landed f7869dc on main 2026-12-19: Register HUG_TEST_EDIT_LOG in the env table (
 landed 1ebcda8 on main 2026-12-19: TUI edit: one turn over guard and commit; guard judges the file as opened…
 shipped in v2612.0.1 (16ab96e)
 handed on after v2612.0.1: check 4 open, crab's active work
+crab 20:45: still open; closes with tykdwy (per the 12-20 plan), which waits behind the bug run.
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
 - 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)
