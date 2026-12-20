@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- `hug team run` tells the coordinator as the member (9dks0z): wren2's 'session ended' message arrived as `hug msg from jhf (terminal)` because `hug msg send` takes a caller with no pig above it for the person at the terminal and ignores `HUG_USER`. The run now files the message in-process through the msg package, from the member's folder, with harness `team`: the line reads `hug msg from wren2 (team, FOLDER)`, and `hug msg reply` reaches the member's pig session of that name in that repository (filed; read it with `hug msg inbox`). `hug msg send` is unchanged: no flag and no variable sends as another name. `HUG_TEAM_NOTIFY` and the test-binary guard are gone with the subprocess.
 - `hug setup` and `hug task people` no longer offer a bot or an AI model as a person for hug.toml [people] (dm9qqd): in lodgebook the people step asked to add `Claude <noreply@anthropic.com>` and could never be ticked. The skipped addresses are an explicit list (`noreply@anthropic.com`, `noreply@openai.com`, `noreply@github.com`) and any address ending `[bot]@users.noreply.github.com`; every other author is offered as before.
 
 ## v2612.0.6 - 2026-12-20
