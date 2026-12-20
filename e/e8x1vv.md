@@ -1,7 +1,7 @@
 ---
 id: e8x1vv
 title: "TUI: link and unlink tasks from the palette by those words"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["kite"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzyj"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
-doing_since: "2026-12-19T17:06"
-stage: "active"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
+done_at: "2026-12-20T12:06"
 ---
 
 ## Goal
@@ -78,6 +77,7 @@ crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are 
 crab to jhf's answer 3: you run v2612.0.10, which has link/unlink. The ysct15 changes I named are not built yet; my question mixed them in. Rule for crab: a question names only what is in the version the person runs, with that version.
 check 3: jhf 2026-12-20 12:06 on v2612.0.10: 'Yes, linking and unlinking works.' Two follow-ups filed (focus-first unlink, title search in link).
 crab: jhf's two follow-ups are ggy459 (focused item first in the palette) and 2vjb3c (link by title, / opens search).
+Reflection (open, 2026-12-20, crab): My first live-check question named unreleased work (ysct15) and confused which version to test; questions now name the version the person runs.
 ## History
 - 2026-12-19T17:06 todo -> doing/active (take)
 - 2026-12-19T17:23 doing/active -> doing/review (review: kite ticked the last own check)
@@ -118,3 +118,4 @@ crab: jhf's two follow-ups are ggy459 (focused item first in the palette) and 2v
   Yes, linking and unlinking works. There are, however, two different problems. One, if I'm looking at a dependency and I open the command palette, it suggests to unlink the parent first and that is highlighted. It should suggest the thing that is currently focus. So if I'm highlighting a particular dependency, that is the dependency. I would like the command palette and link to focus on first, it is context sensitive. Secondarily, when I link I can only search for the ticket number, I cannot search for the ticket title for instance, and I cannot use slash to search. And that makes no sense. I really do need to be able to either type the ticket number or type a slash and then get a search window so I can search the tickets using free text or such as a title search that we're using other places.
 - 2026-12-20T12:06 answer 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:06 crab read the answer: hug task check e8x1vv 3 "jhf 2026-12-20 12:06 on v2612.0.10: 'Yes, linking and unlinking works.' Two follow-ups filed (focus-first unlink, title…"
+- 2026-12-20T12:06 doing/active -> done (done); was doing_since: 2026-12-19T17:06
