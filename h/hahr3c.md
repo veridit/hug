@@ -11,12 +11,17 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T14:11"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin"]
+asked_since: "2026-12-20T16:49"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "@jhf: N from the overview opens the new task, Esc lands on it"
+asked_for: "jhf"
 ---
 
 ## Goal
@@ -37,7 +42,7 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 ## Acceptance
 - [ ] ~~Verify A task from the overview.~~ (not relevant: test text; replaced by checks 2-4, crab, 2026-12-20)
 - [x] tmux test from the overview: N, title, Enter opens the new task's page; Esc shows the overview with the cursor on the new task
-- [ ] the same from a list and from a task page (Esc back to that page, w5bgjj's dependency shown)
+- [x] the same from a list and from a task page (Esc back to that page, w5bgjj's dependency shown)
 - [ ] @jhf: N from the overview opens the new task, Esc lands on it
 
 ## Requests
@@ -45,6 +50,10 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
   After creating this task using the N Key, I was back at the I never entered into the task I only was only back at the overview. I think I should have entered into the task I created and even if I didn't enter, the focus was not on the new task, I was on the task I was at before. So I think it would be sensible. When you create a new task, you create a task and you shift to the task so it's focused, or we just open it directly and you go back, you are back at the task that you created.
   resolved 2026-12-20T11:42 by crab:
     Turned this task into the ticket: N opens the new task's page, and Esc comes back to where you pressed N with the cursor on the new task. Checks 2-4; same flow from a task page as w5bgjj.
+
+## Questions
+- 2026-12-20T16:49 question 1 by crab to jhf (check 4):
+  @jhf: N from the overview opens the new task, Esc lands on it
 
 ## Notes
 
@@ -58,6 +67,7 @@ crab: on main d982f8b16c7015e15bb943766bae249b869f9838 (CI 50680652368 18/18).
 landed cdd1fd5 on main 2026-12-20: tui: N from the overview or a list opens the new task; Esc lands on it (hahr3c)
 shipped in v2612.0.12 (cdd1fd5)
 handed on after v2612.0.12: check 3 open, penguin's active work
+check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnAnEpicChildMakesATaskItWaitsFor + tmux test (page lists the new task on Esc). CI 50683604617 on fc8466560: 18/18 success. Tests: tui/hahr3c_test.go, tmux/hahr3c_tmux_test.go.
 ## History
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -72,3 +82,5 @@ handed on after v2612.0.12: check 3 open, penguin's active work
   > review by crab
   APPROVE b50da6c4 (CI 50669444810 18/18). The change is the smallest that does it (open the new task after finish when N came from rows; d3br33's page path untouched) and the tmux test fails without it. crab lands it now. Check 3's task-page half comes with w5bgjj: go on to w5bgjj in this run, tick hahr3c check 3 when w5bgjj's page test passes, then run hug task done hahr3c yourself.
 - 2026-12-20T15:29 answer 1 delivered to penguin (01a294dd-4d96-72d3-aa1a-351fd66ac029): hug's PiG extension, pid 80513
+- 2026-12-20T16:49 penguin read the answer: hug task check hahr3c 3 "list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnAnEpicChildMakesATaskItWaitsFor + tmux test (page…"
+- 2026-12-20T16:49 doing/active -> doing/asked (ask)
