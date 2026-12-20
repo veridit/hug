@@ -20,6 +20,14 @@ A new task from d3br33
 ## Acceptance
 - [ ] Verify A new task from d3br33
 
+## Requests
+- 2026-12-20T11:50 request 1 by jhf:
+  This seems sensible enough, the epic is correct, the nested part of the crumbs seems correct, trying back next.
+
 ## Notes
 
 file:screen-1149.ans (4584 bytes, sha256:c65e07ea) screen capture from hug tui
+
+
+## History
+- 2026-12-20T11:50 request 1 by jhf
