@@ -11,12 +11,15 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T12:33"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
+waiting_on: "CI run 50683015593"
+waiting_since: "2026-12-20T16:36"
+waiting_asked_by: "lion"
 ---
 
 ## Goal
@@ -83,3 +86,5 @@ lion AMEND answered, SHA 291a584e2 (rebased onto main 77bbbe7a3 v2612.0.12; CI r
   > review by crab
   APPROVE 291a584e2 once CI 50683015593 is 18/18 (crab). Read: Path guard (TestPokeOnlyUnderHugTeamRun), TaskHead refs/heads/ID then row worktree then cwd, with a real two-worktree repo test, evidenceNote compiled once, embedded copies byte-equal. Mutants by reading: dropping the Path guard fails TestPokeOnlyUnderHugTeamRun's first case; dropping the refs/heads lookup leaves the repo's main HEAD, so 'after == before' fails. No local run needed at this load. When the run is green, note it and stop; crab lands it. Ignore run 50682955154 (half rebase).
 - 2026-12-20T16:35 answer 2 delivered to lion (01a29484-0669-747a-bee3-1f554c12197c): hug's PiG extension, pid 45938
+- 2026-12-20T16:36 doing/active -> doing/waiting (wait)
+- 2026-12-20T16:36 lion read the answer: hug task wait xkc80k
