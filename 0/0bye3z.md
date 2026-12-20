@@ -34,7 +34,7 @@ huginn/internal/task/autoreview.go onlyOthersOpen/namesOtherParty, personq.go Ad
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a check written with a party mark for crab is left open while a member ticking its last unmarked check sends review
+- [x] Test: a check written with a party mark for crab is left open while a member ticking its last unmarked check sends review
 - [ ] Test: a check marked for the member itself keeps review from starting until ticked
 - [ ] hug task help new and the worker role text name the mark
 
@@ -43,5 +43,6 @@ huginn/internal/task/autoreview.go onlyOthersOpen/namesOtherParty, personq.go Ad
 engineer: heron2. crab rulings: (1) Syntax: a check may open with '@NAME: ' (a person or agent name); hug task new --accept '@crab: ...' and task_update accept keep it as written; show renders it. No new flag. (2) Rule order in autoreview.go onlyOthersOpen and afterrelease.go personChecks: a mark decides first (@member's own name = own; any other @name = another party's); unmarked checks keep today's rules (AddressesPerson, namesOtherParty). (3) Fail-first tests per the acceptance; update hug task help new and the worker role text (texts/) in one line each. (4) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
 
 
+check 1: TestReviewDue cases 0bye3z (marked @crab left open; @otter mark) fail first (ReviewDue = "", false; want true), pass at 6269a9f8; mutants M1 (mark ignored) dies
 ## History
 - 2026-12-20T01:23 todo -> doing/active (take)
