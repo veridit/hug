@@ -205,7 +205,7 @@ func (m model) taskHelp() helpSection {
 		row("N", "new task", "N"),
 		row("e", "edit in $VISUAL, else $EDITOR, git core.editor, vi", "e"),
 		row("w", "wait: park the doing task on what it waits on", "w"),
-		row("y", "yank: P/p in the list paste it", "y"),
+		row("y", "yank: P in the list pastes it", "y"),
 		row("T", "type palette", "T"),
 		row(": link / unlink", "as child of, its dependency, depending on it; unlink removes one"),
 	)
@@ -243,9 +243,9 @@ func (m model) rowsHelp() helpSection {
 	)
 	if len(m.sort) == 0 {
 		// Moves change rank, so they show only in rank order (mkzcqr).
-		rows = append(rows, row("m", "grab to move: j/k move it, Enter places it", "m"), row("y, P p", "yank, then paste above / below", "y"))
+		rows = append(rows, row("m", "grab to move: j/k move it, Enter places it", "m"), row("y, P", "yank, then paste above the selected row", "y"))
 	} else {
-		rows = append(rows, row(": sort rank", "rank order again: then m, y, P/p move"))
+		rows = append(rows, row(": sort rank", "rank order again: then m, y, P move"))
 	}
 	// Rows sharing a tag sit under it by themselves (0r39a5): no key.
 	rows = append(rows, row("c", "clear all filters", "c"))

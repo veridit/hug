@@ -278,7 +278,7 @@ func (m model) pickFooter() string {
 
 // pickWriters are the keys that write or start a write: none runs while
 // a task is picked for the capture.
-var pickWriters = []string{"t", "d", "x", "e", "m", "y", "P", "p", "r", "N", "S", clipKey, "a", "w", "-", " "}
+var pickWriters = []string{"t", "d", "x", "e", "m", "y", "P", "r", "N", "S", clipKey, "a", "w", "-", " "}
 
 // pickKey is a key while picking: Enter attaches, writers say what Enter
 // does. Every other key moves, finds or filters as in the rows.

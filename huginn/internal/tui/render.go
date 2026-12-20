@@ -296,7 +296,7 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 	case m.grab.active && contains(m.grab.block, t.Path):
 		pointer = m.styles.marked.Render("≡") // the rest of a grabbed block
 	case m.yanked != "" && t.ID == m.yanked:
-		pointer = m.styles.accent.Render("y") // yanked: P/p paste it
+		pointer = m.styles.accent.Render("y") // yanked: P pastes it
 	case marked:
 		pointer = m.styles.marked.Render(markSign)
 	case mark != "":

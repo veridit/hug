@@ -15,7 +15,8 @@ import (
 //     screen, nothing written; Enter drops it with one commit; Esc puts it
 //     back.
 //   - yank and paste: y marks the selected task; P puts it above the
-//     selected row, p below, in the same section.
+//     selected row, in the same section (p is previous, as n is next:
+//     0515h3).
 //
 // Both move within the rows shown in one section, as J and K do (ksv323),
 // and both end in Store.Move, so the rank is one sparse insert.
@@ -223,7 +224,7 @@ func (m *model) yank() {
 		return
 	}
 	m.yanked = t.ID
-	m.message = fmt.Sprintf("yanked %s: P puts it above the selected row, p below · Esc forgets", t.ID)
+	m.message = fmt.Sprintf("yanked %s: P puts it above the selected row · Esc forgets", t.ID)
 }
 
 // paste moves the yanked task above (P) or below (p) the selected row, in

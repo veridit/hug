@@ -63,7 +63,7 @@ func (m model) barHints() []bkey.Binding {
 		// Only the keys that work while a task is grabbed (3xcesq).
 		hints = []bkey.Binding{hint("j/k", "move"), hint("< >", "top/bottom"), hint("Enter", "drop"), hint("Esc", "cancel")}
 	case m.yanked != "" && m.prompt == "" && !m.detail:
-		hints = []bkey.Binding{hint("j/k", "select"), hint("P", "paste above"), hint("p", "paste below"), hint("Esc", "forget "+m.yanked)}
+		hints = []bkey.Binding{hint("j/k", "select"), hint("P", "paste above"), hint("Esc", "forget "+m.yanked)}
 	case m.prompt == ":":
 		hints = []bkey.Binding{hint("Tab/Enter", "complete/run"), hint("↑↓ ^n/^p", "pick"), hint("Esc", "up/close"), hint(m.helpKey(), "help")}
 	case m.prompt == "#":
