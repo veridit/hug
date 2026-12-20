@@ -57,3 +57,4 @@ check 2: TestLintGoalTooLongSkipsTasksOlderThanTheRule (failed first, passes); C
 ## History
 - 2026-12-20T03:46 todo -> doing/active (take)
 - 2026-12-20T04:32 doing/active -> doing/review (review: plover2 ticked the last own check)
+- 2026-12-20T04:32 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
