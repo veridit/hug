@@ -1,7 +1,7 @@
 ---
 id: zttqf5
 title: "CI installs go.mod's toolchain version, so no job downloads Go mid-run"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_with: "a4zj2d"
-doing_since: "2026-12-20T12:30"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-20T12:30"
 ---
 
 ## Goal
@@ -54,3 +52,4 @@ check 1: CI run on 2d8882f0 (ci/crab-zttqf5-land): all 16 test and bench jobs pr
 check 2: scripts/test-ci-shard.sh: 'every setup-go installs go.mod's toolchain' and 'no workflow uses go-version-file' FAIL on the old workflows, PASS on 2d8882f0
 ## History
 - 2026-12-20T12:30 todo -> doing/active (take with a4zj2d)
+- 2026-12-20T12:30 doing/active -> done (done); was doing_since: 2026-12-20T12:30; doing_with: a4zj2d
