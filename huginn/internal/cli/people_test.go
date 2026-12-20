@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -110,6 +111,76 @@ func TestPeopleOffersFromCommitLog(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("setup has no people step")
+	}
+}
+
+// dm9qqd: a bot or an AI model is no person. Setup and hug task people
+// never offer Claude <noreply@anthropic.com> or dependabot[bot]; the people
+// step is done once every real person is in [people]; a real author with no
+// entry is still offered.
+func TestPeopleOffersSkipNonPersons(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	commit := func(name, email string) {
+		cmd := exec.Command("git", "-C", a.Cwd, "commit", "-q", "--allow-empty", "-m", "c")
+		cmd.Env = append(os.Environ(), "GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email)
+		if b, e := cmd.CombinedOutput(); e != nil {
+			t.Fatalf("commit: %v %s", e, b)
+		}
+	}
+	peopleStep := func() SetupStep {
+		for _, s := range execute(t, a, "setup")["setup"].([]SetupStep) {
+			if s.Step == "people" {
+				return s
+			}
+		}
+		t.Fatal("setup has no people step")
+		return SetupStep{}
+	}
+	// The fixture repo's own commits are by whoever git is configured as
+	// (differs by machine): list each as a person.
+	own, err := exec.Command("git", "-C", a.Cwd, "log", "--format=%aE").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for i, email := range strings.Fields(string(own)) {
+		if seen[email] {
+			continue
+		}
+		seen[email] = true
+		if code, out := runText(a, "people", "add", fmt.Sprintf("own%d", i), email); code != 0 {
+			t.Fatalf("people add %s: %d\n%s", email, code, out)
+		}
+	}
+	commit("Claude", "noreply@anthropic.com")
+	commit("dependabot[bot]", "49699333+dependabot[bot]@users.noreply.github.com")
+	commit("GitHub", "noreply@github.com")
+	// Check 1: neither is listed, and the step is done with no person at all.
+	_, out := runText(a, "people")
+	for _, bad := range []string{"anthropic", "dependabot", "noreply@github.com"} {
+		if strings.Contains(out, bad) {
+			t.Fatalf("people offers a non-person %q:\n%s", bad, out)
+		}
+	}
+	if s := peopleStep(); !s.Done || strings.Contains(s.Detail, "anthropic") || strings.Contains(s.Detail, "dependabot") {
+		t.Fatalf("setup people step with only non-persons: %+v", s)
+	}
+	// Check 2: a real person is still offered, and the step is open.
+	commit("Ada", "ada@example.org")
+	if _, out = runText(a, "people"); !strings.Contains(out, `hug task people add ada ada@example.org --name "Ada"`) {
+		t.Fatalf("people lacks the real author:\n%s", out)
+	}
+	if s := peopleStep(); s.Done || !strings.Contains(s.Detail, "ada@example.org") {
+		t.Fatalf("setup people step with a real author unlisted: %+v", s)
+	}
+	// Listed, the step is done again.
+	if code, out := runText(a, "people", "add", "ada", "ada@example.org"); code != 0 {
+		t.Fatalf("people add: %d\n%s", code, out)
+	}
+	if s := peopleStep(); !s.Done {
+		t.Fatalf("setup people step after adding ada: %+v", s)
 	}
 }
 

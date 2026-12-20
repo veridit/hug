@@ -87,6 +87,32 @@ func addCommand(p task.Person) string {
 	return cmd
 }
 
+// nonPersonEmails are commit author addresses of a model or a service, never
+// a person for hug.toml [people] (dm9qqd). The list is explicit; nothing else
+// is guessed to be a bot.
+var nonPersonEmails = []string{
+	"noreply@anthropic.com", // Claude Code, Claude on the web
+	"noreply@openai.com",    // OpenAI Codex
+	"noreply@github.com",    // GitHub web edits and merges
+}
+
+// botEmailSuffix ends the address of every GitHub App: NNN+name[bot]@users.noreply.github.com.
+const botEmailSuffix = "[bot]@users.noreply.github.com"
+
+// nonPersonEmail reports whether email is a model's or a bot's.
+func nonPersonEmail(email string) bool {
+	e := strings.ToLower(strings.TrimSpace(email))
+	if strings.HasSuffix(e, botEmailSuffix) {
+		return true
+	}
+	for _, n := range nonPersonEmails {
+		if e == n {
+			return true
+		}
+	}
+	return false
+}
+
 // peopleOffers are entries for commit authors of the code repository that
 // no [people] entry covers: emails grouped by author name, the short name
 // from the first email (Jørgen 15:33).
@@ -103,7 +129,7 @@ func peopleOffers(ctx context.Context, cwd string, people []task.Person) []task.
 		if !ok || email == "" {
 			continue
 		}
-		if _, listed := task.PersonByEmail(people, email); listed {
+		if _, listed := task.PersonByEmail(people, email); listed || nonPersonEmail(email) {
 			continue
 		}
 		p := byName[name]
