@@ -27,7 +27,7 @@ scripts/release line ~79
 ## Depends on
 
 ## Acceptance
-- [ ] a fake gh whose first watch fails mid-run and whose run then succeeds: release goes on to brew
+- [x] a fake gh whose first watch fails mid-run and whose run then succeeds: release goes on to brew
 - [ ] a completed failure still stops with the log-failed fix line
 
 ## Notes
@@ -35,3 +35,5 @@ scripts/release line ~79
 taken by crab: small, doing it myself
 
 landed 40b4677 on main 2026-12-20: scripts/release: judge release.yml by its conclusion, re-watch a dropped gh run…
+
+check 1: fake gh: watch rc 1 then 0, status in_progress then completed success: release re-watches and brews (test-land.sh 123 PASS, old script fails 4); on main 836c80d4, CI 50650327713 18/18
