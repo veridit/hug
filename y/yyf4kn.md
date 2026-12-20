@@ -37,3 +37,5 @@ crab: on main d8e53fce8463e1f48df46fd6ccd59aef1bdeafcd (CI 50676100529 18/18).
 landed b3c6b3b on main 2026-12-20: tui: RECENTLY CLOSED · done or dropped, not RECENTLY DONE (yyf4kn)
 
 check 1: on main d8e53fce (CI 50676100529 18/18): section reads 'RECENTLY CLOSED · done or dropped' in every overview golden (e.g. testdata/rows/stages.txt); a dropped row keeps its 'dropped' stage cell where the width shows it
+
+crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section reads 'RECENTLY CLOSED · done or dropped' (51 files, goldens refreshed). Not done yet: a dropped row showing its reason, dimmed; the stage cell says 'dropped' only at widths that draw it. That half stays open.
