@@ -201,6 +201,11 @@ func (m *model) executeAction() tea.Cmd {
 	if back != nil && err == nil {
 		m.detailStack = append(m.detailStack, *back)
 	}
+	if k == "n" && err == nil && !m.detail {
+		// From the overview or a list the new task's page opens; Esc comes
+		// back to the rows with the cursor on it (hahr3c).
+		m.openTask(r.Task)
+	}
 	return nil
 }
 
