@@ -70,3 +70,4 @@ badger: checks 1 and 2 ticked with test names and CI 50646794681 (18/18 on db76d
 - 2026-12-20T11:05 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE (round 2, checks ticked with their tests): run hug task done 2z2kdh.
+- 2026-12-20T11:05 answer 2 delivered to badger (01a293b9-cd0a-77c9-a301-7c0496273278): hug's PiG extension, pid 81286
