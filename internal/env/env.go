@@ -85,6 +85,7 @@ var Known = []Var{
 	{"HUG_MCP_TEST_HOLD", Test, "", "the reload test's hold file"},
 	{"HUG_MCP_TEST_BEFORE_WATCH", Test, "", "a path: hug mcp waits before it looks at its parent until the file exists, so a test can end the starter first (0zey06)"},
 	{"HUG_MCP_TEST_READY", Test, "", "a file hug mcp writes once it watches its starter, true or false; the end-to-end tests' starter waits for it (1w1fd4)"},
+	{"HUG_TEAM_NOTIFY", Test, "", "the program hug team run tells the coordinator with (as PROG msg send board@coordinator TEXT) in place of the hug running it; tests point it at a recorder, since a test binary is no hug (g3j22b)"},
 	{"HUG_MCP_TEST_PING_WAIT", Test, "", "how long hug mcp waits for its client to answer its ping in the end-to-end tests (a9tgz1)"},
 	{"HUG_CHILD_ARGS", Test, "", "arguments for a test's child process"},
 	{"HUG_CAPTURE_KILL_CHILD", Test, "", "the capture kill test's child process"},

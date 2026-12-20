@@ -41,6 +41,7 @@ func (c Config) Run(arg string) error {
 		}
 		r, ok := piginbox.TakeRestart(c.Restart)
 		if !ok {
+			c.tellEnded()
 			return nil
 		}
 		fmt.Fprintf(c.Out, "hug team run: %s finished task %s; starting a fresh %s session from the base\n", c.Name, r.Task, role)
@@ -78,6 +79,40 @@ func (c Config) tellCoordinator(cause error) {
 	if err := c.Notify(text); err != nil {
 		fmt.Fprintf(c.Out, "hug team run: could not tell the coordinator: %v\n", err)
 	}
+}
+
+// tellEnded says to the board's coordinator that the member's pig ended
+// without hug task done (it quit, crashed or was killed) and this run has
+// stopped (g3j22b): the coordinator hears it from hug, not from watching
+// the pane. The task is c.Task on the first pig; after a restart the member
+// took its next task itself, so the fix lists the doing tasks.
+func (c Config) tellEnded() {
+	if c.Notify == nil {
+		return
+	}
+	on, fix := "its task", "hug task ls --state doing"
+	if c.Task != "" {
+		on, fix = c.Task, "hug task show "+c.Task
+	}
+	text := "hug team run: " + c.Name + "'s session ended without hug task done on " + on + "; the run has stopped.\nfix: " + fix
+	if err := c.Notify(text); err != nil {
+		fmt.Fprintf(c.Out, "hug team run: could not tell the coordinator: %v\n", err)
+	}
+}
+
+// notifier is the program that tells the coordinator: HUG_TEAM_NOTIFY, else
+// the hug running this. A Go test binary (NAME.test) is never hug: running
+// it as "msg send" runs its tests again, which end runs again, without end
+// (g3j22b found it), so from a test binary nobody is told.
+func notifier() string {
+	if p := os.Getenv("HUG_TEAM_NOTIFY"); p != "" {
+		return p
+	}
+	exe, err := os.Executable()
+	if err != nil || strings.HasSuffix(filepath.Base(exe), ".test") {
+		return ""
+	}
+	return exe
 }
 
 // notifyCoordinator is the real Notify: hug msg send board@coordinator, from

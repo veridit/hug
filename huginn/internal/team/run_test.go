@@ -128,6 +128,12 @@ func TestMainRunLoopsWithARealChild(t *testing.T) {
 			t.Fatalf("git %v: %s %v", g, o, err)
 		}
 	}
+	told := filepath.Join(home, "told")
+	notify := filepath.Join(home, "notify")
+	if err := os.WriteFile(notify, []byte("#!/bin/sh\necho \"$HUG_USER|$*\" >> '"+told+"'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HUG_TEAM_NOTIFY", notify)
 	var out, errOut bytes.Buffer
 	code := Main([]string{"run", "mechanic", "--name", "wren", "--cwd", r.c.Cwd, "--pig", r.c.Pig, "--task", "abc123"}, "v1", &out, &errOut)
 	if code != 0 {
@@ -136,6 +142,12 @@ func TestMainRunLoopsWithARealChild(t *testing.T) {
 	b, _ := os.ReadFile(count)
 	if strings.TrimSpace(string(b)) != "3" {
 		t.Fatalf("pig forked %q times, want 3\n%s", strings.TrimSpace(string(b)), out.String())
+	}
+	// g3j22b: the third pig ended without a task done; the real Notify told
+	// the coordinator once, as the member, through msg send.
+	m, _ := os.ReadFile(told)
+	if s := string(m); strings.Count(s, "msg send") != 1 || !strings.HasPrefix(s, "wren|msg send board@coordinator hug team run: wren's session ended") || !strings.Contains(s, "\nfix: hug task ls --state doing") {
+		t.Fatalf("the coordinator was told %q; want one msg send as wren", m)
 	}
 }
 
@@ -193,5 +205,62 @@ func TestRunTellsTheCoordinatorWhenItCannotStart(t *testing.T) {
 	}
 	if len(sent) != 1 || !strings.Contains(sent[0], "building the mechanic base failed") || !strings.Contains(sent[0], "fix: run it yourself") || !strings.Contains(sent[0], "wren") {
 		t.Fatalf("the coordinator was told %q; want the member, the error and its fix line", sent)
+	}
+}
+
+// g3j22b check 1: a pig that ends without hug task done (the member quit,
+// crashed or was killed) is said to the coordinator, naming the member and
+// the task, so nobody has to watch the pane.
+func TestRunTellsTheCoordinatorWhenAMemberEndsWithItsTaskOpen(t *testing.T) {
+	r := newRig(t)
+	r.c.Board = filepath.Join(filepath.Dir(r.log), "repo", ".git")
+	r.c.Task = "abc123"
+	var sent []string
+	r.c.Notify = func(text string) error { sent = append(sent, text); return nil }
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(sent) != 1 || !strings.Contains(sent[0], "wren") || !strings.Contains(sent[0], "abc123") || !strings.Contains(sent[0], "\nfix: hug task show abc123") {
+		t.Fatalf("the coordinator was told %q; want one message naming wren, abc123 and a fix: line", sent)
+	}
+}
+
+// g3j22b check 2: a task that ends with hug task done (the marker) is not
+// news; only the last pig, which ends without a task done, is. Its task is
+// the one the member took after the restart, so it is not named.
+func TestRunSaysNothingOfATaskDone(t *testing.T) {
+	r := newRig(t)
+	r.c.Board = filepath.Join(filepath.Dir(r.log), "repo", ".git")
+	r.c.Task = "abc123"
+	var sent []string
+	r.c.Notify = func(text string) error { sent = append(sent, text); return nil }
+	calls := 0
+	rec := r.c.Exec
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		rec(p, a, d, env)
+		calls++
+		if calls == 1 {
+			endsTask(t, env, "abc123")
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(sent) != 1 || strings.Contains(sent[0], "abc123") || !strings.Contains(sent[0], "wren") || !strings.Contains(sent[0], "\nfix: hug task ls --state doing") {
+		t.Fatalf("the coordinator was told %q; want one message for the second pig, not naming the finished abc123", sent)
+	}
+}
+
+// g3j22b: from a test binary nobody is told unless HUG_TEAM_NOTIFY says
+// how: running NAME.test as "msg send" ran the tests again, without end.
+func TestATestBinaryIsNoNotifier(t *testing.T) {
+	t.Setenv("HUG_TEAM_NOTIFY", "")
+	if p := notifier(); p != "" {
+		t.Fatalf("notifier() = %q from a test binary; want none", p)
+	}
+	t.Setenv("HUG_TEAM_NOTIFY", "/bin/echo")
+	if p := notifier(); p != "/bin/echo" {
+		t.Fatalf("notifier() = %q, want HUG_TEAM_NOTIFY", p)
 	}
 }
