@@ -50,3 +50,4 @@ check 2: positive control in the test (got==0 fatal). Mutant: traceStmt body emp
 - 2026-12-20T03:21 todo -> doing/active (take)
 - 2026-12-20T03:33 doing/active -> doing/review (review: robin2 ticked the last own check)
 - 2026-12-20T03:33 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T03:33 review 1 acknowledged by crab
