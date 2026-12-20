@@ -11,11 +11,16 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-19T17:06"
-stage: "active"
+stage: "asked"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite"]
+asked_what: "link/unlink is out (v2612.0.4). In a task, : then link (parent / dependency / dependent) and unlink: does linking and unlinking two tasks work as you expect? (ysct15 fixes the › wording, ? for help and id matching anywhere.)"
+asked_for: "jhf"
+asked_since: "2026-12-20T11:53"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -42,6 +47,8 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
   Once the next release is out: in a task, : then link (parent / dependency / dependent) and unlink. Does linking and unlinking two tasks work as you expect?
   answered 2026-12-20T11:52 by jhf:
     Should this be marked as waiting on the next release so that it appears in waiting and then goes into ask once the release is there? Do we have that possible structurally? Maybe not.
+- 2026-12-20T11:53 question 2 by crab to jhf (check 3):
+  link/unlink is out (v2612.0.4). In a task, : then link (parent / dependency / dependent) and unlink: does linking and unlinking two tasks work as you expect? (ysct15 fixes the › wording, ? for help and id matching anywhere.)
 
 ## Requests
 - 2026-12-20T11:35 request 1 by jhf:
@@ -94,3 +101,4 @@ crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are 
 - 2026-12-20T11:52 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:53 answer 2 acknowledged by crab
 - 2026-12-20T11:53 crab read the answer: hug task note e8x1vv "crab to jhf's answer 2: yes, structurally: a shipped task whose open checks are all a person's is asked of that person …"
+- 2026-12-20T11:53 doing/active -> doing/asked (ask)
