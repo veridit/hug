@@ -40,3 +40,12 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 jhf 17:38: rather than cramming text through the CLI, agents should edit the task's Markdown file directly with their edit tool, then run one command that commits and lints it; the lint output is their feedback. That is the point of tasks being Markdown files. crab ruling: this is the primary path; stdin (-) stays for short notes. hug task edit ID already commits and lints but runs $EDITOR, so an agent needs a non-interactive door: hug task edit ID --no-editor (or EDITOR=true) commits the file as it is on disk, under the board turn, refuses if another writer committed that file since the agent read it (fix: line shows the diff to merge), and prints the findings. AGENTS.md's 'never edit .hug/tasks/ files by hand' becomes 'edit, then hug task edit ID --no-editor'.
 
 jhf 17:38 (follow-up): keep the CLI too; both doors must take blocks and give the same feedback. Ruling: set --goal/--purpose/--principle/--details and note accept '-' (a multi-line Markdown block from stdin); every write, by CLI, MCP or a file edit plus hug task edit ID --no-editor, ends with the same lint findings for that task, from the same code.
+
+jhf 17:39: the help and the fix: lines show the heredoc form, so an agent passes a formatted block in one command, e.g.
+hug task set ID --details - <<'EOF'
+Two short paragraphs, then a list:
+
+- item one
+- item two
+EOF
+Quoted 'EOF' so the shell expands nothing.
