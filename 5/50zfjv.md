@@ -1,7 +1,7 @@
 ---
 id: 50zfjv
 title: "scripts/release calls a running release a failure when gh run watch drops"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzc"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T12:30"
-doing_with: "a4zj2d"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-20T12:30"
 ---
 
 ## Goal
@@ -56,3 +54,4 @@ check 1: fake gh: watch rc 1 then 0, status in_progress then completed success: 
 check 2: status completed failure: refuses with 'did not succeed (completed failure)' and the --log-failed fix line; 836c80d4
 ## History
 - 2026-12-20T12:30 todo -> doing/active (take with a4zj2d)
+- 2026-12-20T12:30 doing/active -> done (done); was doing_since: 2026-12-20T12:30; doing_with: a4zj2d
