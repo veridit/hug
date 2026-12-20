@@ -29,6 +29,21 @@ func (c Config) now() time.Time {
 type watcher struct {
 	c    Config
 	told time.Time
+	// CI waits (ci.go): when gh was last asked, and since when each run has
+	// been unreadable, and whether the coordinator was told.
+	lastCI      time.Time
+	unknown     map[string]time.Time
+	unknownTold map[string]bool
+}
+
+// tell says text to the board's coordinator; a failure is said in the pane.
+func (w *watcher) tell(text string) {
+	if w.c.Notify == nil {
+		return
+	}
+	if err := w.c.Notify(text); err != nil {
+		fmt.Fprintf(w.c.Out, "hug team run: could not tell the coordinator: %v\n", err)
+	}
 }
 
 // idleStep tells the coordinator once that the member has been idle, its
@@ -84,6 +99,7 @@ func (c Config) watch() (stop func()) {
 				return
 			case ack := <-tick:
 				w.idleStep()
+				w.ciStep()
 				if ack != nil {
 					close(ack)
 				}
