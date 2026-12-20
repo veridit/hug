@@ -34,12 +34,13 @@ Meta line today: [doing] [asked] [bug] [high] assigned:crab · model · main  ep
 ## Depends on
 
 ## Acceptance
-- [ ] golden 100x30: a task in an epic shows 'epic ID title' above its title, and no epic: in the meta line
+- [x] golden 100x30: a task in an epic shows 'epic ID title' above its title, and no epic: in the meta line
 - [ ] a task without an epic shows no epic line (golden)
 - [ ] @jhf: the epic's place reads right on a task page
 
 ## Notes
 
 
+check 1: crab-y5hkqc a1299d0f9, tests first 47fc1d663 failed on the old code ('line above the title's rule = "  fix: hug task set ...", want "epic azzhwg  Epic"'). Fixed: TestEpicSitsAboveTheTitle PASS; golden testdata/detail/epic-line.txt at 100x30: 'epic EPIC__  Epic' right above the rule over 'Main', meta line '[doing]  [feature]  assigned:wyvern · m' without epic:. bands.txt and tab-ids.txt goldens updated the same way; header spec bands kept (rule, title, rule).
 ## History
 - 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
