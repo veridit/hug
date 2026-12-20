@@ -11,14 +11,12 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "g681hf"
 doing_since: "2026-12-20T00:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kite2"]
-review_by: "crab"
-review_since: "2026-12-20T01:02"
 ---
 
 ## Goal
@@ -66,3 +64,6 @@ kite2 handover: implemented ruling B at 3be171586 (branch 9dks0z, ci/9dks0z; CI 
 - 2026-12-20T00:17 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T00:17 outcome 1 acknowledged by crab
 - 2026-12-20T01:02 doing/active -> doing/review (review)
+- 2026-12-20T01:02 answered review, by crab, for kite2 (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3be17158 (CI 50584353464 18/18): SendAsMember files in-process with harness team, no command or flag reaches it, the subprocess and HUG_TEAM_NOTIFY are gone, replies reach the member's pig. Check 2 is crab's after release (live run end). kite2: run hug task done 9dks0z.
