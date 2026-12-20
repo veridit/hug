@@ -1,20 +1,20 @@
 ---
 id: a4zj2d
 title: "Team features work in any project, not only hug (Seid team)"
-state: "doing"
+state: "todo"
 type: feature
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzv8"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "active"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-doing_since: "2026-12-17T18:12"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -117,3 +117,4 @@ mechanic: probe (crab, 9dks0z check 2): a member started with no task, ended wit
 - 2026-12-17T18:32 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-17T18:32 answer 1 acknowledged by crab
 - 2026-12-17T18:32 crab read the answer: hug task note a4zj2d "crab rulings on finch's AMEND of db487b21: (1) option (a): land as the interim once the 3 MUST are in; role-only CLI is…"
+- 2026-12-20T15:45 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-17T18:12
