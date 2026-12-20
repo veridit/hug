@@ -58,7 +58,7 @@ shipped in v2612.0.1 (9d1f172)
 crab: on main 6369db87 (CI 50538516662 18/18), released v2612.0.1 (brew verified, hug version v2612.0.1).
 check 4: jhf 2026-12-20 11:47: 'this task did what was advertised' (wheel scrolls hug, not the terminal)
 jhf: closed as advertised; better mouse interaction follows in ck2dcx.
-Reflection (unanswered, 2026-12-20, crab)
+Reflection (open, 2026-12-20, crab): jhf's answer came as answer 1 while a second, duplicate question (2) on the same check stayed open, so done refused; 'fix: hug task resume' withdrew it. Two questions on one check should not both stay open once one is answered.
 ## History
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
