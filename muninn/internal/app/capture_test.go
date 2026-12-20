@@ -193,9 +193,11 @@ func TestCaptureClientRootBoundAndSecretDropped(t *testing.T) {
 }
 
 // The timeout tail: the extractor answers nothing until the capture's
-// caller gives up (or 30 s, far under the call timeout). Capture returns
-// the caller's deadline error and the server sees the call given up; no
-// elapsed time is compared (967881).
+// caller gives up (or 30 s, far under the call timeout). The caller gives
+// up once the call has arrived, not on a timer a slow runner could pass
+// before it was sent (CI 50597416494, -race). Capture returns the
+// cancellation and the server sees the call given up; no elapsed time is
+// compared (967881).
 func TestCaptureDryRunPeriodicAndTimeout(t *testing.T) {
 	f := scopetest.New(t)
 	b := f.Bind(t, "alpha")
@@ -229,7 +231,9 @@ func TestCaptureDryRunPeriodicAndTimeout(t *testing.T) {
 		t.Fatalf("session-end capture %+v %v", r, err)
 	}
 	gone := make(chan struct{})
+	arrived := make(chan struct{}, 1)
 	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		arrived <- struct{}{}
 		io.Copy(io.Discard, r.Body) // the server notices a closed connection only after the body is read
 		select {
 		case <-r.Context().Done():
@@ -239,11 +243,18 @@ func TestCaptureDryRunPeriodicAndTimeout(t *testing.T) {
 	}))
 	defer slow.Close()
 	f.App.Cfg.Extract.BaseURL = slow.URL
-	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	go func() {
+		select {
+		case <-arrived:
+		case <-time.After(20 * time.Second):
+		}
+		cancel()
+	}()
 	_, err = b.Capture(ctx, f.App, captureOpts("timeout"))
-	if !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("timeout did not return its deadline error: %v", err)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("a capture the caller gave up on returned %v, want its cancellation", err)
 	}
 	select {
 	case <-gone:
