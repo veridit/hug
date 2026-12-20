@@ -11,12 +11,14 @@ created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
 doing_since: "2026-12-20T08:52"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2026-12-20T11:04"
 ---
 
 ## Goal
@@ -55,3 +57,4 @@ crab answers 2z2kdh Q1-Q4: Q1 (a): hug team run writes DATA/team/live/NAME.json 
 badger 2026-12-20 DONE, ready for review. SHA db76d057d8100af88cdb8751ba32b58b0163c308 on origin/2z2kdh and origin/ci/2z2kdh, rebased on origin/main 4f551b050 (v2612.0.9). CI run 50646794681: headSha db76d057d, conclusion success, 18 of 18 jobs. An earlier run 50645467796 on 15c67e63a was 17 of 18: test (ubuntu 1/4) failed TestMainRunIgnoresHugUserWithoutName because the random pick was crab (a list name); a test defect, fixed in db76d057d (the board now leaves only fox free); not rerun. Behaviour (per crab's Q1-Q4 answer): hug team run ROLE with no --name picks a name from internal/names (creatures real, mythical and made; crab back in the list as a free-name matter; badger out because of tiger, sound-alike 'ger', tiger out too: I dropped tiger, kept badger) not taken by live runs (DATA/team/live/NAME.json {pid,role,board,started}, dead pid ignored, removed on exit) nor by the board in the last 30 days; HUG_USER ignored when no --name; --name wins; all names used refuses with fix:, never a digit suffix; hug team ls prints every role with count and names (live.go, main.go, run.go). 'Board in last 30 days' is read from the task files: assignee/held_by of a task whose newest YYYY-MM-DD anywhere in the file is within 30 days (updated: is not moved by a note), and the first word of each Notes paragraph dated (or in a task dated) within 30 days; that author rule is a convention reading, my choice. Not done / not checked: no real pig run (fake pig in tests only); hug team fork unchanged and does not write live files; --name is not refused when a live run holds it; ls counts live runs of all boards on the machine; no Windows run (GOOS=windows go vet passed). Mutants, each failing a test and then restored: window ignored, note-date check ignored, dead pid counts, HUG_USER kept, live file kept, live names ignored, digit suffix. cmd/hug tests ok locally. Acceptance checks 1 and 2 are not ticked: the note says they wait on Seid. Worktree /Users/jhf/Projects/hug/.hug/wt/badger-2z2kdh; scratch /tmp/badger.
 ## History
 - 2026-12-20T08:52 todo -> doing/active (take)
+- 2026-12-20T11:04 doing/active -> doing/review (review)
