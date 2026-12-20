@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T09:10"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lynx"]
+review_since: "2026-12-20T11:10"
+review_by: "crab"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ The member wrote a handover note each time instead of waiting. Candidates: hug t
 
 ## Acceptance
 - [x] Test (fail-first): a member's turn ends with its task doing/active and no wait: the coordinator gets one message naming member and task
-- [ ] Test: a member that waits on a CI run with hug task wait is woken when the run completes
+- [x] Test: a member that waits on a CI run with hug task wait is woken when the run completes
 - [ ] @crab: the next member that waits on CI is woken without crab's help
 
 ## Questions
@@ -57,6 +59,7 @@ lynx CAUSE NOTE (no code changed; worktree .hug/wt/lynx-h31csj at 4f551b050 = ma
 lynx HANDOVER: no code written. Worktree /Users/jhf/Projects/hug/.hug/wt/lynx-h31csj, branch h31csj = origin/main 4f551b050, clean. Cause note above is check-1's groundwork. Waiting for crab's answers to Q1 (idle notice: lean A, extension leaves HUG_TEAM_IDLE marker, Run polls and tells once) and Q2 (CI wake: lean A, 'when ci run ID finished' cond + watcher in hug team run). Next session: hug task show h31csj for the answers; then fail-first tests (team/run_test.go for Q1 with the Tell seam; cond + piginbox tests for Q2), fix, CHANGELOG under ## Unreleased, push h31csj and ci/h31csj, CI 18/18 on the exact SHA, mutant per guard, tick checks 1-2, stop for APPROVE. Change pig/hug/extension.go and run HUG_UPDATE_GOLDEN=1 go test -run TestPigExtensionCopy ./cmd/hug/ for the embedded copy. Scratch: none.
 lynx PROGRESS (Q1 done in code, Q2 not started): commit 8de2e5b9f on h31csj and ci/h31csj, CI run 50636549969 (not read yet). Q1: piginbox/idle.go (IdleEnv, IdleGrace=5m, WriteIdle/ReadIdle/ClearIdle/ActiveTask/MarkIdle), team/idle.go (watcher: idleStep once per episode, Config.IdleTick seam, Now fake clock), run.go starts the watcher, team.go sets HUG_TEAM_IDLE; pig/hug/extension.go marks at agent_end (not busy), clears at before_agent_start; embedded copy cmd/hug/_pigext updated by cp (TestPigExtensionCopy not run). Tests: piginbox/idle_test.go, team/idle_test.go; fail-first was compile-red (undefined MarkIdle, Config.IdleTick). NOT RUN locally: machine load was 150 for 10 minutes (uptime), rule says wait; CI is the only run so far. CHANGELOG Unreleased entry written. Q2 plan from crab's answer: cond predicate 'ci run N finished' (State.CI seam, Local leaves it nil so reads never touch the network), hug task wait ID --ci RUN, watcher in team.watch (30 s const) checks the member's waiting tasks with a gh-backed State via a hook set in huginn/run/team.go, wake = task resume + message from 'ci' (harness team) to the member via msg.SendAsMember-like; unknown for 10 min tells the coordinator once; fake gh + fake clock tests.
 check 1: SHA 2bf5a2a1b, CI run 50647153398 18/18 success. TestRunTellsTheCoordinatorOfAnIdleMemberAfterTheGrace (team/idle_test.go) and piginbox TestMarkIdle*: red before (undefined MarkIdle, Config.IdleTick), mutants each fail them: grace test removed (M1), once-per-episode removed (M2), busy guard removed (M3), stage==active removed (M4). Grace uses a fake clock and an acked tick channel, no sleeps. Not checked: the extension's agent_end/before_agent_start code (pig/hug/extension.go) running in a live pig; only its piginbox logic and the embedded copy (TestPigExtensionCopy, in CI) are tested.
+check 2: SHA 2bf5a2a1b, CI run 50647153398 18/18 success. team/ci_test.go TestRunWakesAMemberWhoseCIRunFinished (fake gh script + fake clock: no wake on in_progress, none inside the 30 s poll, one wake on completed naming run, conclusion, sha, next command) and TestRunTellsTheCoordinatorOfACIWaitThatStaysUnknown (once, after 10 min, with gh's words and fix: gh run view 777); mutants poll/finished/grace/once each fail them. cli/waitci_test.go (wait --ci writes stage+condition, show says hug team run checks it, lint not unknown; mutant fails lint check); run/ciwake_test.go on a real scratch board: CIWaits finds the task, CIWake ends the wait (stage active); msg TestSendAsCINamesCIAndReachesTheMember. Not checked: a live hug team run with a real pig and gh (that is check 3); MCP task_update wait has no ci field.
 ## History
 - 2026-12-20T09:10 todo -> doing/active (take)
 - 2026-12-20T09:12 doing/active -> doing/asked (ask)
@@ -76,3 +79,4 @@ check 1: SHA 2bf5a2a1b, CI run 50647153398 18/18 success. TestRunTellsTheCoordin
 - 2026-12-20T09:19 lynx read the answer: hug task note h31csj "lynx PROGRESS (Q1 done in code, Q2 not started): commit 8de2e5b9f on h31csj and ci/h31csj, CI run 50636549969 (not read…"
 - 2026-12-20T09:19 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T09:19 outcome 2 acknowledged by crab
+- 2026-12-20T11:10 doing/active -> doing/review (review: lynx ticked the last own check)
