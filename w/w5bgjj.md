@@ -35,7 +35,7 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 
 - when ci run 50683604617 finished
 ## Acceptance
-- [ ] tmux test: N on a task in an epic, type a title, Enter, Esc: the page lists the new task under its dependencies
+- [x] tmux test: N on a task in an epic, type a title, Enter, Esc: the page lists the new task under its dependencies
 - [ ] the prompt names the page's task and the epic (golden)
 - [ ] @jhf: N on 6841af, the new task shows on 6841af's page
 
@@ -50,6 +50,7 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 
 mechanic: the hahr3c member does this after hahr3c (same code). Prompt: 'new task ID waits for (in epic EPIC): '; Tab drops the link (a plain new task in the epic). Reuse dep add.
 penguin: fc8466560 on hahr3c and ci/hahr3c (on top of b50da6c42), CI run 50683604617. Code: tui.go openNew sets newWaiter=page task and prompt 'new task ID waits for (in epic EPIC): ' when the page's task has a parent; Tab drops newWaiter, keeps the epic, prompt 'new task in epic EPIC: ' (MY CHOICE of wording, ticket said 'a plain new task in the epic'; crab/architect may change it); actions.go: after New, store.AddDependencies(waiter,[new]) before finish; on dep failure the error says 'created X but Y does not wait for it'. Tests: tui/hahr3c_test.go TestNOnAnEpicChildMakesATaskItWaitsFor, TestTabInTheWaitsForPrompt...; d3br33_test.go child-prompt test updated; tmux/hahr3c_tmux_test.go TestTmuxNOnAnEpicChildMakesATaskItWaitsFor + golden testdata/hahr3c/prompt-waits.txt (new). Red without code: tui tests (3 failures) and the tmux test ('prompt: never showed'). go test ./huginn/internal/tui ok. Full tmux package NOT run locally (loadGuard held it >40 min at load >100); CI is the evidence. Mutant for the Tab guard not run.
+check 1: TestTmuxNOnAnEpicChildMakesATaskItWaitsFor and TestNOnAnEpicChildMakesATaskItWaitsFor: N, title, Enter, Enter, Esc lists the new task under dependencies; red without the code. CI 50683604617 on fc8466560: 18/18 success. Tests: tui/hahr3c_test.go, tmux/hahr3c_tmux_test.go.
 ## History
 - 2026-12-20T11:44 request 1 by jhf
 - 2026-12-20T11:44 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
