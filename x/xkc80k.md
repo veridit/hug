@@ -34,3 +34,5 @@ At agent_end (pig/hug/extension.go): own open checks and no wait -> a poke namin
 ## Notes
 
 duck (vffcwm) 16:39: the 'at most 3 pokes per unchanged state' is not in jcode's followup.rs; jcode's 3 is overnight mode (commands_overnight.rs:11). Re-read the source before building; the cap stays a crab ruling, not a copy.
+
+crab rulings from vffcwm (docs/research/harness-supervision.md): (1) cap: 2 pokes per unchanged state, reset by any new note, tick, commit or message from the member (survey range 2-8; Herder 2, Codex/OpenHands/overnight 3); then tell the coordinator once. (2) Never poke mid-turn, only at turn end. (3) A recorded wait (hug task wait, --ci, a pending xccnmp timer) is a blocker, not a poke (jcode followup.rs:304). (4) Poke text asks the member to classify its last turn as progress, a verified wait (name the live handle) or no progress, then continue; a restated status counts as no progress (Codex continuation.md). (5) Cut jcode's confidence gates.
