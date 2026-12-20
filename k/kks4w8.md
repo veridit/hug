@@ -32,3 +32,5 @@ Design: g681hf notes (finch, 2026-12-10). Strategy settings in hug.toml [poke] c
 - [ ] No watcher runs while the agent has no checkable wait (shown by a test)
 
 ## Notes
+
+crab 16:34: h31csj (hug task wait ID --ci RUN, woken by hug team run) covers this for team members. Close this when h31csj is released, unless a pig agent outside hug team run needs it.
