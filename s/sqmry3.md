@@ -31,3 +31,5 @@ hug msg who shows both lion rows; send by id says not an address.
 - [ ] Test: with two live sessions named X, hug msg send X refuses and its fix line gives an address (X@repo or the id) that delivers
 
 ## Notes
+
+crab 21:23: exact refusal, sent from /Users/jhf/Projects/hug: 'hug msg: lion names two live sessions: jcode session ... (in /Users/jhf/Projects/iTerm2-review-895c) and PiG session ... (in /Users/jhf/Projects/hug); nothing was sent'. hug msg help says a NAME resolves to 'its live session in your repository, else the one live NAME in your client', so the repo session should have won: the code contradicts the help.
