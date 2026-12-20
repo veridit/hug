@@ -11,11 +11,13 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "z4azhr"
 doing_since: "2026-12-20T00:04"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["tern2"]
+review_by: "crab"
+review_since: "2026-12-20T00:39"
 ---
 
 ## Goal
@@ -33,12 +35,14 @@ Likely the commit-msg hook tests (real sh hook reads the process env) and take t
 ## Depends on
 
 ## Acceptance
-- [ ] Test run with HUG_TEAM_ROLE=mechanic HUG_MODEL=claude-sonnet-5-5 HUG_EFFORT=medium exported: go test ./huginn/internal/cli passes (fails first on v2612.0.6)
+- [x] Test run with HUG_TEAM_ROLE=mechanic HUG_MODEL=claude-sonnet-5-5 HUG_EFFORT=medium exported: go test ./huginn/internal/cli passes (fails first on v2612.0.6)
 
 ## Notes
 
 mechanic: tern2. crab rulings: (1) Fail-first: run go test ./huginn/internal/cli with HUG_TEAM_ROLE=mechanic HUG_MODEL=claude-sonnet-5-5 HUG_EFFORT=medium exported (you have them already as a member) on main and list the failing tests in a note. (2) Fix in the tests' shared setup (one place: the app() helper and the hook test's command env), not test by test; a test that wants these sets them itself. (3) Add a guard test that fails if a new cli test runs the gate or take with the caller's HUG_TEAM_ROLE. (4) CHANGELOG under ## Unreleased; GOMAXPROCS=2 nice -n 19. Tick checks and stop; after crab's APPROVE run hug task done yourself.
 
 
+check 1: SHA f317ad632 (branch 3vdxk7, ci/3vdxk7). Fail-first on main 1ceaaea78 under HUG_TEAM_ROLE=mechanic HUG_MODEL=claude-sonnet-5-5 HUG_EFFORT=medium: FAIL TestBoardCommitsCarryModelTrailer, TestCommitMsgGateChecksModelRoster, TestCommitMsgGateWithHooksPath, TestCommitMsgGateChainsExistingHook, TestCommitMsgGate. Fix: TestMain (editor_test.go) unsets the three vars; guard TestHarnessEnvClearedWhateverTheCaller (harnessenv_test.go) re-runs the test binary with them set and fails if the child sees them. Same env, go test ./huginn/internal/cli on d70955924: ok 429s. Mutant (Unsetenv removed): guard FAIL + TestCommitMsgGate FAIL. CI run 50586271394 on f317ad632: 18 of 18 success (first run 50585400189 on d709559 red 3 jobs: my marker var HUG_TEST_HARNESS_CHILD was not on env.Known; renamed CLI_TEST_HARNESS_CHILD, no HUG_ var added). Not rerun locally after the rename: the full cli suite; only the guard, TestEveryHUGNameIsKnown and internal/env. CHANGELOG entry under Unreleased.
 ## History
 - 2026-12-20T00:04 todo -> doing/active (take)
+- 2026-12-20T00:39 doing/active -> doing/review (review: tern2 ticked the last own check)
