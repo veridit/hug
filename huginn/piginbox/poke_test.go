@@ -1,0 +1,120 @@
+package piginbox
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+// xkc80k: at a turn end the task's open checks are the todos.
+func row(stage, notes string, checks ...string) []byte {
+	var acc []string
+	for _, c := range checks {
+		state, text, _ := strings.Cut(c, "|")
+		acc = append(acc, fmt.Sprintf(`{"text":%q,"state":%q,"checked":%v}`, text, state, state == "ticked"))
+	}
+	return []byte(fmt.Sprintf(`{"id":"abc123","state":"doing","stage":%q,"notes":%q,"acceptance":[%s]}`+"\n", stage, notes, strings.Join(acc, ",")))
+}
+
+func end(p *Poker, rows []byte, head string) string {
+	return p.End(TurnEnd{Member: "wren", Rows: rows, Head: head, Now: time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)})
+}
+
+// Check 1: a turn ends with check 2 open and no wait: the next turn is a poke naming check 2.
+func TestPokeNamesTheOpenCheck(t *testing.T) {
+	rows := row("active", "check 1: SHA abc", "ticked|first thing", "open|second thing", "open|@crab: third thing")
+	got := end(&Poker{}, rows, "h1")
+	for _, want := range []string{"abc123", "check 2", "second thing", "progress", "verified wait", "no progress"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("poke lacks %q:\n%s", want, got)
+		}
+	}
+	for _, bad := range []string{"check 1", "third thing"} {
+		if strings.Contains(got, bad) {
+			t.Errorf("poke names %q, which is ticked or another party's:\n%s", bad, got)
+		}
+	}
+}
+
+// Check 2: a recorded wait (CI, a date, a person's answer, a review) is a blocker, not a poke.
+func TestPokeIsSuppressedByARecordedWait(t *testing.T) {
+	for _, stage := range []string{"waiting", "asked", "review"} {
+		if got := end(&Poker{}, row(stage, "", "open|second thing"), "h1"); got != "" {
+			t.Errorf("stage %s: poked %q", stage, got)
+		}
+	}
+	if got := end(&Poker{}, nil, "h1"); got != "" {
+		t.Errorf("no doing task: poked %q", got)
+	}
+}
+
+// Never mid-turn: a busy end pokes nothing and spends none of the budget.
+func TestPokeNeverComesWhenWorkFollows(t *testing.T) {
+	p := &Poker{}
+	rows := row("active", "", "open|second thing")
+	for i := 0; i < 5; i++ {
+		if got := p.End(TurnEnd{Member: "wren", Busy: true, Rows: rows}); got != "" {
+			t.Fatalf("busy end %d poked %q", i, got)
+		}
+	}
+	if got := end(p, rows, ""); got == "" {
+		t.Fatal("the busy ends spent the budget")
+	}
+}
+
+// Check 3: two pokes per unchanged state, then none (the idle notice tells the coordinator).
+func TestPokeStopsAfterTheCapOnAnUnchangedState(t *testing.T) {
+	p := &Poker{}
+	rows := row("active", "", "open|second thing")
+	var got []bool
+	for i := 0; i < 5; i++ {
+		got = append(got, end(p, rows, "h1") != "")
+	}
+	want := []bool{true, true, false, false, false}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("pokes per unchanged turn end = %v; want %v", got, want)
+	}
+}
+
+// Progress resets the budget: a new note, a tick, a commit.
+func TestPokeBudgetResetsOnANoteATickOrACommit(t *testing.T) {
+	base := row("active", "", "open|one", "open|two")
+	for name, next := range map[string]struct {
+		rows []byte
+		head string
+	}{
+		"note":   {row("active", "a new note", "open|one", "open|two"), "h1"},
+		"tick":   {row("active", "check 1: e", "ticked|one", "open|two"), "h1"},
+		"commit": {base, "h2"},
+	} {
+		p := &Poker{}
+		end(p, base, "h1")
+		end(p, base, "h1")
+		if end(p, base, "h1") != "" {
+			t.Fatalf("%s: the cap did not hold", name)
+		}
+		if end(p, next.rows, next.head) == "" {
+			t.Errorf("%s: progress did not reset the budget", name)
+		}
+	}
+}
+
+// A check ticked without its "check N:" note is asked for.
+func TestPokeAsksForEvidenceOfATickedCheck(t *testing.T) {
+	got := end(&Poker{}, row("active", "check 1: SHA abc", "ticked|one", "ticked|two"), "h1")
+	if !strings.Contains(got, "check 2") || !strings.Contains(got, "hug task note abc123") || strings.Contains(got, "check 1") {
+		t.Errorf("poke = %q; want it to ask for the evidence of check 2 only, with a hug task note fix", got)
+	}
+}
+
+// All own checks ticked, the task still active: say how review starts.
+func TestPokeSaysHowReviewStarts(t *testing.T) {
+	got := end(&Poker{}, row("active", "check 1: e", "ticked|one", "open|@crab: live"), "h1")
+	if !strings.Contains(got, "hug task review abc123 --by") {
+		t.Errorf("poke = %q; want the review command", got)
+	}
+	if got := end(&Poker{}, row("active", "", "open|@crab: live"), "h1"); got != "" {
+		t.Errorf("a task with no own check poked %q", got)
+	}
+}
