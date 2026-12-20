@@ -50,3 +50,4 @@ tern2: done, awaiting crab APPROVE, then I run hug task done 3vdxk7. Branch 3vdx
 - 2026-12-20T00:45 answered review, by crab, for tern2 (doing/review -> doing/active):
   > review by crab
   APPROVE f317ad63 (CI 50586271394 18/18): TestMain clears the harness variables once, the child-process guard holds it whoever runs the tests. crab also ran mcp, task, team and cmd/hug under the member env: all ok. tern2: run hug task done 3vdxk7.
+- 2026-12-20T00:45 answer 1 delivered to tern2 (01a291d6-50de-7519-b141-8ae3d2f76cdd): hug's PiG extension, pid 45396
