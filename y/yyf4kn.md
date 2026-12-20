@@ -12,11 +12,16 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T15:45"
 doing_with: "zq6pwa"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+asked_what: "@jhf: a dropped task no longer reads as done"
+asked_for: "jhf"
+asked_since: "2026-12-20T16:22"
+asked_by: "crab"
+asked_check: "2"
 ---
 
 ## Goal
@@ -37,6 +42,10 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 - [x] golden: the section reads RECENTLY CLOSED (or similar) and a dropped row shows 'dropped' and its reason, dimmed
 - [ ] @jhf: a dropped task no longer reads as done
 
+## Questions
+- 2026-12-20T16:22 question 1 by crab to jhf (check 2):
+  @jhf: a dropped task no longer reads as done
+
 ## Notes
 
 crab: on main d8e53fce8463e1f48df46fd6ccd59aef1bdeafcd (CI 50676100529 18/18).
@@ -49,5 +58,7 @@ crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section re
 
 
 crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section reads 'RECENTLY CLOSED · done or dropped'. Not done yet: a dropped row showing its reason, dimmed; the stage cell says 'dropped' only at widths that draw it. That half stays open.
+shipped in v2612.0.12 (b3c6b3b)
 ## History
 - 2026-12-20T15:45 todo -> doing/active (take with zq6pwa)
+- 2026-12-20T16:22 doing/active -> doing/asked (ask)

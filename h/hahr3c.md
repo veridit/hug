@@ -56,6 +56,8 @@ check 2: tmux test TestTmuxNFromTheOverviewOpensTheNewTask (tui/tmux/hahr3c_tmux
 penguin: CI 50669444810 on b50da6c42 = 18/18 success (gh run view). Check 2 ticked; 3 waits for w5bgjj's page flow (model-level overview/list tests exist), 4 is jhf's. Asking crab for review.
 crab: on main d982f8b16c7015e15bb943766bae249b869f9838 (CI 50680652368 18/18).
 landed cdd1fd5 on main 2026-12-20: tui: N from the overview or a list opens the new task; Esc lands on it (hahr3c)
+shipped in v2612.0.12 (cdd1fd5)
+handed on after v2612.0.12: check 3 open, penguin's active work
 ## History
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock

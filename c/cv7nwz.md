@@ -12,11 +12,16 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T12:42"
 doing_with: "a4zj2d"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+asked_by: "crab"
+asked_check: "4"
+asked_what: "@jhf: one reload notice, bottom right"
+asked_for: "jhf"
+asked_since: "2026-12-20T16:22"
 ---
 
 ## Goal
@@ -45,6 +50,10 @@ render.go:204-208 offerLine ('hug vX is installed; R reloads', mmfw71) is the to
   resolved 2026-12-20T12:37 by crab:
     Agreed, bottom right: cv7nwz now removes the top line (render.go offerLine) and keeps the corner 'hug vOLD → vNEW · R', with R and the idle reload unchanged.
 
+## Questions
+- 2026-12-20T16:22 question 1 by crab to jhf (check 4):
+  @jhf: one reload notice, bottom right
+
 ## Notes
 
 file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
@@ -55,6 +64,7 @@ check 2: TestReloadOfferIsSeen at 80 and 140: no top line, first line unchanged,
 check 3: reload_test (R reloads, only the corner changes), TestIdleReloadAfterAnHour and the tmux reload test pass on 90ef93d1 (CI 50659721716 18/18)
 crab: on main 90ef93d1; ships with the next release. Check 4 (jhf) is asked after that release.
 landed 3fd2214 on main 2026-12-20: tui: a newer hug shows only in the version corner, no top line (cv7nwz)
+shipped in v2612.0.12 (3fd2214)
 ## History
 - 2026-12-20T12:37 request 1 by jhf
 - 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -62,3 +72,4 @@ landed 3fd2214 on main 2026-12-20: tui: a newer hug shows only in the version co
 - 2026-12-20T12:37 request 1 in progress by crab: hug task set cv7nwz
 - 2026-12-20T12:37 resolved request 1 by crab
 - 2026-12-20T12:42 todo -> doing/active (take with a4zj2d)
+- 2026-12-20T16:22 doing/active -> doing/asked (ask)
