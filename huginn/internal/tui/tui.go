@@ -258,6 +258,7 @@ type model struct {
 	sort, sortDraft []sortKey                   // the order rows are in, and the one being built (mkzcqr)
 	sortMoved       bool                        // j/k moved the sort picker's highlight since the last pick: Enter picks it (17w9r6)
 	newBack         *detailPlace                // the page N was pressed on and where it was scrolled, taken before the prompt takes a row (d3br33)
+	newWaiter       string                      // N on a task page inside an epic: the task that will wait for the new one (w5bgjj)
 	newParent       string                      // N on a task page: the task the new one will be a child of, "" for a plain new (d3br33)
 	detailStack     []detailPlace               // pages left by following a link, with their focus (vw1y3s)
 	width, height   int
@@ -1329,12 +1330,18 @@ func (m *model) openNew() tea.Cmd {
 			m.newParent = t.Parent
 		}
 		m.input.Prompt = "new child of " + m.newParent + ": "
+		if t.Parent != "" {
+			// Two levels stay: a task in an epic relates to the new one by a
+			// dependency, not a third level (w5bgjj).
+			m.newWaiter = t.ID
+			m.input.Prompt = "new task " + t.ID + " waits for (in epic " + t.Parent + "): "
+		}
 	}
 	return cmd
 }
 func (m *model) openInput(prompt, value string) tea.Cmd {
 	m.bulk = nil // a prompt for the marked sets it after (rxr4z8)
-	m.newParent, m.newBack = "", nil
+	m.newParent, m.newBack, m.newWaiter = "", nil, ""
 	m.prompt = prompt
 	m.jumpPending = false
 	m.completion = 0
@@ -2115,6 +2122,12 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	k := msg.String()
 	if m.boxPrompt() {
 		return m.updateAnswer(msg)
+	}
+	if k == "tab" && m.prompt == "new title" && m.newWaiter != "" {
+		// Drops the link, keeps the epic (w5bgjj): a plain task in it.
+		m.newWaiter = ""
+		m.input.Prompt = "new task in epic " + m.newParent + ": "
+		return m, nil
 	}
 	if k == "tab" && m.prompt == "new title" && m.newParent != "" {
 		m.newParent = ""
