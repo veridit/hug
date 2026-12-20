@@ -33,3 +33,7 @@ ci.yml:79 and :189, release.yml:16 use go-version-file: go.mod, which reads the 
 ## Notes
 
 crab: on main 2d8882f0495d2c4bd8fbb7f42375678740dfc1b4 (CI 50655008902).
+
+landed 4985d22 on main 2026-12-20: CI: setup-go installs go.mod's toolchain version, never a mid-job download…
+
+shipped in v2612.0.11 (4985d22)

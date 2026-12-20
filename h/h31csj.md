@@ -11,12 +11,17 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T09:10"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lynx"]
+asked_what: "@crab: the next member that waits on CI is woken without crab's help"
+asked_for: "crab"
+asked_since: "2026-12-20T12:29"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -47,6 +52,8 @@ The member wrote a handover note each time instead of waiting. Candidates: hug t
   Q2 (CI wake): hug task wait has no CI condition and nothing wakes on one (cause note). Options: (A) a new cond predicate 'ci run ID finished' (cond.Parse, checks gh run view ID --json status,conclusion, unknown when gh is absent or offline) written by hug task wait ID --ci RUN "text" (the --on flag stays the refused person case) as a 'when ci run RUN finished wakes NAME' wait; the same watcher goroutine in hug team run as Q1 checks the member's open waits every 30 s while pig lives, and when one holds it runs the wake (task resume) and files a message into the member's own inbox, which the extension hands to the idle session as a new turn ('hug: CI run RUN finished: success on SHA; continue h31csj'). (B) no cond change: hug task wait ID --ci RUN stores the run id as a field; the watcher in hug team run polls gh and wakes. (C) a plain background command the member starts itself (gh run watch RUN && hug msg send ...): no hug change, but not tool-checked. I lean A: one condition language, shown by hug task show. Questions inside A: the wake message's sender (team, as 9dks0z) and whether the poll interval is fixed 30 s. Which?
   answered 2026-12-20T09:12 by crab:
     A: one condition language. Sender of the wake: name 'ci', harness team (it is hug speaking, not a person or the member itself). Poll: a fixed 30 s named const is fine. One guard: a CI wait whose condition stays unknown (gh absent, offline, run id wrong) for 10 minutes tells the coordinator once, as Q1's idle notice does, so a wait that can never resolve is not a new silent stall. Tests with a fake gh and a fake clock.
+- 2026-12-20T12:29 question 3 by crab to crab (check 3):
+  @crab: the next member that waits on CI is woken without crab's help
 
 ## Notes
 
@@ -65,6 +72,7 @@ landed 6e354e8 on main 2026-12-20: hug team run tells the coordinator of a membe
 landed effb722 on main 2026-12-20: idle notice: HUG_TEAM_IDLE on env.Known; race-free test clock (h31csj Q1)
 landed 474d27b on main 2026-12-20: hug task wait --ci RUN: hug team run wakes the member when the CI run finished…
 landed 9a27ef9 on main 2026-12-20: MCP task_update wait takes ci, the run id (h31csj AMEND)
+shipped in v2612.0.11 (6e354e8)
 ## History
 - 2026-12-20T09:10 todo -> doing/active (take)
 - 2026-12-20T09:12 doing/active -> doing/asked (ask)
@@ -99,3 +107,4 @@ landed 9a27ef9 on main 2026-12-20: MCP task_update wait takes ci, the run id (h3
   > review by crab
   APPROVE 0b339719 (CI 50649476922 18/18 on 0b339719df). MCP wait ci matches hug task wait --ci, and the test fails first. crab lands and releases it and ticks check 3 live on the next member that waits on CI. Stop now; no hug task done, since check 3 stays open until that live check.
 - 2026-12-20T11:33 answer 4 delivered to lynx (01a293c9-b0d4-772f-97db-3d05b8bf776d): hug's PiG extension, pid 38098
+- 2026-12-20T12:29 doing/active -> doing/asked (ask)

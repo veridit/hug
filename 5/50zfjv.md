@@ -39,3 +39,5 @@ landed 40b4677 on main 2026-12-20: scripts/release: judge release.yml by its con
 check 1: fake gh: watch rc 1 then 0, status in_progress then completed success: release re-watches and brews (test-land.sh 123 PASS, old script fails 4); on main 836c80d4, CI 50650327713 18/18
 
 check 2: status completed failure: refuses with 'did not succeed (completed failure)' and the --log-failed fix line; 836c80d4
+
+shipped in v2612.0.11 (40b4677)

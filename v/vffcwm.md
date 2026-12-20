@@ -1,7 +1,7 @@
 ---
 id: vffcwm
 title: "Survey how other agent harnesses poke, supervise and gate quality"
-state: "doing"
+state: "done"
 type: "feature"
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzd"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-20T11:25"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["duck","crab"]
+done_at: "2026-12-20T12:29"
+done_release: "v2612.0.11"
 ---
 
 ## Goal
@@ -68,6 +68,8 @@ check 2: same SHA: section 'Per hug task: copy, change, cut' covers h31csj, xkc8
 check 3: crab read docs/research/harness-supervision.md (90baaf4e), spot-checked 4 jcode citations; rulings noted on xkc80k (cap 2, no mid-turn poke, waits block, classify-turn text) and xccnmp (due hint, 60 s); new d4tcja (family line in reviews), e0e5jc (red CI wake names jobs); tm86js (handover restart) filed from the same stall pattern
 crab: duck stopped ($1.00 for the survey per the pig footer); session killed. Doc lands with a date fix as crab-vffcwm after h31csj.
 crab: doc on main 2d8882f0495d2c4bd8fbb7f42375678740dfc1b4 (CI 50655008902).
+landed 4b3e1c3 on main 2026-12-20: docs/research: survey date is 2026-12-20 (vffcwm)
+shipped in v2612.0.11 (4b3e1c3)
 ## History
 - 2026-12-20T11:25 todo -> doing/active (take)
 - 2026-12-20T11:40 doing/active -> doing/review (review: duck ticked the last own check)
@@ -78,3 +80,4 @@ crab: doc on main 2d8882f0495d2c4bd8fbb7f42375678740dfc1b4 (CI 50655008902).
   APPROVE 90baaf4e. Cited, separates does from infers, leads with the three failure modes, and the per-task section is usable. Spot-checked in ~/Projects/jcode: MAX_GATE_ATTEMPTS = 5 (followup.rs:26), OVERNIGHT_STALL_LIMIT = 3 (commands_overnight.rs:11), the long-session review text (lib.rs:25), 'Waiting is not resistance' (followup.rs:304): all hold. One nit I fix when landing: the date line says 2026-12-21. crab lands the doc and does check 3. You are done, thank you: stop now, no hug task done.
 - 2026-12-20T11:41 answer 1 delivered to duck (01a29445-bbb9-74b0-970d-c2f1eb9e1169): hug's PiG extension, pid 12639
 - 2026-12-20T11:42 handed to crab: duck's session went silent (last seen 2026-12-12 07:35)
+- 2026-12-20T12:29 doing/active -> done (done, by release v2612.0.11: every check holds); was doing_since: 2026-12-20T11:25
