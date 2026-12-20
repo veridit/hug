@@ -76,7 +76,21 @@ for _ in $(seq "$POLL_TRIES"); do
 done
 [ -n "$run" ] || die "no release.yml run for $ver appeared" "gh run list --repo $REPO --workflow release.yml"
 echo "release.yml run: $run"
-gh run watch "$run" --repo "$REPO" --exit-status || die "release.yml run $run did not succeed" "gh run view $run --repo $REPO --log-failed   (fix the defect, release the next version)"
+# Judge the run by its conclusion, not by gh run watch's exit code: watch can
+# drop while the run is still going (v2612.0.10, 50zfjv). Watch again while
+# it is not completed; fail only on a completed run that did not succeed.
+st=""
+for _ in $(seq "$POLL_TRIES"); do
+  gh run watch "$run" --repo "$REPO" --exit-status && { st="completed success"; break; }
+  st="$(gh run view "$run" --repo "$REPO" --json status,conclusion --jq '.status+" "+.conclusion' 2>&1 || true)"
+  case "$st" in
+    "completed success") break ;;
+    completed*) die "release.yml run $run did not succeed ($st)" "gh run view $run --repo $REPO --log-failed   (fix the defect, release the next version)" ;;
+  esac
+  echo "release: gh run watch stopped while run $run is '$st'; watching again"
+  sleep "$POLL_SLEEP"
+done
+[ "$st" = "completed success" ] || die "release.yml run $run has not finished after $POLL_TRIES watches (last: $st)" "gh run watch $run --repo $REPO --exit-status && brew update && brew upgrade veridit/tap/hug && hug version"
 brew update
 brew upgrade veridit/tap/hug
 out="$(hug version)"; echo "$out"

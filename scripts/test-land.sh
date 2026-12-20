@@ -20,6 +20,8 @@ export T
 # the checks, before the push".
 cat > "$FAKE/bin/gh" <<'G'
 #!/usr/bin/env bash
+# pop FILE: a file of several lines answers one line per call; the last stays.
+pop() { [ -f "$1" ] || return 1; if [ "$(wc -l < "$1")" -gt 1 ]; then head -1 "$1"; tail -n +2 "$1" > "$1.t"; mv "$1.t" "$1"; else cat "$1"; fi; }
 arg() { local k="$1"; shift; while [ $# -gt 0 ]; do [ "$1" = "$k" ] && { echo "$2"; return; }; shift; done; }
 case "$1 $2" in
   "run list")
@@ -28,9 +30,9 @@ case "$1 $2" in
     else cat "$FAKE/ids-$(arg --commit "$@")" 2>/dev/null; fi ;;
   "run view")
     if [ -f "$FAKE/on-view" ]; then bash "$FAKE/on-view"; rm -f "$FAKE/on-view"; fi
-    if [[ "$*" == *"--json status"* ]]; then cat "$FAKE/status-$3" 2>/dev/null || echo "completed success"
+    if [[ "$*" == *"--json status"* ]]; then pop "$FAKE/status-$3" 2>/dev/null || echo "completed success"
     else cat "$FAKE/jobs-$3"; fi ;;
-  "run watch") echo "watched $3"; exit "$(cat "$FAKE/watch-rc" 2>/dev/null || echo 0)" ;;
+  "run watch") echo "watched $3"; exit "$(pop "$FAKE/watch-rc" 2>/dev/null || echo 0)" ;;
 esac
 exit 0
 G
@@ -220,6 +222,9 @@ out "$R"; check "release: main moved at the push: refuses" rc 1
 check "release: no tag on the remote without its main" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
 check "release: main is the mover's commit (not the release)" bash -c "[ \"\$(git -C '$O' log -1 --format=%s main)\" = 'mover plain' ]"
 rm -f "$T/op/.git/hooks/pre-push"
+# gh run watch drops while the run is going, then the run succeeds (50zfjv):
+# the release goes on to brew. Run as part of the real release below.
+printf '1\n0\n' > "$FAKE/watch-rc"; printf 'in_progress \ncompleted success\n' > "$FAKE/status-9"
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
 out "$R"; check "release: 8/8, current, Unreleased filled: exit 0" rc 0
@@ -229,6 +234,8 @@ git -C "$O" show main:CHANGELOG.md > "$T/cl2"
 check "release: Unreleased became version+date" grep -q '^## v3001.0.0 - 2030-01-02$' "$T/cl2"
 check "release: no ## Unreleased left" bash -c "! grep -q '^## Unreleased' '$T/cl2'"
 check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --format=%B main | grep -q '^Model: test-model/none'"
+check "release: a dropped watch is watched again" has "gh run watch stopped while run 9 is 'in_progress '; watching again"
+rm -f "$FAKE/watch-rc" "$FAKE/status-9"
 check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 3001.0.0' '$T/o'"
 out "$R" v3001.0.0; check "release: existing tag refuses" rc 1
 check "release: tag fix names release --next" has "fix: scripts/release --next"
@@ -243,8 +250,11 @@ out "$R" --next "$(git -C "$T/work" rev-parse HEAD)"; check "release --next SHA:
 out "$R" v3001.1.0; check "release: a version that is not the next one refuses" rc 1
 check "release: names the next one, fix line" bash -c "grep -q 'not the next release: v3001.0.1' '$T/o' && grep -q '^fix: MODEL=test-model/none scripts/release v3001.0.1' '$T/o'"
 check "release: nothing tagged (wrong version)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.1.0"
+echo "completed failure" > "$FAKE/status-9"
 out "$R"; check "release: red release.yml refuses" rc 1
-check "release: says run did not succeed" has "release.yml run 9 did not succeed"
+check "release: says run did not succeed" has "release.yml run 9 did not succeed (completed failure)"
+check "release: red release.yml fix line" has "fix: gh run view 9 --repo x/y --log-failed"
+rm -f "$FAKE/status-9"
 # --- a CLEAN merge that files a CHANGELOG entry under a released version (finch s1, 1kgdex)
 "$T/mover" restore
 cd "$T/work"; git fetch -q; bf s; sed -i.bak 's/^- restored entry$/- restored entry\n- entry of branch s/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam S; git push -q origin s; cd "$T/op"
