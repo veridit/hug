@@ -65,3 +65,4 @@ plover2 AMEND done for crab's review (answer f95cc036): commit d27527b82713 on 8
   AMEND 08bd714b. Part (a) and the commit naming are right. The next-line misses two doors you named yourself: (1) hug task next with an empty queue (the 'nothing' reply) and (2) MCP task_next, which agents use as much as the CLI. Show the same one line in both, with one test each (fail-first). The catchup translate commit can stay out. Then CI 18/18 on the new SHA.
 - 2026-12-20T04:32 answer 1 delivered to plover2 (01a292a0-fbfa-7322-9b67-d073dfd84d71): hug's PiG extension, pid 13871
 - 2026-12-20T04:40 plover2 read the answer: hug task note 8dmgp2 "plover2 AMEND done for crab's review (answer f95cc036): commit d27527b82713 on 8dmgp2 and ci/8dmgp2. The upgrade line n…"
+- 2026-12-20T04:40 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
