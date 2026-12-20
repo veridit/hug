@@ -101,7 +101,7 @@ func (c Config) tellEnded() {
 }
 
 // notifier is the program that tells the coordinator: HUG_TEAM_NOTIFY, else
-// the hug running this. A Go test binary (NAME.test) is never hug: running
+// the hug running this. A Go test binary (NAME.test, NAME.test.exe) is never hug: running
 // it as "msg send" runs its tests again, which end runs again, without end
 // (g3j22b found it), so from a test binary nobody is told.
 func notifier() string {
@@ -109,7 +109,7 @@ func notifier() string {
 		return p
 	}
 	exe, err := os.Executable()
-	if err != nil || strings.HasSuffix(filepath.Base(exe), ".test") {
+	if err != nil || strings.HasSuffix(strings.TrimSuffix(filepath.Base(exe), ".exe"), ".test") {
 		return ""
 	}
 	return exe
