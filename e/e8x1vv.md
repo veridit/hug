@@ -53,6 +53,8 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
     '› opens a level' meant: a row ending in › has more choices, Enter shows them. Unclear wording; ysct15 rewrites it in plain words.
 - 2026-12-20T11:36 request 2 by jhf:
   paste-1135.png: Here, several things stand out. One, I can't easily press F1 on a terminal, so ? would be better. Substring match on task id would be helpful.
+  resolved 2026-12-20T11:41 by crab:
+    ysct15: ? opens help in the palette (F1 still works), and an id matches anywhere ('74ct' finds hd74ct, prefix matches first).
 
 ## Notes
 
@@ -87,3 +89,4 @@ file:paste-1135-2.png (499542 bytes, sha256:97b064da) pasted from the clipboard 
 - 2026-12-20T11:39 request 2 acknowledged by crab
 - 2026-12-20T11:41 resolved request 1 by crab
 - 2026-12-20T11:41 request 2 in progress by crab: hug task resolve e8x1vv 1 "'› opens a level' meant: a row ending in › has more choices, Enter shows them. Unclear wording; ysct15 rewrites it in p…"
+- 2026-12-20T11:41 resolved request 2 by crab
