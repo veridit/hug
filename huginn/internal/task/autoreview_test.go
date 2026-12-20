@@ -25,6 +25,10 @@ func TestReviewDue(t *testing.T) {
 	crabs := Acceptance{Text: "crab reads the header after the handover"}
 	both := doing("wolf", ticked)
 	both.Assignee = []string{"wolf", "crab"}
+	// 0bye3z: an explicit '@NAME: ' mark decides before the prose rules.
+	markCrab := Acceptance{Text: "@crab: Go's race detector passes on the merge"}
+	markSelf := Acceptance{Text: "@wolf: Seid's coordinator hands a task over"}
+	markOther := Acceptance{Text: "@otter: wolf ticks this by hand"}
 	cases := []struct {
 		name  string
 		t     Task
@@ -37,6 +41,10 @@ func TestReviewDue(t *testing.T) {
 		{"case and @ aside", doing("Wolf", ticked), "@wolf", "crab", true},
 		{"cahk58: another party's possessive check open", doing("wolf", ticked, ticked, seids), "wolf", "crab", true},
 		{"the coordinator's check open", doing("wolf", ticked, crabs), "wolf", "crab", true},
+		{"0bye3z: a check marked for crab is another's", doing("wolf", ticked, markCrab), "wolf", "crab", true},
+		{"0bye3z: a mark for another agent is another's even when the prose names wolf", doing("wolf", ticked, markOther), "wolf", "crab", true},
+		{"0bye3z: a check marked for the member keeps review back", doing("wolf", ticked, markSelf), "wolf", "crab", false},
+		{"0bye3z: the mark is matched case and @ aside", doing("wolf", ticked, Acceptance{Text: "@WOLF: crab reads it"}), "wolf", "crab", false},
 		{"a code name's possessive is own", doing("wolf", ticked, Acceptance{Text: "TestRetry's output holds"}), "wolf", "crab", false},
 		{"an own check open", doing("wolf", ticked, open), "wolf", "crab", false},
 		{"the coordinator ticks its own", doing("crab", ticked), "crab", "crab", false},
@@ -201,5 +209,30 @@ func TestStartReview(t *testing.T) {
 	}
 	if by, _ := s.StartReview(id, "wolf"); by != "" {
 		t.Fatalf("a second StartReview moved it again: %q", by)
+	}
+}
+
+// 0bye3z: after a release a marked check is another party's, a check marked
+// for an assignee is not, and an unmarked one keeps AddressesPerson.
+func TestPersonChecksMark(t *testing.T) {
+	people := []Person{{Short: "jhf", Name: "Jørgen"}}
+	shipped := func(checks ...Acceptance) Task {
+		return Task{ID: "abc123", State: "doing", Stage: "active", Assignee: []string{"wolf"}, Acceptance: checks}
+	}
+	cases := []struct {
+		name string
+		t    Task
+		want string
+	}{
+		{"marked for a person", shipped(Acceptance{Text: "@jhf: the page reads well"}), "jhf"},
+		{"marked for an agent", shipped(Acceptance{Text: "@crab: Go's race detector passes"}), "crab"},
+		{"marked for the assignee", shipped(Acceptance{Text: "@wolf: jhf confirms the page"}), ""},
+		{"unmarked person check as before", shipped(Acceptance{Text: "jhf confirms the page"}), "jhf"},
+	}
+	for _, c := range cases {
+		q, ok := personChecks(c.t, people)
+		if ok != (c.want != "") || q.For != c.want {
+			t.Errorf("%s: personChecks = %q, %v; want %q", c.name, q.For, ok, c.want)
+		}
 	}
 }

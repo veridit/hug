@@ -44,6 +44,21 @@ func firstPersonCheck(t Task, people []Person) (q Question, ok bool) {
 		if a.Settled() {
 			continue
 		}
+		if m := CheckMark(a.Text); m != "" {
+			// 0bye3z: the mark decides: an assignee's is own work, so the
+			// task is not waiting on another party; any other is asked as named.
+			if IsAssignee(t, m) {
+				return Question{}, false
+			}
+			who := m
+			if p, ok := PersonMatch(people, m); ok {
+				who = p.Short
+			}
+			if q.For == "" {
+				q = Question{What: strings.TrimSpace(a.Text), For: who, Check: i + 1}
+			}
+			continue
+		}
 		w, is := AddressesPerson(people, a.Text, len(t.Acceptance))
 		if !is {
 			return Question{}, false
