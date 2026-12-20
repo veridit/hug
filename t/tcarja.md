@@ -33,3 +33,5 @@ Steps: (1) refuse unless the task has an APPROVE answer naming a SHA on its bran
 - [ ] @crab: lands three tasks in a row with hug land and no shell chain
 
 ## Notes
+
+crab 16:47: replaying h31csj, keeping both sides of a CHANGELOG conflict duplicated the entry the AMEND rewrote (old and new line). Land must treat a branch's rewritten entry (same task id, same opening) as a replacement, and run go build/vet before pushing: the replay also hit a semantic clash (Config.now declared in both 2z2kdh's live.go and h31csj's idle.go).
