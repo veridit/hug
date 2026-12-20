@@ -1,15 +1,22 @@
 ---
 id: cv7nwz
 title: "A newer hug shows once, in the corner, not also as a top line"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T12:42"
+doing_with: "a4zj2d"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -49,3 +56,4 @@ file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
 - 2026-12-20T12:37 request 1 acknowledged by crab
 - 2026-12-20T12:37 request 1 in progress by crab: hug task set cv7nwz
 - 2026-12-20T12:37 resolved request 1 by crab
+- 2026-12-20T12:42 todo -> doing/active (take with a4zj2d)
