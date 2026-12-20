@@ -1,0 +1,33 @@
+---
+id: 2vjb3c
+title: "Link finds the task by title too, and / opens the task search"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+When link asks for a task, typing matches ids and titles, and / opens the same free-text task search used elsewhere to pick one
+
+## Purpose
+jhf 2026-12-20 on e8x1vv: link only finds a task by its id, and / does nothing there; he must be able to search by title
+
+## Principle
+Reuse the board's / search and its ranking; ids first, then title words; no second search engine
+
+## Details
+palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match anywhere; this adds titles and /.
+
+## Depends on
+
+## Acceptance
+- [ ] test: 'link dependency cost est' offers z64afg (title 'Tasks carry a cost estimate…')
+- [ ] test: / in the link step opens the task search; Enter on a hit fills the id
+- [ ] @jhf: links a task found by its title
+
+## Notes
