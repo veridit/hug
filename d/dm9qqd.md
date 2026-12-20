@@ -11,12 +11,14 @@ created: 2026-12-08
 updated: 2026-12-08
 parent: "z4azhr"
 doing_since: "2026-12-19T23:11"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wren2"]
+review_by: "crab"
+review_since: "2026-12-19T23:47"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ Recognise obvious non-person authors by email: noreply@anthropic.com, *[bot]@use
 
 ## Acceptance
 - [x] In a temp repo with a commit by Claude <noreply@anthropic.com> and one by dependabot[bot], hug setup's people step lists neither and is ticked when every person is in [people]
-- [ ] A real person's author without an entry is still offered
+- [x] A real person's author without an entry is still offered
 
 ## Notes
 
@@ -40,5 +42,7 @@ mechanic: wren2. crab rulings: (1) Fail-first test exactly as check 1 (temp repo
 
 
 check 1: TestPeopleOffersSkipNonPersons (people_test.go): temp repo with Claude <noreply@anthropic.com>, dependabot[bot], noreply@github.com; fail-first run printed the three offered; after fix people lists none and setup people step Done. Mutant (drop nonPersonEmail) fails the test. CI run 50581766866 on 8b661d9a3 18/18 success
+check 2: Same test: Ada <ada@example.org> is offered and setup people step is not done until added. Mutant (bot suffix disabled) fails the test too. CI 50581766866, 8b661d9a3, 18/18
 ## History
 - 2026-12-19T23:11 todo -> doing/active (take)
+- 2026-12-19T23:47 doing/active -> doing/review (review: wren2 ticked the last own check)
