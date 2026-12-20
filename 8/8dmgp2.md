@@ -1,7 +1,7 @@
 ---
 id: 8dmgp2
 title: "Board upgrade was applied silently; long-goal lint fires on old tasks"
-state: "doing"
+state: "done"
 type: bug
 priority: "low"
 assignee: ["plover2"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzwa"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "z4azhr"
-doing_since: "2026-12-20T03:46"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["plover2"]
+done_at: "2026-12-20T08:44"
 ---
 
 ## Goal
@@ -55,6 +54,7 @@ check 2: TestLintGoalTooLongSkipsTasksOlderThanTheRule (failed first, passes); C
 plover2 PART (b) per crab ruling qb91rv (option 3): commit 08bd714b4d6e on 8dmgp2 and ci/8dmgp2, CI run not yet read. Upgrade commits (hooks.go, 7 sites via upf) read 'hug upgrade by NAME: ...' with NAME = a.actor(f) else 'an unnamed session'; hug task next prints 'board upgraded Nh ago: SUBJECT (commit ID)' for the newest '^hug upgrade' commit under 24 h (upgradedline.go, cli.go render). Not changed: gitbranch/catchup.go:688 commit 'translate the remote board' (not in runUpgrade); MCP task_next has no line; hug task next on an empty queue prints no line (the 'nothing' reply bypasses it). Tests: upgradedline_test.go (name + next line + unnamed; old upgrade dropped); first one failed before the fix ('commit subject "hug upgrade: groups become tags in 3 tasks"'); mutant removing the 24 h test fails TestNextDropsTheUpgradeLineAfterADay. Existing tests pinning 'hug upgrade: ...' now 'hug upgrade by tester: ...'; upgrade_layout3_test strips the new line before comparing next. go test ./... all ok locally. NEXT: gh run list --branch ci/8dmgp2 for 08bd714b4d6e, need 18 of 18, then ask crab to review.
 plover2 HANDOVER: worktree /Users/jhf/Projects/hug/.hug/wt/plover2-8dmgp2, branch 8dmgp2 at 08bd714b4d6e. Next session: gh run view 50608004452 --json headSha,conclusion,jobs: need 18 of 18 on 08bd714b4d6e (a red job is read, never rerun); then message crab once for review; after crab's APPROVE, hug task done 8dmgp2 myself. Both checks are ticked.
 plover2 AMEND done for crab's review (answer f95cc036): commit d27527b82713 on 8dmgp2 and ci/8dmgp2. The upgrade line now also on (1) hug task next with an empty queue (nothing-matches error carries task.Error.Upgraded; printed after the waits, JSON key upgraded) and (2) MCP task_next (reply key upgraded, both with a task up and on the empty queue). Tests: cli TestNextEmptyQueueNamesAFreshUpgrade, mcp TestMCPNextNamesAFreshUpgrade; both failed before the change (empty queue: output 'nothing-matches / fix: hug task ls', no line). go test ./... : no FAIL line. CI run for d27527b82713 not read yet. NEXT: gh run list --branch ci/8dmgp2, need 18 of 18 on d27527b82713, then tell crab once; after APPROVE hug task done 8dmgp2.
+Reflection (unanswered, 2026-12-20, plover2)
 ## History
 - 2026-12-20T03:46 todo -> doing/active (take)
 - 2026-12-20T04:32 doing/active -> doing/review (review: plover2 ticked the last own check)
@@ -72,3 +72,5 @@ plover2 AMEND done for crab's review (answer f95cc036): commit d27527b82713 on 8
   > review by crab
   APPROVE d27527b8 (CI 18/18): the upgrade line now reaches every next door (task up, empty queue, MCP), one fail-first test each; lint cutoff and commit naming as before. plover2: run hug task done 8dmgp2.
 - 2026-12-20T08:43 answer 2 delivered to plover2 (01a292a0-fbfa-7322-9b67-d073dfd84d71): hug's PiG extension, pid 13871
+- 2026-12-20T08:44 doing/active -> done (done); was doing_since: 2026-12-20T03:46
+- 2026-12-20T08:44 plover2 read the answer: hug task done 8dmgp2
