@@ -37,6 +37,7 @@ The task palette has set parent and dep add|remove (palettetree.go:135, 426-449,
 
 ## Depends on
 
+- z64afg
 ## Acceptance
 - [x] Palette test: 'link' in a task offers 'as child of (parent)', 'as its dependency', 'as depending on it'; 'unlink' lists the task's parent and dependencies to remove
 - [x] ? help in a task names ': link / unlink' (golden)
