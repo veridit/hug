@@ -1,7 +1,10 @@
 package task
 
 import (
+	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Review starts by itself (5yh7hr, Jørgen 2026-11-26: the worker ticks the
@@ -24,8 +27,8 @@ func ReviewWhy(who string) string {
 // ReviewDue reports whether who's tick on t hands t to review, and to
 // whom (the coordinator): t is doing and active, not approved, with no
 // open question; who is its assignee and not the coordinator, and the
-// coordinator does not do it too; every open check is a person's (people:
-// hug.toml [people]) or none is open.
+// coordinator does not do it too; every open check is another party's (a person in
+// hug.toml [people], or onlyOthersOpen) or none is open.
 func ReviewDue(t Task, people []Person, who, coordinator string) (string, bool) {
 	coordinator = strings.TrimSpace(coordinator)
 	if coordinator == "" || t.State != "doing" || (t.Stage != "" && t.Stage != "active") {
@@ -37,24 +40,49 @@ func ReviewDue(t Task, people []Person, who, coordinator string) (string, bool) 
 	if !IsAssignee(t, who) || SameName(who, coordinator) || IsAssignee(t, coordinator) {
 		return "", false
 	}
-	if !onlyPersonsOpen(t, people) {
+	if !onlyOthersOpen(t, people, coordinator) {
 		return "", false
 	}
 	return coordinator, true
 }
 
-// onlyPersonsOpen: every open check of t addresses a person, or none is
-// open.
-func onlyPersonsOpen(t Task, people []Person) bool {
+// onlyOthersOpen: every open check of t is another party's, or none is
+// open. Another party's is a check that addresses a person (people), or
+// has no owner mark and opens on another party by name (2k8hqd: cahk58's
+// "Seid's coordinator hands a task over ..." named nobody in [people], so
+// it counted as the member's own and review never started): the
+// coordinator doing something ("crab reads ..."), or a plain capitalised
+// word's possessive ("Seid's coordinator ..."). A code name ("TestRetry's
+// output", "CI's jobs") is not a party and stays own.
+func onlyOthersOpen(t Task, people []Person, coordinator string) bool {
 	for _, a := range t.Acceptance {
 		if a.Settled() {
 			continue
 		}
-		if _, is := AddressesPerson(people, a.Text, len(t.Acceptance)); !is {
-			return false
+		if _, is := AddressesPerson(people, a.Text, len(t.Acceptance)); is || namesOtherParty(a.Text, coordinator) {
+			continue
 		}
+		return false
 	}
 	return true
+}
+
+// possessiveName opens a check on a plain name's possessive: one capital,
+// then lower case only ("Seid's"), so TestRetry's and CI's do not match.
+var possessiveName = regexp.MustCompile(`^\p{Lu}\p{Ll}+['’]s\s`)
+
+// namesOtherParty reports whether a check's text opens on another party
+// (see onlyOthersOpen).
+func namesOtherParty(text, coordinator string) bool {
+	rest := text[len(leadThe.FindString(text)):]
+	if possessiveName.MatchString(rest) {
+		return true
+	}
+	if w, tail, ok := strings.Cut(rest, " "); ok && SameName(w, coordinator) {
+		r, _ := utf8.DecodeRuneInString(strings.TrimSpace(tail))
+		return unicode.IsLower(r)
+	}
+	return false
 }
 
 // SameName reports whether a and b name the same agent or person: case,

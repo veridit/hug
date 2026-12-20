@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- A member that ticks its last own check now starts review even when a check is left that names another party (2k8hqd, crab on cahk58): the check "Seid's coordinator hands a task over ..." named nobody in hug.toml [people], so hug counted it as the member's own and the task stayed active, unseen, for 2.5 h. A check with no owner mark that opens on the coordinator ("crab reads ...") or on a plain name's possessive ("Seid's ...") is now another party's; code names ("TestRetry's output") stay own.
 - `hug tui`: `:` in a task answers `link` and `unlink` (e8x1vv, jhf on 6841af): `link` offers `parent` (as child of), `dependency` (as its dependency) and `dependent` (as depending on it), then the ids that fit (a parent must have no parent itself, and none is offered to a task with children); `unlink` lists the task's parent, dependencies and dependents. They run `set --parent` and `dep --add/--remove`, after the usual confirm line. No new keys; `?` in a task names `: link / unlink`.
 
 ## v2612.0.3 - 2026-12-19

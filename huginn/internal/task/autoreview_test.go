@@ -20,6 +20,9 @@ func TestReviewDue(t *testing.T) {
 	asked.Questions = []AskedQuestion{{N: 1, By: "wolf", To: "jhf", Text: "ok?"}}
 	waiting := doing("wolf", ticked)
 	waiting.Stage = "waiting"
+	// 2k8hqd: cahk58's real check 3, no owner mark, names Seid's coordinator.
+	seids := Acceptance{Text: "Seid's coordinator hands a task over with it and the header is right without a second command"}
+	crabs := Acceptance{Text: "crab reads the header after the handover"}
 	both := doing("wolf", ticked)
 	both.Assignee = []string{"wolf", "crab"}
 	cases := []struct {
@@ -32,6 +35,9 @@ func TestReviewDue(t *testing.T) {
 		{"last own check", doing("wolf", ticked, ticked), "wolf", "crab", true},
 		{"only a person's open", doing("wolf", ticked, jhfs), "wolf", "crab", true},
 		{"case and @ aside", doing("Wolf", ticked), "@wolf", "crab", true},
+		{"cahk58: another party's possessive check open", doing("wolf", ticked, ticked, seids), "wolf", "crab", true},
+		{"the coordinator's check open", doing("wolf", ticked, crabs), "wolf", "crab", true},
+		{"a code name's possessive is own", doing("wolf", ticked, Acceptance{Text: "TestRetry's output holds"}), "wolf", "crab", false},
 		{"an own check open", doing("wolf", ticked, open), "wolf", "crab", false},
 		{"the coordinator ticks its own", doing("crab", ticked), "crab", "crab", false},
 		{"the coordinator does it too", both, "wolf", "crab", false},
