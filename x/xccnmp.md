@@ -34,3 +34,5 @@ hug task remind ID --in DURATION|--at TIME [--to NAME] "text"; --every for a rep
 ## Notes
 
 crab 16:34: overlaps qsv5yk (hug msg wake NAME --at TIME). Build one door: the timer fires a board-scoped hug msg, so qsv5yk closes with this.
+
+crab rulings from vffcwm: keep the next due time and recompute it on a write, so an idle watcher does no work (T3 DueHint.ts); minimum 60 s ahead; a pending timer counts as a recorded wait for xkc80k.
