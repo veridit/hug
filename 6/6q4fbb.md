@@ -42,7 +42,7 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
 - [x] A wheel-down MouseMsg in the list moves the cursor down one, in the detail scrolls the viewport (tests)
 - [x] The program is started with mouse reporting on (test on the options)
 - [x] ? help names Option-drag (macOS) / Shift-drag to select text (golden)
-- [ ] jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
+- [x] jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
 
 ## Questions
 - 2026-12-19T16:03 question 1 by crab to jhf (check 4):
@@ -62,6 +62,7 @@ landed 9d1f172 on main 2026-12-19: tui: the mouse wheel moves and scrolls as up/
 landed 44da5d5 on main 2026-12-19: tui: tmux help goldens gain the wheel row (6q4fbb)
 shipped in v2612.0.1 (9d1f172)
 crab: on main 6369db87 (CI 50538516662 18/18), released v2612.0.1 (brew verified, hug version v2612.0.1).
+check 4: jhf 2026-12-20 11:47: 'this task did what was advertised' (wheel scrolls hug, not the terminal)
 ## History
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
@@ -71,3 +72,4 @@ crab: on main 6369db87 (CI 50538516662 18/18), released v2612.0.1 (brew verified
   It works as advertised. I still think that we can discuss mouse interaction if we should be able to click things to focus on them. And I see that when I scrolled now, I'm scrolling the acceptance focus, but I can't go between major. Pieces like goal, purpose, principle, and details. So, this is, I think someone can have a go at a better mouse interaction. This task is probably closed unless you want to drag it on and expand it. And then you can also expand the task. I'm fine either way. And then I think once an agent has kind of made a sensible this is how mouse interaction can work. You can let me know and I can test it, but I will say that this task did what was advertised.
 - 2026-12-20T11:45 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:47 answer 1 acknowledged by crab
+- 2026-12-20T11:48 crab read the answer: hug task check 6q4fbb 4 "jhf 2026-12-20 11:47: 'this task did what was advertised' (wheel scrolls hug, not the terminal)"
