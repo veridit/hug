@@ -54,6 +54,7 @@ mechanic: picked by hug team run (crab 18:10). Do hahr3c, then w5bgjj (same code
 penguin: b50da6c42 on hahr3c and ci/hahr3c, CI run 50669444810. Change: actions.go after finish, k==n && err==nil && !m.detail -> m.openTask(r.Task) (Esc then follows the new row). Tests: huginn/internal/tui/hahr3c_test.go (overview, list) and tui/tmux/hahr3c_tmux_test.go (overview; cursor row '> ·ID Tmux fresh' after Esc); both FAIL with actions.go reverted (tmux: 'page: never showed'), pass with it. Mutant (drop !m.detail): TestNOnAChildsPage/TestTabInTheNew fail ('Esc: open ... detail false'). go test ./huginn/internal/tui: ok 167s. No golden changed. CHANGELOG Unreleased entry. Not done: tmux test from a list / task page (check 3, goes with w5bgjj); load was >100 when I ran (could not wait).
 check 2: tmux test TestTmuxNFromTheOverviewOpensTheNewTask (tui/tmux/hahr3c_tmux_test.go): N, title, Enter, Enter opens the page; Esc: cursor row '> ·ID Tmux fresh'. Fails without the change. CI 50669444810 on b50da6c42: 18 of 18 success.
 penguin: CI 50669444810 on b50da6c42 = 18/18 success (gh run view). Check 2 ticked; 3 waits for w5bgjj's page flow (model-level overview/list tests exist), 4 is jhf's. Asking crab for review.
+crab: on main d982f8b16c7015e15bb943766bae249b869f9838 (CI 50680652368 18/18).
 ## History
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
