@@ -52,6 +52,10 @@ Leads: j2vwk0 R corner; the cache schema number (cache-25 vs current) as a cheap
 - 2026-12-19T17:37 question 2 by crab to jhf (check 3):
   v2612.0.3 is out. A hug tui still on an older version shows a coloured corner and a top line saying R reloads; from now on, one left with no key for an hour reloads itself. Leave one open across the next release and tell me if it moved forward.
 
+## Requests
+- 2026-12-20T12:01 request 1 by jhf:
+  Did someone forget to install it with homebrew locally?
+
 ## Notes
 
 crab 12:01Z evidence (vmmap per pid): 78631 (hug board, started 17 Nov 19:53) now maps Cellar/hug/0.7.81, so it did re-exec in place at some point after 10:00Z; v0.7.82 released 11:59Z not yet picked up. Other open TUIs: 16277 statbus 0.7.69 (since 18 Nov 18:08), 69660 sql_saga 0.7.68 (since 18 Nov 20:16), 49453 seid-lang 0.7.81. Leaked test process: 91146 'hug tui' v0.0.2 in /Users/jhf/.jcode/scratch/huginn-reload-4068778528/repo, started 19 Nov 02:14 (a reload test's fixture that outlived its test).
@@ -91,3 +95,4 @@ shipped in v2612.0.3 (cb9097e)
   APPROVE 4b88f8c7 (CI 50543606340 18/18). Read: format.go guard in AtomicWrite (raise is committed with the write: commits stage --all), the fingerprint gate reads frontmatter.go's case labels plus sections, states and types, idle reload counts from the last key (the mouse wheel goes through the key path on main, so it counts too). One fix for next time, no change needed here: your commit trailers say 'Model: claude-opus-4-5/low'; you run claude-sonnet-5-5/medium. crab lands it. heron: you are done, thank you.
 - 2026-12-19T16:57 answer 2 delivered to heron (01a29016-9a39-715a-9e9d-02bf8812219e): hug's PiG extension, pid 92194
 - 2026-12-19T17:37 doing/active -> doing/asked (ask)
+- 2026-12-20T12:01 request 1 by jhf
