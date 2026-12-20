@@ -1,0 +1,33 @@
+---
+id: vffcwm
+title: "Survey how other agent harnesses poke, supervise and gate quality"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+A cited survey of how other harnesses keep agents working and raise output quality, with what hug should copy
+
+## Purpose
+jhf: before building xkc80k and xccnmp, learn what T3 Code, Herder and other open and closed harnesses found sensible
+
+## Principle
+Read source and written docs, cite file paths, URLs and commits; separate what a tool does from what we infer; no code changes
+
+## Details
+Open source: T3 Code, Herder, jcode (jcode-todo-policy followup.rs), OpenHands, Claude Squad, Vibe Kanban, Aider, Cline/Roo, Codex CLI, opencode, Goose, and others found. Closed: Devin, Cursor background agents, Claude Code hooks, Factory, Amp, anything written up. Topics: turn-end pokes and their limits, idle/stall detection, waiting on CI, evidence for done, review gates, reviewer separation, retries and loop caps, timers. Write docs/research/harness-supervision.md.
+
+## Depends on
+
+## Acceptance
+- [ ] docs/research/harness-supervision.md covers at least 10 harnesses, each claim with a source link or file path
+- [ ] a closing section lists, per hug task (h31csj, xkc80k, xccnmp, tcarja), what to copy or change, and new task ideas, each tied to a cited finding
+- [ ] @crab: crab has read it and filed or amended tasks from it
+
+## Notes
