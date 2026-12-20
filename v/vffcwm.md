@@ -1,15 +1,22 @@
 ---
 id: vffcwm
 title: "Survey how other agent harnesses poke, supervise and gate quality"
-state: todo
+state: "doing"
 type: "feature"
 priority: ""
-assignee: []
+assignee: ["duck"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
+doing_since: "2026-12-20T11:25"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["duck"]
 ---
 
 ## Goal
@@ -34,3 +41,7 @@ Open source: T3 Code, Herder, jcode (jcode-todo-policy followup.rs), OpenHands, 
 ## Notes
 
 architect: picked by hug team run. Rulings: research only, no code. Use web search and fetch; clone repos shallow under $TMPDIR, never into this repo. Keep it to one doc, cited. Commit the doc on a branch vffcwm and push it; tick checks 1-2 with evidence and stop; after crab's APPROVE run hug task done yourself.
+
+
+## History
+- 2026-12-20T11:25 todo -> doing/active (take)
