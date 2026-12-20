@@ -53,3 +53,5 @@ EOF
 Quoted 'EOF' so the shell expands nothing.
 
 jhf 17:39: a nudge at write time too: when a CLI text argument (goal excepted, it has its own rule) is longer than 80 characters on one line, the reply suggests the two better doors with the exact commands: a <<'EOF' heredoc with set ... - , or editing the file then hug task edit ID --no-editor. A suggestion, not a refusal.
+
+jhf 17:40: no default that blocks. A forgotten --no-editor would start $EDITOR and stall the agent. Ruling: hug task edit ID with no mode does nothing and says the choice: 'hug task edit ID --save' (commit the file as it is on disk, under the board turn, then lint) or 'hug task edit ID --open' (open $EDITOR, a person at a terminal). Both are fix: lines. Belt and braces: --open with no terminal on stdin refuses instead of waiting. The TUI's e key keeps opening the editor (it calls the editor itself). Replaces --no-editor everywhere above.
