@@ -108,6 +108,7 @@ check 9: live on v0.7.140: crab's take of 5tnm5e refused exit 3 listing 21 stale
 2026-12-16 10:12Z, one week after v0.7.140: check 5 failed. Before this note, hug task ls --state doing listed 19 tasks. hug task next --mine --as NAME flagged 16 untouched for 4–7 days: hugr 8, finch 3, wren 3, dt02yw-engineer 1, crab 1 (fxd9xd itself). Reflection: the gate requires a decision on the next take, not during a pause. It detects stale work but cannot guarantee a two-day limit while agents are idle. Team left paused. Check 5 and task remain open.
 The paused team still has no new takes to evaluate. Keep the failed observation recorded. Assess again when work resumes, without touching tasks just to reset their clocks.
 crab 12-19: only check 5 left, a week-after check; due 2026-12-24 (a week after v0.7.149). Nothing to do before.
+crab 18:33: waiting for check 5's date (2026-12-24 by the earlier note). Today take refused crab for three stale doing tasks (keqgsn, fxd9xd, snn616): the guard works; crab gave keqgsn back and noted the others.
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
