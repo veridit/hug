@@ -34,6 +34,7 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 - [ ] test: an agent edits a task file on disk, hug task edit ID --no-editor commits it and prints its lint findings; a file changed by another writer meanwhile is refused with a fix: line
 - [ ] AGENTS.md block and task help say: write sections in the file, then hug task edit ID --no-editor (golden)
 - [ ] test: the same wall-of-text section written by set --details -, by MCP task_update set and by a file edit then edit --no-editor gives the same finding
+- [ ] hug task help set and the wall-of-text fix: line show a <<'EOF' heredoc example (golden)
 
 ## Notes
 
