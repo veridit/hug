@@ -25,22 +25,40 @@ func loadGuard(t *testing.T) {
 	if runtime.GOOS != "darwin" {
 		return
 	}
+	theLoadGate.guard(t, readLoad5, time.Sleep)
+}
+
+// loadGate holds the tmux tests while the machine is overloaded (load > 120).
+type loadGate struct{}
+
+var theLoadGate = &loadGate{}
+
+func (g *loadGate) guard(t testing.TB, read func() (float64, error), sleep func(time.Duration)) {
+	t.Helper()
 	for {
-		out, err := exec.Command("sysctl", "-n", "vm.loadavg").Output()
+		load, err := read()
 		if err != nil {
-			t.Fatal(err)
+			t.Fatalf("%v", err)
 		}
-		values := regexp.MustCompile(`[0-9]+[.,][0-9]+`).FindAllString(string(out), -1)
-		if len(values) != 3 {
-			t.Fatalf("cannot read load guard: %s", out)
-		}
-		load, _ := strconv.ParseFloat(strings.ReplaceAll(values[1], ",", "."), 64)
 		if load <= 120 {
 			return
 		}
 		t.Logf("load guard: paused before heavy work, 5-minute load %.2f > 120", load)
-		time.Sleep(30 * time.Second)
+		sleep(30 * time.Second)
 	}
+}
+
+// readLoad5 is the 5-minute load average.
+func readLoad5() (float64, error) {
+	out, err := exec.Command("sysctl", "-n", "vm.loadavg").Output()
+	if err != nil {
+		return 0, err
+	}
+	values := regexp.MustCompile(`[0-9]+[.,][0-9]+`).FindAllString(string(out), -1)
+	if len(values) != 3 {
+		return 0, fmt.Errorf("cannot read load guard: %s", out)
+	}
+	return strconv.ParseFloat(strings.ReplaceAll(values[1], ",", "."), 64)
 }
 func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'" }
 
