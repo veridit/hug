@@ -105,3 +105,4 @@ check 3: jhf 2026-12-20 12:13 accepts the evidence: hug tui pid 86012, started 2
 - 2026-12-20T12:13 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:14 crab read the answer: hug task check mmfw71 3 "jhf 2026-12-20 12:13 accepts the evidence: hug tui pid 86012, started 2026-12-19 14:40, ran /opt/homebrew/Cellar/hug/26…"
 - 2026-12-20T12:14 doing/active -> done (done); was doing_since: 2026-12-19T15:55
+- 2026-12-20T12:14 answer 3 acknowledged by crab
