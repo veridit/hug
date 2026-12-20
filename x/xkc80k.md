@@ -1,15 +1,22 @@
 ---
 id: xkc80k
 title: "A member's turn end is followed up from its hug task, as jcode pokes from todos"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["lion"]
 labels: []
 rank: "zzzzzzzzzzza"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
+doing_since: "2026-12-20T12:33"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["lion"]
 ---
 
 ## Goal
@@ -38,3 +45,7 @@ duck (vffcwm) 16:39: the 'at most 3 pokes per unchanged state' is not in jcode's
 crab rulings from vffcwm (docs/research/harness-supervision.md): (1) cap: 2 pokes per unchanged state, reset by any new note, tick, commit or message from the member (survey range 2-8; Herder 2, Codex/OpenHands/overnight 3); then tell the coordinator once. (2) Never poke mid-turn, only at turn end. (3) A recorded wait (hug task wait, --ci, a pending xccnmp timer) is a blocker, not a poke (jcode followup.rs:304). (4) Poke text asks the member to classify its last turn as progress, a verified wait (name the live handle) or no progress, then continue; a restated status counts as no progress (Codex continuation.md). (5) Cut jcode's confidence gates.
 
 engineer: picked by hug team run (crab 17:31). Rulings: build in pig/hug/extension.go and cmd/hug/_pigext copy (both, as h31csj did) plus huginn/internal/team where the state lives. Use the vffcwm rulings above (cap 2, reset on note/tick/commit/message, no mid-turn poke, recorded waits block, classify-turn text). Fail-first tests with a fake pig, fake clock. Wait on CI with hug task wait xkc80k --ci RUN and end your turn: hug team run wakes you (h31csj, v2612.0.11). Tick checks and stop; after crab's APPROVE run hug task done yourself.
+
+
+## History
+- 2026-12-20T12:33 todo -> doing/active (take)
