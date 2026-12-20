@@ -85,7 +85,7 @@ func TestPokeBudgetResetsOnANoteATickOrACommit(t *testing.T) {
 		head string
 	}{
 		"note":   {row("active", "a new note", "open|one", "open|two"), "h1"},
-		"tick":   {row("active", "check 1: e", "ticked|one", "open|two"), "h1"},
+		"tick":   {row("active", "", "ticked|one", "open|two"), "h1"},
 		"commit": {base, "h2"},
 	} {
 		p := &Poker{}
