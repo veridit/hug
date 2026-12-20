@@ -2,13 +2,14 @@
 id: f8gk0k
 title: "A task's page and hug task show list the tasks that depend on it"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
