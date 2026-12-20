@@ -3,6 +3,8 @@ package extract
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,8 +14,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/veridit/hug/internal/timing"
 )
 
 const validLine = `{"category":"preference","content":"Use tabs in Go.","trust":"high"}`
@@ -85,27 +85,58 @@ func TestRunFakeLLMAndRedactedErrors(t *testing.T) {
 	}
 }
 
+// The server answers nothing until the caller gives up (or 30 s, far under
+// the default call timeout). The caller gives up once the request has
+// arrived, never on a timer that a slow runner could pass before it was
+// sent (CI 50597416494, -race): Run must return because of that, an error
+// that is context.Canceled, which a Run that waited for the server's empty
+// answer would not; and the server sees the request given up. No elapsed
+// time is compared (967881).
 func TestTimeoutAndOff(t *testing.T) {
-	timing.Budget(t)
 	var requests atomic.Int32
-	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests.Add(1); time.Sleep(200 * time.Millisecond) }))
+	gone := make(chan struct{})
+	arrived := make(chan struct{}, 1)
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		arrived <- struct{}{}
+		io.Copy(io.Discard, r.Body) // the server notices a closed connection only after the body is read
+		select {
+		case <-r.Context().Done():
+			close(gone)
+		case <-time.After(30 * time.Second):
+		}
+	}))
 	defer s.Close()
 	c := Defaults()
 	c.Provider = "ollama"
 	c.BaseURL = s.URL
-	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	start := time.Now()
+	go func() {
+		select {
+		case <-arrived:
+		case <-time.After(20 * time.Second):
+		}
+		cancel()
+	}()
 	_, err := Run(ctx, c, "hello", nil)
-	if err == nil || time.Since(start) > time.Second {
-		t.Fatalf("unbounded request: %v", err)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("a request the caller gave up on returned %v, want its cancellation", err)
+	}
+	select {
+	case <-gone:
+	case <-time.After(20 * time.Second):
+		t.Fatal("Run returned, but the server never saw the request given up: Run did not cancel it")
+	}
+	if requests.Load() != 1 {
+		t.Fatalf("%d requests before off, want 1", requests.Load())
 	}
 	c.Provider = "off"
 	_, err = Run(context.Background(), c, "hello", nil)
 	if err != nil || requests.Load() != 1 {
 		t.Fatal("off called server")
 	}
-	t.Log("CAPTURE timeout: caller returned within 1s; off made zero additional requests")
+	t.Log("CAPTURE timeout: caller returned at its own deadline; off made zero additional requests")
 }
 
 // A detached, niced capture run may take longer under load rather than

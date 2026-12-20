@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/veridit/hug/internal/timing"
 )
 
 // legacyRepo is a git repository whose code branch tracks the old
@@ -41,9 +39,10 @@ func legacyRepo(t *testing.T) (root string, p Project, native string) {
 // core.hooksPath=/dev/null since the 2026-11-09 seid-lang incident). Seid's
 // commit-msg hook is hug's own Model: gate (jr55s8), which refuses a
 // commit without the trailer; and a hook that leaves a process holding
-// git's output kept CombinedOutput waiting for it (WaitDelay 0).
+// git's output kept CombinedOutput waiting for it (WaitDelay 0). A hook that
+// runs writes MARK before anything else, so the mark is the judge: no
+// elapsed time is compared (967881).
 func TestMigrationCommitRunsNoRepoHooks(t *testing.T) {
-	timing.Budget(t)
 	for _, tc := range []struct{ name, hook, script string }{
 		{"commit-msg refuses", "commit-msg", "#!/bin/sh\necho ran > \"$MARK\"\necho 'refused: no Model: trailer' >&2\nexit 1\n"},
 		{"post-commit leaves a process holding output", "post-commit", "#!/bin/sh\necho ran > \"$MARK\"\nsleep 20 &\nexit 0\n"},
@@ -60,17 +59,12 @@ func TestMigrationCommitRunsNoRepoHooks(t *testing.T) {
 				t.Fatal(err)
 			}
 			before := branchGit(t, root, "rev-parse", "HEAD")
-			start := time.Now()
 			st, err := SyncBranch(p, native, BranchOptions{Migrate: true})
-			took := time.Since(start)
 			if err != nil || !st.Migrated {
 				t.Fatalf("migration with a %s hook: migrated=%v err=%v", tc.hook, st.Migrated, err)
 			}
 			if _, e := os.Stat(mark); e == nil {
-				t.Fatalf("the migration ran the code repository's %s hook (took %s)", tc.hook, took)
-			}
-			if took > 15*time.Second {
-				t.Fatalf("the migration waited %s on a hook's process", took)
+				t.Fatalf("the migration ran the code repository's %s hook", tc.hook)
 			}
 			if got := branchGit(t, root, "rev-list", "--count", before+"..HEAD"); got != "1" {
 				t.Fatalf("migration made %s code commits", got)

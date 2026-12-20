@@ -13,8 +13,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/veridit/hug/internal/timing"
 )
 
 // 2026-11-16 (me51r2): waiters behind a long holder got SQLITE_BUSY once
@@ -166,15 +164,23 @@ func TestWriteTurnOneHolderAtATimeAcrossProcesses(t *testing.T) {
 
 // A holder that keeps the turn far past any normal write: the waiter gives
 // up, names the holder and gives a fix line, and does not leave the lock taken.
+// The waiter runs on a clock the test moves (967881): the looks it takes
+// are the ones the test sends, so the notices counted are those of 300 ms
+// of test time, never of how many ticks a runner ran.
 func TestWriteTurnStuckHolderIsNamed(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "m.db")
 	holder, _ := Open(path)
 	defer holder.Close()
 	waiter, _ := Open(path)
 	defer waiter.Close()
-	oldStuck, oldPoll := TurnStuckAfter, TurnPoll
-	TurnStuckAfter, TurnPoll = 300*time.Millisecond, 20*time.Millisecond
-	defer func() { TurnStuckAfter, TurnPoll = oldStuck, oldPoll }()
+	var mu sync.Mutex
+	clock := time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC)
+	look := make(chan time.Time)
+	oldStuck, oldNow, oldPoll := TurnStuckAfter, turnNow, turnPoll
+	TurnStuckAfter = 300 * time.Millisecond
+	turnNow = func() time.Time { mu.Lock(); defer mu.Unlock(); return clock }
+	turnPoll = func(time.Duration) (<-chan time.Time, func()) { return look, func() {} }
+	defer func() { TurnStuckAfter, turnNow, turnPoll = oldStuck, oldNow, oldPoll }()
 	var noticed atomic.Value
 	var notices atomic.Int32
 	oldNotice, oldAfter, oldEvery := TurnNotice, TurnNoticeAfter, TurnNoticeEvery
@@ -186,7 +192,42 @@ func TestWriteTurnStuckHolderIsNamed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, _, err = waiter.WriteTurn(context.Background())
+	got := make(chan error, 1)
+	go func() {
+		_, _, err := waiter.WriteTurn(context.Background())
+		got <- err
+	}()
+	// One look of the waiter at the clock moved by step, sent twice: the
+	// second send returns only once the waiter judged the first.
+	lookAfter := func(step time.Duration) (err error, done bool) {
+		mu.Lock()
+		clock = clock.Add(step)
+		now := clock
+		mu.Unlock()
+		for range 2 {
+			select {
+			case look <- now:
+			case err = <-got:
+				return err, true
+			}
+		}
+		return nil, false
+	}
+	// Looks every 10 ms of test time: the notices come at 50 ms, then every
+	// 100 ms (150, 250), and the waiter gives up once the holder has held
+	// for more than 300 ms of what it watched.
+	var waited time.Duration
+	for i := 0; ; i++ {
+		if i == 100 {
+			t.Fatalf("the waiter was still waiting after %s of test time against a 300 ms stuck deadline", waited)
+		}
+		e, done := lookAfter(10 * time.Millisecond)
+		waited += 10 * time.Millisecond
+		if done {
+			err = e
+			break
+		}
+	}
 	var stuck *TurnStuckError
 	if !errors.As(err, &stuck) {
 		t.Fatalf("want TurnStuckError, got %v", err)
@@ -198,10 +239,10 @@ func TestWriteTurnStuckHolderIsNamed(t *testing.T) {
 	if h, _ := noticed.Load().(string); !strings.Contains(h, "pid "+pid) {
 		t.Fatalf("waiting notice must name the holder, got %q", h)
 	}
-	// 300 ms of waiting, notices from 50 ms every 100 ms: the waiter keeps
-	// saying it is waiting, not once and then silence.
-	if n := notices.Load(); n < 2 {
-		t.Fatalf("waiting notice repeated %d times, want at least 2", n)
+	// Notices from 50 ms every 100 ms of a 320 ms wait: at 50, 150 and 250.
+	// The waiter keeps saying it is waiting, not once and then silence.
+	if n := notices.Load(); n != 3 {
+		t.Fatalf("waiting notice said %d times in %s of test time, want 3 (at 50, 150 and 250 ms)", n, waited)
 	}
 	release()
 	// The abandoned wait must not keep the lock. Its goroutine wakes on the
@@ -227,7 +268,10 @@ func TestWriteTurnStuckHolderIsNamed(t *testing.T) {
 // The turn is reentrant through its context, so nested write flows (forget
 // calls Reindex) do not wait on themselves; a hook's TryWriteTurn never waits.
 func TestWriteTurnNestsAndTryDoesNotWait(t *testing.T) {
-	timing.Budget(t)
+	// Each wait below ends by itself when the code is right. A defect makes
+	// it wait on a turn only this test could release: the guard is a hang
+	// bound, far under the stuck deadline (20 min) and over any runner's lag.
+	const guard = 30 * time.Second
 	path := filepath.Join(t.TempDir(), "m.db")
 	db, _ := Open(path)
 	defer db.Close()
@@ -237,6 +281,7 @@ func TestWriteTurnNestsAndTryDoesNotWait(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer release()
 	done := make(chan error, 1)
 	go func() {
 		_, inner, err := db.WriteTurn(ctx)
@@ -250,17 +295,29 @@ func TestWriteTurnNestsAndTryDoesNotWait(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(guard):
 		t.Fatal("nested WriteTurn waited on its own turn")
 	}
 	if !db.HasTurn(context.WithoutCancel(ctx)) {
 		t.Fatal("WithoutCancel must keep the turn")
 	}
-	t0 := time.Now()
-	if _, _, ok, err := other.TryWriteTurn(context.Background()); ok || err != nil || time.Since(t0) > time.Second {
-		t.Fatalf("TryWriteTurn while held: ok=%v err=%v after %s", ok, err, time.Since(t0))
+	type try struct {
+		ok  bool
+		err error
 	}
-	release()
+	tried := make(chan try, 1)
+	go func() {
+		_, _, ok, err := other.TryWriteTurn(context.Background())
+		tried <- try{ok, err}
+	}()
+	select {
+	case r := <-tried:
+		if r.ok || r.err != nil {
+			t.Fatalf("TryWriteTurn while held: ok=%v err=%v", r.ok, r.err)
+		}
+	case <-time.After(guard):
+		t.Fatal("TryWriteTurn waited for a turn held by another connection")
+	}
 }
 
 func TestExplainBusyNamesHolder(t *testing.T) {
