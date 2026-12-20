@@ -1,18 +1,28 @@
 ---
 id: cv7nwz
-title: "Double reload notification adds nothing - remove the top one"
+title: "A newer hug shows once, in the corner, not also as a top line"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
-Double reload notification adds nothing - remove the top one
+While a newer hug is installed, the TUI says so only in the bottom-right version corner; the top line added by mmfw71 goes
+
+## Purpose
+jhf 2026-12-20: the top-left line and the bottom-right corner are equally prominent and say the same; the corner takes no new row
+
+## Principle
+One notice in the place that costs no space; keep the corner's colour and the idle self-reload; no new keys
+
+## Details
+render.go:204-208 offerLine ('hug vX is installed; R reloads', mmfw71) is the top line to remove; keys.go:110-120 draws the corner ('hug v… → v… · R', j2vwk0) and already makes room for it.
 
 ## Depends on
 
@@ -32,3 +42,4 @@ file:screen-1236.ans (13988 bytes, sha256:5b7ee649) screen capture from hug tui
 - 2026-12-20T12:37 request 1 by jhf
 - 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T12:37 request 1 acknowledged by crab
+- 2026-12-20T12:37 request 1 in progress by crab: hug task set cv7nwz
