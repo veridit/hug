@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- The `huginn/internal/cli` tests pass inside a `hug team run` session (3vdxk7): a member exports `HUG_TEAM_ROLE`, `HUG_MODEL` and `HUG_EFFORT`, and the real git and sh the commit-msg gate tests start inherited them (5 tests failed locally, none in CI). `TestMain` now clears the three; a guard test starts the test binary with them set and fails if the child still sees them. Test-only; no behaviour change.
 - `hug setup` and `hug task people` no longer offer a bot or an AI model as a person for hug.toml [people] (dm9qqd): in lodgebook the people step asked to add `Claude <noreply@anthropic.com>` and could never be ticked. The skipped addresses are an explicit list (`noreply@anthropic.com`, `noreply@openai.com`, `noreply@github.com`) and any address ending `[bot]@users.noreply.github.com`; every other author is offered as before.
 
 ## v2612.0.6 - 2026-12-20
