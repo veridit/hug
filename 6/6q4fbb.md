@@ -18,10 +18,10 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
 asked_for: "jhf"
-asked_since: "2026-12-19T16:03"
+asked_since: "2026-12-19T16:11"
 asked_by: "crab"
 asked_check: "4"
-asked_what: "jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)"
+asked_what: "v2612.0.1 is out: restart hug tui (or press R). Does the mouse wheel scroll lists, a task page and a file, without scrolling the terminal away?"
 ---
 
 ## Goal
@@ -47,6 +47,8 @@ tui.go:126 starts the program with tea.WithAltScreen() only, so the terminal own
 ## Questions
 - 2026-12-19T16:03 question 1 by crab to jhf (check 4):
   jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
+  answered 2026-12-20T11:45 by jhf:
+    It works as advertised. I still think that we can discuss mouse interaction if we should be able to click things to focus on them. And I see that when I scrolled now, I'm scrolling the acceptance focus, but I can't go between major. Pieces like goal, purpose, principle, and details. So, this is, I think someone can have a go at a better mouse interaction. This task is probably closed unless you want to drag it on and expand it. And then you can also expand the task. I'm fine either way. And then I think once an agent has kind of made a sensible this is how mouse interaction can work. You can let me know and I can test it, but I will say that this task did what was advertised.
 - 2026-12-19T16:11 question 2 by crab to jhf (check 4):
   v2612.0.1 is out: restart hug tui (or press R). Does the mouse wheel scroll lists, a task page and a file, without scrolling the terminal away?
 
@@ -64,3 +66,6 @@ crab: on main 6369db87 (CI 50538516662 18/18), released v2612.0.1 (brew verified
 - 2026-12-19T14:06 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:03 doing/active -> doing/asked (ask)
 - 2026-12-19T16:11 asked question 2 of jhf, 2 open (doing/asked -> doing/asked)
+- 2026-12-20T11:45 answered asked (question 1, check 4), by jhf, for crab (doing/asked -> doing/asked):
+  > jhf scrolls in hug tui in his terminal and hug stays put while the view scrolls (live)
+  It works as advertised. I still think that we can discuss mouse interaction if we should be able to click things to focus on them. And I see that when I scrolled now, I'm scrolling the acceptance focus, but I can't go between major. Pieces like goal, purpose, principle, and details. So, this is, I think someone can have a go at a better mouse interaction. This task is probably closed unless you want to drag it on and expand it. And then you can also expand the task. I'm fine either way. And then I think once an agent has kind of made a sensible this is how mouse interaction can work. You can let me know and I can test it, but I will say that this task did what was advertised.
