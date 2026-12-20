@@ -2,13 +2,14 @@
 id: h31csj
 title: "A member that stops to wait for CI is never woken, and nobody hears"
 state: todo
-type: feature
+type: "bug"
 priority: ""
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "g681hf"
 ---
 
 ## Goal
