@@ -5,7 +5,7 @@ state: todo
 type: feature
 priority: "low"
 assignee: []
-labels: []
+labels: ["tui","paper-cut"]
 rank: "0003"
 created: 2026-11-25
 updated: 2026-11-25
