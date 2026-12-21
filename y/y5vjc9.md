@@ -5,7 +5,7 @@ state: todo
 type: chore
 priority: "medium"
 assignee: []
-labels: []
+labels: ["team","memory"]
 rank: "zzzzzzzzzzi5"
 created: 2026-11-20
 updated: 2026-11-20
