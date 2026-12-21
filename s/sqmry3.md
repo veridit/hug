@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["griffin"]
 labels: []
-rank: "zzzzzzzzzzzr"
+rank: "zzzzzzzzzzzl"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
