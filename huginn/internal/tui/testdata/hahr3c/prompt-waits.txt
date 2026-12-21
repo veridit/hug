@@ -1,12 +1,12 @@
 HUG · repo · overview › IN PROGRESS › 000002
-[doing]  [bug]  [critical]  assigned:alice · feat/terminal-000002  epic:000001
+[doing]  [bug]  [critical]  assigned:alice · feat/terminal-000002
 created 2026-11-01 · updated 2026-11-19 · bug-item-02-make
 ⚠ line 1: Goal is 247 characters in 4 sentences: the Goal is one sentence of at…
   fix: hug task set 000002 --goal "one sentence" --details "..."
+epic 000001  Feature task 01: make the terminal workflow observable with a deli…
 ────────────────────────────────────────────────────────────────────────────────
 Bug task 02: make the terminal workflow observable
 ↑───────────────────────────────────────────────────────────────────────────────
-
 Verification
 
 fmt.Println("synthetic acceptance")
@@ -20,5 +20,5 @@ Synthetic.
 ▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out
 > ☑ 1. First acceptance check
 new task 000002 waits for (in epic 000001):                                    …
-↓── Task 1 of 14 · 42% · next · previous · Esc back ────────────────────────────
+↓── Task 1 of 14 · 46% · next · previous · Esc back ────────────────────────────
 Enter submit · Esc cancel · F1 help                                      hug dev
