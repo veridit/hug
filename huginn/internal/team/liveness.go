@@ -1,8 +1,46 @@
 package team
 
-// pg9hn8: one rule for each doing task of the member, once a minute: working,
-// live-waiting, or stalled. The hooks are set by hug (huginn/run/team.go);
-// nil: nothing is classified.
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/cond"
+)
+
+// pg9hn8: one rule for each doing task of the member, once a minute (the
+// watcher's liveStep), from signals hug already has, no model call:
+//
+//	working       the pig session log grew in the last StallGrace, or a tool call
+//	              is open in it (busy: told once at HangGrace, see below)
+//	live wait     every recorded wait is checked and one still pends: a CI run gh
+//	              says is not completed, a condition hug checks that is not met,
+//	              a date not reached, a question or review not yet answered
+//	stalled       the rest, since max(last activity, when the last wait resolved)
+//
+// A stalled member is poked (piginbox.Poker: PokeCap per unchanged state),
+// then the coordinator is told once. A tool call open and the log silent for
+// HangGrace is a hang: the coordinator is told once, naming the tool; the
+// member is busy, so it is not poked. A wait hug cannot see pending (the run
+// has completed, the date has passed, nothing is named) is no wait, however
+// long the task still records it.
+
+// StallGrace is how long a member may be silent, with nothing pending, before
+// it is stalled: the same five minutes the idle notice (h31csj) always used.
+const StallGrace = piginbox.IdleGrace
+
+// HangGrace is how long a log may stay silent with a tool call open before the
+// coordinator is told.
+const HangGrace = 15 * time.Minute
+
+// LivePoll is how often the classifier looks.
+const LivePoll = time.Minute
 
 // DoingRows lists the member's doing tasks as hug task ls --state doing
 // --mine --jsonl prints them, from the member's folder dir.
@@ -13,3 +51,250 @@ var SessionLog func() string
 
 // PokeMember sends text to the member's session as the team run.
 var PokeMember func(name, dir, text string) error
+
+type liveState struct {
+	last     time.Time
+	pokers   map[string]*piginbox.Poker
+	lastPoke map[string]time.Time
+	told     map[string]bool // task: the coordinator was told of this stall
+	hangTold map[string]bool // tool call id
+}
+
+type liveRow struct {
+	ID      string `json:"id"`
+	Stage   string `json:"stage"`
+	Waiting struct {
+		Until string `json:"until"`
+	} `json:"waiting"`
+	Waits []struct {
+		Text string `json:"text"`
+		Met  bool   `json:"met"`
+	} `json:"waits"`
+}
+
+func (w *watcher) liveStep() {
+	c := w.c
+	if DoingRows == nil {
+		return
+	}
+	now := c.now()
+	st := &w.live
+	if !st.last.IsZero() && now.Sub(st.last) < LivePoll {
+		return
+	}
+	st.last = now
+	rows, err := DoingRows(c.Name, c.Cwd)
+	if err != nil {
+		return
+	}
+	var logPath string
+	if SessionLog != nil {
+		logPath = SessionLog()
+	}
+	var logAt time.Time
+	if fi, err := os.Stat(logPath); logPath != "" && err == nil {
+		logAt = fi.ModTime()
+	}
+	marker, hasMarker := piginbox.ReadIdle(c.IdleMarkerPath())
+	// Without a log hug cannot see a turn: the member is working unless its
+	// turn-end marker stands.
+	act := logAt
+	if hasMarker && marker.At.After(act) {
+		act = marker.At
+	}
+	blind := act.IsZero()
+	tool, call := openTool(logPath)
+	for _, line := range strings.Split(string(rows), "\n") {
+		var row liveRow
+		if json.Unmarshal([]byte(line), &row) != nil || row.ID == "" {
+			continue
+		}
+		if row.Stage != "active" && row.Stage != "waiting" {
+			continue // a question or a review is a live wait: a person answers it
+		}
+		id := row.ID
+		if call != "" && !logAt.IsZero() && now.Sub(logAt) >= HangGrace {
+			if st.hangTold == nil {
+				st.hangTold = map[string]bool{}
+			}
+			if !st.hangTold[call] {
+				st.hangTold[call] = true
+				w.tell(fmt.Sprintf("hug team run: %s has a tool call open and its session log has not grown for %s (%s), working on %s: it may be hung.\nfix: hug task show %s", c.Name, now.Sub(logAt).Round(time.Minute), tool, id, id))
+			}
+			delete(st.told, id)
+			continue
+		}
+		last := act
+		if p := st.lastPoke[id]; p.After(last) {
+			last = p
+		}
+		if blind || call != "" || now.Sub(last) < StallGrace {
+			delete(st.told, id)
+			continue
+		}
+		since := last
+		var dead string
+		if row.Stage == "waiting" {
+			live, resolved, why := w.waits(row, now)
+			if live {
+				delete(st.told, id)
+				continue
+			}
+			dead = why
+			if resolved.After(since) {
+				since = resolved
+			}
+		}
+		if now.Sub(since) < StallGrace {
+			continue
+		}
+		w.stalled(id, line, rows, dead, now, since)
+	}
+}
+
+// waits checks each recorded wait of a waiting task: whether any still
+// pends, when the last that ended did, and what ended. A run gh cannot read
+// pends (ciStep tells the coordinator of it after CIUnknownGrace); hug checks
+// its own conditions itself.
+func (w *watcher) waits(row liveRow, now time.Time) (live bool, resolved time.Time, why string) {
+	var ended []string
+	for _, wt := range row.Waits {
+		cd, err := cond.Parse(wt.Text)
+		if err == nil && cd.Kind == cond.CI {
+			r, ok := w.runs[cd.Ref]
+			if !ok || !r.Known || !r.Finished {
+				live = true
+				continue
+			}
+			ended = append(ended, "CI run "+cd.Ref+" finished ("+r.Seen+")")
+			if r.At.After(resolved) {
+				resolved = r.At
+			}
+			continue
+		}
+		if !wt.Met {
+			live = true
+			continue
+		}
+		ended = append(ended, wt.Text)
+	}
+	if u := strings.TrimSpace(row.Waiting.Until); u != "" {
+		if d, err := time.ParseInLocation("2006-01-02", u, time.Local); err == nil {
+			if now.Before(d) {
+				live = true
+			} else {
+				ended = append(ended, "the date "+u+" has come")
+				if d.After(resolved) {
+					resolved = d
+				}
+			}
+		}
+	}
+	if live {
+		return true, resolved, ""
+	}
+	if len(ended) == 0 {
+		return false, resolved, "the wait names nothing hug can see pending (no CI run, condition or date)"
+	}
+	return false, resolved, strings.Join(ended, "; ")
+}
+
+// stalled pokes the member, PokeCap times per unchanged state, then tells the
+// coordinator once for as long as the member stays stalled.
+func (w *watcher) stalled(id, line string, rows []byte, dead string, now, since time.Time) {
+	c := w.c
+	st := &w.live
+	if st.pokers == nil {
+		st.pokers, st.lastPoke, st.told = map[string]*piginbox.Poker{}, map[string]time.Time{}, map[string]bool{}
+	}
+	p := st.pokers[id]
+	if p == nil {
+		p = &piginbox.Poker{}
+		st.pokers[id] = p
+	}
+	text, capped := p.Poke([]byte(line), piginbox.TaskHead(c.Cwd, rows), dead)
+	if text != "" && PokeMember != nil {
+		st.lastPoke[id] = now
+		if err := PokeMember(c.Name, c.Cwd, text); err != nil {
+			fmt.Fprintf(c.Out, "hug team run: could not poke %s: %v\n", c.Name, err)
+			capped = true
+		} else {
+			return
+		}
+	}
+	if !capped || st.told[id] {
+		return
+	}
+	st.told[id] = true
+	what := "nothing recorded will wake it"
+	if dead != "" {
+		what = "its wait is over: " + dead
+	}
+	w.tell(fmt.Sprintf("hug team run: %s has been idle for %s with %s still doing (%s) and the pokes are used up or have nothing to say.\nfix: hug task show %s", c.Name, now.Sub(since).Round(time.Minute), id, what, id))
+}
+
+// openTool is the newest tool call in the tail of the pig session log that has
+// no result yet: its name (with the first line of a bash command) and id.
+func openTool(path string) (name, id string) {
+	if path == "" {
+		return "", ""
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return "", ""
+	}
+	defer f.Close()
+	const tailBytes = 256 << 10
+	if fi, err := f.Stat(); err == nil && fi.Size() > tailBytes {
+		f.Seek(fi.Size()-tailBytes, io.SeekStart)
+	}
+	b, _ := io.ReadAll(f)
+	type call struct{ id, name string }
+	var calls []call
+	answered := map[string]bool{}
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	sc.Buffer(make([]byte, 0, 64<<10), tailBytes+1)
+	for sc.Scan() {
+		var l struct {
+			Message struct {
+				Role       string `json:"role"`
+				ToolCallID string `json:"toolCallId"`
+				Content    []struct {
+					Type      string         `json:"type"`
+					ID        string         `json:"id"`
+					Name      string         `json:"name"`
+					Arguments map[string]any `json:"arguments"`
+				} `json:"content"`
+			} `json:"message"`
+		}
+		if json.Unmarshal(sc.Bytes(), &l) != nil {
+			continue
+		}
+		switch l.Message.Role {
+		case "assistant":
+			for _, cc := range l.Message.Content {
+				if cc.Type == "toolCall" && cc.ID != "" {
+					n := cc.Name
+					if cmd, ok := cc.Arguments["command"].(string); ok {
+						if i := strings.IndexByte(cmd, '\n'); i >= 0 {
+							cmd = cmd[:i]
+						}
+						if len(cmd) > 80 {
+							cmd = cmd[:80] + "..."
+						}
+						n += ": " + cmd
+					}
+					calls = append(calls, call{cc.ID, n})
+				}
+			}
+		case "toolResult":
+			answered[l.Message.ToolCallID] = true
+		}
+	}
+	for i := len(calls) - 1; i >= 0; i-- {
+		if !answered[calls[i].id] {
+			return calls[i].name, calls[i].id
+		}
+	}
+	return "", ""
+}

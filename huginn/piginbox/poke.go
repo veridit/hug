@@ -13,14 +13,15 @@ import (
 	"time"
 )
 
-// The turn-end poke (xkc80k), as jcode's todo policy pokes from todos: the
-// task's checks are the todos. At a turn end that nothing follows, a member
-// whose doing task is active (a recorded wait, question or review is a
-// blocker, never a poke) with an own check open, a ticked check without its
-// "check N:" note, or all own checks ticked and no review, is sent a poke as
-// its next turn. An unchanged state gets PokeCap pokes; a new note, tick or
-// commit resets that. After the cap nothing is sent, the idle marker of that
-// end stands, and hug team run tells the coordinator once (h31csj).
+// The poke (xkc80k, moved by pg9hn8 into hug team run's classifier), as
+// jcode's todo policy pokes from todos: the task's checks are the todos. A
+// member that hug team run finds stalled (silent, no wait pending) whose doing
+// task is active with an own check open, a ticked check without its "check N:"
+// note, or all own checks ticked and no review, or whose recorded wait is over,
+// is sent a poke as its next turn. An unchanged state gets PokeCap pokes; a new
+// note, tick or commit resets that. After the cap nothing is sent and hug team
+// run tells the coordinator once (h31csj). The extension sends no poke: it only
+// leaves the idle marker.
 
 // PokeCap is how many pokes one unchanged state gets (crab's ruling on xkc80k).
 const PokeCap = 2
@@ -55,7 +56,9 @@ type pokeRow struct {
 }
 
 // End leaves the idle marker as MarkIdle does and returns the text to send
-// the member as its next turn, "" for none. A busy end changes nothing.
+// the member as its next turn, "" for none. A busy end changes nothing. Under
+// hug team run the extension only leaves the marker (pg9hn8): the poke itself
+// is sent by the team run's classifier through Poke.
 func (p *Poker) End(t TurnEnd) string {
 	// Only under hug team run (the idle marker names the run): a person's own
 	// pig with a doing task is never poked.
@@ -63,29 +66,61 @@ func (p *Poker) End(t TurnEnd) string {
 		return ""
 	}
 	MarkIdle(t.Path, t.Member, false, t.Rows, t.Now)
+	id := ActiveTask(t.Rows)
+	for _, line := range splitLines(t.Rows) {
+		var r pokeRow
+		if id != "" && json.Unmarshal([]byte(line), &r) == nil && r.ID == id {
+			text, _ := p.Poke([]byte(line), t.Head, "")
+			return text
+		}
+	}
+	p.mu.Lock()
+	p.state, p.pokes = "", 0
+	p.mu.Unlock()
+	return ""
+}
+
+// Poke is the poke for one stalled doing task, row being its line of hug task
+// ls --jsonl (pg9hn8: the classifier of hug team run decides it is stalled).
+// An active task is poked for what is open (xkc80k); a task whose wait is
+// over, though hug still records it, is poked with dead (what ended, "" for
+// none). text "" with capped true: nothing more will be sent for this state,
+// either PokeCap pokes were used or there is nothing to say, so the
+// coordinator is told. text "" with capped false: not this poker's case.
+func (p *Poker) Poke(row []byte, head, dead string) (text string, capped bool) {
+	var r pokeRow
+	if json.Unmarshal(row, &r) != nil || r.ID == "" {
+		return "", false
+	}
+	reason := ""
+	if dead == "" && r.Stage != "active" {
+		return "", false
+	}
+	if dead == "" {
+		reason = pokeReason(r)
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	row, ok := activeRow(t.Rows)
-	if !ok {
+	if dead == "" && reason == "" {
 		p.state, p.pokes = "", 0
-		return ""
+		return "", true
 	}
-	reason := pokeReason(row)
-	if reason == "" {
-		p.state, p.pokes = "", 0
-		return ""
-	}
-	sum := sha256.Sum256([]byte(row.ID + "\x00" + t.Head + "\x00" + row.Notes + "\x00" + acceptanceKey(row)))
+	sum := sha256.Sum256([]byte(r.ID + "\x00" + head + "\x00" + r.Notes + "\x00" + acceptanceKey(r)))
 	if state := fmt.Sprintf("%x", sum); state != p.state {
 		p.state, p.pokes = state, 0
 	}
 	if p.pokes >= PokeCap {
-		return ""
+		return "", true
 	}
 	p.pokes++
+	if dead != "" {
+		return fmt.Sprintf("hug: %s is still doing and its wait is over, but nothing woke you (poke %d of %d for this state): %s\n"+
+			"Classify where you are as one of: progress (name the note, tick or commit it made), a verified wait (name the live handle: hug task wait %s --ci RUN, or --until DATE), or no progress. Then continue: hug task resume %s ends the recorded wait.",
+			r.ID, p.pokes, PokeCap, dead, r.ID, r.ID), false
+	}
 	return fmt.Sprintf("hug: your turn ended with %s still doing and no wait recorded (poke %d of %d for this state): %s\n"+
 		"Classify your last turn as one of: progress (name the note, tick or commit it made), a verified wait (name the live handle: hug task wait %s --ci RUN, or --until DATE), or no progress. A restated status counts as no progress. Then continue.",
-		row.ID, p.pokes, PokeCap, reason, row.ID)
+		r.ID, p.pokes, PokeCap, reason, r.ID), false
 }
 
 // activeRow is the first doing task in rows whose stage is active.

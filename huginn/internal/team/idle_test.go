@@ -17,6 +17,10 @@ type idleRig struct {
 	now  time.Time
 	tick chan chan struct{}
 	sent []string
+	// rows is what hug task ls --state doing --mine --jsonl says; pokes are
+	// what the team run sent the member.
+	rows  string
+	pokes []string
 }
 
 func newIdleRig(t *testing.T) *idleRig {
@@ -25,6 +29,13 @@ func newIdleRig(t *testing.T) *idleRig {
 	r.c.Now = func() time.Time { return r.now }
 	r.c.IdleTick = r.tick
 	r.c.Notify = func(text string) error { r.sent = append(r.sent, text); return nil }
+	// pg9hn8: the classifier reads the member's doing rows; this member has an
+	// active task with no check of its own, so a stall has nothing to poke with.
+	r.rows = `{"id":"abc123","state":"doing","stage":"active","notes":"","acceptance":[]}` + "\n"
+	oldR, oldS, oldP := DoingRows, SessionLog, PokeMember
+	DoingRows = func(name, dir string) ([]byte, error) { return []byte(r.rows), nil }
+	SessionLog, PokeMember = nil, func(name, dir, text string) error { r.pokes = append(r.pokes, text); return nil }
+	t.Cleanup(func() { DoingRows, SessionLog, PokeMember = oldR, oldS, oldP })
 	return r
 }
 

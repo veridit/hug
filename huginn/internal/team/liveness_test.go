@@ -15,23 +15,20 @@ import (
 // lion's 3 h 20 min.
 type liveRig struct {
 	*ciRig
-	rows  string
-	log   string
-	pokes []string
+	log string
 }
 
 const waitingRow = `{"id":"abc123","state":"doing","stage":"waiting","notes":"","acceptance":[{"text":"first","state":"open"}],"waits":[{"text":"ci run 777 finished","met":false}]}` + "\n"
 const activeRow = `{"id":"abc123","state":"doing","stage":"active","notes":"","acceptance":[{"text":"first","state":"open"}]}` + "\n"
 
 func newLiveRig(t *testing.T) *liveRig {
-	r := &liveRig{ciRig: newCIRig(t), rows: waitingRow}
+	r := &liveRig{ciRig: newCIRig(t)}
+	r.rows = waitingRow
 	r.log = filepath.Join(t.TempDir(), "session.jsonl")
-	oldR, oldS, oldP, oldK := DoingRows, SessionLog, PokeMember, CIWake
-	DoingRows = func(name, dir string) ([]byte, error) { return []byte(r.rows), nil }
+	oldS, oldK := SessionLog, CIWake
 	SessionLog = func() string { return r.log }
-	PokeMember = func(name, dir, text string) error { r.pokes = append(r.pokes, text); return nil }
 	CIWake = func(name, dir string, w CIWait, text string) error { return fmt.Errorf("wake failed") }
-	t.Cleanup(func() { DoingRows, SessionLog, PokeMember, CIWake = oldR, oldS, oldP, oldK })
+	t.Cleanup(func() { SessionLog, CIWake = oldS, oldK })
 	return r
 }
 
@@ -77,14 +74,12 @@ func TestRunPokesAMemberWhoseCIWaitIsDeadAfterFiveMinutes(t *testing.T) {
 	r := newLiveRig(t)
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		r.writeLog(activeRow, r.now.Add(-time.Hour))
-		r.ciAnswer("completed", r.now.UTC().Format(time.RFC3339)) // finished just now
-		r.step()
-		r.now = r.now.Add(5*time.Minute - time.Second)
+		r.ciAnswer("completed", r.now.Add(-4*time.Minute).UTC().Format(time.RFC3339)) // finished 4 min ago
 		r.step()
 		if len(r.pokes) != 0 {
-			t.Errorf("poked %q one second before the run had been over for 5 min", r.pokes)
+			t.Errorf("poked %q when the run had been over for 4 min", r.pokes)
 		}
-		r.now = r.now.Add(time.Second)
+		r.now = r.now.Add(time.Minute) // the classifier looks once a minute: 5 min
 		r.step()
 		return nil
 	}
@@ -131,7 +126,7 @@ func TestRunTellsTheCoordinatorOfAToolSilentForFifteenMinutes(t *testing.T) {
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		start := r.now
 		r.writeLog(call, start)
-		r.now = start.Add(14*time.Minute + 59*time.Second)
+		r.now = start.Add(14 * time.Minute) // the classifier looks once a minute
 		r.step()
 		if len(r.notices()) != 0 || len(r.pokes) != 0 {
 			t.Errorf("told %q, poked %q before 15 min: a tool running is busy", r.sent, r.pokes)

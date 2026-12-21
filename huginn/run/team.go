@@ -95,6 +95,27 @@ func init() {
 	}
 }
 
+func init() {
+	// pg9hn8: the classifier's three hooks. The rows are the member's doing
+	// tasks; the log is the session file of the pig this run started; a poke
+	// reaches the member's own session as the team run.
+	team.DoingRows = func(name, dir string) ([]byte, error) {
+		var out bytes.Buffer
+		if code := teamApp(name, dir, &out).Run(context.Background(), []string{"ls", "--state", "doing", "--mine", "--as", name, "--jsonl"}); code != 0 {
+			return nil, fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
+		}
+		return out.Bytes(), nil
+	}
+	team.SessionLog = func() string {
+		r, _ := pigRun()
+		return r.SessionFile
+	}
+	team.PokeMember = func(name, dir, text string) error {
+		_, err := msgEnv().SendAsMemberSession("hug team run", dir, name, pigSession(), text)
+		return err
+	}
+}
+
 // ciTaskState is the stage of the member's doing task id and the CI runs it
 // still waits on.
 func ciTaskState(name, dir, id string) (stage string, runs []string, err error) {
@@ -126,16 +147,23 @@ func ciTaskState(name, dir, id string) (stage string, runs []string, err error) 
 // pigSession is the PiG session of the pig this run started: the live run
 // whose pig process is that child. "": none found, the message goes by name.
 func pigSession() string {
+	_, s := pigRun()
+	return s
+}
+
+// pigRun is the live run whose pig process is the one this run started, and
+// its PiG session id; zero and "" when none is found.
+func pigRun() (piginbox.Presence, string) {
 	pid := team.PigPID()
 	if pid == 0 {
-		return ""
+		return piginbox.Presence{}, ""
 	}
 	for _, r := range piginbox.Runs(piginbox.AgentDirs(os.Getenv)) {
 		if r.PPID == pid && !r.ExtensionGone {
-			return r.Session
+			return r, r.Session
 		}
 	}
-	return ""
+	return piginbox.Presence{}, ""
 }
 
 // TeamMain is hug team (2sc95z): args are those after "team".

@@ -31,16 +31,27 @@ var CIWaits func(name, dir string) ([]CIWait, error)
 // "ci" (harness team). hug sets it; nil: nobody is woken.
 var CIWake func(name, dir string, w CIWait, text string) error
 
+// ciRun is what gh last said of one run (pg9hn8 reads it as well, so gh is
+// asked once per poll): finished, what gh said, known false when gh could not
+// say, and when the run was last updated (when it finished, for a finished
+// one; zero when gh did not say).
+type ciRun struct {
+	Finished bool
+	Seen     string
+	Known    bool
+	At       time.Time
+}
+
 // ci asks gh whether run has finished: finished, what gh said, and known
 // false when gh could not say (absent, offline, a wrong id).
-func (c Config) ci(run string) (finished bool, seen string, known bool) {
+func (c Config) ci(run string) (finished bool, seen string, known bool, at time.Time) {
 	gh := c.GH
 	if gh == "" {
 		gh = "gh"
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, gh, "run", "view", run, "--json", "status,conclusion,headSha")
+	cmd := exec.CommandContext(ctx, gh, "run", "view", run, "--json", "status,conclusion,headSha,updatedAt")
 	cmd.Dir = c.Cwd
 	out, err := cmd.Output()
 	if err != nil {
@@ -48,20 +59,23 @@ func (c Config) ci(run string) (finished bool, seen string, known bool) {
 		if ee, ok := err.(*exec.ExitError); ok && strings.TrimSpace(string(ee.Stderr)) != "" {
 			what = strings.TrimSpace(string(ee.Stderr))
 		}
-		return false, what, false
+		return false, what, false, time.Time{}
 	}
-	var r struct{ Status, Conclusion, HeadSha string }
+	var r struct {
+		Status, Conclusion, HeadSha string
+		UpdatedAt                   time.Time
+	}
 	if json.Unmarshal(out, &r) != nil || r.Status == "" {
-		return false, "gh run view " + run + " answered nothing hug can read", false
+		return false, "gh run view " + run + " answered nothing hug can read", false, time.Time{}
 	}
 	if r.Status != "completed" {
-		return false, r.Status, true
+		return false, r.Status, true, r.UpdatedAt
 	}
 	sha := r.HeadSha
 	if len(sha) > 9 {
 		sha = sha[:9]
 	}
-	return true, "completed: " + r.Conclusion + " on " + sha, true
+	return true, "completed: " + r.Conclusion + " on " + sha, true, r.UpdatedAt
 }
 
 func (w *watcher) ciStep() {
@@ -82,7 +96,11 @@ func (w *watcher) ciStep() {
 	for _, cw := range waits {
 		key := cw.Task + "|" + cw.Run
 		still[key] = true
-		fin, seen, known := c.ci(cw.Run)
+		fin, seen, known, at := c.ci(cw.Run)
+		if w.runs == nil {
+			w.runs = map[string]ciRun{}
+		}
+		w.runs[cw.Run] = ciRun{Finished: fin, Seen: seen, Known: known, At: at}
 		if !known {
 			if w.unknown == nil {
 				w.unknown = map[string]time.Time{}
