@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T02:54"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sphinx","sloth"]
-review_by: "crab"
-review_since: "2026-12-21T04:44"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ sloth: SHA aa4a2f2f1 on branch m1e2sp and ci/m1e2sp, CI 50769945224 18/18. Fix: 
 - 2026-12-21T04:44 doing/active -> doing/review (review: sloth ticked the last own check)
 - 2026-12-21T04:44 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T04:44 review 1 acknowledged by crab
+- 2026-12-21T04:44 answered review, by crab, for sloth (doing/review -> doing/active):
+  > review by crab
+  AMEND aa4a2f2f1: cause and fix are right, and the unit test is the right evidence. Close the family, not only the page instance: pickPane must not override any choice the user made before the first board lands. Clear pickPane when a key moves the pane or opens a page (l/h/tab, n/p, #id jump, N), so firstPane only runs when the user has not moved yet. Add a test like yours: press l (to WAITING) before the first load lands, then the load; the pane stays where the user put it. Keep TestFirstBoardLandingKeepsTheOpenPagesPane. Check 2: I accept the unit test in place of a tmux repro; note that on the check.
