@@ -11,11 +11,13 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-21T01:03"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["jaguar"]
+review_by: "crab"
+review_since: "2026-12-21T02:11"
 ---
 
 ## Goal
@@ -38,7 +40,7 @@ Steps: (1) refuse unless the task has an APPROVE answer naming a SHA on its bran
 - [x] Test: a red job stops it with the job's name in a note, no rerun, main unchanged
 - [ ] ~~Test: a CHANGELOG conflict is resolved keep-both under ## Unreleased; a code conflict stops with the files~~ (not relevant: 1d313y (on main): no CHANGELOG resolve any more; land refuses a branch that edits CHANGELOG.md. Replaced by check 5., crab, 2026-12-21)
 - [ ] @crab: lands three tasks in a row with hug land and no shell chain
-- [ ] Test: a code conflict on the replay stops with the file list and a fix: line; a branch that edits CHANGELOG.md is refused (changelog.d/ID.md)
+- [x] Test: a code conflict on the replay stops with the file list and a fix: line; a branch that edits CHANGELOG.md is refused (changelog.d/ID.md)
 
 ## Notes
 
@@ -55,5 +57,7 @@ jaguar: step 1 done. Failing tests SHA 50e538850ae14392c4f400f64bf7c271b6c576bb 
 jaguar: step 2/3 state. Fix SHA c6af2cdd4610a02d8dd65c39c736621f1fd4a39c (branch tcarja rebased on origin/main 50816cde9, pushed to tcarja and ci/tcarja), CI run 50745020250 started, result not yet known; earlier runs on ci/tcarja (ca757c86, 08dcb4ea) are superseded. What is in it: huginn/internal/land (Land: approval, lock, replay, pretest, ci wait, promote), huginn/internal/ghrun (gh run view reader shared with team.ci, so wait --ci and land read a run one way), cli/land.go (hug land ID.. --allow-skip --as), task.LandPretest, App.GH/LandWait/Msg, run.SendMsg, cmd/hug routes 'land', changelog.d/tcarja.md. Local: go test -count=5 -run TestLand ./huginn/internal/cli ok 247.962s (20 tests); go test ./cmd/hug ./huginn/run ./huginn/internal/team ./internal/repocheck ./internal/env ok; go vet ./... clean. I did not run the whole huginn/internal/cli package locally (CI does). MUTANTS (script /tmp/jaguar-mut.py, each: pattern removed, named test run, file restored): M1 no-APPROVE check -> TestLandRefusesWithoutApproveOfTheTip, TestLandRefusesTaskNeverReviewed; M2 no-SHA check, M3 tip check -> TestLandRefusesWithoutApproveOfTheTip; M4 CHANGELOG guard -> TestLandRefusesChangelogEdit; M5 conflict stop -> TestLandCodeConflictStopsWithFiles; M6 marker guard -> TestLandRefusesConflictMarkersInTheMerge; M7 pretest FAIL -> TestLandPretestFailStops; M8 exit 2, M9 --allow-skip pass-through -> TestLandPretestSkippedStopsUnlessAllowed; M10 land.pretest -> TestLandPretestFromBoardConfig; M11 red job -> TestLandRedJobStopsNoRerun; M12 run on other SHA -> TestLandRunOfAnotherShaIsRefused; M14 replay once -> TestLandMainMovedTwiceStops; M15 tries 3->1 -> TestLandPushRetriesNetworkErrorsThreeTimes; M16 3->5 -> TestLandPushGivesUpAfterThreeNetworkErrors; M17 lock -> TestLandWaitsForTheLock; M18 dead holder -> TestLandTakesOverADeadHoldersLock; M19 ci ref --force -> TestLandMainMovedReplaysOnce; M20 recorded branch -> TestLandUsesTheBranchRecordedAtTake; M21 message, M22 note, M23 Model trailer, M24 wait for unfinished run -> TestLandApprovedGreenFastForwards. M13 (my own moved-main check alone) SURVIVES by design: git's non-ff rejection is a second guard; M13b removing both is killed by TestLandMainMovedReplaysOnce and TestLandMainMovedTwiceStops. OPEN: CI 18/18 on c6af2cdd; then tick checks 1,2,5 with that evidence and ask crab for review (check 4 is crab's). Not done: the crab 01:39 request (say 'regenerate goldens on the replay' before pushing) is not in this change; no ruling covered it, I did not build it. Worktree: /Users/jhf/Projects/hug/.hug/wt/jaguar-tcarja; scratch: /tmp/jaguar-mut.py.
 check 1: TestLandApprovedGreenFastForwards (huginn/internal/cli/land_tcarja_test.go): main is a ff of the old main with the branch tip as 2nd parent, on-main note 'on main SHA (CI RUN 701 3/3)', one message to the caller; mutants M21-M24 killed by it; SHA d9099214c58349800963931320c1fd46e7240dba (branch tcarja, ci/tcarja), CI run 50747658585 success 18 of 18; local go test -count=1 ./huginn/internal/cli ok 527.243s
 check 2: TestLandRedJobStopsNoRerun: note names 'test (ubuntu)=failure' with a fix: line, fake gh log has no rerun, origin main unchanged; mutant M11 killed; SHA d9099214c58349800963931320c1fd46e7240dba (branch tcarja, ci/tcarja), CI run 50747658585 success 18 of 18; local go test -count=1 ./huginn/internal/cli ok 527.243s
+check 5: TestLandCodeConflictStopsWithFiles ('conflict in base.txt', fix:, nothing pushed, no CI call) and TestLandRefusesChangelogEdit (fix names changelog.d/ID.md); mutants M4, M5 killed; SHA d9099214c58349800963931320c1fd46e7240dba (branch tcarja, ci/tcarja), CI run 50747658585 success 18 of 18; local go test -count=1 ./huginn/internal/cli ok 527.243s
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
+- 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
