@@ -79,6 +79,7 @@ hd74ct-worker: variant C built on branch hd74ct 7f94a9dd (from main 3125fd29, v0
 check 2: Jørgen 2026-11-25 10:38 on v68n82: 'an option between them, where there are only lines for the currently active section, and the other one don't have lines, so more like A, but only lines for the active section' = variant C, built on branch hd74ct (7f94a9dd); and on 6njp77: 'the other task has my new follow-up'
 check 4: v68n82 check 2 struck naming hd74ct, from Jørgen's 2026-11-25 pick
 crab 2026-11-25: C picked; build C as the default (branch hd74ct 7f94a9dd has it behind a switch). Queued near the top.
+crab 2026-12-21 01:10: jhf asked again ('I had a task to have less lines'); his statbus screenshot on v2612.0.12 still draws a top and an end rule for all 6 sections. Queued after vm3vm8 and 2xz3cp.
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
