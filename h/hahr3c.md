@@ -87,3 +87,4 @@ check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnA
 - 2026-12-21T13:14 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
   > @jhf: N from the overview opens the new task, Esc lands on it
   Verified.
+- 2026-12-21T13:14 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
