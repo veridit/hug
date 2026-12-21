@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# The local tests a diff needs before it lands (gwzv4x).
+#
+#   scripts/pretest [--allow-skip] [BASE]     BASE defaults to origin/main
+#
+# The diff is BASE...HEAD, run on the replayed merge: a temporary detached
+# worktree at BASE with HEAD merged in (--no-commit), removed after, so the
+# tests see what scripts/land pushes, not only your branch.
+# Tests: every Go package the diff touches (a testdata or golden file counts for
+# the package whose directory holds it), every package that imports one, always
+# ./internal/repocheck and ./internal/env; a change under huginn/internal/tui
+# adds huginn/internal/tui/tmux; a change under scripts/ runs scripts/test-land.sh
+# (and scripts/test-pretest.sh when this script or its test changed); a change to
+# go.mod or go.sum runs every package.
+# It prints the package list, then go test's ok/FAIL lines, from
+#   GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test PACKAGES
+# Load: the tmux guard's rule (huginn/internal/tui/tmux/tmux_test.go): when the
+# 5-minute load is above 120 it waits up to 3 minutes, then prints each package
+# it skipped and exits 2, unless --allow-skip (then it exits 0 for the skip).
+# Exit 0: all ok. 1: a FAIL, or it could not run. 2: skipped for load.
+# Knobs for scripts/test-pretest.sh: PRETEST_LOAD5, PRETEST_SLEEP, PRETEST_WAIT.
+set -uo pipefail
+ME="$(basename "$0")"
+die() { printf '%s: %s\nfix: %s\n' "$ME" "$1" "$2" >&2; exit 1; }
+
+allow_skip=0; BASE=""
+for a in "$@"; do
+  case "$a" in
+    --allow-skip) allow_skip=1 ;;
+    -*) die "unknown flag $a" "scripts/pretest [--allow-skip] [BASE]" ;;
+    *) [ -z "$BASE" ] || die "two bases: $BASE and $a" "scripts/pretest [--allow-skip] [BASE]"; BASE="$a" ;;
+  esac
+done
+BASE="${BASE:-origin/main}"
+
+git rev-parse --git-dir >/dev/null 2>&1 || die "not in a git worktree" "cd your task worktree, then scripts/pretest"
+case "$BASE" in
+  origin/*) git fetch --quiet origin || die "git fetch origin failed" "git fetch origin   (read its error; network or ssh key)" ;;
+esac
+git rev-parse --verify -q "$BASE^{commit}" >/dev/null || die "no commit $BASE" "git fetch origin; scripts/pretest origin/main"
+[ -z "$(git status --porcelain --untracked-files=no)" ] || echo "$ME: note: uncommitted changes are not tested, only commits ($BASE...HEAD)"
+
+HEADSHA="$(git rev-parse HEAD)"
+changed="$(git diff --name-only --no-renames "$BASE"..."$HEADSHA")" || die "git diff $BASE...HEAD failed" "git fetch origin; scripts/pretest origin/main"
+
+WT="$(mktemp -d "${TMPDIR:-/tmp}/pretest.XXXXXX")" || die "no temporary folder" "export TMPDIR=/tmp"
+WT="$(cd "$WT" && pwd -P)"
+cleanup() { git worktree remove --force "$WT" >/dev/null 2>&1; rm -rf "$WT"; git worktree prune >/dev/null 2>&1; }
+trap cleanup EXIT
+git worktree add --quiet --detach "$WT" "$BASE" >/dev/null 2>&1 ||
+  die "cannot add a temporary worktree at $BASE" "git worktree prune; scripts/pretest $BASE"
+cd "$WT" || exit 1
+if ! mout="$(git -c user.name=pretest -c user.email=pretest@localhost merge --quiet --no-commit --no-ff "$HEADSHA" 2>&1)"; then
+  git merge --abort >/dev/null 2>&1
+  die "merging $(git rev-parse --short "$HEADSHA") onto $BASE conflicts: $(printf '%s' "$mout" | head -3 | tr '\n' ' ')" \
+    "git rebase $BASE   (resolve the conflicts, then scripts/pretest again)"
+fi
+
+# Every package of the module, as import path and the import paths it needs.
+mod="$(go list -m 2>/dev/null)" || die "go list -m failed" "go env GOMOD   (run from inside the hug module)"
+graph="$(go list -f '{{.ImportPath}} {{join .Imports " "}} {{join .TestImports " "}} {{join .XTestImports " "}}' ./... 2>&1)" ||
+  die "go list ./... failed: $(printf '%s' "$graph" | head -3 | tr '\n' ' ')" "go build ./...   (read its error)"
+all="$(printf '%s\n' "$graph" | awk '{print $1}')"
+
+# seeds: touched packages, one import path per line.
+seeds=""; all_pkgs=0; tui=0; scripts=0; pretest_self=0
+add() { seeds="$seeds
+$1"; }
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  case "$f" in
+    go.mod|go.sum) all_pkgs=1 ;;
+    huginn/internal/tui/*) tui=1 ;;
+  esac
+  case "$f" in
+    scripts/pretest|scripts/test-pretest.sh) pretest_self=1; scripts=1 ;;
+    scripts/*) scripts=1 ;;
+  esac
+  d="$(dirname "$f")"
+  while [ "$d" != "." ] && [ "$d" != "/" ]; do
+    if ls "$WT/$d"/*.go >/dev/null 2>&1; then add "$mod/$d"; break; fi
+    d="$(dirname "$d")"
+  done
+done <<EOF
+$changed
+EOF
+[ "$tui" = 1 ] && add "$mod/huginn/internal/tui/tmux"
+add "$mod/internal/repocheck"; add "$mod/internal/env"
+
+# seeds that exist, then every package that imports one, until nothing is added.
+printf '%s\n' "$seeds" > "$WT/.seeds"; printf '%s\n' "$graph" > "$WT/.graph"
+pkgs="$(awk -v all_pkgs="$all_pkgs" '
+  FNR == NR { if (NF) seed[$1] = 1; next }
+  { pkg[++n] = $1; line[n] = $0 }
+  END {
+    for (i = 1; i <= n; i++) if (all_pkgs || (pkg[i] in seed)) inset[pkg[i]] = 1
+    do {
+      added = 0
+      for (i = 1; i <= n; i++) {
+        if (pkg[i] in inset) continue
+        m = split(line[i], w, " ")
+        for (j = 2; j <= m; j++) if (w[j] in inset) { inset[pkg[i]] = 1; added = 1; break }
+      }
+    } while (added)
+    for (i = 1; i <= n; i++) if (pkg[i] in inset) print pkg[i]
+  }' "$WT/.seeds" "$WT/.graph")"
+
+load5() {
+  if [ -n "${PRETEST_LOAD5:-}" ]; then echo "$PRETEST_LOAD5"; return; fi
+  if v="$(sysctl -n vm.loadavg 2>/dev/null)" && [ -n "$v" ]; then printf '%s\n' "$v" | tr -d '{}' | awk '{gsub(",", ".", $2); print $2}'; return; fi
+  awk '{print $2}' /proc/loadavg
+}
+
+echo "$ME: $BASE...$(git rev-parse --short "$HEADSHA") replayed in $WT"
+echo "$ME: packages:"
+printf '%s\n' "$pkgs" | sed 's/^/  /'
+[ "$scripts" = 1 ] && echo "  scripts/test-land.sh"
+[ "$pretest_self" = 1 ] && echo "  scripts/test-pretest.sh"
+
+# Load: the tmux guard's rule.
+waited=0; limit="${PRETEST_WAIT:-180}"; sleeper="${PRETEST_SLEEP:-sleep}"
+while :; do
+  load="$(load5)"
+  [ -n "$load" ] || die "cannot read the 5-minute load" "uptime   (read the load averages; PRETEST_LOAD5=N overrides)"
+  if awk -v l="$load" 'BEGIN{exit !(l <= 120)}'; then break; fi
+  if [ "$waited" -ge "$limit" ]; then
+    echo "$ME: 5-minute load $load > 120 after waiting ${waited}s; skipped:"
+    printf '%s\n' "$pkgs" | sed 's/^/  skipped: /'
+    [ "$scripts" = 1 ] && echo "  skipped: scripts/test-land.sh"
+    [ "$pretest_self" = 1 ] && echo "  skipped: scripts/test-pretest.sh"
+    if [ "$allow_skip" = 1 ]; then echo "$ME: --allow-skip: exit 0 with the tests above NOT run"; exit 0; fi
+    echo "fix: scripts/pretest $BASE   (when the load is lower; or --allow-skip to land without them)" >&2
+    exit 2
+  fi
+  echo "$ME: 5-minute load $load > 120, waiting (${waited}s of ${limit}s)"
+  $sleeper 30; waited=$((waited + 30))
+done
+
+rc=0
+if [ -n "$pkgs" ]; then
+  log="$WT/.pretest.log"
+  # shellcheck disable=SC2086
+  GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test $(printf '%s\n' "$pkgs" | tr '\n' ' ') >"$log" 2>&1 || rc=1
+  grep -E '^(ok|FAIL|\?|--- FAIL|panic)' "$log"
+  if [ "$rc" = 1 ]; then echo "$ME: go test failed; its full output:"; cat "$log"; fi
+fi
+if [ "$scripts" = 1 ]; then
+  if bash scripts/test-land.sh >"$WT/.land.log" 2>&1; then echo "ok  scripts/test-land.sh"; else rc=1; echo "FAIL scripts/test-land.sh"; cat "$WT/.land.log"; fi
+fi
+if [ "$pretest_self" = 1 ]; then
+  if bash scripts/test-pretest.sh >"$WT/.self.log" 2>&1; then echo "ok  scripts/test-pretest.sh"; else rc=1; echo "FAIL scripts/test-pretest.sh"; cat "$WT/.self.log"; fi
+fi
+if [ "$rc" != 0 ]; then echo "fix: read the first FAIL above; fix the defect and commit; scripts/pretest $BASE again" >&2; fi
+exit "$rc"

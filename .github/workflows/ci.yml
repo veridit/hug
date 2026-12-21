@@ -179,6 +179,15 @@ jobs:
         run: scripts/test-ci-shard.sh
       - name: scripts/land and scripts/release tests (fake gh, scratch repos)
         run: scripts/test-land.sh
+      - name: Go version from go.mod's toolchain line (as the test job; scripts/test-pretest.sh runs go list)
+        id: go
+        shell: bash
+        run: echo "version=$(sed -n 's/^toolchain go//p' go.mod)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ steps.go.outputs.version }}
+      - name: scripts/pretest tests (fake go test, scratch repos)
+        run: scripts/test-pretest.sh
       - name: Each unit ran in exactly one shard
         run: scripts/ci-shard-check.sh . ubuntu macos windows
 

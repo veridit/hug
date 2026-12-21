@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Tests scripts/pretest in a scratch clone of a scratch bare remote holding a
+# tiny Go module, with a fake `go test` on PATH that records its arguments
+# (`go list` is the real one). Touches no real repo, board or CI. Nothing here
+# sleeps: PRETEST_SLEEP is a fake that records.
+# Usage: scripts/test-pretest.sh      (prints PASS/FAIL per case; exit 1 on any FAIL)
+set -uo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
+REAL_GO="$(command -v go)"; export REAL_GO
+
+cat > "$FAKE/bin/go" <<'G'
+#!/usr/bin/env bash
+# list: the real go. test: record the arguments, the folder, the environment and
+# the niceness, then answer ok (or FAIL when FAKE_GO_FAIL is set).
+if [ "$1" = list ]; then exec "$REAL_GO" "$@"; fi
+if [ "$1" = test ]; then
+  shift
+  { echo "args: $*"; echo "cwd: $(pwd -P)"; echo "env: GOMAXPROCS=$GOMAXPROCS GOFLAGS=$GOFLAGS nice=$(ps -o ni= -p $$ | tr -d ' ')"; [ -e moved.txt ] && echo "moved.txt: present"; [ -e branch.txt ] && echo "branch.txt: present"; } > "$FAKE/go.log"
+  for p in "$@"; do
+    if [ -n "${FAKE_GO_FAIL:-}" ]; then echo "FAIL	$p	0.01s"; else echo "ok  	$p	0.01s"; fi
+  done
+  [ -z "${FAKE_GO_FAIL:-}" ]; exit $?
+fi
+exec "$REAL_GO" "$@"
+G
+printf '#!/bin/sh\necho slept "$@" >> "$FAKE/sleeps"\n' > "$FAKE/sleep"
+chmod +x "$FAKE/bin/go" "$FAKE/sleep"
+export PATH="$FAKE/bin:$PATH"
+export PRETEST_SLEEP="$FAKE/sleep" PRETEST_LOAD5=0
+
+# The scratch module: a <- b <- aa (imports; aa sorts before b), c alone, the guards, tui and tmux.
+git init -q --bare "$T/origin.git"
+git clone -q "$T/origin.git" "$T/work" 2>/dev/null
+cd "$T/work" || exit 1
+git checkout -q -b main
+mkdir -p a aa b c internal/env internal/repocheck huginn/internal/tui/tmux huginn/internal/tui/testdata scripts
+printf 'module example.com/m\n\ngo 1.21\n' > go.mod
+echo 'package a' > a/a.go
+printf 'package b\n\nimport _ "example.com/m/a"\n' > b/b.go
+echo 'package c' > c/c.go
+printf 'package aa\n\nimport _ "example.com/m/b"\n' > aa/aa.go
+echo 'package env' > internal/env/env.go
+echo 'package repocheck' > internal/repocheck/r.go
+echo 'package tui' > huginn/internal/tui/tui.go
+echo 'package tmux' > huginn/internal/tui/tmux/tmux.go
+echo 'package tmux' > huginn/internal/tui/tmux/tmux_test.go
+echo golden > huginn/internal/tui/testdata/g.txt
+printf '#!/bin/bash\necho ran > "$FAKE/land-ran"\n' > scripts/test-land.sh
+echo '#!/bin/bash' > scripts/other.sh
+git add -A; git commit -qm base; git push -q origin main
+M="example.com/m"
+
+fails=0; n=0
+check() { # check NAME 'shell test'
+  n=$((n+1)); if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fails=$((fails+1)); [ -n "${OUT:-}" ] && printf '%s\n' "$OUT" | sed 's/^/    | /'; fi
+}
+has() { printf '%s\n' "$FAKEARGS" | grep -qw -- "$M$1"; }       # the go test line names package $1
+hasnt() { ! has "$1"; }
+# run [ENV=...]: a fresh branch of main with the change in $CHANGE, then scripts/pretest.
+branch() { git checkout -q -B "t$n" origin/main; }
+commit() { git add -A; git commit -qm "t$n"; }
+run() { rm -f "$FAKE/go.log" "$FAKE/sleeps" "$FAKE/land-ran"; OUT="$("$@" 2>&1)"; RC=$?; FAKEARGS="$(grep '^args:' "$FAKE/go.log" 2>/dev/null)"; }
+
+# 1: a diff touching only a tmux test file runs the guards
+branch; echo '// x' >> huginn/internal/tui/tmux/tmux_test.go; commit
+run "$here/pretest"
+check "1 tmux test file: internal/env and internal/repocheck run" 'has /internal/env && has /internal/repocheck && has /huginn/internal/tui/tmux && hasnt /c && hasnt /a && [ $RC = 0 ]'
+check "1b it prints the package list before go test's ok lines" '[ "$(printf "%s\n" "$OUT" | grep -n "packages:" | cut -d: -f1)" -lt "$(printf "%s\n" "$OUT" | grep -n "^ok" | head -1 | cut -d: -f1)" ]'
+
+# 2: a diff touching huginn/internal/tui runs its tmux package too
+branch; echo '// x' >> huginn/internal/tui/tui.go; commit
+run "$here/pretest"
+check "2 tui change: tui and tui/tmux and the guards" 'has /huginn/internal/tui && has /huginn/internal/tui/tmux && has /internal/env && has /internal/repocheck && hasnt /c'
+# 2b: a golden under tui/testdata counts for tui, so tmux too
+branch; echo more >> huginn/internal/tui/testdata/g.txt; commit
+run "$here/pretest"
+check "2b tui testdata change: tui and tui/tmux" 'has /huginn/internal/tui && has /huginn/internal/tui/tmux'
+
+# 3: reverse dependencies: a change to a runs b; c stays out
+branch; echo '// x' >> a/a.go; commit
+run "$here/pretest"
+check "3 a changed: a, its importer b, b's importer aa (transitive), the guards, not c" 'has /a && has /b && has /aa && has /internal/env && hasnt /c'
+
+# 4: a file in testdata counts for the package that owns the folder
+branch; mkdir -p c/testdata; echo x > c/testdata/f.txt; commit
+run "$here/pretest"
+check "4 c/testdata change: package c" 'has /c && hasnt /a && hasnt /b'
+
+# 5: only scripts/: test-land.sh plus the guards, no other package
+branch; echo '# x' >> scripts/other.sh; commit
+run "$here/pretest"
+check "5 scripts only: test-land.sh ran, the guards ran, nothing else" '[ -f "$FAKE/land-ran" ] && has /internal/env && has /internal/repocheck && hasnt /a && hasnt /c && hasnt /huginn/internal/tui'
+branch; echo '// x' >> a/a.go; commit
+run "$here/pretest"
+check "5b no scripts change: test-land.sh does not run" '[ ! -f "$FAKE/land-ran" ]'
+
+# 6: the diff decides on the replayed merge: main moved after the branch point
+branch; echo '// x' >> c/c.go; echo x > branch.txt; commit
+git checkout -q -B mv origin/main; echo moved > moved.txt; git add -A; git commit -qm moved; git push -q origin mv:main; git checkout -q "t$n"
+run "$here/pretest"
+check "6 tests run in a worktree that holds main's newer file and the branch's own, not your folder" 'grep -q "moved.txt: present" "$FAKE/go.log" && grep -q "branch.txt: present" "$FAKE/go.log" && ! grep -q "cwd: $T/work" "$FAKE/go.log"'
+check "6b the temporary worktree is gone after" '[ "$(git worktree list | wc -l | tr -d " ")" = 1 ]'
+check "6c go test runs niced and bounded" 'grep -q "env: GOMAXPROCS=2 GOFLAGS=-p=2 nice=19" "$FAKE/go.log"'
+git fetch -q origin
+
+# 7: a conflict with the moved base refuses, with a fix line
+git fetch -q origin; git checkout -q -B c-conflict origin/main
+echo 'package c // branch' > c/c.go; git add -A; git commit -qm c-branch
+git checkout -q -B mv origin/main; echo 'package c // main' > c/c.go; git add -A; git commit -qm c-main; git push -q origin mv:main
+git checkout -q c-conflict
+run "$here/pretest"
+check "7 a merge conflict exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: "'
+git fetch -q origin
+
+# 8: a FAIL from go test exits non-zero and shows it
+branch; echo '// x' >> a/a.go; commit
+FAKE_GO_FAIL=1 run "$here/pretest"
+check "8 FAIL: exit 1 and the FAIL line printed" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^FAIL"'
+
+# 9: load above 120 (5-minute), faked: waits 6 x 30 s (fake sleeps), skips, exit 2
+branch; echo '// x' >> a/a.go; commit
+PRETEST_LOAD5=130 run "$here/pretest"
+check "9 load 130: exit 2, each package named skipped, go test never ran" '[ $RC = 2 ] && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/a$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/b$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/internal/env$" && [ ! -f "$FAKE/go.log" ]'
+check "9b it waited 6 times 30 s first (3 minutes), by the fake sleep" '[ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ]'
+check "9c the refusal ends with a fix: line" 'printf "%s\n" "$OUT" | grep -q "^fix: "'
+PRETEST_LOAD5=130 run "$here/pretest" --allow-skip
+check "9d --allow-skip: exit 0, still says skipped, go test not run" '[ $RC = 0 ] && printf "%s\n" "$OUT" | grep -q "skipped: " && [ ! -f "$FAKE/go.log" ]'
+PRETEST_LOAD5=120 run "$here/pretest"
+check "9e load exactly 120 runs (the tmux guard's bound is > 120)" '[ $RC = 0 ] && has /a && [ ! -f "$FAKE/sleeps" ]'
+PRETEST_LOAD5=130 run "$here/pretest" --nope
+check "9f an unknown flag exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: "'
+
+echo "$((n)) cases checked, $fails failed"
+[ "$fails" = 0 ]
