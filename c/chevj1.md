@@ -1,23 +1,37 @@
 ---
 id: chevj1
-title: "Two minute choices I think dropped and some of the others might have to link or less colones have to live beneath the command palette that has a display of the colon. A shortcut."
+title: "Key bar: only the most common keys, then ': cmd' and '? help'"
 state: todo
-type: feature
-priority: ""
+type: "feature"
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "z4azhr"
 ---
 
 ## Goal
-Two minute choices I think dropped and some of the others might have to link or less colones have to live beneath the command palette that has a display of the colon. A shortcut.
+The key bar shows a few of the most common keys for where you are, then ': cmd' and '? help'; the rest live in the palette.
+
+## Purpose
+jhf 2026-12-21 13:03 local (requests 1-2, screen-1302.ans): the bottom line is very full; fewer options, the less common ones moved into the ':' command palette, '?' for general help, ordered by what is most common.
+
+## Principle
+Only the hints change: every key keeps working. No action disappears: each one dropped from the bar is in the ':' palette (showing its key) and in '?' help. ': cmd' and '? help' are always last and never cut off by '…'.
+
+## Details
+Proposed bars (crab, adjust at check 4): overview 'j/k move · Enter open · Space mark · / find · : cmd · ? help'; task page 'j/k check · Space tick · n/p task · Esc back · : cmd · ? help' (j/k label per focused section as today); files 'n/p file · Enter edit · Esc back · : cmd · ? help'. Off the bar: N new, h/l pane, f filter, H/L column, o order, r request, u up, take, done, x drop, edit, - strike, Screen, J/K, q quit. Prompt, grab and paste bars stay as they are. Code: huginn/internal/tui/keys.go keyBar, detailHints; palette.go.
 
 ## Depends on
 
 ## Acceptance
 - [ ] Verify Two minute choices I think dropped and some of the others might have to link or less colones have to live beneath the command palette that has a display of the colon. A shortcut.
+- [ ] Each main view's bar is at most 4 context keys plus ': cmd' and '? help' (golden per view, 80 and 180 columns)
+- [ ] Every action dropped from a bar is listed in the ':' palette with its key, and in '?' help (test over the dropped list)
+- [ ] At 60 columns ': cmd' and '? help' still show; context keys drop first (golden)
+- [ ] Jørgen finds the bottom line calm and the common keys there after release
 
 ## Requests
 - 2026-12-21T13:03 request 1 by jhf:
@@ -36,3 +50,4 @@ file:screen-1302.ans (4778 bytes, sha256:b437b05d) screen capture from hug tui
 - 2026-12-21T13:03 request 1 acknowledged by crab
 - 2026-12-21T13:04 request 2 by jhf
 - 2026-12-21T13:04 request 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T13:04 request 1 in progress by crab: hug task set chevj1
