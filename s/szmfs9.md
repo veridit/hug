@@ -63,6 +63,7 @@ check 4: TestFilesColumnFollowsProgress, TestTitlesStartInOneColumn, TestFilesCo
 check 6: TestProgressReadsTight + goldens: '◑1/2', '○2   ⎘2 feature' (progress column padded to widest, one space between groups); SHA eec4dd3c2
 hug land (crab): not landed: CI run 50790193780 on 942ac34544dd is red: test (macos 1/3)=cancelled, test-shards=failure; main unchanged
 fix: fix the defect on szmfs9, push it, then hug land szmfs9   (a red job is never rerun)
+crab 11:44Z: land CI 50790193780 red only from GitHub capacity: test (macos 1/3) never got a runner (11:26-11:42, 'not acquired by Runner of type hosted'); landing again.
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
