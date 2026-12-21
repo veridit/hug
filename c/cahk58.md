@@ -4,7 +4,7 @@ title: "Hand a doing task to another agent, with its model and branch"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["swift"]
+assignee: ["crab"]
 labels: []
 rank: "0000023"
 created: 2026-11-25
@@ -12,10 +12,10 @@ updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T17:37"
 stage: "waiting"
-model: "claude-opus-4-5"
+model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["swift"]
+held_by: ["swift","crab"]
 waiting_on: "check 3: Seid's coordinator hands a task over with take --from (observe in Seid)"
 waiting_since: "2026-12-21T18:20"
 waiting_asked_by: "crab"
@@ -54,6 +54,7 @@ landed 2f2b56b on main 2026-12-19: take --from OWNER --reason: hand a doing task
 landed 7088c83 on main 2026-12-19: take --from clears the former holder's branch and worktree when the taker…
 shipped in v2612.0.4 (2f2b56b)
 handed on after v2612.0.4: check 3 open, swift's active work
+handed over from swift (claude-opus-4-5) to crab (claude-opus-5-5): swift's session is long gone; only check 3 is left, an observation in Seid
 ## History
 - 2026-12-19T17:37 todo -> doing/active (take)
 - 2026-12-19T20:08 doing/active -> doing/review (review)
