@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-21T05:06"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rhino"]
+review_by: "crab"
+review_since: "2026-12-21T05:45"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Evidence 09:11Z: pig pid 46031 (etime 1h16m) had TCP 192.168.55.8:63444->160.79.
 - [x] a test: a member log growing only by cache_warm entries classifies as not working
 - [x] a test: Working with no assistant output for 15 min and no tool call open is classed hang; team run interrupts it, and restarts the member on the same --task if the interrupt does not resume within 2 min
 - [x] the coordinator gets one message naming the member, the task and the action taken
-- [ ] a test: team run does not report a member blind in its first 2 minutes; 2026-12-21 09:12Z sloth was reported blind while its pig log 09-11-38-623Z existed
+- [x] a test: team run does not report a member blind in its first 2 minutes; 2026-12-21 09:12Z sloth was reported blind while its pig log 09-11-38-623Z existed
 
 ## Notes
 
@@ -49,5 +51,7 @@ rhino: state at 039b9432 (branch ez1c9h, worktree .hug/wt/rhino-ez1c9h, pushed t
 check 1: TestCacheWarmEntriesAreNotLogGrowth: red on cb0407c8 (CI 50776957510: 'ez1c9h_test.go:53: pokes []; want one: a log that grew only by cache_warm ... is not working'), green on 039b9432 (CI 50780541638, 18/18); mutant cache_warm counted fails it
 check 2: superseded by crab ruling 3 (no Escape): TestDeadTurnRestartsTheMemberOnItsSessionLog: 14 min silent no stop, 15 min stops the pig and starts pig --session LOG --name wren, no extra poke; cap TestDeadTurnRestartsAreCappedAtTwoPerTaskPerHour, TestDeadTurnRestartCapIsPerHour; TestDeadTurnIsNotAnEndedTurn, TestDeadTurnIsNotAMemberWaitingOnALiveCIRun. Red on cb0407c8 (stopped 0, pig started 1 times), green 039b9432 18/18
 check 3: TestDeadTurnRestartsTheMemberOnItsSessionLog asserts one coordinator message naming wren, abc123, 02:50, the restart, with a fix: line; the cap adds one 'no more restarts' message. green 039b9432
+check 4: TestBlindIsNotReportedInTheFirstTwoMinutes: no notice 1 min after the pig started, one at 2 min. Red on cb0407c8 (told [...cannot see wren's session...]), green 039b9432; mutant without BlindGrace fails it
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
+- 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
