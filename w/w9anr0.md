@@ -5,7 +5,7 @@ state: todo
 type: feature
 priority: "high"
 assignee: []
-labels: []
+labels: ["board"]
 rank: "zzzzzzzzzzzu"
 created: 2026-12-21
 updated: 2026-12-21
