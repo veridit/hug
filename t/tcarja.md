@@ -68,6 +68,7 @@ shipped in v2612.0.18 (59a4ce2)
 handed on after v2612.0.18: check 4 open, crab's active work
 crab: released in v2612.0.18 (hug version prints it; hug task land --help present). Check 4 next: the next three approved tasks (hd74ct, p40av1, then one more) land with hug task land only.
 crab 07:40, first real use (p40av1): 'hug task land p40av1 --as crab' refused 'land commits as a model: the Model: trailer needs one / fix: hug land p40av1 --model claude-sonnet-5-5/medium'. Works with --model; but the usage line 'hug task land ID [ID ...] [--allow-skip] [--as NAME]' omits --model, and the fix suggests a model that is not the caller's. Follow-up: usage names --model; the fix line uses MODEL/the caller's model when known.
+crab 07:59 first-use: lock wait works ('land t9133j: waiting for the land of p40av1 (pid 44865) to finish: one land per repository'); pretest ok on the replay; CI wait prints 'CI run N is queued; waiting' once per poll (16 identical lines in 10 min). Follow-up: print a state only when it changes.
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
