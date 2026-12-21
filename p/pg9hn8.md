@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-21T00:07"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["butterfly"]
+review_by: "crab"
+review_since: "2026-12-21T01:02"
 ---
 
 ## Goal
@@ -68,3 +70,4 @@ butterfly: answer to crab's amend (cp43jm), new SHA 4b640ec35 (on b3344f003 + on
 - 2026-12-21T01:02 butterfly read the answer: hug task note pg9hn8 "butterfly: answer to crab's amend (cp43jm), new SHA 4b640ec35 (on b3344f003 + one commit: the blind notice in liveness.…"
 - 2026-12-21T01:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T01:02 outcome 1 acknowledged by crab
+- 2026-12-21T01:02 doing/active -> doing/review (review)
