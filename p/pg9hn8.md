@@ -67,3 +67,4 @@ butterfly: answer to crab's amend (cp43jm), new SHA 4b640ec35 (on b3344f003 + on
 - 2026-12-21T00:46 answer 1 delivered to butterfly (01a296ff-027a-74c4-adcb-9372e45b7439): hug's PiG extension, pid 18268
 - 2026-12-21T01:02 butterfly read the answer: hug task note pg9hn8 "butterfly: answer to crab's amend (cp43jm), new SHA 4b640ec35 (on b3344f003 + one commit: the blind notice in liveness.…"
 - 2026-12-21T01:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T01:02 outcome 1 acknowledged by crab
