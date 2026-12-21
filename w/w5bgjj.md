@@ -63,6 +63,7 @@ check 1: TestTmuxNOnAnEpicChildMakesATaskItWaitsFor and TestNOnAnEpicChildMakesA
 check 2: golden tui/testdata/hahr3c/prompt-waits.txt shows 'new task 000002 waits for (in epic 000001): '. CI 50683604617 on fc8466560: 18/18 success. Tests: tui/hahr3c_test.go, tmux/hahr3c_tmux_test.go.
 crab: on main 1c3e6bfdc3775983d0253ebbe9b1f18f89fe44fc (CI 50708486681 18/18).
 landed 91bd723 on main 2026-12-20: tui: N on a task in an epic makes a task it waits for (w5bgjj)
+shipped in v2612.0.13 (91bd723)
 ## History
 - 2026-12-20T11:44 request 1 by jhf
 - 2026-12-20T11:44 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
