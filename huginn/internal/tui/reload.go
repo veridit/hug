@@ -155,6 +155,11 @@ func (m model) idleDue() bool {
 	return m.newer != "" && !m.busy() && !m.help && !m.lastKey.IsZero() && idleNow().Sub(m.lastKey) >= idleAfter
 }
 
+// noteReload says, on the new hug's first screen, that it reloaded.
+func (m *model) noteReload(h *handoff) {
+	m.message = reloadedMessage(m.opts.Version, h)
+}
+
 // reloadedMessage is what the new hug says on its first screen.
 func reloadedMessage(version string, h *handoff) string {
 	if h != nil && h.Idle {

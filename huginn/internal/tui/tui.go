@@ -119,7 +119,7 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	// A hug that reloaded into this one left its place (j2vwk0).
 	if h := takeHandoff(); h != nil {
 		m.resume(*h)
-		m.message = reloadedMessage(opts.Version, h)
+		m.noteReload(h)
 	}
 	m.lastKey = idleNow()
 	if !opts.NoReload && canReexec {
