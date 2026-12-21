@@ -43,5 +43,6 @@ crab rulings for the builder (whoever hug team run starts with --task m1e2sp: th
 
 
 crab 09:12Z: sphinx's model stream died ~07:56Z (socket CLOSED, Working spinner, no WIP, no commits); filed ; restarting the member on m1e2sp.
+crab 09:12Z: sphinx's model stream died ~07:56Z (socket CLOSED, Working spinner, no WIP, no commits); filed ez1c9h; restarting the member on m1e2sp.
 ## History
 - 2026-12-21T02:54 todo -> doing/active (take)
