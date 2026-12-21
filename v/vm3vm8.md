@@ -1,0 +1,33 @@
+---
+id: vm3vm8
+title: "A message sits on the key bar, not as the body's last line"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+The message line draws right above the key bar, with any blank row above it, and the idle reload says so in the version corner.
+
+## Purpose
+jhf 2026-12-21 (screenshot, statbus overview): 'reloaded hug v2612.0.12 (idle 1h)' read as part of the body: footLines draws the message line, then the empty input line, then the keys, so a blank row cuts the message off from the footer and it joins LINT above.
+
+## Principle
+One place per kind of news: version news in the bottom-right corner (cv7nwz); other messages touch the key bar. No new keys.
+
+## Details
+render.go footRows/footLines: footer (message) then input. When input is empty, draw it first. reload.go:161 builds the idle reload text.
+
+## Depends on
+
+## Acceptance
+- [ ] Golden: with a message and no prompt, the message is the row right above the key bar and the blank row is above it
+- [ ] Golden: after an idle reload the corner reads the version with 'reloaded', and the message line stays free
+- [ ] @jhf: a message reads as footer, not body
+
+## Notes
