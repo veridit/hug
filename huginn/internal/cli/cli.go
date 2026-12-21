@@ -667,7 +667,6 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 	}
 	out["dependencies"] = deps
 	out["dependency_details"] = task.DependencyDetails(t, ts)
-	out["dependent_details"] = task.Dependents(t, ts)
 	// Conditions (16dxsr), checked now: met or not, and what hug saw.
 	if ws := task.Waits(t, ts); len(ws) > 0 {
 		out["waits"] = ws
@@ -697,7 +696,7 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 		}
 		out["notes"] = texts.Notes
 	}
-	for _, k := range []string{"assignee", "labels", "aliases", "acceptance", "dependency_details", "dependent_details"} {
+	for _, k := range []string{"assignee", "labels", "aliases", "acceptance", "dependency_details"} {
 		if out[k] == nil {
 			out[k] = []any{}
 		}
@@ -1223,6 +1222,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			files = []task.File{}
 		}
 		tj := taskJSON(d.Task, s.r.Dir, ts)
+		// Only show: ls builds taskJSON for every task, and the dependents
+		// of each would grow with the board squared (bench: ls at 10,000).
+		tj["dependent_details"] = task.Dependents(d.Task, ts)
 		spend := piglog.Of(a.spends(s), d.Task.ID)
 		if report := budgetReport(d.Task, spend); report != nil {
 			tj["spending"] = report
