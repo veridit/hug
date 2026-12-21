@@ -3,7 +3,7 @@ id: 1qy8cq
 title: "One CI wake clears a second recorded --ci wait still pending"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
