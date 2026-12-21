@@ -1,7 +1,7 @@
 ---
 id: pg9hn8
 title: "One liveness rule: each doing task is working, live-waiting, or flagged"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-21T00:07"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["butterfly","crab"]
+done_at: "2026-12-21T01:22"
+done_release: "v2612.0.17"
 ---
 
 ## Goal
@@ -64,6 +64,7 @@ landed e25a225 on main 2026-12-21: pg9hn8: the new-stall test goes through the g
 landed b3344f0 on main 2026-12-21: pg9hn8: fail-first test for a member hug cannot see; poke sender passed and…
 landed 4b640ec on main 2026-12-21: pg9hn8: tell the coordinator once when hug cannot see the member's session
 landed a2e5170 on main 2026-12-21: Land pg9hn8 on main (pg9hn8)
+shipped in v2612.0.17 (5a2cadc)
 ## History
 - 2026-12-21T00:07 todo -> doing/active (take)
 - 2026-12-21T00:46 doing/active -> doing/review (review: butterfly ticked the last own check)
@@ -82,3 +83,4 @@ landed a2e5170 on main 2026-12-21: Land pg9hn8 on main (pg9hn8)
   APPROVE 4b640ec35 (CI 50737987875 18/18), crab: blind notice once per episode with a fix: line that runs (hug team ls prints the live members), no poke, fail-first test and mutant; sender asserted. crab lands it.
 - 2026-12-21T01:02 answer 2 delivered to butterfly (01a296ff-027a-74c4-adcb-9372e45b7439): hug's PiG extension, pid 18268
 - 2026-12-21T01:02 handed to crab: butterfly's session went silent (last seen 2026-12-12 20:50)
+- 2026-12-21T01:22 doing/active -> done (done, by release v2612.0.17: every check holds); was doing_since: 2026-12-21T00:07
