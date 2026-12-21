@@ -1,15 +1,22 @@
 ---
 id: vm3vm8
 title: "A message sits on the key bar, not as the body's last line"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T20:11"
+doing_with: "zq6pwa"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -32,3 +39,7 @@ render.go footRows/footLines: footer (message) then input. When input is empty, 
 - [ ] @jhf: a message reads as footer, not body
 
 ## Notes
+
+
+## History
+- 2026-12-20T20:11 todo -> doing/active (take with zq6pwa)
