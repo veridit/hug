@@ -3,12 +3,13 @@ id: ez1c9h
 title: "team run: restart a member whose model stream died"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "g681hf"
 ---
 
 ## Goal
