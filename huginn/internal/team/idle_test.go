@@ -153,10 +153,11 @@ func TestRunTellsAgainWhenAMemberStallsAgainAfterWorking(t *testing.T) {
 		if n, _ := r.idleTold(); n != 1 {
 			t.Fatalf("told %q after the first stall; want 1", r.sent)
 		}
-		piginbox.ClearIdle(path) // a turn starts: working
+		// a turn ran and ended a minute ago: the marker is new, the member was working
+		r.now = r.now.Add(time.Minute)
+		piginbox.WriteIdle(path, piginbox.Idle{Member: "wren", Task: "abc123", At: r.now})
 		r.now = r.now.Add(time.Minute)
 		r.step()
-		piginbox.WriteIdle(path, piginbox.Idle{Member: "wren", Task: "abc123", At: r.now})
 		r.now = r.now.Add(piginbox.IdleGrace)
 		r.step()
 		return nil
