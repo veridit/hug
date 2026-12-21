@@ -110,8 +110,8 @@ func (m *model) executeAction() tea.Cmd {
 	var err error
 	// From a task page Esc comes back to it (d3br33), as after following a
 	// link (vw1y3s), where N found it, not where the prompt left it.
-	back, parent := m.newBack, m.newParent
-	m.newBack, m.newParent = nil, ""
+	back, parent, waiter := m.newBack, m.newParent, m.newWaiter
+	m.newBack, m.newParent, m.newWaiter = nil, "", ""
 	action := actionNames[k]
 	// The write and its commit (finish) hold the board turn (95ahtk). Not the
 	// editor, which can stay open for minutes (its commit holds it), and not
@@ -122,6 +122,12 @@ func (m *model) executeAction() tea.Cmd {
 	switch k {
 	case "n":
 		r, err = m.store.New(task.NewOptions{Title: value, Goal: value, Acceptance: []string{"Verify " + value}, Parent: parent})
+		if err == nil && waiter != "" {
+			// The page's task waits for the new one (w5bgjj).
+			if _, e := m.store.AddDependencies(waiter, []string{r.Task.ID}); e != nil {
+				err = fmt.Errorf("created %s but %s does not wait for it: %w\nfix: hug task dep %s --add %s", r.Task.ID, waiter, e, waiter, r.Task.ID)
+			}
+		}
 	case "t":
 		if value == "give back" {
 			r, err = m.store.Set(t.ID, "state", "todo")

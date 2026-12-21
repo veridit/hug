@@ -67,15 +67,16 @@ func TestTabInTheNewChildPromptMakesAPlainTask(t *testing.T) {
 	}
 }
 
-// Two levels (parentFor): on a child's page N makes a sibling, a child of the
-// same epic (crab's review 2026-12-19; jhf's 6841af is a child of an epic).
+// Two levels (parentFor): on a child's page N makes a task in the same epic
+// that the page's task waits for (w5bgjj; first a sibling, crab's review
+// 2026-12-19; jhf's 6841af is a child of an epic).
 func TestNOnAChildsPageMakesAChildOfItsEpic(t *testing.T) {
 	t.Parallel()
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
 	m = press(m, "N")
-	if m.prompt != "new title" || m.input.Prompt != "new child of "+ids["Epic"]+": " {
-		t.Fatalf("prompt %q on a child's page, want 'new child of %s: '", m.input.Prompt, ids["Epic"])
+	if m.prompt != "new title" || m.input.Prompt != "new task "+ids["Main"]+" waits for (in epic "+ids["Epic"]+"): " {
+		t.Fatalf("prompt %q on a child's page, want 'new task %s waits for (in epic %s): '", m.input.Prompt, ids["Main"], ids["Epic"])
 	}
 	m = press(m, "Sibling", "enter", "enter")
 	if nt, ok := titled(m, "Sibling"); !ok || nt.Parent != ids["Epic"] {
