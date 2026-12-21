@@ -30,5 +30,6 @@ Evidence 09:11Z: pig pid 46031 (etime 1h16m) had TCP 192.168.55.8:63444->160.79.
 - [ ] a test: a member log growing only by cache_warm entries classifies as not working
 - [ ] a test: Working with no assistant output for 15 min and no tool call open is classed hang; team run interrupts it, and restarts the member on the same --task if the interrupt does not resume within 2 min
 - [ ] the coordinator gets one message naming the member, the task and the action taken
+- [ ] a test: team run does not report a member blind in its first 2 minutes; 2026-12-21 09:12Z sloth was reported blind while its pig log 09-11-38-623Z existed
 
 ## Notes
