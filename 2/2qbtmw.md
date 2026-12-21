@@ -36,6 +36,8 @@ Capture: .hug/tasks/2/2qbtmw/screen-1258.ans, v2612.0.20, 180 columns. Shown: AS
 ## Requests
 - 2026-12-21T12:59 request 1 by jhf:
   I would expect it to be an artificial kind of heading that the other that the arrows go down from. It seems they're also on the next ones in the list but not on the first entries.
+  resolved 2026-12-21T13:00 by crab:
+    Rewritten as a bug under z4azhr (high): the first ├/└ group in a section has no epic line above it (RECENTLY CLOSED z5v6fs…fg2ngt, ASKED p277bp); fix gives every group its dim epic line, all sections, any scroll; checks 2-4.
 
 ## Notes
 
@@ -47,3 +49,4 @@ file:screen-1258.ans (10639 bytes, sha256:50ae766a) screen capture from hug tui
 - 2026-12-21T12:59 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T12:59 request 1 acknowledged by crab
 - 2026-12-21T13:00 request 1 in progress by crab: hug task set 2qbtmw
+- 2026-12-21T13:00 resolved request 1 by crab
