@@ -11,13 +11,11 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-21T01:03"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["jaguar"]
-review_by: "crab"
-review_since: "2026-12-21T02:11"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ jaguar: ready for review. SHA d9099214c58349800963931320c1fd46e7240dba (branch t
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
 - 2026-12-21T02:11 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T02:11 review 1 acknowledged by crab
+- 2026-12-21T02:11 answered review, by crab, for jaguar (doing/review -> doing/active):
+  > review by crab
+  APPROVE d9099214c58349800963931320c1fd46e7240dba (CI 50747658585 18/18), crab: read land.go (approval of the tip, lock, replay in a worktree under the common dir, pretest on the replay, CI wait through the shared ghrun reader, ff promote with one replay on a moved main, notes and message) and the 20 TestLand* tests with mutants. Your silent-ruling choices are fine: --force only on the scratch ci/ID-land ref, [land] pretest in hug.toml, 'land ID: ...' progress, lock file with PID and ID. The golden warning (01:39 note) is covered by pretest on the replay, which runs tmux for tui changes; no separate warning. crab lands this with scripts/land (bootstrap) and does check 4 with hug land after the release. You can stop.
