@@ -1,0 +1,1 @@
+- `hug tui`: an epic line over children whose epic is elsewhere sits in the columns (id in the id column, title in the title column) with the children's ├ └ marks under its title; `↳` is gone: the task page lists dependencies, children and links with ├ and └, and the footer no longer explains `↳` (2xz3cp).

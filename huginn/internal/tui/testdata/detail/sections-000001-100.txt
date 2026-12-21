@@ -22,13 +22,13 @@ Synthetic fixture: 60 tasks, two files on 000001.
   ☐ 2. Second acceptance check
 
 DEPENDENCIES
-  ↳ needed by 000005 Docs task 05: make the terminal workflow observable [todo]
-  ↳ needed by 000021 Feature task 21: make the terminal workflow observable [todo]
-  ↳ needed by 000029 Spike task 29: make the terminal workflow observable with a deliberately long
+  ├ needed by 000005 Docs task 05: make the terminal workflow observable [todo]
+  ├ needed by 000021 Feature task 21: make the terminal workflow observable [todo]
+  ├ needed by 000029 Spike task 29: make the terminal workflow observable with a deliberately long
               title that must truncate cleanly at the right edge 界 🤖 [todo]
-  ↳ needed by 000037 Bug task 37: make the terminal workflow observable [todo]
-  ↳ needed by 000045 Docs task 45: make the terminal workflow observable [todo]
-  ↳ needed by 000053 Chore task 53: make the terminal workflow observable [todo]
+  ├ needed by 000037 Bug task 37: make the terminal workflow observable [todo]
+  ├ needed by 000045 Docs task 45: make the terminal workflow observable [todo]
+  └ needed by 000053 Chore task 53: make the terminal workflow observable [todo]
 
 FILES (2)
   ⎘ bench/README.md  32 B

@@ -181,7 +181,7 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 	// From the checks (where Main opens) Tab visits the dependency, the
 	// link, the NOTES heading, the note's id, the HISTORY heading, then
 	// wraps to the stage's id and the epic, right above the title (y5hkqc).
-	marks := []string{"> ↳ " + ids["Dep"], "> ↳ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", "waiting on after ▸" + ids["Blocker"], "epic ▸" + ids["Epic"]}
+	marks := []string{"> └ " + ids["Dep"], "> ├ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", "waiting on after ▸" + ids["Blocker"], "epic ▸" + ids["Epic"]}
 	for i, mark := range marks {
 		m = press(m, "tab")
 		if i == 2 {
@@ -245,7 +245,7 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 	first := detailPlain(m)
 	m = press(m, "tab")
 	second := detailPlain(m)
-	if !strings.Contains(first, "> ↳ "+ids["Main"]) || !strings.Contains(second, "> ↳ "+ids["Other"]) {
+	if !strings.Contains(first, "> ├ "+ids["Main"]) || !strings.Contains(second, "> └ "+ids["Other"]) {
 		t.Fatalf("Tab does not step the children:\n%s\n---\n%s", first, second)
 	}
 	m = press(m, "enter")

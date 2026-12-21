@@ -13,13 +13,13 @@ Indent after wrapping, not before; one rule for every indented block on the page
 > ☐ 1. A request and its answer wrap with their indent kept, at 100x30 (golden, fails on main first)
 
 DEPENDENCIES
-  ↳ w0rap1 The task this one waits on, with a title long enough to fill a row [todo] open the row
+  └ w0rap1 The task this one waits on, with a title long enough to fill a row [todo] open the row
     this note is on is long enough that the page has to wrap it, and its second line must hang under
     the first
   ⧗ when date 2099-01-01 WAITING · today is 2026-11-22 · wakes rooster
 
 CHILDREN (1)
-  ↳ w0rap1 The task this one waits on, with a title long enough to fill a row [todo]
+  └ w0rap1 The task this one waits on, with a title long enough to fill a row [todo]
 
 REQUESTS
 1. jhf · 42 h ago · resolved
@@ -53,7 +53,7 @@ created 2026-11-22 · updated 2026-11-22 · request-s-wrapped-lines
 A request's wrapped lines start at column 0 on a task's page                                        
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
 CHILDREN (1)                                                                                        
-  ↳ w0rap1 The task this one waits on, with a title long enough to fill a row [todo]                
+  └ w0rap1 The task this one waits on, with a title long enough to fill a row [todo]                
                                                                                                     
 REQUESTS                                                                                            
 1. jhf · 42 h ago · resolved                                                                        

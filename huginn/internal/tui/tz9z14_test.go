@@ -80,7 +80,7 @@ func overviewCapture() string {
 	for i := 0; i < 8; i++ {
 		lines = append(lines, "                                                                                ")
 	}
-	lines = append(lines, "All tasks · : filters and commands · ! lint finding · ↳ epic", "", "j/k move · Enter open · h/l Tab pane · filter · # id · / find · : cmd · ? help")
+	lines = append(lines, "All tasks · : filters and commands · ! lint finding", "", "j/k move · Enter open · h/l Tab pane · filter · # id · / find · : cmd · ? help")
 	return strings.Join(lines, "\n") + "\n"
 }
 

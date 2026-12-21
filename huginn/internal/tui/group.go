@@ -360,8 +360,9 @@ func shownLabel(rows []int, start, end int) string {
 }
 
 // epicLine draws the line over children whose epic has no row in the
-// section (s7yrr1): "    ↳gem59b Launch · IN PROGRESS", dim, in the
-// id column so the children's tree marks hang from it. Where the epic is
+// section (s7yrr1): "   gem59b   Launch · IN PROGRESS", dim, its id in
+// the id column and its title in the title column, so the children's tree
+// marks sit under the title's first letter (2xz3cp). Where the epic is
 // follows (placeName), or "not shown" when the filters hide it.
 func (m model) epicLine(h groupHead, width int) string {
 	where := ""
@@ -374,21 +375,21 @@ func (m model) epicLine(h groupHead, width int) string {
 			where = t.State
 		}
 	}
-	label := "↳" + h.epic + " " + m.epicTitle[strings.ToLower(h.epic)]
+	title := oneLine(m.epicTitle[strings.ToLower(h.epic)])
 	if where != "" {
-		label += " · " + where
+		title += " · " + where
 	}
-	lead := strings.Repeat(" ", rowHead)
-	return fit(lead+m.styles.dim.Render(ansi.Truncate(oneLine(label), max(0, width-rowHead), "…")), width)
+	lead := strings.Repeat(" ", rowHead) + fit(oneLine(h.epic), idCell)
+	return fit(m.styles.dim.Render(ansi.Truncate(lead+title, width, "…")), width)
 }
 
-// placeCell is where t belongs, before its text: "↳gem59b" for an epic
+// placeCell is where t belongs, before its text: "└gem59b" for an epic
 // that is itself a child (lint flags it: it heads its own block, so it
 // keeps its epic), else "" (kx2ndm): a child drawn under its epic leaves
 // the epic out (s7yrr1). Groups are tags now (0r39a5), shown as tags.
 func (m model) placeCell(t task.Task) string {
 	if e := m.epicOf[t.Path]; e != "" && m.epics[strings.ToLower(t.ID)] {
-		return "↳" + e
+		return "└" + e
 	}
 	return ""
 }

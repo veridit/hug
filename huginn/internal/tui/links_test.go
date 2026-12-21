@@ -58,7 +58,7 @@ func TestFollowTaskRefAndBack(t *testing.T) {
 		t.Fatalf("Tab from checks: focus %d, want links", m.detailPane)
 	}
 	text := detailPlain(m)
-	if !strings.Contains(text, "▸ LINKS") || !strings.Contains(text, "> ↳ "+alpha.ID+" Alpha") {
+	if !strings.Contains(text, "▸ LINKS") || !strings.Contains(text, "> ├ "+alpha.ID+" Alpha") {
 		t.Fatalf("links section not focused on Alpha:\n%s", text)
 	}
 	if !strings.Contains(ansi.Strip(m.View()), "Enter follow") {

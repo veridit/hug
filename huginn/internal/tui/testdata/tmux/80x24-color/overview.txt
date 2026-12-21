@@ -20,5 +20,5 @@ filter: none · sort: rank
    #terminal  [30]
   !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium
 ↓───────────────────────────────────────────────────────────────────────────────
-All tasks · : filters and commands · ! lint finding · ↳ epic
+All tasks · : filters and commands · ! lint finding
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …

@@ -1062,7 +1062,8 @@ func (m model) detailText(t task.Task) string {
 	}
 	section(m.sectionHeading("Acceptance", "j/k or [ ] step · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
 	var dependencies []string
-	for i, d := range task.DependencyDetails(t, m.all) {
+	deps := task.DependencyDetails(t, m.all)
+	for i, d := range deps {
 		state := d.State
 		if d.Missing {
 			state = "depends"
@@ -1078,7 +1079,7 @@ func (m model) detailText(t task.Task) string {
 		if d.OpenChildren > 0 {
 			flag += fmt.Sprintf(" (epic: %d open)", d.OpenChildren)
 		}
-		line := m.hangRow(pointer+" ↳ ", fmt.Sprintf("%s %s [%s]%s %s", m.styles.status[state].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(state), flag, m.markStyled(oneLine(d.Note), markAt(stopDepNote, i), false)))
+		line := m.hangRow(pointer+" "+treeMark(i, len(deps))+" ", fmt.Sprintf("%s %s [%s]%s %s", m.styles.status[state].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(state), flag, m.markStyled(oneLine(d.Note), markAt(stopDepNote, i), false)))
 		if pointer == ">" {
 			line = m.focusRow(ansi.Strip(line))
 		}
@@ -1100,12 +1101,13 @@ func (m model) detailText(t task.Task) string {
 	}
 	// Dependents (f8gk0k): the tasks waiting on this one, each an id stop
 	// (h/l, Enter), so the edge is visible from both ends.
-	for i, d := range task.Dependents(t, m.all) {
+	needers := task.Dependents(t, m.all)
+	for i, d := range needers {
 		pointer := " "
 		if marked, ok := m.markedStop(t); ok && marked.where == stopDependents && marked.index == i {
 			pointer = ">"
 		}
-		line := m.hangRow(pointer+" ↳ needed by ", fmt.Sprintf("%s %s [%s]", m.styles.status[d.State].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(d.State)))
+		line := m.hangRow(pointer+" "+treeMark(i, len(needers))+" needed by ", fmt.Sprintf("%s %s [%s]", m.styles.status[d.State].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(d.State)))
 		if pointer == ">" {
 			line = m.focusRow(ansi.Strip(line))
 		}
@@ -1114,13 +1116,14 @@ func (m model) detailText(t task.Task) string {
 	section(m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies or dependents")
 	// Children: an epic's tasks, each one Tab away (4bwcgp).
 	var children []string
-	for i, c := range m.children(t) {
+	kids := m.children(t)
+	for i, c := range kids {
 		pointer := " "
 		marked, ok := m.markedStop(t)
 		if ok && marked.where == stopChildren && marked.index == i {
 			pointer = ">"
 		}
-		line := m.hangRow(pointer+" ↳ ", fmt.Sprintf("%s %s [%s]", m.styles.status[m.place(c)].Render(oneLine(c.ID)), oneLine(c.Title), oneLine(m.place(c))))
+		line := m.hangRow(pointer+" "+treeMark(i, len(kids))+" ", fmt.Sprintf("%s %s [%s]", m.styles.status[m.place(c)].Render(oneLine(c.ID)), oneLine(c.Title), oneLine(m.place(c))))
 		if pointer == ">" {
 			line = m.focusRow(ansi.Strip(line))
 		}
@@ -1129,7 +1132,8 @@ func (m model) detailText(t task.Task) string {
 	section(plain(fmt.Sprintf("Children (%d)", len(children))), strings.Join(children, "\n"), "")
 	// Links: every task:ID the text names, to follow with Enter (xxvm6t).
 	var links []string
-	for i, l := range m.links(t) {
+	found := m.links(t)
+	for i, l := range found {
 		pointer := " "
 		if m.detailPane == focusLinks && i == m.link {
 			pointer = ">"
@@ -1138,9 +1142,9 @@ func (m model) detailText(t task.Task) string {
 		if l.Missing {
 			state, title = "depends", "no task has this id"
 		}
-		line := m.hangRow(pointer+" ↳ ", fmt.Sprintf("%s %s [%s]", m.styles.status[state].Render(oneLine(l.ID)), oneLine(title), oneLine(state)))
+		line := m.hangRow(pointer+" "+treeMark(i, len(found))+" ", fmt.Sprintf("%s %s [%s]", m.styles.status[state].Render(oneLine(l.ID)), oneLine(title), oneLine(state)))
 		if l.Missing {
-			line = m.hangRow(pointer+" ↳ ", fmt.Sprintf("%s %s", m.styles.status[state].Render(oneLine(l.ID)), title))
+			line = m.hangRow(pointer+" "+treeMark(i, len(found))+" ", fmt.Sprintf("%s %s", m.styles.status[state].Render(oneLine(l.ID)), title))
 		}
 		if pointer == ">" {
 			line = m.focusRow(ansi.Strip(line))
@@ -1605,4 +1609,14 @@ func answeredWhat(a task.Answer) string {
 		return "question " + strconv.Itoa(a.QuestionN)
 	}
 	return a.Stage
+}
+
+// treeMark is the mark of item i of n hanging under a heading (2xz3cp):
+// ├ while more follow, └ for the last. One mark for "hangs under", as in
+// the lists' trees.
+func treeMark(i, n int) string {
+	if i == n-1 {
+		return "└"
+	}
+	return "├"
 }

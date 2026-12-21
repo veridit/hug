@@ -100,7 +100,7 @@ func TestEditNoticeShowsFindingFixAndReopens(t *testing.T) {
 			t.Fatalf("detail missing %q:\n%s", want, detail)
 		}
 	}
-	if strings.Contains(detail, "↳") || strings.Contains(detail, "] open") {
+	if strings.Contains(detail, "] open") {
 		t.Fatalf("prose shown as a dependency:\n%s", detail)
 	}
 	m = press(m, "esc")

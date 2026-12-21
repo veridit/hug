@@ -418,7 +418,7 @@ func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgl
 		title = m.styles.dim.Render(mark) + title
 	}
 	// Group and epic before the text, dim, no line of their own (kx2ndm):
-	// "later·↳gem59b Launch posts". Before, so a long title cannot push
+	// "later·└gem59b Launch posts". Before, so a long title cannot push
 	// them out; at most 24 cells, and the text keeps titleMinCompact (a
 	// board column is narrow).
 	rest := width - lipgloss.Width(prefix)
@@ -1279,11 +1279,11 @@ func (m model) footLines() (footerLine, inputLine string) {
 			}
 		}
 		if m.view == "overview" || m.view == "list" || m.view == "lint" {
-			// The overview has no row that explains ! and ↳, so its
+			// The overview has no row that explains !, so its
 			// footer does (kx2ndm, Jørgen 2026-11-16: compact, no extra
 			// line); the list's last row did, and is its end rule now
 			// (v68n82), so it says them here too.
-			footer += " · ! lint finding · ↳ epic"
+			footer += " · ! lint finding"
 			if tail := " · depends = a dependency is not done"; (m.view == "list" || m.view == "lint") && ansi.StringWidth(footer+tail) <= m.width {
 				footer += tail // the rest of the list's old last row, where it fits
 			}

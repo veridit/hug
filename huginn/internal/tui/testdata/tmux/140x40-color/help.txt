@@ -36,5 +36,5 @@ c             clear all filters                                        S        
 
 
 
-All tasks · : filters and commands · ! lint finding · ↳ epic · depends = a dependency is not done
+All tasks · : filters and commands · ! lint finding · depends = a dependency is not done
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close · quit                                                       hug v0.0.0

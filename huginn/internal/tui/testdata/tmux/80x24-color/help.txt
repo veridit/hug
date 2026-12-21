@@ -20,5 +20,5 @@ c             clear all filters
 
 EVERYWHERE
 v o            view: overview
-All tasks · : filters and commands · ! lint finding · ↳ epic
+All tasks · : filters and commands · ! lint finding
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close · quit
