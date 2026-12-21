@@ -4,7 +4,7 @@ title: "After brew upgrade, pig keeps running hug's old extension"
 state: todo
 type: feature
 priority: "high"
-assignee: ["hugr"]
+assignee: ["whale"]
 labels: []
 rank: "zzzzzzzzzzvv"
 created: 2026-12-11
