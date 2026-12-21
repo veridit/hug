@@ -35,7 +35,7 @@ huginn/internal/tui/group.go epicLine (s7yrr1). Options: a blank row above the e
 
 ## Acceptance
 - [ ] ~~TUI golden (fail-first): a plain row followed by children of an epic shown elsewhere draws the epic line visibly apart from the row above~~ (not relevant: superseded by check 5 (crab 05:02): the ghost epic line is now its own row in the id and title columns, no ·, dim, with '· SECTION'; it no longer reads as a child of the row above (s7yrr1/epics.txt: 'OPS000 Ops' then 'LAUNCH Launch · NEXT UP'). A blank row would waste a row., crab, 2026-12-21)
-- [ ] @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
+- [x] @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
 - [ ] ~~TUI golden (fail-first): the epic line has no ↳, and each child's tree mark starts in the epic's id column, so the tree runs from the epic down to its children~~ (not relevant: jhf 2026-12-21 01:10 reversed it: marks stay between id and title, replaced by check 5, crab, 2026-12-20)
 - [x] No ↳ is left in TUI output (grep over goldens and render code): lists and trees use └, ├ and │
 - [x] TUI golden (fail-first): the epic line has its id in the id column and its title in the title column, no ↳; the children's ├/└ sit between id and title, under the epic title's first letter
@@ -69,6 +69,7 @@ landed 3f399ec on main 2026-12-20: tui: the epic line is a row in the id and tit
 landed ce607a5 on main 2026-12-21: Land 2xz3cp on main (2xz3cp)
 shipped in v2612.0.16 (3f399ec)
 file:paste-1332.png (149274 bytes, sha256:84fe6a1e) pasted from the clipboard in hug tui
+check 2: jhf 2026-12-21 13:33 local: 'this ticket is okay' (answer 1); the missing first-group epic line is 2qbtmw
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
 - 2026-12-21T00:02 doing/active -> doing/waiting (wait)
@@ -79,3 +80,4 @@ file:paste-1332.png (149274 bytes, sha256:84fe6a1e) pasted from the clipboard in
   So while this ticket is okay, you can see from pasted image that the recently done is lacking the epic above the first one.
 - 2026-12-21T13:33 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:33 answer 1 acknowledged by crab
+- 2026-12-21T13:33 crab read the answer: hug task check 2xz3cp 2 "jhf 2026-12-21 13:33 local: 'this ticket is okay' (answer 1); the missing first-group epic line is 2qbtmw"
