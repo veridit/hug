@@ -537,7 +537,7 @@ func (m model) listText() string {
 		// rule, as in the overview (1bbe96).
 		title += m.sameLabel(same, m.visible[m.rawPane(m.pane)[0]])
 	}
-	lines := []string{m.sectionRule(ruleLead(len(indices) > 0 && start > 0, false), title, m.width, true)}
+	lines := []string{m.sectionRule(ruleLead(tasksAbove(indices, start), false), title, m.width, true)}
 	if len(indices) == 0 {
 		return strings.Join(append(lines, "No tasks match. :clear resets filters; N creates a task."), "\n")
 	}
@@ -626,7 +626,7 @@ func (m model) overviewText() string {
 		// variant B it also ends the section above, with its ↓. The
 		// focused section's rules are bright, its title keeps its colour.
 		focus := p == m.pane || sharedRules() && p-1 == m.pane && len(m.paneRows(p-1)) > 0
-		up := len(indices) > 0 && start > 0
+		up := tasksAbove(indices, start)
 		if focusRules() && p != m.pane {
 			// Variant C (hd74ct): only the focused section sits between
 			// rules; another's title is a plain line, its count says what
@@ -888,7 +888,7 @@ func (m model) boardText() string {
 			label += shownLabel(indices, start, end)
 		}
 		title := m.styles.status[boardStates[p]].Bold(true).Render(label)
-		top := m.sectionRule(ruleLead(len(indices) > 0 && start > 0, false), title, width, p == m.pane)
+		top := m.sectionRule(ruleLead(tasksAbove(indices, start), false), title, width, p == m.pane)
 		heading := m.columns(width, true)
 		if p != m.pane {
 			unmarked := m

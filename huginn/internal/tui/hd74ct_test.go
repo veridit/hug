@@ -86,3 +86,33 @@ func TestFocusRulesVariantC(t *testing.T) {
 		}
 	}
 }
+
+// A heading scrolled out above alone is no hidden task: no ↑ (hd74ct, crab).
+func TestHeadingAloneAboveGetsNoArrow(t *testing.T) {
+	rows := []int{headRow(0), 1, 2}
+	if tasksAbove(rows, 1) {
+		t.Fatal("↑ for a window that hides only a heading")
+	}
+	if !tasksAbove(rows, 2) {
+		t.Fatal("no ↑ though a task is hidden above")
+	}
+	if tasksAbove(rows, 0) || tasksAbove(nil, 3) {
+		t.Fatal("↑ with nothing above")
+	}
+}
+
+// C at 100x30: whichever section is focused and scrolled, ↑ is on its top
+// rule exactly when a task is hidden above ('#terminal' heading case).
+func TestFocusedRuleArrowsFollowTasksNotHeadings(t *testing.T) {
+	defer func() { sectionFrame = "focus" }()
+	sectionFrame = "focus"
+	for _, keys := range [][]string{{"l", "l", "l"}, {"l", "l", "l", "j"}, {"l", "l", "l", "j", "j"}, {"n", "j", "j", "j"}} {
+		m := press(gridModel(t, 100, 30, "overview"), keys...)
+		lines := strings.Split(ansi.Strip(m.overviewText()), "\n")
+		for _, s := range sectionsOf(t, fmt.Sprint(keys), lines, overviewSections, false) {
+			if !s.plain && strings.Contains(s.lead, "↑") != (s.a > 1) {
+				t.Fatalf("keys %v: %s: ↑ %v with rows %d–%d of %d\n%s", keys, s.title, strings.Contains(s.lead, "↑"), s.a, s.b, s.total, strings.Join(lines, "\n"))
+			}
+		}
+	}
+}

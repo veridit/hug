@@ -120,3 +120,15 @@ func endRuleUnder(p, n, focus int) bool {
 	}
 	return true
 }
+
+// tasksAbove says a task is hidden above the window starting at row start
+// of rows (hd74ct, crab): the ↑ promises tasks, so a tag or epic heading
+// scrolled out alone gets no arrow ('↑ … 1–1 shown' contradicts itself).
+func tasksAbove(rows []int, start int) bool {
+	for _, r := range rows[:min(max(start, 0), len(rows))] {
+		if !isHead(r) {
+			return true
+		}
+	}
+	return false
+}
