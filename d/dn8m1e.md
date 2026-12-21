@@ -5,7 +5,7 @@ state: "todo"
 type: feature
 priority: "medium"
 assignee: []
-labels: []
+labels: ["cost","land"]
 rank: "zzzzzzzzzzu3"
 created: 2026-12-18
 updated: 2026-12-18
