@@ -1,0 +1,472 @@
+// Package land is hug land (tcarja): it takes an approved task's branch to
+// main. It replays the branch onto origin/main in a worktree hug owns, runs
+// the repo's pretest there, pushes ci/ID-land, waits for that exact SHA's CI
+// run, and promotes the SHA to main by fast-forward. It never reruns CI,
+// never forces main, and holds one lock per repository.
+package land
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"github.com/veridit/hug/huginn/internal/ghrun"
+)
+
+// Failure is why a land stopped: what happened, and a command that goes on.
+type Failure struct{ Problem, Fix string }
+
+func (f *Failure) Error() string { return f.Problem }
+
+func fail(fix, format string, a ...any) *Failure {
+	return &Failure{Problem: fmt.Sprintf(format, a...), Fix: fix}
+}
+
+// Env is where and how a land runs.
+type Env struct {
+	// Dir is any worktree or clone of the code repository; hug never
+	// checks anything out in it.
+	Dir string
+	// GH is the gh binary; "": gh.
+	GH string
+	// Out gets one progress line per step.
+	Out func(line string)
+	// Wait pauses between looks at a lock, a CI run or a failed push; it
+	// must not return before something could have changed.
+	Wait func()
+	// Running says whether a process is alive (the lock's holder).
+	Running func(pid int) bool
+	// Pid is this process, for the lock.
+	Pid int
+	// Model is the Model: trailer of the land commit.
+	Model string
+	// Pretest replaces scripts/pretest (land.pretest on the board).
+	Pretest string
+	// AllowSkip goes on when the pretest skipped for load.
+	AllowSkip bool
+}
+
+// Request is one task to land.
+type Request struct {
+	ID, Branch string
+	// Review is the text of the task's newest review answer; "" none.
+	Review string
+}
+
+// Done is a land that reached main.
+type Done struct {
+	SHA  string
+	Run  string
+	Jobs int
+}
+
+const (
+	// Remote is the remote main is promoted on.
+	Remote = "origin"
+	// noRunPolls is how many looks at CI for a run that has not appeared.
+	noRunPolls = 20
+	// pushTries is how often a push to main is tried on network errors.
+	pushTries = 3
+	// ghTries is how many gh errors in a row stop the wait.
+	ghTries = 3
+)
+
+func (e Env) say(format string, a ...any) {
+	if e.Out != nil {
+		e.Out(fmt.Sprintf(format, a...))
+	}
+}
+
+func (e Env) wait() {
+	if e.Wait != nil {
+		e.Wait()
+	}
+}
+
+// git runs git in dir; a failure carries what git said.
+func (e Env) git(ctx context.Context, dir string, args ...string) (string, error) {
+	cmd := exec.CommandContext(ctx, "git", append([]string{"-c", "merge.conflictStyle=merge", "-C", dir}, args...)...)
+	cmd.Env = append(os.Environ(), "GIT_EDITOR=true", "GIT_TERMINAL_PROMPT=0")
+	var out, errb strings.Builder
+	cmd.Stdout, cmd.Stderr = &out, &errb
+	err := cmd.Run()
+	if err != nil {
+		msg := strings.TrimSpace(errb.String() + "\n" + out.String())
+		return strings.TrimSpace(out.String()), &gitError{Args: args, Output: msg, Err: err}
+	}
+	return strings.TrimSpace(out.String()), nil
+}
+
+type gitError struct {
+	Args   []string
+	Output string
+	Err    error
+}
+
+func (g *gitError) Error() string {
+	return "git " + strings.Join(g.Args, " ") + ": " + oneLine(g.Output)
+}
+
+func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+var shaWord = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+
+// ApprovedSHA reads a review answer: its first line must open with APPROVE
+// and name a SHA (7 to 40 hex digits). ok is false when it is no approval;
+// sha "" when it names none.
+func ApprovedSHA(answer string) (sha string, ok bool) {
+	first, _, _ := strings.Cut(strings.TrimSpace(answer), "\n")
+	fields := strings.Fields(first)
+	if len(fields) == 0 || !strings.HasPrefix(fields[0], "APPROVE") {
+		return "", false
+	}
+	for _, w := range fields[1:] {
+		w = strings.Trim(w, "(),.;:")
+		if shaWord.MatchString(strings.ToLower(w)) {
+			return strings.ToLower(w), true
+		}
+	}
+	return "", true
+}
+
+// Land takes r to main. Every refusal or stop is a *Failure.
+func Land(ctx context.Context, e Env, r Request) (Done, error) {
+	review := fmt.Sprintf("hug task review %s --by NAME", r.ID)
+	sha, ok := ApprovedSHA(r.Review)
+	if !ok {
+		what := "no review answer"
+		if r.Review != "" {
+			what = fmt.Sprintf("it is %q", oneLine(r.Review))
+		}
+		return Done{}, fail(review, "%s has no APPROVE: the newest review answer must open with APPROVE and a SHA (%s)", r.ID, what)
+	}
+	if sha == "" {
+		return Done{}, fail(review, "the APPROVE on %s names no SHA: the answer must read APPROVE SHA", r.ID)
+	}
+	common, err := e.commonDir(ctx)
+	if err != nil {
+		return Done{}, fail("cd the project folder, then hug land "+r.ID, "%v", err)
+	}
+	release, err := e.lock(common, r.ID)
+	if err != nil {
+		return Done{}, err
+	}
+	defer release()
+	if _, err := e.git(ctx, e.Dir, "fetch", "--quiet", Remote); err != nil {
+		return Done{}, fail("git fetch "+Remote+"   (read its error; network or ssh key)", "%v", err)
+	}
+	tip, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", Remote+"/"+r.Branch+"^{commit}")
+	if err != nil {
+		return Done{}, fail(fmt.Sprintf("git push %s %s   (from the worker's worktree), then hug land %s", Remote, r.Branch, r.ID), "no branch %s on %s", r.Branch, Remote)
+	}
+	if !strings.HasPrefix(tip, sha) {
+		return Done{}, fail(review, "the APPROVE on %s names %s, but the tip of %s/%s is %s: the branch changed after the approval", r.ID, sha, Remote, r.Branch, tip)
+	}
+	for attempt := 1; ; attempt++ {
+		d, moved, err := e.attempt(ctx, common, r, tip)
+		if err != nil {
+			return Done{}, err
+		}
+		if !moved {
+			return d, nil
+		}
+		if attempt == 2 {
+			return Done{}, fail("hug land "+r.ID, "%s/main moved again while CI ran on the replay; the land was replayed once already, nothing landed", Remote)
+		}
+		e.say("%s/main moved while CI ran; replaying %s again on the new main", Remote, r.Branch)
+	}
+}
+
+func (e Env) commonDir(ctx context.Context) (string, error) {
+	out, err := e.git(ctx, e.Dir, "rev-parse", "--path-format=absolute", "--git-common-dir")
+	if err != nil {
+		return "", fmt.Errorf("%s is not in a git repository: %v", e.Dir, err)
+	}
+	return out, nil
+}
+
+// lock is the one-land-per-repo lock: a file in the git common dir naming
+// the holder's pid and task. A holder that is gone loses it.
+func (e Env) lock(common, id string) (release func(), err error) {
+	path := filepath.Join(common, "hug-land.lock")
+	told := ""
+	for {
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+		if err == nil {
+			fmt.Fprintf(f, "%d %s\n", e.Pid, id)
+			f.Close()
+			return func() { _ = os.Remove(path) }, nil
+		}
+		if !os.IsExist(err) {
+			return nil, fail("ls -l "+path, "cannot take the land lock: %v", err)
+		}
+		b, _ := os.ReadFile(path)
+		fields := strings.Fields(string(b))
+		pid := 0
+		holder := "another land"
+		if len(fields) >= 1 {
+			pid, _ = strconv.Atoi(fields[0])
+		}
+		if len(fields) >= 2 {
+			holder = fields[1]
+		}
+		if pid > 0 && e.Running != nil && !e.Running(pid) {
+			_ = os.Remove(path)
+			continue
+		}
+		if told != holder {
+			told = holder
+			e.say("waiting for the land of %s (pid %d) to finish: one land per repository", holder, pid)
+		}
+		e.wait()
+	}
+}
+
+// attempt replays tip onto origin/main and tests, pushes, waits for CI and
+// promotes. moved is true when main moved and nothing was promoted.
+func (e Env) attempt(ctx context.Context, common string, r Request, tip string) (d Done, moved bool, err error) {
+	if _, err := e.git(ctx, e.Dir, "fetch", "--quiet", Remote); err != nil {
+		return d, false, fail("git fetch "+Remote+"   (read its error; network or ssh key)", "%v", err)
+	}
+	base, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", Remote+"/main^{commit}")
+	if err != nil {
+		return d, false, fail("git fetch "+Remote, "no %s/main", Remote)
+	}
+	if out, _ := e.git(ctx, e.Dir, "diff", "--name-only", base+"..."+tip, "--", "CHANGELOG.md"); out != "" {
+		return d, false, fail(fmt.Sprintf("on %s: git checkout %s/main -- CHANGELOG.md; put the entry line in changelog.d/%s.md; commit, push; then hug land %s", r.Branch, Remote, r.ID, r.ID),
+			"%s/%s edits CHANGELOG.md; only scripts/release writes it, an entry is the file changelog.d/%s.md; nothing pushed", Remote, r.Branch, r.ID)
+	}
+	wt := filepath.Join(common, "hug-land", "replay")
+	e.removeWorktree(ctx, common, wt)
+	if err := os.MkdirAll(filepath.Dir(wt), 0o755); err != nil {
+		return d, false, fail("ls -ld "+filepath.Dir(wt), "%v", err)
+	}
+	if _, err := e.git(ctx, common, "worktree", "add", "--quiet", "--detach", wt, base); err != nil {
+		return d, false, fail("git worktree prune; hug land "+r.ID, "%v", err)
+	}
+	defer e.removeWorktree(ctx, common, wt)
+	sha, err := e.replay(ctx, wt, r, tip, base)
+	if err != nil {
+		return d, false, err
+	}
+	e.say("replayed %s onto %s/main %s: %s", r.Branch, Remote, short(base), sha)
+	if err := e.pretest(ctx, wt, r); err != nil {
+		return d, false, err
+	}
+	ref := "ci/" + r.ID + "-land"
+	// The ci ref is scratch: a land after a red one, or the replay after a
+	// moved main, pushes a new SHA to it. Main is never forced.
+	if _, err := e.git(ctx, wt, "push", "--quiet", "--force", Remote, sha+":refs/heads/"+ref); err != nil {
+		return d, false, fail("hug land "+r.ID, "push of %s to %s was refused: %v", short(sha), ref, err)
+	}
+	e.say("pushed %s to %s", short(sha), ref)
+	run, jobs, err := e.waitCI(ctx, wt, r, sha, ref)
+	if err != nil {
+		return d, false, err
+	}
+	e.say("CI run %s: %d/%d jobs success on %s", run, jobs, jobs, short(sha))
+	return e.promote(ctx, wt, r, sha, base, run, jobs)
+}
+
+func (e Env) removeWorktree(ctx context.Context, common, wt string) {
+	_, _ = e.git(ctx, common, "worktree", "remove", "--force", wt)
+	_ = os.RemoveAll(wt)
+	_, _ = e.git(ctx, common, "worktree", "prune")
+}
+
+func short(sha string) string {
+	if len(sha) > 12 {
+		return sha[:12]
+	}
+	return sha
+}
+
+var markers = regexp.MustCompile(`(?m)^(<<<<<<<|\|{7}|>>>>>>>)( |$)`)
+
+// replay merges tip into the worktree at base, --no-ff --no-commit, and
+// commits it. Any conflict stops, with the files.
+func (e Env) replay(ctx context.Context, wt string, r Request, tip, base string) (string, error) {
+	_, mergeErr := e.git(ctx, wt, "merge", "--no-ff", "--no-commit", tip)
+	if _, err := e.git(ctx, wt, "rev-parse", "-q", "--verify", "MERGE_HEAD"); err != nil {
+		return "", fail(fmt.Sprintf("git log %s/main..%s/%s   (empty: it is already in main, nothing to land)", Remote, Remote, r.Branch), "git merge of %s/%s made no merge: %v", Remote, r.Branch, mergeErr)
+	}
+	files, _ := e.git(ctx, wt, "diff", "--name-only", "--diff-filter=U")
+	if files != "" {
+		_, _ = e.git(ctx, wt, "merge", "--abort")
+		return "", fail(fmt.Sprintf("ask %s's worker to rebase %s onto %s/main, push it, then hug land %s", r.ID, r.Branch, Remote, r.ID),
+			"conflict in %s on the replay of %s/%s onto %s/main %s; nothing pushed", strings.Join(strings.Fields(files), ", "), Remote, r.Branch, Remote, short(base))
+	}
+	staged, _ := e.git(ctx, wt, "diff", "--cached", "--name-only")
+	for _, f := range strings.Fields(staged) {
+		if b, err := os.ReadFile(filepath.Join(wt, f)); err == nil && markers.Match(b) {
+			_, _ = e.git(ctx, wt, "merge", "--abort")
+			return "", fail(fmt.Sprintf("git grep -nE '^(<<<<<<<|=======|>>>>>>>)' %s/%s -- %s   (fix on the branch, then hug land %s)", Remote, r.Branch, f, r.ID),
+				"conflict markers in %s; nothing pushed", f)
+		}
+	}
+	if _, err := e.git(ctx, wt, "commit", "-q", "-m", fmt.Sprintf("Land %s on main (%s)", r.Branch, r.ID), "-m", "Model: "+e.Model); err != nil {
+		_, _ = e.git(ctx, wt, "merge", "--abort")
+		return "", fail("git config user.name; git config user.email; hug land "+r.ID, "%v", err)
+	}
+	return e.git(ctx, wt, "rev-parse", "HEAD")
+}
+
+// pretest runs the repo's pretest on the replay: land.pretest from the
+// board, else scripts/pretest when the repo has one.
+func (e Env) pretest(ctx context.Context, wt string, r Request) error {
+	var cmd *exec.Cmd
+	switch {
+	case strings.TrimSpace(e.Pretest) != "":
+		cmd = exec.CommandContext(ctx, "sh", "-c", e.Pretest)
+	default:
+		script := filepath.Join(wt, "scripts", "pretest")
+		if _, err := os.Stat(script); err != nil {
+			e.say("pretest: none (no scripts/pretest, no land.pretest)")
+			return nil
+		}
+		args := []string{}
+		if e.AllowSkip {
+			args = append(args, "--allow-skip")
+		}
+		cmd = exec.CommandContext(ctx, script, args...)
+	}
+	cmd.Dir = wt
+	out, err := cmd.CombinedOutput()
+	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	if err == nil {
+		e.say("pretest: ok")
+		return nil
+	}
+	code := -1
+	if ee, ok := err.(*exec.ExitError); ok {
+		code = ee.ExitCode()
+	}
+	first := firstFailing(lines)
+	switch code {
+	case 2:
+		return fail(fmt.Sprintf("hug land %s --allow-skip", r.ID), "pretest skipped (exit 2, load): %s; nothing pushed", first)
+	case 1:
+		return fail(fmt.Sprintf("fix the failure on %s, push it, then hug land %s", r.Branch, r.ID), "pretest FAIL on the replay: %s; nothing pushed", first)
+	}
+	return fail(fmt.Sprintf("run it yourself in a worktree of %s: scripts/pretest", r.Branch), "pretest did not run (exit %d): %s; nothing pushed", code, first)
+}
+
+// firstFailing is the first line of a pretest's output that reports a
+// failure, else its last line.
+func firstFailing(lines []string) string {
+	for _, l := range lines {
+		if t := strings.TrimSpace(l); strings.HasPrefix(t, "FAIL") || strings.HasPrefix(t, "--- FAIL") {
+			return t
+		}
+	}
+	for _, l := range lines {
+		if strings.Contains(l, "FAIL") {
+			return strings.TrimSpace(l)
+		}
+	}
+	return strings.TrimSpace(lines[len(lines)-1])
+}
+
+// waitCI waits for the CI run on exactly sha and returns its id and job
+// count when every job succeeded; a red job is a Failure naming it.
+func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) (string, int, error) {
+	run := ""
+	for polls := 0; run == ""; polls++ {
+		if polls == noRunPolls {
+			return "", 0, fail(fmt.Sprintf("gh run list --commit %s   (then hug land %s)", sha, r.ID), "no CI run appeared on %s for %s", ref, short(sha))
+		}
+		out, err := ghrun.Output(ctx, e.GH, wt, "run", "list", "--commit", sha, "--workflow", "ci.yml", "--json", "databaseId,headSha")
+		if err == nil {
+			run = firstRun(string(out), sha)
+		}
+		if run == "" {
+			e.say("waiting for the CI run on %s", short(sha))
+			e.wait()
+		}
+	}
+	e.say("CI run %s on %s", run, short(sha))
+	bad := 0
+	for {
+		v, err := ghrun.View(ctx, e.GH, wt, run)
+		if err != nil {
+			if bad++; bad >= ghTries {
+				return run, 0, fail(fmt.Sprintf("gh run view %s   (then hug land %s)", run, r.ID), "gh could not read CI run %s %d times: %v", run, ghTries, err)
+			}
+			e.wait()
+			continue
+		}
+		bad = 0
+		if !v.Finished() {
+			e.say("CI run %s is %s; waiting", run, v.Status)
+			e.wait()
+			continue
+		}
+		if !strings.HasPrefix(v.HeadSha, sha) && !strings.HasPrefix(sha, v.HeadSha) {
+			return run, 0, fail(fmt.Sprintf("gh run view %s   (then hug land %s)", run, r.ID), "CI run %s is on %s, not on the pushed %s", run, short(v.HeadSha), short(sha))
+		}
+		if !v.Green() {
+			names := strings.Join(v.Failed(), ", ")
+			if names == "" {
+				names = "conclusion " + v.Conclusion
+			}
+			return run, 0, fail(fmt.Sprintf("fix the defect on %s, push it, then hug land %s   (a red job is never rerun)", r.Branch, r.ID),
+				"CI run %s on %s is red: %s; main unchanged", run, short(sha), names)
+		}
+		return run, len(v.Jobs), nil
+	}
+}
+
+var runEntry = regexp.MustCompile(`"databaseId"\s*:\s*(\d+)\s*,\s*"headSha"\s*:\s*"([0-9a-f]+)"`)
+
+// firstRun is the newest run in gh's list (a JSON array) whose head is sha.
+func firstRun(list, sha string) string {
+	for _, m := range runEntry.FindAllStringSubmatch(list, -1) {
+		if strings.HasPrefix(m[2], sha) || strings.HasPrefix(sha, m[2]) {
+			return m[1]
+		}
+	}
+	return ""
+}
+
+var (
+	networkErr = regexp.MustCompile(`(?i)unable to access|could not resolve|connection (refused|reset|timed out)|timed out|early eof|remote end hung up|network is unreachable|broken pipe|ssh: connect|tls (handshake|error)`)
+	movedErr   = regexp.MustCompile(`non-fast-forward|fetch first|\[rejected\]`)
+)
+
+// promote pushes sha to main, fast-forward only, 3 tries on network errors.
+// main moved since base: moved is true and nothing is pushed.
+func (e Env) promote(ctx context.Context, wt string, r Request, sha, base, run string, jobs int) (Done, bool, error) {
+	if _, err := e.git(ctx, wt, "fetch", "--quiet", Remote); err != nil {
+		return Done{}, false, fail("git fetch "+Remote+"; hug land "+r.ID, "%v", err)
+	}
+	if now, _ := e.git(ctx, wt, "rev-parse", Remote+"/main"); now != base {
+		return Done{}, true, nil
+	}
+	var last error
+	for try := 1; try <= pushTries; try++ {
+		_, err := e.git(ctx, wt, "push", "--quiet", Remote, sha+":refs/heads/main")
+		if err == nil {
+			e.say("main is %s", sha)
+			return Done{SHA: sha, Run: run, Jobs: jobs}, false, nil
+		}
+		last = err
+		out := err.(*gitError).Output
+		if networkErr.MatchString(out) {
+			e.say("push to main failed (try %d of %d): %s", try, pushTries, oneLine(out))
+			if try < pushTries {
+				e.wait()
+			}
+			continue
+		}
+		if movedErr.MatchString(out) {
+			return Done{}, true, nil
+		}
+		return Done{}, false, fail("hug land "+r.ID, "push of %s to main was refused: %s", short(sha), oneLine(out))
+	}
+	return Done{}, false, fail("hug land "+r.ID, "push of %s to main failed %d times on network errors: %v; CI is green on it, main unchanged", short(sha), pushTries, last)
+}

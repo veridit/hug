@@ -45,7 +45,7 @@ func Main(args []string) int {
 		fmt.Fprintln(os.Stderr, e)
 		return 1
 	}
-	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade, PigExtension: PigExtension, AgyHooks: AgyHooks, Agents: Agents()}
+	a := &cli.App{Cwd: cwd, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: Version, MemUpgrade: MemUpgrade, PigExtension: PigExtension, AgyHooks: AgyHooks, Agents: Agents(), Msg: SendMsg}
 	if len(args) > 0 && args[0] == "mcp" && !slices.Contains(args, "--help") {
 		if len(args) > 2 || (len(args) == 2 && args[1] != "--json") {
 			return a.Run(ctx, []string{"mcp", "--invalid"})

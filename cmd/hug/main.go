@@ -131,7 +131,7 @@ func run(name string, args []string) int {
 		return runApps(args[1:])
 	case "completion":
 		return runCompletion(args[1:])
-	case "setup", "tui", "upgrade":
+	case "setup", "tui", "upgrade", "land":
 		return huginn.Main(args)
 	case "version", "--version":
 		return runVersion(args[1:])
