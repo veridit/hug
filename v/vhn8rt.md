@@ -5,7 +5,7 @@ state: "doing"
 type: feature
 priority: "high"
 assignee: ["crab"]
-labels: []
+labels: ["tui"]
 rank: "zzzzzzzzzzzm"
 created: 2026-12-21
 updated: 2026-12-21
