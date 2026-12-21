@@ -107,6 +107,9 @@ check "6b the temporary worktree is gone after" '[ "$(git worktree list | wc -l 
 check "6c go test runs niced and bounded" 'grep -q "env: GOMAXPROCS=2 GOFLAGS=-p=2 nice=19" "$FAKE/go.log"'
 git fetch -q origin
 
+# 6d: a slow machine is not a FAIL: go's 10-minute per-package default is lifted
+check "6d go test gets -timeout 30m (go's default 10m read a slow niced run as FAIL)" 'grep -q "^args: -timeout 30m " "$FAKE/go.log"'
+
 # 7: a conflict with the moved base refuses, with a fix line
 git fetch -q origin; git checkout -q -B c-conflict origin/main
 echo 'package c // branch' > c/c.go; git add -A; git commit -qm c-branch
