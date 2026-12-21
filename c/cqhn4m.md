@@ -36,6 +36,7 @@ finch files: /Users/jhf/.jcode/scratch/finch-zknz8h/r3/ (finch_r3_test.go.txt ha
 
 ## Depends on
 
+- tykdwy
 ## Acceptance
 - [x] Test: TUI e on a task, the editor makes the reader a doing assignee and back: held_by records it, committed (fails before)
 - [x] Test: TUI e changing a budget line as a holder is refused and the file restored
