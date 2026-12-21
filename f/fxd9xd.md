@@ -5,7 +5,7 @@ state: "doing"
 type: feature
 priority: "high"
 assignee: ["crab"]
-labels: []
+labels: ["board"]
 rank: "zzzzzzzzzzoe"
 created: 2026-12-08
 updated: 2026-12-08
