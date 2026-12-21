@@ -233,3 +233,36 @@ func TestMainRunIgnoresHugUserWithoutName(t *testing.T) {
 		t.Fatalf("the member was started as the coordinator:\n%s", logs)
 	}
 }
+
+// sqmry3 check 1: a picked name is never a name hug msg who lists (a jcode
+// or PiG session of another repository or client), though the board does
+// not use it.
+func TestRunNeverPicksAWhoName(t *testing.T) {
+	r := newRig(t)
+	r.c.Name = ""
+	free, other := "otter", "fox"
+	busy := []string{}
+	for _, n := range allBut(free) {
+		if n != other {
+			busy = append(busy, n)
+		}
+	}
+	r.board(map[string]string{"aaaaaa": taskFile("aaaaaa", "doing", "2029-12-30", busy, "")})
+	r.c.WhoNames = func() []string { return []string{other} }
+	for seed := int64(0); seed < 40; seed++ {
+		r.c.Rand = rand.New(rand.NewSource(seed))
+		r.exec = nil
+		if err := r.c.Run("mechanic"); err != nil {
+			t.Fatal(err)
+		}
+		if got := forkedName(r); got != free {
+			t.Fatalf("seed %d picked %q; %q is live in hug msg who, so only %q is free", seed, got, other, free)
+		}
+	}
+	r.c.WhoNames = func() []string { return []string{other, free} }
+	r.exec = nil
+	err := r.c.Run("mechanic")
+	if err == nil || !strings.Contains(err.Error(), "\nfix: ") || len(r.exec) != 0 {
+		t.Fatalf("with every name taken Run = %v, forked %v; want a refusal with a fix: line", err, r.exec)
+	}
+}
