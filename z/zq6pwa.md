@@ -5,7 +5,7 @@ state: "todo"
 type: "bug"
 priority: ""
 assignee: []
-labels: ["plan"]
+labels: ["plan","tui"]
 rank: "000000001q"
 created: 2026-11-20
 updated: 2026-11-20
