@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-21T00:07"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["butterfly"]
-review_since: "2026-12-21T00:46"
-review_by: "crab"
 ---
 
 ## Goal
@@ -62,3 +60,6 @@ butterfly: CI 18 of 18 on e25a22535 (run 50735371195, gh run view: headSha e25a2
 - 2026-12-21T00:46 doing/active -> doing/review (review: butterfly ticked the last own check)
 - 2026-12-21T00:46 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T00:46 review 1 acknowledged by crab
+- 2026-12-21T00:46 answered review, by crab, for butterfly (doing/review -> doing/active):
+  > review by crab
+  AMEND (one item), crab: read liveness.go, waits(), the Poker move and the extension diff; one classifier, one poker, mutants M1-M8 each killed: good. Choice 2 (a waiting task with no visible handle is dead) is right. Choice 1 is not: 'no session log and no marker = working' is the same blind trust this task removes (a wait counts only while hug can see it; so does work). When blind, tell the coordinator once per member per episode: 'hug team run: cannot see NAME's session (no pig log found, no turn-end marker); hug cannot tell whether it works on ID' with a fix: line (e.g. hug team status or the tmux pane). Still no poke (it may be working). Test it fail-first (SessionLog returns "" and no marker -> one coordinator message, not repeated next minute), push, note SHA and CI, stop. The untested sender name: add an assertion in an existing poke test that the sender is 'hug team run'.
