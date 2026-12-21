@@ -128,8 +128,8 @@ func (w *watcher) liveStep() {
 		if p := st.lastPoke[id]; p.After(last) {
 			last = p
 		}
-		if blind || call != "" || now.Sub(last) < StallGrace {
-			delete(st.told, id)
+		if blind || call != "" {
+			delete(st.told, id) // working: a later stall is a new episode
 			continue
 		}
 		since := last
@@ -146,6 +146,9 @@ func (w *watcher) liveStep() {
 			}
 		}
 		if now.Sub(since) < StallGrace {
+			if now.Sub(last) < StallGrace {
+				delete(st.told, id) // working: a later stall is a new episode
+			}
 			continue
 		}
 		w.stalled(id, line, rows, dead, now, since)

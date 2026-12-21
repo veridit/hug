@@ -140,3 +140,31 @@ func TestRunClearsAnIdleMarkerOfAnEarlierRun(t *testing.T) {
 	}
 	_ = filepath.Join
 }
+
+// A member that stalled, was told, then worked and stalled again is a new
+// episode: the coordinator hears of it again (the notice is once per stall).
+func TestRunTellsAgainWhenAMemberStallsAgainAfterWorking(t *testing.T) {
+	r := newIdleRig(t)
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		path := idlePath(t, env)
+		piginbox.WriteIdle(path, piginbox.Idle{Member: "wren", Task: "abc123", At: r.now})
+		r.now = r.now.Add(piginbox.IdleGrace)
+		r.step()
+		if n, _ := r.idleTold(); n != 1 {
+			t.Fatalf("told %q after the first stall; want 1", r.sent)
+		}
+		piginbox.ClearIdle(path) // a turn starts: working
+		r.now = r.now.Add(time.Minute)
+		r.step()
+		piginbox.WriteIdle(path, piginbox.Idle{Member: "wren", Task: "abc123", At: r.now})
+		r.now = r.now.Add(piginbox.IdleGrace)
+		r.step()
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := r.idleTold(); n != 2 {
+		t.Fatalf("told %q; want one notice per stall, 2", r.sent)
+	}
+}
