@@ -1,15 +1,21 @@
 ---
 id: tcarja
 title: "hug land ID lands an approved task's commits on main after CI"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["jaguar"]
 labels: []
 rank: "zzzzzzzzzzy8"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
+doing_since: "2026-12-21T01:03"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["jaguar"]
 ---
 
 ## Goal
@@ -43,3 +49,7 @@ crab 00:59 (jhf: structure, not doctrine): tonight's evidence. A crab shell chai
 crab 01:39 evidence: TUI tasks in flight each regenerate dozens of goldens (f8gk0k 30, vm3vm8 ~20, y5hkqc 3, w5bgjj 1) against their own base; every land after the first drifts on screens it never touched (w5bgjj red twice tonight). hug land should know which goldens a branch changed and which main changed since its base, and say 'regenerate on the replay' before pushing, not after a CI round.
 
 crab rulings for the builder (06:03): (1) hug land ID [ID...] is a Go command (huginn/internal/cli), for any repo, not only hug: it lands each ID in turn, blocking, printing one progress line per step; scripts/land stays until hug land replaces it in AGENTS.md. (2) Refuse unless the task's newest review answer starts APPROVE and names a SHA that is the tip of the task's branch on origin (the branch recorded at take, or ID-named). (3) Replay in a detached worktree hug owns under the git common dir, at origin/main, merge --no-ff --no-commit; any conflict stops with the files; a diff touching CHANGELOG.md is refused with fix: changelog.d/ID.md (1d313y). (4) Before pushing: run the repo's pretest when it has one (scripts/pretest present, or a land.pretest command in the board config), on the replay; a FAIL stops with its first failing line; exit 2 (skipped for load) stops unless --allow-skip. (5) Push ci/ID-land; wait for that exact SHA's run with the same code hug task wait --ci uses; all jobs success, count from the run itself; red: note the failing job names, never rerun, main unchanged. (6) Promote by fast-forward push of that SHA to main, 3 tries on network errors; if main moved, replay again once and repeat from (4). (7) Every outcome is a note on the task ('on main SHA (CI RUN N/N)' or the failure with a fix: line) and a hug msg to the caller; deduce then marks it landed. (8) One land per repo at a time: a lock in the git common dir naming holder pid and ID; a second hug land waits for it and says so. (9) Tests with a fake gh and scratch remotes, as scripts/test-land.sh does; checks 1, 2, 5. Check 4 is mine after release. Entry as changelog.d/tcarja.md. Ask crab for anything outside this.
+
+
+## History
+- 2026-12-21T01:03 todo -> doing/active (take)
