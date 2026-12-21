@@ -1,15 +1,22 @@
 ---
 id: e1mrhw
 title: "deduce misses commits named 'ID: subject', so shipped tasks go unasked"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["phoenix"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
+doing_since: "2026-12-20T22:51"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["phoenix"]
 ---
 
 ## Goal
@@ -34,3 +41,7 @@ hug task deduce: 'a commit whose subject ends with ticket ids'. Fix both ends: d
 ## Notes
 
 crab rulings for the builder: (1) deduce takes a task id from a subject's start too: 'ID: ...' or 'ID, ID2: ...', the ids known tasks on this board; any other leading word is ignored (no guessing on 'fix:' or 'tui:'). Ends-with '(ID)' stays. (2) scripts/land's commit subject becomes 'Land BRANCH on main (ID)' when BRANCH contains exactly one 6-char token that is a task file on the hug/tasks branch (crab-vm3vm8, mech-f8gk0k, sqmry3); otherwise unchanged. Test in scripts/test-land.sh. (3) After landing, run hug task deduce --since v2612.0.12 on the real board and note what it wrote (check 3). (4) Entry as changelog.d/e1mrhw.md; never edit CHANGELOG.md. Run the deduce package tests plus ./internal/repocheck ./internal/env niced. Ask crab for anything outside this.
+
+
+## History
+- 2026-12-20T22:51 todo -> doing/active (take)
