@@ -1,6 +1,6 @@
 format = 1
 layout = 3
-tags = ["tui", "board", "team"]
+tags = ["tui", "board", "team", "land"]
 
 [people.jhf]
 name = "Jørgen H. Fjeld"
