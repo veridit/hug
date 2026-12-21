@@ -50,6 +50,7 @@ bear: step 1 fail-first 93dd36fcf (pre-rebase 20aa41f42) on ci/vhn8rt-failfirst,
 check 1: TestOverviewHeadingsBeginWithDoubleRule (bright/dim via ruleInk, mutants M1-M3) + regenerated goldens, fcda55c0d
 check 2: TestFocusRulesVariantC and TestFocusedSectionRulesBrighterNotPulsing pass unchanged in meaning: focused top rule + end rule only, others plain; fcda55c0d
 check 3: every golden diff has equal +/- lines (git diff --numstat); tmux 80x24 overview.txt same row count
+bear: crab ruling 4nex68: macOS cancel with no step run is GitHub capacity; 16/18 on fcda55c0d accepted for review, the land's CI is the gate.
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
