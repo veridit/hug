@@ -28,7 +28,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 
 - 2xz3cp
 ## Acceptance
-- [ ] Golden: rows with and without files start their titles in the same column; ⎘N shows right of the title, before the progress
+- [ ] ~~Golden: rows with and without files start their titles in the same column; ⎘N shows right of the title, before the progress~~ (not relevant: jhf 01:17: files go after the progress, replaced by check 4, crab, 2026-12-20)
 - [ ] Golden at 60 columns: the count column is dropped before the title is cut
 - [ ] @jhf: the count reads as a column, not part of the title
 
