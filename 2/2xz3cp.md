@@ -1,15 +1,22 @@
 ---
 id: 2xz3cp
 title: "TUI: an epic line between rows reads as belonging to the row above"
-state: todo
+state: "doing"
 type: "bug"
 priority: "high"
-assignee: []
+assignee: ["cat"]
 labels: []
 rank: "zzzzzzzzzzy5"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T20:31"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["cat"]
 ---
 
 ## Goal
@@ -44,3 +51,7 @@ jhf 2026-12-21 01:09 (statbus IN PROGRESS, v2612.0.12): '↳3rpv14 Run StatBus o
 jhf 2026-12-21 01:10 ruling ('go with this'): ids stay in one column; the tree is a tree of titles: 3rpv14 + title in the columns, then 'cdmzy6  ├ k8s: ...' ... '93hw46  └ ...', marks under the epic title's first letter. Check 3 struck, check 5 added.
 
 crab 01:14: mechanic, next free slot (not crab: jhf asked to delegate). Rulings: check 5 layout (id column, title column, ├/└ under the epic title's first letter), ↳ gone everywhere (check 4), one golden commit reviewed by diff; hd74ct follows in the same run.
+
+
+## History
+- 2026-12-20T20:31 todo -> doing/active (take)
