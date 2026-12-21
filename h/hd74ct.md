@@ -140,3 +140,4 @@ crab 10:08Z: question 3 duplicates question 2 (both check 5; mine was by hand af
 - 2026-12-21T13:36 answered asked (question 2, check 5), by jhf, for crab (doing/asked -> doing/asked):
   > Jørgen looks at the overview after release and finds the lines calm enough
   Yes, this was a huge improvement huge improvement rather some other tasks that are about making the double line for the other for the headings, just as a visual anchor, but keeping only the lines as this task did it. So yes approved.
+- 2026-12-21T13:36 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
