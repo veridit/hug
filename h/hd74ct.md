@@ -105,6 +105,7 @@ landed 1c4cd07 on main 2026-12-21: tui: variant C of the section frame, rules on
 landed f986419 on main 2026-12-21: tui: variant C is the overview frame: rules only around the focused section; ↑…
 landed 7a01c0c on main 2026-12-21: Land hd74ct on main (hd74ct)
 shipped in v2612.0.20 (1c4cd07)
+crab 10:08Z: question 3 duplicates question 2 (both check 5; mine was by hand after deduce had asked). Answer either. Filed fk62dv.
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
