@@ -285,7 +285,7 @@ check "land pre: the fragment is in the tree, CHANGELOG.md still has no Unreleas
 check "land pre: worktree clean" bash -c "[ -z \"\$(git status --porcelain)\" ] && ! git rev-parse -q --verify MERGE_HEAD"
 # the next release finds the fragment alone (no Unreleased)
 green "$pre_sha"; out "$L" --promote "$pre_sha"; check "promote pre: exit 0" rc 0
-out "$R" --next; check "release --next: a fragment alone is enough, v3001.0.1" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.1 ]"
+out "$R" --next; check "release --next: a fragment alone is enough (v3001.0.1 was the red release), v3001.0.2" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.2 ]"
 
 # --- the guards that keep the scripts out of a working checkout
 git clone -q "$O" "$T/onbranch" 2>/dev/null

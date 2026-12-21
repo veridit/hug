@@ -5,15 +5,17 @@
 #   scripts/release --next [SHA]     (print the next version, change nothing)
 #
 # vYYMM.MINOR.PATCH: the year and month replace the major number. A new month
-# starts at YYMM.0.0; in the same month a `- Breaking:` line under
-# `## Unreleased` bumps MINOR, anything else PATCH. A given version that is not
-# that one is refused.
+# starts at YYMM.0.0; in the same month a `- Breaking:` line in what the
+# release joins (below) bumps MINOR, anything else PATCH. A given version that
+# is not that one is refused.
 #
 # SHA (default origin/main) is the commit already on main that CI passed.
 # Refuses unless: the version is new, origin/main is still SHA (main did not
-# move), one ci run on SHA is all-jobs success, CHANGELOG.md has a non-empty
-# `## Unreleased`. Then: `## Unreleased` becomes `## vX.Y.Z - DATE`
-# (commit "CHANGELOG: vX.Y.Z"), merge --no-ff onto origin/main ("Release
+# move), one ci run on SHA is all-jobs success, there is something to release.
+# Then: the new `## vX.Y.Z - DATE` section of CHANGELOG.md joins the lines
+# under `## Unreleased` (a transition: no task writes it now; its heading goes)
+# and every changelog.d/ID.md, in the order each reached main (1d313y); the
+# fragments are deleted in the same commit ("CHANGELOG: vX.Y.Z"); merge --no-ff onto origin/main ("Release
 # vX.Y.Z"), tag, push main and the tag together, watch release.yml, brew
 # upgrade, and `hug version` must print X.Y.Z. Run in the operator's own
 # clean detached worktree. Never reruns a job, never forces.
@@ -24,7 +26,7 @@ date="${RELEASE_DATE:-$(date -u +%F)}"
 if [ "${1:-}" = --next ]; then
   fetch
   sha="$(git rev-parse --verify -q "${2:-$REMOTE/main}^{commit}")" || die "no commit ${2:-} here" "git fetch $REMOTE"
-  next_version "$date" "$(git show "$sha:CHANGELOG.md")"
+  next_version "$date" "$sha"
   exit
 fi
 given=""
@@ -49,16 +51,28 @@ fi
 ci_green "$sha" || die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
   "gh run list --repo $REPO --commit $sha   (wait for all jobs green; never rerun a red job)"
 
-ver="$(next_version "$date" "$(git show "$sha:CHANGELOG.md")")" || exit 1
-[ -z "$given" ] || [ "$given" = "$ver" ] || die "$given is not the next release: $ver (vYYMM.MINOR.PATCH; a '- Breaking:' line bumps MINOR)" \
+ver="$(next_version "$date" "$sha")" || exit 1
+[ -z "$given" ] || [ "$given" = "$ver" ] || die "$given is not the next release: $ver (vYYMM.MINOR.PATCH; a '- Breaking:' line in an entry bumps MINOR)" \
   "MODEL=$MODEL scripts/release $ver${want:+ $want}"
 git rev-parse -q --verify "refs/tags/$ver" >/dev/null && die "tag $ver already exists here but not on $REMOTE" "git tag -d $ver   (a local tag from a failed release)"
 git checkout -q --detach "$sha"
-body="$(awk '/^## Unreleased$/{f=1;next} /^## /{f=0} f&&NF{n++} END{print n+0}' CHANGELOG.md)"
-[ "$(grep -c '^## Unreleased$' CHANGELOG.md || true)" = 1 ] && [ "$body" -gt 0 ] || \
-  die "CHANGELOG.md has no single non-empty '## Unreleased' on $sha" "hug task show ID   (what shipped?) and add its entry under ## Unreleased via a landed branch"
-sed -i.bak "s/^## Unreleased\$/## $ver - $date/" CHANGELOG.md && rm -f CHANGELOG.md.bak
-git commit -q -am "CHANGELOG: $ver" -m "Model: $MODEL"
+entries="$(release_entries "$sha")"
+[ -n "$entries" ] || die "nothing to release on $sha: CHANGELOG.md has no non-empty '## Unreleased' and changelog.d/ has no fragment" \
+  "hug task show ID   (what shipped?), then add its line as changelog.d/ID.md on a branch and land it"
+[ "$(grep -c '^## Unreleased$' CHANGELOG.md || true)" -le 1 ] || die "CHANGELOG.md has more than one '## Unreleased' on $sha" "git grep -n '^## Unreleased$' $sha -- CHANGELOG.md   (one release commit joins them by hand)"
+printf '%s\n' "$entries" > "$(git rev-parse --git-dir)/release-entries"
+awk -v hdr="## $ver - $date" -v body="$(git rev-parse --git-dir)/release-entries" '
+  function put() { if (!done) { print hdr; print ""; while ((getline l < body) > 0) print l; print ""; done = 1 } }
+  /^## Unreleased$/ { skip = 1; next }
+  /^## / { skip = 0; put() }
+  skip { next }
+  { print }
+  END { if (!done) { print ""; put() } }' CHANGELOG.md > CHANGELOG.new && mv CHANGELOG.new CHANGELOG.md
+rm -f "$(git rev-parse --git-dir)/release-entries"
+frags="$(git ls-tree --name-only HEAD changelog.d/ | grep -E '^changelog\.d/[^/]+\.md$' || true)"
+[ -z "$frags" ] || git rm -q -- $frags
+git add CHANGELOG.md
+git commit -q -m "CHANGELOG: $ver" -m "Model: $MODEL"
 rel="$(git rev-parse HEAD)"
 git checkout -q --detach "$REMOTE/main"
 git merge -q --no-ff -m "Release $ver" -m "Model: $MODEL" "$rel" || { git merge --abort 2>/dev/null || true; die "merge of the CHANGELOG commit failed" "git status"; }

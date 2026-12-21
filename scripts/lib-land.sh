@@ -68,11 +68,27 @@ ci_green() {
   return 1
 }
 
-# next_version DATE CHANGELOG-TEXT prints the release after the newest
-# vX.Y.Z tag on $REMOTE (1yx6qj, jhf 2026-12-19): vYYMM.MINOR.PATCH, the year
-# and month of DATE in place of a major number. A new month starts at
-# YYMM.0.0; in the same month a `- Breaking:` line under `## Unreleased`
-# bumps MINOR, anything else PATCH.
+# release_entries SHA prints the changelog lines SHA would release (1d313y):
+# the `## Unreleased` body (the transition: while a main still has one), then
+# each changelog.d/ID.md in the order it first reached main (first parent;
+# a fragment git log does not list follows, by name, so none is dropped).
+release_entries() {
+  local sha="$1" f listed
+  git show "$sha:CHANGELOG.md" 2>/dev/null | awk '/^## Unreleased$/{f=1;next} /^## /{f=0} f&&NF'
+  listed="$(git log --first-parent -m --reverse --diff-filter=A --name-only --format= "$sha" -- changelog.d | grep -E '^changelog\.d/[^/]+\.md$' | awk '!s[$0]++' || true)"
+  {
+    printf '%s\n' "$listed"
+    git ls-tree --name-only "$sha" changelog.d/ | grep -E '^changelog\.d/[^/]+\.md$' | sort
+  } | grep . | awk '!s[$0]++' | while IFS= read -r f; do
+    git cat-file -e "$sha:$f" 2>/dev/null && git show "$sha:$f" | awk 'NF{for(;b>0;b--)print ""; print; seen=1; next} seen{b++}' || true
+  done || true
+}
+
+# next_version DATE SHA prints the release after the newest vX.Y.Z tag on
+# $REMOTE (1yx6qj, jhf 2026-12-19): vYYMM.MINOR.PATCH, the year and month of
+# DATE in place of a major number. A new month starts at YYMM.0.0; in the same
+# month a `- Breaking:` line in what SHA would release (release_entries) bumps
+# MINOR, anything else PATCH.
 next_version() {
   local yymm tags last a b c brk
   yymm="$(printf '%s\n' "$1" | sed -nE 's/^[0-9]{2}([0-9]{2})-([0-9]{2})-[0-9]{2}$/\1\2/p')"
@@ -80,7 +96,7 @@ next_version() {
   tags="$(git ls-remote --tags --refs "$REMOTE" 2>&1)" || die "git ls-remote --tags $REMOTE failed: $tags" "git ls-remote --tags $REMOTE   (read its error; network or ssh key)"
   last="$(printf '%s\n' "$tags" | sed -nE 's#.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)"
   IFS=. read -r a b c <<<"${last:-0.0.0}"
-  brk="$(printf '%s\n' "$2" | awk '/^## Unreleased$/{f=1;next} /^## /{f=0} f&&/^- Breaking:/{n++} END{print n+0}')"
+  brk="$(release_entries "$2" | grep -c '^- Breaking:' || true)"
   if [ "$((10#$a))" -gt "$((10#$yymm))" ]; then
     die "the newest tag v$last is from after $1" "git ls-remote --tags $REMOTE   (a tag from the future; check RELEASE_DATE and the clock)"
   elif [ "$((10#$a))" -lt "$((10#$yymm))" ]; then echo "v$yymm.0.0"
