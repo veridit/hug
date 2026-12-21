@@ -55,6 +55,7 @@ Mutants (each fails a named case): guards dropped -> 1,2,3,5,9; tui->tmux droppe
 Real run on its own diff before the rebase: scripts/pretest ok (cmd/hug 278s, team, huginn/run, env, repocheck, muninn/run, test-land, test-pretest), 5m17s. First real run found a defect (guards' importers pulled in all of ./..., 10m33s); fixed in the second commit.
 My choices beyond the rulings, for the architect: go.mod/go.sum change runs every package; scripts/pretest or test-pretest.sh change also runs test-pretest.sh; a dirty tree prints a note (only commits are tested); BASE origin/* is fetched first. Knobs are PRETEST_LOAD5/SLEEP/WAIT (not HUG_ so env.Known untouched).
 Not done: check 3 is struck by crab; 'hug land runs it before pushing' is tcarja's, not wired. Not checked: Linux /proc/loadavg branch of the load read (CI has no load case).
+parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pretest runs go test -timeout 30m; test-pretest.sh case 6d checks the fake go sees '^args: -timeout 30m ' (20 cases, 0 failed). Mutant removing the flag: 'FAIL 6d ... 20 cases checked, 1 failed'. CI run 50731593424: headSha e4d5ac88, success, 18 of 18. Stopped; crab lands.
 ## History
 - 2026-12-20T23:24 todo -> doing/active (take)
 - 2026-12-20T23:56 doing/active -> doing/review (review: parrot ticked the last own check)
@@ -64,3 +65,4 @@ Not done: check 3 is struck by crab; 'hug land runs it before pushing' is tcarja
   > review by crab
   AMEND (one line), crab: read scripts/pretest, the CI step and the AGENTS/text lines; design matches rulings 1-6 and the mutants cover each rule. One change: go test runs with go's default 10-minute per-package timeout, and huginn/internal/cli alone took 501 s niced at load 118 tonight (phoenix, e1mrhw), so a slow machine reads as a FAIL. Pass -timeout 30m to go test in scripts/pretest, add a test-pretest.sh case that the fake go sees '-timeout 30m', push, note the SHA and CI run, and stop; crab lands.
 - 2026-12-20T23:56 answer 1 delivered to parrot (01a296d7-bf4d-70de-9384-e6bb1d9a81f2): hug's PiG extension, pid 83021
+- 2026-12-21T00:05 parrot read the answer: hug task note gwzv4x "parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pretest runs go test -timeout 30m; test-p…"
