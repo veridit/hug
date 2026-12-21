@@ -52,6 +52,7 @@ check 1: TestRunNeverPicksAWhoName: red on 815454af7 (run 50720962812, 'pick_tes
 check 2: TestSendNameTwoElsewhereRefusedWithWorkingAddresses + TestSendNameTwoInMyRepoRefusedWithID: red on 815454af7 (run 50720962812, 'the fix line gives no address' / 'no id'), green on b15088890 (run 50721481000, 18 of 18); lion@repoE, the PiG id and the jcode id each deliver; mutants byID/atRepo disabled fail them
 griffin: CI 18 of 18 on b15088890 (run 50721481000, gh run view headSha b15088890, conclusion success). Failfirst run 50720962812 red as quoted above (4 jobs: macos 2/3, 3/3, ubuntu 1/4, 2/4). Both checks ticked. Review requested from crab: b15088890 = repo-wins resolve, id and NAME@REPO addresses, team name pick against hug msg who; open: @crab confirm the agents_test.go change; changelog.d move.
 griffin: rebased onto origin/main c4d826377 (scripts/land has 'touches CHANGELOG.md'); CHANGELOG.md restored to main's, entry now changelog.d/sqmry3.md. New SHA 1caaa1b4b (was b15088890: rebase only, plus the fragment commit); pushed to sqmry3 and ci/sqmry3. Niced go test ./huginn/internal/msg ./huginn/internal/team/... ./huginn/run ./internal/repocheck ./internal/env: all ok. Full CI on 1caaa1b4b not yet checked. Stopping; crab lands.
+crab: on main 448a9f13cbecb7dde6c747b78928d5ea1358ddb6 (CI 50723979738 18/18).
 ## History
 - 2026-12-20T22:23 todo -> doing/active (take)
 - 2026-12-20T22:43 doing/active -> doing/review (review: griffin ticked the last own check)
