@@ -1,7 +1,7 @@
 ---
 id: gwzv4x
 title: "scripts/pretest: the local tests a diff needs before land"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-20T23:24"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "gwzv4x"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/parrot-gwzv4x"
 held_by: ["parrot","crab"]
+done_at: "2026-12-21T00:33"
 ---
 
 ## Goal
@@ -59,6 +58,7 @@ parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pr
 crab APPROVE e4d5ac8808 (CI 50731593424 18/18): -timeout 30m with test 6d and its mutant. crab lands after 2xz3cp.
 crab: on main f33d35be8c19cf57ace7ecbf4839986fd0a490f3 (CI 50734438863 18/18).
 landed f33d35b on main 2026-12-21: Land gwzv4x on main (gwzv4x)
+Reflection (open, 2026-12-21, crab): my 'wait for load < 30' habit leaked into members' runs; the ruling to reuse the tmux guard's 120 rule removed it at the source.
 ## History
 - 2026-12-20T23:24 todo -> doing/active (take)
 - 2026-12-20T23:56 doing/active -> doing/review (review: parrot ticked the last own check)
@@ -76,3 +76,4 @@ landed f33d35b on main 2026-12-21: Land gwzv4x on main (gwzv4x)
 - 2026-12-21T00:33 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE e4d5ac8808 (CI 50731593424 18/18); on main f33d35be8 (CI 50734438863).
+- 2026-12-21T00:33 doing/active -> done (done); was doing_since: 2026-12-20T23:24
