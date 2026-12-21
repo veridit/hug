@@ -64,6 +64,8 @@ landed d964e0d on main 2026-12-21: hug land tests: recorded branch, conflict mar
 landed c6af2cd on main 2026-12-21: hug land tests: pin the refusal and pretest messages so the guards' mutants die…
 landed d909921 on main 2026-12-21: hug land takes any number of ids: not probed by TestWrongArgCountNamesTheCommand…
 landed 74a7c05 on main 2026-12-21: Land tcarja on main (tcarja)
+shipped in v2612.0.18 (59a4ce2)
+handed on after v2612.0.18: check 4 open, crab's active work
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
