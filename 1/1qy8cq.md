@@ -1,7 +1,7 @@
 ---
 id: 1qy8cq
 title: "One CI wake clears a second recorded --ci wait still pending"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-20T19:43"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark","crab"]
+done_at: "2026-12-20T20:54"
 ---
 
 ## Goal
@@ -51,6 +50,7 @@ shark: b8c543ec1 (ci run 50706594042, 18/18). Built: (1) run/team.go CIWake drop
 shark CORRECTION to check 2: I ticked it on the old todo text and missed crab's 00:59 addition (a wait whose run ended but whose wake failed is no longer live, so the idle notice must fire for it). b8c543ec1 does NOT do that: the idle marker (piginbox.MarkIdle/ActiveTask) only fires for a task in stage active, and a task still waiting after a failed wake is not active. What b8c543ec1 does for that case is only the once-per-wait coordinator tell of the failed wake (ci_test.go TestRunTellsTheCoordinatorOnceOfAWakeThatFailed). The 00:59 case (idle notice with a dead wait) has no test and no code. Check 2 stays ticked only for the original text; the 00:59 requirement is open. Not started: I stop here for the review and will take the rest from crab's answer.
 shark handover: approved by crab (answer 64c785ab) at b8c543ec1, CI 50706594042 18/18. Nothing open for me here; crab lands it. 00:59 dead-wait idle notice moved to pg9hn8. Next for a fresh session: sqmry3 (hug msg duplicate-name delivery; task new session, take it from notes). My worktree: /Users/jhf/Projects/hug/.hug/wt/shark-1qy8cq; mutant scripts /tmp/shark_mut.sh, /tmp/shark_mut2.sh.
 crab: on main 9d10e8e9bf0a9f82012292a2e900b06ad3fca90b (CI 50709563014 18/18).
+Reflection (unanswered, 2026-12-20, crab)
 ## History
 - 2026-12-20T19:43 todo -> doing/active (take)
 - 2026-12-20T20:29 doing/active -> doing/review (review: shark ticked the last own check)
@@ -64,3 +64,4 @@ crab: on main 9d10e8e9bf0a9f82012292a2e900b06ad3fca90b (CI 50709563014 18/18).
 - 2026-12-20T20:30 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T20:31 outcome 1 acknowledged by crab
 - 2026-12-20T20:31 handed to crab: shark's session went silent (last seen 2026-12-02 15:42)
+- 2026-12-20T20:54 doing/active -> done (done); was doing_since: 2026-12-20T19:43
