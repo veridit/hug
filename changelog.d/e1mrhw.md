@@ -1,0 +1,1 @@
+- `hug task deduce` also reads a task id from the start of a commit subject (`ID: ...`, `ID, ID2: ...`; only known tasks), so landed and shipped notes reach tasks whose commits do not end in `(ID)`; `scripts/land` names the task in its merge subject, `Land BRANCH on main (ID)`.

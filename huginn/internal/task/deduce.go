@@ -34,13 +34,28 @@ var idWord = regexp.MustCompile(`^[0-9a-z]{6}$`)
 // SubjectIDs returns the ticket ids a commit subject names: the trailing
 // "(id)" or "(id, id ...)" group, each comma or semicolon part whose first
 // word is an id ("(x1t1t1 check 4)" names x1t1t1; "(qawmnb, CI run 43936088478)"
-// names qawmnb only). Repeated ids are returned once, in order.
+// names qawmnb only), and the leading "id: ..." or "id, id2: ..." (e1mrhw:
+// agents put the id first). A leading word of id shape that is no task is
+// the caller's to drop (the plans look each id up). Repeated ids are
+// returned once, leading ones first.
 func SubjectIDs(subject string) []string {
+	var out []string
+	if head, _, ok := strings.Cut(subject, ":"); ok {
+		for _, w := range strings.Split(head, ",") {
+			w = strings.TrimSpace(w)
+			if !idWord.MatchString(w) {
+				out = nil
+				break
+			}
+			if !contains(out, w) {
+				out = append(out, w)
+			}
+		}
+	}
 	m := trailingGroup.FindStringSubmatch(subject)
 	if m == nil {
-		return nil
+		return out
 	}
-	var out []string
 	for _, part := range strings.FieldsFunc(m[1], func(r rune) bool { return r == ',' || r == ';' }) {
 		f := strings.Fields(part)
 		if len(f) == 0 || !idWord.MatchString(f[0]) {

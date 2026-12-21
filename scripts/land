@@ -73,7 +73,10 @@ land() {
       die "conflict markers in $f; nothing committed, nothing pushed" "git grep -nE '^(<<<<<<<|=======|>>>>>>>|[|]{7})' $REMOTE/$branch -- $f   (fix on the branch, then scripts/land $branch)"
     fi
   done
-  git commit -q -m "Land $branch on main" -m "Model: $MODEL"
+  local tid subject="Land $branch on main"
+  tid="$(branch_task "$branch")"
+  [ -n "$tid" ] && subject="$subject ($tid)"
+  git commit -q -m "$subject" -m "Model: $MODEL"
   sha="$(git rev-parse HEAD)"
   git push "$REMOTE" "$sha:refs/heads/ci/$branch-land" || die "push to ci/$branch-land was refused (it exists from an earlier land?)" \
     "git push $REMOTE --delete ci/$branch-land; scripts/land $branch"

@@ -26,6 +26,19 @@ need_model() {
     "MODEL=claude-sonnet-5-5/high $0 $*   (the model you are, as in hug task take --model)"
 }
 
+# branch_task BRANCH prints the task id BRANCH names (e1mrhw): the one 6-char
+# token of 0-9 a-z in it (split at - _ / .) that is a task file on
+# $REMOTE/hug/tasks (crab-vm3vm8, mech-f8gk0k, sqmry3). Prints nothing when
+# there is none, or more than one: the subject then stays as it was.
+branch_task() {
+  local t found="" n=0
+  for t in $(printf '%s\n' "$1" | tr '_/.-' '\n\n\n\n' | grep -E '^[0-9a-z]{6}$' | awk '!s[$0]++'); do
+    if git cat-file -e "$REMOTE/hug/tasks:${t:0:1}/$t.md" 2>/dev/null; then found="$t"; n=$((n+1)); fi
+  done
+  [ "$n" = 1 ] && printf '%s' "$found"
+  return 0
+}
+
 # The operator's own detached worktree: never a checkout on a branch (Jørgen's).
 need_clean_detached() {
   git rev-parse --git-dir >/dev/null 2>&1 || die "not in a git worktree" \

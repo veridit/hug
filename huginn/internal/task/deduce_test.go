@@ -28,6 +28,42 @@ func TestSubjectIDs(t *testing.T) {
 	}
 }
 
+// e1mrhw: a subject may also start with ids: "ID: ..." or "ID, ID2: ...".
+// A leading word that is no id shape is ignored; one that has the shape
+// but no task is dropped by the plan (get returns nil), never guessed.
+func TestSubjectIDsLeading(t *testing.T) {
+	for subject, want := range map[string][]string{
+		"k7m2qx: fix the thing":         {"k7m2qx"},
+		"k7m2qx, a1b2c3: fix two":       {"k7m2qx", "a1b2c3"},
+		"k7m2qx: fix (a1b2c3)":          {"k7m2qx", "a1b2c3"},
+		"k7m2qx: fix (k7m2qx)":          {"k7m2qx"},
+		"fix: the thing":                nil,
+		"tui: the thing":                nil,
+		"k7m2qx fix the thing":          nil, // no colon
+		"k7m2qx and a1b2c3: two words":  nil,
+		"the k7m2qx: not at the start":  nil,
+		"fix, k7m2qx: a word among ids": nil,
+		"K7M2QX: capital":               nil,
+	} {
+		if got := SubjectIDs(subject); !slices.Equal(got, want) {
+			t.Errorf("SubjectIDs(%q) = %v, want %v", subject, got, want)
+		}
+	}
+}
+
+func TestPlanLandedLeadingID(t *testing.T) {
+	docs := map[string]*Document{"k7m2qx": doc(t, "k7m2qx", "wyvern", "")}
+	get := func(id string) *Document { return docs[id] }
+	cs := []Commit{
+		{Hash: "abc1234def", Subject: "k7m2qx: fix the thing", Date: "2026-12-10"},
+		{Hash: "bcd2345efa", Subject: "deduce: not a task", Date: "2026-12-10"},
+	}
+	got := PlanLanded(cs, "main", get)
+	if len(got) != 1 || got[0].ID != "k7m2qx" || got[0].Note != "landed abc1234 on main 2026-12-10: k7m2qx: fix the thing" {
+		t.Fatalf("%+v", got)
+	}
+}
+
 // g9dg32 check 1 (planning half): a commit naming two tickets plans a
 // landed note on each, once; a ticket that has it already gets nothing; an
 // id with no ticket is skipped. Check 3: the report text.

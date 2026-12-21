@@ -140,6 +140,22 @@ out "$L" nosuch; check "land nosuch: refuses with fix" rc 1
 out "$L" a; check "land a again (already in main): refuses saying what git said" rc 1
 check "land a again: quotes git" has "Already up to date"
 
+# --- land names the task (e1mrhw): 'Land BRANCH on main (ID)' when BRANCH holds exactly
+# one 6-char token that is a task file on origin/hug/tasks; else the subject is unchanged
+cd "$T/work"; git fetch -q
+git checkout -q --orphan hugtasks; git rm -rq --cached . >/dev/null 2>&1; rm -rf ./* 
+mkdir k j; echo t > k/k7m2qx.md; echo t > j/j9j9j9.md; git add k j; git commit -qm tasks; git push -q origin hugtasks:hug/tasks
+git checkout -q -f main 2>/dev/null || git checkout -q -f -B main origin/main
+for b in crab-k7m2qx crab-zzzzzz two-k7m2qx-j9j9j9; do bf "$b"; printf '%s\n' "$b" > "$b.txt"; git add "$b.txt"; git commit -qm "$b"; git push -q origin "$b"; done
+cd "$T/op"; git fetch -q; git checkout -q --detach origin/main
+subj() { git -C "$O" log -1 --format=%s "$(git -C "$O" rev-parse "ci/$1-land")"; }
+out "$L" crab-k7m2qx; check "land crab-k7m2qx: exit 0" rc 0
+check "land crab-k7m2qx: subject names the task" test "$(subj crab-k7m2qx)" = "Land crab-k7m2qx on main (k7m2qx)"
+out "$L" crab-zzzzzz; check "land crab-zzzzzz: exit 0" rc 0
+check "land crab-zzzzzz: no task, subject unchanged" test "$(subj crab-zzzzzz)" = "Land crab-zzzzzz on main"
+out "$L" two-k7m2qx-j9j9j9; check "land two-k7m2qx-j9j9j9: exit 0" rc 0
+check "land with two tasks in the name: subject unchanged" test "$(subj two-k7m2qx-j9j9j9)" = "Land two-k7m2qx-j9j9j9 on main"
+
 # --- promote only a land merge
 cd "$T/work"; git fetch -q; bf p; printf 'p\n' > p.txt; git add p.txt; git commit -qm P; git push -q origin p; p_sha="$(git rev-parse HEAD)"; cd "$T/op"
 green "$p_sha"
