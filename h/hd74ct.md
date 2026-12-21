@@ -9,13 +9,18 @@ labels: []
 rank: "00000x"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "z4azhr"
 doing_since: "2026-12-21T00:02"
 held_by: ["cat","crab"]
+asked_by: "crab"
+asked_check: "5"
+asked_what: "Jørgen looks at the overview after release and finds the lines calm enough"
+asked_for: "jhf"
+asked_since: "2026-12-21T05:05"
 ---
 
 ## Goal
@@ -66,6 +71,8 @@ Build in huginn/internal/tui/sectionframe.go (sectionFrame, sectionRule); B is s
   Open frame-C-100x30.ans next to frame-A-100x30.ans (attached; same board and keys, WAITING focused and scrolled). C: only the section you are in sits between two rules (↑ on its top rule, ↓ on its end rule); the others are a plain title line with their count, in their colour. C has 2 rules and 16 task rows at 100x30; today's A has 11 rules and 12 rows (160x45: 31 vs 27 rows). frame-C-asked-100x30.ans shows C with ASKED focused. Do you want C? (Your pick also settles v68n82's A or B.)
   answered 2026-11-25T13:22 by jhf:
     Yes, I won't see, but I also want to always show the column headers, which I had another task for, so I'm guessing that will come
+- 2026-12-21T05:05 question 2 by crab to jhf (check 5):
+  Jørgen looks at the overview after release and finds the lines calm enough
 
 ## Notes
 
@@ -95,6 +102,7 @@ hug land (crab): on main 7a01c0c1b1366faf12363e863e70a7fd5f8145ba (CI RUN 507723
 landed 1c4cd07 on main 2026-12-21: tui: variant C of the section frame, rules only around the focused section…
 landed f986419 on main 2026-12-21: tui: variant C is the overview frame: rules only around the focused section; ↑…
 landed 7a01c0c on main 2026-12-21: Land hd74ct on main (hd74ct)
+shipped in v2612.0.20 (1c4cd07)
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
@@ -122,3 +130,4 @@ landed 7a01c0c on main 2026-12-21: Land hd74ct on main (hd74ct)
 - 2026-12-21T04:31 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T04:32 outcome 2 acknowledged by crab
 - 2026-12-21T04:44 handed to crab: cat's session went silent (last seen 2026-12-09 12:11)
+- 2026-12-21T05:05 doing/active -> doing/asked (ask)
