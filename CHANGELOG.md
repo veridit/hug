@@ -4,9 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.14 - 2026-12-21
 
 - `hug task show`, MCP `task_show` and the TUI task page list the tasks waiting on a task (`dependent:` lines, `dependent_details`, `needed by` rows under DEPENDENCIES, each an id stop for h/l and Enter), so a dependency is visible from both ends; a task with neither says `no dependencies or dependents` (f8gk0k).
+- Changelog entries are one file per task (1d313y): a branch adds `changelog.d/ID.md` (the bullet line, `- Breaking: ...` as before) and never edits CHANGELOG.md. `scripts/release` joins the `## Unreleased` lines (while main has them) and then every fragment, in the order each reached main, into the new `## vX - date` section and deletes the fragments in the release commit; a `Breaking:` fragment bumps MINOR as before. `scripts/land` refuses a branch whose diff touches CHANGELOG.md (`fix:` names changelog.d/ID.md), no longer resolves CHANGELOG conflicts, and a branch cut before a release (main with no `## Unreleased`) lands instead of exiting silently with the squash staged (f8gk0k).
 
 ## v2612.0.13 - 2026-12-21
 
