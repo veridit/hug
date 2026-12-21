@@ -2,12 +2,15 @@ package tui
 
 import (
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
 	"github.com/veridit/hug/huginn/internal/task"
 )
+
+var dates = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
 
 // f8gk0k check 2: a blocker's page lists the tasks waiting on it under
 // Dependencies, as id stops that h/l and Enter reach; a task with neither
@@ -42,7 +45,7 @@ func TestPageListsDependents(t *testing.T) {
 		for _, x := range []task.Task{blocker, waiting, solo} {
 			v = strings.ReplaceAll(v, x.ID, "######")
 		}
-		return v + "\n"
+		return dates.ReplaceAllString(v, "####-##-##") + "\n"
 	}
 
 	m := open(blocker.ID)
