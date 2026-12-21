@@ -38,3 +38,5 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 crab: same mechanic run as 2xz3cp and hd74ct (same row layout and goldens), after them.
 
 jhf 2026-12-21 01:17 ruling: 'number of assets is less important than the number of tasks done'. So ⎘N goes right of the progress (◔ 3/7), dim, never before it: title, progress, files, type.
+
+jhf 2026-12-21 01:18 ruling: uniform cells: the progress reads '◕ 3/4' (sign, space, number) but files read '⎘1' (no space). Both read sign, space, number ('⎘ 1'), and the groups (progress, files, type) are separated by the same gap.
