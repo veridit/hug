@@ -40,3 +40,5 @@ jhf 2026-12-20 14:04 (screenshot, hug board NEXT UP): '↳g681hf Each agent ...'
 jhf 2026-12-20 14:27: 'both ↳ and └ work, but the latter seems more connected, the former more like a newline (old style return).' Ruling: └ (with ├ and │ where several follow) is the one mark for 'hangs under', across the TUI: section trees, the task page's DEPENDENCIES and CHILDREN lists, and the place cell (placeCell '↳gem59b'). ↳ goes. Goldens updated in one commit, reviewed by diff.
 
 jhf 2026-12-21 01:09 (statbus IN PROGRESS, v2612.0.12): '↳3rpv14 Run StatBus on Kubernetes via Helm chart and Argo CD · ASKED' over cdmzy6/5amxt1/qm20wj ├ and 93hw46 └, the marks in the title column: same misread, asked 'so the header reads right?'. crab: next after vm3vm8, crab does it.
+
+jhf 2026-12-21 01:10 ruling ('go with this'): ids stay in one column; the tree is a tree of titles: 3rpv14 + title in the columns, then 'cdmzy6  ├ k8s: ...' ... '93hw46  └ ...', marks under the epic title's first letter. Check 3 struck, check 5 added.
