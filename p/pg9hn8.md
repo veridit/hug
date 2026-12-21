@@ -3,12 +3,13 @@ id: pg9hn8
 title: "One liveness rule: each doing task is working, live-waiting, or flagged"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "g681hf"
 ---
 
 ## Goal
