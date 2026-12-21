@@ -32,3 +32,5 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - [ ] @jhf: the count reads as a column, not part of the title
 
 ## Notes
+
+crab: same mechanic run as 2xz3cp and hd74ct (same row layout and goldens), after them.
