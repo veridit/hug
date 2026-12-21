@@ -5,7 +5,7 @@ state: "todo"
 type: feature
 priority: ""
 assignee: []
-labels: []
+labels: ["memory"]
 created: 2026-11-12
 updated: 2026-11-12
 parent: "d634kr"
