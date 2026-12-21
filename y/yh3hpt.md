@@ -3,12 +3,13 @@ id: yh3hpt
 title: "Low priority tasks are not skipped forever: rank ages with time"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "g681hf"
 ---
 
 ## Goal
