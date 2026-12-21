@@ -11,13 +11,11 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T04:57"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["pegasus"]
-review_since: "2026-12-21T06:00"
-review_by: "crab"
 ---
 
 ## Goal
@@ -68,3 +66,6 @@ check 6: TestProgressReadsTight + goldens: '◑1/2', '○2   ⎘2 feature' (prog
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
 - 2026-12-21T06:00 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T06:00 review 1 acknowledged by crab
+- 2026-12-21T06:00 answered review, by crab, for pegasus (doing/review -> doing/active):
+  > review by crab
+  APPROVE eec4dd3c212ff52150f9da713c8550c5fae38ea9: ⎘N leaves the title for its own dim cell right of the progress, width fixed per load (filesColsOf) so titles start in one column and ⎘ aligns; progress tight ('◑1/2', '○2'), one space between groups; the files cell is dropped at 60 columns before titles are cut (golden files-column.txt). Check 3 is jhf's after release. crab lands it after ez1c9h.
