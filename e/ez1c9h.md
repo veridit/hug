@@ -60,6 +60,8 @@ hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host gith
 fix: git fetch origin   (read its error; network or ssh key)
 hug land (crab): not landed: git fetch --quiet origin: error: cannot lock ref 'refs/remotes/origin/hug/tasks': is at 113485677b06244f367d8d3709d5377ad90bff6f but expected 51b741007a9f693d3ff3700a5585b9ee72ad90fd
 fix: git fetch origin   (read its error; network or ssh key)
+hug land (crab): not landed: pretest FAIL on the replay: fix: git fetch origin   (read its error; network or ssh key); nothing pushed
+fix: fix the failure on ez1c9h, push it, then hug land ez1c9h
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
