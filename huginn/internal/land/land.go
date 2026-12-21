@@ -19,6 +19,8 @@ import (
 	"strings"
 	"time"
 
+	"gopkg.in/yaml.v3"
+
 	"github.com/veridit/hug/huginn/internal/ghrun"
 )
 
@@ -448,12 +450,16 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 			continue
 		}
 		if !v.Green() {
-			if lost := e.noRunner(ctx, wt, v); len(lost) > 0 {
+			if lost, down := e.noRunner(ctx, wt, v); len(lost) > 0 {
+				names := strings.Join(lost, ", ")
+				if len(down) > 0 {
+					names += " (and " + strings.Join(down, ", ") + ", downstream of them)"
+				}
 				if reruns == maxReruns {
 					return run, 0, fail(fmt.Sprintf("hug land %s   (GitHub capacity: no runner was free after %d reruns; check gh run list --workflow ci.yml --status queued, land again when the queue is short)", r.ID, maxReruns),
-						"CI run %s on %s: %s was cancelled with 'not acquired by Runner' again after %d reruns: GitHub capacity, not a defect; main unchanged", run, short(sha), strings.Join(lost, ", "), maxReruns)
+						"CI run %s on %s: %s was cancelled with 'not acquired by Runner' again after %d reruns: GitHub capacity, not a defect; main unchanged", run, short(sha), names, maxReruns)
 				}
-				e.say("CI run %s: %s was cancelled with 'not acquired by Runner' and ran no step: GitHub gave it no runner; rerunning the failed jobs (%d of %d)", run, strings.Join(lost, ", "), reruns+1, maxReruns)
+				e.say("CI run %s: %s was cancelled with 'not acquired by Runner' and ran no step: GitHub gave it no runner; rerunning the failed jobs (%d of %d)", run, names, reruns+1, maxReruns)
 				if _, err := ghrun.Output(ctx, e.GH, wt, "run", "rerun", run, "--failed"); err != nil {
 					return run, 0, fail(fmt.Sprintf("gh run rerun %s --failed   (then hug land %s)", run, r.ID), "gh could not rerun CI run %s: %v", run, err)
 				}
@@ -472,40 +478,119 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 	}
 }
 
-// noRunner names the jobs of v that explain its red: every job that did not
-// succeed was cancelled, ran no step, and carries the check annotation 'not
-// acquired by Runner'. Empty when any other job is red, or one is unexplained.
-func (e Env) noRunner(ctx context.Context, wt string, v ghrun.Run) []string {
-	var lost []string
+// noRunner explains v's red by GitHub capacity. lost are the jobs that did
+// not succeed because they were cancelled, ran no step, and carry the check
+// annotation 'not acquired by Runner'. downstream are the other non-green
+// jobs, each of which needs (through the workflow's needs graph in wt) a
+// lost job: test-shards runs always() after the shards and fails on their
+// missing artifacts (run 50914853441). Both are nil when any non-green job
+// is neither, or none was lost.
+func (e Env) noRunner(ctx context.Context, wt string, v ghrun.Run) (lost, downstream []string) {
+	needs := workflowNeeds(wt)
+	lostIDs := map[string]bool{}
+	var rest []ghrun.Job
 	for _, j := range v.Jobs {
 		if j.Conclusion == "success" {
 			continue
 		}
-		if j.Conclusion != "cancelled" || len(j.Steps) > 0 || j.DatabaseID == 0 {
-			return nil
+		if e.gaveNoRunner(ctx, wt, j) {
+			lost = append(lost, j.Name)
+			lostIDs[jobID(j.Name)] = true
+			continue
 		}
-		out, err := ghrun.Output(ctx, e.GH, wt, "api", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%d/annotations", j.DatabaseID))
-		if err != nil {
-			return nil
+		rest = append(rest, j)
+	}
+	if len(lost) == 0 {
+		return nil, nil
+	}
+	for _, j := range rest {
+		switch j.Conclusion {
+		case "failure", "cancelled", "skipped":
+		default:
+			return nil, nil
 		}
-		var notes []struct {
-			Message string `json:"message"`
+		if !needsAny(needs, jobID(j.Name), lostIDs, map[string]bool{}) {
+			return nil, nil
 		}
-		if json.Unmarshal(out, &notes) != nil {
-			return nil
+		downstream = append(downstream, j.Name)
+	}
+	return lost, downstream
+}
+
+// gaveNoRunner: j was cancelled, ran no step, and GitHub's annotation on it
+// says it was not acquired by a runner.
+func (e Env) gaveNoRunner(ctx context.Context, wt string, j ghrun.Job) bool {
+	if j.Conclusion != "cancelled" || len(j.Steps) > 0 || j.DatabaseID == 0 {
+		return false
+	}
+	out, err := ghrun.Output(ctx, e.GH, wt, "api", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%d/annotations", j.DatabaseID))
+	if err != nil {
+		return false
+	}
+	var notes []struct {
+		Message string `json:"message"`
+	}
+	if json.Unmarshal(out, &notes) != nil {
+		return false
+	}
+	for _, n := range notes {
+		if strings.Contains(strings.ToLower(n.Message), "not acquired by runner") {
+			return true
 		}
-		found := false
-		for _, n := range notes {
-			if strings.Contains(strings.ToLower(n.Message), "not acquired by runner") {
-				found = true
+	}
+	return false
+}
+
+// jobID is the workflow's job id of a run's job name: "test (macos 1/3)" is
+// the matrix job "test".
+func jobID(name string) string {
+	id, _, _ := strings.Cut(name, " (")
+	return id
+}
+
+// workflowNeeds reads job id -> needs from ci.yml of the replay; empty when
+// the file cannot be read (then no job is downstream of another).
+func workflowNeeds(wt string) map[string][]string {
+	b, err := os.ReadFile(filepath.Join(wt, ".github", "workflows", "ci.yml"))
+	if err != nil {
+		return nil
+	}
+	var w struct {
+		Jobs map[string]struct {
+			Needs any `yaml:"needs"`
+		} `yaml:"jobs"`
+	}
+	if yaml.Unmarshal(b, &w) != nil {
+		return nil
+	}
+	out := map[string][]string{}
+	for id, j := range w.Jobs {
+		switch n := j.Needs.(type) {
+		case string:
+			out[id] = []string{n}
+		case []any:
+			for _, x := range n {
+				if s, ok := x.(string); ok {
+					out[id] = append(out[id], s)
+				}
 			}
 		}
-		if !found {
-			return nil
-		}
-		lost = append(lost, j.Name)
 	}
-	return lost
+	return out
+}
+
+// needsAny: job needs, directly or through other jobs, one of targets.
+func needsAny(needs map[string][]string, job string, targets, seen map[string]bool) bool {
+	if seen[job] {
+		return false
+	}
+	seen[job] = true
+	for _, n := range needs[job] {
+		if targets[n] || needsAny(needs, n, targets, seen) {
+			return true
+		}
+	}
+	return false
 }
 
 // cancelSuperseded cancels the queued and in-progress runs of ci/ID: the
