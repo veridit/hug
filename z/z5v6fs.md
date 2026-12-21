@@ -31,3 +31,5 @@ Options: hug installs the matching extension on its first run after an upgrade (
 - [ ] scripts/release fails if hug upgrade still reports a stale extension after brew
 
 ## Notes
+
+crab 06:23 evidence: after v2612.0.17 (pg9hn8 changes the extension), hug apps install prints 'PiG extension stale ... (an older hug's extension: ...)' and 'next: restart any app that was just updated'; cat and jaguar keep the v2612.0.16 extension until their pig restarts.
