@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["hugr"]
 labels: []
-rank: "zzzzzzzzzzvc"
+rank: "zzzzzzzzzzs8"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"

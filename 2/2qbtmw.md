@@ -1,0 +1,24 @@
+---
+id: 2qbtmw
+title: "Missing task to group under below recently closed."
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzv"
+created: 2026-12-21
+updated: 2026-12-21
+---
+
+## Goal
+Missing task to group under below recently closed.
+
+## Depends on
+
+## Acceptance
+- [ ] Verify Missing task to group under below recently closed.
+
+## Notes
+
+file:screen-1258.ans (10639 bytes, sha256:50ae766a) screen capture from hug tui

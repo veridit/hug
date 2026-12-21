@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: ["pegasus"]
 labels: []
-rank: "zzzzzzzzzzzo"
+rank: "zzzzzzzzzzz1"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"

@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: ["otter"]
 labels: []
-rank: "zzzzzzzzzzx1"
+rank: "zzzzzzzzzzu1"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"

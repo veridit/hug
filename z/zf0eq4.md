@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["finch"]
 labels: []
-rank: "zzzzzzzzzzv5"
+rank: "zzzzzzzzzzs1"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"

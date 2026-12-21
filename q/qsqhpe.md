@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["mizaru"]
 labels: []
-rank: "zzzzzzzzzzdl"
+rank: "zzzzzzzzzzaa"
 created: 2026-11-18
 updated: 2026-11-18
 model: "claude-opus-5-5"

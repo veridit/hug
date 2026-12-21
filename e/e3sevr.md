@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["nautilus"]
 labels: []
-rank: "zzzzzzzzzz8"
+rank: "zzzzzzzzzz61"
 created: 2026-11-17
 updated: 2026-11-17
 model: "claude-opus-5-5"

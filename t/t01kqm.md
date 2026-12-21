@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["piglet"]
 labels: []
-rank: "zzzzzzzzzz91"
+rank: "zzzzzzzzzz6s"
 created: 2026-11-18
 updated: 2026-11-18
 model: "claude-opus-5-5"

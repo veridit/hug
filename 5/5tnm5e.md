@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["chipmunk"]
 labels: []
-rank: "zzzzzzzzzzsh"
+rank: "zzzzzzzzzzp1"
 created: 2026-12-09
 updated: 2026-12-09
 model: "claude-opus-5-5"

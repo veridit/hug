@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["crab"]
 labels: []
-rank: "zzzzzzzzzzzv"
+rank: "zzzzzzzzzzzj"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
