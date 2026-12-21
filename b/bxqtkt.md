@@ -5,7 +5,7 @@ state: "todo"
 type: spike
 priority: "low"
 assignee: []
-labels: []
+labels: ["land","paper-cut"]
 rank: "zzzzzzzzzz2"
 created: 2026-11-16
 updated: 2026-11-16
