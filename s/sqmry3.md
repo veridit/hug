@@ -63,3 +63,4 @@ griffin: rebased onto origin/main c4d826377 (scripts/land has 'touches CHANGELOG
 - 2026-12-20T22:43 answer 1 delivered to griffin (01a2969f-c11a-7721-824b-325ef5f3a4e9): hug's PiG extension, pid 26590
 - 2026-12-20T22:44 griffin read the answer: hug task note sqmry3 "griffin: rebased onto origin/main c4d826377 (scripts/land has 'touches CHANGELOG.md'); CHANGELOG.md restored to main's,…"
 - 2026-12-20T22:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T22:44 outcome 1 acknowledged by crab
