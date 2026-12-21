@@ -1,7 +1,7 @@
 ---
 id: m1e2sp
 title: "TestTmuxNFromTheOverviewOpensTheNewTask flakes: crumb says IN PROGRESS"
-state: "doing"
+state: "done"
 type: bug
 priority: "medium"
 assignee: ["crab"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-21T02:54"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sphinx","sloth","crab"]
+done_at: "2026-12-21T05:28"
 ---
 
 ## Goal
@@ -52,6 +51,7 @@ hug land (crab): on main 61b1d30a477167b6d4693f2abaca5734197cd7fe (CI RUN 507786
 landed aa4a2f2 on main 2026-12-21: TUI: the first board landing keeps an open page's pane (m1e2sp)
 landed f8b2006 on main 2026-12-21: TUI: a key that moves the pane or opens a page clears the first-board pick…
 landed 61b1d30 on main 2026-12-21: Land m1e2sp on main (m1e2sp)
+Reflection (open, 2026-12-21, crab): cause was in the product (first-board pickPane overriding the reader), not the test wait; landed 61b1d30a4 CI 50778629304 via hug task land.
 ## History
 - 2026-12-21T02:54 todo -> doing/active (take)
 - 2026-12-21T04:44 doing/active -> doing/review (review: sloth ticked the last own check)
@@ -70,3 +70,4 @@ landed 61b1d30 on main 2026-12-21: Land m1e2sp on main (m1e2sp)
   APPROVE f8b20063c8b3a3ac03e671235e35a86cb34d9d82: the rule now sits in step(): any key that changes pane, view or page-open clears pickPane, so the first board never overrides the reader (covers N, h/l, n/p, #id). Two fail-first tests (open page, h). CI 50774835402 18/18, changelog.d fragment. Check 2 met by the deterministic unit test in place of a tmux repro (crab ruling 09:44). crab lands it after the v2612.0.20 release.
 - 2026-12-21T05:05 answer 2 delivered to sloth (01a297de-eb7f-75a9-9db1-744f2296c0f1): hug's PiG extension, pid 42876
 - 2026-12-21T05:07 handed to crab: sloth's session went silent (last seen 2026-12-06 14:44)
+- 2026-12-21T05:28 doing/active -> done (done); was doing_since: 2026-12-21T02:54
