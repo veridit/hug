@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.20 - 2026-12-21
+
+- `hug tui` overview: only the focused section sits between its titled rule and its end rule (↑/↓ on them when rows are hidden); the other sections show a plain dim title line with their count and no rules, so about five more task rows fit at 100x30; the focused section gets the freed rows first, RECENTLY CLOSED shrinks first. `sectionFrame` stays a build switch: `-X .../tui.sectionFrame=end` draws the old frame (hd74ct).
+
 ## v2612.0.19 - 2026-12-21
 
 - A dependency that is landed on main (a `landed` or `shipped` note) and open only on a person's check (`@NAME:`) no longer blocks take, next or the depends stage; show and the TUI print it as `[doing, waits on NAME]`, an epic is unchanged. Cache schema 42 (p40av1).
