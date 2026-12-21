@@ -49,6 +49,7 @@ git fetch -q; git checkout -q -B mv origin/main
 case "${1:-plain}" in
   release) sed -i.b 's/^## Unreleased$/## v0.9.0 - 2030-01-05/' CHANGELOG.md; rm -f CHANGELOG.md.b; git rm -q -f --ignore-unmatch changelog.d/*.md ;;
   fragzz) mkdir -p changelog.d; echo "- entry ZZ" > changelog.d/zz.md; git add -A ;;
+  fragmv) mkdir -p changelog.d; echo "- entry MM" > changelog.d/mm.txt; git add -A; git commit -qm "mover mm.txt"; git mv changelog.d/mm.txt changelog.d/mm.md ;;
   fragaa) mkdir -p changelog.d; echo "- entry AA" > changelog.d/aa.md; git add -A ;;
   plain) echo "$RANDOM$RANDOM" > "mv-$RANDOM.txt"; git add -A ;;
   empty) awk '/^## /{f=($0=="## Unreleased")} f&&/^- /{next} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git rm -q -f --ignore-unmatch changelog.d/*.md ;;
@@ -210,13 +211,15 @@ out "$R"; check "release: no non-empty ## Unreleased refuses" rc 1
 check "release: says nothing to release, fix line" bash -c "grep -q 'nothing to release' '$T/o' && grep -q '^fix: .*changelog.d/ID.md' '$T/o'"
 check "release: nothing tagged (empty Unreleased)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
 "$T/mover" restore
-# a fragment that reaches main in a land merge, then two that are direct commits: the
-# release joins them in the order they reached main (g, zz, aa), not by name.
+# a fragment on a branch made before zz.md but landed after it, and two direct commits: the
+# release joins them in the order they reached main (zz, g, aa), not by name; mm.md
+# arrives by a rename, which no commit adds, so it comes after them (nothing is dropped).
 cd "$T/work"; git fetch -q; bf g; frag g "- entry G"; git commit -qm G; git push -q origin g; cd "$T/op"
+"$T/mover" fragzz
 out "$L" g; check "land g (a fragment): exit 0" rc 0
 g_sha="$(git -C "$O" rev-parse ci/g-land)"; green "$g_sha"
 out "$L" --promote "$g_sha"; check "promote g: exit 0" rc 0
-"$T/mover" fragzz; "$T/mover" fragaa
+"$T/mover" fragaa; "$T/mover" fragmv
 git fetch -q; m3="$(git rev-parse origin/main)"; green "$m3"
 # main moves after the checks (fake gh side effect): release must see it before pushing
 printf '#!/bin/bash\n"$T/mover" plain\n' > "$FAKE/on-view"
@@ -242,7 +245,7 @@ check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main 
 git -C "$O" show main:CHANGELOG.md > "$T/cl2"
 check "release: Unreleased became version+date" grep -q '^## v3001.0.0 - 2030-01-02$' "$T/cl2"
 check "release: no ## Unreleased left" bash -c "! grep -q '^## Unreleased' '$T/cl2'"
-check "release: the Unreleased line, then the fragments in landing order, in the new section" bash -c "[ \"\$(awk '/^## v3001.0.0/{f=1;next} /^## /{f=0} f&&NF' '$T/cl2' | tr '\n' '|')\" = '- restored entry|- entry G|- entry ZZ|- entry AA|' ]"
+check "release: the Unreleased line, then the fragments in landing order, in the new section" bash -c "[ \"\$(awk '/^## v3001.0.0/{f=1;next} /^## /{f=0} f&&NF' '$T/cl2' | tr '\n' '|')\" = '- restored entry|- entry ZZ|- entry G|- entry AA|- entry MM|' ]"
 check "release: the new section sits above v0.7.1" bash -c "[ \$(grep -n '^## v3001.0.0' '$T/cl2' | cut -d: -f1) -lt \$(grep -n '^## v0.7.1' '$T/cl2' | cut -d: -f1) ]"
 check "release: the fragments are deleted on main" bash -c "[ -z \"\$(git -C '$O' ls-tree -r --name-only main -- changelog.d)\" ]"
 check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --format=%B main | grep -q '^Model: test-model/none'"
