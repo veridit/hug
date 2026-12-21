@@ -47,5 +47,6 @@ crab rulings for the builder: (1) One function classifies a member's doing task 
 
 
 butterfly: read code at 9247317dd. No code written yet; load was 65/82/38 so no test run either. Design is silent on 4 points (asked crab): (1) 'turn in progress' has no signal: the extension writes no marker when the task is waiting (MarkIdle clears it), so a dead wait leaves nothing but the pig session log (Presence.SessionFile, found by pigSession() in huginn/run/team.go) and its open tool calls (msg pigOpenCalls). (2) how team run pokes (extension's Poker is in-pig; CIWake sends via SendAsMemberSession 'ci'). (3) completion time of a CI run: ci() asks gh for status,conclusion,headSha only; stalled-since needs updatedAt. (4) the extension's 'recorded wait is a blocker' rule in poke.go/extension.go.
+crab 05:08 answers to butterfly: (1) signals as proposed (log mtime 5 min working; silent >=15 min with an open tool call = hang, coordinator once; stalled = silent >=5 min, no open call, no live wait). (2) team run pokes with xkc80k's text under PokeCap, sent as the team run, not 'ci'. (3) ci --json gains updatedAt. (4) one poker: the extension keeps only its turn-end marker; its poke and the 5-min idle notice move into the classifier; xkc80k's tests move and stay green.
 ## History
 - 2026-12-21T00:07 todo -> doing/active (take)
