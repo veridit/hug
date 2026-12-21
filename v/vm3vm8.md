@@ -41,5 +41,6 @@ render.go footRows/footLines: footer (message) then input. When input is empty, 
 ## Notes
 
 
+jhf 2026-12-21 01:14 (screenshot): 'is it really worth it to waste one line at the bottom always?' crab: folded in: the input line takes a row only while a prompt, confirm, edit notice or fix: uses it; otherwise the body gets it and the message sits on the key bar. Check 1's 'blank row above it' is replaced by: no blank row at all.
 ## History
 - 2026-12-20T20:11 todo -> doing/active (take with zq6pwa)
