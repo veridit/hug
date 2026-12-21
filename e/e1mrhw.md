@@ -52,6 +52,7 @@ landed 7b94a94 on main 2026-12-20: e1mrhw: deduce reads a leading task id; land 
 shipped in v2612.0.15 (7b94a94)
 handed on after v2612.0.15: check 3 open, phoenix's active work
 check 3: hug v2612.0.15 (brew), hug task deduce --since v2612.0.12 on the real board: 'shipped in v2612.0.13' on vm3vm8 (04a3a29), y5hkqc (47fc1d6), 9zmq16 (272d312), xkc80k (cdb01d6), 1qy8cq (044a415); also sqmry3 and e1mrhw 'shipped in v2612.0.15'.
+Reflection (open, 2026-12-20, crab): nothing misled; the gap was found because I had to ask jhf by hand after v2612.0.13.
 ## History
 - 2026-12-20T22:51 todo -> doing/active (take)
 - 2026-12-20T23:42 doing/active -> done (done after crab ticked check 3 (release v2612.0.15)); was doing_since: 2026-12-20T22:51
