@@ -32,6 +32,7 @@ Steps: (1) refuse unless the task has an APPROVE answer naming a SHA on its bran
 - [ ] Test: a red job stops it with the job's name in a note, no rerun, main unchanged
 - [ ] ~~Test: a CHANGELOG conflict is resolved keep-both under ## Unreleased; a code conflict stops with the files~~ (not relevant: 1d313y (on main): no CHANGELOG resolve any more; land refuses a branch that edits CHANGELOG.md. Replaced by check 5., crab, 2026-12-21)
 - [ ] @crab: lands three tasks in a row with hug land and no shell chain
+- [ ] Test: a code conflict on the replay stops with the file list and a fix: line; a branch that edits CHANGELOG.md is refused (changelog.d/ID.md)
 
 ## Notes
 
