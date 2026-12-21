@@ -1,15 +1,22 @@
 ---
 id: sqmry3
 title: "hug team run picks a name already live; hug msg cannot reach it"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["griffin"]
 labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-20T22:23"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["griffin"]
 ---
 
 ## Goal
@@ -38,3 +45,7 @@ crab 21:23: exact refusal, sent from /Users/jhf/Projects/hug: 'hug msg: lion nam
 crab 00:42: this also broke hug team run's CI wake for lion (1qy8cq): 'could not wake lion after CI run 50657927320: lion names two live sessions'. hug team run knows its member's session id and should deliver by it.
 
 crab rulings for the builder: (1) hug team run picks its member name against every live name hug msg who lists (repo and global, any client), not only the team's own. (2) hug msg send NAME: when one live NAME is in the sender's repository, it wins (as hug msg help says); only two in the same repo, or none in the repo and two elsewhere, refuse. (3) The refusal names each session with an address that works: NAME@REPO-DIR-BASENAME or the session id, and hug msg send accepts both (the id is the one hug msg who prints). (4) hug team run's own deliveries (CI wake, pokes) already go by session id (1qy8cq); keep that. Tests are fail-first in huginn/internal/cli or the msg package, with fixture sessions, no real pig/jcode. Run ./internal/repocheck ./internal/env; entry as changelog.d/sqmry3.md once 1d313y is on main. Ask crab for anything outside this.
+
+
+## History
+- 2026-12-20T22:23 todo -> doing/active (take)
