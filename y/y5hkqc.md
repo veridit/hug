@@ -12,16 +12,11 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T16:34"
 doing_with: "zq6pwa"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-asked_what: "hug v2612.0.13: on a task inside an epic, does the 'epic ID  title' line right above the title read right?"
-asked_for: "jhf"
-asked_since: "2026-12-20T21:30"
-asked_by: "crab"
-asked_check: "3"
 ---
 
 ## Goal
@@ -46,6 +41,8 @@ Meta line today: [doing] [asked] [bug] [high] assigned:crab · model · main  ep
 ## Questions
 - 2026-12-20T21:30 question 1 by crab to jhf (check 3):
   hug v2612.0.13: on a task inside an epic, does the 'epic ID  title' line right above the title read right?
+  answered 2026-12-21T13:21 by jhf:
+    Well this change is correct and I can see the epic. I do wonder if we should try to make it match. The view in the board better meaning moving the epic in inside the two lines but still out as it is today. And then adding the connecting putting the task numbers there and adding the connecting wide. So it is below and that means that we could remove it from the breadcrumb. Because then the breadcrumb is everything above this task. So just have asked there.
 
 ## Notes
 
@@ -61,3 +58,6 @@ file:paste-1320.png (81760 bytes, sha256:89ad16c0) pasted from the clipboard in 
 ## History
 - 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
+- 2026-12-21T13:21 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > hug v2612.0.13: on a task inside an epic, does the 'epic ID  title' line right above the title read right?
+  Well this change is correct and I can see the epic. I do wonder if we should try to make it match. The view in the board better meaning moving the epic in inside the two lines but still out as it is today. And then adding the connecting putting the task numbers there and adding the connecting wide. So it is below and that means that we could remove it from the breadcrumb. Because then the breadcrumb is everything above this task. So just have asked there.
