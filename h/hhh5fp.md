@@ -1,0 +1,33 @@
+---
+id: hhh5fp
+title: "Task page title block looks like the board: epic, then id └ title"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-21
+updated: 2026-12-21
+---
+
+## Goal
+Between the two rules the task page shows the epic row and the task row as the board does: ids in one column, └ before the title.
+
+## Purpose
+jhf 2026-12-21 13:21 local approving y5hkqc: make it match the board view, the epic inside the two lines with the ids and the connector; then the breadcrumb is only what is above the task (overview › ASKED), without the task id.
+
+## Principle
+Reuse the board's row rendering for both rows (one renderer, not a copy). No extra rows: the meta 'epic …' line and the breadcrumb's task id go. A task with no epic shows only its own row, without └.
+
+## Details
+Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] [asked] [bug] assigned:crab · … · main' / 'created … · updated … · slug' / rule / 'z4azhr   Bug run 2026-12-19: the 16 open bugs…' (dim, as on the board) / 'cv7nwz   └ A newer hug shows once, in the corner, not also as a top line' (bold) / rule. Code: render.go detailHeader, y5hkqc's epic line.
+
+## Depends on
+
+## Acceptance
+- [ ] Golden: a task in an epic shows the epic row then 'ID └ title' between the rules, ids aligned as on the board; no 'epic' meta line
+- [ ] Golden: the breadcrumb ends at the section (overview › ASKED), no task id; a task with no epic shows 'ID title' only
+- [ ] Jørgen finds the task page header reads like the board after release
+
+## Notes
