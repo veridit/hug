@@ -26,6 +26,7 @@ Working: a turn in progress whose session log grew in the last 5 min. Live wait:
 
 ## Depends on
 
+- 1qy8cq
 ## Acceptance
 - [ ] Test: a CI wait whose run completed 5 min ago with no turn since is stalled and poked, though the wait is still recorded
 - [ ] Test: a turn whose log has not grown for 15 min tells the coordinator, naming the running tool
