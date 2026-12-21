@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep","crab"]
 done_at: "2026-12-20T22:05"
+done_release: "v2612.0.14"
 ---
 
 ## Goal
@@ -51,6 +52,7 @@ crab: rebased onto v2612.0.13 as crab-f8gk0k (CHANGELOG line under a fresh ## Un
 landed eddfcce on main 2026-12-20: Show the tasks waiting on a task in show, MCP and the TUI page (f8gk0k)
 landed aa716ad on main 2026-12-20: Dependents only in show, not in every taskJSON; date-proof the page golden…
 Reflection (open, 2026-12-20, crab): scripts/land gave no message at all after a release: it exited 1 silently because main had no '## Unreleased' (scripts/land:82 lacks '|| true'), leaving the squash staged. Filed as 1d313y check 4.
+shipped in v2612.0.14 (eddfcce)
 ## History
 - 2026-12-20T19:42 todo -> doing/active (take)
 - 2026-12-20T20:38 doing/active -> doing/review (review: sheep ticked the last own check)
