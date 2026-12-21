@@ -5,7 +5,7 @@ state: todo
 type: feature
 priority: "high"
 assignee: []
-labels: []
+labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
