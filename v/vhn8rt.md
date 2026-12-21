@@ -4,7 +4,7 @@ title: "Overview: ═══ marks every section heading"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["bear"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
