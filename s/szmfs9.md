@@ -11,11 +11,13 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T04:57"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["pegasus"]
+review_since: "2026-12-21T06:00"
+review_by: "crab"
 ---
 
 ## Goal
@@ -39,7 +41,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - [ ] @jhf: the count reads as a column, not part of the title
 - [x] Golden: rows with and without files start their titles in the same column; ⎘N shows dim right of the progress, before the type
 - [ ] ~~Golden: every sign-and-number cell reads sign, space, number ('◕ 3/4', '⎘ 1'), and the progress, files and type columns sit the same gap apart~~ (not relevant: jhf 01:19: tight cells instead, check 6, crab, 2026-12-20)
-- [ ] Golden: progress and files read tight, '◕3/4 ⎘1': no space inside a cell, one space between them, the type column at its usual gap
+- [x] Golden: progress and files read tight, '◕3/4 ⎘1': no space inside a cell, one space between them, the type column at its usual gap
 
 ## Notes
 
@@ -60,5 +62,7 @@ Interpretation for architect to confirm: 'dropped before the title is cut' = fir
 Open: CI 18/18 on eec4dd3c2; checks 2/4/6 to tick after; check 3 is jhf's.
 check 2: TestFilesColumnGolden testdata/szmfs9/files-column.txt: list at 60 has no ⎘ and its titles are cut only as before; TestFilesColumnDropsFirst; SHA eec4dd3c2 (CI pending)
 check 4: TestFilesColumnFollowsProgress, TestTitlesStartInOneColumn, TestFilesColumnIsDim; golden files-column.txt list at 100: '○2   ⎘2 feature'; SHA eec4dd3c2
+check 6: TestProgressReadsTight + goldens: '◑1/2', '○2   ⎘2 feature' (progress column padded to widest, one space between groups); SHA eec4dd3c2
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
+- 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
