@@ -3,12 +3,13 @@ id: hthb2n
 title: "TUI: add and remove tags on the focused or marked tasks"
 state: todo
 type: feature
-priority: ""
+priority: "medium"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "z4azhr"
 ---
 
 ## Goal
