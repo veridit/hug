@@ -180,3 +180,78 @@ func TestLandOtherRedRunsAreNeverRerun(t *testing.T) {
 		})
 	}
 }
+
+// viewReal is the shape of run 50914853441 (crab's AMEND): two macOS shards
+// cancelled with no step, the other shards green, and test-shards, which
+// needs the shards and runs always(), failed with 12 steps because the lost
+// shards' artifacts are missing.
+const viewReal = `{"status":"completed","conclusion":"failure","headSha":"@SHA@","jobs":[` +
+	`{"databaseId":157168742000,"name":"secrets","status":"completed","conclusion":"success","steps":[{"name":"Set up job","status":"completed","conclusion":"success","number":1}]},` +
+	`{"databaseId":157168742563,"name":"test (macos 1/3)","status":"completed","conclusion":"cancelled","steps":[]},` +
+	`{"databaseId":157168742631,"name":"test (macos 3/3)","status":"completed","conclusion":"cancelled","steps":[]},` +
+	`{"databaseId":157168742700,"name":"test (macos 2/3)","status":"completed","conclusion":"success","steps":[{"name":"Run tests","status":"completed","conclusion":"success","number":1}]},` +
+	`{"databaseId":157182412630,"name":"test-shards","status":"completed","conclusion":"failure","steps":[{"name":"Set up job","status":"completed","conclusion":"success","number":1},{"name":"Each unit ran in exactly one shard","status":"completed","conclusion":"failure","number":9}]},` +
+	`{"databaseId":157182412700,"name":"bench","status":"completed","conclusion":"success","steps":[{"name":"Benchmarks","status":"completed","conclusion":"success","number":1}]}]}`
+
+func (f *landFix) realAnnotations() {
+	f.write("annotations-157168742563.json", notAcquired)
+	f.write("annotations-157168742631.json", notAcquired)
+}
+
+// AMEND: the real red has test-shards=failure downstream of the lost shards;
+// the needs graph of the workflow explains it, so the land reruns.
+func TestLandRerunsWhenOnlyDownstreamOfLostJobsFailed(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewReal)
+	f.write("view-rerun.json", viewGreen2)
+	f.realAnnotations()
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if n := count(f.calls(), "run rerun 701 --failed\n"); n != 1 {
+		t.Errorf("gh run rerun 701 --failed called %d times, want 1:\n%s", n, f.calls())
+	}
+	if !strings.Contains(out, "test (macos 1/3), test (macos 3/3)") || !strings.Contains(out, "test-shards") {
+		t.Errorf("output names neither the lost jobs nor the job downstream of them:\n%s", out)
+	}
+}
+
+// A failure that is not downstream of a lost job is a defect: bench needs
+// only secrets, so its failure beside the lost shards is red, no rerun.
+func TestLandFailureOutsideTheNeedsGraphOfLostJobsIsRed(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	before := f.mainSHA()
+	f.setView(strings.Replace(viewReal, `"name":"bench","status":"completed","conclusion":"success"`, `"name":"bench","status":"completed","conclusion":"failure"`, 1))
+	f.write("view-rerun.json", viewGreen2)
+	f.realAnnotations()
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "is red") || !strings.Contains(out, "bench=failure") {
+		t.Fatalf("want a red stop naming bench, exit %d\n%s", code, out)
+	}
+	if strings.Contains(f.calls(), "rerun") {
+		t.Errorf("gh was asked to rerun:\n%s", f.calls())
+	}
+	if f.mainSHA() != before {
+		t.Error("main moved")
+	}
+}
+
+// The same graph with no lost job at all (test-shards red alone) is a defect.
+func TestLandDownstreamFailureWithoutLostJobIsRed(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(strings.NewReplacer(
+		`"name":"test (macos 1/3)","status":"completed","conclusion":"cancelled","steps":[]`, `"name":"test (macos 1/3)","status":"completed","conclusion":"success","steps":[{"name":"Run tests","status":"completed","conclusion":"success","number":1}]`,
+		`"name":"test (macos 3/3)","status":"completed","conclusion":"cancelled","steps":[]`, `"name":"test (macos 3/3)","status":"completed","conclusion":"success","steps":[{"name":"Run tests","status":"completed","conclusion":"success","number":1}]`).Replace(viewReal))
+	f.realAnnotations()
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "test-shards=failure") {
+		t.Fatalf("want a red stop naming test-shards, exit %d\n%s", code, out)
+	}
+	if strings.Contains(f.calls(), "rerun") {
+		t.Errorf("gh was asked to rerun:\n%s", f.calls())
+	}
+}

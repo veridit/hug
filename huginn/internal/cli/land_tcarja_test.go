@@ -112,6 +112,9 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	}
 	write(filepath.Join(a.Cwd, "base.txt"), "one\n", 0o644)
 	write(filepath.Join(a.Cwd, "CHANGELOG.md"), "# Changelog\n", 0o644)
+	// The real workflow's needs graph in miniature (10485m): test-shards
+	// runs after the test shards, and even when one is lost (always()).
+	write(filepath.Join(a.Cwd, ".github", "workflows", "ci.yml"), "name: ci\njobs:\n  secrets:\n    runs-on: ubuntu-latest\n  test:\n    needs: secrets\n    runs-on: ubuntu-latest\n  test-shards:\n    needs: [secrets, test]\n    if: always()\n    runs-on: ubuntu-latest\n  bench:\n    needs: secrets\n    runs-on: ubuntu-latest\n", 0o644)
 	if pretest != "" {
 		write(filepath.Join(a.Cwd, "scripts", "pretest"), "#!/bin/sh\n"+pretest+"\n", 0o755)
 	}
