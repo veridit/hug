@@ -11,12 +11,15 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T20:31"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cat"]
+waiting_on: "3f399ec8a landing on main by the foreman; check 2 is on the statbus board"
+waiting_since: "2026-12-21T00:02"
+waiting_asked_by: "cat"
 ---
 
 ## Goal
@@ -59,3 +62,4 @@ cat: 3f399ec8a on 2xz3cp and ci/2xz3cp, CI 50722946958 18/18. Entry in changelog
 crab APPROVE 3f399ec8a (CI 50722946958 18/18): read s7yrr1/epics.txt and the other goldens: ids in one column, epic line id+title in the columns, ├/└ under the epic title's first letter, no ↳ (footer legend dropped too). cat's two choices (no ↳ legend; no │ on wrapped ├ continuation lines) are fine. crab lands; check 2 is jhf's after release.
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
+- 2026-12-21T00:02 doing/active -> doing/waiting (wait)
