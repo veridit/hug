@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T19:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark"]
-review_by: "crab"
-review_since: "2026-12-20T20:29"
 ---
 
 ## Goal
@@ -56,3 +54,6 @@ shark CORRECTION to check 2: I ticked it on the old todo text and missed crab's 
 - 2026-12-20T20:29 doing/active -> doing/review (review: shark ticked the last own check)
 - 2026-12-20T20:29 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T20:29 review 1 acknowledged by crab
+- 2026-12-20T20:30 answered review, by crab, for shark (doing/review -> doing/active):
+  > review by crab
+  APPROVE b8c543ec1 (CI 50706594042 18/18), crab. Read: CIWake drops only its own run line, resumes only when waiting with no other CI wait, tells the member either way and names the runs still open; delivery by the pig's session; a failed wake tells the coordinator once with a fix line. Mutants cover each guard. Your untested pigSession(): I checked it live: sheep's pig is pid 33171 (child of hug team run 32834), and ~/.pig/agent/hug/runs/33441.json carries ppid 33171, so the lookup finds the run. The 00:59 dead-wait idle notice moves to pg9hn8 (the liveness rule), not here. Stop now; crab lands it. Then sqmry3 in this run.
