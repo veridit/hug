@@ -7,6 +7,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 ## Unreleased
 
 - The tmux tests' load guard waits at most 3 minutes for a 5-minute load above 120, then skips with the load it saw, and later tests skip at once; before, it waited without bound and the suite died at go test's 10-minute timeout (9zmq16).
+- A team member's turn end is followed up from its task (xkc80k), as jcode pokes from todos: when a turn ends that nothing follows and the member's doing task is active (a recorded wait, question or review is a blocker, never a poke) with an own check open, a check ticked without its `check N:` note, or every own check ticked and no review, the pig extension sends the member a poke as its next turn: it names what is open and asks it to classify its last turn as progress, a verified wait (a live handle) or no progress. Two pokes per unchanged state (`piginbox.PokeCap`); a new note, tick or commit resets that; after the cap the idle notice (h31csj) tells the coordinator once. `hug apps install` updates the extension.
 
 ## v2612.0.12 - 2026-12-20
 
