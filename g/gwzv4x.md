@@ -3,12 +3,13 @@ id: gwzv4x
 title: "scripts/pretest: the local tests a diff needs before land"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "g681hf"
 ---
 
 ## Goal
