@@ -3,12 +3,13 @@ id: vm3vm8
 title: "A message sits on the key bar, not as the body's last line"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
