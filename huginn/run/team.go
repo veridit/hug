@@ -20,6 +20,16 @@ func init() {
 }
 
 func init() {
+	// z5v6fs: a member starts on the extension of this hug.
+	team.InstallPigExt = func() (bool, error) {
+		if PigExtEnsure == nil {
+			return false, nil
+		}
+		return PigExtEnsure()
+	}
+}
+
+func init() {
 	// 9dks0z: hug team run tells the coordinator in-process, as the member.
 	team.Tell = func(name, dir, text string) error {
 		_, err := msgEnv().SendAsMember(name, dir, "board@coordinator", text)

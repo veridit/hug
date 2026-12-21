@@ -37,7 +37,16 @@ esac
 exit 0
 G
 printf '#!/bin/sh\necho brew "$@"\n' > "$FAKE/bin/brew"
-printf '#!/bin/sh\necho "hug 3001.0.0"\n' > "$FAKE/bin/hug"
+# hug: version prints 3001.0.0; every call is logged; upgrade prints $FAKE/upgrade-out (z5v6fs).
+cat > "$FAKE/bin/hug" <<'H'
+#!/bin/sh
+echo "$*" >> "$FAKE/hug.log"
+case "$1" in
+  upgrade) cat "$FAKE/upgrade-out" 2>/dev/null; exit 0 ;;
+  apps) echo "hug apps: fake"; exit 0 ;;
+esac
+echo "hug $(cat "$FAKE/hug-version" 2>/dev/null || echo 3001.0.0)"
+H
 chmod +x "$FAKE/bin/"*
 export PATH="$FAKE/bin:$PATH"
 
@@ -268,6 +277,8 @@ check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --form
 check "release: a dropped watch is watched again" has "gh run watch stopped while run 9 is 'in_progress '; watching again"
 rm -f "$FAKE/watch-rc" "$FAKE/status-9"
 check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 3001.0.0' '$T/o'"
+check "release: hug apps install ran after brew" grep -qx 'apps install' "$FAKE/hug.log"
+check "release: says no stale PiG extension" has "hug upgrade reports no stale PiG extension"
 out "$R" v3001.0.0; check "release: existing tag refuses" rc 1
 check "release: tag fix names release --next" has "fix: scripts/release --next"
 out "$R" --next; check "release --next: same month, no Breaking -> v3001.0.1" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.1 ]"
@@ -321,4 +332,12 @@ check "land dirty: says uncommitted, fix line" bash -c "grep -q 'uncommitted cha
 (cd "$T/dirty" && out "$R"); check "release with an uncommitted change: refuses" rc 1
 check "release dirty: says uncommitted" has "uncommitted changes"
 check "dirty clone: HEAD and file unchanged" bash -c "[ \"\$(git -C '$T/dirty' rev-parse HEAD)\" = '$head_d' ] && [ \"\$(cksum < '$T/dirty/code.txt')\" = '$sum_d' ]"
+# --- z5v6fs: a release whose hug upgrade still reports the PiG extension stale fails
+cd "$T/op"; git checkout -q --detach origin/main; git fetch -q; "$T/mover" restore; git fetch -q
+m7="$(git rev-parse origin/main)"; green "$m7"; echo 9 > "$FAKE/release-ids"; rm -f "$FAKE/watch-rc" "$FAKE/status-9"
+git checkout -q --detach origin/main
+echo "pig: hug's PiG extension is stale (an older hug's extension: x); fix: hug apps install" > "$FAKE/upgrade-out"
+out "$R" --next; nv="$(cat "$T/o")"; echo "${nv#v}" > "$FAKE/hug-version"; out "$R" "$nv"; check "release: a stale PiG extension after brew fails" rc 1
+check "release: names the stale extension, fix line" bash -c "grep -q 'still reports the PiG extension stale' '$T/o' && grep -q '^fix: hug upgrade' '$T/o'"
+rm -f "$FAKE/upgrade-out" "$FAKE/hug-version"
 exit $fail

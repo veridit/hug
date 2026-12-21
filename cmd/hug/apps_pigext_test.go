@@ -479,3 +479,32 @@ func TestAppsPigExtensionLeavesNonVersionFolder(t *testing.T) {
 		t.Fatalf("after install beside pig-extension/mine: %v, want ok", got)
 	}
 }
+
+// z5v6fs: pigExtEnsure is hug team's step: it installs over a stale
+// extension, and does nothing when the extension is current, missing or
+// pig is absent.
+func TestPigExtEnsureInstallsOnlyOverStale(t *testing.T) {
+	r := pigExtHome(t)
+	if acted, err := pigExtEnsure(); acted || err != nil {
+		t.Fatalf("no pig: acted %v err %v", acted, err)
+	}
+	old := filepath.Join(r.data, "pig-extension", "000000000000")
+	oldPkg := filepath.Join(old, "pig", "hug")
+	os.MkdirAll(oldPkg, 0o755)
+	os.WriteFile(filepath.Join(oldPkg, "extension.go"), []byte("package hug\n"), 0o644)
+	r = withFakePigAt(t, r, "npm:pi-web-access")
+	if acted, err := pigExtEnsure(); acted || err != nil || len(r.calls(t)) != 0 {
+		t.Fatalf("missing: acted %v err %v: hug must not install what the user never did", acted, err)
+	}
+	withFakePigAt(t, r, "npm:pi-web-access", oldPkg)
+	acted, err := pigExtEnsure()
+	if !acted || err != nil {
+		t.Fatalf("stale: acted %v err %v, want true", acted, err)
+	}
+	if c := r.calls(t); len(c) != 2 || !strings.HasPrefix(c[0], "install -na ") || c[1] != "remove -na "+oldPkg {
+		t.Fatalf("pig calls %q", c)
+	}
+	if acted, err := pigExtEnsure(); acted || err != nil || len(r.calls(t)) != 0 {
+		t.Fatalf("current: acted %v err %v, want nothing", acted, err)
+	}
+}

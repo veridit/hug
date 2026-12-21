@@ -45,6 +45,8 @@ member (a flag wins, then the member, then the role's front matter). A member
 whose harness is not pig is refused: start it in its own harness. With a
 project common.md the member's first message points at its Start of every
 session instead of hug tasks.
+Before pig starts, a stale PiG extension (an older hug's) is replaced by this
+hug's, as hug apps install does, and one line says so; a current one says nothing.
 `
 
 // Tell sends text to the board's coordinator as member name, from the
@@ -60,6 +62,10 @@ var AssignTask func(name, dir, task string) (string, error)
 // WhoNames lists the names of every live session hug msg who knows (sqmry3);
 // hug sets it. nil: only the board's and the team's names are avoided.
 var WhoNames func() []string
+
+// InstallPigExt installs hug's PiG extension when the installed one is stale
+// and says whether it acted (z5v6fs); hug sets it. nil: no check.
+var InstallPigExt func() (bool, error)
 
 // Main is hug team's entry: args are those after "team".
 func Main(args []string, version string, out, errOut io.Writer) int {
@@ -146,6 +152,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		c.WhoNames = WhoNames
 	}
 	c.AssignTask = AssignTask
+	c.InstallPigExt = InstallPigExt
 	do := c.Fork
 	if args[0] == "run" {
 		do = c.Run

@@ -73,6 +73,7 @@ func memUpgrade(args []string) (int, string) {
 func init() {
 	huginn.MemUpgrade = memUpgrade
 	huginn.PigExtension = pigExtStatus
+	huginn.PigExtEnsure = pigExtEnsure
 	huginn.AgyHooks = agyHooksStatus
 }
 

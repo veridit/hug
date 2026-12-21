@@ -457,3 +457,45 @@ func cleanEnv() []string {
 	}
 	return env
 }
+
+// z5v6fs: a fork installs the PiG extension of this hug when the installed
+// one is stale, before pig starts, and says so in one line; a current one
+// says nothing; a failed install is said with a fix and the member still starts.
+func TestForkInstallsAStalePigExtensionBeforeExec(t *testing.T) {
+	r := newRig(t)
+	var order []string
+	r.c.InstallPigExt = func() (bool, error) { order = append(order, "install"); return true, nil }
+	exec := r.c.Exec
+	r.c.Exec = func(p string, a []string, d string, env []string) error { order = append(order, "exec"); return exec(p, a, d, env) }
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(order, ",") != "install,exec" {
+		t.Fatalf("order %v, want install then exec", order)
+	}
+	if n := strings.Count(r.out.String(), "hug team: installed the PiG extension of v1.0.0\n"); n != 1 {
+		t.Fatalf("output has the install line %d times, want 1:\n%s", n, r.out)
+	}
+}
+
+func TestForkWithACurrentPigExtensionSaysNothing(t *testing.T) {
+	r := newRig(t)
+	r.c.InstallPigExt = func() (bool, error) { return false, nil }
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(r.out.String(), "PiG extension") {
+		t.Fatalf("a current extension was mentioned:\n%s", r.out)
+	}
+}
+
+func TestForkWithAFailedPigExtensionInstallStillStartsWithAFix(t *testing.T) {
+	r := newRig(t)
+	r.c.InstallPigExt = func() (bool, error) { return false, os.ErrPermission }
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 1 || !strings.Contains(r.out.String(), "fix: hug apps install\n") {
+		t.Fatalf("forks %d, output:\n%s", len(r.exec), r.out)
+	}
+}

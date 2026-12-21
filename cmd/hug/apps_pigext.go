@@ -277,3 +277,21 @@ func installPigExt(s pigExtState, dry bool) (msg string, err error, fix string) 
 	}
 	return strings.Join(did, "; ") + "; restart pig", nil, ""
 }
+
+// pigExtEnsure is hug team's step before it starts pig (z5v6fs): when the
+// installed extension is stale (an older hug's, or its files differ) it
+// installs this hug's, as hug apps install does, and says so. Absent (no
+// pig), missing (the user never installed it) and current do nothing.
+func pigExtEnsure() (bool, error) {
+	s := inspectPigExt()
+	if s.row.Status == "error" {
+		return false, fmt.Errorf("%s", s.row.Detail)
+	}
+	if s.row.Status != "stale" {
+		return false, nil
+	}
+	if _, err, _ := installPigExt(s, false); err != nil {
+		return false, err
+	}
+	return true, nil
+}

@@ -17,7 +17,9 @@
 # and every changelog.d/ID.md, in the order each reached main (1d313y); the
 # fragments are deleted in the same commit ("CHANGELOG: vX.Y.Z"); merge --no-ff onto origin/main ("Release
 # vX.Y.Z"), tag, push main and the tag together, watch release.yml, brew
-# upgrade, and `hug version` must print X.Y.Z. Run in the operator's own
+# upgrade, `hug version` must print X.Y.Z, then `hug apps install` puts the new
+# PiG extension in place and `hug upgrade` must not report it stale (z5v6fs).
+# Run in the operator's own
 # clean detached worktree. Never reruns a job, never forces.
 set -euo pipefail
 . "$(dirname "$0")/lib-land.sh"
@@ -110,3 +112,10 @@ brew upgrade veridit/tap/hug
 out="$(hug version)"; echo "$out"
 case "$out" in *"${ver#v}"*) echo "hug version prints ${ver#v}: released" ;;
   *) die "hug version does not print ${ver#v}" "brew update; brew upgrade veridit/tap/hug   (the formula may lag the tag; wait, then run it again)" ;; esac
+# A release is live when what users run has it (z5v6fs): brew ships only the
+# binary, so pig keeps the old extension until hug apps install replaces it.
+hug apps install || die "hug apps install failed after the upgrade" "hug apps install   (read what it prints, then run it again)"
+if hug upgrade 2>&1 | grep -q "PiG extension is stale"; then
+  die "hug upgrade still reports the PiG extension stale after hug apps install" "hug upgrade   (it names the stale extension; fix that, then hug apps install)"
+fi
+echo "hug upgrade reports no stale PiG extension: live"
