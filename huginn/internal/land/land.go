@@ -1,12 +1,15 @@
 // Package land is hug land (tcarja): it takes an approved task's branch to
 // main. It replays the branch onto origin/main in a worktree hug owns, runs
 // the repo's pretest there, pushes ci/ID-land, waits for that exact SHA's CI
-// run, and promotes the SHA to main by fast-forward. It never reruns CI,
-// never forces main, and holds one lock per repository.
+// run, and promotes the SHA to main by fast-forward. Once ci/ID-land is
+// pushed it cancels the task's older runs on ci/ID (10485m). It never reruns
+// a red job and never forces main; the one rerun is of a run whose job GitHub
+// gave no runner. It holds one lock per repository.
 package land
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -277,6 +280,7 @@ func (e Env) attempt(ctx context.Context, common string, r Request, tip string) 
 		return d, false, fail("hug land "+r.ID, "push of %s to %s was refused: %v", short(sha), ref, err)
 	}
 	e.say("pushed %s to %s", short(sha), ref)
+	e.cancelSuperseded(ctx, wt, r)
 	run, jobs, err := e.waitCI(ctx, wt, r, sha, ref)
 	if err != nil {
 		return d, false, err
@@ -406,6 +410,9 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 	// A line when the run's status changes; while it stays, one 'still'
 	// line each stillEvery, so a reader sees the land is alive.
 	status, since, said := "", time.Time{}, time.Time{}
+	reran := false
+	var rerunAt time.Time
+	stale := 0
 	for {
 		v, err := ghrun.View(ctx, e.GH, wt, run)
 		if err != nil {
@@ -431,7 +438,26 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 		if !strings.HasPrefix(v.HeadSha, sha) && !strings.HasPrefix(sha, v.HeadSha) {
 			return run, 0, fail(fmt.Sprintf("gh run view %s   (then hug land %s)", run, r.ID), "CI run %s is on %s, not on the pushed %s", run, short(v.HeadSha), short(sha))
 		}
+		if reran && stale < noRunPolls && !rerunAt.IsZero() && v.UpdatedAt.Equal(rerunAt) {
+			// The rerun has not shown yet: gh still reads the run it asked to redo.
+			stale++
+			e.wait()
+			continue
+		}
 		if !v.Green() {
+			if lost := e.noRunner(ctx, wt, v); len(lost) > 0 {
+				if reran {
+					return run, 0, fail(fmt.Sprintf("hug land %s   (GitHub capacity: no runner was free twice; check gh run list --workflow ci.yml --status queued, land again when the queue is short)", r.ID),
+						"CI run %s on %s: %s was cancelled twice with 'not acquired by Runner': GitHub capacity, not a defect; main unchanged", run, short(sha), strings.Join(lost, ", "))
+				}
+				e.say("CI run %s: %s was cancelled with 'not acquired by Runner' and ran no step: GitHub gave it no runner; rerunning the failed jobs once", run, strings.Join(lost, ", "))
+				if _, err := ghrun.Output(ctx, e.GH, wt, "run", "rerun", run, "--failed"); err != nil {
+					return run, 0, fail(fmt.Sprintf("gh run rerun %s --failed   (then hug land %s)", run, r.ID), "gh could not rerun CI run %s: %v", run, err)
+				}
+				reran, rerunAt = true, v.UpdatedAt
+				e.wait()
+				continue
+			}
 			names := strings.Join(v.Failed(), ", ")
 			if names == "" {
 				names = "conclusion " + v.Conclusion
@@ -440,6 +466,75 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 				"CI run %s on %s is red: %s; main unchanged", run, short(sha), names)
 		}
 		return run, len(v.Jobs), nil
+	}
+}
+
+// noRunner names the jobs of v that explain its red: every job that did not
+// succeed was cancelled, ran no step, and carries the check annotation 'not
+// acquired by Runner'. Empty when any other job is red, or one is unexplained.
+func (e Env) noRunner(ctx context.Context, wt string, v ghrun.Run) []string {
+	var lost []string
+	for _, j := range v.Jobs {
+		if j.Conclusion == "success" {
+			continue
+		}
+		if j.Conclusion != "cancelled" || len(j.Steps) > 0 || j.DatabaseID == 0 {
+			return nil
+		}
+		out, err := ghrun.Output(ctx, e.GH, wt, "api", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%d/annotations", j.DatabaseID))
+		if err != nil {
+			return nil
+		}
+		var notes []struct {
+			Message string `json:"message"`
+		}
+		if json.Unmarshal(out, &notes) != nil {
+			return nil
+		}
+		found := false
+		for _, n := range notes {
+			if strings.Contains(strings.ToLower(n.Message), "not acquired by runner") {
+				found = true
+			}
+		}
+		if !found {
+			return nil
+		}
+		lost = append(lost, j.Name)
+	}
+	return lost
+}
+
+// cancelSuperseded cancels the queued and in-progress runs of ci/ID: the
+// land run on ci/ID-land decides the land, and the older runs hold the
+// scarce runners (10485m). A gh error is said, not fatal.
+func (e Env) cancelSuperseded(ctx context.Context, wt string, r Request) {
+	branch := "ci/" + r.ID
+	out, err := ghrun.Output(ctx, e.GH, wt, "run", "list", "--branch", branch, "--json", "databaseId,status")
+	if err != nil {
+		e.say("could not list the runs of %s to cancel: %v", branch, err)
+		return
+	}
+	var runs []struct {
+		ID     int64  `json:"databaseId"`
+		Status string `json:"status"`
+	}
+	if json.Unmarshal(out, &runs) != nil {
+		e.say("could not read the runs of %s to cancel", branch)
+		return
+	}
+	for _, x := range runs {
+		switch x.Status {
+		case "queued", "in_progress", "waiting", "pending", "requested":
+		default:
+			continue
+		}
+		id := strconv.FormatInt(x.ID, 10)
+		if _, err := ghrun.Output(ctx, e.GH, wt, "run", "cancel", id); err != nil {
+			e.say("could not cancel CI run %s on %s: %v", id, branch, err)
+			continue
+		}
+		e.say("cancelled CI run %s on %s (superseded by the land run)", id, branch)
 	}
 }
 

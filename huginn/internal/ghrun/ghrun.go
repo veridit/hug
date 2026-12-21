@@ -13,6 +13,15 @@ import (
 
 // Job is one job of a run; Conclusion is "" while it has not finished.
 type Job struct {
+	DatabaseID int64  `json:"databaseId"`
+	Name       string `json:"name"`
+	Status     string `json:"status"`
+	Conclusion string `json:"conclusion"`
+	Steps      []Step `json:"steps"`
+}
+
+// Step is one step of a job; a job GitHub never gave a runner has none.
+type Step struct {
 	Name       string `json:"name"`
 	Status     string `json:"status"`
 	Conclusion string `json:"conclusion"`
