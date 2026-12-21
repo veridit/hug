@@ -19,6 +19,14 @@ Two minute choices I think dropped and some of the others might have to link or 
 ## Acceptance
 - [ ] Verify Two minute choices I think dropped and some of the others might have to link or less colones have to live beneath the command palette that has a display of the colon. A shortcut.
 
+## Requests
+- 2026-12-21T13:03 request 1 by jhf:
+  I'm gonna try speech to text again. There are too many choices on the bottom of the screen. I would rather have fewer options, remove the not so common once and we turn them into the command palette available using the colon instead.
+
 ## Notes
 
 file:screen-1302.ans (4778 bytes, sha256:b437b05d) screen capture from hug tui
+
+
+## History
+- 2026-12-21T13:03 request 1 by jhf
