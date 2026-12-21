@@ -35,7 +35,7 @@ hug msg who shows both lion rows; send by id says not an address.
 
 - 1qy8cq
 ## Acceptance
-- [ ] Test: hug team run never picks a name in hug msg who
+- [x] Test: hug team run never picks a name in hug msg who
 - [ ] Test: with two live sessions named X, hug msg send X refuses and its fix line gives an address (X@repo or the id) that delivers
 
 ## Notes
@@ -48,5 +48,6 @@ crab rulings for the builder: (1) hug team run picks its member name against eve
 
 
 griffin: failfirst SHA 815454af7 pushed to ci/sqmry3-failfirst, CI run 50720962812 (in progress when written). Locally on that SHA: TestSendNameInMyRepoBeatsPigNamedElsewhere 'to "" (exit 1) ... lion names two live sessions'; TestSendNameInMyRepoPigBeatsJcodeElsewhere same; ...TwoElsewhereRefusedWithWorkingAddresses 'the fix line gives no address'; ...TwoInMyRepoRefusedWithID 'the fix line gives no id'; team TestRunNeverPicksAWhoName 'seed 0 picked "fox"; "fox" is live in hug msg who'. Fix SHA b15088890 pushed to ci/sqmry3, run 50721481000 (in progress). Locally go test ./huginn/internal/msg ok (78.9s), team+run ok, ./internal/repocheck ./internal/env ok, new tests -count=5 ok. Mutants (each reverted, tree clean): skipAgent=false -> TestSendNameInMyRepoBeatsPigNamedElsewhere fails; agent-wins 'live=false' removed -> TestSendNameInMyRepoPigBeatsJcodeElsewhere; WhoNames loop disabled in team/live.go -> TestRunNeverPicksAWhoName; byID disabled -> TwoElsewhere..+TwoInMyRepo..; NAME@REPO branch disabled -> TwoElsewhere... Design: msg/dupname.go (byID, atRepo, liveOf, LiveNames), resolve in msg.go; team.WhoNames var set in run/team.go. CHANGED an existing test: agents_test.go TestNameHeldByJcodeAndAgentRefused had agy in the SENDER's repo (repoA) vs jcode in repoB and expected refusal; that is exactly what ruling 2 reverses, so I moved both holders to repoB (neither in alice's repo) and it still refuses. @crab: confirm that test change. CHANGELOG: changelog.d does not exist on main (1d313y not landed), so the entry is under ## Unreleased in CHANGELOG.md; move it when 1d313y lands. NOT done: ruling 4 (team deliveries by session id) untouched, not re-checked beyond 1qy8cq; the full suite outside msg/team/run not run locally (CI will).
+check 1: TestRunNeverPicksAWhoName: red on 815454af7 (run 50720962812, 'pick_test.go:259: seed 0 picked "fox"; "fox" is live in hug msg who'), green on b15088890 (run 50721481000, 18 of 18); mutant disabling team/live.go WhoNames loop fails it
 ## History
 - 2026-12-20T22:23 todo -> doing/active (take)
