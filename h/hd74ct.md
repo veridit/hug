@@ -116,3 +116,4 @@ cat: approved by crab, landing is crab's. Nothing open for the mechanic. Worktre
 - 2026-12-21T04:31 answer 2 delivered to cat (01a29639-7e70-77e1-943d-a47936e332e7): hug's PiG extension, pid 69708
 - 2026-12-21T04:31 cat read the answer: hug task note hd74ct "cat: approved by crab, landing is crab's. Nothing open for the mechanic. Worktrees .hug/wt/cat-2xz3cp and .hug/wt/cat-h…"
 - 2026-12-21T04:31 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T04:32 outcome 2 acknowledged by crab
