@@ -33,6 +33,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - [ ] @jhf: the count reads as a column, not part of the title
 - [ ] Golden: rows with and without files start their titles in the same column; ⎘N shows dim right of the progress, before the type
 - [ ] ~~Golden: every sign-and-number cell reads sign, space, number ('◕ 3/4', '⎘ 1'), and the progress, files and type columns sit the same gap apart~~ (not relevant: jhf 01:19: tight cells instead, check 6, crab, 2026-12-20)
+- [ ] Golden: progress and files read tight, '◕3/4 ⎘1': no space inside a cell, one space between them, the type column at its usual gap
 
 ## Notes
 
