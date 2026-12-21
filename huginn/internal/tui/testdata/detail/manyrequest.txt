@@ -13,7 +13,7 @@ G
 ▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
 > ☐ 1. C                                                                        
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 REQUESTS                                                                        
 1. jhf · 4 min ago · pending, not sent                                          
@@ -37,7 +37,7 @@ G
 ▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
 > ☐ 1. C                                                                        
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 REQUESTS                                                                        
 1. jhf · 4 min ago · resolved · request 1 on aaaaaa                             
@@ -63,7 +63,7 @@ G
 ▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
 > ☐ 1. C                                                                        
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 REQUESTS                                                                        
 1. jhf · 4 min ago · pending, not sent · request 1 on aaaaaa                    

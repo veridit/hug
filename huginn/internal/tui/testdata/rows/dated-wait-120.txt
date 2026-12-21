@@ -48,7 +48,7 @@ q
 > ☑ 1. a                                                                                                                
   ☐ 2. b                                                                                                                
                                                                                                                         
-no dependencies                                                                                                         
+no dependencies or dependents                                                                                           
                                                                                                                         
                                                                                                                         
                                                                                                                         

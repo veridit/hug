@@ -23,7 +23,7 @@ ACCEPTANCE
          after the release: open ASKEDQ (or CHECKD): does it read clearly?      
          └ wyvern · 3 min ago · answer                                          
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 REQUESTS                                                                        
 1. jhf · 3 min ago · resolved                                                   
@@ -84,7 +84,7 @@ ACCEPTANCE
          after the release: open ASKEDQ (or CHECKD): does it read clearly?                                                                  
          └ wyvern · 3 min ago · answer                                                                                                      
                                                                                                                                             
-no dependencies                                                                                                                             
+no dependencies or dependents                                                                                                               
                                                                                                                                             
 REQUESTS                                                                                                                                    
 1. jhf · 3 min ago · resolved                                                                                                               

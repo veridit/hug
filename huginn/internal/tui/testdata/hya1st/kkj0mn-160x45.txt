@@ -24,7 +24,7 @@ services). Seen 2026-11-24: Start services 15:30:28-15:42:05 on the branch vs 15
 > ☐ 1. A dispatched fast-tests run on a branch with migrations finishes with conclusion success, its Start services step under 3 minutes or its build step      
        outside the test time limit                                                                                                                              
                                                                                                                                                                 
-no dependencies                                                                                                                                                 
+no dependencies or dependents                                                                                                                                   
                                                                                                                                                                 
                                                                                                                                                                 
                                                                                                                                                                 

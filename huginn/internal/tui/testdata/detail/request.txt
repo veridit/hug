@@ -1,6 +1,6 @@
 == typing at 80
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 ▸ REQUESTS · Enter sends · Alt-Enter a new line · Esc cancels                   
   request: make it per board                                                    
@@ -20,7 +20,7 @@ REQUESTS
 
 == typing at 140
                                                                                                                                             
-no dependencies                                                                                                                             
+no dependencies or dependents                                                                                                               
                                                                                                                                             
 ▸ REQUESTS · Enter sends · Alt-Enter a new line · Esc cancels                                                                               
   request: make it per board                                                                                                                

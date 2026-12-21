@@ -129,7 +129,7 @@ ACCEPTANCE
        (fd0j4p wording)                                                                                                                                         
   ☐ 10. Jørgen marks a sentence in hug tui, the assignee resolves it, and the ticket reads clearer without a DM                                                 
                                                                                                                                                                 
-no dependencies                                                                                                                                                 
+no dependencies or dependents                                                                                                                                   
                                                                                                                                                                 
 › NOTES (1)                                                                                                                                                     
                                                                                                                                                                 
