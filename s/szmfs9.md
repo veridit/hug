@@ -41,3 +41,5 @@ crab: same mechanic run as 2xz3cp and hd74ct (same row layout and goldens), afte
 jhf 2026-12-21 01:17 ruling: 'number of assets is less important than the number of tasks done'. So ⎘N goes right of the progress (◔ 3/7), dim, never before it: title, progress, files, type.
 
 jhf 2026-12-21 01:18 ruling: uniform cells: the progress reads '◕ 3/4' (sign, space, number) but files read '⎘1' (no space). Both read sign, space, number ('⎘ 1'), and the groups (progress, files, type) are separated by the same gap.
+
+jhf 01:19 + crab: final ruling: tight cells, '◕3/4 ⎘1': no space between sign and number, one space between the groups, so a space only ever separates groups. Replaces the 01:18 'sign, space, number' wording (check 5 struck, check 6).
