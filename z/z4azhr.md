@@ -5,7 +5,7 @@ state: todo
 type: chore
 priority: ""
 assignee: []
-labels: []
+labels: ["tui","team"]
 rank: "zzzzzzzzzzv3"
 created: 2026-12-19
 updated: 2026-12-19
