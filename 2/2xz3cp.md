@@ -77,3 +77,4 @@ file:paste-1332.png (149274 bytes, sha256:84fe6a1e) pasted from the clipboard in
 - 2026-12-21T13:33 answered asked (check 2), by jhf, for crab (doing/asked -> doing/active):
   > @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
   So while this ticket is okay, you can see from pasted image that the recently done is lacking the epic above the first one.
+- 2026-12-21T13:33 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
