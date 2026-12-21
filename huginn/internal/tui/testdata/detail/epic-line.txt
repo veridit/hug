@@ -1,0 +1,18 @@
+== Main (in Epic) at 100x30
+HUG · list › state:!done › MAIN__                                                                   
+[doing]  [feature]  assigned:wyvern · m                                                             
+created ########## · updated ########## · main                                                      
+└─ waiting on after BLOCKE (crab 17:52) · since ##:##                                               
+⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)              
+  fix: hug task set MAIN__ --principle "..."                                                        
+epic EPIC__  Epic                                                                                   
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Main                                                                                                
+== Linked (no epic) at 100x30
+HUG · list › state:!done › LINKED                                                                   
+[todo]  [feature]  unassigned                                                                       
+created ########## · updated ########## · linked                                                    
+⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)              
+  fix: hug task set LINKED --principle "..."                                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Linked                                                                                              
