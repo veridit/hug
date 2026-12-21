@@ -57,6 +57,7 @@ landed 47fc1d6 on main 2026-12-20: y5hkqc: tests first: the epic sits on the lin
 landed a1299d0 on main 2026-12-20: y5hkqc: a task page shows its epic on the line above the title, not in the meta…
 shipped in v2612.0.13 (47fc1d6)
 file:paste-1319.png (43490 bytes, sha256:5fe90a66) pasted from the clipboard in hug tui
+file:paste-1320.png (81760 bytes, sha256:89ad16c0) pasted from the clipboard in hug tui
 ## History
 - 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
