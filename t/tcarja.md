@@ -58,6 +58,12 @@ check 2: TestLandRedJobStopsNoRerun: note names 'test (ubuntu)=failure' with a f
 check 5: TestLandCodeConflictStopsWithFiles ('conflict in base.txt', fix:, nothing pushed, no CI call) and TestLandRefusesChangelogEdit (fix names changelog.d/ID.md); mutants M4, M5 killed; SHA d9099214c58349800963931320c1fd46e7240dba (branch tcarja, ci/tcarja), CI run 50747658585 success 18 of 18; local go test -count=1 ./huginn/internal/cli ok 527.243s
 jaguar: ready for review. SHA d9099214c58349800963931320c1fd46e7240dba (branch tcarja, ci/tcarja), CI run 50747658585 success 18 of 18; local go test -count=1 ./huginn/internal/cli ok 527.243s. SHA d9099214 = c6af2cdd plus one change: TestWrongArgCountNamesTheCommand skips 'land' (it takes any number of ids), the only failure of run 50745020250 on c6af2cdd. Contains: hug land ID [ID...] (huginn/internal/land, cli/land.go, ghrun shared with wait --ci), 20 tests TestLand*, changelog.d/tcarja.md. Checks 1, 2, 5 ticked; check 4 is crab's. Not built: the 01:39 golden-regeneration warning (no ruling). Main merged: branch is rebased on origin/main 50816cde9 at last fetch.
 crab: on main 74a7c0562c63b74532181547dfd73c010c38826f (CI 50749122186 18/18), landed with scripts/land (bootstrap).
+landed 59a4ce2 on main 2026-12-21: hug land: failing tests, command stub, shared gh run reader (tcarja)
+landed 08dcb4e on main 2026-12-21: hug land ID [ID...]: lands approved tasks on main after CI (tcarja)
+landed d964e0d on main 2026-12-21: hug land tests: recorded branch, conflict markers, no-SHA approval, dead holder…
+landed c6af2cd on main 2026-12-21: hug land tests: pin the refusal and pretest messages so the guards' mutants die…
+landed d909921 on main 2026-12-21: hug land takes any number of ids: not probed by TestWrongArgCountNamesTheCommand…
+landed 74a7c05 on main 2026-12-21: Land tcarja on main (tcarja)
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
