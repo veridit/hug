@@ -3,7 +3,7 @@ id: xv76xh
 title: "No drift: work in flight stays tied to an open task, and closing cleans up"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
