@@ -2,13 +2,14 @@
 id: h7c6jz
 title: "An empty tag cannot be removed, and lint's fix lines for it are empty"
 state: todo
-type: feature
-priority: ""
+type: "bug"
+priority: "low"
 assignee: []
-labels: []
+labels: ["board","paper-cut"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "z4azhr"
 ---
 
 ## Goal
