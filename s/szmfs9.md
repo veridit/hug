@@ -61,6 +61,8 @@ Open: CI 18/18 on eec4dd3c2; checks 2/4/6 to tick after; check 3 is jhf's.
 check 2: TestFilesColumnGolden testdata/szmfs9/files-column.txt: list at 60 has no ⎘ and its titles are cut only as before; TestFilesColumnDropsFirst; SHA eec4dd3c2 (CI pending)
 check 4: TestFilesColumnFollowsProgress, TestTitlesStartInOneColumn, TestFilesColumnIsDim; golden files-column.txt list at 100: '○2   ⎘2 feature'; SHA eec4dd3c2
 check 6: TestProgressReadsTight + goldens: '◑1/2', '○2   ⎘2 feature' (progress column padded to widest, one space between groups); SHA eec4dd3c2
+hug land (crab): not landed: CI run 50790193780 on 942ac34544dd is red: test (macos 1/3)=cancelled, test-shards=failure; main unchanged
+fix: fix the defect on szmfs9, push it, then hug land szmfs9   (a red job is never rerun)
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
