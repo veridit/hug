@@ -5,7 +5,7 @@ state: todo
 type: "feature"
 priority: "high"
 assignee: []
-labels: ["plan"]
+labels: ["plan","tui"]
 rank: "000000001"
 created: 2026-12-21
 updated: 2026-12-21
