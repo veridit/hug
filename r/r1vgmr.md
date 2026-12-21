@@ -3,12 +3,13 @@ id: r1vgmr
 title: "pretest and tmux tests gate on CPU idle, not the load average"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "g681hf"
 ---
 
 ## Goal
