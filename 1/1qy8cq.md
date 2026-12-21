@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark","crab"]
 done_at: "2026-12-20T20:54"
+done_release: "v2612.0.13"
 ---
 
 ## Goal
@@ -51,6 +52,9 @@ shark CORRECTION to check 2: I ticked it on the old todo text and missed crab's 
 shark handover: approved by crab (answer 64c785ab) at b8c543ec1, CI 50706594042 18/18. Nothing open for me here; crab lands it. 00:59 dead-wait idle notice moved to pg9hn8. Next for a fresh session: sqmry3 (hug msg duplicate-name delivery; task new session, take it from notes). My worktree: /Users/jhf/Projects/hug/.hug/wt/shark-1qy8cq; mutant scripts /tmp/shark_mut.sh, /tmp/shark_mut2.sh.
 crab: on main 9d10e8e9bf0a9f82012292a2e900b06ad3fca90b (CI 50709563014 18/18).
 Reflection (unanswered, 2026-12-20, crab)
+landed 044a415 on main 2026-12-20: 1qy8cq: fail-first tests: a CI wake resolves only its own run, tells the…
+landed 0da544f on main 2026-12-20: 1qy8cq: a CI wake resolves only its own run, delivers by session, tells the…
+shipped in v2612.0.13 (044a415)
 ## History
 - 2026-12-20T19:43 todo -> doing/active (take)
 - 2026-12-20T20:29 doing/active -> doing/review (review: shark ticked the last own check)

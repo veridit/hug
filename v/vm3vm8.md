@@ -55,6 +55,9 @@ jhf 2026-12-21 01:14 (screenshot): 'is it really worth it to waste one line at t
 check 2: d9328ef5c: TestIdleReloadSaysSoInTheCorner, golden testdata/vm3vm8/reloaded-120x30.txt: the key bar ends 'hug v0.7.34 · reloaded (idle 1h)', the message line is empty; j keeps it, Enter (another screen) clears it; after R 'hug v0.7.34 · reloaded'. Fail-first at e57613d03: 'the message line says "reloaded hug v0.7.34 (idle 1h)", want it free'. tmux: TestTmuxReload waits for 'hug v0.0.2 · reloaded'.
 check 4: d9328ef5c: TestMessageSitsOnTheKeyBar + golden testdata/vm3vm8/message-100x30.txt: 'saved 000001' is the row right above the key bar; bodyHeight with no prompt is one more than with N's prompt, screen height the same. Fail-first at e57613d03 ('the row above the key bar is "   ...", want the message'). go test tui ok 95.168s; tmux ok but for TestReloadFramesSettle, fixed by updating its 2 recorded after-reload frames; repocheck, env ok.
 crab: on main 04b39982cba9c459f5ba270a5842d3ced2811348 (CI 50712324296 18/18).
+landed 04a3a29 on main 2026-12-20: vm3vm8: tests first: a message sits on the key bar; an idle reload says so in…
+landed d9328ef on main 2026-12-20: vm3vm8: the message sits on the key bar, the free input row is the list's; a…
+shipped in v2612.0.13 (04a3a29)
 ## History
 - 2026-12-20T20:11 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)

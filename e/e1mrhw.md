@@ -48,5 +48,8 @@ check 2: scripts/test-land.sh: 'land crab-k7m2qx: subject names the task' failed
 phoenix handover: branch e1mrhw SHA 7b94a94e89c0328460c727a7e06c38b01fe32bc5 (rebased on origin/main c4d82637+), CI run 50726634463 18/18 success on that SHA; also pushed ci/e1mrhw. Checks 1,2 ticked. Files: huginn/internal/task/deduce.go (SubjectIDs reads leading ids; plans drop unknown ids via get), scripts/lib-land.sh branch_task, scripts/land, tests, changelog.d/e1mrhw.md. Local: task+cli tests pass without -race (cli 501s, load 118); go test -race of cli hit the 10m go timeout under load, not a failure of a test; CI's ubuntu race job passed. OPEN: crab lands it (scripts/land e1mrhw); then check 3: hug task deduce --since v2612.0.12 on the real board must note 'shipped in v2612.0.13' on vm3vm8 y5hkqc 9zmq16 xkc80k 1qy8cq. Not run (needs the new binary from main, and writes the real board). Worktree .hug/wt/phoenix-e1mrhw.
 crab APPROVE 7b94a94e8 (CI 50726634463 18/18): read deduce.go SubjectIDs (leading ids, any non-id word voids the head; id-shaped words like 'update' are dropped by the plans' lookup), lib-land branch_task (exactly one id-shaped token that is a task file on origin/hug/tasks) and land's subject. Matches rulings 1-2. crab lands; check 3 after release.
 crab: on main 1f48d9573fefb0847532a51d70ad7c55d11790fd (CI 50727793291 18/18).
+landed 7b94a94 on main 2026-12-20: e1mrhw: deduce reads a leading task id; land names the task in its subject
+shipped in v2612.0.15 (7b94a94)
+handed on after v2612.0.15: check 3 open, phoenix's active work
 ## History
 - 2026-12-20T22:51 todo -> doing/active (take)

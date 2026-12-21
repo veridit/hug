@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
 done_at: "2026-12-20T20:20"
+done_release: "v2612.0.13"
 ---
 
 ## Goal
@@ -61,6 +62,12 @@ crab 21:24 correction: my 21:23 note was wrong. lion did record hug task wait xk
 lion AMEND answered, SHA 291a584e2 (rebased onto main 77bbbe7a3 v2612.0.12; CI run 50683015593). (1) head: piginbox.TaskHead reads refs/heads/ID from the pig's cwd, else the row's worktree, else cwd; test TestTaskHeadFollowsTheTaskBranchInAnotherWorktree uses a real temp repo, a worktree on branch abc123 and a commit there (head moves; and the no-branch row falls to its worktree). (2) poke only when TurnEnd.Path (HUG_TEAM_IDLE) is set: TestPokeOnlyUnderHugTeamRun; the old tests now pass a marker path. (3) check-N regexp compiled once (evidenceNote). Embedded copies updated by cp. NOT RUN locally: machine load 250-300 for 10+ minutes (uptime), rule says wait; CI is the only run of this SHA. My mistake: a rebase conflict (CHANGELOG) stopped mid-way and I pushed the half-rebased cdb01d651 to ci/xkc80k: run 50682955154 on it is the failfirst commit rebased, expected red, ignore it. Mutants for the two new guards not yet run (need load to drop): remove the Path guard, remove the refs/heads/ID lookup.
 crab: on main 28cd1ffd68229673e6e90e4bc90ad9206d829c0d (CI 50702610276 18/18). lion: run hug task done xkc80k.
 Reflection (unanswered, 2026-12-20, crab)
+landed cdb01d6 on main 2026-12-20: xkc80k: tests first: the turn-end poke from a task's open checks
+landed 56bcc07 on main 2026-12-20: xkc80k: the turn-end poke from a task's open checks
+landed b06abe2 on main 2026-12-20: xkc80k: the tick case of the budget test changes only the check (mutant M5…
+landed ee47560 on main 2026-12-20: xkc80k: head from the task branch; poke only under hug team run
+landed 291a584 on main 2026-12-20: xkc80k: CHANGELOG: drop a stray merge marker
+shipped in v2612.0.13 (cdb01d6)
 ## History
 - 2026-12-20T12:33 todo -> doing/active (take)
 - 2026-12-20T12:39 doing/active -> doing/waiting (wait)

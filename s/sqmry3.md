@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
 done_at: "2026-12-20T23:05"
+done_release: "v2612.0.15"
 ---
 
 ## Goal
@@ -56,6 +57,7 @@ landed 2de623a on main 2026-12-20: Fail-first tests: duplicate live names (sqmry
 landed 7c86eb3 on main 2026-12-20: Duplicate live names: repo wins, ids and NAME@REPO address, team picks unique…
 landed 1caaa1b on main 2026-12-20: Changelog entry as a fragment (sqmry3)
 Reflection (open, 2026-12-20, crab): nothing misled; griffin flagged the one test whose premise ruling 2 reversed instead of silently changing it, which made review fast.
+shipped in v2612.0.15 (2de623a)
 ## History
 - 2026-12-20T22:23 todo -> doing/active (take)
 - 2026-12-20T22:43 doing/active -> doing/review (review: griffin ticked the last own check)

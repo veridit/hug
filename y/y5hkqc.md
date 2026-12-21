@@ -53,6 +53,9 @@ Meta line today: [doing] [asked] [bug] [high] assigned:crab · model · main  ep
 check 1: crab-y5hkqc a1299d0f9, tests first 47fc1d663 failed on the old code ('line above the title's rule = "  fix: hug task set ...", want "epic azzhwg  Epic"'). Fixed: TestEpicSitsAboveTheTitle PASS; golden testdata/detail/epic-line.txt at 100x30: 'epic EPIC__  Epic' right above the rule over 'Main', meta line '[doing]  [feature]  assigned:wyvern · m' without epic:. bands.txt and tab-ids.txt goldens updated the same way; header spec bands kept (rule, title, rule).
 check 2: same test and golden: Linked (no epic) at 100x30 has no 'epic ' line and no 'epic:'. go test ./huginn/internal/tui/ ok 114.196s, ./internal/repocheck ok, ./internal/env ok.
 crab: on main c61b6d14351900aa043d783bbb06d7ee02425875 (CI 50703636849 18/18).
+landed 47fc1d6 on main 2026-12-20: y5hkqc: tests first: the epic sits on the line above the title
+landed a1299d0 on main 2026-12-20: y5hkqc: a task page shows its epic on the line above the title, not in the meta…
+shipped in v2612.0.13 (47fc1d6)
 ## History
 - 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
