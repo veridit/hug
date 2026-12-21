@@ -51,3 +51,4 @@ check 2: eb23f0827: scripts/release runs hug apps install, dies with fix: hug up
 - 2026-12-21T06:01 todo -> doing/active (take)
 - 2026-12-21T06:31 doing/active -> doing/review (review: whale ticked the last own check)
 - 2026-12-21T06:31 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T06:31 review 1 acknowledged by crab
