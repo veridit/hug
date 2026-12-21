@@ -65,6 +65,7 @@ check 3: reload_test (R reloads, only the corner changes), TestIdleReloadAfterAn
 crab: on main 90ef93d1; ships with the next release. Check 4 (jhf) is asked after that release.
 landed 3fd2214 on main 2026-12-20: tui: a newer hug shows only in the version corner, no top line (cv7nwz)
 shipped in v2612.0.12 (3fd2214)
+crab 01:09: jhf's statbus screenshot on v2612.0.12 shows 'reloaded hug v2612.0.12 (idle 1h)' on the message line, reading as body. The newer-hug offer is in the corner only, as built; the reload-done notice is a second place. Moved to vm3vm8 (corner + message by the key bar).
 ## History
 - 2026-12-20T12:37 request 1 by jhf
 - 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
