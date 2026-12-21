@@ -5,7 +5,7 @@ state: "doing"
 type: feature
 priority: "medium"
 assignee: ["pegasus"]
-labels: []
+labels: ["tui"]
 rank: "zzzzzzzzzzz1"
 created: 2026-12-20
 updated: 2026-12-20
