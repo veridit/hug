@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-21T00:07"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["butterfly"]
+review_since: "2026-12-21T00:46"
+review_by: "crab"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ Working: a turn in progress whose session log grew in the last 5 min. Live wait:
 ## Acceptance
 - [x] Test: a CI wait whose run completed 5 min ago with no turn since is stalled and poked, though the wait is still recorded
 - [x] Test: a turn whose log has not grown for 15 min tells the coordinator, naming the running tool
-- [ ] Test: a live CI wait (run in progress) is never poked
+- [x] Test: a live CI wait (run in progress) is never poked
 
 ## Notes
 
@@ -53,5 +55,7 @@ butterfly: step 1 failfirst c749c59fc on ci/pg9hn8-failfirst, run 50733284981: r
 butterfly: step 2 SHA e25a22535 (rebased on origin/main 6d5b9767f), CI run 50735371195 on ci/pg9hn8 (pending when written; a0aab0df run 50734512630 is the superseded earlier SHA, not to be counted). Local at e25a22535: go vet ./huginn/... clean; go test -count=2 ./huginn/internal/team/... ./huginn/run ./huginn/piginbox ./internal/repocheck ./internal/env all ok; ./cmd/hug ok (incl TestPigExtensionCopy) at the previous SHA. Step 3 mutants (script /tmp/butterfly-mut.py, each reverted with git checkout; test names that then fail): M1 finished CI run counted as pending -> TestRunPokesAMemberWhoseCIWaitIsDeadAfterFiveMinutes, ...OnceAfterTheCapOfPokesOnADeadWait; M2 hang grace removed -> TestRunTellsTheCoordinatorOfAToolSilentForFifteenMinutes; M3 stall grace removed -> TestRunTellsTheCoordinatorOfAnIdleMemberAfterTheGrace, ...SaysNothingWhenTheMemberWakesInsideTheGrace, ...PokesAMemberWhoseCIWaitIsDead...; M4 PokeCap removed -> ...OnceAfterTheCapOfPokesOnADeadWait, ...OnceWhenThePokesRunOut, piginbox TestPokeStopsAfterTheCapOnAnUnchangedState, TestPokeBudgetResetsOnANoteATickOrACommit; M5 open tool call not busy -> TestRunTellsTheCoordinatorOfAToolSilentForFifteenMinutes; M6 in-progress run counted as ended -> TestRunNeverPokesALiveCIWait; M8 stall-told reset removed -> TestRunTellsAgainWhenAMemberStallsAgainAfterWorking. Not tested: the sender name 'hug team run' of the poke (huginn/run/team.go PokeMember; msg send needs a live pig run). Real row shape pinned: huginn/run/doingrows_test.go. Changelog: changelog.d/pg9hn8.md. Open: CI 18/18 on e25a22535, then tick checks 1-3 and ask crab for review.
 check 1: TestRunPokesAMemberWhoseCIWaitIsDeadAfterFiveMinutes (huginn/internal/team/liveness_test.go): red on c749c59fc run 50733284981, green on e25a22535 run 50735371195 (18/18); mutants M1, M3 fail it
 check 2: TestRunTellsTheCoordinatorOfAToolSilentForFifteenMinutes: red on c749c59fc, green on e25a22535 18/18; mutants M2, M5 fail it
+check 3: TestRunNeverPokesALiveCIWait: green on e25a22535 18/18 (a guard, passes before the fix by design); mutant M6 fails it
 ## History
 - 2026-12-21T00:07 todo -> doing/active (take)
+- 2026-12-21T00:46 doing/active -> doing/review (review: butterfly ticked the last own check)
