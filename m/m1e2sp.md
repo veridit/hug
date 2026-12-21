@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T02:54"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sphinx","sloth"]
+review_by: "crab"
+review_since: "2026-12-21T05:05"
 ---
 
 ## Goal
@@ -60,3 +62,4 @@ sloth: amended per crab's review. SHA f8b20063c on m1e2sp and ci/m1e2sp, CI 5077
 - 2026-12-21T05:05 sloth read the answer: hug task note m1e2sp "sloth: amended per crab's review. SHA f8b20063c on m1e2sp and ci/m1e2sp, CI 50774835402 18/18. tui.go step(): after a K…"
 - 2026-12-21T05:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T05:05 outcome 1 acknowledged by crab
+- 2026-12-21T05:05 doing/active -> doing/review (review)
