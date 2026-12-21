@@ -5,7 +5,7 @@ state: todo
 type: feature
 priority: ""
 assignee: ["hugr"]
-labels: []
+labels: ["cost","tui"]
 rank: "zzzzzzzzzzsn"
 created: 2026-12-11
 updated: 2026-12-11
