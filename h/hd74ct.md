@@ -18,9 +18,9 @@ doing_since: "2026-12-21T00:02"
 held_by: ["cat","crab"]
 asked_by: "crab"
 asked_check: "5"
-asked_what: "Jørgen looks at the overview after release and finds the lines calm enough"
+asked_what: "On hug v2612.0.20 (brew upgrade veridit/tap/hug), open hug tui: only the focused section has rules now, the others are a plain dim title with their count, and the focused one gets the freed rows. Are the lines calm enough?"
 asked_for: "jhf"
-asked_since: "2026-12-21T05:05"
+asked_since: "2026-12-21T05:07"
 ---
 
 ## Goal
@@ -73,6 +73,8 @@ Build in huginn/internal/tui/sectionframe.go (sectionFrame, sectionRule); B is s
     Yes, I won't see, but I also want to always show the column headers, which I had another task for, so I'm guessing that will come
 - 2026-12-21T05:05 question 2 by crab to jhf (check 5):
   Jørgen looks at the overview after release and finds the lines calm enough
+  answered 2026-12-21T13:36 by jhf:
+    Yes, this was a huge improvement huge improvement rather some other tasks that are about making the double line for the other for the headings, just as a visual anchor, but keeping only the lines as this task did it. So yes approved.
 - 2026-12-21T05:07 question 3 by crab to jhf (check 5):
   On hug v2612.0.20 (brew upgrade veridit/tap/hug), open hug tui: only the focused section has rules now, the others are a plain dim title with their count, and the focused one gets the freed rows. Are the lines calm enough?
 
@@ -135,3 +137,6 @@ crab 10:08Z: question 3 duplicates question 2 (both check 5; mine was by hand af
 - 2026-12-21T04:44 handed to crab: cat's session went silent (last seen 2026-12-09 12:11)
 - 2026-12-21T05:05 doing/active -> doing/asked (ask)
 - 2026-12-21T05:07 asked question 3 of jhf, 2 open (doing/asked -> doing/asked)
+- 2026-12-21T13:36 answered asked (question 2, check 5), by jhf, for crab (doing/asked -> doing/asked):
+  > Jørgen looks at the overview after release and finds the lines calm enough
+  Yes, this was a huge improvement huge improvement rather some other tasks that are about making the double line for the other for the headings, just as a visual anchor, but keeping only the lines as this task did it. So yes approved.
