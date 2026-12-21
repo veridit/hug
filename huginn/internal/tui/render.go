@@ -643,7 +643,13 @@ func (m model) overviewText() string {
 			lines = append(lines, m.columnsOwner(m.width, false, doing))
 		}
 		for _, h := range m.stickyIn(p, indices, start, per, m.selIn(p)) {
-			lines = append(lines, m.headText(h, p, m.width, false)) // the group's heading, scrolled out (2qbtmw)
+			if isHead(h) {
+				lines = append(lines, m.headText(h, p, m.width, false)) // the group's heading, scrolled out (2qbtmw)
+			} else {
+				// The epic's own row, scrolled out: dim, a line of context.
+				row := m.taskRowCols(m.visible[h], m.width, false, false, "", m.treeCols(doing, p, h))
+				lines = append(lines, m.styles.dim.Render(ansi.Strip(row)))
+			}
 		}
 		for _, i := range indices[start:end] {
 			if isHead(i) {
@@ -750,7 +756,7 @@ func (m model) overviewRows() []int {
 				break
 			}
 			// A window scrolled down draws the heading of its group too.
-			if !isHead(idx[0]) && slices.ContainsFunc(idx, isHead) {
+			if !isHead(idx[0]) && (slices.ContainsFunc(idx, isHead) || len(m.grouped(p).tree) > 0) {
 				floor[p]++
 			}
 		}

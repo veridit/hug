@@ -29,10 +29,17 @@ func TestOverviewTreeRowsHangFromAnEpicLine(t *testing.T) {
 	}
 	titles = append(titles, "Other", "Another")
 	for _, height := range []int{20, 24, 30, 40} {
-		for _, pane := range []int{sectionNext, sectionRecent} {
+		epicRows := 0
+		for _, pane := range []int{sectionNext, sectionRecent, sectionNext, sectionRecent} {
+			// Twice each: the epic taken (IN PROGRESS holds it, the children
+			// hang from its dim line), then a todo epic that is a NEXT UP row.
+			taken := []string{"Epic", "Epic2"}
+			if epicRows++; epicRows > 2 {
+				taken = []string{"Epic2"}
+			}
 			// The epic is taken, so IN PROGRESS holds it and the children
 			// in NEXT UP and RECENTLY CLOSED hang from its dim line.
-			m, ids := epicBoard(t, titles, kids, "Epic", "Epic2")
+			m, ids := epicBoard(t, titles, kids, taken...)
 			for i := 1; i <= 8; i++ {
 				id := ids[fmt.Sprintf("Kid %02d", i)]
 				if _, err := m.store.Take(id, "erin"); err != nil {

@@ -408,8 +408,8 @@ func (m model) treeCols(c rowCols, p, i int) rowCols {
 // (2qbtmw): a ├/└ row never hangs from nothing, so the headings are drawn
 // above it, dim, like the rest of the group's lines. The epic line, and
 // the tag heading too when the row sits under one inside an epic's block;
-// nil for a row with no tree mark, a heading, or one whose epic is a task
-// row of the section.
+// nil for a row with no tree mark or a heading. Under an epic that is a
+// task row of the section, its own row is the line (a task index).
 func (m model) stickyHeads(p int, indices []int, start int) []int {
 	return m.grouped(p).stickyAbove(indices, start)
 }
@@ -457,7 +457,8 @@ func (g groupedRows) stickyAbove(indices []int, start int) []int {
 		x := indices[k]
 		if !isHead(x) {
 			if g.tree[x] == "" {
-				return nil
+				// The epic's own row, above the window: it is the line too.
+				return append([]int{x}, out...)
 			}
 			continue
 		}
