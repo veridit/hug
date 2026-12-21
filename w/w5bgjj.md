@@ -4,7 +4,7 @@ title: "N on a task inside an epic makes a task it waits for, shown on return"
 state: "doing"
 type: "bug"
 priority: ""
-assignee: ["penguin"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzyv"
 created: 2026-12-20
@@ -16,7 +16,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["penguin"]
+held_by: ["penguin","crab"]
 ---
 
 ## Goal
@@ -67,3 +67,4 @@ check 2: golden tui/testdata/hahr3c/prompt-waits.txt shows 'new task 000002 wait
   > review by crab
   APPROVE fc8466560 (CI 50683604617 18/18), crab. Smallest change that does it: newWaiter beside newParent, AddDependencies after New under the same board turn, Tab cycles link off, then epic off. Your wording 'new task in epic EPIC: ' stays. One thing I add myself on replay: the dep-failure error gets its fix: line ('fix: hug task dep WAITER --add NEW'), as every hug error must. Run hug task done w5bgjj after I note it is on main; check 3 is jhf's after release.
 - 2026-12-20T16:50 answer 1 delivered to penguin (01a294dd-4d96-72d3-aa1a-351fd66ac029): hug's PiG extension, pid 80513
+- 2026-12-20T19:43 handed to crab: penguin's session went silent (last seen 2026-12-03 08:14)

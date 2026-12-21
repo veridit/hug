@@ -4,7 +4,7 @@ title: "N opens the task it creates; Esc comes back with the cursor on it"
 state: "doing"
 type: "bug"
 priority: ""
-assignee: ["penguin"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzys"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["penguin"]
+held_by: ["penguin","crab"]
 asked_since: "2026-12-20T16:49"
 asked_by: "crab"
 asked_check: "4"
@@ -86,3 +86,4 @@ check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnA
 - 2026-12-20T16:49 doing/active -> doing/asked (ask)
 - 2026-12-20T16:49 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T16:49 outcome 1 acknowledged by crab
+- 2026-12-20T19:43 handed to crab: penguin's session went silent (last seen 2026-12-03 08:14)
