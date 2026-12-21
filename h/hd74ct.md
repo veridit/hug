@@ -81,6 +81,7 @@ check 4: v68n82 check 2 struck naming hd74ct, from Jørgen's 2026-11-25 pick
 crab 2026-11-25: C picked; build C as the default (branch hd74ct 7f94a9dd has it behind a switch). Queued near the top.
 crab 2026-12-21 01:10: jhf asked again ('I had a task to have less lines'); his statbus screenshot on v2612.0.12 still draws a top and an end rule for all 6 sections. Queued after vm3vm8 and 2xz3cp.
 crab 01:14: mechanic, after 2xz3cp in the same run (both reshape overview goldens). Variant C as jhf picked (check 2).
+crab 05:02: dependency on 2xz3cp removed: its code is approved (3f399ec8a) and landing; only jhf's live check 2 stays open, which does not block building on it. cat branches from 2xz3cp, rebases on origin/main once landed.
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
