@@ -1,7 +1,7 @@
 ---
 id: ez1c9h
 title: "team run: restart a member whose model stream died"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzj"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-21T05:06"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rhino","crab"]
+done_at: "2026-12-21T17:18"
 ---
 
 ## Goal
@@ -66,6 +65,7 @@ hug land (crab): not landed: gh could not read CI run 50878967636 3 times: error
 check your internet connection or https://githubstatus.com
 fix: gh run view 50878967636   (then hug land ez1c9h)
 crab 22:18Z: on main 7baec26ff (CI run 50878967636 18/18 on that exact SHA). hug task land pushed ci/ez1c9h-land and its CI went green, but the Mac slept and land died reading the run ('gh could not read CI run 50878967636 3 times'). Main was still its parent 8961ed0dd, so crab fast-forwarded main to that exact SHA by hand. 6rb08b's resume would have done this.
+Reflection (open, 2026-12-21, crab): Landed 7baec26ff (CI 50878967636 18/18), fast-forwarded by hand after land died on a sleep with the run green.
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
@@ -76,3 +76,4 @@ crab 22:18Z: on main 7baec26ff (CI run 50878967636 18/18 on that exact SHA). hug
   APPROVE 039b943221f8eafc140120bfc67ddf9f4cd64bf3: lastActivity reads the log tail and skips usage cache_warm (only-warm tail dates to the oldest warm line); dead turn = active, no tool open, no turn-end marker newer than activity, DeadGrace 15 min; restart kills the pig and Run starts it again with --session LOG and the message, cap 2 per task per hour then one 'no more restarts' message; BlindGrace 2 min. Fail-first on cb0407c8 (CI 50776957510 red), green CI 50780541638. Check 2's 'interrupt first' superseded by crab ruling 3 (no Escape). crab lands it.
 - 2026-12-21T05:45 answer 1 delivered to rhino (01a29810-c563-7730-b6cf-c86c5eb0c5ac): hug's PiG extension, pid 22797
 - 2026-12-21T06:00 handed to crab: rhino's session went silent (last seen 2026-12-11 06:09)
+- 2026-12-21T17:18 doing/active -> done (done); was doing_since: 2026-12-21T05:06
