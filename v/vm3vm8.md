@@ -37,6 +37,7 @@ render.go footRows/footLines: footer (message) then input. When input is empty, 
 - [ ] ~~Golden: with a message and no prompt, the message is the row right above the key bar and the blank row is above it~~ (not relevant: jhf 01:14: no blank row at all; replaced by check 4, crab, 2026-12-20)
 - [ ] Golden: after an idle reload the corner reads the version with 'reloaded', and the message line stays free
 - [ ] @jhf: a message reads as footer, not body
+- [ ] Test + golden: with no prompt the message is the row right above the key bar and the body has the input line's row; a prompt takes exactly that row back
 
 ## Notes
 
