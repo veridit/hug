@@ -50,10 +50,10 @@ func TestRunForksAgainWhenATaskEnds(t *testing.T) {
 		t.Fatalf("builds %q: the base is built once, the restarts fork the current one", r.builds())
 	}
 	first, second := strings.Join(r.exec[0], " "), strings.Join(r.exec[1], " ")
-	if !strings.Contains(first, "Your task: abc123") {
+	if !strings.Contains(first, "Your task is abc123") {
 		t.Fatalf("first fork lost --task: %s", first)
 	}
-	if strings.Contains(second, "Your task:") || !strings.Contains(second, "take the next one queued for you") || !strings.Contains(second, "stop") {
+	if strings.Contains(second, "Your task is") || !strings.Contains(second, "take the next one queued for you") || !strings.Contains(second, "stop") {
 		t.Fatalf("the restart's start message: %s", second)
 	}
 	if !strings.Contains(r.out.String(), "wren finished task task1") {

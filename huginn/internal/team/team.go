@@ -59,23 +59,27 @@ func defaultText(role string) string {
 
 // Config is what fork needs from the machine; tests give their own.
 type Config struct {
-	DataDir  string               // hug's data folder: team/ROLE.md overrides, team/bases/ROLE.json
-	Cwd      string               // where pig runs (the member's worktree)
-	Pig      string               // the pig binary
-	Version  string               // this hug's version
-	Name     string               // the member's name
-	Task     string               // a task to start on, optional
-	Next     bool                 // a restart under hug team run: the member takes the next task queued for it
-	Restart  string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
-	IdleTick <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
-	GH       string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
-	Board    string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
-	Model    string               // pig --model, same for base and fork
-	Thinking string               // pig --thinking, same for base and fork
-	Env      []string             // the environment pig runs in
-	Out      io.Writer            // what hug says
-	Now      func() time.Time
-	Rand     *rand.Rand // picks a member name; nil: seeded from the clock
+	DataDir string // hug's data folder: team/ROLE.md overrides, team/bases/ROLE.json
+	Cwd     string // where pig runs (the member's worktree)
+	Pig     string // the pig binary
+	Version string // this hug's version
+	Name    string // the member's name
+	Task    string // a task to start on, optional
+	// AssignTask records the member on Task (hug task set ID --assignee NAME,
+	// so hug task next --mine lists it) and returns its title (t9133j). nil:
+	// nothing is recorded and the brief has no title.
+	AssignTask func(name, dir, task string) (title string, err error)
+	Next       bool                 // a restart under hug team run: the member takes the next task queued for it
+	Restart    string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
+	IdleTick   <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
+	GH         string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
+	Board      string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
+	Model      string               // pig --model, same for base and fork
+	Thinking   string               // pig --thinking, same for base and fork
+	Env        []string             // the environment pig runs in
+	Out        io.Writer            // what hug says
+	Now        func() time.Time
+	Rand       *rand.Rand // picks a member name; nil: seeded from the clock
 	// WhoNames lists the names of every live session hug msg who knows, in
 	// any repository or client (sqmry3): a picked name is never one of them.
 	WhoNames func() []string
@@ -185,7 +189,7 @@ func buildPrompt(common, roleText string) string {
 
 // startMessage is the fork's first message: what every session does first
 // (it runs now, in the fork, never frozen into the base), then the task.
-func startMessage(name, role, task, repo string, next, project bool) string {
+func startMessage(name, role, task, title, model, repo string, next, project bool) string {
 	if project {
 		// The project's common.md says what a session does first; hug does not
 		// assume the project tracks its work in hug tasks.
@@ -199,13 +203,21 @@ func startMessage(name, role, task, repo string, next, project bool) string {
 		return s
 	}
 	s := "You are " + name + ", the " + role + " on the hug team."
+	if task != "" {
+		// t9133j: the spawn says which task; the member takes it without asking.
+		if model == "" {
+			model = "MODEL"
+		}
+		s += " Your task is " + task
+		if title != "" {
+			s += " (" + title + ")"
+		}
+		s += ". Take it now: hug task take " + task + " --model " + model + " --as " + name + "."
+	}
 	if repo != "" {
 		s += " The project folder is " + repo + "; hug task and hug msg run from there. " + worktreeCommand(repo, name, task) + "."
 	}
 	s += " Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
-	if task != "" {
-		s += " Your task: " + task + ". Take it (hug task take " + task + " --model MODEL --as " + name + ") when its notes say it is yours."
-	}
 	if next && task == "" {
 		s += " The task you finished is over and its handover is in its notes. If you already hold a doing task (hug task next --mine lists it first), read its notes and go on with it; else take the next one queued for you (hug task next --mine). Nothing queued: say so in one line and stop; crab will message you."
 	}
@@ -264,7 +276,13 @@ func (c Config) Fork(arg string) error {
 	}
 	release()
 	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
-	args = append(args, "--", startMessage(c.Name, role, c.Task, repoRoot(c.Cwd), c.Next, c.projectCommon()))
+	var title string
+	if c.Task != "" && c.AssignTask != nil && !c.projectCommon() {
+		if title, err = c.AssignTask(c.Name, c.Cwd, c.Task); err != nil {
+			return refuse(err.Error(), "hug task show "+c.Task)
+		}
+	}
+	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.Next, c.projectCommon()))
 	env := []string{}
 	for _, e := range c.Env { // Fork decides the project: the caller's never leaks in
 		if !strings.HasPrefix(e, "HUG_TEAM_PROJECT=") && !strings.HasPrefix(e, envpkg.Model+"=") && !strings.HasPrefix(e, envpkg.Effort+"=") {
