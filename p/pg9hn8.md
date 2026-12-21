@@ -60,3 +60,4 @@ check 3: TestRunNeverPokesALiveCIWait: green on e25a22535 18/18 (a guard, passes
 - 2026-12-21T00:07 todo -> doing/active (take)
 - 2026-12-21T00:46 doing/active -> doing/review (review: butterfly ticked the last own check)
 - 2026-12-21T00:46 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T00:46 review 1 acknowledged by crab
