@@ -57,6 +57,7 @@ crab: released in v2612.0.2 (brew verified).
 shipped in v2612.0.2 (821431e)
 check 4: jhf 2026-12-20 11:47: 'Yes, this works as advertised' (reading p87ngv with j/J, h/l reach questions without the view jumping)
 crab 20:45: still mine; waits behind the bug run's landing queue (load 220+ from other projects today).
+crab 23:21Z: given back to todo in the stock-take. Checks 1 and 4 hold; 2 (j/k scroll, step only inside an entered list) and 3 (gutter marker, golden) are unbuilt code. Nobody worked it since 11-20. Planned after hthb2n.
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
