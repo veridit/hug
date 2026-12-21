@@ -1,19 +1,21 @@
 ---
 id: hd74ct
 title: "Overview: rules only around the focused section"
-state: "todo"
+state: "doing"
 type: "feature"
 priority: "high"
-assignee: []
+assignee: ["cat"]
 labels: []
 rank: "00000x"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "ready"
-model: "claude-opus-5-5"
+stage: "active"
+model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "z4azhr"
+doing_since: "2026-12-21T00:02"
+held_by: ["cat"]
 ---
 
 ## Goal
@@ -97,3 +99,4 @@ crab 05:02: dependency on 2xz3cp removed: its code is approved (3f399ec8a) and l
 - 2026-11-25T13:29 crab read the answer: hug task check hd74ct 2 "Jørgen 2026-11-25 10:38 on v68n82: 'an option between them, where there are only lines for the currently active section…"
 - 2026-11-25T13:29 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-23T09:00
 - 2026-12-09T12:54 answer 1 acknowledged by crab
+- 2026-12-21T00:02 todo/ready -> doing/active (take)
