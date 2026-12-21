@@ -183,3 +183,31 @@ func withKey(text, name string, n int) string {
 	}
 	return entry + "\n" + strings.Join(lines, "\n") + "\n"
 }
+
+// LandPretest is the command hug land runs on the replay before it pushes
+// (tcarja): hug.toml `pretest = "..."` under [land], or a top-level
+// `land.pretest = "..."`. "": the repo's scripts/pretest, when it has one.
+func LandPretest(root string) (string, error) {
+	b, e := os.ReadFile(configPath(root))
+	if os.IsNotExist(e) {
+		return "", nil
+	}
+	if e != nil {
+		return "", e
+	}
+	section := ""
+	for _, line := range strings.Split(string(b), "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "[") {
+			section = line
+			continue
+		}
+		key, value, ok := strings.Cut(line, "=")
+		key = strings.TrimSpace(key)
+		if !ok || !(section == "[land]" && key == "pretest" || section == "" && key == "land.pretest") {
+			continue
+		}
+		return scalar(value), nil
+	}
+	return "", nil
+}

@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -40,10 +41,10 @@ case "$1 $2" in
   printf '[{"databaseId":%s,"headSha":"%s"}]\n' "$((700+n))" "$sha" ;;
 "run view")
   id=$3; sha=$(sed -n "$((id-700))p" "FAKE/shas")
-  if [ -s "FAKE/pending" ]; then
-    n=$(cat "FAKE/pending")
+  if [ -s "FAKE/pending-$id" ]; then
+    n=$(cat "FAKE/pending-$id")
     if [ "$n" -gt 0 ]; then
-      echo $((n-1)) > "FAKE/pending"
+      echo $((n-1)) > "FAKE/pending-$id"
       printf '{"status":"in_progress","conclusion":"","headSha":"%s","jobs":[]}\n' "$sha"; exit 0
     fi
   fi
@@ -59,6 +60,9 @@ const viewRed = `{"status":"completed","conclusion":"failure","headSha":"@SHA@",
 // when pretest is not ""), the project clone with a board, the fake gh.
 func newLandFix(t *testing.T, pretest string) *landFix {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake gh, the pretest scripts and the hooks are sh scripts")
+	}
 	a := app(t)
 	root := t.TempDir()
 	f := &landFix{t: t, a: a, root: root, origin: filepath.Join(root, "origin.git"), other: filepath.Join(root, "other"), fake: filepath.Join(root, "fake")}
@@ -122,9 +126,10 @@ func (f *landFix) task(title, file, content string) (id, tip string) {
 	lgit(t, f.a.Cwd, "push", "-q", "origin", id)
 	tip = lgit(t, f.a.Cwd, "rev-parse", "HEAD")
 	lgit(t, f.a.Cwd, "checkout", "-q", "main")
-	execute(t, f.a, "take", id, "--model", "test-model", "--as", "wyvern", "--branch", id)
-	execute(t, f.a, "check", id, "1", "--as", "wyvern")
-	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	w := "w" + id // one worker per task: a name holds one doing task
+	execute(t, f.a, "take", id, "--model", "test-model", "--as", w, "--branch", id)
+	execute(t, f.a, "check", id, "1", "--as", w)
+	execute(t, f.a, "review", id, "--by", "crab", "--as", w)
 	f.answer(id, "APPROVE "+tip[:10]+" (CI 1 3/3)")
 	return id, tip
 }
@@ -147,8 +152,10 @@ func (f *landFix) setView(s string) {
 	}
 }
 
-func (f *landFix) pending(n int) {
-	if err := os.WriteFile(filepath.Join(f.fake, "pending"), []byte(fmt.Sprint(n)), 0o644); err != nil {
+// pending makes run (701 is the first land's, 702 the second's) look
+// unfinished n times.
+func (f *landFix) pending(run, n int) {
+	if err := os.WriteFile(filepath.Join(f.fake, fmt.Sprintf("pending-%d", run)), []byte(fmt.Sprint(n)), 0o644); err != nil {
 		f.t.Fatal(err)
 	}
 }
@@ -179,7 +186,7 @@ func TestLandApprovedGreenFastForwards(t *testing.T) {
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	before := f.mainSHA()
-	f.pending(2) // two looks at a run still going: the land waits, and says so
+	f.pending(701, 2) // two looks at a run still going: the land waits, and says so
 	code, out := f.land(id)
 	if code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
@@ -298,19 +305,19 @@ func TestLandRefusesWithoutApproveOfTheTip(t *testing.T) {
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	// A later AMEND is the newest answer: not approved.
-	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
 	f.answer(id, "AMEND: one change")
 	if code, out := f.land(id); code == 0 || !strings.Contains(out, "APPROVE") || !strings.Contains(out, "fix: ") {
 		t.Fatalf("AMEND landed or gave no fix: exit %d\n%s", code, out)
 	}
 	// APPROVE of a SHA that is not the tip.
-	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
 	f.answer(id, "APPROVE "+strings.Repeat("a", 10))
 	if code, out := f.land(id); code == 0 || !strings.Contains(out, tip[:10]) || !strings.Contains(out, "fix: ") {
 		t.Fatalf("APPROVE of another SHA landed: exit %d\n%s", code, out)
 	}
 	// APPROVE of the old tip after the branch moved on.
-	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
 	f.answer(id, "APPROVE "+tip[:10])
 	lgit(t, f.a.Cwd, "checkout", "-q", id)
 	lgit(t, f.a.Cwd, "commit", "-q", "--allow-empty", "-m", "later")
@@ -382,7 +389,7 @@ func TestLandPretestFromBoardConfig(t *testing.T) {
 func TestLandMainMovedReplaysOnce(t *testing.T) {
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
-	f.pending(1)
+	f.pending(701, 1)
 	f.onWait = func(n int) {
 		if n == 1 {
 			f.moveMain("moved.txt", "moved\n")
@@ -414,7 +421,8 @@ func TestLandMainMovedReplaysOnce(t *testing.T) {
 func TestLandMainMovedTwiceStops(t *testing.T) {
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
-	f.pending(1)
+	f.pending(701, 1)
+	f.pending(702, 1) // the replay's run is still going at its first look too
 	f.onWait = func(n int) { f.moveMain(fmt.Sprintf("moved%d.txt", n), "x\n") }
 	code, out := f.land(id)
 	if code == 0 || !strings.Contains(out, "moved") || !strings.Contains(out, "fix: hug land "+id) {

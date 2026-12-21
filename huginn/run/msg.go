@@ -2,6 +2,8 @@ package run
 
 import (
 	"context"
+	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -66,6 +68,15 @@ func lsofListener(addr string) int {
 
 // MsgMain runs hug msg ARGS (hug message is the same).
 func MsgMain(args []string) int { return msg.Main(msgEnv(), args, os.Stdout, os.Stderr) }
+
+// SendMsg is hug msg send TO TEXT --task ID, for hug land's message to its caller.
+func SendMsg(to, taskID, text string) error {
+	var errb strings.Builder
+	if code := msg.Main(msgEnv(), []string{"send", to, text, "--task", taskID}, io.Discard, &errb); code != 0 {
+		return errors.New(strings.TrimSpace(errb.String()))
+	}
+	return nil
+}
 
 // MsgHelp is hug msg's help.
 const MsgHelp = msg.Help
