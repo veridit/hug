@@ -26,6 +26,7 @@ hug msg who shows both lion rows; send by id says not an address.
 
 ## Depends on
 
+- 1qy8cq
 ## Acceptance
 - [ ] Test: hug team run never picks a name in hug msg who
 - [ ] Test: with two live sessions named X, hug msg send X refuses and its fix line gives an address (X@repo or the id) that delivers
