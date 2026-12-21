@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T02:54"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sphinx","sloth"]
-review_by: "crab"
-review_since: "2026-12-21T05:05"
 ---
 
 ## Goal
@@ -63,3 +61,6 @@ sloth: amended per crab's review. SHA f8b20063c on m1e2sp and ci/m1e2sp, CI 5077
 - 2026-12-21T05:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T05:05 outcome 1 acknowledged by crab
 - 2026-12-21T05:05 doing/active -> doing/review (review)
+- 2026-12-21T05:05 answered review, by crab, for sloth (doing/review -> doing/active):
+  > review by crab
+  APPROVE f8b20063c8b3a3ac03e671235e35a86cb34d9d82: the rule now sits in step(): any key that changes pane, view or page-open clears pickPane, so the first board never overrides the reader (covers N, h/l, n/p, #id). Two fail-first tests (open page, h). CI 50774835402 18/18, changelog.d fragment. Check 2 met by the deterministic unit test in place of a tmux repro (crab ruling 09:44). crab lands it after the v2612.0.20 release.
