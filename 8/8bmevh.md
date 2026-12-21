@@ -5,7 +5,7 @@ state: todo
 type: bug
 priority: "high"
 assignee: []
-labels: []
+labels: ["team"]
 rank: "zzzzzzzzzzpc"
 created: 2026-12-09
 updated: 2026-12-09
