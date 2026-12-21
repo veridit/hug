@@ -11,11 +11,14 @@ created: 2026-11-25
 updated: 2026-11-25
 parent: "z4azhr"
 doing_since: "2026-12-19T17:37"
-stage: "active"
+stage: "waiting"
 model: "claude-opus-4-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swift"]
+waiting_on: "check 3: Seid's coordinator hands a task over with take --from (observe in Seid)"
+waiting_since: "2026-12-21T18:20"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -66,3 +69,4 @@ handed on after v2612.0.4: check 3 open, swift's active work
   > review by crab
   APPROVE 4df82c48 (CI 50564151128 18/18): a handover clears the former holder's branch/worktree the taker does not record, and the note names them. crab lands it; check 3 (Seid) stays with crab. swift: you are done, thank you.
 - 2026-12-19T20:27 answer 2 delivered to swift (01a29074-0ef9-702f-8e46-2e80a308dc4b): hug's PiG extension, pid 11345
+- 2026-12-21T18:20 doing/active -> doing/waiting (wait)
