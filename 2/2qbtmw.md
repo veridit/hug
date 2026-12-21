@@ -5,7 +5,7 @@ state: "doing"
 type: "bug"
 priority: "high"
 assignee: ["bear"]
-labels: ["plan"]
+labels: ["plan","tui"]
 rank: "0000000001"
 created: 2026-12-21
 updated: 2026-12-21
