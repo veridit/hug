@@ -508,6 +508,14 @@ func (m model) questionBlock(t task.Task) []string {
 	return out
 }
 
+// repeatsCheck says question q is its check's text again (k954pk): the
+// check row already shows it, so only the asker line goes under it. The
+// compare is exact, after trimming; a different text still shows.
+func repeatsCheck(q asked, a task.Acceptance) bool {
+	what := strings.TrimSpace(q.what)
+	return what != "" && (what == strings.TrimSpace(a.Text) || what == checkText(a))
+}
+
 // questionText is a question's text as its block shows it: the stage
 // first unless it is a plain ask.
 func questionText(q asked) string {
@@ -1050,7 +1058,7 @@ func (m model) detailText(t task.Task) string {
 		if mark != "" {
 			// The question once, under its check: what it asks, then who.
 			asked := markAt(stopAsked, i)
-			if what := markPlain(strings.TrimSpace(q.what), asked, false); what != "" {
+			if what := markPlain(strings.TrimSpace(q.what), asked, false); what != "" && !repeatsCheck(q, a) {
 				for _, para := range strings.Split(what, "\n") {
 					for _, l := range strings.Split(wrap(para, max(10, m.width-len(indent))), "\n") {
 						checks = append(checks, m.styleMarked(indent+l, asked, m.styles.forYou))

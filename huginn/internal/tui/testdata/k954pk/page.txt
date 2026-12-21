@@ -1,0 +1,40 @@
+HUG · overview › ASKED › aaaaaa                                                          ? 2 for you
+[doing]  [asked]  [feature]  [high]  assigned:nautilus                                              
+created 2026-11-01 · updated 2026-11-01 · t                                                         
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Status colors: rows and sections share one subtle scheme                                            
+────────────────────────────────────────────────────────────────────────────────────────────────────
+GOAL                                                                                                
+g                                                                                                   
+                                                                                                    
+PURPOSE                                                                                             
+p                                                                                                   
+                                                                                                    
+PRINCIPLE                                                                                           
+q                                                                                                   
+                                                                                                    
+▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                        
+  ☑ 1. a                                                                                            
+> ? ☐ 2. b                                                                                          
+         └ question 1 · nautilus · 3 min ago · answer                                               
+  ? ☐ 3. c                                                                                          
+         is c still right?                                                                          
+         └ question 2 · nautilus · 3 min ago · answer                                               
+                                                                                                    
+no dependencies or dependents                                                                       
+                                                                                                    
+› HISTORY (2)                                                                                       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+─── Task 1 of 2 · 100% · next · previous · Esc back ────────────────────────────────────────────────
+j/k check · Space tick · h/l Tab next · answer · take · done · x drop · edit · New · up · request … 
