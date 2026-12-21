@@ -51,6 +51,8 @@ check 2: superseded by crab ruling 3 (no Escape): TestDeadTurnRestartsTheMemberO
 check 3: TestDeadTurnRestartsTheMemberOnItsSessionLog asserts one coordinator message naming wren, abc123, 02:50, the restart, with a fix: line; the cap adds one 'no more restarts' message. green 039b9432
 check 4: TestBlindIsNotReportedInTheFirstTwoMinutes: no notice 1 min after the pig started, one at 2 min. Red on cb0407c8 (told [...cannot see wren's session...]), green 039b9432; mutant without BlindGrace fails it
 rhino: ready for review at 039b9432: dead-turn restart on the session log, cache_warm-aware activity, restart cap, blind grace. CI run 50780541638 = 18 of 18 on that SHA; failfirst cb0407c8 red in run 50776957510 (test ubuntu 3/4, macos 1/3, test-shards). changelog.d/ez1c9h.md added; scripts/pretest no FAIL line. Not checked: a real pig kill and resume.
+hug land (crab): not landed: CI run 50784125432 on 64891be56b1a is red: test (macos 3/3)=cancelled, test-shards=failure; main unchanged
+fix: fix the defect on ez1c9h, push it, then hug land ez1c9h   (a red job is never rerun)
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
