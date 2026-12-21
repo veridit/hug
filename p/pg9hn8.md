@@ -65,6 +65,7 @@ landed b3344f0 on main 2026-12-21: pg9hn8: fail-first test for a member hug cann
 landed 4b640ec on main 2026-12-21: pg9hn8: tell the coordinator once when hug cannot see the member's session
 landed a2e5170 on main 2026-12-21: Land pg9hn8 on main (pg9hn8)
 shipped in v2612.0.17 (5a2cadc)
+Reflection (open, 2026-12-21, crab): butterfly asked four design questions before writing code; answering them up front (one poker, not two) avoided a second classifier.
 ## History
 - 2026-12-21T00:07 todo -> doing/active (take)
 - 2026-12-21T00:46 doing/active -> doing/review (review: butterfly ticked the last own check)
