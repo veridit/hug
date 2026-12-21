@@ -3,12 +3,13 @@ id: apqx10
 title: "Progress counts skip struck checks; the task page shows it on ACCEPTANCE"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "z4azhr"
 ---
 
 ## Goal
