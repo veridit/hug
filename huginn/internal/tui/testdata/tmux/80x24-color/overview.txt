@@ -2,23 +2,23 @@ HUG · repo · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: none · sort: rank
 ═══ ASKED · for you  [0] · None
-═══ IN PROGRESS · assigned to  [14] · 1–2 shown · all active ───────────────────
+═══ IN PROGRESS · assigned to  [14] · 1–3 shown · all active ───────────────────
    #terminal  [14]
-> ·000002   ├ compiler · Bug task 02:… ◑ 1/2 bug     critical   alice · feat/te…
-  ·000006   ├ runtime · Feature task … ◑ 1/2 feature high       bob
+> ·000002   ├ compil… · Bug task 02… ◑1/2    bug     critical   alice · feat/te…
+  ·000006   ├ runtime · Feature tas… ◑1/2    feature high       bob
+  ·000010   ├ compil… · Docs task 1… ◑1/2    docs    high       bob
 ↓───────────────────────────────────────────────────────────────────────────────
-═══ WAITING  [1]
-  !000026   ter… · Feature tas… depends   ◑ 1/2 feature high       carol · feat…
-═══ NEXT UP · rank order  [15] · 1–2 shown
+    WAITING  [1]
+  !000026   ter… · Feature tas… depends   ◑1/2 feature high       carol · feat/…
+    NEXT UP · rank order  [15] · 1–2 shown
    #terminal  [15]
-  ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2   feature critical
-  ·000005   ├ runtime · Docs task 05: make th… depends   ○ 2   docs    critical
-═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown
+  ·000001   ├ compiler · Feature task 01: m… ready     ○2   ⎘2 feature critical
+  ·000005   ├ runtime · Docs task 05: make … depends   ○2      docs    critical
+    RECENTLY CLOSED · done or dropped  [30] · 1–1 shown
+   000003   ├ compiler · Render compiler-la… done              feature medium
+    LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown
    #terminal  [30]
-   000003   ├ compiler · Render compiler-lang… done            feature medium
-═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown
-   #terminal  [30]
-  !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium
-  !000026   ├ docs · Feature task 26: make th… depends   ◑ 1/2 feature high
+  !000013   ├ runtime · Chore task 13: make… depends   ○2      chore   medium
+  !000026   ├ docs · Feature task 26: make … depends   ◑1/2    feature high
 All tasks · : filters and commands · ! lint finding
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …

@@ -2,23 +2,23 @@ HUG · repo · board   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
 filter: none · sort: rank
 ─── TODO [8] ────────────────────────────────  ─── DOING [15] ──────────────────────────────  ─── DEPENDS [7] ─────────────────────────────
-   ID       TITLE                  ✓     T P      ID       TITLE                  ✓     T P      ID       TITLE                  ✓     T P
+   ID       TITLE                ✓       T P      ID       TITLE                ✓       T P      ID       TITLE                ✓       T P
    #terminal  [8]                                 #terminal  [15]                                #terminal  [7]
-> ·000001   ├ comp… · ⎘2 Feature … ○ 2   F C     ·000002   ├ comp… · Bug task 02… ◑ 1/2 B C     ·000005   ├ runt… · Docs task 0… ○ 2   D C
-  ·000009   ├ docs · Spike task 0… ○ 2   S H     ·000006   ├ runt… · Feature tas… ◑ 1/2 F H     !000013   ├ runt… · Chore task … ○ 2   C M
-  ·000017   ├ docs · Bug task 17:… ○ 2   B L     ·000010   ├ comp… · Docs task 1… ◑ 1/2 D H     ·000021   ├ comp… · Feature tas… ○ 2   F C
-  ·000025   ├ docs · Docs task 25… ○ 2   D C     ·000014   ├ runt… · Spike task … ◑ 1/2 S M     ·000029   ├ comp… · Spike task … ○ 2   S H
-  ·000033   ├ runt… · Chore task … ○ 2   C M     ·000018   ├ docs · Chore task 1… ◑ 1/2 C L     ·000037   ├ comp… · Bug task 37… ○ 2   B L
-  ·000041   ├ runt… · Feature tas… ○ 2   F C     ·000022   ├ runt… · Bug task 22… ◑ 1/2 B C     ·000045   ├ docs · Docs task 45… ○ 2   D C
-  ·000049   ├ runt… · Spike task … ○ 2   S H     !000026   ├ docs · Feature task… ◑ 1/2 F H     ·000053   └ docs · Chore task 5… ○ 2   C M
-  ·000057   └ comp… · Bug task 57… ○ 2   B L     ·000030   ├ comp… · Docs task 3… ◑ 1/2 D H
-                                                 ·000034   ├ docs · Spike task 3… ◑ 1/2 S M
-                                                 ·000038   ├ comp… · Chore task … ◑ 1/2 C L
-                                                 ·000042   ├ runt… · Bug task 42… ◑ 1/2 B C
-                                                 ·000046   ├ comp… · Feature tas… ◑ 1/2 F H
-                                                 ·000050   ├ runt… · Docs task 5… ◑ 1/2 D H
-                                                 ·000054   ├ docs · Spike task 5… ◑ 1/2 S M
-                                                 ·000058   └ runt… · Chore task … ◑ 1/2 C L
+> ·000001   ├ Feature task 01: … ○2   ⎘2 F C     ·000002   ├ Bug task 02: make… ◑1/2    B C     ·000005   ├ Docs task 05: mak… ○2      D C
+  ·000009   ├ Spike task 09: ma… ○2      S H     ·000006   ├ Feature task 06: … ◑1/2    F H     !000013   ├ Chore task 13: ma… ○2      C M
+  ·000017   ├ Bug task 17: make… ○2      B L     ·000010   ├ Docs task 10: mak… ◑1/2    D H     ·000021   ├ Feature task 21: … ○2      F C
+  ·000025   ├ Docs task 25: mak… ○2      D C     ·000014   ├ Spike task 14: ma… ◑1/2    S M     ·000029   ├ Spike task 29: ma… ○2      S H
+  ·000033   ├ Chore task 33: ma… ○2      C M     ·000018   ├ Chore task 18: ma… ◑1/2    C L     ·000037   ├ Bug task 37: make… ○2      B L
+  ·000041   ├ Feature task 41: … ○2      F C     ·000022   ├ Bug task 22: make… ◑1/2    B C     ·000045   ├ Docs task 45: mak… ○2      D C
+  ·000049   ├ Spike task 49: ma… ○2      S H     !000026   ├ Feature task 26: … ◑1/2    F H     ·000053   └ Chore task 53: ma… ○2      C M
+  ·000057   └ Bug task 57: make… ○2      B L     ·000030   ├ Docs task 30: mak… ◑1/2    D H
+                                                 ·000034   ├ Spike task 34: ma… ◑1/2    S M
+                                                 ·000038   ├ Chore task 38: ma… ◑1/2    C L
+                                                 ·000042   ├ Bug task 42: make… ◑1/2    B C
+                                                 ·000046   ├ Feature task 46: … ◑1/2    F H
+                                                 ·000050   ├ Docs task 50: mak… ◑1/2    D H
+                                                 ·000054   ├ Spike task 54: ma… ◑1/2    S M
+                                                 ·000058   └ Chore task 58: ma… ◑1/2    C L
 
 
 
