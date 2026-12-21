@@ -3,12 +3,13 @@ id: zgvvbz
 title: "A task a person creates reaches the coordinator until it is triaged"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "g681hf"
 ---
 
 ## Goal
