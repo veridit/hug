@@ -266,6 +266,21 @@ func missingDependency(t Task, ref string, line int) Finding {
 		Problem: "depends on " + ref + ", but no task has that id or alias; remove the line, or write an existing task's id",
 		Fix:     "hug task dep " + who + " --remove " + ref}
 }
+
+// waitsOnPerson is who a dependency x waits on when it no longer holds its
+// dependents back (p40av1): x is doing, its code is on main (a landed or
+// shipped note), it is not an epic, and every open check is a person's
+// (@NAME:), none an assignee's. who is the first such check's NAME.
+func waitsOnPerson(x Task, tasks []Task) (who string, ok bool) {
+	if x.State != "doing" || !x.Landed || len(childPositions(tasks, x)) > 0 {
+		return "", false
+	}
+	q, ok := firstPersonCheck(x, nil)
+	return q.For, ok
+}
+
+// Blocked is the dependencies of t that still hold it back: open, except
+// one that only waits on a person (waitsOnPerson).
 func Blocked(t Task, tasks []Task) []Task {
 	var out []Task
 	for _, d := range t.Dependencies {
@@ -273,6 +288,9 @@ func Blocked(t Task, tasks []Task) []Task {
 		if e != nil {
 			out = append(out, Task{ID: d.Ref, Title: "unresolved dependency"})
 		} else if !Closed(x, tasks) {
+			if _, met := waitsOnPerson(x, tasks); met {
+				continue
+			}
 			out = append(out, x)
 		}
 	}

@@ -1,6 +1,7 @@
 package task
 
 import (
+	"fmt"
 	"regexp"
 	"sort"
 	"strings"
@@ -23,6 +24,22 @@ type DependencyDetail struct {
 	// OpenChildren counts them.
 	Blocking     bool `json:"blocking,omitempty"`
 	OpenChildren int  `json:"open_children,omitempty"`
+	// WaitsOn: the dependency is landed on main and open only on this
+	// person's check, so it does not block (p40av1).
+	WaitsOn string `json:"waits_on,omitempty"`
+}
+
+// DependencyStatus is the state of a dependency as show prints it:
+// "doing, waits on jhf" for one that is met but open, "doing, epic: 2 open".
+func DependencyStatus(d DependencyDetail) string {
+	status := d.State
+	if d.WaitsOn != "" {
+		status += ", waits on " + d.WaitsOn
+	}
+	if d.OpenChildren > 0 {
+		status += fmt.Sprintf(", epic: %d open", d.OpenChildren)
+	}
+	return status
 }
 
 func DependencyDetails(t Task, tasks []Task) []DependencyDetail {
@@ -36,6 +53,9 @@ func DependencyDetails(t Task, tasks []Task) []DependencyDetail {
 			detail.Blocking = true
 		} else {
 			detail.Blocking = !Closed(target, tasks)
+			if who, met := waitsOnPerson(target, tasks); met && detail.Blocking {
+				detail.Blocking, detail.WaitsOn = false, who
+			}
 			for _, i := range childPositions(tasks, target) {
 				if s := tasks[i].State; s != "done" && s != "dropped" {
 					detail.OpenChildren++

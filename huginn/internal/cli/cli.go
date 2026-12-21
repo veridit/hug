@@ -2500,11 +2500,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		}
 		if ds, ok := t["dependency_details"].([]task.DependencyDetail); ok {
 			for _, d := range ds {
-				status := d.State
-				if d.OpenChildren > 0 {
-					status += fmt.Sprintf(", epic: %d open", d.OpenChildren)
-				}
-				fmt.Fprintf(a.Out, "dependency: %s  %s  [%s]  %s\n", d.ID, d.Title, status, d.Path)
+				fmt.Fprintf(a.Out, "dependency: %s  %s  [%s]  %s\n", d.ID, d.Title, task.DependencyStatus(d), d.Path)
 			}
 		}
 		if ds, ok := t["dependent_details"].([]task.DependencyDetail); ok {
