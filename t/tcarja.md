@@ -67,6 +67,7 @@ landed 74a7c05 on main 2026-12-21: Land tcarja on main (tcarja)
 shipped in v2612.0.18 (59a4ce2)
 handed on after v2612.0.18: check 4 open, crab's active work
 crab: released in v2612.0.18 (hug version prints it; hug task land --help present). Check 4 next: the next three approved tasks (hd74ct, p40av1, then one more) land with hug task land only.
+crab 07:40, first real use (p40av1): 'hug task land p40av1 --as crab' refused 'land commits as a model: the Model: trailer needs one / fix: hug land p40av1 --model claude-sonnet-5-5/medium'. Works with --model; but the usage line 'hug task land ID [ID ...] [--allow-skip] [--as NAME]' omits --model, and the fix suggests a model that is not the caller's. Follow-up: usage names --model; the fix line uses MODEL/the caller's model when known.
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
