@@ -15,6 +15,6 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done                                                       
                                                                                                                                             
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done                                                       
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                

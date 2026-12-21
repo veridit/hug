@@ -1,7 +1,7 @@
 HUG · repo · list   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
 filter: none · sort: priority ↓ · type
-─── TASKS  [60] · 1–30 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [60] · 1–31 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE    PRIORITY
    #terminal  [60]
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2   feature critical
@@ -34,7 +34,7 @@ filter: none · sort: priority ↓ · type
   ·000030   ├ compiler · Docs task 30: make the terminal workflow observable                               active    ◑ 1/2 docs    high
   ·000050   ├ runtime · Docs task 50: make the terminal workflow observable with a deliberately long titl… active    ◑ 1/2 docs    high
    000003   ├ compiler · Render compiler-lang task detail without storage markers                          done            feature medium
+   000011   ├ compiler · Feature task 11: make the terminal workflow observable                            done      ● 2   feature medium
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 sort: priority ↓ · type
-
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request      hug v0.0.0

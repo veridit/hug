@@ -10,8 +10,8 @@ import (
 
 // vm3vm8 (jhf 2026-12-21, statbus screenshot): "reloaded hug v2612.0.12
 // (idle 1h)" read as the body's last line: the message line was drawn, then
-// the empty input line, then the keys. A message touches the key bar; the
-// blank row goes above it.
+// the empty input line, then the keys. A message touches the key bar, and the
+// input line takes a row only while something uses it.
 func TestMessageSitsOnTheKeyBar(t *testing.T) {
 	m, _ := glanceModel(t, 100, 30)
 	m.setView("overview")
@@ -21,8 +21,18 @@ func TestMessageSitsOnTheKeyBar(t *testing.T) {
 	if !strings.Contains(lines[n-2], "saved 000001") {
 		t.Fatalf("the row above the key bar is %q, want the message:\n%s", lines[n-2], strings.Join(lines[n-4:], "\n"))
 	}
-	if strings.TrimSpace(lines[n-3]) != "" {
-		t.Fatalf("the row above the message is %q, want it blank:\n%s", lines[n-3], strings.Join(lines[n-4:], "\n"))
+	// jhf 2026-12-21: "is it really worth it to waste one line at the
+	// bottom always?" With no prompt the input line's row is the body's.
+	free := m.bodyHeight()
+	prompted := press(m, "N")
+	if prompted.prompt == "" {
+		t.Fatal("fixture: N opened no prompt")
+	}
+	if got := prompted.bodyHeight(); got != free-1 {
+		t.Fatalf("body %d rows with no prompt, %d with one: want the prompt to take exactly the one row", free, got)
+	}
+	if pl := strings.Split(strings.TrimSuffix(ansi.Strip(prompted.View()), "\n"), "\n"); len(pl) != len(lines) {
+		t.Fatalf("the screen is %d lines with a prompt, %d without", len(pl), len(lines))
 	}
 	goldenFile(t, filepath.Join("testdata", "vm3vm8", "message-100x30.txt"), strings.Join(lines[n-6:], "\n"))
 }
@@ -56,4 +66,13 @@ func TestIdleReloadSaysSoInTheCorner(t *testing.T) {
 	if got := m.corner(); got != "hug v0.7.34 · reloaded" {
 		t.Fatalf("after R the corner is %q, want 'hug v0.7.34 · reloaded'", got)
 	}
+}
+
+// footerAt is the index of the message line in lines, m's View split: right
+// on the key bar when the input line is free (vm3vm8), else above the input.
+func footerAt(m model, lines []string) int {
+	if m.inputFree() {
+		return len(lines) - 2
+	}
+	return len(lines) - 3
 }

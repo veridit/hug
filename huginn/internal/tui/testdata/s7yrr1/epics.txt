@@ -19,15 +19,15 @@ filter: none · sort: rank
   ·OPSKID   └ Ops child                                          ○ 1            
 ────────────────────────────────────────────────────────────────────────────────
 ─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────
-─── LINT · tasks needing attention  [8] · 0 broken · 16 advice · 1–5 shown · al…
+─── LINT · tasks needing attention  [8] · 0 broken · 16 advice · 1–6 shown · al…
   ·ALPHA0   Alpha                                      ready     ○ 1            
   ·LAUNCH   Launch                                     ready     ○ 1            
   ·POSTS0   ├ Launch posts                             ready     ○ 1            
   ·MAIL00   ├ Launch mail                              ready     ○ 1            
   ·SITE00   └ Launch site                              active    ○ 1            
+  ·BETA00   Beta                                       ready     ○ 1            
 ↓───────────────────────────────────────────────────────────────────────────────
 All tasks · : filters and commands · ! lint finding · ↳ epic                    
-                                                                                
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == list · 80x30
 HUG · list   8/8 tasks · ! 0 broken · 16 advice                                 
@@ -57,8 +57,8 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                 
                                                                                 
                                                                                 
-state=!done · F clears · ! lint finding · ↳ epic                                
                                                                                 
+state=!done · F clears · ! lint finding · ↳ epic                                
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == overview / Launch m · 80x30
 HUG · overview   1/8 tasks · ! 0 broken · 16 advice                             
@@ -88,8 +88,8 @@ found: / Launch m · 1 match · Esc all tasks
                                                                                 
                                                                                 
                                                                                 
-match 1 of 2 in NEXT UP · ! lint finding · ↳ epic                               
                                                                                 
+match 1 of 2 in NEXT UP · ! lint finding · ↳ epic                               
 j/k match · Enter open · Esc all tasks · move · / refine · ? help · quit        
 == overview · 140x30
 HUG · overview   8/8 tasks · ! 0 broken · 16 advice                                                                                         
@@ -112,15 +112,15 @@ filter: none · sort: rank
   ·OPSKID   └ Ops child                                                                                                      ○ 1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ─── RECENTLY CLOSED · done or dropped  [0] · None ──────────────────────────────────────────────────────────────────────────────────────────
-─── LINT · tasks needing attention  [8] · 0 broken · 16 advice · 1–5 shown · all feature ───────────────────────────────────────────────────
+─── LINT · tasks needing attention  [8] · 0 broken · 16 advice · 1–6 shown · all feature ───────────────────────────────────────────────────
   ·ALPHA0   Alpha                                                                                                  ready     ○ 1            
   ·LAUNCH   Launch                                                                                                 ready     ○ 1            
   ·POSTS0   ├ Launch posts                                                                                         ready     ○ 1            
   ·MAIL00   ├ Launch mail                                                                                          ready     ○ 1            
   ·SITE00   └ Launch site                                                                                          active    ○ 1            
+  ·BETA00   Beta                                                                                                   ready     ○ 1            
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 All tasks · : filters and commands · ! lint finding · ↳ epic                                                                                
-                                                                                                                                            
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
 == list · 140x30
 HUG · list   8/8 tasks · ! 0 broken · 16 advice                                                                                             
@@ -150,8 +150,8 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done                                                       
                                                                                                                                             
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done                                                       
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
 == overview / Launch m · 140x30
 HUG · overview   1/8 tasks · ! 0 broken · 16 advice                                                                                         
@@ -181,6 +181,6 @@ found: / Launch m · 1 match · Esc all tasks
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-match 1 of 2 in NEXT UP · ! lint finding · ↳ epic                                                                                           
                                                                                                                                             
+match 1 of 2 in NEXT UP · ! lint finding · ↳ epic                                                                                           
 j/k match · Enter open · Esc all tasks · move · / refine · ? help · quit                                                                    

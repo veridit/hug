@@ -2,7 +2,7 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint             │ todo 8 · doing 15 (1 depends) · depends 7 · done 15
 filter: none · sort: rank                                                                           
 ─── ASKED · for you  [0] · None ────────────────────────────────────────────────────────────────────
-─── IN PROGRESS · assigned to  [14] · 1–5 shown · all active ───────────────────────────────────────
+─── IN PROGRESS · assigned to  [14] · 1–6 shown · all active ───────────────────────────────────────
    ID       TITLE                                          ✓     TYPE    PRIORITY   OWNER           
    #terminal  [14]                                                                                  
   ·000002   ├ compiler · Bug task 02: make the terminal w… ◑ 1/2 bug     critical   alice · feat/te…
@@ -10,6 +10,7 @@ filter: none · sort: rank
   ·000010   ├ compiler · Docs task 10: make the terminal … ◑ 1/2 docs    high       bob             
   ·000014   ├ runtime · Spike task 14: make the terminal … ◑ 1/2 spike  >medium     carol · feat/te…
   ·000018   ├ docs · Chore task 18: make the terminal wor… ◑ 1/2 chore   low        alice · main    
+  ·000022   ├ runtime · Bug task 22: make the terminal wo… ◑ 1/2 bug     critical   bob             
 ↓── WAITING  [1] ───────────────────────────────────────────────────────────────────────────────────
   !000026   terminal docs · Feature task 26: ma… depends   ◑ 1/2 feature high       carol · feat/te…
 ─── NEXT UP · rank order  [15] · 1–2 shown ─────────────────────────────────────────────────────────
@@ -26,5 +27,4 @@ filter: none · sort: rank
   !000026   ├ docs · Feature task 26: make the terminal workflow … depends   ◑ 1/2 feature high     
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
 H/L column · order by priority (▲)                                                                  
-                                                                                                    
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit …     

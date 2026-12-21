@@ -1,7 +1,7 @@
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                                                                                           
 view: overview  list  board  !lint                                         │ todo 8 · doing 15 (1 depends) · depends 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
-─── TASKS  [45] · 1–30 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [45] · 1–31 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE    PRIORITY 
    #terminal  [45]                                                                                                                          
 > ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2   feature critical 
@@ -34,7 +34,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000037   ├ compiler · Bug task 37: make the terminal workflow observable                                depends   ○ 2   bug     low      
   ·000038   ├ compiler · Chore task 38: make the terminal workflow observable                              active    ◑ 1/2 chore   low      
    000040   ├ runtime · Docs task 40: make the terminal workflow observable                                dropped         docs    low      
+  ·000041   ├ runtime · Feature task 41: make the terminal workflow observable                             ready     ○ 2   feature critical 
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done                                                       
-                                                                                                                                            
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L col…   hug v0.7.33 → v0.7.34 · R reloads

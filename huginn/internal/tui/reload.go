@@ -155,17 +155,20 @@ func (m model) idleDue() bool {
 	return m.newer != "" && !m.busy() && !m.help && !m.lastKey.IsZero() && idleNow().Sub(m.lastKey) >= idleAfter
 }
 
-// noteReload says, on the new hug's first screen, that it reloaded.
+// noteReload says, on the new hug's first screen, that it reloaded: in the
+// version corner, the one place for version news (cv7nwz, vm3vm8), never on
+// the message line. It goes when the screen does, as a message (tz9z14).
 func (m *model) noteReload(h *handoff) {
-	m.message = reloadedMessage(m.opts.Version, h)
+	m.reloaded, m.reloadedAt = reloadedNote(h), ""
 }
 
-// reloadedMessage is what the new hug says on its first screen.
-func reloadedMessage(version string, h *handoff) string {
+// reloadedNote is what the corner adds after a reload: "reloaded", and
+// "reloaded (idle 1h)" when no key asked for it.
+func reloadedNote(h *handoff) string {
 	if h != nil && h.Idle {
-		return "reloaded hug " + version + " (idle " + idleLabel() + ")"
+		return "reloaded (idle " + idleLabel() + ")"
 	}
-	return "reloaded hug " + version
+	return "reloaded"
 }
 
 func idleLabel() string {
@@ -239,14 +242,18 @@ func (m *model) probed(msg probedMsg) tea.Cmd {
 	return tea.Quit
 }
 
-// corner is the version corner: "hug v0.7.35", and while a newer hug is
-// installed "hug v0.7.35 → v0.7.36 · R reloads".
+// corner is the version corner: "hug v0.7.35", while a newer hug is
+// installed "hug v0.7.35 → v0.7.36 · R reloads", and on the first screen
+// after a reload "hug v0.7.36 · reloaded" (vm3vm8).
 func (m model) corner() string {
 	if m.opts.Version == "" {
 		return ""
 	}
 	if m.newer != "" {
 		return "hug " + m.opts.Version + " → " + m.newer + " · " + reloadKey + " reloads"
+	}
+	if m.reloaded != "" {
+		return "hug " + m.opts.Version + " · " + m.reloaded
 	}
 	return "hug " + m.opts.Version
 }

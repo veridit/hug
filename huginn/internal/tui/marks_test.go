@@ -47,10 +47,10 @@ var emptySGR = regexp.MustCompile(`\x1b\[[0-9;]*m\x1b\[0m`)
 // keyBarText is the key bar plain, marks dropped.
 func keyBarText(m model) string { return ansi.Strip(m.keyBar()) }
 
-// footerText is the footer line above the input and key bar, plain.
+// footerText is the footer line (the message line) above the key bar, plain.
 func footerText(m model) string {
 	lines := strings.Split(m.View(), "\n")
-	return strings.TrimRight(ansi.Strip(lines[len(lines)-3]), " ")
+	return strings.TrimRight(ansi.Strip(lines[footerAt(m, lines)]), " ")
 }
 
 // Check 1: Space marks the focused task and steps to the next row; again

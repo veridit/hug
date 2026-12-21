@@ -1,7 +1,7 @@
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                               
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
-─── TASKS  [45] · 1–14 shown ───────────────────────────────────────────────────
+─── TASKS  [45] · 1–15 shown ───────────────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE    PRIORITY 
    #terminal  [45]                                                              
 > ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2   feature critical 
@@ -18,7 +18,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
    000016   ├ docs · Feature task 16: make th… dropped         feature low      
   ·000017   ├ docs · Bug task 17: make the te… ready     ○ 2   bug     low      
   ·000018   ├ docs · Chore task 18: make the … active    ◑ 1/2 chore   low      
+   000020   ├ compiler · Docs task 20: make t… dropped         docs    low      
 ↓───────────────────────────────────────────────────────────────────────────────
 v: o overview · l list · b board · ! lint · Esc cancel                          
-                                                                                
 Esc cancel · ? help                                                             

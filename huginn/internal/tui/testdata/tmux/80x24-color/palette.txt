@@ -1,7 +1,7 @@
 HUG · repo · list   45/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: [state:!done ×] ⌫ last · F clear · sort: rank
-─── TASKS  [45] · 1–6 shown ────────────────────────────────────────────────────
+─── TASKS  [45] · 1–7 shown ────────────────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE    PRIORITY
    #terminal  [45]
   ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2   feature critical
@@ -10,6 +10,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000005   ├ runtime · Docs task 05: make th… depends   ○ 2   docs    critical
   ·000006   ├ runtime · Feature task 06: make… active    ◑ 1/2 feature high
    000008   ├ docs · Chore task 08: make the … dropped         chore   high
+  ·000009   ├ docs · Spike task 09: make the … ready     ○ 2   spike   high
 ↓───────────────────────────────────────────────────────────────────────────────
 ────────────────────────────────────────────────────────────────────────────────
 : type
@@ -20,5 +21,4 @@ GLOBAL
       filter type feature  9 tasks
       filter type spike    9 tasks
 000003 is hidden by the filter state:!done: F clears it
-
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help       hug v0.0.0

@@ -281,7 +281,7 @@ func TestFooterMarksTheKeyInItsWord(t *testing.T) {
 			m.resize()
 			lines := strings.Split(plainMarks(ansi.Strip(m.View())), "\n")
 			if len(lines) >= 3 {
-				check(name+" footer", lines[len(lines)-3])
+				check(name+" footer", lines[footerAt(m, lines)])
 			}
 			check(name+" key bar", lines[len(lines)-1])
 			// A one-letter key shown as a label: its letter is nowhere in

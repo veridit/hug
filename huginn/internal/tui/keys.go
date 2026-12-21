@@ -111,8 +111,9 @@ func (m model) withVersion(bar string) string {
 		return bar
 	}
 	gap := m.width - lipgloss.Width(bar) - lipgloss.Width(corner)
-	if gap < 2 && m.newer != "" {
-		// A newer hug is news: it takes the room of the last hints.
+	if gap < 2 && (m.newer != "" || m.reloaded != "") {
+		// A newer hug, or the reload just done, is news: it takes the
+		// room of the last hints (vm3vm8: the overview's bar is full).
 		bar = ansi.Truncate(bar, max(0, m.width-lipgloss.Width(corner)-3), "…")
 		gap = m.width - lipgloss.Width(bar) - lipgloss.Width(corner)
 	}

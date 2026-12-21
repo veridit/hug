@@ -165,11 +165,11 @@ func TestReloadHandsOverPlace(t *testing.T) {
 	}
 	after := ansi.Strip(fresh.View())
 	// Same screen but for the version in the key bar and the footer, which
-	// Run sets to "reloaded hug v0.7.34" (TestTmuxReload checks it).
+	// Run marks "reloaded" in the corner (vm3vm8; TestTmuxReload checks it).
 	footer := func(s string) string {
 		lines := strings.Split(s, "\n")
-		lines[len(lines)-3] = ""
-		return strings.ReplaceAll(strings.Join(lines, "\n"), "v0.7.34", "v0.7.33")
+		lines[footerAt(fresh, lines)] = ""
+		return strings.ReplaceAll(strings.ReplaceAll(strings.Join(lines, "\n"), "v0.7.34", "v0.7.33"), " · reloaded", "")
 	}
 	if footer(after) != footer(before) {
 		t.Fatalf("screen differs after reload:\n%s\n---\n%s", before, after)

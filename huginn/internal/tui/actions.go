@@ -342,6 +342,10 @@ func (m model) messagePlace() string {
 // already showing goes when the screen changes.
 func (m *model) clearStaleMessage(before string) {
 	place := m.messagePlace()
+	// The corner's "reloaded" belongs to the screen it showed on (vm3vm8).
+	if m.reloaded != "" && m.reloadedAt != "" && m.reloadedAt != place {
+		m.reloaded, m.reloadedAt = "", ""
+	}
 	switch {
 	case m.message == "":
 		m.messageAt = ""

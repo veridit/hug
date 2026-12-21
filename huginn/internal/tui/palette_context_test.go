@@ -207,7 +207,7 @@ func TestPaletteRowsShowKeysAndFooter(t *testing.T) {
 		}
 	}
 	lines := strings.Split(text, "\n")
-	footer := lines[len(lines)-3]
+	footer := lines[footerAt(m, lines)]
 	if !strings.Contains(footer, "Palette") || strings.Contains(footer, "Esc back") || strings.Contains(footer, "Detail") {
 		t.Fatalf("the footer does not describe the palette: %q", footer)
 	}
