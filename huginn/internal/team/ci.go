@@ -2,11 +2,10 @@ package team
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"os/exec"
-	"strings"
 	"time"
+
+	"github.com/veridit/hug/huginn/internal/ghrun"
 )
 
 // h31csj: a member that waits on a CI run (hug task wait ID --ci RUN) is
@@ -34,25 +33,9 @@ var CIWake func(name, dir string, w CIWait, text string) error
 // ci asks gh whether run has finished: finished, what gh said, and known
 // false when gh could not say (absent, offline, a wrong id).
 func (c Config) ci(run string) (finished bool, seen string, known bool) {
-	gh := c.GH
-	if gh == "" {
-		gh = "gh"
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, gh, "run", "view", run, "--json", "status,conclusion,headSha")
-	cmd.Dir = c.Cwd
-	out, err := cmd.Output()
+	r, err := ghrun.View(context.Background(), c.GH, c.Cwd, run)
 	if err != nil {
-		what := err.Error()
-		if ee, ok := err.(*exec.ExitError); ok && strings.TrimSpace(string(ee.Stderr)) != "" {
-			what = strings.TrimSpace(string(ee.Stderr))
-		}
-		return false, what, false
-	}
-	var r struct{ Status, Conclusion, HeadSha string }
-	if json.Unmarshal(out, &r) != nil || r.Status == "" {
-		return false, "gh run view " + run + " answered nothing hug can read", false
+		return false, err.Error(), false
 	}
 	if r.Status != "completed" {
 		return false, r.Status, true
