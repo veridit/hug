@@ -4,7 +4,7 @@ title: "A task's page and hug task show list the tasks that depend on it"
 state: "doing"
 type: "bug"
 priority: ""
-assignee: ["sheep"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzy3"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["sheep"]
+held_by: ["sheep","crab"]
 ---
 
 ## Goal
@@ -60,3 +60,4 @@ sheep: rebased onto origin/main (clean, no conflicts) -> 448a5b9dccb02bbafb3a3d5
 - 2026-12-20T21:43 sheep read the answer: hug task note f8gk0k "sheep: rebased onto origin/main (clean, no conflicts) -> 448a5b9dccb02bbafb3a3d501c4abf7876f88d84, pushed to f8gk0k and…"
 - 2026-12-20T21:43 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T21:43 outcome 1 acknowledged by crab
+- 2026-12-20T21:44 handed to crab: sheep's session went silent (last seen 2026-12-04 20:08)
