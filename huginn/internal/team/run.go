@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"sync/atomic"
 
 	"github.com/veridit/hug/huginn/piginbox"
 )
@@ -63,6 +64,13 @@ func (c Config) Run(arg string) error {
 	}
 }
 
+// pigPID is the pid of the pig child of this run, 0 between pigs; hug finds
+// the member's own PiG session by it (1qy8cq).
+var pigPID atomic.Int64
+
+// PigPID is the pid of the member's pig, 0 when none runs.
+func PigPID() int { return int(pigPID.Load()) }
+
 // childExec runs pig as a child with this terminal and waits, for Run. An
 // interrupt that the terminal sends to the whole foreground group reaches pig
 // (which handles it); hug waits for pig's own end. pig's exit status is not
@@ -74,7 +82,12 @@ func childExec(pig string, args []string, dir string, env []string) error {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt)
 	defer signal.Stop(sig)
-	err := cmd.Run()
+	err := cmd.Start()
+	if err == nil {
+		pigPID.Store(int64(cmd.Process.Pid))
+		err = cmd.Wait()
+		pigPID.Store(0)
+	}
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {
 		return nil

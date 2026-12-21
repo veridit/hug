@@ -67,3 +67,26 @@ func TestSendAsCINamesCIAndReachesTheMember(t *testing.T) {
 		t.Errorf("pushText = %q", got)
 	}
 }
+
+// 1qy8cq: a CI wake reaches the member's own pig session when another live
+// run shares its name (both started with HUG_USER=wolf): the session id
+// decides, not the name, so the wake is neither refused nor sent to the
+// wrong run.
+func TestSendAsMemberSessionReachesTheNamedRunAmongTwoOfOneName(t *testing.T) {
+	w := newWorld(t)
+	one, two := w.pig(w.repoA), w.pig(w.repoA)
+	w.userRun(one, "wolf")
+	w.userRun(two, "wolf")
+	if _, err := w.env(w.repoA).SendAsMember("ci", w.worktreeA, "wolf", "by name"); err == nil {
+		t.Fatalf("by name, two runs of wolf were not refused: the test has no duplicate name to prove anything")
+	}
+	if _, err := w.env(w.repoA).SendAsMemberSession("ci", w.worktreeA, "wolf", two.id, "CI run 777 finished"); err != nil {
+		t.Fatalf("to wolf's session %s: %v", two.id, err)
+	}
+	if got := two.received(); len(got) != 1 || !strings.Contains(got[0], "CI run 777 finished") {
+		t.Errorf("the addressed run got %q, want the wake once", got)
+	}
+	if got := one.received(); len(got) != 0 {
+		t.Errorf("the other run of the name got %q, want nothing", got)
+	}
+}
