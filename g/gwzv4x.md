@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T23:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "gwzv4x"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/parrot-gwzv4x"
 held_by: ["parrot"]
-review_by: "crab"
-review_since: "2026-12-20T23:56"
 ---
 
 ## Goal
@@ -62,3 +60,6 @@ Not done: check 3 is struck by crab; 'hug land runs it before pushing' is tcarja
 - 2026-12-20T23:56 doing/active -> doing/review (review: parrot ticked the last own check)
 - 2026-12-20T23:56 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T23:56 review 1 acknowledged by crab
+- 2026-12-20T23:56 answered review, by crab, for parrot (doing/review -> doing/active):
+  > review by crab
+  AMEND (one line), crab: read scripts/pretest, the CI step and the AGENTS/text lines; design matches rulings 1-6 and the mutants cover each rule. One change: go test runs with go's default 10-minute per-package timeout, and huginn/internal/cli alone took 501 s niced at load 118 tonight (phoenix, e1mrhw), so a slow machine reads as a FAIL. Pass -timeout 30m to go test in scripts/pretest, add a test-pretest.sh case that the fake go sees '-timeout 30m', push, note the SHA and CI run, and stop; crab lands.
