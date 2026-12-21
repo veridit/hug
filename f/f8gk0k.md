@@ -35,7 +35,7 @@ hug task show prints 'dependency: ID title [state]' lines; add 'dependent: ID ti
 
 ## Acceptance
 - [x] Test (fail-first): hug task show 404pxw on a fixture where 3rpv14 depends on it prints a dependent line for 3rpv14
-- [ ] TUI golden: the page of a blocker shows DEPENDENTS with the waiting task; a task with neither shows 'no dependencies or dependents'
+- [x] TUI golden: the page of a blocker shows DEPENDENTS with the waiting task; a task with neither shows 'no dependencies or dependents'
 - [ ] MCP task_show returns the dependents too
 
 ## Notes
@@ -44,5 +44,6 @@ mechanic: next free slot (crab 19:13). Rulings: (1) task.Dependents(t, ts) []Dep
 
 
 check 1: huginn/internal/cli/dependents_test.go TestShowListsDependents; fail-first: nil-interface panic before the change (dependent_details missing); mutant (Dependents never matches) fails it; passes at 3e2c0d775
+check 2: huginn/internal/tui/dependents_test.go TestPageListsDependents + goldens testdata/f8gk0k/{blocker,solo}-100x30.txt: 'needed by ID Waiting [todo]' under DEPENDENCIES, 'no dependencies or dependents' for solo, l reaches the stop and Enter opens it; mutant (stop kind changed) fails 'l never marked the dependent'; 30 existing goldens regenerated (diff reviewed: only the empty text, plus DEPENDENCIES blocks on 000001 in the many fixture)
 ## History
 - 2026-12-20T19:42 todo -> doing/active (take)
