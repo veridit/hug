@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/ghrun"
 )
@@ -39,6 +40,8 @@ type Env struct {
 	// Wait pauses between looks at a lock, a CI run or a failed push; it
 	// must not return before something could have changed.
 	Wait func()
+	// Now is the clock of the 'still waiting' lines; nil: time.Now.
+	Now func() time.Time
 	// Running says whether a process is alive (the lock's holder).
 	Running func(pid int) bool
 	// Pid is this process, for the lock.
