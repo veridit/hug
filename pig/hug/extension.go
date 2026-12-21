@@ -30,15 +30,10 @@
 //   - Idle (h31csj): under `hug team run` (HUG_TEAM_IDLE names a marker file),
 //     the end of a run that nothing follows leaves the marker when the member
 //     has a doing task in stage active (no wait, question or review); the
-//     next run's start removes it. hug team run tells the coordinator when it
-//     has stood for five minutes: a member that stops to wait for CI is not
-//     silent.
-//   - Poke (xkc80k): at the same turn end, a member whose doing task is
-//     active (no wait) with an own check open, a check ticked without its
-//     evidence note, or all own checks ticked and no review, is sent a poke as
-//     its next turn (piginbox.Poker): two per unchanged state, reset by a
-//     note, a tick or a commit; after that the idle notice above tells the
-//     coordinator. A recorded wait is a blocker, never a poke.
+//     next run's start removes it. hug team run reads it as the member's last
+//     activity. It alone classifies each doing task (working, live wait,
+//     stalled), pokes a stalled member (xkc80k's text, two per unchanged
+//     state) and tells the coordinator (pg9hn8); this extension sends no poke.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -93,19 +88,11 @@ func Extension() *sdk.Extension {
 			ctx.Shutdown()
 			return nil, nil
 		}
-		// Idle and poke: nothing follows this end. The marker is left when the
-		// task is active (no wait), and the open checks poke the member on
-		// (xkc80k); sent last, after any compaction this end starts.
+		// Idle: nothing follows this end. The marker is left when the task is
+		// active (no wait); hug team run reads it, and alone decides whether the
+		// member is stalled and pokes it (pg9hn8).
 		if rows, ok := doingRows(ctx.Cwd(), member); ok && !busy {
-			if text := pokes.End(piginbox.TurnEnd{Path: os.Getenv(piginbox.IdleEnv), Member: member, Busy: busy, Rows: rows, Head: piginbox.TaskHead(ctx.Cwd(), rows), Now: time.Now()}); text != "" {
-				defer func() {
-					if idle, err := ctx.IsIdle(); err == nil && idle {
-						ctx.SendUserMessage(text, "")
-						return
-					}
-					ctx.SendUserMessage(text, "followUp")
-				}()
-			}
+			piginbox.MarkIdle(os.Getenv(piginbox.IdleEnv), member, busy, rows, time.Now())
 		}
 		usage, err := ctx.GetContextUsage()
 		if err != nil || usage == nil {
@@ -274,9 +261,6 @@ func Extension() *sdk.Extension {
 }
 
 var afters = &piginbox.AfterMarks{}
-
-// pokes is this session's turn-end poke budget (xkc80k).
-var pokes = &piginbox.Poker{}
 
 // doingTasks is the ids of the tasks member is doing, for the compaction log: ""
 // when hug cannot say (not a hug repository, no hug, no task, a slow answer).

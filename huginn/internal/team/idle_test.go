@@ -17,6 +17,11 @@ type idleRig struct {
 	now  time.Time
 	tick chan chan struct{}
 	sent []string
+	// rows is what hug task ls --state doing --mine --jsonl says; pokes are
+	// what the team run sent the member.
+	rows    string
+	pokes   []string
+	senders []string // who each poke said it was from
 }
 
 func newIdleRig(t *testing.T) *idleRig {
@@ -25,6 +30,17 @@ func newIdleRig(t *testing.T) *idleRig {
 	r.c.Now = func() time.Time { return r.now }
 	r.c.IdleTick = r.tick
 	r.c.Notify = func(text string) error { r.sent = append(r.sent, text); return nil }
+	// pg9hn8: the classifier reads the member's doing rows; this member has an
+	// active task with no check of its own, so a stall has nothing to poke with.
+	r.rows = `{"id":"abc123","state":"doing","stage":"active","notes":"","acceptance":[]}` + "\n"
+	oldR, oldS, oldP := DoingRows, SessionLog, PokeMember
+	DoingRows = func(name, dir string) ([]byte, error) { return []byte(r.rows), nil }
+	SessionLog, PokeMember = nil, func(sender, name, dir, text string) error {
+		r.senders = append(r.senders, sender)
+		r.pokes = append(r.pokes, text)
+		return nil
+	}
+	t.Cleanup(func() { DoingRows, SessionLog, PokeMember = oldR, oldS, oldP })
 	return r
 }
 
@@ -128,4 +144,33 @@ func TestRunClearsAnIdleMarkerOfAnEarlierRun(t *testing.T) {
 		t.Fatal("marker left after the run")
 	}
 	_ = filepath.Join
+}
+
+// A member that stalled, was told, then worked and stalled again is a new
+// episode: the coordinator hears of it again (the notice is once per stall).
+func TestRunTellsAgainWhenAMemberStallsAgainAfterWorking(t *testing.T) {
+	r := newIdleRig(t)
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		path := idlePath(t, env)
+		piginbox.WriteIdle(path, piginbox.Idle{Member: "wren", Task: "abc123", At: r.now})
+		r.now = r.now.Add(piginbox.IdleGrace)
+		r.step()
+		if n, _ := r.idleTold(); n != 1 {
+			t.Fatalf("told %q after the first stall; want 1", r.sent)
+		}
+		// a turn ran and ended a minute ago: the marker is new, the member was working
+		r.now = r.now.Add(time.Minute)
+		piginbox.WriteIdle(path, piginbox.Idle{Member: "wren", Task: "abc123", At: r.now})
+		r.now = r.now.Add(time.Minute)
+		r.step()
+		r.now = r.now.Add(piginbox.IdleGrace)
+		r.step()
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := r.idleTold(); n != 2 {
+		t.Fatalf("told %q; want one notice per stall, 2", r.sent)
+	}
 }
