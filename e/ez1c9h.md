@@ -66,6 +66,10 @@ check your internet connection or https://githubstatus.com
 fix: gh run view 50878967636   (then hug land ez1c9h)
 crab 22:18Z: on main 7baec26ff (CI run 50878967636 18/18 on that exact SHA). hug task land pushed ci/ez1c9h-land and its CI went green, but the Mac slept and land died reading the run ('gh could not read CI run 50878967636 3 times'). Main was still its parent 8961ed0dd, so crab fast-forwarded main to that exact SHA by hand. 6rb08b's resume would have done this.
 Reflection (open, 2026-12-21, crab): Landed 7baec26ff (CI 50878967636 18/18), fast-forwarded by hand after land died on a sleep with the run green.
+landed cb0407c on main 2026-12-21: team run: failing tests for a member whose model stream died (ez1c9h)
+landed d0298d4 on main 2026-12-21: team run: restart a member whose model stream died (ez1c9h)
+landed 039b943 on main 2026-12-21: team run: restart cap and CI-wait tests; drop the redundant pending guard…
+landed 7baec26 on main 2026-12-21: Land ez1c9h on main (ez1c9h)
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
