@@ -1,0 +1,33 @@
+---
+id: szmfs9
+title: "Row file count sits after the title, not before it"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+A row's ⎘N file count stands in its own narrow column after the title, before the progress, so every title starts in one column.
+
+## Purpose
+jhf 2026-12-21 (screenshot): '7zg9mf  ⎘3 Filters can be negated (…' and '24403z  └ ⎘3 Answering…': the count before the subject pushes titles right and reads as part of them; he suggests after the ellipsis.
+
+## Principle
+Titles start in one column; a count is a column, not a prefix. Narrow screens drop the column first.
+
+## Details
+render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 fileCount.
+
+## Depends on
+
+## Acceptance
+- [ ] Golden: rows with and without files start their titles in the same column; ⎘N shows right of the title, before the progress
+- [ ] Golden at 60 columns: the count column is dropped before the title is cut
+- [ ] @jhf: the count reads as a column, not part of the title
+
+## Notes
