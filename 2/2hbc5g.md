@@ -3,12 +3,13 @@ id: 2hbc5g
 title: "N prompt says 'in the same epic' instead of a bare epic id"
 state: todo
 type: feature
-priority: ""
+priority: "low"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "z4azhr"
 ---
 
 ## Goal
