@@ -759,7 +759,7 @@ func (m model) focusRing(t task.Task) []focusStop {
 			}
 		}
 	}
-	ids(stopWait, stopChildren)
+	ids(stopWait, stopDependents, stopChildren)
 	for i, l := range m.links(t) {
 		if !l.Missing { // an id that is no task is not a stop
 			ring = append(ring, focusStop{focusLinks, i})
@@ -1098,7 +1098,20 @@ func (m model) detailText(t task.Task) string {
 		}
 		dependencies = append(dependencies, m.hangRow("  ⧗ ", line))
 	}
-	section(m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies")
+	// Dependents (f8gk0k): the tasks waiting on this one, each an id stop
+	// (h/l, Enter), so the edge is visible from both ends.
+	for i, d := range task.Dependents(t, m.all) {
+		pointer := " "
+		if marked, ok := m.markedStop(t); ok && marked.where == stopDependents && marked.index == i {
+			pointer = ">"
+		}
+		line := m.hangRow(pointer+" ↳ needed by ", fmt.Sprintf("%s %s [%s]", m.styles.status[d.State].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(d.State)))
+		if pointer == ">" {
+			line = m.focusRow(ansi.Strip(line))
+		}
+		dependencies = append(dependencies, line)
+	}
+	section(m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies or dependents")
 	// Children: an epic's tasks, each one Tab away (4bwcgp).
 	var children []string
 	for i, c := range m.children(t) {

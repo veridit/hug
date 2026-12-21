@@ -61,7 +61,7 @@ Alpha
   ☐ 1. first check of Alpha                                                                                                                 
 > ☐ 2. second check of Alpha                                                                                                                
                                                                                                                                             
-no dependencies                                                                                                                             
+no dependencies or dependents                                                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 :                                                                                                                                           
 TASK ALPHA_ Alpha                                                                                                                           

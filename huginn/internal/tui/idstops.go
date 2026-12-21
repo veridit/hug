@@ -29,27 +29,28 @@ import (
 
 // Where an id stop stands.
 const (
-	stopParent   = "parent"
-	stopStage    = "stage"
-	stopFinding  = "finding"  // the header's finding: index 0 the problem, 1 its fix
-	stopAnswer   = "answer"   // the unread answer in the header
-	stopTitle    = "title"    // the task's own title
-	stopQuestion = "question" // a question to you that names no check
-	stopText     = "text"     // Goal, Purpose, Principle: index 0..2
-	stopDetails  = "details"  // Details: shown open when short, else only while opened (hya1st)
-	stopCheck    = "check"    // acceptance check index
-	stopAsked    = "asked"    // the question under check index
-	stopDeps     = "deps"
-	stopDepNote  = "depnote" // dependency index's note
-	stopWait     = "wait"    // condition index
-	stopChildren = "children"
-	stopLinks    = "links"
-	stopSection  = "section"  // any other section: index in m.sections
-	stopRequest  = "request"  // request index's text
-	stopResolved = "resolved" // request index's account
-	stopRecord   = "record"   // the Questions record, open: 2i a question's text, 2i+1 its answer (zbdbtm)
-	stopNotes    = "notes"
-	stopHistory  = "history"
+	stopParent     = "parent"
+	stopStage      = "stage"
+	stopFinding    = "finding"  // the header's finding: index 0 the problem, 1 its fix
+	stopAnswer     = "answer"   // the unread answer in the header
+	stopTitle      = "title"    // the task's own title
+	stopQuestion   = "question" // a question to you that names no check
+	stopText       = "text"     // Goal, Purpose, Principle: index 0..2
+	stopDetails    = "details"  // Details: shown open when short, else only while opened (hya1st)
+	stopCheck      = "check"    // acceptance check index
+	stopAsked      = "asked"    // the question under check index
+	stopDeps       = "deps"
+	stopDepNote    = "depnote"    // dependency index's note
+	stopWait       = "wait"       // condition index
+	stopDependents = "dependents" // a task waiting on this one: index in task.Dependents (f8gk0k)
+	stopChildren   = "children"
+	stopLinks      = "links"
+	stopSection    = "section"  // any other section: index in m.sections
+	stopRequest    = "request"  // request index's text
+	stopResolved   = "resolved" // request index's account
+	stopRecord     = "record"   // the Questions record, open: 2i a question's text, 2i+1 its answer (zbdbtm)
+	stopNotes      = "notes"
+	stopHistory    = "history"
 )
 
 // idStop is one task id the detail shows: where it stands, its place in
@@ -216,6 +217,11 @@ func (m model) idStops(t task.Task) []idStop {
 	// scanned: checking runs git, and this runs on every frame.
 	for i, w := range t.Waits {
 		add(stopWait, i, oneLine(w.Text), false)
+	}
+	for i, d := range task.Dependents(t, m.all) {
+		if target, err := task.Resolve(m.all, d.ID); err == nil {
+			out = append(out, idStop{where: stopDependents, index: i, shown: target.ID, target: target})
+		}
 	}
 	for i, c := range m.children(t) {
 		out = append(out, idStop{where: stopChildren, index: i, shown: c.ID, target: c})

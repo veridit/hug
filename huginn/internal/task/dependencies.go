@@ -2,6 +2,7 @@ package task
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/veridit/hug/huginn/internal/id"
@@ -43,6 +44,23 @@ func DependencyDetails(t Task, tasks []Task) []DependencyDetail {
 		}
 		out = append(out, detail)
 	}
+	return out
+}
+
+// Dependents are the tasks waiting on t (f8gk0k): those whose Depends on
+// lines resolve to t, sorted by id. Derived from those lines; nothing is
+// stored. Line is the dependent's own dependency line, Note its note.
+func Dependents(t Task, tasks []Task) []DependencyDetail {
+	out := []DependencyDetail{}
+	for _, o := range tasks {
+		for _, d := range o.Dependencies {
+			if target, e := ResolveDependency(tasks, d.Ref); e == nil && strings.EqualFold(target.ID, t.ID) && target.Path == t.Path {
+				out = append(out, DependencyDetail{ID: o.ID, Title: o.Title, State: o.State, Path: o.Path, Line: d.Line, Note: d.Note})
+				break
+			}
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
 }
 

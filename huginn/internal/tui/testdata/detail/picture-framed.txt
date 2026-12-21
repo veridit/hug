@@ -34,7 +34,7 @@ ACCEPTANCE
   ☑ 1. First acceptance check                                                   
   ☐ 2. Second acceptance check                                                  
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 FILES (3)                                                                       
   ⎘ colours-overview.ans  2.3 KiB                                               
@@ -95,7 +95,7 @@ ACCEPTANCE
   ☑ 1. First acceptance check                                                                                                               
   ☐ 2. Second acceptance check                                                                                                              
                                                                                                                                             
-no dependencies                                                                                                                             
+no dependencies or dependents                                                                                                               
                                                                                                                                             
 FILES (3)                                                                                                                                   
   ⎘ colours-overview.ans  2.3 KiB                                                                                                           

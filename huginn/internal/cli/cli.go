@@ -667,6 +667,7 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 	}
 	out["dependencies"] = deps
 	out["dependency_details"] = task.DependencyDetails(t, ts)
+	out["dependent_details"] = task.Dependents(t, ts)
 	// Conditions (16dxsr), checked now: met or not, and what hug saw.
 	if ws := task.Waits(t, ts); len(ws) > 0 {
 		out["waits"] = ws
@@ -696,7 +697,7 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 		}
 		out["notes"] = texts.Notes
 	}
-	for _, k := range []string{"assignee", "labels", "aliases", "acceptance", "dependency_details"} {
+	for _, k := range []string{"assignee", "labels", "aliases", "acceptance", "dependency_details", "dependent_details"} {
 		if out[k] == nil {
 			out[k] = []any{}
 		}
@@ -2488,6 +2489,11 @@ func (a *App) Run(ctx context.Context, args []string) int {
 					status += fmt.Sprintf(", epic: %d open", d.OpenChildren)
 				}
 				fmt.Fprintf(a.Out, "dependency: %s  %s  [%s]  %s\n", d.ID, d.Title, status, d.Path)
+			}
+		}
+		if ds, ok := t["dependent_details"].([]task.DependencyDetail); ok {
+			for _, d := range ds {
+				fmt.Fprintf(a.Out, "dependent: %s  %s  [%s]  %s\n", d.ID, d.Title, d.State, d.Path)
 			}
 		}
 		if ws, ok := t["waits"].([]task.WaitDetail); ok {

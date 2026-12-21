@@ -33,7 +33,8 @@ func TestDetailSectionOrderGolden(t *testing.T) {
 			}
 		}
 	}
-	want := "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE|FILES (2)|NOTES|HISTORY"
+	// Other tasks depend on 000001 (manyModel), so its page lists them (f8gk0k).
+	want := "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE|DEPENDENCIES|FILES (2)|NOTES|HISTORY"
 	if got := strings.Join(heads, "|"); got != want {
 		t.Fatalf("sections %s, want %s\n%s", got, want, text)
 	}

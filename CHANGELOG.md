@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## Unreleased
+
+- `hug task show`, MCP `task_show` and the TUI task page list the tasks waiting on a task (`dependent:` lines, `dependent_details`, `needed by` rows under DEPENDENCIES, each an id stop for h/l and Enter), so a dependency is visible from both ends; a task with neither says `no dependencies or dependents` (f8gk0k).
+
 ## v2612.0.13 - 2026-12-21
 
 - `hug tui`: the message line sits right on the key bar, and the input line takes a row only while a prompt, a confirm or a `fix:` uses it; otherwise the list has that row (vm3vm8, jhf). After a reload the version corner says so (`hug v… · reloaded (idle 1h)`), taking the room of the last hints as the newer-hug offer does; the message line no longer says `reloaded hug …`.

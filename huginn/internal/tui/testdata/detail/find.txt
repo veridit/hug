@@ -16,7 +16,7 @@ Q
 ▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
 > ☐ 1. The row layout keeps its columns                                         
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 ⌄ NOTES (3)                                                                     
 / row lay                                                                       
