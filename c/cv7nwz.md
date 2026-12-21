@@ -74,3 +74,4 @@ crab 01:09: jhf's statbus screenshot on v2612.0.12 shows 'reloaded hug v2612.0.1
 - 2026-12-21T13:12 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
   > @jhf: one reload notice, bottom right
   It's verified.
+- 2026-12-21T13:12 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
