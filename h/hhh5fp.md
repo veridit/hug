@@ -3,12 +3,13 @@ id: hhh5fp
 title: "Task page title block looks like the board: epic, then id └ title"
 state: todo
 type: feature
-priority: ""
+priority: "medium"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "z4azhr"
 ---
 
 ## Goal
