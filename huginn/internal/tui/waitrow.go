@@ -325,7 +325,24 @@ func (m model) noteRow(t task.Task, width int, selected bool) string {
 // shows cut in half, and the cursor's row is shown even when it alone is
 // taller than lines. A cursor or sel of -1 is none.
 func (m model) window(indices []int, cursor, start, lines, sel int) (int, int) {
+	return m.windowIn(-1, indices, cursor, start, lines, sel)
+}
+
+// windowIn is window for overview section p (2qbtmw): a window that
+// starts under a group's heading draws that heading above its first row
+// (stickyHeads), a line of its own the rows give up. p -1: no section,
+// no such lines.
+func (m model) windowIn(sec int, indices []int, cursor, start, lines, sel int) (int, int) {
 	n := len(indices)
+	st := func(from int) int {
+		if sec < 0 || m.view != "overview" {
+			return 0
+		}
+		if from >= n {
+			return 0
+		}
+		return len(m.stickyIn(sec, indices, from, lines, sel))
+	}
 	lines = max(0, lines)
 	if n == 0 {
 		return 0, 0
@@ -336,7 +353,8 @@ func (m model) window(indices []int, cursor, start, lines, sel int) (int, int) {
 	start = max(0, min(start, n-1))
 	end := func(from int) int {
 		used, e := 0, from
-		for e < n && used+m.heightOf(indices[e], sel) <= lines {
+		room := lines - st(from)
+		for e < n && used+m.heightOf(indices[e], sel) <= room {
 			used += m.heightOf(indices[e], sel)
 			e++
 		}
@@ -355,7 +373,7 @@ func (m model) window(indices []int, cursor, start, lines, sel int) (int, int) {
 	if p >= 0 && p >= end(start) {
 		// Scroll down just far enough for the cursor's row.
 		used, s := 0, p
-		for s >= 0 && used+m.heightOf(indices[s], sel) <= lines {
+		for s >= 0 && used+m.heightOf(indices[s], sel) <= lines-st(s) {
 			used += m.heightOf(indices[s], sel)
 			s--
 		}
@@ -367,7 +385,7 @@ func (m model) window(indices []int, cursor, start, lines, sel int) (int, int) {
 		for _, i := range indices[start:e] {
 			used += m.heightOf(i, sel)
 		}
-		if used+m.heightOf(indices[start-1], sel) > lines {
+		if used+m.heightOf(indices[start-1], sel)+st(start-1) > lines {
 			break
 		}
 		start--
@@ -375,10 +393,16 @@ func (m model) window(indices []int, cursor, start, lines, sel int) (int, int) {
 	// A heading is never the last line drawn while its rows are cut off
 	// (0r39a5): a one-line section shows its first task, not "#tag [15]"
 	// alone. The cursor's row stays in view.
-	for e := end(start); e < n && isHead(indices[e-1]) && (p < 0 || start < p); e = end(start) {
+	for e := end(start); e < n && isHead(indices[e-1]) && e-1 == start && (p < 0 || start < p); e = end(start) {
 		start++
 	}
-	return start, end(start)
+	// With more rows above the heading it is left off the end: the rows
+	// above keep the heading of their group (2qbtmw), never traded for it.
+	e := end(start)
+	if e < n && e-1 > start && isHead(indices[e-1]) && (p < 0 || e-1 > p) {
+		e--
+	}
+	return start, e
 }
 
 // shownText is the "a–b of n" a section title gives when rows are hidden.

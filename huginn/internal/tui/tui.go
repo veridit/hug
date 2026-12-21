@@ -1003,7 +1003,7 @@ func (m *model) remember() {
 	}
 	indices := m.indices()
 	memo := &m.memo[v][m.pane]
-	memo.start, _ = m.window(m.paneRows(m.pane), m.rowCursor(m.pane), memo.start, m.sectionRows(m.pane), m.cursor)
+	memo.start, _ = m.windowIn(m.pane, m.paneRows(m.pane), m.rowCursor(m.pane), memo.start, m.sectionRows(m.pane), m.cursor)
 	memo.path = ""
 	for _, i := range indices {
 		if i == m.cursor {

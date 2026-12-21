@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -605,7 +606,7 @@ func (m model) overviewText() string {
 		}
 		per := rows[p]
 		cursor := m.rowCursor(p)
-		start, end := m.window(indices, cursor, m.scrollOf(p), per, m.selIn(p))
+		start, end := m.windowIn(p, indices, cursor, m.scrollOf(p), per, m.selIn(p))
 		if len(indices) == 0 {
 			// Nothing to navigate to: None goes on the title rule (h9zghj),
 			// with the filter that emptied it (ht3cdx).
@@ -640,6 +641,9 @@ func (m model) overviewText() string {
 		doing := m.sectionLayout(p)
 		if p == m.pane && m.overviewHeading() && p != sectionLint && len(indices) > 0 {
 			lines = append(lines, m.columnsOwner(m.width, false, doing))
+		}
+		for _, h := range m.stickyIn(p, indices, start, per, m.selIn(p)) {
+			lines = append(lines, m.headText(h, p, m.width, false)) // the group's heading, scrolled out (2qbtmw)
 		}
 		for _, i := range indices[start:end] {
 			if isHead(i) {
@@ -726,7 +730,7 @@ func (m model) overviewRows() []int {
 	// Counted in lines: the selected row takes two when it waits (89y0b7,
 	// tje4sx), every other row one. least is the
 	// lines of a section's first recentDone rows; floor its first row.
-	least, floor := make([]int, n), make([]int, n)
+	least, floor, hard := make([]int, n), make([]int, n), make([]int, n)
 	for p := range want {
 		idx := m.paneRows(p)
 		least[p] = m.linesOf(idx[:min(len(idx), recentDone)], m.selIn(p))
@@ -734,7 +738,21 @@ func (m model) overviewRows() []int {
 		// summed that far, not over a 2,000-row section (46ek1f).
 		want[p] = m.linesUpTo(idx, m.selIn(p), max(budget, least[p]))
 		if len(idx) > 0 {
-			floor[p] = m.heightOf(idx[0], m.selIn(p))
+			hard[p] = m.heightOf(idx[0], m.selIn(p))
+			// The first task and the heading above it: a row never hangs
+			// from nothing (2qbtmw). A heading is one line.
+			for _, r := range idx {
+				if isHead(r) {
+					floor[p]++
+					continue
+				}
+				floor[p] += m.heightOf(r, m.selIn(p))
+				break
+			}
+			// A window scrolled down draws the heading of its group too.
+			if !isHead(idx[0]) && slices.ContainsFunc(idx, isHead) {
+				floor[p]++
+			}
 		}
 		if p != m.pane {
 			got[p] = least[p]
@@ -746,22 +764,27 @@ func (m model) overviewRows() []int {
 	if m.pane >= 0 && m.pane < n {
 		need = least[m.pane]
 	}
-	for others+need > budget {
-		shrink := -1
-		if got[sectionRecent] > floor[sectionRecent] && sectionRecent != m.pane {
-			shrink = sectionRecent
-		} else {
-			for p := range got {
-				if p != m.pane && got[p] > floor[p] && (shrink < 0 || got[p] > got[shrink]) {
-					shrink = p
+	// Down to each section's first task and its heading; only when even
+	// that does not fit, to the first row alone, which may hang from
+	// nothing (2qbtmw).
+	for _, floor := range [][]int{floor, hard} {
+		for others+need > budget {
+			shrink := -1
+			if got[sectionRecent] > floor[sectionRecent] && sectionRecent != m.pane {
+				shrink = sectionRecent
+			} else {
+				for p := range got {
+					if p != m.pane && got[p] > floor[p] && (shrink < 0 || got[p] > got[shrink]) {
+						shrink = p
+					}
 				}
 			}
+			if shrink < 0 {
+				break
+			}
+			got[shrink]--
+			others--
 		}
-		if shrink < 0 {
-			break
-		}
-		got[shrink]--
-		others--
 	}
 	// Lines freed by the unfocused sections' lost rules go to the focused
 	// section first (hd74ct): while it has more to show, RECENTLY CLOSED
@@ -825,8 +848,8 @@ func (m model) overviewRows() []int {
 // it is scrolled to now.
 func (m model) drawnLines(p, lines int) int {
 	idx := m.paneRows(p)
-	start, end := m.window(idx, m.rowCursor(p), m.scrollOf(p), lines, m.selIn(p))
-	return m.linesOf(idx[start:end], m.selIn(p))
+	start, end := m.windowIn(p, idx, m.rowCursor(p), m.scrollOf(p), lines, m.selIn(p))
+	return m.linesOf(idx[start:end], m.selIn(p)) + len(m.stickyIn(p, idx, start, lines, m.selIn(p)))
 }
 
 // spareOrder is who gets the overview's spare rows first (z6kz20).
