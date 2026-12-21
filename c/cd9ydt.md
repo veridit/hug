@@ -5,7 +5,7 @@ state: todo
 type: bug
 priority: "low"
 assignee: []
-labels: ["plan"]
+labels: ["plan","land","paper-cut"]
 rank: "00000003"
 created: 2026-12-21
 updated: 2026-12-21
