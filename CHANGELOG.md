@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.15 - 2026-12-21
+
+- Two live sessions of one name no longer lock each other out of `hug msg`: `hug msg send NAME` goes to the one live NAME in your repository (a jcode or PiG session), whichever harness the other is; two in the same repository, or none there and two elsewhere, are refused with a fix line naming each by session id, and `hug msg send` now takes a session id (as `hug msg who` prints it) or NAME@REPO (REPO the repository folder's name). `hug team run` picks its member name against every live name `hug msg who` lists, in any repository or client (sqmry3).
+- `hug task deduce` also reads a task id from the start of a commit subject (`ID: ...`, `ID, ID2: ...`; only known tasks), so landed and shipped notes reach tasks whose commits do not end in `(ID)`; `scripts/land` names the task in its merge subject, `Land BRANCH on main (ID)`.
+
 ## v2612.0.14 - 2026-12-21
 
 - `hug task show`, MCP `task_show` and the TUI task page list the tasks waiting on a task (`dependent:` lines, `dependent_details`, `needed by` rows under DEPENDENCIES, each an id stop for h/l and Enter), so a dependency is visible from both ends; a task with neither says `no dependencies or dependents` (f8gk0k).
