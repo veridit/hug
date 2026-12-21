@@ -650,8 +650,15 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// The editor's own refresh reads everything that changed meanwhile.
 		m.editing, m.stale = false, false
 	}
+	pane, detail, view := m.pane, m.detail, m.view
 	next, cmd := m.update(msg)
-	return next.(model).afterUpdate(cmd)
+	after := next.(model)
+	if _, isKey := msg.(tea.KeyMsg); isKey && after.pickPane && (after.pane != pane || after.detail != detail || after.view != view) {
+		// A key that moved the pane or opened a page is the reader's choice:
+		// the first board must not pick the pane over it (m1e2sp).
+		after.pickPane = false
+	}
+	return after.afterUpdate(cmd)
 }
 
 func newModel(s *task.Store, o Options) model {
