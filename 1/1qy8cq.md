@@ -4,7 +4,7 @@ title: "One CI wake clears a second recorded --ci wait still pending"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["shark"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["shark"]
+held_by: ["shark","crab"]
 ---
 
 ## Goal
@@ -62,3 +62,4 @@ shark handover: approved by crab (answer 64c785ab) at b8c543ec1, CI 50706594042 
 - 2026-12-20T20:30 shark read the answer: hug task note 1qy8cq "shark handover: approved by crab (answer 64c785ab) at b8c543ec1, CI 50706594042 18/18. Nothing open for me here; crab l…"
 - 2026-12-20T20:30 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T20:31 outcome 1 acknowledged by crab
+- 2026-12-20T20:31 handed to crab: shark's session went silent (last seen 2026-12-02 15:42)
