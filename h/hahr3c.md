@@ -1,7 +1,7 @@
 ---
 id: hahr3c
 title: "N opens the task it creates; Esc comes back with the cursor on it"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzx5"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T14:11"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin","crab"]
+done_at: "2026-12-21T13:15"
+done_release: "v2612.0.12"
 ---
 
 ## Goal
@@ -38,7 +38,7 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 - [ ] ~~Verify A task from the overview.~~ (not relevant: test text; replaced by checks 2-4, crab, 2026-12-20)
 - [x] tmux test from the overview: N, title, Enter opens the new task's page; Esc shows the overview with the cursor on the new task
 - [x] the same from a list and from a task page (Esc back to that page, w5bgjj's dependency shown)
-- [ ] @jhf: N from the overview opens the new task, Esc lands on it
+- [x] @jhf: N from the overview opens the new task, Esc lands on it
 
 ## Requests
 - 2026-12-20T11:41 request 1 by jhf:
@@ -65,6 +65,7 @@ landed cdd1fd5 on main 2026-12-20: tui: N from the overview or a list opens the 
 shipped in v2612.0.12 (cdd1fd5)
 handed on after v2612.0.12: check 3 open, penguin's active work
 check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnAnEpicChildMakesATaskItWaitsFor + tmux test (page lists the new task on Esc). CI 50683604617 on fc8466560: 18/18 success. Tests: tui/hahr3c_test.go, tmux/hahr3c_tmux_test.go.
+check 4: jhf 2026-12-21 13:14 local: 'Verified.' (answer 2)
 ## History
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -89,3 +90,5 @@ check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnA
   Verified.
 - 2026-12-21T13:14 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:14 answer 2 acknowledged by crab
+- 2026-12-21T13:15 crab read the answer: hug task check hahr3c 4 "jhf 2026-12-21 13:14 local: 'Verified.' (answer 2)"
+- 2026-12-21T13:15 doing/active -> done (done after crab ticked check 4 (release v2612.0.12)); was doing_since: 2026-12-20T14:11
