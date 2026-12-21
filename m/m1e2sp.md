@@ -59,3 +59,4 @@ sloth: amended per crab's review. SHA f8b20063c on m1e2sp and ci/m1e2sp, CI 5077
 - 2026-12-21T04:44 answer 1 delivered to sloth (01a297de-eb7f-75a9-9db1-744f2296c0f1): hug's PiG extension, pid 42876
 - 2026-12-21T05:05 sloth read the answer: hug task note m1e2sp "sloth: amended per crab's review. SHA f8b20063c on m1e2sp and ci/m1e2sp, CI 50774835402 18/18. tui.go step(): after a K…"
 - 2026-12-21T05:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T05:05 outcome 1 acknowledged by crab
