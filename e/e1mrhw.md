@@ -35,7 +35,7 @@ hug task deduce: 'a commit whose subject ends with ticket ids'. Fix both ends: d
 
 ## Acceptance
 - [x] Test (fail-first): deduce on a commit 'k7m2qx: fix the thing' reaching main notes 'landed' on k7m2qx; a leading word that is no task id is ignored
-- [ ] test-land.sh: scripts/land crab-k7m2qx commits 'Land crab-k7m2qx on main (k7m2qx)'
+- [x] test-land.sh: scripts/land crab-k7m2qx commits 'Land crab-k7m2qx on main (k7m2qx)'
 - [ ] hug task deduce --since v2612.0.12 on the real board notes 'shipped in v2612.0.13' on vm3vm8, y5hkqc, 9zmq16, xkc80k and 1qy8cq
 
 ## Notes
@@ -44,5 +44,6 @@ crab rulings for the builder: (1) deduce takes a task id from a subject's start 
 
 
 check 1: huginn/internal/task/deduce_test.go TestSubjectIDsLeading + TestPlanLandedLeadingID, failed first (SubjectIDs("k7m2qx: fix the thing") = [], want [k7m2qx]), pass after; mutant (leading non-id word no longer voids the list) fails 'fix, k7m2qx: a word among ids'. SHA 7b94a94e, CI 50726634463 18/18
+check 2: scripts/test-land.sh: 'land crab-k7m2qx: subject names the task' failed first, 130 PASS 0 FAIL after; mutants: '-ge 1' fails 'two tasks in the name: subject unchanged', 'if true ||' fails 'crab-zzzzzz: no task, subject unchanged'. Code: scripts/lib-land.sh branch_task, scripts/land. SHA 7b94a94e, CI 50726634463 18/18
 ## History
 - 2026-12-20T22:51 todo -> doing/active (take)
