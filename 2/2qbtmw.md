@@ -1,15 +1,21 @@
 ---
 id: 2qbtmw
 title: "Overview: the first ├/└ group in a section has no epic line above it"
-state: todo
+state: "doing"
 type: "bug"
 priority: "high"
-assignee: []
+assignee: ["bear"]
 labels: ["plan"]
 rank: "0000000001"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
+doing_since: "2026-12-21T17:21"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["bear"]
 ---
 
 ## Goal
@@ -53,3 +59,4 @@ crab rulings 22:21Z, for bear: take it. Branch from origin/main; vhn8rt (heading
 - 2026-12-21T12:59 request 1 acknowledged by crab
 - 2026-12-21T13:00 request 1 in progress by crab: hug task set 2qbtmw
 - 2026-12-21T13:00 resolved request 1 by crab
+- 2026-12-21T17:21 todo -> doing/active (take)
