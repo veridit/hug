@@ -306,6 +306,11 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 // NAME (team, FOLDER)'. No command and no flag reaches it: a shell never
 // sends as anyone but who hug verified.
 func (e Env) SendAsMember(name, folder, to, text string) (Reply, error) {
+	return e.sendAs(name, folder, to, "", text)
+}
+
+// sendAs is SendAsMember about task ("" none).
+func (e Env) sendAs(name, folder, to, task, text string) (Reply, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		return nil, usage("a member's message needs the member's name", "hug team run NAME ... (--name NAME)")
@@ -316,7 +321,7 @@ func (e Env) SendAsMember(name, folder, to, text string) (Reply, error) {
 		return nil, refuse("cannot place "+folder+": "+err.Error(), "hug team run from a folder whose .muninn/client is readable")
 	}
 	c := me{Party: Party{Name: name, Harness: hTeam, Folder: folder, Repo: p.Repo, Client: p.Client}, at: p}
-	return e.send(c, sendArgs{To: to, Text: text, Base: folder})
+	return e.send(c, sendArgs{To: to, Text: text, Task: task, Base: folder})
 }
 
 // SendAsMemberSession is SendAsMember to the member's own pig session

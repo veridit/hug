@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/ghrun"
 )
@@ -39,6 +40,8 @@ type Env struct {
 	// Wait pauses between looks at a lock, a CI run or a failed push; it
 	// must not return before something could have changed.
 	Wait func()
+	// Now is the clock of the 'still waiting' lines; nil: time.Now.
+	Now func() time.Time
 	// Running says whether a process is alive (the lock's holder).
 	Running func(pid int) bool
 	// Pid is this process, for the lock.
@@ -72,6 +75,8 @@ const (
 	noRunPolls = 20
 	// pushTries is how often a push to main is tried on network errors.
 	pushTries = 3
+	// stillEvery is how often a long wait on one status says it is alive.
+	stillEvery = 10 * time.Minute
 	// ghTries is how many gh errors in a row stop the wait.
 	ghTries = 3
 )
@@ -80,6 +85,13 @@ func (e Env) say(format string, a ...any) {
 	if e.Out != nil {
 		e.Out(fmt.Sprintf(format, a...))
 	}
+}
+
+func (e Env) now() time.Time {
+	if e.Now != nil {
+		return e.Now()
+	}
+	return time.Now()
 }
 
 func (e Env) wait() {
@@ -391,6 +403,9 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 	}
 	e.say("CI run %s on %s", run, short(sha))
 	bad := 0
+	// A line when the run's status changes; while it stays, one 'still'
+	// line each stillEvery, so a reader sees the land is alive.
+	status, since, said := "", time.Time{}, time.Time{}
 	for {
 		v, err := ghrun.View(ctx, e.GH, wt, run)
 		if err != nil {
@@ -402,7 +417,14 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 		}
 		bad = 0
 		if !v.Finished() {
-			e.say("CI run %s is %s; waiting", run, v.Status)
+			now := e.now()
+			if v.Status != status {
+				status, since, said = v.Status, now, now
+				e.say("CI run %s is %s", run, v.Status)
+			} else if now.Sub(said) >= stillEvery {
+				said = now
+				e.say("CI run %s still %s after %dm", run, status, int(now.Sub(since)/time.Minute))
+			}
 			e.wait()
 			continue
 		}
