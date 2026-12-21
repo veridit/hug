@@ -418,9 +418,21 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	case strings.HasPrefix(addr, "#"):
 		return Party{}, place{}, usage("#channels come in a later phase of hug msg: "+addr+" is not an address yet", `hug msg send NAME "text" (hug msg who lists them)`)
 	}
+	if to, tp, ok, err := e.byID(addr); ok {
+		if err != nil {
+			return Party{}, place{}, refuse("cannot place session "+addr+"'s folder: "+err.Error(), "hug msg who")
+		}
+		if tp.ClientRoot != c.at.ClientRoot {
+			return Party{}, place{}, crossing(to, tp.Client, c)
+		}
+		return to, tp, nil
+	}
 	name := strings.ToLower(addr)
 	gitdir, strict := c.at.GitDir, false
 	if left, right, ok := strings.Cut(addr, "@"); ok {
+		if right != "coordinator" && sessionName(strings.ToLower(left)) && right != "" {
+			return e.atRepo(c, addr, strings.ToLower(left), right)
+		}
 		if right != "coordinator" {
 			return Party{}, place{}, usage(addr+" is not an address: after @ only coordinator (board@coordinator, REPO@coordinator)", `hug msg send board@coordinator "text"`)
 		}
@@ -459,7 +471,16 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		}
 	}
 	var agElsewhere string // strict: the live agent of the name outside the board's repository
-	if agOK && e.agentLive(context.Background(), ag) {
+	// sqmry3: when the sender's repository holds one live NAME and another
+	// is elsewhere, the one here wins, as hug msg help says. A jcode NAME
+	// here beats an agent elsewhere (the jcode path below finds it).
+	skipAgent := false
+	if agOK && !strict && gitdir != "" && e.agentLive(context.Background(), ag) {
+		if _, tp, err := agentParty(ag, addr); !(err == nil && tp.GitDir == gitdir) && e.liveJcodeIn(name, gitdir) > 0 {
+			skipAgent = true
+		}
+	}
+	if agOK && !skipAgent && e.agentLive(context.Background(), ag) {
 		to, tp, err := agentParty(ag, addr)
 		if strict && (err != nil || gitdir == "" || tp.GitDir != gitdir) {
 			agElsewhere = harnessLabel(ag.Harness) + " " + ag.ID + inFolder(ag.Folder)
@@ -472,9 +493,13 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 					live = false
 				}
 			}
+			// The agent here, no jcode NAME here: the agent wins.
+			if live && !strict && err == nil && gitdir != "" && tp.GitDir == gitdir && e.liveJcodeIn(name, gitdir) == 0 {
+				live = false
+			}
 			if live {
 				return Party{}, place{}, refuse(name+" names two live sessions: jcode session "+s.ID+inFolder(s.Folder)+" and "+harnessLabel(ag.Harness)+" "+ag.ID+inFolder(ag.Folder)+"; nothing was sent",
-					"hug msg who (then ask the "+harnessLabel(ag.Harness)+" to take another name: hug msg name NICK)")
+					`hug msg send `+s.ID+` "text" (or to the other by its id, `+ag.ID+`; hug msg who lists them)`)
 			}
 			if err != nil {
 				return Party{}, place{}, refuse("cannot place "+name+"'s folder: "+err.Error(), "hug msg who")
@@ -490,7 +515,7 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	ch := harness.Choose(cands, gitdir)
 	if len(ch.Live) > 1 {
 		return Party{}, place{}, refuse(name+" names "+strconv.Itoa(len(ch.Live))+" live jcode sessions in "+repo+": "+listed(ch.Live)+"; nothing was sent",
-			"hug msg who (then ask all but one of them to take another name, or reply to one: hug msg reply ID)")
+			`hug msg send `+ch.Live[0].ID+` "text" (or to another by its id; hug msg who lists them; or ask all but one to take another name)`)
 	}
 	var pick *harness.Candidate
 	if len(ch.Live) == 1 {
@@ -518,7 +543,7 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		}
 		if len(reach) > 1 {
 			return Party{}, place{}, refuse(name+" names "+strconv.Itoa(len(reach))+" live jcode sessions, none in "+orNone(repo)+": "+listed(reach)+"; nothing was sent",
-				"hug msg who (then ask all but one of them to take another name, or reply to one: hug msg reply ID)")
+				`hug msg send `+reach[0].ID+` "text" (or to another by its id; hug msg who lists them; or ask all but one to take another name)`)
 		}
 		if len(reach) == 1 {
 			pick = &reach[0]

@@ -15,6 +15,11 @@ import (
 )
 
 func init() {
+	// sqmry3: a member's name is never a live name in hug msg who.
+	team.WhoNames = func() []string { return msgEnv().LiveNames() }
+}
+
+func init() {
 	// 9dks0z: hug team run tells the coordinator in-process, as the member.
 	team.Tell = func(name, dir, text string) error {
 		_, err := msgEnv().SendAsMember(name, dir, "board@coordinator", text)

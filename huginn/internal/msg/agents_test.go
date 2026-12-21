@@ -280,10 +280,11 @@ func TestNameHeldRefusedNamingAFreeOne(t *testing.T) {
 }
 
 // crab (e): a name held by both a live jcode session (jcode named it
-// later) and an Antigravity conversation: send refuses, naming both.
+// later) and an Antigravity conversation, neither in the sender's repository
+// (sqmry3: one in it would win): send refuses, naming both.
 func TestNameHeldByJcodeAndAgentRefused(t *testing.T) {
 	w := newWorld(t)
-	c := w.agy(w.repoA)
+	c := w.agy(w.repoB)
 	r, code, out := c.cli("name", "owl")
 	isNamed(t, r, code, out, "owl")
 	jowl := w.addSession("owl", w.repoB, w.daemon)
