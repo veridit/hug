@@ -37,7 +37,7 @@ huginn/internal/tui/group.go epicLine (s7yrr1). Options: a blank row above the e
 - [ ] TUI golden (fail-first): a plain row followed by children of an epic shown elsewhere draws the epic line visibly apart from the row above
 - [ ] @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
 - [ ] ~~TUI golden (fail-first): the epic line has no ↳, and each child's tree mark starts in the epic's id column, so the tree runs from the epic down to its children~~ (not relevant: jhf 2026-12-21 01:10 reversed it: marks stay between id and title, replaced by check 5, crab, 2026-12-20)
-- [ ] No ↳ is left in TUI output (grep over goldens and render code): lists and trees use └, ├ and │
+- [x] No ↳ is left in TUI output (grep over goldens and render code): lists and trees use └, ├ and │
 - [x] TUI golden (fail-first): the epic line has its id in the id column and its title in the title column, no ↳; the children's ├/└ sit between id and title, under the epic title's first letter
 
 ## Notes
@@ -54,5 +54,6 @@ crab 01:14: mechanic, next free slot (not crab: jhf asked to delegate). Rulings:
 
 
 check 5: fail-first: TestEpicLineIsInTheColumnsAndMarksHangFromItsTitle failed on old code, passes on 3f399ec8a (mutant idCell-1 fails it). CI run 50722946958: 18/18 on 3f399ec8a
+check 4: TestNoReturnArrowInRenderCode (mutant: '// ↳' in group.go fails it); render code has no ↳; goldens regenerated. Left: p87ngv/qcq3tm/zbdbtm attachments, colours-overview.ans, reload/torn-*.txt (recorded fixtures, not output). Dependency/children/links/needed-by rows use ├ └ (treeMark, detail.go); footer legend '↳ epic' dropped; placeCell is └gem59b. CI 50722946958 18/18 on 3f399ec8a
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
