@@ -85,9 +85,9 @@ func TestWrongArgCountNamesTheCommand(t *testing.T) {
 	id := execute(t, a, "new", "Arity", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	// Not probed: mcp runs only on its own transport, and the commands
 	// whose extra words are input by design (search WORDS, rebalance IDS,
-	// attach FILES, plan IDS) have no wrong count. Every other command checks its
+	// attach FILES, plan IDS, land IDS) have no wrong count. Every other command checks its
 	// count before it reads the outside world, runs an editor or a TUI.
-	skip := []string{"mcp", "search", "rebalance", "attach", "plan"}
+	skip := []string{"mcp", "search", "rebalance", "attach", "plan", "land"}
 	for _, c := range Commands {
 		if slices.Contains(skip, c) {
 			continue
