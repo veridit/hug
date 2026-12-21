@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T02:54"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sphinx","sloth"]
+review_by: "crab"
+review_since: "2026-12-21T04:44"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ huginn/internal/tui/tmux/hahr3c_tmux_test.go:118 wait('page', ...). The crumb's 
 
 ## Acceptance
 - [x] The cause named with evidence (frames, or a unit test that reproduces 'IN PROGRESS' deterministically)
-- [ ] Test: go test -count=20 -run TestTmuxNFromTheOverviewOpensTheNewTask passes under HUG_TMUX_FAKE_LOAD or real load
+- [x] Test: go test -count=20 -run TestTmuxNFromTheOverviewOpensTheNewTask passes under HUG_TMUX_FAKE_LOAD or real load
 
 ## Notes
 
@@ -45,5 +47,7 @@ crab rulings for the builder (whoever hug team run starts with --task m1e2sp: th
 crab 09:12Z: sphinx's model stream died ~07:56Z (socket CLOSED, Working spinner, no WIP, no commits); filed ; restarting the member on m1e2sp.
 crab 09:12Z: sphinx's model stream died ~07:56Z (socket CLOSED, Working spinner, no WIP, no commits); filed ez1c9h; restarting the member on m1e2sp.
 check 1: Cause: tui.go loadedMsg case: pickPane (set when the start's Initial board is empty) re-ran firstPane on the next landing load even with a task page open. A load begun before N is dropped (msg.gen != m.gen after the write's apply), pickPane stays set, the watcher's load after the write then reset the pane to IN PROGRESS: crumb 'IN PROGRESS · now NEXT UP'. Unit test huginn/internal/tui/m1e2sp_test.go TestFirstBoardLandingKeepsTheOpenPagesPane failed before the fix: 'after the watcher's load: detail true pane 1, want the page open in pane 5'; passes after.
+check 2: go test -count=20 -run TestTmuxNFromTheOverviewOpensTheNewTask passed (ok 31.8s) on the unfixed code at load ~20: I could not reproduce the tmux flake there, nor with 6 busy loops, count=30 (ok 63.8s). The check's wording is not met by a repro; the cause is shown by the deterministic unit test instead. scripts/pretest on aa4a2f2f1: ok cmd/hug, huginn/internal/cli, mcp, tui (105s), tui/tmux (155s), huginn/run, internal/env, internal/repocheck, muninn/run; no FAIL. CI run 50769945224 on ci/m1e2sp: headSha aa4a2f2f1be37c62e8060cd28e2f44712faadb83, success, 18 of 18 jobs.
 ## History
 - 2026-12-21T02:54 todo -> doing/active (take)
+- 2026-12-21T04:44 doing/active -> doing/review (review: sloth ticked the last own check)
