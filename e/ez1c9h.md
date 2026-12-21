@@ -54,6 +54,8 @@ rhino: ready for review at 039b9432: dead-turn restart on the session log, cache
 hug land (crab): not landed: CI run 50784125432 on 64891be56b1a is red: test (macos 3/3)=cancelled, test-shards=failure; main unchanged
 fix: fix the defect on ez1c9h, push it, then hug land ez1c9h   (a red job is never rerun)
 crab 11:18Z: land CI 50784125432 red with no code at fault: test (macos 3/3) cancelled after 21 min queued, runner_name empty, annotation 'The job was not acquired by Runner of type hosted even after multiple attempts' + 'Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times'; test-shards failed as its aggregator. Cause known (GitHub macOS capacity), so landing again.
+hug land (crab): not landed: pretest FAIL on the replay: fix: git fetch origin   (read its error; network or ssh key); nothing pushed
+fix: fix the failure on ez1c9h, push it, then hug land ez1c9h
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
