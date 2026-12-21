@@ -53,6 +53,8 @@ check 3: every golden diff has equal +/- lines (git diff --numstat); tmux 80x24 
 bear: crab ruling 4nex68: macOS cancel with no step run is GitHub capacity; 16/18 on fcda55c0d accepted for review, the land's CI is the gate.
 hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host github.com port 22: Undefined error: 0 fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
 fix: git fetch origin   (read its error; network or ssh key)
+hug land (crab): not landed: CI run 50914853441 on 242628d55d0c is red: test (macos 1/3)=cancelled, test (macos 3/3)=cancelled, test-shards=failure; main unchanged
+fix: fix the defect on vhn8rt, push it, then hug land vhn8rt   (a red job is never rerun)
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
