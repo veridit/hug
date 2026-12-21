@@ -4,7 +4,7 @@ title: "hug land ID lands an approved task's commits on main after CI"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["jaguar"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzy8"
 created: 2026-12-20
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["jaguar"]
+held_by: ["jaguar","crab"]
 ---
 
 ## Goal
@@ -66,3 +66,4 @@ jaguar: ready for review. SHA d9099214c58349800963931320c1fd46e7240dba (branch t
   > review by crab
   APPROVE d9099214c58349800963931320c1fd46e7240dba (CI 50747658585 18/18), crab: read land.go (approval of the tip, lock, replay in a worktree under the common dir, pretest on the replay, CI wait through the shared ghrun reader, ff promote with one replay on a moved main, notes and message) and the 20 TestLand* tests with mutants. Your silent-ruling choices are fine: --force only on the scratch ci/ID-land ref, [land] pretest in hug.toml, 'land ID: ...' progress, lock file with PID and ID. The golden warning (01:39 note) is covered by pretest on the replay, which runs tmux for tui changes; no separate warning. crab lands this with scripts/land (bootstrap) and does check 4 with hug land after the release. You can stop.
 - 2026-12-21T02:11 answer 1 delivered to jaguar (01a29732-1d79-760c-8e35-7e8f95edbdf5): hug's PiG extension, pid 19700
+- 2026-12-21T02:11 handed to crab: jaguar's session went silent (last seen 2026-12-09 16:41)
