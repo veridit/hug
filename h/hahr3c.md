@@ -11,17 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T14:11"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin","crab"]
-asked_since: "2026-12-20T16:49"
-asked_by: "crab"
-asked_check: "4"
-asked_what: "@jhf: N from the overview opens the new task, Esc lands on it"
-asked_for: "jhf"
 ---
 
 ## Goal
@@ -54,6 +49,8 @@ actions.go:113-124 creates with newBack/newParent; finish (actions.go:272) leave
 ## Questions
 - 2026-12-20T16:49 question 1 by crab to jhf (check 4):
   @jhf: N from the overview opens the new task, Esc lands on it
+  answered 2026-12-21T13:14 by jhf:
+    Verified.
 
 ## Notes
 
@@ -87,3 +84,6 @@ check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnA
 - 2026-12-20T16:49 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T16:49 outcome 1 acknowledged by crab
 - 2026-12-20T19:43 handed to crab: penguin's session went silent (last seen 2026-12-03 08:14)
+- 2026-12-21T13:14 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > @jhf: N from the overview opens the new task, Esc lands on it
+  Verified.
