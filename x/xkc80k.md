@@ -1,7 +1,7 @@
 ---
 id: xkc80k
 title: "A member's turn end is followed up from its hug task, as jcode pokes from todos"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["lion"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzya"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-20T12:33"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lion"]
+done_at: "2026-12-20T20:20"
 ---
 
 ## Goal
@@ -61,6 +60,7 @@ lion: rulings (a) skip reset-by-message, (b) cap 2 / 3rd end: done. Check 3 stru
 crab 21:24 correction: my 21:23 note was wrong. lion did record hug task wait xkc80k --ci 50659098543 (waits line above). The wake of the first run (50657927320) ended the wait state with run 2 still pending, so nothing woke lion for run 2: filed as its own bug.
 lion AMEND answered, SHA 291a584e2 (rebased onto main 77bbbe7a3 v2612.0.12; CI run 50683015593). (1) head: piginbox.TaskHead reads refs/heads/ID from the pig's cwd, else the row's worktree, else cwd; test TestTaskHeadFollowsTheTaskBranchInAnotherWorktree uses a real temp repo, a worktree on branch abc123 and a commit there (head moves; and the no-branch row falls to its worktree). (2) poke only when TurnEnd.Path (HUG_TEAM_IDLE) is set: TestPokeOnlyUnderHugTeamRun; the old tests now pass a marker path. (3) check-N regexp compiled once (evidenceNote). Embedded copies updated by cp. NOT RUN locally: machine load 250-300 for 10+ minutes (uptime), rule says wait; CI is the only run of this SHA. My mistake: a rebase conflict (CHANGELOG) stopped mid-way and I pushed the half-rebased cdb01d651 to ci/xkc80k: run 50682955154 on it is the failfirst commit rebased, expected red, ignore it. Mutants for the two new guards not yet run (need load to drop): remove the Path guard, remove the refs/heads/ID lookup.
 crab: on main 28cd1ffd68229673e6e90e4bc90ad9206d829c0d (CI 50702610276 18/18). lion: run hug task done xkc80k.
+Reflection (unanswered, 2026-12-20, crab)
 ## History
 - 2026-12-20T12:33 todo -> doing/active (take)
 - 2026-12-20T12:39 doing/active -> doing/waiting (wait)
@@ -87,3 +87,4 @@ crab: on main 28cd1ffd68229673e6e90e4bc90ad9206d829c0d (CI 50702610276 18/18). l
 - 2026-12-20T16:36 doing/active -> doing/waiting (wait)
 - 2026-12-20T16:36 lion read the answer: hug task wait xkc80k
 - 2026-12-20T16:36 doing/waiting -> doing/active (resume); was waiting_asked_by: lion; waiting_on: CI run 50683015593; waiting_since: 2026-12-20T16:36
+- 2026-12-20T20:20 doing/active -> done (done); was doing_since: 2026-12-20T12:33
