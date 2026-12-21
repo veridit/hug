@@ -45,3 +45,25 @@ func TestFirstBoardLandingKeepsTheOpenPagesPane(t *testing.T) {
 		t.Fatalf("after the watcher's load: detail %v pane %d, want the page open in pane %d", after.detail, after.pane, pane)
 	}
 }
+
+// A pane the reader chose before the first board lands stays chosen: l moves
+// to the next section, and the board that then arrives does not pick again.
+func TestFirstBoardLandingKeepsAPaneTheReaderChose(t *testing.T) {
+	t.Parallel()
+	s := &task.Store{Root: t.TempDir()}
+	if _, err := s.New(task.NewOptions{Title: "Todo task", Goal: "g", Purpose: "p", Principle: "p", Acceptance: []string{"a"}}); err != nil {
+		t.Fatal(err)
+	}
+	r := newSlowRefresh()
+	m := newModel(s, Options{User: "tester", NoWatch: true, Initial: &Initial{}, Refresh: r.fn(s)})
+	m = press(m, "h")
+	chosen := m.pane
+	if chosen == sectionNext {
+		t.Fatalf("h left the pane at %d: the test needs a pane that is not the first pick", chosen)
+	}
+	next, _ := m.Update(loadedMsg{loadSnapshot(m.store, m.loads, m.closes, m.opts.Lint), m.gen})
+	after := next.(model)
+	if after.pane != chosen {
+		t.Fatalf("after the first board: pane %d, want the chosen %d", after.pane, chosen)
+	}
+}
