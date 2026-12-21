@@ -1,7 +1,7 @@
 ---
 id: yyf4kn
 title: "Overview: a dropped task does not show as done"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzy3"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T15:45"
-doing_with: "zq6pwa"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-21T13:10"
 ---
 
 ## Goal
@@ -58,6 +56,7 @@ crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section re
 crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section reads 'RECENTLY CLOSED · done or dropped'. Not done yet: a dropped row showing its reason, dimmed; the stage cell says 'dropped' only at widths that draw it. That half stays open.
 shipped in v2612.0.12 (b3c6b3b)
 check 2: jhf 2026-12-21 13:09 local: 'Verified.' (answer 1)
+Reflection (open, 2026-12-21, crab): Section renamed RECENTLY CLOSED · done or dropped (d8e53fce); jhf verified a dropped task no longer reads as done. The leftover half (reason shown, dimmed) moved to its own task z93kec.
 ## History
 - 2026-12-20T15:45 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T16:22 doing/active -> doing/asked (ask)
@@ -67,3 +66,4 @@ check 2: jhf 2026-12-21 13:09 local: 'Verified.' (answer 1)
 - 2026-12-21T13:09 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:09 answer 1 acknowledged by crab
 - 2026-12-21T13:10 crab read the answer: hug task check yyf4kn 2 "jhf 2026-12-21 13:09 local: 'Verified.' (answer 1)"
+- 2026-12-21T13:10 doing/active -> done (done); was doing_since: 2026-12-20T15:45; doing_with: zq6pwa
