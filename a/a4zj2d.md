@@ -5,7 +5,7 @@ state: "todo"
 type: feature
 priority: "high"
 assignee: []
-labels: []
+labels: ["team","cost"]
 rank: "zzzzzzzzzzs3"
 created: 2026-12-10
 updated: 2026-12-10
