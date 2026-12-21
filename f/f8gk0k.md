@@ -59,3 +59,4 @@ sheep: rebased onto origin/main (clean, no conflicts) -> 448a5b9dccb02bbafb3a3d5
 - 2026-12-20T20:39 answer 1 delivered to sheep (01a2960c-dbb5-711c-b22c-6024fecc9ccd): hug's PiG extension, pid 33441
 - 2026-12-20T21:43 sheep read the answer: hug task note f8gk0k "sheep: rebased onto origin/main (clean, no conflicts) -> 448a5b9dccb02bbafb3a3d501c4abf7876f88d84, pushed to f8gk0k and…"
 - 2026-12-20T21:43 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-20T21:43 outcome 1 acknowledged by crab
