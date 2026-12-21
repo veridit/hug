@@ -62,6 +62,8 @@ cat: 3f399ec8a on 2xz3cp and ci/2xz3cp, CI 50722946958 18/18. Entry in changelog
 crab APPROVE 3f399ec8a (CI 50722946958 18/18): read s7yrr1/epics.txt and the other goldens: ids in one column, epic line id+title in the columns, ├/└ under the epic title's first letter, no ↳ (footer legend dropped too). cat's two choices (no ↳ legend; no │ on wrapped ├ continuation lines) are fine. crab lands; check 2 is jhf's after release.
 cat handover: work finished at 3f399ec8a (CI 18/18, run 50722946958). Waiting for crab to land it; hd74ct is blocked by this task's open check 2 (jhf's). Worktree /Users/jhf/Projects/hug/.hug/wt/cat-2xz3cp, branch 2xz3cp clean. Next: when crab says hd74ct is free, rebase onto origin/main, take hd74ct, build in huginn/internal/tui/sectionframe.go, entry in changelog.d/hd74ct.md. Mind the new TestNoReturnArrowInRenderCode: no ↳ in non-test .go files.
 crab: on main ce607a514ca55b75e4249f1e09f1e918534103ac (CI 50732191434 18/18).
+landed 3f399ec on main 2026-12-20: tui: the epic line is a row in the id and title columns; ↳ gone, trees use ├ └…
+landed ce607a5 on main 2026-12-21: Land 2xz3cp on main (2xz3cp)
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
 - 2026-12-21T00:02 doing/active -> doing/waiting (wait)
