@@ -22,13 +22,13 @@ const landWait = 30 * time.Second
 // one progress line per step. Every outcome is a note on the task and a
 // message to the caller; the first stop ends the command.
 func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
-	if len(f.args) == 0 {
-		return nil, usage("land needs a task id", "hug land ID [ID ...]")
-	}
 	caller := a.actor(f)
 	model := a.takerModel(f)
+	if len(f.args) == 0 {
+		return nil, usage("land needs a task id and your model: hug land ID [ID ...] --model MODEL", "hug land ID [ID ...] --model "+modelOr(model))
+	}
 	if model == "" {
-		return nil, usage("land commits as a model: the Model: trailer needs one", "hug land "+strings.Join(f.args, " ")+" --model claude-sonnet-5-5/medium")
+		return nil, usage("land commits as a model: the Model: trailer needs one", "hug land "+strings.Join(f.args, " ")+" --model MODEL")
 	}
 	if !strings.Contains(model, "/") {
 		if eff := strings.TrimSpace(a.getenv("HUG_EFFORT")); eff != "" {
@@ -41,7 +41,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 		if err != nil {
 			return nil, err
 		}
-		env := land.Env{Dir: a.Cwd, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning,
+		env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning,
 			Out: func(line string) { fmt.Fprintf(a.Out, "land %s: %s\n", id, line) },
 			Wait: func() {
 				if a.LandWait != nil {
@@ -121,6 +121,14 @@ func (a *App) landRecord(ctx context.Context, id, caller, text string) error {
 		return err
 	}
 	return s.commit("hug land: " + id)
+}
+
+// modelOr is the caller's own model, or MODEL when hug does not know it.
+func modelOr(m string) string {
+	if m == "" {
+		return "MODEL"
+	}
+	return m
 }
 
 func osPid() int { return os.Getpid() }
