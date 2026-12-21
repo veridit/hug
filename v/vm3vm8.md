@@ -62,3 +62,4 @@ shipped in v2612.0.13 (04a3a29)
   > hug v2612.0.13: does a message (e.g. after s) now read as footer, sitting on the key bar, with no blank row? An idle reload shows in the version corner.
   yes
 - 2026-12-21T13:23 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T13:23 answer 1 acknowledged by crab
