@@ -1,18 +1,16 @@
 ---
 id: zq6pwa
 title: "In a task, focus follows the screen: h/l pick what is in view"
-state: "doing"
+state: "todo"
 type: "bug"
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzha"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
-doing_since: "2026-12-19T14:44"
-doing_with: "a4zj2d"
-stage: "active"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -67,3 +65,4 @@ crab 23:21Z: given back to todo in the stock-take. Checks 1 and 4 hold; 2 (j/k s
 - 2026-12-20T11:47 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T11:47 answer 1 acknowledged by crab
 - 2026-12-20T11:48 crab read the answer: hug task check zq6pwa 4 "jhf 2026-12-20 11:47: 'Yes, this works as advertised' (reading p87ngv with j/J, h/l reach questions without the view ju…"
+- 2026-12-21T18:20 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-19T14:44; doing_with: a4zj2d
