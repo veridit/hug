@@ -66,6 +66,7 @@ landed d909921 on main 2026-12-21: hug land takes any number of ids: not probed 
 landed 74a7c05 on main 2026-12-21: Land tcarja on main (tcarja)
 shipped in v2612.0.18 (59a4ce2)
 handed on after v2612.0.18: check 4 open, crab's active work
+crab: released in v2612.0.18 (hug version prints it; hug task land --help present). Check 4 next: the next three approved tasks (hd74ct, p40av1, then one more) land with hug task land only.
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
