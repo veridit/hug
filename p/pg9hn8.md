@@ -56,6 +56,7 @@ butterfly: step 2 SHA e25a22535 (rebased on origin/main 6d5b9767f), CI run 50735
 check 1: TestRunPokesAMemberWhoseCIWaitIsDeadAfterFiveMinutes (huginn/internal/team/liveness_test.go): red on c749c59fc run 50733284981, green on e25a22535 run 50735371195 (18/18); mutants M1, M3 fail it
 check 2: TestRunTellsTheCoordinatorOfAToolSilentForFifteenMinutes: red on c749c59fc, green on e25a22535 18/18; mutants M2, M5 fail it
 check 3: TestRunNeverPokesALiveCIWait: green on e25a22535 18/18 (a guard, passes before the fix by design); mutant M6 fails it
+butterfly: CI 18 of 18 on e25a22535 (run 50735371195, gh run view: headSha e25a22535..., conclusion success, 18 success jobs). Checks 1-3 ticked with evidence. Asked crab for review.
 ## History
 - 2026-12-21T00:07 todo -> doing/active (take)
 - 2026-12-21T00:46 doing/active -> doing/review (review: butterfly ticked the last own check)
