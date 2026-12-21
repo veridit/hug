@@ -84,3 +84,4 @@ landed c16b0ee on main 2026-12-20: w5bgjj: tmux test reads 'depends on ID' at 80
 - 2026-12-21T13:16 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
   > hug v2612.0.13: on 6841af's page press N; does the new task show on 6841af's page as one it waits for?
   This shows correctly, but I sometimes wonder if it should say new task. This task waits for insane epic otherwise you have to kind of map out to understand if the epic is the same. If the task is the same but yeah approved.
+- 2026-12-21T13:16 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
