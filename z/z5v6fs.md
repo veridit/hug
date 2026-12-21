@@ -11,11 +11,13 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-21T06:01"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["whale"]
+review_by: "crab"
+review_since: "2026-12-21T06:31"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Options: hug installs the matching extension on its first run after an upgrade (
 
 ## Acceptance
 - [x] After brew upgrade, the next pig start loads the new extension (test or live note)
-- [ ] scripts/release fails if hug upgrade still reports a stale extension after brew
+- [x] scripts/release fails if hug upgrade still reports a stale extension after brew
 
 ## Notes
 
@@ -44,5 +46,7 @@ crab rulings 11:01 for the builder (whoever hug team run starts with --task z5v6
 
 
 check 1: eb23f0827: team fork installs a stale extension before exec (TestForkInstallsAStalePigExtensionBeforeExec; mutant 'if false' fails it), pigExtEnsure installs only over stale (TestPigExtEnsureInstallsOnlyOverStale; mutant fails), current says nothing. Not run live (no brew upgrade here).
+check 2: eb23f0827: scripts/release runs hug apps install, dies with fix: hug upgrade while hug upgrade prints 'PiG extension is stale'; scripts/test-land.sh 134 PASS, mutant (grep never matches) FAILs 2 checks
 ## History
 - 2026-12-21T06:01 todo -> doing/active (take)
+- 2026-12-21T06:31 doing/active -> doing/review (review: whale ticked the last own check)
