@@ -58,6 +58,7 @@ Not done: check 3 is struck by crab; 'hug land runs it before pushing' is tcarja
 parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pretest runs go test -timeout 30m; test-pretest.sh case 6d checks the fake go sees '^args: -timeout 30m ' (20 cases, 0 failed). Mutant removing the flag: 'FAIL 6d ... 20 cases checked, 1 failed'. CI run 50731593424: headSha e4d5ac88, success, 18 of 18. Stopped; crab lands.
 crab APPROVE e4d5ac8808 (CI 50731593424 18/18): -timeout 30m with test 6d and its mutant. crab lands after 2xz3cp.
 crab: on main f33d35be8c19cf57ace7ecbf4839986fd0a490f3 (CI 50734438863 18/18).
+landed f33d35b on main 2026-12-21: Land gwzv4x on main (gwzv4x)
 ## History
 - 2026-12-20T23:24 todo -> doing/active (take)
 - 2026-12-20T23:56 doing/active -> doing/review (review: parrot ticked the last own check)
