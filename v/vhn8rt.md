@@ -45,6 +45,7 @@ crab rulings 12:18, for whoever hug team run starts with --task vhn8rt: that is 
 
 crab ruling 12:19: scroll arrows stay in the lead cells, rest drawn ═ ('↑══ ASKED', '↓↑═', else '═══'); unfocused headings '═══ ' dim in place of 4 blanks; end rule '───'/'↓──' unchanged.
 crab 13:19Z: team paused, jhf on battery and travelling. bear stopped mid-work; WIP uncommitted in .hug/wt/bear-vhn8rt (render.go, sectionframe.go, 3 tests). Its last bash call (load wait loop) hung 54m while the Mac slept. Resume on AC: tmux -L team respawn with 'HUG_USER=bear pig --session /Users/jhf/.pig/agent/sessions/--Users-jhf-Projects-hug--/2026-12-21T12-17-59-265Z_01a29889-85e1-724f-aebe-0c6e2dde0ed6.jsonl --name bear --model anthropic/claude-sonnet-5-5 --thinking medium'.
+crab ruling 18:39Z (jhf 13:38 local, screenshot): headings sit one column right of the id column today. jhf: keep the heading text where it is and let a longer ═ run fill every cell before it (one space before the text), rather than a short ═ with the text moved left. Arrows still take the first cell(s). Add a golden asserting the heading text column is unchanged from v2612.0.20.
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
