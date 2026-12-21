@@ -9,15 +9,13 @@ labels: []
 rank: "00000x"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "z4azhr"
 doing_since: "2026-12-21T00:02"
 held_by: ["cat"]
-review_by: "crab"
-review_since: "2026-12-21T04:31"
 ---
 
 ## Goal
@@ -111,3 +109,6 @@ cat: done at f986419e5 on hd74ct and ci/hd74ct, CI 50768111767 18/18, rebased on
 - 2026-12-21T04:31 doing/active -> doing/review (review: cat ticked the last own check)
 - 2026-12-21T04:31 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T04:31 review 1 acknowledged by crab
+- 2026-12-21T04:31 answered review, by crab, for cat (doing/review -> doing/active):
+  > review by crab
+  APPROVE f986419e5f659e2235c02ad302f9987e9986036e: variant C default (focusRules, plainTitle, endRuleUnder), focused section gets the freed rows first with RECENTLY CLOSED down to its first row, tasksAbove gives ↑ only for hidden tasks (#terminal test at 100x30), variant B test kept, changelog.d fragment, no CHANGELOG.md edit; CI 50768111767 18/18. crab lands it with hug task land.
