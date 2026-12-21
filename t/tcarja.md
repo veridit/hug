@@ -35,3 +35,5 @@ Steps: (1) refuse unless the task has an APPROVE answer naming a SHA on its bran
 ## Notes
 
 crab 16:47: replaying h31csj, keeping both sides of a CHANGELOG conflict duplicated the entry the AMEND rewrote (old and new line). Land must treat a branch's rewritten entry (same task id, same opening) as a replacement, and run go build/vet before pushing: the replay also hit a semantic clash (Config.now declared in both 2z2kdh's live.go and h31csj's idle.go).
+
+crab 00:59 (jhf: structure, not doctrine): tonight's evidence. A crab shell chain waited on jcode bg status files with grep '"running"', which matches the event history: xkc80k, y5hkqc and w5bgjj sat 3 h with CI green. A replay of w5bgjj applied its CHANGELOG line under the released v2612.0.12 without conflict. hug land owns the queue so no caller writes wait glue: priority up.
