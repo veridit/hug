@@ -13,7 +13,7 @@ parent: "z4azhr"
 doing_since: "2026-12-21T02:54"
 stage: "active"
 model: "claude-sonnet-5-5"
-effort: "medium"
+effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sphinx","sloth"]
