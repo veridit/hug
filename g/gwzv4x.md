@@ -67,3 +67,4 @@ parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pr
 - 2026-12-20T23:56 answer 1 delivered to parrot (01a296d7-bf4d-70de-9384-e6bb1d9a81f2): hug's PiG extension, pid 83021
 - 2026-12-21T00:05 parrot read the answer: hug task note gwzv4x "parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pretest runs go test -timeout 30m; test-p…"
 - 2026-12-21T00:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-21T00:05 outcome 1 acknowledged by crab
