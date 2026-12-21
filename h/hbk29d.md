@@ -5,7 +5,7 @@ state: todo
 type: spike
 priority: "high"
 assignee: []
-labels: []
+labels: ["team"]
 rank: "zzzzzzzzzzt8"
 created: 2026-12-17
 updated: 2026-12-17
