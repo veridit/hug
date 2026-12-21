@@ -3,12 +3,13 @@ id: np32aj
 title: "Agents tag tasks: new asks for tags, lint advises, instructions say how"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
-labels: []
+labels: ["board","team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "g681hf"
 ---
 
 ## Goal
