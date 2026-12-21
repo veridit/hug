@@ -34,7 +34,7 @@ huginn/internal/tui/tmux/hahr3c_tmux_test.go:118 wait('page', ...). The crumb's 
 ## Depends on
 
 ## Acceptance
-- [ ] The cause named with evidence (frames, or a unit test that reproduces 'IN PROGRESS' deterministically)
+- [x] The cause named with evidence (frames, or a unit test that reproduces 'IN PROGRESS' deterministically)
 - [ ] Test: go test -count=20 -run TestTmuxNFromTheOverviewOpensTheNewTask passes under HUG_TMUX_FAKE_LOAD or real load
 
 ## Notes
@@ -44,5 +44,6 @@ crab rulings for the builder (whoever hug team run starts with --task m1e2sp: th
 
 crab 09:12Z: sphinx's model stream died ~07:56Z (socket CLOSED, Working spinner, no WIP, no commits); filed ; restarting the member on m1e2sp.
 crab 09:12Z: sphinx's model stream died ~07:56Z (socket CLOSED, Working spinner, no WIP, no commits); filed ez1c9h; restarting the member on m1e2sp.
+check 1: Cause: tui.go loadedMsg case: pickPane (set when the start's Initial board is empty) re-ran firstPane on the next landing load even with a task page open. A load begun before N is dropped (msg.gen != m.gen after the write's apply), pickPane stays set, the watcher's load after the write then reset the pane to IN PROGRESS: crumb 'IN PROGRESS · now NEXT UP'. Unit test huginn/internal/tui/m1e2sp_test.go TestFirstBoardLandingKeepsTheOpenPagesPane failed before the fix: 'after the watcher's load: detail true pane 1, want the page open in pane 5'; passes after.
 ## History
 - 2026-12-21T02:54 todo -> doing/active (take)
