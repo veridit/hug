@@ -27,7 +27,7 @@ Proposed bars (crab, adjust at check 4): overview 'j/k move · Enter open · Spa
 ## Depends on
 
 ## Acceptance
-- [ ] Verify Two minute choices I think dropped and some of the others might have to link or less colones have to live beneath the command palette that has a display of the colon. A shortcut.
+- [ ] ~~Verify Two minute choices I think dropped and some of the others might have to link or less colones have to live beneath the command palette that has a display of the colon. A shortcut.~~ (not relevant: speech-to-text placeholder; replaced by checks 2-5, crab, 2026-12-21)
 - [ ] Each main view's bar is at most 4 context keys plus ': cmd' and '? help' (golden per view, 80 and 180 columns)
 - [ ] Every action dropped from a bar is listed in the ':' palette with its key, and in '?' help (test over the dropped list)
 - [ ] At 60 columns ': cmd' and '? help' still show; context keys drop first (golden)
