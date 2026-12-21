@@ -32,3 +32,5 @@ palette.go: tag is a filter field today (line 357). Marks: Space. An unlisted ta
 - [ ] Jørgen tags a few tasks from the TUI after release
 
 ## Notes
+
+crab 22:45Z: jhf 17:44 local: from an open task's command palette he cannot change its tags. The task page is a first-class case: ': tag+'/'tag-' there acts on that task, and the palette lists them on the task page too.
