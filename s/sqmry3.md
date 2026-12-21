@@ -33,3 +33,5 @@ hug msg who shows both lion rows; send by id says not an address.
 ## Notes
 
 crab 21:23: exact refusal, sent from /Users/jhf/Projects/hug: 'hug msg: lion names two live sessions: jcode session ... (in /Users/jhf/Projects/iTerm2-review-895c) and PiG session ... (in /Users/jhf/Projects/hug); nothing was sent'. hug msg help says a NAME resolves to 'its live session in your repository, else the one live NAME in your client', so the repo session should have won: the code contradicts the help.
+
+crab 00:42: this also broke hug team run's CI wake for lion (1qy8cq): 'could not wake lion after CI run 50657927320: lion names two live sessions'. hug team run knows its member's session id and should deliver by it.
