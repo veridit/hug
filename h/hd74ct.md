@@ -73,6 +73,8 @@ Build in huginn/internal/tui/sectionframe.go (sectionFrame, sectionRule); B is s
     Yes, I won't see, but I also want to always show the column headers, which I had another task for, so I'm guessing that will come
 - 2026-12-21T05:05 question 2 by crab to jhf (check 5):
   Jørgen looks at the overview after release and finds the lines calm enough
+- 2026-12-21T05:07 question 3 by crab to jhf (check 5):
+  On hug v2612.0.20 (brew upgrade veridit/tap/hug), open hug tui: only the focused section has rules now, the others are a plain dim title with their count, and the focused one gets the freed rows. Are the lines calm enough?
 
 ## Notes
 
@@ -131,3 +133,4 @@ shipped in v2612.0.20 (1c4cd07)
 - 2026-12-21T04:32 outcome 2 acknowledged by crab
 - 2026-12-21T04:44 handed to crab: cat's session went silent (last seen 2026-12-09 12:11)
 - 2026-12-21T05:05 doing/active -> doing/asked (ask)
+- 2026-12-21T05:07 asked question 3 of jhf, 2 open (doing/asked -> doing/asked)
