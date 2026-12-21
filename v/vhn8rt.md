@@ -1,7 +1,7 @@
 ---
 id: vhn8rt
 title: "Overview: ═══ marks every section heading"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["bear"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
+doing_since: "2026-12-21T07:18"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["bear"]
 ---
 
 ## Goal
@@ -35,3 +41,7 @@ Approved mock (crab 12:16): '═══ ASKED · for you  [9] · all asked ──
 ## Notes
 
 crab rulings 12:18, for whoever hug team run starts with --task vhn8rt: that is you, take it. Branch from origin/main. Fail-first: golden or render test that asserts ═══ on each heading before the change. Bright = the existing focused heading style; dim = styles.dim. Leave the focused-section rules exactly as hd74ct made them. changelog.d/vhn8rt.md, never CHANGELOG.md. Run tests niced: GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test ./huginn/internal/tui/. Ask for review with hug task review vhn8rt when checks 1-3 are ticked; check 4 is jhf's after release.
+
+
+## History
+- 2026-12-21T07:18 todo -> doing/active (take)
