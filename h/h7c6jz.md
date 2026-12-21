@@ -5,8 +5,8 @@ state: todo
 type: "bug"
 priority: "low"
 assignee: []
-labels: ["board","paper-cut"]
-rank: "zzzzzzzzzzzz"
+labels: ["board","paper-cut","plan"]
+rank: "000000000r"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
