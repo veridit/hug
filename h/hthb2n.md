@@ -30,6 +30,7 @@ palette.go: tag is a filter field today (line 357). Marks: Space. An unlisted ta
 - [ ] Test: with 3 tasks marked, ': tag+ ui' adds ui to all 3 in one board commit; ': tag- ui' removes it
 - [ ] Test: with nothing marked it acts on the focused task (row or task page); Tab completes tag names
 - [ ] Jørgen tags a few tasks from the TUI after release
+- [ ] Completion: ': tag' offers tag, tag+ and tag-; after 'tag+ ' Tab offers the board's tags the targets lack (a new name is still accepted); after 'tag- ' only tags the targets have (palette golden)
 
 ## Notes
 
