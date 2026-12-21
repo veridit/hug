@@ -56,6 +56,8 @@ fix: fix the defect on ez1c9h, push it, then hug land ez1c9h   (a red job is nev
 crab 11:18Z: land CI 50784125432 red with no code at fault: test (macos 3/3) cancelled after 21 min queued, runner_name empty, annotation 'The job was not acquired by Runner of type hosted even after multiple attempts' + 'Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times'; test-shards failed as its aggregator. Cause known (GitHub macOS capacity), so landing again.
 hug land (crab): not landed: pretest FAIL on the replay: fix: git fetch origin   (read its error; network or ssh key); nothing pushed
 fix: fix the failure on ez1c9h, push it, then hug land ez1c9h
+hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host github.com port 22: Undefined error: 0 fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
+fix: git fetch origin   (read its error; network or ssh key)
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
