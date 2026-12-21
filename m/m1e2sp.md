@@ -1,0 +1,32 @@
+---
+id: m1e2sp
+title: "TestTmuxNFromTheOverviewOpensTheNewTask flakes: crumb says IN PROGRESS"
+state: todo
+type: bug
+priority: "medium"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-20
+updated: 2026-12-20
+---
+
+## Goal
+The tmux test for N from the overview passes every time; the new task's page crumb is right whatever had focus at N.
+
+## Purpose
+CI 50720756417 (1d313y land, scripts and docs only) failed it while the same tui code passed in CI 50717578029: the page read 'overview › IN PROGRESS › rtxmd2 · now NEXT UP', want 'overview › NEXT UP › '. A red land for a change that cannot touch the TUI costs a rerun and trust in red.
+
+## Principle
+Find whether the test races the first load or the TUI picks the crumb from the focus at N; fix the cause, never widen the wait.
+
+## Details
+huginn/internal/tui/tmux/hahr3c_tmux_test.go:118 wait('page', ...). The crumb's 'now X' form is 24403z's (the page was opened from section A, the task now sits in X). wait('start') only waits for 'HUG · repo', maybe before the cursor settles.
+
+## Depends on
+
+## Acceptance
+- [ ] The cause named with evidence (frames, or a unit test that reproduces 'IN PROGRESS' deterministically)
+- [ ] Test: go test -count=20 -run TestTmuxNFromTheOverviewOpensTheNewTask passes under HUG_TMUX_FAKE_LOAD or real load
+
+## Notes
