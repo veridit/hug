@@ -1,7 +1,7 @@
 ---
 id: tcarja
 title: "hug land ID lands an approved task's commits on main after CI"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,12 @@ rank: "zzzzzzzzzzy8"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-21T01:03"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["jaguar","crab"]
+done_at: "2026-12-21T04:57"
+done_release: "v2612.0.18"
 ---
 
 ## Goal
@@ -37,7 +37,7 @@ Steps: (1) refuse unless the task has an APPROVE answer naming a SHA on its bran
 - [x] Test: an approved task with a green CI fake lands by fast-forward and gets the on-main note
 - [x] Test: a red job stops it with the job's name in a note, no rerun, main unchanged
 - [ ] ~~Test: a CHANGELOG conflict is resolved keep-both under ## Unreleased; a code conflict stops with the files~~ (not relevant: 1d313y (on main): no CHANGELOG resolve any more; land refuses a branch that edits CHANGELOG.md. Replaced by check 5., crab, 2026-12-21)
-- [ ] @crab: lands three tasks in a row with hug land and no shell chain
+- [x] @crab: lands three tasks in a row with hug land and no shell chain
 - [x] Test: a code conflict on the replay stops with the file list and a fix: line; a branch that edits CHANGELOG.md is refused (changelog.d/ID.md)
 
 ## Notes
@@ -71,6 +71,7 @@ crab 07:40, first real use (p40av1): 'hug task land p40av1 --as crab' refused 'l
 crab 07:59 first-use: lock wait works ('land t9133j: waiting for the land of p40av1 (pid 44865) to finish: one land per repository'); pretest ok on the replay; CI wait prints 'CI run N is queued; waiting' once per poll (16 identical lines in 10 min). Follow-up: print a state only when it changes.
 crab 08:01 land 1 of 3 (p40av1) DONE by hug task land: on main 7aff284ad (CI 50754615716 18/18), note written by 'hug land (crab)'. Defect: the message to the caller failed: 'hug land: could not message crab: hug msg: JCODE_SESSION_ID names session_crab_..., which is not running hug msg now (... jcode closes a bash call it moves to the background after 3s ...)'. hug land is a long-running caller by design; it should send as 'hug land' (like the team run sends as 'hug team run'), not verify the caller's live tool call.
 follow-ups filed as 1tym83 (usage/model, quiet CI wait, caller message)
+check 4: three tasks landed by hug task land: p40av1 7aff284ad (CI 50754615716), t9133j 140e4ecf9 (CI 50757108222, waited on the lock and replayed itself), hd74ct 7a01c0c1b (CI 50772355285). Defects of first use filed as 1tym83.
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
@@ -81,3 +82,4 @@ follow-ups filed as 1tym83 (usage/model, quiet CI wait, caller message)
   APPROVE d9099214c58349800963931320c1fd46e7240dba (CI 50747658585 18/18), crab: read land.go (approval of the tip, lock, replay in a worktree under the common dir, pretest on the replay, CI wait through the shared ghrun reader, ff promote with one replay on a moved main, notes and message) and the 20 TestLand* tests with mutants. Your silent-ruling choices are fine: --force only on the scratch ci/ID-land ref, [land] pretest in hug.toml, 'land ID: ...' progress, lock file with PID and ID. The golden warning (01:39 note) is covered by pretest on the replay, which runs tmux for tui changes; no separate warning. crab lands this with scripts/land (bootstrap) and does check 4 with hug land after the release. You can stop.
 - 2026-12-21T02:11 answer 1 delivered to jaguar (01a29732-1d79-760c-8e35-7e8f95edbdf5): hug's PiG extension, pid 19700
 - 2026-12-21T02:11 handed to crab: jaguar's session went silent (last seen 2026-12-09 16:41)
+- 2026-12-21T04:57 doing/active -> done (done after crab ticked check 4 (release v2612.0.18)); was doing_since: 2026-12-21T01:03
