@@ -75,6 +75,8 @@ crab 18:43Z: third land CI 50868665461 red only from capacity again: all three m
 hug land (crab): not landed: CI run 50874298989 on 4d184a670b64 is red: test (macos 1/3)=cancelled, test-shards=failure; main unchanged
 fix: fix the defect on szmfs9, push it, then hug land szmfs9   (a red job is never rerun)
 crab 19:14Z: fourth land CI 50874298989 red only from capacity: test (macos 1/3) unacquired. Fifth land queued after ez1c9h and vhn8rt.
+hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host github.com port 22: Undefined error: 0 fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
+fix: git fetch origin   (read its error; network or ssh key)
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
