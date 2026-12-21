@@ -47,9 +47,12 @@ cat > "$T/mover" <<'M'
 cd "$T/work" || exit 1
 git fetch -q; git checkout -q -B mv origin/main
 case "${1:-plain}" in
-  rename) sed -i.b 's/^## Unreleased$/## v0.9.0 - 2030-01-05/' CHANGELOG.md; rm -f CHANGELOG.md.b ;;
+  release) sed -i.b 's/^## Unreleased$/## v0.9.0 - 2030-01-05/' CHANGELOG.md; rm -f CHANGELOG.md.b; git rm -q -f --ignore-unmatch changelog.d/*.md ;;
+  fragzz) mkdir -p changelog.d; echo "- entry ZZ" > changelog.d/zz.md; git add -A ;;
+  fragmv) mkdir -p changelog.d; echo "- entry MM" > changelog.d/mm.txt; git add -A; git commit -qm "mover mm.txt"; git mv changelog.d/mm.txt changelog.d/mm.md ;;
+  fragaa) mkdir -p changelog.d; echo "- entry AA" > changelog.d/aa.md; git add -A ;;
   plain) echo "$RANDOM$RANDOM" > "mv-$RANDOM.txt"; git add -A ;;
-  empty) awk '/^## /{f=($0=="## Unreleased")} f&&/^- /{next} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md ;;
+  empty) awk '/^## /{f=($0=="## Unreleased")} f&&/^- /{next} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git rm -q -f --ignore-unmatch changelog.d/*.md ;;
   restore) awk '/^## Unreleased$/{u=1} {l[NR]=$0} END{for(i=1;i<=NR;i++){ if(!u&&l[i]~/^## v/&&!d){print "## Unreleased\n\n- restored entry\n";d=1} print l[i]; if(u&&l[i]=="## Unreleased"){print "\n- restored entry"}}}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md ;;
 esac
 git commit -qam "mover $1"; git push -q origin mv:main
@@ -70,12 +73,13 @@ printf '# Changelog\n\n## Unreleased\n\n- base entry\n\n## v0.7.1 - 2030-01-01\n
 printf 'one\ntwo\nthree\n' > code.txt
 git add -A; git commit -q -m base; git push -q origin HEAD:main
 bf() { git checkout -q -B "$1" origin/main; }
+frag() { mkdir -p changelog.d; printf '%s\n' "$2" > "changelog.d/$1.md"; git add "changelog.d/$1.md"; }
 addentry() { sed -i.bak "s/^- base entry\$/- base entry\n$1/" CHANGELOG.md; rm CHANGELOG.md.bak; }
 git fetch -q
-bf a; printf 'one\nA\nthree\n' > code.txt; addentry "- entry A"; git commit -qam A; git push -q origin a
+bf a; printf 'one\nA\nthree\n' > code.txt; frag a "- entry A"; git commit -qam A; git push -q origin a
 bf b; printf 'one\nB\nthree\n' > code.txt; git commit -qam B; git push -q origin b
-bf c; addentry "- entry C"; printf 'new\n' > c.txt; git add c.txt; git commit -qam C; git push -q origin c
-bf r; addentry "## v0.7.1 - 2030-01-01"; git commit -qam R; git push -q origin r
+bf c; frag c "- entry C"; printf 'new\n' > c.txt; git add c.txt; git commit -qam C; git push -q origin c
+bf cl; addentry "- entry CL"; git commit -qam CL; git push -q origin cl
 bf m; printf '<<<<<<< x\nq\n>>>>>>> y\n' > mark.txt; git add mark.txt; git commit -qam M; git push -q origin m
 bf n; printf 'x\n||||||| base\ny\n' > mark3.txt; git add mark3.txt; git commit -qam N; git push -q origin n
 git clone -q "$T/origin.git" "$T/op" 2>/dev/null; cd "$T/op"; git checkout -q --detach origin/main
@@ -107,15 +111,12 @@ check "land b: fix line" has "fix: "
 check "land b: nothing pushed to ci/b-land" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/b-land"
 check "land b: worktree clean, no merge in progress" bash -c "[ -z \"\$(git status --porcelain)\" ] && ! git rev-parse -q --verify MERGE_HEAD"
 
-# --- land c: CHANGELOG conflict, under zdiff3
+# --- land c: a fragment next to the fragment of a, under zdiff3: no conflict (1d313y)
 check "operator clone is zdiff3" test "$(git config merge.conflictStyle)" = zdiff3
-out "$L" c; check "land c (CHANGELOG conflict, zdiff3): exit 0" rc 0
+out "$L" c; check "land c (fragment beside a's fragment, zdiff3): exit 0" rc 0
 c_sha="$(git -C "$O" rev-parse ci/c-land)"
-git -C "$O" show "$c_sha:CHANGELOG.md" > "$T/cl"
-check "land c: no marker line of any style" bash -c "! grep -nE '^(<<<<<<<|=======|>>>>>>>|[|]{7})' '$T/cl'"
-check "land c: base, A, C exactly once each" bash -c "[ \$(grep -c '^- base entry\$' '$T/cl') = 1 ] && [ \$(grep -c '^- entry A\$' '$T/cl') = 1 ] && [ \$(grep -c '^- entry C\$' '$T/cl') = 1 ]"
-check "land c: one ## Unreleased" test "$(grep -c '^## Unreleased$' "$T/cl")" = 1
-check "land c: Unreleased above newest version" bash -c "[ \$(grep -n '^## Unreleased' '$T/cl' | cut -d: -f1) -lt \$(grep -n '^## v' '$T/cl' | head -1 | cut -d: -f1) ]"
+check "land c: the tree has both fragments" bash -c "git -C '$O' show $c_sha:changelog.d/a.md | grep -qx -- '- entry A' && git -C '$O' show $c_sha:changelog.d/c.md | grep -qx -- '- entry C'"
+check "land c: CHANGELOG.md is what main had" bash -c "git -C '$O' diff --quiet $a_sha $c_sha -- CHANGELOG.md"
 check "land c: Model trailer" bash -c "git -C '$O' log -1 --format=%B $c_sha | grep -q '^Model: test-model/none'"
 check "land c: prints ci run" has "ci run: 5"
 check "land c: no model refused" bash -c "env -u MODEL '$L' c >'$T/o2' 2>&1; grep -q '^fix: MODEL=' '$T/o2'"
@@ -125,10 +126,11 @@ check "promote c: main is c" mainis "$c_sha"
 git checkout -q --detach origin/main
 
 # --- land refusals: CHANGELOG shape, markers committed on a branch
-out "$L" r; check "land r (CHANGELOG repeats a version): refuses" rc 1
-check "land r: says CHANGELOG did not merge into one Unreleased" has "did not merge into one '## Unreleased'"
-check "land r: fix line" has "fix: hug msg"
-check "land r: nothing pushed" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/r-land"
+out "$L" cl; check "land cl (the branch edits CHANGELOG.md): refuses" rc 1
+check "land cl: says it touches CHANGELOG.md" has "touches CHANGELOG.md"
+check "land cl: fix line names changelog.d/ID.md" bash -c "grep -q '^fix: .*changelog.d/ID.md' '$T/o'"
+check "land cl: nothing pushed" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/cl-land"
+check "land cl: worktree clean, no merge in progress" bash -c "[ -z \"\$(git status --porcelain)\" ] && ! git rev-parse -q --verify MERGE_HEAD"
 out "$L" m; check "land m (<<<<<<< committed on branch): refuses" rc 1
 check "land m: names markers and file" has "conflict markers in mark.txt"
 check "land m: nothing pushed" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/m-land"
@@ -206,9 +208,19 @@ check "release: bad version says vX.Y.Z" has "is not vX.Y.Z"
 # Unreleased empty on main
 "$T/mover" empty; git fetch -q; m2="$(git rev-parse origin/main)"; green "$m2"
 out "$R"; check "release: no non-empty ## Unreleased refuses" rc 1
-check "release: says so, fix line" bash -c "grep -q \"no single non-empty '## Unreleased'\" '$T/o' && grep -q '^fix: hug task show' '$T/o'"
+check "release: says nothing to release, fix line" bash -c "grep -q 'nothing to release' '$T/o' && grep -q '^fix: .*changelog.d/ID.md' '$T/o'"
 check "release: nothing tagged (empty Unreleased)" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/v3001.0.0"
-"$T/mover" restore; git fetch -q; m3="$(git rev-parse origin/main)"; green "$m3"
+"$T/mover" restore
+# a fragment on a branch made before zz.md but landed after it, and two direct commits: the
+# release joins them in the order they reached main (zz, g, aa), not by name; mm.md
+# arrives by a rename, which no commit adds, so it comes after them (nothing is dropped).
+cd "$T/work"; git fetch -q; bf g; frag g "- entry G"; git commit -qm G; git push -q origin g; cd "$T/op"
+"$T/mover" fragzz
+out "$L" g; check "land g (a fragment): exit 0" rc 0
+g_sha="$(git -C "$O" rev-parse ci/g-land)"; green "$g_sha"
+out "$L" --promote "$g_sha"; check "promote g: exit 0" rc 0
+"$T/mover" fragaa; "$T/mover" fragmv
+git fetch -q; m3="$(git rev-parse origin/main)"; green "$m3"
 # main moves after the checks (fake gh side effect): release must see it before pushing
 printf '#!/bin/bash\n"$T/mover" plain\n' > "$FAKE/on-view"
 out "$R"; check "release: main moved while releasing: refuses" rc 1
@@ -227,12 +239,15 @@ rm -f "$T/op/.git/hooks/pre-push"
 printf '1\n0\n' > "$FAKE/watch-rc"; printf 'in_progress \ncompleted success\n' > "$FAKE/status-9"
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
-out "$R"; check "release: 8/8, current, Unreleased filled: exit 0" rc 0
+out "$R"; check "release: 8/8, current, Unreleased and fragments filled: exit 0" rc 0
 check "release: tag pushed" remote_has refs/tags/v3001.0.0
 check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main | grep -q 'Release v3001.0.0'"
 git -C "$O" show main:CHANGELOG.md > "$T/cl2"
 check "release: Unreleased became version+date" grep -q '^## v3001.0.0 - 2030-01-02$' "$T/cl2"
 check "release: no ## Unreleased left" bash -c "! grep -q '^## Unreleased' '$T/cl2'"
+check "release: the Unreleased line, then the fragments in landing order, in the new section" bash -c "[ \"\$(awk '/^## v3001.0.0/{f=1;next} /^## /{f=0} f&&NF' '$T/cl2' | tr '\n' '|')\" = '- restored entry|- entry ZZ|- entry G|- entry AA|- entry MM|' ]"
+check "release: the new section sits above v0.7.1" bash -c "[ \$(grep -n '^## v3001.0.0' '$T/cl2' | cut -d: -f1) -lt \$(grep -n '^## v0.7.1' '$T/cl2' | cut -d: -f1) ]"
+check "release: the fragments are deleted on main" bash -c "[ -z \"\$(git -C '$O' ls-tree -r --name-only main -- changelog.d)\" ]"
 check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --format=%B main | grep -q '^Model: test-model/none'"
 check "release: a dropped watch is watched again" has "gh run watch stopped while run 9 is 'in_progress '; watching again"
 rm -f "$FAKE/watch-rc" "$FAKE/status-9"
@@ -241,10 +256,11 @@ out "$R" v3001.0.0; check "release: existing tag refuses" rc 1
 check "release: tag fix names release --next" has "fix: scripts/release --next"
 out "$R" --next; check "release --next: same month, no Breaking -> v3001.0.1" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.1 ]"
 RELEASE_DATE=2030-02-11 out "$R" --next; check "release --next: next month -> v3002.0.0" bash -c "[ \"\$(cat '$T/o')\" = v3002.0.0 ]"
-cd "$T/work"; git fetch -q; git checkout -q -B brk origin/main
-awk '/^## v/&&!d{print "## Unreleased\n\n- Breaking: hug task foo is now hug task bar\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam brk; git push -q origin brk
+cd "$T/work"; git fetch -q; bf brk; frag brk "- Breaking: hug task foo is now hug task bar"; git commit -qm brk; git push -q origin brk; brk_sha="$(git rev-parse HEAD)"
+bf brk2; awk '/^## v/&&!d{print "## Unreleased\n\n- Breaking: hug task foo is now hug task bar\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam brk2; git push -q origin brk2; brk2_sha="$(git rev-parse HEAD)"
 cd "$T/op"
-out "$R" --next "$(git -C "$T/work" rev-parse HEAD)"; check "release --next SHA: a Breaking: line -> v3001.1.0" bash -c "[ \"\$(cat '$T/o')\" = v3001.1.0 ]"
+out "$R" --next "$brk_sha"; check "release --next SHA: a Breaking: line in a fragment -> v3001.1.0" bash -c "[ \"\$(cat '$T/o')\" = v3001.1.0 ]"
+out "$R" --next "$brk2_sha"; check "release --next SHA: a Breaking: line under Unreleased -> v3001.1.0" bash -c "[ \"\$(cat '$T/o')\" = v3001.1.0 ]"
 # a red release.yml
 "$T/mover" restore; git fetch -q; m6="$(git rev-parse origin/main)"; green "$m6"; echo 1 > "$FAKE/watch-rc"
 out "$R" v3001.1.0; check "release: a version that is not the next one refuses" rc 1
@@ -255,38 +271,24 @@ out "$R"; check "release: red release.yml refuses" rc 1
 check "release: says run did not succeed" has "release.yml run 9 did not succeed (completed failure)"
 check "release: red release.yml fix line" has "fix: gh run view 9 --repo x/y --log-failed"
 rm -f "$FAKE/status-9"
-# --- a CLEAN merge that files a CHANGELOG entry under a released version (finch s1, 1kgdex)
+# --- branches cut before a release (crab's f8gk0k): main then has no '## Unreleased'
 "$T/mover" restore
-cd "$T/work"; git fetch -q; bf s; sed -i.bak 's/^- restored entry$/- restored entry\n- entry of branch s/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam S; git push -q origin s; cd "$T/op"
-"$T/mover" rename
-out "$L" s; check "land s (clean merge, entry lands under a released version): refuses" rc 1
-check "land s: says lines sit outside ## Unreleased" has "sit outside '## Unreleased'"
-check "land s: fix line" has "fix: hug msg reply to crab"
-check "land s: nothing pushed, no merge left" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/s-land && ! git rev-parse -q --verify MERGE_HEAD"
-
-# an entry added under an old version while Unreleased exists
-"$T/mover" restore
-cd "$T/work"; git fetch -q; bf u; sed -i.bak 's/^- old$/- old\n- sneaky entry/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam U; git push -q origin u; cd "$T/op"
-out "$L" u; check "land u (entry added under an old version): refuses" rc 1
-check "land u: says outside ## Unreleased" has "sit outside '## Unreleased'"
-# an entry added above the ## Unreleased heading (pins the l<un clause)
-cd "$T/work"; git fetch -q; bf w; awk '/^## Unreleased$/&&!d{print "- stray entry above the heading\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam W; git push -q origin w; cd "$T/op"
-out "$L" w; check "land w (entry above the ## Unreleased heading): refuses" rc 1
-check "land w: says outside ## Unreleased" has "sit outside '## Unreleased'"
-check "land w: nothing pushed" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/w-land"
-
-# main without an ## Unreleased (right after a release): a branch may add the heading itself,
-# but not an entry above the newest version with no heading
-"$T/mover" rename
 cd "$T/work"; git fetch -q
-bf k; awk '/^## v/&&!d{print "- stray entry, no heading\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam K; git push -q origin k
-bf h; awk '/^## v/&&!d{print "## Unreleased\n\n- entry of branch h\n";d=1} {print}' CHANGELOG.md > c.tmp; mv c.tmp CHANGELOG.md; git commit -qam H; git push -q origin h
+bf pre; frag pre "- entry of pre"; git commit -qm PRE; git push -q origin pre
+bf preold; sed -i.bak 's/^- restored entry$/- restored entry\n- entry of preold/' CHANGELOG.md; rm CHANGELOG.md.bak; git commit -qam PREOLD; git push -q origin preold
 cd "$T/op"
-out "$L" k; check "land k (entry above the newest version, no ## Unreleased anywhere): refuses" rc 1
-check "land k: says outside, Unreleased at line none" bash -c "grep -q \"sit outside '## Unreleased'\" '$T/o' && grep -q 'Unreleased at line none' '$T/o'"
-out "$L" h; check "land h (branch adds the ## Unreleased heading, entry, then the version): exit 0" rc 0
-git -C "$O" show "$(git -C "$O" rev-parse ci/h-land):CHANGELOG.md" > "$T/clh"
-check "land h: heading, entry, version in that order, once each" bash -c "[ \$(grep -c '^## Unreleased\$' '$T/clh') = 1 ] && [ \$(grep -c '^- entry of branch h\$' '$T/clh') = 1 ] && [ \$(grep -n '^## Unreleased' '$T/clh' | cut -d: -f1) -lt \$(grep -n 'entry of branch h' '$T/clh' | cut -d: -f1) ]"
+"$T/mover" release; git fetch -q
+check "main after the release has no ## Unreleased and no fragment" bash -c "! git -C '$O' show main:CHANGELOG.md | grep -q '^## Unreleased' && [ -z \"\$(git -C '$O' ls-tree -r --name-only main -- changelog.d)\" ]"
+out "$L" preold; check "land preold (cut before the release, edits CHANGELOG.md): refuses, not silent" rc 1
+check "land preold: says it touches CHANGELOG.md, with a fix line" bash -c "grep -q 'touches CHANGELOG.md' '$T/o' && grep -q '^fix: ' '$T/o'"
+check "land preold: nothing pushed, worktree clean" bash -c "! git -C '$O' rev-parse -q --verify refs/heads/ci/preold-land && [ -z \"\$(git status --porcelain)\" ] && ! git rev-parse -q --verify MERGE_HEAD"
+out "$L" pre; check "land pre (cut before the release, a fragment): exit 0" rc 0
+pre_sha="$(git -C "$O" rev-parse ci/pre-land)"
+check "land pre: the fragment is in the tree, CHANGELOG.md still has no Unreleased" bash -c "git -C '$O' show $pre_sha:changelog.d/pre.md | grep -qx -- '- entry of pre' && ! git -C '$O' show $pre_sha:CHANGELOG.md | grep -q '^## Unreleased'"
+check "land pre: worktree clean" bash -c "[ -z \"\$(git status --porcelain)\" ] && ! git rev-parse -q --verify MERGE_HEAD"
+# the next release finds the fragment alone (no Unreleased)
+green "$pre_sha"; out "$L" --promote "$pre_sha"; check "promote pre: exit 0" rc 0
+out "$R" --next; check "release --next: a fragment alone is enough (v3001.0.1 was the red release), v3001.0.2" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.2 ]"
 
 # --- the guards that keep the scripts out of a working checkout
 git clone -q "$O" "$T/onbranch" 2>/dev/null

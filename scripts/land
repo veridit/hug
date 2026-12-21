@@ -10,9 +10,10 @@
 #
 # Run in the operator's own clean detached worktree. Refuses (every refusal
 # ends with a `fix:` line): a dirty or branch-checked-out worktree, a missing
-# branch, any conflict but CHANGELOG.md, conflict markers left anywhere, a
-# CHANGELOG that is not one `## Unreleased` above every version, a ci that is
-# not all jobs green on that exact SHA, a main that moved. It never reruns CI, never
+# branch, a branch that touches CHANGELOG.md (an entry is changelog.d/ID.md;
+# only scripts/release writes CHANGELOG.md, 1d313y), any conflict, conflict
+# markers left anywhere, a ci that is not all jobs green on that exact SHA, a
+# main that moved. It never reruns CI, never
 # forces a push, never pushes main without all jobs green.
 set -euo pipefail
 . "$(dirname "$0")/lib-land.sh"
@@ -42,66 +43,36 @@ promote() {
 }
 
 land() {
-  local branch="$1" sha unmerged others f rc=0 tmp gitout
+  local branch="$1" sha unmerged f rc=0 gitout
   need_model "$branch"
   need_clean_detached
   fetch
   git rev-parse --verify -q "$REMOTE/$branch^{commit}" >/dev/null || die "no branch $branch on $REMOTE" \
     "git push $REMOTE $branch   (from the worker's worktree), then scripts/land $branch"
+  if [ -n "$(git diff --name-only "$REMOTE/main...$REMOTE/$branch" -- CHANGELOG.md)" ]; then
+    die "$REMOTE/$branch touches CHANGELOG.md; only scripts/release writes it, an entry is the file changelog.d/ID.md (ID the task id); nothing committed, nothing pushed" \
+      "on $branch: git checkout $REMOTE/main -- CHANGELOG.md; put the entry line in changelog.d/ID.md; commit, push; then scripts/land $branch"
+  fi
   git checkout -q --detach "$REMOTE/main"
   gitout="$(git -c merge.conflictStyle=merge merge --no-ff --no-commit "$REMOTE/$branch" 2>&1)" || rc=$?
   if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
     die "git merge of $REMOTE/$branch made no merge (exit $rc): $(printf '%s' "$gitout" | tr '\n' ' ' | cut -c1-300)" \
       "git log $REMOTE/main..$REMOTE/$branch   (empty: it is already in main, nothing to land)"
   fi
-  unmerged="$(git diff --name-only --diff-filter=U)"
-  others="$(printf '%s\n' "$unmerged" | grep -vx 'CHANGELOG.md' | grep . || true)"
-  if [ -n "$others" ]; then
-    git merge --abort
-    die "conflict in $(echo $others | tr ' ' ',') (only CHANGELOG.md is resolved here); nothing committed, nothing pushed" \
-      "hug msg reply to crab: $branch needs a rebase onto $REMOTE/main by its worker; then scripts/land $branch"
-  fi
+  unmerged="$(git diff --name-only --diff-filter=U | paste -sd, -)"
   if [ -n "$unmerged" ]; then
-    tmp="$(mktemp)"
-    # Both sides stay, markers go; one `## Unreleased` heading (the first) stays.
-    awk '/^<<<<<<< /||/^=======$/||/^>>>>>>> /{next} /^## Unreleased$/{if(seen++)next} {print}' CHANGELOG.md | cat -s > "$tmp"
-    cat "$tmp" > CHANGELOG.md; rm -f "$tmp"
-    git add CHANGELOG.md
+    git merge --abort
+    die "conflict in $unmerged; nothing committed, nothing pushed" \
+      "hug msg reply to crab: $branch needs a rebase onto $REMOTE/main by its worker; then scripts/land $branch"
   fi
   # Whatever the merge touched: no marker may reach a commit.
   for f in $(git diff --cached --name-only); do
     [ -f "$f" ] || continue
-    if grep -nE "$MARKERS" "$f" >/dev/null || { [ "$f" = CHANGELOG.md ] && grep -nE '^=======$' "$f" >/dev/null; }; then
+    if grep -nE "$MARKERS" "$f" >/dev/null; then
       git merge --abort
       die "conflict markers in $f; nothing committed, nothing pushed" "git grep -nE '^(<<<<<<<|=======|>>>>>>>|[|]{7})' $REMOTE/$branch -- $f   (fix on the branch, then scripts/land $branch)"
     fi
   done
-  if [ -n "$unmerged" ]; then
-    n="$(grep -c '^## Unreleased$' CHANGELOG.md || true)"
-    first_ver="$(grep -n '^## v' CHANGELOG.md | head -1 | cut -d: -f1)"
-    un="$(grep -n '^## Unreleased$' CHANGELOG.md | head -1 | cut -d: -f1)"
-    dup="$(grep '^## v' CHANGELOG.md | sort | uniq -d | head -1 || true)"
-    if [ "$n" != 1 ] || [ -z "$first_ver" ] || [ "$un" -gt "$first_ver" ] || [ -n "$dup" ]; then
-      git merge --abort
-      die "CHANGELOG.md did not merge into one '## Unreleased' above the newest version (unreleased: $n, repeated version: ${dup:-none}); nothing committed, nothing pushed" \
-        "hug msg reply to crab: CHANGELOG of $branch needs resolving by hand against $REMOTE/main"
-    fi
-  fi
-  # Whatever the merge changed in CHANGELOG.md, clean or resolved: every line it
-  # added against origin/main must sit under `## Unreleased`, above the newest
-  # version (1kgdex: a clean merge filed an entry under a released version).
-  if ! git diff --cached --quiet -- CHANGELOG.md; then
-    un="$(grep -n '^## Unreleased$' CHANGELOG.md | head -1 | cut -d: -f1 || true)"
-    first_ver="$(grep -n '^## v' CHANGELOG.md | head -1 | cut -d: -f1 || true)"
-    bad="$(git diff --cached -U0 -- CHANGELOG.md | awk -v un="${un:-0}" -v fv="${first_ver:-999999999}" '
-      /^@@/ { split($3, a, ","); sub(/^\+/, "", a[1]); start=a[1]+0; cnt=(a[2]==""?1:a[2]+0)
-              for (i=0;i<cnt;i++) { l=start+i; if (un==0 || l<un || l>=fv) printf "%d ", l } }')"
-    if [ -n "$bad" ]; then
-      git merge --abort
-      die "line(s) ${bad% } of CHANGELOG.md, added by $REMOTE/$branch, sit outside '## Unreleased' (Unreleased at line ${un:-none}, newest version at line ${first_ver:-none}); nothing committed, nothing pushed" \
-        "hug msg reply to crab: the owner of $branch rebases it onto $REMOTE/main and re-adds its CHANGELOG line under ## Unreleased; then scripts/land $branch"
-    fi
-  fi
   git commit -q -m "Land $branch on main" -m "Model: $MODEL"
   sha="$(git rev-parse HEAD)"
   git push "$REMOTE" "$sha:refs/heads/ci/$branch-land" || die "push to ci/$branch-land was refused (it exists from an earlier land?)" \
