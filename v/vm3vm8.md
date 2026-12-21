@@ -36,7 +36,7 @@ render.go footRows/footLines: footer (message) then input. When input is empty, 
 ## Acceptance
 - [ ] ~~Golden: with a message and no prompt, the message is the row right above the key bar and the blank row is above it~~ (not relevant: jhf 01:14: no blank row at all; replaced by check 4, crab, 2026-12-20)
 - [x] Golden: after an idle reload the corner reads the version with 'reloaded', and the message line stays free
-- [ ] @jhf: a message reads as footer, not body
+- [x] @jhf: a message reads as footer, not body
 - [x] Test + golden: with no prompt the message is the row right above the key bar and the body has the input line's row; a prompt takes exactly that row back
 
 ## Questions
@@ -55,6 +55,7 @@ crab: on main 04b39982cba9c459f5ba270a5842d3ced2811348 (CI 50712324296 18/18).
 landed 04a3a29 on main 2026-12-20: vm3vm8: tests first: a message sits on the key bar; an idle reload says so in…
 landed d9328ef on main 2026-12-20: vm3vm8: the message sits on the key bar, the free input row is the list's; a…
 shipped in v2612.0.13 (04a3a29)
+check 3: jhf 2026-12-21 13:23 local: 'yes' (answer 1)
 ## History
 - 2026-12-20T20:11 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
@@ -63,3 +64,4 @@ shipped in v2612.0.13 (04a3a29)
   yes
 - 2026-12-21T13:23 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:23 answer 1 acknowledged by crab
+- 2026-12-21T13:23 crab read the answer: hug task check vm3vm8 3 "jhf 2026-12-21 13:23 local: 'yes' (answer 1)"
