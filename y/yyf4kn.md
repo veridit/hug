@@ -12,16 +12,11 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T15:45"
 doing_with: "zq6pwa"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-asked_what: "@jhf: a dropped task no longer reads as done"
-asked_for: "jhf"
-asked_since: "2026-12-20T16:22"
-asked_by: "crab"
-asked_check: "2"
 ---
 
 ## Goal
@@ -46,6 +41,8 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 ## Questions
 - 2026-12-20T16:22 question 1 by crab to jhf (check 2):
   @jhf: a dropped task no longer reads as done
+  answered 2026-12-21T13:09 by jhf:
+    Verified.
 
 ## Notes
 
@@ -63,3 +60,6 @@ shipped in v2612.0.12 (b3c6b3b)
 ## History
 - 2026-12-20T15:45 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T16:22 doing/active -> doing/asked (ask)
+- 2026-12-21T13:09 answered asked (check 2), by jhf, for crab (doing/asked -> doing/active):
+  > @jhf: a dropped task no longer reads as done
+  Verified.
