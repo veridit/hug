@@ -102,6 +102,7 @@ shipped in v0.7.146 (17ce01f)
 handed on after v0.7.146: check 2 open, hugr's active work
 2026-12-17 crab: taken over from hugr. All code landed and shipped (v0.7.146: 17ce01f, 204177f, 9412d6e, 601e653). Left: tick checks 3-4 against main's tests, and check 2 live (a team session compacting at its threshold).
 crab 12-19: checks 2-4 open (live compaction, thresholds from settings, compaction log); unstarted, giving it back to todo until staffed.
+crab 11:32: z5v6fs (approved eb23f0827, landing) makes hug team install the current PiG extension before each member starts, so the compaction this task shipped finally reaches members. Check 2 can be observed on the first member that passes 150k after the next release.
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
