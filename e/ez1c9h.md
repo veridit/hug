@@ -1,7 +1,7 @@
 ---
 id: ez1c9h
 title: "team run: restart a member whose model stream died"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["rhino"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
+doing_since: "2026-12-21T05:06"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["rhino"]
 ---
 
 ## Goal
@@ -37,3 +43,7 @@ Evidence 09:11Z: pig pid 46031 (etime 1h16m) had TCP 192.168.55.8:63444->160.79.
 crab 09:14Z: cat (hd74ct) had the same dead stream (pig 2797, TCP ->160.79.104.10:443 CLOSED, log only cache_warm since ~07:56Z, Escape did nothing). Restart that kept its context: kill the pig pid, then pig --session <its session jsonl> --name cat ... -- 'message'; it resumed within 60s. Prefer this over a fresh member. Both members died together, so one network blip can stall the whole team.
 
 crab rulings 10:06 for the builder (whoever hug team run starts with --task ez1c9h: that is you, take it). Code: huginn/internal/team/liveness.go (pg9hn8 classifier), team.go:278 (pig start). (1) Activity is the timestamp of the last log entry that is not a usage kind=cache_warm line, read from the log tail; never the file mtime (cache_warm bumps it every ~4.5 min while the stream is dead). (2) New class 'dead turn': the turn has not ended (no turn-end marker newer than the last activity), no tool call open, and no activity for HangGrace (15 min). (3) Action on a dead turn: skip Escape (it did nothing on 2026-12-21); stop the member's pig process and start pig again with --session <the same log> --name NAME and the same model flags, with the message 'hug team run: your model stream died at TIME (no output since); continue TASK from where you were.' The context is kept (crab did exactly this by hand for cat at 09:14, it resumed in 60s). At most 2 restarts per task per hour; after that tell the coordinator and stop restarting. (4) Each restart tells the coordinator once: member, task, last activity time, action. (5) blind is not reported in the member's first 2 minutes (check 4). (6) Fail-first tests with fake logs: cache_warm-only tail is not working; dead turn restarts with --session <path>; the restart cap; blind grace. Keep the existing hang (tool call open) and stalled paths unchanged. changelog.d/ez1c9h.md; scripts/pretest before asking review.
+
+
+## History
+- 2026-12-21T05:06 todo -> doing/active (take)
