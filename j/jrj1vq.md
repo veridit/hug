@@ -5,7 +5,7 @@ state: "todo"
 type: feature
 priority: ""
 assignee: []
-labels: ["recall", "memory-format"]
+labels: ["recall","memory-format","memory"]
 created: 2026-11-15
 updated: 2026-11-15
 parent: "d634kr"
