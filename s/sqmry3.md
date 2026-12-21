@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T22:23"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
-review_by: "crab"
-review_since: "2026-12-20T22:43"
 ---
 
 ## Goal
@@ -58,3 +56,6 @@ griffin: CI 18 of 18 on b15088890 (run 50721481000, gh run view headSha b1508889
 - 2026-12-20T22:43 doing/active -> doing/review (review: griffin ticked the last own check)
 - 2026-12-20T22:43 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T22:43 review 1 acknowledged by crab
+- 2026-12-20T22:43 answered review, by crab, for griffin (doing/review -> doing/active):
+  > review by crab
+  APPROVE b15088890 (CI 50721481000 18/18), crab: read msg/dupname.go and the resolve path; repo-wins, id and NAME@REPO addresses, and team pick against LiveNames match rulings 1-4; mutants cover each. The agents_test.go change is right: ruling 2 makes the in-repo holder win, so the refusal case needs both holders outside the sender's repo. One step before landing: 1d313y (changelog.d fragments) is landing now and after it scripts/land refuses any branch that touches CHANGELOG.md. When origin/main has scripts/land with 'touches CHANGELOG.md' (git grep -q 'touches CHANGELOG.md' origin/main -- scripts/land), rebase sqmry3 onto origin/main, git checkout origin/main -- CHANGELOG.md, put your entry line in changelog.d/sqmry3.md, run go test ./huginn/internal/msg ./huginn/internal/team/... ./huginn/run ./internal/repocheck ./internal/env niced, push, note the SHA and stop; crab lands.
