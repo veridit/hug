@@ -73,9 +73,9 @@ func TestSectionTitlesShareStatusColours(t *testing.T) {
 				break
 			}
 		}
-		// The title on its rule (v68n82), or, when the section is not the
-		// focused one, on a plain line after four blank cells (hd74ct).
-		if _, title, ok := strings.Cut(line, "─── "+"\x1b[0m"); !ok && !strings.HasPrefix(line, "    "+prefix(status)) || ok && !strings.HasPrefix(title, prefix(status)) {
+		// The title after the ═══ lead (vhn8rt), on its rule (v68n82) or, in
+		// a section that is not focused, on a plain line (hd74ct).
+		if _, after, ok := strings.Cut(line, "═ \x1b[0m"); !ok || !strings.HasPrefix(after, prefix(status)) {
 			t.Errorf("%s title is not in the %s colour: %q", title, status, line)
 		}
 		if !strings.Contains(screen, m.styles.status[status].Render(status + " ")[:len(prefix(status))-len("\x1b[1m")]) {

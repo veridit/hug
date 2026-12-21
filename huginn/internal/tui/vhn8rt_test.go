@@ -33,6 +33,11 @@ func TestOverviewHeadingsBeginWithDoubleRule(t *testing.T) {
 					if !strings.HasPrefix(plain, "═══ "+s) && !(focused && (strings.HasPrefix(plain, "↑══ "+s) || strings.HasPrefix(plain, "↓══ "+s) || strings.HasPrefix(plain, "↓↑═ "+s))) {
 						t.Fatalf("%s: heading %q does not begin with ═══\n%s", what, plain, ansi.Strip(mm.overviewText()))
 					}
+					// jhf 13:38: the text stays at cell 4, where v2612.0.20 had it;
+					// the ═ run fills the cells before it.
+					if col := ansi.StringWidth(plain[:strings.Index(plain, s)]); col != 4 {
+						t.Fatalf("%s: heading %q text starts at cell %d, want 4: %q", what, s, col, plain)
+					}
 					if !focused && !strings.HasPrefix(line, mm.ruleInk("═══ ", false)) {
 						t.Fatalf("%s: unfocused heading %q is not dim ═══ first: %q", what, s, line)
 					}

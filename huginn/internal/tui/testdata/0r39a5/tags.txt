@@ -2,10 +2,10 @@
 HUG · overview   10/10 tasks · ! 0 broken · 20 advice                           
 view: overview  list  board  !lint      │ todo 10 · doing 0 · depends 0 · done 0
 filter: none · sort: rank                                                       
-    ASKED · for you  [0] · None                                                 
-    IN PROGRESS · assigned to  [0] · None                                       
-    WAITING  [0] · None                                                         
-─── NEXT UP · rank order  [10] · all ready · all feature ───────────────────────
+═══ ASKED · for you  [0] · None                                                 
+═══ IN PROGRESS · assigned to  [0] · None                                       
+═══ WAITING  [0] · None                                                         
+═══ NEXT UP · rank order  [10] · all ready · all feature ───────────────────────
    #docs  [2]                                                                   
 > ·DOCS01   ├ ui · Docs one                                      ○ 1            
   ·DOCS02   └ Docs two                                           ○ 1            
@@ -19,8 +19,8 @@ filter: none · sort: rank
   ·SOLO00   zeta · Solo                                          ○ 1            
   ·UI0003   ui · UI three                                        ○ 1            
 ────────────────────────────────────────────────────────────────────────────────
-    RECENTLY CLOSED · done or dropped  [0] · None                               
-    LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–5 shown · a…
+═══ RECENTLY CLOSED · done or dropped  [0] · None                               
+═══ LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–5 shown · a…
    #docs  [2]                                                                   
   ·DOCS01   ├ ui · Docs one                                      ○ 1            
   ·DOCS02   └ Docs two                                           ○ 1            
@@ -64,10 +64,10 @@ j/k move · Space mark · Enter open · New · find · / search · : cmd · ? he
 HUG · overview   10/10 tasks · ! 0 broken · 20 advice                                                                                       
 view: overview  list  board  !lint                                                      │ todo 10 · doing 0 · depends 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
-    ASKED · for you  [0] · None                                                                                                             
-    IN PROGRESS · assigned to  [0] · None                                                                                                   
-    WAITING  [0] · None                                                                                                                     
-─── NEXT UP · rank order  [10] · all ready · all feature ───────────────────────────────────────────────────────────────────────────────────
+═══ ASKED · for you  [0] · None                                                                                                             
+═══ IN PROGRESS · assigned to  [0] · None                                                                                                   
+═══ WAITING  [0] · None                                                                                                                     
+═══ NEXT UP · rank order  [10] · all ready · all feature ───────────────────────────────────────────────────────────────────────────────────
    #docs  [2]                                                                                                                               
 > ·DOCS01   ├ ui · Docs one                                                                                                  ○ 1            
   ·DOCS02   └ Docs two                                                                                                       ○ 1            
@@ -81,8 +81,8 @@ filter: none · sort: rank
   ·SOLO00   zeta · Solo                                                                                                      ○ 1            
   ·UI0003   ui · UI three                                                                                                    ○ 1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-    RECENTLY CLOSED · done or dropped  [0] · None                                                                                           
-    LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–5 shown · all ready · all feature                                       
+═══ RECENTLY CLOSED · done or dropped  [0] · None                                                                                           
+═══ LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–5 shown · all ready · all feature                                       
    #docs  [2]                                                                                                                               
   ·DOCS01   ├ ui · Docs one                                                                                                  ○ 1            
   ·DOCS02   └ Docs two                                                                                                       ○ 1            

@@ -2,18 +2,18 @@
 HUG · overview   5/5 tasks · ! 0 broken · 12 advice         
 view: overview  list  board  !lint        │ todo 2 · doing 2
 filter: none · sort: rank                                   
-    ASKED · for you  [0] · None                             
-─── IN PROGRESS · assigned to  [2] · all active · all featu…
+═══ ASKED · for you  [0] · None                             
+═══ IN PROGRESS · assigned to  [2] · all active · all featu…
 > ·######   A very long title th… ○ 12      an-agent-with-a…
   ·######   数据库迁移：把所有的… ○ 12      an-agent-with-a…
 ────────────────────────────────────────────────────────────
-    WAITING  [0] · None                                     
-    NEXT UP · rank order  [2] · all ready                   
+═══ WAITING  [0] · None                                     
+═══ NEXT UP · rank order  [2] · all ready                   
   ·######   🚀🔥 emoji rocket fir… ○ 12    feature critical 
   ·######   files A very long tit… ○ 12    bug     high     
-    RECENTLY CLOSED · done or dropped  [1]                  
+═══ RECENTLY CLOSED · done or dropped  [1]                  
    ######   done A very long ti… done      ● 12    critical 
-    LINT · tasks needing attention  [4] · 0 broken · 12 adv…
+═══ LINT · tasks needing attention  [4] · 0 broken · 12 adv…
   ·######   A very long title t… active    ○ 12    critical 
   ·######   数据库迁移：把所有…  active    ○ 12    critical 
   ·######   🚀🔥 emoji rocket f… ready     ○ 12    critical 

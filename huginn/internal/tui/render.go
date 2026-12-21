@@ -631,9 +631,9 @@ func (m model) overviewText() string {
 			// Variant C (hd74ct): only the focused section sits between
 			// rules; another's title is a plain line, its count says what
 			// is hidden.
-			lines = append(lines, plainTitle(title, m.width))
+			lines = append(lines, m.plainTitle(title, m.width))
 		} else {
-			lines = append(lines, m.sectionRule(ruleLead(up, sharedRules() && below), title, m.width, focus))
+			lines = append(lines, m.sectionRule(headLead(up, sharedRules() && below), title, m.width, focus))
 		}
 		// IN PROGRESS and WAITING rows share one layout with the owner cell
 		// (102bc0, tje4sx), without the columns the section shares.
