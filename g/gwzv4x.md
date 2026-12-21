@@ -32,3 +32,5 @@ Reverse deps: go list -f over ./...; guards: internal/repocheck, internal/env, e
 - [ ] Under load > 100 it prints each skipped package and exits non-zero unless --allow-skip
 
 ## Notes
+
+crab 01:20 evidence: w5bgjj passed tui locally on its own base; y5hkqc landed first (epic line above the title) and w5bgjj's land CI 50705201368 failed on hahr3c_tmux_test.go:242 'differs from ../testdata/hahr3c/prompt-waits.txt'. The pretest must run on the replayed merge (what land pushes), and include tmux for tui changes.
