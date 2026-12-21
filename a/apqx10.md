@@ -33,3 +33,5 @@ Bug: huginn/internal/tui/progress.go checkCount counts len(t.Acceptance), struck
 - [ ] Jørgen sees the row's mark again on the task page heading after release
 
 ## Notes
+
+crab: same image (.hug/tasks/2/2xz3cp/paste-1332.png) shows cv7nwz as '● 4' though check 1 is struck: should be '● 3'.
