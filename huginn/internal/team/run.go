@@ -105,12 +105,6 @@ func (b *restartBox) set(r *restartReq) {
 	b.mu.Unlock()
 }
 
-func (b *restartBox) pending() bool {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return b.req != nil
-}
-
 func (b *restartBox) take() *restartReq {
 	b.mu.Lock()
 	defer b.mu.Unlock()

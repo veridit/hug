@@ -121,6 +121,9 @@ func TestDeadTurnRestartsAreCappedAtTwoPerTaskPerHour(t *testing.T) {
 	execs := 0
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		execs++
+		if execs > 3 {
+			return nil // the cap failed: stop here and let the counts say so
+		}
 		r.now = r.now.Add(16 * time.Minute)
 		r.step()
 		if execs == 3 {
@@ -221,5 +224,23 @@ func TestDeadTurnQuietRightAfterARestartIsNotAnotherDeadTurn(t *testing.T) {
 	}
 	if *stops != 1 || execs != 2 {
 		t.Fatalf("stopped %d, pig started %d times; want 1 and 2", *stops, execs)
+	}
+}
+
+// A task that waits on a live CI run is not a turn that died: the member's
+// turn ended and the extension leaves no marker then. Never restarted.
+func TestDeadTurnIsNotAMemberWaitingOnALiveCIRun(t *testing.T) {
+	r, stops := deadStreamRig(t, time.Hour)
+	r.rows, r.waits = waitingRow, []CIWait{{Task: "abc123", Run: "777"}}
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.ciAnswer("in_progress", r.now.UTC().Format(time.RFC3339))
+		r.step()
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if *stops != 0 {
+		t.Fatalf("stopped the pig %d times of a member waiting on a run in progress", *stops)
 	}
 }
