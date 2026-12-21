@@ -5,7 +5,7 @@ state: "todo"
 type: spike
 priority: ""
 assignee: []
-labels: ["recall"]
+labels: ["recall","memory"]
 created: 2026-11-15
 updated: 2026-11-15
 parent: "d634kr"
