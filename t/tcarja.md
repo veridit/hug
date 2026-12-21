@@ -3,7 +3,7 @@ id: tcarja
 title: "hug land ID lands an approved task's commits on main after CI"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzy8"
