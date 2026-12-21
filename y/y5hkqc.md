@@ -36,7 +36,7 @@ Meta line today: [doing] [asked] [bug] [high] assigned:crab · model · main  ep
 ## Acceptance
 - [x] golden 100x30: a task in an epic shows 'epic ID title' above its title, and no epic: in the meta line
 - [x] a task without an epic shows no epic line (golden)
-- [ ] @jhf: the epic's place reads right on a task page
+- [x] @jhf: the epic's place reads right on a task page
 
 ## Questions
 - 2026-12-20T21:30 question 1 by crab to jhf (check 3):
@@ -55,6 +55,7 @@ landed a1299d0 on main 2026-12-20: y5hkqc: a task page shows its epic on the lin
 shipped in v2612.0.13 (47fc1d6)
 file:paste-1319.png (43490 bytes, sha256:5fe90a66) pasted from the clipboard in hug tui
 file:paste-1320.png (81760 bytes, sha256:89ad16c0) pasted from the clipboard in hug tui
+check 3: jhf 2026-12-21 13:21 local: 'this change is correct and I can see the epic' (answer 1); follow-up filed
 ## History
 - 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
@@ -63,3 +64,4 @@ file:paste-1320.png (81760 bytes, sha256:89ad16c0) pasted from the clipboard in 
   Well this change is correct and I can see the epic. I do wonder if we should try to make it match. The view in the board better meaning moving the epic in inside the two lines but still out as it is today. And then adding the connecting putting the task numbers there and adding the connecting wide. So it is below and that means that we could remove it from the breadcrumb. Because then the breadcrumb is everything above this task. So just have asked there.
 - 2026-12-21T13:21 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:21 answer 1 acknowledged by crab
+- 2026-12-21T13:21 crab read the answer: hug task check y5hkqc 3 "jhf 2026-12-21 13:21 local: 'this change is correct and I can see the epic' (answer 1); follow-up filed"
