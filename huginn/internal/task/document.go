@@ -220,6 +220,10 @@ type Task struct {
 	// Stage is the task's stage within its state (6ephqk): todo ready,
 	// doing waiting ... Empty on a board hug upgrade has not migrated yet.
 	Stage string `json:"stage,omitempty"`
+	// Landed: a Notes line says the work reached main ("landed ...") or a
+	// release ("shipped in ...") (p40av1). Read from the notes, so a cached
+	// Task answers without reading the file.
+	Landed bool `json:"landed,omitempty"`
 	// Fields are the node fields in the file (doing_since, waiting_on ...)
 	// by name, as written; NodeFields says which node owns each.
 	Fields        map[string]string `json:"fields,omitempty"`
@@ -637,6 +641,7 @@ func Parse(path string, data []byte) *Document {
 	readTargets(&d.Task, d.historyLines())
 	d.Task.AnswerCount = answerCount(d.historyLines())
 	readReceipts(&d.Task, d.historyLines())
+	d.Task.Landed = notesLanded(notesText(data))
 	d.Task.Texts = &Texts{Bodies: true, Notes: notesText(data), Description: map[string]string{}, Refs: FileRefs(data, d.Task.ID)}
 	for _, sec := range DescriptionSections {
 		d.Task.Texts.Description[sec] = d.sectionText(sec)
@@ -646,6 +651,18 @@ func Parse(path string, data []byte) *Document {
 
 // notesText is the body of the first "## Notes" section (any case), trimmed:
 // what hug task show prints as notes.
+// notesLanded reports whether a Notes line starts with the words deduce
+// writes when a commit reaches main or a release tag contains it.
+func notesLanded(notes string) bool {
+	for _, l := range strings.Split(notes, "\n") {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "landed ") || strings.HasPrefix(l, "shipped in ") {
+			return true
+		}
+	}
+	return false
+}
+
 func notesText(b []byte) string {
 	active := false
 	var notes []string

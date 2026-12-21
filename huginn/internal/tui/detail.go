@@ -1079,7 +1079,11 @@ func (m model) detailText(t task.Task) string {
 		if d.OpenChildren > 0 {
 			flag += fmt.Sprintf(" (epic: %d open)", d.OpenChildren)
 		}
-		line := m.hangRow(pointer+" "+treeMark(i, len(deps))+" ", fmt.Sprintf("%s %s [%s]%s %s", m.styles.status[state].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(state), flag, m.markStyled(oneLine(d.Note), markAt(stopDepNote, i), false)))
+		shown := state
+		if d.WaitsOn != "" { // met but open (p40av1): never hidden
+			shown += ", waits on " + d.WaitsOn
+		}
+		line := m.hangRow(pointer+" "+treeMark(i, len(deps))+" ", fmt.Sprintf("%s %s [%s]%s %s", m.styles.status[state].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(shown), flag, m.markStyled(oneLine(d.Note), markAt(stopDepNote, i), false)))
 		if pointer == ">" {
 			line = m.focusRow(ansi.Strip(line))
 		}
