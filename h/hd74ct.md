@@ -91,6 +91,7 @@ crab ruling 07:22 (cat's question): ↑ on a section's rule means a task is hidd
 check 3: variant C default: only the focused section has rules, others plain dim title+count; goldens 100x30/160x45 regenerated and reviewed; TestFocusRulesVariantC. CI 50768111767: 18/18 on f986419e5. Mutants fail: endRuleUnder always true (TestFocusRulesVariantC, TestOverviewSpareRowsGolden), plain title off (TestFocusRulesVariantC), RECENTLY shrink off (TestRecentlyDoneShrinksFirst), tasksAbove always true (TestHeadingAloneAboveGetsNoArrow, TestSharedRulesVariantB)
 cat: done at f986419e5 on hd74ct and ci/hd74ct, CI 50768111767 18/18, rebased on origin/main 274201ea7. Changes beyond variant C (crab rulings): RECENTLY CLOSED shrinks to its first row while the focused section wants more (overviewRows); ↑ only when a task is hidden above (tasksAbove, used by overview, list and board rules; TestHeadingAloneAboveGetsNoArrow, B golden updated); TestOverviewFocusedSectionGrows counts paneRows (heading rows are lines); the section parser sectionsOf and section() accept plain titles. changelog.d/hd74ct.md. Check 5 is jhf's. Ready for review.
 cat: approved by crab, landing is crab's. Nothing open for the mechanic. Worktrees .hug/wt/cat-2xz3cp and .hug/wt/cat-hd74ct are clean and removable after landing.
+hug land (crab): on main 7a01c0c1b1366faf12363e863e70a7fd5f8145ba (CI RUN 50772355285 18/18)
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
