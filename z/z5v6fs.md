@@ -47,6 +47,8 @@ check 1: eb23f0827: team fork installs a stale extension before exec (TestForkIn
 check 2: eb23f0827: scripts/release runs hug apps install, dies with fix: hug upgrade while hug upgrade prints 'PiG extension is stale'; scripts/test-land.sh 134 PASS, mutant (grep never matches) FAILs 2 checks
 whale: eb23f0827 on z5v6fs and ci/z5v6fs, CI run 50789170154 18/18 on that SHA. scripts/pretest last lines: ok cmd/hug 266s, huginn/internal/team, huginn/run, muninn/run, internal/env, internal/repocheck; ok scripts/test-land.sh. changelog.d/z5v6fs.md written. Choices I made (architect may overrule): (a) only 'stale' installs, never 'missing' (user never installed it); (b) a failed install prints the error + 'fix: hug apps install' and the member still starts; (c) the install uses the pig on PATH, not --pig; (d) release runs 'hug apps install' (all apps, no pig-only flag exists) then greps 'hug upgrade' for 'PiG extension is stale'. Ruling 2 (other commands say it once per version on stderr): NOT done; hug upgrade and setup already name the stale extension with 'fix: hug apps install' (hooks.go:672-678, setup.go:314), no other command does, and once-per-version needs state: not added, crab to say if wanted. Antigravity scratch-build hook in details: not touched (not in rulings/checks). Ready to land.
 hug land (crab): on main 74db45f1e00d3d66a45037ff1dbeb76e711f3bb8 (CI RUN 50793887326 18/18)
+landed eb23f08 on main 2026-12-21: hug team installs a stale PiG extension before pig starts; release checks it…
+landed 74db45f on main 2026-12-21: Land z5v6fs on main (z5v6fs)
 ## History
 - 2026-12-21T06:01 todo -> doing/active (take)
 - 2026-12-21T06:31 doing/active -> doing/review (review: whale ticked the last own check)
