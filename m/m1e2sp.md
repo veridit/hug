@@ -31,3 +31,5 @@ huginn/internal/tui/tmux/hahr3c_tmux_test.go:118 wait('page', ...). The crumb's 
 - [ ] Test: go test -count=20 -run TestTmuxNFromTheOverviewOpensTheNewTask passes under HUG_TMUX_FAKE_LOAD or real load
 
 ## Notes
+
+crab rulings for the builder (whoever hug team run starts with --task m1e2sp: that is you, take it): (1) Reproduce first: run the test -count=20 under HUG_TMUX_FAKE_LOAD and under real load; save the failing frame. (2) Find the cause: does wait('start') return before the overview's cursor settles (then wait for the cursor row, not 'HUG · repo'), or does the TUI take the crumb's section from the focus at N (then the crumb comes from the new task's section, which is a product fix with a unit test). (3) Never widen a timeout. (4) Run scripts/pretest; entry changelog.d/m1e2sp.md.
