@@ -5,8 +5,8 @@ state: todo
 type: bug
 priority: "low"
 assignee: []
-labels: []
-rank: "zzzzzzzzzzza"
+labels: ["plan"]
+rank: "00000003"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
