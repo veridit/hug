@@ -13,7 +13,7 @@ parent: "z4azhr"
 ---
 
 ## Goal
-A row's ⎘N file count stands in its own narrow column after the title, before the progress, so every title starts in one column.
+A row's ⎘N file count stands in its own narrow dim column after the progress, so titles start in one column and progress leads.
 
 ## Purpose
 jhf 2026-12-21 (screenshot): '7zg9mf  ⎘3 Filters can be negated (…' and '24403z  └ ⎘3 Answering…': the count before the subject pushes titles right and reads as part of them; he suggests after the ellipsis.
@@ -31,6 +31,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - [ ] ~~Golden: rows with and without files start their titles in the same column; ⎘N shows right of the title, before the progress~~ (not relevant: jhf 01:17: files go after the progress, replaced by check 4, crab, 2026-12-20)
 - [ ] Golden at 60 columns: the count column is dropped before the title is cut
 - [ ] @jhf: the count reads as a column, not part of the title
+- [ ] Golden: rows with and without files start their titles in the same column; ⎘N shows dim right of the progress, before the type
 
 ## Notes
 
