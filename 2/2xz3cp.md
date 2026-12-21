@@ -42,3 +42,5 @@ jhf 2026-12-20 14:27: 'both ↳ and └ work, but the latter seems more connecte
 jhf 2026-12-21 01:09 (statbus IN PROGRESS, v2612.0.12): '↳3rpv14 Run StatBus on Kubernetes via Helm chart and Argo CD · ASKED' over cdmzy6/5amxt1/qm20wj ├ and 93hw46 └, the marks in the title column: same misread, asked 'so the header reads right?'. crab: next after vm3vm8, crab does it.
 
 jhf 2026-12-21 01:10 ruling ('go with this'): ids stay in one column; the tree is a tree of titles: 3rpv14 + title in the columns, then 'cdmzy6  ├ k8s: ...' ... '93hw46  └ ...', marks under the epic title's first letter. Check 3 struck, check 5 added.
+
+crab 01:14: mechanic, next free slot (not crab: jhf asked to delegate). Rulings: check 5 layout (id column, title column, ├/└ under the epic title's first letter), ↳ gone everywhere (check 4), one golden commit reviewed by diff; hd74ct follows in the same run.
