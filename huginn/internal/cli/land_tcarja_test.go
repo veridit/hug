@@ -43,7 +43,7 @@ fi
 case "$1 $2" in
 "run cancel")
   git --git-dir "ORIGIN" for-each-ref refs/heads/ci/ >> "FAKE/cancel-saw"; exit 0 ;;
-"run rerun") touch "FAKE/reran"; exit 0 ;;
+"run rerun") n=$(cat "FAKE/reran" 2>/dev/null || echo 0); echo $((n+1)) > "FAKE/reran"; exit 0 ;;
 "run list")
   sha=; br=; while [ $# -gt 0 ]; do [ "$1" = --commit ] && sha=$2; [ "$1" = --branch ] && br=$2; shift; done
   if [ -n "$br" ]; then
@@ -63,7 +63,8 @@ case "$1 $2" in
       printf '{"status":"in_progress","conclusion":"","headSha":"%s","jobs":[]}\n' "$sha"; exit 0
     fi
   fi
-  v="FAKE/view.json"; [ -f "FAKE/reran" ] && [ -f "FAKE/view-rerun.json" ] && v="FAKE/view-rerun.json"
+  v="FAKE/view.json"; n=$(cat "FAKE/reran" 2>/dev/null || echo 0)
+  if [ -f "FAKE/view-rerun-$n.json" ]; then v="FAKE/view-rerun-$n.json"; elif [ "$n" -gt 0 ] && [ -f "FAKE/view-rerun.json" ]; then v="FAKE/view-rerun.json"; fi
   sed "s/@SHA@/$sha/" "$v" ;;
 esac
 exit 0

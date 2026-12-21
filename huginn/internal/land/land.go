@@ -3,8 +3,8 @@
 // the repo's pretest there, pushes ci/ID-land, waits for that exact SHA's CI
 // run, and promotes the SHA to main by fast-forward. Once ci/ID-land is
 // pushed it cancels the task's older runs on ci/ID (10485m). It never reruns
-// a red job and never forces main; the one rerun is of a run whose job GitHub
-// gave no runner. It holds one lock per repository.
+// a red job and never forces main; the only reruns are of a run whose job GitHub
+// gave no runner, up to three. It holds one lock per repository.
 package land
 
 import (
@@ -80,6 +80,9 @@ const (
 	pushTries = 3
 	// stillEvery is how often a long wait on one status says it is alive.
 	stillEvery = 10 * time.Minute
+	// maxReruns is how often a run whose job GitHub gave no runner is rerun
+	// (crab, 10485m: the macOS arm64 shortage is long-running).
+	maxReruns = 3
 	// ghTries is how many gh errors in a row stop the wait.
 	ghTries = 3
 )
@@ -410,7 +413,7 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 	// A line when the run's status changes; while it stays, one 'still'
 	// line each stillEvery, so a reader sees the land is alive.
 	status, since, said := "", time.Time{}, time.Time{}
-	reran := false
+	reruns := 0
 	var rerunAt time.Time
 	stale := 0
 	for {
@@ -438,7 +441,7 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 		if !strings.HasPrefix(v.HeadSha, sha) && !strings.HasPrefix(sha, v.HeadSha) {
 			return run, 0, fail(fmt.Sprintf("gh run view %s   (then hug land %s)", run, r.ID), "CI run %s is on %s, not on the pushed %s", run, short(v.HeadSha), short(sha))
 		}
-		if reran && stale < noRunPolls && !rerunAt.IsZero() && v.UpdatedAt.Equal(rerunAt) {
+		if reruns > 0 && stale < noRunPolls && !rerunAt.IsZero() && v.UpdatedAt.Equal(rerunAt) {
 			// The rerun has not shown yet: gh still reads the run it asked to redo.
 			stale++
 			e.wait()
@@ -446,15 +449,15 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 		}
 		if !v.Green() {
 			if lost := e.noRunner(ctx, wt, v); len(lost) > 0 {
-				if reran {
-					return run, 0, fail(fmt.Sprintf("hug land %s   (GitHub capacity: no runner was free twice; check gh run list --workflow ci.yml --status queued, land again when the queue is short)", r.ID),
-						"CI run %s on %s: %s was cancelled twice with 'not acquired by Runner': GitHub capacity, not a defect; main unchanged", run, short(sha), strings.Join(lost, ", "))
+				if reruns == maxReruns {
+					return run, 0, fail(fmt.Sprintf("hug land %s   (GitHub capacity: no runner was free after %d reruns; check gh run list --workflow ci.yml --status queued, land again when the queue is short)", r.ID, maxReruns),
+						"CI run %s on %s: %s was cancelled with 'not acquired by Runner' again after %d reruns: GitHub capacity, not a defect; main unchanged", run, short(sha), strings.Join(lost, ", "), maxReruns)
 				}
-				e.say("CI run %s: %s was cancelled with 'not acquired by Runner' and ran no step: GitHub gave it no runner; rerunning the failed jobs once", run, strings.Join(lost, ", "))
+				e.say("CI run %s: %s was cancelled with 'not acquired by Runner' and ran no step: GitHub gave it no runner; rerunning the failed jobs (%d of %d)", run, strings.Join(lost, ", "), reruns+1, maxReruns)
 				if _, err := ghrun.Output(ctx, e.GH, wt, "run", "rerun", run, "--failed"); err != nil {
 					return run, 0, fail(fmt.Sprintf("gh run rerun %s --failed   (then hug land %s)", run, r.ID), "gh could not rerun CI run %s: %v", run, err)
 				}
-				reran, rerunAt = true, v.UpdatedAt
+				reruns, rerunAt = reruns+1, v.UpdatedAt
 				e.wait()
 				continue
 			}

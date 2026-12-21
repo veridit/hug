@@ -79,8 +79,8 @@ func TestLandWithoutSupersededRunsCancelsNothing(t *testing.T) {
 }
 
 // Check 3: a land run whose only non-green job was cancelled with 'not
-// acquired by Runner' and no steps run is said so and the failed jobs rerun
-// once; the second look is the verdict.
+// acquired by Runner' and no steps run is said so and the failed jobs rerun;
+// the rerun's look is the verdict.
 func TestLandRerunsOnceWhenGitHubGaveNoRunner(t *testing.T) {
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
@@ -91,8 +91,8 @@ func TestLandRerunsOnceWhenGitHubGaveNoRunner(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
 	}
-	if !strings.Contains(out, "not acquired by Runner") || !strings.Contains(out, "test (macos 3/3)") {
-		t.Errorf("output does not say GitHub gave the job no runner:\n%s", out)
+	if !strings.Contains(out, "not acquired by Runner") || !strings.Contains(out, "test (macos 3/3)") || !strings.Contains(out, "(1 of 3)") {
+		t.Errorf("output does not say GitHub gave the job no runner, rerun 1 of 3:\n%s", out)
 	}
 	if n := count(f.calls(), "run rerun 701 --failed\n"); n != 1 {
 		t.Errorf("gh run rerun 701 --failed called %d times, want 1:\n%s", n, f.calls())
@@ -102,8 +102,32 @@ func TestLandRerunsOnceWhenGitHubGaveNoRunner(t *testing.T) {
 	}
 }
 
-// A second no-runner cancel stops, naming GitHub capacity; one rerun only.
-func TestLandSecondNoRunnerStopsNamingCapacity(t *testing.T) {
+// crab 11:45: up to 3 reruns, one line each. Three runner-less looks then a
+// green one lands.
+func TestLandRerunsUpToThreeTimes(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewNoRunner)
+	f.write("view-rerun-1.json", viewNoRunner)
+	f.write("view-rerun-2.json", viewNoRunner)
+	f.write("view-rerun-3.json", viewGreen2)
+	f.write("annotations-9001.json", notAcquired)
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if n := count(f.calls(), "run rerun 701 --failed\n"); n != 3 {
+		t.Errorf("rerun called %d times, want 3:\n%s", n, f.calls())
+	}
+	for _, k := range []string{"(1 of 3)", "(2 of 3)", "(3 of 3)"} {
+		if count(out, k) != 1 {
+			t.Errorf("want one line with %s:\n%s", k, out)
+		}
+	}
+}
+
+// A fourth runner-less look stops, naming GitHub capacity; three reruns only.
+func TestLandNoRunnerAfterThreeRerunsStopsNamingCapacity(t *testing.T) {
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	before := f.mainSHA()
@@ -112,13 +136,13 @@ func TestLandSecondNoRunnerStopsNamingCapacity(t *testing.T) {
 	f.write("annotations-9001.json", notAcquired)
 	code, out := f.land(id)
 	if code == 0 {
-		t.Fatalf("land passed on two runner-less runs:\n%s", out)
+		t.Fatalf("land passed on four runner-less runs:\n%s", out)
 	}
 	if !strings.Contains(out, "GitHub capacity") || !strings.Contains(out, "fix: ") {
 		t.Errorf("no GitHub capacity or fix line:\n%s", out)
 	}
-	if n := count(f.calls(), "run rerun"); n != 1 {
-		t.Errorf("rerun called %d times, want exactly 1:\n%s", n, f.calls())
+	if n := count(f.calls(), "run rerun"); n != 3 {
+		t.Errorf("rerun called %d times, want exactly 3:\n%s", n, f.calls())
 	}
 	if f.mainSHA() != before {
 		t.Error("main moved")
