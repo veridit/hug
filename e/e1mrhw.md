@@ -1,7 +1,7 @@
 ---
 id: e1mrhw
 title: "deduce misses commits named 'ID: subject', so shipped tasks go unasked"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["phoenix"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-20T22:51"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["phoenix"]
+done_at: "2026-12-20T23:42"
+done_release: "v2612.0.15"
 ---
 
 ## Goal
@@ -36,7 +36,7 @@ hug task deduce: 'a commit whose subject ends with ticket ids'. Fix both ends: d
 ## Acceptance
 - [x] Test (fail-first): deduce on a commit 'k7m2qx: fix the thing' reaching main notes 'landed' on k7m2qx; a leading word that is no task id is ignored
 - [x] test-land.sh: scripts/land crab-k7m2qx commits 'Land crab-k7m2qx on main (k7m2qx)'
-- [ ] hug task deduce --since v2612.0.12 on the real board notes 'shipped in v2612.0.13' on vm3vm8, y5hkqc, 9zmq16, xkc80k and 1qy8cq
+- [x] hug task deduce --since v2612.0.12 on the real board notes 'shipped in v2612.0.13' on vm3vm8, y5hkqc, 9zmq16, xkc80k and 1qy8cq
 
 ## Notes
 
@@ -51,5 +51,7 @@ crab: on main 1f48d9573fefb0847532a51d70ad7c55d11790fd (CI 50727793291 18/18).
 landed 7b94a94 on main 2026-12-20: e1mrhw: deduce reads a leading task id; land names the task in its subject
 shipped in v2612.0.15 (7b94a94)
 handed on after v2612.0.15: check 3 open, phoenix's active work
+check 3: hug v2612.0.15 (brew), hug task deduce --since v2612.0.12 on the real board: 'shipped in v2612.0.13' on vm3vm8 (04a3a29), y5hkqc (47fc1d6), 9zmq16 (272d312), xkc80k (cdb01d6), 1qy8cq (044a415); also sqmry3 and e1mrhw 'shipped in v2612.0.15'.
 ## History
 - 2026-12-20T22:51 todo -> doing/active (take)
+- 2026-12-20T23:42 doing/active -> done (done after crab ticked check 3 (release v2612.0.15)); was doing_since: 2026-12-20T22:51
