@@ -32,6 +32,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - [ ] Golden at 60 columns: the count column is dropped before the title is cut
 - [ ] @jhf: the count reads as a column, not part of the title
 - [ ] Golden: rows with and without files start their titles in the same column; ⎘N shows dim right of the progress, before the type
+- [ ] Golden: every sign-and-number cell reads sign, space, number ('◕ 3/4', '⎘ 1'), and the progress, files and type columns sit the same gap apart
 
 ## Notes
 
