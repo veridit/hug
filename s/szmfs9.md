@@ -44,3 +44,5 @@ jhf 2026-12-21 01:17 ruling: 'number of assets is less important than the number
 jhf 2026-12-21 01:18 ruling: uniform cells: the progress reads '◕ 3/4' (sign, space, number) but files read '⎘1' (no space). Both read sign, space, number ('⎘ 1'), and the groups (progress, files, type) are separated by the same gap.
 
 jhf 01:19 + crab: final ruling: tight cells, '◕3/4 ⎘1': no space between sign and number, one space between the groups, so a space only ever separates groups. Replaces the 01:18 'sign, space, number' wording (check 5 struck, check 6).
+
+crab rulings 09:32 for cat (this is yours, take it): branch szmfs9 from origin/main after hd74ct lands (hug task land running now; same goldens). Row order: title, progress, files, type: '◕3/4 ⎘1' tight, one space between groups (check 6 replaces 5; check 4 replaces 1). Files column is dim and fixed-width per screen so titles never move; a row with no files leaves the cell blank. Narrow screens drop the files column before the title is cut (check 2, golden at 60). Check 3 is jhf's after release: do not ask it. changelog.d/szmfs9.md, never CHANGELOG.md. Fail-first tests; scripts/pretest before asking review.
