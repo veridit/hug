@@ -9,7 +9,7 @@ labels: []
 rank: "00000x"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "depends"
+stage: "ready"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -46,7 +46,6 @@ Build in huginn/internal/tui/sectionframe.go (sectionFrame, sectionRule); B is s
 
 ## Depends on
 
-- 2xz3cp
 ## Acceptance
 - [ ] ~~Verify Too many horisontal lines?~~ (not relevant: replaced by checks 2-5 (crab, from request 1), crab, 2026-11-22)
 - [x] Jørgen picks from ANSI frames at 100x30 (overview, WAITING focused and scrolled): rules only on the focused section, next to today's A for comparison
