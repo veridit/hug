@@ -12,16 +12,11 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T12:42"
 doing_with: "a4zj2d"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-asked_by: "crab"
-asked_check: "4"
-asked_what: "@jhf: one reload notice, bottom right"
-asked_for: "jhf"
-asked_since: "2026-12-20T16:22"
 ---
 
 ## Goal
@@ -53,6 +48,8 @@ render.go:204-208 offerLine ('hug vX is installed; R reloads', mmfw71) is the to
 ## Questions
 - 2026-12-20T16:22 question 1 by crab to jhf (check 4):
   @jhf: one reload notice, bottom right
+  answered 2026-12-21T13:12 by jhf:
+    It's verified.
 
 ## Notes
 
@@ -74,3 +71,6 @@ crab 01:09: jhf's statbus screenshot on v2612.0.12 shows 'reloaded hug v2612.0.1
 - 2026-12-20T12:37 resolved request 1 by crab
 - 2026-12-20T12:42 todo -> doing/active (take with a4zj2d)
 - 2026-12-20T16:22 doing/active -> doing/asked (ask)
+- 2026-12-21T13:12 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > @jhf: one reload notice, bottom right
+  It's verified.
