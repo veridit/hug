@@ -27,6 +27,7 @@ type watcher struct {
 	lastCI      time.Time
 	unknown     map[string]time.Time
 	unknownTold map[string]bool
+	wakeTold    map[string]bool // a wake that failed, told once (1qy8cq)
 }
 
 // tell says text to the board's coordinator; a failure is said in the pane.

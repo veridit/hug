@@ -10,6 +10,7 @@ import (
 
 	"github.com/veridit/hug/huginn/internal/cli"
 	"github.com/veridit/hug/huginn/internal/team"
+	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/internal/cond"
 )
 
@@ -54,16 +55,82 @@ func init() {
 		}
 		return waits, nil
 	}
-	// The wake ends the wait as hug task resume does, then the member's
-	// session hears it from "ci" (harness team: hug speaking, not a person).
+	// 1qy8cq: the wake ends only the wait on its own run: that run's line
+	// goes from the task, and the task is resumed when it is waiting and no
+	// other CI wait stays on it. The wake does not depend on the resume: a
+	// task already active is woken as well. The member's own session hears
+	// it from "ci" (harness team: hug speaking, not a person), found by
+	// the pig this run started, so a second live session of the name is no
+	// obstacle.
 	team.CIWake = func(name, dir string, w team.CIWait, text string) error {
-		var out bytes.Buffer
-		if code := teamApp(name, dir, &out).Run(context.Background(), []string{"resume", w.Task}); code != 0 {
-			return fmt.Errorf("hug task resume %s: exit %d: %s", w.Task, code, strings.TrimSpace(out.String()))
+		app := func(args ...string) (string, error) {
+			var out bytes.Buffer
+			if code := teamApp(name, dir, &out).Run(context.Background(), args); code != 0 {
+				return "", fmt.Errorf("hug task %s: exit %d: %s", strings.Join(args, " "), code, strings.TrimSpace(out.String()))
+			}
+			return out.String(), nil
 		}
-		_, err := msgEnv().SendAsMember("ci", dir, name, text)
+		if _, err := app("dep", w.Task, "--remove", "when ci run "+w.Run+" finished"); err != nil {
+			return err
+		}
+		stage, open, err := ciTaskState(name, dir, w.Task)
+		if err != nil {
+			return err
+		}
+		switch {
+		case len(open) > 0:
+			text += "\nTask " + w.Task + " still waits on CI run " + strings.Join(open, ", ") + ": hug wakes you again when it has finished."
+		case stage == "waiting":
+			if _, err := app("resume", w.Task); err != nil {
+				return err
+			}
+		}
+		_, err = msgEnv().SendAsMemberSession("ci", dir, name, pigSession(), text)
 		return err
 	}
+}
+
+// ciTaskState is the stage of the member's doing task id and the CI runs it
+// still waits on.
+func ciTaskState(name, dir, id string) (stage string, runs []string, err error) {
+	var out bytes.Buffer
+	if code := teamApp(name, dir, &out).Run(context.Background(), []string{"ls", "--state", "doing", "--mine", "--as", name, "--jsonl"}); code != 0 {
+		return "", nil, fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
+	}
+	for _, line := range strings.Split(out.String(), "\n") {
+		var t struct {
+			ID    string `json:"id"`
+			Stage string `json:"stage"`
+			Waits []struct {
+				Text string `json:"text"`
+			} `json:"waits"`
+		}
+		if json.Unmarshal([]byte(line), &t) != nil || t.ID != id {
+			continue
+		}
+		for _, w := range t.Waits {
+			if c, e := cond.Parse(w.Text); e == nil && c.Kind == cond.CI {
+				runs = append(runs, c.Ref)
+			}
+		}
+		return t.Stage, runs, nil
+	}
+	return "", nil, fmt.Errorf("hug task ls: %s is not one of %s's doing tasks", id, name)
+}
+
+// pigSession is the PiG session of the pig this run started: the live run
+// whose pig process is that child. "": none found, the message goes by name.
+func pigSession() string {
+	pid := team.PigPID()
+	if pid == 0 {
+		return ""
+	}
+	for _, r := range piginbox.Runs(piginbox.AgentDirs(os.Getenv)) {
+		if r.PPID == pid && !r.ExtensionGone {
+			return r.Session
+		}
+	}
+	return ""
 }
 
 // TeamMain is hug team (2sc95z): args are those after "team".

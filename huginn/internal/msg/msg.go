@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/id"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -192,6 +193,7 @@ type sendArgs struct {
 	To, ReplyTo, Text, Thread, Task string
 	Attach                          []string
 	Base                            string // relative attachments are read from here
+	Party                           *Party // already resolved: the addressee, not found by To (1qy8cq)
 }
 
 // send files one message in the narrowest office it and its addressee
@@ -221,6 +223,12 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 		if to.Session == c.Session && to.Harness == c.Harness && to.Name == c.Name && c.Session != "" {
 			to = m.To
 			tp, _ = locate(to.Folder)
+		}
+	} else if a.Party != nil {
+		var err error
+		to = *a.Party
+		if tp, err = locate(to.Folder); err != nil {
+			return nil, refuse("cannot place "+to.Name+"'s folder "+to.Folder+": "+err.Error(), "hug msg who")
 		}
 	} else {
 		var err error
@@ -312,9 +320,33 @@ func (e Env) SendAsMember(name, folder, to, text string) (Reply, error) {
 }
 
 // SendAsMemberSession is SendAsMember to the member's own pig session
-// (1qy8cq): stub, it still resolves to by name.
+// (1qy8cq): to is the member's name, session the PiG session id hug team
+// run found for its pig. The id decides, so another live run of the same
+// name neither refuses the message nor gets it. A session that is not
+// found is refused, never replaced by the name; session "" is the name.
 func (e Env) SendAsMemberSession(name, folder, to, session, text string) (Reply, error) {
-	return e.SendAsMember(name, folder, to, text)
+	if session == "" {
+		return e.SendAsMember(name, folder, to, text)
+	}
+	r, ok := piginbox.RunOf(e.PigDirs, session)
+	if !ok {
+		return nil, refuse("no live pig run has PiG session "+session+"; nothing was sent to "+to, "hug msg who")
+	}
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, usage("a member's message needs the member's name", "hug team run NAME ... (--name NAME)")
+	}
+	folder = canonical(folder)
+	p, err := locate(folder)
+	if err != nil {
+		return nil, refuse("cannot place "+folder+": "+err.Error(), "hug team run from a folder whose .muninn/client is readable")
+	}
+	party, _, err := agentParty(agents.Agent{Name: to, Harness: hPig, ID: session, Folder: r.Cwd}, to)
+	if err != nil {
+		return nil, refuse("cannot place "+to+"'s folder "+r.Cwd+": "+err.Error(), "hug msg who")
+	}
+	c := me{Party: Party{Name: name, Harness: hTeam, Folder: folder, Repo: p.Repo, Client: p.Client}, at: p}
+	return e.send(c, sendArgs{To: to, Text: text, Base: folder, Party: &party})
 }
 
 // deliveredPath is the receipt a push files, once per message and

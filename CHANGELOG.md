@@ -6,6 +6,7 @@ are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 
 ## Unreleased
 
+- A CI wake resolves only the run it names (1qy8cq): a task with two `hug task wait ID --ci RUN` waits keeps its stage waiting when run 1 ends (the wake drops run 1's `when ci run 1 finished` line and says the task still waits on run 2) and is resumed when the last CI wait has ended; before, run 1's line stayed, the next poll woke it again, and run 2's wake failed on `doing/active -> doing/active` (lion idled 3 h 20 min). The wake no longer depends on the resume, goes to the member's own PiG session by id (found as the run's pig child) so a second live session of the name does not refuse it, and a wake that fails is told to the coordinator once, with the error and a fix: line.
 - The tmux tests' load guard waits at most 3 minutes for a 5-minute load above 120, then skips with the load it saw, and later tests skip at once; before, it waited without bound and the suite died at go test's 10-minute timeout (9zmq16).
 
 ## v2612.0.12 - 2026-12-20
