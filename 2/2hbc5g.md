@@ -1,0 +1,32 @@
+---
+id: 2hbc5g
+title: "N prompt says 'in the same epic' instead of a bare epic id"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-21
+updated: 2026-12-21
+---
+
+## Goal
+N's prompt on a task in an epic reads 'new task 6841af waits for, in the same epic (z4azhr Bug run…):', so no id needs mapping.
+
+## Purpose
+jhf 2026-12-21 13:16 local approving w5bgjj: the prompt 'new task ID waits for (in epic EPIC)' makes you map the epic id to see it is the task's own epic; say it is the same epic.
+
+## Principle
+Wording only, on one line: 'the same epic' plus the epic's id and short title, truncated to fit; the overview's 'new task in epic' prompt gets the epic title too.
+
+## Details
+huginn/internal/tui/tui.go:1350 (task page N) and :2142 (overview N in an epic).
+
+## Depends on
+
+## Acceptance
+- [ ] Golden: N on 6841af's page shows 'new task 6841af waits for, in the same epic (z4azhr …):'
+- [ ] Jørgen reads the N prompt without mapping ids after release
+
+## Notes
