@@ -53,6 +53,10 @@ session instead of hug tasks.
 // that do not set it) tells nobody.
 var Tell func(name, dir, text string) error
 
+// WhoNames lists the names of every live session hug msg who knows (sqmry3);
+// hug sets it. nil: only the board's and the team's names are avoided.
+var WhoNames func() []string
+
 // Main is hug team's entry: args are those after "team".
 func Main(args []string, version string, out, errOut io.Writer) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
@@ -135,6 +139,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 			c.Board = loc.Common
 		}
 		c.TellAs = Tell
+		c.WhoNames = WhoNames
 	}
 	do := c.Fork
 	if args[0] == "run" {

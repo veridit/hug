@@ -76,6 +76,9 @@ type Config struct {
 	Out      io.Writer            // what hug says
 	Now      func() time.Time
 	Rand     *rand.Rand // picks a member name; nil: seeded from the clock
+	// WhoNames lists the names of every live session hug msg who knows, in
+	// any repository or client (sqmry3): a picked name is never one of them.
+	WhoNames func() []string
 	// Exec runs the fork: it replaces this process, or in tests records and
 	// returns. A real fork is interactive.
 	Exec func(pig string, args []string, dir string, env []string) error

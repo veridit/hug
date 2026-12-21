@@ -93,6 +93,11 @@ func (c Config) register(role string) (Config, func(), error) {
 		for _, l := range c.liveMembers() {
 			taken[l.Name] = true
 		}
+		if c.WhoNames != nil {
+			for _, n := range c.WhoNames() {
+				taken[n] = true
+			}
+		}
 		for n := range boardNames(repoRoot(c.Cwd), c.now().Add(-NameWindow)) {
 			taken[n] = true
 		}
