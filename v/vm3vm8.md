@@ -12,16 +12,11 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T20:11"
 doing_with: "zq6pwa"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-asked_for: "jhf"
-asked_since: "2026-12-20T21:30"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "hug v2612.0.13: does a message (e.g. after s) now read as footer, sitting on the key bar, with no blank row? An idle reload shows in the version corner."
 ---
 
 ## Goal
@@ -47,6 +42,8 @@ render.go footRows/footLines: footer (message) then input. When input is empty, 
 ## Questions
 - 2026-12-20T21:30 question 1 by crab to jhf (check 3):
   hug v2612.0.13: does a message (e.g. after s) now read as footer, sitting on the key bar, with no blank row? An idle reload shows in the version corner.
+  answered 2026-12-21T13:23 by jhf:
+    yes
 
 ## Notes
 
@@ -61,3 +58,6 @@ shipped in v2612.0.13 (04a3a29)
 ## History
 - 2026-12-20T20:11 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
+- 2026-12-21T13:23 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > hug v2612.0.13: does a message (e.g. after s) now read as footer, sitting on the key bar, with no blank row? An idle reload shows in the version corner.
+  yes
