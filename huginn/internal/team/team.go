@@ -86,6 +86,10 @@ type Config struct {
 	// Exec runs the fork: it replaces this process, or in tests records and
 	// returns. A real fork is interactive.
 	Exec func(pig string, args []string, dir string, env []string) error
+	// InstallPigExt installs hug's PiG extension when the installed one is
+	// stale and says whether it did (z5v6fs); Fork calls it before pig
+	// starts. nil: nothing is checked.
+	InstallPigExt func() (acted bool, err error)
 	// Notify tells the board's coordinator (hug msg send board@coordinator)
 	// that a hug team run could not start. nil: nobody is told.
 	Notify func(text string) error
@@ -303,6 +307,13 @@ func (c Config) Fork(arg string) error {
 	}
 	if c.Restart != "" {
 		env = append(env, "HUG_TEAM_RESTART="+c.Restart, "HUG_TEAM_BOARD="+c.Board, piginbox.IdleEnv+"="+c.IdleMarkerPath())
+	}
+	if c.InstallPigExt != nil {
+		if acted, err := c.InstallPigExt(); err != nil {
+			fmt.Fprintf(c.Out, "hug team: could not install the PiG extension of %s: %v; the member starts with the one pig has\nfix: hug apps install\n", c.Version, err)
+		} else if acted {
+			fmt.Fprintf(c.Out, "hug team: installed the PiG extension of %s\n", c.Version)
+		}
 	}
 	return c.Exec(c.Pig, args, c.Cwd, env)
 }

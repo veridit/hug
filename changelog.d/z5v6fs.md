@@ -1,0 +1,1 @@
+- `hug team run` and `hug team fork` install the PiG extension of this hug before pig starts when the installed one is stale (an older hug's), saying `hug team: installed the PiG extension of vX`, so a member starts on the extension of the hug brew just installed; `scripts/release` runs `hug apps install` after brew and fails while `hug upgrade` still reports the extension stale.

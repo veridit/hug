@@ -27,6 +27,10 @@ var MemUpgrade func(args []string) (int, string)
 // muninn's data dir live there.
 var PigExtension func() (status, detail string)
 
+// PigExtEnsure installs hug's PiG extension when the installed one is stale
+// and says whether it did (z5v6fs), for hug team; cmd/hug sets it.
+var PigExtEnsure func() (acted bool, err error)
+
 // AgyHooks is hug apps' status of hug's hook in Antigravity's hooks.json
 // (sqrsna), for hug setup's row; cmd/hug sets it.
 var AgyHooks func() (status, detail string)
