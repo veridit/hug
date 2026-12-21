@@ -62,6 +62,9 @@ hug land (crab): not landed: git fetch --quiet origin: error: cannot lock ref 'r
 fix: git fetch origin   (read its error; network or ssh key)
 hug land (crab): not landed: pretest FAIL on the replay: fix: git fetch origin   (read its error; network or ssh key); nothing pushed
 fix: fix the failure on ez1c9h, push it, then hug land ez1c9h
+hug land (crab): not landed: gh could not read CI run 50878967636 3 times: error connecting to api.github.com
+check your internet connection or https://githubstatus.com
+fix: gh run view 50878967636   (then hug land ez1c9h)
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
