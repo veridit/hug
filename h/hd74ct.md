@@ -1,7 +1,7 @@
 ---
 id: hd74ct
 title: "Overview: rules only around the focused section"
-state: "doing"
+state: "done"
 type: "feature"
 priority: "high"
 assignee: ["crab"]
@@ -9,13 +9,12 @@ labels: []
 rank: "00000x"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "z4azhr"
-doing_since: "2026-12-21T00:02"
 held_by: ["cat","crab"]
+done_at: "2026-12-21T13:37"
 ---
 
 ## Goal
@@ -106,6 +105,7 @@ landed 7a01c0c on main 2026-12-21: Land hd74ct on main (hd74ct)
 shipped in v2612.0.20 (1c4cd07)
 crab 10:08Z: question 3 duplicates question 2 (both check 5; mine was by hand after deduce had asked). Answer either. Filed fk62dv.
 check 5: jhf 2026-12-21 13:36 local: 'a huge improvement … approved' (answer 3); the ═══ heading anchor is vhn8rt
+Reflection (open, 2026-12-21, crab): Rules only around the focused section; jhf: a huge improvement. The ═══ heading anchor follows in vhn8rt.
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
@@ -144,3 +144,4 @@ check 5: jhf 2026-12-21 13:36 local: 'a huge improvement … approved' (answer 3
 - 2026-12-21T13:37 answered asked (question 3, check 5), by crab, for crab (doing/asked -> doing/active):
   > On hug v2612.0.20 (brew upgrade veridit/tap/hug), open hug tui: only the focused section has rules now, the others are a plain dim title with their count, and the focused one gets the freed rows. Are the lines calm enough?
   Withdrawn by crab, the asker: duplicate of question 2 on check 5, which jhf answered 13:36 local ('approved'). hug has no withdraw yet (fk62dv).
+- 2026-12-21T13:37 doing/active -> done (done); was doing_since: 2026-12-21T00:02
