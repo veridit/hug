@@ -1,7 +1,7 @@
 ---
 id: 2xz3cp
 title: "TUI: an epic line between rows reads as belonging to the row above"
-state: "doing"
+state: "done"
 type: "bug"
 priority: "high"
 assignee: ["crab"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzwh"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T20:31"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cat","crab"]
+done_at: "2026-12-21T13:33"
 ---
 
 ## Goal
@@ -70,6 +69,7 @@ landed ce607a5 on main 2026-12-21: Land 2xz3cp on main (2xz3cp)
 shipped in v2612.0.16 (3f399ec)
 file:paste-1332.png (149274 bytes, sha256:84fe6a1e) pasted from the clipboard in hug tui
 check 2: jhf 2026-12-21 13:33 local: 'this ticket is okay' (answer 1); the missing first-group epic line is 2qbtmw
+Reflection (open, 2026-12-21, crab): Epic lines between rows no longer read as belonging to the row above; jhf okayed. The first group's missing epic line is 2qbtmw.
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
 - 2026-12-21T00:02 doing/active -> doing/waiting (wait)
@@ -81,3 +81,4 @@ check 2: jhf 2026-12-21 13:33 local: 'this ticket is okay' (answer 1); the missi
 - 2026-12-21T13:33 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:33 answer 1 acknowledged by crab
 - 2026-12-21T13:33 crab read the answer: hug task check 2xz3cp 2 "jhf 2026-12-21 13:33 local: 'this ticket is okay' (answer 1); the missing first-group epic line is 2qbtmw"
+- 2026-12-21T13:33 doing/active -> done (done); was doing_since: 2026-12-20T20:31
