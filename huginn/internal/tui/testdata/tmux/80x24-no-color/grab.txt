@@ -1,7 +1,7 @@
 HUG · repo · list   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: none · sort: rank
-─── TASKS  [60] · 1–14 shown ───────────────────────────────────────────────────
+─── TASKS  [60] · 1–15 shown ───────────────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE    PRIORITY
    #terminal  [60]
   ·000002   ├ compiler · Bug task 02: make th… active    ◑ 1/2 bug     critical
@@ -18,7 +18,7 @@ filter: none · sort: rank
    000012   ├ compiler · Bug task 12: make th… dropped         bug     medium
   !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium
   ·000014   ├ runtime · Spike task 14: make t… active    ◑ 1/2 spike   medium
+   000015   ├ runtime · Docs task 15: make th… done      ● 2   docs    medium
 ↓───────────────────────────────────────────────────────────────────────────────
 Moving 000001 · row 3 of 60 in the list (was 1) · nothing written until Enter
-
 j/k move · < > top/bottom · Enter drop · Esc cancel                   hug v0.0.0

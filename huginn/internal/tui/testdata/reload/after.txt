@@ -35,6 +35,6 @@ HISTORY
 
 
 
-reloaded hug v0.0.2
 
-j/k scroll · edit · done · wait · x drop · h/l Tab next · New · Screen · up · request · / find · next-, previous task · J/K ½ page …
+
+j/k scroll · edit · done · wait · x drop · h/l Tab next · New · Screen · up · request · / find · next-, previous …   hug v0.0.2 · reloaded

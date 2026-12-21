@@ -26,8 +26,8 @@ filter: state:!done
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
                                                                                                     
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
 j/k ↑↓ pick · Enter add chip · ! not · type narrow · Esc back · ? help                              
 == sort at 100x30
 HUG · sort   45/60 tasks · ! 2 broken · 35 advice                                                   
@@ -57,8 +57,8 @@ new: nothing picked yet, Enter or r gives rank
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
                                                                                                     
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
 j/k ↑↓ pick · Space add / flip · Enter apply · ⌫ remove last · Esc keep order · ? help              
 == sort p, then j j at 100x30
 HUG · sort   45/60 tasks · ! 2 broken · 35 advice                                                   
@@ -88,8 +88,8 @@ new: priority ↓
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
                                                                                                     
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
 j/k ↑↓ pick · Space add / flip · Enter apply · ⌫ remove last · Esc keep order · ? help              
 == filter ? at 100x30
 HUG · help   45/60 tasks · ! 2 broken · 35 advice                                                   
@@ -119,8 +119,8 @@ ctrl-c  quit
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
                                                                                                     
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close                                
 == sort ? at 100x30
 HUG · help   45/60 tasks · ! 2 broken · 35 advice                                                   
@@ -150,6 +150,6 @@ ctrl-c  quit
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
                                                                                                     
+state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done               
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close                                

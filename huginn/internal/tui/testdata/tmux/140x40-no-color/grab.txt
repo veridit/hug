@@ -1,7 +1,7 @@
 HUG · repo · list   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
 filter: none · sort: rank
-─── TASKS  [60] · 1–30 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [60] · 1–31 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE    PRIORITY
    #terminal  [60]
   ·000002   ├ compiler · Bug task 02: make the terminal workflow observable                                active    ◑ 1/2 bug     critical
@@ -34,7 +34,7 @@ filter: none · sort: rank
    000028   ├ compiler · Chore task 28: make the terminal workflow observable                              dropped         chore   high
   ·000029   ├ compiler · Spike task 29: make the terminal workflow observable with a deliberately long ti… depends   ○ 2   spike   high
   ·000030   ├ compiler · Docs task 30: make the terminal workflow observable                               active    ◑ 1/2 docs    high
+   000031   ├ runtime · Feature task 31: make the terminal workflow observable                             done      ● 2   feature medium
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Moving 000001 · row 3 of 60 in the list (was 1) · nothing written until Enter
-
 j/k move · < > top/bottom · Enter drop · Esc cancel                                                                               hug v0.0.0

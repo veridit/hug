@@ -19,6 +19,6 @@ filter: [state:todo ×] [type:feature ×] [/ task] ⌫ last · F clear · sort: 
 
 
 
-state=todo · type=feature · find=task · F clears · ! lint finding · ↳ epic
 
+state=todo · type=feature · find=task · F clears · ! lint finding · ↳ epic
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …

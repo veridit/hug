@@ -35,6 +35,6 @@ JUMP TO ID · prefixes and TASK-number aliases
 
 
 
-000003 is hidden by the filter state:!done: F clears it
 
+000003 is hidden by the filter state:!done: F clears it
 Enter open · Tab complete · ↑↓ ^n/^p pick · Esc back · F1 help                                                                    hug v0.0.0

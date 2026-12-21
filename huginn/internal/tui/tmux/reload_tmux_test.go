@@ -22,7 +22,7 @@ import (
 // corner changes, to "hug v0.0.1 → v0.0.2 · R reloads". R inside the
 // palette is just a letter; R outside it brings the same process (same
 // pane, same pid) back as v0.0.2 on the same task with the same filters,
-// saying "reloaded hug v0.0.2". A broken v0.0.3 leaves v0.0.2 running
+// saying "hug v0.0.2 · reloaded" in the corner (vm3vm8). A broken v0.0.3 leaves v0.0.2 running
 // with a fix: line.
 func TestTmuxReload(t *testing.T) {
 	if testing.Short() {
@@ -165,7 +165,7 @@ func TestTmuxReload(t *testing.T) {
 	wait("GLOBAL", 5*time.Second) // the palette's global group (05r3pg)
 	send("-l", "R")
 	time.Sleep(1500 * time.Millisecond)
-	if s := screen(); strings.Contains(s, "reloaded hug") {
+	if s := screen(); strings.Contains(s, "· reloaded") {
 		t.Fatalf("reloaded with the palette open:\n%s", s)
 	}
 	send("Escape") // the typed R goes (05r3pg: Esc goes up a level)
@@ -189,12 +189,14 @@ func TestTmuxReload(t *testing.T) {
 		t.Fatalf("a second TUI started: pane pid %s, was %s", got, started)
 	}
 	// Same task, same focus, same filters and sort (check 1); only the
-	// footer and the version in the key bar differ (check 4). In a task the
-	// footer is the bottom rule's status, right on the keys (4ddcwa).
+	// footer and the key bar differ (check 4): the bar's corner says
+	// "hug v0.0.2 · reloaded" and takes the room of its last hints (vm3vm8;
+	// reloadShown checked it). In a task the footer is the bottom rule's
+	// status, right on the keys (4ddcwa).
 	norm := func(s string) string {
 		lines := strings.Split(strings.TrimSuffix(s, "\n"), "\n")
-		lines[len(lines)-2] = ""
-		return strings.ReplaceAll(strings.Join(lines, "\n"), "hug v0.0.2", "hug v0.0.1")
+		lines[len(lines)-2], lines[len(lines)-1] = "", ""
+		return strings.Join(lines, "\n")
 	}
 	if norm(after) != norm(before) {
 		t.Fatalf("not the same place after the reload:\nBEFORE:\n%s\nAFTER:\n%s", before, after)
@@ -209,7 +211,7 @@ func TestTmuxReload(t *testing.T) {
 	// The detail's crumb also reads "HUG TASKS · list › ID": wait for the
 	// list itself, the crumb without › (CI 44326448795 asserted too early).
 	listed := waitFor("the list, drawn whole, after Esc left the task", listShown, 5*time.Second)
-	if strings.Contains(listed, "reloaded hug") {
+	if strings.Contains(listed, "· reloaded") {
 		t.Fatalf("the reload line stayed after leaving the task:\n%s", listed)
 	}
 	send("Enter")
@@ -249,7 +251,7 @@ func settled(s string) bool {
 
 // reloadShown says a capture shows the reloaded hug, its first load done.
 func reloadShown(s string) bool {
-	return strings.Contains(s, "reloaded hug v0.0.2") && settled(s)
+	return strings.Contains(s, "hug v0.0.2 · reloaded") && settled(s)
 }
 
 // listShown says a capture shows the list after Esc left the task, drawn

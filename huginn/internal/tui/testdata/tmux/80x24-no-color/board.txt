@@ -1,7 +1,7 @@
 HUG · repo · board   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: none · sort: rank
-─── TODO [8] ──────────────────────────  ─── DOING [15] · 1–12 shown ───────────
+─── TODO [8] ──────────────────────────  ─── DOING [15] · 1–13 shown ───────────
    ID       TITLE            ✓     T P      ID       TITLE            ✓     T P
    #terminal  [8]                           #terminal  [15]
 > ·000001   ├ ⎘2 Feature ta… ○ 2   F C     ·000002   ├ Bug task 02: … ◑ 1/2 B C
@@ -16,9 +16,9 @@ filter: none · sort: rank
                                            ·000038   ├ Chore task 38… ◑ 1/2 C L
                                            ·000042   ├ Bug task 42: … ◑ 1/2 B C
                                            ·000046   ├ Feature task … ◑ 1/2 F H
+                                           ·000050   ├ Docs task 50:… ◑ 1/2 D H
 ───────────────────────────────────────  ↓──────────────────────────────────────
 T: F feature B bug C chore S spike D docs · P: C critical H high M medium L low
 Columns 1–2 of 5 · h/l reveals other columns
 All tasks · : filters and commands
-
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …

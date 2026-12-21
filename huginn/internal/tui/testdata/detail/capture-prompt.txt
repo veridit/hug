@@ -8,7 +8,7 @@ typed: Attach this screen to: 000012 → Bug task 12: make the terminal workflow
 title: new task with this screen, title:
   "\x1b[1;38;2;0;191;255mnew task with this screen, title: \x1b[0m\x1b[0m\x1b[38;2;0;191;255;4m \x1b[0m                                             "
   keys: Enter create and attach · Esc back · F1 help
-picking: pick the task for the screen · Enter attaches it there · Esc not attached
+picking: ↓───────────────────────────────────────────────────────────────────────────────
   keys: j/k move · Enter attach here · / find · # id · Esc not attached
 == 140
 offered: Attach this screen to: 000002 → Bug task 02: make the terminal workflow observable · select · create
@@ -20,5 +20,5 @@ typed: Attach this screen to: 000012 → Bug task 12: make the terminal workflow
 title: new task with this screen, title:
   "\x1b[1;38;2;0;191;255mnew task with this screen, title: \x1b[0m\x1b[0m\x1b[38;2;0;191;255;4m \x1b[0m                                                                                                         "
   keys: Enter create and attach · Esc back · F1 help
-picking: pick the task for the screen · Enter attaches it there · Esc not attached
+picking: ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   keys: j/k move · Enter attach here · / find · # id · Esc not attached

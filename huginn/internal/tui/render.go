@@ -175,7 +175,13 @@ func hang(prefix, body string, indent, width int) []string {
 func wrap(s string, width int) string {
 	return ansi.Hardwrap(ansi.Wrap(strings.ReplaceAll(s, "\t", "    "), max(1, width), ""), max(1, width), false)
 }
-func (m model) bodyHeight() int { return max(1, m.height-3-m.headLines()-m.markedBoxExtra()) }
+func (m model) bodyHeight() int {
+	foot := 3 // key bar, message line, input line
+	if m.inputFree() {
+		foot = 2 // the input line's row is the body's when nothing uses it (vm3vm8)
+	}
+	return max(1, m.height-foot-m.headLines()-m.markedBoxExtra())
+}
 
 // viewHeight is the body the view has to itself: all of it, or what the
 // palette leaves above it (05r3pg), so the row it acts on stays in sight.
@@ -1219,6 +1225,11 @@ func (m model) footRows() (foot []string, spare int) {
 		return m.pageFoot(footer, input)
 	}
 	if !m.fileFrame() {
+		if m.inputFree() {
+			// No prompt: the message line sits on the key bar and the
+			// input line's row is the body's (bodyHeight, vm3vm8).
+			return []string{footer}, 0
+		}
 		return []string{footer, input}, 0
 	}
 	for _, l := range []string{footer, input} {
@@ -1302,26 +1313,43 @@ func (m model) footLines() (footerLine, inputLine string) {
 		}
 	}
 	footerLine = m.renderMarks(oneLine(footer), m.styles.dim)
-	if len(messageLines) > 1 {
-		for _, line := range messageLines[1:] {
-			if strings.HasPrefix(line, "fix: ") {
-				inputLine = safe(line)
+	if notice, _, ok := m.editNoticeLines(); ok && m.noticeShown() {
+		footerLine = notice
+	}
+	return footerLine, m.inputLine()
+}
+
+// inputLine is the line under the message: a fix:, the edit notice's bar,
+// a confirm or a prompt; "" when none is open.
+func (m model) inputLine() string {
+	line := ""
+	if messageLines := strings.Split(m.message, "\n"); len(messageLines) > 1 {
+		for _, l := range messageLines[1:] {
+			if strings.HasPrefix(l, "fix: ") {
+				line = safe(l)
 				break
 			}
 		}
 	}
-	if notice, bar, ok := m.editNoticeLines(); ok && m.noticeShown() {
-		footerLine = notice
-		inputLine = bar
+	if _, bar, ok := m.editNoticeLines(); ok && m.noticeShown() {
+		line = bar
 	}
 	if m.confirm != "" {
-		inputLine = m.confirmLine()
+		line = m.confirmLine()
 	} else if m.prompt == capturePrompt || m.prompt == captureTitlePrompt {
-		inputLine = m.captureLine() // the keys s and c beside the field (hjbfzd)
+		line = m.captureLine() // the keys s and c beside the field (hjbfzd)
 	} else if m.prompt != "" && m.prompt != ":" && m.prompt != "#" && m.prompt != "filter" && m.prompt != "sort" && !m.boxPrompt() {
-		inputLine = m.input.View()
+		line = m.input.View()
 	}
-	return footerLine, inputLine
+	return line
+}
+
+// inputFree says the screen's foot is the plain message and input lines (no
+// file, task page or marked box) and no prompt, confirm or fix: needs the
+// input line: its row then goes to the body (vm3vm8, jhf
+// 2026-12-21: "is it really worth it to waste one line at the bottom always?").
+func (m model) inputFree() bool {
+	return !m.markedBox() && !m.pageFramed() && !m.fileFrame() && strings.TrimSpace(ansi.Strip(m.inputLine())) == ""
 }
 
 // noticeShown says the edit notice takes the message and input lines: no

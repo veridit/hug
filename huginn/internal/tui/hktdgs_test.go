@@ -93,5 +93,5 @@ func noColumnStop(t *testing.T, view string) {
 // any H/L.
 func body(m model) string {
 	lines := strings.Split(ansi.Strip(m.View()), "\n")
-	return strings.Join(lines[:len(lines)-3], "\n")
+	return strings.Join(lines[:footerAt(m, lines)], "\n")
 }

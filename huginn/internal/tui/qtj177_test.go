@@ -47,7 +47,7 @@ func TestDetailDrawsNoColumnHint(t *testing.T) {
 		// The footer and bar of two stacked; ids are random: each becomes
 		// its title, as wide.
 		lines := strings.Split(ansi.Strip(two.View()), "\n")
-		text := strings.Join(lines[len(lines)-3:], "\n")
+		text := strings.Join(lines[footerAt(two, lines):], "\n")
 		for title, id := range ids {
 			text = strings.ReplaceAll(text, id, (strings.ToUpper(title) + "######")[:6])
 		}
@@ -131,5 +131,5 @@ func TestEveryShownKeyActsWhereShown(t *testing.T) {
 // footerLine is the footer as drawn: the line above the input and key bar.
 func footerLine(m model) string {
 	lines := strings.Split(m.View(), "\n")
-	return ansi.Strip(lines[len(lines)-3])
+	return ansi.Strip(lines[footerAt(m, lines)])
 }

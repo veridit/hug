@@ -2,7 +2,7 @@
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                               
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
 filter: [state:!done ×] ⌫ last · F clear · sort: type                           
-─── TASKS  [45] · 1–20 shown ───────────────────────────────────────────────────
+─── TASKS  [45] · 1–21 shown ───────────────────────────────────────────────────
    ID       TITLE                              STAGE     ✓     TYPE ▲  PRIORITY 
    #terminal  [45]                                                              
   ·000001   ├ compiler · ⎘2 Feature task 01: … ready     ○ 2  >feature critical 
@@ -25,15 +25,15 @@ filter: [state:!done ×] ⌫ last · F clear · sort: type
   ·000057   ├ compiler · Bug task 57: make th… ready     ○ 2   bug     low      
    000008   ├ docs · Chore task 08: make the … dropped         chore   high     
   !000013   ├ runtime · Chore task 13: make t… depends   ○ 2   chore   medium   
+  ·000018   ├ docs · Chore task 18: make the … active    ◑ 1/2 chore   low      
 ↓───────────────────────────────────────────────────────────────────────────────
 H/L column · order by type (▼)                                                  
-                                                                                
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == list at 140
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                                                                                           
 view: overview  list  board  !lint                                         │ todo 8 · doing 15 (1 depends) · depends 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: type                                                                                       
-─── TASKS  [45] · 1–20 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [45] · 1–21 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE ▲  PRIORITY 
    #terminal  [45]                                                                                                                          
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2  >feature critical 
@@ -56,7 +56,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: type
   ·000057   ├ compiler · Bug task 57: make the terminal workflow observable with a deliberately long titl… ready     ○ 2   bug     low      
    000008   ├ docs · Chore task 08: make the terminal workflow observable with a deliberately long title … dropped         chore   high     
   !000013   ├ runtime · Chore task 13: make the terminal workflow observable                               depends   ○ 2   chore   medium   
+  ·000018   ├ docs · Chore task 18: make the terminal workflow observable                                  active    ◑ 1/2 chore   low      
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 H/L column · order by type (▼)                                                                                                              
-                                                                                                                                            
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                

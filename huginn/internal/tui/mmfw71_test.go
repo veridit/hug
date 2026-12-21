@@ -123,10 +123,10 @@ func TestIdleReloadAfterAnHour(t *testing.T) {
 	if h := m.handoff(); !h.Idle {
 		t.Fatal("the handoff does not say the reload was idle")
 	}
-	if got, want := reloadedMessage("v0.7.34", &handoff{Idle: true}), "reloaded hug v0.7.34 (idle 1h)"; got != want {
+	if got, want := reloadedNote(&handoff{Idle: true}), "reloaded (idle 1h)"; got != want {
 		t.Fatalf("message %q, want %q", got, want)
 	}
-	if got, want := reloadedMessage("v0.7.34", &handoff{}), "reloaded hug v0.7.34"; got != want {
+	if got, want := reloadedNote(&handoff{}), "reloaded"; got != want {
 		t.Fatalf("message %q, want %q", got, want)
 	}
 }

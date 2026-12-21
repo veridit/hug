@@ -1,7 +1,7 @@
 HUG · repo · list   45/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint                                         │ todo 8 · doing 15 (1 depends) · depends 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank
-─── TASKS  [45] · 1–17 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+─── TASKS  [45] · 1–18 shown ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                          STAGE     ✓     TYPE    PRIORITY
    #terminal  [45]
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal workflow observable with a deliberately lo… ready     ○ 2   feature critical
@@ -21,6 +21,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
    000020   ├ compiler · Docs task 20: make the terminal workflow observable                               dropped         docs    low
   ·000021   ├ compiler · Feature task 21: make the terminal workflow observable                            depends   ○ 2   feature critical
   ·000022   ├ runtime · Bug task 22: make the terminal workflow observable with a deliberately long title… active    ◑ 1/2 bug     critical
+   000024   ├ runtime · Spike task 24: make the terminal workflow observable                               dropped         spike   critical
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 : type
@@ -36,5 +37,4 @@ GLOBAL
 
 
 000003 is hidden by the filter state:!done: F clears it
-
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                   hug v0.0.0

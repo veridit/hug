@@ -119,7 +119,7 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	// A hug that reloaded into this one left its place (j2vwk0).
 	if h := takeHandoff(); h != nil {
 		m.resume(*h)
-		m.message = reloadedMessage(opts.Version, h)
+		m.noteReload(h)
 	}
 	m.lastKey = idleNow()
 	if !opts.NoReload && canReexec {
@@ -276,7 +276,10 @@ type model struct {
 	prompt, query, message, detailPath string
 	// messageAt is the screen the message was set on (messagePlace):
 	// moving to another task, file or view clears it (z82qsy, tz9z14).
-	messageAt                          string
+	messageAt string
+	// reloaded is the corner's word after a reload ("reloaded (idle 1h)"),
+	// and reloadedAt the screen it showed on: leaving it clears it (vm3vm8).
+	reloaded, reloadedAt               string
 	confirm, confirmPath, pendingValue string
 	// pendingArgs is the hug task command a run confirm asks about (05r3pg).
 	pendingArgs []string
@@ -534,6 +537,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// screen it first shows on.
 	if m.message != "" && m.messageAt == "" {
 		m.messageAt = m.messagePlace()
+	}
+	if m.reloaded != "" && m.reloadedAt == "" {
+		m.reloadedAt = m.messagePlace()
 	}
 	before := m.message
 	height := m.viewHeight()
