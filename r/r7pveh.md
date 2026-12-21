@@ -5,8 +5,8 @@ state: todo
 type: "feature"
 priority: "high"
 assignee: ["hugr"]
-labels: []
-rank: "zzzzzzzzzzr5"
+labels: ["plan"]
+rank: "000000002"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
