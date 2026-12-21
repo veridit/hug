@@ -215,9 +215,6 @@ func (w *watcher) deadTurn(id, logPath string, logAt, now time.Time) bool {
 	if c.rs == nil || StopPig == nil || logPath == "" {
 		return false
 	}
-	if c.rs.pending() {
-		return true // the pig is being stopped
-	}
 	if st.restarts == nil {
 		st.restarts, st.capTold = map[string][]time.Time{}, map[string]bool{}
 	}
