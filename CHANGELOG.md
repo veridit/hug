@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.17 - 2026-12-21
+
+- `scripts/pretest [--allow-skip] [BASE]` runs, niced, the Go packages a diff touches, the packages that import them and the repo guards (`internal/repocheck`, `internal/env`) on the replayed merge onto `origin/main`; a `huginn/internal/tui` change adds the tmux package. Above a 5-minute load of 120 it waits up to 3 minutes, names each package it skipped and exits 2 (`--allow-skip` to go on) (gwzv4x).
+- hug team run now classifies each doing task of its member once a minute: working (the pig session log grew in the last 5 minutes, or a tool call is open), live wait (a CI run gh says is not completed, a condition or date not yet reached, a question or review not yet answered) or stalled. A stalled member, such as one whose recorded CI wait ended without waking it, is poked from hug team run (two pokes per unchanged state), then the coordinator is told once; a tool call silent for 15 minutes is told to the coordinator once, naming the tool. The PiG extension no longer sends its own poke, and the idle notice for waiting tasks is gone.
+
 ## v2612.0.16 - 2026-12-21
 
 - `hug tui`: an epic line over children whose epic is elsewhere sits in the columns (id in the id column, title in the title column) with the children's ├ └ marks under its title; `↳` is gone: the task page lists dependencies, children and links with ├ and └, and the footer no longer explains `↳` (2xz3cp).
