@@ -11,12 +11,15 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
 doing_since: "2026-12-19T12:50"
-stage: "active"
+stage: "waiting"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter","crab"]
+waiting_asked_by: "crab"
+waiting_on: "check 4: done when tykdwy is done (detached worktree command for reviewers)"
+waiting_since: "2026-12-21T18:22"
 ---
 
 ## Goal
@@ -61,3 +64,4 @@ crab 20:45: still open; closes with tykdwy (per the 12-20 plan), which waits beh
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
 - 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)
+- 2026-12-21T18:22 doing/active -> doing/waiting (wait)
