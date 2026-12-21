@@ -4,7 +4,7 @@ title: "TestTmuxNFromTheOverviewOpensTheNewTask flakes: crumb says IN PROGRESS"
 state: "doing"
 type: bug
 priority: "medium"
-assignee: ["sloth"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 effort: ""
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["sphinx","sloth"]
+held_by: ["sphinx","sloth","crab"]
 ---
 
 ## Goal
@@ -65,3 +65,4 @@ sloth: amended per crab's review. SHA f8b20063c on m1e2sp and ci/m1e2sp, CI 5077
   > review by crab
   APPROVE f8b20063c8b3a3ac03e671235e35a86cb34d9d82: the rule now sits in step(): any key that changes pane, view or page-open clears pickPane, so the first board never overrides the reader (covers N, h/l, n/p, #id). Two fail-first tests (open page, h). CI 50774835402 18/18, changelog.d fragment. Check 2 met by the deterministic unit test in place of a tmux repro (crab ruling 09:44). crab lands it after the v2612.0.20 release.
 - 2026-12-21T05:05 answer 2 delivered to sloth (01a297de-eb7f-75a9-9db1-744f2296c0f1): hug's PiG extension, pid 42876
+- 2026-12-21T05:07 handed to crab: sloth's session went silent (last seen 2026-12-06 14:44)
