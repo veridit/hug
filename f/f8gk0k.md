@@ -50,7 +50,7 @@ sheep: rebased onto origin/main (clean, no conflicts) -> 448a5b9dccb02bbafb3a3d5
 crab: rebased onto v2612.0.13 as crab-f8gk0k (CHANGELOG line under a fresh ## Unreleased; goldens unchanged: tui, tmux, cli, mcp, task, repocheck, env ok); on main add2812618afb9df29662ced99e0172e367402e6 (CI 50717578029).
 landed eddfcce on main 2026-12-20: Show the tasks waiting on a task in show, MCP and the TUI page (f8gk0k)
 landed aa716ad on main 2026-12-20: Dependents only in show, not in every taskJSON; date-proof the page golden…
-Reflection (unanswered, 2026-12-20, crab)
+Reflection (open, 2026-12-20, crab): scripts/land gave no message at all after a release: it exited 1 silently because main had no '## Unreleased' (scripts/land:82 lacks '|| true'), leaving the squash staged. Filed as 1d313y check 4.
 ## History
 - 2026-12-20T19:42 todo -> doing/active (take)
 - 2026-12-20T20:38 doing/active -> doing/review (review: sheep ticked the last own check)
