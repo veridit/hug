@@ -29,6 +29,8 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
 ## Acceptance
 - [ ] A PiG session shows the widget with name, role, model and current task, shown by a frame Jørgen approves
 - [ ] A usage graph in the footer from data PiG exposes, shown by a frame Jørgen approves
+- [ ] A team heading (pig SetWidget/SetHeader), like jcode's swarm plan view: one row per live member with its creature icon, name, progress dots for its task's checks, current check text, and a waiting line with how long (from hug team live files and the board), shown by a frame Jørgen approves
+- [ ] Every creature name in hug's name list has one Unicode icon (🦊 fox, 🐻 bear, 🐢 turtle …), shown wherever the name is (test: the list has no name without an icon, no two names share one)
 
 ## Notes
 
