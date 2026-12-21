@@ -27,7 +27,7 @@ Capture: .hug/tasks/2/2qbtmw/screen-1258.ans, v2612.0.20, 180 columns. Shown: AS
 ## Depends on
 
 ## Acceptance
-- [ ] Verify Missing task to group under below recently closed.
+- [ ] ~~Verify Missing task to group under below recently closed.~~ (not relevant: placeholder from the screen capture; replaced by checks 2-4, crab, 2026-12-21)
 - [ ] Fail-first golden/test reproducing the capture: RECENTLY CLOSED's first group and ASKED's p277bp group each get their epic line
 - [ ] Every ├/└ row in any overview section has its epic line above its group, at any scroll position and row budget (test over all sections)
 - [ ] Jørgen sees every tree mark hang from an epic line after release
