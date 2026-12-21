@@ -12,16 +12,11 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T15:29"
 doing_with: "hahr3c"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin","crab"]
-asked_for: "jhf"
-asked_since: "2026-12-20T21:30"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "hug v2612.0.13: on 6841af's page press N; does the new task show on 6841af's page as one it waits for?"
 ---
 
 ## Goal
@@ -53,6 +48,8 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 ## Questions
 - 2026-12-20T21:30 question 1 by crab to jhf (check 3):
   hug v2612.0.13: on 6841af's page press N; does the new task show on 6841af's page as one it waits for?
+  answered 2026-12-21T13:16 by jhf:
+    This shows correctly, but I sometimes wonder if it should say new task. This task waits for insane epic otherwise you have to kind of map out to understand if the epic is the same. If the task is the same but yeah approved.
 
 ## Notes
 
@@ -84,3 +81,6 @@ landed c16b0ee on main 2026-12-20: w5bgjj: tmux test reads 'depends on ID' at 80
 - 2026-12-20T16:50 answer 1 delivered to penguin (01a294dd-4d96-72d3-aa1a-351fd66ac029): hug's PiG extension, pid 80513
 - 2026-12-20T19:43 handed to crab: penguin's session went silent (last seen 2026-12-03 08:14)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
+- 2026-12-21T13:16 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > hug v2612.0.13: on 6841af's page press N; does the new task show on 6841af's page as one it waits for?
+  This shows correctly, but I sometimes wonder if it should say new task. This task waits for insane epic otherwise you have to kind of map out to understand if the epic is the same. If the task is the same but yeah approved.
