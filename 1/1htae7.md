@@ -5,7 +5,7 @@ state: todo
 type: feature
 priority: ""
 assignee: []
-labels: []
+labels: ["memory"]
 rank: "zzzzzzzzzzla"
 created: 2026-11-27
 updated: 2026-11-27
