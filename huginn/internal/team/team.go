@@ -69,6 +69,9 @@ type Config struct {
 	// so hug task next --mine lists it) and returns its title (t9133j). nil:
 	// nothing is recorded and the brief has no title.
 	AssignTask func(name, dir, task string) (title string, err error)
+	Resume     string               // ez1c9h: start pig on this session log (--session) instead of forking the base
+	ResumeMsg  string               // the message the resumed member starts with
+	rs         *restartBox          // hug team run: what the watcher asks of Run
 	Next       bool                 // a restart under hug team run: the member takes the next task queued for it
 	Restart    string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
 	IdleTick   <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
@@ -248,41 +251,17 @@ func (c Config) Fork(arg string) error {
 	if c.Pig == "" {
 		return refuse("pig is not on PATH", "install pig, or give its path: hug team fork "+role+" --pig /path/to/pig")
 	}
-	fp, err := c.Fingerprint(role)
-	if err != nil {
-		return err
-	}
-	session := "hug-base-" + role + "-" + fp[:8]
 	if fi, err := os.Stat(c.Cwd); err != nil || !fi.IsDir() {
 		return refuse(c.Cwd+" is not a folder", "hug team fork "+role+" --cwd an-existing-worktree (the member's worktree)")
 	}
-	// Two runs started together share one base: the first builds it under
-	// the lock, the second waits for the lock and finds the record (1fgspk).
-	release, err := flock.Acquire(c.BuildDir() + ".lock")
-	if err != nil {
-		return refuse("cannot lock the base build: "+err.Error(), "chmod u+w "+filepath.Dir(c.BuildDir()))
+	var args []string
+	if c.Resume != "" {
+		// ez1c9h: the member's own session log, its context kept.
+		args = append([]string{"--session", c.Resume, "--name", c.Name}, c.modelFlags()...)
+		args = append(args, "--", c.ResumeMsg)
+	} else if args, err = c.forkArgs(role); err != nil {
+		return err
 	}
-	rec, have := c.loadBase(role, fp)
-	switch {
-	case have && rec.Fingerprint == fp:
-		fmt.Fprintf(c.Out, "base current: %s (built %s)\n", rec.Session, rec.Built.Format("2006-01-02 15:04"))
-	default:
-		fmt.Fprintf(c.Out, "building base %s (no base yet for these inputs)\n", session)
-		if err := c.build(role, session, fp); err != nil {
-			release()
-			return err
-		}
-		rec = Base{Session: session}
-	}
-	release()
-	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
-	var title string
-	if c.Task != "" && c.AssignTask != nil && !c.projectCommon() {
-		if title, err = c.AssignTask(c.Name, c.Cwd, c.Task); err != nil {
-			return refuse(err.Error(), "hug task show "+c.Task)
-		}
-	}
-	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.Next, c.projectCommon()))
 	env := []string{}
 	for _, e := range c.Env { // Fork decides the project: the caller's never leaks in
 		if !strings.HasPrefix(e, "HUG_TEAM_PROJECT=") && !strings.HasPrefix(e, envpkg.Model+"=") && !strings.HasPrefix(e, envpkg.Effort+"=") {
@@ -305,6 +284,44 @@ func (c Config) Fork(arg string) error {
 		env = append(env, "HUG_TEAM_RESTART="+c.Restart, "HUG_TEAM_BOARD="+c.Board, piginbox.IdleEnv+"="+c.IdleMarkerPath())
 	}
 	return c.Exec(c.Pig, args, c.Cwd, env)
+}
+
+// forkArgs makes sure the role's base is current and returns the pig
+// arguments that fork it.
+func (c Config) forkArgs(role string) ([]string, error) {
+	fp, err := c.Fingerprint(role)
+	if err != nil {
+		return nil, err
+	}
+	session := "hug-base-" + role + "-" + fp[:8]
+	// Two runs started together share one base: the first builds it under
+	// the lock, the second waits for the lock and finds the record (1fgspk).
+	release, err := flock.Acquire(c.BuildDir() + ".lock")
+	if err != nil {
+		return nil, refuse("cannot lock the base build: "+err.Error(), "chmod u+w "+filepath.Dir(c.BuildDir()))
+	}
+	rec, have := c.loadBase(role, fp)
+	switch {
+	case have && rec.Fingerprint == fp:
+		fmt.Fprintf(c.Out, "base current: %s (built %s)\n", rec.Session, rec.Built.Format("2006-01-02 15:04"))
+	default:
+		fmt.Fprintf(c.Out, "building base %s (no base yet for these inputs)\n", session)
+		if err := c.build(role, session, fp); err != nil {
+			release()
+			return nil, err
+		}
+		rec = Base{Session: session}
+	}
+	release()
+	args := append([]string{"--fork", rec.Session, "--name", c.Name}, c.modelFlags()...)
+	var title string
+	if c.Task != "" && c.AssignTask != nil && !c.projectCommon() {
+		if title, err = c.AssignTask(c.Name, c.Cwd, c.Task); err != nil {
+			return nil, refuse(err.Error(), "hug task show "+c.Task)
+		}
+	}
+	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.Next, c.projectCommon()))
+	return args, nil
 }
 
 func (c Config) build(role, session, fp string) error {

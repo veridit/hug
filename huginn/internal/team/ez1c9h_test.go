@@ -88,8 +88,8 @@ func TestDeadTurnRestartsTheMemberOnItsSessionLog(t *testing.T) {
 		!strings.Contains(last, "your model stream died at") || !strings.Contains(last, "02:50") || !strings.Contains(last, "continue abc123 from where you were") {
 		t.Fatalf("restart args %q; want --session %s --name wren and the message naming 02:50 and abc123", calls[1], r.log)
 	}
-	if len(r.pokes) != 0 {
-		t.Fatalf("poked %q: a dead turn is restarted, not poked", r.pokes)
+	if len(r.pokes) != 1 {
+		t.Fatalf("poked %q; want only the stall poke of the 14th minute (a dead turn is restarted, not poked)", r.pokes)
 	}
 	got := r.notices()
 	if len(got) != 1 || !strings.Contains(got[0], "wren") || !strings.Contains(got[0], "abc123") || !strings.Contains(got[0], "02:50") || !strings.Contains(got[0], "restart") || !strings.Contains(got[0], "\nfix: ") {
@@ -123,8 +123,10 @@ func TestDeadTurnRestartsAreCappedAtTwoPerTaskPerHour(t *testing.T) {
 		execs++
 		r.now = r.now.Add(16 * time.Minute)
 		r.step()
-		r.now = r.now.Add(16 * time.Minute)
-		r.step() // still dead: the cap holds, and it is told once
+		if execs == 3 {
+			r.now = r.now.Add(16 * time.Minute)
+			r.step() // still dead: the cap holds, and it is told once
+		}
 		return nil
 	}
 	if err := r.c.Run("mechanic"); err != nil {
@@ -146,6 +148,9 @@ func TestDeadTurnRestartCapIsPerHour(t *testing.T) {
 	execs := 0
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		execs++
+		if execs >= 4 {
+			return nil
+		}
 		r.now = r.now.Add(31 * time.Minute)
 		r.step()
 		return nil
@@ -166,10 +171,10 @@ func TestBlindIsNotReportedInTheFirstTwoMinutes(t *testing.T) {
 	r.rows, r.waits = activeRow, nil
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		start := r.now
-		r.now = start.Add(2*time.Minute - time.Second)
+		r.now = start.Add(time.Minute)
 		r.step()
 		if len(r.notices()) != 0 {
-			t.Errorf("told %q 1s before the pig had run 2 min", r.notices())
+			t.Errorf("told %q 1 min after the pig started", r.notices())
 		}
 		r.now = start.Add(2 * time.Minute)
 		r.step()
@@ -187,5 +192,34 @@ func writeIdleMarker(t *testing.T, r *liveRig, env []string, at time.Time) {
 	t.Helper()
 	if err := piginbox.WriteIdle(idlePath(t, env), piginbox.Idle{Member: "wren", Task: "abc123", At: at}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// After a restart the new pig has not written to the log yet: its quiet is
+// not a dead turn until DeadGrace has passed since the restart.
+func TestDeadTurnQuietRightAfterARestartIsNotAnotherDeadTurn(t *testing.T) {
+	r, stops := deadStreamRig(t, 16*time.Minute)
+	execs := 0
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		execs++
+		switch execs {
+		case 1:
+			r.step() // dead: restart
+		case 2:
+			r.now = r.now.Add(time.Minute)
+			r.step() // the log is as it was: the new pig is only starting
+			r.now = r.now.Add(DeadGrace - time.Minute - 1)
+			r.step()
+			if *stops != 1 {
+				t.Errorf("stopped %d times %s after a restart, want 1", *stops, DeadGrace-1)
+			}
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if *stops != 1 || execs != 2 {
+		t.Fatalf("stopped %d, pig started %d times; want 1 and 2", *stops, execs)
 	}
 }
