@@ -1,7 +1,7 @@
 ---
 id: w5bgjj
 title: "N on a task inside an epic makes a task it waits for, shown on return"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzx8"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T15:29"
-doing_with: "hahr3c"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin","crab"]
+done_at: "2026-12-21T13:16"
 ---
 
 ## Goal
@@ -65,6 +63,7 @@ landed 9503a64 on main 2026-12-20: w5bgjj: CHANGELOG under Unreleased after v261
 landed 6ded7ad on main 2026-12-20: w5bgjj: on main after y5hkqc: prompt golden shows the epic line; CHANGELOG under…
 landed c16b0ee on main 2026-12-20: w5bgjj: tmux test reads 'depends on ID' at 80x24 (the list is below the fold…
 check 3: jhf 2026-12-21 13:16 local: 'This shows correctly … approved.' (answer 2)
+Reflection (open, 2026-12-21, crab): N on a task in an epic makes a task it waits for, shown on return; jhf approved. Wording of the N prompt split off.
 ## History
 - 2026-12-20T11:44 request 1 by jhf
 - 2026-12-20T11:44 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -88,3 +87,4 @@ check 3: jhf 2026-12-21 13:16 local: 'This shows correctly … approved.' (answe
 - 2026-12-21T13:16 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:16 answer 2 acknowledged by crab
 - 2026-12-21T13:16 crab read the answer: hug task check w5bgjj 3 "jhf 2026-12-21 13:16 local: 'This shows correctly … approved.' (answer 2)"
+- 2026-12-21T13:16 doing/active -> done (done); was doing_since: 2026-12-20T15:29; doing_with: hahr3c
