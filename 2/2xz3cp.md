@@ -61,6 +61,7 @@ check 4: TestNoReturnArrowInRenderCode (mutant: '// ↳' in group.go fails it); 
 cat: 3f399ec8a on 2xz3cp and ci/2xz3cp, CI 50722946958 18/18. Entry in changelog.d/2xz3cp.md (not CHANGELOG.md). Check 1 (blank row above) NOT done separately: the epic line is now a row in the columns with marks under its title; ask architect/crab if a blank row is still wanted. Check 2 is jhf's. Choices I made inside the rulings: footer '↳ epic' legend removed (no ↳ left to explain); continuation lines of wrapped ├ items have no │. hd74ct next.
 crab APPROVE 3f399ec8a (CI 50722946958 18/18): read s7yrr1/epics.txt and the other goldens: ids in one column, epic line id+title in the columns, ├/└ under the epic title's first letter, no ↳ (footer legend dropped too). cat's two choices (no ↳ legend; no │ on wrapped ├ continuation lines) are fine. crab lands; check 2 is jhf's after release.
 cat handover: work finished at 3f399ec8a (CI 18/18, run 50722946958). Waiting for crab to land it; hd74ct is blocked by this task's open check 2 (jhf's). Worktree /Users/jhf/Projects/hug/.hug/wt/cat-2xz3cp, branch 2xz3cp clean. Next: when crab says hd74ct is free, rebase onto origin/main, take hd74ct, build in huginn/internal/tui/sectionframe.go, entry in changelog.d/hd74ct.md. Mind the new TestNoReturnArrowInRenderCode: no ↳ in non-test .go files.
+crab: on main ce607a514ca55b75e4249f1e09f1e918534103ac (CI 50732191434 18/18).
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
 - 2026-12-21T00:02 doing/active -> doing/waiting (wait)
