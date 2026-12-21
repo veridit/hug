@@ -35,9 +35,22 @@ func lgit(t *testing.T, dir string, args ...string) string {
 
 const fakeGH = `#!/bin/sh
 echo "$*" >> "FAKE/calls"
+if [ "$1" = api ]; then
+  f="FAKE/annotations-$(basename "$(dirname "$2")").json"
+  if [ -f "$f" ]; then cat "$f"; else echo '[]'; fi
+  exit 0
+fi
 case "$1 $2" in
+"run cancel")
+  git --git-dir "ORIGIN" for-each-ref refs/heads/ci/ >> "FAKE/cancel-saw"; exit 0 ;;
+"run rerun") touch "FAKE/reran"; exit 0 ;;
 "run list")
-  sha=; while [ $# -gt 0 ]; do [ "$1" = --commit ] && sha=$2; shift; done
+  sha=; br=; while [ $# -gt 0 ]; do [ "$1" = --commit ] && sha=$2; [ "$1" = --branch ] && br=$2; shift; done
+  if [ -n "$br" ]; then
+    f="FAKE/runs-$(echo "$br" | tr / _).json"
+    if [ -f "$f" ]; then cat "$f"; else echo '[]'; fi
+    exit 0
+  fi
   echo "$sha" >> "FAKE/shas"
   n=$(wc -l < "FAKE/shas" | tr -d ' ')
   printf '[{"databaseId":%s,"headSha":"%s"}]\n' "$((700+n))" "$sha" ;;
@@ -50,7 +63,8 @@ case "$1 $2" in
       printf '{"status":"in_progress","conclusion":"","headSha":"%s","jobs":[]}\n' "$sha"; exit 0
     fi
   fi
-  sed "s/@SHA@/$sha/" "FAKE/view.json" ;;
+  v="FAKE/view.json"; [ -f "FAKE/reran" ] && [ -f "FAKE/view-rerun.json" ] && v="FAKE/view-rerun.json"
+  sed "s/@SHA@/$sha/" "$v" ;;
 esac
 exit 0
 `
@@ -82,7 +96,7 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 		}
 	}
 	gh := filepath.Join(root, "bin", "gh")
-	write(gh, strings.ReplaceAll(fakeGH, "FAKE", f.fake), 0o755)
+	write(gh, strings.ReplaceAll(strings.ReplaceAll(fakeGH, "FAKE", f.fake), "ORIGIN", f.origin), 0o755)
 	write(filepath.Join(f.fake, "view.json"), viewGreen, 0o644)
 	a.GH = gh
 	a.LandWait = func() {
