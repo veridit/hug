@@ -29,7 +29,7 @@ huginn/internal/tui/group.go epicLine (s7yrr1). Options: a blank row above the e
 ## Acceptance
 - [ ] TUI golden (fail-first): a plain row followed by children of an epic shown elsewhere draws the epic line visibly apart from the row above
 - [ ] @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
-- [ ] TUI golden (fail-first): the epic line has no ↳, and each child's tree mark starts in the epic's id column, so the tree runs from the epic down to its children
+- [ ] ~~TUI golden (fail-first): the epic line has no ↳, and each child's tree mark starts in the epic's id column, so the tree runs from the epic down to its children~~ (not relevant: jhf 2026-12-21 01:10 reversed it: marks stay between id and title, replaced by check 5, crab, 2026-12-20)
 - [ ] No ↳ is left in TUI output (grep over goldens and render code): lists and trees use └, ├ and │
 
 ## Notes
