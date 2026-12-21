@@ -1,7 +1,7 @@
 ---
 id: y5hkqc
 title: "Task page: the epic sits above the title, not in the meta line"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzxn"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T16:34"
-doing_with: "zq6pwa"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-21T13:21"
 ---
 
 ## Goal
@@ -56,6 +54,7 @@ shipped in v2612.0.13 (47fc1d6)
 file:paste-1319.png (43490 bytes, sha256:5fe90a66) pasted from the clipboard in hug tui
 file:paste-1320.png (81760 bytes, sha256:89ad16c0) pasted from the clipboard in hug tui
 check 3: jhf 2026-12-21 13:21 local: 'this change is correct and I can see the epic' (answer 1); follow-up filed
+Reflection (open, 2026-12-21, crab): Epic line above the title shipped; jhf approved and asked for the board's look inside the rules, split off.
 ## History
 - 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T21:30 doing/active -> doing/asked (ask)
@@ -65,3 +64,4 @@ check 3: jhf 2026-12-21 13:21 local: 'this change is correct and I can see the e
 - 2026-12-21T13:21 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:21 answer 1 acknowledged by crab
 - 2026-12-21T13:21 crab read the answer: hug task check y5hkqc 3 "jhf 2026-12-21 13:21 local: 'this change is correct and I can see the epic' (answer 1); follow-up filed"
+- 2026-12-21T13:21 doing/active -> done (done); was doing_since: 2026-12-20T16:34; doing_with: zq6pwa
