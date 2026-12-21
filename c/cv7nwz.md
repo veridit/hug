@@ -77,3 +77,4 @@ Reflection (open, 2026-12-21, crab): One reload notice, bottom-right corner only
 - 2026-12-21T13:12 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:12 crab read the answer: hug task check cv7nwz 4 "jhf 2026-12-21 13:12 local: 'It's verified.' (answer 1)"
 - 2026-12-21T13:12 doing/active -> done (done); was doing_since: 2026-12-20T12:42; doing_with: a4zj2d
+- 2026-12-21T13:12 answer 1 acknowledged by crab
