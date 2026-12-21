@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-20T23:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "gwzv4x"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/parrot-gwzv4x"
 held_by: ["parrot","crab"]
+review_by: "crab"
+review_since: "2026-12-21T00:33"
 ---
 
 ## Goal
@@ -72,3 +74,4 @@ landed f33d35b on main 2026-12-21: Land gwzv4x on main (gwzv4x)
 - 2026-12-21T00:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T00:05 outcome 1 acknowledged by crab
 - 2026-12-21T00:06 handed to crab: parrot's session went silent (last seen 2026-12-09 16:31)
+- 2026-12-21T00:33 doing/active -> doing/review (review)
