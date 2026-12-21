@@ -35,7 +35,7 @@ render.go footRows/footLines: footer (message) then input. When input is empty, 
 
 ## Acceptance
 - [ ] ~~Golden: with a message and no prompt, the message is the row right above the key bar and the blank row is above it~~ (not relevant: jhf 01:14: no blank row at all; replaced by check 4, crab, 2026-12-20)
-- [ ] Golden: after an idle reload the corner reads the version with 'reloaded', and the message line stays free
+- [x] Golden: after an idle reload the corner reads the version with 'reloaded', and the message line stays free
 - [ ] @jhf: a message reads as footer, not body
 - [ ] Test + golden: with no prompt the message is the row right above the key bar and the body has the input line's row; a prompt takes exactly that row back
 
@@ -43,5 +43,6 @@ render.go footRows/footLines: footer (message) then input. When input is empty, 
 
 
 jhf 2026-12-21 01:14 (screenshot): 'is it really worth it to waste one line at the bottom always?' crab: folded in: the input line takes a row only while a prompt, confirm, edit notice or fix: uses it; otherwise the body gets it and the message sits on the key bar. Check 1's 'blank row above it' is replaced by: no blank row at all.
+check 2: d9328ef5c: TestIdleReloadSaysSoInTheCorner, golden testdata/vm3vm8/reloaded-120x30.txt: the key bar ends 'hug v0.7.34 · reloaded (idle 1h)', the message line is empty; j keeps it, Enter (another screen) clears it; after R 'hug v0.7.34 · reloaded'. Fail-first at e57613d03: 'the message line says "reloaded hug v0.7.34 (idle 1h)", want it free'. tmux: TestTmuxReload waits for 'hug v0.0.2 · reloaded'.
 ## History
 - 2026-12-20T20:11 todo -> doing/active (take with zq6pwa)
