@@ -19,6 +19,14 @@ Missing task to group under below recently closed.
 ## Acceptance
 - [ ] Verify Missing task to group under below recently closed.
 
+## Requests
+- 2026-12-21T12:59 request 1 by jhf:
+  I would expect it to be an artificial kind of heading that the other that the arrows go down from. It seems they're also on the next ones in the list but not on the first entries.
+
 ## Notes
 
 file:screen-1258.ans (10639 bytes, sha256:50ae766a) screen capture from hug tui
+
+
+## History
+- 2026-12-21T12:59 request 1 by jhf
