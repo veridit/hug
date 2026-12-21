@@ -12,11 +12,16 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T16:34"
 doing_with: "zq6pwa"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+asked_what: "hug v2612.0.13: on a task inside an epic, does the 'epic ID  title' line right above the title read right?"
+asked_for: "jhf"
+asked_since: "2026-12-20T21:30"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -38,6 +43,10 @@ Meta line today: [doing] [asked] [bug] [high] assigned:crab · model · main  ep
 - [x] a task without an epic shows no epic line (golden)
 - [ ] @jhf: the epic's place reads right on a task page
 
+## Questions
+- 2026-12-20T21:30 question 1 by crab to jhf (check 3):
+  hug v2612.0.13: on a task inside an epic, does the 'epic ID  title' line right above the title read right?
+
 ## Notes
 
 
@@ -46,3 +55,4 @@ check 2: same test and golden: Linked (no epic) at 100x30 has no 'epic ' line an
 crab: on main c61b6d14351900aa043d783bbb06d7ee02425875 (CI 50703636849 18/18).
 ## History
 - 2026-12-20T16:34 todo -> doing/active (take with zq6pwa)
+- 2026-12-20T21:30 doing/active -> doing/asked (ask)
