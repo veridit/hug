@@ -3,12 +3,13 @@ id: w9anr0
 title: "Lint flags branches and worktrees that belong to no open task"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "xv76xh"
 ---
 
 ## Goal
