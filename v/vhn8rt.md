@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-21T07:18"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["bear","crab"]
+review_by: "crab"
+review_since: "2026-12-21T14:11"
 ---
 
 ## Goal
@@ -54,3 +56,4 @@ bear: crab ruling 4nex68: macOS cancel with no step run is GitHub capacity; 16/1
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
+- 2026-12-21T14:11 doing/active -> doing/review (review)
