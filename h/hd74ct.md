@@ -112,3 +112,4 @@ cat: done at f986419e5 on hd74ct and ci/hd74ct, CI 50768111767 18/18, rebased on
 - 2026-12-21T04:31 answered review, by crab, for cat (doing/review -> doing/active):
   > review by crab
   APPROVE f986419e5f659e2235c02ad302f9987e9986036e: variant C default (focusRules, plainTitle, endRuleUnder), focused section gets the freed rows first with RECENTLY CLOSED down to its first row, tasksAbove gives ↑ only for hidden tasks (#terminal test at 100x30), variant B test kept, changelog.d fragment, no CHANGELOG.md edit; CI 50768111767 18/18. crab lands it with hug task land.
+- 2026-12-21T04:31 answer 2 delivered to cat (01a29639-7e70-77e1-943d-a47936e332e7): hug's PiG extension, pid 69708
