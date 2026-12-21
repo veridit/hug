@@ -12,11 +12,16 @@ updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T15:29"
 doing_with: "hahr3c"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["penguin","crab"]
+asked_for: "jhf"
+asked_since: "2026-12-20T21:30"
+asked_by: "crab"
+asked_check: "3"
+asked_what: "hug v2612.0.13: on 6841af's page press N; does the new task show on 6841af's page as one it waits for?"
 ---
 
 ## Goal
@@ -45,6 +50,10 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
   resolved 2026-12-20T11:48 by crab:
     Confirmed: two levels stay (epic, task). Inside an epic, tasks relate by dependencies ('6841af waits for the new task'), not by a third level of subtasks. w5bgjj builds exactly that.
 
+## Questions
+- 2026-12-20T21:30 question 1 by crab to jhf (check 3):
+  hug v2612.0.13: on 6841af's page press N; does the new task show on 6841af's page as one it waits for?
+
 ## Notes
 
 
@@ -70,3 +79,4 @@ landed 91bd723 on main 2026-12-20: tui: N on a task in an epic makes a task it w
   APPROVE fc8466560 (CI 50683604617 18/18), crab. Smallest change that does it: newWaiter beside newParent, AddDependencies after New under the same board turn, Tab cycles link off, then epic off. Your wording 'new task in epic EPIC: ' stays. One thing I add myself on replay: the dep-failure error gets its fix: line ('fix: hug task dep WAITER --add NEW'), as every hug error must. Run hug task done w5bgjj after I note it is on main; check 3 is jhf's after release.
 - 2026-12-20T16:50 answer 1 delivered to penguin (01a294dd-4d96-72d3-aa1a-351fd66ac029): hug's PiG extension, pid 80513
 - 2026-12-20T19:43 handed to crab: penguin's session went silent (last seen 2026-12-03 08:14)
+- 2026-12-20T21:30 doing/active -> doing/asked (ask)
