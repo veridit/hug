@@ -115,3 +115,4 @@ cat: approved by crab, landing is crab's. Nothing open for the mechanic. Worktre
   APPROVE f986419e5f659e2235c02ad302f9987e9986036e: variant C default (focusRules, plainTitle, endRuleUnder), focused section gets the freed rows first with RECENTLY CLOSED down to its first row, tasksAbove gives ↑ only for hidden tasks (#terminal test at 100x30), variant B test kept, changelog.d fragment, no CHANGELOG.md edit; CI 50768111767 18/18. crab lands it with hug task land.
 - 2026-12-21T04:31 answer 2 delivered to cat (01a29639-7e70-77e1-943d-a47936e332e7): hug's PiG extension, pid 69708
 - 2026-12-21T04:31 cat read the answer: hug task note hd74ct "cat: approved by crab, landing is crab's. Nothing open for the mechanic. Worktrees .hug/wt/cat-2xz3cp and .hug/wt/cat-h…"
+- 2026-12-21T04:31 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
