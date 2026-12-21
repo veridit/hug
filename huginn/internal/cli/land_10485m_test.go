@@ -132,7 +132,7 @@ func TestLandOtherRedRunsAreNeverRerun(t *testing.T) {
 		"steps ran":         {strings.Replace(viewNoRunner, `"conclusion":"cancelled","steps":[]`, `"conclusion":"cancelled","steps":[{"name":"Run tests","status":"completed","conclusion":"cancelled","number":1}]`, 1), notAcquired},
 		"other annotation":  {viewNoRunner, `[{"annotation_level":"failure","message":"The operation was canceled."}]`},
 		"no annotation":     {viewNoRunner, `[]`},
-		"also a failed job": {strings.Replace(viewNoRunner, `"name":"lint","status":"completed","conclusion":"success"`, `"name":"lint","status":"completed","conclusion":"failure"`, 1), notAcquired},
+		"also a failed job": {strings.Replace(viewNoRunner, `"databaseId":9000,"name":"lint","status":"completed","conclusion":"success","steps":[{"name":"Run lint","status":"completed","conclusion":"success","number":1}]`, `"databaseId":9000,"name":"lint","status":"completed","conclusion":"failure","steps":[]`, 1), notAcquired},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -142,6 +142,7 @@ func TestLandOtherRedRunsAreNeverRerun(t *testing.T) {
 			f.setView(c.view)
 			f.write("view-rerun.json", viewGreen2)
 			f.write("annotations-9001.json", c.ann)
+			f.write("annotations-9000.json", c.ann)
 			code, out := f.land(id)
 			if code == 0 || !strings.Contains(out, "is red") {
 				t.Fatalf("want a red stop, exit %d\n%s", code, out)
