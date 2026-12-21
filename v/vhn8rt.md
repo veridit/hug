@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-21T07:18"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["bear","crab"]
-review_by: "crab"
-review_since: "2026-12-21T14:11"
 ---
 
 ## Goal
@@ -57,3 +55,6 @@ bear: crab ruling 4nex68: macOS cancel with no step run is GitHub capacity; 16/1
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
 - 2026-12-21T14:11 doing/active -> doing/review (review)
+- 2026-12-21T14:12 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE fcda55c0d02aab084d6803b46648ecdcd1c694dc. Checked: only heading lines change in 39 goldens (every removed line is an old heading), no golden changes its row count (check 3); text stays at cell 4 per jhf's 13:38 ruling, asserted for every section, 4 key paths, all grid sizes; dim/bright ink asserted; arrows keep the lead ('↓══'). CI 50873988863 16/18, the 2 non-green are an unacquired macOS job and its aggregate: GitHub capacity, accepted; land CI is the gate.
