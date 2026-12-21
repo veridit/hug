@@ -16,7 +16,7 @@ fmt.Println("rendered code")
 
 no acceptance items yet
 
-no dependencies
+no dependencies or dependents
 
 
 

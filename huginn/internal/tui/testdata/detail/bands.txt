@@ -73,10 +73,10 @@ g
 ▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
 > ☑ 1. a                                                                        
                                                                                 
-no dependencies                                                                 
+DEPENDENCIES                                                                    
+  ↳ needed by MAIN__ Main [doing]                                               
                                                                                 
 › HISTORY (2)                                                                   
-                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -104,10 +104,10 @@ g
 ▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                                                                
 > ☑ 1. a                                                                                                                                    
                                                                                                                                             
-no dependencies                                                                                                                             
+DEPENDENCIES                                                                                                                                
+  ↳ needed by MAIN__ Main [doing]                                                                                                           
                                                                                                                                             
 › HISTORY (2)                                                                                                                               
-                                                                                                                                            
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

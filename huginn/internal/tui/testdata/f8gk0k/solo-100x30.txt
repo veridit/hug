@@ -1,0 +1,30 @@
+HUG · list › state:!done › ######                                                                   
+[todo]  [feature]  unassigned                                                                       
+created ####-##-## · updated ####-##-## · solo                                                      
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Solo                                                                                                
+────────────────────────────────────────────────────────────────────────────────────────────────────
+GOAL                                                                                                
+G                                                                                                   
+                                                                                                    
+PURPOSE                                                                                             
+P                                                                                                   
+                                                                                                    
+PRINCIPLE                                                                                           
+Q                                                                                                   
+                                                                                                    
+▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                        
+> ☐ 1. C                                                                                            
+                                                                                                    
+no dependencies or dependents                                                                       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+─── Task 3 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────
+j/k check · Space tick · h/l Tab next · take · done · x drop · edit · New · up · request · / find … 

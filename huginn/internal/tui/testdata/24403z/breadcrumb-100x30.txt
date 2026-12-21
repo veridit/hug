@@ -21,7 +21,7 @@ ACCEPTANCE
   ☐ 1. one                                                                                          
   ☐ 2. two                                                                                          
                                                                                                     
-no dependencies                                                                                     
+no dependencies or dependents                                                                       
                                                                                                     
 › HISTORY (1)                                                                                       
                                                                                                     
@@ -49,7 +49,7 @@ q
 > ☐ 1. one                                                                                          
   ☐ 2. two                                                                                          
                                                                                                     
-no dependencies                                                                                     
+no dependencies or dependents                                                                       
                                                                                                     
                                                                                                     
                                                                                                     
@@ -80,7 +80,7 @@ q
 > ☐ 1. one                                                                                          
   ☐ 2. two                                                                                          
                                                                                                     
-no dependencies                                                                                     
+no dependencies or dependents                                                                       
                                                                                                     
                                                                                                     
                                                                                                     

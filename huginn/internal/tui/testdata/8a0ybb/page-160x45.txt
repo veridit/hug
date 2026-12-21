@@ -64,7 +64,7 @@ Detail view: short sections before long, folded long sections, scroll markers
   ☐ 13. The page has no DESCRIPTION heading: the Goal shows under GOAL, and 'Relevant details' is headed DETAILS in hug tui and hug task show; new tasks write  
         '## Details' and both names still read (test, golden)                                                                                                   
                                                                                                                                                                 
-no dependencies                                                                                                                                                 
+no dependencies or dependents                                                                                                                                   
                                                                                                                                                                 
 REQUESTS                                                                                                                                                        
 1. jhf · 42 h ago · resolved                                                                                                                                    

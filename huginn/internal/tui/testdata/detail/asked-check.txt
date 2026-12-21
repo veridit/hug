@@ -20,7 +20,7 @@ q
          look at the state/stage rows on your board                             
          └ nautilus · 3 min ago · answer                                        
                                                                                 
-no dependencies                                                                 
+no dependencies or dependents                                                   
                                                                                 
 › HISTORY (1)                                                                   
                                                                                 
@@ -51,7 +51,7 @@ q
          look at the state/stage rows on your board                                                                                         
          └ nautilus · 3 min ago · answer                                                                                                    
                                                                                                                                             
-no dependencies                                                                                                                             
+no dependencies or dependents                                                                                                               
                                                                                                                                             
 › HISTORY (1)                                                                                                                               
                                                                                                                                             

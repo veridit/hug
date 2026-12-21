@@ -1222,6 +1222,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			files = []task.File{}
 		}
 		tj := taskJSON(d.Task, s.r.Dir, ts)
+		// Only show: ls builds taskJSON for every task, and the dependents
+		// of each would grow with the board squared (bench: ls at 10,000).
+		tj["dependent_details"] = task.Dependents(d.Task, ts)
 		spend := piglog.Of(a.spends(s), d.Task.ID)
 		if report := budgetReport(d.Task, spend); report != nil {
 			tj["spending"] = report
@@ -2488,6 +2491,11 @@ func (a *App) Run(ctx context.Context, args []string) int {
 					status += fmt.Sprintf(", epic: %d open", d.OpenChildren)
 				}
 				fmt.Fprintf(a.Out, "dependency: %s  %s  [%s]  %s\n", d.ID, d.Title, status, d.Path)
+			}
+		}
+		if ds, ok := t["dependent_details"].([]task.DependencyDetail); ok {
+			for _, d := range ds {
+				fmt.Fprintf(a.Out, "dependent: %s  %s  [%s]  %s\n", d.ID, d.Title, d.State, d.Path)
 			}
 		}
 		if ws, ok := t["waits"].([]task.WaitDetail); ok {
