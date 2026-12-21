@@ -309,7 +309,7 @@ func TestLandRefusesWithoutApproveOfTheTip(t *testing.T) {
 	// A later AMEND is the newest answer: not approved.
 	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
 	f.answer(id, "AMEND: one change")
-	if code, out := f.land(id); code == 0 || !strings.Contains(out, "APPROVE") || !strings.Contains(out, "fix: ") {
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, id+" has no APPROVE") || !strings.Contains(out, "fix: ") {
 		t.Fatalf("AMEND landed or gave no fix: exit %d\n%s", code, out)
 	}
 	// APPROVE naming no SHA.
@@ -343,7 +343,7 @@ func TestLandRefusesWithoutApproveOfTheTip(t *testing.T) {
 func TestLandRefusesTaskNeverReviewed(t *testing.T) {
 	f := newLandFix(t, "")
 	id := newTicket(t, f.a, "Unreviewed")
-	if code, out := f.land(id); code == 0 || !strings.Contains(out, "APPROVE") || !strings.Contains(out, "fix: hug task review "+id) {
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, id+" has no APPROVE") || !strings.Contains(out, "fix: hug task review "+id) {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
 }
@@ -354,7 +354,7 @@ func TestLandPretestFailStops(t *testing.T) {
 	f := newLandFix(t, `echo "ok   pkg/a 0.1s"; echo "FAIL pkg/b 0.2s"; echo "FAIL pkg/c 0.3s"; exit 1`)
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	code, out := f.land(id)
-	if code == 0 || !strings.Contains(out, "FAIL pkg/b 0.2s") || strings.Contains(out, "pkg/c") || !strings.Contains(out, "fix: ") {
+	if code == 0 || !strings.Contains(out, "pretest FAIL on the replay: FAIL pkg/b 0.2s") || strings.Contains(out, "pkg/c") || !strings.Contains(out, "fix: ") {
 		t.Fatalf("pretest FAIL not reported by its first failing line: exit %d\n%s", code, out)
 	}
 	if f.ciRefs() != "" {
