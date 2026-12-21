@@ -3,12 +3,13 @@ id: szmfs9
 title: "Row file count sits after the title, not before it"
 state: todo
 type: feature
-priority: ""
+priority: "medium"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-20
 updated: 2026-12-20
+parent: "z4azhr"
 ---
 
 ## Goal
