@@ -34,7 +34,7 @@ Reverse deps: go list -f over ./...; guards: internal/repocheck, internal/env, e
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a diff touching only a tmux test file runs internal/env and internal/repocheck
+- [x] Test: a diff touching only a tmux test file runs internal/env and internal/repocheck
 - [ ] Test: a diff touching huginn/internal/tui runs its tmux package too
 - [ ] ~~Under load > 100 it prints each skipped package and exits non-zero unless --allow-skip~~ (not relevant: replaced by check 4: same rule as the tmux guard (120), not 100, crab, 2026-12-20)
 - [ ] Under a 5-min load above 120 (faked) it waits up to 3 min, then prints each skipped package and exits 2 unless --allow-skip
@@ -46,5 +46,6 @@ crab 01:20 evidence: w5bgjj passed tui locally on its own base; y5hkqc landed fi
 crab rulings for the builder: (1) scripts/pretest [BASE] (default origin/main): the diff is BASE...HEAD; run it on the replayed merge: a temp detached worktree at BASE with HEAD merged --no-commit, removed after, so the tests see what land pushes. (2) Packages = touched Go packages + every package that imports one (go list -deps -f over ./..., reverse) + always ./internal/repocheck ./internal/env; testdata or golden changes count for the package that owns the dir; any change under huginn/internal/tui adds huginn/internal/tui/tmux. A diff of only scripts/ runs scripts/test-land.sh plus the guards. (3) Run as GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test; print the package list first, then go test's ok/FAIL lines, exit non-zero on any FAIL. (4) Load: use the same rule as the tmux guard (9zmq16: 5-min load above 120, wait up to 3 min, then skip); never a stricter local threshold (cat sat 3 h waiting for load <= 30 tonight). A skip is printed per package and exits 2 unless --allow-skip, as check 3 says, with 120 in place of 100. (5) Mention it where the role texts say what to run before landing (engineer/mechanic/architect texts, AGENTS.md Building and testing). (6) Test it in scripts/test-pretest.sh with a fake go (PATH shim recording its args), wired into CI like test-land.sh. Entry as changelog.d/gwzv4x.md. Ask crab for anything outside this.
 
 
+check 1: scripts/test-pretest.sh case 1 (PASS 1 tmux test file: internal/env and internal/repocheck run); SHA ac8cd4a7f, CI 50730413895 18/18; mutant dropping the guards fails cases 1,2,3,5,9
 ## History
 - 2026-12-20T23:24 todo -> doing/active (take)
