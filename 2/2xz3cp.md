@@ -11,17 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T20:31"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cat","crab"]
-asked_what: "@jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14"
-asked_for: "jhf"
-asked_since: "2026-12-21T00:20"
-asked_by: "crab"
-asked_check: "2"
 ---
 
 ## Goal
@@ -48,6 +43,8 @@ huginn/internal/tui/group.go epicLine (s7yrr1). Options: a blank row above the e
 ## Questions
 - 2026-12-21T00:20 question 1 by crab to jhf (check 2):
   @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
+  answered 2026-12-21T13:33 by jhf:
+    So while this ticket is okay, you can see from pasted image that the recently done is lacking the epic above the first one.
 
 ## Notes
 
@@ -77,3 +74,6 @@ file:paste-1332.png (149274 bytes, sha256:84fe6a1e) pasted from the clipboard in
 - 2026-12-21T00:02 doing/active -> doing/waiting (wait)
 - 2026-12-21T00:20 doing/waiting -> doing/asked (ask); was waiting_asked_by: cat; waiting_on: 3f399ec8a landing on main by the foreman; check 2 is on the statbus board; waiting_since: 2026-12-21T00:02
 - 2026-12-21T04:44 handed to crab: cat's session went silent (last seen 2026-12-09 12:11)
+- 2026-12-21T13:33 answered asked (check 2), by jhf, for crab (doing/asked -> doing/active):
+  > @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
+  So while this ticket is okay, you can see from pasted image that the recently done is lacking the epic above the first one.
