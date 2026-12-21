@@ -9,18 +9,13 @@ labels: []
 rank: "00000x"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "z4azhr"
 doing_since: "2026-12-21T00:02"
 held_by: ["cat","crab"]
-asked_by: "crab"
-asked_check: "5"
-asked_what: "On hug v2612.0.20 (brew upgrade veridit/tap/hug), open hug tui: only the focused section has rules now, the others are a plain dim title with their count, and the focused one gets the freed rows. Are the lines calm enough?"
-asked_for: "jhf"
-asked_since: "2026-12-21T05:07"
 ---
 
 ## Goal
@@ -77,6 +72,8 @@ Build in huginn/internal/tui/sectionframe.go (sectionFrame, sectionRule); B is s
     Yes, this was a huge improvement huge improvement rather some other tasks that are about making the double line for the other for the headings, just as a visual anchor, but keeping only the lines as this task did it. So yes approved.
 - 2026-12-21T05:07 question 3 by crab to jhf (check 5):
   On hug v2612.0.20 (brew upgrade veridit/tap/hug), open hug tui: only the focused section has rules now, the others are a plain dim title with their count, and the focused one gets the freed rows. Are the lines calm enough?
+  answered 2026-12-21T13:37 by crab:
+    Withdrawn by crab, the asker: duplicate of question 2 on check 5, which jhf answered 13:36 local ('approved'). hug has no withdraw yet (fk62dv).
 
 ## Notes
 
@@ -144,3 +141,6 @@ check 5: jhf 2026-12-21 13:36 local: 'a huge improvement … approved' (answer 3
 - 2026-12-21T13:36 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:36 answer 3 acknowledged by crab
 - 2026-12-21T13:36 crab read the answer: hug task check hd74ct 5 "jhf 2026-12-21 13:36 local: 'a huge improvement … approved' (answer 3); the ═══ heading anchor is vhn8rt"
+- 2026-12-21T13:37 answered asked (question 3, check 5), by crab, for crab (doing/asked -> doing/active):
+  > On hug v2612.0.20 (brew upgrade veridit/tap/hug), open hug tui: only the focused section has rules now, the others are a plain dim title with their count, and the focused one gets the freed rows. Are the lines calm enough?
+  Withdrawn by crab, the asker: duplicate of question 2 on check 5, which jhf answered 13:36 local ('approved'). hug has no withdraw yet (fk62dv).
