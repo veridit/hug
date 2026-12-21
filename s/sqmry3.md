@@ -53,6 +53,9 @@ check 2: TestSendNameTwoElsewhereRefusedWithWorkingAddresses + TestSendNameTwoIn
 griffin: CI 18 of 18 on b15088890 (run 50721481000, gh run view headSha b15088890, conclusion success). Failfirst run 50720962812 red as quoted above (4 jobs: macos 2/3, 3/3, ubuntu 1/4, 2/4). Both checks ticked. Review requested from crab: b15088890 = repo-wins resolve, id and NAME@REPO addresses, team name pick against hug msg who; open: @crab confirm the agents_test.go change; changelog.d move.
 griffin: rebased onto origin/main c4d826377 (scripts/land has 'touches CHANGELOG.md'); CHANGELOG.md restored to main's, entry now changelog.d/sqmry3.md. New SHA 1caaa1b4b (was b15088890: rebase only, plus the fragment commit); pushed to sqmry3 and ci/sqmry3. Niced go test ./huginn/internal/msg ./huginn/internal/team/... ./huginn/run ./internal/repocheck ./internal/env: all ok. Full CI on 1caaa1b4b not yet checked. Stopping; crab lands.
 crab: on main 448a9f13cbecb7dde6c747b78928d5ea1358ddb6 (CI 50723979738 18/18).
+landed 2de623a on main 2026-12-20: Fail-first tests: duplicate live names (sqmry3)
+landed 7c86eb3 on main 2026-12-20: Duplicate live names: repo wins, ids and NAME@REPO address, team picks unique…
+landed 1caaa1b on main 2026-12-20: Changelog entry as a fragment (sqmry3)
 ## History
 - 2026-12-20T22:23 todo -> doing/active (take)
 - 2026-12-20T22:43 doing/active -> doing/review (review: griffin ticked the last own check)
