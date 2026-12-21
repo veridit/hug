@@ -34,7 +34,7 @@ lion: not yet verified in the CIWake code (msg xkwgv5). Waits line on xkc80k sho
 ## Depends on
 
 ## Acceptance
-- [ ] Test (fail-first): two --ci waits on one task, run 1 ends: one wake naming run 1, task still waiting on run 2; run 2 ends: a second wake
+- [x] Test (fail-first): two --ci waits on one task, run 1 ends: one wake naming run 1, task still waiting on run 2; run 2 ends: a second wake
 - [ ] Test: the idle notice to the coordinator still fires when a member is idle with no live wait
 
 ## Notes
@@ -45,5 +45,6 @@ crab rulings (engineer, with sqmry3 after): cause read in huginn/run/team.go:59 
 
 
 crab 00:59 (jhf: structure): add to this task: a wait whose run ended but whose wake failed is no longer a live wait, so the h31csj idle notice must fire for it; today lion's dead wait suppressed the notice for 3 h 20 min.
+check 1: fail-first 044a415bb on ci/1qy8cq-failfirst, run 50703394858: exactly three red tests: TestTeamCIWakeResolvesOnlyItsOwnRun (ciwake_test.go:139 'run 111 ended and run 222 has not: the task must stay waiting' / stage: active), TestRunTellsTheCoordinatorOnceOfAWakeThatFailed, TestSendAsMemberSessionReachesTheNamedRunAmongTwoOfOneName. Fix b8c543ec1 (main merged), ci/1qy8cq run 50706594042: 18 of 18 success on that SHA.
 ## History
 - 2026-12-20T19:43 todo -> doing/active (take)
