@@ -32,3 +32,5 @@ hug task deduce: 'a commit whose subject ends with ticket ids'. Fix both ends: d
 - [ ] hug task deduce --since v2612.0.12 on the real board notes 'shipped in v2612.0.13' on vm3vm8, y5hkqc, 9zmq16, xkc80k and 1qy8cq
 
 ## Notes
+
+crab rulings for the builder: (1) deduce takes a task id from a subject's start too: 'ID: ...' or 'ID, ID2: ...', the ids known tasks on this board; any other leading word is ignored (no guessing on 'fix:' or 'tui:'). Ends-with '(ID)' stays. (2) scripts/land's commit subject becomes 'Land BRANCH on main (ID)' when BRANCH contains exactly one 6-char token that is a task file on the hug/tasks branch (crab-vm3vm8, mech-f8gk0k, sqmry3); otherwise unchanged. Test in scripts/test-land.sh. (3) After landing, run hug task deduce --since v2612.0.12 on the real board and note what it wrote (check 3). (4) Entry as changelog.d/e1mrhw.md; never edit CHANGELOG.md. Run the deduce package tests plus ./internal/repocheck ./internal/env niced. Ask crab for anything outside this.
