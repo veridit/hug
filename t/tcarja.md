@@ -72,6 +72,7 @@ crab 07:59 first-use: lock wait works ('land t9133j: waiting for the land of p40
 crab 08:01 land 1 of 3 (p40av1) DONE by hug task land: on main 7aff284ad (CI 50754615716 18/18), note written by 'hug land (crab)'. Defect: the message to the caller failed: 'hug land: could not message crab: hug msg: JCODE_SESSION_ID names session_crab_..., which is not running hug msg now (... jcode closes a bash call it moves to the background after 3s ...)'. hug land is a long-running caller by design; it should send as 'hug land' (like the team run sends as 'hug team run'), not verify the caller's live tool call.
 follow-ups filed as 1tym83 (usage/model, quiet CI wait, caller message)
 check 4: three tasks landed by hug task land: p40av1 7aff284ad (CI 50754615716), t9133j 140e4ecf9 (CI 50757108222, waited on the lock and replayed itself), hd74ct 7a01c0c1b (CI 50772355285). Defects of first use filed as 1tym83.
+Reflection (open, 2026-12-21, crab): hug task land replaced the hand chain; three lands this morning with no manual step; caller message still fails (1tym83).
 ## History
 - 2026-12-21T01:03 todo -> doing/active (take)
 - 2026-12-21T02:11 doing/active -> doing/review (review: jaguar ticked the last own check)
