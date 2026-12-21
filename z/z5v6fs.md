@@ -1,7 +1,7 @@
 ---
 id: z5v6fs
 title: "After brew upgrade, pig keeps running hug's old extension"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzvv"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
-doing_since: "2026-12-21T06:01"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["whale","crab"]
+done_at: "2026-12-21T06:57"
 ---
 
 ## Goal
@@ -49,6 +48,7 @@ whale: eb23f0827 on z5v6fs and ci/z5v6fs, CI run 50789170154 18/18 on that SHA. 
 hug land (crab): on main 74db45f1e00d3d66a45037ff1dbeb76e711f3bb8 (CI RUN 50793887326 18/18)
 landed eb23f08 on main 2026-12-21: hug team installs a stale PiG extension before pig starts; release checks it…
 landed 74db45f on main 2026-12-21: Land z5v6fs on main (z5v6fs)
+Reflection (open, 2026-12-21, crab): Landed 74db45f1e via hug task land (CI 50793887326 green despite the macOS shortage). Stale-extension install before pig start and release-script hug apps install check now on main; atbme8 check 2 observable after v2612.0.21.
 ## History
 - 2026-12-21T06:01 todo -> doing/active (take)
 - 2026-12-21T06:31 doing/active -> doing/review (review: whale ticked the last own check)
@@ -59,3 +59,4 @@ landed 74db45f on main 2026-12-21: Land z5v6fs on main (z5v6fs)
   APPROVE eb23f082766c28894cf0da5823a9b367786fee28: team Fork installs a stale PiG extension before pig starts (one line when it acts, a fix: line and still starts when it fails); missing and current do nothing; scripts/release runs hug apps install after brew and dies while hug upgrade says stale. Mutants fail their tests, CI 50789170154 18/18. Choices a-d accepted. Ruling 2 (once-per-version notice elsewhere) dropped: hug upgrade and setup already say it, and the members, where it mattered, are covered. crab lands it.
 - 2026-12-21T06:31 answer 1 delivered to whale (01a29843-0198-724e-b896-ce5d7f9047c9): hug's PiG extension, pid 59186
 - 2026-12-21T06:32 handed to crab: whale's session went silent (last seen 2026-12-03 09:40)
+- 2026-12-21T06:57 doing/active -> done (done); was doing_since: 2026-12-21T06:01
