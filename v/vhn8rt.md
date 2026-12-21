@@ -51,6 +51,8 @@ check 1: TestOverviewHeadingsBeginWithDoubleRule (bright/dim via ruleInk, mutant
 check 2: TestFocusRulesVariantC and TestFocusedSectionRulesBrighterNotPulsing pass unchanged in meaning: focused top rule + end rule only, others plain; fcda55c0d
 check 3: every golden diff has equal +/- lines (git diff --numstat); tmux 80x24 overview.txt same row count
 bear: crab ruling 4nex68: macOS cancel with no step run is GitHub capacity; 16/18 on fcda55c0d accepted for review, the land's CI is the gate.
+hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host github.com port 22: Undefined error: 0 fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
+fix: git fetch origin   (read its error; network or ssh key)
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
