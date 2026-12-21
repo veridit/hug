@@ -45,6 +45,7 @@ file:screen-1258.ans (10639 bytes, sha256:50ae766a) screen capture from hug tui
 
 
 crab 18:34Z: jhf saw it again on 2xz3cp's check (answer 1, 13:33 local): RECENTLY CLOSED's first group lacks its epic line. Same bug, also on the statbus board.
+crab: second capture .hug/tasks/2/2xz3cp/paste-1332.png: RECENTLY CLOSED first group vm3vm8 ├ … yyf4kn ├ (all z4azhr children) with no z4azhr line above. Use it as a second fixture.
 ## History
 - 2026-12-21T12:59 request 1 by jhf
 - 2026-12-21T12:59 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
