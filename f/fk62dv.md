@@ -31,3 +31,5 @@ hd74ct show: 'question 2 to jhf (check 5)' (deduce afterrelease) and 'question 3
 - [ ] a test: the asker withdraws its open question (hug task ask ID --withdraw K or similar); the person's ASKED no longer lists it
 
 ## Notes
+
+crab 18:37Z: hit it: hd74ct could not close with the duplicate question 3 open; crab answered it as the asker to close. Withdraw would have been the right verb.
