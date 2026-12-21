@@ -1,7 +1,7 @@
 ---
 id: cv7nwz
 title: "A newer hug shows once, in the corner, not also as a top line"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzya"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T12:42"
-doing_with: "a4zj2d"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-21T13:12"
 ---
 
 ## Goal
@@ -64,6 +62,7 @@ landed 3fd2214 on main 2026-12-20: tui: a newer hug shows only in the version co
 shipped in v2612.0.12 (3fd2214)
 crab 01:09: jhf's statbus screenshot on v2612.0.12 shows 'reloaded hug v2612.0.12 (idle 1h)' on the message line, reading as body. The newer-hug offer is in the corner only, as built; the reload-done notice is a second place. Moved to vm3vm8 (corner + message by the key bar).
 check 4: jhf 2026-12-21 13:12 local: 'It's verified.' (answer 1)
+Reflection (open, 2026-12-21, crab): One reload notice, bottom-right corner only; top line removed. jhf verified on the released build.
 ## History
 - 2026-12-20T12:37 request 1 by jhf
 - 2026-12-20T12:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -77,3 +76,4 @@ check 4: jhf 2026-12-21 13:12 local: 'It's verified.' (answer 1)
   It's verified.
 - 2026-12-21T13:12 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:12 crab read the answer: hug task check cv7nwz 4 "jhf 2026-12-21 13:12 local: 'It's verified.' (answer 1)"
+- 2026-12-21T13:12 doing/active -> done (done); was doing_since: 2026-12-20T12:42; doing_with: a4zj2d
