@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.19 - 2026-12-21
+
+- A dependency that is landed on main (a `landed` or `shipped` note) and open only on a person's check (`@NAME:`) no longer blocks take, next or the depends stage; show and the TUI print it as `[doing, waits on NAME]`, an epic is unchanged. Cache schema 42 (p40av1).
+- `hug team run ROLE --task ID` tells the member first "Your task is ID (title). Take it now: hug task take ID --model MODEL --as NAME" with the real model and name, and sets the member on the task so `hug task next --mine` lists it before it takes it.
+
 ## v2612.0.18 - 2026-12-21
 
 - `hug land ID [ID...]` lands approved tasks on main, one after the other, in any repo: it refuses without an APPROVE on the branch tip, replays onto origin/main in its own worktree, runs the pretest, pushes `ci/ID-land`, waits for that exact SHA's CI run (never rerunning a red job), promotes it by fast-forward, and notes the outcome on the task and messages you (tcarja).
