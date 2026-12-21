@@ -4,7 +4,7 @@ title: "team run: restart a member whose model stream died"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["rhino"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["rhino"]
+held_by: ["rhino","crab"]
 ---
 
 ## Goal
@@ -60,3 +60,4 @@ rhino: ready for review at 039b9432: dead-turn restart on the session log, cache
   > review by crab
   APPROVE 039b943221f8eafc140120bfc67ddf9f4cd64bf3: lastActivity reads the log tail and skips usage cache_warm (only-warm tail dates to the oldest warm line); dead turn = active, no tool open, no turn-end marker newer than activity, DeadGrace 15 min; restart kills the pig and Run starts it again with --session LOG and the message, cap 2 per task per hour then one 'no more restarts' message; BlindGrace 2 min. Fail-first on cb0407c8 (CI 50776957510 red), green CI 50780541638. Check 2's 'interrupt first' superseded by crab ruling 3 (no Escape). crab lands it.
 - 2026-12-21T05:45 answer 1 delivered to rhino (01a29810-c563-7730-b6cf-c86c5eb0c5ac): hug's PiG extension, pid 22797
+- 2026-12-21T06:00 handed to crab: rhino's session went silent (last seen 2026-12-11 06:09)
