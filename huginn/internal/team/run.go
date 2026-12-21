@@ -7,7 +7,9 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/veridit/hug/huginn/piginbox"
 )
@@ -43,6 +45,7 @@ func (c Config) Run(arg string) error {
 		c.Notify = func(text string) error { return tell(name, dir, text) }
 	}
 	fmt.Fprintf(c.Out, "hug team run: %s starts as %s\n", role, c.Name)
+	c.rs = &restartBox{}
 	c.Restart = c.MarkerPath()
 	os.Remove(c.Restart) // a marker from an earlier run is not this run's
 	os.Remove(c.IdleMarkerPath())
@@ -50,9 +53,18 @@ func (c Config) Run(arg string) error {
 	defer stop()
 	for {
 		os.Remove(c.IdleMarkerPath()) // the next pig's idleness is its own
-		if err := c.Fork(role); err != nil {
+		c.rs.started(c.now())
+		err := c.Fork(role)
+		c.Resume, c.ResumeMsg = "", ""
+		if err != nil {
 			c.tellCoordinator(err)
 			return err
+		}
+		if req := c.rs.take(); req != nil {
+			// ez1c9h: the watcher stopped this pig; start it again on its log.
+			fmt.Fprintf(c.Out, "hug team run: %s's model stream died; starting its pig again on its session log\n", c.Name)
+			c.Resume, c.ResumeMsg = req.session, req.msg
+			continue
 		}
 		r, ok := piginbox.TakeRestart(c.Restart)
 		if !ok {
@@ -62,6 +74,63 @@ func (c Config) Run(arg string) error {
 		fmt.Fprintf(c.Out, "hug team run: %s finished task %s; starting a fresh %s session from the base\n", c.Name, r.Task, role)
 		c.Task, c.Next = "", true
 	}
+}
+
+// restartBox is what the watcher asks of Run (ez1c9h): to start the member's
+// pig again on its own log once the watcher has stopped it, and when this pig
+// started (blind is not reported in its first BlindGrace).
+type restartBox struct {
+	mu       sync.Mutex
+	req      *restartReq
+	pigStart time.Time
+}
+
+type restartReq struct{ session, msg string }
+
+func (b *restartBox) started(at time.Time) {
+	b.mu.Lock()
+	b.pigStart = at
+	b.mu.Unlock()
+}
+
+func (b *restartBox) startedAt() time.Time {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.pigStart
+}
+
+func (b *restartBox) set(r *restartReq) {
+	b.mu.Lock()
+	b.req = r
+	b.mu.Unlock()
+}
+
+func (b *restartBox) pending() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.req != nil
+}
+
+func (b *restartBox) take() *restartReq {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	r := b.req
+	b.req = nil
+	return r
+}
+
+// stopPig kills the member's pig; childExec then returns and Run goes on. Its
+// session log is append-only, so a kill loses nothing the log has.
+func stopPig() error {
+	pid := PigPID()
+	if pid == 0 {
+		return errors.New("no pig of this run is running")
+	}
+	p, err := os.FindProcess(pid)
+	if err != nil {
+		return err
+	}
+	return p.Kill()
 }
 
 // pigPID is the pid of the pig child of this run, 0 between pigs; hug finds

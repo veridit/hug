@@ -39,6 +39,21 @@ const StallGrace = piginbox.IdleGrace
 // coordinator is told.
 const HangGrace = 15 * time.Minute
 
+// DeadGrace is how long a turn that has not ended may go with no activity in
+// its log, and no tool call open, before it is a dead turn (ez1c9h): the model
+// stream died. It is HangGrace: the same silence a tool call gets.
+const DeadGrace = HangGrace
+
+// RestartCap is how many times a task's member is restarted in RestartWindow.
+const (
+	RestartCap    = 2
+	RestartWindow = time.Hour
+)
+
+// BlindGrace is how long a pig may run before hug says it cannot see its
+// session: the log is written when the first turn starts.
+const BlindGrace = 2 * time.Minute
+
 // LivePoll is how often the classifier looks.
 const LivePoll = time.Minute
 
@@ -51,7 +66,7 @@ var SessionLog func() string
 
 // StopPig stops the member's pig so that hug team run can start it again on
 // its session log (ez1c9h).
-var StopPig func() error
+var StopPig = stopPig
 
 // PokeSender is who a poke is from: the member reads that hug team run poked.
 const PokeSender = "hug team run"
@@ -63,9 +78,12 @@ type liveState struct {
 	last      time.Time
 	pokers    map[string]*piginbox.Poker
 	lastPoke  map[string]time.Time
-	told      map[string]bool // task: the coordinator was told of this stall
-	blindTold bool            // the coordinator was told hug cannot see the session
-	hangTold  map[string]bool // tool call id
+	told      map[string]bool        // task: the coordinator was told of this stall
+	blindTold bool                   // the coordinator was told hug cannot see the session
+	hangTold  map[string]bool        // tool call id
+	restarts  map[string][]time.Time // task: when its member's pig was restarted (ez1c9h)
+	restartAt time.Time              // the last restart: its quiet is not a dead turn
+	capTold   map[string]bool        // task: the coordinator was told restarts stopped
 }
 
 type liveRow struct {
@@ -99,10 +117,7 @@ func (w *watcher) liveStep() {
 	if SessionLog != nil {
 		logPath = SessionLog()
 	}
-	var logAt time.Time
-	if fi, err := os.Stat(logPath); logPath != "" && err == nil {
-		logAt = fi.ModTime()
-	}
+	logAt := lastActivity(logPath)
 	marker, hasMarker := piginbox.ReadIdle(c.IdleMarkerPath())
 	// Without a log hug cannot see a turn: the member is working unless its
 	// turn-end marker stands.
@@ -143,11 +158,25 @@ func (w *watcher) liveStep() {
 			// A wait counts only while hug can see it, and so does work: with no
 			// log and no marker hug cannot tell. Told once per episode; not
 			// poked, the member may be working.
+			if c.rs != nil && now.Sub(c.rs.startedAt()) < BlindGrace {
+				continue // the pig has only just started: its log is not written yet
+			}
 			if !st.blindTold {
 				st.blindTold = true
 				w.tell(fmt.Sprintf("hug team run: cannot see %s's session (no pig log found, no turn-end marker); hug cannot tell whether it works on %s.\nfix: hug team ls", c.Name, id))
 			}
 			continue
+		}
+		if call == "" && row.Stage == "active" && !(hasMarker && marker.At.After(logAt)) {
+			// ez1c9h: the turn has not ended, no tool call is open, and nothing
+			// new in the log for DeadGrace: the model stream died.
+			quiet := logAt
+			if st.restartAt.After(quiet) {
+				quiet = st.restartAt
+			}
+			if now.Sub(quiet) >= DeadGrace && w.deadTurn(id, logPath, logAt, now) {
+				continue
+			}
 		}
 		if call != "" {
 			delete(st.told, id) // working: a later stall is a new episode
@@ -174,6 +203,108 @@ func (w *watcher) liveStep() {
 		}
 		w.stalled(id, line, rows, dead, now, since)
 	}
+}
+
+// deadTurn stops the member's pig and asks Run to start it again on the same
+// session log, at most RestartCap times per task per RestartWindow; past that
+// the coordinator is told once and nothing more is done. It reports whether it
+// handled the member (false: this run cannot restart, the stalled path goes on).
+func (w *watcher) deadTurn(id, logPath string, logAt, now time.Time) bool {
+	c := w.c
+	st := &w.live
+	if c.rs == nil || StopPig == nil || logPath == "" {
+		return false
+	}
+	if c.rs.pending() {
+		return true // the pig is being stopped
+	}
+	if st.restarts == nil {
+		st.restarts, st.capTold = map[string][]time.Time{}, map[string]bool{}
+	}
+	var in []time.Time
+	for _, t := range st.restarts[id] {
+		if now.Sub(t) < RestartWindow {
+			in = append(in, t)
+		}
+	}
+	st.restarts[id] = in
+	at := logAt.UTC().Format("15:04Z")
+	if len(in) >= RestartCap {
+		if !st.capTold[id] {
+			st.capTold[id] = true
+			w.tell(fmt.Sprintf("hug team run: %s's model stream died again on %s (no output since %s) after %d restarts in the last hour; no more restarts.\nfix: hug task show %s", c.Name, id, at, len(in), id))
+		}
+		return true
+	}
+	c.rs.set(&restartReq{session: logPath, msg: fmt.Sprintf("hug team run: your model stream died at %s (no output since); continue %s from where you were.", at, id)})
+	if err := StopPig(); err != nil {
+		c.rs.set(nil)
+		fmt.Fprintf(c.Out, "hug team run: could not stop %s's pig: %v\n", c.Name, err)
+		return false
+	}
+	st.restarts[id] = append(in, now)
+	st.restartAt = now
+	delete(st.capTold, id)
+	w.tell(fmt.Sprintf("hug team run: %s's model stream died on %s (no output since %s): stopped its pig and started it again on its session log (restart %d of %d this hour).\nfix: hug task show %s", c.Name, id, at, len(in)+1, RestartCap, id))
+	return true
+}
+
+// lastActivity is when the session log last had an entry that is not a usage
+// kind=cache_warm line, read from the tail of the log: pig writes those while a
+// dead stream sits there, and they bump the mtime. A log whose tail has no
+// timestamped entry at all falls back to the mtime; one whose tail is only
+// cache_warm lines is as old as the oldest of them. Zero when there is no log.
+func lastActivity(path string) time.Time {
+	if path == "" {
+		return time.Time{}
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return time.Time{}
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return time.Time{}
+	}
+	const tailBytes = 256 << 10
+	if fi.Size() > tailBytes {
+		f.Seek(fi.Size()-tailBytes, io.SeekStart)
+	}
+	b, _ := io.ReadAll(f)
+	var act, warm time.Time
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	sc.Buffer(make([]byte, 0, 64<<10), tailBytes+1)
+	for sc.Scan() {
+		var l struct {
+			Type      string `json:"type"`
+			Kind      string `json:"kind"`
+			Timestamp string `json:"timestamp"`
+		}
+		if json.Unmarshal(sc.Bytes(), &l) != nil {
+			continue
+		}
+		t, err := time.Parse(time.RFC3339Nano, l.Timestamp)
+		if err != nil {
+			continue
+		}
+		if l.Type == "usage" && l.Kind == "cache_warm" {
+			if warm.IsZero() || t.Before(warm) {
+				warm = t
+			}
+			continue
+		}
+		if t.After(act) {
+			act = t
+		}
+	}
+	switch {
+	case !act.IsZero():
+		return act
+	case !warm.IsZero():
+		return warm
+	}
+	return fi.ModTime()
 }
 
 // waits checks each recorded wait of a waiting task: whether any still
