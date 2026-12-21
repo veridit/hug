@@ -79,6 +79,8 @@ hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host gith
 fix: git fetch origin   (read its error; network or ssh key)
 hug land (crab): not landed: pretest skipped (exit 2, load): fix: scripts/pretest origin/main   (when the load is lower; or --allow-skip to land without them); nothing pushed
 fix: hug land szmfs9 --allow-skip
+hug land (crab): not landed: CI run 50921046363 on d30528925aaf is red: test (macos 2/3)=cancelled, test (macos 3/3)=cancelled, test-shards=failure; main unchanged
+fix: fix the defect on szmfs9, push it, then hug land szmfs9   (a red job is never rerun)
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
