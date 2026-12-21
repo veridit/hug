@@ -1,6 +1,7 @@
 package team
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -111,5 +112,34 @@ func TestRunTellsTheCoordinatorOfACIWaitThatStaysUnknown(t *testing.T) {
 	}
 	if len(r.woke) != 0 {
 		t.Fatalf("woke %q on a run nobody could read", r.woke)
+	}
+}
+
+// 1qy8cq: a wake that fails is told to the coordinator once, with the error
+// and a fix: line, not only as a line in the pane; polling again does not
+// tell it again.
+func TestRunTellsTheCoordinatorOnceOfAWakeThatFailed(t *testing.T) {
+	r := newCIRig(t)
+	CIWake = func(name, dir string, w CIWait, text string) error {
+		return errors.New("hug task resume abc123: exit 2: not-allowed")
+	}
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.answer(`{"status":"completed","conclusion":"success","headSha":"1a2b3c4d5e6f"}`)
+		r.step()
+		r.now = r.now.Add(CIPoll)
+		r.step() // the wait is still there: tried again, not told again
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	n, msg := 0, ""
+	for _, s := range r.sent {
+		if strings.Contains(s, "CI run 777") {
+			n, msg = n+1, s
+		}
+	}
+	if n != 1 || !strings.Contains(msg, "wren") || !strings.Contains(msg, "not-allowed") || !strings.Contains(msg, "\nfix: hug task show abc123") {
+		t.Fatalf("told %q; want one message naming wren, run 777, the error and a fix: line", r.sent)
 	}
 }

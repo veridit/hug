@@ -311,6 +311,12 @@ func (e Env) SendAsMember(name, folder, to, text string) (Reply, error) {
 	return e.send(c, sendArgs{To: to, Text: text, Base: folder})
 }
 
+// SendAsMemberSession is SendAsMember to the member's own pig session
+// (1qy8cq): stub, it still resolves to by name.
+func (e Env) SendAsMemberSession(name, folder, to, session, text string) (Reply, error) {
+	return e.SendAsMember(name, folder, to, text)
+}
+
 // deliveredPath is the receipt a push files, once per message and
 // addressee.
 func deliveredPath(id string, to Party) string {
