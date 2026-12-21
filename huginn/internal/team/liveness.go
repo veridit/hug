@@ -136,6 +136,13 @@ func (w *watcher) liveStep() {
 			last = p
 		}
 		if blind {
+			// A wait counts only while hug can see it, and so does work: with no
+			// log and no marker hug cannot tell. Told once per episode; not
+			// poked, the member may be working.
+			if !st.blindTold {
+				st.blindTold = true
+				w.tell(fmt.Sprintf("hug team run: cannot see %s's session (no pig log found, no turn-end marker); hug cannot tell whether it works on %s.\nfix: hug team ls", c.Name, id))
+			}
 			continue
 		}
 		if call != "" {
