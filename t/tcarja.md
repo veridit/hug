@@ -26,6 +26,7 @@ Steps: (1) refuse unless the task has an APPROVE answer naming a SHA on its bran
 
 ## Depends on
 
+- gwzv4x
 ## Acceptance
 - [ ] Test: an approved task with a green CI fake lands by fast-forward and gets the on-main note
 - [ ] Test: a red job stops it with the job's name in a note, no rerun, main unchanged
