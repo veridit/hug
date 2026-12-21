@@ -38,6 +38,7 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 
 ## Depends on
 
+- j9y4w2
 ## Acceptance
 - [x] golden: the section reads RECENTLY CLOSED (or similar) and a dropped row shows 'dropped' and its reason, dimmed
 - [ ] @jhf: a dropped task no longer reads as done
