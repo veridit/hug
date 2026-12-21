@@ -11,13 +11,11 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-21T06:01"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["whale"]
-review_by: "crab"
-review_since: "2026-12-21T06:31"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ whale: eb23f0827 on z5v6fs and ci/z5v6fs, CI run 50789170154 18/18 on that SHA. 
 - 2026-12-21T06:31 doing/active -> doing/review (review: whale ticked the last own check)
 - 2026-12-21T06:31 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T06:31 review 1 acknowledged by crab
+- 2026-12-21T06:31 answered review, by crab, for whale (doing/review -> doing/active):
+  > review by crab
+  APPROVE eb23f082766c28894cf0da5823a9b367786fee28: team Fork installs a stale PiG extension before pig starts (one line when it acts, a fix: line and still starts when it fails); missing and current do nothing; scripts/release runs hug apps install after brew and dies while hug upgrade says stale. Mutants fail their tests, CI 50789170154 18/18. Choices a-d accepted. Ruling 2 (once-per-version notice elsewhere) dropped: hug upgrade and setup already say it, and the members, where it mattered, are covered. crab lands it.
