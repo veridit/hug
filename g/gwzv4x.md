@@ -4,7 +4,7 @@ title: "scripts/pretest: the local tests a diff needs before land"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["parrot"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzp"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "gwzv4x"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/parrot-gwzv4x"
-held_by: ["parrot"]
+held_by: ["parrot","crab"]
 ---
 
 ## Goal
@@ -69,3 +69,4 @@ crab APPROVE e4d5ac8808 (CI 50731593424 18/18): -timeout 30m with test 6d and it
 - 2026-12-21T00:05 parrot read the answer: hug task note gwzv4x "parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pretest runs go test -timeout 30m; test-p…"
 - 2026-12-21T00:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T00:05 outcome 1 acknowledged by crab
+- 2026-12-21T00:06 handed to crab: parrot's session went silent (last seen 2026-12-09 16:31)
