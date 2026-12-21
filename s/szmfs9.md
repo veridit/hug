@@ -66,3 +66,4 @@ check 6: TestProgressReadsTight + goldens: '◑1/2', '○2   ⎘2 feature' (prog
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
+- 2026-12-21T06:00 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
