@@ -5,7 +5,7 @@ state: todo
 type: chore
 priority: "low"
 assignee: []
-labels: []
+labels: ["land","docs","paper-cut"]
 rank: "zzzzzzzzzzhs"
 created: 2026-11-20
 updated: 2026-11-20
