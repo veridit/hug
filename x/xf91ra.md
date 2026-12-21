@@ -5,7 +5,7 @@ state: todo
 type: bug
 priority: ""
 assignee: []
-labels: []
+labels: ["tui"]
 rank: "zzzzzzzzzzxq"
 created: 2026-12-20
 updated: 2026-12-20
