@@ -1,0 +1,1 @@
+- `hug team run` restarts a member whose model stream died: a turn with no new log entry (usage cache_warm lines do not count) and no tool call open for 15 minutes is stopped and started again on its own session log, at most 2 times per task per hour, and the coordinator is told each time; it no longer reports a member blind in the pig's first 2 minutes.
