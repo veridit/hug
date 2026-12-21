@@ -33,7 +33,7 @@ Options: hug installs the matching extension on its first run after an upgrade (
 ## Depends on
 
 ## Acceptance
-- [ ] After brew upgrade, the next pig start loads the new extension (test or live note)
+- [x] After brew upgrade, the next pig start loads the new extension (test or live note)
 - [ ] scripts/release fails if hug upgrade still reports a stale extension after brew
 
 ## Notes
@@ -43,5 +43,6 @@ crab 06:23 evidence: after v2612.0.17 (pg9hn8 changes the extension), hug apps i
 crab rulings 11:01 for the builder (whoever hug team run starts with --task z5v6fs: that is you, take it). (1) hug team run and hug team fork install the matching PiG extension before they start pig, whenever the installed one is stale (the same code hug apps install uses for pig; one line 'hug team: installed the PiG extension of vX' when it acts, nothing when current). This covers members, which is where it matters. (2) Any other hug command that already notices the stale extension says so once per version on stderr with 'fix: hug apps install' (no silent install outside team commands: jhf's own pig is his to restart). (3) scripts/release: after brew upgrade reaches the new version, run hug apps install for pig and fail if hug upgrade still reports a stale extension (check 2). (4) A pig already running keeps its loaded copy until it restarts; that is out of scope (ez1c9h restarts dead members; snn616 restarts at task end). Fail-first tests: team fork with a stale extension installs before exec; current extension does nothing; release script check with a fake hug upgrade output. changelog.d/z5v6fs.md; scripts/pretest before asking review.
 
 
+check 1: eb23f0827: team fork installs a stale extension before exec (TestForkInstallsAStalePigExtensionBeforeExec; mutant 'if false' fails it), pigExtEnsure installs only over stale (TestPigExtEnsureInstallsOnlyOverStale; mutant fails), current says nothing. Not run live (no brew upgrade here).
 ## History
 - 2026-12-21T06:01 todo -> doing/active (take)
