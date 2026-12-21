@@ -58,7 +58,7 @@ Build in huginn/internal/tui/sectionframe.go (sectionFrame, sectionRule); B is s
 - [x] Jørgen picks from ANSI frames at 100x30 (overview, WAITING focused and scrolled): rules only on the focused section, next to today's A for comparison
 - [x] Only the focused section is drawn between its titled rule and end rule, with ↑/↓ on them; other sections show a plain title line and no rules; moving focus moves the rules (goldens 100x30 and 160x45)
 - [x] v68n82 check 2 is settled from Jørgen's pick here (struck or ticked there, naming hd74ct)
-- [ ] Jørgen looks at the overview after release and finds the lines calm enough
+- [x] Jørgen looks at the overview after release and finds the lines calm enough
 
 ## Requests
 - 2026-11-22T22:31 request 1 by jhf:
@@ -108,6 +108,7 @@ landed f986419 on main 2026-12-21: tui: variant C is the overview frame: rules o
 landed 7a01c0c on main 2026-12-21: Land hd74ct on main (hd74ct)
 shipped in v2612.0.20 (1c4cd07)
 crab 10:08Z: question 3 duplicates question 2 (both check 5; mine was by hand after deduce had asked). Answer either. Filed fk62dv.
+check 5: jhf 2026-12-21 13:36 local: 'a huge improvement … approved' (answer 3); the ═══ heading anchor is vhn8rt
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
@@ -142,3 +143,4 @@ crab 10:08Z: question 3 duplicates question 2 (both check 5; mine was by hand af
   Yes, this was a huge improvement huge improvement rather some other tasks that are about making the double line for the other for the headings, just as a visual anchor, but keeping only the lines as this task did it. So yes approved.
 - 2026-12-21T13:36 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:36 answer 3 acknowledged by crab
+- 2026-12-21T13:36 crab read the answer: hug task check hd74ct 5 "jhf 2026-12-21 13:36 local: 'a huge improvement … approved' (answer 3); the ═══ heading anchor is vhn8rt"
