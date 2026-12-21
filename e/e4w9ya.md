@@ -5,7 +5,7 @@ state: todo
 type: docs
 priority: "low"
 assignee: []
-labels: ["later"]
+labels: ["later","memory","docs","paper-cut"]
 created: 2026-11-10
 updated: 2026-11-10
 parent: "gem59b"
