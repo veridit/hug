@@ -4,7 +4,7 @@ title: "TestTmuxNFromTheOverviewOpensTheNewTask flakes: crumb says IN PROGRESS"
 state: "doing"
 type: bug
 priority: "medium"
-assignee: ["sphinx"]
+assignee: ["sloth"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["sphinx"]
+held_by: ["sphinx","sloth"]
 ---
 
 ## Goal
