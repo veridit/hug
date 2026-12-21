@@ -65,11 +65,12 @@ func TestGutterHoldsOnlyPointerAndArrows(t *testing.T) {
 		}
 		asked := strings.Split(section(screen, "ASKED"), "\n")
 		last := asked[len(asked)-1]
-		// The ↓ is on the section's end rule, right under its last row
-		// (v68n82), never in the row's gutter.
+		// ASKED is not the focused section here: its title is a plain line
+		// and the count says rows are hidden; no ↓ and no rule under it
+		// (hd74ct), never an arrow in the row's gutter.
 		end := strings.Split(screen[strings.Index(screen, strings.Join(asked, "\n"))+len(strings.Join(asked, "\n"))+1:], "\n")[0]
-		if !strings.HasPrefix(end, "↓──") || strings.HasPrefix(last, "↓") || strings.Contains(last, "?") || !strings.Contains(asked[0], "shown") {
-			t.Fatalf("at %d ASKED is not cut with ↓ on its end rule, or its last row holds a ? or ↓: %q, %q\n%s", w, last, end, screen)
+		if strings.HasPrefix(end, "↓") || strings.HasPrefix(last, "↓") || strings.Contains(last, "?") || !strings.Contains(asked[0], "shown") {
+			t.Fatalf("at %d ASKED is not cut (plain title, count says shown), or its last row holds a ? or ↓: %q, %q\n%s", w, last, end, screen)
 		}
 		golden = append(golden, "== overview at "+strconv.Itoa(w)+"x18, jhf", screen)
 	}

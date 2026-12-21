@@ -56,7 +56,7 @@ func TestOverviewFocusedSectionGrows(t *testing.T) {
 		// (89y0b7, tje4sx), every other row one.
 		counts, least := map[int]int{}, map[int]int{}
 		for p := range overviewSections {
-			idx := m.paneIndices(p)
+			idx := m.paneRows(p) // headings are rows too: a tag or epic line takes a line (hd74ct)
 			counts[p] = m.linesOf(idx, m.selIn(p))
 			least[p] = m.linesOf(idx[:min(len(idx), 3)], m.selIn(p))
 		}

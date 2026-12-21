@@ -537,7 +537,7 @@ func (m model) listText() string {
 		// rule, as in the overview (1bbe96).
 		title += m.sameLabel(same, m.visible[m.rawPane(m.pane)[0]])
 	}
-	lines := []string{m.sectionRule(ruleLead(len(indices) > 0 && start > 0, false), title, m.width, true)}
+	lines := []string{m.sectionRule(ruleLead(tasksAbove(indices, start), false), title, m.width, true)}
 	if len(indices) == 0 {
 		return strings.Join(append(lines, "No tasks match. :clear resets filters; N creates a task."), "\n")
 	}
@@ -626,8 +626,15 @@ func (m model) overviewText() string {
 		// variant B it also ends the section above, with its ↓. The
 		// focused section's rules are bright, its title keeps its colour.
 		focus := p == m.pane || sharedRules() && p-1 == m.pane && len(m.paneRows(p-1)) > 0
-		up := len(indices) > 0 && start > 0
-		lines = append(lines, m.sectionRule(ruleLead(up, sharedRules() && below), title, m.width, focus))
+		up := tasksAbove(indices, start)
+		if focusRules() && p != m.pane {
+			// Variant C (hd74ct): only the focused section sits between
+			// rules; another's title is a plain line, its count says what
+			// is hidden.
+			lines = append(lines, plainTitle(title, m.width))
+		} else {
+			lines = append(lines, m.sectionRule(ruleLead(up, sharedRules() && below), title, m.width, focus))
+		}
 		// IN PROGRESS and WAITING rows share one layout with the owner cell
 		// (102bc0, tje4sx), without the columns the section shares.
 		doing := m.sectionLayout(p)
@@ -651,7 +658,7 @@ func (m model) overviewText() string {
 			}
 		}
 		below = len(indices) > 0 && end < len(indices)
-		if len(indices) > 0 && (!sharedRules() || p == len(names)-1) {
+		if len(indices) > 0 && endRuleUnder(p, len(names), m.pane) {
 			// The end rule, ↓ when rows are hidden below. An empty section
 			// is its titled rule alone ("· None"): six sections fit 80x24
 			// (41hhgn).
@@ -678,7 +685,7 @@ func (m model) sectionChrome() int {
 	for p := range rows {
 		rows[p] = len(m.paneRows(p))
 	}
-	return overviewChrome(rows)
+	return overviewChrome(rows, m.pane)
 }
 
 // sectionState is the status whose colour an overview section's title
@@ -755,6 +762,15 @@ func (m model) overviewRows() []int {
 		}
 		got[shrink]--
 		others--
+	}
+	// Lines freed by the unfocused sections' lost rules go to the focused
+	// section first (hd74ct): while it has more to show, RECENTLY CLOSED
+	// gives up rows, down to its first.
+	if m.pane >= 0 && m.pane < n && m.pane != sectionRecent {
+		for want[m.pane] > budget-others && got[sectionRecent] > floor[sectionRecent] {
+			got[sectionRecent]--
+			others--
+		}
 	}
 	if m.pane >= 0 && m.pane < n {
 		got[m.pane] = min(want[m.pane], max(need, budget-others))
@@ -872,7 +888,7 @@ func (m model) boardText() string {
 			label += shownLabel(indices, start, end)
 		}
 		title := m.styles.status[boardStates[p]].Bold(true).Render(label)
-		top := m.sectionRule(ruleLead(len(indices) > 0 && start > 0, false), title, width, p == m.pane)
+		top := m.sectionRule(ruleLead(tasksAbove(indices, start), false), title, width, p == m.pane)
 		heading := m.columns(width, true)
 		if p != m.pane {
 			unmarked := m

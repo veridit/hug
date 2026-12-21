@@ -1,5 +1,5 @@
 == 80
-─── ASKED · for you  [0] · None ────────────────────────────────────────────────
+    ASKED · for you  [0] · None                                                 
 ─── IN PROGRESS · assigned to  [13] · all active · all feature ─────────────────
 >  id····   Task 1 of the section              ○ 1   high       ann             
    id····   Task 2 of the section              ○ 1   low        bob             
@@ -15,9 +15,9 @@
    id····   Task 12 of the section             ○ 1   medium     bob             
    id····   Task 13 of the section             ○ 1   medium     ann             
 ────────────────────────────────────────────────────────────────────────────────
-─── WAITING  [0] · None ────────────────────────────────────────────────────────
+    WAITING  [0] · None                                                         
 == 140
-─── ASKED · for you  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    ASKED · for you  [0] · None                                                                                                             
 ─── IN PROGRESS · assigned to  [13] · all active · all feature ─────────────────────────────────────────────────────────────────────────────
 >  id····   Task 1 of the section                                                                          ○ 1   high       ann             
    id····   Task 2 of the section                                                                          ○ 1   low        bob             
@@ -33,4 +33,4 @@
    id····   Task 12 of the section                                                                         ○ 1   medium     bob             
    id····   Task 13 of the section                                                                         ○ 1   medium     ann             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-─── WAITING  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    WAITING  [0] · None                                                                                                                     
