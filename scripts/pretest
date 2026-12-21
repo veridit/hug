@@ -85,11 +85,10 @@ done <<EOF
 $changed
 EOF
 [ "$tui" = 1 ] && add "$mod/huginn/internal/tui/tmux"
-add "$mod/internal/repocheck"; add "$mod/internal/env"
 
 # seeds that exist, then every package that imports one, until nothing is added.
 printf '%s\n' "$seeds" > "$WT/.seeds"; printf '%s\n' "$graph" > "$WT/.graph"
-pkgs="$(awk -v all_pkgs="$all_pkgs" '
+pkgs="$(awk -v all_pkgs="$all_pkgs" -v mod="$mod" '
   FNR == NR { if (NF) seed[$1] = 1; next }
   { pkg[++n] = $1; line[n] = $0 }
   END {
@@ -102,7 +101,9 @@ pkgs="$(awk -v all_pkgs="$all_pkgs" '
         for (j = 2; j <= m; j++) if (w[j] in inset) { inset[pkg[i]] = 1; added = 1; break }
       }
     } while (added)
-    for (i = 1; i <= n; i++) if (pkg[i] in inset) print pkg[i]
+    # the guards always run, but their importers do not follow them
+    guard[mod "/internal/repocheck"] = 1; guard[mod "/internal/env"] = 1
+    for (i = 1; i <= n; i++) if ((pkg[i] in inset) || (pkg[i] in guard)) print pkg[i]
   }' "$WT/.seeds" "$WT/.graph")"
 
 load5() {

@@ -36,13 +36,14 @@ git init -q --bare "$T/origin.git"
 git clone -q "$T/origin.git" "$T/work" 2>/dev/null
 cd "$T/work" || exit 1
 git checkout -q -b main
-mkdir -p a aa b c internal/env internal/repocheck huginn/internal/tui/tmux huginn/internal/tui/testdata scripts
+mkdir -p a aa b c e internal/env internal/repocheck huginn/internal/tui/tmux huginn/internal/tui/testdata scripts
 printf 'module example.com/m\n\ngo 1.21\n' > go.mod
 echo 'package a' > a/a.go
 printf 'package b\n\nimport _ "example.com/m/a"\n' > b/b.go
 echo 'package c' > c/c.go
 printf 'package aa\n\nimport _ "example.com/m/b"\n' > aa/aa.go
 echo 'package env' > internal/env/env.go
+printf 'package e\n\nimport _ "example.com/m/internal/env"\n' > e/e.go
 echo 'package repocheck' > internal/repocheck/r.go
 echo 'package tui' > huginn/internal/tui/tui.go
 echo 'package tmux' > huginn/internal/tui/tmux/tmux.go
@@ -82,7 +83,7 @@ check "2b tui testdata change: tui and tui/tmux" 'has /huginn/internal/tui && ha
 # 3: reverse dependencies: a change to a runs b; c stays out
 branch; echo '// x' >> a/a.go; commit
 run "$here/pretest"
-check "3 a changed: a, its importer b, b's importer aa (transitive), the guards, not c" 'has /a && has /b && has /aa && has /internal/env && hasnt /c'
+check "3 a changed: a, its importer b, b's importer aa (transitive), the guards, not c" 'has /a && has /b && has /aa && has /internal/env && hasnt /c && hasnt /e'
 
 # 4: a file in testdata counts for the package that owns the folder
 branch; mkdir -p c/testdata; echo x > c/testdata/f.txt; commit
