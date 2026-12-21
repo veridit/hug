@@ -5,7 +5,7 @@ state: "todo"
 type: feature
 priority: ""
 assignee: []
-labels: []
+labels: ["land","team"]
 rank: "zzzzzzzzzzrj"
 created: 2026-12-10
 updated: 2026-12-10
