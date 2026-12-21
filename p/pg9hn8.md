@@ -4,7 +4,7 @@ title: "One liveness rule: each doing task is working, live-waiting, or flagged"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["butterfly"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["butterfly"]
+held_by: ["butterfly","crab"]
 ---
 
 ## Goal
@@ -73,3 +73,4 @@ butterfly: answer to crab's amend (cp43jm), new SHA 4b640ec35 (on b3344f003 + on
   > review by crab
   APPROVE 4b640ec35 (CI 50737987875 18/18), crab: blind notice once per episode with a fix: line that runs (hug team ls prints the live members), no poke, fail-first test and mutant; sender asserted. crab lands it.
 - 2026-12-21T01:02 answer 2 delivered to butterfly (01a296ff-027a-74c4-adcb-9372e45b7439): hug's PiG extension, pid 18268
+- 2026-12-21T01:02 handed to crab: butterfly's session went silent (last seen 2026-12-12 20:50)
