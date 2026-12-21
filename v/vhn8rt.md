@@ -4,7 +4,7 @@ title: "Overview: ═══ marks every section heading"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["bear"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["bear"]
+held_by: ["bear","crab"]
 ---
 
 ## Goal
@@ -47,3 +47,4 @@ crab ruling 12:19: scroll arrows stay in the lead cells, rest drawn ═ ('↑═
 crab 13:19Z: team paused, jhf on battery and travelling. bear stopped mid-work; WIP uncommitted in .hug/wt/bear-vhn8rt (render.go, sectionframe.go, 3 tests). Its last bash call (load wait loop) hung 54m while the Mac slept. Resume on AC: tmux -L team respawn with 'HUG_USER=bear pig --session /Users/jhf/.pig/agent/sessions/--Users-jhf-Projects-hug--/2026-12-21T12-17-59-265Z_01a29889-85e1-724f-aebe-0c6e2dde0ed6.jsonl --name bear --model anthropic/claude-sonnet-5-5 --thinking medium'.
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
+- 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
