@@ -28,9 +28,9 @@ HUG · list   2/2 tasks · ! 0 broken · 4 advice
 view: overview  list  board  !lint       │ todo 2 · doing 0 · depends 0 · done 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
 ─── TASKS  [2] · all ready · all feature ───────────────────────────────────────
-   ID       TITLE                                                ✓     PRIORITY 
-  ·ALPHA_   Alpha                                                ○ 2            
-> ·BETA__   Beta                                                 ○ 2            
+   ID       TITLE                                                 ✓    PRIORITY 
+  ·ALPHA_   Alpha                                                 ○2            
+> ·BETA__   Beta                                                  ○2            
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
                                                                                 
@@ -94,9 +94,9 @@ HUG · list   2/2 tasks · ! 0 broken · 4 advice
 view: overview  list  board  !lint                                                       │ todo 2 · doing 0 · depends 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [2] · all ready · all feature ───────────────────────────────────────────────────────────────────────────────────────────────────
-   ID       TITLE                                                                                                            ✓     PRIORITY 
-  ·ALPHA_   Alpha                                                                                                            ○ 2            
-> ·BETA__   Beta                                                                                                             ○ 2            
+   ID       TITLE                                                                                                             ✓    PRIORITY 
+  ·ALPHA_   Alpha                                                                                                             ○2            
+> ·BETA__   Beta                                                                                                              ○2            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                             
                                                                                                                                             

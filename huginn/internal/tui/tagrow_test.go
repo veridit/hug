@@ -75,7 +75,7 @@ func TestTagsSitRightAfterTheID(t *testing.T) {
 		t.Fatalf("the column header is not ID TITLE STAGE ✓ TYPE PRIORITY, or has TAGS:\n%s", s)
 	}
 	row := rowOf(t, s, ids["Both areas"])
-	want := regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   parser compiler · Both areas\s+\S+\s+○ 1\s+feature\s+high`)
+	want := regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   parser compiler · Both areas\s+\S+\s+○1\s+feature\s+high`)
 	if !want.MatchString(row) {
 		t.Fatalf("Both areas row is not id, tags · title (listed order), stage, ✓, type, priority:\n%q", row)
 	}

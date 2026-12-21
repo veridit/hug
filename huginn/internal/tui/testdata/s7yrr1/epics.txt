@@ -2,31 +2,31 @@
 HUG · overview   8/8 tasks · ! 0 broken · 16 advice                             
 view: overview  list  board  !lint       │ todo 6 · doing 2 · depends 0 · done 0
 filter: none · sort: rank                                                       
-═══ ASKED · for you  [0] · None                                                 
-═══ IN PROGRESS · assigned to  [2] · all active · all feature                   
-  ·OPS000   Ops                                ○ 1              carol           
+    ASKED · for you  [0] · None                                                 
+    IN PROGRESS · assigned to  [2] · all active · all feature                   
+  ·OPS000   Ops                                 ○1              carol           
    LAUNCH   Launch · NEXT UP                                                    
-  ·SITE00   └ Launch site                      ○ 1              bob             
-═══ WAITING  [0] · None                                                         
-═══ NEXT UP · rank order  [6] · all ready · all feature ────────────────────────
-> ·ALPHA0   Alpha                                                ○ 1            
-  ·LAUNCH   Launch                                               ○ 1            
-  ·POSTS0   ├ Launch posts                                       ○ 1            
-  ·MAIL00   └ Launch mail                                        ○ 1            
-  ·BETA00   Beta                                                 ○ 1            
+  ·SITE00   └ Launch site                       ○1              bob             
+    WAITING  [0] · None                                                         
+─── NEXT UP · rank order  [6] · all ready · all feature ────────────────────────
+> ·ALPHA0   Alpha                                                 ○1            
+  ·LAUNCH   Launch                                                ○1            
+  ·POSTS0   ├ Launch posts                                        ○1            
+  ·MAIL00   └ Launch mail                                         ○1            
+  ·BETA00   Beta                                                  ○1            
    OPS000   Ops · IN PROGRESS                                                   
-  ·OPSKID   └ Ops child                                          ○ 1            
+  ·OPSKID   └ Ops child                                           ○1            
 ────────────────────────────────────────────────────────────────────────────────
-═══ RECENTLY CLOSED · done or dropped  [0] · None                               
-═══ LINT · tasks needing attention  [8] · 0 broken · 16 advice · all feature    
-  ·ALPHA0   Alpha                                      ready     ○ 1            
-  ·LAUNCH   Launch                                     ready     ○ 1            
-  ·POSTS0   ├ Launch posts                             ready     ○ 1            
-  ·MAIL00   ├ Launch mail                              ready     ○ 1            
-  ·SITE00   └ Launch site                              active    ○ 1            
-  ·BETA00   Beta                                       ready     ○ 1            
-  ·OPS000   Ops                                        active    ○ 1            
-  ·OPSKID   └ Ops child                                ready     ○ 1            
+    RECENTLY CLOSED · done or dropped  [0] · None                               
+    LINT · tasks needing attention  [8] · 0 broken · 16 advice · all feature    
+  ·ALPHA0   Alpha                                       ready     ○1            
+  ·LAUNCH   Launch                                      ready     ○1            
+  ·POSTS0   ├ Launch posts                              ready     ○1            
+  ·MAIL00   ├ Launch mail                               ready     ○1            
+  ·SITE00   └ Launch site                               active    ○1            
+  ·BETA00   Beta                                        ready     ○1            
+  ·OPS000   Ops                                         active    ○1            
+  ·OPSKID   └ Ops child                                 ready     ○1            
 All tasks · : filters and commands · ! lint finding                             
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == list · 80x30
@@ -34,15 +34,15 @@ HUG · list   8/8 tasks · ! 0 broken · 16 advice
 view: overview  list  board  !lint       │ todo 6 · doing 2 · depends 0 · done 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
 ─── TASKS  [8] · all feature ───────────────────────────────────────────────────
-   ID       TITLE                                      STAGE     ✓     PRIORITY 
-> ·ALPHA0   Alpha                                      ready     ○ 1            
-  ·LAUNCH   Launch                                     ready     ○ 1            
-  ·POSTS0   ├ Launch posts                             ready     ○ 1            
-  ·MAIL00   ├ Launch mail                              ready     ○ 1            
-  ·SITE00   └ Launch site                              active    ○ 1            
-  ·BETA00   Beta                                       ready     ○ 1            
-  ·OPS000   Ops                                        active    ○ 1            
-  ·OPSKID   └ Ops child                                ready     ○ 1            
+   ID       TITLE                                       STAGE     ✓    PRIORITY 
+> ·ALPHA0   Alpha                                       ready     ○1            
+  ·LAUNCH   Launch                                      ready     ○1            
+  ·POSTS0   ├ Launch posts                              ready     ○1            
+  ·MAIL00   ├ Launch mail                               ready     ○1            
+  ·SITE00   └ Launch site                               active    ○1            
+  ·BETA00   Beta                                        ready     ○1            
+  ·OPS000   Ops                                         active    ○1            
+  ·OPSKID   └ Ops child                                 ready     ○1            
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
                                                                                 
@@ -69,12 +69,12 @@ found: / Launch m · 1 match · Esc all tasks
 ═══ WAITING  [0] · None with /Launch m                                          
 ═══ NEXT UP · rank order  [1] ──────────────────────────────────────────────────
    LAUNCH   Launch · not shown                                                  
-> ·MAIL00   └ Launch mail                      ready     ○ 1   feature          
+> ·MAIL00   └ Launch mail                       ready     ○1   feature          
 ────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None with /Launch m                
 ═══ LINT · tasks needing attention  [1] · 0 broken · 16 advice                  
    LAUNCH   Launch · not shown                                                  
-  ·MAIL00   └ Launch mail                      ready     ○ 1   feature          
+  ·MAIL00   └ Launch mail                       ready     ○1   feature          
                                                                                 
                                                                                 
                                                                                 
@@ -95,31 +95,31 @@ j/k match · Enter open · Esc all tasks · move · / refine · ? help · quit
 HUG · overview   8/8 tasks · ! 0 broken · 16 advice                                                                                         
 view: overview  list  board  !lint                                                       │ todo 6 · doing 2 · depends 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
-═══ ASKED · for you  [0] · None                                                                                                             
-═══ IN PROGRESS · assigned to  [2] · all active · all feature                                                                               
-  ·OPS000   Ops                                                                                            ○ 1              carol           
+    ASKED · for you  [0] · None                                                                                                             
+    IN PROGRESS · assigned to  [2] · all active · all feature                                                                               
+  ·OPS000   Ops                                                                                             ○1              carol           
    LAUNCH   Launch · NEXT UP                                                                                                                
-  ·SITE00   └ Launch site                                                                                  ○ 1              bob             
-═══ WAITING  [0] · None                                                                                                                     
-═══ NEXT UP · rank order  [6] · all ready · all feature ────────────────────────────────────────────────────────────────────────────────────
-> ·ALPHA0   Alpha                                                                                                            ○ 1            
-  ·LAUNCH   Launch                                                                                                           ○ 1            
-  ·POSTS0   ├ Launch posts                                                                                                   ○ 1            
-  ·MAIL00   └ Launch mail                                                                                                    ○ 1            
-  ·BETA00   Beta                                                                                                             ○ 1            
+  ·SITE00   └ Launch site                                                                                   ○1              bob             
+    WAITING  [0] · None                                                                                                                     
+─── NEXT UP · rank order  [6] · all ready · all feature ────────────────────────────────────────────────────────────────────────────────────
+> ·ALPHA0   Alpha                                                                                                             ○1            
+  ·LAUNCH   Launch                                                                                                            ○1            
+  ·POSTS0   ├ Launch posts                                                                                                    ○1            
+  ·MAIL00   └ Launch mail                                                                                                     ○1            
+  ·BETA00   Beta                                                                                                              ○1            
    OPS000   Ops · IN PROGRESS                                                                                                               
-  ·OPSKID   └ Ops child                                                                                                      ○ 1            
+  ·OPSKID   └ Ops child                                                                                                       ○1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-═══ RECENTLY CLOSED · done or dropped  [0] · None                                                                                           
-═══ LINT · tasks needing attention  [8] · 0 broken · 16 advice · all feature                                                                
-  ·ALPHA0   Alpha                                                                                                  ready     ○ 1            
-  ·LAUNCH   Launch                                                                                                 ready     ○ 1            
-  ·POSTS0   ├ Launch posts                                                                                         ready     ○ 1            
-  ·MAIL00   ├ Launch mail                                                                                          ready     ○ 1            
-  ·SITE00   └ Launch site                                                                                          active    ○ 1            
-  ·BETA00   Beta                                                                                                   ready     ○ 1            
-  ·OPS000   Ops                                                                                                    active    ○ 1            
-  ·OPSKID   └ Ops child                                                                                            ready     ○ 1            
+    RECENTLY CLOSED · done or dropped  [0] · None                                                                                           
+    LINT · tasks needing attention  [8] · 0 broken · 16 advice · all feature                                                                
+  ·ALPHA0   Alpha                                                                                                   ready     ○1            
+  ·LAUNCH   Launch                                                                                                  ready     ○1            
+  ·POSTS0   ├ Launch posts                                                                                          ready     ○1            
+  ·MAIL00   ├ Launch mail                                                                                           ready     ○1            
+  ·SITE00   └ Launch site                                                                                           active    ○1            
+  ·BETA00   Beta                                                                                                    ready     ○1            
+  ·OPS000   Ops                                                                                                     active    ○1            
+  ·OPSKID   └ Ops child                                                                                             ready     ○1            
 All tasks · : filters and commands · ! lint finding                                                                                         
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
 == list · 140x30
@@ -127,15 +127,15 @@ HUG · list   8/8 tasks · ! 0 broken · 16 advice
 view: overview  list  board  !lint                                                       │ todo 6 · doing 2 · depends 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [8] · all feature ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   ID       TITLE                                                                                                  STAGE     ✓     PRIORITY 
-> ·ALPHA0   Alpha                                                                                                  ready     ○ 1            
-  ·LAUNCH   Launch                                                                                                 ready     ○ 1            
-  ·POSTS0   ├ Launch posts                                                                                         ready     ○ 1            
-  ·MAIL00   ├ Launch mail                                                                                          ready     ○ 1            
-  ·SITE00   └ Launch site                                                                                          active    ○ 1            
-  ·BETA00   Beta                                                                                                   ready     ○ 1            
-  ·OPS000   Ops                                                                                                    active    ○ 1            
-  ·OPSKID   └ Ops child                                                                                            ready     ○ 1            
+   ID       TITLE                                                                                                   STAGE     ✓    PRIORITY 
+> ·ALPHA0   Alpha                                                                                                   ready     ○1            
+  ·LAUNCH   Launch                                                                                                  ready     ○1            
+  ·POSTS0   ├ Launch posts                                                                                          ready     ○1            
+  ·MAIL00   ├ Launch mail                                                                                           ready     ○1            
+  ·SITE00   └ Launch site                                                                                           active    ○1            
+  ·BETA00   Beta                                                                                                    ready     ○1            
+  ·OPS000   Ops                                                                                                     active    ○1            
+  ·OPSKID   └ Ops child                                                                                             ready     ○1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                             
                                                                                                                                             
@@ -162,12 +162,12 @@ found: / Launch m · 1 match · Esc all tasks
 ═══ WAITING  [0] · None with /Launch m                                                                                                      
 ═══ NEXT UP · rank order  [1] ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
    LAUNCH   Launch · not shown                                                                                                              
-> ·MAIL00   └ Launch mail                                                                                  ready     ○ 1   feature          
+> ·MAIL00   └ Launch mail                                                                                   ready     ○1   feature          
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None with /Launch m                                                                            
 ═══ LINT · tasks needing attention  [1] · 0 broken · 16 advice                                                                              
    LAUNCH   Launch · not shown                                                                                                              
-  ·MAIL00   └ Launch mail                                                                                  ready     ○ 1   feature          
+  ·MAIL00   └ Launch mail                                                                                   ready     ○1   feature          
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

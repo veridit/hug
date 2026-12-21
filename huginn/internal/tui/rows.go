@@ -14,7 +14,8 @@ import (
 // Jørgen 2026-11-20 08:26Z): ID TITLE STAGE ✓ TYPE PRIORITY OWNER. When the
 // width runs short, what gives way, in order:
 //
-//  1. the title is cut, down to titleMin;
+//  1. the files column (⎘N, after the progress) drops (szmfs9), then the
+//     title is cut, down to titleMin;
 //  2. the owner cell (IN PROGRESS) is cut: the branch first, then the
 //     owner down to ownerMin;
 //  3. whole columns drop: type, then priority, then stage.
@@ -52,6 +53,7 @@ const (
 // rowCols is the cells of a row at one width.
 type rowCols struct {
 	status, kind, priority bool
+	files                  int    // the ⎘N cell's width, with the space after it; 0: none (szmfs9)
 	checks                 bool   // the ✓ cell: some task on the board has checks
 	title                  int    // the title cell's width, with the space after it
 	owner                  int    // the owner cell's width; 0: none
@@ -75,12 +77,14 @@ func (m model) rowLayoutSame(width int, compact bool, owner, names int, s sameCo
 	if s.owner != "" {
 		c.owner = 0
 	}
+	c.files = m.filesWidth()
 	head := rowHead + m.progressWidth() + idCell
 	title := func() int {
 		w := width - head
 		if c.owner > 0 {
 			w -= c.owner + ownerGap
 		}
+		w -= c.files
 		if compact {
 			return w - on(c.kind, letterCell) - on(c.priority, letterCell)
 		}
@@ -92,6 +96,8 @@ func (m model) rowLayoutSame(width int, compact bool, owner, names int, s sameCo
 	}
 	for short := least - title(); short > 0; short = least - title() {
 		switch {
+		case c.files > 0:
+			c.files = 0 // the files column goes before anything is cut (szmfs9)
 		case c.owner > max(names, ownerMin):
 			c.owner = max(names, ownerMin, c.owner-short) // the branch first
 		case c.owner > ownerMin:

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -44,12 +45,35 @@ func taskFiles(root string, t task.Task) []string {
 // filesOf is t's file names as of the last refresh.
 func (m model) filesOf(t task.Task) []string { return m.files[t.Path] }
 
-// fileCount is the ⎘N mark for t's row, with a trailing space, or "".
-func (m model) fileCount(t task.Task) string {
+// fileText is t's ⎘N, or "" for a task without files.
+func (m model) fileText(t task.Task) string {
 	if n := len(m.filesOf(t)); n > 0 {
-		return fmt.Sprintf("%s%d ", fileMark, n)
+		return fmt.Sprintf("%s%d", fileMark, n)
 	}
 	return ""
+}
+
+// filesColsOf is the files column's text width: the widest ⎘N among the
+// tasks' files, 0 when none has any. One width per load, so a title never
+// moves with the rows on screen (szmfs9).
+func filesColsOf(files map[string][]string) int {
+	w := 0
+	for _, names := range files {
+		if n := len(names); n > 0 {
+			w = max(w, ansi.StringWidth(fmt.Sprintf("%s%d", fileMark, n)))
+		}
+	}
+	return w
+}
+
+// filesWidth is the files column's cell, with the space after it; 0 when
+// no task has files. The cell stands right of the progress, before the type
+// (szmfs9).
+func (m model) filesWidth() int {
+	if m.filesCols == 0 {
+		return 0
+	}
+	return m.filesCols + 1
 }
 
 // filesLines are the Files section's rows: name and size, > on the one

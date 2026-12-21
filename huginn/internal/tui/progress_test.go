@@ -42,7 +42,7 @@ func TestProgressColours(t *testing.T) {
 		done, total int
 		style       lipgloss.Style
 		text        string
-	}{{4, 4, m.styles.status["done"], "● 4/4"}, {2, 4, m.styles.progress, "◑ 2/4"}, {0, 4, m.styles.dim, "○ 4"}}
+	}{{4, 4, m.styles.status["done"], "●4/4"}, {2, 4, m.styles.progress, "◑2/4"}, {0, 4, m.styles.dim, "○4"}}
 	seen := map[string]bool{}
 	for _, c := range cases {
 		got := m.progress(withChecks(c.done, c.total))
@@ -61,7 +61,7 @@ func TestProgressColours(t *testing.T) {
 	t.Setenv("NO_COLOR", "1")
 	m.styles = newTheme()
 	got := m.progress(withChecks(2, 4))
-	if ansiColour.MatchString(got) || ansi.Strip(got) != fit("◑ 2/4", m.progressWidth()-1)+" " {
+	if ansiColour.MatchString(got) || ansi.Strip(got) != fit("◑2/4", m.progressWidth()-1)+" " {
 		t.Fatalf("NO_COLOR: %q", got)
 	}
 }

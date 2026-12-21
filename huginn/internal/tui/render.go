@@ -351,6 +351,15 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 	if c.checks {
 		cells[3] = m.progressCell(t, m.progressWidth()-1)
 	}
+	if c.files > 0 {
+		// Right of the progress, dim, a space between (szmfs9); blank for
+		// a task without files, so the type column stays put.
+		files := m.styles.dim.Render(fit(m.fileText(t), c.files-1))
+		if c.checks {
+			files = " " + files
+		}
+		cells[3] += files
+	}
 	if compact {
 		// Board columns are narrow: type and priority are one coloured
 		// letter each, spelled out in the legend under the board.
@@ -400,8 +409,8 @@ func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgl
 		}
 	}
 	// The text: the stage's reason in place of the title, or the title
-	// (6ephqk check 5). A task with files: ⎘ and the count before it
-	// (zgr01t).
+	// (6ephqk check 5). A task with files shows ⎘N in its own column right
+	// of the progress (zgr01t, szmfs9).
 	_, text := m.rowStage(t)
 	title := soft(m.styles.normal).Render(oneLine(t.Title))
 	if text != "" {
@@ -414,9 +423,6 @@ func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgl
 	}
 	if mark := m.requestCount(t); mark != "" {
 		title = soft(m.styles.accent).Render(mark) + title // an open request: an agent's to act on (hbgybn)
-	}
-	if mark := m.fileCount(t); mark != "" {
-		title = m.styles.dim.Render(mark) + title
 	}
 	// Group and epic before the text, dim, no line of their own (kx2ndm):
 	// "later·└gem59b Launch posts". Before, so a long title cannot push
