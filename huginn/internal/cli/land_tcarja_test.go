@@ -1,0 +1,546 @@
+package cli
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// tcarja: hug land ID [ID...], end to end in scratch repositories: a bare
+// origin, a project clone with a board, a second clone that moves main, and
+// a fake gh that answers from files. No real remote, board or CI is touched.
+
+type landFix struct {
+	t      *testing.T
+	a      *App
+	root   string
+	origin string // the bare repository
+	other  string // a second clone that moves main
+	fake   string // the fake gh's files
+	waits  int
+	onWait func(n int) // runs at each LandWait, n from 1
+	msgs   []string    // "to|task|text"
+}
+
+func lgit(t *testing.T, dir string, args ...string) string {
+	t.Helper()
+	return git(t, dir, args...)
+}
+
+const fakeGH = `#!/bin/sh
+echo "$*" >> "FAKE/calls"
+case "$1 $2" in
+"run list")
+  sha=; while [ $# -gt 0 ]; do [ "$1" = --commit ] && sha=$2; shift; done
+  echo "$sha" >> "FAKE/shas"
+  n=$(wc -l < "FAKE/shas" | tr -d ' ')
+  printf '[{"databaseId":%s,"headSha":"%s"}]\n' "$((700+n))" "$sha" ;;
+"run view")
+  id=$3; sha=$(sed -n "$((id-700))p" "FAKE/shas")
+  if [ -s "FAKE/pending" ]; then
+    n=$(cat "FAKE/pending")
+    if [ "$n" -gt 0 ]; then
+      echo $((n-1)) > "FAKE/pending"
+      printf '{"status":"in_progress","conclusion":"","headSha":"%s","jobs":[]}\n' "$sha"; exit 0
+    fi
+  fi
+  sed "s/@SHA@/$sha/" "FAKE/view.json" ;;
+esac
+exit 0
+`
+
+const viewGreen = `{"status":"completed","conclusion":"success","headSha":"@SHA@","jobs":[{"name":"lint","status":"completed","conclusion":"success"},{"name":"test (ubuntu)","status":"completed","conclusion":"success"},{"name":"race","status":"completed","conclusion":"success"}]}`
+const viewRed = `{"status":"completed","conclusion":"failure","headSha":"@SHA@","jobs":[{"name":"lint","status":"completed","conclusion":"success"},{"name":"test (ubuntu)","status":"completed","conclusion":"failure"},{"name":"race","status":"completed","conclusion":"success"}]}`
+
+// newLandFix: origin with main (base.txt, CHANGELOG.md, and scripts/pretest
+// when pretest is not ""), the project clone with a board, the fake gh.
+func newLandFix(t *testing.T, pretest string) *landFix {
+	t.Helper()
+	a := app(t)
+	root := t.TempDir()
+	f := &landFix{t: t, a: a, root: root, origin: filepath.Join(root, "origin.git"), other: filepath.Join(root, "other"), fake: filepath.Join(root, "fake")}
+	lgit(t, root, "init", "-q", "--bare", "-b", "main", f.origin)
+	if err := os.MkdirAll(f.fake, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(p, s string, mode os.FileMode) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gh := filepath.Join(root, "bin", "gh")
+	write(gh, strings.ReplaceAll(fakeGH, "FAKE", f.fake), 0o755)
+	write(filepath.Join(f.fake, "view.json"), viewGreen, 0o644)
+	a.GH = gh
+	a.LandWait = func() {
+		f.waits++
+		if f.onWait != nil {
+			f.onWait(f.waits)
+		}
+	}
+	a.Msg = func(to, id, text string) error {
+		f.msgs = append(f.msgs, to+"|"+id+"|"+text)
+		return nil
+	}
+	write(filepath.Join(a.Cwd, "base.txt"), "one\n", 0o644)
+	write(filepath.Join(a.Cwd, "CHANGELOG.md"), "# Changelog\n", 0o644)
+	if pretest != "" {
+		write(filepath.Join(a.Cwd, "scripts", "pretest"), "#!/bin/sh\n"+pretest+"\n", 0o755)
+	}
+	lgit(t, a.Cwd, "add", "-A")
+	lgit(t, a.Cwd, "commit", "-q", "-m", "base")
+	lgit(t, a.Cwd, "remote", "add", "origin", f.origin)
+	lgit(t, a.Cwd, "push", "-q", "origin", "main")
+	lgit(t, a.Cwd, "fetch", "-q", "origin")
+	lgit(t, a.Cwd, "branch", "-q", "--set-upstream-to=origin/main", "main")
+	lgit(t, root, "clone", "-q", f.origin, f.other)
+	lgit(t, f.other, "config", "user.name", "Other")
+	lgit(t, f.other, "config", "user.email", "other@example.invalid")
+	execute(t, a, "init")
+	return f
+}
+
+// task makes an approved task: its branch ID, one commit writing file
+// with content, pushed; taken with that branch; a review answered APPROVE
+// naming the branch tip. It returns the id and the tip.
+func (f *landFix) task(title, file, content string) (id, tip string) {
+	t := f.t
+	id = newTicket(t, f.a, title)
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", id, "main")
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, file), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", title+" ("+id+")")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", id)
+	tip = lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	execute(t, f.a, "take", id, "--model", "test-model", "--as", "wyvern", "--branch", id)
+	execute(t, f.a, "check", id, "1", "--as", "wyvern")
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	f.answer(id, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	return id, tip
+}
+
+func (f *landFix) answer(id, text string) {
+	f.t.Helper()
+	execute(f.t, f.a, "answer", id, text, "--as", "crab")
+}
+
+func (f *landFix) mainSHA() string { return lgit(f.t, f.origin, "rev-parse", "main") }
+
+func (f *landFix) calls() string {
+	b, _ := os.ReadFile(filepath.Join(f.fake, "calls"))
+	return string(b)
+}
+
+func (f *landFix) setView(s string) {
+	if err := os.WriteFile(filepath.Join(f.fake, "view.json"), []byte(s), 0o644); err != nil {
+		f.t.Fatal(err)
+	}
+}
+
+func (f *landFix) pending(n int) {
+	if err := os.WriteFile(filepath.Join(f.fake, "pending"), []byte(fmt.Sprint(n)), 0o644); err != nil {
+		f.t.Fatal(err)
+	}
+}
+
+// land runs hug land ARGS as crab, returning the exit code and all output.
+func (f *landFix) land(args ...string) (int, string) {
+	return runText(f.a, append([]string{"land"}, append(args, "--as", "crab")...)...)
+}
+
+func (f *landFix) ciRefs() string {
+	return lgit(f.t, f.origin, "for-each-ref", "refs/heads/ci/")
+}
+
+func (f *landFix) moveMain(file, content string) {
+	t := f.t
+	lgit(t, f.other, "pull", "-q", "origin", "main")
+	if err := os.WriteFile(filepath.Join(f.other, file), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.other, "add", "-A")
+	lgit(t, f.other, "commit", "-q", "-m", "main moves")
+	lgit(t, f.other, "push", "-q", "origin", "HEAD:main")
+}
+
+// Check 1: an approved task with a green CI lands by fast-forward and gets
+// the on-main note; the caller gets one message.
+func TestLandApprovedGreenFastForwards(t *testing.T) {
+	f := newLandFix(t, "")
+	id, tip := f.task("Feature", "feature.txt", "feature\n")
+	before := f.mainSHA()
+	f.pending(2) // two looks at a run still going: the land waits, and says so
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	after := f.mainSHA()
+	if after == before {
+		t.Fatalf("origin main did not move: %s", after)
+	}
+	if got := lgit(t, f.origin, "rev-parse", after+"^1", after+"^2"); got != before+"\n"+tip {
+		t.Fatalf("main is not a fast-forward of the old main with the branch merged in: parents\n%s\nwant %s %s", got, before, tip)
+	}
+	if got := lgit(t, f.origin, "show", "main:feature.txt"); got != "feature" {
+		t.Fatalf("feature.txt on main: %q", got)
+	}
+	if msg := lgit(t, f.origin, "log", "-1", "--format=%B", after); !strings.Contains(msg, "("+id+")") || !strings.Contains(msg, "Model: test-model") {
+		t.Fatalf("land commit message lacks the task id or the Model: trailer:\n%s", msg)
+	}
+	want := "on main " + after + " (CI RUN 701 3/3)"
+	if n := notesOf(t, f.a, id); !strings.Contains(n, want) {
+		t.Fatalf("notes lack %q:\n%s", want, n)
+	}
+	if len(f.msgs) != 1 || !strings.HasPrefix(f.msgs[0], "crab|"+id+"|") || !strings.Contains(f.msgs[0], after) {
+		t.Fatalf("want one message to crab naming %s, got %q", after, f.msgs)
+	}
+	if f.waits != 2 {
+		t.Fatalf("the land looked at the pending run and waited %d times, want 2", f.waits)
+	}
+	if !strings.Contains(out, "land "+id+": ") || !strings.Contains(out, "ci/"+id+"-land") {
+		t.Fatalf("no progress lines in the output:\n%s", out)
+	}
+	if strings.Contains(f.calls(), "rerun") {
+		t.Fatalf("gh was asked to rerun:\n%s", f.calls())
+	}
+}
+
+// Check 2: a red job stops the land with the job's name in a note, no rerun,
+// main unchanged.
+func TestLandRedJobStopsNoRerun(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	before := f.mainSHA()
+	f.setView(viewRed)
+	code, out := f.land(id)
+	if code == 0 {
+		t.Fatalf("a red run landed:\n%s", out)
+	}
+	if !strings.Contains(out, "test (ubuntu)") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("output names no failing job or fix:\n%s", out)
+	}
+	if f.mainSHA() != before {
+		t.Fatalf("main moved on a red run")
+	}
+	n := notesOf(t, f.a, id)
+	if !strings.Contains(n, "test (ubuntu)=failure") || !strings.Contains(n, "fix: ") || strings.Contains(n, "on main") {
+		t.Fatalf("note does not carry the failing job and a fix:\n%s", n)
+	}
+	if strings.Contains(f.calls(), "rerun") {
+		t.Fatalf("gh was asked to rerun:\n%s", f.calls())
+	}
+	if len(f.msgs) != 1 || !strings.Contains(f.msgs[0], "test (ubuntu)") {
+		t.Fatalf("want one message naming the job, got %q", f.msgs)
+	}
+}
+
+// A run whose head is not the pushed SHA is not the land's run.
+func TestLandRunOfAnotherShaIsRefused(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	before := f.mainSHA()
+	f.setView(strings.ReplaceAll(viewGreen, "@SHA@", "0000000000000000000000000000000000000000"))
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "0000000") {
+		t.Fatalf("a run on another SHA landed: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != before {
+		t.Fatal("main moved")
+	}
+}
+
+// Check 5: a code conflict on the replay stops with the file list and a fix:
+// line; nothing is pushed.
+func TestLandCodeConflictStopsWithFiles(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Edits base", "base.txt", "branch\n")
+	f.moveMain("base.txt", "main\n")
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "base.txt") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("conflict not reported with the file and a fix: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != before || f.ciRefs() != "" {
+		t.Fatalf("a conflict pushed something: main %s ci %q", f.mainSHA(), f.ciRefs())
+	}
+	if n := notesOf(t, f.a, id); !strings.Contains(n, "conflict") || !strings.Contains(n, "base.txt") {
+		t.Fatalf("note lacks the conflict and its file:\n%s", n)
+	}
+	if strings.Contains(f.calls(), "run ") {
+		t.Fatalf("CI was asked about after a conflict:\n%s", f.calls())
+	}
+}
+
+// Check 5: a branch that edits CHANGELOG.md is refused; the fix names the fragment.
+func TestLandRefusesChangelogEdit(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "CHANGELOG.md") || !strings.Contains(out, "fix: ") || !strings.Contains(out, "changelog.d/"+id+".md") {
+		t.Fatalf("CHANGELOG.md edit not refused with the fragment fix: exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" {
+		t.Fatalf("pushed %q", f.ciRefs())
+	}
+}
+
+// Rule 2: the newest review answer must start APPROVE and name the tip.
+func TestLandRefusesWithoutApproveOfTheTip(t *testing.T) {
+	f := newLandFix(t, "")
+	id, tip := f.task("Feature", "feature.txt", "feature\n")
+	// A later AMEND is the newest answer: not approved.
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	f.answer(id, "AMEND: one change")
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "APPROVE") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("AMEND landed or gave no fix: exit %d\n%s", code, out)
+	}
+	// APPROVE of a SHA that is not the tip.
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	f.answer(id, "APPROVE "+strings.Repeat("a", 10))
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, tip[:10]) || !strings.Contains(out, "fix: ") {
+		t.Fatalf("APPROVE of another SHA landed: exit %d\n%s", code, out)
+	}
+	// APPROVE of the old tip after the branch moved on.
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "wyvern")
+	f.answer(id, "APPROVE "+tip[:10])
+	lgit(t, f.a.Cwd, "checkout", "-q", id)
+	lgit(t, f.a.Cwd, "commit", "-q", "--allow-empty", "-m", "later")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", id)
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "tip") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("an approval of an old tip landed: exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" || strings.Contains(f.calls(), "run ") {
+		t.Fatalf("a refused land pushed %q or asked CI: %s", f.ciRefs(), f.calls())
+	}
+}
+
+// Rule 2: a task with no review answer at all.
+func TestLandRefusesTaskNeverReviewed(t *testing.T) {
+	f := newLandFix(t, "")
+	id := newTicket(t, f.a, "Unreviewed")
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "APPROVE") || !strings.Contains(out, "fix: hug task review "+id) {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+}
+
+// Rule 4: the repo's pretest runs on the replay; a FAIL stops with its first
+// failing line, exit 2 stops unless --allow-skip.
+func TestLandPretestFailStops(t *testing.T) {
+	f := newLandFix(t, `echo "ok   pkg/a 0.1s"; echo "FAIL pkg/b 0.2s"; echo "FAIL pkg/c 0.3s"; exit 1`)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "FAIL pkg/b 0.2s") || strings.Contains(out, "pkg/c") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("pretest FAIL not reported by its first failing line: exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" {
+		t.Fatalf("pushed after a pretest FAIL: %q", f.ciRefs())
+	}
+	if n := notesOf(t, f.a, id); !strings.Contains(n, "FAIL pkg/b 0.2s") {
+		t.Fatalf("note lacks the failing line:\n%s", n)
+	}
+}
+
+func TestLandPretestSkippedStopsUnlessAllowed(t *testing.T) {
+	f := newLandFix(t, `echo "skipped pkg/a (load)"; case "$1" in --allow-skip) exit 0;; esac; exit 2`)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "skipped") || !strings.Contains(out, "fix: hug land "+id+" --allow-skip") {
+		t.Fatalf("exit 2 did not stop with the --allow-skip fix: exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" {
+		t.Fatalf("pushed after a skipped pretest: %q", f.ciRefs())
+	}
+	if code, out = f.land(id, "--allow-skip"); code != 0 {
+		t.Fatalf("--allow-skip did not land: exit %d\n%s", code, out)
+	}
+}
+
+// land.pretest in hug.toml on the board replaces scripts/pretest.
+func TestLandPretestFromBoardConfig(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, ".hug", "tasks", "hug.toml"), []byte("[land]\npretest = \"echo FAIL from-config; exit 1\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "FAIL from-config") {
+		t.Fatalf("the configured pretest did not run: exit %d\n%s", code, out)
+	}
+}
+
+// Rule 6: main moved while CI ran: replay again once on the new main, run CI
+// on that SHA, then promote. The old run is not the new SHA's.
+func TestLandMainMovedReplaysOnce(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.pending(1)
+	f.onWait = func(n int) {
+		if n == 1 {
+			f.moveMain("moved.txt", "moved\n")
+		}
+	}
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	shas := strings.Fields(mustRead(t, filepath.Join(f.fake, "shas")))
+	if len(shas) != 2 || shas[0] == shas[1] {
+		t.Fatalf("want CI asked about two different SHAs, got %v", shas)
+	}
+	after := f.mainSHA()
+	if after != shas[1] {
+		t.Fatalf("main is %s, want the second land %s", after, shas[1])
+	}
+	for _, p := range []string{"feature.txt", "moved.txt"} {
+		if lgit(t, f.origin, "show", "main:"+p) == "" {
+			t.Fatalf("%s missing on main", p)
+		}
+	}
+	if n := notesOf(t, f.a, id); !strings.Contains(n, "on main "+after+" (CI RUN 702 3/3)") {
+		t.Fatalf("notes:\n%s", n)
+	}
+}
+
+// Rule 6: main moving again after the one replay stops the land.
+func TestLandMainMovedTwiceStops(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.pending(1)
+	f.onWait = func(n int) { f.moveMain(fmt.Sprintf("moved%d.txt", n), "x\n") }
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "moved") || !strings.Contains(out, "fix: hug land "+id) {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if lgit(t, f.origin, "ls-tree", "--name-only", "main") == "" || strings.Contains(lgit(t, f.origin, "ls-tree", "--name-only", "main"), "feature.txt") {
+		t.Fatal("feature landed although main moved twice")
+	}
+}
+
+func mustRead(t *testing.T, p string) string {
+	t.Helper()
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// Rule 6: the push to main retries network errors, 3 tries.
+func (f *landFix) failMainPushes(n int, msg string) {
+	t := f.t
+	hook := filepath.Join(f.origin, "hooks", "pre-receive")
+	script := fmt.Sprintf(`#!/bin/sh
+while read old new ref; do
+  if [ "$ref" = refs/heads/main ]; then
+    n=$(cat "%s/pushes" 2>/dev/null || echo 0); echo $((n+1)) > "%s/pushes"
+    if [ "$n" -lt %d ]; then echo "%s" >&2; exit 1; fi
+  fi
+done
+`, f.fake, f.fake, n, msg)
+	if err := os.WriteFile(hook, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLandPushRetriesNetworkErrorsThreeTimes(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.failMainPushes(2, "fatal: unable to access 'https://example.invalid/': Could not resolve host")
+	if code, out := f.land(id); code != 0 {
+		t.Fatalf("two network errors then success did not land: exit %d\n%s", code, out)
+	}
+	if got := strings.TrimSpace(mustRead(t, filepath.Join(f.fake, "pushes"))); got != "3" {
+		t.Fatalf("main was pushed %s times, want 3", got)
+	}
+}
+
+func TestLandPushGivesUpAfterThreeNetworkErrors(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	before := f.mainSHA()
+	f.failMainPushes(99, "fatal: unable to access 'https://example.invalid/': Could not resolve host")
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "fix: hug land "+id) {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if got := strings.TrimSpace(mustRead(t, filepath.Join(f.fake, "pushes"))); got != "3" {
+		t.Fatalf("main was pushed %s times, want 3", got)
+	}
+	if f.mainSHA() != before {
+		t.Fatal("main moved")
+	}
+}
+
+// Rule 8: one land per repo; a second waits for the lock and says so.
+func TestLandWaitsForTheLock(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	common := filepath.Join(f.a.Cwd, ".git")
+	lock := filepath.Join(common, "hug-land.lock")
+	if err := os.WriteFile(lock, []byte(fmt.Sprintf("%d other1\n", os.Getpid())), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f.onWait = func(n int) {
+		if n == 1 {
+			os.Remove(lock)
+		}
+	}
+	code, out := f.land(id)
+	if code != 0 || !strings.Contains(out, "waiting for the land of other1") {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if f.waits < 1 {
+		t.Fatal("never waited")
+	}
+	if _, err := os.Stat(lock); err == nil {
+		t.Fatal("the lock is still there after the land")
+	}
+}
+
+// A lock whose pid is gone is not a holder.
+func TestLandTakesOverADeadHoldersLock(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	c := exec.Command("true")
+	if err := c.Run(); err != nil {
+		t.Fatal(err)
+	}
+	lock := filepath.Join(f.a.Cwd, ".git", "hug-land.lock")
+	if err := os.WriteFile(lock, []byte(fmt.Sprintf("%d dead1\n", c.Process.Pid)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := f.land(id); code != 0 || f.waits != 0 {
+		t.Fatalf("exit %d, waited %d times\n%s", code, f.waits, out)
+	}
+}
+
+// hug land ID ID: each lands in turn, the second on the first's main.
+func TestLandSeveralInTurn(t *testing.T) {
+	f := newLandFix(t, "")
+	x, _ := f.task("First", "x.txt", "x\n")
+	y, _ := f.task("Second", "y.txt", "y\n")
+	if code, out := f.land(x, y); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	after := f.mainSHA()
+	for _, p := range []string{"x.txt", "y.txt"} {
+		if lgit(t, f.origin, "show", "main:"+p) == "" {
+			t.Fatalf("%s missing", p)
+		}
+	}
+	if !strings.Contains(notesOf(t, f.a, y), "on main "+after+" (CI RUN 702 3/3)") || !strings.Contains(notesOf(t, f.a, x), "(CI RUN 701 3/3)") {
+		t.Fatalf("notes:\nx:%s\ny:%s", notesOf(t, f.a, x), notesOf(t, f.a, y))
+	}
+	if len(f.msgs) != 2 {
+		t.Fatalf("want one message per task, got %q", f.msgs)
+	}
+}
