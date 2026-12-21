@@ -37,7 +37,7 @@ tui.go:1326 newParent falls back to the epic and the prompt says 'new child of z
 ## Acceptance
 - [x] tmux test: N on a task in an epic, type a title, Enter, Esc: the page lists the new task under its dependencies
 - [x] the prompt names the page's task and the epic (golden)
-- [ ] @jhf: N on 6841af, the new task shows on 6841af's page
+- [x] @jhf: N on 6841af, the new task shows on 6841af's page
 
 ## Requests
 - 2026-12-20T11:44 request 1 by jhf:
@@ -64,6 +64,7 @@ shipped in v2612.0.13 (91bd723)
 landed 9503a64 on main 2026-12-20: w5bgjj: CHANGELOG under Unreleased after v2612.0.12; the dep failure says its…
 landed 6ded7ad on main 2026-12-20: w5bgjj: on main after y5hkqc: prompt golden shows the epic line; CHANGELOG under…
 landed c16b0ee on main 2026-12-20: w5bgjj: tmux test reads 'depends on ID' at 80x24 (the list is below the fold…
+check 3: jhf 2026-12-21 13:16 local: 'This shows correctly … approved.' (answer 2)
 ## History
 - 2026-12-20T11:44 request 1 by jhf
 - 2026-12-20T11:44 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -86,3 +87,4 @@ landed c16b0ee on main 2026-12-20: w5bgjj: tmux test reads 'depends on ID' at 80
   This shows correctly, but I sometimes wonder if it should say new task. This task waits for insane epic otherwise you have to kind of map out to understand if the epic is the same. If the task is the same but yeah approved.
 - 2026-12-21T13:16 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:16 answer 2 acknowledged by crab
+- 2026-12-21T13:16 crab read the answer: hug task check w5bgjj 3 "jhf 2026-12-21 13:16 local: 'This shows correctly … approved.' (answer 2)"
