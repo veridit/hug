@@ -51,3 +51,4 @@ check 2: go test -count=20 -run TestTmuxNFromTheOverviewOpensTheNewTask passed (
 ## History
 - 2026-12-21T02:54 todo -> doing/active (take)
 - 2026-12-21T04:44 doing/active -> doing/review (review: sloth ticked the last own check)
+- 2026-12-21T04:44 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
