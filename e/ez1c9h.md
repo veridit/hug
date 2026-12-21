@@ -4,7 +4,7 @@ title: "team run: restart a member whose model stream died"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["rhino"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-21
