@@ -55,6 +55,7 @@ landed 7088c83 on main 2026-12-19: take --from clears the former holder's branch
 shipped in v2612.0.4 (2f2b56b)
 handed on after v2612.0.4: check 3 open, swift's active work
 handed over from swift (claude-opus-4-5) to crab (claude-opus-5-5): swift's session is long gone; only check 3 is left, an observation in Seid
+crab 23:23Z: took it from swift with take --from (the feature itself, on the hug board, worked in one command). Check 3 still needs Seid's coordinator to use it.
 ## History
 - 2026-12-19T17:37 todo -> doing/active (take)
 - 2026-12-19T20:08 doing/active -> doing/review (review)
