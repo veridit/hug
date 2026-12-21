@@ -33,3 +33,5 @@ Working: a turn in progress whose session log grew in the last 5 min. Live wait:
 - [ ] Test: a live CI wait (run in progress) is never poked
 
 ## Notes
+
+crab 01:30: from 1qy8cq: the dead-wait idle notice (a wait whose run ended but whose wake failed) is this task's, not 1qy8cq's. 1qy8cq now tells the coordinator once on a failed wake.
