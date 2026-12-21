@@ -77,6 +77,8 @@ fix: fix the defect on szmfs9, push it, then hug land szmfs9   (a red job is nev
 crab 19:14Z: fourth land CI 50874298989 red only from capacity: test (macos 1/3) unacquired. Fifth land queued after ez1c9h and vhn8rt.
 hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host github.com port 22: Undefined error: 0 fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
 fix: git fetch origin   (read its error; network or ssh key)
+hug land (crab): not landed: pretest skipped (exit 2, load): fix: scripts/pretest origin/main   (when the load is lower; or --allow-skip to land without them); nothing pushed
+fix: hug land szmfs9 --allow-skip
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
