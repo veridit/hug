@@ -5,7 +5,7 @@ state: "doing"
 type: bug
 priority: "high"
 assignee: ["crab"]
-labels: []
+labels: ["team"]
 rank: "0000023"
 created: 2026-11-25
 updated: 2026-11-25
