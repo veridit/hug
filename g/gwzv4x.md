@@ -35,7 +35,7 @@ Reverse deps: go list -f over ./...; guards: internal/repocheck, internal/env, e
 
 ## Acceptance
 - [x] Test: a diff touching only a tmux test file runs internal/env and internal/repocheck
-- [ ] Test: a diff touching huginn/internal/tui runs its tmux package too
+- [x] Test: a diff touching huginn/internal/tui runs its tmux package too
 - [ ] ~~Under load > 100 it prints each skipped package and exits non-zero unless --allow-skip~~ (not relevant: replaced by check 4: same rule as the tmux guard (120), not 100, crab, 2026-12-20)
 - [ ] Under a 5-min load above 120 (faked) it waits up to 3 min, then prints each skipped package and exits 2 unless --allow-skip
 
@@ -47,5 +47,6 @@ crab rulings for the builder: (1) scripts/pretest [BASE] (default origin/main): 
 
 
 check 1: scripts/test-pretest.sh case 1 (PASS 1 tmux test file: internal/env and internal/repocheck run); SHA ac8cd4a7f, CI 50730413895 18/18; mutant dropping the guards fails cases 1,2,3,5,9
+check 2: case 2 and 2b (tui change and tui testdata change run huginn/internal/tui/tmux); mutant dropping the tui rule fails 2 and 2b
 ## History
 - 2026-12-20T23:24 todo -> doing/active (take)
