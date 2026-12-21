@@ -5,7 +5,7 @@ state: "todo"
 type: spike
 priority: ""
 assignee: []
-labels: []
+labels: ["memory"]
 rank: "zzzzzzzzzzf3"
 created: 2026-11-19
 updated: 2026-11-19
