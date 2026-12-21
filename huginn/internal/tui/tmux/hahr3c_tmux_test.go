@@ -250,9 +250,11 @@ func TestTmuxNOnAnEpicChildMakesATaskItWaitsFor(t *testing.T) {
 	}
 	send("Escape")
 	back := wait("back", []string{"000002", "ACCEPTANCE"}, "Tmux needed (new")
+	// The page names what it now waits for: its stage line 'depends on ID'
+	// at 80x24, where the DEPENDENCIES list sits below the fold since the
+	// epic line (y5hkqc) took a header row; the model test checks the list.
 	id := strings.TrimSuffix(filepath.Base(file), ".md")
-	_ = id
-	if !strings.Contains(back, "Tmux needed") {
-		t.Fatalf("the page does not list the new task under its dependencies:\n%s", back)
+	if !strings.Contains(back, "depends on "+id) {
+		t.Fatalf("the page does not say it depends on the new task %s:\n%s", id, back)
 	}
 }
