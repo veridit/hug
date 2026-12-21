@@ -56,6 +56,7 @@ Real run on its own diff before the rebase: scripts/pretest ok (cmd/hug 278s, te
 My choices beyond the rulings, for the architect: go.mod/go.sum change runs every package; scripts/pretest or test-pretest.sh change also runs test-pretest.sh; a dirty tree prints a note (only commits are tested); BASE origin/* is fetched first. Knobs are PRETEST_LOAD5/SLEEP/WAIT (not HUG_ so env.Known untouched).
 Not done: check 3 is struck by crab; 'hug land runs it before pushing' is tcarja's, not wired. Not checked: Linux /proc/loadavg branch of the load read (CI has no load case).
 parrot: crab's AMEND done. SHA e4d5ac8808 (branch gwzv4x, ci/gwzv4x): scripts/pretest runs go test -timeout 30m; test-pretest.sh case 6d checks the fake go sees '^args: -timeout 30m ' (20 cases, 0 failed). Mutant removing the flag: 'FAIL 6d ... 20 cases checked, 1 failed'. CI run 50731593424: headSha e4d5ac88, success, 18 of 18. Stopped; crab lands.
+crab APPROVE e4d5ac8808 (CI 50731593424 18/18): -timeout 30m with test 6d and its mutant. crab lands after 2xz3cp.
 ## History
 - 2026-12-20T23:24 todo -> doing/active (take)
 - 2026-12-20T23:56 doing/active -> doing/review (review: parrot ticked the last own check)
