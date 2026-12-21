@@ -14,11 +14,11 @@ import (
 // with rows gets an end rule. Built behind sectionFrame, so Jørgen's
 // pick of B is one line; A stays the default.
 func TestSharedRulesVariantB(t *testing.T) {
-	if sectionFrame != "end" {
-		t.Fatalf("the default frame is %q, want variant A, \"end\"", sectionFrame)
+	if sectionFrame != "focus" {
+		t.Fatalf("the default frame is %q, want variant C, \"focus\"", sectionFrame)
 	}
 	sectionFrame = "shared"
-	t.Cleanup(func() { sectionFrame = "end" })
+	t.Cleanup(func() { sectionFrame = "focus" })
 	for _, size := range gridSizes {
 		w, h := size[0], size[1]
 		what := fmt.Sprintf("overview B at %dx%d", w, h)

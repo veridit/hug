@@ -17,15 +17,16 @@ import (
 // does (q3sh69).
 
 // sectionFrame is the overview's frame: "end", each section with its own
-// end rule (variant A, Jørgen's sketch, the default), or "shared", the
+// end rule (variant A, Jørgen's sketch, the default until hd74ct), or "shared", the
 // next section's titled rule doubling as the end of the one above and
 // the last section with an end rule (variant B, v68n82 check 2), or
 // "focus", only the focused section between its titled rule and its end
 // rule and every other section's title on a plain line (variant C,
 // hd74ct, Jørgen 2026-11-22 21:30Z: 'just showing the for the active
-// section'). A string, so a build can pick B or C with -ldflags -X
-// github.com/veridit/hug/huginn/internal/tui.sectionFrame=focus.
-var sectionFrame = "end"
+// section': the default since hd74ct, Jørgen 2026-11-25). A string, so a
+// build can pick A or B with -ldflags -X
+// github.com/veridit/hug/huginn/internal/tui.sectionFrame=end.
+var sectionFrame = "focus"
 
 // sharedRules says the overview draws variant B.
 func sharedRules() bool { return sectionFrame == "shared" }

@@ -13,12 +13,11 @@ import (
 // focused section sits between its titled top rule and its end rule, ↑/↓
 // on them as in A; every other section's title is a plain line, no
 // dashes, no end rule, its count kept. Moving focus moves the rules.
-// Built behind sectionFrame="focus"; A stays the default.
+// The default since hd74ct (sectionFrame="focus").
 func TestFocusRulesVariantC(t *testing.T) {
-	if sectionFrame != "end" {
-		t.Fatalf("the default frame is %q, want variant A, \"end\"", sectionFrame)
+	if sectionFrame != "focus" {
+		t.Fatalf("the default frame is %q, want variant C, \"focus\"", sectionFrame)
 	}
-	t.Cleanup(func() { sectionFrame = "end" })
 	for _, size := range gridSizes {
 		w, h := size[0], size[1]
 		sectionFrame = "focus"
