@@ -35,7 +35,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - 2xz3cp
 ## Acceptance
 - [ ] ~~Golden: rows with and without files start their titles in the same column; ⎘N shows right of the title, before the progress~~ (not relevant: jhf 01:17: files go after the progress, replaced by check 4, crab, 2026-12-20)
-- [ ] Golden at 60 columns: the count column is dropped before the title is cut
+- [x] Golden at 60 columns: the count column is dropped before the title is cut
 - [ ] @jhf: the count reads as a column, not part of the title
 - [ ] Golden: rows with and without files start their titles in the same column; ⎘N shows dim right of the progress, before the type
 - [ ] ~~Golden: every sign-and-number cell reads sign, space, number ('◕ 3/4', '⎘ 1'), and the progress, files and type columns sit the same gap apart~~ (not relevant: jhf 01:19: tight cells instead, check 6, crab, 2026-12-20)
@@ -58,5 +58,6 @@ pegasus: branch szmfs9 SHA eec4dd3c2 (rebased on origin/main 61b1d30a4, ahead 2)
 Done: row order title, progress, files, type. Files cell lives inside the ✓ cell (gridColumns unchanged: no new sort field or cursor stop): progressCell + ' ' + dim ⎘N, c.files = widest ⎘N + 1 per load (m.filesCols, set in apply), dropped FIRST in rowLayoutSame, before owner cut/column drops. Progress now tight: '◑2/4' '●5' '○3', progressWidth = widest N/M + 2 (was +3), so titles are 1 cell wider everywhere; ~42 goldens regenerated (diff reviewed: only progress/⎘ and the 1-cell title shift), old pins rewritten (progress_test, status_colors_test, stage_test, step_test, rows_test, tagrow_test, 911j70b_test). Tests in szmfs9_test.go; fail-first seen before the code (TestFilesColumnFollowsProgress, TitlesStartInOneColumn, ProgressReadsTight, FilesColumnIsDim, FilesColumnDropsFirst, golden). Mutants killed: files not dropped first (DropsFirst+Golden), untight progress (ProgressReadsTight+Golden), title width not reduced by files (Golden), ✓ column not shown for files-only (FilesShowWithoutChecks). Changelog: changelog.d/szmfs9.md.
 Interpretation for architect to confirm: 'dropped before the title is cut' = first case in the drop loop (before owner cut and type/priority/stage), not 'never while any title is cut by an ellipsis'. Also: progress column stays padded to the widest '◑1/2' so '○2' rows read '○2   ⎘2' (files column aligned, not hugging each cell). Header: no heading over files (the ✓ heading covers both). Board (compact) shows files too when the title keeps titleMinCompact.
 Open: CI 18/18 on eec4dd3c2; checks 2/4/6 to tick after; check 3 is jhf's.
+check 2: TestFilesColumnGolden testdata/szmfs9/files-column.txt: list at 60 has no ⎘ and its titles are cut only as before; TestFilesColumnDropsFirst; SHA eec4dd3c2 (CI pending)
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
