@@ -40,6 +40,7 @@ type frameSection struct {
 	title       string
 	rows        []string
 	total, a, b int
+	plain       bool // an unfocused section's title on a plain line, no rules (hd74ct)
 }
 
 // sectionsOf cuts lines (stripped, one view's body, one column wide) into
@@ -57,10 +58,14 @@ func sectionsOf(t *testing.T, what string, lines []string, names []string, share
 				continue
 			}
 			m := titledRule.FindStringSubmatch(line)
-			if m == nil {
-				t.Fatalf("%s: the title of %s is not on a titled rule: %q\n%s", what, name, line, screen)
+			plain := false
+			if m == nil && !shared && strings.HasPrefix(line, "    "+name) && !strings.ContainsAny(line, "─↑↓") {
+				m, plain = []string{line, "", strings.TrimSpace(line)}, true
 			}
-			s := frameSection{top: n, end: -1, lead: m[1], title: m[2]}
+			if m == nil {
+				t.Fatalf("%s: the title of %s is not on a titled rule or a plain line: %q\n%s", what, name, line, screen)
+			}
+			s := frameSection{top: n, end: -1, lead: m[1], title: m[2], plain: plain}
 			c := shownRange.FindStringSubmatch(s.title)
 			if c == nil {
 				t.Fatalf("%s: no count on %q", what, line)
@@ -93,7 +98,7 @@ func sectionsOf(t *testing.T, what string, lines []string, names []string, share
 				s.rows = append(s.rows, line)
 			}
 		}
-		if len(s.rows) > 0 && s.end < 0 && (!shared || k == len(out)-1) {
+		if len(s.rows) > 0 && s.end < 0 && !s.plain && (!shared || k == len(out)-1) {
 			t.Fatalf("%s: %s has rows and no end rule\n%s", what, s.title, screen)
 		}
 	}
@@ -118,7 +123,7 @@ func checkArrows(t *testing.T, what string, lines []string, secs []frameSection,
 			closing = secs[k+1].lead
 		}
 		down := strings.HasPrefix(closing, "↓")
-		if len(s.rows) > 0 && down != (s.b < s.total) {
+		if len(s.rows) > 0 && !s.plain && down != (s.b < s.total) {
 			t.Fatalf("%s: %s: ↓ on its end %v (%q), rows %d–%d of %d", what, s.title, down, closing, s.a, s.b, s.total)
 		}
 		for _, r := range s.rows {
@@ -183,12 +188,12 @@ func TestSectionFrameRulesAndArrows(t *testing.T) {
 				u, d := checkArrows(t, what, cols[c], secs, false)
 				ups, downs = ups+u, downs+d
 			}
-			if downs == 0 && view != "board" {
+			if downs == 0 && view != "board" && !(focusRules() && view == "overview" && h >= 45) { // C at 160x45: the focused section shows all its rows
 				// The board's columns show every row at both sizes; its
 				// arrows: TestBoardFrameArrows.
 				t.Fatalf("%s: no section shows ↓: the fixture scrolls none\n%s", what, ansi.Strip(m.View()))
 			}
-			if view == "overview" && h < 45 && ups == 0 {
+			if view == "overview" && h < 45 && ups == 0 && !focusRules() { // C: only the focused section has rules, and it is not scrolled here (TestFocusRulesVariantC covers its arrows)
 				// At 160x45 IN PROGRESS shows all 14; ↑ shows at 100x30.
 				t.Fatalf("%s: no section shows ↑\n%s", what, ansi.Strip(m.View()))
 			}
