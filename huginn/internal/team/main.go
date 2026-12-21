@@ -53,6 +53,10 @@ session instead of hug tasks.
 // that do not set it) tells nobody.
 var Tell func(name, dir, text string) error
 
+// AssignTask records member name on task in folder dir and returns the task's
+// title (t9133j); hug sets it to run its own task commands as the member.
+var AssignTask func(name, dir, task string) (string, error)
+
 // WhoNames lists the names of every live session hug msg who knows (sqmry3);
 // hug sets it. nil: only the board's and the team's names are avoided.
 var WhoNames func() []string
@@ -141,6 +145,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		c.TellAs = Tell
 		c.WhoNames = WhoNames
 	}
+	c.AssignTask = AssignTask
 	do := c.Fork
 	if args[0] == "run" {
 		do = c.Run

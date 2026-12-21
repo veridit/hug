@@ -104,7 +104,7 @@ func TestForkBuildsMissingBaseThenForks(t *testing.T) {
 		t.Fatalf("the fork is of %s, the base built was %q", forkSession(r), b[0])
 	}
 	f := strings.Join(r.lastFork(), " ")
-	if !strings.Contains(f, "--name wren") || !strings.Contains(f, "Your task: abc123") || r.lastFork()[1] != r.c.Cwd {
+	if !strings.Contains(f, "--name wren") || !strings.Contains(f, "Your task is abc123") || r.lastFork()[1] != r.c.Cwd {
 		t.Fatalf("fork: %s", f)
 	}
 	if e := strings.Join(r.envs[0], "\n"); !strings.Contains(e, "HUG_USER=wren") || !strings.Contains(e, "HUG_TEAM_ROLE=engineer") {
@@ -439,7 +439,7 @@ func TestPlainForkHasNoRestartMarker(t *testing.T) {
 // S2 (finch): a member that ran done and went on in the same run is ended inside its
 // next task; the fresh session must take that doing task up, not only a queued one.
 func TestRestartMessageContinuesADoingTask(t *testing.T) {
-	m := startMessage("wren", "engineer", "", "", true, false)
+	m := startMessage("wren", "engineer", "", "", "", "", true, false)
 	if !strings.Contains(m, "If you already hold a doing task") || !strings.Contains(m, "go on with it") {
 		t.Fatalf("restart message: %s", m)
 	}

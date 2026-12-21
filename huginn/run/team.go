@@ -34,6 +34,31 @@ func teamApp(name, dir string, out *bytes.Buffer) *cli.App {
 }
 
 func init() {
+	// t9133j: hug team run ... --task ID puts the member on the task, so
+	// hug task next --mine lists it, and returns the title for the brief.
+	team.AssignTask = func(name, dir, task string) (string, error) {
+		var out bytes.Buffer
+		app := teamApp(name, dir, &out)
+		if code := app.Run(context.Background(), []string{"set", task, "--assignee", name}); code != 0 {
+			return "", fmt.Errorf("hug task set %s --assignee %s: exit %d: %s", task, name, code, strings.TrimSpace(out.String()))
+		}
+		out.Reset()
+		if code := app.Run(context.Background(), []string{"ls", "--jsonl"}); code != 0 {
+			return "", fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
+		}
+		for _, line := range strings.Split(out.String(), "\n") {
+			var t struct {
+				ID, Title string
+			}
+			if json.Unmarshal([]byte(line), &t) == nil && strings.EqualFold(t.ID, task) {
+				return t.Title, nil
+			}
+		}
+		return "", nil
+	}
+}
+
+func init() {
 	// h31csj: the member's tasks waiting on a CI run (hug task wait ID --ci RUN).
 	team.CIWaits = func(name, dir string) ([]team.CIWait, error) {
 		var out bytes.Buffer
