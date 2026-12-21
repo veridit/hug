@@ -71,6 +71,7 @@ crab: on main ce607a514ca55b75e4249f1e09f1e918534103ac (CI 50732191434 18/18).
 landed 3f399ec on main 2026-12-20: tui: the epic line is a row in the id and title columns; ↳ gone, trees use ├ └…
 landed ce607a5 on main 2026-12-21: Land 2xz3cp on main (2xz3cp)
 shipped in v2612.0.16 (3f399ec)
+file:paste-1332.png (149274 bytes, sha256:84fe6a1e) pasted from the clipboard in hug tui
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
 - 2026-12-21T00:02 doing/active -> doing/waiting (wait)
