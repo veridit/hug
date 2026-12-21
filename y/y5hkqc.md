@@ -61,3 +61,4 @@ file:paste-1320.png (81760 bytes, sha256:89ad16c0) pasted from the clipboard in 
 - 2026-12-21T13:21 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
   > hug v2612.0.13: on a task inside an epic, does the 'epic ID  title' line right above the title read right?
   Well this change is correct and I can see the epic. I do wonder if we should try to make it match. The view in the board better meaning moving the epic in inside the two lines but still out as it is today. And then adding the connecting putting the task numbers there and adding the connecting wide. So it is below and that means that we could remove it from the breadcrumb. Because then the breadcrumb is everything above this task. So just have asked there.
+- 2026-12-21T13:21 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
