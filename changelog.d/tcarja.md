@@ -1,1 +1,0 @@
-- `hug land ID [ID...]` lands approved tasks on main, one after the other, in any repo: it refuses without an APPROVE on the branch tip, replays onto origin/main in its own worktree, runs the pretest, pushes `ci/ID-land`, waits for that exact SHA's CI run (never rerunning a red job), promotes it by fast-forward, and notes the outcome on the task and messages you (tcarja).

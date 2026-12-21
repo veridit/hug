@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.18 - 2026-12-21
+
+- `hug land ID [ID...]` lands approved tasks on main, one after the other, in any repo: it refuses without an APPROVE on the branch tip, replays onto origin/main in its own worktree, runs the pretest, pushes `ci/ID-land`, waits for that exact SHA's CI run (never rerunning a red job), promotes it by fast-forward, and notes the outcome on the task and messages you (tcarja).
+
 ## v2612.0.17 - 2026-12-21
 
 - `scripts/pretest [--allow-skip] [BASE]` runs, niced, the Go packages a diff touches, the packages that import them and the repo guards (`internal/repocheck`, `internal/env`) on the replayed merge onto `origin/main`; a `huginn/internal/tui` change adds the tmux package. Above a 5-minute load of 120 it waits up to 3 minutes, names each package it skipped and exits 2 (`--allow-skip` to go on) (gwzv4x).
