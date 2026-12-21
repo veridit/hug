@@ -29,7 +29,7 @@ Reverse deps: go list -f over ./...; guards: internal/repocheck, internal/env, e
 ## Acceptance
 - [ ] Test: a diff touching only a tmux test file runs internal/env and internal/repocheck
 - [ ] Test: a diff touching huginn/internal/tui runs its tmux package too
-- [ ] Under load > 100 it prints each skipped package and exits non-zero unless --allow-skip
+- [ ] ~~Under load > 100 it prints each skipped package and exits non-zero unless --allow-skip~~ (not relevant: replaced by check 4: same rule as the tmux guard (120), not 100, crab, 2026-12-20)
 
 ## Notes
 
