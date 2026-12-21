@@ -61,9 +61,10 @@ func TestPromptClosedDoesNotGiveAnotherPageThePlace(t *testing.T) {
 		t.Errorf("the place %+v is kept for the new page", m.home)
 	}
 	y, h := m.viewport.YOffset, m.viewport.Height
-	// The epic's page stood at 1 when N was pressed; the new page settles at 2.
-	if y != 2 {
-		t.Errorf("the new task's page is at offset %d, want the 2 it settles at (not the epic's 1)", y)
+	// The epic's page stood at 1 when N was pressed; the new page settles at 3
+	// (its epic line above the title, y5hkqc, is one more header line).
+	if y != 3 {
+		t.Errorf("the new task's page is at offset %d, want the 3 it settles at (not the epic's 1)", y)
 	}
 	if _, e, ok := m.markedBlock(); ok && (e < y || e >= y+h) {
 		t.Errorf("the new task's focus is on page row %d, the view shows %d..%d", e, y, y+h-1)

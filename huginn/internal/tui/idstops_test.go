@@ -89,7 +89,11 @@ func TestTabReachesWaitedOnID(t *testing.T) {
 	t.Parallel()
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
-	m = press(m, "shift+tab", "shift+tab") // checks -> page -> the stage's id
+	m = press(m, "shift+tab", "shift+tab") // checks -> page -> the epic, right above the title (y5hkqc)
+	if screen := screenOf(m); !strings.Contains(screen, "epic ▸"+ids["Epic"]) {
+		t.Fatalf("Shift-Tab from the page does not mark the epic above the title:\n%s", screen)
+	}
+	m = press(m, "shift+tab") // -> the stage's id
 	screen := screenOf(m)
 	if !strings.Contains(screen, "└─ waiting on after ▸"+ids["Blocker"]+" (crab 17:52)") {
 		t.Fatalf("Shift-Tab from the page does not mark the id it waits on:\n%s", screen)
@@ -161,7 +165,7 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 	for _, s := range m.idStops(tk) {
 		got = append(got, s.where+":"+s.target.ID)
 	}
-	want := []string{"parent:" + ids["Epic"], "stage:" + ids["Blocker"], "deps:" + ids["Dep"], "links:" + ids["Linked"], "notes:" + ids["Noted"]}
+	want := []string{"stage:" + ids["Blocker"], "parent:" + ids["Epic"], "deps:" + ids["Dep"], "links:" + ids["Linked"], "notes:" + ids["Noted"]}
 	if strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Fatalf("stops %v, want %v (zzzzzz is no task, so no stop)", got, want)
 	}
@@ -176,8 +180,8 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 	}
 	// From the checks (where Main opens) Tab visits the dependency, the
 	// link, the NOTES heading, the note's id, the HISTORY heading, then
-	// wraps to the epic and the stage's id.
-	marks := []string{"> ↳ " + ids["Dep"], "> ↳ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", "epic:▸" + ids["Epic"], "waiting on after ▸" + ids["Blocker"]}
+	// wraps to the stage's id and the epic, right above the title (y5hkqc).
+	marks := []string{"> ↳ " + ids["Dep"], "> ↳ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", "waiting on after ▸" + ids["Blocker"], "epic ▸" + ids["Epic"]}
 	for i, mark := range marks {
 		m = press(m, "tab")
 		if i == 2 {
@@ -218,8 +222,8 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 		{ids["Dep"], []string{"l"}},
 		{ids["Linked"], []string{"l", "l"}},
 		{ids["Noted"], []string{"l", "l", "l", "enter", "l"}},
-		{ids["Epic"], []string{"l", "l", "l", "l", "l"}},
-		{ids["Blocker"], []string{"l", "l", "l", "l", "l", "l"}},
+		{ids["Blocker"], []string{"l", "l", "l", "l", "l"}},
+		{ids["Epic"], []string{"l", "l", "l", "l", "l", "l"}},
 	} {
 		wantID := c.wantID
 		m = openID(t, press(m, "esc", "esc"), ids["Main"])

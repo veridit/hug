@@ -189,16 +189,8 @@ func (m model) detailHeader(t task.Task) []string {
 		owner += " · " + b
 	}
 	badges = append(badges, m.styles.accent.Render(oneLine(owner)))
-	// The epic it belongs to, one Tab away (4bwcgp).
 	marked, isMarked := m.markedStop(t)
 	mark := m.marked(t)
-	if p := oneLine(t.Parent); p != "" {
-		badge := m.styles.dim.Render("epic:") + m.styles.accent.Render(p)
-		if isMarked && marked.where == stopParent {
-			badge = m.styles.dim.Render("epic:") + m.styles.selected.Render("▸"+p)
-		}
-		badges = append(badges, badge)
-	}
 	// context: the badges, the dates, the stage and any finding; then the
 	// subject, right above the rule that opens the details
 	// (header-spec.md bands, Jørgen 00:03).
@@ -239,9 +231,27 @@ func (m model) detailHeader(t task.Task) []string {
 			lines = append(lines, m.styleMarked(fit(markPlain(l, w, false), m.width), w, style))
 		}
 	}
+	lines = append(lines, m.questionLines(t)...)
+	// The epic it belongs to, one Tab away (4bwcgp), on the line right
+	// above the task's title, as the crumbs read overview › epic › task
+	// (y5hkqc, jhf 2026-12-20): not in the meta line.
+	if p := oneLine(t.Parent); p != "" {
+		id := m.styles.accent.Render(p)
+		if isMarked && marked.where == stopParent {
+			id = m.styles.selected.Render("▸" + p)
+		}
+		line := m.styles.dim.Render("epic ") + id
+		if e, ok := m.taskByID(p); ok {
+			used := lipgloss.Width(line) + 2
+			if room := m.width - used; room > 0 {
+				line += "  " + m.styles.dim.Render(fit(oneLine(e.Title), room))
+			}
+		}
+		lines = append(lines, line)
+	}
 	// A dim rule above the subject too, so it stands out (Jørgen 00:04):
 	// breadcrumb, context, rule, subject, rule, details.
-	return append(append(lines, m.questionLines(t)...), m.styles.dim.Render(strings.Repeat("─", m.width)), title)
+	return append(lines, m.styles.dim.Render(strings.Repeat("─", m.width)), title)
 }
 
 // headProblems are the findings the header shows for t: what the last
