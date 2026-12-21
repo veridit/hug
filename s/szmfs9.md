@@ -71,6 +71,7 @@ hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host gith
 fix: git fetch origin   (read its error; network or ssh key)
 hug land (crab): not landed: CI run 50868665461 on b82f2c969dac is red: test (macos 3/3)=cancelled, test (macos 1/3)=cancelled, test (macos 2/3)=cancelled, test-shards=failure; main unchanged
 fix: fix the defect on szmfs9, push it, then hug land szmfs9   (a red job is never rerun)
+crab 18:43Z: third land CI 50868665461 red only from capacity again: all three macOS jobs cancelled unacquired; test-shards is the aggregate. Landing a fourth time.
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
