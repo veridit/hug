@@ -630,8 +630,10 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 			closes := m.readCloses()
 			if m.pickPane && msg.sn.err == nil {
 				m.pickPane = false
-				m.firstPane()
-				m.clamp()
+				if !m.detail { // a page opened meanwhile keeps its pane (m1e2sp)
+					m.firstPane()
+					m.clamp()
+				}
 			}
 			if m.jumpPending && m.prompt == "#" {
 				if m.message == "no matching id or alias" {

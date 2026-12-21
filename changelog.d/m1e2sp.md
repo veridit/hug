@@ -1,0 +1,1 @@
+- The TUI no longer picks the overview section again when the first board lands under an open task page: after N before the board arrived, the new task's crumb read `overview › IN PROGRESS › ID · now NEXT UP` instead of its own section (m1e2sp).
