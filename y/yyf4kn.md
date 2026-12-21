@@ -36,7 +36,7 @@ huginn/internal/tui/closed.go (RECENTLY DONE, zaec08); 0k09qq's file says state 
 - j9y4w2
 ## Acceptance
 - [x] golden: the section reads RECENTLY CLOSED (or similar) and a dropped row shows 'dropped' and its reason, dimmed
-- [ ] @jhf: a dropped task no longer reads as done
+- [x] @jhf: a dropped task no longer reads as done
 
 ## Questions
 - 2026-12-20T16:22 question 1 by crab to jhf (check 2):
@@ -57,6 +57,7 @@ crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section re
 
 crab: half of check 1 is on main d8e53fce (CI 50676100529 18/18): the section reads 'RECENTLY CLOSED · done or dropped'. Not done yet: a dropped row showing its reason, dimmed; the stage cell says 'dropped' only at widths that draw it. That half stays open.
 shipped in v2612.0.12 (b3c6b3b)
+check 2: jhf 2026-12-21 13:09 local: 'Verified.' (answer 1)
 ## History
 - 2026-12-20T15:45 todo -> doing/active (take with zq6pwa)
 - 2026-12-20T16:22 doing/active -> doing/asked (ask)
@@ -65,3 +66,4 @@ shipped in v2612.0.12 (b3c6b3b)
   Verified.
 - 2026-12-21T13:09 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T13:09 answer 1 acknowledged by crab
+- 2026-12-21T13:10 crab read the answer: hug task check yyf4kn 2 "jhf 2026-12-21 13:09 local: 'Verified.' (answer 1)"
