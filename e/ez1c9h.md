@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-21T05:06"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rhino"]
-review_by: "crab"
-review_since: "2026-12-21T05:45"
 ---
 
 ## Goal
@@ -58,3 +56,6 @@ rhino: ready for review at 039b9432: dead-turn restart on the session log, cache
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
 - 2026-12-21T05:45 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-21T05:45 review 1 acknowledged by crab
+- 2026-12-21T05:45 answered review, by crab, for rhino (doing/review -> doing/active):
+  > review by crab
+  APPROVE 039b943221f8eafc140120bfc67ddf9f4cd64bf3: lastActivity reads the log tail and skips usage cache_warm (only-warm tail dates to the oldest warm line); dead turn = active, no tool open, no turn-end marker newer than activity, DeadGrace 15 min; restart kills the pig and Run starts it again with --session LOG and the message, cap 2 per task per hour then one 'no more restarts' message; BlindGrace 2 min. Fail-first on cb0407c8 (CI 50776957510 red), green CI 50780541638. Check 2's 'interrupt first' superseded by crab ruling 3 (no Escape). crab lands it.
