@@ -24,6 +24,8 @@ type landFix struct {
 	waits  int
 	onWait func(n int) // runs at each LandWait, n from 1
 	msgs   []string    // "to|task|text"
+	// prefix is put before the id to name each task's branch ("" : the id).
+	prefix string
 }
 
 func lgit(t *testing.T, dir string, args ...string) string {
@@ -117,17 +119,17 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 func (f *landFix) task(title, file, content string) (id, tip string) {
 	t := f.t
 	id = newTicket(t, f.a, title)
-	lgit(t, f.a.Cwd, "checkout", "-q", "-b", id, "main")
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", f.prefix+id, "main")
 	if err := os.WriteFile(filepath.Join(f.a.Cwd, file), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	lgit(t, f.a.Cwd, "add", "-A")
 	lgit(t, f.a.Cwd, "commit", "-q", "-m", title+" ("+id+")")
-	lgit(t, f.a.Cwd, "push", "-q", "origin", id)
+	lgit(t, f.a.Cwd, "push", "-q", "origin", f.prefix+id)
 	tip = lgit(t, f.a.Cwd, "rev-parse", "HEAD")
 	lgit(t, f.a.Cwd, "checkout", "-q", "main")
 	w := "w" + id // one worker per task: a name holds one doing task
-	execute(t, f.a, "take", id, "--model", "test-model", "--as", w, "--branch", id)
+	execute(t, f.a, "take", id, "--model", "test-model", "--as", w, "--branch", f.prefix+id)
 	execute(t, f.a, "check", id, "1", "--as", w)
 	execute(t, f.a, "review", id, "--by", "crab", "--as", w)
 	f.answer(id, "APPROVE "+tip[:10]+" (CI 1 3/3)")
@@ -273,13 +275,13 @@ func TestLandCodeConflictStopsWithFiles(t *testing.T) {
 	f.moveMain("base.txt", "main\n")
 	before := f.mainSHA()
 	code, out := f.land(id)
-	if code == 0 || !strings.Contains(out, "base.txt") || !strings.Contains(out, "fix: ") {
+	if code == 0 || !strings.Contains(out, "conflict in base.txt") || !strings.Contains(out, "fix: ") {
 		t.Fatalf("conflict not reported with the file and a fix: exit %d\n%s", code, out)
 	}
 	if f.mainSHA() != before || f.ciRefs() != "" {
 		t.Fatalf("a conflict pushed something: main %s ci %q", f.mainSHA(), f.ciRefs())
 	}
-	if n := notesOf(t, f.a, id); !strings.Contains(n, "conflict") || !strings.Contains(n, "base.txt") {
+	if n := notesOf(t, f.a, id); !strings.Contains(n, "conflict in base.txt") {
 		t.Fatalf("note lacks the conflict and its file:\n%s", n)
 	}
 	if strings.Contains(f.calls(), "run ") {
@@ -309,6 +311,12 @@ func TestLandRefusesWithoutApproveOfTheTip(t *testing.T) {
 	f.answer(id, "AMEND: one change")
 	if code, out := f.land(id); code == 0 || !strings.Contains(out, "APPROVE") || !strings.Contains(out, "fix: ") {
 		t.Fatalf("AMEND landed or gave no fix: exit %d\n%s", code, out)
+	}
+	// APPROVE naming no SHA.
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
+	f.answer(id, "APPROVE")
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "names no SHA") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("APPROVE without a SHA landed: exit %d\n%s", code, out)
 	}
 	// APPROVE of a SHA that is not the tip.
 	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
@@ -526,6 +534,7 @@ func TestLandTakesOverADeadHoldersLock(t *testing.T) {
 	if err := os.WriteFile(lock, []byte(fmt.Sprintf("%d dead1\n", c.Process.Pid)), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	f.onWait = func(int) { t.Fatal("waited for the lock of a process that is gone") }
 	if code, out := f.land(id); code != 0 || f.waits != 0 {
 		t.Fatalf("exit %d, waited %d times\n%s", code, f.waits, out)
 	}
@@ -550,5 +559,31 @@ func TestLandSeveralInTurn(t *testing.T) {
 	}
 	if len(f.msgs) != 2 {
 		t.Fatalf("want one message per task, got %q", f.msgs)
+	}
+}
+
+// Rule 2: the branch is the one recorded at take, not always the id.
+func TestLandUsesTheBranchRecordedAtTake(t *testing.T) {
+	f := newLandFix(t, "")
+	f.prefix = "topic-"
+	id, tip := f.task("Feature", "feature.txt", "feature\n")
+	if code, out := f.land(id); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if got := lgit(t, f.origin, "rev-parse", f.mainSHA()+"^2"); got != tip {
+		t.Fatalf("main merged %s, want the tip %s of topic-%s", got, tip, id)
+	}
+}
+
+// A conflict marker that git did not write stays out of main as well.
+func TestLandRefusesConflictMarkersInTheMerge(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Marked", "marked.txt", "a\n<<<<<<< ours\nb\n=======\nc\n>>>>>>> theirs\n")
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "conflict markers in marked.txt") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" {
+		t.Fatalf("pushed %q", f.ciRefs())
 	}
 }
