@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -104,10 +106,10 @@ func TestEpicHeadsItsChildrenInNextUpAndList(t *testing.T) {
 		}
 		// The child of an epic in IN PROGRESS sits under a heading naming it.
 		head := lines[at["Ops child"]-1]
-		if !strings.Contains(head, "↳"+ids["Ops"]+" Ops") || !strings.Contains(lines[at["Ops child"]], "└") {
+		if !strings.Contains(head, ids["Ops"]+"   Ops") || !strings.Contains(lines[at["Ops child"]], "└") {
 			t.Fatalf("at %d Ops child is not under its epic's heading:\n%s", w, s)
 		}
-		if strings.Contains(lines[at["Launch posts"]], "↳"+ids["Launch"]) {
+		if strings.Contains(lines[at["Launch posts"]], ids["Launch"]) {
 			t.Fatalf("at %d a child under its epic repeats the epic: %q", w, lines[at["Launch posts"]])
 		}
 
@@ -183,7 +185,7 @@ func TestSearchFindsEpic(t *testing.T) {
 		}
 		if !strings.Contains(screen(m), ids["Rocket"]+"   Rocket") && !strings.Contains(screen(m), ids["Rocket"]+"  Rocket") {
 			lines := strings.Split(screen(m), "\n")
-			if l := lineOf(lines, ids["Rocket"]); l < 0 || strings.Contains(lines[l], "↳") {
+			if l := lineOf(lines, ids["Rocket"]); l < 0 {
 				t.Fatalf("%s: the epic has no row of its own:\n%s", view, screen(m))
 			}
 		}
@@ -210,7 +212,7 @@ func TestSearchShowsChildUnderEpic(t *testing.T) {
 			s := screen(m)
 			lines := strings.Split(s, "\n")
 			pump := lineOf(lines, ids["Fuel pump"])
-			if pump < 1 || !strings.Contains(lines[pump-1], "↳"+ids["Rocket"]+" Rocket") || !strings.Contains(lines[pump], "└") {
+			if pump < 1 || !strings.Contains(lines[pump-1], ids["Rocket"]+"   Rocket") || !strings.Contains(lines[pump], "└") {
 				t.Fatalf("%s at %d: Fuel pump is not under its epic's heading:\n%s", view, w, s)
 			}
 			if strings.Contains(s, ids["Nose cone"]) {
@@ -325,5 +327,64 @@ func TestSearchWalkSkipsStandInWhenGrouped(t *testing.T) {
 	m = press(m, "k")
 	if sel, ok := m.selected(); !ok || sel.ID != ids["Fuel pump"] {
 		t.Fatalf("k from the only match: %q %v, want Fuel pump (the epic's line is no stop)\n%s", sel.ID, ok, screen(m))
+	}
+}
+
+// Check 5 (2xz3cp): an epic's line outside its children's section has its
+// id in the id column and its title in the title column, no ↳; the
+// children's marks sit under the first letter of that title.
+func TestEpicLineIsInTheColumnsAndMarksHangFromItsTitle(t *testing.T) {
+	t.Parallel()
+	for _, w := range []int{80, 140} {
+		m, ids := launchBoard(t)
+		m.width, m.height = w, 40
+		m.resize()
+		m = nextUp(m)
+		lines := strings.Split(screen(m), "\n")
+		kid := lineOf(lines, ids["Ops child"])
+		if kid < 1 {
+			t.Fatalf("at %d no Ops child row:\n%s", w, screen(m))
+		}
+		head, child := []rune(lines[kid-1]), []rune(lines[kid])
+		if strings.Contains(lines[kid-1], "↳") {
+			t.Fatalf("at %d the epic line has a ↳: %q", w, lines[kid-1])
+		}
+		idAt := strings.Index(lines[kid-1], ids["Ops"])
+		if idAt != rowHead {
+			t.Fatalf("at %d the epic id starts at cell %d, want the id column %d: %q", w, idAt, rowHead, lines[kid-1])
+		}
+		mark := -1
+		for i, r := range child {
+			if r == '└' {
+				mark = i
+				break
+			}
+		}
+		if mark != rowHead+idCell || mark+2 > len(head) || string(head[mark:mark+3]) != "Ops" {
+			t.Fatalf("at %d the mark is at cell %d; the epic title must start there (id column %d + %d):\nhead:  %q\nchild: %q", w, mark, rowHead, idCell, lines[kid-1], lines[kid])
+		}
+	}
+}
+
+// Check 4 (2xz3cp): ↳ is not drawn anywhere in the TUI; trees use ├ └ │.
+func TestNoReturnArrowInRenderCode(t *testing.T) {
+	t.Parallel()
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, l := range strings.Split(string(b), "\n") {
+			if strings.Contains(l, "↳") {
+				t.Errorf("%s:%d draws or mentions ↳: use └ ├ │\nfix: replace it with └ (├ where more follow)", f, i+1)
+			}
+		}
 	}
 }

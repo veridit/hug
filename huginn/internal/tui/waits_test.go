@@ -47,7 +47,7 @@ func TestDetailShowsUnmetCondition(t *testing.T) {
 	}
 	got := ansi.Strip(m.detailText(tk))
 	for _, want := range []string{
-		"↳ " + epic.ID + " Epic [todo] open (epic: 1 open)",
+		"└ " + epic.ID + " Epic [todo] open (epic: 1 open)",
 		"⧗ when load below 120 WAITING · load is 140.0 · wakes kestrel",
 	} {
 		if !strings.Contains(got, want) {

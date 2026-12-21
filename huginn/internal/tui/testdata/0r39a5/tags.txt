@@ -27,7 +27,7 @@ filter: none · sort: rank
   ·PLAIN0   Plain                                                ○ 1            
   ·EPICE0   Epic E                                               ○ 1            
 ↓───────────────────────────────────────────────────────────────────────────────
-All tasks · : filters and commands · ! lint finding · ↳ epic                    
+All tasks · : filters and commands · ! lint finding                             
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == list · 80x30
 HUG · list   10/10 tasks · ! 0 broken · 20 advice                               
@@ -58,7 +58,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                 
                                                                                 
                                                                                 
-state=!done · F clears · ! lint finding · ↳ epic                                
+state=!done · F clears · ! lint finding · depends = a dependency is not done    
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == overview · 140x30
 HUG · overview   10/10 tasks · ! 0 broken · 20 advice                                                                                       
@@ -89,7 +89,7 @@ filter: none · sort: rank
   ·PLAIN0   Plain                                                                                                            ○ 1            
   ·EPICE0   Epic E                                                                                                           ○ 1            
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-All tasks · : filters and commands · ! lint finding · ↳ epic                                                                                
+All tasks · : filters and commands · ! lint finding                                                                                         
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
 == list · 140x30
 HUG · list   10/10 tasks · ! 0 broken · 20 advice                                                                                           
@@ -120,5 +120,5 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-state=!done · F clears · ! lint finding · ↳ epic · depends = a dependency is not done                                                       
+state=!done · F clears · ! lint finding · depends = a dependency is not done                                                                
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                

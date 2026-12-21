@@ -16,11 +16,11 @@ Builds on task:LINKED and task:zzzzzz.
 > ☐ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
-  ↳ DEP___ Dep [done]                                                           
+  └ DEP___ Dep [done]                                                           
                                                                                 
 LINKS                                                                           
-  ↳ LINKED Linked [todo]                                                        
-  ↳ zzzzzz no task has this id                                                  
+  ├ LINKED Linked [todo]                                                        
+  └ zzzzzz no task has this id                                                  
                                                                                 
 › NOTES (1)                                                                     
                                                                                 
@@ -47,11 +47,11 @@ Builds on task:LINKED and task:zzzzzz.
 > ☐ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                
-  ↳ DEP___ Dep [done]                                                                                                                       
+  └ DEP___ Dep [done]                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       
-  ↳ LINKED Linked [todo]                                                                                                                    
-  ↳ zzzzzz no task has this id                                                                                                              
+  ├ LINKED Linked [todo]                                                                                                                    
+  └ zzzzzz no task has this id                                                                                                              
                                                                                                                                             
 › NOTES (1)                                                                                                                                 
                                                                                                                                             
@@ -74,7 +74,7 @@ g
 > ☑ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
-  ↳ needed by MAIN__ Main [doing]                                               
+  └ needed by MAIN__ Main [doing]                                               
                                                                                 
 › HISTORY (2)                                                                   
                                                                                 
@@ -105,7 +105,7 @@ g
 > ☑ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                
-  ↳ needed by MAIN__ Main [doing]                                                                                                           
+  └ needed by MAIN__ Main [doing]                                                                                                           
                                                                                                                                             
 › HISTORY (2)                                                                                                                               
                                                                                                                                             

@@ -53,7 +53,7 @@ func groupBoard(t *testing.T) (model, map[string]string) {
 // kx2ndm check 1, as 0r39a5 has it: rows sharing a tag sit under it, the
 // epic's children under the epic and their shared tag a level down; a
 // row under a heading leaves out the tag the heading names. The overview
-// footer says what ↳ means. (The group cell is gone: groups are tags.)
+// footer says what ! means. (The group cell is gone: groups are tags.)
 func TestRowsShowTagHeadingsAndEpic(t *testing.T) {
 	t.Parallel()
 	m, ids := groupBoard(t)
@@ -75,12 +75,12 @@ func TestRowsShowTagHeadingsAndEpic(t *testing.T) {
 				t.Fatalf("%s at %d: a row repeats its heading's tag:\n%s", view, w, s)
 			}
 			for _, line := range strings.Split(s, "\n") {
-				if strings.Contains(line, ids["Plain"]) && (strings.Contains(line, "↳") || strings.Contains(line, "├") || strings.Contains(line, "└")) {
+				if strings.Contains(line, ids["Plain"]) && (strings.Contains(line, "├") || strings.Contains(line, "└")) {
 					t.Fatalf("%s at %d: a task with no tag or epic is nested: %q", view, w, line)
 				}
 			}
-			if view == "overview" && !strings.Contains(s, "! lint finding · ↳ epic") {
-				t.Fatalf("overview at %d: no legend for ↳ in the footer:\n%s", w, s)
+			if view == "overview" && !strings.Contains(s, "! lint finding") {
+				t.Fatalf("overview at %d: no lint legend in the footer:\n%s", w, s)
 			}
 		}
 	}

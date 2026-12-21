@@ -17,7 +17,7 @@ Q
 > ☐ 1. C                                                                                            
                                                                                                     
 DEPENDENCIES                                                                                        
-  ↳ needed by ###### Waiting [todo]                                                                 
+  └ needed by ###### Waiting [todo]                                                                 
                                                                                                     
                                                                                                     
                                                                                                     

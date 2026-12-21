@@ -19,6 +19,6 @@ filter: [state:!done ×] ⌫ last · F clear · found: / statbus-402 · 1 match
                                                                                                                         
                                                                                                                         
                                                                                                                         
-state=!done · match 1 of 1 · ! lint finding · ↳ epic · depends = a dependency is not done                               
+state=!done · match 1 of 1 · ! lint finding · depends = a dependency is not done                                        
 / statbus-402                                                                                                           
 ↑↓ pick · Enter results · Tab keep as filter · Esc cancel · F1 help                                                     

@@ -60,7 +60,7 @@ func hangLeft(page string) []string {
 		lead := len(l) - len(strings.TrimLeft(l, " "))
 		switch section {
 		case "DEPENDENCIES", "CHILDREN", "LINKS", "FILES":
-			if row := strings.TrimLeft(l, "> "); lead <= 2 && (strings.HasPrefix(row, "↳ ") || strings.HasPrefix(row, "⧗ ") || strings.HasPrefix(row, "⎘ ")) {
+			if row := strings.TrimLeft(l, "> "); lead <= 2 && (strings.HasPrefix(row, "├ ") || strings.HasPrefix(row, "└ ") || strings.HasPrefix(row, "⧗ ") || strings.HasPrefix(row, "⎘ ")) {
 				need = 4
 				continue
 			}
