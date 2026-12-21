@@ -49,6 +49,10 @@ var DoingRows func(name, dir string) ([]byte, error)
 // SessionLog is the path of the member's pig session log ("" when unknown).
 var SessionLog func() string
 
+// StopPig stops the member's pig so that hug team run can start it again on
+// its session log (ez1c9h).
+var StopPig func() error
+
 // PokeSender is who a poke is from: the member reads that hug team run poked.
 const PokeSender = "hug team run"
 
