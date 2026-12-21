@@ -5,7 +5,7 @@ state: "doing"
 type: feature
 priority: "medium"
 assignee: ["crab"]
-labels: []
+labels: ["cost","tui"]
 rank: "zzzzzzzzzzuj"
 created: 2026-12-19
 updated: 2026-12-19
