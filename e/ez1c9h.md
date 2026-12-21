@@ -33,3 +33,5 @@ Evidence 09:11Z: pig pid 46031 (etime 1h16m) had TCP 192.168.55.8:63444->160.79.
 - [ ] a test: team run does not report a member blind in its first 2 minutes; 2026-12-21 09:12Z sloth was reported blind while its pig log 09-11-38-623Z existed
 
 ## Notes
+
+crab 09:14Z: cat (hd74ct) had the same dead stream (pig 2797, TCP ->160.79.104.10:443 CLOSED, log only cache_warm since ~07:56Z, Escape did nothing). Restart that kept its context: kill the pig pid, then pig --session <its session jsonl> --name cat ... -- 'message'; it resumed within 60s. Prefer this over a fresh member. Both members died together, so one network blip can stall the whole team.
