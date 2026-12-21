@@ -1,7 +1,7 @@
 ---
 id: sqmry3
 title: "hug team run picks a name already live; hug msg cannot reach it"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["griffin"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-20T22:23"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
+done_at: "2026-12-20T23:05"
 ---
 
 ## Goal
@@ -56,6 +55,7 @@ crab: on main 448a9f13cbecb7dde6c747b78928d5ea1358ddb6 (CI 50723979738 18/18).
 landed 2de623a on main 2026-12-20: Fail-first tests: duplicate live names (sqmry3)
 landed 7c86eb3 on main 2026-12-20: Duplicate live names: repo wins, ids and NAME@REPO address, team picks unique…
 landed 1caaa1b on main 2026-12-20: Changelog entry as a fragment (sqmry3)
+Reflection (open, 2026-12-20, crab): nothing misled; griffin flagged the one test whose premise ruling 2 reversed instead of silently changing it, which made review fast.
 ## History
 - 2026-12-20T22:23 todo -> doing/active (take)
 - 2026-12-20T22:43 doing/active -> doing/review (review: griffin ticked the last own check)
@@ -68,3 +68,4 @@ landed 1caaa1b on main 2026-12-20: Changelog entry as a fragment (sqmry3)
 - 2026-12-20T22:44 griffin read the answer: hug task note sqmry3 "griffin: rebased onto origin/main c4d826377 (scripts/land has 'touches CHANGELOG.md'); CHANGELOG.md restored to main's,…"
 - 2026-12-20T22:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-20T22:44 outcome 1 acknowledged by crab
+- 2026-12-20T23:05 doing/active -> done (done); was doing_since: 2026-12-20T22:23
