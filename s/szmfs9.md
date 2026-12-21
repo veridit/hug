@@ -4,7 +4,7 @@ title: "Row file count sits after the title, not before it"
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["pegasus"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-20
