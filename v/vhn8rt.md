@@ -35,7 +35,7 @@ Approved mock (crab 12:16): '═══ ASKED · for you  [9] · all asked ──
 ## Acceptance
 - [x] Every overview section heading begins with ═══; the focused one in the heading colour, others dim (golden + style test)
 - [x] Focused section keeps its rule after the heading text and its full-width rule below; unfocused sections show no rule (golden)
-- [ ] No extra rows versus v2612.0.20 at 80x24 (golden row count)
+- [x] No extra rows versus v2612.0.20 at 80x24 (golden row count)
 - [ ] Jørgen looks at the overview after release and finds the headings easy to land on
 
 ## Notes
@@ -49,6 +49,7 @@ crab ruling 18:39Z (jhf 13:38 local, screenshot): headings sit one column right 
 bear: step 1 fail-first 93dd36fcf (pre-rebase 20aa41f42) on ci/vhn8rt-failfirst, run 50799026393 red: 'vhn8rt_test.go:34: overview at 100x30 ... heading "    ASKED · for you  [0] · None" does not begin with ═══'. Step 2 fix fcda55c0d on vhn8rt and ci/vhn8rt, run 50873988863: 16 of 18 green; 'test (macos 3/3)' = cancelled with no step run (runner, not a test), 'test-shards' failed on 'Each unit ran in exactly one shard' as a result. Not rerun (rule); need a new SHA or crab's ruling. Local: go test ./huginn/internal/tui/... ok (tui 111s, tmux 358s); scripts/pretest printed ok for every package, last lines tmux 270s, repocheck ok (its exit code I did not capture). Mutants (each reverted, tree clean): M1 headLead without ═ -> TestOverviewHeadingsBeginWithDoubleRule fails; M2 plainTitle four blanks -> TestFocusRulesVariantC and TestOverviewHeadingsBeginWithDoubleRule fail; M3 plainTitle bright -> TestOverviewHeadingsBeginWithDoubleRule fails. Heading text stays at cell 4 (asserted in TestOverviewHeadingsBeginWithDoubleRule; v2612.0.20 golden had it at cell 4). Every changed golden has equal added/removed lines (git diff --numstat, no unbalanced file). Changelog changelog.d/vhn8rt.md. Existing tests that pinned '───'/4 blanks for overview headings updated: hd74ct, v68n82, stage, status_colors, design, sections, tagnest.
 check 1: TestOverviewHeadingsBeginWithDoubleRule (bright/dim via ruleInk, mutants M1-M3) + regenerated goldens, fcda55c0d
 check 2: TestFocusRulesVariantC and TestFocusedSectionRulesBrighterNotPulsing pass unchanged in meaning: focused top rule + end rule only, others plain; fcda55c0d
+check 3: every golden diff has equal +/- lines (git diff --numstat); tmux 80x24 overview.txt same row count
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
