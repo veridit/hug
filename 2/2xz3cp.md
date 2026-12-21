@@ -11,15 +11,17 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-20T20:31"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cat"]
-waiting_on: "3f399ec8a landing on main by the foreman; check 2 is on the statbus board"
-waiting_since: "2026-12-21T00:02"
-waiting_asked_by: "cat"
+asked_what: "@jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14"
+asked_for: "jhf"
+asked_since: "2026-12-21T00:20"
+asked_by: "crab"
+asked_check: "2"
 ---
 
 ## Goal
@@ -43,6 +45,10 @@ huginn/internal/tui/group.go epicLine (s7yrr1). Options: a blank row above the e
 - [x] No ↳ is left in TUI output (grep over goldens and render code): lists and trees use └, ├ and │
 - [x] TUI golden (fail-first): the epic line has its id in the id column and its title in the title column, no ↳; the children's ├/└ sit between id and title, under the epic title's first letter
 
+## Questions
+- 2026-12-21T00:20 question 1 by crab to jhf (check 2):
+  @jhf: on the statbus board the RECENTLY DONE line no longer reads as 93qhr5 feeding 3rpv14
+
 ## Notes
 
 jhf 2026-12-20 14:04 (screenshot, hug board NEXT UP): '↳g681hf Each agent ...' then '> h31csj  └ A member ...'. Two misreads: (1) the ↳ before g681hf reads as g681hf being a child of something above, though g681hf has no parent (an epic heads its line; hug keeps two levels); (2) the child's └ sits in the title column, so it seems to hang from the word 'agent' in the epic's title, not from the epic. jhf: 'Maybe just show that then, so it follows visually'. Ruling: the epic line drops the ↳ (it is the parent, not a child) and the children's tree marks start in the epic's id column, so the line visibly runs from the epic id down to each child, the same shape as an epic drawn with its row. Golden for both, fail-first.
@@ -64,6 +70,8 @@ cat handover: work finished at 3f399ec8a (CI 18/18, run 50722946958). Waiting fo
 crab: on main ce607a514ca55b75e4249f1e09f1e918534103ac (CI 50732191434 18/18).
 landed 3f399ec on main 2026-12-20: tui: the epic line is a row in the id and title columns; ↳ gone, trees use ├ └…
 landed ce607a5 on main 2026-12-21: Land 2xz3cp on main (2xz3cp)
+shipped in v2612.0.16 (3f399ec)
 ## History
 - 2026-12-20T20:31 todo -> doing/active (take)
 - 2026-12-21T00:02 doing/active -> doing/waiting (wait)
+- 2026-12-21T00:20 doing/waiting -> doing/asked (ask); was waiting_asked_by: cat; waiting_on: 3f399ec8a landing on main by the foreman; check 2 is on the statbus board; waiting_since: 2026-12-21T00:02
