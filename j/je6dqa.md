@@ -5,7 +5,7 @@ state: todo
 type: feature
 priority: "high"
 assignee: ["wren"]
-labels: []
+labels: ["team"]
 rank: "0000000g"
 created: 2026-12-09
 updated: 2026-12-09
