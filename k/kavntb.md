@@ -5,7 +5,7 @@ state: todo
 type: bug
 priority: "medium"
 assignee: []
-labels: []
+labels: ["memory"]
 rank: "zzzzzzzzzzoh"
 created: 2026-12-08
 updated: 2026-12-08
