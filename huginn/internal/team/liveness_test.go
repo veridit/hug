@@ -89,6 +89,9 @@ func TestRunPokesAMemberWhoseCIWaitIsDeadAfterFiveMinutes(t *testing.T) {
 	if len(r.pokes) != 1 || !strings.Contains(r.pokes[0], "777") || !strings.Contains(r.pokes[0], "abc123") {
 		t.Fatalf("pokes %q; want one poke naming CI run 777 and abc123", r.pokes)
 	}
+	if len(r.senders) != 1 || r.senders[0] != "hug team run" {
+		t.Fatalf("poke senders %q; want the team run, so the member reads who pokes", r.senders)
+	}
 	if !strings.Contains(r.rows, "ci run 777 finished") {
 		t.Fatal("the rows lost the recorded wait: this test is about a wait that stays recorded")
 	}
@@ -170,5 +173,33 @@ func TestRunNeverPokesALiveCIWait(t *testing.T) {
 	}
 	if len(r.pokes) != 0 || len(r.notices()) != 0 {
 		t.Fatalf("poked %q, told %q for a run still in progress", r.pokes, r.notices())
+	}
+}
+
+// crab's amend on pg9hn8: a wait counts only while hug can see it, and so does
+// work. With no pig log found and no turn-end marker hug cannot tell whether
+// the member works: the coordinator is told once per episode, naming the
+// member and the task, with a fix: line; the member is not poked, and the
+// next minutes do not tell again.
+func TestRunTellsTheCoordinatorOnceThatItCannotSeeTheMembersSession(t *testing.T) {
+	r := newLiveRig(t)
+	SessionLog = func() string { return "" }
+	r.rows, r.waits = activeRow, nil
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		for i := 0; i < 4; i++ {
+			r.step()
+			r.now = r.now.Add(time.Hour)
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	got := r.notices()
+	if len(got) != 1 || !strings.Contains(got[0], "cannot see wren's session") || !strings.Contains(got[0], "abc123") || !strings.Contains(got[0], "\nfix: ") {
+		t.Fatalf("told %q; want one message: cannot see wren's session, naming abc123, with a fix: line", got)
+	}
+	if len(r.pokes) != 0 {
+		t.Fatalf("poked %q a member hug cannot see", r.pokes)
 	}
 }

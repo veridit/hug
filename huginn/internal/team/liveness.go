@@ -49,15 +49,19 @@ var DoingRows func(name, dir string) ([]byte, error)
 // SessionLog is the path of the member's pig session log ("" when unknown).
 var SessionLog func() string
 
-// PokeMember sends text to the member's session as the team run.
-var PokeMember func(name, dir, text string) error
+// PokeSender is who a poke is from: the member reads that hug team run poked.
+const PokeSender = "hug team run"
+
+// PokeMember sends text to the member's session, from sender.
+var PokeMember func(sender, name, dir, text string) error
 
 type liveState struct {
-	last     time.Time
-	pokers   map[string]*piginbox.Poker
-	lastPoke map[string]time.Time
-	told     map[string]bool // task: the coordinator was told of this stall
-	hangTold map[string]bool // tool call id
+	last      time.Time
+	pokers    map[string]*piginbox.Poker
+	lastPoke  map[string]time.Time
+	told      map[string]bool // task: the coordinator was told of this stall
+	blindTold bool            // the coordinator was told hug cannot see the session
+	hangTold  map[string]bool // tool call id
 }
 
 type liveRow struct {
@@ -103,6 +107,9 @@ func (w *watcher) liveStep() {
 		act = marker.At
 	}
 	blind := act.IsZero()
+	if !blind {
+		st.blindTold = false
+	}
 	tool, call := openTool(logPath)
 	for _, line := range strings.Split(string(rows), "\n") {
 		var row liveRow
@@ -128,7 +135,10 @@ func (w *watcher) liveStep() {
 		if p := st.lastPoke[id]; p.After(last) {
 			last = p
 		}
-		if blind || call != "" {
+		if blind {
+			continue
+		}
+		if call != "" {
 			delete(st.told, id) // working: a later stall is a new episode
 			continue
 		}
@@ -218,7 +228,7 @@ func (w *watcher) stalled(id, line string, rows []byte, dead string, now, since 
 	text, capped := p.Poke([]byte(line), piginbox.TaskHead(c.Cwd, rows), dead)
 	if text != "" && PokeMember != nil {
 		st.lastPoke[id] = now
-		if err := PokeMember(c.Name, c.Cwd, text); err != nil {
+		if err := PokeMember(PokeSender, c.Name, c.Cwd, text); err != nil {
 			fmt.Fprintf(c.Out, "hug team run: could not poke %s: %v\n", c.Name, err)
 			capped = true
 		} else {

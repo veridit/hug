@@ -110,8 +110,8 @@ func init() {
 		r, _ := pigRun()
 		return r.SessionFile
 	}
-	team.PokeMember = func(name, dir, text string) error {
-		_, err := msgEnv().SendAsMemberSession("hug team run", dir, name, pigSession(), text)
+	team.PokeMember = func(sender, name, dir, text string) error {
+		_, err := msgEnv().SendAsMemberSession(sender, dir, name, pigSession(), text)
 		return err
 	}
 }

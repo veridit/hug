@@ -19,8 +19,9 @@ type idleRig struct {
 	sent []string
 	// rows is what hug task ls --state doing --mine --jsonl says; pokes are
 	// what the team run sent the member.
-	rows  string
-	pokes []string
+	rows    string
+	pokes   []string
+	senders []string // who each poke said it was from
 }
 
 func newIdleRig(t *testing.T) *idleRig {
@@ -34,7 +35,11 @@ func newIdleRig(t *testing.T) *idleRig {
 	r.rows = `{"id":"abc123","state":"doing","stage":"active","notes":"","acceptance":[]}` + "\n"
 	oldR, oldS, oldP := DoingRows, SessionLog, PokeMember
 	DoingRows = func(name, dir string) ([]byte, error) { return []byte(r.rows), nil }
-	SessionLog, PokeMember = nil, func(name, dir, text string) error { r.pokes = append(r.pokes, text); return nil }
+	SessionLog, PokeMember = nil, func(sender, name, dir, text string) error {
+		r.senders = append(r.senders, sender)
+		r.pokes = append(r.pokes, text)
+		return nil
+	}
 	t.Cleanup(func() { DoingRows, SessionLog, PokeMember = oldR, oldS, oldP })
 	return r
 }
