@@ -4,7 +4,7 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
-## Unreleased
+## v2612.0.13 - 2026-12-21
 
 - `hug tui`: the message line sits right on the key bar, and the input line takes a row only while a prompt, a confirm or a `fix:` uses it; otherwise the list has that row (vm3vm8, jhf). After a reload the version corner says so (`hug v… · reloaded (idle 1h)`), taking the room of the last hints as the newer-hug offer does; the message line no longer says `reloaded hug …`.
 - `hug tui`: N on the page of a task inside an epic asks 'new task ID waits for (in epic EPIC): ', makes the task in that epic and adds it to the page's dependencies; Esc comes back to the page, which lists it. Two levels stay. Tab drops the link ('new task in epic EPIC: ') (w5bgjj).
