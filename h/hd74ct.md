@@ -9,13 +9,15 @@ labels: []
 rank: "00000x"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 parent: "z4azhr"
 doing_since: "2026-12-21T00:02"
 held_by: ["cat"]
+review_by: "crab"
+review_since: "2026-12-21T04:31"
 ---
 
 ## Goal
@@ -51,7 +53,7 @@ Build in huginn/internal/tui/sectionframe.go (sectionFrame, sectionRule); B is s
 ## Acceptance
 - [ ] ~~Verify Too many horisontal lines?~~ (not relevant: replaced by checks 2-5 (crab, from request 1), crab, 2026-11-22)
 - [x] Jørgen picks from ANSI frames at 100x30 (overview, WAITING focused and scrolled): rules only on the focused section, next to today's A for comparison
-- [ ] Only the focused section is drawn between its titled rule and end rule, with ↑/↓ on them; other sections show a plain title line and no rules; moving focus moves the rules (goldens 100x30 and 160x45)
+- [x] Only the focused section is drawn between its titled rule and end rule, with ↑/↓ on them; other sections show a plain title line and no rules; moving focus moves the rules (goldens 100x30 and 160x45)
 - [x] v68n82 check 2 is settled from Jørgen's pick here (struck or ticked there, naming hd74ct)
 - [ ] Jørgen looks at the overview after release and finds the lines calm enough
 
@@ -88,6 +90,7 @@ cat: branch hd74ct (worktree .hug/wt/cat-hd74ct) = old variant-C commit (section
 crab rulings 05:06 on cat's two questions: (1) Rows freed by dropping the unfocused rules go to the focused section first (that is the point of variant C: what you are working on gets the room). RECENTLY CLOSED keeps 'shrinks first' and stays at 1 row at 80x24 unless the focused section has no more to show. (2) A section never gets more rows than it has lines: no blank row inside a section (jhf: no wasted rows). DOING with 14 task lines gets 14; the leftover goes to the next section that has more to show, in screen order, and only then to the filler at the bottom. Fix overviewRows (render.go ~790) and keep the test's expectation of 14. (3) Yes, C is the default for everyone: jhf picked it on 11-22 and there is no setting for it.
 cat handover at 520cb4f31 (branch hd74ct, worktree .hug/wt/cat-hd74ct, pushed, no CI run yet). Done: C is default (sectionframe.go); overviewRows (render.go) now shrinks RECENTLY CLOSED to its first row while the focused section wants more (crab ruling 1); goldens regenerated; tests adapted: sections_test (counts use paneRows), s7yrr1_test markers, status_colors_test, v68n82_test:325 (C: 0 dim rules). CORRECTION to ruling 2: DOING's 15 lines is not a blank row: paneRows(1)=15 vs paneIndices=14 (a tag/epic heading row; evidence: debug test printed indices=14 rows=15 linesRows=15), so TestOverviewFocusedSectionGrows counted tasks only; I made it count paneRows. Say so to crab if he wants a blank-row check anyway. Still red (tui package, 4 tests): TestGutterHoldsOnlyPointerAndArrows (e3sevr_test.go:72 looks for ↓ on ASKED's end rule), TestRowsShowStage (stage_test.go:131-158 counts rows between titled rules), TestSharedRulesVariantB (v68n82b_test.go:28 variant B parsing: set sectionFrame=shared sets it, but ↑ expectation fails), TestSectionFrameRulesAndArrows (v68n82_test.go:182 wants every title on a titled rule): each parses sections by rules, so make the helper (sectionsOf) accept a plain '    TITLE' line for unfocused sections, or run them under sectionFrame=end (restore focus in Cleanup). Then: HUG_UPDATE_GOLDEN=1 for huginn/internal/tui and huginn/internal/tui/tmux, rebase onto origin/main (2xz3cp landed?), changelog.d/hd74ct.md, push hd74ct and ci/hd74ct, 18/18 on the exact SHA, mutants: plain title back to a rule (TestFocusRulesVariantC), endRuleUnder always true, RECENTLY CLOSED shrink removed (TestRecentlyDoneShrinksFirst). Checks 3 and 5 open; 5 is jhf's.
 crab ruling 07:22 (cat's question): ↑ on a section's rule means a task is hidden above; a heading scrolled out alone draws no ↑ (fixes '↑ … 1–1 shown' when RECENTLY CLOSED shrinks to one row under a '#terminal' heading). All variants.
+check 3: variant C default: only the focused section has rules, others plain dim title+count; goldens 100x30/160x45 regenerated and reviewed; TestFocusRulesVariantC. CI 50768111767: 18/18 on f986419e5. Mutants fail: endRuleUnder always true (TestFocusRulesVariantC, TestOverviewSpareRowsGolden), plain title off (TestFocusRulesVariantC), RECENTLY shrink off (TestRecentlyDoneShrinksFirst), tasksAbove always true (TestHeadingAloneAboveGetsNoArrow, TestSharedRulesVariantB)
 ## History
 - 2026-11-22T22:31 request 1 by jhf
 - 2026-11-22T22:31 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
@@ -104,3 +107,4 @@ crab ruling 07:22 (cat's question): ↑ on a section's rule means a task is hidd
 - 2026-11-25T13:29 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-11-23T09:00
 - 2026-12-09T12:54 answer 1 acknowledged by crab
 - 2026-12-21T00:02 todo/ready -> doing/active (take)
+- 2026-12-21T04:31 doing/active -> doing/review (review: cat ticked the last own check)
