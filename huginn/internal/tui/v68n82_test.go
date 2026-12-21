@@ -321,8 +321,8 @@ func TestFocusedSectionRulesBrighterNotPulsing(t *testing.T) {
 				t.Fatalf("%s: the rule changed with the pulse:\non  %q\noff %q", view, l, offLines[n])
 			}
 		}
-		if view == "overview" && (bright != 2 || dim == 0) {
-			t.Fatalf("%s: %d bright rules (want the focused section's 2), %d dim", view, bright, dim)
+		if view == "overview" && (bright != 2 || dim != 0) {
+			t.Fatalf("%s: %d bright rules (want the focused section's 2), %d dim (want none: hd74ct draws no rule around the others)", view, bright, dim)
 		}
 		if view == "board" && bright != 1 {
 			t.Fatalf("board: %d bright titled rules over %s, want 1", bright, focus)

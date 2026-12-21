@@ -91,9 +91,9 @@ func TestEpicHeadsItsChildrenInNextUpAndList(t *testing.T) {
 		s := screen(m)
 		all := strings.Split(s, "\n")
 		// NEXT UP's lines only: IN PROGRESS and LINT show some ids too.
-		from := lineOf(all, "─── NEXT UP")
+		from := lineOf(all, "NEXT UP ·")
 		lines := all[from:]
-		lines = lines[:lineOf(lines, "─── RECENTLY CLOSED")]
+		lines = lines[:lineOf(lines, "RECENTLY CLOSED ·")]
 		at := map[string]int{}
 		for _, title := range want {
 			at[title] = lineOf(lines, ids[title])

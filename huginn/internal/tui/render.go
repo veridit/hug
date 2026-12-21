@@ -763,6 +763,15 @@ func (m model) overviewRows() []int {
 		got[shrink]--
 		others--
 	}
+	// Lines freed by the unfocused sections' lost rules go to the focused
+	// section first (hd74ct): while it has more to show, RECENTLY CLOSED
+	// gives up rows, down to its first.
+	if m.pane >= 0 && m.pane < n && m.pane != sectionRecent {
+		for want[m.pane] > budget-others && got[sectionRecent] > floor[sectionRecent] {
+			got[sectionRecent]--
+			others--
+		}
+	}
 	if m.pane >= 0 && m.pane < n {
 		got[m.pane] = min(want[m.pane], max(need, budget-others))
 	}
