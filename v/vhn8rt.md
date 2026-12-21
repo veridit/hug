@@ -3,12 +3,13 @@ id: vhn8rt
 title: "Overview: ═══ marks every section heading"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "z4azhr"
 ---
 
 ## Goal
