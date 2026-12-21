@@ -3,12 +3,13 @@ id: qv0wy1
 title: "done, land and drop clean up the task's worktree and branches"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: ["plan"]
 rank: "00000000006"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "xv76xh"
 ---
 
 ## Goal
