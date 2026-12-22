@@ -1,0 +1,140 @@
+package tui
+
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
+// hthb2n: ': tag+ NAME' and ': tag- NAME' add or remove a tag on the marked
+// rows, else on the focused row or the open task, through set --tag.
+
+// tagVerbBoard is markBoard with hug.toml's tags ui, api and docs listed
+// and the first task already tagged api.
+func tagVerbBoard(t *testing.T) (model, []string) {
+	t.Helper()
+	m, order, _ := markBoard(t)
+	m.tagOrder = map[string]int{"ui": 0, "api": 1, "docs": 2}
+	if _, err := m.store.Tag(order[0], "api"); err != nil {
+		t.Fatal(err)
+	}
+	m.refresh("")
+	return m, order
+}
+
+// tagAsked is the command a typed line asks to run, or fails.
+func tagAsked(t *testing.T, m model, line string) []string {
+	t.Helper()
+	if !m.contextReady(line) {
+		t.Fatalf("%q is not a whole action", line)
+	}
+	m.runContext(line)
+	if m.confirm != runKey {
+		t.Fatalf("%q asks %q, want the run confirm", line, m.confirm)
+	}
+	return m.pendingArgs
+}
+
+// check 1: three marked, one command naming all three.
+func TestTagVerbActsOnTheMarkedRows(t *testing.T) {
+	t.Parallel()
+	m, order := tagVerbBoard(t)
+	m = selectRow(t, m, order[1])
+	m = press(m, " ", " ", " ")
+	if len(m.marks) != 3 {
+		t.Fatalf("marks %v, want 3", m.marks)
+	}
+	want := append(append([]string{"set"}, m.marks...), "--tag", "ui")
+	if got := tagAsked(t, m, "tag+ ui"); !slices.Equal(got, want) {
+		t.Errorf("tag+ asks %v, want %v", got, want)
+	}
+	want = append(append([]string{"set"}, m.marks...), "--tag", "ui=")
+	if got := tagAsked(t, m, "tag- ui"); !slices.Equal(got, want) {
+		t.Errorf("tag- asks %v, want %v", got, want)
+	}
+}
+
+// check 2: nothing marked, the focused row; the open task on its page.
+func TestTagVerbActsOnTheFocusedRowAndTheTaskPage(t *testing.T) {
+	t.Parallel()
+	m, order := tagVerbBoard(t)
+	m = selectRow(t, m, order[3])
+	if got, want := tagAsked(t, m, "tag+ ui"), []string{"set", order[3], "--tag", "ui"}; !slices.Equal(got, want) {
+		t.Errorf("row: tag+ asks %v, want %v", got, want)
+	}
+	p := openID(t, m, order[4])
+	if got, want := tagAsked(t, p, "tag- api"), []string{"set", order[4], "--tag", "api="}; !slices.Equal(got, want) {
+		t.Errorf("task page: tag- asks %v, want %v", got, want)
+	}
+	// The palette lists the verb on the task page too.
+	if got := rowValues(p, "tag"); !slices.Contains(got, "tag+") || !slices.Contains(got, "tag-") {
+		t.Errorf("task page offers %v for tag", got)
+	}
+}
+
+// A name is needed: the bare verb is no action, and ': tag X' still filters.
+func TestTagVerbNeedsAName(t *testing.T) {
+	t.Parallel()
+	m, order := tagVerbBoard(t)
+	m = selectRow(t, m, order[0])
+	for _, line := range []string{"tag+", "tag+ ", "tag- "} {
+		if m.contextReady(line) {
+			t.Errorf("%q is ready without a tag name", line)
+		}
+	}
+	m = commandLine(m, "tag api")
+	if len(m.chips) == 0 || m.confirm != "" {
+		t.Errorf("': tag api' did not filter (filters %v, confirm %q)", m.chips, m.confirm)
+	}
+}
+
+// check 4: the rows, and the tags Tab offers.
+func TestTagVerbCompletion(t *testing.T) {
+	t.Parallel()
+	m, order := tagVerbBoard(t)
+	m = selectRow(t, m, order[0]) // tagged api
+	if got := rowValues(m, "tag"); !slices.Contains(got, "tag+") || !slices.Contains(got, "tag-") {
+		t.Errorf("': tag' offers %v, want tag+ and tag-", got)
+	}
+	if got, want := rowValues(m, "tag+ "), []string{"tag+ docs", "tag+ ui"}; !slices.Equal(got, want) {
+		t.Errorf("tag+ offers %v, want %v (the board's tags the task lacks)", got, want)
+	}
+	if got, want := rowValues(m, "tag- "), []string{"tag- api"}; !slices.Equal(got, want) {
+		t.Errorf("tag- offers %v, want %v (the tags the task has)", got, want)
+	}
+	// Marked: tag+ offers what at least one lacks, tag- what any has.
+	m = press(m, " ", " ")
+	if got, want := rowValues(m, "tag+ "), []string{"tag+ api", "tag+ docs", "tag+ ui"}; !slices.Equal(got, want) {
+		t.Errorf("marked: tag+ offers %v, want %v", got, want)
+	}
+	if got, want := rowValues(m, "tag- "), []string{"tag- api"}; !slices.Equal(got, want) {
+		t.Errorf("marked: tag- offers %v, want %v", got, want)
+	}
+	if got, want := rowValues(m, "tag+ u"), []string{"tag+ ui"}; !slices.Equal(got, want) {
+		t.Errorf("tag+ u offers %v, want %v", got, want)
+	}
+	// A name the board has never seen is still accepted.
+	if got := tagAsked(t, m, "tag+ brandnew"); got[len(got)-1] != "brandnew" {
+		t.Errorf("a new name asks %v", got)
+	}
+}
+
+// crab ruling 5 and 4: the message is what the command said, shown as is.
+func TestTagVerbShowsWhatTheCommandSaid(t *testing.T) {
+	t.Parallel()
+	m, order := tagVerbBoard(t)
+	var ran [][]string
+	m.opts.Run = func(args []string) (string, error) {
+		ran = append(ran, args)
+		return "#ui on 1 task", nil
+	}
+	m = selectRow(t, m, order[2])
+	m = commandLine(m, "tag+ ui")
+	m = press(m, "enter")
+	if len(ran) != 1 || !slices.Equal(ran[0], []string{"set", order[2], "--tag", "ui"}) {
+		t.Fatalf("ran %v", ran)
+	}
+	if !strings.Contains(m.message, "#ui on 1 task") {
+		t.Errorf("message %q", m.message)
+	}
+}
