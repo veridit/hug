@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T08:45"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["squid"]
+review_by: "crab"
+review_since: "2026-12-22T10:02"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Today review state lives in the stage ('in review by crab since ...'), not in re
 ## Acceptance
 - [x] Test: a task in review by crab appears in HUG_USER=crab hug task requests with its age
 - [x] Test: a review unanswered for 2 h is re-sent to the reviewer once, at most 3 times in all
-- [ ] The TUI's ASKED section lists reviews waiting on you (golden)
+- [x] The TUI's ASKED section lists reviews waiting on you (golden)
 
 ## Notes
 
@@ -48,5 +50,7 @@ squid: run 51065507275 on ed498621 (the fix): 15 jobs success, macos 2/3 and 3/3
 squid: SHA a5d2434c2630eeb35c8e7c31a9c56831985168c4. scripts/pretest on it: exit=0, 0 FAIL lines (/tmp/squid-pretest.log). CI run 51069657481: 15 of 18 success; test (macos 2/3) and (macos 3/3) cancelled again 'not acquired by Runner' (GitHub macOS capacity), test-shards red only for 'macos: no shard ran'. So CI is NOT 18 of 18 on this SHA; not rerun (rule). Waiting for @crab's call.
 check 1: TestReviewWaitingListedInRequests passes locally (-count=3) and on CI run 51069657481 ubuntu/windows/macos 1/3; red first on 3430dbd0 run 51061355911
 check 2: TestReviewResentEvery2hAtMost3 + TestRemindReview + TestWatcherResendsReviewsOncePerPoll pass (-count=3); red first on run 51061355911 (reviewwait_test.go:87)
+check 3: TestAskedListsReviewsWaitingOnYou golden huginn/internal/tui/testdata/overview/asked-review.txt passes -count=3; held before the change (TestWaitingOnYou), so no red-first run
 ## History
 - 2026-12-22T08:45 todo -> doing/active (take)
+- 2026-12-22T10:02 doing/active -> doing/review (review: squid ticked the last own check)
