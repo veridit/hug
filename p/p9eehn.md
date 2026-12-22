@@ -11,14 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T13:13"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf"]
-waiting_on: "CI run 51144760875 on bedd38770; then check 1-4 and review"
-waiting_since: "2026-12-22T15:11"
-waiting_asked_by: "wolf"
 ---
 
 ## Goal
@@ -60,3 +57,4 @@ crab AMEND on bedd38770 (read ahead of your CI, so fix now): the batch chain, re
 - 2026-12-22T14:06 doing/active -> doing/waiting (wait)
 - 2026-12-22T14:20 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: failfirst CI run 51129207853 (macOS jobs queued); then quote the failing lines, push the fix; waiting_since: 2026-12-22T14:06
 - 2026-12-22T15:11 doing/active -> doing/waiting (wait)
+- 2026-12-22T15:29 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: CI run 51144760875 on bedd38770; then check 1-4 and review; waiting_since: 2026-12-22T15:11
