@@ -1,0 +1,34 @@
+---
+id: p9eehn
+title: "hug task land takes several tasks at once and runs missing macOS jobs here"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-22
+updated: 2026-12-22
+---
+
+## Goal
+Approved tasks land together on one CI run, and a macOS job GitHub cannot start is run on this Mac instead of blocking the land.
+
+## Purpose
+2026-12-22: six approved tasks queued behind one another at about an hour each, all waiting for macOS runners. jhf 17:11Z: landing shortcuts are fine, we run on this machine anyway, take advantage of it
+
+## Principle
+A shortcut in waiting, never in testing: every job's tests still run on the exact commit that reaches main. A test that fails anywhere stops the land. One land commit per task, so history and deduce still see each task.
+
+## Details
+hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (ID)' commit, one pretest, one ci/ run, one push. A conflict or red test names the task and lands nothing. macOS host only: start the macOS shards' own command (ci-shard.sh plan, vet, go test) locally at once, niced, on the land commit; GitHub's macOS result is not waited for once the local one is green, but a real macOS test failure there stops it. Record on each task which machine ran the macOS tests. Done by hand first by crab (ci/batch-land e36db35e3).
+
+## Depends on
+
+## Acceptance
+- [ ] Test: two approved tasks land with one CI run and one land commit each
+- [ ] Test: a conflict or a red test in a batch pushes nothing to main and names the task
+- [ ] Test: macOS jobs never started + local macOS run green lands; local red, or a macOS job that ran and failed, does not
+- [ ] The land note says where the macOS tests ran
+
+## Notes
