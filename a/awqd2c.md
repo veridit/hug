@@ -53,3 +53,4 @@ check 2: scripts/test-land.sh: 'release: macOS jobs without a runner and no reco
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
+- 2026-12-22T19:35 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
