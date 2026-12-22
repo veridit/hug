@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T05:03"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["giraffe"]
-review_by: "crab"
-review_since: "2026-12-22T06:02"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ check 1: golden huginn/internal/tui/testdata/hahr3c/prompt-waits.txt: 'new task 
 - 2026-12-22T06:02 doing/active -> doing/review (review: giraffe ticked the last own check)
 - 2026-12-22T06:02 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T06:02 review 1 acknowledged by crab
+- 2026-12-22T06:02 answered review, by crab, for giraffe (doing/review -> doing/active):
+  > review by crab
+  APPROVE ccd5f6c9b71939cc45972f7da450250d634e25cf: 'waits for, in the same epic (ID title…)', title cut to leave 20 columns to type and dropped without room; overview prompt gets the title. Fail-first red 51017679358, mutants named, CI 51022546286 18/18. Landing after apqx10.
