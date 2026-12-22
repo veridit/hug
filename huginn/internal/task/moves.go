@@ -226,6 +226,9 @@ func (s *Store) Wait(ref, on, by string) (Result, error) { return s.WaitUntil(re
 type Question struct {
 	What, For, Show string
 	Check           int
+	// Top puts the new question before every other open one to For
+	// (s789h7).
+	Top bool
 }
 
 // Ask moves ref, a doing task, to doing/asked (41hhgn, Jørgen 23:48): its
