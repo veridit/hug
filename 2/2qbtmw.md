@@ -11,14 +11,16 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-21T17:21"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["bear","crab"]
-waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
-waiting_since: "2026-12-22T12:50"
-waiting_asked_by: "crab"
+asked_for: "jhf"
+asked_since: "2026-12-22T13:39"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "Jørgen sees every tree mark hang from an epic line after release"
 ---
 
 ## Goal
@@ -48,6 +50,10 @@ Capture: .hug/tasks/2/2qbtmw/screen-1258.ans, v2612.0.20, 180 columns. Shown: AS
   resolved 2026-12-21T13:00 by crab:
     Rewritten as a bug under z4azhr (high): the first ├/└ group in a section has no epic line above it (RECENTLY CLOSED z5v6fs…fg2ngt, ASKED p277bp); fix gives every group its dim epic line, all sections, any scroll; checks 2-4.
 
+## Questions
+- 2026-12-22T13:39 question 1 by crab to jhf (check 4):
+  Jørgen sees every tree mark hang from an epic line after release
+
 ## Notes
 
 file:screen-1258.ans (10639 bytes, sha256:50ae766a) screen capture from hug tui
@@ -71,6 +77,7 @@ landed 7ad9f2a on main 2026-12-21: 2qbtmw: goldens on top of vhn8rt's ═══ 
 landed d319405 on main 2026-12-21: 2qbtmw: 80x24 tmux goldens: RECENTLY CLOSED keeps its epic line
 landed 4d422c9 on main 2026-12-22: Land 2qbtmw on main (2qbtmw)
 crab 05:41Z: on main 4d422c90c (CI 50980317910 18/18). Check 4 is jhf's after the release.
+shipped in v2612.0.21 (c9775c9)
 ## History
 - 2026-12-21T12:59 request 1 by jhf
 - 2026-12-21T12:59 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -87,3 +94,4 @@ crab 05:41Z: on main 4d422c90c (CI 50980317910 18/18). Check 4 is jhf's after th
 - 2026-12-21T23:35 answer 1 delivered to bear (01a29889-85e1-724f-aebe-0c6e2dde0ed6): hug's PiG extension, pid 40247
 - 2026-12-21T23:36 handed to crab: bear's session went silent (last seen 2026-12-12 08:25)
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
+- 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T12:50

@@ -11,14 +11,16 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T05:03"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["giraffe","crab"]
-waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
-waiting_since: "2026-12-22T13:31"
-waiting_asked_by: "crab"
+asked_since: "2026-12-22T13:39"
+asked_by: "crab"
+asked_check: "2"
+asked_what: "Jørgen reads the N prompt without mapping ids after release"
+asked_for: "jhf"
 ---
 
 ## Goal
@@ -39,6 +41,10 @@ huginn/internal/tui/tui.go:1350 (task page N) and :2142 (overview N in an epic).
 - [x] Golden: N on 6841af's page shows 'new task 6841af waits for, in the same epic (z4azhr …):'
 - [ ] Jørgen reads the N prompt without mapping ids after release
 
+## Questions
+- 2026-12-22T13:39 question 1 by crab to jhf (check 2):
+  Jørgen reads the N prompt without mapping ids after release
+
 ## Notes
 
 crab 09:03Z rulings for hydra: branch from origin/main. Prompt reads 'new task ID waits for, in the same epic (EPIC short title…):', truncated to the width; the overview's 'new task in epic' prompt gets the title too. Update hahr3c's prompt-waits golden. changelog.d/2hbc5g.md. Then h7c6jz.
@@ -53,6 +59,7 @@ landed 228d8f8 on main 2026-12-22: Tests first: N prompt says 'in the same epic'
 landed 7f5aa3f on main 2026-12-22: N prompt says 'in the same epic' with the epic's id and title (2hbc5g)
 landed ccd5f6c on main 2026-12-22: Test: no room, no epic title in the N prompt (2hbc5g)
 landed 080d540 on main 2026-12-22: Land 2hbc5g on main (2hbc5g)
+shipped in v2612.0.21 (228d8f8)
 ## History
 - 2026-12-22T05:03 todo -> doing/active (take)
 - 2026-12-22T06:02 doing/active -> doing/review (review: giraffe ticked the last own check)
@@ -67,3 +74,4 @@ landed 080d540 on main 2026-12-22: Land 2hbc5g on main (2hbc5g)
 - 2026-12-22T06:03 outcome 1 acknowledged by crab
 - 2026-12-22T06:47 handed to crab: giraffe's session went silent (last seen 2026-12-18 19:44)
 - 2026-12-22T13:31 doing/active -> doing/waiting (wait)
+- 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T13:31

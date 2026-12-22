@@ -11,14 +11,16 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
-waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
-waiting_since: "2026-12-22T13:31"
-waiting_asked_by: "crab"
+asked_what: "Jørgen makes a task and the coordinator reacts without a request after release"
+asked_for: "jhf"
+asked_since: "2026-12-22T13:39"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -37,6 +39,10 @@ Reuse the request delivery and receipt (pending, delivered, acknowledged), no se
 - [x] Test: hug task new by HUG_USER=jhf delivers one message to the coordinator; an agent's hug task new does not
 - [x] The new task shows a pending receipt until the coordinator acts on it, then acknowledged (test)
 - [ ] Jørgen makes a task and the coordinator reacts without a request after release
+
+## Questions
+- 2026-12-22T13:39 question 1 by crab to jhf (check 3):
+  Jørgen makes a task and the coordinator reacts without a request after release
 
 ## Notes
 
@@ -64,6 +70,7 @@ landed 8b1eab3 on main 2026-12-22: task: a task a person creates reaches the coo
 landed bbd7b2f on main 2026-12-22: cli: help says a person's new task goes to the coordinator (zgvvbz)
 landed 50ebb0f on main 2026-12-22: Merge origin/s6cvz0 into zgvvbz: cache schema 44, both rows in requests (zgvvbz)
 landed 76d6cba on main 2026-12-22: Land zgvvbz on main (zgvvbz)
+shipped in v2612.0.21 (e063679)
 ## History
 - 2026-12-22T10:34 todo -> doing/active (take)
 - 2026-12-22T11:08 doing/active -> doing/waiting (wait)
@@ -78,3 +85,4 @@ landed 76d6cba on main 2026-12-22: Land zgvvbz on main (zgvvbz)
   APPROVE 50ebb0f311ca08e42b56f995e538dc03f4b07e99: code reviewed 15:27Z, merge of s6cvz0 15:41Z (schema 44, both requests rows).
 - 2026-12-22T13:12 answer 1 not delivered to kraken: no jcode session named kraken on this machine
 - 2026-12-22T13:31 doing/active -> doing/waiting (wait)
+- 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T13:31

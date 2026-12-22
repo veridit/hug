@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["squid"]
 done_at: "2026-12-22T10:33"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -57,6 +58,7 @@ landed a5d2434 on main 2026-12-22: s6cvz0: a review waiting on its reviewer show
 landed b9a1d72 on main 2026-12-22: s6cvz0: the member holding the task wakes its due review, to whoever review_by…
 landed e9f09a3 on main 2026-12-22: s6cvz0: a member that held the task (held_by) wakes its due review too
 landed 5a8d457 on main 2026-12-22: Land s6cvz0 on main (s6cvz0)
+shipped in v2612.0.21 (a5d2434)
 ## History
 - 2026-12-22T08:45 todo -> doing/active (take)
 - 2026-12-22T10:02 doing/active -> doing/review (review: squid ticked the last own check)

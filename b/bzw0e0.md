@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["buffalo","crab"]
 done_at: "2026-12-22T10:18"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -53,6 +54,7 @@ landed 248b7a6 on main 2026-12-22: ci: new SHA, run 51050507304's macos 2/3 was 
 landed aa8dea0 on main 2026-12-22: team: stop ends a verified run whose pig already ended (bzw0e0, crab's amend)
 landed 4ace1d7 on main 2026-12-22: Land bzw0e0 on main (bzw0e0)
 Reflection (open, 2026-12-22, crab): hug team stop NAME ends one member by its recorded run pid, checked with ps, and only its own pane; a run whose pig ended is ended too. On main 4ace1d77f, CI 51069944245 18/18.
+shipped in v2612.0.21 (d47766c)
 ## History
 - 2026-12-22T07:11 todo -> doing/active (take)
 - 2026-12-22T08:37 doing/active -> doing/review (review: buffalo ticked the last own check)

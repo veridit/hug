@@ -12,14 +12,16 @@ updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T02:54"
 doing_with: "5w34j6"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["hydra"]
-waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
-waiting_since: "2026-12-22T12:50"
-waiting_asked_by: "crab"
+asked_check: "4"
+asked_what: "Jørgen sees the row's mark again on the task page heading after release"
+asked_for: "jhf"
+asked_since: "2026-12-22T13:39"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -41,6 +43,10 @@ Bug: huginn/internal/tui/progress.go checkCount counts len(t.Acceptance), struck
 - [x] A struck check counts nowhere: audit list of every Acceptance counter in the review, each fixed or explained
 - [x] Task page golden: the ACCEPTANCE heading carries the same progress text and colour as the row; FILES carries ⎘N
 - [ ] Jørgen sees the row's mark again on the task page heading after release
+
+## Questions
+- 2026-12-22T13:39 question 1 by crab to jhf (check 4):
+  Jørgen sees the row's mark again on the task page heading after release
 
 ## Notes
 
@@ -64,6 +70,7 @@ landed 46bd888 on main 2026-12-22: apqx10: the FILES cell's colour is the row's
 landed 2fae2a6 on main 2026-12-22: apqx10: WIP after rebase onto szmfs9 (tests adjusted to the tight cell; goldens…
 landed fede030 on main 2026-12-22: apqx10: goldens and tests on szmfs9's tight cells (◑2/3, ⎘2)
 landed 3d98406 on main 2026-12-22: Land apqx10 on main (apqx10)
+shipped in v2612.0.21 (a16e9db)
 ## History
 - 2026-12-22T02:54 todo -> doing/active (take with 5w34j6)
 - 2026-12-22T05:02 doing/active -> doing/review (review: hydra ticked the last own check)
@@ -74,3 +81,4 @@ landed 3d98406 on main 2026-12-22: Land apqx10 on main (apqx10)
   APPROVE fede0304fe7880af2be321bec0dcd0c7b17d0d5c: one Task.Progress used by every counter, audit complete, ACCEPTANCE/FILES headings carry the row's cells in the row's colour. Golden churn outside apqx10/ is only those two heading lines (checked). Fail-first red 50994921149; mutants named. I reran the two runner-less macOS jobs; landing after z93kec and 5w34j6.
 - 2026-12-22T05:03 answer 1 delivered to hydra (01a29c68-4f6c-7403-968d-c4c54c9c15ec): hug's PiG extension, pid 8581
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
+- 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T12:50

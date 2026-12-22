@@ -11,14 +11,16 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T04:57"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["pegasus"]
-waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
-waiting_since: "2026-12-22T12:50"
-waiting_asked_by: "crab"
+asked_for: "jhf"
+asked_since: "2026-12-22T13:39"
+asked_by: "crab"
+asked_check: "3"
+asked_what: "@jhf: the count reads as a column, not part of the title"
 ---
 
 ## Goal
@@ -43,6 +45,10 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - [x] Golden: rows with and without files start their titles in the same column; ⎘N shows dim right of the progress, before the type
 - [ ] ~~Golden: every sign-and-number cell reads sign, space, number ('◕ 3/4', '⎘ 1'), and the progress, files and type columns sit the same gap apart~~ (not relevant: jhf 01:19: tight cells instead, check 6, crab, 2026-12-20)
 - [x] Golden: progress and files read tight, '◕3/4 ⎘1': no space inside a cell, one space between them, the type column at its usual gap
+
+## Questions
+- 2026-12-22T13:39 question 1 by crab to jhf (check 3):
+  @jhf: the count reads as a column, not part of the title
 
 ## Notes
 
@@ -98,6 +104,7 @@ landed e327c02 on main 2026-12-22: tui: tmux goldens on top of vhn8rt's ═ head
 landed 1c7a79f on main 2026-12-22: tui: unit goldens on top of vhn8rt's ═ headings (szmfs9 rebase)
 landed ea39100 on main 2026-12-22: tui: goldens on top of 2qbtmw's epic lines and 65kjn8 (szmfs9 rebase)
 landed b74184c on main 2026-12-22: Land szmfs9 on main (szmfs9)
+shipped in v2612.0.21 (fa3621c)
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
@@ -118,3 +125,4 @@ landed b74184c on main 2026-12-22: Land szmfs9 on main (szmfs9)
   APPROVE ea3910073c927fc41a7bb7b1e50c00f40bfa4e01: crab rebased onto main aa14fbc2b (2qbtmw, 65kjn8). Conflicts were goldens only; regenerated with HUG_UPDATE_GOLDEN=1. Against main, every golden change is szmfs9's own: ⎘N in its own column, tight progress. go test ./... green locally after the tmux regen.
 - 2026-12-22T02:26 answer 3 not delivered to pegasus: no jcode session named pegasus on this machine
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
+- 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T12:50

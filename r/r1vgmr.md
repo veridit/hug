@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["fox","crab"]
 done_at: "2026-12-22T13:31"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -55,6 +56,7 @@ landed 77a8e7d on main 2026-12-22: r1vgmr: env registry text must not name the r
 landed 39ef858 on main 2026-12-22: r1vgmr: pretest and the tmux guard wait on idle CPU (shared internal/cpuidle)…
 landed 16ce440 on main 2026-12-22: r1vgmr: test that iowait counts as idle in the /proc/stat reading
 landed e36db35 on main 2026-12-22: Land r1vgmr on main (r1vgmr)
+shipped in v2612.0.21 (9cee90a)
 ## History
 - 2026-12-22T07:04 todo -> doing/active (take)
 - 2026-12-22T07:54 doing/active -> doing/review (review: fox ticked the last own check)

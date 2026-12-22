@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["llama","crab"]
 done_at: "2026-12-22T13:31"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -46,6 +47,7 @@ landed 4ba0fb7 on main 2026-12-22: Fail-first tests: an empty tag cannot be remo
 landed c076a65 on main 2026-12-22: An empty tag is dropped by --tag =, lint names it, no write path writes one…
 landed 55ac152 on main 2026-12-22: Drop the importer guard: GitHub labels are never empty (h7c6jz)
 landed 3b277f8 on main 2026-12-22: Land h7c6jz on main (h7c6jz)
+shipped in v2612.0.21 (4ba0fb7)
 ## History
 - 2026-12-22T06:03 todo -> doing/active (take)
 - 2026-12-22T07:04 doing/active -> doing/review (review: llama ticked the last own check)

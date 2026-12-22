@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sphinx","sloth","crab"]
 done_at: "2026-12-21T05:28"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -52,6 +53,7 @@ landed aa4a2f2 on main 2026-12-21: TUI: the first board landing keeps an open pa
 landed f8b2006 on main 2026-12-21: TUI: a key that moves the pane or opens a page clears the first-board pick…
 landed 61b1d30 on main 2026-12-21: Land m1e2sp on main (m1e2sp)
 Reflection (open, 2026-12-21, crab): cause was in the product (first-board pickPane overriding the reader), not the test wait; landed 61b1d30a4 CI 50778629304 via hug task land.
+shipped in v2612.0.21 (aa4a2f2)
 ## History
 - 2026-12-21T02:54 todo -> doing/active (take)
 - 2026-12-21T04:44 doing/active -> doing/review (review: sloth ticked the last own check)

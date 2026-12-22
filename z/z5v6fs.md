@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["whale","crab"]
 done_at: "2026-12-21T06:57"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -49,6 +50,7 @@ hug land (crab): on main 74db45f1e00d3d66a45037ff1dbeb76e711f3bb8 (CI RUN 507938
 landed eb23f08 on main 2026-12-21: hug team installs a stale PiG extension before pig starts; release checks it…
 landed 74db45f on main 2026-12-21: Land z5v6fs on main (z5v6fs)
 Reflection (open, 2026-12-21, crab): Landed 74db45f1e via hug task land (CI 50793887326 green despite the macOS shortage). Stale-extension install before pig start and release-script hug apps install check now on main; atbme8 check 2 observable after v2612.0.21.
+shipped in v2612.0.21 (eb23f08)
 ## History
 - 2026-12-21T06:01 todo -> doing/active (take)
 - 2026-12-21T06:31 doing/active -> doing/review (review: whale ticked the last own check)

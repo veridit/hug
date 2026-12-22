@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["snake","crab"]
 done_at: "2026-12-22T05:29"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -53,6 +54,7 @@ landed ee6eb73 on main 2026-12-22: z93kec: goldens after the rebase; the narrow 
 landed 153f686 on main 2026-12-22: tui: z93kec goldens on szmfs9's tight progress (z93kec rebase)
 landed 30ae0dd on main 2026-12-22: Land z93kec on main (z93kec)
 Reflection (open, 2026-12-22, crab): Dropped rows say why, dim, 'dropped' once per row. Needed two foreman rebases for goldens and one relaunch for main's flaky tests (354mbd). On main 30ae0dd4a, CI 51017670515 18/18.
+shipped in v2612.0.21 (7933631)
 ## History
 - 2026-12-22T00:44 todo -> doing/active (take)
 - 2026-12-22T01:33 doing/active -> doing/review (review: snake ticked the last own check)
