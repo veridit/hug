@@ -188,7 +188,7 @@ func TestAskedSectionOnTop(t *testing.T) {
 		t.Fatal(err)
 	}
 	raw, _ := os.ReadFile(filepath.Join(m.store.Root, "0c.cccccc.t.md"))
-	if err := os.WriteFile(filepath.Join(m.store.Root, "0c.cccccc.t.md"), []byte(strings.Replace(string(raw), `asked_since: "2026-11-17T09:50"`, `asked_since: "2026-11-17T08:10"`, 1)), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(m.store.Root, "0c.cccccc.t.md"), []byte(strings.Replace(strings.Replace(string(raw), `asked_since: "2026-11-17T09:50"`, `asked_since: "2026-11-17T08:10"`, 1), "- 2026-11-17T09:50 question 1 ", "- 2026-11-17T08:10 question 1 ", 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	m.refresh("")

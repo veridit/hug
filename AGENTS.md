@@ -102,6 +102,7 @@ Requests: a person's request on a task (hug task requests) comes first in hug
 task next. Turn it into changes to the ticket, then hug task resolve ID N
 "what changed"; if it is unclear, hug task ask instead.
 hug task ls --asked lists the questions waiting for you.
+Several questions for one person: small, quick ones first, big ones last, and a question another depends on before that one. hug task ask order --to NAME ID#N ID#N sets the order they are shown in (--top: first); never ask a question again to change the order.
 Old backlog ids (TASK-123) work as aliases.
 A question for a person: hug task ask ID --to NAME "the question", never only in chat, where hug tui cannot show it.
 Never edit .hug/tasks/ files by hand while another agent may be writing; use the commands.

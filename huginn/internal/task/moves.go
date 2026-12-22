@@ -226,6 +226,9 @@ func (s *Store) Wait(ref, on, by string) (Result, error) { return s.WaitUntil(re
 type Question struct {
 	What, For, Show string
 	Check           int
+	// Top puts the new question before every other open one to For
+	// (s789h7).
+	Top bool
 }
 
 // Ask moves ref, a doing task, to doing/asked (41hhgn, Jørgen 23:48): its
@@ -304,6 +307,13 @@ func (s *Store) Ask(ref string, q Question, by string) (Result, error) {
 	n := nextQuestion(d)
 	c, _ := strconv.Atoi(check)
 	d.appendToSection(QuestionsSection, questionBlock(n, asker, who, c, show, what, d.newline))
+	if q.Top {
+		// First among the open questions to who (s789h7).
+		slot := topSlots(openTo(ts, who), 1, []heldQuestion{{id: d.Task.ID, q: AskedQuestion{N: n}}})[0]
+		if e = d.setQuestionPlace(n, slot.Text()); e != nil {
+			return Result{}, e
+		}
+	}
 	// The stage shows the oldest open question (crab 19:49).
 	set, clear := mirrorOn(d.Task.State, OpenQuestions(d.Task)[0])
 	// Every ask is a History line. A first one moves the stage and names
@@ -315,6 +325,9 @@ func (s *Store) Ask(ref string, q Question, by string) (Result, error) {
 	}
 	if e = applyMove(d, ts, m); e != nil {
 		return Result{}, e
+	}
+	if q.Top {
+		d.History(stamp() + " moved question " + strconv.Itoa(n) + " for " + who + " to the top")
 	}
 	return s.finish(d, true)
 }

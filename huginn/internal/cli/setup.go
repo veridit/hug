@@ -426,6 +426,7 @@ Questions: one question per ask (hug task ask ID --to NAME "..."), never a
 numbered list in one; each is numbered on the task and the person answers each
 on its own (hug task answer ID N "..."). A todo task is asked without taking it.
 hug task ls --asked lists the questions waiting for you.
+Several questions for one person: small, quick ones first, big ones last, and a question another depends on before that one. hug task ask order --to NAME ID#N ID#N sets the order they are shown in (--top: first); never ask a question again to change the order.
 ` + AskRule + `
 ` + DeliveryFlow + `
 Old backlog ids (TASK-123) work as aliases.
