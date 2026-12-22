@@ -35,9 +35,22 @@ func lgit(t *testing.T, dir string, args ...string) string {
 
 const fakeGH = `#!/bin/sh
 echo "$*" >> "FAKE/calls"
+if [ "$1" = api ]; then
+  f="FAKE/annotations-$(basename "$(dirname "$2")").json"
+  if [ -f "$f" ]; then cat "$f"; else echo '[]'; fi
+  exit 0
+fi
 case "$1 $2" in
+"run cancel")
+  git --git-dir "ORIGIN" for-each-ref refs/heads/ci/ >> "FAKE/cancel-saw"; exit 0 ;;
+"run rerun") n=$(cat "FAKE/reran" 2>/dev/null || echo 0); echo $((n+1)) > "FAKE/reran"; exit 0 ;;
 "run list")
-  sha=; while [ $# -gt 0 ]; do [ "$1" = --commit ] && sha=$2; shift; done
+  sha=; br=; while [ $# -gt 0 ]; do [ "$1" = --commit ] && sha=$2; [ "$1" = --branch ] && br=$2; shift; done
+  if [ -n "$br" ]; then
+    f="FAKE/runs-$(echo "$br" | tr / _).json"
+    if [ -f "$f" ]; then cat "$f"; else echo '[]'; fi
+    exit 0
+  fi
   echo "$sha" >> "FAKE/shas"
   n=$(wc -l < "FAKE/shas" | tr -d ' ')
   printf '[{"databaseId":%s,"headSha":"%s"}]\n' "$((700+n))" "$sha" ;;
@@ -50,7 +63,9 @@ case "$1 $2" in
       printf '{"status":"in_progress","conclusion":"","headSha":"%s","jobs":[]}\n' "$sha"; exit 0
     fi
   fi
-  sed "s/@SHA@/$sha/" "FAKE/view.json" ;;
+  v="FAKE/view.json"; n=$(cat "FAKE/reran" 2>/dev/null || echo 0)
+  if [ -f "FAKE/view-rerun-$n.json" ]; then v="FAKE/view-rerun-$n.json"; elif [ "$n" -gt 0 ] && [ -f "FAKE/view-rerun.json" ]; then v="FAKE/view-rerun.json"; fi
+  sed "s/@SHA@/$sha/" "$v" ;;
 esac
 exit 0
 `
@@ -82,7 +97,7 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 		}
 	}
 	gh := filepath.Join(root, "bin", "gh")
-	write(gh, strings.ReplaceAll(fakeGH, "FAKE", f.fake), 0o755)
+	write(gh, strings.ReplaceAll(strings.ReplaceAll(fakeGH, "FAKE", f.fake), "ORIGIN", f.origin), 0o755)
 	write(filepath.Join(f.fake, "view.json"), viewGreen, 0o644)
 	a.GH = gh
 	a.LandWait = func() {
@@ -97,6 +112,9 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	}
 	write(filepath.Join(a.Cwd, "base.txt"), "one\n", 0o644)
 	write(filepath.Join(a.Cwd, "CHANGELOG.md"), "# Changelog\n", 0o644)
+	// The real workflow's needs graph in miniature (10485m): test-shards
+	// runs after the test shards, and even when one is lost (always()).
+	write(filepath.Join(a.Cwd, ".github", "workflows", "ci.yml"), "name: ci\njobs:\n  secrets:\n    runs-on: ubuntu-latest\n  test:\n    needs: secrets\n    runs-on: ubuntu-latest\n  test-shards:\n    needs: [secrets, test]\n    if: always()\n    runs-on: ubuntu-latest\n  bench:\n    needs: secrets\n    runs-on: ubuntu-latest\n", 0o644)
 	if pretest != "" {
 		write(filepath.Join(a.Cwd, "scripts", "pretest"), "#!/bin/sh\n"+pretest+"\n", 0o755)
 	}

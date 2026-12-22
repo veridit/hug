@@ -1,12 +1,15 @@
 // Package land is hug land (tcarja): it takes an approved task's branch to
 // main. It replays the branch onto origin/main in a worktree hug owns, runs
 // the repo's pretest there, pushes ci/ID-land, waits for that exact SHA's CI
-// run, and promotes the SHA to main by fast-forward. It never reruns CI,
-// never forces main, and holds one lock per repository.
+// run, and promotes the SHA to main by fast-forward. Once ci/ID-land is
+// pushed it cancels the task's older runs on ci/ID (10485m). It never reruns
+// a red job and never forces main; the only reruns are of a run whose job GitHub
+// gave no runner, up to three. It holds one lock per repository.
 package land
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -15,6 +18,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"gopkg.in/yaml.v3"
 
 	"github.com/veridit/hug/huginn/internal/ghrun"
 )
@@ -77,6 +82,9 @@ const (
 	pushTries = 3
 	// stillEvery is how often a long wait on one status says it is alive.
 	stillEvery = 10 * time.Minute
+	// maxReruns is how often a run whose job GitHub gave no runner is rerun
+	// (crab, 10485m: the macOS arm64 shortage is long-running).
+	maxReruns = 3
 	// ghTries is how many gh errors in a row stop the wait.
 	ghTries = 3
 )
@@ -277,6 +285,7 @@ func (e Env) attempt(ctx context.Context, common string, r Request, tip string) 
 		return d, false, fail("hug land "+r.ID, "push of %s to %s was refused: %v", short(sha), ref, err)
 	}
 	e.say("pushed %s to %s", short(sha), ref)
+	e.cancelSuperseded(ctx, wt, r)
 	run, jobs, err := e.waitCI(ctx, wt, r, sha, ref)
 	if err != nil {
 		return d, false, err
@@ -406,6 +415,9 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 	// A line when the run's status changes; while it stays, one 'still'
 	// line each stillEvery, so a reader sees the land is alive.
 	status, since, said := "", time.Time{}, time.Time{}
+	reruns := 0
+	var rerunAt time.Time
+	stale := 0
 	for {
 		v, err := ghrun.View(ctx, e.GH, wt, run)
 		if err != nil {
@@ -431,7 +443,30 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 		if !strings.HasPrefix(v.HeadSha, sha) && !strings.HasPrefix(sha, v.HeadSha) {
 			return run, 0, fail(fmt.Sprintf("gh run view %s   (then hug land %s)", run, r.ID), "CI run %s is on %s, not on the pushed %s", run, short(v.HeadSha), short(sha))
 		}
+		if reruns > 0 && stale < noRunPolls && !rerunAt.IsZero() && v.UpdatedAt.Equal(rerunAt) {
+			// The rerun has not shown yet: gh still reads the run it asked to redo.
+			stale++
+			e.wait()
+			continue
+		}
 		if !v.Green() {
+			if lost, down := e.noRunner(ctx, wt, v); len(lost) > 0 {
+				names := strings.Join(lost, ", ")
+				if len(down) > 0 {
+					names += " (and " + strings.Join(down, ", ") + ", downstream of them)"
+				}
+				if reruns == maxReruns {
+					return run, 0, fail(fmt.Sprintf("hug land %s   (GitHub capacity: no runner was free after %d reruns; check gh run list --workflow ci.yml --status queued, land again when the queue is short)", r.ID, maxReruns),
+						"CI run %s on %s: %s was cancelled with 'not acquired by Runner' again after %d reruns: GitHub capacity, not a defect; main unchanged", run, short(sha), names, maxReruns)
+				}
+				e.say("CI run %s: %s was cancelled with 'not acquired by Runner' and ran no step: GitHub gave it no runner; rerunning the failed jobs (%d of %d)", run, names, reruns+1, maxReruns)
+				if _, err := ghrun.Output(ctx, e.GH, wt, "run", "rerun", run, "--failed"); err != nil {
+					return run, 0, fail(fmt.Sprintf("gh run rerun %s --failed   (then hug land %s)", run, r.ID), "gh could not rerun CI run %s: %v", run, err)
+				}
+				reruns, rerunAt = reruns+1, v.UpdatedAt
+				e.wait()
+				continue
+			}
 			names := strings.Join(v.Failed(), ", ")
 			if names == "" {
 				names = "conclusion " + v.Conclusion
@@ -440,6 +475,154 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 				"CI run %s on %s is red: %s; main unchanged", run, short(sha), names)
 		}
 		return run, len(v.Jobs), nil
+	}
+}
+
+// noRunner explains v's red by GitHub capacity. lost are the jobs that did
+// not succeed because they were cancelled, ran no step, and carry the check
+// annotation 'not acquired by Runner'. downstream are the other non-green
+// jobs, each of which needs (through the workflow's needs graph in wt) a
+// lost job: test-shards runs always() after the shards and fails on their
+// missing artifacts (run 50914853441). Both are nil when any non-green job
+// is neither, or none was lost.
+func (e Env) noRunner(ctx context.Context, wt string, v ghrun.Run) (lost, downstream []string) {
+	needs := workflowNeeds(wt)
+	lostIDs := map[string]bool{}
+	var rest []ghrun.Job
+	for _, j := range v.Jobs {
+		if j.Conclusion == "success" {
+			continue
+		}
+		if e.gaveNoRunner(ctx, wt, j) {
+			lost = append(lost, j.Name)
+			lostIDs[jobID(j.Name)] = true
+			continue
+		}
+		rest = append(rest, j)
+	}
+	if len(lost) == 0 {
+		return nil, nil
+	}
+	for _, j := range rest {
+		switch j.Conclusion {
+		case "failure", "cancelled", "skipped":
+		default:
+			return nil, nil
+		}
+		if !needsAny(needs, jobID(j.Name), lostIDs, map[string]bool{}) {
+			return nil, nil
+		}
+		downstream = append(downstream, j.Name)
+	}
+	return lost, downstream
+}
+
+// gaveNoRunner: j was cancelled, ran no step, and GitHub's annotation on it
+// says it was not acquired by a runner.
+func (e Env) gaveNoRunner(ctx context.Context, wt string, j ghrun.Job) bool {
+	if j.Conclusion != "cancelled" || len(j.Steps) > 0 || j.DatabaseID == 0 {
+		return false
+	}
+	out, err := ghrun.Output(ctx, e.GH, wt, "api", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%d/annotations", j.DatabaseID))
+	if err != nil {
+		return false
+	}
+	var notes []struct {
+		Message string `json:"message"`
+	}
+	if json.Unmarshal(out, &notes) != nil {
+		return false
+	}
+	for _, n := range notes {
+		if strings.Contains(strings.ToLower(n.Message), "not acquired by runner") {
+			return true
+		}
+	}
+	return false
+}
+
+// jobID is the workflow's job id of a run's job name: "test (macos 1/3)" is
+// the matrix job "test".
+func jobID(name string) string {
+	id, _, _ := strings.Cut(name, " (")
+	return id
+}
+
+// workflowNeeds reads job id -> needs from ci.yml of the replay; empty when
+// the file cannot be read (then no job is downstream of another).
+func workflowNeeds(wt string) map[string][]string {
+	b, err := os.ReadFile(filepath.Join(wt, ".github", "workflows", "ci.yml"))
+	if err != nil {
+		return nil
+	}
+	var w struct {
+		Jobs map[string]struct {
+			Needs any `yaml:"needs"`
+		} `yaml:"jobs"`
+	}
+	if yaml.Unmarshal(b, &w) != nil {
+		return nil
+	}
+	out := map[string][]string{}
+	for id, j := range w.Jobs {
+		switch n := j.Needs.(type) {
+		case string:
+			out[id] = []string{n}
+		case []any:
+			for _, x := range n {
+				if s, ok := x.(string); ok {
+					out[id] = append(out[id], s)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// needsAny: job needs, directly or through other jobs, one of targets.
+func needsAny(needs map[string][]string, job string, targets, seen map[string]bool) bool {
+	if seen[job] {
+		return false
+	}
+	seen[job] = true
+	for _, n := range needs[job] {
+		if targets[n] || needsAny(needs, n, targets, seen) {
+			return true
+		}
+	}
+	return false
+}
+
+// cancelSuperseded cancels the queued and in-progress runs of ci/ID: the
+// land run on ci/ID-land decides the land, and the older runs hold the
+// scarce runners (10485m). A gh error is said, not fatal.
+func (e Env) cancelSuperseded(ctx context.Context, wt string, r Request) {
+	branch := "ci/" + r.ID
+	out, err := ghrun.Output(ctx, e.GH, wt, "run", "list", "--branch", branch, "--json", "databaseId,status")
+	if err != nil {
+		e.say("could not list the runs of %s to cancel: %v", branch, err)
+		return
+	}
+	var runs []struct {
+		ID     int64  `json:"databaseId"`
+		Status string `json:"status"`
+	}
+	if json.Unmarshal(out, &runs) != nil {
+		e.say("could not read the runs of %s to cancel", branch)
+		return
+	}
+	for _, x := range runs {
+		switch x.Status {
+		case "queued", "in_progress", "waiting", "pending", "requested":
+		default:
+			continue
+		}
+		id := strconv.FormatInt(x.ID, 10)
+		if _, err := ghrun.Output(ctx, e.GH, wt, "run", "cancel", id); err != nil {
+			e.say("could not cancel CI run %s on %s: %v", id, branch, err)
+			continue
+		}
+		e.say("cancelled CI run %s on %s (superseded by the land run)", id, branch)
 	}
 }
 

@@ -9,12 +9,13 @@ permissions:
   contents: read
   actions: read # the secrets job asks whether this commit already passed
 
-# One queue per branch (dn8m1e, jhf 2026-12-19): a push waits for the run
-# before it on the same branch, and a newer push replaces the one waiting.
-# Each land branch ci/X-land is its own group, so no task's run is dropped.
+# One group per ref (10485m). A push to a ci/ branch cancels that branch's
+# older run, so a superseded run stops holding a macOS runner; main, tags and
+# pull requests never cancel. ci/X-land is its own ref and group: hug task
+# land cancels the task's ci/X runs itself once ci/X-land is pushed.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/ci/') }}
 
 jobs:
   secrets:
