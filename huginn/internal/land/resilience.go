@@ -110,10 +110,17 @@ func (e Env) fetch(ctx context.Context, dir string, r Request, branches ...strin
 	return e.netFail(err, "hug land "+r.ID+"   (when the network is back)", "git fetch "+Remote+"   (read its error; network or ssh key)", "%v", err)
 }
 
-// record writes one step on the task.
-func (e Env) record(format string, a ...any) {
+// record writes one step on task id.
+func (e Env) record(id, format string, a ...any) {
 	if e.Record != nil {
-		e.Record(fmt.Sprintf(format, a...))
+		e.Record(id, fmt.Sprintf(format, a...))
+	}
+}
+
+// recordAll writes one step on every task of the batch.
+func (e Env) recordAll(rs []Request, format string, a ...any) {
+	for _, r := range rs {
+		e.record(r.ID, format, a...)
 	}
 }
 
@@ -124,58 +131,81 @@ var (
 	stepCIRun  = regexp.MustCompile(`step: CI run (\d+) on (` + sha40 + `)`)
 )
 
-// resumeInfo is what an earlier land of the task recorded and this one can
-// go on from.
-type resumeInfo struct{ SHA, Run string }
+// resumeInfo is what an earlier land of the tasks recorded and this one can
+// go on from: the land commit of each task, and the CI run of the last.
+type resumeInfo struct {
+	SHAs []string
+	Run  string
+}
 
-// resumable reads the recorded steps in r.Notes: the newest CI run whose
-// replay was of this tip, on this main, pushed, and tested. ok only when
-// origin's ci/ID-land still is that replay and it is a child of base: then
-// nothing but the CI run is left to read.
-func (e Env) resumable(ctx context.Context, r Request, tip, base string) (resumeInfo, bool) {
-	runs := stepCIRun.FindAllStringSubmatch(r.Notes, -1)
+// resumable reads the recorded steps in the Notes of the tasks: the newest CI
+// run of a last land commit that is the end of a chain, each link a replay of
+// this tip of its task, the first on this main, all pushed and tested. ok only
+// when origin's ref still is that last commit and the chain is its ancestry:
+// then nothing but the CI run is left to read.
+func (e Env) resumable(ctx context.Context, rs []Request, tips []string, base, ref string) (resumeInfo, bool) {
+	n := len(rs)
+	runs := stepCIRun.FindAllStringSubmatch(rs[n-1].Notes, -1)
 	for i := len(runs) - 1; i >= 0; i-- {
-		run, sha := runs[i][1], runs[i][2]
-		replayed := false
-		for _, m := range stepReplay.FindAllStringSubmatch(r.Notes, -1) {
-			if m[1] == tip && m[2] == sha && m[3] == base {
-				replayed = true
-			}
-		}
+		run, final := runs[i][1], runs[i][2]
 		pushed := false
-		for _, m := range stepPushed.FindAllStringSubmatch(r.Notes, -1) {
-			if m[1] == sha {
+		for _, m := range stepPushed.FindAllStringSubmatch(rs[n-1].Notes, -1) {
+			if m[1] == final {
 				pushed = true
 			}
 		}
-		if !replayed || !pushed {
+		if !pushed {
 			continue
 		}
-		ref := "ci/" + r.ID + "-land"
+		// Walk the chain from the last commit back to main, each link from the
+		// notes of its own task.
+		shas := make([]string, n)
+		cur, linked := final, true
+		for k := n - 1; k >= 0 && linked; k-- {
+			linked = false
+			for _, m := range stepReplay.FindAllStringSubmatch(rs[k].Notes, -1) {
+				if m[1] == tips[k] && m[2] == cur {
+					shas[k], cur, linked = cur, m[3], true
+					break
+				}
+			}
+		}
+		if !linked || cur != base {
+			continue
+		}
 		if err := e.retry("git fetch "+Remote+" "+ref, func() error {
 			_, err := e.git(ctx, e.Dir, "fetch", "--quiet", Remote, ref)
 			return err
 		}); err != nil {
 			return resumeInfo{}, false
 		}
-		if got, _ := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", Remote+"/"+ref+"^{commit}"); got != sha {
+		if got, _ := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", Remote+"/"+ref+"^{commit}"); got != final {
 			return resumeInfo{}, false
 		}
-		if parent, _ := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", sha+"^1"); parent != base {
-			return resumeInfo{}, false
+		ok := true
+		for k := n - 1; k >= 0; k-- {
+			want := base
+			if k > 0 {
+				want = shas[k-1]
+			}
+			if parent, _ := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", shas[k]+"^1"); parent != want {
+				ok = false
+			}
 		}
-		return resumeInfo{SHA: sha, Run: run}, true
+		if ok {
+			return resumeInfo{SHAs: shas, Run: run}, true
+		}
 	}
 	return resumeInfo{}, false
 }
 
 // resume goes on from the recorded CI run: no replay, no pretest, no push.
-func (e Env) resume(ctx context.Context, common, wt string, r Request, res resumeInfo, base string) (Done, bool, error) {
-	if _, err := e.git(ctx, common, "worktree", "add", "--quiet", "--detach", wt, res.SHA); err != nil {
-		return Done{}, false, fail("git worktree prune; hug land "+r.ID, "%v", err)
+func (e Env) resume(ctx context.Context, common, wt string, rs []Request, res resumeInfo, base, ref string) ([]Done, bool, error) {
+	if _, err := e.git(ctx, common, "worktree", "add", "--quiet", "--detach", wt, res.SHAs[len(res.SHAs)-1]); err != nil {
+		return nil, false, fail("git worktree prune; hug land "+ids(rs, " "), "%v", err)
 	}
 	defer e.removeWorktree(ctx, common, wt)
-	return e.finish(ctx, wt, r, res.SHA, base, "ci/"+r.ID+"-land", res.Run)
+	return e.finish(ctx, wt, rs, res.SHAs, base, ref, res.Run)
 }
 
 // awakeCommand is the process that keeps the machine from idle sleep for as

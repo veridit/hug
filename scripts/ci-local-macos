@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# The macOS shards of ci.yml, run here (p9eehn): for each shard K of 3,
+# scripts/ci-shard.sh plan, go vet (shard 1 only), go test -v over the shard's
+# packages and its cli tests, as the workflow's 'Test' step does, without -race
+# (macOS runs plain tests); shard 1 also runs the reflow module's tests and the
+# pure-Go build, as the job does. Writes DIR/ran-macos-K.txt and DIR/all-macos.txt as
+# the job's artifacts do; exits 1 on the first red shard.
+# Usage: scripts/ci-local-macos DIR      (from the repository root; hug land niced it)
+set -uo pipefail
+dir="${1:?DIR}"
+shards=3
+mkdir -p "$dir"
+export CGO_ENABLED=1
+for k in $(seq 1 "$shards"); do
+  scripts/ci-shard.sh plan "$k" "$shards" > "$dir/plan-$k.txt" || { echo "FAIL ci-shard.sh plan $k $shards"; echo "fix: scripts/ci-shard.sh plan $k $shards"; exit 1; }
+  if [ "$k" = 1 ]; then
+    go vet ./... || { echo "FAIL go vet ./..."; echo "fix: go vet ./..."; exit 1; }
+  fi
+  pkgs=$(sed -n 's/^pkg //p' "$dir/plan-$k.txt")
+  names=$(sed -n 's/^cli //p' "$dir/plan-$k.txt" | paste -sd'|' -)
+  ok=0
+  : > "$dir/pkg-$k.log"; : > "$dir/cli-$k.log"
+  # shellcheck disable=SC2086
+  if [ -n "$pkgs" ]; then go test -v $pkgs > "$dir/pkg-$k.log" 2>&1 || ok=1; fi
+  if [ -n "$names" ]; then go test -v -run "^($names)\$" ./huginn/internal/cli/ > "$dir/cli-$k.log" 2>&1 || ok=1; fi
+  scripts/ci-shard.sh ran "$dir/pkg-$k.log" "$dir/cli-$k.log" > "$dir/ran-macos-$k.txt"
+  if [ "$k" = 1 ]; then scripts/ci-shard.sh all > "$dir/all-macos.txt"; fi
+  if [ "$ok" != 0 ]; then
+    cat "$dir/pkg-$k.log" "$dir/cli-$k.log"
+    echo "fix: read the first FAIL above; fix it on the branch"
+    exit 1
+  fi
+  if [ "$k" = 1 ]; then
+    # The job's other shard-1 steps: the vendored reflow module's tests, and
+    # the pure-Go build.
+    (cd third_party/reflow && go test ./...) || { echo "FAIL go test ./... in third_party/reflow"; echo "fix: cd third_party/reflow && go test ./..."; exit 1; }
+    CGO_ENABLED=0 go build -o "$dir/hug" ./cmd/hug || { echo "FAIL CGO_ENABLED=0 go build ./cmd/hug"; echo "fix: CGO_ENABLED=0 go build ./cmd/hug"; exit 1; }
+  fi
+  echo "macos shard $k/$shards: $(wc -l < "$dir/ran-macos-$k.txt" | tr -d ' ') units ran"
+done

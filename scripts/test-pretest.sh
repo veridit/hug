@@ -125,11 +125,21 @@ git checkout -q -B mv origin/main; echo moved > moved.txt; git add -A; git commi
 run "$here/pretest"
 check "6 tests run in a worktree that holds main's newer file and the branch's own, not your folder" 'grep -q "moved.txt: present" "$FAKE/go.log" && grep -q "branch.txt: present" "$FAKE/go.log" && ! grep -q "cwd: $T/work" "$FAKE/go.log"'
 check "6b the temporary worktree is gone after" '[ "$(git worktree list | wc -l | tr -d " ")" = 1 ]'
-check "6c go test runs niced and bounded" 'grep -q "env: GOMAXPROCS=2 GOFLAGS=-p=2 nice=19" "$FAKE/go.log"'
+# Judged by what pretest adds: under an inherited nice (the test run niced, as
+# hug land runs it, p9eehn) the levels add up and macOS caps them at 20, so the
+# level is 19 when this script runs at 0 and at least 19 when it is niced.
+nice_of() { sed -n 's/.*nice=\([0-9]*\).*/\1/p' "$FAKE/go.log"; }
+base_nice="$(ps -o ni= -p $$ | tr -d ' ')"
+niced_ok() { lv="$(nice_of)"; [ -n "$lv" ] && [ "$lv" -ge 19 ] && { [ "$base_nice" != 0 ] || [ "$lv" = 19 ]; }; }
+check "6c go test runs niced and bounded" 'grep -q "env: GOMAXPROCS=2 GOFLAGS=-p=2 nice=" "$FAKE/go.log" && niced_ok'
 git fetch -q origin
 
 # 6d: a slow machine is not a FAIL: go's 10-minute per-package default is lifted
 check "6d go test gets -timeout 30m (go's default 10m read a slow niced run as FAIL)" 'grep -q "^args: -timeout 30m " "$FAKE/go.log"'
+
+# 6e: pretest run under an inherited nice 19 (hug land runs it so) still runs go test niced
+run nice -n 19 "$here/pretest"
+check "6e pretest started niced still runs go test at nice 19 or more, exit 0" '[ $RC = 0 ] && nice_of | grep -q "^[0-9]" && [ "$(nice_of)" -ge 19 ]'
 
 # 7: a conflict with the moved base refuses, with a fix line
 git fetch -q origin; git checkout -q -B c-conflict origin/main
