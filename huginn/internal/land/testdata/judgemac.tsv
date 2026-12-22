@@ -1,0 +1,15 @@
+# judgeMac's cases, read by TestJudgeMacTable (Go) and scripts/test-land.sh (ci_green, shell): awqd2c.
+# Columns, tab separated: case, jobs (NAME@CONCLUSION@STEPS joined by |; empty CONCLUSION = not finished;
+# STEPS = how many steps the job ran), red (names, |), covered (names, |), pending (true|false).
+# The land accepts a run when red is empty and pending is false.
+all jobs success	bench@success@3|test (ubuntu-latest 1/1)@success@9|test (macos-latest 1/2)@success@9|test-shards@success@5			false
+macOS job got no runner: cancelled, no step	bench@success@3|test (ubuntu-latest 1/1)@success@9|test (macos-latest 1/2)@cancelled@0|test-shards@skipped@0		test (macos-latest 1/2)|test-shards	false
+macOS job still queued, no step	bench@success@3|test (ubuntu-latest 1/1)@success@9|test (macos-latest 1/2)@@0|test (macos-latest 2/2)@@0|test-shards@@0		test (macos-latest 1/2)|test (macos-latest 2/2)|test-shards	false
+macOS job running: steps, not finished	test (ubuntu-latest 1/1)@success@9|test (macos-latest 1/2)@@4		test (macos-latest 1/2)	false
+macOS job ran a step and failed	test (ubuntu-latest 1/1)@success@9|test (macos-latest 1/2)@failure@6|test (macos-latest 2/2)@cancelled@0	test (macos-latest 1/2)	test (macos-latest 2/2)	false
+macOS job cancelled after it ran steps	test (ubuntu-latest 1/1)@success@9|test (macos-latest 1/2)@cancelled@3	test (macos-latest 1/2)		false
+test-shards skipped: covered	test (ubuntu-latest 1/1)@success@9|test-shards@skipped@0		test-shards	false
+ubuntu job failed	test (ubuntu-latest 1/1)@failure@7|test (macos-latest 1/2)@success@9	test (ubuntu-latest 1/1)		false
+ubuntu job failed beside macOS jobs with no runner	test (ubuntu-latest 1/1)@failure@7|test (macos-latest 1/2)@cancelled@0	test (ubuntu-latest 1/1)	test (macos-latest 1/2)	false
+ubuntu job still going	test (ubuntu-latest 1/1)@@6|test (macos-latest 1/2)@cancelled@0		test (macos-latest 1/2)	true
+bench failed is red, not covered	bench@failure@2|test (macos-latest 1/2)@cancelled@0	bench	test (macos-latest 1/2)	false
