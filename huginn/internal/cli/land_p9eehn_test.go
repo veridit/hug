@@ -111,7 +111,7 @@ func TestLandBatchRedPretestNamesTheTasksAndLandsNothing(t *testing.T) {
 	f.boardPretest("test ! -f y.txt || { echo 'FAIL TestY'; exit 1; }")
 	before := f.mainSHA()
 	code, out := f.land(x, y)
-	if code == 0 || !strings.Contains(out, "FAIL TestY") || !strings.Contains(out, x) || !strings.Contains(out, y) {
+	if code == 0 || !strings.Contains(out, "FAIL TestY") || !strings.Contains(out, x+" not landed: batch "+x+", "+y+": ") {
 		t.Fatalf("a red pretest did not stop the batch naming both tasks: exit %d\n%s", code, out)
 	}
 	if f.mainSHA() != before || f.ciRefs() != "" {
@@ -131,7 +131,7 @@ func TestLandBatchRedCINamesTheTasksAndLandsNothing(t *testing.T) {
 	f.setView(viewRed)
 	before := f.mainSHA()
 	code, out := f.land(x, y)
-	if code == 0 || !strings.Contains(out, "test (ubuntu)") || !strings.Contains(out, x) || !strings.Contains(out, y) {
+	if code == 0 || !strings.Contains(out, "test (ubuntu)") || !strings.Contains(out, x+" not landed: batch "+x+", "+y+": ") {
 		t.Fatalf("a red run did not stop the batch naming both tasks: exit %d\n%s", code, out)
 	}
 	if f.mainSHA() != before {
@@ -290,6 +290,55 @@ func TestLandMacOtherRedJobDoesNotLand(t *testing.T) {
 	code, out := f.land(id)
 	if code == 0 || !strings.Contains(out, "test (windows 1/3)=failure") {
 		t.Fatalf("a red windows job did not stop the land: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != before {
+		t.Fatal("main moved")
+	}
+}
+
+// Resume works for a batch: a land that stopped while CI ran is run again for
+// the same tasks and re-reads the recorded run: no new replay, no new push,
+// no new run list; main gets the very commits that were tested.
+func TestLandBatchResumesTheRecordedRun(t *testing.T) {
+	f := newLandFix(t, "")
+	x, _ := f.task("First", "x.txt", "x\n")
+	y, _ := f.task("Second", "y.txt", "y\n")
+	f.write("viewfail", "1")
+	before := f.mainSHA()
+	if code, out := f.land(x, y); code == 0 || !strings.Contains(out, "gh could not read CI run 701") {
+		t.Fatalf("the first land should stop on gh failing: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != before {
+		t.Fatal("main moved on the stopped land")
+	}
+	tested := lgit(t, f.origin, "rev-parse", "refs/heads/ci/"+x+"-"+y+"-land")
+	if err := os.Remove(filepath.Join(f.fake, "viewfail")); err != nil {
+		t.Fatal(err)
+	}
+	code, out := f.land(x, y)
+	if code != 0 || !strings.Contains(out, "resuming CI run 701") {
+		t.Fatalf("the second land did not resume run 701: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != tested {
+		t.Fatalf("main is %s, want the commit that was tested, %s", f.mainSHA(), tested)
+	}
+	if n := len(strings.Fields(mustRead(t, filepath.Join(f.fake, "shas")))); n != 1 {
+		t.Fatalf("CI was asked about %d SHAs, want 1: a resumed batch looks the run up again", n)
+	}
+	if got := lgit(t, f.origin, "log", "--first-parent", "--format=%s", before+".."+tested); got != "Land "+y+" on main ("+y+")\nLand "+x+" on main ("+x+")" {
+		t.Fatalf("history:\n%s", got)
+	}
+}
+
+// A run on another SHA is not the land's run, on a Mac too.
+func TestLandMacRunOfAnotherShaIsRefused(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macFix(macGreen, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(strings.ReplaceAll(viewMacQueued, "@SHA@", "0000000000000000000000000000000000000000"))
+	before := f.mainSHA()
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "0000000") {
+		t.Fatalf("a run on another SHA landed: exit %d\n%s", code, out)
 	}
 	if f.mainSHA() != before {
 		t.Fatal("main moved")
