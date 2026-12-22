@@ -55,6 +55,12 @@ hug land (crab): not landed: CI run 51053820789 on eb337ec862a2: test (macos 3/3
 fix: hug land apqx10   (GitHub capacity: no runner was free after 3 reruns; check gh run list --workflow ci.yml --status queued, land again when the queue is short)
 hug land (crab): on main 3d98406f434354f36ffde7eb94a7523656bc1708 (CI RUN 51082722409 18/18)
 crab 15:33Z: on main 3d98406f4 (CI 51082722409 18/18). Check 4 is jhf's after the release.
+landed a16e9db on main 2026-12-22: apqx10: tests first: struck checks still count in the row, ls and task_list…
+landed 1963a6d on main 2026-12-22: apqx10: struck checks count nowhere; the page headings carry the row cells
+landed 46bd888 on main 2026-12-22: apqx10: the FILES cell's colour is the row's
+landed 2fae2a6 on main 2026-12-22: apqx10: WIP after rebase onto szmfs9 (tests adjusted to the tight cell; goldens…
+landed fede030 on main 2026-12-22: apqx10: goldens and tests on szmfs9's tight cells (◑2/3, ⎘2)
+landed 3d98406 on main 2026-12-22: Land apqx10 on main (apqx10)
 ## History
 - 2026-12-22T02:54 todo -> doing/active (take with 5w34j6)
 - 2026-12-22T05:02 doing/active -> doing/review (review: hydra ticked the last own check)
