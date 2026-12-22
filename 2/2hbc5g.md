@@ -55,3 +55,4 @@ giraffe handover: approved by crab at ccd5f6c (CI 51022546286 18/18). Nothing op
   APPROVE ccd5f6c9b71939cc45972f7da450250d634e25cf: 'waits for, in the same epic (ID title…)', title cut to leave 20 columns to type and dropped without room; overview prompt gets the title. Fail-first red 51017679358, mutants named, CI 51022546286 18/18. Landing after apqx10.
 - 2026-12-22T06:02 answer 1 delivered to giraffe (01a29cfd-db3c-7642-8efe-708fd5cd7d90): hug's PiG extension, pid 29702
 - 2026-12-22T06:02 giraffe read the answer: hug task note 2hbc5g "giraffe handover: approved by crab at ccd5f6c (CI 51022546286 18/18). Nothing open for me; crab lands. Worktree /Users/…"
+- 2026-12-22T06:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
