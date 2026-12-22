@@ -28,7 +28,7 @@ no dependencies or dependents
                                                                                 
                                                                                 
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────
-j/k check · Space tick · h/l Tab next · answer · take · done · x drop · edit …  
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
 == aaaaaa at 140
 HUG · overview › ASKED › aaaaaa                                                                                                  ? 3 for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                                                                      
@@ -59,4 +59,4 @@ no dependencies or dependents
                                                                                                                                             
                                                                                                                                             
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · - strike out · h/l Tab next · answer · take · done · x drop · edit · New · Screen · V paste · up · request · / find
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                               

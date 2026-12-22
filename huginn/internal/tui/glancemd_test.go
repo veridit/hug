@@ -121,15 +121,15 @@ func TestMarkdownGlanceToggleAndPlainFiles(t *testing.T) {
 		if !m.glanceMD.raw || !strings.Contains(m.glanceBody, "# A quiet heading") || !strings.Contains(m.glanceBody, "```") {
 			t.Fatal("M did not show source")
 		}
-		if !strings.Contains(ansi.Strip(m.keyBar()), "Markdown") {
-			t.Fatalf("raw footer does not name M Markdown: %s", ansi.Strip(m.keyBar()))
+		if _, ok := paletteRow(m, "raw source"); !ok { // off the bar, in the palette (chevj1)
+			t.Fatalf("the palette has no 'raw source' row for M; bar: %s", ansi.Strip(m.keyBar()))
 		}
 		m = press(m, "M")
 		if m.glanceMD.raw || m.glanceBody != formatted {
 			t.Fatal("M did not restore cached formatting")
 		}
-		if !strings.Contains(ansi.Strip(m.keyBar()), "M raw source") {
-			t.Fatalf("formatted footer does not name M raw source: %s", ansi.Strip(m.keyBar()))
+		if _, ok := paletteRow(m, "raw source"); !ok {
+			t.Fatalf("formatted: the palette has no 'raw source' row: %s", ansi.Strip(m.keyBar()))
 		}
 	}
 	if len(*reads) != 1 {

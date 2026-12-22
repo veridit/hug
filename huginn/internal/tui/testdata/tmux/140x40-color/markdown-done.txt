@@ -37,4 +37,4 @@ no dependencies or dependents
 
 
 ─── Detail · 100% · Esc back ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k scroll · edit · x drop · yank · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back · : cmd …
+j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                 hug v0.0.0

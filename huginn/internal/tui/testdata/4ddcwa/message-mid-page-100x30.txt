@@ -27,4 +27,4 @@ and when) is appended to a history file attached to the task, never kept in the 
                                                                                                     
 PURPOSE                                                                                             
 ↓── • p87ngv moved to IN PROGRESS ──────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          

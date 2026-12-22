@@ -1,0 +1,1 @@
+- The key bar shows at most four common keys for where you are, then ': cmd' and '? help', always last and never cut; the keys it no longer names (h/l, H/L, o, u, J/K, N, f, r, find, raw source, zoom and the rest) are rows of the ':' palette showing their key, and '?' lists every key.

@@ -58,7 +58,7 @@ FILES ⎘3
                                                                                 
                                                                                 
 ─── Task 2 of 45 · 100% · next · previous · Esc back ───────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · up · request 
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                      
 == 000002 asked_show colours-overview.ans at 140
 HUG · list › state:!done › 000002                                                                                                ? 1 for you
 [doing]  [asked]  [bug]  [critical]  assigned:alice · feat/terminal-000002                                                                  
@@ -119,4 +119,4 @@ FILES ⎘3
                                                                                                                                             
                                                                                                                                             
 ─── Task 2 of 45 · 100% · next · previous · Esc back ───────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · Edit files · up · request · / find …            
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                  

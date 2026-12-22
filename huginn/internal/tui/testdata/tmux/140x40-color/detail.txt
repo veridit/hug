@@ -37,4 +37,4 @@ DEPENDENCIES
   ├ needed by 000037 Bug task 37: make the terminal workflow observable [todo]
   ├ needed by 000045 Docs task 45: make the terminal workflow observable [todo]
 ↓── Task 1 of 15 · 0% · next · previous · Esc back ─────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · - strike out · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · Edit files · up · request …
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                     hug v0.0.0

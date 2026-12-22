@@ -22,7 +22,7 @@ q
                                                                                                     
 ACCEPTANCE ◑1/2                                                                                     
 ↓── Task 1 of 2 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == typing under question 2
 HUG · overview › ASKED › aaaaaa                                                          ? 2 for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                              
@@ -72,4 +72,4 @@ q
 ACCEPTANCE ◑1/2                                                                                     
   ☑ 1. a                                                                                            
 ↓── • answered aaaaaa ──────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          

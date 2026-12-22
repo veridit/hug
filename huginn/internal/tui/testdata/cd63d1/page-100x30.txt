@@ -74,4 +74,4 @@ REQUESTS
                                                                                                     
 › HISTORY (1)                                                                                       
 ─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · h/l Tab next · take · done · x drop · edit · New · up · request · / find … 
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       

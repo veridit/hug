@@ -21,4 +21,4 @@ filter: none · sort: rank
   !000013   ├ runtime · Chore task 13: make… depends   ○2      chore   medium
   !000026   ├ docs · Feature task 26: make … depends   ◑1/2    feature high
 All tasks · : filters and commands · ! lint finding
-j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …
+j/k move · Enter open · Space mark · / find · : cmd · ? help          hug v0.0.0

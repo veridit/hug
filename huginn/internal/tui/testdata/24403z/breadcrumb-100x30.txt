@@ -28,7 +28,7 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == list 100x30
 HUG · list › state:!done /state:todo › bbbbbb                                                       
 [todo]  [feature]  [high]  unassigned                                                               
@@ -59,7 +59,7 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · h/l Tab next · take · done · x drop · edit · New · up · request · / find … 
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       
 == board 100x30
 HUG · board › TODO › bbbbbb                                                                         
 [todo]  [feature]  [high]  unassigned                                                               
@@ -90,4 +90,4 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · h/l Tab next · take · done · x drop · edit · New · up · request · / find … 
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       

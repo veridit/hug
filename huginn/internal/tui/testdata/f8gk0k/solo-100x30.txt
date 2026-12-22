@@ -27,4 +27,4 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 3 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · h/l Tab next · take · done · x drop · edit · New · up · request · / find … 
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       

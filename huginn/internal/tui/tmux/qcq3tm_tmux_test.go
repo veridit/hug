@@ -171,7 +171,7 @@ func TestTmuxAskedTaskOpensOnItsQuestion(t *testing.T) {
 	inline := []string{"▸ agentsection-proposal.md", "# Three additions to the"}
 	a.wait("tb0dra opens on its question (check 1), its file not drawn above the page (check 2)", tb0dra, inline...)
 	a.send("Enter")
-	a.wait("tb0dra Enter shows the file in the file frame (check 2)", []string{"tb0dra › t/tb0dra/agentsection-proposal.md", "agentsection-proposal.md · 3.0 KiB · 1 of 1", "Esc question"})
+	a.wait("tb0dra Enter shows the file in the file frame (check 2)", []string{"tb0dra › t/tb0dra/agentsection-proposal.md", "agentsection-proposal.md · 3.0 KiB · 1 of 1", "Esc back"})
 	a.send("Escape")
 	a.wait("tb0dra Esc goes back to the question (check 2)", tb0dra, inline...)
 	a.send("Escape")

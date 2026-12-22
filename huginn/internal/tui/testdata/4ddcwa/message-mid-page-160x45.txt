@@ -42,4 +42,4 @@ ACCEPTANCE ○6
        replaced by inline-mark checks, crab, 2026-11-19)                                                                                                        
   ☐ 5. Jørgen approves a mock (task file before and after, CLI transcript, TUI frames at 100x30): a sentence marked with a request, the agent's change, the mark
 ↓── • p87ngv moved to IN PROGRESS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      

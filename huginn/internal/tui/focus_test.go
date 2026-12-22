@@ -78,7 +78,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 			mm := m
 			mm.detailPane = pane
 			var out []string
-			for _, h := range mm.detailHints(false) {
+			for _, h := range mm.detailHints() {
 				out = append(out, h.Help().Key+"="+h.Help().Desc)
 			}
 			return out
@@ -121,6 +121,13 @@ func TestFocusHintsAreHonest(t *testing.T) {
 			case "n":
 				if after = press(fresh, "n"); func() bool { tk, _ := after.selected(); return tk.Title != "Plain" }() {
 					t.Fatal("n did not go to the next task")
+				}
+			case "n/p":
+				if _, ok := pressed(fresh, "n"); !ok {
+					t.Fatal("n/p shown but n did nothing")
+				}
+				if tk, _ := press(press(fresh, "n"), "p").selected(); tk.Title != "Main" {
+					t.Fatalf("p went to %q", tk.Title)
 				}
 			case "p":
 				after = press(fresh, "n")

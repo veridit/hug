@@ -27,4 +27,4 @@ vs 15:11:39-15:12:09 on master.
 > ☐ 1. A dispatched fast-tests run on a branch with migrations finishes with conclusion success, its
        Start services step under 3 minutes or its build step outside the test time limit            
 ↓── Task 1 of 1 · 50% · next · previous · Esc back ─────────────────────────────────────────────────
-j/k check · Space tick · h/l Tab next · take · done · x drop · edit · New · up · request · / find … 
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       

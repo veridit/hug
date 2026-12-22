@@ -22,8 +22,8 @@ func TestFileViewRequestNamesTheFile(t *testing.T) {
 		m = press(m, " ")
 		name := files[1]
 		head := m.glanceHead
-		if bar := plainMarks(ansi.Strip(m.View())); w == 140 && !strings.Contains(bar, "request") {
-			t.Fatalf("at %d the file view's bar lacks request:\n%s", w, bar)
+		if row, ok := paletteRow(m, "request"); !ok || row.key != "r" { // off the bar (chevj1)
+			t.Fatalf("at %d the file view's palette has no 'request' row showing r: %v %q", w, ok, row.key)
 		}
 		if rows := m.contextHelp().rows; !strings.Contains(fmt.Sprint(rows), "request") {
 			t.Fatalf("at %d the file help lacks r request: %v", w, rows)

@@ -21,4 +21,4 @@ filter: none · sort: priority ↓ · type
   ·000006   ├ runtime · Feature task 06: ma… active    ◑1/2    feature high
 ↓───────────────────────────────────────────────────────────────────────────────
 sort: priority ↓ · type
-j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …
+j/k move · Enter open · Space mark · / find · : cmd · ? help          hug v0.0.0

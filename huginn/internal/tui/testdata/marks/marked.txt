@@ -22,7 +22,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000018   ├ docs · Chore task 18: make th… active    ◑1/2    chore   low      
 ↓───────────────────────────────────────────────────────────────────────────────
 3 marked · move · edit · request · Esc unmark                                   
-j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
+j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == overview at 80
 HUG · overview   60/60 tasks · ! 2 broken · 35 advice                           
 view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
@@ -47,7 +47,7 @@ filter: none · sort: rank
   !000013   ├ runtime · Chore task 13: make… depends   ○2      chore   medium   
   !000026   ├ docs · Feature task 26: make … depends   ◑1/2    feature high     
 3 marked · edit · request · Esc unmark                                          
-j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
+j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == list at 140
 HUG · list   45/60 tasks · ! 2 broken · 35 advice                                                                                           
 view: overview  list  board  !lint                                         │ todo 8 · doing 15 (1 depends) · depends 7 · done 0 · dropped 15
@@ -72,7 +72,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000018   ├ docs · Chore task 18: make the terminal workflow observable                                active    ◑1/2    chore   low      
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 3 marked · move · edit · request · Esc unmark                                                                                               
-j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == overview at 140
 HUG · overview   60/60 tasks · ! 2 broken · 35 advice                                                                                       
 view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
@@ -97,7 +97,7 @@ filter: none · sort: rank
   !000013   ├ runtime · Chore task 13: make the terminal workflow observable                             depends   ○2      chore   medium   
   !000026   ├ docs · Feature task 26: make the terminal workflow observable                              depends   ◑1/2    feature high     
 3 marked · edit · request · Esc unmark                                                                                                      
-j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == list at 60
 HUG · list   45/60 tasks · ! 2 broken · 35 advice           
 view: overview  list  board  !lint                  │ todo 8
@@ -122,7 +122,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000018   ├ docs · Chore task 18… active    ◑1/2 low      
 ↓───────────────────────────────────────────────────────────
 3 marked · ? actions · Esc unmark                           
-j/k move · Space mark · Enter open · New · find · / search  
+j/k move · Enter open · Space mark · / find · : cmd · ? help
 == overview at 60
 HUG · overview   60/60 tasks · ! 2 broken · 35 advice       
 view: overview  list  board  !lint                  │ todo 8
@@ -147,4 +147,4 @@ filter: none · sort: rank
   !000013   ├ runti… · Chore task … depends   ○2   medium   
   !000026   ├ docs · Feature task … depends   ◑1/2 high     
 3 marked · ? actions · Esc unmark                           
-j/k move · Space mark · Enter open · New · find · / search  
+j/k move · Enter open · Space mark · / find · : cmd · ? help

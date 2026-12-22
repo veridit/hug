@@ -138,10 +138,8 @@ func TestGlanceStepsAndScrolls(t *testing.T) {
 	if m.file != 0 || !strings.Contains(m.message, "first file: 1 of 5") {
 		t.Fatalf("p at the first: file %d message %q", m.file, m.message)
 	}
-	// The footer spells the keys out (Jørgen 00:08: nobody guesses n/p).
-	// n and p marked in their words, "file" written once (e3sevr checks
-	// 14 and 16, Jørgen 00:44-00:45).
-	if bar := ansi.Strip(m.keyBar()); !strings.Contains(bar, "M raw source · next-, previous file · Enter edit") {
+	// The footer names the file keys, then ': cmd' and '? help' (chevj1).
+	if bar := ansi.Strip(m.keyBar()); !strings.Contains(bar, "n/p file · Enter edit · Esc back · : cmd · ? help") {
 		t.Fatalf("file footer: %q", bar)
 	}
 	m = press(m, "n", "n", "n", "n", "n")
@@ -156,7 +154,7 @@ func TestGlanceStepsAndScrolls(t *testing.T) {
 		t.Fatal("a new file does not start at the top")
 	}
 	// Longer than the frame (z82qsy: the README now fits): j/k scroll.
-	if bar := ansi.Strip(m.keyBar()); !strings.Contains(bar, "j/k scroll · next-, previous file") {
+	if bar := ansi.Strip(m.keyBar()); !strings.Contains(bar, "n/p file · Enter edit · Esc back · : cmd · ? help") {
 		t.Fatalf("long file footer: %q", bar)
 	}
 	m = press(m, "j")

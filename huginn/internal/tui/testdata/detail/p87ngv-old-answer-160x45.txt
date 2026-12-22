@@ -43,7 +43,7 @@ comment, ? question, r request; open marks are highlighted calmly (qh9ep1 check 
                                                                                                                                                                 
 ACCEPTANCE ○4                                                                                                                                                   
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      
 == typing under question 2
 HUG · overview › ASKED › p87ngv                                                                                                                      ? 1 for you
 [todo]  [ready]  [feature]  unassigned                                                                                                                          
@@ -135,4 +135,4 @@ comment, ? question, r request; open marks are highlighted calmly (qh9ep1 check 
 ACCEPTANCE ○4                                                                                                                                                   
   ☐ 1. Jørgen approves a mock (CLI transcript plus TUI frames at 100x30) of a thread on a quoted sentence, a reply and a resolve                                
 ↓── • answered p87ngv ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      

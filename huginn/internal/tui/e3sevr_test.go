@@ -97,18 +97,17 @@ func TestPageFocusListsTaskKeys(t *testing.T) {
 			t.Fatalf("%s: no page stop on the ring", id)
 		}
 		bar := ansi.Strip(d.keyBar())
-		// A letter key is marked in its word (check 14): "edit" with e
-		// marked; x keeps its label, drop has no x.
+		// The bar names j/k and then ': cmd' and '? help' (chevj1); the
+		// other keys are palette rows, and each still acts from the stop:
+		// "edit" with e marked; x keeps its label, drop has no x.
+		if !strings.HasPrefix(bar, "j/k scroll") || !strings.HasSuffix(bar, ": cmd · ? help") {
+			t.Fatalf("%s (%s) page focus: bar is %q", id, tk.State, bar)
+		}
 		want := []string{"j/k scroll", "edit", "x drop", "yank"}
 		if tk.State == "doing" {
 			want = append(want, "done", "wait")
 		} else {
 			want = append(want, "take")
-		}
-		for _, k := range want {
-			if !strings.Contains(bar, k) {
-				t.Fatalf("%s (%s) page focus: footer lacks %q: %q", id, tk.State, k, bar)
-			}
 		}
 		for _, k := range want {
 			letter := strings.Fields(k)[0]
@@ -299,7 +298,9 @@ func TestFooterMarksTheKeyInItsWord(t *testing.T) {
 	m := ctx["task:checks"]
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
 	t.Cleanup(func() { m.styles.renderer.SetColorProfile(termenv.Ascii) })
-	bar := m.keyBar()
+	// The planned bar names no letter key in a word any more (chevj1): the
+	// mark is judged on a hint that has one.
+	bar := m.renderHints([]bkey.Binding{hint("e", "edit")}, 140)
 	key := m.styles.accent.Underline(true).Render("e")
 	if !strings.Contains(bar, key) || !strings.Contains(ansi.Strip(bar), "edit") {
 		t.Fatalf("e is not marked inside edit: %q", bar)

@@ -21,7 +21,7 @@ TASK ALPHA_ Alpha
   x     drop                 Drop it, with why                                  
   e     edit                 Open it in the editor                              
   r     request              Write a request to the agents                      
-Palette · 25 choices, ALPHA_'s first · type to narrow · › opens a level         
+Palette · 32 choices, ALPHA_'s first · type to narrow · › opens a level         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                 
 == list, Beta selected, 80x24
 HUG · list   2/2 tasks · ! 0 broken · 4 advice                                  
@@ -46,7 +46,7 @@ TASK BETA__ Beta
   r   request              Write a request to the agents                        
   y   yank                 Pick it up to paste elsewhere                        
       note                 Add a note                                           
-Palette · 22 choices, BETA__'s first · type to narrow · › opens a level         
+Palette · 26 choices, BETA__'s first · type to narrow · › opens a level         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                 
 == task, check 2 focused, 140x40
 HUG · list › state:!done › ALPHA_                                                                                                           
@@ -87,7 +87,7 @@ GLOBAL
   v     view ›                         Overview, list, board, lint                                                                          
   f     filter ›                       Narrow the tasks by a field                                                                          
   #     goto ›                         Open a task by id                                                                                    
-Palette · 25 choices, ALPHA_'s first · type to narrow · › opens a level                                                                     
+Palette · 32 choices, ALPHA_'s first · type to narrow · › opens a level                                                                     
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                             
 == list, Beta selected, 140x40
 HUG · list   2/2 tasks · ! 0 broken · 4 advice                                                                                              
@@ -128,5 +128,5 @@ GLOBAL
   s   sort                           Order rows by fields, then Enter                                                                       
   F   clear                          Back to every task, nothing narrowed                                                                   
   N   new                            A new task, titled                                                                                     
-Palette · 22 choices, BETA__'s first · type to narrow · › opens a level                                                                     
+Palette · 26 choices, BETA__'s first · type to narrow · › opens a level                                                                     
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                             
