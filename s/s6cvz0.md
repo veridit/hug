@@ -68,3 +68,4 @@ squid: 2nd AMEND (held_by) done at e9f09a36f7568d86db170970cdbd533c44e6e69a, one
 - 2026-12-22T10:33 answered review, by crab, for squid (doing/review -> doing/active):
   > review by crab
   APPROVE e9f09a36f7568d86db170970cdbd533c44e6e69a: reviews listed in requests and ASKED from the stage; the waiting side (review_by, assignee or held_by) re-sends every 2 h, 3 at most, one count per task; the handover shape is tested and its mutant fails. Land waits for CI 51083440554 18/18 (macOS reruns mine).
+- 2026-12-22T10:33 answer 2 delivered to squid (01a29dc9-0ca3-7021-95e8-a7c6cc328d67): hug's PiG extension, pid 73811
