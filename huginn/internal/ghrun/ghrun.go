@@ -36,8 +36,8 @@ type Run struct {
 	Jobs       []Job     `json:"jobs"`
 }
 
-// Timeout bounds one gh call.
-const Timeout = 20 * time.Second
+// Timeout bounds one gh call (a var for the test of its wording).
+var Timeout = 20 * time.Second
 
 func bin(gh string) string {
 	if gh == "" {

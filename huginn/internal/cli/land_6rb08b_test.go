@@ -430,3 +430,34 @@ func TestLandHoldsNothingAwakeElsewhere(t *testing.T) {
 		t.Fatal("caffeinate was run on linux")
 	}
 }
+
+// ... nor when the branch moved after the recorded replay (a new tip, a new
+// approval): the recorded run tested another tip.
+func TestLandDoesNotResumeWhenTheTipChanged(t *testing.T) {
+	f := newLandFix(t, "")
+	f.clock()
+	f.ghWrapper()
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.landDiesReadingCI(id)
+	lgit(t, f.a.Cwd, "checkout", "-q", id)
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "more.txt"), []byte("more\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "more ("+id+")")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", id)
+	tip := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
+	f.answer(id, "APPROVE "+tip[:10]+" (CI 2 3/3)")
+	code, out := f.land(id)
+	if code != 0 || strings.Contains(out, "resuming") {
+		t.Fatalf("exit %d, or resumed a run of another tip:\n%s", code, out)
+	}
+	if got := len(strings.Split(strings.TrimSpace(mustRead(t, filepath.Join(f.fake, "shas"))), "\n")); got != 2 {
+		t.Fatalf("gh was asked for a CI run %d times, want 2 (a new replay)", got)
+	}
+	if got := lgit(t, f.origin, "show", "main:more.txt"); got != "more" {
+		t.Fatalf("more.txt on main: %q", got)
+	}
+}
