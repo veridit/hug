@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T18:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["raven"]
-review_by: "crab"
-review_since: "2026-12-22T19:35"
 ---
 
 ## Goal
@@ -61,3 +59,6 @@ CHOICES THE DESIGN LEFT OPEN (crab to rule): (a) marks stay after tag+/tag- (bul
 - 2026-12-22T19:35 doing/active -> doing/review (review: raven ticked the last own check)
 - 2026-12-22T19:35 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T19:35 review 1 acknowledged by crab
+- 2026-12-22T19:35 answered review, by crab, for raven (doing/review -> doing/active):
+  > review by crab
+  APPROVE 059d62f06a6220f2fd448dd612692a453e81dc6b: one many-task form of set --tag, all tasks or none, one commit; the palette's tag+ and tag- run it on the marked rows, the focused row or the open task; Tab offers the right tags; the last commit keeps 'set ID ID' without --tag a wrong count. Pretest exit 0; CI: all 14 non-macOS jobs green, the land runs macOS here.
