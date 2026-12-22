@@ -34,3 +34,5 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 - [ ] Golden: on a task page the corner reads '? 1 for you on the board', so it is not taken for this task; the overview keeps '? 1 for you'
 
 ## Notes
+
+crab 17:28Z, jhf 17:26Z on 2hbc5g's page: he saw no tags there, and read '? 1 for you' as possibly about the task; it counts the whole board. Added checks 4 and 5. Write tags as vszsg6 does (#tag).
