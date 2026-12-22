@@ -11,13 +11,11 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T04:57"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["pegasus"]
-review_by: "crab"
-review_since: "2026-12-22T02:26"
 ---
 
 ## Goal
@@ -104,3 +102,6 @@ crab 05:42Z: second golden conflict, now with 2qbtmw (4d422c90c). Rebasing again
   APPROVE 373c3cc3b3f6af26a88a48acc2199de241365540. crab rebased szmfs9 onto main 18e11f6dc (vhn8rt) after the land hit golden conflicts: the code commits replay unchanged (967bb192a, 7830e2c0d); two commits regenerate goldens, and every changed golden line is a section heading (old '───'/blank lead → vhn8rt's ═), checked by grep. go test ./huginn/internal/tui/... ok (tui 91s, tmux 163s).
 - 2026-12-22T01:27 answer 2 not delivered to pegasus: no jcode session named pegasus on this machine
 - 2026-12-22T02:26 doing/active -> doing/review (review)
+- 2026-12-22T02:26 answered review, by crab, for pegasus (doing/review -> doing/active):
+  > review by crab
+  APPROVE ea3910073c927fc41a7bb7b1e50c00f40bfa4e01: crab rebased onto main aa14fbc2b (2qbtmw, 65kjn8). Conflicts were goldens only; regenerated with HUG_UPDATE_GOLDEN=1. Against main, every golden change is szmfs9's own: ⎘N in its own column, tight progress. go test ./... green locally after the tmux regen.
