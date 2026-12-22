@@ -2,9 +2,7 @@ package land
 
 import (
 	"os/exec"
-	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 )
 
@@ -39,13 +37,13 @@ func TestHoldAwakeReleaseEndsTheProcess(t *testing.T) {
 	if started == nil || started.Process == nil {
 		t.Fatal("no process started")
 	}
-	pid := started.Process.Pid
-	if err := syscall.Kill(pid, 0); err != nil {
-		t.Fatalf("the process is not alive while the land runs: %v", err)
+	if started.ProcessState != nil {
+		t.Fatal("the process had ended while the land runs")
 	}
 	release()
-	if err := syscall.Kill(pid, 0); err == nil {
-		t.Fatalf("process %s still alive after release", strconv.Itoa(pid))
+	// Wait has reaped it: it ended by the release, not by itself (it sleeps an hour).
+	if started.ProcessState == nil || started.ProcessState.Success() {
+		t.Fatalf("after release the process state is %v, want a killed process", started.ProcessState)
 	}
 	if len(lines) != 1 || !strings.Contains(lines[0], "holding the machine awake") {
 		t.Fatalf("lines %q", lines)

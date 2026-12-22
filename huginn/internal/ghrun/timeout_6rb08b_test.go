@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -12,6 +13,9 @@ import (
 // 6rb08b: a gh call killed at its deadline says 'timed out', not 'signal:
 // killed', so hug land treats it as a network error and retries it.
 func TestOutputDeadlineSaysTimedOut(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake gh is an sh script")
+	}
 	dir := t.TempDir()
 	gh := filepath.Join(dir, "gh")
 	if err := os.WriteFile(gh, []byte("#!/bin/sh\nexec sleep 30\n"), 0o755); err != nil {
