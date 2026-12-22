@@ -119,6 +119,14 @@ func TestAskOrderMovesOnlyTheNamedQuestions(t *testing.T) {
 		t.Fatalf("answering one keeps the order of the rest: %v, want %v", got, want)
 	}
 	// A question to someone else, or one already answered, is refused.
+	if code, out := runText(a, "ask", "order", "--to", "jhf", B+"#1", B+"#1"); code == 0 || !strings.Contains(out, "named twice") || !strings.Contains(out, "fix:") {
+		t.Errorf("ask order naming B#1 twice: exit %d, want a refusal with a fix:\n%s", code, out)
+	}
+	// Putting them back in their own places leaves no place written.
+	askOrder(t, a, B+"#1", A+"#2")
+	if f := taskFile(t, a, B) + taskFile(t, a, A); strings.Contains(f, "place ") {
+		t.Errorf("questions back in their own places still carry a place part:\n%s", f)
+	}
 	for _, bad := range []string{ids["C"] + "#1", A + "#1", ids["D"] + "#1"} {
 		if code, out := runText(a, "ask", "order", "--to", "jhf", bad, B+"#1"); code == 0 || !strings.Contains(out, "fix:") {
 			t.Errorf("ask order naming %s: exit %d, want a refusal with a fix:\n%s", bad, code, out)
