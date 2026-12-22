@@ -334,7 +334,7 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 		// tree mark leads its title.
 		tree, title = m.styles.dim.Render(c.tree+" "), title-w
 	}
-	cells := map[int]string{0: id, 1: tree + m.titleCell(t, title, soft, c.under)}
+	cells := map[int]string{0: id, 1: tree + m.titleCell(t, title, soft, c.under, c.status && !compact)}
 	// The stage's reason replaces the title (6ephqk check 5); the word is
 	// the STAGE cell, or for a closed task its state.
 	word, _ := m.rowStage(t)
@@ -398,7 +398,7 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 // belongs and its text. The text is what is cut (check 5); the tags only
 // at tagMax cells, or where the text would keep less than titleMinCompact
 // (a narrow board column).
-func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgloss.Style, under string) string {
+func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgloss.Style, under string, stageShown bool) string {
 	if width <= 0 {
 		return ""
 	}
@@ -420,6 +420,17 @@ func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgl
 	// two in IN PROGRESS read as one piece of work, never a slip.
 	if w := task.TakenWith(t); w != "" {
 		title += m.styles.dim.Render(" · with " + oneLine(w))
+	}
+	// A dropped task says why, dim, after the title: cut first (z93kec).
+	// Where the width drops the STAGE cell, the word goes with the reason.
+	if t.State == "dropped" {
+		if why := oneLine(t.Fields["dropped_reason"]); why != "" {
+			// The word once: the STAGE cell says it where it is drawn.
+			if !stageShown {
+				why = "dropped: " + why
+			}
+			title += m.styles.dim.Render(" · " + why)
+		}
 	}
 	if mark := m.requestCount(t); mark != "" {
 		title = soft(m.styles.accent).Render(mark) + title // an open request: an agent's to act on (hbgybn)

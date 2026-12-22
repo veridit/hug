@@ -1,0 +1,1 @@
+- Overview: a dropped task's row shows its drop reason, dimmed, after the title ("Title · dropped: reason"); the reason is cut before the title (z93kec).
