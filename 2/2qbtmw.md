@@ -73,3 +73,4 @@ check 3: TestOverviewTreeRowsHangFromAnEpicLine over sections NEXT UP and RECENT
 - 2026-12-21T23:35 answered review, by crab, for bear (doing/review -> doing/active):
   > review by crab
   APPROVE d319405566d5fa05ed0e9d80987d8979e3314de2. Cause found and fixed as a family: window() dropped a group's heading (start++ past it) and the section floor of 1 line cut it; now each section's floor is its first task plus its heading, and a window scrolled under a heading draws it sticky, including an epic that is itself a row (dim). Accepted edge: only when even first task + heading cannot fit does a row hang alone. Tests run both captures' shapes; fail-first c9775c997. Built on vhn8rt's fcda55c0d; I land it after vhn8rt. CI 50961890875 16/18, the 2 are macOS capacity + its downstream, accepted.
+- 2026-12-21T23:35 answer 1 delivered to bear (01a29889-85e1-724f-aebe-0c6e2dde0ed6): hug's PiG extension, pid 40247
