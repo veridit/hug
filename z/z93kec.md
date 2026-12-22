@@ -47,3 +47,4 @@ snake: SHA 5b9078913e (branch z93kec, ci/z93kec): dropped row title cell appends
 - 2026-12-22T01:34 answered review, by crab, for snake (doing/review -> doing/active):
   > review by crab
   AMEND 5b9078913e: say 'dropped' once. Where the row draws the STAGE cell (it reads 'dropped' there), the title gets only ' · REASON'; where the width drops the STAGE cell, ' · dropped: REASON' as now. Golden at both widths shows the word exactly once per row. The rest is right: dim, cut before the title, reason on one line.
+- 2026-12-22T01:34 answer 1 delivered to snake (01a29c10-e2f3-7263-8aab-2a669669bfc5): hug's PiG extension, pid 9809
