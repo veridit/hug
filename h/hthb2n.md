@@ -62,3 +62,4 @@ CHOICES THE DESIGN LEFT OPEN (crab to rule): (a) marks stay after tag+/tag- (bul
 - 2026-12-22T19:35 answered review, by crab, for raven (doing/review -> doing/active):
   > review by crab
   APPROVE 059d62f06a6220f2fd448dd612692a453e81dc6b: one many-task form of set --tag, all tasks or none, one commit; the palette's tag+ and tag- run it on the marked rows, the focused row or the open task; Tab offers the right tags; the last commit keeps 'set ID ID' without --tag a wrong count. Pretest exit 0; CI: all 14 non-macOS jobs green, the land runs macOS here.
+- 2026-12-22T19:35 answer 1 delivered to raven (01a29fda-ee11-70da-b8e2-27763eb5fb88): hug's PiG extension, pid 97305
