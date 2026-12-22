@@ -43,5 +43,6 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 crab 17:14Z rulings: branch from origin/ci/batch-land (e36db35e3; it is about to become main and holds 6rb08b's land.go: resume and retry). Resume must work for a batch too. Keep the hug task land ID form unchanged. Fail-first tests. changelog.d/p9eehn.md. Out of scope: ta6sha (regenerating goldens), z31v58 (stage after landing).
 
 
+crab 17:15Z ruling (wolf, msg 99kh80): do not wait for queued macOS jobs. test-shards' script tests run locally on the land commit, and ci-shard-check.sh runs over GitHub's ubuntu+windows artifacts plus the local macOS files; a missing artifact or unit, or a macOS job that ran and failed, stops the land.
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
