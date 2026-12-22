@@ -5,8 +5,8 @@ state: todo
 type: feature
 priority: "medium"
 assignee: []
-labels: ["tui"]
-rank: "zzzzzzzzzzzx"
+labels: ["tui","plan"]
+rank: "00000007"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
