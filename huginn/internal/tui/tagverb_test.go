@@ -14,11 +14,11 @@ import (
 func tagVerbBoard(t *testing.T) (model, []string) {
 	t.Helper()
 	m, order, _ := markBoard(t)
-	m.tagOrder = map[string]int{"ui": 0, "api": 1, "docs": 2}
 	if _, err := m.store.Tag(order[0], "api"); err != nil {
 		t.Fatal(err)
 	}
 	m.refresh("")
+	m.tagOrder = map[string]int{"ui": 0, "api": 1, "docs": 2} // after refresh: it reads hug.toml
 	return m, order
 }
 
@@ -67,7 +67,7 @@ func TestTagVerbActsOnTheFocusedRowAndTheTaskPage(t *testing.T) {
 		t.Errorf("task page: tag- asks %v, want %v", got, want)
 	}
 	// The palette lists the verb on the task page too.
-	if got := rowValues(p, "tag"); !slices.Contains(got, "tag+") || !slices.Contains(got, "tag-") {
+	if got := rowValues(p, "tag"); !slices.Contains(got, "tag+ ") || !slices.Contains(got, "tag- ") {
 		t.Errorf("task page offers %v for tag", got)
 	}
 }
@@ -93,18 +93,18 @@ func TestTagVerbCompletion(t *testing.T) {
 	t.Parallel()
 	m, order := tagVerbBoard(t)
 	m = selectRow(t, m, order[0]) // tagged api
-	if got := rowValues(m, "tag"); !slices.Contains(got, "tag+") || !slices.Contains(got, "tag-") {
-		t.Errorf("': tag' offers %v, want tag+ and tag-", got)
+	if got := rowValues(m, "tag"); !slices.Contains(got, "tag+ ") || !slices.Contains(got, "tag- ") {
+		t.Errorf("': tag' offers %v, want tag+ and tag- rows", got)
 	}
-	if got, want := rowValues(m, "tag+ "), []string{"tag+ docs", "tag+ ui"}; !slices.Equal(got, want) {
-		t.Errorf("tag+ offers %v, want %v (the board's tags the task lacks)", got, want)
+	if got, want := rowValues(m, "tag+ "), []string{"tag+ ui", "tag+ docs"}; !slices.Equal(got, want) {
+		t.Errorf("tag+ offers %v, want %v (hug.toml's tags the task lacks, in its order)", got, want)
 	}
 	if got, want := rowValues(m, "tag- "), []string{"tag- api"}; !slices.Equal(got, want) {
 		t.Errorf("tag- offers %v, want %v (the tags the task has)", got, want)
 	}
 	// Marked: tag+ offers what at least one lacks, tag- what any has.
 	m = press(m, " ", " ")
-	if got, want := rowValues(m, "tag+ "), []string{"tag+ api", "tag+ docs", "tag+ ui"}; !slices.Equal(got, want) {
+	if got, want := rowValues(m, "tag+ "), []string{"tag+ ui", "tag+ api", "tag+ docs"}; !slices.Equal(got, want) {
 		t.Errorf("marked: tag+ offers %v, want %v", got, want)
 	}
 	if got, want := rowValues(m, "tag- "), []string{"tag- api"}; !slices.Equal(got, want) {

@@ -75,6 +75,7 @@ func (m model) contextHelp() helpSection {
 			row("↑↓ ctrl-n/p", "pick a completion"), row("Esc", "up a level; on the top level, close", "esc"),
 			row("↑ empty", "recall earlier commands, ↑ again older, ↓ newer; Enter runs it"),
 			row("TASK id", "the task you are in or on: take, done, drop, edit, note, set, move, mv, dep ..."),
+			row("tag+ tag-", "add or remove a tag: on the marked tasks, else on this one; : tag NAME still filters"),
 			row("CHECK n", "with a check focused: tick or untick, strike, promote"),
 			row("GLOBAL", "view, filter (state, type, priority, tag, assignee, epic), goto, sort, clear, new, rebalance, help"),
 		}}

@@ -212,6 +212,73 @@ func (s *Store) Tag(ref, spec string) (Result, error) {
 	if e != nil {
 		return Result{}, e
 	}
+	next, changed, e := tagChange(d, spec)
+	if e != nil {
+		return Result{}, e
+	}
+	if !changed {
+		return s.finish(d, false)
+	}
+	if e = d.SetField("labels", next); e != nil {
+		return Result{}, e
+	}
+	return s.finish(d, true)
+}
+
+// TagsChanged is what TagMany did: one result per ref, in refs' order, and
+// for each spec how many of the refs it changed.
+type TagsChanged struct {
+	Results []Result
+	Per     []int
+}
+
+// TagMany applies tag specs to every ref, all or none (hthb2n, crab's
+// ruling 3): each ref is read and every spec checked before any file is
+// written, so one that refuses (an id nobody has, a tag that is not one
+// word) leaves the board as it was. The caller commits once.
+func (s *Store) TagMany(refs, specs []string) (TagsChanged, error) {
+	type plan struct {
+		d       *Document
+		changed bool
+	}
+	out := TagsChanged{Per: make([]int, len(specs))}
+	plans := make([]plan, 0, len(refs))
+	for _, ref := range refs {
+		d, _, e := s.load(ref)
+		if e != nil {
+			return TagsChanged{}, e
+		}
+		p := plan{d: d}
+		for i, spec := range specs {
+			next, changed, e := tagChange(d, spec)
+			if e != nil {
+				return TagsChanged{}, e
+			}
+			if !changed {
+				continue
+			}
+			// In memory only: the file is written after every ref passed.
+			if e = d.SetField("labels", next); e != nil {
+				return TagsChanged{}, e
+			}
+			p.changed = true
+			out.Per[i]++
+		}
+		plans = append(plans, p)
+	}
+	for _, p := range plans {
+		r, e := s.finish(p.d, p.changed)
+		if e != nil {
+			return out, e
+		}
+		out.Results = append(out.Results, r)
+	}
+	return out, nil
+}
+
+// tagChange is the labels d's task has after spec, and whether that is a
+// change; it writes nothing.
+func tagChange(d *Document, spec string) ([]string, bool, error) {
 	old, repl, isReplace := strings.Cut(spec, "=")
 	old, repl = strings.TrimSpace(old), strings.TrimSpace(repl)
 	if isReplace && old == "" && repl == "" {
@@ -224,25 +291,22 @@ func (s *Store) Tag(ref, spec string) (Result, error) {
 			}
 		}
 		if len(keep) == len(d.Task.Labels) {
-			return s.finish(d, false)
+			return nil, false, nil
 		}
 		if keep == nil {
 			keep = []string{}
 		}
-		if e = d.SetField("labels", keep); e != nil {
-			return Result{}, e
-		}
-		return s.finish(d, true)
+		return keep, true, nil
 	}
 	if old == "" {
 		fix := "hug task set " + d.Task.ID + " --tag " + repl
 		if repl == "" {
 			fix = "hug task set " + d.Task.ID + " --tag NAME"
 		}
-		return Result{}, usageErr(d.Task.ID, "--tag needs a tag: NAME adds it, OLD=NEW replaces OLD, OLD= removes it", fix)
+		return nil, false, usageErr(d.Task.ID, "--tag needs a tag: NAME adds it, OLD=NEW replaces OLD, OLD= removes it", fix)
 	}
 	if strings.ContainsAny(old+repl, " \t,[]\"") {
-		return Result{}, usageErr(d.Task.ID, "a tag is one word: "+strconv.Quote(spec), "hug task set "+d.Task.ID+" --tag "+strings.Join(strings.Fields(old), "-"))
+		return nil, false, usageErr(d.Task.ID, "a tag is one word: "+strconv.Quote(spec), "hug task set "+d.Task.ID+" --tag "+strings.Join(strings.Fields(old), "-"))
 	}
 	labels := append([]string(nil), d.Task.Labels...)
 	has := func(x string) bool {
@@ -257,12 +321,12 @@ func (s *Store) Tag(ref, spec string) (Result, error) {
 	switch {
 	case !isReplace:
 		if has(old) {
-			return s.finish(d, false)
+			return nil, false, nil
 		}
 		next = append(labels, old)
 	default:
 		if !has(old) {
-			return s.finish(d, false)
+			return nil, false, nil
 		}
 		for _, l := range labels {
 			switch {
@@ -277,8 +341,5 @@ func (s *Store) Tag(ref, spec string) (Result, error) {
 	if next == nil {
 		next = []string{}
 	}
-	if e = d.SetField("labels", next); e != nil {
-		return Result{}, e
-	}
-	return s.finish(d, true)
+	return next, true, nil
 }

@@ -2,6 +2,7 @@ package tui
 
 import (
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -106,6 +107,12 @@ func contextItemList() []ctxItem {
 			}},
 		{name: "edit", verb: "edit", desc: "Open it in the editor", keyList: "e", keyTask: "e", avail: always,
 			do: func(m *model, _ task.Task, _ string) tea.Cmd { m.requestAction("e", ""); return nil }},
+		{name: "tag+", verb: "set", desc: "Add a tag to the marked tasks, else this one", arg: "name", avail: always,
+			sub:  func(m model, t task.Task, rest string) []completion { return m.tagRows("tag+ ", rest, t, true) },
+			args: func(m model, t task.Task, rest string) []string { return m.tagArgs(t, rest, "") }},
+		{name: "tag-", verb: "set", desc: "Remove a tag from the marked tasks, else this one", arg: "name", avail: always,
+			sub:  func(m model, t task.Task, rest string) []completion { return m.tagRows("tag- ", rest, t, false) },
+			args: func(m model, t task.Task, rest string) []string { return m.tagArgs(t, rest, "=") }},
 		{name: "request", verb: "request", desc: "Write a request to the agents", keyList: "r", keyTask: "r", avail: always,
 			do: func(m *model, _ task.Task, _ string) tea.Cmd { return m.requestKey() }},
 		{name: "answer", verb: "answer", desc: "Answer what it asks you", keyTask: "a",
@@ -224,6 +231,57 @@ func contextItemList() []ctxItem {
 		{name: "paste", verb: "attach", desc: "Paste the clipboard as a file", keyList: clipKey, keyTask: clipKey, avail: always,
 			do: func(m *model, _ task.Task, _ string) tea.Cmd { return m.pasteClipboard() }},
 	}
+}
+
+// tagTargets are the tasks tag+ and tag- act on, as the other task
+// actions pick them (hthb2n): the marked rows in a list, else the focused
+// row or the open task.
+func (m model) tagTargets(t task.Task) []task.Task {
+	if ts := m.markedTasks(); !m.detail && len(ts) > 0 {
+		return ts
+	}
+	return []task.Task{t}
+}
+
+// tagRows are the tags tag+ or tag- offers: for tag+ the board's tags
+// (hug.toml tags) some target lacks, for tag- the tags some target has. A
+// name that is on neither is still accepted when typed.
+func (m model) tagRows(prefix, typed string, t task.Task, add bool) []completion {
+	targets := m.tagTargets(t)
+	var names []string
+	if add {
+		for tag := range m.tagOrder {
+			names = append(names, tag)
+		}
+		sort.Slice(names, func(i, j int) bool { return m.tagOrder[names[i]] < m.tagOrder[names[j]] })
+		names = slices.DeleteFunc(names, func(tag string) bool {
+			return tag == "" || !slices.ContainsFunc(targets, func(x task.Task) bool { return !slices.Contains(x.Labels, tag) })
+		})
+	} else {
+		for _, x := range targets {
+			for _, tag := range x.Labels {
+				if tag != "" && !slices.Contains(names, tag) {
+					names = append(names, tag)
+				}
+			}
+		}
+		sort.Strings(names)
+	}
+	return m.valueRows(prefix, strings.TrimPrefix(typed, "#"), names, nil)
+}
+
+// tagArgs is hug task set ID... --tag NAME (suffix "") or --tag NAME= (the
+// suffix "=" removes it), nil until one name is typed.
+func (m model) tagArgs(t task.Task, rest, suffix string) []string {
+	name := strings.TrimPrefix(strings.TrimSpace(rest), "#")
+	if name == "" || strings.ContainsAny(name, " \t=,") {
+		return nil
+	}
+	args := []string{"set"}
+	for _, x := range m.tagTargets(t) {
+		args = append(args, x.ID)
+	}
+	return append(args, "--tag", name+suffix)
 }
 
 // PaletteVerbs are the hug task commands the palette runs: its context

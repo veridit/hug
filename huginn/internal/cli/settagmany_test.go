@@ -138,15 +138,20 @@ func TestSetTagManyUnlistedAdvice(t *testing.T) {
 	a, ids := tagBoard(t, "One", "Two")
 	execute(t, a, "tags", "add", "listed")
 	r := execute(t, a, "set", ids[0], ids[1], "--tag", "fresh")
-	msg, _ := r["message"].(string)
-	if !strings.HasPrefix(msg, "#fresh on 2 tasks") {
-		t.Fatalf("message %q", msg)
+	if r["message"] != "#fresh on 2 tasks" {
+		t.Fatalf("message %q", r["message"])
 	}
-	if !strings.Contains(msg, "unlisted tag: fresh is not in hug.toml tags") || !strings.Contains(msg, "fix: hug task tags add fresh") {
-		t.Errorf("no unlisted-tag advice in the message:\n%s", msg)
+	l, _ := r["lint"].(*TaskLint)
+	if l == nil || len(l.Findings) != 1 || l.Findings[0].Problem != "unlisted tag: fresh is not in hug.toml tags" || l.Fix != "hug task tags add fresh" {
+		t.Fatalf("lint %+v, want the one unlisted-tag finding and its fix", l)
+	}
+	// What the TUI shows: the count, then the advice and its fix.
+	want := "#fresh on 2 tasks · unlisted tag: fresh is not in hug.toml tags\nfix: hug task tags add fresh"
+	if got := runSummary([]string{"set", ids[0], ids[1], "--tag", "fresh"}, r); got != want {
+		t.Errorf("runSummary %q, want %q", got, want)
 	}
 	r = execute(t, a, "set", ids[0], ids[1], "--tag", "listed")
-	if msg, _ = r["message"].(string); strings.Contains(msg, "unlisted") {
-		t.Errorf("a listed tag drew advice:\n%s", msg)
+	if r["lint"] != nil {
+		t.Errorf("a listed tag drew advice: %+v", r["lint"])
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -753,6 +754,18 @@ func runSummary(args []string, reply Reply) string {
 	line := "hug task " + strings.Join(args, " ")
 	if len(line) > 60 {
 		line = line[:57] + "..."
+	}
+	if msg, ok := reply["message"].(string); ok && msg != "" && len(args) > 0 && args[0] == "set" && slices.Contains(args, "--tag") {
+		// A tag change says what it did, and the unlisted-tag advice (hthb2n).
+		if l, ok := reply["lint"].(*TaskLint); ok && l != nil {
+			for _, f := range l.Findings {
+				if task.FindingCode(f.Problem) == "unlisted-tag" {
+					msg += " · " + f.Problem + "\nfix: " + f.Fix
+					break
+				}
+			}
+		}
+		return msg
 	}
 	said := "done: " + line
 	if changed, ok := reply["changed"].(bool); ok && !changed {
