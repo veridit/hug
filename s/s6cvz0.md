@@ -3,12 +3,13 @@ id: s6cvz0
 title: "A review waiting on its reviewer shows in hug task requests and is re-sent"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
-labels: []
+labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "g681hf"
 ---
 
 ## Goal
