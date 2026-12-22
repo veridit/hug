@@ -57,6 +57,7 @@ hug land (crab): not landed: CI run 50914853441 on 242628d55d0c is red: test (ma
 fix: fix the defect on vhn8rt, push it, then hug land vhn8rt   (a red job is never rerun)
 hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host github.com port 22: Undefined error: 0 fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
 fix: git fetch origin   (read its error; network or ssh key)
+hug land (crab): on main 18e11f6dc93f9367362f092e295fbb70a7ca8608 (CI RUN 50973055864 18/18)
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
