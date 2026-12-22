@@ -4,7 +4,7 @@ title: "Overview: the reason line hangs from its row's tree mark, not under the 
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["swan"]
 labels: ["tui","paper-cut","plan"]
 rank: "00000006"
 created: 2026-12-22
