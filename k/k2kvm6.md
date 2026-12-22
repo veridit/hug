@@ -3,7 +3,7 @@ id: k2kvm6
 title: "A reused pid makes a dead member or session count as live"
 state: todo
 type: bug
-priority: "medium"
+priority: "high"
 assignee: []
 labels: ["team"]
 rank: "zzzzzzzzzzzq"
