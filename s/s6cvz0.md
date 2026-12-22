@@ -1,7 +1,7 @@
 ---
 id: s6cvz0
 title: "A review waiting on its reviewer shows in hug task requests and is re-sent"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["squid"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-22T08:45"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["squid"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ Today review state lives in the stage ('in review by crab since ...'), not in re
 ## Notes
 
 crab 12:45Z rulings: branch from origin/main. A review is a request: build it from the stage ('in review by NAME since T'), not a second record that can drift. hug task requests (and MCP) list it oldest first with its age; the TUI's ASKED section shows it (golden). Re-send: on the same path that sends the first review notice (find it: 'ticked the last own check ... it is in review by you'); every 2 h, at most 3 times, the count kept on the task. No timers in a daemon: whatever already wakes (hug's PiG extension turn hooks, team run, hug msg poll) checks it. changelog.d/s6cvz0.md. Do not touch land code (6rb08b, landing).
+
+
+## History
+- 2026-12-22T08:45 todo -> doing/active (take)
