@@ -1,7 +1,7 @@
 ---
 id: awqd2c
 title: "scripts/release counts a job that passed on this Mac"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
 assignee: ["lizard2"]
@@ -9,6 +9,12 @@ labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-22
 updated: 2026-12-22
+doing_since: "2026-12-22T18:24"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["lizard2"]
 ---
 
 ## Goal
@@ -33,3 +39,7 @@ Split from p9eehn at wolf's request (q9yvr2). p9eehn records in the land note a 
 ## Notes
 
 crab rulings: branch from origin/main. (1) The record is the line hug land writes on each landed task: 'on main FULLSHA (CI RUN N, ...); macOS tests ran on HOST (...)' (huginn/internal/cli/land.go; Local in internal/land/macos.go). ci_green reads it with git grep on $REMOTE/hug/tasks after fetch, for the exact 40-char SHA, and takes N from it. (2) Then it reads run N once from gh and judges as judgeMac does: head SHA equal, all EXPECT_JOBS jobs present, every job success except a macOS test job with no step run or not finished, and test-shards; a macOS job that ran a step and failed refuses. Same rule in two languages: put judgeMac's cases in one table that both tests read, or have the script call a hidden 'hug' subcommand if that is smaller; say which and why in a note. (3) Without a record, today's rule and message stay, plus which jobs had no runner and fix: hug land ID. (4) CI_REPORT and the release's own output say 'macOS passed on HOST', never '18/18'. (5) scripts/land shares lib-land.sh: check that it is right for it too. Worked example: v2612.0.22, SHA 395a2a89796d78bf15f8ef568e385aa0bb653569, run 51165271769; that land was by hand, so its note has another author but the same words.
+
+
+## History
+- 2026-12-22T18:24 todo -> doing/active (take)
