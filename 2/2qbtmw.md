@@ -67,6 +67,7 @@ landed 54f6239 on main 2026-12-21: 2qbtmw: an epic that is a task row of the sec
 landed 7ad9f2a on main 2026-12-21: 2qbtmw: goldens on top of vhn8rt's ═══ headings
 landed d319405 on main 2026-12-21: 2qbtmw: 80x24 tmux goldens: RECENTLY CLOSED keeps its epic line
 landed 4d422c9 on main 2026-12-22: Land 2qbtmw on main (2qbtmw)
+crab 05:41Z: on main 4d422c90c (CI 50980317910 18/18). Check 4 is jhf's after the release.
 ## History
 - 2026-12-21T12:59 request 1 by jhf
 - 2026-12-21T12:59 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
