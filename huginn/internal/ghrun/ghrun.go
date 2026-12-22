@@ -48,6 +48,7 @@ func bin(gh string) string {
 
 // Output runs gh ARGS in dir and returns stdout; an error is what gh said.
 func Output(ctx context.Context, gh, dir string, args ...string) ([]byte, error) {
+	parent := ctx
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin(gh), args...)
@@ -55,6 +56,11 @@ func Output(ctx context.Context, gh, dir string, args ...string) ([]byte, error)
 	out, err := cmd.Output()
 	if err != nil {
 		what := err.Error()
+		if parent.Err() == nil && ctx.Err() == context.DeadlineExceeded {
+			// gh was killed at the deadline: a timed-out call, which is a
+			// network error to retry (6rb08b), not a bare 'signal: killed'.
+			what = "gh " + strings.Join(args, " ") + ": timed out after " + Timeout.String()
+		}
 		if ee, ok := err.(*exec.ExitError); ok && strings.TrimSpace(string(ee.Stderr)) != "" {
 			what = strings.TrimSpace(string(ee.Stderr))
 		}

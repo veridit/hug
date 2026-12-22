@@ -18,7 +18,7 @@
 # 5-minute load is above 120 it waits up to 3 minutes, then prints each package
 # it skipped and exits 2, unless --allow-skip (then it exits 0 for the skip).
 # Exit 0: all ok. 1: a FAIL, or it could not run. 2: skipped for load.
-# Knobs for scripts/test-pretest.sh: PRETEST_LOAD5, PRETEST_SLEEP, PRETEST_WAIT.
+# Knobs for scripts/test-pretest.sh: PRETEST_LOAD5, PRETEST_SLEEP, PRETEST_WAIT, PRETEST_NETWAIT.
 set -uo pipefail
 ME="$(basename "$0")"
 die() { printf '%s: %s\nfix: %s\n' "$ME" "$1" "$2" >&2; exit 1; }
@@ -34,8 +34,28 @@ done
 BASE="${BASE:-origin/main}"
 
 git rev-parse --git-dir >/dev/null 2>&1 || die "not in a git worktree" "cd your task worktree, then scripts/pretest"
+# Only the base branch is fetched, never every ref: a full fetch raced the
+# board's fetch of hug/tasks ('cannot lock ref', 6rb08b). A network error or a
+# ref lock held by another fetch is waited out, one line per retry, for up to
+# PRETEST_NETWAIT seconds (1800); anything else (auth, no such branch) stops.
+fetch_base() {
+  local branch="${BASE#origin/}" err waited=0 n=0 limit="${PRETEST_NETWAIT:-1800}"
+  while :; do
+    err="$(git fetch --quiet origin "$branch" 2>&1)" && return 0
+    if printf '%s' "$err" | grep -qiE 'could not resolve|temporary failure in name resolution|failed to connect|connection (refused|reset|timed out|closed)|timed out|timeout|early eof|remote end hung up|network is unreachable|no route to host|broken pipe|ssh: connect|ssh_exchange_identification|tls (handshake|error)|error connecting to|cannot lock ref'; then
+      if [ "$waited" -ge "$limit" ]; then
+        die "git fetch failed (no test ran): network errors for $((limit / 60))m ($n retries): $(printf '%s' "$err" | tr '\n' ' ')" "scripts/pretest $BASE   (when the network is back)"
+      fi
+      n=$((n + 1))
+      echo "$ME: network error, retry $n (git fetch origin $branch): $(printf '%s' "$err" | tr '\n' ' ')"
+      "${PRETEST_SLEEP:-sleep}" 30; waited=$((waited + 30))
+      continue
+    fi
+    die "git fetch failed (no test ran): $(printf '%s' "$err" | tr '\n' ' ')" "git fetch origin $branch   (read its error; network or ssh key)"
+  done
+}
 case "$BASE" in
-  origin/*) git fetch --quiet origin || die "git fetch origin failed" "git fetch origin   (read its error; network or ssh key)" ;;
+  origin/*) fetch_base ;;
 esac
 git rev-parse --verify -q "$BASE^{commit}" >/dev/null || die "no commit $BASE" "git fetch origin; scripts/pretest origin/main"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || echo "$ME: note: uncommitted changes are not tested, only commits ($BASE...HEAD)"

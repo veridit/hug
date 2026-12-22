@@ -497,23 +497,6 @@ func TestLandPushRetriesNetworkErrorsThreeTimes(t *testing.T) {
 	}
 }
 
-func TestLandPushGivesUpAfterThreeNetworkErrors(t *testing.T) {
-	f := newLandFix(t, "")
-	id, _ := f.task("Feature", "feature.txt", "feature\n")
-	before := f.mainSHA()
-	f.failMainPushes(99, "fatal: unable to access 'https://example.invalid/': Could not resolve host")
-	code, out := f.land(id)
-	if code == 0 || !strings.Contains(out, "fix: hug land "+id) {
-		t.Fatalf("exit %d\n%s", code, out)
-	}
-	if got := strings.TrimSpace(mustRead(t, filepath.Join(f.fake, "pushes"))); got != "3" {
-		t.Fatalf("main was pushed %s times, want 3", got)
-	}
-	if f.mainSHA() != before {
-		t.Fatal("main moved")
-	}
-}
-
 // Rule 8: one land per repo; a second waits for the lock and says so.
 func TestLandWaitsForTheLock(t *testing.T) {
 	f := newLandFix(t, "")

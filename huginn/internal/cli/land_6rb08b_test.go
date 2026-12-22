@@ -184,7 +184,7 @@ func TestLandAuthErrorsAreNeverRetried(t *testing.T) {
 }
 
 // A push to main that keeps hitting network errors is retried for the same
-// 30 minutes, not 3 tries (supersedes TestLandPushGivesUpAfterThreeNetworkErrors).
+// 30 minutes, not 3 tries (it replaces the old 3-tries test).
 func TestLandPushRetriesNetworkErrorsForThirtyMinutes(t *testing.T) {
 	f := newLandFix(t, "")
 	f.clock()
@@ -274,7 +274,7 @@ func TestLandFetchesOnlyWhatItNeeds(t *testing.T) {
 	// the clone holds the lock on that remote-tracking ref, as a concurrent
 	// board fetch does.
 	lgit(t, f.other, "pull", "-q", "origin", "main")
-	lgit(t, f.other, "push", "-q", "origin", "HEAD:refs/heads/hug/tasks")
+	lgit(t, f.other, "push", "-q", "-f", "origin", "HEAD:refs/heads/hug/tasks")
 	common := lgit(t, f.a.Cwd, "rev-parse", "--path-format=absolute", "--git-common-dir")
 	lock := filepath.Join(common, "refs", "remotes", "origin", "hug", "tasks.lock")
 	if err := os.MkdirAll(filepath.Dir(lock), 0o755); err != nil {
@@ -287,9 +287,9 @@ func TestLandFetchesOnlyWhatItNeeds(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("a locked ref land does not use stopped it: exit %d\n%s", code, out)
 	}
-	for _, l := range f.fetches() {
-		if !strings.Contains(l, " main") || !strings.Contains(l, " "+id) {
-			t.Errorf("a fetch that does not name main and %s: %q", id, l)
+	for i, l := range f.fetches() {
+		if !strings.HasSuffix(l, " origin main "+id) && !(i > 0 && strings.HasSuffix(l, " origin main")) {
+			t.Errorf("fetch %d does not name origin main (and the branch %s before the replay): %q", i+1, id, l)
 		}
 	}
 	if strings.Contains(out, "network error, retry") {
