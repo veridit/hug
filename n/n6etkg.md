@@ -58,3 +58,4 @@ check 3: TestReasonLineFitsAndSinceStaysRight (80 and 180, line width == screen 
 ## History
 - 2026-12-22T13:10 todo -> doing/active (take)
 - 2026-12-22T14:23 doing/active -> doing/review (review: swan ticked the last own check)
+- 2026-12-22T14:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
