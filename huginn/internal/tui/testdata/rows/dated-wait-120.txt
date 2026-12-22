@@ -6,7 +6,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
    aaaaaa   Look again after a week of use                                                               til 11-24 ◑1/2 
    bbbbbb   Ask after a week of use                                                                      til 11-24 ◑1/2 
 >  cccccc   The board keeps itself true                                                                  til 11-24 ◑1/2 
-   └─ waiting until 2026-11-24 · then ask jhf                                                               since 18 Nov
+            └ waiting until 2026-11-24 · then ask jhf                                                       since 18 Nov
    dddddd   Warm cache under 50 ms                                                                       waiting   ◑1/2 
    eeeeee   Status colors                                                                                active    ◑1/2 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

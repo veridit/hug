@@ -4,7 +4,7 @@ view: overview  list  board  !lint    │ todo 3 · doing 4 (1 depends) · depen
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [1] ───────────────────────────────────────────────────────
 >  bbbbbb   Release, then hug … review    ◑1/2 feature high       nautilus      
-   └─ in review by you                                               since 09:48
+            └ in review by you                                       since 09:48
 ────────────────────────────────────────────────────────────────────────────────
 ═══ IN PROGRESS · assigned to  [1]                                              
    aaaaaa   Status colors: row… active    ◑1/2 feature high       nautilus      
@@ -35,7 +35,7 @@ view: overview  list  board  !lint                                           │
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [1] ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 >  bbbbbb   Release, then hug setup in seid-lang                                          review    ◑1/2 feature high       nautilus        
-   └─ in review by you                                                                                                           since 09:48
+            └ in review by you                                                                                                   since 09:48
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ IN PROGRESS · assigned to  [1]                                                                                                          
    aaaaaa   Status colors: rows and sections share one subtle scheme                      active    ◑1/2 feature high       nautilus        

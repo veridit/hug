@@ -39,7 +39,7 @@ filter: none · sort: rank
 ═══ WAITING  [4] · all feature · all high ──────────────────────────────────────
    bbbbbb   Release, then hug setup in seid-l… review    ◑1/2   nautilus        
 >  cccccc   Warm cache under 50 ms             waiting   ◑1/2   nautilus        
-   └─ waiting on CI run 44063552584                                  since 09:41
+            └ waiting on CI run 44063552584                          since 09:41
    dddddd   One set of variable names          depends   ◑1/2   nautilus        
    eeeeee   Tags listed per board              design    ◑1/2   unassigned      
 ────────────────────────────────────────────────────────────────────────────────
@@ -132,7 +132,7 @@ filter: none · sort: rank
 ═══ WAITING  [4] · all feature · all high ──────────────────────────────────────────────────────────────────────────────────────────────────
    bbbbbb   Release, then hug setup in seid-lang                                                           review    ◑1/2   nautilus        
 >  cccccc   Warm cache under 50 ms                                                                         waiting   ◑1/2   nautilus        
-   └─ waiting on CI run 44063552584                                                                                              since 09:41
+            └ waiting on CI run 44063552584                                                                                      since 09:41
    dddddd   One set of variable names                                                                      depends   ◑1/2   nautilus        
    eeeeee   Tags listed per board                                                                          design    ◑1/2   unassigned      
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
