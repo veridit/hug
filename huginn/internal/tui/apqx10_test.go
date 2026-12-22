@@ -46,11 +46,11 @@ func TestPageHeadingsCarryTheRowCells(t *testing.T) {
 		t.Fatalf("colour of the row's progress %q, of the heading's %q", a, b)
 	}
 	// The row draws its ⎘N dim (render.go): the heading's is that colour.
-	if a, b := opens.FindString(m.styles.dim.Render(m.fileCount(sel))), opens.FindString(m.fileMark(sel)); a == "" || a != b {
+	if a, b := opens.FindString(m.styles.dim.Render(m.fileText(sel))), opens.FindString(m.fileMark(sel)); a == "" || a != b {
 		t.Fatalf("colour of the row's ⎘N %q, of the heading's %q", a, b)
 	}
-	if !strings.Contains(text, "ACCEPTANCE ◑ 1/2") || !strings.Contains(text, "FILES ⎘2") {
-		t.Fatalf("page lacks 'ACCEPTANCE ◑ 1/2' or 'FILES ⎘2':\n%s", text)
+	if !strings.Contains(text, "ACCEPTANCE ◑1/2") || !strings.Contains(text, "FILES ⎘2") {
+		t.Fatalf("page lacks 'ACCEPTANCE ◑1/2' or 'FILES ⎘2':\n%s", text)
 	}
 	goldenFile(t, filepath.Join("testdata", "apqx10", "page-100x30.txt"), text)
 }
@@ -75,7 +75,7 @@ func TestPageHeadingSkipsStruckChecks(t *testing.T) {
 	}
 	m.refresh(sel.Path)
 	sel, _ = m.selected()
-	if text := ansi.Strip(m.detailText(sel)); !strings.Contains(text, "ACCEPTANCE ◑ 2/3") {
-		t.Fatalf("heading lacks 'ACCEPTANCE ◑ 2/3':\n%s", text)
+	if text := ansi.Strip(m.detailText(sel)); !strings.Contains(text, "ACCEPTANCE ◑2/3") {
+		t.Fatalf("heading lacks 'ACCEPTANCE ◑2/3':\n%s", text)
 	}
 }
