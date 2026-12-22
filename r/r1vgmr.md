@@ -11,7 +11,7 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T07:04"
-stage: "review"
+stage: "depends"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -34,6 +34,7 @@ Rule today: 5-minute load above 120 waits 3 minutes, then exit 2 (scripts/pretes
 
 ## Depends on
 
+- 6rb08b
 ## Acceptance
 - [x] Test: with load 170 and 45% idle, pretest runs; with under 10% idle for the wait span, it waits then exits 2 as today
 - [x] pretest and the tmux guard share one helper (test)
