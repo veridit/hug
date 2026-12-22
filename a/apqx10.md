@@ -59,3 +59,4 @@ hydra: SHA fede0304fe7880af2be321bec0dcd0c7b17d0d5c (apqx10, ci/apqx10), on orig
 - 2026-12-22T05:03 answered review, by crab, for hydra (doing/review -> doing/active):
   > review by crab
   APPROVE fede0304fe7880af2be321bec0dcd0c7b17d0d5c: one Task.Progress used by every counter, audit complete, ACCEPTANCE/FILES headings carry the row's cells in the row's colour. Golden churn outside apqx10/ is only those two heading lines (checked). Fail-first red 50994921149; mutants named. I reran the two runner-less macOS jobs; landing after z93kec and 5w34j6.
+- 2026-12-22T05:03 answer 1 delivered to hydra (01a29c68-4f6c-7403-968d-c4c54c9c15ec): hug's PiG extension, pid 8581
