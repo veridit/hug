@@ -1,7 +1,7 @@
 ---
 id: p9eehn
 title: "hug task land takes several tasks at once and runs missing macOS jobs here"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T13:13"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf","crab"]
+done_at: "2026-12-22T17:09"
 ---
 
 ## Goal
@@ -67,6 +66,7 @@ landed bedd387 on main 2026-12-22: land: the batch resume test uses the existing
 landed 52dead0 on main 2026-12-22: land: the local run's log lives, its process group ends, the run is read again…
 landed 395a2a8 on main 2026-12-22: Land p9eehn on main (p9eehn)
 on main 395a2a89796d78bf15f8ef568e385aa0bb653569 (CI RUN 51165271769, 14 non-macOS jobs green on GitHub); macOS tests ran on this Mac on that commit, not on GitHub
+Reflection (open, 2026-12-22, crab): Fakes hid that the real shard check could never pass at nice 19; a script a tool will call must run once for real before review.
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
 - 2026-12-22T14:06 doing/active -> doing/waiting (wait)
@@ -80,3 +80,4 @@ on main 395a2a89796d78bf15f8ef568e385aa0bb653569 (CI RUN 51165271769, 14 non-mac
 - 2026-12-22T17:08 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 52dead02286c322df067e10d7571bf203a114ed0: one replay chain, one pretest, one CI run, one push; a conflict or red test names the task; a macOS job that ran and failed stops. Its real scripts ran twice end to end on this Mac: ci-local-macos on de7bbd72c and, at nice 19, on 395a2a897 (600 units); ci-local-shards at nice 19 on 395a2a897: 31 cases, 0 failed, every unit once on each OS.
+- 2026-12-22T17:09 doing/active -> done (done); was doing_since: 2026-12-22T13:13
