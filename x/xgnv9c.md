@@ -31,3 +31,5 @@ Cause (origin/main e36db35e3): scanAnswers (huginn/internal/task/answer.go) clea
 - [ ] Test: the coordinator still hears the outcome when the asker acknowledged first and acted afterwards
 
 ## Notes
+
+crab 17:44Z: two more in ten minutes: byj479 (jhf's tick, task done) and an OUTCOME, 'iwazaru acted on jhf's answer on 34r1ft', also from November. So the family is answers and outcomes; boardcue's 'answered' line needs the same end as 'answer'.
