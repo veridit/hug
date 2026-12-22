@@ -174,6 +174,16 @@ func TestDoneRefusedBeforeLand(t *testing.T) {
 	if code, out := runText(f.a, "done", s, "--as", "crab"); code == 0 || !strings.Contains(out, "fix: hug land "+s) {
 		t.Fatalf("done with a note naming an unknown commit: exit %d, want a refusal\n%s", code, out)
 	}
+	// A real commit made after the approval but not on main counts for nothing.
+	lgit(t, f.other, "checkout", "-q", "-b", "side")
+	lgit(t, f.other, "commit", "-q", "--allow-empty", "-m", "side work")
+	lgit(t, f.other, "push", "-q", "origin", "side")
+	lgit(t, f.a.Cwd, "fetch", "-q", "origin")
+	execute(t, f.a, "note", s, "hug land (crab): on main "+lgit(t, f.a.Cwd, "rev-parse", "origin/side")+" (CI RUN 1 3/3)")
+	if code, out := runText(f.a, "done", s, "--as", "crab"); code == 0 {
+		t.Fatalf("done with a note naming a commit that is not on origin/main: exit %d, want a refusal\n%s", code, out)
+	}
+	lgit(t, f.other, "checkout", "-q", "main")
 	f.moveMain("squash.txt", "squash\n")
 	lgit(t, f.a.Cwd, "fetch", "-q", "origin")
 	execute(t, f.a, "note", s, "hug land (crab): on main "+lgit(t, f.a.Cwd, "rev-parse", "origin/main")+" (CI RUN 1 3/3)")
