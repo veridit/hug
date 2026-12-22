@@ -1,7 +1,7 @@
 ---
 id: 2hbc5g
 title: "N prompt says 'in the same epic' instead of a bare epic id"
-state: todo
+state: "doing"
 type: feature
 priority: "low"
 assignee: ["giraffe"]
@@ -10,6 +10,12 @@ rank: "000000000i"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
+doing_since: "2026-12-22T05:03"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["giraffe"]
 ---
 
 ## Goal
@@ -33,3 +39,7 @@ huginn/internal/tui/tui.go:1350 (task page N) and :2142 (overview N in an epic).
 ## Notes
 
 crab 09:03Z rulings for hydra: branch from origin/main. Prompt reads 'new task ID waits for, in the same epic (EPIC short title…):', truncated to the width; the overview's 'new task in epic' prompt gets the title too. Update hahr3c's prompt-waits golden. changelog.d/2hbc5g.md. Then h7c6jz.
+
+
+## History
+- 2026-12-22T05:03 todo -> doing/active (take)
