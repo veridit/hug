@@ -12,11 +12,13 @@ updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T02:54"
 doing_with: "5w34j6"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["hydra"]
+review_by: "crab"
+review_since: "2026-12-22T05:02"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Bug: huginn/internal/tui/progress.go checkCount counts len(t.Acceptance), struck
 ## Acceptance
 - [x] Fail-first test: a task with 4 checks, 1 struck, 2 ticked shows ◑ 2/3 on its row, in hug task ls and in MCP task_list
 - [x] A struck check counts nowhere: audit list of every Acceptance counter in the review, each fixed or explained
-- [ ] Task page golden: the ACCEPTANCE heading carries the same progress text and colour as the row; FILES carries ⎘N
+- [x] Task page golden: the ACCEPTANCE heading carries the same progress text and colour as the row; FILES carries ⎘N
 - [ ] Jørgen sees the row's mark again on the task page heading after release
 
 ## Notes
@@ -49,5 +51,7 @@ crab 06:54Z rulings for hydra: branch from origin/main. One helper on the task m
 hydra: paused for 354mbd (crab's order). State: branch apqx10 rebased on origin/main b74184cdf (szmfs9), WIP commit pushed to origin/apqx10 (NOT to ci/: earlier ci/apqx10 run was on pre-rebase 9cd8d54b). Fail-first red: 83c0f841 on ci/apqx10-failfirst run 50994921149. Done: Task.Progress (task/document.go), ls/show/MCP 'progress' field, board, budget, ACCEPTANCE/FILES heading cells (detail.go sectionHeadingCell, files.go fileMark). Mutants M1-M6 each failed a named test (see my run: M1 Progress counts struck -> TestProgressSkipsStruckChecks, TestLsProgressSkipsStruckChecks, TestRowProgressSkipsStruckChecks, TestPageHeadingSkipsStruckChecks, TestListProgressSkipsStruckOverMCP, TestBudgetProjectionSkipsStruckChecks; M2 -> TestLsProgress..; M3 -> TestListProgress..OverMCP; M4/M5 -> TestPageHeadingsCarryTheRowCells; M6 FILES colour -> same, after strengthening). Open: after the szmfs9 rebase the progress text is tight ('◑1/2'), so regenerate goldens (HUG_UPDATE_GOLDEN=1 on tui and tui/tmux, review that only ACCEPTANCE/FILES heading lines change), run tui+tmux, scripts/pretest, push to ci/apqx10, CI 18/18, tick checks 1-3, changelog.d/apqx10.md exists. Audit of Acceptance range sites: counters fixed = tui/progress.go checkCount, cli ls (cli.go), board.go Checks, cli/budget.go; the rest are Settled-based (stale, step, guide, store, afterrelease, autoreview, deduce, busy, board Open), index/bounds uses (tui actions/detail/tui.go cursor clamps, moves, promote, peoplelint, timedwait) or text uses (cache/search, store new, pattern); to be listed in the review request.
 check 1: Fail-first 83c0f841 (ci/apqx10-failfirst run 50994921149, red; same three failures locally): cli apqx10_test.go:26 'want 2/3 as field 4 of the ls row, got "qy2gy5 todo feature 2/4 ..."'; tui progress_test.go:113 'checkCount = 2/4, want 2/3'; mcp apqx10_test.go task_list lacks 2/3. Green on fede0304 locally (pretest).
 check 2: Audit of every Acceptance range/len site (grep 'range .*\.Acceptance|len(.*\.Acceptance)', 79 lines on main): COUNTERS fixed to Task.Progress: tui/progress.go checkCount, cli/cli.go ls cell (reads reply 'progress'), board/board.go Checks, cli/budget.go. Already struck-aware via Settled(): task/afterrelease.go, autoreview.go, busy.go AllSettled/openChecks, deduce.go, step.go, stale.go allSettled, guide.go, store.go done warnings and unchecked list, board.go Open. Not counters: index/bounds or cursor clamps (tui actions.go, render.go confirm, tui.go, detail.go, waitrow.go, palettetree.go, idstops.go, sort.go 'has checks'), moves.go/stale.go/promote.go/peoplelint.go/timedwait.go/personq.go/afterrelease.go range checks for question numbers (a check number is its position, a struck check keeps its number), text uses (cache/search.go, store.go New, pattern.go), states.go/step.go 'no checks yet' emptiness, piginbox/poke.go list rendering. Nothing else sums ticked/total.
+check 3: TestPageHeadingsCarryTheRowCells + golden testdata/apqx10/page-100x30.txt ('▸ ACCEPTANCE ◑1/2 · j/k ...', 'FILES ⎘2'): heading cell text equals the row's, opening colour escape equals the row's progress and the row's dim ⎘N; TestPageHeadingSkipsStruckChecks (4 checks, 1 struck, 2 ticked -> 'ACCEPTANCE ◑2/3'). 35 existing goldens regenerated: git diff of testdata shows only ACCEPTANCE/FILES heading lines changed.
 ## History
 - 2026-12-22T02:54 todo -> doing/active (take with 5w34j6)
+- 2026-12-22T05:02 doing/active -> doing/review (review: hydra ticked the last own check)
