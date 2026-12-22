@@ -80,9 +80,7 @@ func WriteIssues(dir string, issues []Issue) error {
 		}
 		var labels, assignees []string
 		for _, l := range is.Labels {
-			if strings.TrimSpace(l.Name) != "" { // an empty tag is never written (h7c6jz)
-				labels = append(labels, l.Name)
-			}
+			labels = append(labels, l.Name)
 		}
 		for _, a := range is.Assignees {
 			assignees = append(assignees, a.Login)
