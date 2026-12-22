@@ -37,3 +37,5 @@ A last child (└) leaves blank below itself: '│   └ waiting on …'. A row 
 - [ ] Jørgen sees the reason line follow the tree after release
 
 ## Notes
+
+crab: also add vdfa5h's attached test (vdfa5h_test.txt) as huginn/internal/tui/vdfa5h_test.go in this branch and tick vdfa5h check 2.
