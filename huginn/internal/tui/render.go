@@ -421,6 +421,12 @@ func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgl
 	if w := task.TakenWith(t); w != "" {
 		title += m.styles.dim.Render(" · with " + oneLine(w))
 	}
+	// A dropped task says why, dim, after the title: cut first (z93kec).
+	if t.State == "dropped" {
+		if why := oneLine(t.Fields["dropped_reason"]); why != "" {
+			title += m.styles.dim.Render(" · dropped: " + why)
+		}
+	}
 	if mark := m.requestCount(t); mark != "" {
 		title = soft(m.styles.accent).Render(mark) + title // an open request: an agent's to act on (hbgybn)
 	}

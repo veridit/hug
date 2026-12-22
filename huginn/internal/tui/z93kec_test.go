@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -16,10 +17,10 @@ import (
 // word). Goldens testdata/z93kec/overview-<w>.txt.
 func TestDroppedRowShowsReason(t *testing.T) {
 	t.Parallel()
-	const reason = "duplicate of 805p6y"
+	const reason = "not needed"
 	for _, w := range []int{80, 180} {
 		s := &task.Store{Root: t.TempDir()}
-		var dropped string
+		var dropped, kept string
 		for _, title := range []string{"Kept", "Scrapped"} {
 			r, err := s.New(task.NewOptions{Title: title, Goal: "G", Purpose: "P", Principle: "Q", Acceptance: []string{"C"}})
 			if err != nil {
@@ -27,6 +28,8 @@ func TestDroppedRowShowsReason(t *testing.T) {
 			}
 			if title == "Scrapped" {
 				dropped = r.Task.ID
+			} else {
+				kept = r.Task.ID
 			}
 		}
 		if _, err := s.Drop(dropped, reason); err != nil {
@@ -34,6 +37,7 @@ func TestDroppedRowShowsReason(t *testing.T) {
 		}
 		m := newModel(s, Options{User: "tester"})
 		m.width, m.height = w, 30
+		m.styles.renderer.SetColorProfile(termenv.TrueColor) // dim is a colour only there
 		m.resize()
 		m.setView("overview")
 		var row string
@@ -58,6 +62,6 @@ func TestDroppedRowShowsReason(t *testing.T) {
 		if got := sgrAt(row, col); got.fg != dim.fg || got.fg == "" {
 			t.Fatalf("%s: the reason is drawn %+v, want the dim %+v", where, got, dim)
 		}
-		golden(t, filepath.Join("testdata", "z93kec", fmt.Sprintf("overview-%d.txt", w)), "TestDroppedRowShowsReason", ansi.Strip(strings.Join(bodyLines(m), "\n"))+"\n")
+		golden(t, filepath.Join("testdata", "z93kec", fmt.Sprintf("overview-%d.txt", w)), "TestDroppedRowShowsReason", strings.NewReplacer(dropped, "DROPPED", kept, "KEPT0").Replace(ansi.Strip(strings.Join(bodyLines(m), "\n")))+"\n") // ids are random
 	}
 }
