@@ -184,11 +184,16 @@ func TestDroppedKeysAreInPaletteAndHelp(t *testing.T) {
 	for _, c := range dropCases() {
 		m := c.model(t, 100)
 		for _, d := range droppedRows {
-			if d.where != nil && !d.where(m) {
-				continue
-			}
 			_, does := pressed(m, d.key)
 			row, shown := paletteRow(m, d.word)
+			if d.where != nil && !d.where(m) {
+				// Outside its places the key may mean another thing (J
+				// pages a list), but a row never shows where it does nothing.
+				if shown && !does {
+					t.Errorf("%s: the palette shows %q for %s, which does nothing here", c.name, d.word, d.key)
+				}
+				continue
+			}
 			switch {
 			case does && !shown:
 				t.Errorf("%s: the palette has no row %q for %s, which does something here", c.name, d.word, d.key)
