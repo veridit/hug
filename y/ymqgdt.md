@@ -2,13 +2,14 @@
 id: ymqgdt
 title: "AGENTS.md names HUGINN_UPDATE_GOLDEN; the tests read HUG_UPDATE_GOLDEN"
 state: todo
-type: feature
-priority: ""
+type: "bug"
+priority: "low"
 assignee: []
-labels: []
+labels: ["docs","paper-cut"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "z4azhr"
 ---
 
 ## Goal
