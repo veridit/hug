@@ -87,6 +87,7 @@ fix: ask szmfs9's worker to rebase szmfs9 onto origin/main, push it, then hug la
 hug land (crab): not landed: conflict in huginn/internal/tui/testdata/grid/overview-100x30.txt, huginn/internal/tui/testdata/header/view-blink-100x30.txt, huginn/internal/tui/testdata/marks/marked.txt, huginn/internal/tui/testdata/tmux/80x24-color/overview.txt, huginn/internal/tui/testdata/tmux/80x24-no-color/overview.txt, huginn/internal/tui/testdata/v68n82/overview-100x30.txt, huginn/internal/tui/testdata/v68n82/overview-shared-100x30.txt on the replay of origin/szmfs9 onto origin/main 4d422c90cccb; nothing pushed
 fix: ask szmfs9's worker to rebase szmfs9 onto origin/main, push it, then hug land szmfs9
 crab 05:42Z: second golden conflict, now with 2qbtmw (4d422c90c). Rebasing again after 65kjn8's land (running now; it changes goldens too), so it is done once.
+hug land (crab): on main b74184cdf411d5369c47c121d8a8106745b83ec2 (CI RUN 50991807737 18/18)
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
