@@ -42,5 +42,6 @@ crab rulings: branch from origin/main. (1) The record is the line hug land write
 
 
 step 1 (failing first) 56f1569da6eb1eeffa91fe41e53a44ef8e9e364e on awqd2c and ci/awqd2c-failfirst; CI run 51187484230 still queued (macOS shards), read later. Local red per crab x16f35: bash scripts/test-land.sh on that SHA = 152 PASS, 23 FAIL, e.g. 'FAIL release: macOS jobs with no runner, the land recorded them passing here: exit 0' (release printed: ci is not 8/8 success on a73244a5...: run 301 is 'completed failure', not 'completed success'), 'FAIL release: no record, names the jobs that had no runner', 'FAIL table: all jobs success: accepted', 'FAIL table: macOS job got no runner: cancelled, no step: accepted'. Full list in /tmp/lizard2-fail.txt. Go: TestJudgeMacTable (huginn/internal/land/judgemac_test.go) passes on the existing judgeMac and pins the table huginn/internal/land/testdata/judgemac.tsv that test-land.sh also reads (ruling 2: one table, not a hidden subcommand, because the operator's brew hug is older than the commit released). Not run: CPU idle check before the 0.2s Go test.
+crab 22:40Z: the fail-first CI run 51187484230 was cancelled by me, not red or green; the local red of scripts/test-land.sh on 56f1569da is the evidence for step 1.
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
