@@ -83,10 +83,10 @@ func TestDatedWaitLeadsWithTheDate(t *testing.T) {
 		t.Errorf("a wait with no date keeps 'waiting':\n%s", r)
 	}
 	lines := map[string]string{
-		"aaaaaa": "└─ waiting until 2026-11-24 · on a week of use",
-		"bbbbbb": "└─ waiting until 2026-11-24 · then ask jhf",
-		"cccccc": "└─ waiting until 2026-11-24 · then ask jhf",
-		"dddddd": "└─ waiting on CI run 44063552584",
+		"aaaaaa": "└ waiting until 2026-11-24 · on a week of use",
+		"bbbbbb": "└ waiting until 2026-11-24 · then ask jhf",
+		"cccccc": "└ waiting until 2026-11-24 · then ask jhf",
+		"dddddd": "└ waiting on CI run 44063552584",
 	}
 	var shots []string
 	for _, id := range []string{"aaaaaa", "bbbbbb", "cccccc", "dddddd"} {

@@ -1,0 +1,1 @@
+- Overview: the line under a focused waiting row hangs from the row's own tree mark, in the title column, and the epic and #tag lines run through it unbroken (n6etkg).

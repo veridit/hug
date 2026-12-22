@@ -110,7 +110,7 @@ func TestOverviewOneSectionPerTask(t *testing.T) {
 	}
 	m.pane = sectionNext
 	m = selectRow(t, m, charlie)
-	if focused := ansi.Strip(m.overviewText()); !regexp.MustCompile(charlie + `\s+Charlie\s+depends.*\n\s+└─ depends on \w+  ▱ 0/1`).MatchString(focused) {
+	if focused := ansi.Strip(m.overviewText()); !regexp.MustCompile(charlie + `\s+Charlie\s+depends.*\n\s+└ depends on \w+  ▱ 0/1`).MatchString(focused) {
 		t.Fatalf("Charlie, focused, does not say what it depends on:\n%s", focused)
 	}
 	if strings.Count(view, bravo) != 1 {

@@ -329,7 +329,7 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 	}
 	title := c.title - 1
 	tree := ""
-	if w := ansi.StringWidth(c.tree) + 1; c.tree != "" && title > titleMinCompact+w {
+	if w, ok := treeShown(c); ok {
 		// A row under its epic or a tag heading (s7yrr1, 0r39a5): the
 		// tree mark leads its title.
 		tree, title = m.styles.dim.Render(c.tree+" "), title-w
@@ -566,9 +566,10 @@ func (m model) listText() string {
 			continue
 		}
 		t := m.visible[i]
-		lines = append(lines, m.taskRowCols(t, m.width, i == m.cursor, false, "", m.treeCols(c, m.pane, i)))
+		rc := m.treeCols(c, m.pane, i)
+		lines = append(lines, m.taskRowCols(t, m.width, i == m.cursor, false, "", rc))
 		if i == m.cursor {
-			if note := m.noteRow(t, m.width, true); note != "" {
+			if note := m.noteRow(t, m.width, rc, false); note != "" {
 				lines = append(lines, note) // what it waits on, under the selected row (89y0b7, tje4sx)
 			}
 		}
@@ -681,9 +682,10 @@ func (m model) overviewText() string {
 			sel := p == m.pane && i == m.cursor
 			// Owners get a reserved column, the last, never lost behind a
 			// long title (x1t1t1).
-			lines = append(lines, m.taskRowCols(t, m.width, sel, false, "", m.treeCols(doing, p, i)))
+			rc := m.treeCols(doing, p, i)
+			lines = append(lines, m.taskRowCols(t, m.width, sel, false, "", rc))
 			if sel {
-				if note := m.noteRow(t, m.width, true); note != "" {
+				if note := m.noteRow(t, m.width, rc, false); note != "" {
 					lines = append(lines, note) // what it waits on, under the selected row (89y0b7, tje4sx)
 				}
 			}
@@ -955,9 +957,10 @@ func (m model) boardText() string {
 				continue
 			}
 			sel := p == m.pane && i == m.cursor
-			cols[c] = append(cols[c], m.taskRowCols(m.visible[i], width, sel, true, "", m.treeCols(m.rowLayout(width, true, 0, 0), p, i)))
+			rc := m.treeCols(m.rowLayout(width, true, 0, 0), p, i)
+			cols[c] = append(cols[c], m.taskRowCols(m.visible[i], width, sel, true, "", rc))
 			if sel {
-				if note := m.noteRow(m.visible[i], width, true); note != "" {
+				if note := m.noteRow(m.visible[i], width, rc, true); note != "" {
 					cols[c] = append(cols[c], note)
 				}
 			}

@@ -149,7 +149,7 @@ func TestOneColourPerMeaning(t *testing.T) {
 		}
 		for _, l := range strings.Split(m.View(), "\n") {
 			// Focused, the note is in the selected row's style: never red.
-			if strings.Contains(ansi.Strip(l), "└─ depends on") && strings.Contains(l, red) {
+			if strings.Contains(ansi.Strip(l), "└ depends on") && strings.Contains(l, red) {
 				t.Errorf("the depends note is not calm: %q", l)
 			}
 		}
