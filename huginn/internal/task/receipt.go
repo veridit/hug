@@ -219,9 +219,10 @@ func readReceipts(t *Task, history []string) {
 	}
 	// The review hug handed to its reviewer (5yh7hr), while the task is in
 	// it: the board cue does not say it again to a session that has it.
-	t.Review = nil
+	t.Review, t.ReviewReminded = nil, 0
 	if n := reviewCount(history); n > 0 && ownHolds(*t, "review") {
 		t.Review = &Item{Kind: "review", N: n, Receipt: get("review " + strconv.Itoa(n))}
+		t.ReviewReminded, _ = reviewReminders(history, n)
 	}
 	// A question hug handed to the agent asked (zkkkmf): its receipt, once
 	// a delivery was tried; answered (or withdrawn) closes it.

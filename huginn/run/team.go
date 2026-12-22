@@ -69,6 +69,10 @@ func init() {
 }
 
 func init() {
+	// s6cvz0: the reviews waiting on the member that are due, sent again.
+	team.ReviewResend = func(name, dir string) ([]string, error) {
+		return teamApp(name, dir, &bytes.Buffer{}).ResendReviews(context.Background(), name)
+	}
 	// h31csj: the member's tasks waiting on a CI run (hug task wait ID --ci RUN).
 	team.CIWaits = func(name, dir string) ([]team.CIWait, error) {
 		var out bytes.Buffer
