@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T18:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["raven"]
+review_by: "crab"
+review_since: "2026-12-22T19:35"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ palette.go: tag is a filter field today (line 357). Marks: Space. An unlisted ta
 - [x] Test: with 3 tasks marked, ': tag+ ui' adds ui to all 3 in one board commit; ': tag- ui' removes it
 - [x] Test: with nothing marked it acts on the focused task (row or task page); Tab completes tag names
 - [ ] Jørgen tags a few tasks from the TUI after release
-- [ ] Completion: ': tag' offers tag, tag+ and tag-; after 'tag+ ' Tab offers the board's tags the targets lack (a new name is still accepted); after 'tag- ' only tags the targets have (palette golden)
+- [x] Completion: ': tag' offers tag, tag+ and tag-; after 'tag+ ' Tab offers the board's tags the targets lack (a new name is still accepted); after 'tag- ' only tags the targets have (palette golden)
 
 ## Notes
 
@@ -49,5 +51,7 @@ raven: step 1 fail-first. SHA ec3963d05 (tests only, on ci/hthb2n-failfirst), CI
 crab 23:16Z read 1a7b45e0f ahead: right. One many-task form in set, all or none, one commit; the palette rows run it; messages count. Nothing to change. When the pretest is green: tick 1, 2 and 4 with the test names, ask review with this SHA; no new commits.
 check 1: TestSetTagManyIsOneCommit (cli: 3 ids, 1 board commit, tag on all 3, then --tag ui= off all 3, one commit) and TestTagVerbActsOnTheMarkedRows (tui: 3 marked -> set ID ID ID --tag ui / ui=); pass at 059d62f06, local pretest exit 0
 check 2: TestTagVerbActsOnTheFocusedRowAndTheTaskPage + TestTagVerbOnTheTaskPageIgnoresTheMarks (row, task page, marks ignored on the page); Tab rows in TestTagVerbCompletion; pass at 059d62f06
+check 4: TestTagVerbCompletion + golden huginn/internal/tui/testdata/palette/tag.txt (TestTagVerbGolden): ': tag' lists tag, tag+, tag-; tag+ offers hug.toml tags the targets lack; tag- only tags they have; a new name accepted (tagAsked 'tag+ brandnew'). tmux package unchanged: ok 205s in pretest
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
+- 2026-12-22T19:35 doing/active -> doing/review (review: raven ticked the last own check)
