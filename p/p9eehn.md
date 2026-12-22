@@ -4,7 +4,7 @@ title: "hug task land takes several tasks at once and runs missing macOS jobs he
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["wolf"]
 labels: ["land","team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
