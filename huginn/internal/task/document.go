@@ -297,6 +297,9 @@ type Task struct {
 	// coordinator's first write to the task acknowledges it. Nil for a
 	// task an agent made. Read from History.
 	NewTask *NewTask `json:"new_task,omitempty"`
+	// ReviewReminded is how many times the review was sent again to its
+	// reviewer (s6cvz0), at most ReviewRemindMax; read from History.
+	ReviewReminded int `json:"review_reminded,omitempty"`
 	// Woken is whether the newest History line is a timed wait ending
 	// (z2vmte): nothing has moved the task since; next --mine puts it
 	// first. Read from History, never written.

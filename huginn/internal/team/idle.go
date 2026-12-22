@@ -26,6 +26,7 @@ type watcher struct {
 	wakeTold    map[string]bool  // a wake that failed, told once (1qy8cq)
 	runs        map[string]ciRun // what gh last said of each run a wait names (pg9hn8 reads it)
 	live        liveState
+	lastReview  time.Time // when the waiting reviews were last looked at (review.go)
 }
 
 // tell says text to the board's coordinator; a failure is said in the pane.
@@ -74,6 +75,7 @@ func (c Config) watch() (stop func()) {
 			case ack := <-tick:
 				w.ciStep()
 				w.liveStep()
+				w.reviewStep()
 				if ack != nil {
 					close(ack)
 				}
