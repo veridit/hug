@@ -292,6 +292,11 @@ type Task struct {
 	// entered review (5yh7hr), with its receipt; nil when it is not in
 	// review. Read from History.
 	Review *Item `json:"review_item,omitempty"`
+	// NewTask is the item hug handed to the board's coordinator when a
+	// person made this task (zgvvbz), with its receipt: pending until the
+	// coordinator's first write to the task acknowledges it. Nil for a
+	// task an agent made. Read from History.
+	NewTask *NewTask `json:"new_task,omitempty"`
 	// Woken is whether the newest History line is a timed wait ending
 	// (z2vmte): nothing has moved the task since; next --mine puts it
 	// first. Read from History, never written.

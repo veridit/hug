@@ -99,3 +99,26 @@ func TestNewTaskPendingUntilCoordinatorActs(t *testing.T) {
 		t.Fatalf("History lacks the acknowledge:\n%s", f)
 	}
 }
+
+// Not delivered (no live session for crab) is the receipt, not an error;
+// the task still waits for crab. A task crab makes itself is nobody's to
+// triage: no message, no item.
+func TestNewTaskNotDeliveredAndByCoordinator(t *testing.T) {
+	t.Parallel()
+	jc := newFakeJcode(t)
+	a, _ := reviewBoard(t, jc)
+	r, id := newTask(t, a, "Nobody home", "jhf")
+	if rc, _ := r["receipt"].(string); !strings.HasPrefix(rc, "pending, not delivered: ") {
+		t.Fatalf("receipt %v, want pending, not delivered", r["receipt"])
+	}
+	if _, out := runText(a, "requests"); !strings.Contains(out, id+" new task") {
+		t.Fatalf("an undelivered new task is not listed:\n%s", out)
+	}
+	r, own := newTask(t, a, "Crab's own", "crab")
+	if r["receipt"] != nil {
+		t.Fatalf("the coordinator's own task has a receipt: %v", r["receipt"])
+	}
+	if _, out := runText(a, "requests"); strings.Contains(out, own) {
+		t.Fatalf("the coordinator's own task is listed:\n%s", out)
+	}
+}

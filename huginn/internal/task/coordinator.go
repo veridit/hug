@@ -124,6 +124,15 @@ func RequestsFor(t Task, who, coordinator string) []Request {
 	return out
 }
 
+// NewTaskFor is t's new task item when who is the coordinator and the
+// coordinator has not yet acted on it (zgvvbz); nil otherwise.
+func NewTaskFor(t Task, who, coordinator string) *NewTask {
+	if t.NewTask == nil || !t.NewTask.Open() || strings.TrimSpace(coordinator) == "" || !SameName(who, coordinator) {
+		return nil
+	}
+	return t.NewTask
+}
+
 // WentElsewhere are the open requests on t that would route to who but
 // another session received (anrxa8): who sees them as information, with
 // nothing to act on.

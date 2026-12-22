@@ -59,6 +59,16 @@ func (a *App) runRequests(s *session, f flags) (Reply, error) {
 			}
 			rows = append(rows, x)
 		}
+		// A task a person made, until the coordinator has acted on it
+		// (zgvvbz): the same list, the same receipt.
+		if n := t.NewTask; n != nil && (n.Open() || f.has("all")) {
+			n := *n
+			x := RequestRow{ID: t.ID, Title: t.Title, Owner: t.Assignee, NewTask: &n}
+			if n.Open() {
+				x.Fix = "hug task show " + t.ID + ", then edit, set, take, drop, dep, note or answer it"
+			}
+			rows = append(rows, x)
+		}
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].at() < rows[j].at() })
 	next := "hug task next"
@@ -76,11 +86,15 @@ type RequestRow struct {
 	Owner    []string            `json:"assignee"`
 	Req      *task.Request       `json:"request,omitempty"`
 	Question *task.AskedQuestion `json:"question,omitempty"`
+	NewTask  *task.NewTask       `json:"new_task,omitempty"`
 	Fix      string              `json:"fix,omitempty"`
 }
 
 // at is when the row's request or question was written.
 func (x RequestRow) at() string {
+	if x.NewTask != nil {
+		return x.NewTask.At
+	}
 	if x.Question != nil {
 		return x.Question.At
 	}
@@ -95,6 +109,14 @@ func requestsText(rows []RequestRow) string {
 		b.WriteString("no open requests or questions\n")
 	}
 	for _, x := range rows {
+		if n := x.NewTask; n != nil {
+			b.WriteString(fmt.Sprintf("%s new task by %s, %s: %s\n", x.ID, n.By, strings.Replace(n.At, "T", " ", 1), x.Title))
+			b.WriteString("  receipt: " + n.Receipt.Label() + "\n")
+			if x.Fix != "" {
+				b.WriteString("  fix: " + x.Fix + "\n")
+			}
+			continue
+		}
 		if q := x.Question; q != nil {
 			head := fmt.Sprintf("%s question %d by %s to %s, %s", x.ID, q.N, q.By, q.To, strings.Replace(q.At, "T", " ", 1))
 			if q.Check > 0 {
