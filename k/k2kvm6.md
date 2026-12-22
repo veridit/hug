@@ -3,12 +3,13 @@ id: k2kvm6
 title: "hug team ls counts a dead member as live when its pid was reused"
 state: todo
 type: bug
-priority: ""
+priority: "medium"
 assignee: []
-labels: []
+labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "g681hf"
 ---
 
 ## Goal
