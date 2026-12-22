@@ -13,7 +13,7 @@ P
 PRINCIPLE                                                                       
 Q                                                                               
                                                                                 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
+▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                 
 > ☐ 1. The row layout keeps its columns                                         
                                                                                 
 no dependencies or dependents                                                   

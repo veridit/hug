@@ -944,15 +944,25 @@ func (m *model) focusFromView(step int) bool {
 // the highlight, a ▸ that shows without colour, and the keys that work in it;
 // keys are never upper-cased, since J and K are other keys.
 func (m model) sectionHeading(title, hint string, focused bool) string {
+	return m.sectionHeadingCell(title, "", hint, focused)
+}
+
+// sectionHeadingCell is sectionHeading with the section's row cell right
+// of the name, as the row draws it (apqx10): '▸ ACCEPTANCE ◑ 2/3 · j/k …',
+// so you see where the row's mark lands. cell is drawn already; "" for none.
+func (m model) sectionHeadingCell(title, cell, hint string, focused bool) string {
 	head := strings.ToUpper(title)
+	if cell != "" {
+		cell = " " + cell
+	}
 	if !focused {
-		return m.styles.accent.Render(head)
+		return m.styles.accent.Render(head) + cell
 	}
 	// Focused: the heading as every other one, a ▸ before it and its keys
 	// dim after, no fill (kg07bt: the block competed with the question).
-	out := m.styles.accent.Render("▸ " + head)
+	out := m.styles.accent.Render("▸ "+head) + cell
 	if hint != "" {
-		out += m.styles.dim.Render(fit(" · "+hint, max(0, m.width-len([]rune(head))-2)))
+		out += m.styles.dim.Render(fit(" · "+hint, max(0, m.width-len([]rune(head))-2-ansi.StringWidth(cell))))
 	}
 	return out
 }
@@ -1068,7 +1078,7 @@ func (m model) detailText(t task.Task) string {
 			checks = append(append(checks, m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 		}
 	}
-	section(m.sectionHeading("Acceptance", "j/k or [ ] step · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
+	section(m.sectionHeadingCell("Acceptance", m.progressMark(t), "j/k or [ ] step · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
 	var dependencies []string
 	deps := task.DependencyDetails(t, m.all)
 	for i, d := range deps {
@@ -1165,7 +1175,7 @@ func (m model) detailText(t task.Task) string {
 	}
 	section(m.sectionHeading("Links", "j/k or [ ] step · Enter follows", m.detailPane == focusLinks), strings.Join(links, "\n"), "")
 	// Files: the task's folder, each opening in the editor (zgr01t).
-	section(m.sectionHeading(fmt.Sprintf("Files (%d)", len(m.filesOf(t))), "j/k or [ ] step · Space shows · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
+	section(m.sectionHeadingCell("Files", m.fileMark(t), "j/k or [ ] step · Space shows · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
 	// Any other section, in file order, then Notes and History last.
 	for i, s := range sections {
 		if otherSection(s.name) {

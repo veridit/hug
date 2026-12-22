@@ -17,7 +17,7 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-ACCEPTANCE                                                                                          
+ACCEPTANCE ○2                                                                                       
   ☐ 1. one                                                                                          
   ☐ 2. two                                                                                          
                                                                                                     
@@ -45,7 +45,7 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                        
+▸ ACCEPTANCE ○2 · j/k or [ ] step · Space ticks · - strikes out                                     
 > ☐ 1. one                                                                                          
   ☐ 2. two                                                                                          
                                                                                                     
@@ -76,7 +76,7 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                        
+▸ ACCEPTANCE ○2 · j/k or [ ] step · Space ticks · - strikes out                                     
 > ☐ 1. one                                                                                          
   ☐ 2. two                                                                                          
                                                                                                     

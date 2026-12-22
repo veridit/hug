@@ -669,6 +669,10 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 		acceptance = append(acceptance, a)
 	}
 	out["acceptance"] = acceptance
+	// ticked/total, struck checks not counted (apqx10): ls, show and MCP say it.
+	if done, total := t.Progress(); total > 0 {
+		out["progress"] = fmt.Sprintf("%d/%d", done, total)
+	}
 	deps := []string{}
 	for _, d := range t.Dependencies {
 		v, e := task.ResolveDependency(ts, d.Ref)
@@ -2398,14 +2402,8 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			// Acceptance progress, ticked/total (d8yx7y); "-" without checks.
 			// After type, so the id stays field 1.
 			checks := "-"
-			if items, ok := t["acceptance"].([]any); ok && len(items) > 0 {
-				done := 0
-				for _, v := range items {
-					if m, ok := v.(map[string]any); ok && m["checked"] == true {
-						done++
-					}
-				}
-				checks = fmt.Sprintf("%d/%d", done, len(items))
+			if p, ok := t["progress"].(string); ok {
+				checks = p
 			}
 			if _, ok := t["cost"]; ok {
 				// ls --cost (fg2ngt): the cost after the checks.

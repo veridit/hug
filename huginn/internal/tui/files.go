@@ -76,6 +76,15 @@ func (m model) filesWidth() int {
 	return m.filesCols + 1
 }
 
+// fileMark is fileText as the Files heading shows it: ⎘N in the row's
+// colour, "" without files (apqx10).
+func (m model) fileMark(t task.Task) string {
+	if c := m.fileText(t); c != "" {
+		return m.styles.dim.Render(c)
+	}
+	return ""
+}
+
 // filesLines are the Files section's rows: name and size, > on the one
 // Enter opens when the section is focused.
 func (m model) filesLines(t task.Task) []string {

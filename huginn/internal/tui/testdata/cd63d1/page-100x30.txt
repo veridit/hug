@@ -9,7 +9,7 @@ The request should read as one block under its head line.
 PRINCIPLE
 Indent after wrapping, not before; one rule for every indented block on the page.                 
 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                        
+▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                                     
 > ☐ 1. A request and its answer wrap with their indent kept, at 100x30 (golden, fails on main first)
 
 DEPENDENCIES

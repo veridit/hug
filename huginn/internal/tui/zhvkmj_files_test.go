@@ -43,7 +43,7 @@ func TestZhvkmjFilesReachableOnItself(t *testing.T) {
 			t.Fatalf("%dx%d: Tab never focused Files", size[0], size[1])
 		}
 		screen := screenOf(m)
-		seen = strings.Contains(screen, "▸ FILES (2)") && strings.Contains(screen, "> ⎘ colours-overview.ans")
+		seen = strings.Contains(screen, "▸ FILES ⎘2") && strings.Contains(screen, "> ⎘ colours-overview.ans")
 		if !seen {
 			t.Fatalf("%dx%d: Files has the focus but is not on screen:\n%s", size[0], size[1], screen)
 		}
