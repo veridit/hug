@@ -2,13 +2,13 @@ HUG · list   5/5 tasks · ! 0 broken
 view: overview  list  board  !lint                                   │ todo 0 · doing 5 · depends 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                   
 ─── TASKS  [5] · all feature · all high ────────────────────────────────────────────────────────────────────────────────
-   ID       TITLE                                                                                       STAGE     ✓     
-   aaaaaa   Look again after a week of use                                                              til 11-24 ◑ 1/2 
-   bbbbbb   Ask after a week of use                                                                     til 11-24 ◑ 1/2 
->  cccccc   The board keeps itself true                                                                 til 11-24 ◑ 1/2 
+   ID       TITLE                                                                                        STAGE     ✓    
+   aaaaaa   Look again after a week of use                                                               til 11-24 ◑1/2 
+   bbbbbb   Ask after a week of use                                                                      til 11-24 ◑1/2 
+>  cccccc   The board keeps itself true                                                                  til 11-24 ◑1/2 
    └─ waiting until 2026-11-24 · then ask jhf                                                               since 18 Nov
-   dddddd   Warm cache under 50 ms                                                                      waiting   ◑ 1/2 
-   eeeeee   Status colors                                                                               active    ◑ 1/2 
+   dddddd   Warm cache under 50 ms                                                                       waiting   ◑1/2 
+   eeeeee   Status colors                                                                                active    ◑1/2 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                         
                                                                                                                         

@@ -1,0 +1,1 @@
+- hug tui: a row's file count is its own dim column right of the progress, before the type (`◕3/4 ⎘1`), no longer a prefix of the title, so titles start in one column; the progress reads tight (`◑2/4`, `●5`, `○3`: no space inside a cell); the files column is as wide as the widest count and is the first to drop on a narrow screen, before the title is cut

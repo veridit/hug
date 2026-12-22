@@ -9,7 +9,7 @@ import (
 )
 
 // zhvkmj check 1: a done task shows its check count in the done colour,
-// "● 5", never 5/5; todo with nothing ticked shows "○ 3" dim; a fraction
+// "●5", never 5/5; todo with nothing ticked shows "○3" dim; a fraction
 // stays on todo, doing and blocked while some are ticked (Jørgen
 // 2026-11-17: it marks resumable work); dropped shows none.
 func TestProgressCellByStatus(t *testing.T) {
@@ -24,12 +24,12 @@ func TestProgressCellByStatus(t *testing.T) {
 		text        string
 		style       string
 	}{
-		{"done", 5, 5, "● 5", "done"},
-		{"todo", 0, 3, "○ 3", "dim"},
-		{"todo", 4, 5, "◕ 4/5", "progress"},
-		{"doing", 1, 4, "◔ 1/4", "progress"},
-		{"doing", 0, 4, "○ 4", "dim"},
-		{"todo", 3, 3, "● 3/3", "done"},
+		{"done", 5, 5, "●5", "done"},
+		{"todo", 0, 3, "○3", "dim"},
+		{"todo", 4, 5, "◕4/5", "progress"},
+		{"doing", 1, 4, "◔1/4", "progress"},
+		{"doing", 0, 4, "○4", "dim"},
+		{"todo", 3, 3, "●3/3", "done"},
 		{"dropped", 1, 4, "", ""},
 	} {
 		tk := withChecks(c.done, c.total)
@@ -105,7 +105,7 @@ func TestNoColorReadsByText(t *testing.T) {
 	if strings.Contains(screen, "\x1b[3") {
 		t.Fatalf("colour with NO_COLOR:\n%q", screen)
 	}
-	for _, want := range []string{"● 12 ", "○ 12 ", "doing", "todo", "done"} {
+	for _, want := range []string{"●12 ", "○12 ", "doing", "todo", "done"} {
 		if !strings.Contains(screen, want) {
 			t.Errorf("NO_COLOR list lacks %q", want)
 		}

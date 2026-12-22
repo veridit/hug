@@ -32,7 +32,7 @@ var gridColumns = []column{
 	{"id", "id", func(rowCols) bool { return true }},
 	{"title", "title", func(rowCols) bool { return true }},
 	{"stage", "stage", func(c rowCols) bool { return c.status }},
-	{"✓", "checks", func(c rowCols) bool { return c.checks }},
+	{"✓", "checks", func(c rowCols) bool { return c.checks || c.files > 0 }}, // the ✓ cell, and the ⎘N cell right of it (szmfs9)
 	{"type", "type", func(c rowCols) bool { return c.kind }},
 	{"priority", "priority", func(c rowCols) bool { return c.priority }},
 	{"owner", "assignee", func(c rowCols) bool { return c.owner > 0 }},
@@ -235,7 +235,18 @@ func (m model) rowCells(compact bool, c rowCols) []gridCell {
 	add(0, idCell-1, idCell)
 	add(1, c.title-1, c.title)
 	add(2, on(c.status, stageCell-1), stageCell)
-	add(3, on(c.checks, m.progressWidth()-1), m.progressWidth())
+	// The ✓ cell holds the progress and, a space on, the files (szmfs9):
+	// '◕3/4 ⎘1', tight cells, a space only between them.
+	checks := 0
+	switch {
+	case c.checks && c.files > 0:
+		checks = m.progressWidth() - 1 + c.files
+	case c.checks:
+		checks = m.progressWidth() - 1
+	case c.files > 0:
+		checks = c.files - 1
+	}
+	add(3, checks, checks+1)
 	add(4, on(c.kind, kind-1), kind)
 	add(5, on(c.priority, priority-1), priority)
 	if c.owner > 0 {

@@ -8,7 +8,7 @@ import (
 )
 
 // Acceptance progress on rows (d8yx7y): a pie that fills by quarters and
-// N/M before the id, e.g. "◑ 2/4". Some ticked is yellow, done green,
+// N/M after the title, e.g. "◑2/4". Some ticked is yellow, done green,
 // none dim; the glyph and text stay without colour (NO_COLOR). The
 // fraction is for partial work only (zhvkmj): see progress.
 
@@ -29,9 +29,9 @@ func pie(done, total int) string {
 	return pies[max(1, min(3, q))]
 }
 
-// progressWidth is the progress column: glyph, space, the widest N/M among
-// all tasks, space; 0 when no task has checks. Typical boards ("2/4") spend
-// 6 columns, so narrow board columns keep their titles.
+// progressWidth is the progress column: glyph, the widest N/M among all
+// tasks, space; 0 when no task has checks. Typical boards ("2/4") spend
+// 5 columns, so narrow board columns keep their titles.
 func (m model) progressWidth() int {
 	if m.stages != nil {
 		return m.progressCols // the snapshot's (46ek1f)
@@ -50,7 +50,7 @@ func progressWidthOf(tasks []task.Task) int {
 	if w == 0 {
 		return 0
 	}
-	return w + 3
+	return w + 2 // the glyph and the space after the cell (szmfs9: no space inside it)
 }
 
 // checkCount is t's ticked and total acceptance checks.
@@ -66,8 +66,8 @@ func checkCount(t task.Task) (done, total int) {
 // progress is t's progress cell, progressWidth wide: blank for a task
 // without checks. The fraction shows only while it says something
 // (zhvkmj, Jørgen 2026-11-17): a done task has every check ticked, so it
-// shows the count, "● 5", in the done colour; a task with nothing ticked
-// shows its count dim, "○ 3"; one with some ticked keeps "◑ 2/4", which
+// shows the count, "●5", in the done colour; a task with nothing ticked
+// shows its count dim, "○3"; one with some ticked keeps "◑2/4", which
 // marks resumable work. A dropped task shows none.
 func (m model) progress(t task.Task) string {
 	width := m.progressWidth()
@@ -102,19 +102,20 @@ func (m model) progressCell(t task.Task, width int) string {
 	return style.Render(fit(progressText(t), width))
 }
 
-// progressText is the text of t's progress cell: "● 5" done, "○ 3" none
-// ticked, "◑ 2/4" partly ticked (zhvkmj).
+// progressText is the text of t's progress cell, tight (szmfs9: a space
+// only separates cells): "●5" done, "○3" none ticked, "◑2/4" partly ticked
+// (zhvkmj).
 func progressText(t task.Task) string {
 	done, total := checkCount(t)
 	switch {
 	case total == 0 || t.State == "dropped":
 		return ""
 	case t.State == "done":
-		return fmt.Sprintf("%s %d", pies[4], total)
+		return fmt.Sprintf("%s%d", pies[4], total)
 	case done == 0:
-		return fmt.Sprintf("%s %d", pies[0], total)
+		return fmt.Sprintf("%s%d", pies[0], total)
 	}
-	return fmt.Sprintf("%s %d/%d", pie(done, total), done, total)
+	return fmt.Sprintf("%s%d/%d", pie(done, total), done, total)
 }
 
 // progressStyle is the yellow for a task partly ticked.

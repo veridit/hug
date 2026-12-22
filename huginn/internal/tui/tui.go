@@ -193,6 +193,7 @@ type model struct {
 	page            *pageMemo         // a task page's sections, ids and markdown (1tjq11)
 	board           int64             // which load m.all is from: boardSerial (1tjq11)
 	progressCols    int               // progressWidth, per load (46ek1f)
+	filesCols       int               // the widest ⎘N, per load (szmfs9)
 	epics           map[string]bool   // lowercase ids of tasks with children
 	epicOf          map[string]string // task path -> its epic's id, per load (kx2ndm)
 	epicTitle       map[string]string // lowercase epic id -> its title (kx2ndm)
@@ -868,6 +869,7 @@ func (m *model) apply(sn snapshot, path string) {
 	}
 	m.computeStages()
 	m.progressCols = progressWidthOf(ts)
+	m.filesCols = filesColsOf(m.files)
 	for _, f := range m.findings {
 		m.linted[f.Path] = true
 		if f.Severity() == task.Broken {

@@ -2,12 +2,12 @@ HUG · list   5/5 tasks · ! 0 broken · 10 advice
 view: overview  list  board  !lint                                                       │ todo 4 · doing 0 · depends 1 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [5] ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   ID       TITLE                                                                                          STAGE     ✓     TYPE    PRIORITY 
-> ·eeeeee   Bare                                                                                           ready     ○ 1   chore   low      
-  ·aaaaaa   lexer · Lex the input                                                                          ready     ○ 1   bug     high     
-  ·bbbbbb   parser compiler · Both areas                                                                   ready     ○ 1   feature high     
-  ·cccccc   backend codegen runti… · Long tags                                                             ready     ○ 1   feature medium   
-  ·dddddd   zzz · Odd one                                                                                  depends   ○ 1   feature high     
+   ID       TITLE                                                                                           STAGE     ✓    TYPE    PRIORITY 
+> ·eeeeee   Bare                                                                                            ready     ○1   chore   low      
+  ·aaaaaa   lexer · Lex the input                                                                           ready     ○1   bug     high     
+  ·bbbbbb   parser compiler · Both areas                                                                    ready     ○1   feature high     
+  ·cccccc   backend codegen runti… · Long tags                                                              ready     ○1   feature medium   
+  ·dddddd   zzz · Odd one                                                                                   depends   ○1   feature high     
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                             
                                                                                                                                             

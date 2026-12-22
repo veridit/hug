@@ -3,15 +3,15 @@ HUG · list   6/6 tasks · ! 0 broken · 12 advice
 view: overview  list  board  !lint       │ todo 6 · doing 0 · depends 0 · done 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
 ─── TASKS  [6] · all ready · all feature ───────────────────────────────────────
-   ID       TITLE                                                ✓     PRIORITY 
-> ·LAUNCH   Launch                                               ○ 1            
+   ID       TITLE                                                 ✓    PRIORITY 
+> ·LAUNCH   Launch                                                ○1            
             └ #later  [2]                                                       
-  ·POSTS0     ├ Launch posts                                     ○ 1            
-  ·MAIL00     └ Launch mail                                      ○ 1            
+  ·POSTS0     ├ Launch posts                                      ○1            
+  ·MAIL00     └ Launch mail                                       ○1            
    #ops  [2]                                                                    
-  ·OPS001   ├ Ops one                                            ○ 1            
-  ·OPS002   └ Ops two                                            ○ 1            
-  ·PLAIN0   Plain                                                ○ 1            
+  ·OPS001   ├ Ops one                                             ○1            
+  ·OPS002   └ Ops two                                             ○1            
+  ·PLAIN0   Plain                                                 ○1            
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
                                                                                 
@@ -28,15 +28,15 @@ HUG · list   6/6 tasks · ! 0 broken · 12 advice
 view: overview  list  board  !lint                                                       │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────────────────────────────────────────────
-   ID       TITLE                                                                                                            ✓     PRIORITY 
-> ·LAUNCH   Launch                                                                                                           ○ 1            
+   ID       TITLE                                                                                                             ✓    PRIORITY 
+> ·LAUNCH   Launch                                                                                                            ○1            
             └ #later  [2]                                                                                                                   
-  ·POSTS0     ├ Launch posts                                                                                                 ○ 1            
-  ·MAIL00     └ Launch mail                                                                                                  ○ 1            
+  ·POSTS0     ├ Launch posts                                                                                                  ○1            
+  ·MAIL00     └ Launch mail                                                                                                   ○1            
    #ops  [2]                                                                                                                                
-  ·OPS001   ├ Ops one                                                                                                        ○ 1            
-  ·OPS002   └ Ops two                                                                                                        ○ 1            
-  ·PLAIN0   Plain                                                                                                            ○ 1            
+  ·OPS001   ├ Ops one                                                                                                         ○1            
+  ·OPS002   └ Ops two                                                                                                         ○1            
+  ·PLAIN0   Plain                                                                                                             ○1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                             
                                                                                                                                             
@@ -56,21 +56,21 @@ filter: none · sort: rank
 ═══ IN PROGRESS · assigned to  [0] · None                                       
 ═══ WAITING  [0] · None                                                         
 ═══ NEXT UP · rank order  [6] · all ready · all feature ────────────────────────
-> ·LAUNCH   Launch                                               ○ 1            
+> ·LAUNCH   Launch                                                ○1            
             └ #later  [2]                                                       
-  ·POSTS0     ├ Launch posts                                     ○ 1            
-  ·MAIL00     └ Launch mail                                      ○ 1            
+  ·POSTS0     ├ Launch posts                                      ○1            
+  ·MAIL00     └ Launch mail                                       ○1            
    #ops  [2]                                                                    
-  ·OPS001   ├ Ops one                                            ○ 1            
-  ·OPS002   └ Ops two                                            ○ 1            
-  ·PLAIN0   Plain                                                ○ 1            
+  ·OPS001   ├ Ops one                                             ○1            
+  ·OPS002   └ Ops two                                             ○1            
+  ·PLAIN0   Plain                                                 ○1            
 ────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                               
 ═══ LINT · tasks needing attention  [6] · 0 broken · 12 advice · 1–3 shown · al…
-  ·LAUNCH   Launch                                               ○ 1            
+  ·LAUNCH   Launch                                                ○1            
             └ #later  [2]                                                       
-  ·POSTS0     ├ Launch posts                                     ○ 1            
-  ·MAIL00     └ Launch mail                                      ○ 1            
+  ·POSTS0     ├ Launch posts                                      ○1            
+  ·MAIL00     └ Launch mail                                       ○1            
 All tasks · : filters and commands · ! lint finding                             
 j/k move · Space mark · Enter open · New · find · / search · : cmd · ? help …   
 == overview · 140x24
@@ -81,21 +81,21 @@ filter: none · sort: rank
 ═══ IN PROGRESS · assigned to  [0] · None                                                                                                   
 ═══ WAITING  [0] · None                                                                                                                     
 ═══ NEXT UP · rank order  [6] · all ready · all feature ────────────────────────────────────────────────────────────────────────────────────
-> ·LAUNCH   Launch                                                                                                           ○ 1            
+> ·LAUNCH   Launch                                                                                                            ○1            
             └ #later  [2]                                                                                                                   
-  ·POSTS0     ├ Launch posts                                                                                                 ○ 1            
-  ·MAIL00     └ Launch mail                                                                                                  ○ 1            
+  ·POSTS0     ├ Launch posts                                                                                                  ○1            
+  ·MAIL00     └ Launch mail                                                                                                   ○1            
    #ops  [2]                                                                                                                                
-  ·OPS001   ├ Ops one                                                                                                        ○ 1            
-  ·OPS002   └ Ops two                                                                                                        ○ 1            
-  ·PLAIN0   Plain                                                                                                            ○ 1            
+  ·OPS001   ├ Ops one                                                                                                         ○1            
+  ·OPS002   └ Ops two                                                                                                         ○1            
+  ·PLAIN0   Plain                                                                                                             ○1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                                                                                           
 ═══ LINT · tasks needing attention  [6] · 0 broken · 12 advice · 1–3 shown · all ready · all feature                                        
-  ·LAUNCH   Launch                                                                                                           ○ 1            
+  ·LAUNCH   Launch                                                                                                            ○1            
             └ #later  [2]                                                                                                                   
-  ·POSTS0     ├ Launch posts                                                                                                 ○ 1            
-  ·MAIL00     └ Launch mail                                                                                                  ○ 1            
+  ·POSTS0     ├ Launch posts                                                                                                  ○1            
+  ·MAIL00     └ Launch mail                                                                                                   ○1            
 All tasks · : filters and commands · ! lint finding                                                                                         
 j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order · request                
 == board · 80x24
@@ -103,15 +103,15 @@ HUG · board   6/6 tasks · ! 0 broken · 12 advice
 view: overview  list  board  !lint       │ todo 6 · doing 0 · depends 0 · done 0
 filter: none · sort: rank                                                       
 ─── TODO [6] ──────────────────────────  ─── DOING [0] · None ──────────────────
-   ID       TITLE            ✓     T P                                          
-> ·LAUNCH   Launch           ○ 1   F                                            
+   ID       TITLE             ✓    T P                                          
+> ·LAUNCH   Launch            ○1   F                                            
             └ #later  [2]                                                       
-  ·POSTS0   Launch posts     ○ 1   F                                            
-  ·MAIL00   Launch mail      ○ 1   F                                            
+  ·POSTS0     ├ Launch posts  ○1   F                                            
+  ·MAIL00     └ Launch mail   ○1   F                                            
    #ops  [2]                                                                    
-  ·OPS001   ├ Ops one        ○ 1   F                                            
-  ·OPS002   └ Ops two        ○ 1   F                                            
-  ·PLAIN0   Plain            ○ 1   F                                            
+  ·OPS001   ├ Ops one         ○1   F                                            
+  ·OPS002   └ Ops two         ○1   F                                            
+  ·PLAIN0   Plain             ○1   F                                            
                                                                                 
                                                                                 
                                                                                 
@@ -128,15 +128,15 @@ HUG · board   6/6 tasks · ! 0 broken · 12 advice
 view: overview  list  board  !lint                                                       │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ─── TODO [6] ────────────────────────────────  ─── DOING [0] · None ────────────────────────  ─── DEPENDS [0] · None ────────────────────── 
-   ID       TITLE                  ✓     T P                                                                                                
-> ·LAUNCH   Launch                 ○ 1   F                                                                                                  
+   ID       TITLE                   ✓    T P                                                                                                
+> ·LAUNCH   Launch                  ○1   F                                                                                                  
             └ #later  [2]                                                                                                                   
-  ·POSTS0     ├ Launch posts       ○ 1   F                                                                                                  
-  ·MAIL00     └ Launch mail        ○ 1   F                                                                                                  
+  ·POSTS0     ├ Launch posts        ○1   F                                                                                                  
+  ·MAIL00     └ Launch mail         ○1   F                                                                                                  
    #ops  [2]                                                                                                                                
-  ·OPS001   ├ Ops one              ○ 1   F                                                                                                  
-  ·OPS002   └ Ops two              ○ 1   F                                                                                                  
-  ·PLAIN0   Plain                  ○ 1   F                                                                                                  
+  ·OPS001   ├ Ops one               ○1   F                                                                                                  
+  ·OPS002   └ Ops two               ○1   F                                                                                                  
+  ·PLAIN0   Plain                   ○1   F                                                                                                  
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
