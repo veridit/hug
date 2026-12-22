@@ -32,3 +32,5 @@ hug.toml: [land] generated = ["**/testdata/**"], regenerate = "HUG_UPDATE_GOLDEN
 - [ ] The land note names each regenerated file (test)
 
 ## Notes
+
+crab 07:16Z evidence: same night, two more lands failed not on a conflict but on pretest after a clean replay, golden-only: z93kec (TestDroppedRowShowsReason) and 5w34j6 (TestEmptyFocusedSectionHeadingTakesTheSign), both because szmfs9 had changed the progress cell. Scope then: a clean replay whose only failures are golden mismatches also regenerates, and the land note shows the regenerated lines so the approver sees them. Four foreman rebases in one night (szmfs9 twice, z93kec, 5w34j6).
