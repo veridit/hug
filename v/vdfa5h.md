@@ -28,7 +28,7 @@ Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_
 
 ## Acceptance
 - [ ] ~~Verify State dependent epic/parent reveal~~ (not relevant: placeholder from the screen capture; replaced by checks 2-3, crab, 2026-12-22)
-- [ ] TestTopOfSectionIsTheSameAfterLastFirst is on main (red on v2612.0.20, green on main)
+- [x] TestTopOfSectionIsTheSameAfterLastFirst is on main (red on v2612.0.20, green on main)
 - [ ] Jørgen presses > then < after release and still sees the epic line
 
 ## Requests
@@ -45,6 +45,7 @@ file:screen-1249.ans (10376 bytes, sha256:1c4014e8) screen capture from hug tui
 
 
 file:vdfa5h_test.txt (1882 bytes, sha256:0819a4f7)
+check 2: vdfa5h_test.go is on main in 04d821c1b; passes
 ## History
 - 2026-12-22T12:49 request 1 by jhf
 - 2026-12-22T12:49 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
