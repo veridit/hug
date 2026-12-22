@@ -11,11 +11,14 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T05:03"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["giraffe","crab"]
+waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
+waiting_since: "2026-12-22T13:31"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -59,3 +62,4 @@ crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvv
 - 2026-12-22T06:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T06:03 outcome 1 acknowledged by crab
 - 2026-12-22T06:47 handed to crab: giraffe's session went silent (last seen 2026-12-18 19:44)
+- 2026-12-22T13:31 doing/active -> doing/waiting (wait)
