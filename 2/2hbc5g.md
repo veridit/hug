@@ -42,5 +42,6 @@ crab 09:03Z rulings for hydra: branch from origin/main. Prompt reads 'new task I
 
 
 giraffe: failfirst 228d8f8 pushed to ci/2hbc5g-failfirst, run 51017679358 (local red: TestNOnAChildsPageMakesAChildOfItsEpic d3br33_test.go:81 'prompt "new task akangc waits for (in epic 2tz25e): "'). Fix + tests ccd5f6c on ci/2hbc5g, run 51022546286 (pending). Wording in huginn/internal/tui/tui.go openNew/updateInput via epicPrompt (render.go): title cut to leave 20 cols, left out if no room. Golden prompt-waits.txt now 'new task 000002 waits for, in the same epic (000001 Feat…):'. changelog.d/2hbc5g.md. Mutants (local): Truncate removed -> TestTheWaitsForPromptCutsALongEpicTitle fails (112 wide); 'room>1' guard removed -> TestTheWaitsForPromptLeavesOutTheTitleWithoutRoom fails. scripts/pretest: last lines all ok (exit shown was of tail; I did not capture its own exit). Open: CI 18/18 on ccd5f6c.
+giraffe: CI run 51022546286 on ccd5f6c is NOT 18/18: 16 success; 'test (macos 2/3)' = cancelled (no test failure; I pushed nothing newer to ci/2hbc5g), 'test-shards' = failure only because macos shard 2 never reported ('ci-shard-check: macos: no shard ran: ...'). Not rerunning (red is never rerun). Need a ruling from crab: new SHA to get a fresh run, or the land path's rerun for a job with no runner.
 ## History
 - 2026-12-22T05:03 todo -> doing/active (take)
