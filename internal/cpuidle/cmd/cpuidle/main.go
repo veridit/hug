@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/veridit/hug/internal/cpuidle"
 )
@@ -11,7 +12,10 @@ import (
 func main() {
 	v, err := cpuidle.Read()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "cpuidle: %v\nfix: HUG_CPU_IDLE=N scripts/pretest   (N = idle percent, to override the reading)\n", err)
+		fmt.Fprintf(os.Stderr, "cpuidle: %v\n", err)
+		if !strings.Contains(err.Error(), "fix:") {
+			fmt.Fprintln(os.Stderr, "fix: HUG_CPU_IDLE=N scripts/pretest   (N = idle percent, to override the reading)")
+		}
 		os.Exit(1)
 	}
 	fmt.Printf("%.1f\n", v)

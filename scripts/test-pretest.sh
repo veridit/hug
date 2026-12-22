@@ -134,7 +134,7 @@ branch; echo '// x' >> a/a.go; commit
 FAKE_IDLE=5 run "$here/pretest"
 check "9 idle 5%: exit 2, each package named skipped, go test never ran" '[ $RC = 2 ] && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/a$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/b$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/internal/env$" && [ ! -f "$FAKE/go.log" ]'
 check "9b it waited 6 times 30 s first (3 minutes), by the fake sleep" '[ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ]'
-check "9c the refusal ends with a fix: line and names the idle share" 'printf "%s\n" "$OUT" | grep -q "^fix: " && printf "%s\n" "$OUT" | grep -q "5.0% idle"'
+check "9c the refusal ends with a fix: line and names the idle share" 'printf "%s\n" "$OUT" | grep -q "^fix: " && printf "%s\n" "$OUT" | grep -q "CPU 5[.0]*% idle"'
 FAKE_IDLE=5 run "$here/pretest" --allow-skip
 check "9d --allow-skip: exit 0, still says skipped, go test not run" '[ $RC = 0 ] && printf "%s\n" "$OUT" | grep -q "skipped: " && [ ! -f "$FAKE/go.log" ]'
 FAKE_IDLE=20 run "$here/pretest"

@@ -14,11 +14,14 @@
 # go.mod or go.sum runs every package.
 # It prints the package list, then go test's ok/FAIL lines, from
 #   GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m PACKAGES
-# Load: the tmux guard's rule (huginn/internal/tui/tmux/tmux_test.go): when the
-# 5-minute load is above 120 it waits up to 3 minutes, then prints each package
-# it skipped and exits 2, unless --allow-skip (then it exits 0 for the skip).
-# Exit 0: all ok. 1: a FAIL, or it could not run. 2: skipped for load.
-# Knobs for scripts/test-pretest.sh: PRETEST_LOAD5, PRETEST_SLEEP, PRETEST_WAIT.
+# Busy CPU: the tmux guard's rule (huginn/internal/tui/tmux/tmux_test.go), both
+# reading internal/cpuidle (r1vgmr): when under 20% of the CPU is idle it waits
+# up to 3 minutes, then prints each package it skipped and exits 2, unless
+# --allow-skip (then it exits 0 for the skip). The load average is not read: on
+# macOS it counts threads waiting on I/O and stays high on an idle CPU.
+# Exit 0: all ok. 1: a FAIL, or it could not run. 2: skipped, the CPU busy.
+# HUG_CPU_IDLE=N stands in for the reading. Knobs for scripts/test-pretest.sh:
+# PRETEST_SLEEP, PRETEST_WAIT.
 set -uo pipefail
 ME="$(basename "$0")"
 die() { printf '%s: %s\nfix: %s\n' "$ME" "$1" "$2" >&2; exit 1; }
@@ -40,6 +43,7 @@ esac
 git rev-parse --verify -q "$BASE^{commit}" >/dev/null || die "no commit $BASE" "git fetch origin; scripts/pretest origin/main"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || echo "$ME: note: uncommitted changes are not tested, only commits ($BASE...HEAD)"
 
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"   # the checkout this script is in: it holds internal/cpuidle
 HEADSHA="$(git rev-parse HEAD)"
 changed="$(git diff --name-only --no-renames "$BASE"..."$HEADSHA")" || die "git diff $BASE...HEAD failed" "git fetch origin; scripts/pretest origin/main"
 
@@ -106,11 +110,8 @@ pkgs="$(awk -v all_pkgs="$all_pkgs" -v mod="$mod" '
     for (i = 1; i <= n; i++) if ((pkg[i] in inset) || (pkg[i] in guard)) print pkg[i]
   }' "$WT/.seeds" "$WT/.graph")"
 
-load5() {
-  if [ -n "${PRETEST_LOAD5:-}" ]; then echo "$PRETEST_LOAD5"; return; fi
-  if v="$(sysctl -n vm.loadavg 2>/dev/null)" && [ -n "$v" ]; then printf '%s\n' "$v" | tr -d '{}' | awk '{gsub(",", ".", $2); print $2}'; return; fi
-  awk '{print $2}' /proc/loadavg
-}
+# idle: the CPU idle share in percent, from the helper the tmux guard shares.
+idle() { (cd "$ROOT" && go run ./internal/cpuidle/cmd/cpuidle); }
 
 echo "$ME: $BASE...$(git rev-parse --short "$HEADSHA") replayed in $WT"
 echo "$ME: packages:"
@@ -118,22 +119,21 @@ printf '%s\n' "$pkgs" | sed 's/^/  /'
 [ "$scripts" = 1 ] && echo "  scripts/test-land.sh"
 [ "$pretest_self" = 1 ] && echo "  scripts/test-pretest.sh"
 
-# Load: the tmux guard's rule.
+# Busy CPU: the tmux guard's rule (idle under 20% waits).
 waited=0; limit="${PRETEST_WAIT:-180}"; sleeper="${PRETEST_SLEEP:-sleep}"
 while :; do
-  load="$(load5)"
-  [ -n "$load" ] || die "cannot read the 5-minute load" "uptime   (read the load averages; PRETEST_LOAD5=N overrides)"
-  if awk -v l="$load" 'BEGIN{exit !(l <= 120)}'; then break; fi
+  cpu="$(idle)" && [ -n "$cpu" ] || die "cannot read the idle CPU share" "HUG_CPU_IDLE=N scripts/pretest $BASE   (N = idle percent; or run go run ./internal/cpuidle/cmd/cpuidle and read its error)"
+  if awk -v i="$cpu" 'BEGIN{exit !(i >= 20)}'; then break; fi
   if [ "$waited" -ge "$limit" ]; then
-    echo "$ME: 5-minute load $load > 120 after waiting ${waited}s; skipped:"
+    echo "$ME: CPU ${cpu}% idle (< 20%) after waiting ${waited}s; skipped:"
     printf '%s\n' "$pkgs" | sed 's/^/  skipped: /'
     [ "$scripts" = 1 ] && echo "  skipped: scripts/test-land.sh"
     [ "$pretest_self" = 1 ] && echo "  skipped: scripts/test-pretest.sh"
     if [ "$allow_skip" = 1 ]; then echo "$ME: --allow-skip: exit 0 with the tests above NOT run"; exit 0; fi
-    echo "fix: scripts/pretest $BASE   (when the load is lower; or --allow-skip to land without them)" >&2
+    echo "fix: scripts/pretest $BASE   (when the CPU is freer; or --allow-skip to land without them)" >&2
     exit 2
   fi
-  echo "$ME: 5-minute load $load > 120, waiting (${waited}s of ${limit}s)"
+  echo "$ME: CPU ${cpu}% idle (< 20%), waiting (${waited}s of ${limit}s)"
   $sleeper 30; waited=$((waited + 30))
 done
 
