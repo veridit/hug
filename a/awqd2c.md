@@ -51,6 +51,7 @@ check 2: scripts/test-land.sh: 'release: macOS jobs without a runner and no reco
 Review requested on b65b22f1caa80d7f088603e7da9f6d28182c5adc: ci_green accepts macOS jobs the land recorded passing on this Mac (record + one judged gh read), plus tests, shared judgemac.tsv table, changelog.d/awqd2c.md. CI run 51196920626 on it was still queued at 7/17 at last read; per crab 3bjs7z hug land runs CI again.
 handover (lizard2): crab APPROVED b65b22f1caa80d7f088603e7da9f6d28182c5adc. Both checks ticked, changelog.d/awqd2c.md in the branch, pretest exit 0. Nothing open on my side; landing is crab's (hug land awqd2c). Worktree /Users/jhf/Projects/hug/.hug/wt/lizard-awqd2c, scratch /tmp/lizard2-*. My CI run 51196920626 was never read to the end.
 hug land (crab): step: replayed b65b22f1caa80d7f088603e7da9f6d28182c5adc as a24ab534d39561a538d24f0788c665dc998d83af onto origin/main 1365d602e022f0a44f733b8384defa3e1faabbdd (pretest ok)
+hug land (crab): step: pushed efa810b23dd56412a406ec451b16e60549b636b7 to ci/awqd2c-hthb2n-land
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
