@@ -29,3 +29,5 @@ Reuse the request delivery and receipt (pending, delivered, acknowledged), no se
 - [ ] Jørgen makes a task and the coordinator reacts without a request after release
 
 ## Notes
+
+crab 14:34Z rulings: branch from origin/main. 'Made by a person': the creator is human: hug task new run by a HUG_USER the board knows as a person (hug.toml people, or --model human), or created in the TUI; never an agent with --model. Deliver it as a request of kind 'new task' through the existing Deliver/receipt path, to the board coordinator. Triaged = the coordinator's first write to it (edit, set, take, drop, dep, note, answer): that acknowledges the receipt. It also shows in the coordinator's hug task requests until triaged (s6cvz0, landing, builds reviews the same way: reuse its shape if on main when you start, else follow it). changelog.d/zgvvbz.md.
