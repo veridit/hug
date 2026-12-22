@@ -37,7 +37,7 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 - [ ] Test: a conflict or a red test in a batch pushes nothing to main and names the task
 - [ ] Test: macOS jobs never started + local macOS run green lands; local red, or a macOS job that ran and failed, does not
 - [ ] The land note says where the macOS tests ran
-- [ ] Test: scripts/release accepts a commit whose missing macOS jobs passed on this Mac (as the land recorded), and refuses one with no such record or with a job that ran and failed
+- [ ] ~~Test: scripts/release accepts a commit whose missing macOS jobs passed on this Mac (as the land recorded), and refuses one with no such record or with a job that ran and failed~~ (not relevant: split out as awqd2c at wolf's request (q9yvr2): the release script reads what this task records, crab, 2026-12-22)
 
 ## Notes
 
