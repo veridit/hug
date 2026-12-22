@@ -4,7 +4,7 @@ title: "hug task land takes several tasks at once and runs missing macOS jobs he
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["wolf"]
+assignee: ["crab"]
 labels: ["land","team"]
 rank: "zzzzzzzzzzzt"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["wolf"]
+held_by: ["wolf","crab"]
 review_by: "crab"
 review_since: "2026-12-22T15:31"
 ---
@@ -71,3 +71,4 @@ wolf: review requested on 52dead02286c322df067e10d7571bf203a114ed0: batch land (
 - 2026-12-22T15:29 doing/active -> doing/waiting (wait)
 - 2026-12-22T15:31 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: CI run 51149365904 on 52dead022; then check 1-4, ask crab about the full local macOS run; waiting_since: 2026-12-22T15:29
 - 2026-12-22T15:31 doing/active -> doing/review (review)
+- 2026-12-22T16:28 handed to crab: wolf's session went silent (last seen 2026-12-18 09:02)
