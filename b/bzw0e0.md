@@ -4,7 +4,7 @@ title: "hug team stop NAME ends exactly one member: its pig and its tmux pane"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["buffalo"]
 labels: ["team","plan"]
 rank: "00000000005h"
 created: 2026-12-21
