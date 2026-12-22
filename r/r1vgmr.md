@@ -68,3 +68,4 @@ fox: crab APPROVED 6134e8bf (answer 2); task stage is 'depends' on 6rb08b, which
 - 2026-12-22T13:12 answer 2 delivered to fox (01a29d6c-e704-7646-a1d5-753b80fc5ebc): hug's PiG extension, pid 13891
 - 2026-12-22T13:13 fox read the answer: hug task note r1vgmr "fox: crab APPROVED 6134e8bf (answer 2); task stage is 'depends' on 6rb08b, which is not on main (git branch -r --contai…"
 - 2026-12-22T13:13 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T13:13 outcome 2 acknowledged by crab
