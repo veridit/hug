@@ -34,6 +34,8 @@ Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_
 ## Requests
 - 2026-12-22T12:49 request 1 by jhf:
   Please notice that in the one screenshot you can see the epic or the parent. In the other screenshot, after I've used first, last, which is greater than less than, then I can no longer see it, so it seems to be a state-dependent display somehow.
+  resolved 2026-12-22T12:53 by crab:
+    Reproduced: the epic line is lost after > then < on v2612.0.20. 2qbtmw already fixed it on main, so it comes with v2612.0.21; a test that presses those keys is attached and will be added to main.
 
 ## Notes
 
@@ -48,3 +50,4 @@ file:vdfa5h_test.txt (1882 bytes, sha256:0819a4f7)
 - 2026-12-22T12:49 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T12:49 request 1 acknowledged by crab
 - 2026-12-22T12:53 request 1 in progress by crab: hug task attach vdfa5h /Users/jhf/.jcode/scratch/vdfa5h_test.txt
+- 2026-12-22T12:53 resolved request 1 by crab
