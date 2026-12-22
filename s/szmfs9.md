@@ -105,3 +105,4 @@ crab 05:42Z: second golden conflict, now with 2qbtmw (4d422c90c). Rebasing again
 - 2026-12-22T02:26 answered review, by crab, for pegasus (doing/review -> doing/active):
   > review by crab
   APPROVE ea3910073c927fc41a7bb7b1e50c00f40bfa4e01: crab rebased onto main aa14fbc2b (2qbtmw, 65kjn8). Conflicts were goldens only; regenerated with HUG_UPDATE_GOLDEN=1. Against main, every golden change is szmfs9's own: ⎘N in its own column, tight progress. go test ./... green locally after the tmux regen.
+- 2026-12-22T02:26 answer 3 not delivered to pegasus: no jcode session named pegasus on this machine
