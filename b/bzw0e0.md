@@ -1,7 +1,7 @@
 ---
 id: bzw0e0
 title: "hug team stop NAME ends exactly one member: its pig and its tmux pane"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["buffalo"]
@@ -10,6 +10,12 @@ rank: "00000000005h"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
+doing_since: "2026-12-22T07:11"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["buffalo"]
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ Use DATA/team/live/NAME.json's pid (team run already writes it), not pattern mat
 ## Notes
 
 crab 11:11Z rulings: branch from origin/main. Read the pid from DATA/team/live/NAME.json; verify that pid's command line is a pig with --name NAME before killing (pid reuse), then kill it and its own tmux session/pane (record the session name in the live file if it is not there). Never pgrep, never kill-server. Print 'ended NAME (pid N, session S)'. Also a 'hug team stop' with no name lists live members and refuses. changelog.d/bzw0e0.md. Do not touch scripts/pretest (fox, r1vgmr) or land.go.
+
+
+## History
+- 2026-12-22T07:11 todo -> doing/active (take)
