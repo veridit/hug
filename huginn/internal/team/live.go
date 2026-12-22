@@ -1,6 +1,7 @@
 package team
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"math/rand"
@@ -51,9 +52,15 @@ func (c Config) now() time.Time {
 // has no ps) the rule is the old one: the pid exists, and it started no later
 // than the file says.
 func (c Config) liveMembers() []Live {
+	// Every file first, then the process list, then the judgment: a run that
+	// starts after its file was read has a pid the list may not show.
+	type rec struct {
+		l    Live
+		file string
+		raw  []byte
+	}
 	ents, _ := os.ReadDir(c.liveDir())
-	procs, perr := c.procs()
-	var out []Live
+	var recs []rec
 	for _, e := range ents {
 		n, ok := strings.CutSuffix(e.Name(), ".json")
 		if !ok {
@@ -66,15 +73,24 @@ func (c Config) liveMembers() []Live {
 			continue
 		}
 		l.Name = n
+		recs = append(recs, rec{l, file, b})
+	}
+	procs, perr := c.procs()
+	var out []Live
+	for _, r := range recs {
 		if perr == nil {
-			if run, other, _ := memberIn(procs, n, l.Pid); !run || other {
-				os.Remove(file)
+			if run, other, _ := memberIn(procs, r.l.Name, r.l.Pid); !run || other {
+				// Remove it only if it is still what was judged: a new run
+				// under this name may have written it since.
+				if now, err := os.ReadFile(r.file); err == nil && bytes.Equal(now, r.raw) {
+					os.Remove(r.file)
+				}
 				continue
 			}
-		} else if !c.sameProcess(l) {
+		} else if !c.sameProcess(r.l) {
 			continue
 		}
-		out = append(out, l)
+		out = append(out, r.l)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out

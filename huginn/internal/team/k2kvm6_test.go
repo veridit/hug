@@ -4,6 +4,8 @@ package team
 
 import (
 	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -83,5 +85,29 @@ func TestARealMembersRunIsListedAlsoWhenItsPigEnded(t *testing.T) {
 	}
 	if !r.liveFile("ant") || !r.liveFile("bee") {
 		t.Fatalf("a real member's live file was removed")
+	}
+}
+
+// k2kvm6 AMEND: a run that starts while hug team ls reads the process list,
+// under a name whose old file was stale, has a pid that list did not show. Its
+// file must survive, with the new pid. Procs is the hook: it rewrites the file
+// (a new run under that name) while it "runs ps".
+func TestAFileRewrittenWhileTheProcessListIsReadSurvives(t *testing.T) {
+	r := newStopRig(t)
+	r.live("fox", 999999, "") // the old run: its pid is not in the list
+	newPid := os.Getpid()
+	r.c.Procs = func() ([]Proc, error) {
+		r.live("fox", newPid, "") // the new run starts and writes its file now
+		return []Proc{{Pid: 1, Ppid: 0, Args: []string{"/sbin/launchd"}}}, nil
+	}
+	if got := r.c.liveMembers(); len(got) != 0 {
+		t.Fatalf("liveMembers = %v; the new run's pid is not in the list it read, so it is not judged live now", got)
+	}
+	b, err := os.ReadFile(filepath.Join(r.c.liveDir(), "fox.json"))
+	if err != nil {
+		t.Fatalf("the live file of the run that started during the listing was removed: %v", err)
+	}
+	if !strings.Contains(string(b), strconv.Itoa(newPid)) {
+		t.Fatalf("live file = %s; want the new run's pid %d", b, newPid)
 	}
 }
