@@ -81,6 +81,7 @@ hug land (crab): not landed: pretest skipped (exit 2, load): fix: scripts/pretes
 fix: hug land szmfs9 --allow-skip
 hug land (crab): not landed: CI run 50921046363 on d30528925aaf is red: test (macos 2/3)=cancelled, test (macos 3/3)=cancelled, test-shards=failure; main unchanged
 fix: fix the defect on szmfs9, push it, then hug land szmfs9   (a red job is never rerun)
+crab 23:35Z: sixth land CI 50921046363 red only from capacity: test (macos 2/3) and (macos 3/3) 'not acquired by Runner', test-shards downstream. Next try uses a hug built from main once 10485m (auto-rerun) is on main.
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
