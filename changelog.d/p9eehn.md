@@ -1,1 +1,0 @@
-- `hug land ID ID ...` lands the tasks together: one land commit each, one pretest, one CI run, one push to main; a conflict or a red test names the task and lands nothing. On a Mac it runs the macOS shards' tests itself (and test-shards' checks over every OS's artifacts) instead of waiting for GitHub's macOS runners, and the land note says where they ran.

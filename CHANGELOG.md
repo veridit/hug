@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.22 - 2026-12-22
+
+- Team members start their tests when 20% of the CPU is idle and wait at most 3 minutes; they no longer sleep until the load average falls, which on macOS stays high on an idle machine (91v8xg).
+- Overview: the line under a focused waiting row hangs from the row's own tree mark, in the title column, and the epic and #tag lines run through it unbroken (n6etkg).
+- Tests: the real-terminal test of `hug mem tui` waits for idle CPU for at most 3 minutes and then runs; it waited on the load average with no end (r141ny).
+- hug task ask order --to NAME ID#N ID#N ... sets the order a person's open questions are shown in (hug tui, hug task ls --asked, MCP task_update order), and hug task ask --top places a new one first; the time asked, the text and the number stay, nothing is re-asked.
+- `hug land ID ID ...` lands the tasks together: one land commit each, one pretest, one CI run, one push to main; a conflict or a red test names the task and lands nothing. On a Mac it runs the macOS shards' tests itself (and test-shards' checks over every OS's artifacts) instead of waiting for GitHub's macOS runners, and the land note says where they ran.
+
 ## v2612.0.21 - 2026-12-22
 
 - The TUI no longer picks the overview section again when the first board lands under an open task page: after N before the board arrived, the new task's crumb read `overview › IN PROGRESS › ID · now NEXT UP` instead of its own section (m1e2sp).
