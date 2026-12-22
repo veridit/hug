@@ -4,7 +4,7 @@ title: "Overview: a dropped row shows its drop reason, dimmed"
 state: todo
 type: feature
 priority: "low"
-assignee: []
+assignee: ["snake"]
 labels: ["plan","tui","paper-cut"]
 rank: "0000000003"
 created: 2026-12-21
