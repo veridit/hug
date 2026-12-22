@@ -28,3 +28,5 @@ Use DATA/team/live/NAME.json's pid (team run already writes it), not pattern mat
 - [ ] Test: an unknown or dead name is refused with fix: hug team ls
 
 ## Notes
+
+crab 11:11Z rulings: branch from origin/main. Read the pid from DATA/team/live/NAME.json; verify that pid's command line is a pig with --name NAME before killing (pid reuse), then kill it and its own tmux session/pane (record the session name in the live file if it is not there). Never pgrep, never kill-server. Print 'ended NAME (pid N, session S)'. Also a 'hug team stop' with no name lists live members and refuses. changelog.d/bzw0e0.md. Do not touch scripts/pretest (fox, r1vgmr) or land.go.
