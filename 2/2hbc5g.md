@@ -41,5 +41,6 @@ huginn/internal/tui/tui.go:1350 (task page N) and :2142 (overview N in an epic).
 crab 09:03Z rulings for hydra: branch from origin/main. Prompt reads 'new task ID waits for, in the same epic (EPIC short title…):', truncated to the width; the overview's 'new task in epic' prompt gets the title too. Update hahr3c's prompt-waits golden. changelog.d/2hbc5g.md. Then h7c6jz.
 
 
+giraffe: failfirst 228d8f8 pushed to ci/2hbc5g-failfirst, run 51017679358 (local red: TestNOnAChildsPageMakesAChildOfItsEpic d3br33_test.go:81 'prompt "new task akangc waits for (in epic 2tz25e): "'). Fix + tests ccd5f6c on ci/2hbc5g, run 51022546286 (pending). Wording in huginn/internal/tui/tui.go openNew/updateInput via epicPrompt (render.go): title cut to leave 20 cols, left out if no room. Golden prompt-waits.txt now 'new task 000002 waits for, in the same epic (000001 Feat…):'. changelog.d/2hbc5g.md. Mutants (local): Truncate removed -> TestTheWaitsForPromptCutsALongEpicTitle fails (112 wide); 'room>1' guard removed -> TestTheWaitsForPromptLeavesOutTheTitleWithoutRoom fails. scripts/pretest: last lines all ok (exit shown was of tail; I did not capture its own exit). Open: CI 18/18 on ccd5f6c.
 ## History
 - 2026-12-22T05:03 todo -> doing/active (take)
