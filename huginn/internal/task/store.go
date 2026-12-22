@@ -306,6 +306,11 @@ func (s *Store) New(o NewOptions) (Result, error) {
 	if e := newProblems(o); e != nil {
 		return Result{}, e
 	}
+	for _, l := range o.Labels {
+		if strings.TrimSpace(l) == "" {
+			return Result{}, usageErr("", "a tag is not empty: --label needs a name", "hug task new "+strconv.Quote(o.Title)+" --label NAME")
+		}
+	}
 	if o.Type == "" {
 		o.Type = "feature"
 	}
@@ -416,6 +421,9 @@ func (s *Store) Set(ref, field, value string) (Result, error) {
 		}
 	}
 	if field == "label" {
+		if strings.TrimSpace(value) == "" {
+			return Result{}, usageErr(d.Task.ID, "a tag is not empty: --label needs a name", "hug task set "+d.Task.ID+" --label NAME")
+		}
 		field = "labels"
 		v = []string{value}
 	}

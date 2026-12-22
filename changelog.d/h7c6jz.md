@@ -1,0 +1,1 @@
+- An empty tag on a task is dropped by `hug task set ID --tag =` (lint now names that line instead of `tags add` with no name), and `--label`, `new --label`, `--tag` and `tags add` refuse an empty or blank name; the GitHub importer skips blank labels (h7c6jz).
