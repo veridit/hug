@@ -4,7 +4,7 @@ title: "A review waiting on its reviewer shows in hug task requests and is re-se
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["squid"]
 labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
