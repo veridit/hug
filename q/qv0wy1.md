@@ -1,7 +1,7 @@
 ---
 id: qv0wy1
 title: "done, land and drop clean up the task's worktree and branches"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["koala"]
@@ -10,6 +10,12 @@ rank: "00000000006"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "xv76xh"
+doing_since: "2026-12-22T19:37"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["koala"]
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ Never lose work: remove only when the branch tip is on main (ancestor or patch-e
 ## Notes
 
 crab rulings: branch from origin/main (z31v58 and p9eehn are in it). (1) The cleanup runs in hug land after main has the commit and the notes are written, per task of the batch; a cleanup that fails never makes the land fail, it is one line with a fix:. (2) Remove, only when the task branch's approved tip is an ancestor of origin/main: the remote branches BRANCH, ci/BRANCH, ci/BRANCH-failfirst and this land's own ci/...-land, each only if its tip is on main too, or, for ci/ branches, if it is an ancestor of the task branch; anything else is kept and named. (3) The local worktree in .hug/wt/ and the local branch: only when clean, HEAD on main, no untracked files, and no live member or process has it as its folder (a member may still be writing its handover). Today I end the member first; so land that finds a live member keeps the worktree, and hug team stop / the end of hug team run removes it by the same function. (4) hug task done does the same for a task that landed by hand. (5) drop: keeps everything by default, prints what exists and the command that removes it; no interactive question. (6) Never git worktree remove --force, never git branch -D, no pattern deletes: exact names only. (7) One dry list first: hug task clean --dry-run is NOT needed, but a test must show a dirty worktree, an unpushed commit, a branch with a newer tip, another task's branch with a longer name (ci/abc123x) and a live member all kept. Fail-first, changelog.d/qv0wy1.md, pretest once, then ask review; do not wait for CI.
+
+
+## History
+- 2026-12-22T19:37 todo -> doing/active (take)
