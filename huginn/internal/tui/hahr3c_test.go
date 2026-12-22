@@ -76,7 +76,7 @@ func TestTabInTheWaitsForPromptKeepsTheEpicDropsTheLink(t *testing.T) {
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
 	m = press(m, "N", "tab")
-	if m.input.Prompt != "new task in epic "+ids["Epic"]+": " {
+	if m.input.Prompt != "new task in epic ("+ids["Epic"]+" Epic): " {
 		t.Fatalf("after Tab the prompt is %q", m.input.Prompt)
 	}
 	m = press(m, "Unlinked", "enter", "enter", "esc")
