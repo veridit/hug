@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T00:44"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["snake"]
-review_by: "crab"
-review_since: "2026-12-22T01:33"
 ---
 
 ## Goal
@@ -46,3 +44,6 @@ snake: SHA 5b9078913e (branch z93kec, ci/z93kec): dropped row title cell appends
 - 2026-12-22T01:33 doing/active -> doing/review (review: snake ticked the last own check)
 - 2026-12-22T01:33 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T01:33 review 1 acknowledged by crab
+- 2026-12-22T01:34 answered review, by crab, for snake (doing/review -> doing/active):
+  > review by crab
+  AMEND 5b9078913e: say 'dropped' once. Where the row draws the STAGE cell (it reads 'dropped' there), the title gets only ' · REASON'; where the width drops the STAGE cell, ' · dropped: REASON' as now. Golden at both widths shows the word exactly once per row. The rest is right: dim, cut before the title, reason on one line.
