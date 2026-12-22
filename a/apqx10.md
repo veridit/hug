@@ -34,7 +34,7 @@ Bug: huginn/internal/tui/progress.go checkCount counts len(t.Acceptance), struck
 ## Depends on
 
 ## Acceptance
-- [ ] Fail-first test: a task with 4 checks, 1 struck, 2 ticked shows ◑ 2/3 on its row, in hug task ls and in MCP task_list
+- [x] Fail-first test: a task with 4 checks, 1 struck, 2 ticked shows ◑ 2/3 on its row, in hug task ls and in MCP task_list
 - [ ] A struck check counts nowhere: audit list of every Acceptance counter in the review, each fixed or explained
 - [ ] Task page golden: the ACCEPTANCE heading carries the same progress text and colour as the row; FILES carries ⎘N
 - [ ] Jørgen sees the row's mark again on the task page heading after release
@@ -47,5 +47,6 @@ crab 06:54Z rulings for hydra: branch from origin/main. One helper on the task m
 
 
 hydra: paused for 354mbd (crab's order). State: branch apqx10 rebased on origin/main b74184cdf (szmfs9), WIP commit pushed to origin/apqx10 (NOT to ci/: earlier ci/apqx10 run was on pre-rebase 9cd8d54b). Fail-first red: 83c0f841 on ci/apqx10-failfirst run 50994921149. Done: Task.Progress (task/document.go), ls/show/MCP 'progress' field, board, budget, ACCEPTANCE/FILES heading cells (detail.go sectionHeadingCell, files.go fileMark). Mutants M1-M6 each failed a named test (see my run: M1 Progress counts struck -> TestProgressSkipsStruckChecks, TestLsProgressSkipsStruckChecks, TestRowProgressSkipsStruckChecks, TestPageHeadingSkipsStruckChecks, TestListProgressSkipsStruckOverMCP, TestBudgetProjectionSkipsStruckChecks; M2 -> TestLsProgress..; M3 -> TestListProgress..OverMCP; M4/M5 -> TestPageHeadingsCarryTheRowCells; M6 FILES colour -> same, after strengthening). Open: after the szmfs9 rebase the progress text is tight ('◑1/2'), so regenerate goldens (HUG_UPDATE_GOLDEN=1 on tui and tui/tmux, review that only ACCEPTANCE/FILES heading lines change), run tui+tmux, scripts/pretest, push to ci/apqx10, CI 18/18, tick checks 1-3, changelog.d/apqx10.md exists. Audit of Acceptance range sites: counters fixed = tui/progress.go checkCount, cli ls (cli.go), board.go Checks, cli/budget.go; the rest are Settled-based (stale, step, guide, store, afterrelease, autoreview, deduce, busy, board Open), index/bounds uses (tui actions/detail/tui.go cursor clamps, moves, promote, peoplelint, timedwait) or text uses (cache/search, store new, pattern); to be listed in the review request.
+check 1: Fail-first 83c0f841 (ci/apqx10-failfirst run 50994921149, red; same three failures locally): cli apqx10_test.go:26 'want 2/3 as field 4 of the ls row, got "qy2gy5 todo feature 2/4 ..."'; tui progress_test.go:113 'checkCount = 2/4, want 2/3'; mcp apqx10_test.go task_list lacks 2/3. Green on fede0304 locally (pretest).
 ## History
 - 2026-12-22T02:54 todo -> doing/active (take with 5w34j6)
