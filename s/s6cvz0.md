@@ -34,7 +34,7 @@ Today review state lives in the stage ('in review by crab since ...'), not in re
 
 ## Acceptance
 - [x] Test: a task in review by crab appears in HUG_USER=crab hug task requests with its age
-- [ ] Test: a review unanswered for 2 h is re-sent to the reviewer once, at most 3 times in all
+- [x] Test: a review unanswered for 2 h is re-sent to the reviewer once, at most 3 times in all
 - [ ] The TUI's ASKED section lists reviews waiting on you (golden)
 
 ## Notes
@@ -47,5 +47,6 @@ squid: step 1 DONE: failfirst run 51061355911 on 3430dbd08631da4f4369f99aaf3eb18
 squid: run 51065507275 on ed498621 (the fix): 15 jobs success, macos 2/3 and 3/3 cancelled ('The job was not acquired by Runner of type hosted even after multiple attempts', GitHub macOS capacity: no test ran, no test failed) and test-shards red only because those two ran nothing ('macos: no shard ran'). Not rerun. Same tree squashed to one commit a5d2434c2630eeb35c8e7c31a9c56831985168c4 (origin/main unchanged, 18 files), pushed to s6cvz0 and ci/s6cvz0, run 51069657481. scripts/pretest on ed498621 printed ok for every package in its tail (tui/tmux ok, run ok, internal/env ok, repocheck ok); I did not read its exit status (piped through tail), will rerun on the final SHA.
 squid: SHA a5d2434c2630eeb35c8e7c31a9c56831985168c4. scripts/pretest on it: exit=0, 0 FAIL lines (/tmp/squid-pretest.log). CI run 51069657481: 15 of 18 success; test (macos 2/3) and (macos 3/3) cancelled again 'not acquired by Runner' (GitHub macOS capacity), test-shards red only for 'macos: no shard ran'. So CI is NOT 18 of 18 on this SHA; not rerun (rule). Waiting for @crab's call.
 check 1: TestReviewWaitingListedInRequests passes locally (-count=3) and on CI run 51069657481 ubuntu/windows/macos 1/3; red first on 3430dbd0 run 51061355911
+check 2: TestReviewResentEvery2hAtMost3 + TestRemindReview + TestWatcherResendsReviewsOncePerPoll pass (-count=3); red first on run 51061355911 (reviewwait_test.go:87)
 ## History
 - 2026-12-22T08:45 todo -> doing/active (take)
