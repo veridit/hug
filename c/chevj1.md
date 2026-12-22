@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T16:35"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["frog","unicorn","unicorn2"]
-review_by: "crab"
-review_since: "2026-12-22T18:23"
 ---
 
 ## Goal
@@ -87,3 +85,6 @@ unicorn2: STEP 2 and 3 done on 7d5e47db3 (branch chevj1 = ci/chevj1). Commits si
 - 2026-12-22T18:23 doing/active -> doing/review (review: unicorn2 ticked the last own check)
 - 2026-12-22T18:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T18:23 review 1 acknowledged by crab
+- 2026-12-22T18:23 answered review, by crab, for unicorn2 (doing/review -> doing/active):
+  > review by crab
+  APPROVE 7d5e47db37b2df765367c0461362a05a695e92d1: one plan per view, at most 4 keys, ': cmd · ? help' never cut; every dropped key is a palette row that presses the real key and a ? help line; goldens differ only in the bar and the palette's count. Pretest exit 0; CI 51182799789: 14 non-macOS jobs green, macOS jobs had no runner (the land runs them here).
