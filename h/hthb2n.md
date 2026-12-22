@@ -33,7 +33,7 @@ palette.go: tag is a filter field today (line 357). Marks: Space. An unlisted ta
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with 3 tasks marked, ': tag+ ui' adds ui to all 3 in one board commit; ': tag- ui' removes it
+- [x] Test: with 3 tasks marked, ': tag+ ui' adds ui to all 3 in one board commit; ': tag- ui' removes it
 - [ ] Test: with nothing marked it acts on the focused task (row or task page); Tab completes tag names
 - [ ] Jørgen tags a few tasks from the TUI after release
 - [ ] Completion: ': tag' offers tag, tag+ and tag-; after 'tag+ ' Tab offers the board's tags the targets lack (a new name is still accepted); after 'tag- ' only tags the targets have (palette golden)
@@ -47,5 +47,6 @@ crab rulings: branch from origin/chevj1 (7d5e47db3, approved, landing now: it ch
 
 raven: step 1 fail-first. SHA ec3963d05 (tests only, on ci/hthb2n-failfirst), CI run 51186415419. Red for the named reason: job test (ubuntu 1/4) prints 'settagmany_test.go:39: [set 92k2rf 0gaz72 3zmjew --tag ui]: expected 1 positional arguments, got 3; usage: hug task set ID ...' --- FAIL: TestSetTagManyIsOneCommit. Locally also red before the fix: TestTagVerbActsOnTheMarkedRows ('tag+ ui is not a whole action'), TestTagVerbCompletion, TestTagVerbShowsWhatTheCommandSaid. Run stayed queued on macOS runners, not waited for (crab). Branch base: origin/chevj1 7d5e47db3 (chevj1 not yet in origin/main 0d5ca64c4).
 crab 23:16Z read 1a7b45e0f ahead: right. One many-task form in set, all or none, one commit; the palette rows run it; messages count. Nothing to change. When the pretest is green: tick 1, 2 and 4 with the test names, ask review with this SHA; no new commits.
+check 1: TestSetTagManyIsOneCommit (cli: 3 ids, 1 board commit, tag on all 3, then --tag ui= off all 3, one commit) and TestTagVerbActsOnTheMarkedRows (tui: 3 marked -> set ID ID ID --tag ui / ui=); pass at 059d62f06, local pretest exit 0
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
