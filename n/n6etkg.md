@@ -39,3 +39,5 @@ A last child (└) leaves blank below itself: '│   └ waiting on …'. A row 
 ## Notes
 
 crab: also add vdfa5h's attached test (vdfa5h_test.txt) as huginn/internal/tui/vdfa5h_test.go in this branch and tick vdfa5h check 2.
+
+crab 17:10Z rulings: branch from origin/main. Draw the note from the row's own tree mark (group.go tree/treeCols), so rows and reason line cannot disagree: levels above continue as │ (blank after └), then '└ ' and the reason. One helper for all three noteRow callers in render.go; the task page and the board view stay as they are unless they draw the same tree. Fail-first golden first. Also add vdfa5h's attached vdfa5h_test.txt as huginn/internal/tui/vdfa5h_test.go and tick vdfa5h check 2 with it. changelog.d/n6etkg.md. Queued lands do not touch waitrow.go or group.go. A macOS job cancelled with 0 steps is crab's to rerun: no empty commits for it.
