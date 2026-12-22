@@ -55,3 +55,4 @@ Review requested on b65b22f1caa80d7f088603e7da9f6d28182c5adc: ci_green accepts m
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
 - 2026-12-22T19:35 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T19:36 review 1 acknowledged by crab
