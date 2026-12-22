@@ -128,6 +128,15 @@ func TagFindings(list TagList, ts []Task) []Finding {
 					Fix:     fix, Fixes: []string{fix}})
 				continue
 			}
+			if strings.TrimSpace(l) == "" {
+				// An empty tag is dropped by --tag = (h7c6jz); there is no
+				// name to add to the list.
+				fix := "hug task set " + t.ID + " --tag ="
+				out = append(out, Finding{Path: t.Path, Line: 1, Code: "unlisted-tag",
+					Problem: "unlisted tag: an empty tag is on the task",
+					Fix:     fix, Fixes: []string{fix}})
+				continue
+			}
 			add, drop := "hug task tags add "+l, "hug task set "+t.ID+" --tag "+l+"="
 			out = append(out, Finding{Path: t.Path, Line: 1, Code: "unlisted-tag",
 				Problem: "unlisted tag: " + l + " is not in hug.toml tags",
@@ -205,6 +214,26 @@ func (s *Store) Tag(ref, spec string) (Result, error) {
 	}
 	old, repl, isReplace := strings.Cut(spec, "=")
 	old, repl = strings.TrimSpace(old), strings.TrimSpace(repl)
+	if isReplace && old == "" && repl == "" {
+		// --tag = drops every empty tag, the one a file written before
+		// empty tags were refused may carry (h7c6jz); again changes nothing.
+		var keep []string
+		for _, l := range d.Task.Labels {
+			if strings.TrimSpace(l) != "" {
+				keep = append(keep, l)
+			}
+		}
+		if len(keep) == len(d.Task.Labels) {
+			return s.finish(d, false)
+		}
+		if keep == nil {
+			keep = []string{}
+		}
+		if e = d.SetField("labels", keep); e != nil {
+			return Result{}, e
+		}
+		return s.finish(d, true)
+	}
 	if old == "" {
 		fix := "hug task set " + d.Task.ID + " --tag " + repl
 		if repl == "" {
