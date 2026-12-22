@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -137,4 +138,28 @@ func TestTagVerbShowsWhatTheCommandSaid(t *testing.T) {
 	if !strings.Contains(m.message, "#ui on 1 task") {
 		t.Errorf("message %q", m.message)
 	}
+}
+
+// check 4: the palette's rows for tag, tag+ and tag-, on a row, on marked
+// rows and on the task page (reviewed golden).
+func TestTagVerbGolden(t *testing.T) {
+	t.Parallel()
+	m, order := tagVerbBoard(t)
+	m.width, m.height = 100, 30
+	m.resize()
+	names := map[string]string{}
+	for i, title := range []string{"A", "B", "C", "D", "E", "F"} {
+		names[title] = order[i]
+	}
+	var out []string
+	row := selectRow(t, m, order[0])
+	out = append(out, "== row A (tagged api), : tag", screenOf(press(row, ":", "tag")))
+	out = append(out, "== row A, : tag+ ", screenOf(press(row, ":", "tag+ ")))
+	out = append(out, "== row A, : tag- ", screenOf(press(row, ":", "tag- ")))
+	marked := press(row, " ", " ")
+	out = append(out, "== A and B marked, : tag+ ", screenOf(press(marked, ":", "tag+ ")))
+	page := openID(t, m, order[0])
+	out = append(out, "== task page A, : tag", screenOf(press(page, ":", "tag")))
+	text := strings.NewReplacer(idsReplacer(names)...).Replace(strings.Join(out, "\n"))
+	goldenFile(t, filepath.Join("testdata", "palette", "tag.txt"), text)
 }
