@@ -10,6 +10,7 @@ package land
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -57,6 +58,12 @@ type Env struct {
 	Pretest string
 	// AllowSkip goes on when the pretest skipped for load.
 	AllowSkip bool
+	// OS is the operating system, for the macOS no-idle-sleep assertion;
+	// "": runtime.GOOS.
+	OS string
+	// Record writes one step of the land as a note on the task (6rb08b);
+	// the next land of the task resumes from them. nil: none.
+	Record func(line string)
 }
 
 // Request is one task to land.
@@ -64,6 +71,9 @@ type Request struct {
 	ID, Branch string
 	// Review is the text of the task's newest review answer; "" none.
 	Review string
+	// Notes is the task's Notes section: the steps an earlier land of the
+	// task recorded (Resume reads them).
+	Notes string
 }
 
 // Done is a land that reached main.
@@ -78,8 +88,9 @@ const (
 	Remote = "origin"
 	// noRunPolls is how many looks at CI for a run that has not appeared.
 	noRunPolls = 20
-	// pushTries is how often a push to main is tried on network errors.
-	pushTries = 3
+	// netBudget is how long a network error is waited out, from its first
+	// occurrence in one call, before the land stops (6rb08b).
+	netBudget = 30 * time.Minute
 	// stillEvery is how often a long wait on one status says it is alive.
 	stillEvery = 10 * time.Minute
 	// maxReruns is how often a run whose job GitHub gave no runner is rerun
@@ -172,13 +183,14 @@ func Land(ctx context.Context, e Env, r Request) (Done, error) {
 	if err != nil {
 		return Done{}, fail("cd the project folder, then hug land "+r.ID, "%v", err)
 	}
+	defer e.holdAwake()()
 	release, err := e.lock(common, r.ID)
 	if err != nil {
 		return Done{}, err
 	}
 	defer release()
-	if _, err := e.git(ctx, e.Dir, "fetch", "--quiet", Remote); err != nil {
-		return Done{}, fail("git fetch "+Remote+"   (read its error; network or ssh key)", "%v", err)
+	if err := e.fetch(ctx, e.Dir, r, r.Branch); err != nil {
+		return Done{}, err
 	}
 	tip, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", Remote+"/"+r.Branch+"^{commit}")
 	if err != nil {
@@ -188,7 +200,7 @@ func Land(ctx context.Context, e Env, r Request) (Done, error) {
 		return Done{}, fail(review, "the APPROVE on %s names %s, but the tip of %s/%s is %s: the branch changed after the approval", r.ID, sha, Remote, r.Branch, tip)
 	}
 	for attempt := 1; ; attempt++ {
-		d, moved, err := e.attempt(ctx, common, r, tip)
+		d, moved, err := e.attempt(ctx, common, r, tip, attempt == 1)
 		if err != nil {
 			return Done{}, err
 		}
@@ -249,9 +261,9 @@ func (e Env) lock(common, id string) (release func(), err error) {
 
 // attempt replays tip onto origin/main and tests, pushes, waits for CI and
 // promotes. moved is true when main moved and nothing was promoted.
-func (e Env) attempt(ctx context.Context, common string, r Request, tip string) (d Done, moved bool, err error) {
-	if _, err := e.git(ctx, e.Dir, "fetch", "--quiet", Remote); err != nil {
-		return d, false, fail("git fetch "+Remote+"   (read its error; network or ssh key)", "%v", err)
+func (e Env) attempt(ctx context.Context, common string, r Request, tip string, first bool) (d Done, moved bool, err error) {
+	if err := e.fetch(ctx, e.Dir, r, r.Branch); err != nil {
+		return d, false, err
 	}
 	base, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", Remote+"/main^{commit}")
 	if err != nil {
@@ -266,6 +278,11 @@ func (e Env) attempt(ctx context.Context, common string, r Request, tip string) 
 	if err := os.MkdirAll(filepath.Dir(wt), 0o755); err != nil {
 		return d, false, fail("ls -ld "+filepath.Dir(wt), "%v", err)
 	}
+	if first {
+		if res, ok := e.resumable(ctx, r, tip, base); ok {
+			return e.resume(ctx, common, wt, r, res, base)
+		}
+	}
 	if _, err := e.git(ctx, common, "worktree", "add", "--quiet", "--detach", wt, base); err != nil {
 		return d, false, fail("git worktree prune; hug land "+r.ID, "%v", err)
 	}
@@ -278,15 +295,27 @@ func (e Env) attempt(ctx context.Context, common string, r Request, tip string) 
 	if err := e.pretest(ctx, wt, r); err != nil {
 		return d, false, err
 	}
+	e.record("step: replayed %s as %s onto %s/main %s (pretest ok)", tip, sha, Remote, base)
 	ref := "ci/" + r.ID + "-land"
 	// The ci ref is scratch: a land after a red one, or the replay after a
 	// moved main, pushes a new SHA to it. Main is never forced.
-	if _, err := e.git(ctx, wt, "push", "--quiet", "--force", Remote, sha+":refs/heads/"+ref); err != nil {
-		return d, false, fail("hug land "+r.ID, "push of %s to %s was refused: %v", short(sha), ref, err)
+	err = e.retry("push of "+short(sha)+" to "+ref, func() error {
+		_, err := e.git(ctx, wt, "push", "--quiet", "--force", Remote, sha+":refs/heads/"+ref)
+		return err
+	})
+	if err != nil {
+		return d, false, e.netFail(err, "hug land "+r.ID+"   (when the network is back)", "hug land "+r.ID, "push of %s to %s was refused: %v", short(sha), ref, err)
 	}
 	e.say("pushed %s to %s", short(sha), ref)
+	e.record("step: pushed %s to %s", sha, ref)
 	e.cancelSuperseded(ctx, wt, r)
-	run, jobs, err := e.waitCI(ctx, wt, r, sha, ref)
+	return e.finish(ctx, wt, r, sha, base, ref, "")
+}
+
+// finish waits for the CI run of sha (run when one is known: a resumed
+// land) and promotes sha when it is green.
+func (e Env) finish(ctx context.Context, wt string, r Request, sha, base, ref, known string) (d Done, moved bool, err error) {
+	run, jobs, err := e.waitCI(ctx, wt, r, sha, ref, known)
 	if err != nil {
 		return d, false, err
 	}
@@ -395,13 +424,17 @@ func firstFailing(lines []string) string {
 
 // waitCI waits for the CI run on exactly sha and returns its id and job
 // count when every job succeeded; a red job is a Failure naming it.
-func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) (string, int, error) {
-	run := ""
+func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref, known string) (string, int, error) {
+	run := known
 	for polls := 0; run == ""; polls++ {
 		if polls == noRunPolls {
 			return "", 0, fail(fmt.Sprintf("gh run list --commit %s   (then hug land %s)", sha, r.ID), "no CI run appeared on %s for %s", ref, short(sha))
 		}
-		out, err := ghrun.Output(ctx, e.GH, wt, "run", "list", "--commit", sha, "--workflow", "ci.yml", "--json", "databaseId,headSha")
+		out, err := e.gh(ctx, wt, "gh run list for "+short(sha), "run", "list", "--commit", sha, "--workflow", "ci.yml", "--json", "databaseId,headSha")
+		var og *outageError
+		if errors.As(err, &og) {
+			return "", 0, fail("hug land "+r.ID+"   (when the network is back)", "%v", og)
+		}
 		if err == nil {
 			run = firstRun(string(out), sha)
 		}
@@ -410,7 +443,12 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 			e.wait()
 		}
 	}
-	e.say("CI run %s on %s", run, short(sha))
+	if known != "" {
+		e.say("resuming CI run %s on %s", run, short(sha))
+	} else {
+		e.say("CI run %s on %s", run, short(sha))
+		e.record("step: CI run %s on %s", run, sha)
+	}
 	bad := 0
 	// A line when the run's status changes; while it stays, one 'still'
 	// line each stillEvery, so a reader sees the land is alive.
@@ -419,8 +457,17 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 	var rerunAt time.Time
 	stale := 0
 	for {
-		v, err := ghrun.View(ctx, e.GH, wt, run)
+		var v ghrun.Run
+		err := e.retry("gh run view "+run, func() error {
+			var err error
+			v, err = ghrun.View(ctx, e.GH, wt, run)
+			return err
+		})
 		if err != nil {
+			var og *outageError
+			if errors.As(err, &og) {
+				return run, 0, fail(fmt.Sprintf("hug land %s   (when the network is back: it re-reads CI run %s)", r.ID, run), "%v", og)
+			}
 			if bad++; bad >= ghTries {
 				return run, 0, fail(fmt.Sprintf("gh run view %s   (then hug land %s)", run, r.ID), "gh could not read CI run %s %d times: %v", run, ghTries, err)
 			}
@@ -460,7 +507,7 @@ func (e Env) waitCI(ctx context.Context, wt string, r Request, sha, ref string) 
 						"CI run %s on %s: %s was cancelled with 'not acquired by Runner' again after %d reruns: GitHub capacity, not a defect; main unchanged", run, short(sha), names, maxReruns)
 				}
 				e.say("CI run %s: %s was cancelled with 'not acquired by Runner' and ran no step: GitHub gave it no runner; rerunning the failed jobs (%d of %d)", run, names, reruns+1, maxReruns)
-				if _, err := ghrun.Output(ctx, e.GH, wt, "run", "rerun", run, "--failed"); err != nil {
+				if _, err := e.gh(ctx, wt, "gh run rerun "+run, "run", "rerun", run, "--failed"); err != nil {
 					return run, 0, fail(fmt.Sprintf("gh run rerun %s --failed   (then hug land %s)", run, r.ID), "gh could not rerun CI run %s: %v", run, err)
 				}
 				reruns, rerunAt = reruns+1, v.UpdatedAt
@@ -523,7 +570,7 @@ func (e Env) gaveNoRunner(ctx context.Context, wt string, j ghrun.Job) bool {
 	if j.Conclusion != "cancelled" || len(j.Steps) > 0 || j.DatabaseID == 0 {
 		return false
 	}
-	out, err := ghrun.Output(ctx, e.GH, wt, "api", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%d/annotations", j.DatabaseID))
+	out, err := e.gh(ctx, wt, "gh api annotations of job "+strconv.FormatInt(j.DatabaseID, 10), "api", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%d/annotations", j.DatabaseID))
 	if err != nil {
 		return false
 	}
@@ -598,7 +645,7 @@ func needsAny(needs map[string][]string, job string, targets, seen map[string]bo
 // scarce runners (10485m). A gh error is said, not fatal.
 func (e Env) cancelSuperseded(ctx context.Context, wt string, r Request) {
 	branch := "ci/" + r.ID
-	out, err := ghrun.Output(ctx, e.GH, wt, "run", "list", "--branch", branch, "--json", "databaseId,status")
+	out, err := e.gh(ctx, wt, "gh run list of "+branch, "run", "list", "--branch", branch, "--json", "databaseId,status")
 	if err != nil {
 		e.say("could not list the runs of %s to cancel: %v", branch, err)
 		return
@@ -618,7 +665,7 @@ func (e Env) cancelSuperseded(ctx context.Context, wt string, r Request) {
 			continue
 		}
 		id := strconv.FormatInt(x.ID, 10)
-		if _, err := ghrun.Output(ctx, e.GH, wt, "run", "cancel", id); err != nil {
+		if _, err := e.gh(ctx, wt, "gh run cancel "+id, "run", "cancel", id); err != nil {
 			e.say("could not cancel CI run %s on %s: %v", id, branch, err)
 			continue
 		}
@@ -639,39 +686,41 @@ func firstRun(list, sha string) string {
 }
 
 var (
-	networkErr = regexp.MustCompile(`(?i)unable to access|could not resolve|connection (refused|reset|timed out)|timed out|early eof|remote end hung up|network is unreachable|broken pipe|ssh: connect|tls (handshake|error)`)
+	// networkErr is a transient error: the network, or a ref lock held by a
+	// concurrent fetch; safe to repeat. Not 'unable to access' alone (a 403 is
+	// that too), and not 'Could not read from remote repository' (a refused
+	// key says it too).
+	networkErr = regexp.MustCompile(`(?i)could not resolve|temporary failure in name resolution|failed to connect|connection (refused|reset|timed out|closed)|timed out|timeout|early eof|remote end hung up|network is unreachable|no route to host|broken pipe|ssh: connect|ssh_exchange_identification|tls (handshake|error)|error connecting to|dial tcp|cannot lock ref`)
 	movedErr   = regexp.MustCompile(`non-fast-forward|fetch first|\[rejected\]`)
 )
 
-// promote pushes sha to main, fast-forward only, 3 tries on network errors.
-// main moved since base: moved is true and nothing is pushed.
+// promote pushes sha to main, fast-forward only; a network error is waited
+// out like any other (30 minutes). main moved since base: moved is true and
+// nothing is pushed.
 func (e Env) promote(ctx context.Context, wt string, r Request, sha, base, run string, jobs int) (Done, bool, error) {
-	if _, err := e.git(ctx, wt, "fetch", "--quiet", Remote); err != nil {
-		return Done{}, false, fail("git fetch "+Remote+"; hug land "+r.ID, "%v", err)
+	if err := e.fetch(ctx, wt, r); err != nil {
+		return Done{}, false, err
 	}
 	if now, _ := e.git(ctx, wt, "rev-parse", Remote+"/main"); now != base {
 		return Done{}, true, nil
 	}
-	var last error
-	for try := 1; try <= pushTries; try++ {
+	var o outage
+	for {
 		_, err := e.git(ctx, wt, "push", "--quiet", Remote, sha+":refs/heads/main")
 		if err == nil {
 			e.say("main is %s", sha)
 			return Done{SHA: sha, Run: run, Jobs: jobs}, false, nil
 		}
-		last = err
 		out := err.(*gitError).Output
 		if networkErr.MatchString(out) {
-			e.say("push to main failed (try %d of %d): %s", try, pushTries, oneLine(out))
-			if try < pushTries {
-				e.wait()
+			if e.stall(&o, "push of "+short(sha)+" to main", err) {
+				continue
 			}
-			continue
+			return Done{}, false, fail("hug land "+r.ID+"   (CI run "+run+" is green on it: the land re-reads it)", "push of %s to main kept failing on network errors for %dm: %v; CI is green on it, main unchanged", short(sha), int(netBudget/time.Minute), err)
 		}
 		if movedErr.MatchString(out) {
 			return Done{}, true, nil
 		}
 		return Done{}, false, fail("hug land "+r.ID, "push of %s to main was refused: %s", short(sha), oneLine(out))
 	}
-	return Done{}, false, fail("hug land "+r.ID, "push of %s to main failed %d times on network errors: %v; CI is green on it, main unchanged", short(sha), pushTries, last)
 }

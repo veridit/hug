@@ -31,6 +31,22 @@ if [ "$1" = run ]; then # the shared idle helper (r1vgmr): record, then answer F
 fi
 exec "$REAL_GO" "$@"
 G
+# git: everything passes to the real git, except that a fetch is logged to
+# $FAKE/fetches and fails (with $FAKE/fetchmsg) while $FAKE/failfetch holds a number above 0.
+REAL_GIT="$(command -v git)"; export REAL_GIT
+cat > "$FAKE/bin/git" <<'G'
+#!/usr/bin/env bash
+case " $* " in
+  *" fetch "*)
+    if [ -n "${FAKE_FETCH_LOG:-}" ]; then
+      echo "$*" >> "$FAKE/fetches"
+      n="$(cat "$FAKE/failfetch" 2>/dev/null || echo 0)"
+      if [ "$n" -gt 0 ]; then echo $((n-1)) > "$FAKE/failfetch"; cat "$FAKE/fetchmsg" >&2; exit 128; fi
+    fi ;;
+esac
+exec "$REAL_GIT" "$@"
+G
+chmod +x "$FAKE/bin/git"
 printf '#!/bin/sh\necho slept "$@" >> "$FAKE/sleeps"\n' > "$FAKE/sleep"
 chmod +x "$FAKE/bin/go" "$FAKE/sleep"
 export PATH="$FAKE/bin:$PATH"
@@ -144,14 +160,29 @@ check "9g idle 19.9% waits and exits 2" '[ $RC = 2 ] && [ -f "$FAKE/sleeps" ]'
 FAKE_IDLE=5 run "$here/pretest" --nope
 check "9f an unknown flag exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: "'
 
-# 10 (r1vgmr): the load average is not read; the idle share decides
+# 10: fetch only the base branch; network errors and ref locks are waited out, one line each; others stop.
+failfetch() { echo "$1" > "$FAKE/failfetch"; printf '%s\n' "$2" > "$FAKE/fetchmsg"; rm -f "$FAKE/fetches"; }
+branch; echo '// x' >> a/a.go; commit
+failfetch 0 ""; FAKE_FETCH_LOG=1 run "$here/pretest"
+check "10 the fetch names the base branch, not every ref" '[ "$(grep -c "fetch --quiet origin main$" "$FAKE/fetches")" = 1 ] && [ "$(grep -c "fetch" "$FAKE/fetches")" = 1 ]'
+failfetch 2 "ssh: connect to host github.com port 22: Operation timed out"; FAKE_FETCH_LOG=1 run "$here/pretest"
+check "10b two connect errors then success: exit 0, one retry line each, waited twice" '[ $RC = 0 ] && [ "$(printf "%s\n" "$OUT" | grep -c "network error, retry ")" = 2 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 2 ] && has /a'
+failfetch 1 "error: cannot lock ref 'refs/remotes/origin/hug/tasks': is at 1 but expected 2"; FAKE_FETCH_LOG=1 run "$here/pretest"
+check "10c cannot lock ref is retried" '[ $RC = 0 ] && [ "$(printf "%s\n" "$OUT" | grep -c "network error, retry ")" = 1 ]'
+failfetch 1 "git@github.com: Permission denied (publickey)."; FAKE_FETCH_LOG=1 run "$here/pretest"
+check "10d an auth error stops at once: exit 1, says git fetch failed, a fix: line, no wait, no test" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "git fetch failed" && printf "%s\n" "$OUT" | grep -q "^fix: " && [ ! -f "$FAKE/sleeps" ] && [ ! -f "$FAKE/go.log" ] && ! printf "%s\n" "$OUT" | grep -q "FAIL"'
+failfetch 100000 "ssh: connect to host github.com port 22: Operation timed out"; FAKE_FETCH_LOG=1 run "$here/pretest"
+check "10e a network that never comes back: 60 waits of 30 s (30m), then exit 1, git fetch failed and a fix: line" '[ $RC = 1 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 60 ] && printf "%s\n" "$OUT" | grep -q "git fetch failed" && printf "%s\n" "$OUT" | grep -q "30m" && printf "%s\n" "$OUT" | grep -q "^fix: "'
+failfetch 0 ""
+
+# 11 (r1vgmr): the load average is not read; the idle share decides
 FAKE_IDLE=45 run env PRETEST_LOAD5=170 "$here/pretest"
-check "10 load 170 but CPU 45% idle: runs, exit 0, no wait" '[ $RC = 0 ] && has /a && [ ! -f "$FAKE/sleeps" ]'
+check "11 load 170 but CPU 45% idle: runs, exit 0, no wait" '[ $RC = 0 ] && has /a && [ ! -f "$FAKE/sleeps" ]'
 FAKE_IDLE=5 run env PRETEST_LOAD5=1 "$here/pretest"
-check "10b load 1 but CPU 5% idle: waits 6 times, exit 2" '[ $RC = 2 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ] && [ ! -f "$FAKE/go.log" ]'
-check "10c pretest read the idle share through the shared helper (go run ./internal/cpuidle/cmd/cpuidle)" 'grep -q "^run: run ./internal/cpuidle/cmd/cpuidle" "$FAKE/idle.log"'
+check "11b load 1 but CPU 5% idle: waits 6 times, exit 2" '[ $RC = 2 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ] && [ ! -f "$FAKE/go.log" ]'
+check "11c pretest read the idle share through the shared helper (go run ./internal/cpuidle/cmd/cpuidle)" 'grep -q "^run: run ./internal/cpuidle/cmd/cpuidle" "$FAKE/idle.log"'
 FAKE_IDLE_FAIL=1 run "$here/pretest"
-check "10d a helper that cannot read: exit 1 with a fix: line, never a silent run" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: " && [ ! -f "$FAKE/go.log" ]'
+check "11d a helper that cannot read: exit 1 with a fix: line, never a silent run" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: " && [ ! -f "$FAKE/go.log" ]'
 
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]

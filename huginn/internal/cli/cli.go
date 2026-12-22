@@ -142,6 +142,9 @@ type App struct {
 	LandWait func()
 	// LandNow is the clock of hug land's 'still waiting' lines; nil: time.Now.
 	LandNow func() time.Time
+	// LandOS is the operating system hug land believes it runs on (macOS
+	// holds a no-idle-sleep assertion); "": runtime.GOOS.
+	LandOS string
 	// Msg sends a message to a session name about a task (hug msg send TO
 	// TEXT --task ID); hug land tells its caller the outcome with it. Nil:
 	// nothing is sent (cmd/hug sets it).
