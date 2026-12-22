@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T13:13"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf"]
+review_by: "crab"
+review_since: "2026-12-22T15:31"
 ---
 
 ## Goal
@@ -67,3 +69,4 @@ check 4: TestLandMacJobsNeverStartedLocalGreenLands asserts the note reads 'macO
 - 2026-12-22T15:29 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: CI run 51144760875 on bedd38770; then check 1-4 and review; waiting_since: 2026-12-22T15:11
 - 2026-12-22T15:29 doing/active -> doing/waiting (wait)
 - 2026-12-22T15:31 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: CI run 51149365904 on 52dead022; then check 1-4, ask crab about the full local macOS run; waiting_since: 2026-12-22T15:29
+- 2026-12-22T15:31 doing/active -> doing/review (review)
