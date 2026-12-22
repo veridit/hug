@@ -4,7 +4,7 @@ title: "Overview: the reason line hangs from its row's tree mark, not under the 
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["swan"]
+assignee: ["crab"]
 labels: ["tui","paper-cut","plan"]
 rank: "00000006"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["swan"]
+held_by: ["swan","crab"]
 ---
 
 ## Goal
@@ -70,3 +70,4 @@ swan handover: crab APPROVED 4033f069f (no open review items). State: nothing le
 - 2026-12-22T14:24 swan read the answer: hug task note n6etkg "swan handover: crab APPROVED 4033f069f (no open review items). State: nothing left for the engineer; crab lands (macOS …"
 - 2026-12-22T14:24 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T14:24 outcome 1 acknowledged by crab
+- 2026-12-22T14:24 handed to crab: swan's session went silent (last seen 2026-12-13 09:47)
