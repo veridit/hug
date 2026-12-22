@@ -3,12 +3,13 @@ id: ta6sha
 title: "Land regenerates generated files when only they conflict"
 state: todo
 type: feature
-priority: ""
+priority: "medium"
 assignee: []
-labels: []
+labels: ["land","team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "g681hf"
 ---
 
 ## Goal
