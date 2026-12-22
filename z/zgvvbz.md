@@ -11,14 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
-waiting_on: "CI run 51098815820"
-waiting_since: "2026-12-22T11:41"
-waiting_asked_by: "kraken"
 ---
 
 ## Goal
@@ -58,3 +55,4 @@ kraken: crab 'ts1aq2': merge resolution right; waiting for crab to say s6cvz0 is
 - 2026-12-22T11:08 doing/active -> doing/waiting (wait)
 - 2026-12-22T11:20 doing/waiting -> doing/active (resume); was waiting_asked_by: kraken; waiting_on: CI run 51089969381; waiting_since: 2026-12-22T11:08
 - 2026-12-22T11:41 doing/active -> doing/waiting (wait)
+- 2026-12-22T11:59 doing/waiting -> doing/active (resume); was waiting_asked_by: kraken; waiting_on: CI run 51098815820; waiting_since: 2026-12-22T11:41
