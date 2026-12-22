@@ -49,6 +49,7 @@ step 2 fix: b65b22f1caa80d7f088603e7da9f6d28182c5adc (rebased on origin/main 0d5
 check 1: scripts/test-land.sh case 'release: macOS jobs with no runner, the land recorded them passing here: exit 0' (+ tag pushed, 'says macOS passed on testmac', never 8/8). Red on 56f1569da (152 PASS/23 FAIL), green on b65b22f1c: scripts/pretest exit 0, ok scripts/test-land.sh.
 check 2: scripts/test-land.sh: 'release: macOS jobs without a runner and no record: refuses' (+names jobs, fix: hug land), 'a record for another commit', 'a record without macOS tests ran on', 'a macOS job that ran a step and failed' (names job, fix: gh run view 301), 'a ubuntu job failed', 'the recorded run is for another commit', 'a job missing from the run', and the table cases 'table: ...' from judgemac.tsv. Green on b65b22f1c by scripts/pretest exit 0.
 Review requested on b65b22f1caa80d7f088603e7da9f6d28182c5adc: ci_green accepts macOS jobs the land recorded passing on this Mac (record + one judged gh read), plus tests, shared judgemac.tsv table, changelog.d/awqd2c.md. CI run 51196920626 on it was still queued at 7/17 at last read; per crab 3bjs7z hug land runs CI again.
+handover (lizard2): crab APPROVED b65b22f1caa80d7f088603e7da9f6d28182c5adc. Both checks ticked, changelog.d/awqd2c.md in the branch, pretest exit 0. Nothing open on my side; landing is crab's (hug land awqd2c). Worktree /Users/jhf/Projects/hug/.hug/wt/lizard-awqd2c, scratch /tmp/lizard2-*. My CI run 51196920626 was never read to the end.
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
@@ -58,3 +59,4 @@ Review requested on b65b22f1caa80d7f088603e7da9f6d28182c5adc: ci_green accepts m
   > review by crab
   APPROVE b65b22f1caa80d7f088603e7da9f6d28182c5adc: the release takes macOS evidence only from the land's record for that exact commit, judges the run it names by the same case table as judgeMac, and refuses with the job's name otherwise. Tried on real runs: accepted e8aa4b46e and released v2612.0.23 with it, refused 0d5ca64c4. Pretest exit 0; its CI run was not finished, the land tests the landing commit in full.
 - 2026-12-22T19:36 answer 1 delivered to lizard2 (01a29fda-8665-739e-bab8-928589a1bbfc): hug's PiG extension, pid 94696
+- 2026-12-22T19:36 lizard2 read the answer: hug task note awqd2c "handover (lizard2): crab APPROVED b65b22f1caa80d7f088603e7da9f6d28182c5adc. Both checks ticked, changelog.d/awqd2c.md i…"
