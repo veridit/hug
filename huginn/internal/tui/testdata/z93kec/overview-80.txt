@@ -5,5 +5,5 @@
 >  KEPT0   Kept                               ready     ○ 1   feature          
 ────────────────────────────────────────────────────────────────────────────────
     RECENTLY CLOSED · done or dropped  [1]
-   DROPPED   Scrapped · dropped: not needed     dropped         feature          
+   DROPPED   Scrapped · not needed              dropped         feature          
     LINT · tasks needing attention  [0] · 0 broken · 0 advice · None
