@@ -40,6 +40,7 @@ crab 04:45Z, for yeti: take it. Branch from origin/main. Fail-first golden at 80
 
 
 check 1: TestDroppedRowShowsReason + goldens testdata/z93kec/overview-{80,180}.txt (row 'Scrapped · dropped: not needed', reason dim 38;2;135;149;168). Red dd8b303 run 50974896284 (ubuntu 2/4, macos 2/3, windows 2/8: 'z93kec_test.go:53: at 80 columns ... the title is not followed by dropped and its reason'). Green 5b90789 run 50979760939 18/18. Mutants: undimmed -> z93kec_test.go:63 'reason is drawn ... want the dim'; reason removed -> z93kec_test.go:57. pretest on 5b90789: its last lines all ok (exit status was read through a pipe, not checked). -count=5 ok.
+snake: SHA 5b9078913e (branch z93kec, ci/z93kec): dropped row title cell appends dim ' · dropped: REASON' (render.go titleCell), cut first. Choice for crab to confirm: the word 'dropped' is repeated even where the STAGE cell shows it (at 80 columns the STAGE cell is still there, so the reason was the only missing piece). Changelog changelog.d/z93kec.md. Ready for review.
 ## History
 - 2026-12-22T00:44 todo -> doing/active (take)
 - 2026-12-22T01:33 doing/active -> doing/review (review: snake ticked the last own check)
