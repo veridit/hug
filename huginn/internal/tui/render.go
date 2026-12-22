@@ -640,7 +640,11 @@ func (m model) overviewText() string {
 			// is hidden.
 			lines = append(lines, m.plainTitle(title, m.width))
 		} else {
-			lines = append(lines, m.sectionRule(headLead(up, sharedRules() && below), title, m.width, focus))
+			lead := headLead(up, sharedRules() && below)
+			if p == m.pane && !m.signShown(indices, start, end) {
+				lead = signLead(up, sharedRules() && below) // no row has the cursor: the heading does (5w34j6)
+			}
+			lines = append(lines, m.sectionRule(lead, title, m.width, focus))
 		}
 		// IN PROGRESS and WAITING rows share one layout with the owner cell
 		// (102bc0, tje4sx), without the columns the section shares.

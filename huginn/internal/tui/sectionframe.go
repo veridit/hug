@@ -49,6 +49,33 @@ func headLead(up, down bool) string {
 	return strings.ReplaceAll(ruleLead(up, down), "─", "═")
 }
 
+// signLead is headLead with the focus sign > in cell 0 (5w34j6): the
+// focused section has no row under the cursor, so the heading carries the
+// sign, and an arrow moves one cell right: '>══', '>↑═', '>↓↑'.
+func signLead(up, down bool) string {
+	return ">" + string([]rune(headLead(up, down))[:2])
+}
+
+// signShown says one of rows[start:end] is a task row under the cursor,
+// which draws the sign itself.
+func (m model) signShown(rows []int, start, end int) bool {
+	for _, r := range rows[start:end] {
+		if !isHead(r) && r == m.cursor {
+			return true
+		}
+	}
+	return false
+}
+
+// leadInk draws a rule's lead; a lead that begins with > has the pulsing
+// focus sign there (5w34j6), the rest as the rule.
+func (m model) leadInk(s string, bright bool) string {
+	if rest, ok := strings.CutPrefix(s, ">"); ok {
+		return m.sign(">") + m.ruleInk(rest, bright)
+	}
+	return m.ruleInk(s, bright)
+}
+
 // ruleLead is a rule's first four cells: the arrows, then the rule.
 // up is ↑ of the section the rule opens, down ↓ of the one it closes.
 func ruleLead(up, down bool) string {
@@ -89,7 +116,8 @@ func (m model) sectionRule(lead, title string, width int, bright bool) string {
 		return ""
 	}
 	if width < 8 || strings.TrimSpace(ansi.Strip(title)) == "" {
-		return m.ruleInk(ansi.Truncate(lead+strings.Repeat("─", max(0, width-ansi.StringWidth(lead))), width, ""), bright)
+		rule := ansi.Truncate(lead+strings.Repeat("─", max(0, width-ansi.StringWidth(lead))), width, "")
+		return m.leadInk(rule, bright)
 	}
 	title = ansi.Truncate(title, width-4, "…") // the lead and a space
 	rest := width - 4 - ansi.StringWidth(title)
@@ -97,7 +125,7 @@ func (m model) sectionRule(lead, title string, width int, bright bool) string {
 	if rest >= 2 {
 		tail = m.ruleInk(" "+strings.Repeat("─", rest-1), bright)
 	}
-	return m.ruleInk(lead+" ", bright) + title + tail
+	return m.leadInk(lead+" ", bright) + title + tail
 }
 
 // overviewChrome is how many lines of the overview are rules: each

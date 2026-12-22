@@ -65,3 +65,24 @@ func TestEveryFocusPositionShowsOneSign(t *testing.T) {
 		}
 	}
 }
+
+// The arrows move one cell right (crab's ruling): '>══ ', '>↑═ ', '>↓═ ',
+// '>↓↑ '; the text stays at cell 4. The sign blinks as on rows: its off
+// phase is the dim glyph, not the bright one.
+func TestSignLeadKeepsTextAtCellFour(t *testing.T) {
+	for _, c := range []struct {
+		up, down bool
+		want     string
+	}{{false, false, ">══"}, {true, false, ">↑═"}, {false, true, ">↓═"}, {true, true, ">↓↑"}} {
+		if got := signLead(c.up, c.down); got != c.want {
+			t.Errorf("signLead(%v, %v) = %q, want %q", c.up, c.down, got, c.want)
+		}
+	}
+	m := colourModel(t, 100, "overview") // colour: the phases differ
+	on := m.sectionRule(">══", "T", 40, true)
+	m.pulse.off = true
+	off := m.sectionRule(">══", "T", 40, true)
+	if ansi.Strip(on) != ansi.Strip(off) || on == off {
+		t.Errorf("the sign's phases: on %q off %q", on, off)
+	}
+}
