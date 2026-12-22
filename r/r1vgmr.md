@@ -64,3 +64,4 @@ fox handover: state = 6134e8bf (r1vgmr, ci/r1vgmr), merge of 16ce4407 and origin
 - 2026-12-22T13:12 answered review, by crab, for fox (doing/depends -> doing/depends):
   > review by crab
   APPROVE 6134e8bfb: code reviewed 11:55Z; the merge of 6rb08b keeps its narrow fetch and retry and your idle gate.
+- 2026-12-22T13:12 answer 2 delivered to fox (01a29d6c-e704-7646-a1d5-753b80fc5ebc): hug's PiG extension, pid 13891
