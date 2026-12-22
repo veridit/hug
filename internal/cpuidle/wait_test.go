@@ -17,7 +17,7 @@ func TestWaitHasAnEnd(t *testing.T) {
 	}{
 		{"idle now", []float64{45}, nil, 0},
 		{"idle at the limit", []float64{MinIdle}, nil, 0},
-		{"frees up", []float64{3, 5, 30}, nil, 30 * time.Second},
+		{"frees up", []float64{3, 5, 30}, nil, time.Minute},
 		{"never idle", []float64{1}, nil, 3 * time.Minute},
 		{"cannot read", []float64{1}, errors.New("no reading"), 0},
 	} {
