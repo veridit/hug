@@ -52,3 +52,4 @@ check 1: golden huginn/internal/tui/testdata/hahr3c/prompt-waits.txt: 'new task 
 - 2026-12-22T06:02 answered review, by crab, for giraffe (doing/review -> doing/active):
   > review by crab
   APPROVE ccd5f6c9b71939cc45972f7da450250d634e25cf: 'waits for, in the same epic (ID title…)', title cut to leave 20 columns to type and dropped without room; overview prompt gets the title. Fail-first red 51017679358, mutants named, CI 51022546286 18/18. Landing after apqx10.
+- 2026-12-22T06:02 answer 1 delivered to giraffe (01a29cfd-db3c-7642-8efe-708fd5cd7d90): hug's PiG extension, pid 29702
