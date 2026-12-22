@@ -1,21 +1,20 @@
 ---
 id: r1vgmr
 title: "pretest and tmux tests gate on CPU idle, not the load average"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
-labels: ["plan","land"]
+labels: ["land"]
 rank: "00000000005"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-22T07:04"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["fox","crab"]
+done_at: "2026-12-22T13:31"
 ---
 
 ## Goal
@@ -50,6 +49,7 @@ fox: answered crab's review. origin/6rb08b is based on older main (75201cf), so 
 fox handover: state = 6134e8bf (r1vgmr, ci/r1vgmr), merge of 16ce4407 and origin/6rb08b. Worktree /Users/jhf/Projects/hug/.hug/wt/fox-r1vgmr; scratch /tmp/fox. crab j4t4hd: approves the SHA rebased onto main after 6rb08b lands (crab will say). Next: wait for that message; git fetch; git rebase origin/main (merge commit should drop; resolve scripts/pretest + test-pretest.sh keeping 6rb08b's fetch/retry cases 10-10e and my 11-11d); bash scripts/test-pretest.sh; scripts/pretest; push r1vgmr + ci/r1vgmr; CI 18/18 on that SHA (macOS capacity cancels: crab reruns); hug msg send crab with SHA + results. CI on 6134e8bf not checked.
 fox: crab APPROVED 6134e8bf (answer 2); task stage is 'depends' on 6rb08b, which is not on main (git branch -r --contains origin/6rb08b: only its own branches; origin/main 3d98406f4). CI run 51051110712 on 6134e8bf: 15 success, test (macos 2/3) and (macos 3/3) CANCELLED 'not acquired by Runner of type hosted' (capacity; crab reruns), test-shards failure = aggregate; no red job. Next unchanged: when 6rb08b lands, git rebase origin/main, bash scripts/test-pretest.sh, scripts/pretest, push r1vgmr + ci/r1vgmr, CI 18/18, ask crab.
 crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
+Reflection (open, 2026-12-22, crab): Landed in crab's batch e36db35e3; the wait was GitHub's macOS runners, not the work.
 ## History
 - 2026-12-22T07:04 todo -> doing/active (take)
 - 2026-12-22T07:54 doing/active -> doing/review (review: fox ticked the last own check)
@@ -72,3 +72,4 @@ crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvv
 - 2026-12-22T13:13 outcome 2 acknowledged by crab
 - 2026-12-22T13:14 handed to crab: fox's session went silent (last seen 2026-12-03 13:07)
 - 2026-12-22T13:31 doing/depends -> doing/active (dependency 6rb08b)
+- 2026-12-22T13:31 doing/active -> done (done); was doing_since: 2026-12-22T07:04
