@@ -213,7 +213,7 @@ func TestAskedSectionOnTop(t *testing.T) {
 		if strings.Join(order, " ") != "cccccc aaaaaa eeeeee" {
 			t.Fatalf("at %d ASKED order %v, want oldest first (cccccc 08:10, aaaaaa 09:50, eeeeee unstamped):\n%s", w, order, view)
 		}
-		if n := strings.Count(view, "─ asked:"); n != 1 || !strings.Contains(view, "└─ asked: check 2 · look at the state/stage") || w == 140 && !strings.Contains(view, "on your board · nautilus") {
+		if n := strings.Count(view, "└ asked:"); n != 1 || !strings.Contains(view, "└ asked: check 2 · look at the state/stage") || w == 140 && !strings.Contains(view, "on your board · nautilus") {
 			t.Fatalf("at %d not exactly the focused row has its asked line (%d):\n%s", w, n, view)
 		}
 		if !strings.Contains(view, "Status colors: rows") {

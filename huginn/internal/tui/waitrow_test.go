@@ -62,7 +62,7 @@ func TestTwoLineRowsScrollByTask(t *testing.T) {
 					at = i
 				}
 				// A note line always sits under its own row.
-				if strings.Contains(l, "└─") && (i == 0 || !strings.Contains(lines[i-1], "w0")) {
+				if strings.Contains(l, "└ ") && (i == 0 || !strings.Contains(lines[i-1], "w0")) {
 					t.Fatalf("%s step %d: a second line with no row above it:\n%s", view, step, screen)
 				}
 			}
@@ -71,10 +71,10 @@ func TestTwoLineRowsScrollByTask(t *testing.T) {
 			}
 			// tje4sx check 4: only the row under the cursor opens its
 			// second line; every other row is one line.
-			if n := strings.Count(screen, "└─"); n > 1 || (n == 1 && (at+1 >= len(lines) || !strings.Contains(lines[at+1], "└─"))) {
+			if n := strings.Count(screen, "└ "); n > 1 || (n == 1 && (at+1 >= len(lines) || !strings.Contains(lines[at+1], "└ "))) {
 				t.Fatalf("%s step %d: %d second lines, want at most the selected row's:\n%s", view, step, n, screen)
 			}
-			if m.rowHeight(sel, true) == 2 && (at+1 >= len(lines) || !strings.Contains(lines[at+1], "└─ waiting on CI run")) {
+			if m.rowHeight(sel, true) == 2 && (at+1 >= len(lines) || !strings.Contains(lines[at+1], "└ waiting on CI run")) {
 				t.Fatalf("%s step %d: %s shows without its second line:\n%s", view, step, sel.ID, screen)
 			}
 			m = press(m, "j")
@@ -109,7 +109,7 @@ func TestDetailNamesTheLongName(t *testing.T) {
 		}
 	}
 	list := ansi.Strip(m.View())
-	if !strings.Contains(list, "└─ question for jhf: should type") || strings.Contains(list, "Fjeld") {
+	if !strings.Contains(list, "└ question for jhf: should type") || strings.Contains(list, "Fjeld") {
 		t.Fatalf("row:\n%s", list)
 	}
 	m = press(m, "enter")

@@ -141,19 +141,19 @@ func TestRowsShowStage(t *testing.T) {
 		t.Errorf("WAITING header is not 'WAITING  [4]' (what asks you is in ASKED, 41hhgn):\n%s", view)
 	}
 	// Check 4: no row the cursor is not on has a second line.
-	if strings.Contains(view, "└─") {
+	if strings.Contains(view, "└ ") {
 		t.Errorf("an unfocused row has a second line:\n%s", view)
 	}
 	// The row under the cursor opens it, right under itself.
 	for id, note := range map[string]string{
-		"bbbbbb": "└─ in review by Jørgen",
-		"cccccc": "└─ waiting on CI run 44063552584",
-		"dddddd": "└─ depends on cccccc, eeeeee  ▱▱ 0/2",
-		"eeeeee": "└─ question for jhf: should type leave the rows, or stay as a column?",
-		"gggggg": "└─ deferred: after the release",
+		"bbbbbb": "└ in review by Jørgen",
+		"cccccc": "└ waiting on CI run 44063552584",
+		"dddddd": "└ depends on cccccc, eeeeee  ▱▱ 0/2",
+		"eeeeee": "└ question for jhf: should type leave the rows, or stay as a column?",
+		"gggggg": "└ deferred: after the release",
 	} {
 		focused := focusAt(t, m, 140, id)
-		if !regexp.MustCompile(`(?m)^> .*`+id+`.*\n\s+`+regexp.QuoteMeta(note)).MatchString(focused) || strings.Count(focused, "└─") != 1 {
+		if !regexp.MustCompile(`(?m)^> .*`+id+`.*\n\s+`+regexp.QuoteMeta(note)).MatchString(focused) || strings.Count(focused, "└ ") != 1 {
 			t.Errorf("focused %s does not open %q, alone:\n%s", id, note, focused)
 		}
 	}
@@ -235,7 +235,7 @@ func TestWaitingOnYou(t *testing.T) {
 	if strings.Contains(section(view, "NEXT UP"), "eeeeee") || strings.Contains(section(view, "WAITING"), "eeeeee") {
 		t.Fatalf("the design question is still in NEXT UP or WAITING:\n%s", view)
 	}
-	if focused := focusAt(t, m, 140, "eeeeee"); !strings.Contains(focused, "└─ question for you: should type leave the rows") {
+	if focused := focusAt(t, m, 140, "eeeeee"); !strings.Contains(focused, "└ question for you: should type leave the rows") {
 		t.Fatalf("focused, jhf's question does not say you:\n%s", focused)
 	}
 	// Jørgen: the review he is doing.
@@ -247,7 +247,7 @@ func TestWaitingOnYou(t *testing.T) {
 		t.Fatalf("Jørgen's review is not in ASKED, or a row still carries ?:\n%s", view)
 	}
 	focused := focusAt(t, m, 140, "bbbbbb")
-	if note := regexp.MustCompile(`(?m)^\s+└─ in review by you\s+since 09:48\s*$`); !note.MatchString(focused) {
+	if note := regexp.MustCompile(`(?m)^\s+└ in review by you\s+since 09:48\s*$`); !note.MatchString(focused) {
 		t.Fatalf("focused, Jørgen's review does not say you since 09:48:\n%s", focused)
 	}
 	// Someone with nothing waiting: no count, no mark.
@@ -273,14 +273,14 @@ func TestWaitingOnYou(t *testing.T) {
 	if !strings.Contains(view, "? 1 for you") || !regexp.MustCompile(`cccccc   Warm cache under 50 ms +asked +◑1/2 feature high`).MatchString(rows[1]) {
 		t.Fatalf("carol's question is not in ASKED:\n%s", view)
 	}
-	if focused := focusAt(t, m, 140, "cccccc"); !regexp.MustCompile(`(?m)^> .*cccccc.*\n\s+└─ asked: approve the look · nautilus\s+since \d\d:\d\d`).MatchString(focused) {
+	if focused := focusAt(t, m, 140, "cccccc"); !regexp.MustCompile(`(?m)^> .*cccccc.*\n\s+└ asked: approve the look · nautilus\s+since \d\d:\d\d`).MatchString(focused) {
 		t.Fatalf("carol's question, focused:\n%s", focused)
 	}
 	// Anyone else sees it in WAITING with her name, never initials typed
 	// in the text.
 	m.opts.User = "dave"
 	m.refresh("")
-	if view = focusAt(t, m, 140, "cccccc"); !strings.Contains(section(view, "WAITING"), "cccccc") || !strings.Contains(view, "└─ asked carol: approve the look · nautilus") {
+	if view = focusAt(t, m, 140, "cccccc"); !strings.Contains(section(view, "WAITING"), "cccccc") || !strings.Contains(view, "└ asked carol: approve the look · nautilus") {
 		t.Fatalf("dave's view of carol's question:\n%s", view)
 	}
 }
@@ -301,7 +301,7 @@ func TestYouByGitEmail(t *testing.T) {
 			t.Fatalf("%s: me() = %q, want jhf", email, m.me())
 		}
 		view := focusAt(t, m, 140, "eeeeee")
-		if !strings.Contains(view, "? 1 for you") || !strings.Contains(view, "└─ question for you: should type") {
+		if !strings.Contains(view, "? 1 for you") || !strings.Contains(view, "└ question for you: should type") {
 			t.Fatalf("%s: jhf's design question is not his:\n%s", email, view)
 		}
 	}
@@ -313,7 +313,7 @@ func TestYouByGitEmail(t *testing.T) {
 	// An agent committing with Jørgen's email is the agent.
 	m.opts.User, m.opts.Email = "nautilus", "jorgen@veridit.no"
 	m.refresh("")
-	if view := focusAt(t, m, 140, "eeeeee"); m.me() != "nautilus" || strings.Contains(view, "? 1 for you") || strings.Contains(view, "question for you") || !strings.Contains(view, "└─ question for jhf:") {
+	if view := focusAt(t, m, 140, "eeeeee"); m.me() != "nautilus" || strings.Contains(view, "? 1 for you") || strings.Contains(view, "question for you") || !strings.Contains(view, "└ question for jhf:") {
 		t.Fatalf("an agent with jhf's email took his question (me %q):\n%s", m.me(), view)
 	}
 }
