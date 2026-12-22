@@ -123,12 +123,17 @@ func TestSetTagManyRefusesAllOrNone(t *testing.T) {
 func TestSetManyIdsTakesOnlyTags(t *testing.T) {
 	t.Parallel()
 	a, ids := tagBoard(t, "One", "Two")
-	_, err := a.Execute(context.Background(), []string{"set", ids[0], ids[1], "--priority", "high"})
+	_, err := a.Execute(context.Background(), []string{"set", ids[0], ids[1], "--tag", "ui", "--priority", "high"})
 	if err == nil {
-		t.Fatal("set --priority on two ids succeeded")
+		t.Fatal("set --tag and --priority on two ids succeeded")
 	}
 	if _, problem, fix := ErrorDetails(err); !strings.Contains(problem, "only --tag") || !strings.HasPrefix(fix, "hug task set ") {
 		t.Errorf("problem %q fix %q", problem, fix)
+	}
+	for _, id := range ids {
+		if f := taskFile(t, a, id); strings.Contains(f, `"ui"`) {
+			t.Errorf("%s was tagged though the command was refused:\n%s", id, f)
+		}
 	}
 }
 

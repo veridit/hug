@@ -17,9 +17,6 @@ func (a *App) setTagMany(s *session, f flags) (Reply, error) {
 			return nil, usage("set with several ids takes only --tag: --"+field+" changes one task", "hug task set "+f.args[0]+" --"+field+" VALUE")
 		}
 	}
-	if len(f.values["tag"]) == 0 {
-		return nil, usage("set with several ids needs --tag NAME, --tag OLD=NEW or --tag OLD=", "hug task set --help")
-	}
 	ids := make([]string, len(f.args))
 	for i, id := range f.args {
 		ids[i] = task.BareRef(id)

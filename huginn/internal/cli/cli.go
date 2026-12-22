@@ -1851,8 +1851,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		r, e = s.s.Note(f.args[0], f.args[1])
 	case "set":
-		if len(f.args) > 1 {
-			// The many-task form takes --tag only (hthb2n).
+		if len(f.args) > 1 && f.has("tag") {
+			// The many-task form takes --tag only (hthb2n); several ids
+			// without it are a wrong count, as before.
 			return a.setTagMany(s, f)
 		}
 		if e = f.count(1); e != nil {
