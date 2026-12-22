@@ -61,3 +61,4 @@ handover (lizard2): crab APPROVED b65b22f1caa80d7f088603e7da9f6d28182c5adc. Both
 - 2026-12-22T19:36 answer 1 delivered to lizard2 (01a29fda-8665-739e-bab8-928589a1bbfc): hug's PiG extension, pid 94696
 - 2026-12-22T19:36 lizard2 read the answer: hug task note awqd2c "handover (lizard2): crab APPROVED b65b22f1caa80d7f088603e7da9f6d28182c5adc. Both checks ticked, changelog.d/awqd2c.md i…"
 - 2026-12-22T19:36 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T19:36 outcome 1 acknowledged by crab
