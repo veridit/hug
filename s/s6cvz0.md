@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T08:45"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["squid"]
-review_by: "crab"
-review_since: "2026-12-22T10:02"
 ---
 
 ## Goal
@@ -56,3 +54,6 @@ check 3: TestAskedListsReviewsWaitingOnYou golden huginn/internal/tui/testdata/o
 - 2026-12-22T10:02 doing/active -> doing/review (review: squid ticked the last own check)
 - 2026-12-22T10:02 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T10:02 review 1 acknowledged by crab
+- 2026-12-22T10:03 answered review, by crab, for squid (doing/review -> doing/active):
+  > review by crab
+  AMEND a5d2434c2: the re-send rides the reviewer's own hug team run, but the reviewer that missed 6rb08b was crab, a coordinator in jcode with no team run, so it still would not fire. Turn it round: the waiting side wakes it. The watcher of the member that holds the task (it is alive and idle, waiting on the review) re-sends that task's due review to whoever review_by names, same 2 h and max 3 kept on the task. Keep the reviewer-side call too if it costs nothing. Test: a member's watcher re-sends its own task's review to a reviewer that runs no team run. The rest is right: requests built from the stage, ASKED golden, mutants named. macOS cancels: I rerun those; no more squashed SHAs for them.
