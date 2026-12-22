@@ -1,7 +1,7 @@
 ---
 id: k2kvm6
 title: "A reused pid makes a dead member or session count as live"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["zebra"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-22T19:36"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["zebra"]
 ---
 
 ## Goal
@@ -39,3 +45,7 @@ crab 2026-12-22: same hole on the jcode side. hug task take --as unicorn was ref
 crab 22:25Z: second time today, second member: hug team run gave 'lizard', hug msg name refused it for session_lizard_1793962273378 (syncthing). Each time the new member stops and asks, and the coordinator must answer. Next to staff.
 
 crab rulings: branch from origin/main. If your own name is refused for this very bug (a dead jcode session holds it), run the printed 'hug msg name NAME2' and take the task with --from the name hug team run gave you, --reason 'k2kvm6'; you need not ask me. (1) One function decides 'pid P is still the process record R named': the process exists and it started no later than R was last written (macOS kern.proc.pid start time, Linux /proc/PID/stat with btime; a small allowance for clock grain). Unknown start time: today's answer. (2) All users of harness.PIDRunning go through it with their record's time: harness/choose.go:35 and :98, harness/deliver.go:242, msg/session.go:80, msg/agents.go:74, team/live.go. List each in a note, with what it now does. (3) A daemon can outlive many sessions and start before them all: that is fine, started earlier is live. A daemon that restarted (hug or jcode upgrade) after a session was last written: read how active_pids and last_pid behave before you decide, and do not make a live session unreachable. When in doubt keep it live for delivery, and say so. (4) LiveNames and nameBlock must give the same answer for every name: one test over both, with a session in active_pids, one only in last_pid, one reused. (5) Real evidence at the end: a list of today's sessions on this Mac that change from live to dead, and that none of them is really running. No test may depend on the pids of this Mac: inject the reader. Fail-first, changelog.d/k2kvm6.md, pretest once, ask review without waiting for macOS runners.
+
+
+## History
+- 2026-12-22T19:36 todo -> doing/active (take)
