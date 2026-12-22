@@ -19,15 +19,15 @@ filter: none · sort: rank
   ·000034   ├ docs · Spike task 34: make the terminal w… ◑1/2    spike   medium     alice           
   ·000038   ├ compiler · Chore task 38: make the termin… ◑1/2    chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
-    WAITING  [1]                                                                                    
+═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: … depends   ◑1/2    feature high       carol · feat/te…
-    NEXT UP · rank order  [15] · 1–2 shown                                                          
+═══ NEXT UP · rank order  [15] · 1–2 shown                                                          
    #terminal  [15]                                                                                  
   ·000001   ├ compiler · Feature task 01: make the terminal wor… ready     ○2   ⎘2 feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflo… depends   ○2      docs    critical 
-    RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
    000003   ├ compiler · Render compiler-lang task detail witho… done              feature medium   
-    LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
+═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
   !000013   ├ runtime · Chore task 13: make the terminal workfl… depends   ○2      chore   medium   
   !000026   ├ docs · Feature task 26: make the terminal workflo… depends   ◑1/2    feature high     
@@ -54,15 +54,15 @@ filter: none · sort: rank
   ·000034   ├ docs · Spike task 34: make the terminal w… ◑1/2    spike   medium     alice           
   ·000038   ├ compiler · Chore task 38: make the termin… ◑1/2    chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
-    WAITING  [1]                                                                                    
+═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: … depends   ◑1/2    feature high       carol · feat/te…
-    NEXT UP · rank order  [15] · 1–2 shown                                                          
+═══ NEXT UP · rank order  [15] · 1–2 shown                                                          
    #terminal  [15]                                                                                  
   ·000001   ├ compiler · Feature task 01: make the terminal wor… ready     ○2   ⎘2 feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflo… depends   ○2      docs    critical 
-    RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
    000003   ├ compiler · Render compiler-lang task detail witho… done              feature medium   
-    LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
+═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
   !000013   ├ runtime · Chore task 13: make the terminal workfl… depends   ○2      chore   medium   
   !000026   ├ docs · Feature task 26: make the terminal workflo… depends   ◑1/2    feature high     
@@ -89,15 +89,15 @@ filter: none · sort: rank
   ·000034   ├ docs · Spike task 34: make the terminal w… ◑1/2    spike   medium     alice           
   ·000038   ├ compiler · Chore task 38: make the termin… ◑1/2    chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
-    WAITING  [1]                                                                                    
+═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: … depends   ◑1/2    feature high       carol · feat/te…
-    NEXT UP · rank order  [15] · 1–2 shown                                                          
+═══ NEXT UP · rank order  [15] · 1–2 shown                                                          
    #terminal  [15]                                                                                  
   ·000001   ├ compiler · Feature task 01: make the terminal wor… ready     ○2   ⎘2 feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflo… depends   ○2      docs    critical 
-    RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
    000003   ├ compiler · Render compiler-lang task detail witho… done              feature medium   
-    LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
+═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
   !000013   ├ runtime · Chore task 13: make the terminal workfl… depends   ○2      chore   medium   
   !000026   ├ docs · Feature task 26: make the terminal workflo… depends   ◑1/2    feature high     
@@ -159,15 +159,15 @@ filter: none · sort: rank
   ·000034   ├ docs · Spike task 34: make the terminal w… ◑1/2    spike   medium     alice           
   ·000038   ├ compiler · Chore task 38: make the termin… ◑1/2    chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
-    WAITING  [1]                                                                                    
+═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: … depends   ◑1/2    feature high       carol · feat/te…
-    NEXT UP · rank order  [15] · 1–2 shown                                                          
+═══ NEXT UP · rank order  [15] · 1–2 shown                                                          
    #terminal  [15]                                                                                  
   ·000001   ├ compiler · Feature task 01: make the terminal wor… ready     ○2   ⎘2 feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflo… depends   ○2      docs    critical 
-    RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
    000003   ├ compiler · Render compiler-lang task detail witho… done              feature medium   
-    LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
+═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
   !000013   ├ runtime · Chore task 13: make the terminal workfl… depends   ○2      chore   medium   
   !000026   ├ docs · Feature task 26: make the terminal workflo… depends   ◑1/2    feature high     
