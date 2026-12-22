@@ -108,3 +108,12 @@ func TestStruckFormParsesAndOldFilesUnchanged(t *testing.T) {
 		t.Fatalf("ticked: %+v", a)
 	}
 }
+
+// apqx10: Progress counts a struck check nowhere (cv7nwz: four checks, one
+// struck, two ticked is 2/3, not 2/4).
+func TestProgressSkipsStruckChecks(t *testing.T) {
+	tk := Task{Acceptance: []Acceptance{{Checked: true}, {Checked: true}, {}, {Struck: true}}}
+	if done, total := tk.Progress(); done != 2 || total != 3 {
+		t.Fatalf("Progress = %d/%d, want 2/3", done, total)
+	}
+}

@@ -18,7 +18,7 @@ You land on your question, a file it names is a link on it, and the page reads s
                                                                                                                                                                 
 › DETAILS (5)                                                                                                                                                   
                                                                                                                                                                 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                                                                                    
+▸ ACCEPTANCE ○ 3 · j/k or [ ] step · Space ticks · - strikes out                                                                                                
 > ☒ 1. Jørgen approves a mock of p87ngv's detail with FOR YOU first, the link, and the short-to-long order (frames attached) (not relevant: the FOR YOU mock is 
        replaced: Jørgen chose scroll-to-question, no FOR YOU block (request 1, 2026-11-20); new mock is check 10, crab, 2026-11-20)                             
   ☒ 2. Enter on a question's target opens that file in the file frame, or scrolls to that section or check, in one key (test per target kind) (not relevant:    

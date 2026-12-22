@@ -12,7 +12,7 @@ Main
 GOAL                                                                            
 Builds on task:LINKED and task:zzzzzz.                                          
                                                                                 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
+▸ ACCEPTANCE ○ 1 · j/k or [ ] step · Space ticks · - strikes out                
 > ☐ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
@@ -43,7 +43,7 @@ Main
 GOAL                                                                                                                                        
 Builds on task:LINKED and task:zzzzzz.                                                                                                      
                                                                                                                                             
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                                                                
+▸ ACCEPTANCE ○ 1 · j/k or [ ] step · Space ticks · - strikes out                                                                            
 > ☐ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                
@@ -70,7 +70,7 @@ Dep
 GOAL                                                                            
 g                                                                               
                                                                                 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
+▸ ACCEPTANCE ● 1 · j/k or [ ] step · Space ticks · - strikes out                
 > ☑ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
@@ -101,7 +101,7 @@ Dep
 GOAL                                                                                                                                        
 g                                                                                                                                           
                                                                                                                                             
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                                                                                
+▸ ACCEPTANCE ● 1 · j/k or [ ] step · Space ticks · - strikes out                                                                            
 > ☑ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                

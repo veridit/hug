@@ -1,0 +1,39 @@
+GOAL
+Deliver compiler-lang support with huginn and readable evidence.                                  
+                                                                                                  
+• Preserve the public interface                                                                   
+• See the guide https://example.invalid/guide for the synthetic contract.                         
+                                                                                                  
+Verification                                                                                      
+                                                                                                  
+fmt.Println("synthetic acceptance")                                                               
+
+PURPOSE
+Operators can see why the workflow exists.                                                        
+
+PRINCIPLE
+Show what the task is about before its checks.                                                    
+
+DETAILS
+Synthetic fixture: 60 tasks, two files on 000001.                                                 
+
+▸ ACCEPTANCE ◑ 1/2 · j/k or [ ] step · Space ticks · - strikes out                                  
+> ☑ 1. First acceptance check
+  ☐ 2. Second acceptance check
+
+DEPENDENCIES
+  ├ needed by 000005 Docs task 05: make the terminal workflow observable [todo]
+  ├ needed by 000021 Feature task 21: make the terminal workflow observable [todo]
+  ├ needed by 000029 Spike task 29: make the terminal workflow observable with a deliberately long
+              title that must truncate cleanly at the right edge 界 🤖 [todo]
+  ├ needed by 000037 Bug task 37: make the terminal workflow observable [todo]
+  ├ needed by 000045 Docs task 45: make the terminal workflow observable [todo]
+  └ needed by 000053 Chore task 53: make the terminal workflow observable [todo]
+
+FILES ⎘2
+  ⎘ bench/README.md  32 B  3 min
+  ⎘ bench/results.tsv  12 B  5 d
+
+› NOTES (2)
+
+› HISTORY (1)

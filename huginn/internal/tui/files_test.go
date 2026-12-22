@@ -158,7 +158,7 @@ func TestFilesOpenInEditorAndCommit(t *testing.T) {
 	// The whole page: FILES sits below the first screen once Purpose,
 	// Principle and Details come first (jnaspy).
 	text := ansi.Strip(m.detailText(sel0)) + "\n" + ansi.Strip(m.keyBar())
-	for _, want := range []string{"FILES (2)", "⎘ bench/README.md", "⎘ bench/results.tsv", "Edit files"} {
+	for _, want := range []string{"FILES ⎘2", "⎘ bench/README.md", "⎘ bench/results.tsv", "Edit files"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in:\n%s", want, text)
 		}

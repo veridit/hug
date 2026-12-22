@@ -224,7 +224,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 
 	// The headings' own hints: "[ ]" steps, Space ticks, Enter follows.
 	m.detailPane = focusAcceptance
-	if !strings.Contains(detailPlain(m), "ACCEPTANCE · j/k or [ ] step · Space ticks") {
+	if !regexp.MustCompile(`ACCEPTANCE [○◔◑◕●] \S+ · j/k or \[ \] step · Space ticks`).MatchString(detailPlain(m)) {
 		t.Fatalf("acceptance heading:\n%s", detailPlain(m))
 	}
 	if got := press(m, "]"); got.acceptance != 1 {
@@ -287,7 +287,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 	m.detailPane = focusAcceptance
 	tk, _ := m.selected()
 	coloured := m.detailText(tk)
-	if !strings.Contains(coloured, m.sectionHeading("Acceptance", "j/k or [ ] step · Space ticks · - strikes out", true)) || strings.Contains(coloured, m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", true)) {
+	if !strings.Contains(coloured, m.sectionHeadingCell("Acceptance", m.progressMark(tk), "j/k or [ ] step · Space ticks · - strikes out", true)) || strings.Contains(coloured, m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", true)) {
 		t.Fatal("focus style is not on the acceptance heading alone")
 	}
 	if m.sectionHeading("Acceptance", "", true) == m.sectionHeading("Acceptance", "", false) {

@@ -19,7 +19,7 @@ Inline marks on a task's text; resolved dialogue moves to a history file
 
 no dependencies or dependents
 
-▸ FILES (3) · j/k or [ ] step · Space shows · Enter edits · E folder
+▸ FILES ⎘3 · j/k or [ ] step · Space shows · Enter edits · E folder
 > ⎘ before.md  1.8 KiB  3 d
   ⎘ long.txt  1.1 KiB  3 d
   ⎘ shot.png  67 B  3 d

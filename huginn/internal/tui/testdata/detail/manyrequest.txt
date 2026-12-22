@@ -10,7 +10,7 @@ Docs page
 GOAL                                                                            
 G                                                                               
                                                                                 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
+▸ ACCEPTANCE ○ 1 · j/k or [ ] step · Space ticks · - strikes out                
 > ☐ 1. C                                                                        
                                                                                 
 no dependencies or dependents                                                   
@@ -34,7 +34,7 @@ Spike fit
 ↑───────────────────────────────────────────────────────────────────────────────
 G                                                                               
                                                                                 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
+▸ ACCEPTANCE ○ 1 · j/k or [ ] step · Space ticks · - strikes out                
 > ☐ 1. C                                                                        
                                                                                 
 no dependencies or dependents                                                   
@@ -60,7 +60,7 @@ Feature quiet
 GOAL                                                                            
 G                                                                               
                                                                                 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out                    
+▸ ACCEPTANCE ○ 1 · j/k or [ ] step · Space ticks · - strikes out                
 > ☐ 1. C                                                                        
                                                                                 
 no dependencies or dependents                                                   

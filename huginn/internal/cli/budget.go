@@ -49,15 +49,7 @@ func budgetReport(t task.Task, rows []piglog.Spend) Reply {
 		}
 		return money(n)
 	}
-	done, count := 0, 0
-	for _, c := range t.Acceptance {
-		if !c.Struck {
-			count++
-			if c.Checked {
-				done++
-			}
-		}
-	}
+	done, count := t.Progress()
 	projected := 0.0
 	projection := "pending"
 	if done > 0 && len(rows) > 0 {

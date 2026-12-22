@@ -169,6 +169,23 @@ type Acceptance struct {
 // every check is settled.
 func (a Acceptance) Settled() bool { return a.Checked || a.Struck }
 
+// Progress is the ticked and the countable acceptance checks of t (apqx10,
+// jhf 2026-12-21: cv7nwz has four checks, one struck, so it reads 2/3, not
+// 2/4). A struck check is not work left or work done: it counts nowhere.
+// Every counter (TUI rows and page, hug task ls and show, MCP) uses this.
+func (t Task) Progress() (done, total int) {
+	for _, a := range t.Acceptance {
+		if a.Struck {
+			continue
+		}
+		total++
+		if a.Checked {
+			done++
+		}
+	}
+	return done, total
+}
+
 // State is open, ticked or struck.
 func (a Acceptance) State() string {
 	switch {

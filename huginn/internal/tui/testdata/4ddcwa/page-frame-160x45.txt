@@ -78,7 +78,7 @@ marks show in ASKED / requests as those do now; delivery as gmzd87. History file
 sigil: CriticMarkup ({==marked text==}{>>jhf: comment<<}), an existing plain-text review convention. TUI: a mark mode in the detail view selects a span; c      
 comment, ? question, r request; open marks are highlighted calmly (qh9ep1 check 9) and a key jumps between them.                                                
                                                                                                                                                                 
-ACCEPTANCE                                                                                                                                                      
+ACCEPTANCE ○ 6                                                                                                                                                  
   ☒ 1. Jørgen approves a mock (CLI transcript plus TUI frames at 100x30) of a thread on a quoted sentence, a reply and a resolve (not relevant: threads in the  
        ticket rejected by Jørgen 09:05Z; replaced by inline-mark checks, crab, 2026-11-19)                                                                      
   ☒ 2. An outdated anchor (quoted text edited away) keeps its thread and shows it as outdated (test) (not relevant: threads in the ticket rejected by Jørgen    
@@ -110,7 +110,7 @@ marks show in ASKED / requests as those do now; delivery as gmzd87. History file
 sigil: CriticMarkup ({==marked text==}{>>jhf: comment<<}), an existing plain-text review convention. TUI: a mark mode in the detail view selects a span; c      
 comment, ? question, r request; open marks are highlighted calmly (qh9ep1 check 9) and a key jumps between them.                                                
                                                                                                                                                                 
-ACCEPTANCE                                                                                                                                                      
+ACCEPTANCE ○ 6                                                                                                                                                  
   ☒ 1. Jørgen approves a mock (CLI transcript plus TUI frames at 100x30) of a thread on a quoted sentence, a reply and a resolve (not relevant: threads in the  
        ticket rejected by Jørgen 09:05Z; replaced by inline-mark checks, crab, 2026-11-19)                                                                      
   ☒ 2. An outdated anchor (quoted text edited away) keeps its thread and shows it as outdated (test) (not relevant: threads in the ticket rejected by Jørgen    

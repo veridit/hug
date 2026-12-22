@@ -53,15 +53,9 @@ func progressWidthOf(tasks []task.Task) int {
 	return w + 2 // the glyph and the space after the cell (szmfs9: no space inside it)
 }
 
-// checkCount is t's ticked and total acceptance checks.
-func checkCount(t task.Task) (done, total int) {
-	for _, a := range t.Acceptance {
-		if a.Checked {
-			done++
-		}
-	}
-	return done, len(t.Acceptance)
-}
+// checkCount is t's ticked and total acceptance checks, struck ones not
+// counted (apqx10).
+func checkCount(t task.Task) (done, total int) { return t.Progress() }
 
 // progress is t's progress cell, progressWidth wide: blank for a task
 // without checks. The fraction shows only while it says something
@@ -71,35 +65,45 @@ func checkCount(t task.Task) (done, total int) {
 // marks resumable work. A dropped task shows none.
 func (m model) progress(t task.Task) string {
 	width := m.progressWidth()
-	done, total := checkCount(t)
+	_, total := checkCount(t)
 	if total == 0 || t.State == "dropped" {
 		return fit("", width)
 	}
-	style := m.styles.dim
+	return m.progressStyle(t).Render(fit(progressText(t), width-1)) + " "
+}
+
+// progressStyle is the colour of t's progress text: done green, some
+// ticked yellow, none dim. The row and the task page's ACCEPTANCE heading
+// both use it (apqx10).
+func (m model) progressStyle(t task.Task) lipgloss.Style {
+	done, total := checkCount(t)
 	switch {
 	case t.State == "done" || done >= total:
-		style = m.styles.status["done"]
+		return m.styles.status["done"]
 	case done > 0:
-		style = m.styles.progress
+		return m.styles.progress
 	}
-	return style.Render(fit(progressText(t), width-1)) + " "
+	return m.styles.dim
+}
+
+// progressMark is the progress cell as the ACCEPTANCE heading shows it:
+// the row's text in the row's colour, "" for a task without checks.
+func (m model) progressMark(t task.Task) string {
+	text := progressText(t)
+	if text == "" {
+		return ""
+	}
+	return m.progressStyle(t).Render(text)
 }
 
 // progressCell is progress without the space after it: the ✓ cell of a
 // row, width wide.
 func (m model) progressCell(t task.Task, width int) string {
-	done, total := checkCount(t)
+	_, total := checkCount(t)
 	if total == 0 || t.State == "dropped" {
 		return fit("", width)
 	}
-	style := m.styles.dim
-	switch {
-	case t.State == "done" || done >= total:
-		style = m.styles.status["done"]
-	case done > 0:
-		style = m.styles.progress
-	}
-	return style.Render(fit(progressText(t), width))
+	return m.progressStyle(t).Render(fit(progressText(t), width))
 }
 
 // progressText is the text of t's progress cell, tight (szmfs9: a space

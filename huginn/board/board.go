@@ -33,7 +33,7 @@ type Task struct {
 	// Branch and Worktree are where the task was taken (x1t1t1).
 	Branch, Worktree string
 	Parent           string
-	// Checks counts acceptance items; Open counts the unticked ones.
+	// Checks counts acceptance items, struck ones not; Open counts the unticked ones.
 	Checks, Open int
 	// Asked: a question on the task is open to someone (72n8m4), so done
 	// waits for its answer.
@@ -289,11 +289,17 @@ func (f *Files) Snapshot() *Snapshot {
 		reflect: func() ([]Reflection, error) { return openReflections(ts), nil }}
 }
 
+// countable is t's acceptance checks that count: struck ones do not (apqx10).
+func countable(t task.Task) int {
+	_, total := t.Progress()
+	return total
+}
+
 func convert(ts []task.Task, c task.StepConfig) []Task {
 	out := make([]Task, 0, len(ts))
 	for _, t := range ts {
 		x := Task{ID: t.ID, Title: t.Title, State: t.State, Path: t.Path, Assignee: t.Assignee, Model: t.Model,
-			Branch: t.Branch, Worktree: t.Worktree, Parent: t.Parent, Checks: len(t.Acceptance), Answer: t.Answer, Requests: task.OpenRequests(t), Outcome: t.Outcome, Asked: task.HasOpenQuestion(t), Step: task.StepOf(t, c), Review: t.Review}
+			Branch: t.Branch, Worktree: t.Worktree, Parent: t.Parent, Checks: countable(t), Answer: t.Answer, Requests: task.OpenRequests(t), Outcome: t.Outcome, Asked: task.HasOpenQuestion(t), Step: task.StepOf(t, c), Review: t.Review}
 		for _, a := range t.Acceptance {
 			if !a.Settled() {
 				x.Open++

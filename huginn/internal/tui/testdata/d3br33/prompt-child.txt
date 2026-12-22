@@ -17,7 +17,7 @@ Show what the task is about before its checks.
 DETAILS
 Synthetic fixture: 60 tasks, two files on 000001.
 
-▸ ACCEPTANCE · j/k or [ ] step · Space ticks · - strikes out
+▸ ACCEPTANCE ○ 2 · j/k or [ ] step · Space ticks · - strikes out
 > ☐ 1. First acceptance check
 new child of 000001:                                                           …
 ↓── Task 1 of 15 · 29% · next · previous · Esc back ────────────────────────────

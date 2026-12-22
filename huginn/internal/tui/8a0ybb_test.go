@@ -62,6 +62,10 @@ func headings(text string) []string {
 		l = strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(l, "▸ "), "› "), "⌄ ")
 		name, _, _ := strings.Cut(l, " · ")
 		name = strings.TrimSpace(name)
+		name = strings.TrimSpace(strings.SplitN(name, " ⎘", 2)[0]) // the row's cells, ⎘N (apqx10)
+		if i := strings.IndexAny(name, "○◔◑◕●"); i > 0 {
+			name = strings.TrimSpace(name[:i]) // and the progress cell
+		}
 		if name == "" || strings.ToUpper(name) != name || strings.ContainsAny(name[:1], "0123456789>☐☑☒─↑↓") {
 			continue
 		}
