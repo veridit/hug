@@ -11,7 +11,7 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T07:04"
-stage: "depends"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -71,3 +71,4 @@ crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvv
 - 2026-12-22T13:13 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T13:13 outcome 2 acknowledged by crab
 - 2026-12-22T13:14 handed to crab: fox's session went silent (last seen 2026-12-03 13:07)
+- 2026-12-22T13:31 doing/depends -> doing/active (dependency 6rb08b)
