@@ -12,11 +12,16 @@ updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-22T15:18"
 doing_with: "r141ny"
-stage: "active"
+stage: "asked"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+asked_what: "In the overview, press \u003e and then \u003c. Is the epic line still above the first group? It is fixed in v2612.0.21."
+asked_for: "jhf"
+asked_since: "2026-12-22T15:18"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -44,6 +49,10 @@ Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_
   resolved 2026-12-22T12:53 by crab:
     Reproduced: the epic line is lost after > then < on v2612.0.20. 2qbtmw already fixed it on main, so it comes with v2612.0.21; a test that presses those keys is attached and will be added to main.
 
+## Questions
+- 2026-12-22T15:18 question 1 by crab to jhf (check 3):
+  In the overview, press > and then <. Is the epic line still above the first group? It is fixed in v2612.0.21.
+
 ## Notes
 
 file:screen-1248.ans (9940 bytes, sha256:d2c3759a) screen capture from hug tui
@@ -60,3 +69,4 @@ check 2: vdfa5h_test.go is on main in 04d821c1b; passes
 - 2026-12-22T12:53 request 1 in progress by crab: hug task attach vdfa5h /Users/jhf/.jcode/scratch/vdfa5h_test.txt
 - 2026-12-22T12:53 resolved request 1 by crab
 - 2026-12-22T15:18 todo -> doing/active (take with r141ny)
+- 2026-12-22T15:18 doing/active -> doing/asked (ask)
