@@ -66,6 +66,7 @@ landed 1a5f5c8 on main 2026-12-22: land: batch resume test, head-sha and batch-n
 landed bedd387 on main 2026-12-22: land: the batch resume test uses the existing gh wrapper (p9eehn)
 landed 52dead0 on main 2026-12-22: land: the local run's log lives, its process group ends, the run is read again…
 landed 395a2a8 on main 2026-12-22: Land p9eehn on main (p9eehn)
+on main 395a2a89796d78bf15f8ef568e385aa0bb653569 (CI RUN 51165271769, 14 non-macOS jobs green on GitHub); macOS tests ran on this Mac on that commit, not on GitHub
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
 - 2026-12-22T14:06 doing/active -> doing/waiting (wait)
