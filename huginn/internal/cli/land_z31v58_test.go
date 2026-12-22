@@ -156,11 +156,30 @@ func TestDoneRefusedBeforeLand(t *testing.T) {
 	if code, out := runText(f.a, "done", n, "--as", "wn"); code != 0 {
 		t.Fatalf("done without approval: exit %d\n%s", code, out)
 	}
+	// An APPROVE that names no SHA gives nothing to judge by: closes.
+	b := newTicket(t, f.a, "Bare approve")
+	execute(t, f.a, "take", b, "--model", "m", "--as", "wb")
+	execute(t, f.a, "check", b, "1", "--as", "wb")
+	execute(t, f.a, "review", b, "--by", "crab", "--as", "wb")
+	f.answer(b, "APPROVE")
+	if code, out := runText(f.a, "done", b, "--as", "crab"); code != 0 {
+		t.Fatalf("done on an APPROVE with no SHA: exit %d\n%s", code, out)
+	}
 	// A rebased land has other SHAs: its 'on main' note counts.
 	s, _ := f.task("Squashed", "s.txt", "s\n")
 	execute(t, f.a, "note", s, "hug land (crab): on main 0123456789abcdef0123456789abcdef01234567 (CI RUN 1 3/3)")
 	if code, out := runText(f.a, "done", s, "--as", "crab"); code != 0 {
 		t.Fatalf("done with an 'on main' note: exit %d\n%s", code, out)
+	}
+}
+
+// A deduce 'landed SHA on main' note (a land by hand) counts as landed too.
+func TestDoneAfterDeduceLandedNoteCloses(t *testing.T) {
+	f := newLandFix(t, "")
+	h, _ := f.task("By hand", "h.txt", "h\n")
+	execute(t, f.a, "note", h, "landed 0123456 on main 2026-12-22: By hand")
+	if code, out := runText(f.a, "done", h, "--as", "crab"); code != 0 {
+		t.Fatalf("done with a 'landed' note: exit %d\n%s", code, out)
 	}
 }
 
