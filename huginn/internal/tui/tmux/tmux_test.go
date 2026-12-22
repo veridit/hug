@@ -17,6 +17,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/veridit/hug/huginn/internal/tui/testfixture"
+	"github.com/veridit/hug/internal/cpuidle"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -25,16 +26,21 @@ func loadGuard(t *testing.T) {
 	if runtime.GOOS != "darwin" {
 		return
 	}
-	theLoadGate.guard(t, readLoad5, time.Sleep)
+	theLoadGate.guard(t, readIdle, time.Sleep)
 }
 
-// loadWait is how long the guard waits, once per test binary, for the load to
-// fall (9zmq16): a test fails only for a defect, never for a busy machine.
+// readIdle is the CPU idle share, read by the helper scripts/pretest uses too (r1vgmr).
+var readIdle = cpuidle.Read
+
+// loadWait is how long the guard waits, once per test binary, for the CPU to
+// free up (9zmq16): a test fails only for a defect, never for a busy machine.
 const loadWait = 3 * time.Minute
 
-// loadGate holds the tmux tests while the machine is overloaded (load > 120).
-// After loadWait it gives up: that test and every later one skips at once
-// while the load stays high, so the suite never meets go test's timeout.
+// loadGate holds the tmux tests while the CPU is busy (idle under
+// cpuidle.MinIdle). After loadWait it gives up: that test and every later one
+// skips at once while the CPU stays busy, so the suite never meets go test's
+// timeout. The load average is not read: on macOS it counts threads waiting on
+// I/O and stays high on an idle CPU (r1vgmr).
 type loadGate struct {
 	mu     sync.Mutex
 	waited time.Duration
@@ -47,38 +53,22 @@ func (g *loadGate) guard(t testing.TB, read func() (float64, error), sleep func(
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	for {
-		load, err := read()
+		idle, err := read()
 		if err != nil {
 			t.Fatalf("%v", err)
 		}
-		if load <= 120 {
+		if idle >= cpuidle.MinIdle {
 			return
 		}
 		if g.waited >= loadWait {
-			t.Skipf("load guard: skipped, 5-minute load %.2f > 120 after waiting %s (tests fail only for defects; rerun when the machine is quieter)", load, g.waited)
+			t.Skipf("load guard: skipped, CPU %.1f%% idle (< %.0f%%) after waiting %s (tests fail only for defects; rerun when the machine is quieter)", idle, cpuidle.MinIdle, g.waited)
 		}
-		t.Logf("load guard: paused before heavy work, 5-minute load %.2f > 120", load)
+		t.Logf("load guard: paused before heavy work, CPU %.1f%% idle (< %.0f%%)", idle, cpuidle.MinIdle)
 		sleep(30 * time.Second)
 		g.waited += 30 * time.Second
 	}
 }
 
-// readLoad5 is the 5-minute load average; HUG_TMUX_FAKE_LOAD stands in for
-// it, to show the guard's skips on a quiet machine (9zmq16).
-func readLoad5() (float64, error) {
-	if v := os.Getenv("HUG_TMUX_FAKE_LOAD"); v != "" {
-		return strconv.ParseFloat(v, 64)
-	}
-	out, err := exec.Command("sysctl", "-n", "vm.loadavg").Output()
-	if err != nil {
-		return 0, err
-	}
-	values := regexp.MustCompile(`[0-9]+[.,][0-9]+`).FindAllString(string(out), -1)
-	if len(values) != 3 {
-		return 0, fmt.Errorf("cannot read load guard: %s", out)
-	}
-	return strconv.ParseFloat(strings.ReplaceAll(values[1], ",", "."), 64)
-}
 func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'" }
 
 // ansiColour matches any SGR sequence that sets a foreground or background colour.
