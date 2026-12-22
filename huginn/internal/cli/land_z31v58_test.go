@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // z31v58: a landed task leaves IN PROGRESS. After hug land succeeds, a task
@@ -165,21 +166,72 @@ func TestDoneRefusedBeforeLand(t *testing.T) {
 	if code, out := runText(f.a, "done", b, "--as", "crab"); code != 0 {
 		t.Fatalf("done on an APPROVE with no SHA: exit %d\n%s", code, out)
 	}
-	// A rebased land has other SHAs: its 'on main' note counts.
+	// A rebased land has other SHAs: a note naming a commit on origin/main
+	// made after the approval counts; one naming a commit git does not know
+	// counts for nothing.
 	s, _ := f.task("Squashed", "s.txt", "s\n")
 	execute(t, f.a, "note", s, "hug land (crab): on main 0123456789abcdef0123456789abcdef01234567 (CI RUN 1 3/3)")
+	if code, out := runText(f.a, "done", s, "--as", "crab"); code == 0 || !strings.Contains(out, "fix: hug land "+s) {
+		t.Fatalf("done with a note naming an unknown commit: exit %d, want a refusal\n%s", code, out)
+	}
+	f.moveMain("squash.txt", "squash\n")
+	lgit(t, f.a.Cwd, "fetch", "-q", "origin")
+	execute(t, f.a, "note", s, "hug land (crab): on main "+lgit(t, f.a.Cwd, "rev-parse", "origin/main")+" (CI RUN 1 3/3)")
 	if code, out := runText(f.a, "done", s, "--as", "crab"); code != 0 {
-		t.Fatalf("done with an 'on main' note: exit %d\n%s", code, out)
+		t.Fatalf("done with an 'on main' note naming a real commit made after the approval: exit %d\n%s", code, out)
 	}
 }
 
-// A deduce 'landed SHA on main' note (a land by hand) counts as landed too.
+// A deduce 'landed SHA on main' note (a land by hand) counts the same way.
 func TestDoneAfterDeduceLandedNoteCloses(t *testing.T) {
 	f := newLandFix(t, "")
 	h, _ := f.task("By hand", "h.txt", "h\n")
-	execute(t, f.a, "note", h, "landed 0123456 on main 2026-12-22: By hand")
+	f.moveMain("hand.txt", "hand\n")
+	lgit(t, f.a.Cwd, "fetch", "-q", "origin")
+	sha := lgit(t, f.a.Cwd, "rev-parse", "origin/main")
+	execute(t, f.a, "note", h, "landed "+sha[:7]+" on main 2026-12-22: By hand")
 	if code, out := runText(f.a, "done", h, "--as", "crab"); code != 0 {
 		t.Fatalf("done with a 'landed' note: exit %d\n%s", code, out)
+	}
+}
+
+// crab's AMEND on a14c1fa: a land note from an earlier round does not
+// excuse a newer approval that is not on main. Round 1 lands (its commit
+// dated two hours back); round 2 is approved and unlanded: done refuses;
+// land it: done closes.
+func TestDoneRefusedForUnlandedSecondRound(t *testing.T) {
+	f := newLandFix(t, "")
+	x, _ := f.task("Two rounds", "r1.txt", "one\n")
+	t.Setenv("GIT_COMMITTER_DATE", time.Now().Add(-2*time.Hour).Format(time.RFC3339))
+	if code, out := f.land(x); code != 0 {
+		t.Fatalf("land round 1: exit %d\n%s", code, out)
+	}
+	os.Unsetenv("GIT_COMMITTER_DATE") // t.Setenv restores it at the end
+	lgit(t, f.a.Cwd, "fetch", "-q", "origin")
+	w := "w" + x
+	lgit(t, f.a.Cwd, "checkout", "-q", f.prefix+x)
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "r2.txt"), []byte("two\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "Round two ("+x+")")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", f.prefix+x)
+	tip := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	execute(t, f.a, "review", x, "--by", "crab", "--as", w)
+	f.answer(x, "APPROVE "+tip[:10]+" (CI 2 3/3)")
+	if !strings.Contains(notesOf(t, f.a, x), "on main") {
+		t.Fatalf("round 1's land note is missing:\n%s", notesOf(t, f.a, x))
+	}
+	code, out := runText(f.a, "done", x, "--as", "crab")
+	if code == 0 || !strings.Contains(out, "fix: hug land "+x) {
+		t.Fatalf("done on round 2 (not on main) with round 1's land note: exit %d, want a refusal\n%s", code, out)
+	}
+	if code, out := f.land(x); code != 0 {
+		t.Fatalf("land round 2: exit %d\n%s", code, out)
+	}
+	if code, out := runText(f.a, "done", x, "--as", "crab"); code != 0 {
+		t.Fatalf("done after round 2's land: exit %d\n%s", code, out)
 	}
 }
 
