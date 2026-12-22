@@ -89,6 +89,12 @@ fix: ask szmfs9's worker to rebase szmfs9 onto origin/main, push it, then hug la
 crab 05:42Z: second golden conflict, now with 2qbtmw (4d422c90c). Rebasing again after 65kjn8's land (running now; it changes goldens too), so it is done once.
 hug land (crab): on main b74184cdf411d5369c47c121d8a8106745b83ec2 (CI RUN 50991807737 18/18)
 crab 06:56Z: on main b74184cdf (CI 50991807737 18/18). Check 3 is jhf's after the release.
+landed fa3621c on main 2026-12-22: tui: ⎘N is its own dim column right of the progress; progress and files read…
+landed d59d3bd on main 2026-12-22: tui: tmux goldens for the files column and tight progress (szmfs9)
+landed e327c02 on main 2026-12-22: tui: tmux goldens on top of vhn8rt's ═ headings (szmfs9 rebase)
+landed 1c7a79f on main 2026-12-22: tui: unit goldens on top of vhn8rt's ═ headings (szmfs9 rebase)
+landed ea39100 on main 2026-12-22: tui: goldens on top of 2qbtmw's epic lines and 65kjn8 (szmfs9 rebase)
+landed b74184c on main 2026-12-22: Land szmfs9 on main (szmfs9)
 ## History
 - 2026-12-21T04:57 todo -> doing/active (take)
 - 2026-12-21T06:00 doing/active -> doing/review (review: pegasus ticked the last own check)
