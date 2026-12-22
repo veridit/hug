@@ -88,7 +88,7 @@ func (r Receipt) Label() string {
 }
 
 var (
-	receiptLine   = regexp.MustCompile(`^- (\S+) ((?:request|answer|outcome|review|question) \d+) (delivered to|not delivered to|not delivered|acknowledged by|in progress by)(?: ([^\s:()]+))?(?: \((\S+)\))?(?:: (.*))?$`)
+	receiptLine   = regexp.MustCompile(`^- (\S+) ((?:request|answer|outcome|review|question|new task) \d+) (delivered to|not delivered to|not delivered|acknowledged by|in progress by)(?: ([^\s:()]+))?(?: \((\S+)\))?(?:: (.*))?$`)
 	answerHeadAny = regexp.MustCompile(`^- \S+ answered \w+`)
 )
 
@@ -171,6 +171,44 @@ func answerReads(history []string) map[int]bool {
 	return out
 }
 
+// NewTask is a task a person made, as an item for the coordinator
+// (zgvvbz): "new task 1" in receipt lines. It is open, and listed for the
+// coordinator, while its receipt is pending; the coordinator's first write
+// to the task acknowledges it (Store.finish), which is the triage. hug's
+// hook never acknowledges it: a session that read it has not acted on it.
+type NewTask struct {
+	N       int     `json:"n"`
+	By      string  `json:"by"`
+	At      string  `json:"at"`
+	Receipt Receipt `json:"receipt"`
+}
+
+// Open says whether the coordinator has yet to act on the new task.
+func (n NewTask) Open() bool { return n.Receipt.State == ReceiptPending }
+
+var newTaskLine = regexp.MustCompile(`^- (\S+) new task 1 by (\S+)$`)
+
+// readNewTask finds the "new task 1 by NAME" line Store.New wrote for a
+// task a person made.
+func readNewTask(history []string, get func(string) Receipt) *NewTask {
+	for _, l := range history {
+		if m := newTaskLine.FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil {
+			return &NewTask{N: 1, At: m[1], By: m[2], Receipt: get("new task 1")}
+		}
+	}
+	return nil
+}
+
+// markTriaged writes "new task 1 acknowledged by COORDINATOR" when the
+// coordinator writes to a task a person made and it has not yet (zgvvbz).
+func markTriaged(d *Document, actor, coordinator string) {
+	n := d.Task.NewTask
+	if n == nil || !n.Open() || strings.TrimSpace(coordinator) == "" || !SameName(actor, coordinator) {
+		return
+	}
+	d.History(stamp() + " new task 1 acknowledged by " + receiptName(actor))
+}
+
 // Item is one thing a person wrote that the coordinator must receive: a
 // request or an answer, with its receipt.
 type Item struct {
@@ -219,6 +257,7 @@ func readReceipts(t *Task, history []string) {
 	}
 	// The review hug handed to its reviewer (5yh7hr), while the task is in
 	// it: the board cue does not say it again to a session that has it.
+	t.NewTask = readNewTask(history, get)
 	t.Review, t.ReviewReminded = nil, 0
 	if n := reviewCount(history); n > 0 && ownHolds(*t, "review") {
 		t.Review = &Item{Kind: "review", N: n, Receipt: get("review " + strconv.Itoa(n))}
@@ -267,6 +306,10 @@ func NewestItem(t Task, kind string) (Item, bool) {
 	case "outcome":
 		if o := t.Outcome; o != nil && o.N > 0 {
 			return Item{Kind: "outcome", N: o.N}, true
+		}
+	case "new task":
+		if t.NewTask != nil {
+			return Item{Kind: "new task", N: 1, Receipt: t.NewTask.Receipt}, true
 		}
 	case "question":
 		// The newest question (zkkkmf): the one an ask just wrote.
@@ -329,6 +372,11 @@ func (s *Store) Acknowledge(ref string, item Item, by string) (Result, error) {
 	}
 	if !hasItem(d, item) {
 		return Result{}, usageErr(d.Task.ID, d.Task.ID+" has no "+item.Name(), "hug task requests "+d.Task.ID)
+	}
+	if item.Kind == "new task" {
+		// Triage is the coordinator's own write (markTriaged): a session
+		// that merely read it has not acted on it.
+		return Result{Task: d.Task, Next: hint(d.Task)}, nil
 	}
 	if r := receipts(d.historyLines())[item.Name()]; r != nil && r.State != ReceiptPending {
 		return Result{Task: d.Task, Next: hint(d.Task)}, nil
@@ -425,6 +473,8 @@ func hasItem(d *Document, item Item) bool {
 	case "review":
 		// The Nth move into review (5yh7hr).
 		return item.N >= 1 && item.N <= reviewCount(d.historyLines())
+	case "new task":
+		return item.N == 1 && d.Task.NewTask != nil
 	case "question":
 		// Question N in ## Questions (zkkkmf).
 		_, ok := QuestionN(d.Task, item.N)
@@ -463,6 +513,8 @@ func (d *Document) ItemReceipt(item Item) (Receipt, bool) {
 			return *r, true
 		}
 		return Receipt{State: ReceiptPending}, true
+	case "new task":
+		return d.Task.NewTask.Receipt, true
 	case "question":
 		// Owed while open (zkkkmf): readReceipts says answered once the
 		// question is answered or withdrawn, and a question with no

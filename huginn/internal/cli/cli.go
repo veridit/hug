@@ -454,6 +454,22 @@ func (a *App) textArg(arg string) (string, error) {
 // actor is the name a command writes as, as take records it, without
 // asking git where (whoTakes does): --as, HUG_USER, the session, else the
 // model.
+// newTaskPerson is who made the task hug task new makes, when it is a
+// person (zgvvbz): the name hug.toml [people] knows, or any name run as
+// --model human (HUG_MODEL too). "" for an agent: its task is nobody's
+// request.
+func (a *App) newTaskPerson(root string, f flags) string {
+	who := a.actor(f)
+	if who == "" {
+		return ""
+	}
+	people, _ := task.People(root)
+	if _, ok := task.PersonByName(people, who); ok || strings.EqualFold(a.takerModel(f), "human") {
+		return who
+	}
+	return ""
+}
+
 func (a *App) actor(f flags) string {
 	if n := strings.TrimSpace(f.get("as")); n != "" {
 		return n
@@ -541,7 +557,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1460,7 +1476,8 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = f.count(1); e != nil {
 			return nil, e
 		}
-		r, e = s.s.New(task.NewOptions{Title: f.args[0], Goal: f.get("goal"), Purpose: f.get("purpose"), Principle: f.get("principle"), Details: f.get("details"), Type: f.get("type"), Priority: f.get("priority"), Acceptance: f.values["accept"], Deps: f.values["dep"], Labels: f.values["label"], Top: f.has("top"), After: f.get("after"), Pattern: true})
+		by := a.newTaskPerson(s.r.Dir, f)
+		r, e = s.s.New(task.NewOptions{By: by, Title: f.args[0], Goal: f.get("goal"), Purpose: f.get("purpose"), Principle: f.get("principle"), Details: f.get("details"), Type: f.get("type"), Priority: f.get("priority"), Acceptance: f.values["accept"], Deps: f.values["dep"], Labels: f.values["label"], Top: f.has("top"), After: f.get("after"), Pattern: true})
 	case "take":
 		if e = f.count(1); e != nil {
 			return nil, e
@@ -2012,8 +2029,10 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// their answer (qsqhpe) and goes the same way.
 	// A question to an agent goes to that agent the same way (zkkkmf).
 	var receipt string
-	if kind := cmd; e == nil && r.Changed && (cmd == "request" || cmd == "answer" || r.Answered || cmd == "ask") {
+	if kind := cmd; e == nil && r.Changed && (cmd == "request" || cmd == "answer" || r.Answered || cmd == "ask" || cmd == "new" && r.Task.NewTask != nil) {
 		switch {
+		case cmd == "new":
+			kind = "new task"
 		case r.Answered:
 			kind = "answer"
 		case cmd == "ask":

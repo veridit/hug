@@ -137,6 +137,16 @@ func reviewMessage(board string, t task.Task, token string) string {
 	return lead + owner + " ticked the last own check of " + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is in review by you. Read it (hug task show " + t.ID + "), then answer: hug task answer " + t.ID + ` "looks right" (or what to change) [` + token + "]"
 }
 
+// newTaskMessage is the one line the coordinator's session reads when a
+// person makes a task (zgvvbz): who, which task, and what triages it.
+func newTaskMessage(board string, t task.Task, token string) string {
+	by := "a person"
+	if t.NewTask != nil {
+		by = t.NewTask.By
+	}
+	return "hug: " + by + " made a new task " + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is yours to triage. Read it (hug task show " + t.ID + "), then edit, set, take, drop, dep, note or answer it; your first write on it acknowledges it [" + token + "]"
+}
+
 // itemMessage is the message for item on t to session name: the review
 // line, the outcome line, or a request's or answer's block.
 func itemMessage(board string, t task.Task, item task.Item, by, text string, answer *task.Answer, token string, targets []targetRef, to, missed string) string {
@@ -145,6 +155,8 @@ func itemMessage(board string, t task.Task, item task.Item, by, text string, ans
 		return outcomeMessage(board, t, token)
 	case "review":
 		return reviewMessage(board, t, token)
+	case "new task":
+		return newTaskMessage(board, t, token)
 	}
 	return deliverMessage(board, t, item, by, text, answer, token, targets, to, missed)
 }

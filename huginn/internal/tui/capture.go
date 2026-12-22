@@ -328,7 +328,7 @@ func (m *model) createForCapture(title string) {
 	name := m.captureName(task.Task{})
 	m.forgetCapture()
 	release := m.hold()
-	r, err := m.store.New(task.NewOptions{Title: title, Goal: title, Acceptance: []string{"Verify " + title}})
+	r, err := m.store.New(task.NewOptions{By: m.newTaskBy(), Title: title, Goal: title, Acceptance: []string{"Verify " + title}})
 	if err != nil {
 		release()
 		m.message = note + " · not attached: " + err.Error()
@@ -341,6 +341,14 @@ func (m *model) createForCapture(title string) {
 	if m.opts.Commit != nil {
 		if e := m.opts.Commit("hug task new " + r.Task.ID); e != nil {
 			said += " · " + e.Error()
+		}
+	}
+	if r.Task.NewTask != nil {
+		// A task the reader made goes to the coordinator (zgvvbz).
+		m.message = ""
+		m.deliver(r, nil, "new task", m.newTaskBy())
+		if got := strings.TrimPrefix(m.message, ": "); got != "" {
+			said += " · " + got
 		}
 	}
 	release()

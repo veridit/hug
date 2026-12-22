@@ -59,6 +59,16 @@ func (a *App) runRequests(s *session, f flags) (Reply, error) {
 			}
 			rows = append(rows, x)
 		}
+		// A task a person made, until the coordinator has acted on it
+		// (zgvvbz): the same list, the same receipt.
+		if n := t.NewTask; n != nil && (n.Open() || f.has("all")) {
+			n := *n
+			x := RequestRow{ID: t.ID, Title: t.Title, Owner: t.Assignee, NewTask: &n}
+			if n.Open() {
+				x.Fix = "hug task show " + t.ID + ", then edit, set, take, drop, dep, note or answer it"
+			}
+			rows = append(rows, x)
+		}
 	}
 	// A review waiting on its reviewer (s6cvz0), read from the stage.
 	for _, t := range ts {
@@ -83,12 +93,16 @@ type RequestRow struct {
 	Owner    []string            `json:"assignee"`
 	Req      *task.Request       `json:"request,omitempty"`
 	Question *task.AskedQuestion `json:"question,omitempty"`
+	NewTask  *task.NewTask       `json:"new_task,omitempty"`
 	Review   *task.ReviewWait    `json:"review,omitempty"`
 	Fix      string              `json:"fix,omitempty"`
 }
 
 // at is when the row's request or question was written.
 func (x RequestRow) at() string {
+	if x.NewTask != nil {
+		return x.NewTask.At
+	}
 	if x.Review != nil {
 		return x.Review.Since
 	}
@@ -106,6 +120,14 @@ func requestsText(rows []RequestRow) string {
 		b.WriteString("no open requests or questions\n")
 	}
 	for _, x := range rows {
+		if n := x.NewTask; n != nil {
+			b.WriteString(fmt.Sprintf("%s new task by %s, %s: %s\n", x.ID, n.By, strings.Replace(n.At, "T", " ", 1), x.Title))
+			b.WriteString("  receipt: " + n.Receipt.Label() + "\n")
+			if x.Fix != "" {
+				b.WriteString("  fix: " + x.Fix + "\n")
+			}
+			continue
+		}
 		if w := x.Review; w != nil {
 			head := fmt.Sprintf("%s review for %s, since %s", x.ID, w.By, strings.Replace(w.Since, "T", " ", 1))
 			if w.Age != "" {

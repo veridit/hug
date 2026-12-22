@@ -47,6 +47,11 @@ type NewOptions struct {
 	// Pattern holds the task to the whole description pattern: Purpose and
 	// Principle are required too (hug task new, MCP task_new; fkpyg3).
 	Pattern bool
+	// By is the person who makes the task (zgvvbz): set only for a
+	// person, never an agent. It writes the "new task 1 by NAME" line
+	// that makes the task an item for the board's coordinator, unless By
+	// is the coordinator.
+	By string
 }
 type Filter struct {
 	Type, Priority, Label, Mine string
@@ -273,6 +278,12 @@ func (s *Store) finish(d *Document, changed bool) (Result, error) {
 			outcome = markRead(d, s.Actor, s.Action)
 			markBack(d, s.Actor)
 			markProgress(d, s.Actor, s.Action)
+			if d.Task.NewTask != nil && d.Task.NewTask.Open() {
+				// The coordinator's first write to a task a person made
+				// triages it (zgvvbz).
+				coord, _ := Coordinator(s.Root)
+				markTriaged(d, s.Actor, coord)
+			}
 		}
 		path, e := s.diskPath(d.Task.Path)
 		if e != nil {
@@ -367,6 +378,13 @@ func (s *Store) New(o NewOptions) (Result, error) {
 	}
 	body += "\n## Notes\n"
 	d := Parse(path, []byte(body))
+	// A task a person made is an item for the coordinator (zgvvbz); one the
+	// coordinator made itself has nobody to tell.
+	if by := strings.TrimSpace(o.By); by != "" {
+		if coord, _ := Coordinator(s.Root); !SameName(by, coord) {
+			d.History(stamp() + " new task 1 by " + receiptName(by))
+		}
+	}
 	if o.Parent != "" {
 		p, e := parentFor(Task{ID: i}, ts, o.Parent)
 		if e != nil {
@@ -905,6 +923,18 @@ func Next(tasks []Task, f Filter) (Result, error) {
 		if at := rs[0].At; req == nil || at < reqAt {
 			req, reqAt, reqN = &ts[i], at, rs[0]
 		}
+	}
+	// A task a person made, until the coordinator has acted on it (zgvvbz):
+	// a request like any other, oldest first among them.
+	var fresh *Task
+	var freshN *NewTask
+	for i := range ts {
+		if n := NewTaskFor(ts[i], f.Me, f.Coordinator); n != nil && (fresh == nil || n.At < freshN.At) {
+			fresh, freshN = &ts[i], n
+		}
+	}
+	if fresh != nil && (req == nil || freshN.At < reqAt) {
+		return Result{Task: *fresh, Next: "hug task show " + fresh.ID + ", triage the new task by " + freshN.By + " (edit, set, take, drop, dep, note or answer it)"}, nil
 	}
 	if req != nil {
 		r := reqN

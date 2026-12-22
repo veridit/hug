@@ -121,7 +121,7 @@ func (m *model) executeAction() tea.Cmd {
 	}
 	switch k {
 	case "n":
-		r, err = m.store.New(task.NewOptions{Title: value, Goal: value, Acceptance: []string{"Verify " + value}, Parent: parent})
+		r, err = m.store.New(task.NewOptions{By: m.newTaskBy(), Title: value, Goal: value, Acceptance: []string{"Verify " + value}, Parent: parent})
 		if err == nil && waiter != "" {
 			// The page's task waits for the new one (w5bgjj).
 			if _, e := m.store.AddDependencies(waiter, []string{r.Task.ID}); e != nil {
@@ -204,6 +204,10 @@ func (m *model) executeAction() tea.Cmd {
 		action = "restore"
 	}
 	m.finish(r, err, action)
+	if k == "n" && err == nil && r.Task.NewTask != nil {
+		// A task the reader made goes to the coordinator (zgvvbz).
+		m.deliver(r, err, "new task", m.newTaskBy())
+	}
 	if back != nil && err == nil {
 		m.detailStack = append(m.detailStack, *back)
 	}
@@ -516,6 +520,14 @@ func (m *model) answer(text string) {
 		m.unfolded = open
 		m.syncDetail()
 	}
+}
+
+// newTaskBy is who made a task in the TUI: the reader, a person.
+func (m *model) newTaskBy() string {
+	if who := m.me(); who != "" {
+		return who
+	}
+	return "human"
 }
 
 // deliver hands what a write just stored to the coordinator (gmzd87) and

@@ -309,6 +309,11 @@ type Task struct {
 	// entered review (5yh7hr), with its receipt; nil when it is not in
 	// review. Read from History.
 	Review *Item `json:"review_item,omitempty"`
+	// NewTask is the item hug handed to the board's coordinator when a
+	// person made this task (zgvvbz), with its receipt: pending until the
+	// coordinator's first write to the task acknowledges it. Nil for a
+	// task an agent made. Read from History.
+	NewTask *NewTask `json:"new_task,omitempty"`
 	// ReviewReminded is how many times the review was sent again to its
 	// reviewer (s6cvz0), at most ReviewRemindMax; read from History.
 	ReviewReminded int `json:"review_reminded,omitempty"`
