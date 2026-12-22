@@ -11,11 +11,14 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T13:13"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf"]
+waiting_on: "failfirst CI run 51129207853 (macOS jobs queued); then quote the failing lines, push the fix"
+waiting_since: "2026-12-22T14:06"
+waiting_asked_by: "wolf"
 ---
 
 ## Goal
@@ -32,6 +35,7 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 
 ## Depends on
 
+- when ci run 51129207853 finished
 ## Acceptance
 - [ ] Test: two approved tasks land with one CI run and one land commit each
 - [ ] Test: a conflict or a red test in a batch pushes nothing to main and names the task
@@ -52,3 +56,4 @@ wolf HANDOVER (session 1). Worktree /Users/jhf/Projects/hug/.hug/wt/wolf-p9eehn,
 wolf: last turn = progress (handover note, commits f9a887fab, fb8a31abc, 1a5f5c870, nine mutants killed). Run 51129207853 (failfirst f9a887fab): test (ubuntu 1/4), (ubuntu 2/4), (ubuntu 4/4) are conclusion failure; gh will not show their log until the run completes (macOS queued), so the failing-line quote is still to come. Waiting on that run.
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
+- 2026-12-22T14:06 doing/active -> doing/waiting (wait)
