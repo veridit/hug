@@ -659,3 +659,8 @@ func FolderOwners(entries []os.DirEntry) map[string]bool {
 	}
 	return ids
 }
+
+// RenameFile renames a task file and every reference to it (65kjn8; stub).
+func (s *Store) RenameFile(ref, old, name string) (Result, error) {
+	return Result{}, &Error{Kind: "not-implemented", Value: "rename", Fix: "hug task show " + ref}
+}
