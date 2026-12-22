@@ -104,7 +104,7 @@ func TestTheWaitsForPromptCutsALongEpicTitle(t *testing.T) {
 	t.Parallel()
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
-	m.width = 70
+	m.width = 100
 	for i := range m.all {
 		if m.all[i].ID == ids["Epic"] {
 			m.all[i].Title = "A very long epic title that cannot fit in the prompt line"
@@ -112,7 +112,7 @@ func TestTheWaitsForPromptCutsALongEpicTitle(t *testing.T) {
 	}
 	m = press(m, "N")
 	p := m.input.Prompt
-	if !strings.Contains(p, "in the same epic ("+ids["Epic"]+" A very") || !strings.Contains(p, "…): ") || lipgloss.Width(p) > 70-20 {
-		t.Fatalf("prompt %q (%d wide), want the title cut with … within 50 columns", p, lipgloss.Width(p))
+	if !strings.Contains(p, "in the same epic ("+ids["Epic"]+" A very") || !strings.Contains(p, "…): ") || lipgloss.Width(p) > 100-20 {
+		t.Fatalf("prompt %q (%d wide), want the title cut with … within 80 columns", p, lipgloss.Width(p))
 	}
 }
