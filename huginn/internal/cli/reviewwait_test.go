@@ -114,6 +114,21 @@ func TestReviewResentEvery2hAtMost3(t *testing.T) {
 	if got, err := c.ResendReviews(context.Background(), "crab"); err != nil || len(got) != 1 || countReminders(t, c, cid) != 1 {
 		t.Fatalf("the same review was not sent again for crab: %v %v\n%s", got, err, taskFile(t, c, cid))
 	}
+	// The waiting side wakes it (crab's AMEND on a5d2434c): crab runs no team
+	// run, so wolf, who holds the task, is the one asked. The reminder goes
+	// to crab; a member who neither holds nor reviews it sends nothing.
+	d, did := reviewBoard(t, jc)
+	wolfTicksIntoReview(t, d, did)
+	pinClock(t, at(12, 0))
+	if got, err := d.ResendReviews(context.Background(), "otter"); err != nil || len(got) != 0 || countReminders(t, d, did) != 0 {
+		t.Fatalf("otter holds nothing and reviews nothing, yet: %v %v", got, err)
+	}
+	if got, err := d.ResendReviews(context.Background(), "wolf"); err != nil || len(got) != 1 || countReminders(t, d, did) != 1 {
+		t.Fatalf("wolf's watcher did not send its task's review again: %v %v\n%s", got, err, taskFile(t, d, did))
+	}
+	if f := taskFile(t, d, did); !strings.Contains(f, " review 1 not delivered to crab") && !strings.Contains(f, " review 1 delivered to crab") {
+		t.Fatalf("the reminder was not aimed at crab, review_by:\n%s", f)
+	}
 	// An answered review is never reminded: a second task, answered at 11:00.
 	b, bid := reviewBoard(t, jc)
 	wolfTicksIntoReview(t, b, bid)

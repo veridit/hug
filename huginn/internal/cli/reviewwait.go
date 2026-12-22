@@ -9,13 +9,16 @@ import (
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
-// ResendReviews sends again, to reviewer, every review waiting on it that is
-// due (s6cvz0): unanswered for task.ReviewRemindEvery since the notice or
-// the last reminder, at most task.ReviewRemindMax times. It goes the way
-// the first notice does (Deliver, kind review) and returns "ID review N
-// reminder K" for each sent. There is no timer of its own: whatever already
-// wakes calls it (hug team run's watcher, once a poll).
-func (a *App) ResendReviews(ctx context.Context, reviewer string) ([]string, error) {
+// ResendReviews sends again every due review that who is the reviewer of or
+// holds (s6cvz0). The waiting side wakes it: the watcher of the member
+// holding the task is alive and idle while it waits, and the reviewer (a
+// coordinator in a jcode session) runs no team run. The reminder goes to
+// review_by whoever who is: unanswered for task.ReviewRemindEvery since the
+// notice or the last reminder, at most task.ReviewRemindMax times, the way
+// the first notice goes (Deliver, kind review). Returns "ID review N
+// reminder K" for each sent. No timer of its own: hug team run's watcher
+// calls it once a poll.
+func (a *App) ResendReviews(ctx context.Context, who string) ([]string, error) {
 	c := *a
 	b := &c
 	b.In, b.Out, b.Err = strings.NewReader(""), io.Discard, io.Discard
@@ -30,11 +33,11 @@ func (a *App) ResendReviews(ctx context.Context, reviewer string) ([]string, err
 	}
 	var sent []string
 	for _, t := range ts {
-		if !task.SameName(t.Fields["review_by"], reviewer) {
+		if strings.TrimSpace(t.Fields["review_by"]) == "" || !task.SameName(t.Fields["review_by"], who) && !task.IsAssignee(t, who) {
 			continue
 		}
 		release := s.turn()
-		k, err := s.s.RemindReview(t.ID, reviewer)
+		k, err := s.s.RemindReview(t.ID, who)
 		release()
 		if err != nil || k == 0 {
 			if err != nil {

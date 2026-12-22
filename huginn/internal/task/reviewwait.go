@@ -84,9 +84,11 @@ func reviewReminders(history []string, n int) (count int, last string) {
 	return count, last
 }
 
-// RemindReview records that review_by name's review on ref is sent again
-// now, and returns which reminder it is (1..ReviewRemindMax); 0 when none
-// is due: the task is not in review by name, the review is younger than
+// RemindReview records that the review on ref is sent again now, for name:
+// the reviewer (review_by) or a member holding the task, whose watcher is
+// alive and waiting on it (crab, s6cvz0 AMEND: a reviewer in a jcode
+// session runs no team run, so the waiting side wakes it); and returns which reminder it is (1..ReviewRemindMax); 0 when none
+// is due: the task is in review by nobody, or name is neither its reviewer nor holds it, the review is younger than
 // ReviewRemindEvery (counted from the notice, then from the last
 // reminder), or it was sent again ReviewRemindMax times already. The count
 // is written before the message goes, so a failed delivery is still a
@@ -97,7 +99,7 @@ func (s *Store) RemindReview(ref, name string) (int, error) {
 		return 0, e
 	}
 	now := Now()
-	if !SameName(d.Task.Fields["review_by"], name) {
+	if !SameName(d.Task.Fields["review_by"], name) && !IsAssignee(d.Task, name) {
 		return 0, nil
 	}
 	n := reviewCount(d.historyLines())

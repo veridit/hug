@@ -37,10 +37,10 @@ func TestRemindReview(t *testing.T) {
 	}
 	at(12, 0)
 	remind("otter", 0, "another reviewer's review")
-	remind("crab", 1, "2 h after the review began")
-	remind("crab", 0, "the same minute")
+	remind("wolf", 1, "the member holding it: its watcher wakes it (crab runs no team run)")
+	remind("crab", 0, "the reviewer asking in the same minute: one count for the task")
 	at(14, 0)
-	remind("crab", 2, "2 h after the first reminder")
+	remind("crab", 2, "the reviewer too, 2 h after the first reminder")
 	at(16, 0)
 	remind("crab", 3, "2 h after the second")
 	at(20, 0)
