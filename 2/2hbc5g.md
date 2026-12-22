@@ -4,7 +4,7 @@ title: "N prompt says 'in the same epic' instead of a bare epic id"
 state: "doing"
 type: feature
 priority: "low"
-assignee: ["giraffe"]
+assignee: ["crab"]
 labels: ["plan","tui","paper-cut"]
 rank: "000000000i"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["giraffe"]
+held_by: ["giraffe","crab"]
 ---
 
 ## Goal
@@ -57,3 +57,4 @@ giraffe handover: approved by crab at ccd5f6c (CI 51022546286 18/18). Nothing op
 - 2026-12-22T06:02 giraffe read the answer: hug task note 2hbc5g "giraffe handover: approved by crab at ccd5f6c (CI 51022546286 18/18). Nothing open for me; crab lands. Worktree /Users/…"
 - 2026-12-22T06:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T06:03 outcome 1 acknowledged by crab
+- 2026-12-22T06:47 handed to crab: giraffe's session went silent (last seen 2026-12-18 19:44)
