@@ -1,0 +1,1 @@
+- The N prompt on a task in an epic reads "new task ID waits for, in the same epic (EPIC short title…):" instead of a bare epic id, and the overview's "new task in epic" prompt shows the epic's title too; the title is cut to leave room to type.

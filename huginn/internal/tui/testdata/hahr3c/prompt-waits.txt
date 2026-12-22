@@ -19,6 +19,6 @@ Synthetic.
 
 ▸ ACCEPTANCE ◑1/2 · j/k or [ ] step · Space ticks · - strikes out
 > ☑ 1. First acceptance check
-new task 000002 waits for (in epic 000001):                                    …
+new task 000002 waits for, in the same epic (000001 Feat…):                    …
 ↓── Task 1 of 14 · 46% · next · previous · Esc back ────────────────────────────
 Enter submit · Esc cancel · F1 help                                      hug dev

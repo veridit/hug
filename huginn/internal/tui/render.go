@@ -1728,3 +1728,17 @@ func (m model) brokenCount() int {
 	}
 	return n
 }
+
+// epicPrompt is head, the epic's id and short title, then tail. The title is
+// cut with an ellipsis so the prompt leaves 20 columns to type in, and left
+// out when it has no room (2hbc5g).
+func (m *model) epicPrompt(head, epic, tail string) string {
+	label := epic
+	if e, ok := m.taskByID(epic); ok && oneLine(e.Title) != "" {
+		room := m.width - 20 - lipgloss.Width(head+epic+" "+tail)
+		if room > 1 {
+			label += " " + ansi.Truncate(oneLine(e.Title), room, "…")
+		}
+	}
+	return head + label + tail
+}
