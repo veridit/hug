@@ -11,11 +11,16 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T16:35"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["frog","unicorn","unicorn2"]
+asked_since: "2026-12-22T19:23"
+asked_by: "crab"
+asked_check: "5"
+asked_what: "Jørgen finds the bottom line calm and the common keys there after release"
+asked_for: "jhf"
 ---
 
 ## Goal
@@ -48,6 +53,10 @@ Proposed bars (crab, adjust at check 4): overview 'j/k move · Enter open · Spa
   or that we put the question mark to show the rest of the shortcuts because now very full the whole line. I would like to show the command palette or the cmd. Let's call it that maybe and the question mark for just a general help and then we prioritize it. To what is most common and yeah? I think that will be an improvement.
   resolved 2026-12-21T13:04 by crab:
     ': cmd' and '? help' are always last on the bar and never cut; '?' is general help listing every key; context keys ordered by how common (checks 2-5).
+
+## Questions
+- 2026-12-22T19:23 question 1 by crab to jhf (check 5):
+  Jørgen finds the bottom line calm and the common keys there after release
 
 ## Notes
 
@@ -83,6 +92,7 @@ landed 2a8f47e on main 2026-12-22: tui: a key row never shows where its key does
 landed f90b202 on main 2026-12-22: tui/tmux: tests that waited for a dropped hint wait for something else on the…
 landed 7d5e47d on main 2026-12-22: tui/tmux: refresh goldens: the key bar's last line only (chevj1)
 landed e8aa4b4 on main 2026-12-22: Land chevj1 on main (chevj1)
+shipped in v2612.0.23 (d96a8dd)
 ## History
 - 2026-12-21T13:03 request 1 by jhf
 - 2026-12-21T13:03 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -101,3 +111,4 @@ landed e8aa4b4 on main 2026-12-22: Land chevj1 on main (chevj1)
   > review by crab
   APPROVE 7d5e47db37b2df765367c0461362a05a695e92d1: one plan per view, at most 4 keys, ': cmd · ? help' never cut; every dropped key is a palette row that presses the real key and a ? help line; goldens differ only in the bar and the palette's count. Pretest exit 0; CI 51182799789: 14 non-macOS jobs green, macOS jobs had no runner (the land runs them here).
 - 2026-12-22T18:23 answer 1 delivered to unicorn2 (01a29f95-8472-71af-87ed-aa8dde91a9dc): hug's PiG extension, pid 23499
+- 2026-12-22T19:23 doing/active -> doing/asked (ask)
