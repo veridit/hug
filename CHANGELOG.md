@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.23 - 2026-12-22
+
+- A landed task leaves IN PROGRESS: after `hug land`, a task whose only open checks are a person's waits on the next release (the release then asks the person; a repo with no release tag asks at once), one with its own check open stays active and the land reply names the check; and `hug task done` (CLI and MCP) refuses while the task's approved SHA is not on origin/main, with `fix: hug land ID` (z31v58).
+- The key bar shows at most four common keys for where you are, then ': cmd' and '? help', always last and never cut; the keys it no longer names (h/l, H/L, o, u, J/K, N, f, r, find, raw source, zoom and the rest) are rows of the ':' palette showing their key, and '?' lists every key.
+
 ## v2612.0.22 - 2026-12-22
 
 - Team members start their tests when 20% of the CPU is idle and wait at most 3 minutes; they no longer sleep until the load average falls, which on macOS stays high on an idle machine (91v8xg).
