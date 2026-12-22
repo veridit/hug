@@ -45,7 +45,7 @@ Bug: huginn/internal/tui/progress.go checkCount counts len(t.Acceptance), struck
 - [ ] Jørgen sees the row's mark again on the task page heading after release
 
 ## Questions
-- 2026-12-22T13:39 question 1 by crab to jhf (check 4):
+- 2026-12-22T13:39 question 1 by crab to jhf (check 4, place 2026-12-22T13:39 szmfs9#1):
   Jørgen sees the row's mark again on the task page heading after release
 
 ## Notes

@@ -44,7 +44,7 @@ Approved mock (crab 12:16): '═══ ASKED · for you  [9] · all asked ──
 - [ ] Jørgen looks at the overview after release and finds the headings easy to land on
 
 ## Questions
-- 2026-12-22T13:39 question 1 by crab to jhf (check 4, place 2026-12-22T13:39 szmfs9#1):
+- 2026-12-22T13:39 question 1 by crab to jhf (check 4):
   Jørgen looks at the overview after release and finds the headings easy to land on
 
 ## Notes

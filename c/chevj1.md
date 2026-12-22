@@ -55,7 +55,7 @@ Proposed bars (crab, adjust at check 4): overview 'j/k move · Enter open · Spa
     ': cmd' and '? help' are always last on the bar and never cut; '?' is general help listing every key; context keys ordered by how common (checks 2-5).
 
 ## Questions
-- 2026-12-22T19:23 question 1 by crab to jhf (check 5):
+- 2026-12-22T19:23 question 1 by crab to jhf (check 5, place 2026-12-22T13:39 2hbc5g#1):
   Jørgen finds the bottom line calm and the common keys there after release
 
 ## Notes

@@ -51,7 +51,7 @@ Capture: .hug/tasks/2/2qbtmw/screen-1258.ans, v2612.0.20, 180 columns. Shown: AS
     Rewritten as a bug under z4azhr (high): the first ├/└ group in a section has no epic line above it (RECENTLY CLOSED z5v6fs…fg2ngt, ASKED p277bp); fix gives every group its dim epic line, all sections, any scroll; checks 2-4.
 
 ## Questions
-- 2026-12-22T13:39 question 1 by crab to jhf (check 4):
+- 2026-12-22T13:39 question 1 by crab to jhf (check 4, place 2026-12-22T13:39 5w34j6#1):
   Jørgen sees every tree mark hang from an epic line after release
 
 ## Notes
