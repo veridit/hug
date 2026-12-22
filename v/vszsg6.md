@@ -1,0 +1,39 @@
+---
+id: vszsg6
+title: "Tag headings name every tag their rows share; tags read #tag everywhere"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-22
+updated: 2026-12-22
+---
+
+## Goal
+A tag that every row of a group has is said once, in its heading, and a tag looks the same wherever it is shown: #tag.
+
+## Purpose
+jhf 2026-12-22 17:26Z, IN PROGRESS under z4azhr: the heading says '#paper-cut [3]' while all three rows repeat 'plan', which they share too; and headings write # but rows do not, so he asked which it is
+
+## Principle
+Say a shared thing once, at the level where it is shared. One way to write a tag. The dim colour, the tag order and the cut rules stay; no extra row.
+
+## Details
+group.go tagNest picks one tag, the one most rows share, tie a-z; groupHead.tag and groupedRows.under are single: make them sets. Wanted:
+ └ #paper-cut #plan  [3]
+   ├ #tui · N prompt says 'in the same epic' …
+   ├ #board · An empty tag cannot be removed …
+   └ #tui · Overview: the reason line hangs from …
+A tag only some rows share stays on those rows. Rows: tagrow.go tagText writes # before each tag (one cell each, within tagMax); also search results, board cards and any other place that prints a tag. The CLI's input stays as it is: --tag tui.
+
+## Depends on
+
+## Acceptance
+- [ ] Fail-first golden: three rows sharing two tags get '#a #b  [3]' and show neither tag themselves
+- [ ] Golden: a tag shared by only some rows stays on those rows; order in the heading is hug.toml's
+- [ ] Every place the TUI shows a tag writes #tag (list in the note, golden)
+- [ ] Jørgen reads the headings and tags without wondering after release
+
+## Notes
