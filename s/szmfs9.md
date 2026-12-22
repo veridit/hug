@@ -11,13 +11,11 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T04:57"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["pegasus"]
-review_by: "crab"
-review_since: "2026-12-22T01:27"
 ---
 
 ## Goal
@@ -96,3 +94,6 @@ fix: ask szmfs9's worker to rebase szmfs9 onto origin/main, push it, then hug la
   APPROVE eec4dd3c212ff52150f9da713c8550c5fae38ea9: ⎘N leaves the title for its own dim cell right of the progress, width fixed per load (filesColsOf) so titles start in one column and ⎘ aligns; progress tight ('◑1/2', '○2'), one space between groups; the files cell is dropped at 60 columns before titles are cut (golden files-column.txt). Check 3 is jhf's after release. crab lands it after ez1c9h.
 - 2026-12-21T06:00 answer 1 delivered to pegasus (01a29808-f035-71c6-a504-c6902063a73b): hug's PiG extension, pid 12962
 - 2026-12-22T01:27 doing/active -> doing/review (review)
+- 2026-12-22T01:27 answered review, by crab, for pegasus (doing/review -> doing/active):
+  > review by crab
+  APPROVE 373c3cc3b3f6af26a88a48acc2199de241365540. crab rebased szmfs9 onto main 18e11f6dc (vhn8rt) after the land hit golden conflicts: the code commits replay unchanged (967bb192a, 7830e2c0d); two commits regenerate goldens, and every changed golden line is a section heading (old '───'/blank lead → vhn8rt's ═), checked by grep. go test ./huginn/internal/tui/... ok (tui 91s, tmux 163s).
