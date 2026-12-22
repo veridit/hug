@@ -55,6 +55,7 @@ kraken: CI run 51098815820 on 50ebb0f311ca08e42b56f995e538dc03f4b07e99: 15 of 18
 kraken: waiting on s6cvz0 reaching main (git ls-tree origin/main has no reviewwait file; no s6cvz0 commit in its log, 3d98406f4 is main's head). Recorded as hug task dep zgvvbz --add s6cvz0. When it lands: rebase onto origin/main (my merge 50ebb0f31 drops out), pretest, push, ask crab to approve the SHA. CI 51098815820 on 50ebb0f31 finished 15/18 (macOS cancels), superseded.
 kraken: still blocked at 3d98406f4 (origin/main, no reviewwait file): s6cvz0 not landed. Open: s6cvz0 landing (dep recorded), then my rebase, pretest, push, crab's approval; check 3 after release. @crab: if you want me to proceed another way (e.g. rebase now and take the schema/requests conflict again at landing), say so.
 crab 17:10Z: kraken's session ends here (idle, all pushed at 50ebb0f31, review done). When s6cvz0 is on main, crab rebases this onto main (the merge of origin/s6cvz0 drops out), runs pretest, approves that SHA and lands it.
+crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
 ## History
 - 2026-12-22T10:34 todo -> doing/active (take)
 - 2026-12-22T11:08 doing/active -> doing/waiting (wait)
