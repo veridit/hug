@@ -659,3 +659,161 @@ func FolderOwners(entries []os.DirEntry) map[string]bool {
 	}
 	return ids
 }
+
+// RenameFile renames the task file old to name and makes every reference
+// on the board follow (65kjn8): file:OLD, the plain name OLD and
+// task:REF/OLD in the task's own text, task:REF/OLD in every other task,
+// requests, answers and history included. A citation marked (lost), one
+// of "detached file:OLD" and another file whose name only ends like OLD
+// stay as they are. The note "renamed file:NAME (was OLD)" is written on
+// the task. Nothing is written when the rename is refused.
+func (s *Store) RenameFile(ref, old, name string) (Result, error) {
+	d, ts, e := s.load(ref)
+	if e != nil {
+		return Result{}, e
+	}
+	id := d.Task.ID
+	if old, e = cleanName(old); e != nil {
+		return Result{}, e
+	}
+	if name, e = cleanName(name); e != nil {
+		return Result{}, e
+	}
+	if old == name {
+		return Result{}, &Error{Kind: "invalid-file-name", ID: id, Value: name + " is the name it has", Fix: "hug task file rename " + id + " " + old + " NEW"}
+	}
+	from, e := s.diskPath(FolderOf(d.Task) + "/" + old)
+	if e != nil {
+		return Result{}, e
+	}
+	to, e := s.diskPath(FolderOf(d.Task) + "/" + name)
+	if e != nil {
+		return Result{}, e
+	}
+	b, e := sharefile.ReadFile(from)
+	if os.IsNotExist(e) {
+		return Result{}, &Error{Kind: "file-not-found", ID: id, Value: old, Fix: "hug task show " + id}
+	}
+	if e != nil {
+		return Result{}, e
+	}
+	if _, e := os.Lstat(to); e == nil {
+		return Result{}, &Error{Kind: "file-exists", ID: id, Value: name + " exists already", Fix: "hug task file rename " + id + " " + old + " OTHER-NAME"}
+	}
+	if e = CheckText(name, b); e != nil {
+		return Result{}, e
+	}
+	if e = os.MkdirAll(filepath.Dir(to), 0o755); e != nil {
+		return Result{}, e
+	}
+	if e = os.Rename(from, to); e != nil {
+		return Result{}, e
+	}
+	top, _ := s.diskPath(FolderOf(d.Task))
+	for dir := filepath.Dir(from); strings.HasPrefix(dir, top) && dir != top; dir = filepath.Dir(dir) {
+		if os.Remove(dir) != nil {
+			break
+		}
+	}
+	ours := func(r string) bool {
+		t, e := Resolve(ts, r)
+		return e == nil && t.ID == id
+	}
+	// The other tasks first: they cite it as task:REF/OLD.
+	for _, t := range ts {
+		if t.ID == id {
+			continue
+		}
+		p, e := s.diskPath(t.Path)
+		if e != nil {
+			continue
+		}
+		raw, e := sharefile.ReadFile(p)
+		if e != nil || !bytes.Contains(raw, []byte(old)) {
+			continue
+		}
+		next := renameRefs(raw, old, name, ours, false)
+		if bytes.Equal(next, raw) {
+			continue
+		}
+		s.Invalidate()
+		if e = AtomicWrite(p, next); e != nil {
+			return Result{}, e
+		}
+		if e = s.refreshWritten(t.Path); e != nil {
+			return Result{}, e
+		}
+	}
+	own := Parse(d.Task.Path, renameRefs(d.Bytes(), old, name, ours, true))
+	own.Note("renamed file:" + name + " (was " + old + ")")
+	return s.finish(own, true)
+}
+
+// renameRefs is doc with each reference to the file old now naming name.
+// ours says whether a task: ref names the task that owns the file; self
+// also renames file:OLD and the plain name, as the owner's text cites them.
+func renameRefs(doc []byte, old, name string, ours func(ref string) bool, self bool) []byte {
+	type span struct{ at, end int }
+	var hits []span
+	add := func(at int) { hits = append(hits, span{at, at + len(old)}) }
+	if self && bytes.Contains(doc, []byte("file:")) {
+		for _, m := range fileRef.FindAllSubmatchIndex(doc, -1) {
+			if n, ok := citedName(string(doc[m[2]:m[3]])); ok && n == old && !lostAfter(doc, m[2]+len(n)) && !bytes.HasSuffix(doc[:m[2]], []byte("detached file:")) {
+				add(m[2])
+			}
+		}
+	}
+	if bytes.Contains(doc, []byte("task:")) {
+		for _, m := range taskRef.FindAllSubmatchIndex(doc, -1) {
+			if n, ok := citedName(string(doc[m[4]:m[5]])); ok && n == old && ours(string(doc[m[2]:m[3]])) && !lostAfter(doc, m[4]+len(n)) {
+				add(m[4])
+			}
+		}
+	}
+	if self && strings.Contains(old, ".") {
+		// The plain name, a link of the second form (zbdbtm): a whole word,
+		// not the tail of a longer name, a path or a ref.
+		nameChar := func(c byte) bool {
+			return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("_.+@=,-/:", c) >= 0
+		}
+		for from := 0; ; {
+			i := bytes.Index(doc[from:], []byte(old))
+			if i < 0 {
+				break
+			}
+			at := from + i
+			from = at + len(old)
+			end := at + len(old)
+			if at > 0 && nameChar(doc[at-1]) {
+				continue
+			}
+			if end < len(doc) {
+				c := doc[end]
+				if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("_+@=-/", c) >= 0 {
+					continue
+				}
+				if c == '.' && end+1 < len(doc) && (doc[end+1] >= 'a' && doc[end+1] <= 'z' || doc[end+1] >= 'A' && doc[end+1] <= 'Z' || doc[end+1] >= '0' && doc[end+1] <= '9') {
+					continue
+				}
+			}
+			if !lostAfter(doc, end) {
+				add(at)
+			}
+		}
+	}
+	if len(hits) == 0 {
+		return doc
+	}
+	sort.Slice(hits, func(i, j int) bool { return hits[i].at < hits[j].at })
+	var out []byte
+	last := 0
+	for _, h := range hits {
+		if h.at < last {
+			continue // found by two forms
+		}
+		out = append(out, doc[last:h.at]...)
+		out = append(out, name...)
+		last = h.end
+	}
+	return append(out, doc[last:]...)
+}

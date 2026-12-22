@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/veridit/hug/huginn/internal/task"
@@ -262,7 +263,8 @@ func (m *model) fitGlance() {
 	m.viewport.SetYOffset(m.viewport.YOffset)
 }
 
-// glanceNote is what the task's notes say about the shown file when it
+// glanceNote is the line under a shown file's crumb: when it was added and
+// changed (65kjn8), then what the task's notes say about it when it
 // was attached, "file:NAME (N bytes, sha256:H) WHY": the WHY of the
 // latest such note, without a "replaces sha256:H". "" with none.
 func (m model) glanceNote() string {
@@ -271,11 +273,28 @@ func (m model) glanceNote() string {
 		return ""
 	}
 	name, _, _ := m.glanceFile(t)
-	d := m.doc(t)
-	if name == "" || d == nil || d.Task.Texts == nil {
+	if name == "" {
 		return ""
 	}
-	return attachmentNote(d.Task.Texts.Notes, name)
+	var parts []string
+	if a, ok := m.fileAgeOf(t, name); ok && m.glanceRepo == "" {
+		// When it was attached, and changed if later (65kjn8).
+		at := time.Unix(a.added, 0)
+		line := "added " + at.Local().Format("2006-01-02 15:04")
+		if age := friendlyAge(now().Sub(at)); age != "" {
+			line += " · " + age
+		}
+		if a.changed > a.added {
+			line += " · changed " + time.Unix(a.changed, 0).Local().Format("2006-01-02 15:04")
+		}
+		parts = append(parts, line)
+	}
+	if d := m.doc(t); d != nil && d.Task.Texts != nil {
+		if why := attachmentNote(d.Task.Texts.Notes, name); why != "" {
+			parts = append(parts, why)
+		}
+	}
+	return strings.Join(parts, " · ")
 }
 
 // attachmentNote finds the note an attach left for name in notes.

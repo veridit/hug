@@ -171,7 +171,8 @@ func (m model) taskHelp() helpSection {
 		if m.markedPicture() {
 			enter = row("Enter", "open the picture in "+viewerName(), "enter")
 		}
-		rows = append(rows, row("j/k", "step through the files", "j", "k"), row("Space", "show the file", " "), enter)
+		rows = append(rows, row("j/k", "step through the files", "j", "k"), row("Space", "show the file", " "), enter,
+			row("m", "rename the file: every reference to it follows", "m"))
 	case focusIDs:
 		if _, ok := m.markedFile(t); ok {
 			// A file link (zbdbtm).

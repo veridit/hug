@@ -59,16 +59,24 @@ func since(stamp string) string {
 	if e != nil {
 		return ""
 	}
-	d := now().Sub(at)
+	if age := friendlyAge(now().Sub(at)); age != "" {
+		return " · " + age
+	}
+	return ""
+}
+
+// friendlyAge is how long ago as "12 min", "5 h" or "3 d" (the one helper
+// for ages in the TUI, 65kjn8); "" for a time still to come.
+func friendlyAge(d time.Duration) string {
 	switch {
 	case d < 0:
 		return ""
 	case d < time.Hour:
-		return fmt.Sprintf(" · %d min", int(d.Minutes()))
+		return fmt.Sprintf("%d min", int(d.Minutes()))
 	case d < 48*time.Hour:
-		return fmt.Sprintf(" · %d h", int(d.Hours()))
+		return fmt.Sprintf("%d h", int(d.Hours()))
 	}
-	return fmt.Sprintf(" · %d d", int(d.Hours()/24))
+	return fmt.Sprintf("%d d", int(d.Hours()/24))
 }
 
 // stageWord colours t's stage word: depends in the colour BLOCKED had; a

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -19,6 +20,8 @@ import (
 // text file and a picture. Space on before.md, M for its source, n to the
 // picture and the text: every row between the file's rules and the keys
 // says something, none is blank (goldens in testdata/yp3c09/tmux).
+var stampDate = regexp.MustCompile(`\d{4}-\d\d-\d\d \d\d:\d\d`)
+
 func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 	if testing.Short() {
 		t.Skip("real tmux acceptance disabled by -short")
@@ -78,7 +81,12 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 		}
 	}
 	run("git", "-C", tasks, "add", "-A")
+	// Committed 3 days and an hour ago: the files read "3 d" for the next 23
+	// hours, whatever day the test runs (65kjn8); the date itself is masked.
+	back := time.Now().Add(-73 * time.Hour).Format(time.RFC3339)
+	env = append(env, "GIT_AUTHOR_DATE="+back, "GIT_COMMITTER_DATE="+back)
 	run("git", "-C", tasks, "commit", "-q", "-m", "p87ngv with files")
+	env = env[:len(env)-2]
 
 	socket := tmuxtest.Label("yp3c09")
 	defer startTmuxServer(t, socket)()
@@ -138,7 +146,7 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 			var golden []string
 			snap := func(view, want string) {
 				t.Helper()
-				screen := wait(want)
+				screen := stampDate.ReplaceAllString(wait(want), "YYYY-MM-DD HH:MM")
 				lines := strings.Split(strings.TrimSuffix(screen, "\n"), "\n")
 				if len(lines) != h {
 					t.Fatalf("%s: %d rows, want %d", view, len(lines), h)
@@ -171,6 +179,14 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 				}
 				golden = append(golden, "== "+view, screen)
 			}
+			// The FILES rows with their ages (65kjn8 checks 1 and 3).
+			// The task page, not the file frame: it has its own rules, so
+			// only its rows are checked.
+			files := stampDate.ReplaceAllString(wait("> ⎘ before.md  1.8 KiB  3 d"), "YYYY-MM-DD HH:MM")
+			if n := len(strings.Split(strings.TrimSuffix(files, "\n"), "\n")); n != h {
+				t.Fatalf("files: %d rows, want %d", n, h)
+			}
+			golden = append(golden, "== files", files)
 			send("Space")
 			snap("markdown", "before.md · 1.8 KiB · 1 of 3")
 			send("M")

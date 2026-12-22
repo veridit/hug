@@ -367,5 +367,8 @@ func (m *model) attachCapture(t task.Task, name string) {
 		}
 	}
 	m.refresh(r.Task.Path)
+	if m.detail {
+		m.focusFile(r.Task, name) // renaming a paste is one key away (65kjn8)
+	}
 	m.message = note + " · attached as " + name + " to " + t.ID
 }

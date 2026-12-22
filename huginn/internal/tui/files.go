@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/veridit/hug/huginn/internal/editor"
@@ -60,13 +61,18 @@ func (m model) filesLines(t task.Task) []string {
 		if m.detailPane == focusFiles && i == m.file {
 			pointer = ">"
 		}
-		size := ""
+		meta := ""
 		if info, err := os.Stat(filepath.Join(m.store.Root, filepath.FromSlash(task.FolderOf(t)), filepath.FromSlash(name))); err == nil {
-			size = m.styles.dim.Render("  " + humanBytes(info.Size()))
+			meta = "  " + humanBytes(info.Size())
 		}
-		line := m.hangRow(pointer+" "+fileMark+" ", oneLine(name)+size)
+		if a, ok := m.fileAgeOf(t, name); ok {
+			if age := friendlyAge(now().Sub(time.Unix(a.added, 0))); age != "" {
+				meta += "  " + age
+			}
+		}
+		line := m.hangRow(pointer+" "+fileMark+" ", oneLine(name)+m.styles.dim.Render(meta))
 		if pointer == ">" {
-			line = m.focusRow(m.hangRow(pointer+" "+fileMark+" ", oneLine(name)))
+			line = m.focusRow(m.hangRow(pointer+" "+fileMark+" ", oneLine(name)+meta))
 		}
 		out = append(out, line)
 	}
@@ -157,4 +163,86 @@ func (m *model) editFiles(t task.Task, name, message string) tea.Cmd {
 	done := editorMsg{path: taskPath, commit: message}
 	m.lastExec, m.lastEdit = cmd, done
 	return tea.ExecProcess(cmd, func(e error) tea.Msg { done.err = e; return done })
+}
+
+// renamePrompt is the prompt that asks for a file's new name (65kjn8).
+const renamePrompt = "rename"
+
+// markedFileName is the file the Files section marks > (or the one the
+// file frame shows) and its task.
+func (m model) markedFileName() (task.Task, string, bool) {
+	t, ok := m.selected()
+	if !ok {
+		return t, "", false
+	}
+	if m.glance && m.glanceRepo != "" {
+		return t, "", false
+	}
+	files := m.filesOf(t)
+	if len(files) == 0 {
+		return t, "", false
+	}
+	return t, files[max(0, min(m.file, len(files)-1))], true
+}
+
+// startRename is m on a file row: it asks for the new name, the old one
+// filled in. One action on whatever file has focus, in Files or in the file
+// frame; a paste is no special case (65kjn8).
+func (m *model) startRename() tea.Cmd {
+	t, name, ok := m.markedFileName()
+	if !ok {
+		m.message = "no file to rename here: hug task attach ID FILE"
+		if t.ID != "" && m.glanceRepo != "" {
+			m.message = oneLine(m.glanceRepo) + " is the checkout's file, not the task's: only the task's own files are renamed"
+		}
+		return nil
+	}
+	m.renameFrom = name
+	cmd := m.openInput(renamePrompt, name)
+	m.input.Prompt = "Rename " + oneLine(name) + " to: "
+	return cmd
+}
+
+// renameFile renames the marked file to name, with every reference to it
+// (task.RenameFile), commits, and keeps the focus on the file.
+func (m *model) renameFile(name string) {
+	t, ok := m.selected()
+	from := m.renameFrom
+	m.renameFrom = ""
+	if !ok || from == "" {
+		return
+	}
+	if name == "" || name == from {
+		m.message = "not renamed: " + oneLine(from) + " keeps its name"
+		return
+	}
+	defer m.hold()()
+	r, err := m.store.RenameFile(t.ID, from, name)
+	if err != nil {
+		m.message = "not renamed: " + err.Error()
+		return
+	}
+	if m.opts.Commit != nil {
+		if e := m.opts.Commit("hug task file rename " + t.ID + " " + from + " " + name); e != nil {
+			m.message = e.Error()
+			return
+		}
+	}
+	m.refresh(r.Task.Path)
+	m.focusFile(r.Task, name)
+	if m.glance {
+		m.openGlance()
+	}
+	m.message = "renamed " + oneLine(from) + " to " + oneLine(name) + ": every reference follows"
+}
+
+// focusFile puts the Files focus on t's file name, when t has it.
+func (m *model) focusFile(t task.Task, name string) {
+	for i, f := range m.filesOf(t) {
+		if f == name {
+			m.detailPane, m.file = focusFiles, i
+			m.syncDetail()
+			return
+		}
+	}
 }
