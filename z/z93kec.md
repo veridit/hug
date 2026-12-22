@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T00:44"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["snake","crab"]
-review_by: "crab"
-review_since: "2026-12-22T03:09"
 ---
 
 ## Goal
@@ -63,3 +61,6 @@ fix: fix the failure on z93kec, push it, then hug land z93kec
 - 2026-12-22T02:19 answer 2 delivered to snake (01a29c10-e2f3-7263-8aab-2a669669bfc5): hug's PiG extension, pid 9809
 - 2026-12-22T02:26 handed to crab: snake's session went silent (last seen 2026-12-06 15:56)
 - 2026-12-22T03:09 doing/active -> doing/review (review)
+- 2026-12-22T03:09 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 153f68618365b4da782d6388e0599cd0991d3016: crab rebased onto main b74184cdf (szmfs9). The replay failed TestDroppedRowShowsReason only on z93kec's own goldens, which now carry szmfs9's tight progress ('○1'); no code change. tui and tmux tests green locally.
