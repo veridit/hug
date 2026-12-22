@@ -224,7 +224,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 
 	// The headings' own hints: "[ ]" steps, Space ticks, Enter follows.
 	m.detailPane = focusAcceptance
-	if !regexp.MustCompile(`ACCEPTANCE [○◔◑◕●] \S+ · j/k or \[ \] step · Space ticks`).MatchString(detailPlain(m)) {
+	if !regexp.MustCompile(`ACCEPTANCE [○◔◑◕●]\S+ · j/k or \[ \] step · Space ticks`).MatchString(detailPlain(m)) {
 		t.Fatalf("acceptance heading:\n%s", detailPlain(m))
 	}
 	if got := press(m, "]"); got.acceptance != 1 {

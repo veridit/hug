@@ -13,7 +13,7 @@ P
 PRINCIPLE                                                                                           
 Q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE ○ 1 · j/k or [ ] step · Space ticks · - strikes out                                    
+▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                                     
 > ☐ 1. C                                                                                            
                                                                                                     
 no dependencies or dependents                                                                       

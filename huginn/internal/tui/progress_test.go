@@ -114,11 +114,11 @@ func TestRowProgressSkipsStruckChecks(t *testing.T) {
 	}
 	m := manyModel(t)
 	m.all = []task.Task{tk}
-	if got := ansi.Strip(m.progress(tk)); !strings.HasPrefix(got, "◑ 2/3") {
-		t.Fatalf("row cell %q, want ◑ 2/3", got)
+	if got := ansi.Strip(m.progress(tk)); !strings.HasPrefix(got, "◑2/3") {
+		t.Fatalf("row cell %q, want ◑2/3", got)
 	}
 	tk.Acceptance[2].Checked = true
-	if got := ansi.Strip(m.progress(tk)); !strings.HasPrefix(got, "● 3") {
-		t.Fatalf("row cell %q, want ● 3", got)
+	if got := ansi.Strip(m.progress(tk)); !strings.HasPrefix(got, "●3") {
+		t.Fatalf("row cell %q, want ●3", got)
 	}
 }

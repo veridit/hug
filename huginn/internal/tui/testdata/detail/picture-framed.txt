@@ -30,7 +30,7 @@ Synthetic.
 PRINCIPLE                                                                       
 Synthetic.                                                                      
                                                                                 
-ACCEPTANCE ◑ 1/2                                                                
+ACCEPTANCE ◑1/2                                                                 
   ☑ 1. First acceptance check                                                   
   ☐ 2. Second acceptance check                                                  
                                                                                 
@@ -91,7 +91,7 @@ Synthetic.
 PRINCIPLE                                                                                                                                   
 Synthetic.                                                                                                                                  
                                                                                                                                             
-ACCEPTANCE ◑ 1/2                                                                                                                            
+ACCEPTANCE ◑1/2                                                                                                                             
   ☑ 1. First acceptance check                                                                                                               
   ☐ 2. Second acceptance check                                                                                                              
                                                                                                                                             

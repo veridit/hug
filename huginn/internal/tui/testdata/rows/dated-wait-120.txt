@@ -44,7 +44,7 @@ p
 PRINCIPLE                                                                                                               
 q                                                                                                                       
                                                                                                                         
-▸ ACCEPTANCE ◑ 1/2 · j/k or [ ] step · Space ticks · - strikes out                                                      
+▸ ACCEPTANCE ◑1/2 · j/k or [ ] step · Space ticks · - strikes out                                                       
 > ☑ 1. a                                                                                                                
   ☐ 2. b                                                                                                                
                                                                                                                         
