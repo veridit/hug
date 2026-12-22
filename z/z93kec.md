@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T00:44"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["snake","crab"]
+review_by: "crab"
+review_since: "2026-12-22T03:09"
 ---
 
 ## Goal
@@ -60,3 +62,4 @@ fix: fix the failure on z93kec, push it, then hug land z93kec
   APPROVE 983194a790255dfe92bd550417ded69dc1d1aa96: 'dropped' once (golden 80/180), reason dim after the title. CI 50985693288: macos 3/3 was runner-cancelled, no step ran; I reran the failed jobs (attempt 2). Land waits for 18/18.
 - 2026-12-22T02:19 answer 2 delivered to snake (01a29c10-e2f3-7263-8aab-2a669669bfc5): hug's PiG extension, pid 9809
 - 2026-12-22T02:26 handed to crab: snake's session went silent (last seen 2026-12-06 15:56)
+- 2026-12-22T03:09 doing/active -> doing/review (review)
