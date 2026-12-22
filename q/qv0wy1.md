@@ -4,7 +4,7 @@ title: "done, land and drop clean up the task's worktree and branches"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["koala"]
 labels: ["plan","land"]
 rank: "00000000006"
 created: 2026-12-21
