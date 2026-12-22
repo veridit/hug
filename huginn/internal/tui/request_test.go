@@ -23,8 +23,8 @@ func TestRequestBox(t *testing.T) {
 		m.setView("list")
 		m.clamp()
 		m = selectRow(t, m, "ffffff")
-		if bar := plainMarks(ansi.Strip(m.View())); w == 140 && !strings.Contains(bar, "request") {
-			t.Fatalf("at %d the bar does not name r request", w)
+		if row, ok := paletteRow(m, "request"); !ok || row.key != "r" { // off the bar (chevj1)
+			t.Fatalf("at %d the palette has no 'request' row showing r: %v %q", w, ok, row.key)
 		}
 		// r on the row opens the task with the box.
 		m = press(m, "r")

@@ -285,7 +285,7 @@ func TestPictureKeysListed(t *testing.T) {
 			has, lack []string
 		}{
 			{"picture, fitted", m, []string{"+/- zoom", "open in Preview"}, []string{"0 fit", "scroll"}},
-			{"picture, zoomed", z, []string{"+/- zoom", "0 fit"}, nil},
+			{"picture, zoomed", z, []string{"+/- zoom"}, []string{"0 fit"}}, // 0 fit is a palette row (chevj1)
 			{"picture, no image protocol", bare, []string{"open in Preview"}, []string{"zoom", "0 fit"}},
 			{"text file", text, nil, []string{"zoom", "0 fit", "open in Preview"}},
 		} {

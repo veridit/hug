@@ -7,8 +7,8 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// 6841af check 1: the overview and the list name N in their footer at
-// 100x30, and ? help shows N new task on its first screen at 80x24.
+// 6841af check 1: the overview and the list name N in the palette at
+// 100x30 (the footer holds only the common keys, chevj1), and ? help shows N new task on its first screen at 80x24.
 func TestOverviewAndListNameNewTask(t *testing.T) {
 	t.Parallel()
 	for _, view := range []string{"overview", "list"} {
@@ -19,8 +19,8 @@ func TestOverviewAndListNameNewTask(t *testing.T) {
 			m.resize()
 			screen := ansi.Strip(m.View())
 			lines := strings.Split(strings.TrimRight(screen, "\n"), "\n")
-			if foot := lines[len(lines)-1]; !strings.Contains(foot, "New") {
-				t.Errorf("%s %dx%d: the footer lacks New:\n%s", view, size[0], size[1], foot)
+			if row, ok := paletteRow(m, "new"); !ok || row.key != "N" { // off the bar (chevj1)
+				t.Errorf("%s %dx%d: the palette has no 'new' row showing N: %v %q", view, size[0], size[1], ok, row.key)
 			}
 			if foot := lines[len(lines)-1]; !strings.Contains(foot, "? help") {
 				t.Errorf("%s %dx%d: the footer lost ? help:\n%s", view, size[0], size[1], foot)

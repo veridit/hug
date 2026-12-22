@@ -363,11 +363,12 @@ func hexOf(b []byte) string {
 // V is named where S is: the task's key bar at 140, and ? help.
 func TestPasteKeyIsNamed(t *testing.T) {
 	m, _ := pasteModel(t, 140, clip{body: []byte("x\n")}, nil)
-	if !barNames(m, "V") {
-		t.Fatalf("the task's key bar at 140 does not name V: %s", ansi.Strip(m.keyBar()))
-	}
-	if !barNames(m, "S") {
-		t.Fatalf("the bar lost S: %s", ansi.Strip(m.keyBar()))
+	// The bar is the plan, ': cmd' and '? help' (chevj1): V and S are
+	// palette rows showing their key, and ? help lists V.
+	for _, w := range []string{"paste", "screen"} {
+		if _, ok := paletteRow(m, w); !ok {
+			t.Fatalf("the palette has no %q row: %s", w, ansi.Strip(m.keyBar()))
+		}
 	}
 	for _, where := range []model{m, press(m, "esc")} {
 		help := ansi.Strip(press(where, "?").helpText())

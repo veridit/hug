@@ -61,9 +61,8 @@ func TestDetailKeyBarShowsUUp(t *testing.T) {
 		m.width, m.height = w, 30
 		m.resize()
 		m = press(m, "enter")
-		bar := ansi.Strip(m.keyBar())
-		if !strings.Contains(bar, "· up") { // u marked in its word (e3sevr check 14)
-			t.Fatalf("at %d the detail key bar lacks 'u up': %q", w, bar)
+		if row, ok := paletteRow(m, "up to the epic"); !ok || row.key != "u" { // off the bar (chevj1)
+			t.Fatalf("at %d the palette lacks 'up to the epic' showing u: %v %q", w, ok, row.key)
 		}
 	}
 	// Outside a task u is not shown: only keys that work are.

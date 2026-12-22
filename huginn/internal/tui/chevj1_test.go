@@ -115,7 +115,21 @@ var droppedRows = []struct {
 }{
 	{"next section", "l", inRing}, {"previous section", "h", inRing},
 	{"next column", "L", inRows}, {"previous column", "H", inRows}, {"order", "o", inRows},
+	{"find", "/", inDetail}, {"raw source", "M", inMarkdown},
+	{"zoom in", "+", inZoom}, {"zoom out", "-", inZoom}, {"fit", "0", inZoom},
 	{"up to the epic", "u", inDetail}, {"page down", "J", inTask}, {"page up", "K", inTask}, {"quit", "q", nil},
+}
+
+// dropCases are the places a dropped key is judged in: the main views, a
+// Markdown file and a picture the terminal draws.
+func dropCases() []barCase {
+	return append(barCases(),
+		barCase{"markdown file", func(t *testing.T, w int) model {
+			m, _, _ := markdownViewer(t, w, []byte(markdownSample))
+			return press(m, " ")
+		}},
+		barCase{"picture", func(t *testing.T, w int) model { return sheetViewer(t, w, 24, iterm) }},
+	)
 }
 
 func paletteRow(m model, word string) (completion, bool) {
@@ -129,12 +143,34 @@ func paletteRow(m model, word string) (completion, bool) {
 	return completion{}, false
 }
 
+// paletteShowsKey says whether some row of the ':' palette, empty line,
+// shows key k (a space is shown as "Space").
+func paletteShowsKey(m model, k string) bool {
+	if k == " " {
+		k = "Space"
+	}
+	m = press(m, ":")
+	m.input.SetValue("")
+	for _, c := range m.completions() {
+		if c.key == k {
+			return true
+		}
+	}
+	return false
+}
+
 func helpListsKey(m model, key string) bool {
 	for _, s := range m.helpSections() {
 		for _, r := range s.rows {
-			for _, k := range strings.FieldsFunc(r.key, func(c rune) bool { return c == ' ' || c == '/' }) {
-				if k == key {
+			for _, f := range strings.Fields(r.key) {
+				if f == key {
 					return true
+				}
+				// "j/k" names two keys; a lone "/" names the find key.
+				for _, k := range strings.Split(f, "/") {
+					if k == key && f != "/" {
+						return true
+					}
 				}
 			}
 		}
@@ -145,7 +181,7 @@ func helpListsKey(m model, key string) bool {
 // Check 3: every key the bar dropped is a palette row showing it, in the
 // places the key does something, and is in '?' help.
 func TestDroppedKeysAreInPaletteAndHelp(t *testing.T) {
-	for _, c := range barCases() {
+	for _, c := range dropCases() {
 		m := c.model(t, 100)
 		for _, d := range droppedRows {
 			if d.where != nil && !d.where(m) {
@@ -192,7 +228,7 @@ func TestKeyRowsRankBelowTaskActions(t *testing.T) {
 // A key row runs its key through the keyboard's own handler: the same
 // state comes out as when the key is pressed.
 func TestKeyRowRunsItsKey(t *testing.T) {
-	for _, c := range barCases() {
+	for _, c := range dropCases() {
 		m := c.model(t, 100)
 		for _, d := range droppedRows {
 			if d.key == "q" || d.where != nil && !d.where(m) {

@@ -98,8 +98,8 @@ func TestTabReachesWaitedOnID(t *testing.T) {
 	if !strings.Contains(screen, "└─ waiting on after ▸"+ids["Blocker"]+" (crab 17:52)") {
 		t.Fatalf("Shift-Tab from the page does not mark the id it waits on:\n%s", screen)
 	}
-	if !strings.Contains(screen, "h/l Tab next") || !strings.Contains(screen, "Enter open") {
-		t.Fatalf("key bar lacks h/l Tab next, Enter open:\n%s", screen)
+	if !strings.Contains(screen, "Enter open") || !strings.Contains(screen, ": cmd · ? help") {
+		t.Fatalf("key bar lacks Enter open, : cmd · ? help:\n%s", screen)
 	}
 	var golden []string
 	for _, w := range []int{80, 140} {

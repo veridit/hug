@@ -46,11 +46,11 @@ func TestDetailJKScrollAndNeverMove(t *testing.T) {
 	if after := rankOrder(t, m); before != after {
 		t.Fatalf("rank changed from inside the task:\nbefore %v\nafter  %v", before, after)
 	}
-	// The key bar names it, so the reader need not guess.
+	// The ':' palette names it, so the reader need not guess (chevj1).
 	m.width = 140
 	m.resize()
-	if bar := ansi.Strip(m.keyBar()); !strings.Contains(bar, "J/K ½ page") {
-		t.Fatalf("key bar lacks J/K: %q", bar)
+	if row, ok := paletteRow(m, "page down"); !ok || row.key != "J" {
+		t.Fatalf("the palette has no 'page down' row showing J: %v %q", ok, row.key)
 	}
 }
 
@@ -112,8 +112,13 @@ func TestDetailWritingKeysAreNamed(t *testing.T) {
 						continue
 					}
 				}
-				if !barNames(m, k) {
-					t.Fatalf("width %d pane %d: %q writes but the bar shows %q", w, pane, k, bar)
+				// Named on the bar, or a row of the ':' palette that shows it (chevj1).
+				// The palette shows done only on a doing task and take
+				// only on a todo one: elsewhere the key just says why not.
+				tk, _ := m.selected()
+				notHere := k == "d" && tk.State != "doing" || k == "t" && tk.State != "todo"
+				if !barNames(m, k) && !paletteShowsKey(m, k) && !notHere {
+					t.Fatalf("width %d pane %d: %q writes but the bar shows %q and the palette no row for it", w, pane, k, bar)
 				}
 				before := rankOrder(t, m)
 				after := press(m, k)

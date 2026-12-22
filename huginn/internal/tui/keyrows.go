@@ -34,6 +34,12 @@ func inRing(m model) bool {
 	return len(m.focusRing(t)) > 1
 }
 
+// inZoom is a picture the terminal draws: + - 0 act on it.
+func inZoom(m model) bool { return m.glance && m.glancePicture() && m.zoomable() }
+
+// inMarkdown is a Markdown file shown in the file frame.
+func inMarkdown(m model) bool { return m.glance && m.glanceMD.eligible }
+
 var keyRows = []keyRow{
 	{"next section", "l", "Focus the next section", inRing},
 	{"previous section", "h", "Focus the previous section", inRing},
@@ -43,6 +49,11 @@ var keyRows = []keyRow{
 	{"up to the epic", "u", "Up one level, as Esc does", inDetail},
 	{"page down", "J", "Scroll half a page down", inTask},
 	{"page up", "K", "Scroll half a page up", inTask},
+	{"find", "/", "Find in this page or file; n / N step the matches", inDetail},
+	{"raw source", "M", "Markdown: raw source / formatted text", inMarkdown},
+	{"zoom in", "+", "Zoom the picture in, a step from fit", inZoom},
+	{"zoom out", "-", "Zoom the picture out", inZoom},
+	{"fit", "0", "Fit the picture to the frame", inZoom},
 	{"quit", "q", "Leave hug", inAny},
 }
 

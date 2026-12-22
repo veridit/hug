@@ -122,6 +122,13 @@ func TestFocusHintsAreHonest(t *testing.T) {
 				if after = press(fresh, "n"); func() bool { tk, _ := after.selected(); return tk.Title != "Plain" }() {
 					t.Fatal("n did not go to the next task")
 				}
+			case "n/p":
+				if _, ok := pressed(fresh, "n"); !ok {
+					t.Fatal("n/p shown but n did nothing")
+				}
+				if tk, _ := press(press(fresh, "n"), "p").selected(); tk.Title != "Main" {
+					t.Fatalf("p went to %q", tk.Title)
+				}
 			case "p":
 				after = press(fresh, "n")
 				if tk, _ := press(after, "p").selected(); tk.Title != "Main" {
