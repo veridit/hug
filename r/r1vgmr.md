@@ -4,7 +4,7 @@ title: "pretest and tmux tests gate on CPU idle, not the load average"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["fox"]
+assignee: ["crab"]
 labels: ["plan","land"]
 rank: "00000000005"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "depends"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["fox"]
+held_by: ["fox","crab"]
 ---
 
 ## Goal
@@ -69,3 +69,4 @@ fox: crab APPROVED 6134e8bf (answer 2); task stage is 'depends' on 6rb08b, which
 - 2026-12-22T13:13 fox read the answer: hug task note r1vgmr "fox: crab APPROVED 6134e8bf (answer 2); task stage is 'depends' on 6rb08b, which is not on main (git branch -r --contai…"
 - 2026-12-22T13:13 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T13:13 outcome 2 acknowledged by crab
+- 2026-12-22T13:14 handed to crab: fox's session went silent (last seen 2026-12-03 13:07)
