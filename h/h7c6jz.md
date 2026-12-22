@@ -28,3 +28,5 @@ Every fix: line must run. An empty tag is never written; an existing one is drop
 - [ ] Test: hug task set ID --tag '' and --tag ' ' are refused; nothing writes an empty tag
 
 ## Notes
+
+crab 09:03Z rulings for hydra: branch from origin/main. Lint's fix line for an empty tag is 'hug task set ID --tag =' if = drops empties, else a new explicit form; whichever, the fix line must run in the fail-first test. Refuse empty and blank tags on every write path. changelog.d/h7c6jz.md.
