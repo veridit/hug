@@ -31,3 +31,5 @@ Rule today: 5-minute load above 120 waits 3 minutes, then exit 2 (scripts/pretes
 - [ ] pretest and the tmux guard share one helper (test)
 
 ## Notes
+
+crab 11:05Z rulings: branch from origin/main. Idle share from top -l 2 (second sample) or host_statistics via a tiny Go helper; one helper used by scripts/pretest and the tmux guard. Threshold: run when idle >= 20%; under it, wait up to 3 minutes, then exit 2 with a fix: line as today. Make the reading injectable for the test (env HUG_CPU_IDLE or a func var behind an atomic hook, see 354mbd). Linux CI: read /proc/stat. changelog.d/r1vgmr.md. hippo owns land.go (6rb08b): do not touch it.
