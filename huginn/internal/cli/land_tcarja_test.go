@@ -43,6 +43,10 @@ fi
 case "$1 $2" in
 "run cancel")
   git --git-dir "ORIGIN" for-each-ref refs/heads/ci/ >> "FAKE/cancel-saw"; exit 0 ;;
+"run download")
+  d=; while [ $# -gt 0 ]; do [ "$1" = -D ] && d=$2; shift; done
+  mkdir -p "$d/shard-ubuntu-1" && cp FAKE/artifacts/* "$d/shard-ubuntu-1/" 2>/dev/null
+  exit 0 ;;
 "run rerun") n=$(cat "FAKE/reran" 2>/dev/null || echo 0); echo $((n+1)) > "FAKE/reran"; exit 0 ;;
 "run list")
   sha=; br=; while [ $# -gt 0 ]; do [ "$1" = --commit ] && sha=$2; [ "$1" = --branch ] && br=$2; shift; done
@@ -100,6 +104,7 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	write(gh, strings.ReplaceAll(strings.ReplaceAll(fakeGH, "FAKE", f.fake), "ORIGIN", f.origin), 0o755)
 	write(filepath.Join(f.fake, "view.json"), viewGreen, 0o644)
 	a.GH = gh
+	a.LandOS = "linux" // never the host's: a Mac would run the macOS tests locally (p9eehn)
 	a.LandWait = func() {
 		f.waits++
 		if f.onWait != nil {
@@ -541,27 +546,8 @@ func TestLandTakesOverADeadHoldersLock(t *testing.T) {
 	}
 }
 
-// hug land ID ID: each lands in turn, the second on the first's main.
-func TestLandSeveralInTurn(t *testing.T) {
-	f := newLandFix(t, "")
-	x, _ := f.task("First", "x.txt", "x\n")
-	y, _ := f.task("Second", "y.txt", "y\n")
-	if code, out := f.land(x, y); code != 0 {
-		t.Fatalf("exit %d\n%s", code, out)
-	}
-	after := f.mainSHA()
-	for _, p := range []string{"x.txt", "y.txt"} {
-		if lgit(t, f.origin, "show", "main:"+p) == "" {
-			t.Fatalf("%s missing", p)
-		}
-	}
-	if !strings.Contains(notesOf(t, f.a, y), "on main "+after+" (CI RUN 702 3/3)") || !strings.Contains(notesOf(t, f.a, x), "(CI RUN 701 3/3)") {
-		t.Fatalf("notes:\nx:%s\ny:%s", notesOf(t, f.a, x), notesOf(t, f.a, y))
-	}
-	if len(f.msgs) != 2 {
-		t.Fatalf("want one message per task, got %q", f.msgs)
-	}
-}
+// (TestLandSeveralInTurn pinned one CI run per task; p9eehn superseded it: see
+// TestLandBatchOneRunOneCommitEach.)
 
 // Rule 2: the branch is the one recorded at take, not always the id.
 func TestLandUsesTheBranchRecordedAtTake(t *testing.T) {

@@ -145,6 +145,9 @@ type App struct {
 	// LandOS is the operating system hug land believes it runs on (macOS
 	// holds a no-idle-sleep assertion); "": runtime.GOOS.
 	LandOS string
+	// LandMacCommand and LandShardsCommand replace the scripts hug land runs
+	// on a Mac for the macOS tests and test-shards' checks (tests); "": scripts.
+	LandMacCommand, LandShardsCommand string
 	// Msg sends a message to a session name about a task (hug msg send TO
 	// TEXT --task ID); hug land tells its caller the outcome with it. Nil:
 	// nothing is sent (cmd/hug sets it).
