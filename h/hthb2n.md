@@ -56,6 +56,7 @@ MUTANTS (each guard removed -> named test fails, run locally): M1 TagMany writes
 CHOICES THE DESIGN LEFT OPEN (crab to rule): (a) marks stay after tag+/tag- (bulk actions unmark; here the user may add a second tag to the same rows); (b) tag+ completion lists hug.toml tags only (not tags merely in use), in hug.toml order; no list, no rows (a typed name still works); (c) wording of the remove/partial messages ('#ui off 3 tasks', '#ui not on 1 of 3', '#ui on 2 tasks; already on 1 of 3'); (d) ': tag' shows tag+ and tag- plus the existing 'f l filter tag' row. Check 3 (Jørgen after release) is open and is @crab's. Merge: branch is on origin/chevj1 7d5e47db3, not in origin/main yet: merge origin/main once it is in.
 hug land (crab): step: replayed 059d62f06a6220f2fd448dd612692a453e81dc6b as efa810b23dd56412a406ec451b16e60549b636b7 onto origin/main a24ab534d39561a538d24f0788c665dc998d83af (pretest ok)
 hug land (crab): step: pushed efa810b23dd56412a406ec451b16e60549b636b7 to ci/awqd2c-hthb2n-land
+hug land (crab): step: CI run 51201600049 on efa810b23dd56412a406ec451b16e60549b636b7
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: raven ticked the last own check)
