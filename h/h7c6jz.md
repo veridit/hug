@@ -4,7 +4,7 @@ title: "An empty tag cannot be removed, and lint's fix lines for it are empty"
 state: todo
 type: "bug"
 priority: "low"
-assignee: []
+assignee: ["llama"]
 labels: ["board","paper-cut","plan"]
 rank: "000000000r"
 created: 2026-12-21
