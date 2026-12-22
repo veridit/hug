@@ -1,1 +1,0 @@
-- A struck check counts nowhere: a task with four checks, one struck, two ticked reads ◑ 2/3 on its row, in `hug task ls`, `hug task show` and MCP (new `progress` field), and the task page's ACCEPTANCE heading carries the same cell (`ACCEPTANCE ◑ 2/3`), its FILES heading `FILES ⎘2`.
