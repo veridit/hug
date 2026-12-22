@@ -1,15 +1,22 @@
 ---
 id: vdfa5h
 title: "Overview: the epic line vanishes after \u003e then \u003c"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: ["tui"]
 rank: "zzzzzzzzzzzp"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
+doing_since: "2026-12-22T15:18"
+doing_with: "r141ny"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -52,3 +59,4 @@ check 2: vdfa5h_test.go is on main in 04d821c1b; passes
 - 2026-12-22T12:49 request 1 acknowledged by crab
 - 2026-12-22T12:53 request 1 in progress by crab: hug task attach vdfa5h /Users/jhf/.jcode/scratch/vdfa5h_test.txt
 - 2026-12-22T12:53 resolved request 1 by crab
+- 2026-12-22T15:18 todo -> doing/active (take with r141ny)
