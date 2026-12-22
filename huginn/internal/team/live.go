@@ -28,6 +28,8 @@ type Live struct {
 	Role    string `json:"role"`
 	Board   string `json:"board"`
 	Started string `json:"started"`
+	Pane    string `json:"pane,omitempty"`   // the tmux pane the run lives in (bzw0e0), for hug team stop
+	Socket  string `json:"socket,omitempty"` // that pane's tmux server socket
 }
 
 func (c Config) liveDir() string { return filepath.Join(c.DataDir, "team", "live") }
@@ -109,7 +111,7 @@ func (c Config) register(role string) (Config, func(), error) {
 			return c, nil, err
 		}
 	}
-	b, _ := json.Marshal(Live{Pid: os.Getpid(), Role: role, Board: c.Board, Started: c.now().UTC().Format(time.RFC3339)})
+	b, _ := json.Marshal(Live{Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Started: c.now().UTC().Format(time.RFC3339)})
 	p := filepath.Join(c.liveDir(), c.Name+".json")
 	if err := os.WriteFile(p, append(b, '\n'), 0o644); err != nil {
 		return c, nil, refuse("cannot write "+p+": "+err.Error(), "chmod u+w "+c.liveDir())

@@ -23,6 +23,13 @@ assignee or note author in the last 30 days and no running hug team run holds;
 never a digit suffix. While it runs, DATA/team/live/NAME.json holds its pid,
 role, board and start; a file whose pid is dead counts for nothing.
 
+hug team stop NAME ends that one member: the run whose pid DATA/team/live/NAME.json
+holds (checked to be a hug team run with a pig --name NAME), its pig and its tmux
+pane (the pane the run records from TMUX_PANE), never the tmux server or another
+pane, never found by a name pattern. It prints "ended NAME (pid N, session S)".
+With no NAME it lists who is running and refuses. A pig resumed by hand has no
+live file and is refused.
+
 hug team ls prints each role with how many members are running and their names.
 
 hug team fork ROLE [--name NAME] [--task ID] [--cwd DIR] [--model M] [--thinking L] [--pig PATH]
@@ -73,6 +80,23 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		fmt.Fprint(out, help)
 		return 0
 	}
+	if args[0] == "stop" {
+		cwd, _ := os.Getwd()
+		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out}
+		if len(args) > 2 || (len(args) == 2 && strings.HasPrefix(args[1], "-")) {
+			fmt.Fprintf(errOut, "hug team stop: unexpected %q\nfix: hug team stop NAME\n", args[len(args)-1])
+			return 2
+		}
+		name := ""
+		if len(args) == 2 {
+			name = args[1]
+		}
+		if err := c.Stop(name); err != nil {
+			fmt.Fprintln(errOut, err)
+			return 1
+		}
+		return 0
+	}
 	if args[0] == "ls" {
 		cwd, _ := os.Getwd()
 		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out}
@@ -92,6 +116,8 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	c.Pig, _ = exec.LookPath("pig")
 	if args[0] == "run" {
 		c.Exec = childExec
+		c.Pane = os.Getenv("TMUX_PANE")
+		c.Socket, _, _ = strings.Cut(os.Getenv("TMUX"), ",")
 		c.Name = "" // the starter's HUG_USER is not the member's name: --name or a free pick (2z2kdh)
 	}
 	var role string
