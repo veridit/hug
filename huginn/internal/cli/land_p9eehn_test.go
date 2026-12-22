@@ -1,8 +1,11 @@
 package cli
 
 import (
+	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -245,6 +248,14 @@ func TestLandMacLocalRedDoesNotLand(t *testing.T) {
 	if f.ranCount("shards-ran") != 0 {
 		t.Fatal("test-shards' checks ran after the macOS tests failed")
 	}
+	// The log the fix: line names lives after the land ended (crab's amend 2).
+	m := regexp.MustCompile(`the macOS log: ([^) \n]+)\)`).FindStringSubmatch(out)
+	if m == nil {
+		t.Fatalf("the fix: line names no macOS log:\n%s", out)
+	}
+	if b, err := os.ReadFile(m[1]); err != nil || !strings.Contains(string(b), "TestMacOnly") {
+		t.Fatalf("the log %s named in the fix: line is gone or lacks the failure after the land ended: %v\n%s", m[1], err, b)
+	}
 }
 
 func TestLandMacJobThatRanOnGitHubAndFailedDoesNotLand(t *testing.T) {
@@ -342,5 +353,64 @@ func TestLandMacRunOfAnotherShaIsRefused(t *testing.T) {
 	}
 	if f.mainSHA() != before {
 		t.Fatal("main moved")
+	}
+}
+
+// Crab's amend 4: GitHub's run was read before the local macOS run ended. A
+// macOS job that was queued then and has run and failed since stops the land.
+func TestLandMacRereadsTheRunAfterTheLocalRun(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macFix(macGreen, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewMacQueued)
+	f.write("view-call-2.json", viewMacRanRed) // the read after the local run
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "test (macos 1/3)=failure") || !strings.Contains(out, "read again after the macOS tests") {
+		t.Fatalf("a macOS job that failed on GitHub while the local run went did not stop the land: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != before {
+		t.Fatal("main moved")
+	}
+	if f.ranCount("shards-ran") != 0 {
+		t.Fatal("test-shards' checks ran on a run that had failed")
+	}
+}
+
+// Crab's amend 3: a land that stops early ends the whole process group of the
+// local run, not only its first process. The macOS command starts a child that
+// holds a fifo open; the fifo reaches EOF only when the child is dead.
+func TestLandStopEndsTheWholeLocalRun(t *testing.T) {
+	f := newLandFix(t, "")
+	fifo := filepath.Join(f.root, "child.fifo")
+	if err := exec.Command("mkfifo", fifo).Run(); err != nil {
+		t.Skipf("no mkfifo: %v", err)
+	}
+	// The local run is still going while GitHub's windows job fails.
+	f.macFix(`sleep 3600 > "`+fifo+`" &
+wait`, shardsCheck)
+	var reader *os.File
+	f.onWait = func(n int) {
+		if n == 1 {
+			// Blocks until the child has opened the fifo: it is running.
+			r, err := os.Open(fifo)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reader = r
+			f.setView(strings.Replace(viewMacQueued, `"name":"test (windows 1/3)","status":"completed","conclusion":"success"`, `"name":"test (windows 1/3)","status":"completed","conclusion":"failure"`, 1))
+		}
+	}
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.write("view.json", strings.Replace(viewMacQueued, `"name":"test (windows 1/3)","status":"completed","conclusion":"success"`, `"name":"test (windows 1/3)","status":"in_progress","conclusion":""`, 1))
+	code, out := f.land(id)
+	if code == 0 || reader == nil {
+		t.Fatalf("the land should stop on the red windows job: exit %d\n%s", code, out)
+	}
+	defer reader.Close()
+	// EOF: every holder of the fifo is gone. Never reached when the child lives
+	// (the test then hangs until go test's timeout: that is the failure).
+	if _, err := io.ReadAll(reader); err != nil {
+		t.Fatal(err)
 	}
 }

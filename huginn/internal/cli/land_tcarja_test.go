@@ -67,7 +67,9 @@ case "$1 $2" in
       printf '{"status":"in_progress","conclusion":"","headSha":"%s","jobs":[]}\n' "$sha"; exit 0
     fi
   fi
+  c=$(cat "FAKE/viewcalls" 2>/dev/null || echo 0); c=$((c+1)); echo $c > "FAKE/viewcalls"
   v="FAKE/view.json"; n=$(cat "FAKE/reran" 2>/dev/null || echo 0)
+  if [ -f "FAKE/view-call-$c.json" ]; then sed "s/@SHA@/$sha/" "FAKE/view-call-$c.json"; exit 0; fi
   if [ -f "FAKE/view-rerun-$n.json" ]; then v="FAKE/view-rerun-$n.json"; elif [ "$n" -gt 0 ] && [ -f "FAKE/view-rerun.json" ]; then v="FAKE/view-rerun.json"; fi
   sed "s/@SHA@/$sha/" "$v" ;;
 esac
