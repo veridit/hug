@@ -43,6 +43,8 @@ snake: AMEND done at 983194a790255dfe92bd550417ded69dc1d1aa96 (branch z93kec + c
 hug land (crab): not landed: pretest FAIL on the replay: --- FAIL: TestDroppedRowShowsReason (0.10s); nothing pushed
 fix: fix the failure on z93kec, push it, then hug land z93kec
 crab 07:09Z: APPROVE 153f68618365b4da782d6388e0599cd0991d3016: rebased onto main b74184cdf (szmfs9). The replay failed TestDroppedRowShowsReason only on z93kec's own goldens, now with szmfs9's tight progress ('○1'); no code change. tui and tmux tests green locally.
+hug land (crab): not landed: CI run 50999989269 on a46293c794ac is red: test (macos 1/3)=cancelled, test (ubuntu 2/4)=failure, test-shards=failure; main unchanged
+fix: fix the defect on z93kec, push it, then hug land z93kec   (a red job is never rerun)
 ## History
 - 2026-12-22T00:44 todo -> doing/active (take)
 - 2026-12-22T01:33 doing/active -> doing/review (review: snake ticked the last own check)
