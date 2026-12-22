@@ -165,7 +165,7 @@ func TestTmuxTryItHereLinksOpen(t *testing.T) {
 		if !strings.Contains(firstLine(screen), c.top) {
 			t.Fatalf("%s: the frame's first line is %q, want %q:\n%s", c.name, firstLine(screen), c.top, screen)
 		}
-		a.wait(c.name+" Enter opens it in the file frame at the section", []string{c.frame, "Esc link", c.top})
+		a.wait(c.name+" Enter opens it in the file frame at the section", []string{c.frame, "Esc back", c.top})
 		a.send("Escape")
 		a.wait(c.name+" Esc comes back to the link", []string{c.link, "TRY IT HERE"}, c.frame)
 	}
@@ -187,7 +187,7 @@ func TestTmuxPlainFileNameInQuestionOpens(t *testing.T) {
 	a.send("Space")
 	a.wait("MOCK.md Space again closes it", []string{"▸MOCK.md lists"}, "┌ MOCK.md")
 	a.send("Enter")
-	a.wait("MOCK.md Enter opens it in the file frame", []string{"MOCK.md · 6.0 KiB · 1 of 6", "Esc link"})
+	a.wait("MOCK.md Enter opens it in the file frame", []string{"MOCK.md · 6.0 KiB · 1 of 6", "Esc back"})
 	a.send("Escape")
 	a.wait("MOCK.md Esc comes back to the link", []string{"▸MOCK.md lists"}, "1 of 6")
 	a.tabTo("▸tui-100x30.txt")

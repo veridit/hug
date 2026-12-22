@@ -190,7 +190,7 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 			send("Space")
 			snap("markdown", "before.md · 1.8 KiB · 1 of 3")
 			send("M")
-			snap("source", "M Markdown")
+			snap("source", "## Goal") // the raw source shows the heading mark; the bar no longer names M (chevj1)
 			send("n")
 			snap("text", "long.txt · ")
 			send("n")
