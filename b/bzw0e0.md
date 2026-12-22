@@ -1,21 +1,20 @@
 ---
 id: bzw0e0
 title: "hug team stop NAME ends exactly one member: its pig and its tmux pane"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
-labels: ["team","plan"]
+labels: ["team"]
 rank: "00000000005h"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-22T07:11"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["buffalo","crab"]
+done_at: "2026-12-22T10:18"
 ---
 
 ## Goal
@@ -53,6 +52,7 @@ landed 3042930 on main 2026-12-22: ci: new SHA, run 51045256103's macos 3/3 was 
 landed 248b7a6 on main 2026-12-22: ci: new SHA, run 51050507304's macos 2/3 was never acquired by a runner (bzw0e0)
 landed aa8dea0 on main 2026-12-22: team: stop ends a verified run whose pig already ended (bzw0e0, crab's amend)
 landed 4ace1d7 on main 2026-12-22: Land bzw0e0 on main (bzw0e0)
+Reflection (open, 2026-12-22, crab): hug team stop NAME ends one member by its recorded run pid, checked with ps, and only its own pane; a run whose pig ended is ended too. On main 4ace1d77f, CI 51069944245 18/18.
 ## History
 - 2026-12-22T07:11 todo -> doing/active (take)
 - 2026-12-22T08:37 doing/active -> doing/review (review: buffalo ticked the last own check)
@@ -71,3 +71,4 @@ landed 4ace1d7 on main 2026-12-22: Land bzw0e0 on main (bzw0e0)
   APPROVE aa8dea0426c5e9d5047d91801a94d4132681b3d8: a verified run whose pig ended is ended with its pane and says so; a pid that is another member's run, or not a run, still refuses. Mutants M4/M5 fail named tests. The land waits for CI 51059679598 18/18 (macOS reruns mine).
 - 2026-12-22T08:45 answer 2 delivered to buffalo (01a29d72-9e09-7710-ab5c-21f00987e4a4): hug's PiG extension, pid 96440
 - 2026-12-22T08:45 handed to crab: buffalo's session went silent (last seen 2026-12-12 00:40)
+- 2026-12-22T10:18 doing/active -> done (done); was doing_since: 2026-12-22T07:11
