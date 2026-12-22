@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T00:44"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["snake"]
+review_by: "crab"
+review_since: "2026-12-22T02:19"
 ---
 
 ## Goal
@@ -52,3 +54,4 @@ snake: AMEND done at 983194a790255dfe92bd550417ded69dc1d1aa96 (branch z93kec + c
 - 2026-12-22T02:15 snake read the answer: hug task note z93kec "snake: AMEND done at 983194a790255dfe92bd550417ded69dc1d1aa96 (branch z93kec + ci/z93kec; rebased on origin/main, 3 com…"
 - 2026-12-22T02:15 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T02:19 outcome 1 acknowledged by crab
+- 2026-12-22T02:19 doing/active -> doing/review (review)
