@@ -24,6 +24,11 @@ if [ "$1" = test ]; then
   done
   [ -z "${FAKE_GO_FAIL:-}" ]; exit $?
 fi
+if [ "$1" = run ]; then # the shared idle helper (r1vgmr): record, then answer FAKE_IDLE
+  echo "run: $*" >> "$FAKE/idle.log"
+  [ -z "${FAKE_IDLE_FAIL:-}" ] || { echo "cpuidle: cannot read" >&2; exit 1; }
+  echo "$FAKE_IDLE"; exit 0
+fi
 exec "$REAL_GO" "$@"
 G
 # git: everything passes to the real git, except that a fetch is logged to
@@ -45,7 +50,7 @@ chmod +x "$FAKE/bin/git"
 printf '#!/bin/sh\necho slept "$@" >> "$FAKE/sleeps"\n' > "$FAKE/sleep"
 chmod +x "$FAKE/bin/go" "$FAKE/sleep"
 export PATH="$FAKE/bin:$PATH"
-export PRETEST_SLEEP="$FAKE/sleep" PRETEST_LOAD5=0
+export PRETEST_SLEEP="$FAKE/sleep" FAKE_IDLE=100
 
 # The scratch module: a <- b <- aa (imports; aa sorts before b), c alone, the guards, tui and tmux.
 git init -q --bare "$T/origin.git"
@@ -79,7 +84,7 @@ hasnt() { ! has "$1"; }
 # run [ENV=...]: a fresh branch of main with the change in $CHANGE, then scripts/pretest.
 branch() { git checkout -q -B "t$n" origin/main; }
 commit() { git add -A; git commit -qm "t$n"; }
-run() { rm -f "$FAKE/go.log" "$FAKE/sleeps" "$FAKE/land-ran"; OUT="$("$@" 2>&1)"; RC=$?; FAKEARGS="$(grep '^args:' "$FAKE/go.log" 2>/dev/null)"; }
+run() { rm -f "$FAKE/go.log" "$FAKE/sleeps" "$FAKE/idle.log" "$FAKE/land-ran"; OUT="$("$@" 2>&1)"; RC=$?; FAKEARGS="$(grep '^args:' "$FAKE/go.log" 2>/dev/null)"; }
 
 # 1: a diff touching only a tmux test file runs the guards
 branch; echo '// x' >> huginn/internal/tui/tmux/tmux_test.go; commit
@@ -140,17 +145,19 @@ branch; echo '// x' >> a/a.go; commit
 FAKE_GO_FAIL=1 run "$here/pretest"
 check "8 FAIL: exit 1 and the FAIL line printed" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^FAIL"'
 
-# 9: load above 120 (5-minute), faked: waits 6 x 30 s (fake sleeps), skips, exit 2
+# 9: the CPU busy (idle under 20%), faked: waits 6 x 30 s (fake sleeps), skips, exit 2
 branch; echo '// x' >> a/a.go; commit
-PRETEST_LOAD5=130 run "$here/pretest"
-check "9 load 130: exit 2, each package named skipped, go test never ran" '[ $RC = 2 ] && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/a$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/b$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/internal/env$" && [ ! -f "$FAKE/go.log" ]'
+FAKE_IDLE=5 run "$here/pretest"
+check "9 idle 5%: exit 2, each package named skipped, go test never ran" '[ $RC = 2 ] && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/a$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/b$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/internal/env$" && [ ! -f "$FAKE/go.log" ]'
 check "9b it waited 6 times 30 s first (3 minutes), by the fake sleep" '[ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ]'
-check "9c the refusal ends with a fix: line" 'printf "%s\n" "$OUT" | grep -q "^fix: "'
-PRETEST_LOAD5=130 run "$here/pretest" --allow-skip
+check "9c the refusal ends with a fix: line and names the idle share" 'printf "%s\n" "$OUT" | grep -q "^fix: " && printf "%s\n" "$OUT" | grep -q "CPU 5[.0]*% idle"'
+FAKE_IDLE=5 run "$here/pretest" --allow-skip
 check "9d --allow-skip: exit 0, still says skipped, go test not run" '[ $RC = 0 ] && printf "%s\n" "$OUT" | grep -q "skipped: " && [ ! -f "$FAKE/go.log" ]'
-PRETEST_LOAD5=120 run "$here/pretest"
-check "9e load exactly 120 runs (the tmux guard's bound is > 120)" '[ $RC = 0 ] && has /a && [ ! -f "$FAKE/sleeps" ]'
-PRETEST_LOAD5=130 run "$here/pretest" --nope
+FAKE_IDLE=20 run "$here/pretest"
+check "9e idle exactly 20% runs (the bound is idle >= 20)" '[ $RC = 0 ] && has /a && [ ! -f "$FAKE/sleeps" ]'
+FAKE_IDLE=19.9 run "$here/pretest"
+check "9g idle 19.9% waits and exits 2" '[ $RC = 2 ] && [ -f "$FAKE/sleeps" ]'
+FAKE_IDLE=5 run "$here/pretest" --nope
 check "9f an unknown flag exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: "'
 
 # 10: fetch only the base branch; network errors and ref locks are waited out, one line each; others stop.
@@ -167,6 +174,15 @@ check "10d an auth error stops at once: exit 1, says git fetch failed, a fix: li
 failfetch 100000 "ssh: connect to host github.com port 22: Operation timed out"; FAKE_FETCH_LOG=1 run "$here/pretest"
 check "10e a network that never comes back: 60 waits of 30 s (30m), then exit 1, git fetch failed and a fix: line" '[ $RC = 1 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 60 ] && printf "%s\n" "$OUT" | grep -q "git fetch failed" && printf "%s\n" "$OUT" | grep -q "30m" && printf "%s\n" "$OUT" | grep -q "^fix: "'
 failfetch 0 ""
+
+# 11 (r1vgmr): the load average is not read; the idle share decides
+FAKE_IDLE=45 run env PRETEST_LOAD5=170 "$here/pretest"
+check "11 load 170 but CPU 45% idle: runs, exit 0, no wait" '[ $RC = 0 ] && has /a && [ ! -f "$FAKE/sleeps" ]'
+FAKE_IDLE=5 run env PRETEST_LOAD5=1 "$here/pretest"
+check "11b load 1 but CPU 5% idle: waits 6 times, exit 2" '[ $RC = 2 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ] && [ ! -f "$FAKE/go.log" ]'
+check "11c pretest read the idle share through the shared helper (go run ./internal/cpuidle/cmd/cpuidle)" 'grep -q "^run: run ./internal/cpuidle/cmd/cpuidle" "$FAKE/idle.log"'
+FAKE_IDLE_FAIL=1 run "$here/pretest"
+check "11d a helper that cannot read: exit 1 with a fix: line, never a silent run" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: " && [ ! -f "$FAKE/go.log" ]'
 
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]

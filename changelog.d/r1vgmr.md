@@ -1,0 +1,1 @@
+- `scripts/pretest` and the tmux tests wait only when under 20% of the CPU is idle, read by one helper (`internal/cpuidle`), not on the macOS load average, which counts threads waiting on I/O; a busy machine still waits 3 minutes, then pretest exits 2 and the tmux tests skip; `HUG_CPU_IDLE=N` stands in for the reading (r1vgmr).

@@ -82,7 +82,7 @@ var Known = []Var{
 	{TestRoot, Test, "", "the board a TUI pty test drives"},
 	{"HUG_BENCH", Test, "1", "run the benchmark tests"},
 	{"HUG_UPDATE_GOLDEN", Test, "1", "rewrite golden files"},
-	{"HUG_TMUX_FAKE_LOAD", Test, "200", "the 5-minute load the tmux tests' load guard sees, to show its skips (9zmq16)"},
+	{"HUG_CPU_IDLE", Test, "5", "the idle CPU share in percent that scripts/pretest and the tmux tests' load guard see, to show their waits and skips (r1vgmr)"},
 	{"HUG_REAL_BOARD", Test, "", "a board's tasks folder the ask replay probe reads (q2adr8)"},
 	{"HUG_TUI_ARTIFACTS", Test, "", "also save TUI captures in this folder"},
 	{"HUG_MIGRATION_COPY", Test, "", "a disposable database snapshot for the migration test"},
