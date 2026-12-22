@@ -402,3 +402,73 @@ func (m model) treeCols(c rowCols, p, i int) rowCols {
 	c.tree, c.under = g.tree[i], g.under[i]
 	return c
 }
+
+// stickyHeads are the heading rows that head the group of the task row at
+// start of indices (section p) when those headings are above the window
+// (2qbtmw): a ├/└ row never hangs from nothing, so the headings are drawn
+// above it, dim, like the rest of the group's lines. The epic line, and
+// the tag heading too when the row sits under one inside an epic's block;
+// nil for a row with no tree mark or a heading. Under an epic that is a
+// task row of the section, its own row is the line (a task index).
+func (m model) stickyHeads(p int, indices []int, start int) []int {
+	return m.grouped(p).stickyAbove(indices, start)
+}
+
+// stickyIn is stickyHeads when lines lines have room for them and the
+// row: on a section squeezed to its first row the headings give way.
+func (m model) stickyIn(p int, indices []int, start, lines, sel int) []int {
+	h := m.stickyHeads(p, indices, start)
+	if len(h) == 0 || len(h)+m.heightOf(indices[start], sel) > lines {
+		return nil
+	}
+	return h
+}
+
+func (g groupedRows) stickyAbove(indices []int, start int) []int {
+	if start <= 0 || start >= len(indices) {
+		return nil
+	}
+	r := indices[start]
+	if isHead(r) || g.tree[r] == "" {
+		return nil
+	}
+	var out []int
+	k := start - 1
+	if tag := g.under[r]; tag != "" {
+		for ; k >= 0; k-- {
+			if x := indices[k]; isHead(x) {
+				if h := g.heads[headOf(x)]; h.tag == tag {
+					break
+				}
+			} else if g.tree[x] == "" {
+				return nil
+			}
+		}
+		if k < 0 {
+			return nil
+		}
+		out = append(out, indices[k])
+		if g.heads[headOf(indices[k])].mark == "" {
+			return out
+		}
+		k--
+	}
+	for ; k >= 0; k-- {
+		x := indices[k]
+		if !isHead(x) {
+			if g.tree[x] == "" {
+				// The epic's own row, above the window: it is the line too.
+				return append([]int{x}, out...)
+			}
+			continue
+		}
+		h := g.heads[headOf(x)]
+		if h.epic != "" {
+			return append([]int{x}, out...)
+		}
+		if h.mark == "" {
+			return nil
+		}
+	}
+	return nil
+}

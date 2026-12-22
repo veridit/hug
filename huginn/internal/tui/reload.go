@@ -387,7 +387,7 @@ func (m model) handoff() handoff {
 		for p := range maxSections {
 			start := m.memo[v][p].start
 			if m.view == "overview" || p < len(boardStates) {
-				start, _ = m.window(m.paneRows(p), m.rowCursor(p), start, m.sectionRows(p), m.selIn(p))
+				start, _ = m.windowIn(p, m.paneRows(p), m.rowCursor(p), start, m.sectionRows(p), m.selIn(p))
 			}
 			h.Starts = append(h.Starts, start)
 		}

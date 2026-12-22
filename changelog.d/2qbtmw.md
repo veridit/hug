@@ -1,0 +1,1 @@
+- The overview draws the epic line above every ├/└ group in a section, the first group and a scrolled one too, so no tree mark hangs from nothing.

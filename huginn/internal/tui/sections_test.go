@@ -92,7 +92,7 @@ func TestOverviewFocusedSectionGrows(t *testing.T) {
 	}
 	// On a short terminal it still fits: RECENTLY CLOSED gives way first.
 	m = overviewAt(t, 80, 24)
-	if rows := m.overviewRows(); rows[sectionRecent] != 1 || rows[sectionDoing] < 1 {
+	if rows := m.overviewRows(); rows[sectionRecent] != 2 || rows[sectionDoing] < 1 {
 		t.Fatalf("80x24: %v", rows)
 	}
 	if lines := strings.Split(m.overviewText(), "\n"); len(lines) > m.bodyHeight() {

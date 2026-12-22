@@ -327,8 +327,10 @@ func TestRecentlyDoneShrinksFirst(t *testing.T) {
 	m.resize()
 	m.setView("overview")
 	rows := m.overviewRows()
-	if rows[sectionRecent] != 1 {
-		t.Fatalf("RECENTLY CLOSED got %d rows at 80x24, want 1 (it shrinks first): %v", rows[sectionRecent], rows)
+	// It shrinks to its first task and the epic line above it (2qbtmw: a
+	// ├/└ row never hangs from nothing); the fixture's first row is a heading.
+	if rows[sectionRecent] != 2 {
+		t.Fatalf("RECENTLY CLOSED got %d rows at 80x24, want 2 (it shrinks first, to its heading and first task): %v", rows[sectionRecent], rows)
 	}
 	m.height = 60
 	m.resize()

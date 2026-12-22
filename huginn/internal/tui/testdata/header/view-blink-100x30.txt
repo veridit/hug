@@ -7,7 +7,7 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint             │ todo 8 · doing 15 (1 depends) · depends 7 · done 15
 filter: none · sort: rank                                                                           
 ═══ ASKED · for you  [0] · None                                                                     
-═══ IN PROGRESS · assigned to  [14] · 1–9 shown · all active ───────────────────────────────────────
+═══ IN PROGRESS · assigned to  [14] · 1–8 shown · all active ───────────────────────────────────────
    #terminal  [14]                                                                                  
 > ·000002   ├ compiler · Bug task 02: make the terminal w… ◑ 1/2 bug     critical   alice · feat/te…
   ·000006   ├ runtime · Feature task 06: make the termina… ◑ 1/2 feature high       bob · main      
@@ -17,7 +17,6 @@ filter: none · sort: rank
   ·000022   ├ runtime · Bug task 22: make the terminal wo… ◑ 1/2 bug     critical   bob             
   ·000030   ├ compiler · Docs task 30: make the terminal … ◑ 1/2 docs    high       carol · main    
   ·000034   ├ docs · Spike task 34: make the terminal wor… ◑ 1/2 spike   medium     alice           
-  ·000038   ├ compiler · Chore task 38: make the terminal… ◑ 1/2 chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: ma… depends   ◑ 1/2 feature high       carol · feat/te…
@@ -26,6 +25,7 @@ filter: none · sort: rank
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal wo… ready     ○ 2   feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflow … depends   ○ 2   docs    critical 
 ═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+   #terminal  [30]                                                                                  
    000003   ├ compiler · Render compiler-lang task detail without… done            feature medium   
 ═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
@@ -42,7 +42,7 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint             │ todo 8 · doing 15 (1 depends) · depends 7 · done 15
 filter: none · sort: rank                                                                           
 ═══ ASKED · for you  [0] · None                                                                     
-═══ IN PROGRESS · assigned to  [14] · 1–9 shown · all active ───────────────────────────────────────
+═══ IN PROGRESS · assigned to  [14] · 1–8 shown · all active ───────────────────────────────────────
    #terminal  [14]                                                                                  
 > ·000002   ├ compiler · Bug task 02: make the terminal w… ◑ 1/2 bug     critical   alice · feat/te…
   ·000006   ├ runtime · Feature task 06: make the termina… ◑ 1/2 feature high       bob · main      
@@ -52,7 +52,6 @@ filter: none · sort: rank
   ·000022   ├ runtime · Bug task 22: make the terminal wo… ◑ 1/2 bug     critical   bob             
   ·000030   ├ compiler · Docs task 30: make the terminal … ◑ 1/2 docs    high       carol · main    
   ·000034   ├ docs · Spike task 34: make the terminal wor… ◑ 1/2 spike   medium     alice           
-  ·000038   ├ compiler · Chore task 38: make the terminal… ◑ 1/2 chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: ma… depends   ◑ 1/2 feature high       carol · feat/te…
@@ -61,6 +60,7 @@ filter: none · sort: rank
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal wo… ready     ○ 2   feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflow … depends   ○ 2   docs    critical 
 ═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+   #terminal  [30]                                                                                  
    000003   ├ compiler · Render compiler-lang task detail without… done            feature medium   
 ═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
@@ -77,7 +77,7 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint             │ todo 8 · doing 15 (1 depends) · depends 7 · done 15
 filter: none · sort: rank                                                                           
 ═══ ASKED · for you  [0] · None                                                                     
-═══ IN PROGRESS · assigned to  [14] · 1–9 shown · all active ───────────────────────────────────────
+═══ IN PROGRESS · assigned to  [14] · 1–8 shown · all active ───────────────────────────────────────
    #terminal  [14]                                                                                  
 > ·000002   ├ compiler · Bug task 02: make the terminal w… ◑ 1/2 bug     critical   alice · feat/te…
   ·000006   ├ runtime · Feature task 06: make the termina… ◑ 1/2 feature high       bob · main      
@@ -87,7 +87,6 @@ filter: none · sort: rank
   ·000022   ├ runtime · Bug task 22: make the terminal wo… ◑ 1/2 bug     critical   bob             
   ·000030   ├ compiler · Docs task 30: make the terminal … ◑ 1/2 docs    high       carol · main    
   ·000034   ├ docs · Spike task 34: make the terminal wor… ◑ 1/2 spike   medium     alice           
-  ·000038   ├ compiler · Chore task 38: make the terminal… ◑ 1/2 chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: ma… depends   ◑ 1/2 feature high       carol · feat/te…
@@ -96,6 +95,7 @@ filter: none · sort: rank
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal wo… ready     ○ 2   feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflow … depends   ○ 2   docs    critical 
 ═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+   #terminal  [30]                                                                                  
    000003   ├ compiler · Render compiler-lang task detail without… done            feature medium   
 ═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
@@ -147,7 +147,7 @@ HUG · overview   60/60 tasks · ! 2 broken · 35 advice
 view: overview  list  board  !lint             │ todo 8 · doing 15 (1 depends) · depends 7 · done 15
 filter: none · sort: rank                                                                           
 ═══ ASKED · for you  [0] · None                                                                     
-═══ IN PROGRESS · assigned to  [14] · 1–9 shown · all active ───────────────────────────────────────
+═══ IN PROGRESS · assigned to  [14] · 1–8 shown · all active ───────────────────────────────────────
    #terminal  [14]                                                                                  
 > ·000002   ├ compiler · Bug task 02: make the terminal w… ◑ 1/2 bug     critical   alice · feat/te…
   ·000006   ├ runtime · Feature task 06: make the termina… ◑ 1/2 feature high       bob · main      
@@ -157,7 +157,6 @@ filter: none · sort: rank
   ·000022   ├ runtime · Bug task 22: make the terminal wo… ◑ 1/2 bug     critical   bob             
   ·000030   ├ compiler · Docs task 30: make the terminal … ◑ 1/2 docs    high       carol · main    
   ·000034   ├ docs · Spike task 34: make the terminal wor… ◑ 1/2 spike   medium     alice           
-  ·000038   ├ compiler · Chore task 38: make the terminal… ◑ 1/2 chore   low        bob · feat/term…
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ WAITING  [1]                                                                                    
   !000026   terminal docs · Feature task 26: ma… depends   ◑ 1/2 feature high       carol · feat/te…
@@ -166,6 +165,7 @@ filter: none · sort: rank
   ·000001   ├ compiler · ⎘2 Feature task 01: make the terminal wo… ready     ○ 2   feature critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflow … depends   ○ 2   docs    critical 
 ═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown                                             
+   #terminal  [30]                                                                                  
    000003   ├ compiler · Render compiler-lang task detail without… done            feature medium   
 ═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
