@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-22
 updated: 2026-12-22
 doing_since: "2026-12-22T18:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard2"]
+review_by: "crab"
+review_since: "2026-12-22T19:35"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Split from p9eehn at wolf's request (q9yvr2). p9eehn records in the land note a 
 
 ## Acceptance
 - [x] Test (scripts/test-land.sh), failing first: a commit whose macOS jobs had no runner and whose land recorded them passing here is released
-- [ ] Test: no record, a record for another commit, or a job that ran and failed is refused, naming the job, with a fix: line
+- [x] Test: no record, a record for another commit, or a job that ran and failed is refused, naming the job, with a fix: line
 
 ## Notes
 
@@ -47,5 +49,7 @@ crab 23:16Z read ac9f697b1 ahead: right. The record is found by full SHA, run N 
 crab 23:16Z: ci_green from ac9f697b1 tried on real runs. e8aa4b46e (z31v58 + chevj1, run 51188146161): accepted, 'macOS passed on jhf-macbook-pro.local (the land record), the other jobs on GitHub'. 0d5ca64c4 (no record): refused, naming test (macos 3/3), fix: hug land. v2612.0.23 is being released with it.
 step 2 fix: b65b22f1caa80d7f088603e7da9f6d28182c5adc (rebased on origin/main 0d5ca64c4; pushed to awqd2c and ci/awqd2c), CI run 51196920626 started, 18/18 not yet read. Local: bash scripts/test-land.sh = 0 FAIL; scripts/pretest exit 0 on this SHA ('ok scripts/test-land.sh', huginn/internal/land ok). Change: scripts/lib-land.sh ci_green falls to mac_record_ok after the normal rule fails: git grep on $REMOTE/hug/tasks for 'on main FULLSHA (CI RUN N,.*macOS tests ran on ', then ONE gh read of run N, awk judge = judgeMac (head sha, EXPECT_JOBS jobs, red/pending refuse); sets CI_RUN, CI_NOTE 'macOS passed on HOST', CI_FIX ('hug land TASK' when no record and a macOS job had no runner). scripts/release prints 'ci: run N: macOS passed on HOST...'; scripts/land --promote prints CI_NOTE, not '8/8'. Table-or-subcommand ruling: table (huginn/internal/land/testdata/judgemac.tsv, read by TestJudgeMacTable and test-land.sh); a hidden hug subcommand would run the brew hug, older than the commit released. Ruling (5), scripts/land: it shares ci_green; for a land merge SHA no record exists yet (hug land writes it after main moves), so promote keeps today's rule and now also names no-runner jobs and fix 'hug land TASK'; with a record for that exact SHA it would accept and say 'macOS passed on HOST' (not separately tested). Mutants (each removes a guard; python3 /tmp/lizard2-mut.py, test-land.sh FAIL count and first failing test): head sha check -> 8, 'release: the recorded run is for another commit: refuses'; job count check -> 7, 'release: a job missing from the run: refuses'; red check -> 22, 'release: a macOS job that ran a step and failed: refuses'; pending check -> 1, 'table: ubuntu job still going: refused'; exact SHA in record -> 14, 'release: a record for another commit: refuses'; 'macOS tests ran on' words -> 13, "release: a record without 'macOS tests ran on': refuses"; mac-job-with-step-is-red -> 16, same first as red check. Open: CI 18/18 on b65b22f; tick checks 1 and 2; review request.
 check 1: scripts/test-land.sh case 'release: macOS jobs with no runner, the land recorded them passing here: exit 0' (+ tag pushed, 'says macOS passed on testmac', never 8/8). Red on 56f1569da (152 PASS/23 FAIL), green on b65b22f1c: scripts/pretest exit 0, ok scripts/test-land.sh.
+check 2: scripts/test-land.sh: 'release: macOS jobs without a runner and no record: refuses' (+names jobs, fix: hug land), 'a record for another commit', 'a record without macOS tests ran on', 'a macOS job that ran a step and failed' (names job, fix: gh run view 301), 'a ubuntu job failed', 'the recorded run is for another commit', 'a job missing from the run', and the table cases 'table: ...' from judgemac.tsv. Green on b65b22f1c by scripts/pretest exit 0.
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
+- 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
