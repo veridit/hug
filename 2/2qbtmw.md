@@ -61,6 +61,12 @@ crab 02:53Z: build on vhn8rt's approved fcda55c0d instead of waiting for its lan
 bear: rebased on vhn8rt's fcda55c0d (goldens regenerated on top), final d319405566d5 on ci/2qbtmw, run 50961890875: 16/18; test (macos 3/3) cancelled with 0 steps (GitHub capacity, crab ruling 4nex68), test-shards failed as a result. First run 50958628202 (7ad9f2a69) was red: tmux golden drift 80x24 overview.txt; my local tmux run before had been load-skipped yet printed ok, the rerun at 158s ran for real; goldens regenerated in d31940556. Local now: go test tui ok (113s), tmux ok (159s, not skipped). scripts/pretest --allow-skip: exit 0 but SKIPPED cmd/hug, huginn/cmd/huginn, huginn/internal/cli, huginn/internal/mcp, muninn/run (load 140 > 120); the change touches only huginn/internal/tui. Checks: 2 and 3 ticked below.
 check 3: TestOverviewTreeRowsHangFromAnEpicLine over sections NEXT UP and RECENTLY CLOSED, heights 20-40, 14 cursor steps, both epic shapes (epic line, epic task row); mutants fail it; d319405566d5
 hug land (crab): on main 4d422c90cccb48ed09b579c2696123d4dface77f (CI RUN 50980317910 18/18)
+landed c9775c9 on main 2026-12-21: 2qbtmw: fail-first: an overview section's first ├/└ row hangs from nothing
+landed 940b981 on main 2026-12-21: 2qbtmw: every ├/└ group in an overview section has its epic line
+landed 54f6239 on main 2026-12-21: 2qbtmw: an epic that is a task row of the section is the sticky line too
+landed 7ad9f2a on main 2026-12-21: 2qbtmw: goldens on top of vhn8rt's ═══ headings
+landed d319405 on main 2026-12-21: 2qbtmw: 80x24 tmux goldens: RECENTLY CLOSED keeps its epic line
+landed 4d422c9 on main 2026-12-22: Land 2qbtmw on main (2qbtmw)
 ## History
 - 2026-12-21T12:59 request 1 by jhf
 - 2026-12-21T12:59 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock

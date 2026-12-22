@@ -70,6 +70,9 @@ landed cb0407c on main 2026-12-21: team run: failing tests for a member whose mo
 landed d0298d4 on main 2026-12-21: team run: restart a member whose model stream died (ez1c9h)
 landed 039b943 on main 2026-12-21: team run: restart cap and CI-wait tests; drop the redundant pending guard…
 landed 7baec26 on main 2026-12-21: Land ez1c9h on main (ez1c9h)
+landed e96f3a6 on main 2026-12-21: team run: failing tests for a member whose model stream died (ez1c9h)
+landed 2372b4e on main 2026-12-21: team run: restart a member whose model stream died (ez1c9h)
+landed ae28f8e on main 2026-12-21: team run: restart cap and CI-wait tests; drop the redundant pending guard…
 ## History
 - 2026-12-21T05:06 todo -> doing/active (take)
 - 2026-12-21T05:45 doing/active -> doing/review (review: rhino ticked the last own check)
