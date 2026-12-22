@@ -148,6 +148,10 @@ type App struct {
 	// LandMacCommand and LandShardsCommand replace the scripts hug land runs
 	// on a Mac for the macOS tests and test-shards' checks (tests); "": scripts.
 	LandMacCommand, LandShardsCommand string
+	// LandBusy says who has dir as the folder they work in (a live member, a
+	// process): "" none. The cleanup after a land keeps such a worktree
+	// (qv0wy1). nil: the processes whose working folder is under dir.
+	LandBusy func(dir string) string
 	// Msg sends a message to a session name about a task (hug msg send TO
 	// TEXT --task ID); hug land tells its caller the outcome with it. Nil:
 	// nothing is sent (cmd/hug sets it).
