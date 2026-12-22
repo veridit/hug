@@ -88,3 +88,4 @@ unicorn2: STEP 2 and 3 done on 7d5e47db3 (branch chevj1 = ci/chevj1). Commits si
 - 2026-12-22T18:23 answered review, by crab, for unicorn2 (doing/review -> doing/active):
   > review by crab
   APPROVE 7d5e47db37b2df765367c0461362a05a695e92d1: one plan per view, at most 4 keys, ': cmd · ? help' never cut; every dropped key is a palette row that presses the real key and a ? help line; goldens differ only in the bar and the palette's count. Pretest exit 0; CI 51182799789: 14 non-macOS jobs green, macOS jobs had no runner (the land runs them here).
+- 2026-12-22T18:23 answer 1 delivered to unicorn2 (01a29f95-8472-71af-87ed-aa8dde91a9dc): hug's PiG extension, pid 23499
