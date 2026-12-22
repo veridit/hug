@@ -44,6 +44,12 @@ func TestFilesRowShowsAge(t *testing.T) {
 			t.Errorf("missing %q in:\n%s", want, text)
 		}
 	}
+	// A time still to come is no age either.
+	future := map[string]fileAge{task.FolderOf(sel) + "/bench/README.md": {added: now().Add(time.Hour).Unix()}}
+	m.ages.known.Store(&future)
+	if text = ansi.Strip(m.detailText(sel)); !strings.Contains(text, "⎘ bench/README.md  32 B\n") {
+		t.Errorf("a file added in the future shows an age:\n%s", text)
+	}
 	// A file git has no time for shows no age, not a made-up one.
 	none := map[string]fileAge{}
 	m.ages.known.Store(&none)
@@ -158,20 +164,20 @@ func TestMRenamesTheFocusedFile(t *testing.T) {
 	if !strings.Contains(ansi.Strip(m.View()), "Rename bench/results.tsv to: bench/results.tsv") {
 		t.Fatalf("m asks nothing, or not with the name filled in:\n%s", ansi.Strip(m.View()))
 	}
-	m = press(m, "ctrl+u", "bench/numbers.tsv", "enter")
+	m = press(m, "ctrl+u", "bench/0-numbers.tsv", "enter")
 	sel, _ := m.selected()
-	if got := m.filesOf(sel); len(got) != 2 || got[0] != "bench/README.md" || got[1] != "bench/numbers.tsv" {
+	if got := m.filesOf(sel); len(got) != 2 || got[0] != "bench/0-numbers.tsv" || got[1] != "bench/README.md" {
 		t.Fatalf("files after rename: %v (message %q)", got, m.message)
 	}
-	if m.detailPane != focusFiles || m.filesOf(sel)[m.file] != "bench/numbers.tsv" {
+	if m.detailPane != focusFiles || m.filesOf(sel)[m.file] != "bench/0-numbers.tsv" {
 		t.Fatalf("focus left the renamed file: pane %v file %d", m.detailPane, m.file)
 	}
-	want := "hug task file rename 000001 bench/results.tsv bench/numbers.tsv"
+	want := "hug task file rename 000001 bench/results.tsv bench/0-numbers.tsv"
 	if len(*commits) != 1 || (*commits)[0] != want {
 		t.Fatalf("commits %q, want [%q]", *commits, want)
 	}
 	raw, err := os.ReadFile(filepath.Join(m.store.Root, filepath.FromSlash(sel.Path)))
-	if err != nil || !strings.Contains(string(raw), "see file:bench/numbers.tsv") || strings.Contains(string(raw), "see file:bench/results.tsv") {
+	if err != nil || !strings.Contains(string(raw), "see file:bench/0-numbers.tsv") || strings.Contains(string(raw), "see file:bench/results.tsv") {
 		t.Fatalf("the note did not follow: %v\n%s", err, raw)
 	}
 }
@@ -188,6 +194,9 @@ func TestMRenameCancelled(t *testing.T) {
 		t.Fatalf("m asks nothing:\n%s", ansi.Strip(m.View()))
 	}
 	m = press(m, "esc", "m", "enter")
+	if !strings.Contains(m.message, "keeps its name") {
+		t.Fatalf("an unchanged name says nothing: %q", m.message)
+	}
 	sel, _ := m.selected()
 	if len(*commits) != 0 || len(m.filesOf(sel)) != 2 || m.filesOf(sel)[0] != "bench/README.md" {
 		t.Fatalf("a cancelled rename changed something: commits %q files %v", *commits, m.filesOf(sel))
@@ -268,5 +277,18 @@ func TestRenameInTheFileFrameAndThePalette(t *testing.T) {
 	}
 	if len(*commits) != 2 || (*commits)[1] != "hug task file rename 000001 bench/first.md bench/second.md" {
 		t.Fatalf("commits %q", *commits)
+	}
+}
+
+// m acts on a file: with the focus on the page it asks for nothing.
+func TestMOnlyRenamesWithAFileFocused(t *testing.T) {
+	m, _ := filesModel(t)
+	m = openTask(t, m, "000001")
+	if m.detailPane == focusFiles {
+		t.Fatal("the page opens on Files")
+	}
+	m = press(m, "m")
+	if m.prompt != "" || m.renameFrom != "" {
+		t.Fatalf("m off the Files asked for a name: prompt %q", m.prompt)
 	}
 }

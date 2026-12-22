@@ -74,14 +74,14 @@ func (m model) readAges() tea.Cmd {
 // readFileAges reads the age of every file below a task folder
 // (<group>/<id>/<name>, three parts or more) from git's history of root.
 // Commits come newest first; a rename carries what is found further back
-// over to the new name, and a deletion ends the history of that name.
+// over to the new name.
 func readFileAges(root string) map[string]fileAge {
-	log, err := git(root, "log", "--no-color", "--relative", "-M", "--name-status", "--diff-filter=AMRD", "--format=\x01%ct", "--", ":(glob)*/*/**")
+	log, err := git(root, "log", "--no-color", "--relative", "-M", "--name-status", "--diff-filter=AMR", "--format=\x01%ct", "--", ":(glob)*/*/**")
 	if err != nil {
 		return nil
 	}
 	out := map[string]fileAge{}
-	alias := map[string]string{} // a name in older history -> the name it has now; "" for a deleted one
+	alias := map[string]string{} // a name in older history -> the name it has now
 	final := func(p string) string {
 		if f, ok := alias[p]; ok {
 			return f
@@ -101,9 +101,6 @@ func readFileAges(root string) map[string]fileAge {
 		switch f[0][0] {
 		case 'A', 'M':
 			name := final(f[1])
-			if name == "" {
-				continue
-			}
 			a := out[name]
 			if f[0][0] == 'A' && a.added == 0 {
 				a.added = ct
@@ -119,13 +116,6 @@ func readFileAges(root string) map[string]fileAge {
 			name := final(f[2])
 			delete(alias, f[2])
 			alias[f[1]] = name
-		case 'D':
-			alias[f[1]] = ""
-		}
-	}
-	for name, a := range out {
-		if a.added == 0 {
-			delete(out, name) // only edits are known: not an attach time
 		}
 	}
 	return out
@@ -134,5 +124,5 @@ func readFileAges(root string) map[string]fileAge {
 // fileAgeOf is the age of t's file name, when git has it.
 func (m model) fileAgeOf(t task.Task, name string) (fileAge, bool) {
 	a, ok := m.ages.latest()[task.FolderOf(t)+"/"+name]
-	return a, ok && a.added > 0
+	return a, ok
 }
