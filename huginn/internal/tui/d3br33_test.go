@@ -116,3 +116,15 @@ func TestTheWaitsForPromptCutsALongEpicTitle(t *testing.T) {
 		t.Fatalf("prompt %q (%d wide), want the title cut with … within 80 columns", p, lipgloss.Width(p))
 	}
 }
+
+// With no room the title is left out and the id stays (2hbc5g).
+func TestTheWaitsForPromptLeavesOutTheTitleWithoutRoom(t *testing.T) {
+	t.Parallel()
+	m, ids := idBoard(t)
+	m = openID(t, m, ids["Main"])
+	m.width = 60
+	m = press(m, "N")
+	if want := "new task " + ids["Main"] + " waits for, in the same epic (" + ids["Epic"] + "): "; m.input.Prompt != want {
+		t.Fatalf("prompt %q, want %q", m.input.Prompt, want)
+	}
+}
