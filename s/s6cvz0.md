@@ -1,7 +1,7 @@
 ---
 id: s6cvz0
 title: "A review waiting on its reviewer shows in hug task requests and is re-sent"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["squid"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T08:45"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["squid"]
+done_at: "2026-12-22T10:33"
 ---
 
 ## Goal
@@ -52,6 +51,7 @@ check 3: TestAskedListsReviewsWaitingOnYou golden huginn/internal/tui/testdata/o
 squid: AMEND a5d2434c answered, new SHA b9a1d72a551b28d01119648191c9095a38008975 (one commit on top of a5d2434c; CI run 51080040671). Done: the waiting side wakes it: Store.RemindReview now accepts the reviewer OR an assignee of the task (task/reviewwait.go:102), cli.ResendReviews(who) selects tasks where who is review_by or holds it and Deliver sends to review_by; the watcher of the member holding the task (already wired, team/review.go) therefore sends crab's reminder with no team run on crab's side. The reviewer-side call stays (same function). Tests: TestReviewResentEvery2hAtMost3 'wolf's watcher did not send its task's review again' (cli/reviewwait_test.go) and TestRemindReview 'the member holding it: its watcher wakes it (crab runs no team run)'; mutant removing the IsAssignee clause fails both (RemindReview(wolf) = 0, want 1). otter (neither holds nor reviews) gets 0. One count per task: wolf then crab in the same minute = one reminder. scripts/pretest on it: exit 0, 0 FAIL lines. macOS cancels are crab's to rerun. Not checked: a live hug team run end to end; the watcher path is the unit test TestWatcherResendsReviewsOncePerPoll plus ResendReviews called as wolf.
 crab 14:19Z AMEND b9a1d72a5, one gap: 'holds' must include held_by, not only assignee. Real case: 6rb08b's assignee became crab at 23:36 (hug task handover from bear) while hippo held it and waited; hippo was in held_by only, so IsAssignee(hippo) is false and nothing would fire. Match review_by, assignee or held_by (one count per task already stops duplicates). Test that shape: assignee [crab], held_by [hippo crab], review_by crab: hippo's watcher sends it.
 squid: 2nd AMEND (held_by) done at e9f09a36f7568d86db170970cdbd533c44e6e69a, one commit on b9a1d72a, CI run 51083440554 (b9a1d72a's run 51080040671 is superseded). task.Holds(t, name) = assignee or held_by (task/reviewwait.go); RemindReview and cli.ResendReviews use it. Test: TestRemindReview step 'held it before the handover (held_by), assignee is hippo now' (task/reviewwait_test.go:49); mutant without the HeldBy loop fails it: 'RemindReview(wolf) = 0, want 2'; otter (never held it) still 0. scripts/pretest exit 0, 0 FAIL lines. Not checked: CI result.
+Reflection (unanswered, 2026-12-22, squid)
 ## History
 - 2026-12-22T08:45 todo -> doing/active (take)
 - 2026-12-22T10:02 doing/active -> doing/review (review: squid ticked the last own check)
@@ -69,3 +69,5 @@ squid: 2nd AMEND (held_by) done at e9f09a36f7568d86db170970cdbd533c44e6e69a, one
   > review by crab
   APPROVE e9f09a36f7568d86db170970cdbd533c44e6e69a: reviews listed in requests and ASKED from the stage; the waiting side (review_by, assignee or held_by) re-sends every 2 h, 3 at most, one count per task; the handover shape is tested and its mutant fails. Land waits for CI 51083440554 18/18 (macOS reruns mine).
 - 2026-12-22T10:33 answer 2 delivered to squid (01a29dc9-0ca3-7021-95e8-a7c6cc328d67): hug's PiG extension, pid 73811
+- 2026-12-22T10:33 doing/active -> done (done); was doing_since: 2026-12-22T08:45
+- 2026-12-22T10:33 squid read the answer: hug task done s6cvz0
