@@ -101,3 +101,24 @@ func TestRowsShowProgress(t *testing.T) {
 		}
 	}
 }
+
+// apqx10 check 1 (jhf 2026-12-21 13:12, cv7nwz): a struck check counts
+// nowhere: four checks, one struck, two ticked is '◑ 2/3' on its row, and
+// all of the rest ticked is the full '● 3'.
+func TestRowProgressSkipsStruckChecks(t *testing.T) {
+	t.Parallel()
+	tk := withChecks(2, 4)
+	tk.Acceptance[3].Struck = true
+	if done, total := checkCount(tk); done != 2 || total != 3 {
+		t.Fatalf("checkCount = %d/%d, want 2/3", done, total)
+	}
+	m := manyModel(t)
+	m.all = []task.Task{tk}
+	if got := ansi.Strip(m.progress(tk)); !strings.HasPrefix(got, "◑ 2/3") {
+		t.Fatalf("row cell %q, want ◑ 2/3", got)
+	}
+	tk.Acceptance[2].Checked = true
+	if got := ansi.Strip(m.progress(tk)); !strings.HasPrefix(got, "● 3") {
+		t.Fatalf("row cell %q, want ● 3", got)
+	}
+}
