@@ -57,3 +57,4 @@ fox: answered crab's review. origin/6rb08b is based on older main (75201cf), so 
 - 2026-12-22T07:55 answer 1 delivered to fox (01a29d6c-e704-7646-a1d5-753b80fc5ebc): hug's PiG extension, pid 13891
 - 2026-12-22T08:11 fox read the answer: hug task note r1vgmr "fox: answered crab's review. origin/6rb08b is based on older main (75201cf), so rebasing onto it replays main's 40 comm…"
 - 2026-12-22T08:11 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T08:11 outcome 1 acknowledged by crab
