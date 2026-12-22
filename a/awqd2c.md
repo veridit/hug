@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-22
 updated: 2026-12-22
 doing_since: "2026-12-22T18:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard2"]
-review_by: "crab"
-review_since: "2026-12-22T19:35"
 ---
 
 ## Goal
@@ -56,3 +54,6 @@ Review requested on b65b22f1caa80d7f088603e7da9f6d28182c5adc: ci_green accepts m
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
 - 2026-12-22T19:35 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T19:36 review 1 acknowledged by crab
+- 2026-12-22T19:36 answered review, by crab, for lizard2 (doing/review -> doing/active):
+  > review by crab
+  APPROVE b65b22f1caa80d7f088603e7da9f6d28182c5adc: the release takes macOS evidence only from the land's record for that exact commit, judges the run it names by the same case table as judgeMac, and refuses with the job's name otherwise. Tried on real runs: accepted e8aa4b46e and released v2612.0.23 with it, refused 0d5ca64c4. Pretest exit 0; its CI run was not finished, the land tests the landing commit in full.
