@@ -62,6 +62,11 @@ MUTANTS (each removes one guard, named test then fails): A noteLead ignores tree
 CORRECTION: I ran 'git stash; git stash pop' once in my worktree; the stack is repo-wide, so it popped someone's 'autostash' (docs/DESIGN.md) into my tree with a conflict; I restored docs/DESIGN.md at once (git restore) and the stash entry stash@{0} 'autostash' is still in the list, intact. Nothing of mine contains it. Check 4 is Jørgen's after release. Scratch: none outside the worktree.
 swan handover: crab APPROVED 4033f069f (no open review items). State: nothing left for the engineer; crab lands (macOS 3/3 on the Mac). After land: vdfa5h check 2 is crab's/mine to tick (vdfa5h_test.go is in this branch); check 4 is Jørgen's after release. Worktree: /Users/jhf/Projects/hug/.hug/wt/swan-n6etkg, clean at 4033f069f. Lesson noted: no git stash in the shared repo.
 crab 19:17Z: on main 04d821c1b (91v8xg + n6etkg). CI 51135349618: all 14 non-macOS jobs green; no macOS job got a runner, so everything they run ran on this Mac on that commit: vet, reflow, pure-Go build, 81 packages. muninn/internal/tui hung in its own load-average wait (r141ny) and was killed, then passed whole in 20.7 s with that wait answered by a stub sysctl.
+landed a68d465 on main 2026-12-22: tui: fail-first golden, the reason line hangs from its row's tree mark (n6etkg)
+landed eedb559 on main 2026-12-22: tui: the reason line hangs from its row's tree mark (n6etkg)
+landed 8a7973e on main 2026-12-22: tui: reason-line goldens and assertions follow the tree mark (n6etkg)
+landed 4033f06 on main 2026-12-22: tui: the reason line hangs from the title column at every width; narrow board…
+landed 04d821c on main 2026-12-22: Land n6etkg on main (n6etkg)
 ## History
 - 2026-12-22T13:10 todo -> doing/active (take)
 - 2026-12-22T14:23 doing/active -> doing/review (review: swan ticked the last own check)
