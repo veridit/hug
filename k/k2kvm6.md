@@ -4,7 +4,7 @@ title: "A reused pid makes a dead member or session count as live"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["zebra"]
 labels: ["team"]
 rank: "zzzzzzzzzzzn"
 created: 2026-12-22
