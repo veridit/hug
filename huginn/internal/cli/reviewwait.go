@@ -33,7 +33,7 @@ func (a *App) ResendReviews(ctx context.Context, who string) ([]string, error) {
 	}
 	var sent []string
 	for _, t := range ts {
-		if strings.TrimSpace(t.Fields["review_by"]) == "" || !task.SameName(t.Fields["review_by"], who) && !task.IsAssignee(t, who) {
+		if strings.TrimSpace(t.Fields["review_by"]) == "" || !task.SameName(t.Fields["review_by"], who) && !task.Holds(t, who) {
 			continue
 		}
 		release := s.turn()

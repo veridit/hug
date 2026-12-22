@@ -88,7 +88,7 @@ func reviewReminders(history []string, n int) (count int, last string) {
 // the reviewer (review_by) or a member holding the task, whose watcher is
 // alive and waiting on it (crab, s6cvz0 AMEND: a reviewer in a jcode
 // session runs no team run, so the waiting side wakes it); and returns which reminder it is (1..ReviewRemindMax); 0 when none
-// is due: the task is in review by nobody, or name is neither its reviewer nor holds it, the review is younger than
+// is due: the task is in review by nobody, or name is neither its reviewer nor has held it, the review is younger than
 // ReviewRemindEvery (counted from the notice, then from the last
 // reminder), or it was sent again ReviewRemindMax times already. The count
 // is written before the message goes, so a failed delivery is still a
@@ -99,7 +99,7 @@ func (s *Store) RemindReview(ref, name string) (int, error) {
 		return 0, e
 	}
 	now := Now()
-	if !SameName(d.Task.Fields["review_by"], name) && !IsAssignee(d.Task, name) {
+	if !SameName(d.Task.Fields["review_by"], name) && !Holds(d.Task, name) {
 		return 0, nil
 	}
 	n := reviewCount(d.historyLines())
@@ -124,4 +124,19 @@ func (s *Store) RemindReview(ref, name string) (int, error) {
 		return 0, e
 	}
 	return count + 1, nil
+}
+
+// Holds reports whether name holds t now (an assignee) or ever did (held_by):
+// 6rb08b's assignee was crab after a handover while hippo, who waited on
+// the review, had held it (crab's AMEND, s6cvz0).
+func Holds(t Task, name string) bool {
+	if IsAssignee(t, name) {
+		return true
+	}
+	for _, h := range t.HeldBy {
+		if SameName(h, name) {
+			return true
+		}
+	}
+	return false
 }

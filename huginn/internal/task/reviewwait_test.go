@@ -39,8 +39,14 @@ func TestRemindReview(t *testing.T) {
 	remind("otter", 0, "another reviewer's review")
 	remind("wolf", 1, "the member holding it: its watcher wakes it (crab runs no team run)")
 	remind("crab", 0, "the reviewer asking in the same minute: one count for the task")
+	// A handover: hippo is the assignee now, wolf held it (held_by): wolf's
+	// watcher still wakes the review, and otter still may not.
+	if _, e := s.Set(id, "assignee", "hippo"); e != nil {
+		t.Fatal(e)
+	}
 	at(14, 0)
-	remind("crab", 2, "the reviewer too, 2 h after the first reminder")
+	remind("otter", 0, "never held it")
+	remind("wolf", 2, "held it before the handover (held_by), assignee is hippo now")
 	at(16, 0)
 	remind("crab", 3, "2 h after the second")
 	at(20, 0)
