@@ -27,7 +27,7 @@ Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_
 ## Depends on
 
 ## Acceptance
-- [ ] Verify State dependent epic/parent reveal
+- [ ] ~~Verify State dependent epic/parent reveal~~ (not relevant: placeholder from the screen capture; replaced by checks 2-3, crab, 2026-12-22)
 - [ ] TestTopOfSectionIsTheSameAfterLastFirst is on main (red on v2612.0.20, green on main)
 - [ ] Jørgen presses > then < after release and still sees the epic line
 
