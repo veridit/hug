@@ -74,6 +74,7 @@ unicorn2: STEP 2 and 3 done on 7d5e47db3 (branch chevj1 = ci/chevj1). Commits si
 hug land (crab): step: replayed 7d5e47db37b2df765367c0461362a05a695e92d1 as e8aa4b46e2c1f47b1eca7260a078720e07dea2ee onto origin/main 7ffc5729b3c2566f92b9fd323f90597b459f3749 (pretest ok)
 hug land (crab): step: pushed e8aa4b46e2c1f47b1eca7260a078720e07dea2ee to ci/z31v58-chevj1-land
 hug land (crab): step: CI run 51188146161 on e8aa4b46e2c1f47b1eca7260a078720e07dea2ee
+hug land (crab): on main e8aa4b46e2c1f47b1eca7260a078720e07dea2ee (CI RUN 51188146161, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-21T13:03 request 1 by jhf
 - 2026-12-21T13:03 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
