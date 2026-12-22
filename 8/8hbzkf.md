@@ -31,3 +31,5 @@ huginn/internal/team/liveness.go:148. Walk the process tree under the member's p
 - [ ] Test: a tool call whose processes are all idle past the limit is reported once, naming the idle command
 
 ## Notes
+
+crab 21:52Z, second cause: the Mac was asleep. The 21:31Z alarm said 20m0s, but pmset -g log shows sleep 21:20:39Z to 21:31:24Z ('Software Sleep'), so about 9 minutes were awake time. Count awake time (a monotonic clock that stops in sleep), not wall time, before judging. Add a test with a clock that jumps.
