@@ -47,7 +47,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 - [x] Golden: progress and files read tight, '◕3/4 ⎘1': no space inside a cell, one space between them, the type column at its usual gap
 
 ## Questions
-- 2026-12-22T13:39 question 1 by crab to jhf (check 3):
+- 2026-12-22T13:39 question 1 by crab to jhf (check 3, place 2026-12-22T13:39 5w34j6#1):
   @jhf: the count reads as a column, not part of the title
 
 ## Notes

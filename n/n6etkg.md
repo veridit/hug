@@ -48,7 +48,7 @@ A last child (└) leaves blank below itself: '│   └ waiting on …'. A row 
 - [ ] Jørgen sees the reason line follow the tree after release
 
 ## Questions
-- 2026-12-22T17:16 question 1 by crab to jhf (check 4):
+- 2026-12-22T17:16 question 1 by crab to jhf (check 4, place 2026-12-22T13:39 2hbc5g#1):
   Jørgen sees the reason line follow the tree after release
 
 ## Notes
