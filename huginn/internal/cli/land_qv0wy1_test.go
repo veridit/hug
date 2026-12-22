@@ -242,3 +242,20 @@ func TestLandKeepsALocalBranchWithCommitsMainLacks(t *testing.T) {
 		t.Fatalf("the local branch has a commit main lacks: keep it, say so with a fix: line:\n%s", out)
 	}
 }
+
+// Only a worktree under .hug/wt/ is hug's to remove: one the owner made
+// elsewhere for the branch is kept.
+func TestLandKeepsAWorktreeOutsideHugWt(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	wt := filepath.Join(t.TempDir(), "mine")
+	lgit(t, f.a.Cwd, "worktree", "add", "-q", wt, id)
+	f.a.LandBusy = func(string) string { return "" }
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !exists(wt) || !f.localHas(id) || !strings.Contains(out, "kept "+wt) || !strings.Contains(out, "fix: ") {
+		t.Fatalf("a worktree outside .hug/wt/ must stay, named with a fix: line:\n%s", out)
+	}
+}
