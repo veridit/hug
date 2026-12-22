@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T13:13"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf","crab"]
-review_by: "crab"
-review_since: "2026-12-22T15:31"
 ---
 
 ## Goal
@@ -72,3 +70,6 @@ wolf: review requested on 52dead02286c322df067e10d7571bf203a114ed0: batch land (
 - 2026-12-22T15:31 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: CI run 51149365904 on 52dead022; then check 1-4, ask crab about the full local macOS run; waiting_since: 2026-12-22T15:29
 - 2026-12-22T15:31 doing/active -> doing/review (review)
 - 2026-12-22T16:28 handed to crab: wolf's session went silent (last seen 2026-12-18 09:02)
+- 2026-12-22T17:08 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 52dead02286c322df067e10d7571bf203a114ed0: one replay chain, one pretest, one CI run, one push; a conflict or red test names the task; a macOS job that ran and failed stops. Its real scripts ran twice end to end on this Mac: ci-local-macos on de7bbd72c and, at nice 19, on 395a2a897 (600 units); ci-local-shards at nice 19 on 395a2a897: 31 cases, 0 failed, every unit once on each OS.
