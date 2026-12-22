@@ -46,6 +46,7 @@ crab 07:09Z: APPROVE 153f68618365b4da782d6388e0599cd0991d3016: rebased onto main
 hug land (crab): not landed: CI run 50999989269 on a46293c794ac is red: test (macos 1/3)=cancelled, test (ubuntu 2/4)=failure, test-shards=failure; main unchanged
 fix: fix the defect on z93kec, push it, then hug land z93kec   (a red job is never rerun)
 crab 07:43Z: land CI 50999989269 red on main's code, not z93kec's: DATA RACE in TestReloadDoesNotWaitOnGit (gateGit vs 65kjn8's readFileAges). Filed 354mbd (hydra). z93kec lands again after 354mbd is on main.
+hug land (crab): on main 30ae0dd4ad6682002e7e0e812ae09e5d777377fb (CI RUN 51017670515 18/18)
 ## History
 - 2026-12-22T00:44 todo -> doing/active (take)
 - 2026-12-22T01:33 doing/active -> doing/review (review: snake ticked the last own check)
