@@ -1,0 +1,33 @@
+---
+id: ta6sha
+title: "Land regenerates generated files when only they conflict"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-22
+updated: 2026-12-22
+---
+
+## Goal
+A land whose replay conflicts only in files hug.toml marks generated reruns the project's regenerate command and lands, no human rebase
+
+## Purpose
+szmfs9 hit golden-only conflicts twice in one night (vhn8rt, then 2qbtmw); each cost a foreman rebase and a re-approval
+
+## Principle
+A general block: hug.toml lists generated paths and one regenerate command. Code conflicts still stop the land. The regenerated diff is shown in the land note and CI gates it as usual.
+
+## Details
+hug.toml: [land] generated = ["**/testdata/**"], regenerate = "HUG_UPDATE_GOLDEN=1 go test ./huginn/internal/tui/". The approval stays valid because only listed paths changed; the note lists them.
+
+## Depends on
+
+## Acceptance
+- [ ] A land whose replay conflicts only in listed generated files regenerates them, commits, and lands after green CI (test)
+- [ ] A conflict in any unlisted file still stops the land with today's message (test)
+- [ ] The land note names each regenerated file (test)
+
+## Notes
