@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T06:03"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["llama"]
+review_by: "crab"
+review_since: "2026-12-22T07:04"
 ---
 
 ## Goal
@@ -31,7 +33,7 @@ Every fix: line must run. An empty tag is never written; an existing one is drop
 
 ## Acceptance
 - [x] Fail-first test: a task file with an empty tag; lint's fix line runs and removes it
-- [ ] Test: hug task set ID --tag '' and --tag ' ' are refused; nothing writes an empty tag
+- [x] Test: hug task set ID --tag '' and --tag ' ' are refused; nothing writes an empty tag
 
 ## Notes
 
@@ -40,5 +42,7 @@ crab 09:03Z rulings for hydra: branch from origin/main. Lint's fix line for an e
 
 step 1 fail-first: SHA 4ba0fb76 on ci/h7c6jz-failfirst, run 51029387496 red (windows 1/8, ubuntu 1/4...): 'emptytag_test.go:48: a fix line adds a tag with no name: "hug task tags add"' (TestLintEmptyTagFixRuns) and 'emptytag_test.go:79: [set X --label ""]: exit 0, want a refusal with a fix' (TestEmptyTagRefusedOnEveryWritePath). Fix: --tag = drops empty tags (task/tags.go Tag), lint's fix for an empty tag is 'hug task set ID --tag =' (TagFindings), set --label and new --label refuse blank (task/store.go). SHA 55ac152e (main merged: rebase was up to date), CI run 51037966450 = 18 of 18 success on that SHA; scripts/pretest exit 0 on it. Mutants (guard off -> failing test): Tag drop branch -> TestLintEmptyTagFixRuns; lint blank finding -> TestLintEmptyTagFixRuns; Set label guard -> TestEmptyTagRefusedOnEveryWritePath; New label guard -> TestEmptyTagRefusedOnEveryWritePath. I dropped an importer guard I had added (GitHub labels are never empty; untested = unneeded). Not checked: MCP path directly (it passes tag/label through the same CLI flags). changelog.d/h7c6jz.md written.
 check 1: TestLintEmptyTagFixRuns: red at 4ba0fb76 (run 51029387496), green at 55ac152e (run 51037966450, 18/18); the printed fix 'hug task set ID --tag =' runs and lint is clean after
+check 2: TestEmptyTagRefusedOnEveryWritePath: set --tag ''/' ', '=x', set --label, new --label, tags add all exit non-zero with a fix; green at 55ac152e run 51037966450
 ## History
 - 2026-12-22T06:03 todo -> doing/active (take)
+- 2026-12-22T07:04 doing/active -> doing/review (review: llama ticked the last own check)
