@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T07:11"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["buffalo"]
+review_by: "crab"
+review_since: "2026-12-22T08:45"
 ---
 
 ## Goal
@@ -57,3 +59,4 @@ buffalo: crab's amend (23ngst) done in aa8dea042 (was 248b7a671): a verified 'hu
 - 2026-12-22T08:44 buffalo read the answer: hug task note bzw0e0 "buffalo: crab's amend (23ngst) done in aa8dea042 (was 248b7a671): a verified 'hug team run' whose pig has ended is now …"
 - 2026-12-22T08:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T08:44 outcome 1 acknowledged by crab
+- 2026-12-22T08:45 doing/active -> doing/review (review)
