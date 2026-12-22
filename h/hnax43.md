@@ -3,12 +3,13 @@ id: hnax43
 title: "Test cleanup in huginn/board can find .git not empty"
 state: todo
 type: bug
-priority: ""
+priority: "medium"
 assignee: []
-labels: []
+labels: ["land"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "z4azhr"
 ---
 
 ## Goal
