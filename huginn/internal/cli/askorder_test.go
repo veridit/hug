@@ -3,10 +3,13 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
 )
+
+var questionHeads = regexp.MustCompile(`(?m)^- \S+ question \d+ by `)
 
 // askedIDs is ls --asked as "ID#N" in the order it lists them, with each
 // row's text and time.
@@ -62,7 +65,7 @@ func TestAskOrderPutsQuestionsInTheAgentsOrder(t *testing.T) {
 	}
 	// No question was written: the task files hold the same number of heads.
 	for _, id := range []string{A, B} {
-		if n := strings.Count(taskFile(t, a, id), " question "); n != map[string]int{A: 2, B: 1}[id] {
+		if n := len(questionHeads.FindAllString(taskFile(t, a, id), -1)); n != map[string]int{A: 2, B: 1}[id] {
 			t.Errorf("task %s file holds %d question heads after the order", id, n)
 		}
 	}

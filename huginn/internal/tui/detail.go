@@ -308,6 +308,9 @@ type asked struct {
 	// else one its text names), "" for none. It is a link line under the
 	// question; Enter shows it in the file frame (qcq3tm).
 	file string
+	// slot is the place the question holds in the order shown to the
+	// person (s789h7): oldest first until an agent orders them.
+	slot task.Slot
 }
 
 // askedOf is the first question t asks the viewer, the oldest.
@@ -319,7 +322,7 @@ func (m model) askedOf(t task.Task) (asked, bool) {
 	return all[0], true
 }
 
-// askedAll is every open question t asks the viewer, oldest first
+// askedAll is every open question t asks the viewer, in the order shown
 // (q2adr8: an agent asks one question per ask; each has its own answer).
 func (m model) askedAll(t task.Task) []asked {
 	if !m.forYou(t) {
@@ -334,18 +337,20 @@ func (m model) askedAll(t task.Task) []asked {
 			if !m.isMe(q.To) {
 				continue
 			}
-			a := asked{stage: g, what: q.Text, by: q.By, at: q.At, n: q.N, file: m.questionPictureOf(t, q.Show, q.Text)}
+			a := asked{stage: g, what: q.Text, by: q.By, at: q.At, n: q.N, slot: task.SlotOf(t.ID, q), file: m.questionPictureOf(t, q.Show, q.Text)}
 			if n := q.Check; n >= 1 && n <= len(t.Acceptance) && !t.Acceptance[n-1].Checked {
 				a.check = n
 			}
 			out = append(out, a)
 		}
+		sort.SliceStable(out, func(i, j int) bool { return out[i].slot.Before(out[j].slot) })
 		for i := range out {
 			out[i].several = len(out) > 1
 		}
 		return out
 	}
 	q, _ := m.stageQuestion(t)
+	q.slot = task.SlotFrom(t.ID, q.at, "", q.n)
 	return []asked{q}
 }
 

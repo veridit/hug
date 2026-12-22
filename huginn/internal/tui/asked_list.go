@@ -16,6 +16,7 @@ type Question struct {
 	N, Check      int
 	Text, By, At  string
 	Stage, Status string
+	slot          task.Slot
 }
 
 // Asked is every open question tasks ask the user, oldest first, by the
@@ -29,13 +30,12 @@ func Asked(tasks []task.Task, people []task.Person, user, email string) []Questi
 	var out []Question
 	for _, t := range tasks {
 		for _, a := range m.askedAll(t) {
-			out = append(out, Question{ID: t.ID, Title: t.Title, N: a.n, Check: a.check, Text: a.what, By: a.by, At: a.at, Stage: a.stage, Status: t.State})
+			out = append(out, Question{ID: t.ID, Title: t.Title, N: a.n, Check: a.check, Text: a.what, By: a.by, At: a.at, Stage: a.stage, Status: t.State, slot: a.slot})
 		}
 	}
-	// Oldest first, as ASKED (askedSince): a question with no stamp after
-	// every dated one. Stamps compare as times, so a UTC one (Z) and a
-	// local one order right.
-	sort.SliceStable(out, func(i, j int) bool { return askedBefore(out[i].At, out[j].At) })
+	// In the order ASKED shows them (s789h7, task.Slot): oldest first until
+	// an agent orders them; a question with no stamp after every dated one.
+	sort.SliceStable(out, func(i, j int) bool { return out[i].slot.Before(out[j].slot) })
 	return out
 }
 

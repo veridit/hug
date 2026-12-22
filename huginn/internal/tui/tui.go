@@ -1093,10 +1093,25 @@ func (m model) scanPane(p int) []int {
 		}
 	}
 	if m.view == "overview" && p == sectionAsked {
-		// Oldest question first: it has waited longest (41hhgn check 10).
-		sort.SliceStable(out, func(a, b int) bool {
-			return askedSince(m.visible[out[a]]) < askedSince(m.visible[out[b]])
-		})
+		// The order shown to the person (s789h7): a row stands where its
+		// first shown question stands; oldest first until an agent orders.
+		keys := make([]task.Slot, len(out))
+		for i, at := range out {
+			keys[i] = task.Slot{Raw: "~"}
+			if qs := m.askedAll(m.visible[at]); len(qs) > 0 {
+				keys[i] = qs[0].slot
+			}
+		}
+		idx := make([]int, len(out))
+		for i := range idx {
+			idx[i] = i
+		}
+		sort.SliceStable(idx, func(a, b int) bool { return keys[idx[a]].Before(keys[idx[b]]) })
+		sorted := make([]int, len(out))
+		for i, k := range idx {
+			sorted[i] = out[k]
+		}
+		out = sorted
 	}
 	if m.view == "overview" && p == sectionLint || m.view == "lint" {
 		// What is wrong comes first (z6cb03): broken tasks before advice,
