@@ -4,7 +4,7 @@ title: "N prompt says 'in the same epic' instead of a bare epic id"
 state: todo
 type: feature
 priority: "low"
-assignee: []
+assignee: ["giraffe"]
 labels: ["plan","tui","paper-cut"]
 rank: "000000000i"
 created: 2026-12-21
