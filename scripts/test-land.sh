@@ -375,7 +375,7 @@ check "release: no record, nothing tagged" untagged
 record k7m2qx "$(rec "$other" 301)"
 out "$R"; check "release: a record for another commit: refuses" rc 1
 check "release: other commit's record, says no record for this commit" has "no land record for $m8"
-record k7m2qx "on main $m8 (CI RUN 301 8/8)"
+record k7m2qx "on main $m8 (CI RUN 301, 6 jobs green on GitHub); the macOS jobs were not run"
 out "$R"; check "release: a record without 'macOS tests ran on': refuses" rc 1
 check "release: no macOS words, nothing tagged" untagged
 record k7m2qx "$(rec "$m8" 301)"
