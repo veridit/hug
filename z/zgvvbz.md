@@ -11,11 +11,14 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
+waiting_on: "s6cvz0 to land on main, then rebase"
+waiting_since: "2026-12-22T12:50"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -60,3 +63,4 @@ kraken: still blocked at 3d98406f4 (origin/main, no reviewwait file): s6cvz0 not
 - 2026-12-22T11:20 doing/waiting -> doing/active (resume); was waiting_asked_by: kraken; waiting_on: CI run 51089969381; waiting_since: 2026-12-22T11:08
 - 2026-12-22T11:41 doing/active -> doing/waiting (wait)
 - 2026-12-22T11:59 doing/waiting -> doing/active (resume); was waiting_asked_by: kraken; waiting_on: CI run 51098815820; waiting_since: 2026-12-22T11:41
+- 2026-12-22T12:50 doing/active -> doing/waiting (wait)
