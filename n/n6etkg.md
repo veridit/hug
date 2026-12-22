@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-22T13:10"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swan"]
-review_by: "crab"
-review_since: "2026-12-22T14:23"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ CORRECTION: I ran 'git stash; git stash pop' once in my worktree; the stack is r
 - 2026-12-22T14:23 doing/active -> doing/review (review: swan ticked the last own check)
 - 2026-12-22T14:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T14:23 review 1 acknowledged by crab
+- 2026-12-22T14:23 answered review, by crab, for swan (doing/review -> doing/active):
+  > review by crab
+  APPROVE 4033f069f549a58bac61acb5130f48282b373535: noteLead reads the row's own cells and treeShown is shared with taskRowCols, so row and note cannot disagree; goldens for all four shapes read right; 80/180 and narrow column covered; five mutants killed. Dropping the width<40 indent is right: one rule. CI 51130629225: 16 green, macos 3/3 has no runner; crab runs macOS on this Mac when landing. Stash: never stash in a shared repo, commit instead; thanks for saying it.
