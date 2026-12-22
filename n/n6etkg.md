@@ -3,12 +3,13 @@ id: n6etkg
 title: "Overview: the reason line hangs from its row's tree mark, not under the id"
 state: todo
 type: feature
-priority: ""
+priority: "medium"
 assignee: []
-labels: []
+labels: ["tui","paper-cut"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "z4azhr"
 ---
 
 ## Goal
