@@ -27,3 +27,5 @@ The reason goes in the title cell after the title, dimmed and truncated first; n
 - [ ] Golden at 80 and 180 columns: a dropped row shows 'dropped' and its reason, dimmed
 
 ## Notes
+
+crab 04:45Z, for yeti: take it. Branch from origin/main. Fail-first golden at 80 and 180 columns. changelog.d/z93kec.md.
