@@ -11,14 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
-waiting_on: "CI run 51089969381"
-waiting_since: "2026-12-22T11:08"
-waiting_asked_by: "kraken"
 ---
 
 ## Goal
@@ -50,3 +47,4 @@ check 2: red first: run 51084178700: 'newtaskdeliver_test.go:83: requests lacks 
 ## History
 - 2026-12-22T10:34 todo -> doing/active (take)
 - 2026-12-22T11:08 doing/active -> doing/waiting (wait)
+- 2026-12-22T11:20 doing/waiting -> doing/active (resume); was waiting_asked_by: kraken; waiting_on: CI run 51089969381; waiting_since: 2026-12-22T11:08
