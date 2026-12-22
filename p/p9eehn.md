@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf","crab"]
 done_at: "2026-12-22T17:09"
+done_release: "v2612.0.22"
 ---
 
 ## Goal
@@ -67,6 +68,7 @@ landed 52dead0 on main 2026-12-22: land: the local run's log lives, its process 
 landed 395a2a8 on main 2026-12-22: Land p9eehn on main (p9eehn)
 on main 395a2a89796d78bf15f8ef568e385aa0bb653569 (CI RUN 51165271769, 14 non-macOS jobs green on GitHub); macOS tests ran on this Mac on that commit, not on GitHub
 Reflection (open, 2026-12-22, crab): Fakes hid that the real shard check could never pass at nice 19; a script a tool will call must run once for real before review.
+shipped in v2612.0.22 (f9a887f)
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
 - 2026-12-22T14:06 doing/active -> doing/waiting (wait)

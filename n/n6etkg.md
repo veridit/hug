@@ -11,14 +11,16 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-22T13:10"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swan","crab"]
-waiting_on: "the next release (on main; then Jørgen's check)"
-waiting_since: "2026-12-22T15:17"
-waiting_asked_by: "crab"
+asked_for: "jhf"
+asked_since: "2026-12-22T17:16"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "Jørgen sees the reason line follow the tree after release"
 ---
 
 ## Goal
@@ -45,6 +47,10 @@ A last child (└) leaves blank below itself: '│   └ waiting on …'. A row 
 - [x] Test: at 80 and 180 columns the reason line fits one row and 'since' stays at the right edge
 - [ ] Jørgen sees the reason line follow the tree after release
 
+## Questions
+- 2026-12-22T17:16 question 1 by crab to jhf (check 4):
+  Jørgen sees the reason line follow the tree after release
+
 ## Notes
 
 crab: also add vdfa5h's attached test (vdfa5h_test.txt) as huginn/internal/tui/vdfa5h_test.go in this branch and tick vdfa5h check 2.
@@ -67,6 +73,7 @@ landed eedb559 on main 2026-12-22: tui: the reason line hangs from its row's tre
 landed 8a7973e on main 2026-12-22: tui: reason-line goldens and assertions follow the tree mark (n6etkg)
 landed 4033f06 on main 2026-12-22: tui: the reason line hangs from the title column at every width; narrow board…
 landed 04d821c on main 2026-12-22: Land n6etkg on main (n6etkg)
+shipped in v2612.0.22 (a68d465)
 ## History
 - 2026-12-22T13:10 todo -> doing/active (take)
 - 2026-12-22T14:23 doing/active -> doing/review (review: swan ticked the last own check)
@@ -81,3 +88,4 @@ landed 04d821c on main 2026-12-22: Land n6etkg on main (n6etkg)
 - 2026-12-22T14:24 outcome 1 acknowledged by crab
 - 2026-12-22T14:24 handed to crab: swan's session went silent (last seen 2026-12-13 09:47)
 - 2026-12-22T15:17 doing/active -> doing/waiting (wait)
+- 2026-12-22T17:16 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: the next release (on main; then Jørgen's check); waiting_since: 2026-12-22T15:17
