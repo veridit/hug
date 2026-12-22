@@ -11,11 +11,14 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-21T07:18"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["bear","crab"]
+waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
+waiting_since: "2026-12-22T12:50"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -68,3 +71,4 @@ landed 18e11f6 on main 2026-12-22: Land vhn8rt on main (vhn8rt)
 - 2026-12-21T14:12 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE fcda55c0d02aab084d6803b46648ecdcd1c694dc. Checked: only heading lines change in 39 goldens (every removed line is an old heading), no golden changes its row count (check 3); text stays at cell 4 per jhf's 13:38 ruling, asserted for every section, 4 key paths, all grid sizes; dim/bright ink asserted; arrows keep the lead ('↓══'). CI 50873988863 16/18, the 2 non-green are an unacquired macOS job and its aggregate: GitHub capacity, accepted; land CI is the gate.
+- 2026-12-22T12:50 doing/active -> doing/waiting (wait)
