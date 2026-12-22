@@ -11,11 +11,14 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
+waiting_on: "CI run 51089969381"
+waiting_since: "2026-12-22T11:08"
+waiting_asked_by: "kraken"
 ---
 
 ## Goal
@@ -29,6 +32,7 @@ Reuse the request delivery and receipt (pending, delivered, acknowledged), no se
 
 ## Depends on
 
+- when ci run 51089969381 finished
 ## Acceptance
 - [ ] Test: hug task new by HUG_USER=jhf delivers one message to the coordinator; an agent's hug task new does not
 - [ ] The new task shows a pending receipt until the coordinator acts on it, then acknowledged (test)
@@ -44,3 +48,4 @@ kraken: step 2 pushed: fix SHA 8b1eab33650a9b53bec6d8962323053394054535 on zgvvb
 kraken HANDOVER: state: fix is bbd7b2f44b481127fc47c884eff7f750390b2b66 (8b1eab33 + help line on hug task new) on zgvvbz and ci/zgvvbz, CI run 51089969381 (pending; 8b1eab33's run 51087021182 in progress, superseded). Failfirst run 51084178700 on e0636791 still queued: need its red line quoted (expected: TestNewTaskByPersonReachesCoordinator newtaskdeliver_test.go:40, TestNewTaskPendingUntilCoordinatorActs :83). scripts/pretest on bbd7b2f4: exit=0, 0 FAIL lines (/tmp/kraken-pretest.log). Next: (1) read run 51089969381 per job, need 18 of 18 on that exact SHA (gh run view ID --json headSha,conclusion,jobs); a red job is not rerun, a macOS 'not acquired by Runner' cancel is crab's to rerun, say so; (2) read the failfirst run's failing lines, tick checks 1 and 2 with them (check 1: TestNewTaskByPersonReachesCoordinator; check 2: TestNewTaskPendingUntilCoordinatorActs, mutants in my note above); (3) check 3 is @crab/Jørgen after release, not mine; (4) ask crab for review with the SHA; main merge: origin/main had no new commits at 10:44, re-fetch and rebase, if s6cvz0 lands first its cache SchemaVersion 43 conflicts: renumber mine to 44 + fingerprint (go test ./huginn/internal/cache prints the fix). Files: worktree /Users/jhf/Projects/hug/.hug/wt/kraken-zgvvbz; no scratch files.
 ## History
 - 2026-12-22T10:34 todo -> doing/active (take)
+- 2026-12-22T11:08 doing/active -> doing/waiting (wait)
