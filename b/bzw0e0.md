@@ -3,12 +3,13 @@ id: bzw0e0
 title: "hug team stop NAME ends exactly one member: its pig and its tmux pane"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
-labels: []
+labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-21
 updated: 2026-12-21
+parent: "g681hf"
 ---
 
 ## Goal
