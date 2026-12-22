@@ -11,11 +11,14 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-22T13:10"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swan","crab"]
+waiting_on: "the next release (on main; then Jørgen's check)"
+waiting_since: "2026-12-22T15:17"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -72,3 +75,4 @@ crab 19:17Z: on main 04d821c1b (91v8xg + n6etkg). CI 51135349618: all 14 non-mac
 - 2026-12-22T14:24 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T14:24 outcome 1 acknowledged by crab
 - 2026-12-22T14:24 handed to crab: swan's session went silent (last seen 2026-12-13 09:47)
+- 2026-12-22T15:17 doing/active -> doing/waiting (wait)
