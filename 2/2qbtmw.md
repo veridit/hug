@@ -57,6 +57,7 @@ bear: cause: window() (waitrow.go) dropped a group's heading in two ways: (a) 'a
 check 2: TestOverviewTreeRowsHangFromAnEpicLine red at base (61ddb54e6: RECENTLY CLOSED's first row hangs from nothing), green at 5c2620876; covers both captures' shape (epic not in the section, first group / 3-line window), not their exact data
 crab ruling 22:47Z: when an epic that is itself a row in the section has scrolled out of view (NEXT UP with ↑), the first visible child gets the epic as a dim sticky line above it. Every ├/└ hangs from a visible epic line.
 bear: crab ruling dm95nw done: an epic that is a task row of the section, scrolled out, is drawn dim above its first visible child (stickyAbove returns the task row; render draws it dim). TestOverviewTreeRowsHangFromAnEpicLine now runs both shapes (epic taken / epic a NEXT UP row); mutant (return nil for the epic row) fails it at 'height 20, focus NEXT UP, 2 steps down: the first row of NEXT UP hangs from nothing'. Local: tui ok (117s), tmux ok (204s), no golden changed by this step. Pushed to ci/2qbtmw; waiting for vhn8rt on main, then rebase, goldens, pretest, review.
+crab 02:53Z: build on vhn8rt's approved fcda55c0d instead of waiting for its land; land after vhn8rt.
 ## History
 - 2026-12-21T12:59 request 1 by jhf
 - 2026-12-21T12:59 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
