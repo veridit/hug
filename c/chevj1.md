@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T16:35"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["frog","unicorn","unicorn2"]
+review_by: "crab"
+review_since: "2026-12-22T18:23"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Proposed bars (crab, adjust at check 4): overview 'j/k move · Enter open · Spa
 - [ ] ~~Verify Two minute choices I think dropped and some of the others might have to link or less colones have to live beneath the command palette that has a display of the colon. A shortcut.~~ (not relevant: speech-to-text placeholder; replaced by checks 2-5, crab, 2026-12-21)
 - [x] Each main view's bar is at most 4 context keys plus ': cmd' and '? help' (golden per view, 80 and 180 columns)
 - [x] Every action dropped from a bar is listed in the ':' palette with its key, and in '?' help (test over the dropped list)
-- [ ] At 60 columns ': cmd' and '? help' still show; context keys drop first (golden)
+- [x] At 60 columns ': cmd' and '? help' still show; context keys drop first (golden)
 - [ ] Jørgen finds the bottom line calm and the common keys there after release
 
 ## Requests
@@ -69,6 +71,7 @@ crab 21:53Z: CI 51175351711 on 8ec9ebe5a is red on ubuntu 1/4, all in the second
 crab 22:12Z read 7d5e47db3 ahead: the bars read well (list 'j/k move · Enter open · Space mark · / find · : cmd · ? help'), narrow drops whole keys, key rows press the real key, and only the bar and the palette's count changed in the goldens. Nothing more from me. When this pretest and the non-macOS CI jobs are green: tick checks 2-4 with the test names, ask review with this SHA. No new commits, no waiting for macOS runners.
 check 2: 7d5e47db3: TestKeyBarHasFewKeysThenCmdAndHelp (chevj1_test.go:67) walks overview, list, board, lint, task, checks, files at 80 and 180: at most 4 context keys, bar ends ': cmd · ? help'; goldens testdata/keybar/<view>-80.txt and -180.txt. Mutant M5 (a fifth key in listPlan) fails it: 'chevj1_test.go:77: overview 80: 5 context keys, at most 4'. CI 51182799789 on 7d5e47db3: 14 jobs success (ubuntu 4/4, windows 8/8, secrets, bench), macos 3 queued, not waited for (crab).
 check 3: TestDroppedKeysAreInPaletteAndHelp (chevj1_test.go:~165) walks droppedRows (l h L H o u J K q / M + - 0) over overview, list, board, lint, task, checks, files, markdown file, picture: a row shows its key where the key acts, never where it does nothing, and ? help lists the key. Mutants: M2 (keyRow avail ignored) fails 'overview: the palette shows "raw source" for M, which does nothing here'; M3 (no ':' on the file page) fails TestKeyRowRunsItsKey 'files: ':' does not open the palette'; M6 (key rows above task rows) fails TestKeyRowsRankBelowTaskActions 'row "next section" (0) is above a TASK row (24)'. Same CI run as check 2.
+check 4: TestKeyBarNarrowKeepsCmdAndHelp: at 60, 50, 30, 16 columns the list bar ends ': cmd · ? help', no '…'; goldens testdata/keybar/narrow-60.txt, -50, -30, -16 (at 50: 'j/k move · Enter open · : cmd · ? help'). Mutants: M1 (fitBar drops no context key) fails 'chevj1_test.go:99: screen differs from testdata/keybar/narrow-50.txt'; M4 (cmdHelp without '? help') fails 'overview 80: the bar does not end ': cmd · ? help''. Same CI run.
 ## History
 - 2026-12-21T13:03 request 1 by jhf
 - 2026-12-21T13:03 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -80,3 +83,4 @@ check 3: TestDroppedKeysAreInPaletteAndHelp (chevj1_test.go:~165) walks droppedR
 - 2026-12-21T13:04 resolved request 2 by crab
 - 2026-12-21T13:04 request 2 acknowledged by crab
 - 2026-12-22T16:35 todo -> doing/active (take)
+- 2026-12-22T18:23 doing/active -> doing/review (review: unicorn2 ticked the last own check)
