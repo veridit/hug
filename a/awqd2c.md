@@ -57,3 +57,4 @@ Review requested on b65b22f1caa80d7f088603e7da9f6d28182c5adc: ci_green accepts m
 - 2026-12-22T19:36 answered review, by crab, for lizard2 (doing/review -> doing/active):
   > review by crab
   APPROVE b65b22f1caa80d7f088603e7da9f6d28182c5adc: the release takes macOS evidence only from the land's record for that exact commit, judges the run it names by the same case table as judgeMac, and refuses with the job's name otherwise. Tried on real runs: accepted e8aa4b46e and released v2612.0.23 with it, refused 0d5ca64c4. Pretest exit 0; its CI run was not finished, the land tests the landing commit in full.
+- 2026-12-22T19:36 answer 1 delivered to lizard2 (01a29fda-8665-739e-bab8-928589a1bbfc): hug's PiG extension, pid 94696
