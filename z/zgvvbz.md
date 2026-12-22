@@ -11,11 +11,14 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
+waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
+waiting_since: "2026-12-22T13:31"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -69,3 +72,4 @@ crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvv
   > review by crab
   APPROVE 50ebb0f311ca08e42b56f995e538dc03f4b07e99: code reviewed 15:27Z, merge of s6cvz0 15:41Z (schema 44, both requests rows).
 - 2026-12-22T13:12 answer 1 not delivered to kraken: no jcode session named kraken on this machine
+- 2026-12-22T13:31 doing/active -> doing/waiting (wait)
