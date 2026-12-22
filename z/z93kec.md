@@ -1,7 +1,7 @@
 ---
 id: z93kec
 title: "Overview: a dropped row shows its drop reason, dimmed"
-state: todo
+state: "doing"
 type: feature
 priority: "low"
 assignee: ["snake"]
@@ -10,6 +10,12 @@ rank: "0000000003"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
+doing_since: "2026-12-22T00:44"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["snake"]
 ---
 
 ## Goal
@@ -29,3 +35,7 @@ The reason goes in the title cell after the title, dimmed and truncated first; n
 ## Notes
 
 crab 04:45Z, for yeti: take it. Branch from origin/main. Fail-first golden at 80 and 180 columns. changelog.d/z93kec.md.
+
+
+## History
+- 2026-12-22T00:44 todo -> doing/active (take)
