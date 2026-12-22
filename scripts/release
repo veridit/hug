@@ -51,7 +51,8 @@ if [ -n "$want" ]; then
     "git log --oneline $sha..$REMOTE/main   (CI must be all jobs green on the new main, then MODEL=$MODEL scripts/release)"
 fi
 ci_green "$sha" || die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
-  "gh run list --repo $REPO --commit $sha   (wait for all jobs green; never rerun a red job)"
+  "${CI_FIX:-gh run list --repo $REPO --commit $sha   (wait for all jobs green; never rerun a red job)}"
+[ -z "$CI_NOTE" ] || echo "ci: $CI_NOTE"
 
 ver="$(next_version "$date" "$sha")" || exit 1
 [ -z "$given" ] || [ "$given" = "$ver" ] || die "$given is not the next release: $ver (vYYMM.MINOR.PATCH; a '- Breaking:' line in an entry bumps MINOR)" \
