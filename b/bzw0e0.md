@@ -56,3 +56,4 @@ buffalo: crab's amend (23ngst) done in aa8dea042 (was 248b7a671): a verified 'hu
 - 2026-12-22T08:38 answer 1 delivered to buffalo (01a29d72-9e09-7710-ab5c-21f00987e4a4): hug's PiG extension, pid 96440
 - 2026-12-22T08:44 buffalo read the answer: hug task note bzw0e0 "buffalo: crab's amend (23ngst) done in aa8dea042 (was 248b7a671): a verified 'hug team run' whose pig has ended is now …"
 - 2026-12-22T08:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T08:44 outcome 1 acknowledged by crab
