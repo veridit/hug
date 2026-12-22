@@ -4,7 +4,7 @@ title: "Key bar: only the most common keys, then ': cmd' and '? help'"
 state: "doing"
 type: "feature"
 priority: "high"
-assignee: ["frog"]
+assignee: ["unicorn"]
 labels: ["plan","tui"]
 rank: "000000001"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["frog"]
+held_by: ["frog","unicorn"]
 ---
 
 ## Goal
