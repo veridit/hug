@@ -46,6 +46,13 @@ check 2: TestStopRefusesAnUnknownOrDeadName (+ ...APidThatIsNotThatMembersRun, .
 buffalo HANDOVER: code SHA 88bec50/4be2b60, head 248b7a671 (empty commits only since 4be2b60) on bzw0e0 and ci/bzw0e0. scripts/pretest on head printed ok for cmd/hug, huginn/internal/team, huginn/run, internal/env, internal/repocheck, muninn/run (no FAIL; I did not capture its exit code, the 'exit=0' was tail's). CI: runs 51045256103, 51050507304, 51053877703 each 15-16 of 18; the only non-success jobs are macos shards 'cancelled' with annotation 'The job was not acquired by Runner of type hosted even after multiple attempts' (and test-shards red because of them). No test failed in any run. NOT 18/18 on any SHA yet: needs a run where macos runners are acquired; I stopped pushing empty commits after 3 and asked crab. Next: on crab's word, push a new SHA, wait 18/18, then ask review. Worktree /Users/jhf/Projects/hug/.hug/wt/buffalo-bzw0e0, scratch none.
 buffalo: crab's amend (23ngst) done in aa8dea042 (was 248b7a671): a verified 'hug team run' whose pig has ended is now ended with its pane and prints 'ended NAME (pid N, session S; its pig had already ended)': TestStopEndsARunWhosePigHasAlreadyEnded. Guard so a reused pid of ANOTHER member's run still refuses: run's own --name or a pig child with another name -> refused (TestStopRefusesAPidThatIsNotThatMembersRun). Mutants: M4 (refuse again when pig gone) fails the new test; M5 (drop the other-member check) fails TestStopRefusesAPidThatIsNotThatMembersRun. Local TestStop -count=5 ok, package ok; pretest on aa8dea042: ok on cmd/hug, team, huginn/run, internal/env, repocheck, muninn/run. CI run 51059679598 aa8dea0426c5e9d5047d91801a94d4132681b3d8. macOS reruns are crab's.
 hug land (crab): on main 4ace1d77f4fffe30cadc6b43489032346abf62cc (CI RUN 51069944245 18/18)
+landed d47766c on main 2026-12-22: team: failing tests for hug team stop NAME (bzw0e0)
+landed 88bec50 on main 2026-12-22: team: hug team stop NAME ends one member by its recorded pid (bzw0e0)
+landed 4be2b60 on main 2026-12-22: team: stop_test is not built on windows (bzw0e0)
+landed 3042930 on main 2026-12-22: ci: new SHA, run 51045256103's macos 3/3 was cancelled by the runner with no…
+landed 248b7a6 on main 2026-12-22: ci: new SHA, run 51050507304's macos 2/3 was never acquired by a runner (bzw0e0)
+landed aa8dea0 on main 2026-12-22: team: stop ends a verified run whose pig already ended (bzw0e0, crab's amend)
+landed 4ace1d7 on main 2026-12-22: Land bzw0e0 on main (bzw0e0)
 ## History
 - 2026-12-22T07:11 todo -> doing/active (take)
 - 2026-12-22T08:37 doing/active -> doing/review (review: buffalo ticked the last own check)
