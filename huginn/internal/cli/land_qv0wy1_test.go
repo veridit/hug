@@ -190,7 +190,7 @@ func TestDropListsWhatExistsAndRemovesNothing(t *testing.T) {
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	wt := f.worktree(id)
 	f.pushRef(tip, "ci/"+id)
-	code, out := runText(f.a, "drop", id, "not needed", "--as", "crab")
+	code, out := runText(f.a, "drop", id, "not needed")
 	if code != 0 {
 		t.Fatalf("drop: exit %d\n%s", code, out)
 	}
