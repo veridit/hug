@@ -206,6 +206,16 @@ func contextItemList() []ctxItem {
 				return m.valueRows("detach ", rest, m.filesOf(t), nil)
 			},
 			args: text("detach")},
+		{name: "rename", verb: "edit", desc: "Rename the file marked in FILES", keyTask: "m", arg: "name", optional: true,
+			avail: func(m model, t task.Task) bool { return len(m.filesOf(t)) > 0 },
+			do: func(m *model, t task.Task, rest string) tea.Cmd {
+				if _, name, ok := m.markedFileName(); ok && strings.TrimSpace(rest) != "" {
+					m.renameFrom = name
+					m.renameFile(strings.TrimSpace(rest))
+					return nil
+				}
+				return m.startRename()
+			}},
 		{name: "files", verb: "edit", desc: "Its files in the editor", keyTask: "E",
 			avail: func(m model, t task.Task) bool { return len(m.filesOf(t)) > 0 },
 			do:    func(m *model, _ task.Task, _ string) tea.Cmd { return m.openFolder() }},

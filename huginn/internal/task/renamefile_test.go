@@ -60,7 +60,8 @@ func TestRenameFileFollowsEveryReference(t *testing.T) {
 			t.Errorf("owner lacks %q:\n%s", want, own)
 		}
 	}
-	if strings.Contains(own, "file:paste-1332.png.txt (") || strings.Contains(own, "read file:paste-1332.png.txt") {
+	// Only the citation marked (lost) keeps the old name.
+	if strings.Count(own, "file:paste-1332.png.txt") != 1 {
 		t.Errorf("owner still cites the old name:\n%s", own)
 	}
 	other := rawOf(t, s, b)

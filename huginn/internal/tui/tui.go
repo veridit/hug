@@ -350,9 +350,10 @@ type model struct {
 	idleReload bool
 	// closes reads close times from git for RECENTLY CLOSED (zaec08);
 	// closedAt is the last snapshot's copy.
-	closes   *closeLog
-	ages     *ageLog // file ages from git (65kjn8)
-	closedAt map[string]int64
+	closes     *closeLog
+	renameFrom string  // the file the rename prompt is for (65kjn8)
+	ages       *ageLog // file ages from git (65kjn8)
+	closedAt   map[string]int64
 	// Opening at once (vnyz8z): ctx ends with the TUI and cancels a running
 	// refresh; refreshSince is when the running load began (the spinner
 	// shows after spinAfter); spinning says a spinner tick is due.
@@ -628,7 +629,7 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 		default:
 			m.applyKeeping(msg.sn)
 			m.refreshed = true
-			closes := m.readCloses()
+			closes := tea.Batch(m.readCloses(), m.readAges())
 			if m.pickPane && msg.sn.err == nil {
 				m.pickPane = false
 				m.firstPane()
@@ -647,6 +648,8 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case closesMsg:
 		m.applyCloses()
 		return m.afterUpdate(nil)
+	case agesMsg:
+		return m.afterUpdate(nil) // the ages are read by the next frame
 	case editorMsg:
 		// The editor's own refresh reads everything that changed meanwhile.
 		m.editing, m.stale = false, false
@@ -731,6 +734,7 @@ func (m *model) refresh(path string) {
 	// After the TUI's own write, which committed with git already: the
 	// close times are read here, not after (a reload's are, adqdfe).
 	m.closes.times(m.store.Root)
+	m.ages.times(m.store.Root)
 	m.apply(loadSnapshot(m.store, m.loads, m.closes, m.opts.Lint), path)
 }
 
@@ -1774,6 +1778,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.message = m.findSays()
 			case "M":
 				m.toggleGlanceMarkdown()
+			case "m":
+				return m, m.startRename() // the file shown (65kjn8)
 			case "r":
 				return m, m.requestKey() // a request about this file (wm44xf)
 			case "n", "N":
@@ -1872,6 +1878,12 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						break
 					}
 					return m, m.openFile()
+				}
+			case "m":
+				// m renames the file marked in Files (65kjn8); elsewhere in
+				// a task it does nothing.
+				if m.detailPane == focusFiles {
+					return m, m.startRename()
 				}
 			case "o":
 				// o opens a picture marked in Files in the viewer, as in
@@ -2220,6 +2232,13 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 	} else if k == "enter" {
+		if m.prompt == renamePrompt {
+			name := strings.TrimSpace(m.input.Value())
+			m.prompt = ""
+			m.input.Blur()
+			m.renameFile(name)
+			return m, nil
+		}
 		if m.prompt == "new title" && strings.TrimSpace(m.input.Value()) != "" {
 			m.requestAction("n", strings.TrimSpace(m.input.Value()))
 		}

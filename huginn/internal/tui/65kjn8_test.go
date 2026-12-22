@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -242,5 +243,30 @@ func TestRenameIsInTheHelpOfAFileRow(t *testing.T) {
 	m = press(m, "?")
 	if text := ansi.Strip(m.View()); !strings.Contains(text, "rename the file") {
 		t.Fatalf("? on a file row does not name m:\n%s", text)
+	}
+}
+
+// 65kjn8: rename is one action wherever a file has focus: m in the file
+// frame renames the file shown, and the palette's rename does it too, with
+// the name typed after it.
+func TestRenameInTheFileFrameAndThePalette(t *testing.T) {
+	m, commits := filesModel(t)
+	m = openTask(t, m, "000001")
+	for m.detailPane != focusFiles {
+		m = press(m, "l")
+	}
+	m = press(m, " ", "m", "ctrl+u", "bench/first.md", "enter")
+	sel, _ := m.selected()
+	if got := m.filesOf(sel); got[0] != "bench/first.md" || !m.glance || !strings.Contains(ansi.Strip(m.View()), "bench/first.md · ") {
+		t.Fatalf("m in the file frame: files %v glance %v message %q", got, m.glance, m.message)
+	}
+	m = press(m, "esc")
+	m = press(m, ":", "rename bench/second.md", "enter")
+	sel, _ = m.selected()
+	if got := m.filesOf(sel); !slices.Equal(got, []string{"bench/results.tsv", "bench/second.md"}) || got[m.file] != "bench/second.md" {
+		t.Fatalf("palette rename: files %v message %q", got, m.message)
+	}
+	if len(*commits) != 2 || (*commits)[1] != "hug task file rename 000001 bench/first.md bench/second.md" {
+		t.Fatalf("commits %q", *commits)
 	}
 }

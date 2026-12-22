@@ -1,5 +1,38 @@
+== files
+HUG · repo · overview › ASKED › p87ngv                                                   ? 1 for you
+[todo]  [design]  [feature]  unassigned
+created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
+⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters…
+  fix: hug task set p87ngv --goal "one sentence" --details "..."
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Inline marks on a task's text; resolved dialogue moves to a history file
+↑───────────────────────────────────────────────────────────────────────────────────────────────────
+  ☐ 6. Resolving a mark rewrites or keeps the marked text, removes the mark, and appends mark,
+       replies, who and when to the history file; the ticket holds no dialogue afterwards (test)
+  ☐ 7. Several questions in one call become separate inline marks, each answered on its own (test)
+  ☐ 8. An open mark shows in the person's ASKED or the assignee's requests and is delivered as today
+       (gmzd87) (test)
+  ☐ 9. The agent instructions say: lead with clarity in the ticket, act on or answer marks, post
+       questions as marks, move the dialogue to the history file (fd0j4p wording)
+  ☐ 10. Jørgen marks a sentence in hug tui, the assignee resolves it, and the ticket reads clearer
+        without a DM
+
+no dependencies or dependents
+
+▸ FILES (3) · j/k or [ ] step · Space shows · Enter edits · E folder
+> ⎘ before.md  1.8 KiB  3 d
+  ⎘ long.txt  1.1 KiB  3 d
+  ⎘ shot.png  67 B  3 d
+
+› NOTES (1)
+
+› HISTORY (9)
+─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────────────────────────
+j/k file · Space show · Enter edit · h/l Tab next · answer · take · done · x drop · edit · New …
+
 == markdown
 HUG · repo · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3                   ? 1 for you
+added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 --------
@@ -26,12 +59,12 @@ hug task lint flags an acceptance check that is really a question to a person. T
 'Should the ASKED row show the count?' sits among the checks, is easy to tick by mistake, and
 nobody is asked, so the question waits for someone to notice it and turn it into a hug task ask,
 which in practice happens late or never. .Request .by:jhf .at:2026-11-19T09:40Z .prev:.Sentence
-.msg:"Make it concise: say the harm in a few words." The finding names the check, and its fix:
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 j/k scroll · M raw source · next-, previous file · Enter edit · / find · request · u/Esc files …
 
 == source
 HUG · repo · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3                   ? 1 for you
+added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ---
 id: w7tq3k
@@ -58,12 +91,12 @@ is asked, so the question waits for someone to notice it and turn it into a hug 
 practice happens late or never. .Request .by:jhf .at:2026-11-19T09:40Z .prev:.Sentence .msg:"Make it
 concise: say the harm in a few words." The finding names the check, and its fix: line runs hug task
 ask with the check's text.
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 j/k scroll · M Markdown · next-, previous file · Enter edit · / find · request · u/Esc files …
 
 == text
 HUG · repo · overview › p87ngv › p/p87ngv/long.txt · 1.1 KiB · 2 of 3                    ? 1 for you
+added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 line 1 of 80
 line 2 of 80
@@ -90,15 +123,14 @@ line 22 of 80
 line 23 of 80
 line 24 of 80
 line 25 of 80
-line 26 of 80
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 j/k scroll · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit
 
 == picture
 HUG · repo · overview › p87ngv › p/p87ngv/shot.png · 67 B · 3 of 3                       ? 1 for you
+added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 image, 67 B: this terminal draws no images (iTerm2 and kitty do): Enter opens it
-
 
 
 

@@ -47,7 +47,7 @@ Use --json with any command. IDs, unique prefixes, slugs and aliases work.
   hug task request k7m2qx "split check 3 in two"
   hug task move k7m2qx --before p3rt9a
 Every command:
-  work:   next take show check strike note attach detach done reflections
+  work:   next take show check strike note attach detach file done reflections
   people: wait ask resume review design answer request requests resolve coordinator memory
   shape:  new edit set dep promote move drop rebalance plan
   find:   ls search board types states people tags models lint deduce
@@ -61,7 +61,7 @@ Exit: 0 success, 1 error, 2 usage, 3 blocked, 4 no next task, 5 upgrade has chan
 next: hug task next
 `
 
-var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "land", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "reflections", "help"}
+var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "land", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "file", "reflections", "help"}
 
 type UsageError struct{ Problem, Fix string }
 type OperationError struct{ Problem, Fix string }
@@ -538,7 +538,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min"}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1103,6 +1103,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// setBefore is the task before a set, so the reply says what it wrote
 	// (zdgw60).
 	var setBefore *setSnapshot
+	var fileOld, fileNew string // file rename: the names for its commit line
 	// setWarn: what set says besides what it wrote (cahk58).
 	var setWarn []string
 	// reviewStarted: a check's tick handed the task to review (5yh7hr).
@@ -1311,6 +1312,15 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		r, e = s.s.Detach(f.args[0], f.args[1])
+	case "file":
+		if len(f.args) == 0 || f.args[0] != "rename" {
+			return nil, f.wrongCount("file needs a subcommand: rename")
+		}
+		if len(f.args) != 4 {
+			return nil, f.wrongCount("file rename needs a task, the file's name and its new name")
+		}
+		fileOld, fileNew = f.args[2], f.args[3]
+		r, e = s.s.RenameFile(task.BareRef(f.args[1]), fileOld, fileNew)
 	case "next":
 		if e = f.count(0); e != nil {
 			return nil, e
@@ -1964,6 +1974,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	if cmd != "next" && cmd != "take" {
 		msg := "hug task " + cmd + " " + r.Task.ID
+		if cmd == "file" {
+			msg = "hug task file rename " + r.Task.ID + " " + fileOld + " " + fileNew
+		}
 		if cmd == "resolve" {
 			msg += " " + f.args[1]
 		}
