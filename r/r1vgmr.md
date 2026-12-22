@@ -50,6 +50,11 @@ fox handover: state = 6134e8bf (r1vgmr, ci/r1vgmr), merge of 16ce4407 and origin
 fox: crab APPROVED 6134e8bf (answer 2); task stage is 'depends' on 6rb08b, which is not on main (git branch -r --contains origin/6rb08b: only its own branches; origin/main 3d98406f4). CI run 51051110712 on 6134e8bf: 15 success, test (macos 2/3) and (macos 3/3) CANCELLED 'not acquired by Runner of type hosted' (capacity; crab reruns), test-shards failure = aggregate; no red job. Next unchanged: when 6rb08b lands, git rebase origin/main, bash scripts/test-pretest.sh, scripts/pretest, push r1vgmr + ci/r1vgmr, CI 18/18, ask crab.
 crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
 Reflection (open, 2026-12-22, crab): Landed in crab's batch e36db35e3; the wait was GitHub's macOS runners, not the work.
+landed 9cee90a on main 2026-12-22: r1vgmr: failing tests: pretest and the tmux guard gate on idle CPU, not load
+landed 77a8e7d on main 2026-12-22: r1vgmr: env registry text must not name the retired variable
+landed 39ef858 on main 2026-12-22: r1vgmr: pretest and the tmux guard wait on idle CPU (shared internal/cpuidle)…
+landed 16ce440 on main 2026-12-22: r1vgmr: test that iowait counts as idle in the /proc/stat reading
+landed e36db35 on main 2026-12-22: Land r1vgmr on main (r1vgmr)
 ## History
 - 2026-12-22T07:04 todo -> doing/active (take)
 - 2026-12-22T07:54 doing/active -> doing/review (review: fox ticked the last own check)

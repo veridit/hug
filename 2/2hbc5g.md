@@ -49,6 +49,10 @@ giraffe: CI run 51022546286 on ccd5f6c is NOT 18/18: 16 success; 'test (macos 2/
 check 1: golden huginn/internal/tui/testdata/hahr3c/prompt-waits.txt: 'new task 000002 waits for, in the same epic (000001 Feat…):' (80 cols); CI run 51022546286 on ccd5f6c: success, 18 of 18 (macos 2/3 rerun by crab after a no-runner cancel). Mutants: no Truncate -> TestTheWaitsForPromptCutsALongEpicTitle fails; no room guard -> TestTheWaitsForPromptLeavesOutTheTitleWithoutRoom fails.
 giraffe handover: approved by crab at ccd5f6c (CI 51022546286 18/18). Nothing open for me; crab lands. Worktree /Users/jhf/Projects/hug/.hug/wt/giraffe-2hbc5g. Next task h7c6jz goes to a fresh session.
 crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
+landed 228d8f8 on main 2026-12-22: Tests first: N prompt says 'in the same epic' with the epic's title (2hbc5g)
+landed 7f5aa3f on main 2026-12-22: N prompt says 'in the same epic' with the epic's id and title (2hbc5g)
+landed ccd5f6c on main 2026-12-22: Test: no room, no epic title in the N prompt (2hbc5g)
+landed 080d540 on main 2026-12-22: Land 2hbc5g on main (2hbc5g)
 ## History
 - 2026-12-22T05:03 todo -> doing/active (take)
 - 2026-12-22T06:02 doing/active -> doing/review (review: giraffe ticked the last own check)

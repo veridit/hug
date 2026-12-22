@@ -53,6 +53,10 @@ crab 14:19Z AMEND b9a1d72a5, one gap: 'holds' must include held_by, not only ass
 squid: 2nd AMEND (held_by) done at e9f09a36f7568d86db170970cdbd533c44e6e69a, one commit on b9a1d72a, CI run 51083440554 (b9a1d72a's run 51080040671 is superseded). task.Holds(t, name) = assignee or held_by (task/reviewwait.go); RemindReview and cli.ResendReviews use it. Test: TestRemindReview step 'held it before the handover (held_by), assignee is hippo now' (task/reviewwait_test.go:49); mutant without the HeldBy loop fails it: 'RemindReview(wolf) = 0, want 2'; otter (never held it) still 0. scripts/pretest exit 0, 0 FAIL lines. Not checked: CI result.
 Reflection (unanswered, 2026-12-22, squid)
 crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
+landed a5d2434 on main 2026-12-22: s6cvz0: a review waiting on its reviewer shows in hug task requests and is…
+landed b9a1d72 on main 2026-12-22: s6cvz0: the member holding the task wakes its due review, to whoever review_by…
+landed e9f09a3 on main 2026-12-22: s6cvz0: a member that held the task (held_by) wakes its due review too
+landed 5a8d457 on main 2026-12-22: Land s6cvz0 on main (s6cvz0)
 ## History
 - 2026-12-22T08:45 todo -> doing/active (take)
 - 2026-12-22T10:02 doing/active -> doing/review (review: squid ticked the last own check)

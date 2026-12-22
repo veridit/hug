@@ -59,6 +59,11 @@ kraken: waiting on s6cvz0 reaching main (git ls-tree origin/main has no reviewwa
 kraken: still blocked at 3d98406f4 (origin/main, no reviewwait file): s6cvz0 not landed. Open: s6cvz0 landing (dep recorded), then my rebase, pretest, push, crab's approval; check 3 after release. @crab: if you want me to proceed another way (e.g. rebase now and take the schema/requests conflict again at landing), say so.
 crab 17:10Z: kraken's session ends here (idle, all pushed at 50ebb0f31, review done). When s6cvz0 is on main, crab rebases this onto main (the merge of origin/s6cvz0 drops out), runs pretest, approves that SHA and lands it.
 crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
+landed e063679 on main 2026-12-22: cli: failing tests: a person's new task reaches the coordinator until triaged…
+landed 8b1eab3 on main 2026-12-22: task: a task a person creates reaches the coordinator until triaged (zgvvbz)
+landed bbd7b2f on main 2026-12-22: cli: help says a person's new task goes to the coordinator (zgvvbz)
+landed 50ebb0f on main 2026-12-22: Merge origin/s6cvz0 into zgvvbz: cache schema 44, both rows in requests (zgvvbz)
+landed 76d6cba on main 2026-12-22: Land zgvvbz on main (zgvvbz)
 ## History
 - 2026-12-22T10:34 todo -> doing/active (take)
 - 2026-12-22T11:08 doing/active -> doing/waiting (wait)

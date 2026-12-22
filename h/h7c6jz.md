@@ -42,6 +42,10 @@ check 1: TestLintEmptyTagFixRuns: red at 4ba0fb76 (run 51029387496), green at 55
 check 2: TestEmptyTagRefusedOnEveryWritePath: set --tag ''/' ', '=x', set --label, new --label, tags add all exit non-zero with a fix; green at 55ac152e run 51037966450
 crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
 Reflection (open, 2026-12-22, crab): Landed in crab's batch e36db35e3; the wait was GitHub's macOS runners, not the work.
+landed 4ba0fb7 on main 2026-12-22: Fail-first tests: an empty tag cannot be removed, lint's fix lines for it are…
+landed c076a65 on main 2026-12-22: An empty tag is dropped by --tag =, lint names it, no write path writes one…
+landed 55ac152 on main 2026-12-22: Drop the importer guard: GitHub labels are never empty (h7c6jz)
+landed 3b277f8 on main 2026-12-22: Land h7c6jz on main (h7c6jz)
 ## History
 - 2026-12-22T06:03 todo -> doing/active (take)
 - 2026-12-22T07:04 doing/active -> doing/review (review: llama ticked the last own check)
