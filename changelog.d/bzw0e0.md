@@ -1,1 +1,0 @@
-- `hug team stop NAME` ends exactly one member: the `hug team run` whose pid `DATA/team/live/NAME.json` holds (checked to be that member's run with its pig `--name NAME`), its pig and its tmux pane, never the tmux server or another pane; it prints `ended NAME (pid N, session S)`. `hug team run` now records its tmux pane and socket in the live file.

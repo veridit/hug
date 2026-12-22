@@ -1,1 +1,0 @@
-- An empty tag on a task is dropped by `hug task set ID --tag =` (lint now names that line instead of `tags add` with no name), and `--label`, `new --label`, `--tag` and `tags add` refuse an empty or blank name (h7c6jz).
