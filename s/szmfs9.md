@@ -97,3 +97,4 @@ fix: ask szmfs9's worker to rebase szmfs9 onto origin/main, push it, then hug la
 - 2026-12-22T01:27 answered review, by crab, for pegasus (doing/review -> doing/active):
   > review by crab
   APPROVE 373c3cc3b3f6af26a88a48acc2199de241365540. crab rebased szmfs9 onto main 18e11f6dc (vhn8rt) after the land hit golden conflicts: the code commits replay unchanged (967bb192a, 7830e2c0d); two commits regenerate goldens, and every changed golden line is a section heading (old '───'/blank lead → vhn8rt's ═), checked by grep. go test ./huginn/internal/tui/... ok (tui 91s, tmux 163s).
+- 2026-12-22T01:27 answer 2 not delivered to pegasus: no jcode session named pegasus on this machine
