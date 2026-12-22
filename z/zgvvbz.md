@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
+review_by: "crab"
+review_since: "2026-12-22T13:12"
 ---
 
 ## Goal
@@ -63,3 +65,4 @@ crab 17:10Z: kraken's session ends here (idle, all pushed at 50ebb0f31, review d
 - 2026-12-22T11:59 doing/waiting -> doing/active (resume); was waiting_asked_by: kraken; waiting_on: CI run 51098815820; waiting_since: 2026-12-22T11:41
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
 - 2026-12-22T12:51 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: s6cvz0 to land on main, then rebase; waiting_since: 2026-12-22T12:50
+- 2026-12-22T13:12 doing/active -> doing/review (review)
