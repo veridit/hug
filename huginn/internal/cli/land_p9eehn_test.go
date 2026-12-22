@@ -303,18 +303,18 @@ func TestLandBatchResumesTheRecordedRun(t *testing.T) {
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Second", "y.txt", "y\n")
-	f.write("viewfail", "1")
+	f.clock()
+	f.ghWrapper()
+	f.failViews(100000, "error connecting to api.github.com")
 	before := f.mainSHA()
-	if code, out := f.land(x, y); code == 0 || !strings.Contains(out, "gh could not read CI run 701") {
-		t.Fatalf("the first land should stop on gh failing: exit %d\n%s", code, out)
+	if code, out := f.land(x, y); code == 0 || !strings.Contains(out, "error connecting to api.github.com") {
+		t.Fatalf("the first land should stop on gh not connecting: exit %d\n%s", code, out)
 	}
 	if f.mainSHA() != before {
 		t.Fatal("main moved on the stopped land")
 	}
 	tested := lgit(t, f.origin, "rev-parse", "refs/heads/ci/"+x+"-"+y+"-land")
-	if err := os.Remove(filepath.Join(f.fake, "viewfail")); err != nil {
-		t.Fatal(err)
-	}
+	f.write("viewfail", "0")
 	code, out := f.land(x, y)
 	if code != 0 || !strings.Contains(out, "resuming CI run 701") {
 		t.Fatalf("the second land did not resume run 701: exit %d\n%s", code, out)

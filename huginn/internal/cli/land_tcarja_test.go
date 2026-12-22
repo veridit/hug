@@ -59,7 +59,6 @@ case "$1 $2" in
   n=$(wc -l < "FAKE/shas" | tr -d ' ')
   printf '[{"databaseId":%s,"headSha":"%s"}]\n' "$((700+n))" "$sha" ;;
 "run view")
-  if [ -f "FAKE/viewfail" ]; then echo "boom" >&2; exit 1; fi
   id=$3; sha=$(sed -n "$((id-700))p" "FAKE/shas")
   if [ -s "FAKE/pending-$id" ]; then
     n=$(cat "FAKE/pending-$id")
