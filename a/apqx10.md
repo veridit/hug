@@ -56,3 +56,4 @@ check 3: TestPageHeadingsCarryTheRowCells + golden testdata/apqx10/page-100x30.t
 - 2026-12-22T02:54 todo -> doing/active (take with 5w34j6)
 - 2026-12-22T05:02 doing/active -> doing/review (review: hydra ticked the last own check)
 - 2026-12-22T05:02 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T05:02 review 1 acknowledged by crab
