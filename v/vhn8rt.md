@@ -58,6 +58,9 @@ fix: fix the defect on vhn8rt, push it, then hug land vhn8rt   (a red job is nev
 hug land (crab): not landed: git fetch --quiet origin: ssh: connect to host github.com port 22: Undefined error: 0 fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
 fix: git fetch origin   (read its error; network or ssh key)
 hug land (crab): on main 18e11f6dc93f9367362f092e295fbb70a7ca8608 (CI RUN 50973055864 18/18)
+landed 93dd36f on main 2026-12-21: vhn8rt: fail-first test: every overview heading begins with ═══
+landed fcda55c on main 2026-12-21: vhn8rt: overview section headings begin with ═══
+landed 18e11f6 on main 2026-12-22: Land vhn8rt on main (vhn8rt)
 ## History
 - 2026-12-21T07:18 todo -> doing/active (take)
 - 2026-12-21T08:19 handed to crab: bear's session went silent (last seen 2026-12-12 07:25)
