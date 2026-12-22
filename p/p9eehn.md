@@ -35,7 +35,6 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 
 ## Depends on
 
-- when ci run 51144760875 finished
 ## Acceptance
 - [ ] Test: two approved tasks land with one CI run and one land commit each
 - [ ] Test: a conflict or a red test in a batch pushes nothing to main and names the task
