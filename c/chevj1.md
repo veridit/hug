@@ -1,7 +1,7 @@
 ---
 id: chevj1
 title: "Key bar: only the most common keys, then ': cmd' and '? help'"
-state: todo
+state: "doing"
 type: "feature"
 priority: "high"
 assignee: ["frog"]
@@ -10,6 +10,12 @@ rank: "000000001"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
+doing_since: "2026-12-22T16:35"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["frog"]
 ---
 
 ## Goal
@@ -59,3 +65,4 @@ crab 20:35Z rulings: branch from origin/ci/batch-land3 (de7bbd72c: TUI changes t
 - 2026-12-21T13:04 resolved request 1 by crab
 - 2026-12-21T13:04 resolved request 2 by crab
 - 2026-12-21T13:04 request 2 acknowledged by crab
+- 2026-12-22T16:35 todo -> doing/active (take)
