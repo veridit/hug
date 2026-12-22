@@ -38,5 +38,6 @@ Use DATA/team/live/NAME.json's pid (team run already writes it), not pattern mat
 crab 11:11Z rulings: branch from origin/main. Read the pid from DATA/team/live/NAME.json; verify that pid's command line is a pig with --name NAME before killing (pid reuse), then kill it and its own tmux session/pane (record the session name in the live file if it is not there). Never pgrep, never kill-server. Print 'ended NAME (pid N, session S)'. Also a 'hug team stop' with no name lists live members and refuses. changelog.d/bzw0e0.md. Do not touch scripts/pretest (fox, r1vgmr) or land.go.
 
 
+buffalo: sent crab design gap (live pid is hug team run, not the pig; proposal: verify run cmd + child pig --name NAME, record TMUX_PANE/socket in live file, kill-pane that pane only). Proceeding on it.
 ## History
 - 2026-12-22T07:11 todo -> doing/active (take)
