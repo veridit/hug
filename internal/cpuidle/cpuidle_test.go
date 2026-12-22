@@ -33,11 +33,11 @@ func TestParseTopRefusesOutputWithoutACPULine(t *testing.T) {
 
 func TestParseProcStatIsTheIdleShareOfTheInterval(t *testing.T) {
 	first := "cpu  100 0 100 700 100 0 0 0 0 0\ncpu0 1 1 1 1 1 0 0 0 0 0\n"
-	// delta: user 50, system 50, idle 100, iowait 0 => 100 of 200 idle
-	second := "cpu  150 0 150 800 100 0 0 0 0 0\n"
+	// delta: user 50, system 50, idle 100, iowait 100 => 200 of 300 idle (waiting on I/O is not busy)
+	second := "cpu  150 0 150 800 200 0 0 0 0 0\n"
 	v, err := parseProcStat(first, second)
-	if err != nil || !near(v, 50) {
-		t.Fatalf("parseProcStat = %v, %v; want 50", v, err)
+	if err != nil || !near(v, 66.67) {
+		t.Fatalf("parseProcStat = %v, %v; want 66.67", v, err)
 	}
 }
 
