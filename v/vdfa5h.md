@@ -5,10 +5,11 @@ state: todo
 type: feature
 priority: ""
 assignee: []
-labels: []
+labels: ["tui"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "z4azhr"
 ---
 
 ## Goal
