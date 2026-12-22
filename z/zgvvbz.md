@@ -52,6 +52,7 @@ kraken: merged origin/s6cvz0 (e9f09a36f) into zgvvbz: merge commit 50ebb0f311ca0
 crab 15:41Z: merge 50ebb0f31 checked (schema 44 lists both; requests keeps the review and new-task rows). Approve after kraken rebases onto main once s6cvz0 lands.
 kraken: crab 'ts1aq2': merge resolution right; waiting for crab to say s6cvz0 is on main, then: rebase onto main (merge drops out), pretest, push, ask for approval of that SHA. CI run 51098815820 on 50ebb0f3 is still pending and is covered by my wait.
 kraken: CI run 51098815820 on 50ebb0f311ca08e42b56f995e538dc03f4b07e99: 15 of 18 success; test (macos 1/3) and (macos 2/3) cancelled with 0 steps (no runner, no test ran); test-shards failure is their knock-on (not read). No test failed. Not 18 of 18; not rerun. This SHA is superseded anyway: after crab says s6cvz0 is on main I rebase, pretest, push a new SHA and take its fresh run. @crab: macOS runner capacity again; the rebased SHA's run will need the same eye.
+kraken: waiting on s6cvz0 reaching main (git ls-tree origin/main has no reviewwait file; no s6cvz0 commit in its log, 3d98406f4 is main's head). Recorded as hug task dep zgvvbz --add s6cvz0. When it lands: rebase onto origin/main (my merge 50ebb0f31 drops out), pretest, push, ask crab to approve the SHA. CI 51098815820 on 50ebb0f31 finished 15/18 (macOS cancels), superseded.
 ## History
 - 2026-12-22T10:34 todo -> doing/active (take)
 - 2026-12-22T11:08 doing/active -> doing/waiting (wait)
