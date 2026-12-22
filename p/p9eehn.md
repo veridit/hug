@@ -60,6 +60,12 @@ check 2: TestLandBatchConflictNamesTheTaskAndLandsNothing, TestLandBatchRedPrete
 check 3: TestLandMacJobsNeverStartedLocalGreenLands lands; TestLandMacLocalRedDoesNotLand, TestLandMacJobThatRanOnGitHubAndFailedDoesNotLand, TestLandMacOtherRedJobDoesNotLand, TestLandMissingShardArtifactDoesNotLand, TestLandMacRunOfAnotherShaIsRefused, TestLandMacRereadsTheRunAfterTheLocalRun, TestLandStopEndsTheWholeLocalRun do not land / end the run. Each guard's mutant fails its named test (listed in my notes). Fakes only: scripts/ci-local-macos and ci-local-shards NOT run end to end (crab runs that).
 check 4: TestLandMacJobsNeverStartedLocalGreenLands asserts the note reads 'macOS tests ran on HOSTNAME ... not on GitHub'; note format: 'on main SHA (CI RUN N, K jobs green on GitHub); macOS tests ran on HOST (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub'.
 wolf: review requested on 52dead02286c322df067e10d7571bf203a114ed0: batch land (one commit each, one pretest/run/push, resume), local macOS run with test-shards checks, and amend points 1-4. CI run 51149365904 on that SHA was still running; origin/main has moved since the last merge (b74cd7078), so merge main and rerun scripts/pretest before landing. Not done: point 5 (crab runs it).
+landed f9a887f on main 2026-12-22: land: failing tests for a batch land and the local macOS run (p9eehn)
+landed fb8a31a on main 2026-12-22: land: several tasks in one batch, the macOS tests run on this Mac (p9eehn)
+landed 1a5f5c8 on main 2026-12-22: land: batch resume test, head-sha and batch-naming tests (p9eehn)
+landed bedd387 on main 2026-12-22: land: the batch resume test uses the existing gh wrapper (p9eehn)
+landed 52dead0 on main 2026-12-22: land: the local run's log lives, its process group ends, the run is read again…
+landed 395a2a8 on main 2026-12-22: Land p9eehn on main (p9eehn)
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
 - 2026-12-22T14:06 doing/active -> doing/waiting (wait)
