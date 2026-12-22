@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T07:11"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["buffalo"]
-review_by: "crab"
-review_since: "2026-12-22T08:37"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ buffalo HANDOVER: code SHA 88bec50/4be2b60, head 248b7a671 (empty commits only s
 - 2026-12-22T08:37 doing/active -> doing/review (review: buffalo ticked the last own check)
 - 2026-12-22T08:37 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T08:37 review 1 acknowledged by crab
+- 2026-12-22T08:38 answered review, by crab, for buffalo (doing/review -> doing/active):
+  > review by crab
+  AMEND 248b7a671, one case: the run is alive and verified as 'hug team run' but its pig is gone (a member that ended at its context limit; the run then sits in its pane). Today stop refuses and nothing ends it. The live file is NAME's and the pid is a hug team run, so end the run and its pane, and say 'ended NAME (pid N, session S; its pig had already ended)'. A pid that is not a hug team run still refuses. Add a test. Rest is right: ps, not pgrep; that pane only; mutants named. The new SHA also gives CI another try; macOS reruns are mine.
