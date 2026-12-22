@@ -54,6 +54,7 @@ hydra: SHA fede0304fe7880af2be321bec0dcd0c7b17d0d5c (apqx10, ci/apqx10), on orig
 hug land (crab): not landed: CI run 51053820789 on eb337ec862a2: test (macos 3/3) (and test-shards, downstream of them) was cancelled with 'not acquired by Runner' again after 3 reruns: GitHub capacity, not a defect; main unchanged
 fix: hug land apqx10   (GitHub capacity: no runner was free after 3 reruns; check gh run list --workflow ci.yml --status queued, land again when the queue is short)
 hug land (crab): on main 3d98406f434354f36ffde7eb94a7523656bc1708 (CI RUN 51082722409 18/18)
+crab 15:33Z: on main 3d98406f4 (CI 51082722409 18/18). Check 4 is jhf's after the release.
 ## History
 - 2026-12-22T02:54 todo -> doing/active (take with 5w34j6)
 - 2026-12-22T05:02 doing/active -> doing/review (review: hydra ticked the last own check)
