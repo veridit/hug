@@ -28,12 +28,21 @@ type member struct {
 
 func (m *member) alive(pid int) bool { return syscall.Kill(pid, 0) == nil }
 
-func startMember(t *testing.T, dir, name string) *member {
+func startMember(t *testing.T, dir, name string) *member { return startMemberWith(t, dir, name, false) }
+
+// startMemberWith with pigEnded: the run's pig has already ended (a member at
+// its context limit) and the run sits waiting, as in its pane.
+func startMemberWith(t *testing.T, dir, name string, pigEnded bool) *member {
 	t.Helper()
 	bin := filepath.Join(dir, "bin-"+name)
 	os.MkdirAll(bin, 0o755)
 	os.WriteFile(filepath.Join(bin, "pig"), []byte("#!/bin/sh\necho $$\nsleep 300 >/dev/null 2>&1 &\nwait\n"), 0o755)
-	os.WriteFile(filepath.Join(bin, "hug"), []byte("#!/bin/sh\n\"$(dirname \"$0\")/pig\" --name "+name+" &\nwait\n"), 0o755)
+	hug := "#!/bin/sh\n\"$(dirname \"$0\")/pig\" --name " + name + " &\nwait\n"
+	if pigEnded {
+		os.WriteFile(filepath.Join(bin, "pig"), []byte("#!/bin/sh\necho $$\n"), 0o755)
+		hug = "#!/bin/sh\n\"$(dirname \"$0\")/pig\" --name " + name + "\necho pigended\nsleep 300 >/dev/null 2>&1 &\nwait\n"
+	}
+	os.WriteFile(filepath.Join(bin, "hug"), []byte(hug), 0o755)
 	cmd := exec.Command(filepath.Join(bin, "hug"), "team", "run", "engineer", "--name", name)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	out, err := cmd.StdoutPipe()
@@ -51,6 +60,12 @@ func startMember(t *testing.T, dir, name string) *member {
 		t.Fatalf("fake pig of %s said nothing: %v", name, err)
 	}
 	fmt.Sscanf(line, "%d", &m.pig)
+	if pigEnded {
+		if line, err = br.ReadString('\n'); err != nil || line != "pigended\n" { // the run has reaped its pig
+			t.Fatalf("run of %s said %q, %v; want pigended", name, line, err)
+		}
+		m.pig = 0
+	}
 	go func() {
 		io.Copy(io.Discard, br) // returns at EOF: every holder of the pipe has ended
 		cmd.Wait()
@@ -191,5 +206,29 @@ func TestStopWithoutANameListsLiveMembersAndRefuses(t *testing.T) {
 	}
 	if !b.alive(b.run) {
 		t.Error("a nameless stop ended bee")
+	}
+}
+
+// crab's amend on bzw0e0: a run that is verified as hug team run but whose pig
+// has ended (the member hit its context limit) is ended with its pane, and
+// the line says the pig had already ended.
+func TestStopEndsARunWhosePigHasAlreadyEnded(t *testing.T) {
+	r := newStopRig(t)
+	a := startMemberWith(t, r.dir, "ant", true)
+	b := startMember(t, r.dir, "bee")
+	r.live("ant", a.run, "%1")
+	r.live("bee", b.run, "%2")
+	if err := r.c.Stop("ant"); err != nil {
+		t.Fatal(err)
+	}
+	<-a.gone
+	if want := fmt.Sprintf("ended ant (pid %d, session sess-1; its pig had already ended)", a.run); !strings.Contains(r.out.String(), want) {
+		t.Errorf("said %q, want it to contain %q", r.out.String(), want)
+	}
+	if !strings.Contains(r.tmuxCalls(), "-S /tmp/sock kill-pane -t %1") || strings.Contains(r.tmuxCalls(), "%2") {
+		t.Errorf("tmux calls %q: want ant's pane %%1 killed and not bee's", r.tmuxCalls())
+	}
+	if !b.alive(b.run) || !b.alive(b.pig) || r.liveFile("ant") {
+		t.Error("bee was ended or ant's live file is left")
 	}
 }
