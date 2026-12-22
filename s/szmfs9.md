@@ -11,11 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-21T04:57"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["pegasus"]
+waiting_on: "release v2612.0.21 (on main; then Jørgen's check)"
+waiting_since: "2026-12-22T12:50"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -114,3 +117,4 @@ landed b74184c on main 2026-12-22: Land szmfs9 on main (szmfs9)
   > review by crab
   APPROVE ea3910073c927fc41a7bb7b1e50c00f40bfa4e01: crab rebased onto main aa14fbc2b (2qbtmw, 65kjn8). Conflicts were goldens only; regenerated with HUG_UPDATE_GOLDEN=1. Against main, every golden change is szmfs9's own: ⎘N in its own column, tight progress. go test ./... green locally after the tmux regen.
 - 2026-12-22T02:26 answer 3 not delivered to pegasus: no jcode session named pegasus on this machine
+- 2026-12-22T12:50 doing/active -> doing/waiting (wait)
