@@ -4,7 +4,7 @@ title: "A task a person creates reaches the coordinator until it is triaged"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["kraken"]
 labels: ["plan","team"]
 rank: "000000008"
 created: 2026-12-21
