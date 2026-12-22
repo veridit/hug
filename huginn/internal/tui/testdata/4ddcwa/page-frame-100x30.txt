@@ -28,7 +28,7 @@ Inline marks on a task's text; resolved dialogue moves to a history file
     linked from the ticket, with each resolved mark as a dated entry quoting the original text, the 
     exchange and the change made. Is that the right name and shape?                                 
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == 100x30 scrolled mid-page
 HUG · overview › ASKED › p87ngv                                                          ? 1 for you
 [todo]  [design]  [feature]  unassigned                                                             
@@ -59,7 +59,7 @@ and when) is appended to a history file attached to the task, never kept in the 
                                                                                                     
 PURPOSE                                                                                             
 ↓── Task 1 of 1 · 16% · next · previous · Esc back ─────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == 100x30 at the end
 HUG · overview › ASKED › p87ngv                                                          ? 1 for you
 [todo]  [design]  [feature]  unassigned                                                             
@@ -90,4 +90,4 @@ no dependencies or dependents
                                                                                                     
 › HISTORY (9)                                                                                       
 ─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · up · request · / find …    
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          

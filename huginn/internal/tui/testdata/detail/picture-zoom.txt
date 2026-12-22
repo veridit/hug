@@ -1,5 +1,5 @@
 == picture, fitted at 80
-+/- zoom · open in Preview · request · next-, previous file · u/Esc files …
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 + / -    zoom in / out, in steps from fit                                       
 h/j/k/l  scroll the zoomed picture                                              
@@ -10,7 +10,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                  
 u / Esc  back to the task                                                       
 == picture, zoomed at 80
-+/- zoom · h/j/k/l scroll · 0 fit · open in Preview · request …
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 + / -    zoom in / out, in steps from fit                                       
 h/j/k/l  scroll the zoomed picture                                              
@@ -21,7 +21,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                  
 u / Esc  back to the task                                                       
 == picture, no image protocol at 80
-open in Preview · request · next-, previous file · u/Esc files · ? help · quit
+n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 o Enter  open it in Preview, never the editor                                   
 n / p    next / previous file                                                   
@@ -29,7 +29,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                  
 u / Esc  back to the task                                                       
 == text file at 80
-M raw source · next-, previous file · Enter edit · / find · request …
+n/p file · Enter edit · Esc back · : cmd · ? help
 IN THIS FILE
 j/k PgDn/PgUp  scroll a long file                                               
 n / p          next / previous file                                             
@@ -63,9 +63,9 @@ comparison sheet
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
 zoom 200%: h/j/k/l scroll, 0 fits                                               
-+/- zoom · h/j/k/l scroll · 0 fit · open in Preview · request …                 
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help               
 == picture, fitted at 100
-+/- zoom · open in Preview · request · next-, previous file · u/Esc files · ? help · quit
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 + / -    zoom in / out, in steps from fit                                                           
 h/j/k/l  scroll the zoomed picture                                                                  
@@ -76,7 +76,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                                      
 u / Esc  back to the task                                                                           
 == picture, zoomed at 100
-+/- zoom · h/j/k/l scroll · 0 fit · open in Preview · request · next-, previous file · u/Esc files
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 + / -    zoom in / out, in steps from fit                                                           
 h/j/k/l  scroll the zoomed picture                                                                  
@@ -87,7 +87,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                                      
 u / Esc  back to the task                                                                           
 == picture, no image protocol at 100
-open in Preview · request · next-, previous file · u/Esc files · ? help · quit
+n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 o Enter  open it in Preview, never the editor                                                       
 n / p    next / previous file                                                                       
@@ -95,7 +95,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                                      
 u / Esc  back to the task                                                                           
 == text file at 100
-M raw source · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit
+n/p file · Enter edit · Esc back · : cmd · ? help
 IN THIS FILE
 j/k PgDn/PgUp  scroll a long file                                                                   
 n / p          next / previous file                                                                 
@@ -129,9 +129,9 @@ comparison sheet
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 zoom 200%: h/j/k/l scroll, 0 fits                                                                   
-+/- zoom · h/j/k/l scroll · 0 fit · open in Preview · request · next-, previous file · u/Esc files  
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help                                   
 == picture, fitted at 140
-+/- zoom · open in Preview · request · next-, previous file · u/Esc files · ? help · quit
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 + / -    zoom in / out, in steps from fit                                                                                                   
 h/j/k/l  scroll the zoomed picture                                                                                                          
@@ -142,7 +142,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                                                                              
 u / Esc  back to the task                                                                                                                   
 == picture, zoomed at 140
-+/- zoom · h/j/k/l scroll · 0 fit · open in Preview · request · next-, previous file · u/Esc files · ? help · quit
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 + / -    zoom in / out, in steps from fit                                                                                                   
 h/j/k/l  scroll the zoomed picture                                                                                                          
@@ -153,7 +153,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                                                                              
 u / Esc  back to the task                                                                                                                   
 == picture, no image protocol at 140
-open in Preview · request · next-, previous file · u/Esc files · ? help · quit
+n/p file · open in Preview · Esc back · : cmd · ? help
 IN THIS PICTURE
 o Enter  open it in Preview, never the editor                                                                                               
 n / p    next / previous file                                                                                                               
@@ -161,7 +161,7 @@ r        write a request about this picture
 E        the task's files folder in the editor                                                                                              
 u / Esc  back to the task                                                                                                                   
 == text file at 140
-M raw source · next-, previous file · Enter edit · / find · request · u/Esc files · ? help · quit
+n/p file · Enter edit · Esc back · : cmd · ? help
 IN THIS FILE
 j/k PgDn/PgUp  scroll a long file                                                                                                           
 n / p          next / previous file                                                                                                         
@@ -195,4 +195,4 @@ comparison sheet
                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 zoom 200%: h/j/k/l scroll, 0 fits                                                                                                           
-+/- zoom · h/j/k/l scroll · 0 fit · open in Preview · request · next-, previous file · u/Esc files · ? help · quit                          
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help                                                                           

@@ -28,7 +28,7 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── • bbbbbb moved to IN PROGRESS ──────────────────────────────────────────────────────────────────
-j/k scroll · edit · done · wait · x drop · yank · h/l Tab next · New · up · request · / find …      
+j/k scroll · n/p task · Esc back · : cmd · ? help                                                   
 == find kept
 HUG · overview › ASKED › p87ngv                                                          ? 1 for you
 [todo]  [design]  [feature]  unassigned                                                             

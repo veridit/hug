@@ -27,7 +27,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                         
                                                                                                                         
 state=!done · F clears · ! lint finding · depends = a dependency is not done                                            
-j/k move · Space mark · Enter open · New · h/l pane · filter · / find · : cmd · ? help · quit · H/L column · order …    
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                                            
 HUG · list › state:!done › cccccc                                                                                       
 [doing]  [feature]  [high]  assigned:crab                                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                                             
@@ -57,4 +57,4 @@ no dependencies or dependents
                                                                                                                         
                                                                                                                         
 ─── Task 3 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────
-j/k check · Space tick · - strike out · h/l Tab next · take · done · x drop · edit · New · up · request · / find …      
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                           

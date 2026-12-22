@@ -43,7 +43,7 @@ plain text in the field they are about, so git, grep, any editor and any agent s
 agent instruction: lead with clarity in the ticket, answer and act on marks, post new questions as marks, move the dialogue to history. Reuse an existing       
 markup convention for the sigil if one fits.                                                                                                                    
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      
 == question 2 focused
 HUG · overview › ASKED › p87ngv                                                                                                                      ? 1 for you
 [todo]  [design]  [feature]  unassigned                                                                                                                         
@@ -89,7 +89,7 @@ plain text in the field they are about, so git, grep, any editor and any agent s
 agent instruction: lead with clarity in the ticket, answer and act on marks, post new questions as marks, move the dialogue to history. Reuse an existing       
 markup convention for the sigil if one fits.                                                                                                                    
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      
 == question 5 focused
 HUG · overview › ASKED › p87ngv                                                                                                                      ? 1 for you
 [todo]  [design]  [feature]  unassigned                                                                                                                         
@@ -135,4 +135,4 @@ plain text in the field they are about, so git, grep, any editor and any agent s
 agent instruction: lead with clarity in the ticket, answer and act on marks, post new questions as marks, move the dialogue to history. Reuse an existing       
 markup convention for the sigil if one fits.                                                                                                                    
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      

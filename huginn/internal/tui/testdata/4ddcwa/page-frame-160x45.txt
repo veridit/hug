@@ -43,7 +43,7 @@ plain text in the field they are about, so git, grep, any editor and any agent s
 agent instruction: lead with clarity in the ticket, answer and act on marks, post new questions as marks, move the dialogue to history. Reuse an existing       
 markup convention for the sigil if one fits.                                                                                                                    
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      
 == 160x45 scrolled mid-page
 HUG · overview › ASKED › p87ngv                                                                                                                      ? 1 for you
 [todo]  [design]  [feature]  unassigned                                                                                                                         
@@ -89,7 +89,7 @@ ACCEPTANCE ○6
        replaced by inline-mark checks, crab, 2026-11-19)                                                                                                        
   ☐ 5. Jørgen approves a mock (task file before and after, CLI transcript, TUI frames at 100x30): a sentence marked with a request, the agent's change, the mark
 ↓── Task 1 of 1 · 55% · next · previous · Esc back ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      
 == 160x45 at the end
 HUG · overview › ASKED › p87ngv                                                                                                                      ? 1 for you
 [todo]  [design]  [feature]  unassigned                                                                                                                         
@@ -135,4 +135,4 @@ no dependencies or dependents
                                                                                                                                                                 
 › HISTORY (9)                                                                                                                                                   
 ─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-answer · j/k scroll · h/l Tab next · take · done · x drop · edit · New · Screen · V paste · up · request · / find · next-, previous task · J/K ½ page · Esc back
+answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      
