@@ -1,6 +1,6 @@
 ---
 id: vdfa5h
-title: "State dependent epic/parent reveal"
+title: "Overview: the epic line vanishes after \u003e then \u003c"
 state: todo
 type: feature
 priority: ""
@@ -12,12 +12,23 @@ updated: 2026-12-22
 ---
 
 ## Goal
-State dependent epic/parent reveal
+The top of a section looks the same however the cursor got there: its epic and #tag lines are always drawn.
+
+## Purpose
+jhf 2026-12-22 12:49 local, screen-1248 and screen-1249: after > (last) then < (first), RECENTLY CLOSED no longer shows the first group's epic and #team lines
+
+## Principle
+What is drawn follows from the position, never from the path to it.
+
+## Details
+Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_test.txt (TestTopOfSectionIsTheSameAfterLastFirst) presses < > < at three heights, with and without a #tag: fails on v2612.0.20, passes on main 3d98406f4. The member on n6etkg adds it to huginn/internal/tui/vdfa5h_test.go.
 
 ## Depends on
 
 ## Acceptance
 - [ ] Verify State dependent epic/parent reveal
+- [ ] TestTopOfSectionIsTheSameAfterLastFirst is on main (red on v2612.0.20, green on main)
+- [ ] Jørgen presses > then < after release and still sees the epic line
 
 ## Requests
 - 2026-12-22T12:49 request 1 by jhf:
