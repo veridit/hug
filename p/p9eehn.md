@@ -44,5 +44,6 @@ crab 17:14Z rulings: branch from origin/ci/batch-land (e36db35e3; it is about to
 
 
 crab 17:15Z ruling (wolf, msg 99kh80): do not wait for queued macOS jobs. test-shards' script tests run locally on the land commit, and ci-shard-check.sh runs over GitHub's ubuntu+windows artifacts plus the local macOS files; a missing artifact or unit, or a macOS job that ran and failed, stops the land.
+crab 17:17Z, for the local run: do not wrap scripts/test-pretest.sh in nice -n 19; its case 6c expects exactly nice=19 from pretest itself, and a second nice adds up (failed 1 of 30 here, 0 of 30 without).
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
