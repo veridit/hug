@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -25,7 +26,10 @@ type Candidate struct {
 	Folder string
 	Status string
 	Owner  int
-	loaded bool
+	// OwnerAt is when the record that names Owner was last written (k2kvm6):
+	// a process that started after it is not the owner, its pid was reused.
+	OwnerAt time.Time
+	loaded  bool
 }
 
 // Closed: jcode ended it.
@@ -44,7 +48,8 @@ func (c Candidate) Unknown() bool { return !c.Closed() && c.Owner <= 0 }
 func Candidates(homes []string, name string) []Candidate {
 	var out []Candidate
 	for _, s := range SessionsNamed(homes, name) {
-		out = append(out, Candidate{Session: s, Owner: OwnerPID(s.Home, s.ID)})
+		pid, at := OwnerRecord(s.Home, s.ID)
+		out = append(out, Candidate{Session: s, Owner: pid, OwnerAt: at})
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Start.After(out[j].Start) })
 	return out

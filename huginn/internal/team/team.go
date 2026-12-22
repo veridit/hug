@@ -64,10 +64,13 @@ type Config struct {
 	Pig     string // the pig binary
 	Version string // this hug's version
 	Name    string // the member's name
-	Tmux    string // hug team stop: the tmux binary; "" is tmux on PATH
-	Pane    string // hug team run: the tmux pane the run lives in (TMUX_PANE), recorded in its live file
-	Socket  string // hug team run: that pane's tmux server socket (first field of TMUX), recorded likewise
-	Task    string // a task to start on, optional
+	// Procs lists the running processes (k2kvm6): hug team ls and the name
+	// picker keep a member only while its pid is its hug team run. nil: ps.
+	Procs  func() ([]Proc, error)
+	Tmux   string // hug team stop: the tmux binary; "" is tmux on PATH
+	Pane   string // hug team run: the tmux pane the run lives in (TMUX_PANE), recorded in its live file
+	Socket string // hug team run: that pane's tmux server socket (first field of TMUX), recorded likewise
+	Task   string // a task to start on, optional
 	// AssignTask records the member on Task (hug task set ID --assignee NAME,
 	// so hug task next --mine lists it) and returns its title (t9133j). nil:
 	// nothing is recorded and the brief has no title.

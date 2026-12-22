@@ -90,12 +90,33 @@ func (c Config) tmux(socket string, args ...string) string {
 // child's is
 // "pig ... --name NAME"; anything else is another process under a reused pid.
 func (c Config) memberPig(name string, pid int) (int, error) {
-	out, err := exec.Command("ps", "-ax", "-o", "pid=,ppid=,command=").Output()
+	procs, err := c.procs()
 	if err != nil {
 		return 0, refuse("cannot read the process list: "+err.Error(), "hug team ls")
 	}
-	var run, other bool // other: the run is another member's (its own --name, or a pig child, is not name)
-	pig := 0
+	run, other, pig := memberIn(procs, name, pid)
+	if !run || other {
+		return 0, refuse(fmt.Sprintf("pid %d, recorded for %s, is not %s's hug team run: the pid was reused; nothing was ended", pid, name, name), "hug team ls")
+	}
+	return pig, nil
+}
+
+// Proc is one row of the process list.
+type Proc struct {
+	Pid, Ppid int
+	Args      []string
+}
+
+// procs reads the process list, once per command: c.Procs, or ps.
+func (c Config) procs() ([]Proc, error) {
+	if c.Procs != nil {
+		return c.Procs()
+	}
+	out, err := exec.Command("ps", "-ax", "-o", "pid=,ppid=,command=").Output()
+	if err != nil {
+		return nil, err
+	}
+	var ps []Proc
 	for _, line := range strings.Split(string(out), "\n") {
 		f := strings.Fields(line)
 		if len(f) < 3 {
@@ -106,23 +127,31 @@ func (c Config) memberPig(name string, pid int) (int, error) {
 		if e1 != nil || e2 != nil {
 			continue
 		}
-		args := f[2:]
-		if p == pid && isHugTeamRun(args) {
+		ps = append(ps, Proc{p, pp, f[2:]})
+	}
+	return ps, nil
+}
+
+// memberIn reads procs for member name's run at pid: run is true when pid is
+// a hug team run; other when that run, or a pig child of it, is another
+// member's (its own --name is not name); pig is the pid of its child pig
+// called name, 0 when that has ended.
+func memberIn(procs []Proc, name string, pid int) (run, other bool, pig int) {
+	for _, pr := range procs {
+		args := pr.Args
+		if pr.Pid == pid && isHugTeamRun(args) {
 			run = true
 			if n := flagValue(args, "--name"); n != "" && n != name {
 				other = true
 			}
 		}
-		if pp == pid && isPigNamed(args, name) {
-			pig = p
-		} else if pp == pid && isPig(args) {
+		if pr.Ppid == pid && isPigNamed(args, name) {
+			pig = pr.Pid
+		} else if pr.Ppid == pid && isPig(args) {
 			other = true
 		}
 	}
-	if !run || other {
-		return 0, refuse(fmt.Sprintf("pid %d, recorded for %s, is not %s's hug team run: the pid was reused; nothing was ended", pid, name, name), "hug team ls")
-	}
-	return pig, nil
+	return
 }
 
 func isHugTeamRun(args []string) bool {
