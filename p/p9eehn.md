@@ -11,14 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T13:13"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf"]
-waiting_on: "failfirst CI run 51129207853 (macOS jobs queued); then quote the failing lines, push the fix"
-waiting_since: "2026-12-22T14:06"
-waiting_asked_by: "wolf"
 ---
 
 ## Goal
@@ -56,3 +53,4 @@ wolf: last turn = progress (handover note, commits f9a887fab, fb8a31abc, 1a5f5c8
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
 - 2026-12-22T14:06 doing/active -> doing/waiting (wait)
+- 2026-12-22T14:20 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: failfirst CI run 51129207853 (macOS jobs queued); then quote the failing lines, push the fix; waiting_since: 2026-12-22T14:06
