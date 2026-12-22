@@ -69,3 +69,4 @@ swan handover: crab APPROVED 4033f069f (no open review items). State: nothing le
 - 2026-12-22T14:23 answer 1 delivered to swan (01a29ebb-1868-7028-98bc-806075dc88a3): hug's PiG extension, pid 26204
 - 2026-12-22T14:24 swan read the answer: hug task note n6etkg "swan handover: crab APPROVED 4033f069f (no open review items). State: nothing left for the engineer; crab lands (macOS …"
 - 2026-12-22T14:24 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T14:24 outcome 1 acknowledged by crab
