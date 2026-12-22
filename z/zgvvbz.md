@@ -11,11 +11,14 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T10:34"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
+waiting_on: "CI run 51098815820"
+waiting_since: "2026-12-22T11:41"
+waiting_asked_by: "kraken"
 ---
 
 ## Goal
@@ -29,6 +32,7 @@ Reuse the request delivery and receipt (pending, delivered, acknowledged), no se
 
 ## Depends on
 
+- when ci run 51098815820 finished
 ## Acceptance
 - [x] Test: hug task new by HUG_USER=jhf delivers one message to the coordinator; an agent's hug task new does not
 - [x] The new task shows a pending receipt until the coordinator acts on it, then acknowledged (test)
@@ -52,3 +56,4 @@ kraken: merged origin/s6cvz0 (e9f09a36f) into zgvvbz: merge commit 50ebb0f311ca0
 - 2026-12-22T10:34 todo -> doing/active (take)
 - 2026-12-22T11:08 doing/active -> doing/waiting (wait)
 - 2026-12-22T11:20 doing/waiting -> doing/active (resume); was waiting_asked_by: kraken; waiting_on: CI run 51089969381; waiting_since: 2026-12-22T11:08
+- 2026-12-22T11:41 doing/active -> doing/waiting (wait)
