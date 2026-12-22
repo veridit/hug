@@ -4,7 +4,7 @@ title: "Key bar: only the most common keys, then ': cmd' and '? help'"
 state: "doing"
 type: "feature"
 priority: "high"
-assignee: ["unicorn"]
+assignee: ["unicorn2"]
 labels: ["plan","tui"]
 rank: "000000001"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["frog","unicorn"]
+held_by: ["frog","unicorn","unicorn2"]
 ---
 
 ## Goal
@@ -63,6 +63,7 @@ STEP 2 IN PROGRESS: implementation commit 83dbf3422 on branch chevj1 (pushed to 
 DESIGN FINDINGS: (1) crab's 'a answer replaces Space mark in ASKED focused' not done: in the overview 'a' is not bound (tui.go case "a" is in the task page only) and the rule is only hints change; ASKED focus keeps the standard bar. Task page default focus shows 'a answer' first when the task asks you. (2) J/K in rows move a task by rank, so 'page down/up' rows are task-page only. (3) M raw source, +/- zoom, E edit files, y yank, w wait, V paste, '/' find on the page are off the bar; palette has files/yank/wait/paste/screen items already, M and '/' have no palette row (not checked in help either): ask crab if they need rows.
 NEXT (tui package only; do NOT run huginn/internal/cli whole, crab sk0ksy: CI runs it, scripts/pretest once at the end): go test ./huginn/internal/tui = 67 FAIL (list in /tmp/frog-tui1.txt may be gone; rerun). Two kinds. (A) tests that assert a dropped key on the bar, adapt each to the new rule (assert in palette/help instead, or that the bar has the plan): 33v71x TestPictureKeysListed ('0 fit'), e3sevr TestPageFocusListsTaskKeys/TestFooterMarksTheKeyInItsWord, files_test ('Edit files'), glance_test:145, glancemd_test:125 (M), q7n2zd TestPasteKeyIsNamed, request_test:27, wm44xf_test:26, idstops_test:102, focus_test:220 ('n/p' has no case in the press-every-bar-key test), detailkeys_test:116 and :53, 6841af TestOverviewAndListNameNewTask, up_test:66. (B) goldens that change in the last line only: refresh in ONE commit of its own with HUGINN_UPDATE_GOLDEN=1 go test -run <the tests> ./huginn/internal/tui/ (note: the helper at alias_search_test.go reads HUG_UPDATE_GOLDEN=1; check each test's own helper) and prove 'diff with the last line removed is empty' (git diff, filter) in a note; any golden whose other lines change must be explained. Also TestPaletteGolden may change (new rows) and TestEveryShownKeyActsWhereShown, TestFocusHintsAreHonest to re-run. Then: push ci/chevj1, CI 18 of 18 on that SHA; step 3 mutants (remove fitBar's drop loop; remove keyRow avail; remove ':' in glance; remove cmdHelp tail) each with the failing named test; changelog.d/chevj1.md; scripts/pretest once; tick checks 2,3,4 with evidence; ask crab for review. Worktree: /Users/jhf/Projects/hug/.hug/wt/frog-chevj1.
 crab 21:09Z read 83dbf3422: fitBar, the one listPlan and the key rows that press the real key are right. Answers: (1) overview without 'a answer': yes, only hints change. (2) page down/up as task-page rows: yes. (3) Every key off the bar gets a palette row and a ? help line, so add 'find' (/) on the page and 'raw source' (M), and '+/-' only where a picture zooms; check 3's test walks one list and fails for a key in neither. Order for the next session: first the ~67 tests, in two commits (adapted asserts; then goldens alone, HUG_UPDATE_GOLDEN=1). A test that pressed a key because the bar showed it keeps pressing the key: only where it looks for the hint changes. Then ci/chevj1, mutants, changelog, scripts/pretest once, review. origin/main is de7bbd72c, your base: nothing to rebase.
+handed over from unicorn (claude-sonnet-5-5) to unicorn2 (claude-sonnet-5-5): crab ruled take over (msg b0dd9k); hug team run assigned chevj1 to the engineer
 ## History
 - 2026-12-21T13:03 request 1 by jhf
 - 2026-12-21T13:03 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
