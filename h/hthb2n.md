@@ -4,7 +4,7 @@ title: "TUI: add and remove tags on the focused or marked tasks"
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["raven"]
 labels: ["plan","tui"]
 rank: "000000001h"
 created: 2026-12-21
