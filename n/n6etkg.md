@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-22T13:10"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swan"]
+review_by: "crab"
+review_since: "2026-12-22T14:23"
 ---
 
 ## Goal
@@ -39,7 +41,7 @@ A last child (└) leaves blank below itself: '│   └ waiting on …'. A row 
 ## Acceptance
 - [x] Fail-first golden: a focused waiting row inside epic and #tag shows │ │ └ reason, every │ above and below meeting it
 - [x] Goldens: a last child (└), a row directly under an epic, and a row with no tree mark
-- [ ] Test: at 80 and 180 columns the reason line fits one row and 'since' stays at the right edge
+- [x] Test: at 80 and 180 columns the reason line fits one row and 'since' stays at the right edge
 - [ ] Jørgen sees the reason line follow the tree after release
 
 ## Notes
@@ -52,5 +54,7 @@ crab 17:10Z rulings: branch from origin/main. Draw the note from the row's own t
 swan: fail-first 0459cad97 pushed to ci/n6etkg-failfirst, run 51119474323: red, ubuntu 2/4 and windows 2/8 fail: 'n6etkg_test.go:80: differs from testdata/n6etkg/reason-120x40.txt' (--- FAIL: TestReasonLineHangsFromItsRowsTreeMark); macos 2/3 and 3/3 cancelled (crab's to rerun). The golden is the WAITING section for T1/T2 (inside Epic and #team), U1/U2 (directly under the epic), Solo (no mark); ids normalised to titles, clock to HH:MM. Fix in progress locally (noteLead/treeShown in waitrow.go, one noteRow(t,width,rc,compact) for the 3 callers); machine load is 100+, so I wait to run the package tests.
 check 1: TestReasonLineHangsFromItsRowsTreeMark: red on fail-first 0459cad97 (run 51119474323, ubuntu 2/4 + windows 2/8 'differs from testdata/n6etkg/reason-120x40.txt'), green on 4033f069f (run 51130629225)
 check 2: same golden holds T2/U2 (└ last child: '│   └ waiting…', '  └ waiting…'), U1 (directly under epic: '│ └ …'), Solo (no mark: '└ ' at the title column), run 51130629225
+check 3: TestReasonLineFitsAndSinceStaysRight (80 and 180, line width == screen width, since at the edge, reason cut at 80) and TestReasonLineInANarrowBoardColumn (30), run 51130629225
 ## History
 - 2026-12-22T13:10 todo -> doing/active (take)
+- 2026-12-22T14:23 doing/active -> doing/review (review: swan ticked the last own check)
