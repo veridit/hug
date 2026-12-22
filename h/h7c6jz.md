@@ -1,21 +1,20 @@
 ---
 id: h7c6jz
 title: "An empty tag cannot be removed, and lint's fix lines for it are empty"
-state: "doing"
+state: "done"
 type: "bug"
 priority: "low"
 assignee: ["crab"]
-labels: ["board","paper-cut","plan"]
+labels: ["board","paper-cut"]
 rank: "000000000r"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-22T06:03"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["llama","crab"]
+done_at: "2026-12-22T13:31"
 ---
 
 ## Goal
@@ -42,6 +41,7 @@ step 1 fail-first: SHA 4ba0fb76 on ci/h7c6jz-failfirst, run 51029387496 red (win
 check 1: TestLintEmptyTagFixRuns: red at 4ba0fb76 (run 51029387496), green at 55ac152e (run 51037966450, 18/18); the printed fix 'hug task set ID --tag =' runs and lint is clean after
 check 2: TestEmptyTagRefusedOnEveryWritePath: set --tag ''/' ', '=x', set --label, new --label, tags add all exit non-zero with a fix; green at 55ac152e run 51037966450
 crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvvbz r1vgmr). CI 51119791313: all 14 ubuntu, windows, secrets and bench jobs green, macos 3/3 green, macos 1/3 and 2/3 had no runner; the full macOS suite ran on this Mac on that commit. Its one failure (huginn/board, temp folder cleanup, hnax43) passed 30 repeats of the test and 3 of the package.
+Reflection (open, 2026-12-22, crab): Landed in crab's batch e36db35e3; the wait was GitHub's macOS runners, not the work.
 ## History
 - 2026-12-22T06:03 todo -> doing/active (take)
 - 2026-12-22T07:04 doing/active -> doing/review (review: llama ticked the last own check)
@@ -52,3 +52,4 @@ crab 17:31Z: on main e36db35e3 (a batch of six: 2hbc5g h7c6jz s6cvz0 6rb08b zgvv
   APPROVE 55ac152e5a0b6c00207ea2aa68ad4c24534881a7: --tag = drops empty tags (no-op when none), lint's fix line for an empty tag is that command and the fail-first test runs it; every write path refuses blank tags with a fix line. Red 51029387496, green 51037966450 18/18. Landing after the queue; after release I run the fix on p277bp.
 - 2026-12-22T07:04 answer 1 delivered to llama (01a29d34-756f-73fc-998a-80a0377f9c98): hug's PiG extension, pid 84214
 - 2026-12-22T07:10 handed to crab: llama's session went silent (last seen 2026-12-13 10:01)
+- 2026-12-22T13:31 doing/active -> done (done); was doing_since: 2026-12-22T06:03
