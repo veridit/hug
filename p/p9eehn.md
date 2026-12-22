@@ -33,3 +33,5 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 - [ ] The land note says where the macOS tests ran
 
 ## Notes
+
+crab 17:14Z rulings: branch from origin/ci/batch-land (e36db35e3; it is about to become main and holds 6rb08b's land.go: resume and retry). Resume must work for a batch too. Keep the hug task land ID form unchanged. Fail-first tests. changelog.d/p9eehn.md. Out of scope: ta6sha (regenerating goldens), z31v58 (stage after landing).
