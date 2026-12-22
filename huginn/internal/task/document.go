@@ -309,6 +309,9 @@ type Task struct {
 	// entered review (5yh7hr), with its receipt; nil when it is not in
 	// review. Read from History.
 	Review *Item `json:"review_item,omitempty"`
+	// ReviewReminded is how many times the review was sent again to its
+	// reviewer (s6cvz0), at most ReviewRemindMax; read from History.
+	ReviewReminded int `json:"review_reminded,omitempty"`
 	// Woken is whether the newest History line is a timed wait ending
 	// (z2vmte): nothing has moved the task since; next --mine puts it
 	// first. Read from History, never written.

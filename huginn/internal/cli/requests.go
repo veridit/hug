@@ -60,6 +60,12 @@ func (a *App) runRequests(s *session, f flags) (Reply, error) {
 			rows = append(rows, x)
 		}
 	}
+	// A review waiting on its reviewer (s6cvz0), read from the stage.
+	for _, t := range ts {
+		if w, ok := task.ReviewWaiting(t, task.Now()); ok {
+			rows = append(rows, RequestRow{ID: t.ID, Title: t.Title, Owner: t.Assignee, Review: &w, Fix: "hug task answer " + t.ID + ` "looks right"`})
+		}
+	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].at() < rows[j].at() })
 	next := "hug task next"
 	if len(rows) > 0 && rows[0].Fix != "" {
@@ -69,18 +75,23 @@ func (a *App) runRequests(s *session, f flags) (Reply, error) {
 }
 
 // RequestRow is one request hug task requests lists, or one question hug
-// handed to the agent asked (zkkkmf): Req or Question.
+// handed to the agent asked (zkkkmf), or one review waiting on its reviewer
+// (s6cvz0): Req, Question or Review.
 type RequestRow struct {
 	ID       string              `json:"id"`
 	Title    string              `json:"title"`
 	Owner    []string            `json:"assignee"`
 	Req      *task.Request       `json:"request,omitempty"`
 	Question *task.AskedQuestion `json:"question,omitempty"`
+	Review   *task.ReviewWait    `json:"review,omitempty"`
 	Fix      string              `json:"fix,omitempty"`
 }
 
 // at is when the row's request or question was written.
 func (x RequestRow) at() string {
+	if x.Review != nil {
+		return x.Review.Since
+	}
 	if x.Question != nil {
 		return x.Question.At
 	}
@@ -95,6 +106,18 @@ func requestsText(rows []RequestRow) string {
 		b.WriteString("no open requests or questions\n")
 	}
 	for _, x := range rows {
+		if w := x.Review; w != nil {
+			head := fmt.Sprintf("%s review for %s, since %s", x.ID, w.By, strings.Replace(w.Since, "T", " ", 1))
+			if w.Age != "" {
+				head += ", waiting " + w.Age
+			}
+			b.WriteString(head + ": " + x.Title + "\n")
+			if w.Reminders > 0 {
+				b.WriteString(fmt.Sprintf("  sent again %d of %d times\n", w.Reminders, task.ReviewRemindMax))
+			}
+			b.WriteString("  fix: " + x.Fix + "\n")
+			continue
+		}
 		if q := x.Question; q != nil {
 			head := fmt.Sprintf("%s question %d by %s to %s, %s", x.ID, q.N, q.By, q.To, strings.Replace(q.At, "T", " ", 1))
 			if q.Check > 0 {

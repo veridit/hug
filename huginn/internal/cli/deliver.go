@@ -129,7 +129,12 @@ func reviewMessage(board string, t task.Task, token string) string {
 	if owner == "" {
 		owner = "its owner"
 	}
-	return "hug: " + owner + " ticked the last own check of " + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is in review by you. Read it (hug task show " + t.ID + "), then answer: hug task answer " + t.ID + ` "looks right" (or what to change) [` + token + "]"
+	lead := "hug: "
+	if k := t.ReviewReminded; k > 0 {
+		// s6cvz0: the same notice again, saying so and since when.
+		lead = "hug: reminder " + strconv.Itoa(k) + " of " + strconv.Itoa(task.ReviewRemindMax) + ", in review since " + strings.Replace(t.Fields["review_since"], "T", " ", 1) + ": "
+	}
+	return lead + owner + " ticked the last own check of " + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is in review by you. Read it (hug task show " + t.ID + "), then answer: hug task answer " + t.ID + ` "looks right" (or what to change) [` + token + "]"
 }
 
 // itemMessage is the message for item on t to session name: the review
