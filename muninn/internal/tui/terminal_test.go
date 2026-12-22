@@ -4,11 +4,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
-	"strings"
 	"testing"
 	"time"
 
+	"github.com/veridit/hug/internal/cpuidle"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -35,25 +34,10 @@ func TestTerminalGoldens(t *testing.T) {
 	} else if len(reaped) > 0 {
 		t.Logf("tmux orphan sweep: SIGTERM to %v", reaped)
 	}
-	// Respect the shared machine's five-minute load ceiling before the nested
-	// build. On non-macOS platforms sysctl is absent and the outer test runner's
-	// bounded parallelism is still retained.
-	for {
-		raw, e := exec.Command("sysctl", "-n", "vm.loadavg").Output()
-		if e != nil {
-			break
-		}
-		fields := strings.Fields(strings.Trim(string(raw), "{} \n"))
-		if len(fields) < 2 {
-			break
-		}
-		load, e := strconv.ParseFloat(strings.ReplaceAll(fields[1], ",", "."), 64)
-		if e != nil || load <= 120 {
-			break
-		}
-		t.Logf("waiting for 5-minute load %.2f to fall below 120", load)
-		time.Sleep(15 * time.Second)
-	}
+	// Wait for a free CPU before the nested build, at most 3 minutes, then
+	// run anyway: this is the only real-terminal check, so it never skips
+	// (r141ny).
+	cpuidle.Wait(3*time.Minute, cpuidle.Read, time.Sleep, t.Logf)
 	build := exec.Command("nice", "-n", "19", "go", "build", "-o", binary, "./cmd/muninn")
 	build.Dir = root
 	build.Env = append(os.Environ(), "GOMAXPROCS=2", "GOFLAGS=-p=2")
