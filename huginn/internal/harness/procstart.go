@@ -24,7 +24,17 @@ const startGrain = 2 * time.Second
 // A zero written, or a start time the system does not give, is the old
 // answer: the process exists.
 func Same(pid int, written time.Time, running func(int) bool, start func(int) (time.Time, bool)) bool {
-	return running(pid)
+	if !running(pid) {
+		return false
+	}
+	if written.IsZero() {
+		return true
+	}
+	st, ok := start(pid)
+	if !ok {
+		return true
+	}
+	return !st.After(written.Add(startGrain))
 }
 
 // PIDRunningSince is Same on this system's process table.

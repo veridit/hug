@@ -36,7 +36,9 @@ type Candidate struct {
 func (c Candidate) Closed() bool { return c.Status == "Closed" }
 
 // Live: jcode has not closed it and its owning daemon runs.
-func (c Candidate) Live() bool { return !c.Closed() && c.Owner > 0 && PIDRunning(c.Owner) }
+func (c Candidate) Live() bool {
+	return !c.Closed() && c.Owner > 0 && PIDRunningSince(c.Owner, c.OwnerAt)
+}
 
 // Unknown: not closed, and jcode recorded no owner (or hug cannot find a
 // daemon's sockets on this system): only its daemon's answer tells.
@@ -100,7 +102,7 @@ func Choose(cands []Candidate, gitdir string) Choice {
 	}
 	for i := range cands {
 		c := &cands[i]
-		dead := c.Owner > 0 && !PIDRunning(c.Owner)
+		dead := c.Owner > 0 && !PIDRunningSince(c.Owner, c.OwnerAt)
 		if dead && ch.Ended != nil {
 			continue // dead, and a newer ended one in the repo is already known
 		}

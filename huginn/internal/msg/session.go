@@ -30,6 +30,7 @@ type session struct {
 	Folder         string
 	Status         string
 	Owner          int
+	OwnerAt        time.Time // when the record that names Owner was last written (k2kvm6)
 }
 
 var sessionID = regexp.MustCompile(`^session_([a-z0-9]+)_(\d+)_[0-9a-f]+$`)
@@ -56,7 +57,7 @@ func loadSession(home, sid string) (session, bool) {
 	if s.Folder != "" {
 		s.Folder = canonical(s.Folder)
 	}
-	s.Owner = harness.OwnerPID(home, sid)
+	s.Owner, s.OwnerAt = harness.OwnerRecord(home, sid)
 	return s, true
 }
 
@@ -75,9 +76,10 @@ func (s session) writtenSince(t time.Time) bool {
 	return false
 }
 
-// live: its daemon runs and jcode has not closed it.
+// live: its daemon runs (the pid its record names is still that process:
+// harness.PIDRunningSince) and jcode has not closed it.
 func (s session) live() bool {
-	return s.Status != "Closed" && s.Owner > 0 && harness.PIDRunning(s.Owner)
+	return s.Status != "Closed" && s.Owner > 0 && harness.PIDRunningSince(s.Owner, s.OwnerAt)
 }
 
 // findSession is session sid in any of homes.

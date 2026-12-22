@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/veridit/hug/huginn/agents"
+	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/piginbox"
 )
 
@@ -149,8 +150,15 @@ func (e Env) LiveNames() []string {
 			out = append(out, n)
 		}
 	}
-	for _, s := range owned(e.JcodeHomes, nil) {
-		if s.live() {
+	// Every session of a home, not only the ones active_pids lists: a
+	// session whose daemon is only in last_pid holds its name for nameBlock
+	// too, and the two give one answer (k2kvm6). The owner is checked first,
+	// cheaply; only a session whose owner is still that process is loaded.
+	for _, hs := range harness.AllSessions(e.JcodeHomes) {
+		if pid, at := harness.OwnerRecord(hs.Home, hs.ID); pid <= 0 || !harness.PIDRunningSince(pid, at) {
+			continue
+		}
+		if s, ok := loadSession(hs.Home, hs.ID); ok && s.live() {
 			add(s.Name)
 		}
 	}

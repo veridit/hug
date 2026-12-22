@@ -42,6 +42,11 @@ func newRig(t *testing.T) *rig {
 	r := &rig{t: t, log: log, out: &bytes.Buffer{}}
 	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Board: filepath.Join(dir, "repo", ".git"), Pig: pig, Version: "v1.0.0", Name: "wren", Env: cleanEnv(), Out: r.out,
 		Now: func() time.Time { return time.Date(2030, 1, 2, 3, 4, 0, 0, time.UTC) },
+		// This test process plays a member's hug team run (k2kvm6): the live
+		// files these tests write name it, or a pid that ran and ended.
+		Procs: func() ([]Proc, error) {
+			return []Proc{{Pid: os.Getpid(), Ppid: 1, Args: []string{"hug", "team", "run", "mechanic"}}}, nil
+		},
 		Exec: func(p string, args []string, d string, env []string) error {
 			r.exec = append(r.exec, append([]string{p, d}, args...))
 			r.envs = append(r.envs, env)

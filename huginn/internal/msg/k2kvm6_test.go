@@ -50,3 +50,27 @@ func TestLiveNamesAndNameBlockAgreeAboutJcodeSessions(t *testing.T) {
 		}
 	}
 }
+
+// k2kvm6: an Antigravity or PiG record's pid is still its process only when
+// it started no later than the record was written; Env.Running, when a test
+// sets it, decides alone.
+func TestRunningAsksForTheRecordsTime(t *testing.T) {
+	written := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	old := harness.ProcStart
+	t.Cleanup(func() { harness.ProcStart = old })
+	var e Env
+	for _, c := range []struct {
+		name  string
+		start time.Time
+		want  bool
+	}{{"agy older than the record", written.Add(-time.Hour), true}, {"pid reused after it", written.Add(time.Hour), false}} {
+		harness.ProcStart = func(int) (time.Time, bool) { return c.start, true }
+		if got := e.running(os.Getpid(), written); got != c.want {
+			t.Errorf("%s: running = %v, want %v", c.name, got, c.want)
+		}
+	}
+	e.Running = func(int) bool { return true }
+	if !e.running(os.Getpid(), written) {
+		t.Error("Env.Running did not decide")
+	}
+}

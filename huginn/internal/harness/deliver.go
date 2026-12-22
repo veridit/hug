@@ -38,6 +38,15 @@ var sessionFile = regexp.MustCompile(`^(session_([a-z0-9]+)_(\d+)_[0-9a-f]+)\.js
 // written first.
 func SessionsNamed(homes []string, name string) []Session {
 	name = strings.ToLower(strings.TrimSpace(name))
+	return sessionsWhere(homes, func(n string) bool { return n == name })
+}
+
+// AllSessions lists every session in homes, the most recently written first.
+func AllSessions(homes []string) []Session {
+	return sessionsWhere(homes, func(string) bool { return true })
+}
+
+func sessionsWhere(homes []string, want func(name string) bool) []Session {
 	var out []Session
 	for _, h := range homes {
 		ents, err := os.ReadDir(filepath.Join(h, "sessions"))
@@ -46,7 +55,7 @@ func SessionsNamed(homes []string, name string) []Session {
 		}
 		for _, e := range ents {
 			m := sessionFile.FindStringSubmatch(e.Name())
-			if m == nil || m[2] != name {
+			if m == nil || !want(m[2]) {
 				continue
 			}
 			ms, _ := strconv.ParseInt(m[3], 10, 64)
@@ -235,11 +244,11 @@ func Push(s Session, getenv func(string) string, message string) (Delivery, erro
 
 func deliverTo(s Session, getenv func(string) string, message string, it *InboxItem) (Delivery, error) {
 	candidates := Sockets(s.Home, getenv)
-	owner := OwnerPID(s.Home, s.ID)
+	owner, ownerAt := OwnerRecord(s.Home, s.ID)
 	sockets := candidates
 	if owner > 0 {
 		who := "jcode daemon " + strconv.Itoa(owner)
-		if !PIDRunning(owner) {
+		if !PIDRunningSince(owner, ownerAt) {
 			return Delivery{Reason: "the session " + s.ID + " is owned by " + who + ", which is not running"}, nil
 		}
 		if sockets = OwnerSockets(owner, candidates); len(sockets) == 0 {
