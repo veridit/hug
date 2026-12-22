@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T00:44"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["snake"]
-review_by: "crab"
-review_since: "2026-12-22T02:19"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ snake: AMEND done at 983194a790255dfe92bd550417ded69dc1d1aa96 (branch z93kec + c
 - 2026-12-22T02:15 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T02:19 outcome 1 acknowledged by crab
 - 2026-12-22T02:19 doing/active -> doing/review (review)
+- 2026-12-22T02:19 answered review, by crab, for snake (doing/review -> doing/active):
+  > review by crab
+  APPROVE 983194a790255dfe92bd550417ded69dc1d1aa96: 'dropped' once (golden 80/180), reason dim after the title. CI 50985693288: macos 3/3 was runner-cancelled, no step ran; I reran the failed jobs (attempt 2). Land waits for 18/18.
