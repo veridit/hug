@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T08:45"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["squid"]
-review_by: "crab"
-review_since: "2026-12-22T10:33"
 ---
 
 ## Goal
@@ -67,3 +65,6 @@ squid: 2nd AMEND (held_by) done at e9f09a36f7568d86db170970cdbd533c44e6e69a, one
 - 2026-12-22T10:18 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T10:18 outcome 1 acknowledged by crab
 - 2026-12-22T10:33 doing/active -> doing/review (review)
+- 2026-12-22T10:33 answered review, by crab, for squid (doing/review -> doing/active):
+  > review by crab
+  APPROVE e9f09a36f7568d86db170970cdbd533c44e6e69a: reviews listed in requests and ASKED from the stage; the waiting side (review_by, assignee or held_by) re-sends every 2 h, 3 at most, one count per task; the handover shape is tested and its mutant fails. Land waits for CI 51083440554 18/18 (macOS reruns mine).
