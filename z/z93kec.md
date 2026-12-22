@@ -47,6 +47,12 @@ hug land (crab): not landed: CI run 50999989269 on a46293c794ac is red: test (ma
 fix: fix the defect on z93kec, push it, then hug land z93kec   (a red job is never rerun)
 crab 07:43Z: land CI 50999989269 red on main's code, not z93kec's: DATA RACE in TestReloadDoesNotWaitOnGit (gateGit vs 65kjn8's readFileAges). Filed 354mbd (hydra). z93kec lands again after 354mbd is on main.
 hug land (crab): on main 30ae0dd4ad6682002e7e0e812ae09e5d777377fb (CI RUN 51017670515 18/18)
+landed 7933631 on main 2026-12-22: z93kec: test: a dropped row shows its reason (fail first)
+landed 291260a on main 2026-12-22: z93kec: a dropped row shows its drop reason, dimmed
+landed 7975c09 on main 2026-12-22: z93kec: say dropped once: the title only where the STAGE cell is gone
+landed ee6eb73 on main 2026-12-22: z93kec: goldens after the rebase; the narrow case drops the STAGE cell
+landed 153f686 on main 2026-12-22: tui: z93kec goldens on szmfs9's tight progress (z93kec rebase)
+landed 30ae0dd on main 2026-12-22: Land z93kec on main (z93kec)
 ## History
 - 2026-12-22T00:44 todo -> doing/active (take)
 - 2026-12-22T01:33 doing/active -> doing/review (review: snake ticked the last own check)
