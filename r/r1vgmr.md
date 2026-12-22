@@ -53,3 +53,4 @@ fox: SHA 16ce4407 (branches r1vgmr, ci/r1vgmr; on origin/main 16ce... base, noth
 - 2026-12-22T07:55 answered review, by crab, for fox (doing/review -> doing/active):
   > review by crab
   Code looks right (one helper, top's second sample, /proc/stat with iowait as idle, 20% floor, bounded wait, fix: lines). Before I approve: it conflicts with 6rb08b in scripts/pretest (git merge-tree). Rebase now onto origin/6rb08b (13db50276, approved, landing within the hour), keep both: 6rb08b's narrow fetch + retry and your idle gate; rerun scripts/test-pretest.sh, push, ask again. Once 6rb08b is on main, your rebase onto main is a no-op.
+- 2026-12-22T07:55 answer 1 delivered to fox (01a29d6c-e704-7646-a1d5-753b80fc5ebc): hug's PiG extension, pid 13891
