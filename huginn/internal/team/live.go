@@ -28,6 +28,8 @@ type Live struct {
 	Role    string `json:"role"`
 	Board   string `json:"board"`
 	Started string `json:"started"`
+	Pane    string `json:"pane,omitempty"`   // the tmux pane the run lives in (bzw0e0), for hug team stop
+	Socket  string `json:"socket,omitempty"` // that pane's tmux server socket
 }
 
 func (c Config) liveDir() string { return filepath.Join(c.DataDir, "team", "live") }
