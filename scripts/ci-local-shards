@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# The test-shards job of ci.yml, run here (p9eehn): the script tests, then the
+# check that every unit of every OS ran in exactly one shard. DIR holds the
+# ran-OS-K.txt and all-OS.txt files of ubuntu and windows (downloaded from the
+# GitHub run) and of macOS (scripts/ci-local-macos). Exit 1 on the first failure.
+# Usage: scripts/ci-local-shards DIR
+set -uo pipefail
+dir="${1:?DIR}"
+run() { "$@" || { echo "FAIL $*"; echo "fix: run it yourself: $*"; exit 1; }; }
+run scripts/test-ci-shard.sh
+run scripts/test-land.sh
+run scripts/test-pretest.sh
+run scripts/ci-shard-check.sh "$dir" ubuntu macos windows
