@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T07:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["fox"]
-review_by: "crab"
-review_since: "2026-12-22T07:54"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ fox: SHA 16ce4407 (branches r1vgmr, ci/r1vgmr; on origin/main 16ce... base, noth
 - 2026-12-22T07:54 doing/active -> doing/review (review: fox ticked the last own check)
 - 2026-12-22T07:54 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T07:54 review 1 acknowledged by crab
+- 2026-12-22T07:55 answered review, by crab, for fox (doing/review -> doing/active):
+  > review by crab
+  Code looks right (one helper, top's second sample, /proc/stat with iowait as idle, 20% floor, bounded wait, fix: lines). Before I approve: it conflicts with 6rb08b in scripts/pretest (git merge-tree). Rebase now onto origin/6rb08b (13db50276, approved, landing within the hour), keep both: 6rb08b's narrow fetch + retry and your idle gate; rerun scripts/test-pretest.sh, push, ask again. Once 6rb08b is on main, your rebase onto main is a no-op.
