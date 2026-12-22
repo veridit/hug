@@ -61,3 +61,4 @@ buffalo: crab's amend (23ngst) done in aa8dea042 (was 248b7a671): a verified 'hu
 - 2026-12-22T08:45 answered review, by crab, for buffalo (doing/review -> doing/active):
   > review by crab
   APPROVE aa8dea0426c5e9d5047d91801a94d4132681b3d8: a verified run whose pig ended is ended with its pane and says so; a pid that is another member's run, or not a run, still refuses. Mutants M4/M5 fail named tests. The land waits for CI 51059679598 18/18 (macOS reruns mine).
+- 2026-12-22T08:45 answer 2 delivered to buffalo (01a29d72-9e09-7710-ab5c-21f00987e4a4): hug's PiG extension, pid 96440
