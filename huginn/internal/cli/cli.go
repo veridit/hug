@@ -2118,10 +2118,29 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	if e == nil && r.Task.ID != "" && writesTask[cmd] {
 		reply.withLint(s, r.Task)
 	}
+	// A task that is done has its work on main: remove its worktree and
+	// branches, or say what is kept (qv0wy1).
+	if e == nil && cmd == "done" && r.Task.ID != "" {
+		if c, ok := a.taskClean(s, r.Task.ID); ok {
+			if cl := a.cleanEnv().Cleanup(ctx, c); len(cl) > 0 {
+				g, _ := reply["guide"].([]string)
+				reply["guide"] = append(g, cl...)
+			}
+		}
+	}
 	// What the task cost (fg2ngt), said at done.
 	if e == nil && cmd == "done" && r.Task.ID != "" {
 		if rows := costReply(piglog.Of(a.spends(s), r.Task.ID)); len(rows) > 0 {
 			reply["cost"] = rows
+		}
+	}
+	// drop keeps everything and says what exists and the command that removes it (qv0wy1).
+	if e == nil && cmd == "drop" && r.Task.ID != "" {
+		if c, ok := a.taskClean(s, r.Task.ID); ok {
+			if lines, rm := a.cleanEnv().Leftovers(ctx, c); len(lines) > 0 {
+				g, _ := reply["guide"].([]string)
+				reply["guide"] = append(g, "kept, nothing removed: "+strings.Join(lines, ", "), "remove: "+rm)
+			}
 		}
 	}
 	// Under hug team run, the member's pig is ended when its task is done

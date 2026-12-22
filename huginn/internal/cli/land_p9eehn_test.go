@@ -69,8 +69,9 @@ func TestLandBatchOneRunOneCommitEach(t *testing.T) {
 	if n := f.pretestRuns(); n != 1 {
 		t.Fatalf("pretest ran %d times, want 1", n)
 	}
-	if n := len(strings.Fields(f.ciRefs())) / 3; n != 1 {
-		t.Fatalf("%d ci/ refs pushed, want 1:\n%s", n, f.ciRefs())
+	// The land's ci/ branch is removed once main has it (qv0wy1): count the pushes.
+	if n := strings.Count(out, "pushed "); n != 1 {
+		t.Fatalf("%d ci/ refs pushed, want 1:\n%s", n, out)
 	}
 	for id, sha := range map[string]string{x: landX, y: after} {
 		if want := "on main " + sha + " (CI RUN 701 3/3)"; !strings.Contains(notesOf(t, f.a, id), want) {

@@ -1,0 +1,276 @@
+package land
+
+import (
+	"context"
+	"fmt"
+	"path/filepath"
+	"strings"
+)
+
+// Clean names what a task leaves behind once its work is on main (qv0wy1).
+type Clean struct {
+	// ID is the task; Branch its code branch (the id when none was recorded).
+	ID, Branch string
+	// Approved is the SHA of the approved tip, "" when the task has no
+	// approval: the tip of the branch then stands in for it.
+	Approved string
+	// LandRef is the ci/...-land branch of the land that took the task to
+	// main, "" when the task landed by hand.
+	LandRef string
+}
+
+// LandRef is the ci/ branch a land of rs pushes its replay to.
+func LandRef(rs []Request) string { return "ci/" + ids(rs, "-") + "-land" }
+
+// remoteNames are the branches on origin a task leaves, exact names only:
+// the code branch first (its tip must be on main), then the CI branches.
+func (c Clean) remoteNames() []string {
+	names := []string{c.Branch, "ci/" + c.Branch, "ci/" + c.Branch + "-failfirst"}
+	if c.LandRef != "" {
+		names = append(names, c.LandRef)
+	}
+	return names
+}
+
+// kept is the line for something left alone: what, why, and a command that goes on.
+func kept(what, why, fix string) string {
+	return fmt.Sprintf("kept %s: %s\nfix: %s", what, why, fix)
+}
+
+type worktree struct{ Path, Head, Branch string }
+
+// worktrees lists the repository's worktrees that have a branch checked out.
+func (e Env) worktrees(ctx context.Context) []worktree {
+	out, err := e.git(ctx, e.Dir, "worktree", "list", "--porcelain")
+	if err != nil {
+		return nil
+	}
+	var all []worktree
+	var cur worktree
+	flush := func() {
+		if cur.Path != "" {
+			all = append(all, cur)
+		}
+		cur = worktree{}
+	}
+	for _, line := range strings.Split(out, "\n") {
+		k, v, _ := strings.Cut(line, " ")
+		switch k {
+		case "":
+			flush()
+		case "worktree":
+			flush()
+			cur.Path = v
+		case "HEAD":
+			cur.Head = v
+		case "branch":
+			cur.Branch = strings.TrimPrefix(v, "refs/heads/")
+		}
+	}
+	flush()
+	return all
+}
+
+// inWt: path is a member's worktree, under .hug/wt/.
+func inWt(path string) bool {
+	return strings.Contains(filepath.ToSlash(path), "/.hug/wt/")
+}
+
+// Cleanup removes what task c left behind, only what is safe: it never loses
+// work. It returns one entry per thing it removed ("removed ...") or kept
+// ("kept ...: why" and a "fix:" line). A failure is an entry too; the caller
+// never fails on it. Nothing at all when there is no origin/main to compare
+// with.
+func (e Env) Cleanup(ctx context.Context, c Clean) []string {
+	if c.Branch == "" || c.Branch == "main" || strings.HasPrefix(c.Branch, "-") {
+		return nil
+	}
+	// One look at origin names the tips of main and of the task's branches;
+	// one fetch makes their commits local. No origin: nothing to do.
+	tips, err := e.remoteTips(ctx, append([]string{"main"}, c.remoteNames()...))
+	if err != nil {
+		return nil
+	}
+	main, remote := tips["main"], map[string]string{}
+	if main == "" {
+		return nil
+	}
+	args := []string{"fetch", "--quiet", Remote, "main"}
+	for _, n := range c.remoteNames() {
+		if sha := tips[n]; sha != "" {
+			remote[n] = sha
+			args = append(args, "refs/heads/"+n)
+		}
+	}
+	if _, err := e.git(ctx, e.Dir, args...); err != nil {
+		return nil
+	}
+	onMain := func(sha string) bool {
+		_, err := e.git(ctx, e.Dir, "merge-base", "--is-ancestor", sha, main)
+		return err == nil
+	}
+	local, _ := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", "refs/heads/"+c.Branch+"^{commit}")
+	gate := ""
+	for _, s := range []string{c.Approved, local, remote[c.Branch]} {
+		if s == "" {
+			continue
+		}
+		if full, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", s+"^{commit}"); err == nil {
+			gate = full
+			break
+		}
+	}
+	if gate == "" {
+		return nil
+	}
+	if !onMain(gate) {
+		return []string{kept("everything of "+c.ID, fmt.Sprintf("its tip %s is not on %s/main", short(gate), Remote), "hug land "+c.ID)}
+	}
+	var lines []string
+	for _, n := range c.remoteNames() {
+		sha, ok := remote[n]
+		if !ok {
+			continue
+		}
+		ci := strings.HasPrefix(n, "ci/")
+		if !onMain(sha) && !(ci && isAncestor(e, ctx, sha, gate)) {
+			lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its tip %s is not on %s/main: it has newer commits", short(sha), Remote), fmt.Sprintf("git push %s --delete %s   (once its commits are landed or not needed)", Remote, n)))
+			continue
+		}
+		if _, err := e.git(ctx, e.Dir, "push", "--quiet", Remote, "--force-with-lease=refs/heads/"+n+":"+sha, "--delete", n); err != nil {
+			lines = append(lines, kept(Remote+"/"+n, "could not delete it: "+oneLine(err.Error()), fmt.Sprintf("git push %s --delete %s", Remote, n)))
+			continue
+		}
+		lines = append(lines, "removed "+Remote+"/"+n)
+	}
+	keptWt := false
+	for _, w := range e.worktrees(ctx) {
+		if w.Branch != c.Branch {
+			continue
+		}
+		fix := "git worktree remove " + w.Path + "   (when nothing works in it any more)"
+		if !inWt(w.Path) {
+			keptWt = true
+			lines = append(lines, kept(w.Path, "branch "+c.Branch+" is checked out outside .hug/wt/", "git -C "+w.Path+" checkout --detach"))
+			continue
+		}
+		if who := e.busy(w.Path); who != "" {
+			keptWt = true
+			lines = append(lines, kept(w.Path, "in use by "+who+" (it may still be writing its handover)", fix))
+			continue
+		}
+		st, err := e.git(ctx, w.Path, "status", "--porcelain")
+		if err != nil {
+			keptWt = true
+			lines = append(lines, kept(w.Path, "cannot read its status: "+oneLine(err.Error()), "git -C "+w.Path+" status"))
+			continue
+		}
+		if st != "" {
+			keptWt = true
+			dirty, untracked := 0, 0
+			for _, l := range strings.Split(st, "\n") {
+				if strings.HasPrefix(l, "??") {
+					untracked++
+				} else {
+					dirty++
+				}
+			}
+			var parts []string
+			if dirty > 0 {
+				parts = append(parts, fmt.Sprintf("dirty: %d changed files", dirty))
+			}
+			if untracked > 0 {
+				parts = append(parts, fmt.Sprintf("untracked: %d files", untracked))
+			}
+			lines = append(lines, kept(w.Path, strings.Join(parts, ", "), "git -C "+w.Path+" status   (commit and push what matters, then hug task done "+c.ID+")"))
+			continue
+		}
+		if !onMain(w.Head) {
+			keptWt = true
+			lines = append(lines, kept(w.Path, fmt.Sprintf("its HEAD %s is not on main (commits not landed)", short(w.Head)), "git -C "+w.Path+" log --oneline "+Remote+"/main..HEAD"))
+			continue
+		}
+		if _, err := e.git(ctx, e.Dir, "worktree", "remove", w.Path); err != nil {
+			keptWt = true
+			lines = append(lines, kept(w.Path, "could not remove it: "+oneLine(err.Error()), fix))
+			continue
+		}
+		lines = append(lines, "removed worktree "+w.Path)
+	}
+	if local != "" && !keptWt {
+		if !onMain(local) {
+			lines = append(lines, kept("branch "+c.Branch, fmt.Sprintf("its tip %s is not on %s/main", short(local), Remote), "git log --oneline "+Remote+"/main.."+c.Branch))
+		} else if _, err := e.git(ctx, e.Dir, "update-ref", "-d", "refs/heads/"+c.Branch, local); err != nil {
+			lines = append(lines, kept("branch "+c.Branch, "could not delete it: "+oneLine(err.Error()), "git branch -d "+c.Branch))
+		} else {
+			lines = append(lines, "removed branch "+c.Branch)
+		}
+	}
+	return lines
+}
+
+func isAncestor(e Env, ctx context.Context, sha, of string) bool {
+	_, err := e.git(ctx, e.Dir, "merge-base", "--is-ancestor", sha, of)
+	return err == nil
+}
+
+// busy says who works in dir ("" nobody); nil Busy: nobody.
+func (e Env) busy(dir string) string {
+	if e.Busy == nil {
+		return ""
+	}
+	return e.Busy(dir)
+}
+
+// Leftovers lists what a task has on this machine and on origin, for hug task
+// drop: the lines, and the command that removes them all. The command never
+// forces: a worktree with changes or a branch with unmerged commits stays
+// until the person says so.
+func (e Env) Leftovers(ctx context.Context, c Clean) (lines []string, remove string) {
+	if c.Branch == "" || c.Branch == "main" || strings.HasPrefix(c.Branch, "-") {
+		return nil, ""
+	}
+	var cmds []string
+	for _, w := range e.worktrees(ctx) {
+		if w.Branch == c.Branch && inWt(w.Path) {
+			lines = append(lines, "worktree "+w.Path)
+			cmds = append(cmds, "git worktree remove "+w.Path)
+		}
+	}
+	if _, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", "refs/heads/"+c.Branch); err == nil {
+		lines = append(lines, "branch "+c.Branch)
+		cmds = append(cmds, "git branch -d "+c.Branch)
+	}
+	var rm []string
+	tips, _ := e.remoteTips(ctx, c.remoteNames())
+	for _, n := range c.remoteNames() {
+		if tips[n] != "" {
+			lines = append(lines, Remote+"/"+n)
+			rm = append(rm, n)
+		}
+	}
+	if len(rm) > 0 {
+		cmds = append(cmds, "git push "+Remote+" --delete "+strings.Join(rm, " "))
+	}
+	return lines, strings.Join(cmds, " && ")
+}
+
+// remoteTips asks origin, in one call, for the tips of the exact branches
+// names; a branch that is not there is absent from the map.
+func (e Env) remoteTips(ctx context.Context, names []string) (map[string]string, error) {
+	args := []string{"ls-remote", "--heads", Remote}
+	for _, n := range names {
+		args = append(args, "refs/heads/"+n)
+	}
+	out, err := e.git(ctx, e.Dir, args...)
+	if err != nil {
+		return nil, err
+	}
+	tips := map[string]string{}
+	for _, l := range strings.Split(out, "\n") {
+		if sha, ref, ok := strings.Cut(l, "\t"); ok {
+			tips[strings.TrimPrefix(ref, "refs/heads/")] = sha
+		}
+	}
+	return tips, nil
+}

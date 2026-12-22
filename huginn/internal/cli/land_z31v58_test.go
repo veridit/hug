@@ -219,7 +219,9 @@ func TestDoneRefusedForUnlandedSecondRound(t *testing.T) {
 	os.Unsetenv("GIT_COMMITTER_DATE") // t.Setenv restores it at the end
 	lgit(t, f.a.Cwd, "fetch", "-q", "origin")
 	w := "w" + x
-	lgit(t, f.a.Cwd, "checkout", "-q", f.prefix+x)
+	// Round 1 is on main, so its land removed the branch (qv0wy1): round 2
+	// starts a new branch of the same name from main.
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", f.prefix+x, "origin/main")
 	if err := os.WriteFile(filepath.Join(f.a.Cwd, "r2.txt"), []byte("two\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
