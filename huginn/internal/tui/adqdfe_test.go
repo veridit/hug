@@ -14,11 +14,11 @@ import (
 func gateGit(t *testing.T) (release func()) {
 	t.Helper()
 	gate := make(chan struct{})
-	real := git
-	git = func(root string, args ...string) (string, error) {
+	hook := func(root string, args ...string) (string, error) {
 		<-gate
-		return real(root, args...)
+		return realGit(root, args...)
 	}
+	gitHook.Store(&hook)
 	done := false
 	release = func() {
 		if !done {
@@ -26,7 +26,7 @@ func gateGit(t *testing.T) (release func()) {
 			close(gate)
 		}
 	}
-	t.Cleanup(func() { release(); git = real })
+	t.Cleanup(func() { release(); gitHook.Store(nil) })
 	return release
 }
 

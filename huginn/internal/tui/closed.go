@@ -39,8 +39,20 @@ const (
 
 var closeSubject = regexp.MustCompile(`^(?:hug task|huginn) (?:done|drop) (\S+)$`)
 
-// git runs git in root; a test makes it slow to start (adqdfe).
-var git = func(root string, args ...string) (string, error) {
+// gitHook, when set, runs git in place of the real one: a test makes it slow
+// to start (adqdfe). Atomic, because a command a test started in the
+// background still reads it when the test clears it (354mbd).
+var gitHook atomic.Pointer[func(root string, args ...string) (string, error)]
+
+// git runs git in root.
+func git(root string, args ...string) (string, error) {
+	if h := gitHook.Load(); h != nil {
+		return (*h)(root, args...)
+	}
+	return realGit(root, args...)
+}
+
+func realGit(root string, args ...string) (string, error) {
 	out, err := exec.Command("git", append([]string{"-C", root}, args...)...).Output()
 	return string(out), err
 }
