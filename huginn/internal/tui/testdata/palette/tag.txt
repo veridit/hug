@@ -1,0 +1,155 @@
+== row A (tagged api), : tag
+HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
+view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+filter: none · sort: rank                                                                           
+─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────
+   ID       TITLE                                                                     ✓    PRIORITY 
+> ·A_____   api · A                                                                   ○1            
+  ·B_____   B                                                                         ○1            
+  ·C_____   C                                                                         ○1            
+  ·D_____   D                                                                         ○1            
+  ·E_____   E                                                                         ○1            
+  ·F_____   F                                                                         ○1            
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: tag                                                                                               
+TASK A_____ A                                                                                       
+>     tag+ ›                    Add a tag to the marked tasks, else this one                        
+      tag- ›                    Remove a tag from the marked tasks, else this one                   
+GLOBAL                                                                                              
+  f l filter tag ›              One of the board's tags                                             
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 3 choices, A_____'s first · type to narrow · › opens a level                              
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+== row A, : tag+ 
+HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
+view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+filter: none · sort: rank                                                                           
+─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────
+   ID       TITLE                                                                     ✓    PRIORITY 
+> ·A_____   api · A                                                                   ○1            
+  ·B_____   B                                                                         ○1            
+  ·C_____   C                                                                         ○1            
+  ·D_____   D                                                                         ○1            
+  ·E_____   E                                                                         ○1            
+  ·F_____   F                                                                         ○1            
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: tag+                                                                                              
+TASK A_____ A                                                                                       
+>     tag+ ui                                                                                       
+      tag+ docs                                                                                     
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 2 choices, A_____'s first · type to narrow · › opens a level                              
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+== row A, : tag- 
+HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
+view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+filter: none · sort: rank                                                                           
+─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────
+   ID       TITLE                                                                     ✓    PRIORITY 
+> ·A_____   api · A                                                                   ○1            
+  ·B_____   B                                                                         ○1            
+  ·C_____   C                                                                         ○1            
+  ·D_____   D                                                                         ○1            
+  ·E_____   E                                                                         ○1            
+  ·F_____   F                                                                         ○1            
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: tag-                                                                                              
+TASK A_____ A                                                                                       
+>     tag- api                                                                                      
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 1 choices, A_____'s first · type to narrow · › opens a level                              
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+== A and B marked, : tag+ 
+HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
+view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+filter: none · sort: rank                                                                           
+─── TASKS  [6] · 2 marked · all ready · all feature ────────────────────────────────────────────────
+   ID       TITLE                                                                     ✓    PRIORITY 
+◆ ·A_____   api · A                                                                   ○1            
+◆ ·B_____   B                                                                         ○1            
+> ·C_____   C                                                                         ○1            
+  ·D_____   D                                                                         ○1            
+  ·E_____   E                                                                         ○1            
+  ·F_____   F                                                                         ○1            
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: tag+                                                                                              
+TASK C_____ C                                                                                       
+>     tag+ ui                                                                                       
+      tag+ api                                                                                      
+      tag+ docs                                                                                     
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 3 choices, C_____'s first · type to narrow · › opens a level                              
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+== task page A, : tag
+HUG · list › A_____                                                                                 
+[todo]  [feature]  unassigned                                                                       
+created 2026-12-22 · updated 2026-12-22 · a                                                         
+⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)              
+  fix: hug task set A_____ --principle "..."                                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────
+A                                                                                                   
+↑───────────────────────────────────────────────────────────────────────────────────────────────────
+▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                                     
+> ☐ 1. C                                                                                            
+                                                                                                    
+no dependencies or dependents                                                                       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: tag                                                                                               
+TASK A_____ A                                                                                       
+>       tag+ ›                    Add a tag to the marked tasks, else this one                      
+        tag- ›                    Remove a tag from the marked tasks, else this one                 
+GLOBAL                                                                                              
+  f l   filter tag ›              One of the board's tags                                           
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 3 choices, A_____'s first · type to narrow · › opens a level                              
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
