@@ -30,6 +30,7 @@ live.go liveMembers uses pidAlive only. Readers: hug team ls, the picker of a fr
 - [ ] Fail-first test: a live file whose pid is alive but is another process is not listed, and its file is removed
 - [ ] Test: a real member's run is still listed, also when its pig has ended
 - [ ] Every reader of the live files goes through the shared check (list in the note)
+- [ ] Fail-first test: a jcode session whose last_pid now belongs to a process started after its last write is not live: its name is free to take, and hug team run and hug task take agree
 
 ## Notes
 
