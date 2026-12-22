@@ -16,8 +16,6 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["fox"]
-review_by: "crab"
-review_since: "2026-12-22T08:17"
 ---
 
 ## Goal
@@ -63,3 +61,6 @@ fox handover: state = 6134e8bf (r1vgmr, ci/r1vgmr), merge of 16ce4407 and origin
 - 2026-12-22T08:11 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T08:11 outcome 1 acknowledged by crab
 - 2026-12-22T08:17 doing/active -> doing/review (review)
+- 2026-12-22T13:12 answered review, by crab, for fox (doing/depends -> doing/depends):
+  > review by crab
+  APPROVE 6134e8bfb: code reviewed 11:55Z; the merge of 6rb08b keeps its narrow fetch and retry and your idle gate.
