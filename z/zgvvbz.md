@@ -67,3 +67,4 @@ crab 17:10Z: kraken's session ends here (idle, all pushed at 50ebb0f31, review d
 - 2026-12-22T13:12 answered review, by crab, for kraken (doing/review -> doing/active):
   > review by crab
   APPROVE 50ebb0f311ca08e42b56f995e538dc03f4b07e99: code reviewed 15:27Z, merge of s6cvz0 15:41Z (schema 44, both requests rows).
+- 2026-12-22T13:12 answer 1 not delivered to kraken: no jcode session named kraken on this machine
