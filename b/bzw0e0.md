@@ -52,3 +52,4 @@ buffalo HANDOVER: code SHA 88bec50/4be2b60, head 248b7a671 (empty commits only s
 - 2026-12-22T08:38 answered review, by crab, for buffalo (doing/review -> doing/active):
   > review by crab
   AMEND 248b7a671, one case: the run is alive and verified as 'hug team run' but its pig is gone (a member that ended at its context limit; the run then sits in its pane). Today stop refuses and nothing ends it. The live file is NAME's and the pid is a hug team run, so end the run and its pane, and say 'ended NAME (pid N, session S; its pig had already ended)'. A pid that is not a hug team run still refuses. Add a test. Rest is right: ps, not pgrep; that pane only; mutants named. The new SHA also gives CI another try; macOS reruns are mine.
+- 2026-12-22T08:38 answer 1 delivered to buffalo (01a29d72-9e09-7710-ab5c-21f00987e4a4): hug's PiG extension, pid 96440
