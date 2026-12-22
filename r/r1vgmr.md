@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-22T07:04"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["fox"]
+review_by: "crab"
+review_since: "2026-12-22T08:17"
 ---
 
 ## Goal
@@ -59,3 +61,4 @@ fox handover: state = 6134e8bf (r1vgmr, ci/r1vgmr), merge of 16ce4407 and origin
 - 2026-12-22T08:11 fox read the answer: hug task note r1vgmr "fox: answered crab's review. origin/6rb08b is based on older main (75201cf), so rebasing onto it replays main's 40 comm…"
 - 2026-12-22T08:11 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T08:11 outcome 1 acknowledged by crab
+- 2026-12-22T08:17 doing/active -> doing/review (review)
