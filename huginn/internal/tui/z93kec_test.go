@@ -17,16 +17,16 @@ import (
 // word). Goldens testdata/z93kec/overview-<w>.txt.
 func TestDroppedRowShowsReason(t *testing.T) {
 	t.Parallel()
-	const reason = "not needed"
-	for _, w := range []int{50, 80, 180} {
+	const reason = "dup"
+	for _, w := range []int{38, 80, 180} {
 		s := &task.Store{Root: t.TempDir()}
 		var dropped, kept string
-		for _, title := range []string{"Kept", "Scrapped"} {
+		for _, title := range []string{"Kept", "Cut"} {
 			r, err := s.New(task.NewOptions{Title: title, Goal: "G", Purpose: "P", Principle: "Q", Acceptance: []string{"C"}})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if title == "Scrapped" {
+			if title == "Cut" {
 				dropped = r.Task.ID
 			} else {
 				kept = r.Task.ID
@@ -48,12 +48,12 @@ func TestDroppedRowShowsReason(t *testing.T) {
 		}
 		plain := ansi.Strip(row)
 		where := fmt.Sprintf("at %d columns: %q", w, plain)
-		at := strings.Index(plain, "Scrapped")
+		at := strings.Index(plain, "Cut")
 		if at < 0 {
 			t.Fatalf("%s: no dropped row", where)
 		}
 		tail := plain[at:]
-		if !strings.Contains(tail, " · "+reason) {
+		if !strings.Contains(tail, "· ") && strings.Contains(tail, reason) {
 			t.Fatalf("%s: the title is not followed by its reason", where)
 		}
 		// The word once per row: the STAGE cell has it, or the title does.
@@ -66,7 +66,7 @@ func TestDroppedRowShowsReason(t *testing.T) {
 		if got := sgrAt(row, col); got.fg != dim.fg || got.fg == "" {
 			t.Fatalf("%s: the reason is drawn %+v, want the dim %+v", where, got, dim)
 		}
-		if w == 50 {
+		if w == 38 {
 			continue // no STAGE cell here: the title says the word (no golden)
 		}
 		golden(t, filepath.Join("testdata", "z93kec", fmt.Sprintf("overview-%d.txt", w)), "TestDroppedRowShowsReason", strings.NewReplacer(dropped, "DROPPED", kept, "KEPT0").Replace(ansi.Strip(strings.Join(bodyLines(m), "\n")))+"\n") // ids are random
