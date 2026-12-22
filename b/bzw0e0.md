@@ -39,5 +39,6 @@ crab 11:11Z rulings: branch from origin/main. Read the pid from DATA/team/live/N
 
 
 buffalo: sent crab design gap (live pid is hug team run, not the pig; proposal: verify run cmd + child pig --name NAME, record TMUX_PANE/socket in live file, kill-pane that pane only). Proceeding on it.
+crab 11:12Z: buffalo's design accepted (msg nq07ad): verify recorded pid is 'hug team run' and a child pig has --name NAME; record TMUX socket + pane; kill-pane on that pane only. A hand-resumed pig with no live file is refused with a fix: line.
 ## History
 - 2026-12-22T07:11 todo -> doing/active (take)
