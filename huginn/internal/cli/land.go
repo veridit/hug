@@ -37,11 +37,16 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 	}
 	var lines []string
 	for _, ref := range f.args {
-		id, branch, review, pretest, err := a.landTask(ctx, ref)
+		id, branch, review, notes, pretest, err := a.landTask(ctx, ref)
 		if err != nil {
 			return nil, err
 		}
-		env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning,
+		env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
+			Record: func(line string) {
+				if e := a.landRecord(ctx, id, caller, line); e != nil {
+					fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %q\n", id, e, id, line)
+				}
+			},
 			Out: func(line string) { fmt.Fprintf(a.Out, "land %s: %s\n", id, line) },
 			Wait: func() {
 				if a.LandWait != nil {
@@ -50,7 +55,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 				}
 				time.Sleep(landWait)
 			}}
-		done, lerr := land.Land(ctx, env, land.Request{ID: id, Branch: branch, Review: review})
+		done, lerr := land.Land(ctx, env, land.Request{ID: id, Branch: branch, Review: review, Notes: notes})
 		var text, fix string
 		if lerr != nil {
 			text = "not landed: " + lerr.Error()
@@ -82,15 +87,15 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 // landTask reads what a land needs of task ref from the board: its id, the
 // branch (the one recorded at take, else the id), the newest review answer
 // and the board's land.pretest.
-func (a *App) landTask(ctx context.Context, ref string) (id, branch, review, pretest string, err error) {
+func (a *App) landTask(ctx context.Context, ref string) (id, branch, review, notes, pretest string, err error) {
 	s, err := a.open(ctx)
 	if err != nil {
-		return "", "", "", "", err
+		return "", "", "", "", "", err
 	}
 	defer s.c.Close()
 	d, err := s.s.Get(ref)
 	if err != nil {
-		return "", "", "", "", err
+		return "", "", "", "", "", err
 	}
 	id = d.Task.ID
 	branch = d.Task.Branch
@@ -100,8 +105,9 @@ func (a *App) landTask(ctx context.Context, ref string) (id, branch, review, pre
 	if ans := d.LastAnswer(); ans != nil && ans.Stage == "review" {
 		review = ans.Text
 	}
+	notes = d.SectionText("Notes")
 	pretest, err = task.LandPretest(s.r.Dir)
-	return id, branch, review, pretest, err
+	return id, branch, review, notes, pretest, err
 }
 
 // landRecord writes the outcome as a note on id and commits the board.
