@@ -4,7 +4,7 @@ title: "Key bar: only the most common keys, then ': cmd' and '? help'"
 state: todo
 type: "feature"
 priority: "high"
-assignee: []
+assignee: ["frog"]
 labels: ["plan","tui"]
 rank: "000000001"
 created: 2026-12-21
