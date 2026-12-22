@@ -288,7 +288,8 @@ func TestLandFetchesOnlyWhatItNeeds(t *testing.T) {
 		t.Fatalf("a locked ref land does not use stopped it: exit %d\n%s", code, out)
 	}
 	for i, l := range f.fetches() {
-		if !strings.HasSuffix(l, " origin main "+id) && !(i > 0 && strings.HasSuffix(l, " origin main")) {
+		// The cleanup after the land (qv0wy1) fetches main and the task's exact branches.
+		if !strings.HasSuffix(l, " origin main "+id) && !(i > 0 && strings.HasSuffix(l, " origin main")) && !strings.Contains(l, " origin main refs/heads/"+id) {
 			t.Errorf("fetch %d does not name origin main (and the branch %s before the replay): %q", i+1, id, l)
 		}
 	}

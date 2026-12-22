@@ -41,7 +41,8 @@ func TestGitProcessesPerCommand(t *testing.T) {
 		// wait asks who (waiting_asked_by), never where: no place lookup.
 		{[]string{"wait", id, "CI"}, 4},
 		{[]string{"resume", id}, 4},
-		{[]string{"done", id}, 4},
+		// done looks once at origin for what the task left behind (qv0wy1): one more.
+		{[]string{"done", id}, 5},
 	}
 	var got []string
 	fail := false

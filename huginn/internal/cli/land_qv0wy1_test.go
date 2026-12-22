@@ -1,10 +1,13 @@
 package cli
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/huginn/internal/land"
 )
 
 // qv0wy1: when a task's work is on main, hug land and hug task done remove
@@ -201,5 +204,41 @@ func TestDropListsWhatExistsAndRemovesNothing(t *testing.T) {
 	}
 	if !exists(wt) || !f.localHas(id) || !f.remoteHas(id) || !f.remoteHas("ci/"+id) {
 		t.Fatalf("drop removed something; it must keep everything by default")
+	}
+}
+
+// A task whose approved tip is not on main loses nothing: not its worktree,
+// its branches or its ci/ branches, even when they sit at the approved tip.
+func TestCleanupKeepsAnUnlandedTask(t *testing.T) {
+	f := newLandFix(t, "")
+	id, tip := f.task("Feature", "feature.txt", "feature\n")
+	wt := f.worktree(id)
+	f.pushRef(tip, "ci/"+id)
+	got := f.a.cleanEnv().Cleanup(context.Background(), land.Clean{ID: id, Branch: id, Approved: tip})
+	if len(got) != 1 || !strings.HasPrefix(got[0], "kept everything of "+id) || !strings.Contains(got[0], "fix: hug land "+id) {
+		t.Fatalf("want one kept line with a fix for the unlanded %s, got %q", id, got)
+	}
+	if !exists(wt) || !f.localHas(id) || !f.remoteHas(id) || !f.remoteHas("ci/"+id) {
+		t.Fatalf("something of an unlanded task was removed: %q", got)
+	}
+}
+
+// A local branch with a commit main lacks is kept, though no worktree has it.
+func TestLandKeepsALocalBranchWithCommitsMainLacks(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	wt := f.worktree(id)
+	if err := os.WriteFile(filepath.Join(wt, "more.txt"), []byte("more\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, wt, "add", "-A")
+	lgit(t, wt, "commit", "-q", "-m", "after the approval")
+	lgit(t, f.a.Cwd, "worktree", "remove", wt) // the worktree is gone; the commit is only on the local branch
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.localHas(id) || !strings.Contains(out, "kept branch "+id) || !strings.Contains(out, "fix: ") {
+		t.Fatalf("the local branch has a commit main lacks: keep it, say so with a fix: line:\n%s", out)
 	}
 }
