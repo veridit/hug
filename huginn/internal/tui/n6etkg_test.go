@@ -122,3 +122,34 @@ func TestReasonLineFitsAndSinceStaysRight(t *testing.T) {
 		}
 	}
 }
+
+// n6etkg: in a board column too narrow for the tree mark the row drops it
+// and its reason line drops the marks with it (one rule, the row's own
+// cells); "since" gives way before the reason does, and the line fits.
+func TestReasonLineInANarrowBoardColumn(t *testing.T) {
+	m, ids := reasonBoard(t, 30, "release v2612.0.21")
+	m.setView("board")
+	m.pane = 1 // DOING
+	m.clamp()
+	for _, i := range m.paneIndices(m.pane) {
+		if !isHead(i) && m.visible[i].ID == ids["T1"] {
+			m.cursor = i
+		}
+	}
+	lines := strings.Split(screen(m), "\n")
+	at := lineOf(lines, "└ waiting on")
+	if at < 1 || !strings.Contains(lines[at-1], "T1") {
+		t.Fatalf("no reason line under T1:\n%s", strings.Join(lines, "\n"))
+	}
+	row, note := lines[at-1], lines[at]
+	if strings.Contains(row, "├") || strings.Contains(row, "│ ") {
+		t.Fatalf("the row keeps its tree mark in a column this narrow (the fixture no longer tests the drop):\n%s", row)
+	}
+	col := lipgloss.Width(row[:strings.Index(row, "T1")])
+	if want := strings.Repeat(" ", col) + "└ waiting on"; !strings.HasPrefix(note, want) {
+		t.Errorf("the reason line does not hang from the title column %d without marks:\n%s\n%s", col, row, note)
+	}
+	if lipgloss.Width(note) > 30 || strings.Contains(note, "since") || !strings.Contains(note, "waiting on rele") {
+		t.Errorf("want one 30-cell line whose since gave way to the reason (cut at the edge):\n%s", note)
+	}
+}

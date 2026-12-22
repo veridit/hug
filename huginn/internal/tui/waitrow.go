@@ -325,9 +325,6 @@ func (m model) noteRow(t task.Task, width int, c rowCols, compact bool) string {
 		return ""
 	}
 	lead := m.noteLead(c, compact)
-	if width < 40 {
-		lead = "  "
-	}
 	indent := lipgloss.Width(lead)
 	right := sinceText(stamp)
 	left := lead + "└ " + head
