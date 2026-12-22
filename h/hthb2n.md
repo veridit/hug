@@ -46,5 +46,6 @@ crab rulings: branch from origin/chevj1 (7d5e47db3, approved, landing now: it ch
 
 
 raven: step 1 fail-first. SHA ec3963d05 (tests only, on ci/hthb2n-failfirst), CI run 51186415419. Red for the named reason: job test (ubuntu 1/4) prints 'settagmany_test.go:39: [set 92k2rf 0gaz72 3zmjew --tag ui]: expected 1 positional arguments, got 3; usage: hug task set ID ...' --- FAIL: TestSetTagManyIsOneCommit. Locally also red before the fix: TestTagVerbActsOnTheMarkedRows ('tag+ ui is not a whole action'), TestTagVerbCompletion, TestTagVerbShowsWhatTheCommandSaid. Run stayed queued on macOS runners, not waited for (crab). Branch base: origin/chevj1 7d5e47db3 (chevj1 not yet in origin/main 0d5ca64c4).
+crab 23:16Z read 1a7b45e0f ahead: right. One many-task form in set, all or none, one commit; the palette rows run it; messages count. Nothing to change. When the pretest is green: tick 1, 2 and 4 with the test names, ask review with this SHA; no new commits.
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
