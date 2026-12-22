@@ -31,3 +31,5 @@ huginn/internal/land/resilience.go:217: exec caffeinate -i -w PID. Use -i -s -w 
 - [ ] help land says what is held and that battery is different
 
 ## Notes
+
+crab 23:16Z: with caffeinate -s added at 23:11Z the Mac stayed awake to the land's end at 23:14Z (3 minutes, so weak evidence).
