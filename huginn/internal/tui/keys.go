@@ -25,12 +25,42 @@ func hint(label, description string) bkey.Binding {
 	return binding([]string{label}, label, description)
 }
 func (m model) keyBar() string {
-	// Never wider than the terminal: trailing hints drop and "…" shows
-	// (2026-11-16: the footer ran to 75 columns at width 70). A letter key
-	// is marked in its word, and neighbours sharing a last word are one
-	// item (e3sevr, Jørgen 00:44-00:45): footer.go.
+	// Never wider than the terminal. A planned bar (chevj1) lays ': cmd'
+	// and '? help' out first from the right and drops whole context keys
+	// from the least common end; any other bar drops trailing hints and
+	// shows "…" (2026-11-16: the footer ran to 75 columns at width 70). A
+	// letter key is marked in its word, and neighbours sharing a last word
+	// are one item (e3sevr, Jørgen 00:44-00:45): footer.go.
 	bar, _ := m.renderHintsShown(m.barHints(), m.width)
 	return m.withVersion(bar)
+}
+
+// cmdHelp ends every planned bar: the palette and general help, never cut.
+func cmdHelp() []bkey.Binding { return []bkey.Binding{hint(":", "cmd"), hint("?", "help")} }
+
+// listPlan is the context keys of the overview, list, board and lint,
+// most common first: at most 4 (chevj1). Everything else is a row of the
+// ':' palette and of '?' help (keyrows.go, helpkeys.go).
+func listPlan() []bkey.Binding {
+	return []bkey.Binding{hint("j/k", "move"), hint("Enter", "open"), hint("Space", "mark"), hint("/", "find")}
+}
+
+// fitBar is a planned bar that fits the width: ': cmd' and '? help' stay,
+// the context keys drop whole from the least common end. Room for the
+// news in the corner (a newer hug, a reload) is kept, so nothing is cut
+// with "…" afterwards (withVersion).
+func (m model) fitBar(ctx []bkey.Binding) []bkey.Binding {
+	room := m.width
+	if corner := m.corner(); corner != "" && (m.newer != "" || m.reloaded != "") {
+		room -= lipgloss.Width(corner) + 3
+	}
+	for n := len(ctx); n > 0; n-- {
+		hints := append(append([]bkey.Binding{}, ctx[:n]...), cmdHelp()...)
+		if bar, _ := m.renderHintsShown(hints, 0); lipgloss.Width(bar) <= room {
+			return hints
+		}
+	}
+	return cmdHelp()
 }
 
 // barHints are the hints the key bar offers here, before any are cut.
@@ -83,21 +113,18 @@ func (m model) barHints() []bkey.Binding {
 	case m.prompt != "":
 		hints = []bkey.Binding{hint("Enter", "submit"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.detail:
-		hints = m.detailHints(m.width < 100)
+		hints = m.detailHints()
+		if _, planned := m.detailPlan(); planned {
+			return m.fitBar(hints[:len(hints)-2])
+		}
 	case m.resultsShown():
 		// Enter's results (5cjy88): the keys that walk and leave them.
 		hints = []bkey.Binding{hint("j/k", "match"), hint("Enter", "open"), hint("Esc", "all tasks"), hint("m", "move"), hint("/", "refine"), hint("?", "help"), hint("q", "quit")}
 	default:
-		// h/l are the panes, as Tab and Shift-Tab are (e3sevr); the bar
-		// names h/l only, so 140 columns keep the version (rxr4z8, crab
-		// 21:26), and ? lists Tab. N new took # id's room (6841af): # is
-		// in ? help.
-		hints = []bkey.Binding{hint("j/k", "move"), hint("Space", "mark"), hint("Enter", "open"), hint("N", "new"), hint("h/l", "pane"), hint("f", "filter"), hint("/", "find"), hint(":", "cmd"), hint("?", "help"), hint("q", "quit"), hint("H/L", "column"), hint("o", "order"), hint("r", "request")}
-	}
-	// Under 100 columns N new takes # id's place, so ? help still fits
-	// at 80 (6841af); # stays in ? help.
-	if m.width < 100 && !m.help && m.prompt == "" && m.confirm == "" && !m.detail && !m.grab.active && m.yanked == "" && !m.pendingV && !m.picking && !m.resultsShown() {
-		hints = []bkey.Binding{hint("j/k", "move"), hint("Space", "mark"), hint("Enter", "open"), hint("N", "new"), hint("f", "find"), hint("/", "search"), hint(":", "cmd"), hint("?", "help"), hint("q", "quit")}
+		// h/l are the panes, as Tab and Shift-Tab are (e3sevr); they,
+		// N new, f filter, H/L column, o order, r request and q quit are
+		// rows of the ':' palette and of ? help (chevj1).
+		return m.fitBar(listPlan())
 	}
 	return hints
 }
@@ -127,62 +154,47 @@ func (m model) withVersion(bar string) string {
 	return bar + strings.Repeat(" ", gap) + style.Render(corner)
 }
 
-// detailHints are the keys that work in the open task with its current
-// focus, and only those: j/k say what they move, Space shows only with the
-// checks focused, Enter only with dependencies, Tab only when there is
-// somewhere to go (2026-11-16, user).
-func (m model) detailHints(narrow bool) []bkey.Binding {
+// detailHints are the keys the bar offers in the open task: its plan, then
+// ': cmd' and '? help'; with a find on (4s3g5q), its own keys, as in less.
+func (m model) detailHints() []bkey.Binding {
+	ctx, planned := m.detailPlan()
+	if !planned {
+		return ctx
+	}
+	return append(ctx, cmdHelp()...)
+}
+
+// detailPlan is the context keys of the open task or file, most common
+// first and at most 4 (chevj1), and whether the bar is planned: with a find
+// on it is not (4s3g5q), and lists its own keys. Moving to another task or
+// file, and Esc, are on every page; the focus's own keys come first, and j/k
+// say what they move (2026-11-16, user). Take, done, drop, edit, request,
+// up, the pages and the rest are palette rows (palettetree.go, keyrows.go).
+func (m model) detailPlan() ([]bkey.Binding, bool) {
 	t, _ := m.selected()
-	var hints []bkey.Binding
 	if m.find.text != "" {
-		// A find is on (4s3g5q): its keys come first, as in less.
-		hints = []bkey.Binding{hint("n", "next match"), hint("N", "previous match"), hint("/", "find again")}
+		hints := []bkey.Binding{hint("n", "next match"), hint("N", "previous match"), hint("/", "find again")}
 		if m.glance && m.glanceMD.eligible {
 			hints = append(hints, m.markdownHint())
 		}
-		return append(hints, hint("Esc", "clear"), hint("?", "help"), hint("q", "quit"))
+		return append(hints, hint("Esc", "clear"), hint("?", "help"), hint("q", "quit")), false
 	}
 	if m.glance {
-		// Esc goes back where the file was shown from: Files, or the
-		// question whose link showed it (qcq3tm).
-		up := "files"
-		if m.glanceReturn != nil {
-			up = "question"
-			if m.glanceReturn.link {
-				up = "link" // a file link opened it (zbdbtm)
-			}
-		}
 		if m.glancePicture() {
-			// A picture (33v71x): zoom while the terminal draws it, scroll
-			// and fit once zoomed, open it in the viewer always.
+			// A picture (33v71x): zoom while the terminal draws it, open
+			// it in the viewer always.
 			var hints []bkey.Binding
 			if m.zoomable() {
 				hints = append(hints, hint("+/-", "zoom"))
-				if m.picZoom > 0 {
-					hints = append(hints, hint("h/j/k/l", "scroll"), hint("0", "fit"))
-				}
 			}
-			return append(hints, hint("o", "open in "+viewerName()), hint("r", "request"), hint("n", "next file"), hint("p", "previous file"), hint("u/Esc", up), hint("?", "help"), hint("q", "quit"))
+			return append(hints, hint("n/p", "file"), hint("o", "open in "+viewerName()), hint("Esc", "back")), true
 		}
-		// n and p spelled out (scrxak, Jørgen 00:08: nobody guesses n/p).
-		hints := []bkey.Binding{hint("n", "next file"), hint("p", "previous file"), hint("Enter", "edit"), hint("/", "find"), hint("r", "request"), hint("u/Esc", up), hint("?", "help"), hint("q", "quit")}
-		if m.glanceMD.eligible {
-			hints = append([]bkey.Binding{m.markdownHint()}, hints...)
-		}
-		if m.viewport.TotalLineCount() > m.viewport.Height {
-			// j/k only when the file is longer than the screen (qtj177).
-			hints = append([]bkey.Binding{hint("j/k", "scroll")}, hints...)
-		}
-		return hints
+		return []bkey.Binding{hint("n/p", "file"), hint("Enter", "edit"), hint("Esc", "back")}, true
 	}
+	var hints []bkey.Binding
 	switch m.detailPane {
 	case focusAcceptance:
 		hints = append(hints, hint("j/k", "check"), hint("Space", "tick"))
-		// - strikes the check out (sfa8w4); on a narrower bar the
-		// Acceptance heading and ? help say so, so no other hint is lost.
-		if m.width >= 120 {
-			hints = append(hints, hint("-", "strike out"))
-		}
 	case focusDeps:
 		hints = append(hints, hint("j/k", "dependency"), hint("Enter", "follow"))
 	case focusLinks:
@@ -205,69 +217,13 @@ func (m model) detailHints(narrow bool) []bkey.Binding {
 	case focusFold:
 		hints = append(hints, hint("Enter", "open/fold"), hint("j/k", "scroll"))
 	case focusFiles:
-		if m.markedPicture() {
-			hints = append(hints, hint("j/k", "file"), hint("Space", "show"), hint("Enter", "open in "+viewerName()))
-			break
-		}
-		hints = append(hints, hint("j/k", "file"), hint("Space", "show"), hint("Enter", "edit"))
+		hints = append(hints, hint("j/k", "file"), hint("Space", "show"))
 	default:
-		// Focus on the task itself (its id on the title line): the bar
-		// names what acts on the whole task (e3sevr, Jørgen 23:59: no
-		// stop may offer nothing).
-		hints = append(hints, hint("j/k", "scroll"), hint("e", "edit"))
-		switch t.State {
-		case "todo":
-			hints = append(hints, hint("t", "take"))
-		case "doing":
-			hints = append(hints, hint("d", "done"), hint("w", "wait"))
-		}
-		if t.State != "dropped" {
-			hints = append(hints, hint("x", "drop"))
-		}
-		if m.moveRefusal() == "" {
-			hints = append(hints, hint("y", "yank"))
+		hints = append(hints, hint("j/k", "scroll"))
+		// The question asks you (3jtfw9): answering is what you do here.
+		if m.forYou(t) {
+			hints = append(hints, hint("a", "answer"))
 		}
 	}
-	// One ring of stops, each task id one (4bwcgp, e3sevr): right after
-	// the focus's keys, so a narrow bar keeps it.
-	if len(m.focusRing(t)) > 1 {
-		hints = append(hints, hint("h/l Tab", "next"))
-	}
-	// Every key that writes is named here, right after the focus's own
-	// keys so a narrow bar cuts navigation first (x1ra0t); each asks
-	// first, in a confirm line or a prompt, so nothing changes unseen.
-	if m.forYou(t) && m.detailPane != focusQuestion {
-		hints = append(hints, hint("a", "answer")) // the question asks you (3jtfw9)
-	}
-	if m.detailPane != focusPage {
-		hints = append(hints, hint("t/d/x/e", "take/done/drop/edit"))
-	}
-	if !narrow {
-		hints = append(hints, hint("N", "new"))
-	}
-	if m.width >= 140 {
-		// S copies the screen and asks to attach it (5z4zt4), a writer
-		// like the rest, so ahead of navigation; on a narrower bar
-		// ? help names it, as - (sfa8w4).
-		hints = append(hints, hint("S", "screen"))
-		// V pastes the clipboard into the task (q7n2zd), beside S.
-		hints = append(hints, hint(clipKey, "paste"))
-	}
-	files := len(m.filesOf(t)) > 0
-	if files && !narrow {
-		hints = append(hints, hint("E", "edit files")) // commits when the editor closes
-	}
-	// r opens the request box (hbgybn): it writes only on Enter, in
-	// the box, so it follows up; at 80 the bar cuts it and ? help and
-	// the list bar name it.
-	hints = append(hints, hint("u", "up"), hint("r", "request"), hint("/", "find"), hint("n", "next task"), hint("p", "previous task"))
-	hints = append(hints, hint("J/K", "½ page"))
-	if files && narrow {
-		hints = append(hints, hint("E", "edit files")) // u up first (9xfnwr check 3)
-	}
-	hints = append(hints, hint("Esc", "back"))
-	if !narrow {
-		hints = append(hints, hint(":", "cmd"))
-	}
-	return append(hints, hint("?", "help"), hint("q", "quit"))
+	return append(hints, hint("n/p", "task"), hint("Esc", "back")), true
 }

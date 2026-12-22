@@ -1785,6 +1785,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// In a file: n/p step files, j/k and pages scroll, Enter edits
 			// it, E opens the folder, Esc and u go back (scrxak).
 			switch k {
+			case ":":
+				// The file page's bar offers ': cmd' (chevj1): the palette
+				// acts on the task the file is in, and Esc comes back here.
+				return m, m.openInput(":", "")
 			case "/":
 				// / finds in the file (4s3g5q); n / N step its matches
 				// while a find is on, else n / p step files.
@@ -2228,6 +2232,13 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.input.SetValue("")
 				m.openSort()
 				return m, nil
+			}
+			if row, ok := m.keyRowNamed(m.input.Value()); ok {
+				m.prompt = ""
+				m.input.Blur()
+				m.input.SetValue("")
+				m.syncDetail() // the palette's line is gone: the page is its height again
+				return m, row.run()
 			}
 			// The context groups first (05r3pg): "edit" is this task's
 			// edit, run as its key runs it, or asked in the confirm line.

@@ -157,7 +157,11 @@ func (m model) completions() []completion {
 	if _, isFilter := cutFilter(raw); !isFilter {
 		out = m.contextCompletions(raw)
 	}
-	return append(out, m.globalCompletions()...)
+	out = append(out, m.globalCompletions()...)
+	if _, isFilter := cutFilter(raw); !isFilter {
+		out = append(out, m.keyRowCompletions(raw)...) // after the task actions (chevj1)
+	}
+	return out
 }
 
 func (m model) globalCompletions() []completion {

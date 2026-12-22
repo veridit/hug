@@ -78,7 +78,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 			mm := m
 			mm.detailPane = pane
 			var out []string
-			for _, h := range mm.detailHints(false) {
+			for _, h := range mm.detailHints() {
 				out = append(out, h.Help().Key+"="+h.Help().Desc)
 			}
 			return out

@@ -105,9 +105,17 @@ func TestKeyBarNarrowKeepsCmdAndHelp(t *testing.T) {
 
 // droppedRows are the keys the bar no longer names, and the palette word
 // that runs each (crab, kaskyc): a row shows where its key does something.
-var droppedRows = []struct{ word, key string }{
-	{"next section", "l"}, {"previous section", "h"}, {"next column", "L"}, {"previous column", "H"},
-	{"order", "o"}, {"up to the epic", "u"}, {"page down", "J"}, {"page up", "K"}, {"quit", "q"},
+//
+// where says in which places the key keeps its meaning: in a list the J/K
+// move a task and o orders by a column; in a task they scroll and o opens
+// a picture. A word names what its key does, so it is judged only there.
+var droppedRows = []struct {
+	word, key string
+	where     func(m model) bool
+}{
+	{"next section", "l", inRing}, {"previous section", "h", inRing},
+	{"next column", "L", inRows}, {"previous column", "H", inRows}, {"order", "o", inRows},
+	{"up to the epic", "u", inDetail}, {"page down", "J", inTask}, {"page up", "K", inTask}, {"quit", "q", nil},
 }
 
 func paletteRow(m model, word string) (completion, bool) {
@@ -140,6 +148,9 @@ func TestDroppedKeysAreInPaletteAndHelp(t *testing.T) {
 	for _, c := range barCases() {
 		m := c.model(t, 100)
 		for _, d := range droppedRows {
+			if d.where != nil && !d.where(m) {
+				continue
+			}
 			_, does := pressed(m, d.key)
 			row, shown := paletteRow(m, d.word)
 			switch {
@@ -184,16 +195,29 @@ func TestKeyRowRunsItsKey(t *testing.T) {
 	for _, c := range barCases() {
 		m := c.model(t, 100)
 		for _, d := range droppedRows {
-			if d.key == "q" {
+			if d.key == "q" || d.where != nil && !d.where(m) {
 				continue
 			}
 			if _, shown := paletteRow(m, d.word); !shown {
 				continue
 			}
-			want, _ := key(m, d.key)
-			got := press(m, ":", d.word, "enter")
+			// Opening the palette and closing it again is what the row's
+			// path starts with: the baseline presses the key after that.
+			want, _ := key(press(m, ":", "esc"), d.key)
+			want.input.SetValue("")
+			if p := press(m, ":"); p.prompt != ":" {
+				t.Errorf("%s: ':' does not open the palette, and the bar offers it", c.name)
+				continue
+			}
+			got, cmd := key(press(m, ":", d.word), "enter")
+			if cmd == nil {
+				t.Errorf("%s: %q sent no key", c.name, d.word)
+				continue
+			}
+			next, _ := got.Update(cmd())
+			got = next.(model)
 			if state(got) != state(want) {
-				t.Errorf("%s: %q gave a different state than %s", c.name, d.word, d.key)
+				t.Errorf("%s: %q gave a different state than %s:\n%s\n%s", c.name, d.word, d.key, state(got), state(want))
 			}
 		}
 	}
