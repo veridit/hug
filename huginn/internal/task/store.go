@@ -662,6 +662,9 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		if e := reviewDoneRefusal(d.Task, s.Actor, coord); e != nil {
 			return Result{}, e
 		}
+		if e := notLandedRefusal(d, s.Root); e != nil {
+			return Result{}, e
+		}
 	}
 	if status == "dropped" && d.Task.State != "dropped" && strings.TrimSpace(reason) == "" {
 		return Result{}, usageErr(d.Task.ID, "drop needs a reason", "hug task drop "+d.Task.ID+` "duplicate of OTHER"`)

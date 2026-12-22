@@ -262,3 +262,65 @@ func (s *Store) AfterTick(id string, n int, who string, answered bool) (string, 
 	}
 	return s.AfterAnswer(id, n, who)
 }
+
+// LandWaitOn is what a landed task waits on when only a person's checks
+// are open and the repository releases (z31v58): the wait the release's
+// shipped note ends (afterShipped asks the person then).
+const LandWaitOn = "the next release"
+
+// AfterLand is the step after hug land put id's work on main (z31v58): the
+// task leaves IN PROGRESS when nobody has work left on it. Only a doing/
+// active task is moved, by what its open checks are:
+//   - only a person's: it waits on LandWaitOn when the repository releases
+//     (releases: it has a v* tag, as deduce reads them), else the person is
+//     asked at once, since no release will come to ask them;
+//   - one that is the owner's own: it stays active, and the line names it;
+//   - none: left alone, done is the owner's step.
+//
+// It returns the line to print ("" nothing to say).
+func (s *Store) AfterLand(id string, releases bool) (string, error) {
+	d, _, e := s.load(id)
+	if e != nil || d.Task.State != "doing" || d.Task.Stage != "active" {
+		return "", nil
+	}
+	people, _ := People(s.Root)
+	for i, a := range d.Task.Acceptance {
+		if a.Settled() || isPersonCheck(d.Task, people, i, a.Text) {
+			continue
+		}
+		return "check " + strconv.Itoa(i+1) + " is open and stays " + ownerOf(d.Task) + "'s active work", nil
+	}
+	q, ok := firstPersonCheck(d.Task, people)
+	if !ok {
+		return "", nil // nothing open, or no person on the board to ask
+	}
+	if !releases {
+		if q, ok, e := s.askAfterRelease(id); e != nil {
+			return "", e
+		} else if ok {
+			return "asked " + q.For + " about check " + strconv.Itoa(q.Check) + " (no release to wait for)", nil
+		}
+		return "", nil
+	}
+	if _, e := s.WaitUntil(id, LandWaitOn, "", ""); e != nil {
+		return "", e
+	}
+	return "waiting on " + LandWaitOn + ": " + q.For + "'s check " + strconv.Itoa(q.Check) + " is asked then", nil
+}
+
+// isPersonCheck: check i (0-based) of t, with this text, is a person's
+// (firstPersonCheck's reading, one check at a time).
+func isPersonCheck(t Task, people []Person, i int, text string) bool {
+	if m := CheckMark(text); m != "" {
+		return !IsAssignee(t, m)
+	}
+	_, is := AddressesPerson(people, text, len(t.Acceptance))
+	return is
+}
+
+func ownerOf(t Task) string {
+	if len(t.Assignee) > 0 {
+		return strings.Join(t.Assignee, ", ")
+	}
+	return "the owner"
+}

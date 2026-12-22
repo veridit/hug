@@ -76,6 +76,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 	dones, lerr := land.LandBatch(ctx, env, reqs)
 	var lines []string
 	var firstErr error
+	releases := a.repoReleases(ctx)
 	for i, r := range reqs {
 		id := r.ID
 		var text, fix string
@@ -101,6 +102,13 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 		}
 		if e := a.landRecord(ctx, id, caller, text); e != nil {
 			fmt.Fprintf(a.Err, "hug land: could not write the note on %s: %v\nfix: hug task note %s %q\n", id, e, id, text)
+		}
+		if lerr == nil {
+			if after, e := a.landAfter(ctx, id, releases); e != nil {
+				fmt.Fprintf(a.Err, "hug land: could not move %s after the land: %v\nfix: hug task show %s\n", id, e, id)
+			} else if after != "" {
+				text += "\n" + after
+			}
 		}
 		if a.Msg != nil && caller != "" {
 			if e := a.Msg(caller, id, "hug land "+id+": "+text); e != nil {
@@ -177,3 +185,26 @@ func modelOr(m string) string {
 func osPid() int { return os.Getpid() }
 
 func mainBranchName(dir string) string { return gitbranch.DefaultBranch(dir) }
+
+// repoReleases: the repository has a release tag (v*), the ones deduce reads;
+// a repo without one never ships, so a landed task is not left waiting.
+func (a *App) repoReleases(ctx context.Context) bool {
+	out, e := codeGit(ctx, a.Cwd, "for-each-ref", "--format=%(refname:short)", "refs/tags/v*")
+	return e == nil && strings.TrimSpace(out) != ""
+}
+
+// landAfter is task.AfterLand for id, committed to the board (z31v58).
+func (a *App) landAfter(ctx context.Context, id string, releases bool) (string, error) {
+	s, err := a.open(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer s.c.Close()
+	release := s.turn()
+	defer release()
+	line, err := s.s.AfterLand(id, releases)
+	if err != nil || line == "" {
+		return "", err
+	}
+	return line, s.commit("hug land: " + id + " " + line)
+}
