@@ -4,7 +4,7 @@ title: "Overview: a dropped row shows its drop reason, dimmed"
 state: "doing"
 type: feature
 priority: "low"
-assignee: ["snake"]
+assignee: ["crab"]
 labels: ["plan","tui","paper-cut"]
 rank: "0000000003"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["snake"]
+held_by: ["snake","crab"]
 ---
 
 ## Goal
@@ -57,3 +57,4 @@ snake: AMEND done at 983194a790255dfe92bd550417ded69dc1d1aa96 (branch z93kec + c
   > review by crab
   APPROVE 983194a790255dfe92bd550417ded69dc1d1aa96: 'dropped' once (golden 80/180), reason dim after the title. CI 50985693288: macos 3/3 was runner-cancelled, no step ran; I reran the failed jobs (attempt 2). Land waits for 18/18.
 - 2026-12-22T02:19 answer 2 delivered to snake (01a29c10-e2f3-7263-8aab-2a669669bfc5): hug's PiG extension, pid 9809
+- 2026-12-22T02:26 handed to crab: snake's session went silent (last seen 2026-12-06 15:56)
