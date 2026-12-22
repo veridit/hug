@@ -71,7 +71,7 @@ func newStopRig(t *testing.T) *stopRig {
 	dir := t.TempDir()
 	r := &stopRig{t: t, out: &bytes.Buffer{}, dir: dir, calls: filepath.Join(dir, "tmux.calls")}
 	tmux := filepath.Join(dir, "tmux")
-	script := "#!/bin/sh\necho \"$*\" >> '" + r.calls + "'\ncase \"$*\" in *display-message*) echo sess-${*##*%};; esac\n"
+	script := "#!/bin/sh\necho \"$*\" >> '" + r.calls + "'\ncase \"$*\" in *display-message*) echo \"$*\" | sed -n 's/.*-t %\\([0-9]*\\) .*/sess-\\1/p';; esac\n"
 	if err := os.WriteFile(tmux, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
