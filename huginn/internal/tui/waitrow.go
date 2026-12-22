@@ -16,11 +16,11 @@ import (
 // something (89y0b7, Jørgen 14:55-14:58, mock waiting-rows.md on the
 // ticket; tje4sx, Jørgen 20:00: only the focused row, every other row is
 // one line): line 1 is the task as always, with its title; line 2 hangs
-// under the id and says what it waits on, the reason right after the
+// from the row's tree mark (n6etkg) and says what it waits on, the reason right after the
 // colon, and since when:
 //
 //	> ○ 3    bxqtkt  spike    waiting  Contributions: agent feedback…  kestrel
-//	         └─ waiting on you: approve the design ▸ bxqtkt.md    since 14:42
+//	         └ waiting on you: approve the design ▸ bxqtkt.md        since 14:42
 //
 // A person is named by their short name, "you" for the TUI user, never by
 // initials typed into the text. A row that waits on you carries ? when the
@@ -275,20 +275,59 @@ func sinceText(stamp string) string {
 	return "since " + at.Format("2 Jan")
 }
 
+// noteLead is what stands before a reason line's reason, from the tree
+// mark of its row (n6etkg, jhf 2026-12-22): blanks to the title column, the
+// levels of the mark continuing (│ where the row's own level or a level
+// above goes on, a blank after └), then └ one level below the row:
+//
+//	> 2qbtmw   │ ├ plan · Overview: the first ├/└ gro…
+//	           │ │ └ waiting on release v2612.0.21 …
+//
+// A row with no tree mark gets └ at the title column. It reads the row's
+// own cells (c, compact), so row and note cannot disagree.
+func (m model) noteLead(c rowCols, compact bool) string {
+	at := rowHead + idCell
+	for _, g := range m.rowCells(compact, c) {
+		if g.col == 1 {
+			at = g.at
+		}
+	}
+	lead := strings.Repeat(" ", at)
+	if w, ok := treeShown(c); ok {
+		// The row's mark is drawn with its title; its note continues it.
+		marks := strings.Map(func(r rune) rune {
+			switch r {
+			case '│', '├':
+				return '│'
+			}
+			return ' '
+		}, c.tree)
+		lead += marks + strings.Repeat(" ", w-ansi.StringWidth(c.tree))
+	}
+	return lead
+}
+
+// treeShown says whether a row drawn with cells c shows its tree mark, and
+// the mark's width with the space after it: the mark gives way when the
+// title would be left too short (taskRowCols).
+func treeShown(c rowCols) (int, bool) {
+	w := ansi.StringWidth(c.tree) + 1
+	return w, c.tree != "" && c.title-1 > titleMinCompact+w
+}
+
 // noteRow draws t's second line width cells wide, or "" for a one-line
-// row. It hangs under the id with └─; "since" sits at the right edge and
-// the reason is cut first (102bc0: each line fits).
-func (m model) noteRow(t task.Task, width int, selected bool) string {
+// row. It hangs from the row's tree mark, drawn with cells c (compact: a
+// board column); "since" sits at the right edge and the reason is cut
+// first (102bc0: each line fits).
+func (m model) noteRow(t task.Task, width int, c rowCols, compact bool) string {
 	head, text, stamp := m.note(t)
 	if head == "" {
 		return ""
 	}
-	indent := rowHead // under the id, the row header (911j70)
-	if width < 40 {
-		indent = 2
-	}
+	lead := m.noteLead(c, compact)
+	indent := lipgloss.Width(lead)
 	right := sinceText(stamp)
-	left := strings.Repeat(" ", indent) + "└─ " + head
+	left := lead + "└ " + head
 	if text != "" {
 		left += " " + text
 	}
@@ -300,10 +339,9 @@ func (m model) noteRow(t task.Task, width int, selected bool) string {
 	}
 	left = ansi.Truncate(left, room, "…")
 	// No bar under the cursor row (911j70): the note reads in its own
-	// colours, as the row above it does (selected is kept for callers).
-	// The head names the stage in its colour: amber and bold when it
-	// waits on you, the calm depends colour, else dim (zhvkmj, crab
-	// 02:52; check 6: depends is no problem, not red).
+	// colours, as the row above it does. The head names the stage in its
+	// colour: amber and bold when it waits on you, the calm depends colour,
+	// else dim (zhvkmj, crab 02:52; check 6: depends is no problem, not red).
 	style := m.styles.dim
 	if m.stageOf(t) == "depends" {
 		style = m.styles.status["depends"]
@@ -311,9 +349,8 @@ func (m model) noteRow(t task.Task, width int, selected bool) string {
 	if m.forYou(t) {
 		style = m.styles.forYou.Bold(true)
 	}
-	pad := strings.Repeat(" ", indent)
-	body := strings.TrimPrefix(left, pad+"└─ "+head)
-	out := pad + m.styles.dim.Render("└─ ") + style.Render(head) + m.styles.dim.Render(body)
+	body := strings.TrimPrefix(left, lead+"└ "+head)
+	out := m.styles.dim.Render(lead+"└ ") + style.Render(head) + m.styles.dim.Render(body)
 	gap := width - lipgloss.Width(left) - lipgloss.Width(right)
 	return out + strings.Repeat(" ", max(0, gap)) + m.styles.dim.Render(right)
 }

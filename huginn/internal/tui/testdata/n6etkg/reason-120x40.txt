@@ -1,0 +1,54 @@
+focus T1
+═══ WAITING  [5] · all waiting · all feature ───────────────────────────────────────────────────────────────────────────
+   Epic     Epic · IN PROGRESS                                                                                          
+            ├ #team  [2]                                                                                                
+> ·T1       │ ├ T1                                                                      ○1              w0              
+            │ │ └ waiting on release v2612.0.21                                                              since HH:MM
+  ·T2       │ └ T2                                                                      ○1              w1              
+  ·U1       ├ U1                                                                        ○1              w2              
+  ·U2       └ U2                                                                        ○1              w3              
+  ·Solo     Solo                                                                        ○1              w4
+
+focus T2
+═══ WAITING  [5] · all waiting · all feature ───────────────────────────────────────────────────────────────────────────
+   Epic     Epic · IN PROGRESS                                                                                          
+            ├ #team  [2]                                                                                                
+  ·T1       │ ├ T1                                                                      ○1              w0              
+> ·T2       │ └ T2                                                                      ○1              w1              
+            │   └ waiting on release v2612.0.21                                                              since HH:MM
+  ·U1       ├ U1                                                                        ○1              w2              
+  ·U2       └ U2                                                                        ○1              w3              
+  ·Solo     Solo                                                                        ○1              w4
+
+focus U1
+═══ WAITING  [5] · all waiting · all feature ───────────────────────────────────────────────────────────────────────────
+   Epic     Epic · IN PROGRESS                                                                                          
+            ├ #team  [2]                                                                                                
+  ·T1       │ ├ T1                                                                      ○1              w0              
+  ·T2       │ └ T2                                                                      ○1              w1              
+> ·U1       ├ U1                                                                        ○1              w2              
+            │ └ waiting on release v2612.0.21                                                                since HH:MM
+  ·U2       └ U2                                                                        ○1              w3              
+  ·Solo     Solo                                                                        ○1              w4
+
+focus U2
+═══ WAITING  [5] · all waiting · all feature ───────────────────────────────────────────────────────────────────────────
+   Epic     Epic · IN PROGRESS                                                                                          
+            ├ #team  [2]                                                                                                
+  ·T1       │ ├ T1                                                                      ○1              w0              
+  ·T2       │ └ T2                                                                      ○1              w1              
+  ·U1       ├ U1                                                                        ○1              w2              
+> ·U2       └ U2                                                                        ○1              w3              
+              └ waiting on release v2612.0.21                                                                since HH:MM
+  ·Solo     Solo                                                                        ○1              w4
+
+focus Solo
+═══ WAITING  [5] · all waiting · all feature ───────────────────────────────────────────────────────────────────────────
+   Epic     Epic · IN PROGRESS                                                                                          
+            ├ #team  [2]                                                                                                
+  ·T1       │ ├ T1                                                                      ○1              w0              
+  ·T2       │ └ T2                                                                      ○1              w1              
+  ·U1       ├ U1                                                                        ○1              w2              
+  ·U2       └ U2                                                                        ○1              w3              
+> ·Solo     Solo                                                                        ○1              w4              
+            └ waiting on release v2612.0.21                                                                  since HH:MM

@@ -560,7 +560,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1602,6 +1602,30 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		r, e = s.s.WaitUntil(f.args[0], f.args[1], strings.TrimSpace(f.get("until")), a.whoTakes(f).assignee())
 	case "ask":
+		if len(f.args) > 0 && f.args[0] == "order" {
+			// hug task ask order --to NAME [--top] ID[#N] ...: the order the
+			// questions to NAME are shown in (s789h7). Not an ask: nothing is
+			// delivered and no question is written.
+			var refs []task.QuestionRef
+			for _, v := range f.args[1:] {
+				id, num, hasN := strings.Cut(strings.TrimPrefix(v, "task:"), "#")
+				ref := task.QuestionRef{ID: id}
+				if hasN {
+					n, err := strconv.Atoi(num)
+					if err != nil || n < 1 {
+						return nil, usage("ask order takes ID#N, N a question number: "+strconv.Quote(v), "hug task ls --asked --to "+f.get("to"))
+					}
+					ref.N = n
+				}
+				refs = append(refs, ref)
+			}
+			if strings.TrimSpace(f.get("to")) == "" || len(refs) == 0 {
+				return nil, usage("ask order needs whose questions and which, in the order wanted", "hug task ask order --to NAME ID#N ID#N")
+			}
+			r, e = s.s.OrderQuestions(f.get("to"), refs, f.has("top"))
+			cmd = "ask order"
+			break
+		}
 		if len(f.args) == 1 {
 			return nil, usage("ask needs the question", "hug task ask "+f.args[0]+` --to NAME "the question"`)
 		}
@@ -1611,7 +1635,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = a.agentCheck(ctx, "ask", f.args[0]); e != nil {
 			return nil, e
 		}
-		q := task.Question{What: f.args[1], For: f.get("to"), Show: f.get("show")}
+		q := task.Question{What: f.args[1], For: f.get("to"), Show: f.get("show"), Top: f.has("top")}
 		if v := strings.TrimSpace(f.get("check")); v != "" {
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1 {

@@ -9,7 +9,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000002   ├ compiler · Bug task 02: make … active    ◑1/2    bug     critical 
 ◆  000004   ├ runtime · Spike task 04: make… dropped           spike   critical 
 ⋗ ·000005   ├ runtime · Docs task 05: make … depends   ○2      docs    critical 
-   └─ depends on 000001  ▱ 0/1                                                  
+            │ └ depends on 000001  ▱ 0/1                                        
   ·000006   ├ runtime · Feature task 06: ma… active    ◑1/2    feature high     
    000008   ├ docs · Chore task 08: make th… dropped           chore   high     
   ·000009   ├ docs · Spike task 09: make th… ready     ○2      spike   high     
@@ -59,7 +59,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000002   ├ compiler · Bug task 02: make the terminal workflow observable                              active    ◑1/2    bug     critical 
 ◆  000004   ├ runtime · Spike task 04: make the terminal workflow observable                             dropped           spike   critical 
 ⋗ ·000005   ├ runtime · Docs task 05: make the terminal workflow observable                              depends   ○2      docs    critical 
-   └─ depends on 000001  ▱ 0/1                                                                                                              
+            │ └ depends on 000001  ▱ 0/1                                                                                                    
   ·000006   ├ runtime · Feature task 06: make the terminal workflow observable                           active    ◑1/2    feature high     
    000008   ├ docs · Chore task 08: make the terminal workflow observable with a deliberately long titl… dropped           chore   high     
   ·000009   ├ docs · Spike task 09: make the terminal workflow observable                                ready     ○2      spike   high     
@@ -109,7 +109,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000002   ├ compi… · Bug task 02… active    ◑1/2 critical 
 ◆  000004   ├ runti… · Spike task … dropped        critical 
 ⋗ ·000005   ├ runti… · Docs task 0… depends   ○2   critical 
-   └─ depends on 000001  ▱ 0/1                              
+            │ └ depends on 000001  ▱ 0/1                    
   ·000006   ├ runti… · Feature tas… active    ◑1/2 high     
    000008   ├ docs · Chore task 08… dropped        high     
   ·000009   ├ docs · Spike task 09… ready     ○2   high     

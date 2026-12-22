@@ -8,7 +8,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
   ·000002   ├ compiler · Bug task 02: make the terminal workflo… active    ◑1/2    bug     critical 
    000004   ├ runtime · Spike task 04: make the terminal workfl… dropped           spike   critical 
   ·000005   ├ runtime · Docs task 05: make the terminal workflo… depends   ○2      docs   >critical 
-   └─ depends on 000001  ▱ 0/1                                                                      
+            │ └ depends on 000001  ▱ 0/1                                                            
   ·000006   ├ runtime · Feature task 06: make the terminal work… active    ◑1/2    feature high     
    000008   ├ docs · Chore task 08: make the terminal workflow … dropped           chore   high     
   ·000009   ├ docs · Spike task 09: make the terminal workflow … ready     ○2      spike   high     

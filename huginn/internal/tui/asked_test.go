@@ -188,7 +188,7 @@ func TestAskedSectionOnTop(t *testing.T) {
 		t.Fatal(err)
 	}
 	raw, _ := os.ReadFile(filepath.Join(m.store.Root, "0c.cccccc.t.md"))
-	if err := os.WriteFile(filepath.Join(m.store.Root, "0c.cccccc.t.md"), []byte(strings.Replace(string(raw), `asked_since: "2026-11-17T09:50"`, `asked_since: "2026-11-17T08:10"`, 1)), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(m.store.Root, "0c.cccccc.t.md"), []byte(strings.Replace(strings.Replace(string(raw), `asked_since: "2026-11-17T09:50"`, `asked_since: "2026-11-17T08:10"`, 1), "- 2026-11-17T09:50 question 1 ", "- 2026-11-17T08:10 question 1 ", 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	m.refresh("")
@@ -213,7 +213,7 @@ func TestAskedSectionOnTop(t *testing.T) {
 		if strings.Join(order, " ") != "cccccc aaaaaa eeeeee" {
 			t.Fatalf("at %d ASKED order %v, want oldest first (cccccc 08:10, aaaaaa 09:50, eeeeee unstamped):\n%s", w, order, view)
 		}
-		if n := strings.Count(view, "─ asked:"); n != 1 || !strings.Contains(view, "└─ asked: check 2 · look at the state/stage") || w == 140 && !strings.Contains(view, "on your board · nautilus") {
+		if n := strings.Count(view, "└ asked:"); n != 1 || !strings.Contains(view, "└ asked: check 2 · look at the state/stage") || w == 140 && !strings.Contains(view, "on your board · nautilus") {
 			t.Fatalf("at %d not exactly the focused row has its asked line (%d):\n%s", w, n, view)
 		}
 		if !strings.Contains(view, "Status colors: rows") {

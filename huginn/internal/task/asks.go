@@ -3,6 +3,7 @@ package task
 import (
 	"fmt"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -42,6 +43,9 @@ type AskedQuestion struct {
 	At    string `json:"at"`
 	Check int    `json:"check,omitempty"`
 	Show  string `json:"show,omitempty"`
+	// Place is the slot the question holds in the order shown to its
+	// person, "STAMP ID#N" (s789h7); empty: its own.
+	Place string `json:"place,omitempty"`
 	Text  string `json:"text"`
 	// Answer is its answer, nil while it is open.
 	Answer *Resolution `json:"answer,omitempty"`
@@ -81,6 +85,8 @@ func parseQuestions(lines []string) []AskedQuestion {
 				q.Check, _ = strconv.Atoi(c)
 			} else if s, ok := strings.CutPrefix(part, "show "); ok {
 				q.Show = s
+			} else if p, ok := strings.CutPrefix(part, "place "); ok {
+				q.Place = p
 			}
 		}
 		var text, answer []string
@@ -156,6 +162,7 @@ func QuestionsTo(t Task, who string) []AskedQuestion {
 			out = append(out, q)
 		}
 	}
+	sort.SliceStable(out, func(i, j int) bool { return SlotOf(t.ID, out[i]).Before(SlotOf(t.ID, out[j])) })
 	return out
 }
 

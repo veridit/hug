@@ -92,7 +92,7 @@ func TestDatedWaitLeadsWithTheDate(t *testing.T) {
 	for _, id := range []string{"aaaaaa", "bbbbbb", "cccccc", "dddddd"} {
 		c := at(id)
 		v := ansi.Strip(c.View())
-		if !strings.Contains(v, lines[id]) {
+		if !strings.Contains(v, strings.Replace(lines[id], "└─ ", "└ ", 1)) {
 			t.Errorf("%s focused row lacks %q:\n%s", id, lines[id], v)
 		}
 		d := press(c, "enter")
