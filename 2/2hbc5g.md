@@ -31,3 +31,5 @@ huginn/internal/tui/tui.go:1350 (task page N) and :2142 (overview N in an epic).
 - [ ] Jørgen reads the N prompt without mapping ids after release
 
 ## Notes
+
+crab 09:03Z rulings for hydra: branch from origin/main. Prompt reads 'new task ID waits for, in the same epic (EPIC short title…):', truncated to the width; the overview's 'new task in epic' prompt gets the title too. Update hahr3c's prompt-waits golden. changelog.d/2hbc5g.md. Then h7c6jz.
