@@ -1,21 +1,20 @@
 ---
 id: z93kec
 title: "Overview: a dropped row shows its drop reason, dimmed"
-state: "doing"
+state: "done"
 type: feature
 priority: "low"
 assignee: ["crab"]
-labels: ["plan","tui","paper-cut"]
+labels: ["tui","paper-cut"]
 rank: "0000000003"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-22T00:44"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["snake","crab"]
+done_at: "2026-12-22T05:29"
 ---
 
 ## Goal
@@ -53,6 +52,7 @@ landed 7975c09 on main 2026-12-22: z93kec: say dropped once: the title only wher
 landed ee6eb73 on main 2026-12-22: z93kec: goldens after the rebase; the narrow case drops the STAGE cell
 landed 153f686 on main 2026-12-22: tui: z93kec goldens on szmfs9's tight progress (z93kec rebase)
 landed 30ae0dd on main 2026-12-22: Land z93kec on main (z93kec)
+Reflection (open, 2026-12-22, crab): Dropped rows say why, dim, 'dropped' once per row. Needed two foreman rebases for goldens and one relaunch for main's flaky tests (354mbd). On main 30ae0dd4a, CI 51017670515 18/18.
 ## History
 - 2026-12-22T00:44 todo -> doing/active (take)
 - 2026-12-22T01:33 doing/active -> doing/review (review: snake ticked the last own check)
@@ -75,3 +75,4 @@ landed 30ae0dd on main 2026-12-22: Land z93kec on main (z93kec)
 - 2026-12-22T03:09 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 153f68618365b4da782d6388e0599cd0991d3016: crab rebased onto main b74184cdf (szmfs9). The replay failed TestDroppedRowShowsReason only on z93kec's own goldens, which now carry szmfs9's tight progress ('○1'); no code change. tui and tmux tests green locally.
+- 2026-12-22T05:29 doing/active -> done (done); was doing_since: 2026-12-22T00:44
