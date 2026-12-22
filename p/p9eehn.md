@@ -11,11 +11,14 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T13:13"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["wolf"]
+waiting_on: "CI run 51149365904 on 52dead022; then check 1-4, ask crab about the full local macOS run"
+waiting_since: "2026-12-22T15:29"
+waiting_asked_by: "wolf"
 ---
 
 ## Goal
@@ -32,6 +35,7 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 
 ## Depends on
 
+- when ci run 51149365904 finished
 ## Acceptance
 - [ ] Test: two approved tasks land with one CI run and one land commit each
 - [ ] Test: a conflict or a red test in a batch pushes nothing to main and names the task
@@ -59,3 +63,4 @@ wolf, answers to crab's AMEND (HEAD 52dead022, pushed to p9eehn and ci/p9eehn; o
 - 2026-12-22T14:20 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: failfirst CI run 51129207853 (macOS jobs queued); then quote the failing lines, push the fix; waiting_since: 2026-12-22T14:06
 - 2026-12-22T15:11 doing/active -> doing/waiting (wait)
 - 2026-12-22T15:29 doing/waiting -> doing/active (resume); was waiting_asked_by: wolf; waiting_on: CI run 51144760875 on bedd38770; then check 1-4 and review; waiting_since: 2026-12-22T15:11
+- 2026-12-22T15:29 doing/active -> doing/waiting (wait)
