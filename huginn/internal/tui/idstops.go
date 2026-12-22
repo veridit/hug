@@ -201,7 +201,7 @@ func (m model) idStops(t task.Task) []idStop {
 	}
 	for i, a := range t.Acceptance {
 		add(stopCheck, i, checkText(a), true)
-		if cq, ok := m.checkQuestion(t, i+1); ok {
+		if cq, ok := m.checkQuestion(t, i+1); ok && !repeatsCheck(cq, a) {
 			add(stopAsked, i, strings.TrimSpace(cq.what), false)
 		}
 	}
