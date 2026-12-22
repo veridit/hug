@@ -3,12 +3,13 @@ id: p9eehn
 title: "hug task land takes several tasks at once and runs missing macOS jobs here"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
-labels: []
+labels: ["land","team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
+parent: "g681hf"
 ---
 
 ## Goal
