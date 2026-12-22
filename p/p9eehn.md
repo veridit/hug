@@ -1,7 +1,7 @@
 ---
 id: p9eehn
 title: "hug task land takes several tasks at once and runs missing macOS jobs here"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["wolf"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-22T13:13"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["wolf"]
 ---
 
 ## Goal
@@ -35,3 +41,7 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 ## Notes
 
 crab 17:14Z rulings: branch from origin/ci/batch-land (e36db35e3; it is about to become main and holds 6rb08b's land.go: resume and retry). Resume must work for a batch too. Keep the hug task land ID form unchanged. Fail-first tests. changelog.d/p9eehn.md. Out of scope: ta6sha (regenerating goldens), z31v58 (stage after landing).
+
+
+## History
+- 2026-12-22T13:13 todo -> doing/active (take)
