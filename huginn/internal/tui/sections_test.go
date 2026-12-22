@@ -29,7 +29,7 @@ func shownRows(m model) map[int]int {
 		if endRule.MatchString(strings.TrimRight(line, " ")) {
 			continue
 		}
-		trimmed := strings.TrimLeft(line, "↑↓─═ ")
+		trimmed := strings.TrimLeft(line, ">↑↓─═ ") // 5w34j6: the focus sign may lead
 		for q, name := range overviewSections {
 			if strings.HasPrefix(trimmed, name) {
 				p = q
