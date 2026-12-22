@@ -40,7 +40,7 @@ hug task land ID [ID...]: replay each approved tip as its own 'Land ID on main (
 - [x] Test: two approved tasks land with one CI run and one land commit each
 - [x] Test: a conflict or a red test in a batch pushes nothing to main and names the task
 - [x] Test: macOS jobs never started + local macOS run green lands; local red, or a macOS job that ran and failed, does not
-- [ ] The land note says where the macOS tests ran
+- [x] The land note says where the macOS tests ran
 - [ ] ~~Test: scripts/release accepts a commit whose missing macOS jobs passed on this Mac (as the land recorded), and refuses one with no such record or with a job that ran and failed~~ (not relevant: split out as awqd2c at wolf's request (q9yvr2): the release script reads what this task records, crab, 2026-12-22)
 
 ## Notes
@@ -61,6 +61,7 @@ crab read 52dead022: points 1-4 are right (log outlives the land, process group,
 check 1: TestLandBatchOneRunOneCommitEach (huginn/internal/cli/land_p9eehn_test.go): one pretest, one ci/ ref, one CI run, first-parent history one 'Land ID on main (ID)' commit per task; TestLandBatchResumesTheRecordedRun for resume. Red on f9a887fab (CI run 51129207853 ':64: CI was asked about 2 SHAs, want 1'), green locally on 52dead022 (go test ./huginn/internal/cli ./huginn/internal/land -run TestLand => ok 154s). CI on 52dead022: run 51149365904, not finished when ticked.
 check 2: TestLandBatchConflictNamesTheTaskAndLandsNothing, TestLandBatchRedPretestNamesTheTasksAndLandsNothing, TestLandBatchRedCINamesTheTasksAndLandsNothing: nothing pushed to main or ci/, the task named ('Y not landed', 'batch X, Y:'). Red on f9a887fab (':92 a conflicting batch pushed something', ':118', ':135'). Mutants killed: drop taskFail, drop the batch prefix. Same CI run caveat as check 1.
 check 3: TestLandMacJobsNeverStartedLocalGreenLands lands; TestLandMacLocalRedDoesNotLand, TestLandMacJobThatRanOnGitHubAndFailedDoesNotLand, TestLandMacOtherRedJobDoesNotLand, TestLandMissingShardArtifactDoesNotLand, TestLandMacRunOfAnotherShaIsRefused, TestLandMacRereadsTheRunAfterTheLocalRun, TestLandStopEndsTheWholeLocalRun do not land / end the run. Each guard's mutant fails its named test (listed in my notes). Fakes only: scripts/ci-local-macos and ci-local-shards NOT run end to end (crab runs that).
+check 4: TestLandMacJobsNeverStartedLocalGreenLands asserts the note reads 'macOS tests ran on HOSTNAME ... not on GitHub'; note format: 'on main SHA (CI RUN N, K jobs green on GitHub); macOS tests ran on HOST (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub'.
 ## History
 - 2026-12-22T13:13 todo -> doing/active (take)
 - 2026-12-22T14:06 doing/active -> doing/waiting (wait)
