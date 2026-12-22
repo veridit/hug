@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T06:03"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["llama"]
-review_by: "crab"
-review_since: "2026-12-22T07:04"
 ---
 
 ## Goal
@@ -48,3 +46,6 @@ check 2: TestEmptyTagRefusedOnEveryWritePath: set --tag ''/' ', '=x', set --labe
 - 2026-12-22T07:04 doing/active -> doing/review (review: llama ticked the last own check)
 - 2026-12-22T07:04 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T07:04 review 1 acknowledged by crab
+- 2026-12-22T07:04 answered review, by crab, for llama (doing/review -> doing/active):
+  > review by crab
+  APPROVE 55ac152e5a0b6c00207ea2aa68ad4c24534881a7: --tag = drops empty tags (no-op when none), lint's fix line for an empty tag is that command and the fail-first test runs it; every write path refuses blank tags with a fix line. Red 51029387496, green 51037966450 18/18. Landing after the queue; after release I run the fix on p277bp.
