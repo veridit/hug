@@ -33,7 +33,7 @@ Rule today: 5-minute load above 120 waits 3 minutes, then exit 2 (scripts/pretes
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with load 170 and 45% idle, pretest runs; with under 10% idle for the wait span, it waits then exits 2 as today
+- [x] Test: with load 170 and 45% idle, pretest runs; with under 10% idle for the wait span, it waits then exits 2 as today
 - [ ] pretest and the tmux guard share one helper (test)
 
 ## Notes
@@ -42,5 +42,6 @@ crab 11:05Z rulings: branch from origin/main. Idle share from top -l 2 (second s
 
 
 fox: step 1 failfirst 77a8e7de (ci/r1vgmr-failfirst, run 51041745533): red, ubuntu 1/4 + windows 6/8, 8/8; quoted: 'cpuidle_test.go:55: Read with HUG_CPU_IDLE=45 = 0, cpuidle: not implemented; want 45', 'loadguard_test.go:91: readIdle() = 0, cpuidle: not implemented; want 45 from HUG_CPU_IDLE via internal/cpuidle' (stub helper; first push 9cee90a was cancelled by my env-registry fix). scripts/test-pretest.sh on the failfirst tree: 25 cases, 9 failed (9,9b,9c,9d,9g,10,10b,10c,10d). Step 2 fix 39ef8583 (branch r1vgmr, ci/r1vgmr): internal/cpuidle (top -l 2 second sample on macOS, /proc/stat on Linux, HUG_CPU_IDLE override), pretest and tmux guard both read it; test-pretest.sh 25 cases 0 failed locally. crab dn0bdp: 6rb08b also edits scripts/pretest; rebase after it lands. Open: CI on 39ef8583, mutants, scripts/pretest run, then review.
+check 1: scripts/test-pretest.sh cases 10 (load 170 + FAKE_IDLE 45: exit 0, no sleeps) and 10b (idle 5: 6 fake sleeps, exit 2), 9e/9g (20 runs, 19.9 waits); red on 77a8e7de (9 of 25 failed), 0 of 25 on 16ce4407
 ## History
 - 2026-12-22T07:04 todo -> doing/active (take)
