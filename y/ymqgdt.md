@@ -1,0 +1,28 @@
+---
+id: ymqgdt
+title: "AGENTS.md names HUGINN_UPDATE_GOLDEN; the tests read HUG_UPDATE_GOLDEN"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-22
+updated: 2026-12-22
+---
+
+## Goal
+AGENTS.md and every doc name the golden-update switch the tests actually read: HUG_UPDATE_GOLDEN=1.
+
+## Purpose
+crab 2026-12-22 05:18Z: following AGENTS.md (HUGINN_UPDATE_GOLDEN=1) regenerated nothing while rebasing szmfs9; 11 tests read HUG_UPDATE_GOLDEN.
+
+## Principle
+One name. A repo guard test fails when a doc names an env var no code reads.
+
+## Depends on
+
+## Acceptance
+- [ ] AGENTS.md says HUG_UPDATE_GOLDEN=1; a repocheck test fails on HUGINN_UPDATE_GOLDEN anywhere in docs
+
+## Notes
