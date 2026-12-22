@@ -1,6 +1,6 @@
 ---
 id: k2kvm6
-title: "hug team ls counts a dead member as live when its pid was reused"
+title: "A reused pid makes a dead member or session count as live"
 state: todo
 type: bug
 priority: "medium"
