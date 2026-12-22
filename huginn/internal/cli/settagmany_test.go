@@ -127,7 +127,7 @@ func TestSetManyIdsTakesOnlyTags(t *testing.T) {
 	if err == nil {
 		t.Fatal("set --priority on two ids succeeded")
 	}
-	if _, problem, fix := ErrorDetails(err); !strings.Contains(problem, "--tag") || !strings.HasPrefix(fix, "hug task set ") {
+	if _, problem, fix := ErrorDetails(err); !strings.Contains(problem, "only --tag") || !strings.HasPrefix(fix, "hug task set ") {
 		t.Errorf("problem %q fix %q", problem, fix)
 	}
 }
