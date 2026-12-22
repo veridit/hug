@@ -32,7 +32,6 @@ Reuse the request delivery and receipt (pending, delivered, acknowledged), no se
 
 ## Depends on
 
-- when ci run 51098815820 finished
 ## Acceptance
 - [x] Test: hug task new by HUG_USER=jhf delivers one message to the coordinator; an agent's hug task new does not
 - [x] The new task shows a pending receipt until the coordinator acts on it, then acknowledged (test)
