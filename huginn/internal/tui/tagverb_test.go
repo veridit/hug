@@ -78,9 +78,9 @@ func TestTagVerbNeedsAName(t *testing.T) {
 	t.Parallel()
 	m, order := tagVerbBoard(t)
 	m = selectRow(t, m, order[0])
-	for _, line := range []string{"tag+", "tag+ ", "tag- "} {
+	for _, line := range []string{"tag+", "tag+ ", "tag- ", "tag+ two words", "tag+ a=b", "tag- a=b"} {
 		if m.contextReady(line) {
-			t.Errorf("%q is ready without a tag name", line)
+			t.Errorf("%q is ready though it is not one tag name", line)
 		}
 	}
 	m = commandLine(m, "tag api")
@@ -162,4 +162,20 @@ func TestTagVerbGolden(t *testing.T) {
 	out = append(out, "== task page A, : tag", screenOf(press(page, ":", "tag")))
 	text := strings.NewReplacer(idsReplacer(names)...).Replace(strings.Join(out, "\n"))
 	goldenFile(t, filepath.Join("testdata", "palette", "tag.txt"), text)
+}
+
+// Marks belong to the list: on a task page the open task is the target,
+// whatever is marked behind it.
+func TestTagVerbOnTheTaskPageIgnoresTheMarks(t *testing.T) {
+	t.Parallel()
+	m, order := tagVerbBoard(t)
+	m = selectRow(t, m, order[0])
+	m = press(m, " ", " ")
+	if len(m.marks) != 2 {
+		t.Fatalf("marks %v, want 2", m.marks)
+	}
+	page := openID(t, m, order[4])
+	if got, want := tagAsked(t, page, "tag+ ui"), []string{"set", order[4], "--tag", "ui"}; !slices.Equal(got, want) {
+		t.Errorf("task page with marks: tag+ asks %v, want %v", got, want)
+	}
 }
