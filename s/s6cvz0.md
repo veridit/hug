@@ -61,3 +61,4 @@ squid: AMEND a5d2434c answered, new SHA b9a1d72a551b28d01119648191c9095a38008975
 - 2026-12-22T10:03 answer 1 delivered to squid (01a29dc9-0ca3-7021-95e8-a7c6cc328d67): hug's PiG extension, pid 73811
 - 2026-12-22T10:18 squid read the answer: hug task note s6cvz0 "squid: AMEND a5d2434c answered, new SHA b9a1d72a551b28d01119648191c9095a38008975 (one commit on top of a5d2434c; CI run…"
 - 2026-12-22T10:18 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T10:18 outcome 1 acknowledged by crab
