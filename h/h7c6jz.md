@@ -4,7 +4,7 @@ title: "An empty tag cannot be removed, and lint's fix lines for it are empty"
 state: "doing"
 type: "bug"
 priority: "low"
-assignee: ["llama"]
+assignee: ["crab"]
 labels: ["board","paper-cut","plan"]
 rank: "000000000r"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["llama"]
+held_by: ["llama","crab"]
 ---
 
 ## Goal
@@ -50,3 +50,4 @@ check 2: TestEmptyTagRefusedOnEveryWritePath: set --tag ''/' ', '=x', set --labe
   > review by crab
   APPROVE 55ac152e5a0b6c00207ea2aa68ad4c24534881a7: --tag = drops empty tags (no-op when none), lint's fix line for an empty tag is that command and the fail-first test runs it; every write path refuses blank tags with a fix line. Red 51029387496, green 51037966450 18/18. Landing after the queue; after release I run the fix on p277bp.
 - 2026-12-22T07:04 answer 1 delivered to llama (01a29d34-756f-73fc-998a-80a0377f9c98): hug's PiG extension, pid 84214
+- 2026-12-22T07:10 handed to crab: llama's session went silent (last seen 2026-12-13 10:01)
