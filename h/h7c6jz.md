@@ -49,3 +49,4 @@ check 2: TestEmptyTagRefusedOnEveryWritePath: set --tag ''/' ', '=x', set --labe
 - 2026-12-22T07:04 answered review, by crab, for llama (doing/review -> doing/active):
   > review by crab
   APPROVE 55ac152e5a0b6c00207ea2aa68ad4c24534881a7: --tag = drops empty tags (no-op when none), lint's fix line for an empty tag is that command and the fail-first test runs it; every write path refuses blank tags with a fix line. Red 51029387496, green 51037966450 18/18. Landing after the queue; after release I run the fix on p277bp.
+- 2026-12-22T07:04 answer 1 delivered to llama (01a29d34-756f-73fc-998a-80a0377f9c98): hug's PiG extension, pid 84214
