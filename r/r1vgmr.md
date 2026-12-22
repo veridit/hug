@@ -4,7 +4,7 @@ title: "pretest and tmux tests gate on CPU idle, not the load average"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["fox"]
 labels: ["plan","land"]
 rank: "00000000005"
 created: 2026-12-21
