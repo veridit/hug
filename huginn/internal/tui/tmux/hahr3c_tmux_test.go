@@ -134,7 +134,7 @@ func TestTmuxNFromTheOverviewOpensTheNewTask(t *testing.T) {
 }
 
 // w5bgjj in a real terminal at 80x24: on the page of a task inside an epic, N
-// says 'new task ID waits for (in epic EPIC): '; a title and two Enters make a
+// says 'new task ID waits for, in the same epic (EPIC short title…): '; a title and two Enters make a
 // task in the epic that the page's task depends on; Esc comes back to the page,
 // which lists it.
 func TestTmuxNOnAnEpicChildMakesATaskItWaitsFor(t *testing.T) {
@@ -239,11 +239,11 @@ func TestTmuxNOnAnEpicChildMakesATaskItWaitsFor(t *testing.T) {
 	send("#", "000002", "Enter")
 	wait("page", []string{"000002", "ACCEPTANCE"}, "new title")
 	send("N")
-	goldenFile(t, filepath.Join(testdataDir, "hahr3c", "prompt-waits.txt"), wait("prompt", []string{"new task 000002 waits for (in epic 000001): "}))
+	goldenFile(t, filepath.Join(testdataDir, "hahr3c", "prompt-waits.txt"), wait("prompt", []string{"new task 000002 waits for, in the same epic (000001 "}))
 	send("Tmux needed", "Enter")
 	wait("confirm", []string{"Tmux needed"})
 	send("Enter")
-	wait("created", []string{"Tmux needed"}, "waits for (in epic", "Confirm")
+	wait("created", []string{"Tmux needed"}, "waits for, in the same epic", "Confirm")
 	file := strings.TrimSpace(run("grep", "-rl", "--include=*.md", "title: \"Tmux needed\"", tasks))
 	if got := strings.TrimSpace(run("grep", "^parent:", file)); strings.Trim(strings.TrimPrefix(got, "parent:"), " \"") != "000001" {
 		t.Fatalf("%s: %q, want parent: 000001", file, got)
