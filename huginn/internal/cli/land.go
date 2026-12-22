@@ -35,37 +35,69 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 			model += "/" + eff
 		}
 	}
-	var lines []string
+	// One batch: every task is read from the board first, so a task that is
+	// not landable stops all of them before anything is replayed.
+	var reqs []land.Request
+	var pretest string
 	for _, ref := range f.args {
-		id, branch, review, notes, pretest, err := a.landTask(ctx, ref)
+		id, branch, review, notes, pt, err := a.landTask(ctx, ref)
 		if err != nil {
 			return nil, err
 		}
-		env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
-			Record: func(line string) {
-				if e := a.landRecord(ctx, id, caller, line); e != nil {
-					fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %q\n", id, e, id, line)
-				}
-			},
-			Out: func(line string) { fmt.Fprintf(a.Out, "land %s: %s\n", id, line) },
-			Wait: func() {
-				if a.LandWait != nil {
-					a.LandWait()
-					return
-				}
-				time.Sleep(landWait)
-			}}
-		done, lerr := land.Land(ctx, env, land.Request{ID: id, Branch: branch, Review: review, Notes: notes})
+		reqs = append(reqs, land.Request{ID: id, Branch: branch, Review: review, Notes: notes})
+		pretest = pt
+	}
+	idList := make([]string, len(reqs))
+	for i, r := range reqs {
+		idList[i] = r.ID
+	}
+	label := strings.Join(idList, " ")
+	env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
+		MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand,
+		Record: func(id, line string) {
+			if e := a.landRecord(ctx, id, caller, line); e != nil {
+				fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %q\n", id, e, id, line)
+			}
+		},
+		Out: func(line string) {
+			if len(reqs) == 1 {
+				fmt.Fprintf(a.Out, "land %s: %s\n", reqs[0].ID, line)
+			} else {
+				fmt.Fprintf(a.Out, "land %s: %s\n", label, line)
+			}
+		},
+		Wait: func() {
+			if a.LandWait != nil {
+				a.LandWait()
+				return
+			}
+			time.Sleep(landWait)
+		}}
+	dones, lerr := land.LandBatch(ctx, env, reqs)
+	var lines []string
+	var firstErr error
+	for i, r := range reqs {
+		id := r.ID
 		var text, fix string
 		if lerr != nil {
-			text = "not landed: " + lerr.Error()
 			fix = "hug task show " + id
+			problem := lerr.Error()
 			if fl, ok := lerr.(*land.Failure); ok {
 				fix = fl.Fix
+				if fl.Task != "" && fl.Task != id {
+					problem = "the batch " + label + " stopped at " + fl.Task + ": " + fl.Problem
+				}
 			}
-			text += "\nfix: " + fix
+			text = "not landed: " + problem + "\nfix: " + fix
+			if firstErr == nil || isTask(lerr, id) {
+				firstErr = &OperationError{Problem: fmt.Sprintf("%s not landed: %s", id, problem), Fix: fix}
+			}
 		} else {
-			text = fmt.Sprintf("on main %s (CI RUN %s %d/%d)", done.SHA, done.Run, done.Jobs, done.Jobs)
+			d := dones[i]
+			text = fmt.Sprintf("on main %s (CI RUN %s %d/%d)", d.SHA, d.Run, d.Jobs, d.Jobs)
+			if d.Local != "" {
+				text = fmt.Sprintf("on main %s (CI RUN %s, %d jobs green on GitHub); macOS tests ran %s, not on GitHub", d.SHA, d.Run, d.Jobs, d.Local)
+			}
 		}
 		if e := a.landRecord(ctx, id, caller, text); e != nil {
 			fmt.Fprintf(a.Err, "hug land: could not write the note on %s: %v\nfix: hug task note %s %q\n", id, e, id, text)
@@ -75,13 +107,18 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 				fmt.Fprintf(a.Err, "hug land: could not message %s: %v\nfix: hug msg who\n", caller, e)
 			}
 		}
-		if lerr != nil {
-			msg := lerr.Error()
-			return nil, &OperationError{Problem: fmt.Sprintf("%s not landed: %s", id, msg), Fix: fix}
-		}
 		lines = append(lines, id+": "+text)
 	}
+	if firstErr != nil {
+		return nil, firstErr
+	}
 	return Reply{"message": strings.Join(lines, "\n"), "landed": lines, "next": "hug task ls"}, nil
+}
+
+// isTask: err is a failure about task id.
+func isTask(err error, id string) bool {
+	fl, ok := err.(*land.Failure)
+	return ok && fl.Task == id
 }
 
 // landTask reads what a land needs of task ref from the board: its id, the
