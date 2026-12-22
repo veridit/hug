@@ -73,7 +73,7 @@ func focusAt(t *testing.T, m model, w int, id string) string {
 
 // nextTitle is the title line of an overview section: on a rule, or plain
 // (hd74ct: only the focused section sits between rules).
-var nextTitle = regexp.MustCompile(`^(( {4}[A-Z]{2})|((↓↑─|↑──|↓──|───) [A-Z]))`)
+var nextTitle = regexp.MustCompile(`^(( {4}[A-Z]{2})|((↓↑[─═]|↑[─═]{2}|↓[─═]{2}|[─═]{3}) [A-Z]))`)
 
 // section is the text of overview section name, its title line first.
 func section(view, name string) string {
@@ -137,7 +137,7 @@ func TestRowsShowStage(t *testing.T) {
 			t.Errorf("%s has %d rows, want %d (one line each, nothing else):\n%s", name, n, len(ids), got)
 		}
 	}
-	if !regexp.MustCompile(`(?m)^(─── | {4})WAITING  \[4\] · all feature · all high( ─+)?\s*$`).MatchString(view) {
+	if !regexp.MustCompile(`(?m)^(═══ )WAITING  \[4\] · all feature · all high( ─+)?\s*$`).MatchString(view) {
 		t.Errorf("WAITING header is not 'WAITING  [4]' (what asks you is in ASKED, 41hhgn):\n%s", view)
 	}
 	// Check 4: no row the cursor is not on has a second line.

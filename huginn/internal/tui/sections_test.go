@@ -29,7 +29,7 @@ func shownRows(m model) map[int]int {
 		if endRule.MatchString(strings.TrimRight(line, " ")) {
 			continue
 		}
-		trimmed := strings.TrimLeft(line, "↑↓─ ")
+		trimmed := strings.TrimLeft(line, "↑↓─═ ")
 		for q, name := range overviewSections {
 			if strings.HasPrefix(trimmed, name) {
 				p = q

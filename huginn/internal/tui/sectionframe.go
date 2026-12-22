@@ -35,11 +35,18 @@ func sharedRules() bool { return sectionFrame == "shared" }
 // focused section.
 func focusRules() bool { return sectionFrame == "focus" }
 
-// plainTitle is an unfocused section's title line in variant C: the
-// title where a rule would put it, after four blank cells, no dashes,
-// no arrows (its count '[19] · 1–3 shown' says rows are hidden).
-func plainTitle(title string, width int) string {
-	return ansi.Truncate("    "+title, width, "…")
+// plainTitle is an unfocused section's title line in variant C: dim ═══
+// and a space (vhn8rt) where a rule would put the lead, then the title,
+// no dashes, no arrows (its count '[19] · 1–3 shown' says rows are hidden).
+func (m model) plainTitle(title string, width int) string {
+	return ansi.Truncate(m.ruleInk("═══ ", false)+title, width, "…")
+}
+
+// headLead is the first four cells of an overview section's titled rule
+// (vhn8rt): ═══ so the eye lands on the heading, an arrow taking the
+// place of the first cells when rows are hidden: '↑══', '↓↑═'.
+func headLead(up, down bool) string {
+	return strings.ReplaceAll(ruleLead(up, down), "─", "═")
 }
 
 // ruleLead is a rule's first four cells: the arrows, then the rule.

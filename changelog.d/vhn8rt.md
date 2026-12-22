@@ -1,0 +1,1 @@
+- The overview's section headings begin with ═══ (bright on the focused section, dim on the others), so the eye lands on them; the heading text stays where it was.

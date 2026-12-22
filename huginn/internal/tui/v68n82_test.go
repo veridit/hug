@@ -23,7 +23,7 @@ import (
 // titledRule matches a section's top rule: the lead (arrows, then the
 // rule), a space, the title, a space and the rule to the edge; a title
 // that fills a narrow column ends there.
-var titledRule = regexp.MustCompile(`^(↓↑─|↑──|↓──|───) (.*?\S)(?: ─+)?$`)
+var titledRule = regexp.MustCompile(`^(↓↑[─═]|↑[─═]{2}|↓[─═]{2}|[─═]{3}) (.*?\S)(?: ─+)?$`)
 
 // endRule matches a plain rule: a section's end, ↓ at its left end when
 // rows are hidden below.
@@ -59,8 +59,9 @@ func sectionsOf(t *testing.T, what string, lines []string, names []string, share
 			}
 			m := titledRule.FindStringSubmatch(line)
 			plain := false
-			if m == nil && !shared && strings.HasPrefix(line, "    "+name) && !strings.ContainsAny(line, "─↑↓") {
-				m, plain = []string{line, "", strings.TrimSpace(line)}, true
+			// A plain title is ═══ (vhn8rt) and the title, no rule after it.
+			if !shared && strings.HasPrefix(line, "═══ "+name) && !strings.ContainsAny(line, "─↑↓") {
+				m, plain = []string{line, "", strings.TrimSpace(strings.TrimPrefix(line, "═══"))}, true
 			}
 			if m == nil {
 				t.Fatalf("%s: the title of %s is not on a titled rule or a plain line: %q\n%s", what, name, line, screen)
@@ -289,7 +290,12 @@ func TestFocusedSectionRulesBrighterNotPulsing(t *testing.T) {
 		offLines := text(pulseOff(t, m))
 		for n, l := range lines {
 			plain := strings.TrimRight(ansi.Strip(l), " ")
-			if !strings.HasPrefix(plain, "↑──") && !strings.HasPrefix(plain, "↓──") && !strings.HasPrefix(plain, "───") && !strings.HasPrefix(plain, "↓↑─") {
+			// A rule is a line led by ─ (the end rule, a board's titled rule) or,
+			// in the overview, by ═ with a rule after the title (vhn8rt); an
+			// unfocused title is ═══ and text, no rule.
+			led := strings.HasPrefix(plain, "↑──") || strings.HasPrefix(plain, "↓──") || strings.HasPrefix(plain, "───") || strings.HasPrefix(plain, "↓↑─")
+			titled := (strings.HasPrefix(plain, "↑══") || strings.HasPrefix(plain, "↓══") || strings.HasPrefix(plain, "═══") || strings.HasPrefix(plain, "↓↑═")) && strings.Contains(plain, "─")
+			if !led && !titled {
 				continue
 			}
 			c := ruleCell(t, l)

@@ -38,7 +38,7 @@ func TestFocusRulesVariantC(t *testing.T) {
 					}
 				}
 				switch {
-				case name != "" && titledRule.MatchString(line):
+				case name != "" && titledRule.MatchString(line) && (strings.ContainsAny(line, "─↑↓") || name == overviewSections[mm.pane]):
 					titled++
 					if name != overviewSections[mm.pane] {
 						t.Fatalf("%s: %s is on a titled rule, not focused: %q\n%s", what, name, line, screen)
@@ -46,7 +46,7 @@ func TestFocusRulesVariantC(t *testing.T) {
 					focusTop = n
 				case name != "":
 					plain++
-					if strings.ContainsAny(line, "─↑↓") || !strings.HasPrefix(line, "    "+name) {
+					if strings.ContainsAny(line, "─↑↓") || !strings.HasPrefix(line, "═══ "+name) {
 						t.Fatalf("%s: %s's title is not a plain line: %q\n%s", what, name, line, screen)
 					}
 					if !strings.Contains(line, "[") {

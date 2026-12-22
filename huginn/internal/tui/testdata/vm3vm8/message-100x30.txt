@@ -1,4 +1,4 @@
-    LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
+═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
   !000013   ├ runtime · Chore task 13: make the terminal workflow… depends   ○ 2   chore   medium   
   !000026   ├ docs · Feature task 26: make the terminal workflow … depends   ◑ 1/2 feature high     
