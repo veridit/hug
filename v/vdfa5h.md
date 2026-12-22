@@ -22,3 +22,5 @@ State dependent epic/parent reveal
 ## Notes
 
 file:screen-1248.ans (9940 bytes, sha256:d2c3759a) screen capture from hug tui
+
+file:screen-1249.ans (10376 bytes, sha256:1c4014e8) screen capture from hug tui
