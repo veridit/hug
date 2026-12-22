@@ -4,7 +4,7 @@ title: "scripts/release counts a job that passed on this Mac"
 state: todo
 type: feature
 priority: "medium"
-assignee: ["lizard"]
+assignee: ["lizard2"]
 labels: []
 rank: "zzzzzzzzzzzu"
 created: 2026-12-22
