@@ -1,7 +1,7 @@
 ---
 id: r7pveh
 title: "hug's PiG widget: who this agent is, its role, task and usage"
-state: todo
+state: "doing"
 type: "feature"
 priority: "high"
 assignee: ["shark"]
@@ -10,6 +10,12 @@ rank: "000000002"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
+doing_since: "2026-12-23T18:19"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["shark"]
 ---
 
 ## Goal
@@ -49,3 +55,7 @@ hugr: widget built, commit 64dbb844 on branch r7pveh (wt-r7pveh, stacked on snn6
 crab 19:11Z: jhf 2026-12-21 14:10 local, from a jcode screenshot (swarm plan: phase dots, per-member rows 'icon name · ●●●○ · step, step…', '◷ Waiting for … · 13m 27s', a sync-wait % line): 'a pretty nice heading view of the team … can pig show such a heading from our team info? … nice unicode icons to our names'. Checks 3-4 added. Held by hugr since 12-10 with no progress: reassign when staffed.
 
 Fresh ruling: reassign from hugr. Old unpushed prototype preserved at archive/hugr-r7pveh-64dbb844f (1caa4f5b6 and 64dbb844f), conflicts in both extension copies and CHANGELOG. Read it, do not merge it. New dedicated worktree and branch r7pveh from origin/main. FIRST produce compact proposed frames for checks 1 and 3 from fixture data, verify available PiG SDK UI and local usage data for 2, audit name/icon feasibility for 4. Report frames and gaps to crab before implementation. Keep team heading calm, one row/member, check dots and current check, waiting line with duration, name/role in tab and footer from first turn. Context tokens are NOT provider quota. No guesses, credential access, network quota probes, live extension installs, external model calls or PiG patches. Preserve event-driven behavior, no polling. No touching other worktrees, no heavy runs or pretest until GO. Test first, niced bounded focused checks, changelog.d/r7pveh.md only, push only task branch, crab lands. Jhf judges frames.
+
+
+## History
+- 2026-12-23T18:19 todo -> doing/active (take)
