@@ -244,7 +244,7 @@ func (m model) breadcrumb() string {
 	left := m.styles.accent.Render(m.brand()+" ·") + " " + m.detailTrail()
 	right := ""
 	asks := 0
-	if t, ok := m.selected(); ok && m.detail {
+	if t, ok := m.selected(); ok && m.detail && !m.glance {
 		asks = len(m.askedAll(t))
 	}
 	if asks > 0 {
@@ -256,7 +256,7 @@ func (m model) breadcrumb() string {
 		}
 		amber := m.styles.forYou.Bold(true)
 		right = amber.Underline(true).Render("Q") + amber.Render(fmt.Sprintf(" · %d %s for you", asks, word))
-	} else if n := m.forYouCount(); n > 0 && !m.detail {
+	} else if n := m.forYouCount(); n > 0 && !m.detail && !m.glance {
 		right = m.styles.forYou.Bold(true).Render(fmt.Sprintf("? %d for you", n))
 	}
 	if s := m.spinner(); s != "" {

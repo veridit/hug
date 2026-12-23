@@ -157,8 +157,9 @@ func TestQKeysAroundIt(t *testing.T) {
 	}
 }
 
-// Colour: the amber of overview ASKED, in the corner and on the ? beside a
-// question, and nowhere else on the check row.
+// Colour: the amber of overview ASKED in the corner and on the ? of a
+// question, and nowhere else: the text of a block question, a check's text
+// and the cursor keep their own colours.
 func TestAmberOnCornerAndQuestionMark(t *testing.T) {
 	m := askBoard(t, 100, 24)
 	m.styles = newTheme()
@@ -167,26 +168,161 @@ func TestAmberOnCornerAndQuestionMark(t *testing.T) {
 	if first := strings.SplitN(m.View(), "\n", 2)[0]; !strings.Contains(first, amberQ) {
 		t.Fatalf("corner lacks the underlined amber Q %q: %q", amberQ, first)
 	}
-	tk := mustSelected(t, m)
-	var row string
-	for _, l := range strings.Split(m.detailText(tk), "\n") {
-		if strings.Contains(ansi.Strip(l), "☐ 2. b") {
-			row = l
+	amber := m.styles.forYou.Render("?")
+	for _, focused := range []bool{false, true} {
+		v := m
+		if focused {
+			v.detailPane, v.question = focusQuestion, 0 // the first block question
+			v.syncDetail()
+		} else {
+			v.detailPane = focusPage
+			v.syncDetail()
 		}
-	}
-	if row == "" {
-		t.Fatalf("no check 2 row in:\n%s", ansi.Strip(m.detailText(tk)))
-	}
-	if !strings.Contains(row, m.styles.forYou.Render("?")) {
-		t.Fatalf("the ? on check 2 is not amber: %q", row)
-	}
-	if strings.Contains(row, m.styles.forYou.Render("☐")) || strings.Contains(row, m.styles.forYou.Render("b")) {
-		t.Fatalf("more than the ? is amber on the check row: %q", row)
+		tk := mustSelected(t, v)
+		rows := map[string]string{}
+		for _, l := range strings.Split(v.detailText(tk), "\n") {
+			for _, key := range []string{"Is the mark sign right?", "☐ 2. b", "         Ship it today?"} {
+				if strings.Contains(ansi.Strip(l), key) {
+					rows[key] = l
+				}
+			}
+		}
+		for key, row := range rows {
+			if strings.Contains(key, "Ship") {
+				continue
+			}
+			if !strings.Contains(row, amber) {
+				t.Fatalf("focused=%v: the ? before %q is not amber: %q", focused, key, row)
+			}
+			if strings.Count(row, amber) != 1 {
+				t.Fatalf("focused=%v: %q has more than the one amber ?: %q", focused, key, row)
+			}
+		}
+		// The block question's text, punctuation and all, is the normal colour.
+		block := rows["Is the mark sign right?"]
+		if want := v.styles.normal.Render(" Is the mark sign right?"); !strings.HasSuffix(block, want) && !strings.HasSuffix(block, v.styles.normal.Render(" Is the mark sign right?")) {
+			t.Fatalf("focused=%v: block text is not the normal colour: %q (want it to end in %q)", focused, block, want)
+		}
+		if focused {
+			if cursor := v.signIn(">", false); !strings.Contains(block, cursor) {
+				t.Fatalf("the cursor lost its own style: %q (want %q)", block, cursor)
+			}
+		}
+		// The text under check 2 is the normal colour too, not amber.
+		if row := rows["         Ship it today?"]; row == "" || strings.Contains(row, v.styles.forYou.Render("Ship it today?")) {
+			t.Fatalf("a question's text is amber: %q", row)
+		}
 	}
 	// NO_COLOR keeps the symbols.
 	t.Setenv("NO_COLOR", "1")
 	p := askBoard(t, 100, 24)
 	if !strings.Contains(ansi.Strip(p.detailText(mustSelected(t, p))), "? ☐ 2. b") || !strings.Contains(cornerOf(p), "Q ·") {
 		t.Fatalf("NO_COLOR lost the symbols")
+	}
+}
+
+// An answered question and a question for someone else are no stops, and
+// are not counted.
+func TestQSkipsAnsweredQuestions(t *testing.T) {
+	m := stageBoard(t)
+	m.opts.User = "jhf"
+	for _, q := range []task.Question{
+		{What: "First?", For: "jhf"},
+		{What: "Second, answered?", For: "jhf"},
+		{What: "Third?", For: "jhf"},
+	} {
+		if _, err := m.store.Ask("aaaaaa", q, "nautilus"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := m.store.AnswerQuestion("aaaaaa", 2, "yes", "jhf"); err != nil {
+		t.Fatal(err)
+	}
+	m.refresh("")
+	m = openTask(t, m, "aaaaaa")
+	if got := cornerOf(m); !strings.HasSuffix(got, "Q · 2 questions for you") {
+		t.Fatalf("corner counts the answered one: %q", got)
+	}
+	for i, w := range []string{"Third?", "First?", "Third?"} {
+		m = press(m, "Q")
+		if got := focusedText(t, m); got != w {
+			t.Fatalf("Q press %d focuses %q, want %q", i+1, got, w)
+		}
+	}
+}
+
+// A tall Acceptance with questions on its checks (the qs6xxh shape): the size
+// rule never folds a list that asks something of a person (workTall,
+// anyCheckAsked), so nothing hides a question but the fold of the page; Q
+// shows the question with its answer action, and a second Q advances and
+// wraps even when a question's block is taller than the page.
+func TestQInTallAcceptance(t *testing.T) {
+	m := sizedTask(t, 1, 1, 1)
+	m.opts.User = "jhf"
+	long := strings.TrimSpace(strings.Repeat("a long question line that fills the width of the page. ", 12))
+	for _, q := range []task.Question{
+		{What: "Check 30 asks?", For: "jhf", Check: 30},
+		{What: long, For: "jhf", Check: 35},
+	} {
+		if _, err := m.store.Ask("qs6x01", q, "ox"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m.refresh("")
+	m.height = 14
+	m.resize()
+	m = openTask(t, m, "qs6x01")
+	tk := mustSelected(t, m)
+	m.unfolded = nil
+	if m.sectionShut(tk, "acceptance") {
+		t.Fatalf("a list that asks something is folded by size")
+	}
+	if n := len(strings.Split(ansi.Strip(m.detailText(tk)), "\n")); n < 4*m.viewport.Height {
+		t.Fatalf("fixture: the page is %d lines at height %d, not tall", n, m.viewport.Height)
+	}
+	m.detailPane = focusPage
+	m.viewport.GotoTop()
+	m.syncDetail()
+	m = press(m, "Q")
+	view := ansi.Strip(m.View())
+	if focusedText(t, m) != "Check 30 asks?" || !strings.Contains(view, "30. check number 30") || answerActions(view) < 1 {
+		t.Fatalf("first Q: focus %q:\n%s", focusedText(t, m), view)
+	}
+	m = press(m, "Q")
+	if got := focusedText(t, m); got != long {
+		t.Fatalf("second Q focuses %q, want the long question", got)
+	}
+	if s, e, ok := m.markedBlock(); !ok || e-s+1 <= m.viewport.Height {
+		t.Fatalf("fixture: the long question's block (%d..%d) fits the %d-line view", s, e, m.viewport.Height)
+	}
+	m = press(m, "Q")
+	if got := focusedText(t, m); got != "Check 30 asks?" {
+		t.Fatalf("third Q focuses %q, want it wrapped to the first (stuck on the tall block?)", got)
+	}
+}
+
+// Q has nothing to go to while a file is shown: no Q in the corner, no help
+// row, the key does nothing.
+func TestQNotOnAShownFile(t *testing.T) {
+	m, _ := pictureModel(t, 100, 30, nil, "rows.ans")
+	m = openTask(t, m, "000002")
+	if !strings.Contains(cornerOf(m), "Q · 1 question for you") {
+		t.Fatalf("fixture: no Q on the task page: %q", cornerOf(m))
+	}
+	f := press(m, "enter")
+	if !f.glance {
+		t.Fatalf("Enter did not show the file")
+	}
+	if got := cornerOf(f); strings.Contains(got, "Q ·") {
+		t.Fatalf("a shown file advertises Q: %q", got)
+	}
+	before := f.viewport.YOffset
+	g := press(f, "Q")
+	if !g.glance || g.viewport.YOffset != before || g.message != f.message {
+		t.Fatalf("Q did something on a shown file: glance %v offset %d message %q", g.glance, g.viewport.YOffset, g.message)
+	}
+	g = press(g, "?")
+	if strings.Contains(ansi.Strip(g.View()), "go to the next question") {
+		t.Fatalf("help on a shown file lists Q")
 	}
 }

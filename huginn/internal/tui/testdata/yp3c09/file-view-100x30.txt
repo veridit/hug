@@ -1,5 +1,5 @@
 == before.md 
-HUG · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3              Q · 5 questions for you
+HUG · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                     
 --------                                                                                            
@@ -30,7 +30,7 @@ which in practice happens late or never. .Request .by:jhf .at:2026-11-19T09:40Z 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 n/p file · Enter edit · Esc back · : cmd · ? help                                                   
 == before.md M
-HUG · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3              Q · 5 questions for you
+HUG · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ---                                                                                                 
 id: w7tq3k                                                                                          
@@ -61,7 +61,7 @@ ask with the check's text.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 n/p file · Enter edit · Esc back · : cmd · ? help                                                   
 == long.txt 
-HUG · overview › p87ngv › p/p87ngv/long.txt · 1.1 KiB · 3 of 3               Q · 5 questions for you
+HUG · overview › p87ngv › p/p87ngv/long.txt · 1.1 KiB · 3 of 3                                      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 line 1 of 80                                                                                        
 line 2 of 80                                                                                        

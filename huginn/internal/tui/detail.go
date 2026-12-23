@@ -9,7 +9,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/charmbracelet/glamour"
 	gansi "github.com/charmbracelet/glamour/ansi"
@@ -539,13 +538,9 @@ func (m model) questionBlock(t task.Task) []string {
 			}
 		}
 		label := strings.Join(lines, "\n")
-		if focused {
-			// Calm (kg07bt): the question in its own colour, the > alone
-			// drawn as the cursor.
-			label = m.cursorMark(label, m.styles.forYou)
-		} else {
-			label = m.styleMarked(label, w, m.styles.forYou)
-		}
+		// Calm (kg07bt): the text in the normal colour, the ? alone amber,
+		// the > alone drawn as the cursor (hhh5fp check 8).
+		label = m.styleAsking(label, w, m.styles.normal, focused)
 		out = append(append(append(out, label), m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 	}
 	return out
@@ -778,8 +773,8 @@ func (m model) myQuestions(t task.Task) []asked {
 // its answer action (hhh5fp check 7).
 func (m *model) jumpQuestion() {
 	t, ok := m.selected()
-	if !ok {
-		return
+	if !ok || m.glance {
+		return // a shown file has no questions to go to
 	}
 	qs := m.myQuestions(t)
 	if len(qs) == 0 {
@@ -792,19 +787,15 @@ func (m *model) jumpQuestion() {
 			if q.n == cur.n && q.check == cur.check && q.what == cur.what {
 				next = (i + 1) % len(qs)
 				// A focused question out of view is shown first, not passed.
-				if s, e, ok := m.markedBlock(); ok && (s < m.viewport.YOffset || e >= m.viewport.YOffset+m.viewport.Height) {
+				// A block taller than the view counts as shown once its first
+				// line is: Q must not stay on it.
+				if s, _, ok := m.markedBlock(); ok && (s < m.viewport.YOffset || s >= m.viewport.YOffset+m.viewport.Height) {
 					next = i
 				}
 			}
 		}
 	}
 	q := qs[next]
-	if q.check > 0 && m.sectionShut(t, "acceptance") {
-		if m.unfolded == nil {
-			m.unfolded = map[string]bool{}
-		}
-		m.unfolded["acceptance"] = true
-	}
 	m.focusOn(t, q)
 	m.entered = false
 	m.syncDetail()
@@ -1257,7 +1248,11 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		if m.detailPane == focusAcceptance && i == m.acceptance && mark != "" {
 			// The check asked of you, focused (kg07bt, Jørgen 14:58: "too
 			// much visual noise"): a normal row, the > the one cursor.
-			checks = append(checks, m.cursorMark(label, m.checkStyle(a.Checked)))
+			checks = append(checks, m.styleAsking(label, w, m.checkStyle(a.Checked), true))
+		} else if mark != "" && !a.Struck {
+			checks = append(checks, m.styleAsking(label, w, m.checkStyle(a.Checked), false))
+		} else if mark != "" {
+			checks = append(checks, m.styleAsking(label, w, m.styles.dim.Strikethrough(true), false))
 		} else if m.detailPane == focusAcceptance && i == m.acceptance {
 			checks = append(checks, m.focusRow(label))
 		} else if a.Struck {
@@ -1268,18 +1263,12 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 			checks = append(checks, m.styleMarked(label, w, m.checkStyle(a.Checked)))
 		}
 		if mark != "" {
-			// Only the ? is amber, the row's own colours stay (hhh5fp check 8).
-			outer := m.checkStyle(a.Checked)
-			if a.Struck {
-				outer = m.styles.dim.Strikethrough(true)
-			}
-			checks[len(checks)-1] = m.amberFirstMark(checks[len(checks)-1], outer)
 			// The question once, under its check: what it asks, then who.
 			asked := markAt(stopAsked, i)
 			if what := markPlain(strings.TrimSpace(q.what), asked, false); what != "" && !repeatsCheck(q, a) {
 				for _, para := range strings.Split(what, "\n") {
 					for _, l := range strings.Split(wrap(para, max(10, m.width-len(indent))), "\n") {
-						checks = append(checks, m.styleMarked(indent+l, asked, m.styles.forYou))
+						checks = append(checks, m.styleMarked(indent+l, asked, m.styles.normal))
 					}
 				}
 			}
@@ -1841,49 +1830,35 @@ func (m model) cursorMark(label string, style lipgloss.Style) string {
 	return strings.Join(lines, "\n")
 }
 
-// amberFirstMark draws the first "?" of the styled row in the amber of
-// overview ASKED and opens the row's own style again after it. A row with
-// no colour (NO_COLOR) is returned as it is.
-func (m model) amberFirstMark(row string, outer lipgloss.Style) string {
-	rendered := outer.Render("x")
-	open, _, _ := strings.Cut(rendered, "x")
-	line, rest, more := strings.Cut(row, "\n")
-	plain := ansi.Strip(line)
-	b := strings.Index(plain, "?")
-	if b < 0 {
-		return row
-	}
-	// Walk the first line to the rune that is the at'th visible one.
-	at := utf8.RuneCountInString(plain[:b])
-	visible, i := 0, 0
-	for i < len(line) {
-		if line[i] == 0x1b {
-			j := i + 1
-			for j < len(line) && !(line[j] >= '@' && line[j] <= '~' && j > i+1) {
-				j++
-			}
-			i = j + 1
-			continue
+// styleAsking styles a row that begins "<pointer> ? ": the ? alone in the
+// amber of overview ASKED, the rest in style (hhh5fp check 8). cursor draws
+// a leading > as the cursor, as cursorMark does; otherwise the ids marked
+// ▸ in w show as in styleMarked. A row with no "? " is styled whole.
+func (m model) styleAsking(label, w string, style lipgloss.Style, cursor bool) string {
+	lines := strings.Split(label, "\n")
+	whole := func(l string) string {
+		if cursor {
+			return style.Render(l)
 		}
-		if visible == at {
-			break
+		return m.styleMarked(l, w, style)
+	}
+	i := strings.Index(lines[0], "? ")
+	if i < 0 {
+		if cursor {
+			return m.cursorMark(label, style)
 		}
-		_, w := utf8.DecodeRuneInString(line[i:])
-		i += w
-		visible++
+		return m.styleMarked(label, w, style)
 	}
-	if i >= len(line) {
-		return row
+	head, tail := lines[0][:i], lines[0][i+1:]
+	h := renderSome(style, head)
+	if cursor && strings.HasPrefix(head, ">") {
+		h = m.signIn(">", false) + renderSome(style, head[1:])
 	}
-	reset := ""
-	if open != "" {
-		reset = "\x1b[0m"
+	lines[0] = h + m.styles.forYou.Render("?") + whole(tail)
+	for k := 1; k < len(lines); k++ {
+		lines[k] = whole(lines[k])
 	}
-	line = line[:i] + reset + m.styles.forYou.Render("?") + open + line[i+1:]
-	if more {
-		line += "\n" + rest
-	}
-	return line
+	return strings.Join(lines, "\n")
 }
 
 // checkStyle colours an acceptance check: ticked ones green, open ones in the

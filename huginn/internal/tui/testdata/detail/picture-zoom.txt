@@ -40,7 +40,7 @@ r              write a request about this file
 E              the task's files folder in the editor                            
 u / Esc        back to the task                                                 
 == zoomed screen at 80x24
-HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of … Q · 1 question for you
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%           
 comparison sheet                                                                
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
@@ -106,7 +106,7 @@ r              write a request about this file
 E              the task's files folder in the editor                                                
 u / Esc        back to the task                                                                     
 == zoomed screen at 100x24
-HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%         Q · 1 question for you
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%                               
 comparison sheet                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                     
@@ -172,7 +172,7 @@ r              write a request about this file
 E              the task's files folder in the editor                                                                                        
 u / Esc        back to the task                                                                                                             
 == zoomed screen at 140x24
-HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%                                                 Q · 1 question for you
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3 · zoom 200%                                                                       
 comparison sheet                                                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                             
