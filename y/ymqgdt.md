@@ -24,6 +24,8 @@ One name. A repo guard test fails when a doc names an env var no code reads.
 ## Depends on
 
 ## Acceptance
-- [ ] AGENTS.md says HUG_UPDATE_GOLDEN=1; a repocheck test fails on HUGINN_UPDATE_GOLDEN anywhere in docs
+- [x] AGENTS.md says HUG_UPDATE_GOLDEN=1; a repocheck test fails on HUGINN_UPDATE_GOLDEN anywhere in docs
 
 ## Notes
+
+check 1: on main b35468a1a: AGENTS.md:31 says HUG_UPDATE_GOLDEN=1, and internal/env/oldnames_test.go TestNoOldNamesInRepository fails on any HUGINN_*/MUNINN_* name outside the changelogs (since 38ecd7d7c, m1c28r)
