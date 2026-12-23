@@ -18,7 +18,7 @@ import (
 func TestCLIFixTrailAndStats(t *testing.T) {
 	memHome(t)
 	// 7phakt: the clock is the test's own, 30 s after midnight UTC: the
-	// recall a minute back is yesterday, the fixes are today.
+	// recall 20 s back is still today, so the summary has one day.
 	clock := time.Date(2026, 12, 24, 0, 0, 30, 0, time.UTC)
 	old := fixNow
 	fixNow = func() time.Time { return clock }
@@ -28,7 +28,7 @@ func TestCLIFixTrailAndStats(t *testing.T) {
 	if _, _, code := runCLI(t, "", "index"); code != 0 {
 		t.Fatal("index failed")
 	}
-	// Recall showed ids[0] to this session a minute ago.
+	// Recall showed ids[0] to this session 20 s ago.
 	db, err := store.Open(config.DBPath())
 	if err != nil {
 		t.Fatal(err)
@@ -37,7 +37,7 @@ func TestCLIFixTrailAndStats(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec(`INSERT INTO injections(session,unit_id,content_hash,harness,at_ns) VALUES('jcode:session_otter_1_abc',?,?,'jcode',?)`, u.ID, u.ContentHash, clock.Add(-time.Minute).UnixNano()); err != nil {
+	if _, err := db.Exec(`INSERT INTO injections(session,unit_id,content_hash,harness,at_ns) VALUES('jcode:session_otter_1_abc',?,?,'jcode',?)`, u.ID, u.ContentHash, clock.Add(-20*time.Second).UnixNano()); err != nil {
 		t.Fatal(err)
 	}
 	db.Close()
@@ -64,7 +64,7 @@ func TestCLIFixTrailAndStats(t *testing.T) {
 	}
 	// Text form: a header, one row per day, then the recent fixes.
 	out, _, code = runCLI(t, "", "stats", "--fixes")
-	for _, want := range []string{"day         blocks  fixes  of-shown  not-shown  forget  reinforce  supersede  undone  rescope", today + " ", "forget " + ids[0] + " shown 1m", "reason: superseded by the 2026 policy", "supersede " + ids[1] + " -> "} {
+	for _, want := range []string{"day         blocks  fixes  of-shown  not-shown  forget  reinforce  supersede  undone  rescope", today + " ", "forget " + ids[0] + " shown 20s", "reason: superseded by the 2026 policy", "supersede " + ids[1] + " -> "} {
 		if code != 0 || !strings.Contains(out, want) {
 			t.Fatalf("text lacks %q:\n%s", want, out)
 		}
