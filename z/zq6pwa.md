@@ -4,7 +4,7 @@ title: "In a task, focus follows the screen: h/l pick what is in view"
 state: "todo"
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["ladybug"]
 labels: ["plan","tui"]
 rank: "000000001q"
 created: 2026-11-20
