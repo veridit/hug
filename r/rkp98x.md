@@ -60,6 +60,7 @@ hug land (crab): step: CI run 51408365446 on 661c653096775404b77b06b87c268d6aaad
 hug land (crab): step: local green 661c653096775404b77b06b87c268d6aaad10894 extras
 hug land (crab): not landed: batch rkp98x, nhf7jj: CI run 51408365446 is red: test (ubuntu 1/4)=failure; main unchanged
 fix: fix the defect on the branch of rkp98x nhf7jj, push it, then hug land rkp98x nhf7jj   (a red job is never rerun)
+CI 51408365446 Ubuntu 1/4 job 158845853586: TestTUILightTerminalGetsLightColours failed. Reproduced with CI=true on 0990a61e2 (22.86s). termenv v0.16.0 isTTY returns false for CI. Regression 33ec69b23 sets headless parent; 072f39a80 strips CI and CLICOLOR overrides from PTY children only. Exact light accent assertion unchanged. CI=true six focused tests passed in 11.217s, light case 1.12s.
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
