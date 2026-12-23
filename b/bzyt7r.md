@@ -50,3 +50,4 @@ SHA 82d043131 (rebased on origin/main 8d6693dba; 6 commits: tests, gitbin.Path, 
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T06:44 doing/active -> doing/review (review: walrus ticked the last own check)
 - 2026-12-23T06:44 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T06:44 review 1 acknowledged by crab
