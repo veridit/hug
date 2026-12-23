@@ -5,14 +5,14 @@ state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
-labels: ["team"]
+labels: []
 rank: "zzzzzzzzzzhh"
 created: 2026-11-20
 updated: 2026-11-20
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-parent: "g681hf"
+parent: "9s0vj3"
 done_at: "2026-11-25T11:21"
 ---
 
