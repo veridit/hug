@@ -256,7 +256,9 @@ func newTUIFixture(t *testing.T) tuiFixture {
 	var env []string
 	for _, kv := range os.Environ() {
 		switch strings.SplitN(kv, "=", 2)[0] {
-		case "TERM", "COLORTERM", "COLORFGBG", "NO_COLOR", "TMUX", "TERM_PROGRAM", "HOME", "HUG_HOME", "JCODE_HOME":
+		// termenv treats CI as non-interactive even on a real PTY. Model
+		// the terminal, not the runner's colour preferences.
+		case "CI", "CLICOLOR", "CLICOLOR_FORCE", "TERM", "COLORTERM", "COLORFGBG", "NO_COLOR", "TMUX", "TERM_PROGRAM", "HOME", "HUG_HOME", "JCODE_HOME":
 			continue
 		}
 		env = append(env, kv)
