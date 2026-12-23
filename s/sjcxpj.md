@@ -62,6 +62,7 @@ shipped in v2612.0.25 (2486107)
 handed on after v2612.0.25: check 3 open, crab's active work
 crab 2026-12-23: first land with v2612.0.25 (mgph0a qs6xxh tm86js): started 04:01:14Z, on ci/ at 04:01:20Z, so CI could start after 6 seconds. Before: the same step came after the whole pretest, about 18 minutes (sggx9p: land started 03:11:36Z, its CI run created 03:27:29Z, 16 minutes). Total time follows when it has landed.
 check 3: first land with v2612.0.25: 04:01:14Z to 04:25Z, 24 minutes for three tasks; on GitHub after 6 seconds. The land before it (sggx9p, one task): 37 minutes, on GitHub after 16.
+Reflection (open, 2026-12-23, crab): Measure before and after on a real land, not in a test: 37 to 24 minutes with two members testing beside it.
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
