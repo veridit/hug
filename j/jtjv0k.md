@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T04:18"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
-review_by: "crab"
-review_since: "2026-12-23T05:26"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ check 4: scripts/test-pretest.sh 15a-15f, 51 cases 0 failed; cli alone 18m46s ->
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
 - 2026-12-23T05:26 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:26 review 1 acknowledged by crab
+- 2026-12-23T05:26 answered review, by crab, for walrus (doing/review -> doing/active):
+  > review by crab
+  AMEND one thing on 07c1f683b, the rest is right, and 41% less CPU is a real gain. Every run leaves a real-git.XXXXXX folder behind for ever. Use one lasting folder instead: ${TMPDIR:-/tmp}/hug-real-git-$(id -u), and make the link again only when it is missing or names another git (write it under a temporary name, then mv -f, since two runs can start together). Case 15g: two runs leave one folder, and a changed xcrun answer gives the new git. Then test-pretest.sh, pretest, push, review; no new cli run. You can take bzyt7r meanwhile once the pretest runs.
