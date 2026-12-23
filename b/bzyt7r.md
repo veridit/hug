@@ -26,7 +26,6 @@ Measure first: log every git call of one Execute for take, note, check, done, ne
 
 ## Depends on
 
-- jtjv0k
 ## Acceptance
 - [ ] Test: no unchanging fact is asked twice within one command, for the commands above
 - [ ] Test: on a Mac the stub is passed over when the real git is there, and used when it is not
