@@ -1,11 +1,16 @@
 package repocheck
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"sort"
+	"strconv"
+	"strings"
 	"testing"
+	"time"
 )
 
 // 7phakt: a golden that holds the day a test read from the real clock goes
@@ -34,7 +39,54 @@ var goldenSnapshots = map[string]string{
 // at root that hold the day (UTC, or the committer's own) of the commit that
 // last changed them, minus allow. Nil, nil when the history is shallow.
 func goldenDayHits(root string, allow map[string]string) ([]string, error) {
-	return nil, nil
+	gitOut := func(args ...string) (string, error) {
+		out, err := exec.Command("git", append([]string{"-C", root}, args...)...).Output()
+		return string(out), err
+	}
+	if out, err := gitOut("rev-parse", "--is-shallow-repository"); err != nil || strings.TrimSpace(out) != "false" {
+		return nil, err // a shallow clone dates every file with its tip
+	}
+	// Newest commit first: a file's first line is the commit that last changed it.
+	out, err := gitOut("log", "--name-only", "--no-renames", "--format=@%ct %cI", "--", ":(glob)**/testdata/**")
+	if err != nil {
+		return nil, err
+	}
+	days := map[string][]string{} // file -> the commit's day in UTC and in the committer's zone
+	var cur []string
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case line == "":
+		case strings.HasPrefix(line, "@"):
+			f := strings.Fields(line[1:])
+			sec, err := strconv.ParseInt(f[0], 10, 64)
+			if err != nil || len(f[1]) < 10 {
+				return nil, fmt.Errorf("git log line %q", line)
+			}
+			cur = []string{time.Unix(sec, 0).UTC().Format("2006-01-02"), f[1][:10]}
+		default:
+			if _, seen := days[line]; !seen {
+				days[line] = cur
+			}
+		}
+	}
+	var hits []string
+	for file, ds := range days {
+		if _, ok := allow[file]; ok {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(root, file))
+		if err != nil {
+			continue // deleted since
+		}
+		for _, d := range ds {
+			if strings.Contains(string(b), d) {
+				hits = append(hits, file)
+				break
+			}
+		}
+	}
+	sort.Strings(hits)
+	return hits, nil
 }
 
 func TestGoldenDayHitsFlagsACommitDay(t *testing.T) {
