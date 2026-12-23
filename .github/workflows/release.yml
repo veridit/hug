@@ -7,12 +7,16 @@ on:
 
 permissions:
   contents: write
+  actions: read # the tested step asks whether this commit already passed
+  statuses: read # ... and whether hug land recorded the pass (context hug/land)
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50 # scripts/ci-tested.sh looks 30 first-parent commits back
       - name: Go version from go.mod's toolchain line (zttqf5)
         # setup-go reading go.mod takes the go line (the minimum), so go
         # then downloaded the toolchain mid-job and a sum.golang.org timeout
@@ -25,7 +29,25 @@ jobs:
           go-version: ${{ steps.go.outputs.version }}
       - name: No-secrets gate
         run: ./muninn/scripts/check-secrets.sh --all
+      - name: Already tested? (scripts/ci-tested.sh)
+        # The tagged commit is the release commit: it differs from the commit
+        # CI passed in CHANGELOG.md and changelog.d/ only (the word "text"), or
+        # is that commit (the word "yes"). The Test step below then repeats a
+        # run of the same code (v2612.0.27: 6 min 49 s, j64zmq). Any other
+        # word, an empty one and a failed script all leave the word "no": the
+        # tests run. The no-secrets gate above never depends on it.
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_id }}
+        run: |
+          word="$(scripts/ci-tested.sh)" || word=no
+          echo "tested: $word"
+          echo "tested=$word" >> "$GITHUB_OUTPUT"
       - name: Test
+        if: steps.tested.outputs.tested != 'yes' && steps.tested.outputs.tested != 'text'
         # A tag releases a SHA CI already passed: the wall-clock budget tests
         # skip here (HUG_SKIP_TIMING=1, internal/timing), so a loaded runner
         # cannot fail a release on speed. CI judges them (khq1fq: v0.7.113,

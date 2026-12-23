@@ -154,7 +154,8 @@ release_runs() {
   esac > "$d/scripts/ci-tested.sh"; chmod +x "$d/scripts/ci-tested.sh"
   stepfield "$rel" '^      - name: Already tested' run > "$d/step.sh"
   [ -s "$d/step.sh" ] || { echo run; return; }
-  (cd "$d" && GITHUB_OUTPUT="$d/out" SHA=0 REPO=o/r RUN=1 GH_TOKEN=x bash "$d/step.sh" >/dev/null 2>&1)
+  # bash -e as GitHub runs a step: a failing script that the step does not catch fails the release
+  (cd "$d" && GITHUB_OUTPUT="$d/out" SHA=0 REPO=o/r RUN=1 GH_TOKEN=x bash -e "$d/step.sh" >/dev/null 2>&1) || { echo stepfailed; return; }
   word="$(sed -n 's/^tested=//p' "$d/out" | tail -n 1)"
   cond="$(stepfield "$rel" '^      - name: Test$' if)"
   [ -n "$cond" ] || { echo run; return; }
