@@ -4,7 +4,7 @@ title: "Release gate refuses a land whose macOS jobs are still queued"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["cricket"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-22
