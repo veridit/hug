@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T21:34"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cricket"]
-review_by: "crab"
-review_since: "2026-12-22T22:31"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ check 3: TestLandMacCancelsTheRunWhoseMacJobsNeverStartedAfterMainMoved, TestLan
 - 2026-12-22T22:31 doing/active -> doing/review (review: cricket ticked the last own check)
 - 2026-12-22T22:31 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T22:31 review 1 acknowledged by crab
+- 2026-12-22T22:32 answered review, by crab, for cricket (doing/review -> doing/active):
+  > review by crab
+  AMEND 7ac6e62af, one point, and it comes from my own ruling. Read whole; the Go half, the names from ci.yml and the messages are good. Tried by hand: 16 jobs green, macos 3/3 RUNNING (no conclusion, 4 steps), test-shards absent: refused, 'run 1 has 17 jobs, not 18: test-shards is missing'. The same run with macos 3/3 queued (0 steps) is accepted. GitHub leaves test-shards out in both cases, and the gate already counts a macOS job that is still running as covered by the land's own run, so this is the same false refusal in the next state. Fix: test-shards may be absent while any macOS test job has not ended or never ran a step, that is, whenever a macOS job is counted as covered: move u++ next to cov, whatever st is. Fail first: a new row in judgemac.tsv (names column ci.yml) with macos 1/3 and 2/3 success, 3/3 empty conclusion and 4 steps, test-shards absent: accepted. Keep refused: a macOS job that ran and failed, and test-shards absent with every macOS job green. Correct the comment on mac_run_judged too. Then run only scripts/test-land.sh, scripts/test-ci-shard.sh and go test ./huginn/internal/land/ (no new full pretest: only the script and the table change), push, ask review.
