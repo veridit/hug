@@ -51,11 +51,13 @@ func (c Config) Run(arg string) error {
 	os.Remove(c.IdleMarkerPath())
 	stop := c.watch()
 	defer stop()
+	var hc handoverCount
 	for {
 		os.Remove(c.IdleMarkerPath()) // the next pig's idleness is its own
 		c.rs.started(c.now())
 		err := c.Fork(role)
 		c.Resume, c.ResumeMsg = "", ""
+		c.Handover = false
 		if err != nil {
 			c.tellCoordinator(err)
 			return err
@@ -71,8 +73,70 @@ func (c Config) Run(arg string) error {
 			c.tellEnded()
 			return nil
 		}
+		if r.Handover {
+			// tm86js: the member wrote hug task note ID --handover and
+			// stopped with the task still doing.
+			if !hc.allow(c, r.Task) {
+				c.tellHandoverCap(role, r.Task)
+				return nil
+			}
+			fmt.Fprintf(c.Out, "hug team run: %s wrote a handover on task %s; starting a fresh %s session from the base on the same task\n", c.Name, r.Task, role)
+			c.Task, c.Next, c.Handover = r.Task, false, true
+			continue
+		}
+		hc = handoverCount{}
 		fmt.Fprintf(c.Out, "hug team run: %s finished task %s; starting a fresh %s session from the base\n", c.Name, r.Task, role)
 		c.Task, c.Next = "", true
+	}
+}
+
+// HandoverCap is how many times a task's member is restarted after a handover
+// while the task gained no ticked check and no commit since the restart before
+// (tm86js). It is not RestartCap, which is for dead model streams.
+const HandoverCap = 2
+
+// handoverCount is Run's count of handover restarts (no state file): the task
+// they are about, what the task had gained at the last one, and how many
+// restarts since it last gained something.
+type handoverCount struct {
+	task     string
+	progress string
+	n        int
+}
+
+// allow says whether a handover of task may restart the member, and counts
+// it. A task that gained a tick or a commit since the last handover starts
+// the count again; so does another task.
+func (h *handoverCount) allow(c Config, task string) bool {
+	p := ""
+	if c.Progress != nil {
+		var err error
+		if p, err = c.Progress(c.Name, c.Cwd, task); err != nil {
+			// A reading that fails saw nothing gained: keep the last one.
+			p = h.progress
+		}
+	}
+	if task != h.task || p != h.progress {
+		*h = handoverCount{task: task, progress: p}
+	}
+	if h.n >= HandoverCap {
+		return false
+	}
+	h.n++
+	return true
+}
+
+// tellHandoverCap says to the board's coordinator, once, that the member
+// handed task over HandoverCap times in a row with nothing gained and that the
+// run has stopped: a fresh session each time is a loop, not progress.
+func (c Config) tellHandoverCap(role, task string) {
+	msg := fmt.Sprintf("hug team run: %s wrote a handover on task %s again after %d restarts with no new ticked check and no new commit on its branch; the run has stopped and does not restart it a third time.\nfix: hug team run %s%s --task %s", c.Name, task, HandoverCap, role, c.nameFlag(), task)
+	fmt.Fprintln(c.Out, msg)
+	if c.Notify == nil {
+		return
+	}
+	if err := c.Notify(msg); err != nil {
+		fmt.Fprintf(c.Out, "hug team run: could not tell the coordinator: %v\n", err)
 	}
 }
 

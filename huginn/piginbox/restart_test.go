@@ -105,3 +105,30 @@ func TestEndNowWaitsForBusyRuns(t *testing.T) {
 		t.Fatal("no marker path, yet it ends")
 	}
 }
+
+// tm86js: a handover leaves the same marker with the flag; a done's has none.
+func TestLeaveHandoverFlagsTheMarker(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "wren.json")
+	board := t.TempDir()
+	at := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
+	env := func(k string) string {
+		return map[string]string{RestartEnv: p, BoardEnv: board, "HUG_USER": "wren"}[k]
+	}
+	if got, err := LeaveHandover(env, board, "abc123", at); err != nil || !got {
+		t.Fatalf("LeaveHandover = %v, %v, want true", got, err)
+	}
+	if r, ok := TakeRestart(p); !ok || !r.Handover || r.Task != "abc123" || r.Member != "wren" {
+		t.Fatalf("marker: %+v %v, want a handover marker for abc123", r, ok)
+	}
+	LeaveRestart(env, board, "abc123", at)
+	if r, ok := TakeRestart(p); !ok || r.Handover {
+		t.Fatalf("a done's marker: %+v %v, want no handover flag", r, ok)
+	}
+	// Not under hug team run: nothing.
+	if got, _ := LeaveHandover(func(k string) string { return map[string]string{"HUG_USER": "wren"}[k] }, board, "abc123", at); got {
+		t.Fatal("a handover outside hug team run left a marker")
+	}
+	if RestartPending(p) {
+		t.Fatal("a marker is pending")
+	}
+}

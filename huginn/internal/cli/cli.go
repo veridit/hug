@@ -571,7 +571,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top", "note": "as model", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1134,7 +1134,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		return nil, e
 	}
 	var r task.Result
-	var doneNow bool // hug task done changed this task to done just now
+	var doneNow bool     // hug task done changed this task to done just now
+	var handoverNow bool // hug task note --handover wrote its note (tm86js)
+	var noteText string  // what a note wrote
 	// requested is the selection a request named (ec6z6j), for its commit.
 	var requested string
 	// setBefore is the task before a set, so the reply says what it wrote
@@ -1854,13 +1856,27 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return reply, e
 		}
 	case "note":
-		if e = f.count(2); e != nil {
-			return nil, e
+		text := ""
+		if f.has("handover") {
+			// tm86js: the note that ends this session and starts a fresh one.
+			if e = f.count(1); e != nil {
+				return nil, e
+			}
+			if strings.TrimSpace(f.get("handover")) == "" {
+				return nil, usage("a handover note needs its text: the state, the next step, where your files are", "hug task note "+f.args[0]+` --handover "state: ...; next: ...; files: ..."`)
+			}
+			text, handoverNow = handoverPrefix+strings.TrimSpace(f.get("handover")), true
+		} else {
+			if e = f.count(2); e != nil {
+				return nil, e
+			}
+			text = f.args[1]
 		}
 		if e = a.agentCheck(ctx, "note", f.args[0]); e != nil {
 			return nil, e
 		}
-		r, e = s.s.Note(f.args[0], f.args[1])
+		r, e = s.s.Note(f.args[0], text)
+		noteText = text
 	case "set":
 		if len(f.args) > 1 && f.has("tag") {
 			// The many-task form takes --tag only (hthb2n); several ids
@@ -2179,6 +2195,15 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if _, merr := piginbox.LeaveRestart(a.getenv, s.r.Common, r.Task.ID, time.Now()); merr != nil {
 			g, _ := reply["guide"].([]string)
 			reply["guide"] = append(g, "hug team run: cannot leave the restart marker ("+merr.Error()+"): this session is not restarted; start the next one with hug team run")
+		}
+	}
+	if e == nil && cmd == "note" {
+		if line, merr := a.handoverReply(s.r.Common, r.Task, noteText, handoverNow); line != "" || merr != nil {
+			g, _ := reply["guide"].([]string)
+			if merr != nil {
+				line = "hug team run: cannot leave the restart marker (" + merr.Error() + "): this session is not restarted; start the next one with hug team run"
+			}
+			reply["guide"] = append(g, line)
 		}
 	}
 	// One question at done, never a form (tb0dra): asked when no answer

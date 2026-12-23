@@ -81,20 +81,26 @@ type Config struct {
 	// so hug task next --mine lists it) and returns its title (t9133j). nil:
 	// nothing is recorded and the brief has no title.
 	AssignTask func(name, dir, task string) (title string, err error)
-	Resume     string               // ez1c9h: start pig on this session log (--session) instead of forking the base
-	ResumeMsg  string               // the message the resumed member starts with
-	rs         *restartBox          // hug team run: what the watcher asks of Run
-	Next       bool                 // a restart under hug team run: the member takes the next task queued for it
-	Restart    string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
-	IdleTick   <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
-	GH         string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
-	Board      string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
-	Model      string               // pig --model, same for base and fork
-	Thinking   string               // pig --thinking, same for base and fork
-	Env        []string             // the environment pig runs in
-	Out        io.Writer            // what hug says
-	Now        func() time.Time
-	Rand       *rand.Rand // picks a member name; nil: seeded from the clock
+	// Progress reads what a task has gained, as one opaque string that changes
+	// with a new ticked check or a new commit on its branch (tm86js): hug team
+	// run restarts a member on the same task after a handover at most twice
+	// while it does not change. nil: no progress is ever seen.
+	Progress  func(name, dir, task string) (string, error)
+	Handover  bool                 // a restart after a handover: the member continues Task
+	Resume    string               // ez1c9h: start pig on this session log (--session) instead of forking the base
+	ResumeMsg string               // the message the resumed member starts with
+	rs        *restartBox          // hug team run: what the watcher asks of Run
+	Next      bool                 // a restart under hug team run: the member takes the next task queued for it
+	Restart   string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
+	IdleTick  <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
+	GH        string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
+	Board     string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
+	Model     string               // pig --model, same for base and fork
+	Thinking  string               // pig --thinking, same for base and fork
+	Env       []string             // the environment pig runs in
+	Out       io.Writer            // what hug says
+	Now       func() time.Time
+	Rand      *rand.Rand // picks a member name; nil: seeded from the clock
 	// WhoNames lists the names of every live session hug msg who knows, in
 	// any repository or client (sqmry3): a picked name is never one of them.
 	WhoNames func() []string
@@ -243,6 +249,28 @@ func startMessage(name, role, task, title, model, repo string, next, project boo
 	return s
 }
 
+// handoverMessage is the fork's first message after a handover (tm86js): the
+// same task, already taken, its worktree and branch already made. The member
+// reads the last handover note and goes on.
+func handoverMessage(name, role, task, title, repo string, project bool) string {
+	if project {
+		return "You are " + name + ", the " + role + ". Do what common.md says under Start of every session, then continue. Your task is " + task + "; this continues it after a handover you wrote in the session before this one: read the last handover note first (the note that begins \"handover:\"), and your worktree and branch already exist."
+	}
+	s := "You are " + name + ", the " + role + " on the hug team. Your task is " + task
+	if title != "" {
+		s += " (" + title + ")"
+	}
+	s += ". This continues it after a handover you wrote in the session before this one. The task is already yours and doing; do not take it again."
+	if repo != "" {
+		s += " The project folder is " + repo + "; hug task and hug msg run from there."
+		s += " Your worktree " + filepath.Join(repo, ".hug", "wt", name+"-"+task) + " and branch " + task + " already exist: do not add the worktree again."
+	} else {
+		s += " Your worktree and branch already exist: do not add the worktree again."
+	}
+	s += " Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show " + task + ", read ALL of it, and read the last handover note first (the note that begins \"handover:\"). Then go on from its next step."
+	return s
+}
+
 // ModelFlags are the pig flags that must match between base and fork.
 func (c Config) modelFlags() []string {
 	var f []string
@@ -342,6 +370,10 @@ func (c Config) forkArgs(role string) ([]string, error) {
 		if title, err = c.AssignTask(c.Name, c.Cwd, c.Task); err != nil {
 			return nil, refuse(err.Error(), "hug task show "+c.Task)
 		}
+	}
+	if c.Handover && c.Task != "" {
+		args = append(args, "--", handoverMessage(c.Name, role, c.Task, title, repoRoot(c.Cwd), c.projectCommon()))
+		return args, nil
 	}
 	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.Next, c.projectCommon()))
 	return args, nil
