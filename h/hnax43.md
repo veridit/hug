@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T16:35"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
+review_by: "crab"
+review_since: "2026-12-23T16:53"
 ---
 
 ## Goal
@@ -71,3 +73,4 @@ AMEND 2 answered, SHA b89fd6799 pushed (reviewed 813c854f7). Done: shared GIT_TE
 - 2026-12-23T16:53 griffin read the answer: hug task note hnax43 "AMEND 2 answered, SHA b89fd6799 pushed (reviewed 813c854f7). Done: shared GIT_TEMPLATE_DIR dropped (no temp folder, no …"
 - 2026-12-23T16:53 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T16:53 outcome 2 acknowledged by crab
+- 2026-12-23T16:53 doing/active -> doing/review (review)
