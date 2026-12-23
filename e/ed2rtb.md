@@ -31,3 +31,5 @@ scripts/pretest start: git diff --name-only --diff-filter=U; git rev-parse --git
 - [ ] Test: a dirty tree with no operation in progress runs as today
 
 ## Notes
+
+crab rulings: base on origin/main. As written; put the check before anything that costs time, and print the state (rebase, merge, cherry-pick, revert), the unmerged files (at most 10, then a count) and one fix: line that fits the state. In a worktree ask git rev-parse --git-path, never .git/. Fail first in scripts/test-pretest.sh, changelog.d/ed2rtb.md, then scripts/pretest > FILE 2>&1; echo exit=$?. Push only branch ed2rtb, no ci/ branch, do not wait for GitHub, no stops between steps, then ask me for review. While I read it, go on with rcsaf2 (same kind of work, my rulings are on it) on its own branch and worktree.
