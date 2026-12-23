@@ -74,6 +74,9 @@ func TestSentShowsReadDeliveredAndUnreadWithTheirState(t *testing.T) {
 	if got, want := sentIDs(items), []string{idUn, idDel, idRead}; strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Fatalf("hug msg sent = %v, want the unread %s first, then newest first %v", got, idUn, want)
 	}
+	if got, want := sentIDs(sentList(t, w, alice, "--unread")), []string{idUn, idDel}; strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("--unread = %v, want %v: the read one is left out, a delivered one is not read", got, want)
+	}
 	for i, want := range []struct{ state, to string }{{"unread", "bob"}, {"delivered", "fox"}, {"read", "wren"}} {
 		if str(items[i], "state") != want.state || str(items[i], "to") != want.to || str(items[i], "age") == "" {
 			t.Errorf("item %d = %v, want state %s to %s with an age", i, items[i], want.state, want.to)
@@ -123,6 +126,15 @@ func TestSentSaysNobodyWillReadAMessageToAnEarlierHolderOfTheName(t *testing.T) 
 			t.Fatalf("the old wren still runs, yet: %v", it)
 		}
 	}
+	// fox's run ends and nobody takes the name: its message waits for the
+	// next fox, as ever, so it is not "nobody will read it".
+	fox := w.pig(w.repoA)
+	w.userRun(fox, "fox")
+	rFox, code, out := w.cli(alice, "send", "fox", "for the next fox")
+	if code != 0 {
+		t.Fatalf("alice -> fox: exit %d\n%s", code, out)
+	}
+	fox.stopExtension()
 	old.stopExtension()
 	w.userRun(w.pig(w.repoA), "wren")
 
@@ -130,6 +142,9 @@ func TestSentSaysNobodyWillReadAMessageToAnEarlierHolderOfTheName(t *testing.T) 
 	by := map[string]map[string]any{}
 	for _, it := range items {
 		by[str(it, "id")] = it
+	}
+	if got := str(by[str(rFox, "id")], "state"); got == "nobody will read it" || got == "" {
+		t.Errorf("fox's name was never picked again, so its message still waits: state %q", got)
 	}
 	if str(by[str(rRead, "id")], "state") != "read" {
 		t.Errorf("a message the old wren read stays read: %v", by[str(rRead, "id")])
@@ -179,11 +194,6 @@ func TestSentUnreadAndTheDefaultLimit(t *testing.T) {
 	}
 	if got := sentList(t, w, alice); len(got) != 20 {
 		t.Errorf("default list has %d items, want the last 20", len(got))
-	}
-	for _, it := range sentList(t, w, alice, "--unread") {
-		if str(it, "state") == "read" {
-			t.Errorf("--unread lists a read message: %v", it)
-		}
 	}
 }
 

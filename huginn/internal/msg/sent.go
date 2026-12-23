@@ -95,7 +95,7 @@ func firstWords(text string) string {
 
 // sent lists c's messages: the unread ones (and those nobody will read)
 // oldest first, then the rest newest first, the last sentLimit of them;
-// unreadOnly leaves out the read and delivered ones.
+// unreadOnly leaves out the read ones (delivered is not read).
 func (e Env) sent(c me, unreadOnly bool) (Reply, error) {
 	type item struct {
 		m     Message
@@ -141,8 +141,10 @@ func (e Env) sent(c me, unreadOnly bool) (Reply, error) {
 	sort.SliceStable(open, func(i, j int) bool { return older(open[i].m, open[j].m) })
 	sort.SliceStable(done, func(i, j int) bool { return older(done[j].m, done[i].m) })
 	all := open
-	if !unreadOnly {
-		all = append(all, done...)
+	for _, it := range done {
+		if !unreadOnly || it.state != stateRead {
+			all = append(all, it)
+		}
 	}
 	if len(all) > sentLimit {
 		all = all[:sentLimit]
