@@ -311,7 +311,7 @@ func (m model) compareBy(field string, a, b task.Task) int {
 		return da*tb - db*ta
 	case "tags":
 		// As the row shows them: listed tags first, in hug.toml's order.
-		return strings.Compare(strings.ToLower(m.tagText(a, "")), strings.ToLower(m.tagText(b, "")))
+		return strings.Compare(strings.ToLower(m.tagText(a, nil)), strings.ToLower(m.tagText(b, nil)))
 	case "stage":
 		wa, wb := m.stageOf(a), m.stageOf(b)
 		if wa == "" {

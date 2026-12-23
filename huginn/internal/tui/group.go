@@ -49,9 +49,9 @@ type groupedRows struct {
 	// epic or tag heading (s7yrr1, 0r39a5), "│ ├" and the like a level
 	// down (under a tag heading inside an epic's block).
 	tree map[int]string
-	// under is the tag heading a row is drawn under, which its own tags
-	// leave out (the heading says it).
-	under map[int]string
+	// under is the tags of the heading a row is drawn under, which its own
+	// tags leave out (the heading says them; vszsg6).
+	under map[int][]string
 	// liftID and liftDays name the task age lifted (yh3hpt), NEXT UP's
 	// first row: its stage cell says how long it has waited.
 	liftID   string
@@ -61,7 +61,9 @@ type groupedRows struct {
 // groupHead is a line that heads rows: a tag shared by count rows, or an
 // epic whose children are here when the epic is not.
 type groupHead struct {
-	tag   string
+	// tags are the tags every row under the heading has, in the order a
+	// row shows them (vszsg6); none for a plan or epic line.
+	tags  []string
 	count int
 	// mark is a tag heading's tree mark inside an epic's block ("├" or
 	// "└"); "" for one at the top of the section.
@@ -81,7 +83,7 @@ func isHead(row int) bool { return row < -1 }
 // tagItem is one entry of a run after tagNest: one unit on its own (tag
 // ""), or the units under a tag heading.
 type tagItem struct {
-	tag   string
+	tags  []string
 	units []int
 }
 
@@ -135,9 +137,39 @@ func tagNest(n int, tags func(u int) []string) []tagItem {
 			continue
 		}
 		at[tg] = len(out)
-		out = append(out, tagItem{tag: tg, units: []int{u}})
+		out = append(out, tagItem{tags: []string{tg}, units: []int{u}})
+	}
+	// The heading names every tag all its units have (vszsg6), not only
+	// the one that grouped them: the first unit's tags that the others
+	// have too, its chosen tag among them.
+	for i := range out {
+		if len(out[i].tags) == 0 {
+			continue
+		}
+		var shared []string
+		for _, tg := range tags(out[i].units[0]) {
+			tg = oneLine(tg)
+			if tg == "" || slices.Contains(shared, tg) {
+				continue
+			}
+			if !slices.ContainsFunc(out[i].units[1:], func(u int) bool {
+				return !slices.ContainsFunc(tags(u), func(x string) bool { return oneLine(x) == tg })
+			}) {
+				shared = append(shared, tg)
+			}
+		}
+		out[i].tags = shared
 	}
 	return out
+}
+
+// nest is tagNest with each heading's tags in the order a row shows them.
+func (m model) nest(n int, tags func(u int) []string) []tagItem {
+	items := tagNest(n, tags)
+	for i := range items {
+		m.orderTags(items[i].tags)
+	}
+	return items
 }
 
 // epicKey is the epic whose block t is drawn in (s7yrr1): its own id for
@@ -156,7 +188,7 @@ func (m model) epicKey(t task.Task) string {
 // children after; the rows in no block under tag headings by tagNest, and
 // each block's children too, one level down.
 func (m model) buildGroups(raw []int) groupedRows {
-	g := groupedRows{rows: []int{}, tasks: []int{}, tree: map[int]string{}, under: map[int]string{}}
+	g := groupedRows{rows: []int{}, tasks: []int{}, tree: map[int]string{}, under: map[int][]string{}}
 	// The plan (pyb4x1) leads the list view: its tasks under a PLAN heading,
 	// each numbered by its place in the whole plan, in that order; they are
 	// in no epic block or tag heading below.
@@ -181,7 +213,7 @@ func (m model) buildGroups(raw []int) groupedRows {
 			g.heads = append(g.heads, groupHead{plan: true, count: len(planned)})
 			g.rows = append(g.rows, headRow(len(g.heads)-1))
 			for _, i := range planned {
-				g.tree[i], g.under[i] = strconv.Itoa(at[strings.ToLower(m.visible[i].ID)])+".", task.PlanTag
+				g.tree[i], g.under[i] = strconv.Itoa(at[strings.ToLower(m.visible[i].ID)])+".", []string{task.PlanTag}
 				g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
 			}
 			raw = rest
@@ -246,34 +278,34 @@ func (m model) buildGroups(raw []int) groupedRows {
 		} else {
 			heading(groupHead{epic: key, count: len(kids)})
 		}
-		items := tagNest(len(kids), func(u int) []string { return m.visible[kids[u]].Labels })
+		items := m.nest(len(kids), func(u int) []string { return m.visible[kids[u]].Labels })
 		for n, it := range items {
 			last := mark(n, len(items))
-			if it.tag == "" {
+			if len(it.tags) == 0 {
 				g.tree[kids[it.units[0]]] = last
 				task(kids[it.units[0]])
 				continue
 			}
-			heading(groupHead{tag: it.tag, count: len(it.units), mark: last})
+			heading(groupHead{tags: it.tags, count: len(it.units), mark: last})
 			lead := "│ "
 			if last == "└" {
 				lead = "  "
 			}
 			for k, u := range it.units {
 				i := kids[u]
-				g.tree[i], g.under[i] = lead+mark(k, len(it.units)), it.tag
+				g.tree[i], g.under[i] = lead+mark(k, len(it.units)), it.tags
 				task(i)
 			}
 		}
 	}
-	items := tagNest(len(order), func(u int) []string {
+	items := m.nest(len(order), func(u int) []string {
 		if i, ok := loose[order[u]]; ok {
 			return m.visible[i].Labels
 		}
 		return nil // an epic's block: its own row heads it, never a tag
 	})
 	for _, it := range items {
-		if it.tag == "" {
+		if len(it.tags) == 0 {
 			if i, ok := loose[order[it.units[0]]]; ok {
 				task(i)
 			} else {
@@ -281,10 +313,10 @@ func (m model) buildGroups(raw []int) groupedRows {
 			}
 			continue
 		}
-		heading(groupHead{tag: it.tag, count: len(it.units)})
+		heading(groupHead{tags: it.tags, count: len(it.units)})
 		for k, u := range it.units {
 			i := loose[order[u]]
-			g.tree[i], g.under[i] = mark(k, len(it.units)), it.tag
+			g.tree[i], g.under[i] = mark(k, len(it.units)), it.tags
 			task(i)
 		}
 	}
@@ -331,7 +363,7 @@ func (m *model) groupingRefused() bool {
 }
 
 // headText draws heading row r of section p, width cells wide: a tag
-// heading, dim, "#docs  [2]" in the id column (in an epic's block, in the
+// heading, dim, "#docs #api  [2]" in the id column (in an epic's block, in the
 // title column after its tree mark); or an epic's line.
 func (m model) headText(r, p, width int, _ bool) string {
 	h := m.grouped(p).heads[headOf(r)]
@@ -347,7 +379,7 @@ func (m model) headText(r, p, width int, _ bool) string {
 		return fit(lead+m.styles.dim.Render("PLAN"+count), width)
 	}
 	room := max(0, width-ansi.StringWidth(lead)-len(count)-1)
-	return fit(lead+m.styles.dim.Render(ansi.Truncate("#"+oneLine(h.tag), room, "…")+count), width)
+	return fit(lead+m.styles.dim.Render(ansi.Truncate(tagWords(h.tags), room, "…")+count), width)
 }
 
 // shownTasks is the "a–b shown" of rows start to end: tasks counted,
@@ -454,10 +486,10 @@ func (g groupedRows) stickyAbove(indices []int, start int) []int {
 	}
 	var out []int
 	k := start - 1
-	if tag := g.under[r]; tag != "" {
+	if tags := g.under[r]; len(tags) > 0 {
 		for ; k >= 0; k-- {
 			if x := indices[k]; isHead(x) {
-				if h := g.heads[headOf(x)]; h.tag == tag {
+				if h := g.heads[headOf(x)]; slices.Equal(h.tags, tags) {
 					break
 				}
 			} else if g.tree[x] == "" {

@@ -92,7 +92,7 @@ func TestGroupingByTag(t *testing.T) {
 	if h < 0 || !strings.Contains(lines[h+1], ids["Both"]) || !strings.Contains(lines[h+2], ids["Codegen"]) {
 		t.Fatalf("Both and Codegen are not under #compiler:\n%s", s)
 	}
-	for _, no := range []string{"#parser", "#zzz", "no tag", "grouped by"} {
+	for _, no := range []string{"#parser  [", "#zzz  [", "no tag", "grouped by"} {
 		if strings.Contains(s, no) {
 			t.Fatalf("%q is shown:\n%s", no, s)
 		}

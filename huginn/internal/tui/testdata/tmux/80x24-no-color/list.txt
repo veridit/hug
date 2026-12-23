@@ -4,21 +4,21 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ─── TASKS  [45] · 1–15 shown ───────────────────────────────────────────────────
    ID       TITLE                            STAGE     ✓       TYPE    PRIORITY
    #terminal  [45]
-> ·000001   ├ compiler · Feature task 01: m… ready     ○2   ⎘2 feature critical
-  ·000002   ├ compiler · Bug task 02: make … active    ◑1/2    bug     critical
-   000004   ├ runtime · Spike task 04: make… dropped           spike   critical
-  ·000005   ├ runtime · Docs task 05: make … depends   ○2      docs    critical
-  ·000006   ├ runtime · Feature task 06: ma… active    ◑1/2    feature high
-   000008   ├ docs · Chore task 08: make th… dropped           chore   high
-  ·000009   ├ docs · Spike task 09: make th… ready     ○2      spike   high
-  ·000010   ├ compiler · Docs task 10: make… active    ◑1/2    docs    high
-   000012   ├ compiler · Bug task 12: make … dropped           bug     medium
-  !000013   ├ runtime · Chore task 13: make… depends   ○2      chore   medium
-  ·000014   ├ runtime · Spike task 14: make… active    ◑1/2    spike   medium
-   000016   ├ docs · Feature task 16: make … dropped           feature low
-  ·000017   ├ docs · Bug task 17: make the … ready     ○2      bug     low
-  ·000018   ├ docs · Chore task 18: make th… active    ◑1/2    chore   low
-   000020   ├ compiler · Docs task 20: make… dropped           docs    low
+> ·000001   ├ #compiler · Feature task 01: … ready     ○2   ⎘2 feature critical
+  ·000002   ├ #compiler · Bug task 02: make… active    ◑1/2    bug     critical
+   000004   ├ #runtime · Spike task 04: mak… dropped           spike   critical
+  ·000005   ├ #runtime · Docs task 05: make… depends   ○2      docs    critical
+  ·000006   ├ #runtime · Feature task 06: m… active    ◑1/2    feature high
+   000008   ├ #docs · Chore task 08: make t… dropped           chore   high
+  ·000009   ├ #docs · Spike task 09: make t… ready     ○2      spike   high
+  ·000010   ├ #compiler · Docs task 10: mak… active    ◑1/2    docs    high
+   000012   ├ #compiler · Bug task 12: make… dropped           bug     medium
+  !000013   ├ #runtime · Chore task 13: mak… depends   ○2      chore   medium
+  ·000014   ├ #runtime · Spike task 14: mak… active    ◑1/2    spike   medium
+   000016   ├ #docs · Feature task 16: make… dropped           feature low
+  ·000017   ├ #docs · Bug task 17: make the… ready     ○2      bug     low
+  ·000018   ├ #docs · Chore task 18: make t… active    ◑1/2    chore   low
+   000020   ├ #compiler · Docs task 20: mak… dropped           docs    low
 ↓───────────────────────────────────────────────────────────────────────────────
 state=!done · F clears · ! lint finding · depends = a dependency is not done
 j/k move · Enter open · Space mark · / find · : cmd · ? help          hug v0.0.0

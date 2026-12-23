@@ -149,12 +149,12 @@ func TestTagsPrefixTitleGolden(t *testing.T) {
 			row := rowOf(t, s, ids["Both areas"])
 			count := min(len(boardStates), (w+2)/40) // as boardText splits the width
 			gone := view == "board" && m.rowLayout((w-2*(count-1))/count, true, 0, 0).title-1 < titleMinCompact+3+4
-			prefix := regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   parser (compiler|com[a-z]*…) · Both areas`)
+			prefix := regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   #parser (#compiler|#c[a-z]*…) · Both areas`)
 			if gone && !strings.Contains(row, ids["Both areas"]+"   Both areas") || !gone && !prefix.MatchString(row) {
 				t.Fatalf("%s at %dx%d: the tags are not the title's prefix (gave way: %v):\n%q", view, w, h, gone, row)
 			}
 			// Cut: a long title is cut after the prefix, never the prefix.
-			if long := rowOf(t, s, ids["Long tags"]); !gone && !regexp.MustCompile(`   backend (codegen[^·]*|c\S*…) · `).MatchString(long) {
+			if long := rowOf(t, s, ids["Long tags"]); !gone && !regexp.MustCompile(`   #backend (#codegen[^·]*|#c\S*…) · `).MatchString(long) {
 				t.Fatalf("%s at %dx%d: the long row lost its prefix:\n%q", view, w, h, long)
 			}
 			for title, letter := range map[string]string{"Lex the input": "a", "Both areas": "b", "Long tags": "c", "Odd one": "d", "Bare": "e"} {

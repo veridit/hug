@@ -4,8 +4,8 @@ filter: [state:todo ×] [type:feature ×] [/ task] ⌫ last · F clear · sort: 
 ─── TASKS  [2] · all ready · all feature · all critical ────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                                                   ✓
    #terminal  [2]
-> ·000041   ├ runtime · Feature task 41: make the terminal workflow observable                                                      ○2
-  ·000001   └ compiler · Feature task 01: make the terminal workflow observable with a deliberately long title that must truncate … ○2   ⎘2
+> ·000041   ├ #runtime · Feature task 41: make the terminal workflow observable                                                     ○2
+  ·000001   └ #compiler · Feature task 01: make the terminal workflow observable with a deliberately long title that must truncate… ○2   ⎘2
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 

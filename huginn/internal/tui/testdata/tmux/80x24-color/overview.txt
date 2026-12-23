@@ -4,21 +4,21 @@ filter: none · sort: rank
 ═══ ASKED · for you  [0] · None
 ═══ IN PROGRESS · assigned to  [14] · 1–2 shown · all active ───────────────────
    #terminal  [14]
-> ·000002   ├ compil… · Bug task 02… ◑1/2    bug     critical   alice · feat/te…
-  ·000006   ├ runtime · Feature tas… ◑1/2    feature high       bob
+> ·000002   ├ #compi… · Bug task 02… ◑1/2    bug     critical   alice · feat/te…
+  ·000006   ├ #runti… · Feature tas… ◑1/2    feature high       bob
 ↓───────────────────────────────────────────────────────────────────────────────
 ═══ WAITING  [1]
-  !000026   ter… · Feature tas… depends   ◑1/2 feature high       carol · feat/…
+  !000026   #te… · Feature tas… depends   ◑1/2 feature high       carol · feat/…
 ═══ NEXT UP · rank order  [15] · 1–2 shown
    #terminal  [15]
-  ·000001   ├ compiler · Feature task 01: m… ready     ○2   ⎘2 feature critical
-  ·000005   ├ runtime · Docs task 05: make … depends   ○2      docs    critical
+  ·000001   ├ #compiler · Feature task 01: … ready     ○2   ⎘2 feature critical
+  ·000005   ├ #runtime · Docs task 05: make… depends   ○2      docs    critical
 ═══ RECENTLY CLOSED · done or dropped  [30] · 1–1 shown
    #terminal  [30]
-   000003   ├ compiler · Render compiler-la… done              feature medium
+   000003   ├ #compiler · Render compiler-l… done              feature medium
 ═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown
    #terminal  [30]
-  !000013   ├ runtime · Chore task 13: make… depends   ○2      chore   medium
-  !000026   ├ docs · Feature task 26: make … depends   ◑1/2    feature high
+  !000013   ├ #runtime · Chore task 13: mak… depends   ○2      chore   medium
+  !000026   ├ #docs · Feature task 26: make… depends   ◑1/2    feature high
 All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help          hug v0.0.0
