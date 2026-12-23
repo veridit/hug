@@ -95,3 +95,24 @@ func TestSharedPrefixResolvesToTheVisibleMemory(t *testing.T) {
 		t.Fatal("answered with the hidden memory")
 	}
 }
+
+// A prefix shared by two memories the view can see is named ambiguous, with
+// a fix; the sentinel is what tells it from not-found.
+func TestAmbiguousAmongVisibleIsNamed(t *testing.T) {
+	f := scopetest.New(t)
+	b := f.Bind(t, "client")
+	a, c := f.Units["ClientNote"], f.Units["ClientHarness"]
+	if _, err := f.App.DB.Exec(`UPDATE units SET sid=? WHERE id=?`, a.SID[:4]+"aa", a.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.App.DB.Exec(`UPDATE units SET sid=? WHERE id=?`, a.SID[:4]+"bb", c.ID); err != nil {
+		t.Fatal(err)
+	}
+	_, err := b.Resolve(f.App, a.SID[:4])
+	if err == nil || !strings.Contains(err.Error(), "ambiguous memory id") || !strings.Contains(err.Error(), "\nfix: hug mem search WORDS, then give more characters") || strings.Contains(err.Error(), "failed") {
+		t.Fatalf("got: %v", err)
+	}
+	if got, err := b.Resolve(f.App, a.SID[:4]+"aa"); err != nil || got.ID != a.ID {
+		t.Fatalf("the full sid must still resolve: %+v %v", got, err)
+	}
+}

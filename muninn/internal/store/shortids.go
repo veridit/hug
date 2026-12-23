@@ -244,14 +244,55 @@ func (d *DB) migrateShortIDs() error {
 // a legacy source:key ref or numeric row id, and returns every row of that
 // identity. Native is canonical, even if inactive, so mirrors never revive it.
 func (d *DB) ResolveAll(ref string) ([]Unit, error) {
+	return d.ResolveAllVisible(ref, nil)
+}
+
+// ErrNotFound and ErrAmbiguous are what ResolveAll returns (wrapped with %w)
+// for a ref that names no memory and for one that names several. Every other
+// error is the database's own.
+var (
+	ErrNotFound  = errors.New("no memory")
+	ErrAmbiguous = errors.New("ambiguous memory id")
+)
+
+// ResolveAllVisible is ResolveAll that counts only the identities for which
+// visible(rows of the identity) is true: a prefix shared with a memory the
+// caller may not see still resolves to the one it may, and the caller is told
+// nothing of the other. A nil visible counts every identity.
+func (d *DB) ResolveAllVisible(ref string, visible func([]Unit) bool) ([]Unit, error) {
 	ref = strings.TrimSpace(ref)
 	if ref == "" {
-		return nil, fmt.Errorf("empty memory id")
+		return nil, fmt.Errorf("empty memory id: %w", ErrNotFound)
 	}
+	identities, err := d.identitiesOf(ref)
+	if err != nil {
+		return nil, err
+	}
+	var found [][]Unit
+	for _, origin := range identities {
+		units, err := d.identityUnits(origin)
+		if err != nil {
+			return nil, err
+		}
+		if visible == nil || visible(units) {
+			found = append(found, units)
+		}
+	}
+	if len(found) == 0 {
+		return nil, fmt.Errorf("%w %q", ErrNotFound, ref)
+	}
+	if len(found) > 1 {
+		return nil, fmt.Errorf("%w %q (%d identities)", ErrAmbiguous, ref, len(found))
+	}
+	return found[0], nil
+}
+
+// identitiesOf lists the identities a ref names, hidden or not.
+func (d *DB) identitiesOf(ref string) ([]string, error) {
 	var origin string
 	err := d.QueryRow(`SELECT origin FROM units WHERE sid=? LIMIT 1`, ref).Scan(&origin)
 	if err == nil {
-		return d.identityUnits(origin)
+		return []string{origin}, nil
 	}
 	if err != sql.ErrNoRows {
 		return nil, err
@@ -307,13 +348,7 @@ func (d *DB) ResolveAll(ref string) ([]Unit, error) {
 			}
 		}
 	}
-	if len(identities) == 0 {
-		return nil, fmt.Errorf("no memory %q", ref)
-	}
-	if len(identities) > 1 {
-		return nil, fmt.Errorf("ambiguous memory id %q (%d identities)", ref, len(identities))
-	}
-	return d.identityUnits(identities[0])
+	return identities, nil
 }
 
 func (d *DB) identityUnits(origin string) ([]Unit, error) {
