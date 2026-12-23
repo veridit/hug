@@ -51,6 +51,11 @@ type Env struct {
 	// DialAgy dials an Antigravity server (nil: a plain TCP dial). Tests
 	// make it fail as agy's sandbox does (j2ks7d).
 	DialAgy func(ctx context.Context, network, addr string) (net.Conn, error)
+	// Test seams (8bmevh): afterFile runs between a send filing its message
+	// and pushing it; addReceipt replaces the post office's add for the
+	// delivered receipt of DeliverAgy.
+	afterFile  func()
+	addReceipt func(o Office, subject string, files map[string][]byte) error
 }
 
 // Party is one end of a message, as hug verified it: a jcode session (its
@@ -288,6 +293,9 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	r := Reply{"id": ident, "office": string(office.Level), "post_office": office.GitDir, "from": c.Party, "to": to, "thread": m.Thread, "reply_to": m.ReplyTo,
 		"message": "sent " + ident + " to " + describe(to) + " in the " + string(office.Level) + " post office",
 		"next":    "hug msg inbox"}
+	if e.afterFile != nil {
+		e.afterFile()
+	}
 	// Pushed to the addressee's live session now (crab ruling b), with one
 	// delivered receipt; a push that fails leaves it filed and unread.
 	if tried, ok, via, reason := e.push(m); tried {
@@ -297,6 +305,15 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 			r["message"] = r["message"].(string) + ", and pushed to its session (" + via + ")"
 			b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: to}, "", "  ")
 			office.add("hug msg delivered "+m.ID+" to "+to.Name, map[string][]byte{deliveredPath(m.ID, to): append(b, '\n')})
+		} else if to.Harness == hAgy && strings.HasPrefix(reason, noServerPrefix) && e.markWaiting(office, m) == nil {
+			// Its server cannot be learned by hug (8bmevh): the conversation's
+			// next turn carries it, through hug's hook. Only a message marked
+			// waiting here is handed over there: one whose push is still being
+			// tried, or went live, never is.
+			r["message"] = r["message"].(string) + "; filed for its next turn, not pushed: " + reason + " (hug's hook hands it over when " + to.Name + "'s conversation next starts a turn; it also sees it with hug msg inbox)"
+			r["when"] = "at its next turn"
+			r["fix"] = agyNextTurnFix
+			r["next"] = "hug msg sent" // whether it was ever read
 		} else {
 			r["message"] = r["message"].(string) + "; filed, not pushed: " + reason + " (" + to.Name + " sees it with hug msg inbox)"
 			r["next"] = "hug msg sent" // whether it was ever read
@@ -1243,6 +1260,9 @@ func printText(out io.Writer, r Reply) {
 	}
 	if n, ok := r["note"].(string); ok {
 		fmt.Fprintln(out, "note: "+n)
+	}
+	if f, ok := r["fix"].(string); ok {
+		fmt.Fprintln(out, "fix: "+f)
 	}
 	if n, ok := r["next"].(string); ok {
 		fmt.Fprintln(out, "next: "+n)

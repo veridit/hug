@@ -37,7 +37,7 @@ func TestConversationIDIsNeverAPath(t *testing.T) {
 		if err := Stage(base, bad, "x", map[string]string{"a": "b"}); err == nil {
 			t.Fatalf("Stage(%q) took it", bad)
 		}
-		Hinted(base, bad)
+		HintedRun(base, bad, 1)
 		Unbind(base, bad, true)
 	}
 	// Nothing was written anywhere under root.
@@ -286,16 +286,22 @@ func TestTranscriptHasOnlyMessagesToTheConversation(t *testing.T) {
 	}
 }
 
-// The bind hint is said once per conversation.
-func TestHintedOnce(t *testing.T) {
+// The bind hint is said once per conversation and agy run (8bmevh).
+func TestHintedOncePerRun(t *testing.T) {
 	base := filepath.Join(t.TempDir(), "antigravity")
-	if Hinted(base, conv) {
-		t.Fatal("first Hinted said already told")
+	if HintedRun(base, conv, 100) {
+		t.Fatal("first HintedRun said already told")
 	}
-	if !Hinted(base, conv) {
-		t.Fatal("second Hinted said not told")
+	if !HintedRun(base, conv, 100) {
+		t.Fatal("second HintedRun, same run, said not told")
 	}
-	if Hinted(base, "other-1") {
+	if HintedRun(base, conv, 200) {
+		t.Fatal("a new agy run counted as told")
+	}
+	if !HintedRun(base, conv, 200) {
+		t.Fatal("the new run, asked again, said not told")
+	}
+	if HintedRun(base, "other-1", 200) {
 		t.Fatal("another conversation counted as told")
 	}
 }

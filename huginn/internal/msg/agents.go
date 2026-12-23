@@ -653,6 +653,108 @@ func pushText(m Message) string {
 		"\nreply: hug msg reply " + m.ID + ` "text"` + " (hug msg read " + m.ID + " marks it read)"
 }
 
+// noServerPrefix starts the reason of a push to an Antigravity conversation
+// whose server hug does not know: agy hands the server's address and token
+// only to the shells it starts (8bmevh), so after a restart hug cannot learn
+// them. The message is filed and reaches the conversation at its next turn
+// (DeliverAgy).
+const noServerPrefix = "hug does not know the server of Antigravity conversation "
+
+// agyNextTurnFix is the sender's fix line, and what the addressee does to
+// be pushed to live again.
+const agyNextTurnFix = "hug msg sent (shows when it was read); for live pushes again its conversation runs one hug command, e.g. hug msg inbox, in its shell with BypassSandbox: true (agy's sandbox blocks hug from writing ~/.hug)"
+
+// waitingPath is the receipt of a message whose push to an Antigravity
+// conversation failed because hug cannot know its server: the only kind
+// the conversation's next turn hands over (DeliverAgy).
+func waitingPath(id string, to Party) string {
+	return "receipt/" + id + "/waiting-" + safe(to.Session) + ".json"
+}
+
+// markWaiting files the waiting receipt of m, after its push failed.
+func (e Env) markWaiting(o Office, m Message) error {
+	b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "waiting", Reader: m.To}, "", "  ")
+	return o.add("hug msg waiting "+m.ID+" for "+m.To.Name+"'s next turn", map[string][]byte{waitingPath(m.ID, m.To): append(b, '\n')})
+}
+
+// DeliverAgy hands Antigravity conversation conv (folder: where hug's hook
+// saw it) the messages whose push failed for want of its server, at its
+// next turn: each once, however many hooks run at once. The delivered
+// receipt is the claim: a post office never rewrites a file, so of two
+// hooks one files it and the other is refused and skips the message.
+// Unread stays unread until hug msg read. The texts are what a push would
+// have said. When a later claim fails with a real error, the texts of the
+// earlier claims are returned with it: they are already delivered.
+func (e Env) DeliverAgy(conv, folder string) ([]string, error) {
+	p, err := locate(canonical(folder))
+	if err != nil {
+		return nil, err
+	}
+	c := me{Party: Party{Session: conv, Harness: hAgy, Folder: canonical(folder), Repo: p.Repo, Client: p.Client}, at: p}
+	// What is waiting is found by receipt names alone (one listing per
+	// office, no message body): a waiting receipt of this conversation, no
+	// read or delivered receipt of it. Only those messages are loaded, and
+	// each is checked to be addressed to conv before it is claimed. Nothing
+	// waiting: nothing more is read, whatever the history's size.
+	key := safe(conv)
+	type cand struct {
+		m Message
+		o Office
+	}
+	var cands []cand
+	for _, o := range e.offices(c.at) {
+		waiting, closed := map[string]bool{}, map[string]bool{}
+		for _, rp := range o.list("receipt") {
+			parts := strings.Split(rp, "/")
+			if len(parts) != 3 {
+				continue
+			}
+			switch parts[2] {
+			case "waiting-" + key + ".json":
+				waiting[parts[1]] = true
+			case "read-" + key + ".json", "delivered-" + key + ".json":
+				closed[parts[1]] = true
+			}
+		}
+		for id := range waiting {
+			if closed[id] {
+				continue
+			}
+			body, err := o.read("msg/" + id + ".json")
+			if err != nil {
+				continue
+			}
+			var m Message
+			if json.Unmarshal(body, &m) != nil || m.ID != id || m.To.Harness != hAgy || m.To.Session != conv {
+				continue
+			}
+			cands = append(cands, cand{m, o})
+		}
+	}
+	sort.SliceStable(cands, func(i, j int) bool {
+		a, b := cands[i].m, cands[j].m
+		return a.At < b.At || a.At == b.At && a.ID < b.ID
+	})
+	var out []string
+	for _, cd := range cands {
+		m, o := cd.m, cd.o
+		path := deliveredPath(m.ID, m.To)
+		b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: m.To}, "", "  ")
+		add := Office.add
+		if e.addReceipt != nil {
+			add = e.addReceipt
+		}
+		if err := add(o, "hug msg delivered "+m.ID+" to "+m.To.Name+" at its next turn", map[string][]byte{path: append(b, '\n')}); err != nil {
+			if _, taken := o.read(path); taken == nil {
+				continue // another hook claimed it first
+			}
+			return out, err
+		}
+		out = append(out, pushText(m))
+	}
+	return out, nil
+}
+
 // push hands m to its addressee's live session now: an Antigravity
 // conversation through its server (agentapi, to that conversation id
 // only), a PiG session through hug's extension in that run, a jcode
@@ -664,7 +766,7 @@ func (e Env) push(m Message) (tried, ok bool, via, reason string) {
 	case hAgy:
 		b, found := agylive.Load(e.AgyBase, to.Session)
 		if !found || !b.Bound() {
-			return true, false, "", "hug does not know the server of Antigravity conversation " + to.Session + " (no hug command has run in its shell)"
+			return true, false, "", noServerPrefix + to.Session + " (no hug command has run in its shell since it started or restarted)"
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()

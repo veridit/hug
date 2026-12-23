@@ -65,6 +65,13 @@ func lsofListener(addr string) int {
 	return pid
 }
 
+// DeliverMsgAgy is hug's hook at an Antigravity conversation's turn: the
+// hug msg messages filed to it that no push reached, each once, as the
+// text a push would have said (8bmevh). folder is where the hook saw it.
+func DeliverMsgAgy(conv, folder string) ([]string, error) {
+	return msgEnv().DeliverAgy(conv, folder)
+}
+
 // MsgMain runs hug msg ARGS (hug message is the same).
 func MsgMain(args []string) int { return msg.Main(msgEnv(), args, os.Stdout, os.Stderr) }
 

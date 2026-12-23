@@ -1,12 +1,21 @@
 package run
 
 import (
+	"os"
 	"strings"
 
 	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/agylive"
 	huginn "github.com/veridit/hug/huginn/run"
 )
+
+// agyParent is the agy that runs this hook (its parent process); a test
+// sets it to be a new agy run of a conversation (8bmevh).
+var agyParent = os.Getppid
+
+// deliverMsgAgy hands a conversation the hug msg messages filed for its next
+// turn; a test replaces it.
+var deliverMsgAgy = huginn.DeliverMsgAgy
 
 // agentSeen reports whether hug's hook has recorded agy, the process that
 // runs conv now. A record of another agy is stale: agy --conversation=C

@@ -157,7 +157,7 @@ func TestAgyHookBindHint(t *testing.T) {
 		t.Fatalf("SessionStart with no name injected %q, want only the name hint (grw097), no bind hint", got)
 	}
 	got := r.hook("wolf", "SessionStart", hookConv, "")
-	if len(got) != 1 || !strings.Contains(got[0], "wolf") || !strings.HasSuffix(strings.TrimSpace(got[0]), "fix: run hug task next in your shell once") {
+	if len(got) != 1 || !strings.Contains(got[0], "wolf") || !strings.Contains(got[0], "fix: run hug task next in your shell once, with BypassSandbox: true") {
 		t.Fatalf("SessionStart for wolf, not bound: %q, want one line ending with the fix", got)
 	}
 	if again := r.hook("wolf", "SessionStart", hookConv, ""); len(again) != 0 {
@@ -231,9 +231,11 @@ func TestAgyHookDeliversAcknowledgesAndCatchesUp(t *testing.T) {
 	if o := r.hug("", "answer", id[1], "no, drop it", "--json"); !strings.Contains(o, "pending, not delivered") {
 		t.Fatalf("answer with wolf's conversation gone: %s", o)
 	}
+	// The agy it ran in quit: its next turn also says, once, to bind the
+	// new run's server (8bmevh).
 	steps := r.hook("", "PreInvocation", hookConv, first)
-	if len(steps) != 1 || !strings.Contains(steps[0], "  no, drop it") {
-		t.Fatalf("next PreInvocation injected %q, want the answer once", steps)
+	if len(steps) != 2 || !strings.Contains(steps[0], "  no, drop it") || !strings.Contains(steps[1], "BypassSandbox: true") {
+		t.Fatalf("next PreInvocation injected %q, want the answer once, then the bind hint", steps)
 	}
 	if again := r.hook("", "PreInvocation", hookConv, first); len(again) != 0 {
 		t.Fatalf("PreInvocation after the catch-up: %q, want nothing", again)

@@ -13,7 +13,7 @@
 //
 //	live/<conversationId>.json      the Binding (holds the CSRF token)
 //	inbox/<conversationId>/ITEM.json what hug handed to it, until received
-//	hinted/<conversationId>         the bind hint was said (once)
+//	hinted/<conversationId>         the agy pid the bind hint was said in (once per run)
 //
 // The token is in live/ and in the environment of the one agentapi
 // process hug starts, nowhere else: no error, reason or receipt holds it.
@@ -33,6 +33,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -551,16 +552,20 @@ func Inbox(base, conv string) map[string][]byte {
 	return out
 }
 
-// Hinted reports whether conv was told how to bind, and marks it told.
-func Hinted(base, conv string) bool {
+// HintedRun reports whether conv was told how to bind in the agy run pid
+// (the process Seen records), and marks it told. A resumed conversation
+// runs in a new agy with a server of its own (8bmevh), so it is told once
+// per run, not once for ever.
+func HintedRun(base, conv string, pid int) bool {
 	if !ValidID(conv) {
 		return true
 	}
 	p := filepath.Join(base, "hinted", conv)
-	if _, err := os.Stat(p); err == nil {
+	want := strconv.Itoa(pid)
+	if b, err := os.ReadFile(p); err == nil && strings.TrimSpace(string(b)) == want {
 		return true
 	}
-	writePrivate(p, []byte(time.Now().UTC().Format(time.RFC3339)))
+	writePrivate(p, []byte(want))
 	return false
 }
 
