@@ -196,6 +196,7 @@ func crossing(to Party, toClient string, from me) error {
 type sendArgs struct {
 	To, ReplyTo, Text, Thread, Task string
 	Attach                          []string
+	Unread                          bool   // sent: only what nobody read
 	Base                            string // relative attachments are read from here
 	Party                           *Party // already resolved: the addressee, not found by To (1qy8cq)
 }
@@ -298,6 +299,7 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 			office.add("hug msg delivered "+m.ID+" to "+to.Name, map[string][]byte{deliveredPath(m.ID, to): append(b, '\n')})
 		} else {
 			r["message"] = r["message"].(string) + "; filed, not pushed: " + reason + " (" + to.Name + " sees it with hug msg inbox)"
+			r["next"] = "hug msg sent" // whether it was ever read
 		}
 	}
 	return r, nil
@@ -957,10 +959,10 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		return nil, nil
 	}
 	cmd, args := args[0], args[1:]
-	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "read": nil, "who": nil, "name": nil}
+	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil}
 	flags, ok := allowed[cmd]
 	if !ok {
-		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, read, reply, who and name", "hug msg help")
+		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, sent, read, reply, who and name", "hug msg help")
 	}
 	var pos []string
 	vals := map[string][]string{}
@@ -986,7 +988,7 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 			}
 			return nil, usage("unknown flag --"+k+" for hug msg "+cmd+why, "hug msg "+cmd+" --help")
 		}
-		if k == "all" {
+		if k == "all" || k == "unread" {
 			vals[k] = append(vals[k], "true")
 			continue
 		}
@@ -1005,10 +1007,10 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		}
 		return ""
 	}
-	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "who": 0, "name": 1}[cmd]
+	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "sent": 0, "who": 0, "name": 1}[cmd]
 	if len(pos) != want {
-		shape := map[string]string{"send": `hug msg send TO "text"`, "reply": `hug msg reply ID "text"`, "read": "hug msg read ID", "inbox": "hug msg inbox [--all]", "who": "hug msg who", "name": "hug msg name NICK"}[cmd]
-		what := map[string]string{"send": "TO and the text", "reply": "the message ID and the text", "read": "the message ID", "inbox": "nothing", "who": "nothing", "name": "the name you choose"}[cmd]
+		shape := map[string]string{"send": `hug msg send TO "text"`, "reply": `hug msg reply ID "text"`, "read": "hug msg read ID", "inbox": "hug msg inbox [--all]", "sent": "hug msg sent [--unread]", "who": "hug msg who", "name": "hug msg name NICK"}[cmd]
+		what := map[string]string{"send": "TO and the text", "reply": "the message ID and the text", "read": "the message ID", "inbox": "nothing", "sent": "nothing", "who": "nothing", "name": "the name you choose"}[cmd]
 		return nil, usage("hug msg "+cmd+" takes "+what+", got "+strconv.Itoa(len(pos))+" arguments", shape)
 	}
 	// The address is checked before who sends it: a #channel is refused
@@ -1023,7 +1025,7 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 	if err != nil {
 		return nil, err
 	}
-	return e.run(c, cmd, pos, sendArgs{Thread: one("thread"), Task: one("task"), Attach: vals["attach"], Base: e.Cwd}, one("all") == "true")
+	return e.run(c, cmd, pos, sendArgs{Thread: one("thread"), Task: one("task"), Attach: vals["attach"], Base: e.Cwd, Unread: one("unread") == "true"}, one("all") == "true")
 }
 
 // run is one command for verified caller c.
@@ -1037,6 +1039,8 @@ func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, e
 		return e.send(c, a)
 	case "inbox":
 		return e.inbox(c, all)
+	case "sent":
+		return e.sent(c, a.Unread)
 	case "read":
 		return e.read(c, pos[0])
 	case "who":
@@ -1180,6 +1184,11 @@ const Help = `hug msg: messages between agent sessions on this machine (hug mess
                         coordinator) or REPO@coordinator (repository REPO's, in
                         your client), always its session in that repository
   hug msg inbox [--all] the messages to you not yet read (--all: read ones too)
+  hug msg sent [--unread]
+                        your messages, the unread ones (oldest first), then the
+                        rest: read, delivered, unread or nobody will read it
+                        (its addressee's name went to a new member: a fix: line
+                        sends the text to the task's holder); the last 20
   hug msg read ID       show message ID and mark it read
   hug msg reply ID "text"
                         answer message ID's sender, in its thread
@@ -1209,6 +1218,16 @@ func printText(out io.Writer, r Reply) {
 		}
 		for _, m := range ms {
 			printMessage(out, m)
+		}
+	} else if ss, ok := r["sent"].([]Reply); ok {
+		if len(ss) == 0 {
+			fmt.Fprintln(out, "no messages sent")
+		}
+		for _, s := range ss {
+			fmt.Fprintf(out, "%-19s %-4s to %-10s %s  %s\n", s["state"], s["age"], s["to"], s["id"], s["text"])
+			if f, _ := s["fix"].(string); f != "" {
+				fmt.Fprintln(out, "  fix: "+f)
+			}
 		}
 	} else if ss, ok := r["sessions"].([]Reply); ok {
 		if len(ss) == 0 {

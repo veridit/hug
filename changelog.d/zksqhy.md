@@ -1,0 +1,1 @@
+- `hug msg sent [--unread]` shows a sender which of its messages were read, delivered or are still unread, oldest unread first; a message to a member whose name went to a new one says "nobody will read it" with a `fix:` line that sends the text to the task's holder (or the coordinator), and a send that is only filed ends with `next: hug msg sent` (zksqhy).
