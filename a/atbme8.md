@@ -107,6 +107,7 @@ crab 12-19: checks 2-4 open (live compaction, thresholds from settings, compacti
 crab 11:32: z5v6fs (approved eb23f0827, landing) makes hug team install the current PiG extension before each member starts, so the compaction this task shipped finally reaches members. Check 2 can be observed on the first member that passes 150k after the next release.
 check 3: 0760de0cb: TestThresholdFromSettings and TestSettingsAreReadEachTime passed. Default 256000 per Jørgen (9412d6e replaces 150000), model/role/member, zero disables, reload each agent_end in pig/hug/extension.go:116.
 check 4: 0760de0cb: TestCompactionLog, TestCompactEventLogsProject, TestCompactorDecides and queued-work guard passed. Extension records model, member, task, before and subsequent after by session. This verifies logging, not the live run in check 2.
+Live observations: phoenix 01a2a4ea ended at 131828 tokens, shark 01a2a4fd ended at 181636 (peak 188542). Neither crossed 256000, neither log contains a compaction. Check 2 still needs a qualifying live session.
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
