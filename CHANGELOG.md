@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.26 - 2026-12-23
+
+- scripts/release accepts a landed commit whose macOS tests ran on the land's Mac while GitHub's own macOS jobs still wait for a runner (the run then lists one job fewer, no test-shards), and names an absent job ("test-shards is missing") instead of "17 jobs, not 18"; hug land ends that run once main has moved.
+- In a task's page, H and L jump to the previous and next heading (the heading comes to the top, and a folded section opens as you land on it; the next jump away folds it again); a section now folds by its size, not its name: any section taller than the page area starts folded, with its heading and count, the one holding the opening focus stays open, and Details no longer folds at 6 lines. j, k, J, K and the wheel never open or fold; in a list H and L still mark a column.
+- `hug task note ID --handover "state, next step, where your files are"` (MCP: task_update action note with handover: true) writes the note as "handover: ..." and, for a member under `hug team run` on its own doing task in stage active, ends that session and starts a fresh one on the same task by itself, with a start message that says it continues after a handover and that the worktree and branch already exist; on a task in review, asked or waiting the note is kept and the session stays (one line says why). A plain note that says "handover" gets one line that names the flag. After two handover restarts in a row with no new ticked check and no new commit on the task's branch, the run stops and tells the coordinator once, with a `fix:` line that starts it again.
+- The land holds the Mac awake with caffeinate -i -s -w PID, so a land started on mains power no longer sleeps under it in a dark wake; scripts/release holds itself the same way; on battery a closed Mac still sleeps.
+- An answer its asker acknowledged (the receipt line "answer N acknowledged by NAME") is no longer announced again, and a done or dropped task announces no answer; the board's coordinator hears what an asker did with an answer once, not again every day; an item a session acknowledged without a delivery line is not said to that session again.
+
 ## v2612.0.25 - 2026-12-23
 
 - hug land and hug task done remove a finished task's worktree (.hug/wt/), its local branch and its branches on origin (ID, ci/ID, ci/ID-failfirst, the land's ci/...-land) once its work is on main; a dirty or unpushed worktree, a branch with a newer tip and a worktree a process works in are kept and named with a fix: line; hug task drop lists what exists and the command that removes it.
