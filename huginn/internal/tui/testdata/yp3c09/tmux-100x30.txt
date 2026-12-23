@@ -1,11 +1,11 @@
 == files
-HUG · repo · overview › ASKED › p87ngv                                                   ? 1 for you
+HUG · repo · overview › ASKED                                                Q · 5 questions for you
 [todo]  [design]  [feature]  unassigned
 created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters…
   fix: hug task set p87ngv --goal "one sentence" --details "..."
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Inline marks on a task's text; resolved dialogue moves to a history file
+   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
 those do now; delivery as gmzd87. History file name, format and sigil are open design questions on
 this task. Candidate sigil: CriticMarkup ({==marked text==}{>>jhf: comment<<}), an existing plain-
@@ -31,7 +31,7 @@ to an attached file) still stands in the new model. New questions 4 (sigil) and 
 j/k file · Space show · n/p task · Esc back · : cmd · ? help                                 hug dev
 
 == markdown
-HUG · repo · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3                   ? 1 for you
+HUG · repo · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3
 added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -63,7 +63,7 @@ which in practice happens late or never. .Request .by:jhf .at:2026-11-19T09:40Z 
 n/p file · Enter edit · Esc back · : cmd · ? help                                            hug dev
 
 == source
-HUG · repo · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3                   ? 1 for you
+HUG · repo · overview › p87ngv › p/p87ngv/before.md · 1.8 KiB · 1 of 3
 added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ---
@@ -95,7 +95,7 @@ ask with the check's text.
 n/p file · Enter edit · Esc back · : cmd · ? help                                            hug dev
 
 == text
-HUG · repo · overview › p87ngv › p/p87ngv/long.txt · 1.1 KiB · 2 of 3                    ? 1 for you
+HUG · repo · overview › p87ngv › p/p87ngv/long.txt · 1.1 KiB · 2 of 3
 added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 line 1 of 80
@@ -127,7 +127,7 @@ line 25 of 80
 n/p file · Enter edit · Esc back · : cmd · ? help                                            hug dev
 
 == picture
-HUG · repo · overview › p87ngv › p/p87ngv/shot.png · 67 B · 3 of 3                       ? 1 for you
+HUG · repo · overview › p87ngv › p/p87ngv/shot.png · 67 B · 3 of 3
 added YYYY-MM-DD HH:MM · 3 d
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 image, 67 B: this terminal draws no images (iTerm2 and kitty do): Enter opens it
