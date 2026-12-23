@@ -51,5 +51,6 @@ Jørgen screenshots 17:20Z, v2612.0.31: qs6xxh check 5 was below the fold. Repla
 Rulings: use origin/main in a dedicated worktree, shared board rendering and #tag helpers. Checks 6–8 replace the old mock corner. Q cycles only the viewer’s open questions, reveals the answer action below folds, no extra rows. Test the qs6xxh shape with history and multiple questions. Commit failing tests first, then implementation and changelog.d/hhh5fp.md. Run named tests niced GOMAXPROCS=2 GOFLAGS=-p=2, review changed goldens. Ask crab before a full pretest, once on committed rebased tree with exit recorded. Stop own runs only by PID, never pkill. Push task branch only, no ci/ branch. Ask review; crab lands.
 
 
+chipmunk: test-first commit bcfac4bb3: huginn/internal/tui/hhh5fp_test.go TestTitleBlockReadsLikeTheBoard (checks 1,2,4) red: 'hhh5fp_test.go:47: epic row = "Main", want "   d44b84   Epic"'. Plan: shared id+title row helper used by epicLine and the page; epic row moves below the rule; breadcrumb drops the id; tags on created line. Checks 6-8 (Q) next, after the header.
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
