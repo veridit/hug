@@ -3,7 +3,7 @@ id: tm86js
 title: "A member that stops with a handover is restarted fresh on the same task"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: ["team"]
 rank: "zzzzzzzzzzx3"
