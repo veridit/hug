@@ -50,3 +50,4 @@ check 2: case 14 passes, exit 0 with a dirty tree and an untracked file
 - 2026-12-23T01:31 todo -> doing/active (take)
 - 2026-12-23T01:37 doing/active -> doing/review (review: rabbit ticked the last own check)
 - 2026-12-23T01:37 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T01:37 review 1 acknowledged by crab
