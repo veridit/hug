@@ -46,6 +46,8 @@ func handoverRig(t *testing.T, script []string, progress func(n int) string) (*r
 			switch script[n-1] {
 			case "handover":
 				handsOver(t, env, "abc123")
+			case "handover-other":
+				handsOver(t, env, "other1")
 			case "done":
 				endsTask(t, env, "abc123")
 			}
@@ -172,5 +174,33 @@ func TestRunDoneAfterAHandoverTakesTheNextTask(t *testing.T) {
 	}
 	if strings.Contains(third, "after a handover") || strings.Contains(third, "Your task is") || !strings.Contains(third, "take the next one queued for you") {
 		t.Fatalf("third: %s", third)
+	}
+}
+
+// The count is per task: a handover of another task starts it again.
+func TestRunHandoverCountIsPerTask(t *testing.T) {
+	r, told, _ := handoverRig(t, []string{"handover", "handover", "handover-other", "handover-other", "handover-other"}, func(int) string { return "same" })
+	if err := r.c.Run("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 5 {
+		t.Fatalf("%d forks, want 5: two restarts of abc123, then two of other1, then the stop", len(r.exec))
+	}
+	if len(*told) != 1 || !strings.Contains((*told)[0], "other1") {
+		t.Fatalf("told %q, want one message about other1", *told)
+	}
+}
+
+// A done ends the count: the next task's handovers are counted from none.
+func TestRunDoneEndsTheHandoverCount(t *testing.T) {
+	r, told, _ := handoverRig(t, []string{"handover", "handover", "done", "handover", "handover"}, func(int) string { return "same" })
+	if err := r.c.Run("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 6 {
+		t.Fatalf("%d forks, want 6: two handover restarts, a done restart, two more handover restarts, the sixth pig quits", len(r.exec))
+	}
+	if len(*told) != 1 || !strings.Contains((*told)[0], "ended without hug task done") {
+		t.Fatalf("told %q: only the last pig's quit", *told)
 	}
 }

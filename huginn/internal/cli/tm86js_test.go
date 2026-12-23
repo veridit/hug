@@ -90,8 +90,19 @@ func TestPlainNoteWithTheWordHandoverSaysTheFlag(t *testing.T) {
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("a plain note left the restart marker")
 	}
+	// A board named but no marker file: not under hug team run, no line.
+	c := app(t)
+	c.Env[piginbox.RestartEnv] = "" // not the process's: this test may run inside a hug team run
+	execute(t, c, "init")
+	c.Env[piginbox.BoardEnv] = boardOf(t, c)
+	id3 := newTicket(t, c, "Board only")
+	execute(t, c, "take", id3, "--as", "tester", "--model", "m")
+	if g := guideOf(execute(t, c, "note", id3, "handover: x")); strings.Contains(g, "--handover") {
+		t.Fatalf("a note with no HUG_TEAM_RESTART got the hint: %s", g)
+	}
 	// Outside hug team run nothing starts a session, so no line either.
 	b := app(t)
+	b.Env[piginbox.RestartEnv], b.Env[piginbox.BoardEnv] = "", ""
 	execute(t, b, "init")
 	id2 := newTicket(t, b, "Plain")
 	execute(t, b, "take", id2, "--as", "tester", "--model", "m")
@@ -104,6 +115,7 @@ func TestPlainNoteWithTheWordHandoverSaysTheFlag(t *testing.T) {
 func TestHandoverNoteWithoutRunIsAPlainNote(t *testing.T) {
 	t.Parallel()
 	a := app(t)
+	a.Env[piginbox.RestartEnv], a.Env[piginbox.BoardEnv] = "", ""
 	execute(t, a, "init")
 	id := newTicket(t, a, "Plain")
 	execute(t, a, "take", id, "--as", "tester", "--model", "m")
@@ -161,5 +173,21 @@ func TestDoneMarkerHasNoHandoverFlag(t *testing.T) {
 	execute(t, a, "done", id)
 	if r, ok := piginbox.TakeRestart(marker); !ok || r.Handover || r.Task != id {
 		t.Fatalf("marker after done: %+v %v, want task %s and no handover flag", r, ok, id)
+	}
+}
+
+// A handover with no text is refused, with a fix that works.
+func TestHandoverNoteNeedsText(t *testing.T) {
+	t.Parallel()
+	a, id, marker := handoverApp(t)
+	_, e := a.Execute(context.Background(), []string{"note", id, "--handover", "  "})
+	if e == nil {
+		t.Fatal("an empty handover was accepted")
+	}
+	if _, p, fix := ErrorDetails(e); !strings.Contains(p, "needs its text") || !strings.Contains(fix, "hug task note "+id+" --handover") {
+		t.Fatalf("refusal %q fix %q", p, fix)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a refused handover left the marker")
 	}
 }
