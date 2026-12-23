@@ -147,6 +147,94 @@ func TagFindings(list TagList, ts []Task) []Finding {
 	return out
 }
 
+// NameShown is how many tags the new-task line names before "N more".
+const NameShown = 8
+
+// openTagCounts counts the listed tags on open tasks.
+func openTagCounts(ts []Task) map[string]int {
+	counts := map[string]int{}
+	for _, t := range ts {
+		if t.State == "done" || t.State == "dropped" {
+			continue
+		}
+		for _, l := range t.Labels {
+			counts[l]++
+		}
+	}
+	return counts
+}
+
+// TagAsk is the line a new task without a tag gets (np32aj): the command
+// that tags it, NAME a placeholder (hug does not guess a tag), and the
+// board's tags, the most used on open tasks first (the list's order breaks
+// a tie), at most NameShown and then "N more: hug task tags". Empty when
+// the board has no list.
+func TagAsk(list TagList, ts []Task, id string) string {
+	if len(list.List) == 0 {
+		return ""
+	}
+	counts := openTagCounts(ts)
+	names := append([]string(nil), list.List...)
+	sort.SliceStable(names, func(i, j int) bool { return counts[names[i]] > counts[names[j]] })
+	more := ""
+	if len(names) > NameShown {
+		more = ", " + strconv.Itoa(len(names)-NameShown) + " more: hug task tags"
+		names = names[:NameShown]
+	}
+	return "hug task set " + id + " --tag NAME   (tags: " + strings.Join(names, ", ") + more + ")"
+}
+
+// UntaggedFinding is advice for the board, once, not one finding per task:
+// open tasks with no tag when the board lists tags (np32aj). Nil when the
+// board has no list or every open task has a tag. A system tag is no tag
+// an agent chose.
+func UntaggedFinding(list TagList, ts []Task) []Finding {
+	if len(list.List) == 0 {
+		return nil
+	}
+	open := 0
+	var bare []Task
+	for _, t := range ts {
+		if t.State == "done" || t.State == "dropped" {
+			continue
+		}
+		open++
+		tagged := false
+		for _, l := range t.Labels {
+			if strings.TrimSpace(l) != "" && !IsSystemTag(l) {
+				tagged = true
+			}
+		}
+		if !tagged {
+			bare = append(bare, t)
+		}
+	}
+	if len(bare) == 0 {
+		return nil
+	}
+	sort.SliceStable(bare, func(i, j int) bool {
+		if bare[i].Rank != bare[j].Rank {
+			return bare[i].Rank < bare[j].Rank
+		}
+		return bare[i].ID < bare[j].ID
+	})
+	var ids []string
+	for i, t := range bare {
+		if i == 5 {
+			break
+		}
+		ids = append(ids, t.ID)
+	}
+	named := strings.Join(ids, ", ")
+	if len(bare) > len(ids) {
+		named += ", " + strconv.Itoa(len(bare)-len(ids)) + " more"
+	}
+	fix := "hug task set " + bare[0].ID + " --tag NAME"
+	return []Finding{{Path: "board", Line: 1, Code: "untagged",
+		Problem: "untagged: " + strconv.Itoa(len(bare)) + " of " + strconv.Itoa(open) + " open tasks have no tag (first by rank: " + named + "), and hug.toml lists tags: one area tag each, plus a workflow tag when needed; hug task tags lists them",
+		Fix:     fix, Fixes: []string{fix}}}
+}
+
 // WithTag returns hug.toml text with name added to the top-level tags
 // list, once; the list is written on one line, every other line kept.
 func WithTag(text, name string) string {
@@ -276,6 +364,19 @@ func (s *Store) TagMany(refs, specs []string) (TagsChanged, error) {
 	return out, nil
 }
 
+const tagSeparators = " \t,[]\"="
+
+// CheckTagWord is the one check that a tag is one word, for hug task set
+// --tag and hug task new --tag (np32aj): the same message, and a fix that is
+// fixPrefix and the name joined with -. An empty name passes.
+func CheckTagWord(id, name, fixPrefix string) error {
+	if !strings.ContainsAny(name, tagSeparators) {
+		return nil
+	}
+	words := strings.FieldsFunc(name, func(r rune) bool { return strings.ContainsRune(tagSeparators, r) })
+	return usageErr(id, "a tag is one word: "+strconv.Quote(name), fixPrefix+strings.Join(words, "-"))
+}
+
 // tagChange is the labels d's task has after spec, and whether that is a
 // change; it writes nothing.
 func tagChange(d *Document, spec string) ([]string, bool, error) {
@@ -305,8 +406,10 @@ func tagChange(d *Document, spec string) ([]string, bool, error) {
 		}
 		return nil, false, usageErr(d.Task.ID, "--tag needs a tag: NAME adds it, OLD=NEW replaces OLD, OLD= removes it", fix)
 	}
-	if strings.ContainsAny(old+repl, " \t,[]\"") {
-		return nil, false, usageErr(d.Task.ID, "a tag is one word: "+strconv.Quote(spec), "hug task set "+d.Task.ID+" --tag "+strings.Join(strings.Fields(old), "-"))
+	for _, name := range []string{old, repl} {
+		if e := CheckTagWord(d.Task.ID, name, "hug task set "+d.Task.ID+" --tag "); e != nil {
+			return nil, false, e
+		}
 	}
 	labels := append([]string(nil), d.Task.Labels...)
 	has := func(x string) bool {

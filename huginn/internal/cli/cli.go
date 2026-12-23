@@ -52,7 +52,7 @@ Every command:
   shape:  new edit set dep promote move drop rebalance plan
   find:   ls search board types states people tags models lint deduce
   repo:   setup init sync land import upgrade tui mcp install uninstall version help
-New flags: --dep ID (repeatable), --label LABEL (a tag), --top, --after ID.
+New flags: --dep ID (repeatable), --label LABEL (a tag), --tag NAME (repeatable), --top, --after ID.
 Details: hug task help COMMAND (for every flag and examples).
 Who takes: --model MODEL (required; or HUG_MODEL; a person: --model human),
 --as NAME (optional; or HUG_USER, or the agent session). Never git user.name.
@@ -571,7 +571,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1147,6 +1147,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	var setWarn []string
 	var tagSays []string // what set --tag did, when it was the only field (hthb2n)
 	tagOnly := false
+	newWithTag := false // hug task new was given a tag or label (np32aj)
 	// reviewStarted: a check's tick handed the task to review (5yh7hr).
 	var reviewStarted bool
 	switch cmd {
@@ -1495,7 +1496,22 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		by := a.newTaskPerson(s.r.Dir, f)
-		r, e = s.s.New(task.NewOptions{By: by, Title: f.args[0], Goal: f.get("goal"), Purpose: f.get("purpose"), Principle: f.get("principle"), Details: f.get("details"), Type: f.get("type"), Priority: f.get("priority"), Acceptance: f.values["accept"], Deps: f.values["dep"], Labels: f.values["label"], Top: f.has("top"), After: f.get("after"), Pattern: true})
+		// --tag at birth (np32aj): the checks set --tag makes, then a label.
+		labels := append([]string(nil), f.values["label"]...)
+		for _, tag := range f.values["tag"] {
+			name := strings.TrimSpace(tag)
+			if e = task.CheckTagWord("", name, "hug task new "+strconv.Quote(f.args[0])+" --tag "); e != nil {
+				return nil, e
+			}
+			if name == "" {
+				return nil, usage("--tag needs a tag: NAME", "hug task new "+strconv.Quote(f.args[0])+" --tag NAME")
+			}
+			if !slices.Contains(labels, name) {
+				labels = append(labels, name)
+			}
+		}
+		newWithTag = len(labels) > 0
+		r, e = s.s.New(task.NewOptions{By: by, Title: f.args[0], Goal: f.get("goal"), Purpose: f.get("purpose"), Principle: f.get("principle"), Details: f.get("details"), Type: f.get("type"), Priority: f.get("priority"), Acceptance: f.values["accept"], Deps: f.values["dep"], Labels: labels, Top: f.has("top"), After: f.get("after"), Pattern: true})
 	case "take":
 		if e = f.count(1); e != nil {
 			return nil, e
@@ -2081,6 +2097,16 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 	}
 	reply, e = resultJSON(r, s)
+	// A new task without a tag, on a board that lists tags, is asked for
+	// one (np32aj): the next: line names the board's tags.
+	if e == nil && cmd == "new" && r.Changed && !newWithTag {
+		if list, err := task.Tags(s.r.Dir); err == nil {
+			ts, _ := s.s.Tasks()
+			if ask := task.TagAsk(list, ts, r.Task.ID); ask != "" {
+				reply["next"] = ask
+			}
+		}
+	}
 	if e == nil && cmd == "take" && s.takeFix != "" {
 		reply["fix"] = s.takeFix
 	}
