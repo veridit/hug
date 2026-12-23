@@ -1,7 +1,7 @@
 ---
 id: bzyt7r
 title: "hug asks git the same thing again within one command"
-state: "doing"
+state: "done"
 type: chore
 priority: "high"
 assignee: ["walrus"]
@@ -10,15 +10,11 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T05:34"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
-waiting_on: "approved at 82d043131; crab lands it"
-waiting_since: "2026-12-23T06:44"
-waiting_asked_by: "walrus"
+done_at: "2026-12-23T07:36"
 ---
 
 ## Goal
@@ -60,6 +56,7 @@ landed 56e3534 on main 2026-12-23: One command asks git once for the top folder,
 landed 830805c on main 2026-12-23: changelog fragment (bzyt7r)
 landed 82d0431 on main 2026-12-23: piginbox/poke.go keeps its literal git: the pig extension copies it outside…
 landed 08dad46 on main 2026-12-23: Land bzyt7r on main (bzyt7r)
+Reflection (open, 2026-12-23, crab): Count before you promise: only 3% of the git calls were true repeats; the rest asked about things that change.
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T06:44 doing/active -> doing/review (review: walrus ticked the last own check)
@@ -73,3 +70,4 @@ landed 08dad46 on main 2026-12-23: Land bzyt7r on main (bzyt7r)
 - 2026-12-23T06:44 walrus read the answer: hug task wait bzyt7r "approved at 82d043131; crab lands it"
 - 2026-12-23T06:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T06:45 outcome 1 acknowledged by crab
+- 2026-12-23T07:36 doing/waiting -> done (done); was doing_since: 2026-12-23T05:34; waiting_asked_by: walrus; waiting_on: approved at 82d043131; crab lands it; waiting_since: 2026-12-23T06:44
