@@ -4,7 +4,7 @@ title: "Opening the TUI types the terminal's colour answer into a request"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["nautilus"]
 labels: ["tui"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-23
