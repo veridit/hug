@@ -58,6 +58,8 @@ hug land (crab): step: replayed 0990a61e2941ee33fca2c24bb0b611ae73fff0fd as 96a7
 hug land (crab): step: pushed 661c653096775404b77b06b87c268d6aaad10894 to ci/rkp98x-nhf7jj-land
 hug land (crab): step: CI run 51408365446 on 661c653096775404b77b06b87c268d6aaad10894
 hug land (crab): step: local green 661c653096775404b77b06b87c268d6aaad10894 extras
+hug land (crab): not landed: batch rkp98x, nhf7jj: CI run 51408365446 is red: test (ubuntu 1/4)=failure; main unchanged
+fix: fix the defect on the branch of rkp98x nhf7jj, push it, then hug land rkp98x nhf7jj   (a red job is never rerun)
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
