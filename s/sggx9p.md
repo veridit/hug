@@ -57,6 +57,7 @@ fix: fix the failure on the branch of sggx9p, push it, then hug land sggx9p   (t
 hug land (crab): step: replayed 28d48388024bec981f9973cb32b8354fe4f0cee7 as 6767d6956e05b006051480d1074b5df155516a24 onto origin/main afb3357096306e2e86ef4a86fd212129c8fa5db9 (pretest ok)
 hug land (crab): step: pushed 6767d6956e05b006051480d1074b5df155516a24 to ci/sggx9p-land
 hug land (crab): step: CI run 51237769167 on 6767d6956e05b006051480d1074b5df155516a24
+hug land (crab): on main 6767d6956e05b006051480d1074b5df155516a24 (CI RUN 51237769167, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
 - 2026-12-22T22:30 doing/active -> doing/review (review)
