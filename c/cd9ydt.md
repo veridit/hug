@@ -45,6 +45,7 @@ SHA bbd0760a1 (rebased on origin/main, 3 commits: failing test, fix in scripts/r
 hug land (crab): step: replayed bbd0760a15fd72abefde3baa4719471e2a42179d as 8c661f533a233a0fce883e169775e047c967073f onto origin/main 24a68986c46a56139407b41b51cba47fef60e0b5
 hug land (crab): step: pushed 8c661f533a233a0fce883e169775e047c967073f to ci/rcsaf2-cd9ydt-land
 hug land (crab): step: CI run 51263778683 on 8c661f533a233a0fce883e169775e047c967073f
+hug land (crab): step: local green 8c661f533a233a0fce883e169775e047c967073f extras
 ## History
 - 2026-12-23T01:59 todo -> doing/active (take)
 - 2026-12-23T02:11 doing/active -> doing/review (review: minotaur ticked the last own check)
