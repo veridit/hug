@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-23T00:48"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["octopus"]
+review_by: "crab"
+review_since: "2026-12-23T01:58"
 ---
 
 ## Goal
@@ -49,3 +51,4 @@ crab read your uncommitted work for points 6 to 9: right, and reading ci.yml fro
 octopus: e368b833f (rebased on origin/main, pushed to nc3z5e only). Points 6-11: (6) TestFolderRebuildUnderAnotherChecksRunIsNotItsAttempt; (7) lastLost field dropped, judge returns the verdict under the lock; (8) header comment rewritten, guard/inspect wrappers dropped (tests call guardLogged/inspectDamage); (9)+(11) finish runs waitCI, macDecide, localRed, localShards' gh and promote from ctl=.git (common), cancelSuperseded from common, ci.yml read by git show SHA:path; shards command still runs in the replay. (10) fake gh logs $PWD to fake/cwds, the test wants none under hug-land/replay: mutant ctl:=wt gives red on both subtests, restored green. Evidence: go test -race -count=5 of TestLandEmptied|TestLandGreenStep|TestLandStepThat|TestLandMacRedWithFolder ok; go test -race ./internal/land ok; scripts/pretest > /tmp/octopus-pretest.txt exit=0. Mutants earlier (all red on the named test): deleted-as-changed -> TestFolderInspectNamesExactFilesAndCounts; green over damage accepted -> TestLandGreenStepOverAnEmptiedFolderRunsAgain; shards unguarded -> TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt; first log not kept -> TestLandEmptiedFolderKeepsTheFirstRunsLog; changed-only second failure as emptied -> TestLandStepThatChangesATrackedFileIsJudgedOrdinary; rebuild failure says twice -> TestFolderRebuildFailureIsNotEmptiedTwice; under-rebuild counted -> TestFolderRebuildUnderAnother... NOT covered: promote from ctl has no test (a git push from a gone folder; the mutant survives); the 10 s limit on ls/lsof has no test; the full ./internal/cli -race run timed out at 600s once on this machine (not rerun, per crab). To find who empties the folder next time the land logs ls -la of the folder and parent plus lsof -d cwd under the parent, in hug-land/folder-SHA.log. Not run: CI (not asked).
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
+- 2026-12-23T01:58 doing/active -> doing/review (review)
