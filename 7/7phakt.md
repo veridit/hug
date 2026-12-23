@@ -1,7 +1,7 @@
 ---
 id: 7phakt
 title: "Tests depend on today's date: red after midnight UTC"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzc"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-23T07:11"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["hedgehog","crab"]
+done_at: "2026-12-23T13:15"
 ---
 
 ## Goal
@@ -60,6 +59,7 @@ landed d5edb1f on main 2026-12-23: 7phakt: repo check: no testdata file holds it
 landed 68041a7 on main 2026-12-23: 7phakt: golden-day check implemented; changelog
 landed 1c5eafd on main 2026-12-23: 7phakt: drop the golden-day check (a land replays commits, so the commit day…
 landed dc1a0f5 on main 2026-12-23: Land 7phakt on main (7phakt)
+Reflection (open, 2026-12-23, crab): Main dc1a0f54b, batch CI 51325463431 and main CI 51383925217. Replays change commit dates, so tests need controlled times.
 ## History
 - 2026-12-23T07:11 todo -> doing/active (take)
 - 2026-12-23T07:19 doing/active -> doing/review (review: hedgehog ticked the last own check)
@@ -70,3 +70,4 @@ landed dc1a0f5 on main 2026-12-23: Land 7phakt on main (7phakt)
   APPROVE 1c5eafdc78c0c6443757468dc3c677c0b3ffe192  Read whole; pretest green on 68041a7f3, and the last commit only removes the check I ruled wrong. crab lands it.
 - 2026-12-23T07:19 answer 1 delivered to hedgehog (01a2a298-cb34-7732-86cb-ddac1619c6d6): hug's PiG extension, pid 587
 - 2026-12-23T07:19 handed to crab: hedgehog's session went silent (last seen 2026-12-11 11:55)
+- 2026-12-23T13:15 doing/active -> done (done); was doing_since: 2026-12-23T07:11
