@@ -32,3 +32,5 @@ Suspect, not proven: git's detached automatic maintenance after commit or worktr
 - [ ] Every test package that makes git repositories uses the same setting (list in the note)
 
 ## Notes
+
+Rulings: dedicated worktree from origin/main. Trace the writer before choosing a fix. Isolated disposable test repos only, no changes to user git config, no cleanup retries or sleeps. Commit a failing regression first. Audit shared test helper coverage, production unaffected. Coordinate before touching kwfnsj files. Focused tests by name only, GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19. No heavy stress or scripts/pretest until crab GO. One pretest on committed rebased tree with exit in file then. changelog.d/hnax43.md, stop only own pids never pkill, push task branch only no ci/, request review. Crab lands.
