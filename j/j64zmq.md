@@ -55,6 +55,7 @@ hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb maco
 landed 075c9cc on main 2026-12-23: Test that release.yml skips its Test step on yes and text (j64zmq)
 landed 3fcbd05 on main 2026-12-23: release.yml: the Test step waits for scripts/ci-tested.sh's word (j64zmq)
 landed 161bf9d on main 2026-12-23: Land j64zmq on main (j64zmq)
+hug land (crab): on main 161bf9d73d98cb8015f494db23a2a7cbff0034bb (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
