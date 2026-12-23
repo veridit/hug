@@ -85,6 +85,7 @@ landed 059d62f on main 2026-12-22: cli: set with several ids and no --tag stays 
 landed 00a0d50 on main 2026-12-22: hthb2n: the tag palette golden has a fixed day
 landed 324d542 on main 2026-12-22: Land hthb2n on main (hthb2n)
 shipped in v2612.0.24 (bb7e110)
+crab: how to try check 3 in v2612.0.24: in hug tui mark a few tasks with Space, type ': tag+ NAME' (Tab offers the board's tags), then ': tag- NAME' takes it off again; with nothing marked it acts on the focused task.
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: raven ticked the last own check)
