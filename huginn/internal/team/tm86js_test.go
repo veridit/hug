@@ -28,6 +28,11 @@ func handsOver(t *testing.T, env []string, task string) {
 // says ("handover", "done", anything else: quits). progress is what the run
 // sees the task gained at each handover.
 func handoverRig(t *testing.T, script []string, progress func(n int) string) (*rig, *[]string, *[]string) {
+	return handoverRigErr(t, script, progress, func(int) bool { return false })
+}
+
+// handoverRigErr is handoverRig where Progress fails when fails(n).
+func handoverRigErr(t *testing.T, script []string, progress func(n int) string, fails func(n int) bool) (*rig, *[]string, *[]string) {
 	r := newRig(t)
 	r.c.Task = "abc123"
 	var told, assigned []string
@@ -37,7 +42,12 @@ func handoverRig(t *testing.T, script []string, progress func(n int) string) (*r
 		return "Title", nil
 	}
 	n := 0
-	r.c.Progress = func(name, dir, task string) (string, error) { return progress(n), nil }
+	r.c.Progress = func(name, dir, task string) (string, error) {
+		if fails(n) {
+			return "", fmt.Errorf("hug task ls: exit 1")
+		}
+		return progress(n), nil
+	}
 	rec := r.c.Exec
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		rec(p, a, d, env)
@@ -202,5 +212,20 @@ func TestRunDoneEndsTheHandoverCount(t *testing.T) {
 	}
 	if len(*told) != 1 || !strings.Contains((*told)[0], "ended without hug task done") {
 		t.Fatalf("told %q: only the last pig's quit", *told)
+	}
+}
+
+// A Progress that fails now and then means nothing gained was seen: it does
+// not start the count again, so the third handover still stops the run.
+func TestRunHandoverCountSurvivesAFailingProgress(t *testing.T) {
+	r, told, _ := handoverRigErr(t, []string{"handover", "handover", "handover", "handover"}, func(int) string { return "same" }, func(n int) bool { return n%2 == 0 })
+	if err := r.c.Run("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 3 {
+		t.Fatalf("%d forks, want 3: a failing Progress must not reset the count", len(r.exec))
+	}
+	if len(*told) != 1 || !strings.Contains((*told)[0], "\nfix: hug team run") {
+		t.Fatalf("told %q", *told)
 	}
 }

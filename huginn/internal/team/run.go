@@ -110,7 +110,11 @@ type handoverCount struct {
 func (h *handoverCount) allow(c Config, task string) bool {
 	p := ""
 	if c.Progress != nil {
-		p, _ = c.Progress(c.Name, c.Cwd, task)
+		var err error
+		if p, err = c.Progress(c.Name, c.Cwd, task); err != nil {
+			// A reading that fails saw nothing gained: keep the last one.
+			p = h.progress
+		}
 	}
 	if task != h.task || p != h.progress {
 		*h = handoverCount{task: task, progress: p}
