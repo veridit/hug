@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -412,9 +413,17 @@ func TestLandHoldsTheMacAwakeOnDarwin(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
-	want := fmt.Sprintf("caffeinate -i -w %d", os.Getpid())
+	want := fmt.Sprintf("caffeinate -i -s -w %d", os.Getpid())
 	if !strings.Contains(out, want) {
 		t.Fatalf("no line says land runs %q:\n%s", want, out)
+	}
+	// xq5eyn: the fake got both flags and the land's own pid (the line is the land's word, the log the fake's).
+	log, err := os.ReadFile(filepath.Join(f.fake, "caffeinate"))
+	if err != nil || strings.TrimSpace(string(log)) != "-i -s -w "+strconv.Itoa(os.Getpid()) {
+		t.Fatalf("the fake caffeinate was run with %q (%v), want \"-i -s -w %d\"", log, err, os.Getpid())
+	}
+	if !strings.Contains(out, "mains power") || !strings.Contains(out, "battery") {
+		t.Fatalf("the line does not say mains power only and that a closed Mac on battery still sleeps:\n%s", out)
 	}
 }
 
@@ -460,5 +469,15 @@ func TestLandDoesNotResumeWhenTheTipChanged(t *testing.T) {
 	}
 	if got := lgit(t, f.origin, "show", "main:more.txt"); got != "more" {
 		t.Fatalf("more.txt on main: %q", got)
+	}
+}
+
+// xq5eyn: hug task land --help says what is held and that battery differs.
+func TestLandHelpSaysMainsPowerOnly(t *testing.T) {
+	h := commandHelp("land")
+	for _, w := range []string{"caffeinate -i -s -w PID", "mains power", "battery", "closed Mac still sleeps"} {
+		if !strings.Contains(h, w) {
+			t.Errorf("hug task land --help lacks %q", w)
+		}
 	}
 }

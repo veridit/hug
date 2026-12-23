@@ -49,6 +49,13 @@ case "$1" in
 esac
 echo "hug $(cat "$FAKE/hug-version" 2>/dev/null || echo 3001.0.0)"
 H
+# caffeinate: logs its arguments and its pid, then sleeps until killed (xq5eyn).
+cat > "$FAKE/bin/caffeinate" <<'C'
+#!/bin/sh
+echo "$*" >> "$FAKE/caffeinate.log"
+echo $$ > "$FAKE/caffeinate.pid"
+exec sleep 3600
+C
 chmod +x "$FAKE/bin/"*
 export PATH="$FAKE/bin:$PATH"
 
@@ -281,6 +288,9 @@ rm -f "$FAKE/watch-rc" "$FAKE/status-9"
 check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 3001.0.0' '$T/o'"
 check "release: hug apps install ran after brew" grep -qx 'apps install' "$FAKE/hug.log"
 check "release: says no stale PiG extension" has "hug upgrade reports no stale PiG extension"
+# xq5eyn: the release holds itself awake: -i -s, tied to its own pid, gone when it ends
+check "release: caffeinate -i -s -w PID was started" bash -c "grep -qE '^-i -s -w [0-9]+\$' '$FAKE/caffeinate.log'"
+check "release: caffeinate ended with the release" bash -c "[ -s '$FAKE/caffeinate.pid' ] && ! kill -0 \$(cat '$FAKE/caffeinate.pid') 2>/dev/null"
 out "$R" v3001.0.0; check "release: existing tag refuses" rc 1
 check "release: tag fix names release --next" has "fix: scripts/release --next"
 out "$R" --next; check "release --next: same month, no Breaking -> v3001.0.1" bash -c "[ \"\$(cat '$T/o')\" = v3001.0.1 ]"
