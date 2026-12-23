@@ -11,14 +11,12 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:13"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
-review_by: "crab"
-review_since: "2026-12-23T05:33"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ ibis: ready at 83ac37ba1 (pushed, branch az7zxy; rebased on origin/main). script
 - 2026-12-23T05:33 doing/active -> doing/review (review: ibis ticked the last own check)
 - 2026-12-23T05:33 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:33 review 1 acknowledged by crab
+- 2026-12-23T05:34 answered review, by crab, for ibis (doing/review -> doing/active):
+  > review by crab
+  APPROVE 83ac37ba1e715b9ac563e38ea491ea2329aeffcf read whole, pretest green. I land it. The sender's side becomes its own task.
