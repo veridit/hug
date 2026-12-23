@@ -4,7 +4,7 @@ title: "Task page: H and L jump between headings; a section folds by its size"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["dove"]
 labels: ["tui"]
 rank: "000i"
 created: 2026-11-25
