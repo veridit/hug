@@ -48,6 +48,7 @@ check 2: 583f22082: TestWithdrawQuestion (task), TestAskWithdrawLeavesPersonsLis
 monkey: 583f22082 on branch fk62dv, pretest exit=0 (/tmp/monkey/pretest.out). No SchemaVersion bump: the withdrawn line keeps its parsed shape (Resolution At+Text, text 'withdrawn by WHO: WHY'). Mutants, each killed: M1 new-ask guard removed -> TestAskRefusesSecondOpenQuestionOnCheck, TestAskSecondOpenQuestionOnCheckRefused; M2 correction guard removed -> TestAskCorrectionOntoAskedCheckRefused; M3 except ignored -> TestAskCorrectionOfOwnCheckAllowed; M4 no asker check -> TestWithdrawQuestion, TestAskWithdrawLeavesPersonsList; M5 no coordinator -> TestWithdrawQuestion; M6 answered allowed -> TestWithdrawQuestion; M7 withdrawn twice -> TestWithdrawQuestion. Withdraw while owner has another active task is refused as resume is (busy).
 hug land (crab): step: replayed 17c2b22c5fcc3f3620da3cfe15613561958aae0b as b5745b4f549d8b0b0f2993660688b5f61535e227 onto origin/main 38bcacaf800dee24c74a18ce465c22e10e2041cf
 hug land (crab): step: pushed b5745b4f549d8b0b0f2993660688b5f61535e227 to ci/nc3z5e-fk62dv-land
+hug land (crab): step: CI run 51269337034 on b5745b4f549d8b0b0f2993660688b5f61535e227
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take)
 - 2026-12-23T02:19 doing/active -> doing/review (review: monkey ticked the last own check)
