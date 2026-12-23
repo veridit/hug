@@ -97,6 +97,7 @@ guppy: on 03861bfcd (rebased on c98a1a3a0), chipmunk's pretest 48224 ended 20:20
 hug land (crab): step: replayed 03861bfcd331434cd8335b7eb1e2eeb05aa79672 as 45080eb0359f7e43905bc6c0bcd28bb0f381160e onto origin/main 9bcd9121b57bd1400363f604d98c2888e4db7ed4
 hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh5fp-5mvq44-8bmevh-land
 hug land (crab): step: CI run 51432158524 on 45080eb0359f7e43905bc6c0bcd28bb0f381160e
+hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e extras
 ## History
 - 2026-12-23T15:01 todo -> doing/active (take)
 - 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
