@@ -51,6 +51,7 @@ check 1: 9bde0a712cae8af034e2ea6f467524f48050d9de: scripts/ci-local-macos export
 check 2: 9bde0a712cae8af034e2ea6f467524f48050d9de: with TMPDIR under /var/folders FAIL before (as GitHub's output), ok after
 hug land (crab): step: replayed 9bde0a712cae8af034e2ea6f467524f48050d9de as 8ed1c2d54f1c72b7c9c95ec2dce45cfbe2732a7a onto origin/main afb3357096306e2e86ef4a86fd212129c8fa5db9 (pretest ok)
 hug land (crab): step: pushed 8ed1c2d54f1c72b7c9c95ec2dce45cfbe2732a7a to ci/sggx9p-land
+hug land (crab): step: CI run 51231169389 on 8ed1c2d54f1c72b7c9c95ec2dce45cfbe2732a7a
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
 - 2026-12-22T22:30 doing/active -> doing/review (review)
