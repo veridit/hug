@@ -57,6 +57,7 @@ nautilus: 0990a61e2 pushed (origin rkp98x), rebased on origin/main aca324973. sc
 hug land (crab): step: replayed 0990a61e2941ee33fca2c24bb0b611ae73fff0fd as 96a7e69ba559d7608904aa49d1975dc41222cc94 onto origin/main aca32497317fd5482bfd06105d239d6122c1e8b7
 hug land (crab): step: pushed 661c653096775404b77b06b87c268d6aaad10894 to ci/rkp98x-nhf7jj-land
 hug land (crab): step: CI run 51408365446 on 661c653096775404b77b06b87c268d6aaad10894
+hug land (crab): step: local green 661c653096775404b77b06b87c268d6aaad10894 extras
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
