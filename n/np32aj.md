@@ -4,7 +4,7 @@ title: "Agents tag tasks: new asks for tags, lint advises, instructions say how"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["mouse"]
+assignee: ["crab"]
 labels: ["board","team","plan"]
 rank: "000000001l"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["mouse"]
+held_by: ["mouse","crab"]
 ---
 
 ## Goal
@@ -61,3 +61,4 @@ mouse: mutants on 3c197465e (each applied to a clean tree, then reverted; git st
 - 2026-12-23T01:32 mouse read the answer: hug task note np32aj "mouse: mutants on 3c197465e (each applied to a clean tree, then reverted; git status clean): (1) TagAsk without its no-…"
 - 2026-12-23T01:32 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:32 outcome 1 acknowledged by crab
+- 2026-12-23T01:33 handed to crab: mouse's session went silent (last seen 2026-12-03 10:55)
