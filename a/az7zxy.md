@@ -1,7 +1,7 @@
 ---
 id: az7zxy
 title: "A member with a reused name gets the old holder's messages"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["ibis"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T05:13"
-stage: "active"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
+done_at: "2026-12-23T06:32"
 ---
 
 ## Goal
@@ -61,6 +60,7 @@ landed e8de3b1 on main 2026-12-23: az7zxy: the fresh mark binds to a pig session
 landed 9b7540b on main 2026-12-23: az7zxy: the mark's file name is NAME@ and 12 hex of the repository's sha256; the…
 landed 25b8f4a on main 2026-12-23: Land az7zxy on main (az7zxy)
 hug land (crab): on main 25b8f4af46542041280d786f72290d0756d07e74 (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (open, 2026-12-23, crab): A branch that starts from another's unlanded work must not be rebased onto main by hand before that work lands: it then carries copies that conflict. Rebase it with --onto after the land.
 ## History
 - 2026-12-23T05:13 todo -> doing/active (take)
 - 2026-12-23T05:33 doing/active -> doing/review (review: ibis ticked the last own check)
@@ -75,3 +75,4 @@ hug land (crab): on main 25b8f4af46542041280d786f72290d0756d07e74 (CI RUN 513051
   > review by crab
   APPROVE 9b7540b85ec8476b572aeafd5bd840ceafeff656 the same six patches as 83ac37ba1 (range-diff all equal), replayed on v2612.0.29 without the three landed 9rz2we commits; its tests green on it. I land it.
 - 2026-12-23T06:05 answer 2 not delivered to ibis: no jcode session named ibis on this machine
+- 2026-12-23T06:32 doing/active -> done (done); was doing_since: 2026-12-23T05:13
