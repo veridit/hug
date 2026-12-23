@@ -50,6 +50,7 @@ eagle df47a9351 on origin/yh3hpt (rebased on origin/main, scripts/pretest > /Use
 hug land (crab): step: replayed df47a935104773e435d87eb2d77a97328142dfec as df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f onto origin/main f48faf68ab87e72fa12176876249abbba9e3fa85
 hug land (crab): step: pushed df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f to ci/p6t4r8-yh3hpt-land
 hug land (crab): step: CI run 51292657002 on df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f
+hug land (crab): step: local green df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f extras
 ## History
 - 2026-12-23T03:39 todo -> doing/active (take)
 - 2026-12-23T04:59 doing/active -> doing/review (review: eagle ticked the last own check)
