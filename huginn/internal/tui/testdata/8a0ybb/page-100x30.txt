@@ -1,11 +1,11 @@
 == opens
-HUG · overview › IN PROGRESS › 8a0ybb                                                               
+HUG · overview › IN PROGRESS                                                                        
 [doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                  
 created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections                                
 ✓ crab answered question 2: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled …
   unread by bug                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Detail view: short sections before long, folded long sections, scroll markers                       
+   8a0ybb   Detail view: short sections before long, folded long sections, scroll markers           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                
 A task's page reads Purpose, Principle, Goal, Acceptance, then short sections, then long ones       
@@ -30,13 +30,13 @@ You land on your question, a file it names is a link on it, and the page reads s
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                      
 == at the end
-HUG · overview › IN PROGRESS › 8a0ybb                                                               
+HUG · overview › IN PROGRESS                                                                        
 [doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                  
 created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections                                
 ✓ crab answered question 2: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled …
   unread by bug                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Detail view: short sections before long, folded long sections, scroll markers                       
+   8a0ybb   Detail view: short sections before long, folded long sections, scroll markers           
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
         sections, then long sections folded (not relevant: the question landing is qcq3tm's;        
         replaced by check 12, the order only, crab, 2026-11-20)                                     

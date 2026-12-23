@@ -1,11 +1,11 @@
 == 000002 asked_show colours-overview.ans at 80
-HUG · list › state:!done › 000002                                    ? 1 for you
+HUG · list › state:!done                                 Q · 2 questions for you
 [doing]  [asked]  [bug]  [critical]  assigned:alice · feat/terminal-000002      
-created 2026-11-01 · updated 2026-11-19 · bug-item-02-make                      
+created 2026-11-01 · updated 2026-11-19 · bug-item-02-make · #terminal #compiler
 ⚠ line 1: Goal is 247 characters in 4 sentences: the Goal is one sentence of at…
   fix: hug task set 000002 --goal "one sentence" --details "..."                
 ────────────────────────────────────────────────────────────────────────────────
-Bug task 02: make the terminal workflow observable                              
+   000002   Bug task 02: make the terminal workflow observable                  
 ────────────────────────────────────────────────────────────────────────────────
 > ? look at the IN PROGRESS rows                                                
     └ question 1 · alice · 10 min ago · answer                                  
@@ -60,13 +60,13 @@ doing/asked)
 ─── Task 2 of 45 · 100% · next · previous · Esc back ───────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                      
 == 000002 asked_show colours-overview.ans at 140
-HUG · list › state:!done › 000002                                                                                                ? 1 for you
+HUG · list › state:!done                                                                                             Q · 2 questions for you
 [doing]  [asked]  [bug]  [critical]  assigned:alice · feat/terminal-000002                                                                  
-created 2026-11-01 · updated 2026-11-19 · bug-item-02-make                                                                                  
+created 2026-11-01 · updated 2026-11-19 · bug-item-02-make · #terminal #compiler                                                            
 ⚠ line 1: Goal is 247 characters in 4 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details                 
   fix: hug task set 000002 --goal "one sentence" --details "..."                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Bug task 02: make the terminal workflow observable                                                                                          
+   000002   Bug task 02: make the terminal workflow observable                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? look at the IN PROGRESS rows                                                                                                            
     └ question 1 · alice · 10 min ago · answer                                                                                              

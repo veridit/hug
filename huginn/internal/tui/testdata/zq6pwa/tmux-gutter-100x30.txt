@@ -1,8 +1,8 @@
-HUG · repo · overview › ASKED › p87ngv                                                   ? 1 for you
+HUG · repo · overview › ASKED                                                Q · 2 questions for you
 [doing]  [asked]  [feature]  assigned:crab · claude-opus-5-5 · main
 created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Inline marks on a task's text; resolved dialogue moves to a history file
+   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
 > ☐ 6. Resolving a mark rewrites or keeps the marked text, removes the mark, and appends mark,
        replies, who and when to the history file; the ticket holds no dialogue afterwards (test)

@@ -367,7 +367,7 @@ func TestTmuxGolden(t *testing.T) {
 				// # opens over the view it is typed in (ht3cdx): the
 				// breadcrumb band names the overview and the section
 				// (e3sevr, 24403z), and Esc goes back there.
-				snapshot("detail", "HUG · repo · overview › NEXT UP › 000001")
+				snapshot("detail", "HUG · repo · overview › NEXT UP") // the crumb ends at the section; the task's id is in the title block (hhh5fp)
 				special("Escape")
 				wait("HUG · repo · overview   ")
 				send("vl") // the frames after it are the list's

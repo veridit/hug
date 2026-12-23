@@ -1,11 +1,11 @@
 == home aaaaaa at 80x24
-HUG · list › state:!done › aaaaaa                                               
+HUG · list › state:!done                                                        
 [todo]  [feature]  unassigned                                                   
 created 2026-11-20 · updated 2026-11-20 · docs-page                             
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set aaaaaa --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-Docs page                                                                       
+   aaaaaa   Docs page                                                           
 ↑───────────────────────────────────────────────────────────────────────────────
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. C                                                                        
@@ -24,13 +24,13 @@ REQUESTS
 ─── Task 1 of 4 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == link bbbbbb (resolved) at 80x24
-HUG · list › state:!done › bbbbbb                                               
+HUG · list › state:!done                                                        
 [todo]  [feature]  unassigned                                                   
 created 2026-11-20 · updated 2026-11-20 · spike-fit                             
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set bbbbbb --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-Spike fit                                                                       
+   bbbbbb   Spike fit                                                           
 ↑───────────────────────────────────────────────────────────────────────────────
 > ☐ 1. C                                                                        
                                                                                 
@@ -49,13 +49,13 @@ REQUESTS
 ─── Task 2 of 4 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == link cccccc (pending) at 80x24
-HUG · list › state:!done › cccccc                                               
+HUG · list › state:!done                                                        
 [todo]  [feature]  unassigned                                                   
 created 2026-11-20 · updated 2026-11-20 · feature-quiet                         
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set cccccc --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-Feature quiet                                                                   
+   cccccc   Feature quiet                                                       
 ↑───────────────────────────────────────────────────────────────────────────────
                                                                                 
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           

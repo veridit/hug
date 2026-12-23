@@ -137,7 +137,7 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 			send("#p87ngv")
 			wait("JUMP TO ID")
 			send("Enter")
-			wait("› p87ngv")
+			wait("   p87ngv   Inline marks") // the title row (hhh5fp: the crumb has no id)
 			for i := 0; i < 20 && !strings.Contains(capture(), "▸ FILES"); i++ {
 				send("Tab")
 				time.Sleep(120 * time.Millisecond)

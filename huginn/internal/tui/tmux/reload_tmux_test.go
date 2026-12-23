@@ -208,14 +208,14 @@ func TestTmuxReload(t *testing.T) {
 	// clears it (tz9z14, Jørgen 15:19: "noise because it's from the main
 	// screen").
 	send("Escape")
-	// The detail's crumb also reads "HUG TASKS · list › ID": wait for the
+	// The detail's crumb also reads "HUG · repo · list › PANE": wait for the
 	// list itself, the crumb without › (CI 44326448795 asserted too early).
 	listed := waitFor("the list, drawn whole, after Esc left the task", listShown, 5*time.Second)
 	if strings.Contains(listed, "· reloaded") {
 		t.Fatalf("the reload line stayed after leaving the task:\n%s", listed)
 	}
 	send("Enter")
-	wait("› ", 5*time.Second)
+	wait("Esc back", 5*time.Second)
 	// A broken binary: v0.0.2 keeps running and says how to fix it (check 3).
 	broken := cellar("0.0.3")
 	os.MkdirAll(filepath.Dir(broken), 0o755)

@@ -196,6 +196,9 @@ func (m model) taskHelp() helpSection {
 	if len(m.focusRing(t)) > 1 {
 		rows = append(rows, row("h / l  Tab", "previous / next stop: each task id, the page, checks, links, files", "h", "l", "tab", "shift+tab"))
 	}
+	if len(m.myQuestions(t)) > 0 && !m.glance {
+		rows = append(rows, row("Q", "go to the next question it asks you, from the first, around the end; shown if below the fold", "Q")) // hhh5fp
+	}
 	if m.forYou(t) {
 		rows = append(rows, row("a", "answer the question it asks you: Enter sends, Alt-Enter a new line", "a"))
 	}

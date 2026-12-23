@@ -243,15 +243,36 @@ func (m model) brand() string {
 func (m model) breadcrumb() string {
 	left := m.styles.accent.Render(m.brand()+" ·") + " " + m.detailTrail()
 	right := ""
-	if n := m.forYouCount(); n > 0 {
+	asks := 0
+	if t, ok := m.selected(); ok && m.detail && !m.glance {
+		asks = len(m.askedAll(t))
+	}
+	if asks > 0 {
+		// On a task the corner counts this task's questions and Q goes to
+		// them (hhh5fp checks 6-8); the board's total stays on the overview.
+		word := "questions"
+		if asks == 1 {
+			word = "question"
+		}
+		amber := m.styles.forYou.Bold(true)
+		right = amber.Underline(true).Render("Q") + amber.Render(fmt.Sprintf(" · %d %s for you", asks, word))
+	} else if n := m.forYouCount(); n > 0 && !m.detail && !m.glance {
 		right = m.styles.forYou.Bold(true).Render(fmt.Sprintf("? %d for you", n))
 	}
 	if s := m.spinner(); s != "" {
 		right = strings.TrimSpace(right + m.styles.dim.Render(" · "+s))
 	}
 	gap := m.width - lipgloss.Width(left) - lipgloss.Width(right)
-	if right == "" || gap < 2 {
+	if right == "" {
 		return fit(left, m.width)
+	}
+	if gap < 2 {
+		if asks == 0 || m.width-lipgloss.Width(right) < 2 {
+			return fit(left, m.width)
+		}
+		// The shortcut stays on a narrow screen: the crumb gives way.
+		left = fit(left, m.width-lipgloss.Width(right)-1)
+		gap = m.width - lipgloss.Width(left) - lipgloss.Width(right)
 	}
 	return left + strings.Repeat(" ", gap) + right
 }
@@ -1710,7 +1731,14 @@ func (m model) detailTrail() string {
 			}
 		}
 	}
-	parts = append(parts, m.styles.accent.Render(oneLine(t.ID))+m.nowCrumb(t))
+	// The task's own id is not a crumb where the title block under the
+	// header says it (hhh5fp); a shown file has no title block, so the id
+	// stays there for context (crab, c9w2yh).
+	if m.detail && m.glance {
+		parts = append(parts, m.styles.accent.Render(oneLine(t.ID))+m.nowCrumb(t))
+	} else if now := m.nowCrumb(t); now != "" {
+		parts[len(parts)-1] += now
+	}
 	if m.detail && m.glance && m.glanceHead != "" {
 		// A shown file is the last crumb: path · size · n of m (z82qsy),
 		// and a zoomed picture's zoom (33v71x).

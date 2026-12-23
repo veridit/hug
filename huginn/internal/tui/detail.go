@@ -146,16 +146,57 @@ func (m model) stageLineStyle(t task.Task) lipgloss.Style {
 	return m.styles.dim
 }
 
+// detailTitle is the task's own row under the rule, drawn as the board
+// draws a row (hhh5fp): its id in the id column, "└" before the title when
+// the task is in an epic, the title bold. Page focus shows as a ▸ in the
+// gutter, so it reads without colour too.
 func (m model) detailTitle(t task.Task) string {
-	// subject: the title alone, bold; page focus shows as a ▸ before it,
-	// as a focused heading shows it, so it reads without colour too. The
-	// id is the breadcrumb's last crumb (header-spec.md, Jørgen 00:02).
 	title := oneLine(t.Title)
 	w := m.marked(t)(stopTitle, 0)
+	gutter := ""
 	if m.detailPane == focusPage {
-		return m.styles.focus.Render("▸ ") + m.styleMarked(fit(markPlain(title, w, false), m.width-2), w, m.styles.normal.Bold(true))
+		gutter = m.styles.focus.Render("▸")
 	}
-	return m.styleMarked(fit(markPlain(title, w, false), m.width), w, m.styles.normal.Bold(true))
+	tree := ""
+	if oneLine(t.Parent) != "" {
+		tree = "└"
+	}
+	room := m.width - rowHead - idCell - ansi.StringWidth(tree) - 1
+	text := m.styleMarked(fit(markPlain(title, w, false), max(0, room)), w, m.styles.normal.Bold(true))
+	return m.idTitleRow(gutter, m.styles.idCell.Render(fit(oneLine(t.ID), idCell-1)), tree, text, m.width)
+}
+
+// idTitleRow is the row the board draws for a task or an epic (s7yrr1,
+// hhh5fp): the gutter (rowHead cells), the id in its idCell cells, the tree
+// mark and a space when there is one, then the title, width cells wide.
+// Every part arrives styled; the board's epic line and the task page's
+// title block both draw it here.
+func (m model) idTitleRow(gutter, id, tree, title string, width int) string {
+	row := gutter + strings.Repeat(" ", max(0, rowHead-lipgloss.Width(gutter)))
+	row += id + strings.Repeat(" ", max(1, idCell-lipgloss.Width(id)))
+	if tree != "" {
+		row += m.styles.dim.Render(tree + " ")
+	}
+	return fit(row+title, width)
+}
+
+// epicRow is the epic's row over the task's own (hhh5fp), dim as the
+// board's epic line is: "" for a task in no epic. Its id is the stop one
+// Tab away from the title (4bwcgp), marked ▸ in the gutter where it stands.
+func (m model) epicRow(t task.Task) string {
+	p := oneLine(t.Parent)
+	if p == "" {
+		return ""
+	}
+	id, gutter := m.styles.dim.Render(fit(p, idCell-1)), ""
+	if marked, ok := m.markedStop(t); ok && marked.where == stopParent {
+		id, gutter = m.styles.selected.Render(fit(p, idCell-1)), m.styles.selected.Render("▸")
+	}
+	title := ""
+	if e, ok := m.taskByID(p); ok {
+		title = m.styles.dim.Render(fit(oneLine(e.Title), max(0, m.width-rowHead-idCell)))
+	}
+	return m.idTitleRow(gutter, id, "", title, m.width)
 }
 
 func (m model) detailHeader(t task.Task) []string {
@@ -196,7 +237,7 @@ func (m model) detailHeader(t task.Task) []string {
 	// (header-spec.md bands, Jørgen 00:03).
 	var lines []string
 	lines = append(lines, strings.Split(wrap(strings.Join(badges, "  "), m.width), "\n")...)
-	lines = append(lines, m.styles.dim.Render("created "+oneLine(t.Created)+" · updated "+oneLine(t.Updated)+" · "+oneLine(t.Slug)))
+	lines = append(lines, m.styles.dim.Render("created "+oneLine(t.Created)+" · updated "+oneLine(t.Updated)+" · "+oneLine(t.Slug)+m.tagSuffix(t)))
 	// What it waits on, as its row's second line says it, with the
 	// person's long name here (89y0b7, Jørgen 15:33: rows the short name,
 	// the detail the long one).
@@ -232,26 +273,22 @@ func (m model) detailHeader(t task.Task) []string {
 		}
 	}
 	lines = append(lines, m.questionLines(t)...)
-	// The epic it belongs to, one Tab away (4bwcgp), on the line right
-	// above the task's title, as the crumbs read overview › epic › task
-	// (y5hkqc, jhf 2026-12-20): not in the meta line.
-	if p := oneLine(t.Parent); p != "" {
-		id := m.styles.accent.Render(p)
-		if isMarked && marked.where == stopParent {
-			id = m.styles.selected.Render("▸" + p)
-		}
-		line := m.styles.dim.Render("epic ") + id
-		if e, ok := m.taskByID(p); ok {
-			used := lipgloss.Width(line) + 2
-			if room := m.width - used; room > 0 {
-				line += "  " + m.styles.dim.Render(fit(oneLine(e.Title), room))
-			}
-		}
-		lines = append(lines, line)
-	}
 	// A dim rule above the subject too, so it stands out (Jørgen 00:04):
 	// breadcrumb, context, rule, subject, rule, details.
-	return append(lines, m.styles.dim.Render(strings.Repeat("─", m.width)), title)
+	lines = append(lines, m.styles.dim.Render(strings.Repeat("─", m.width)))
+	if epic := m.epicRow(t); epic != "" {
+		lines = append(lines, epic)
+	}
+	return append(lines, title)
+}
+
+// tagSuffix is the task's tags on the created line: " · #docs #ui", the
+// words the board writes (vszsg6); "" for a task with none.
+func (m model) tagSuffix(t task.Task) string {
+	if tags := m.tagText(t, nil); tags != "" {
+		return " · " + tags
+	}
+	return ""
 }
 
 // headProblems are the findings the header shows for t: what the last
@@ -501,13 +538,9 @@ func (m model) questionBlock(t task.Task) []string {
 			}
 		}
 		label := strings.Join(lines, "\n")
-		if focused {
-			// Calm (kg07bt): the question in its own colour, the > alone
-			// drawn as the cursor.
-			label = m.cursorMark(label, m.styles.forYou)
-		} else {
-			label = m.styleMarked(label, w, m.styles.forYou)
-		}
+		// Calm (kg07bt): the text in the normal colour, the ? alone amber,
+		// the > alone drawn as the cursor (hhh5fp check 8).
+		label = m.styleAsking(label, w, m.styles.normal, focused)
 		out = append(append(append(out, label), m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 	}
 	return out
@@ -718,6 +751,56 @@ func (m *model) focusOn(t task.Task, q asked) {
 			m.question = k
 		}
 	}
+}
+
+// myQuestions are the open questions t asks the viewer in page order: the
+// blocks at the top, then those on a check, by check (hhh5fp check 7).
+func (m model) myQuestions(t task.Task) []asked {
+	out := m.blockQuestions(t)
+	var onCheck []asked
+	for _, q := range m.askedAll(t) {
+		if q.check > 0 {
+			onCheck = append(onCheck, q)
+		}
+	}
+	sort.SliceStable(onCheck, func(i, j int) bool { return onCheck[i].check < onCheck[j].check })
+	return append(out, onCheck...)
+}
+
+// jumpQuestion is Q: the focus goes to the question after the focused one
+// (the first when none is focused), in page order, around the end, and the
+// page scrolls to show the question with its answer action (hhh5fp check
+// 7). No section needs opening: a list that asks something is never
+// folded by size (workTall).
+func (m *model) jumpQuestion() {
+	t, ok := m.selected()
+	if !ok || m.glance {
+		return // a shown file has no questions to go to
+	}
+	qs := m.myQuestions(t)
+	if len(qs) == 0 {
+		m.message = "no open question for you on this task"
+		return
+	}
+	next := 0
+	if cur, ok := m.focusedQuestion(t); ok {
+		for i, q := range qs {
+			if q.n == cur.n && q.check == cur.check && q.what == cur.what {
+				next = (i + 1) % len(qs)
+				// A focused question out of view is shown first, not passed.
+				// A block taller than the view counts as shown once its first
+				// line is: Q must not stay on it.
+				if s, _, ok := m.markedBlock(); ok && (s < m.viewport.YOffset || s >= m.viewport.YOffset+m.viewport.Height) {
+					next = i
+				}
+			}
+		}
+	}
+	q := qs[next]
+	m.focusOn(t, q)
+	m.entered = false
+	m.syncDetail()
+	m.showMarked()
 }
 
 // focusedQuestion is the question asked of you where the focus is: the
@@ -1166,7 +1249,11 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		if m.detailPane == focusAcceptance && i == m.acceptance && mark != "" {
 			// The check asked of you, focused (kg07bt, Jørgen 14:58: "too
 			// much visual noise"): a normal row, the > the one cursor.
-			checks = append(checks, m.cursorMark(label, m.checkStyle(a.Checked)))
+			checks = append(checks, m.styleAsking(label, w, m.checkStyle(a.Checked), true))
+		} else if mark != "" && !a.Struck {
+			checks = append(checks, m.styleAsking(label, w, m.checkStyle(a.Checked), false))
+		} else if mark != "" {
+			checks = append(checks, m.styleAsking(label, w, m.styles.dim.Strikethrough(true), false))
 		} else if m.detailPane == focusAcceptance && i == m.acceptance {
 			checks = append(checks, m.focusRow(label))
 		} else if a.Struck {
@@ -1182,7 +1269,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 			if what := markPlain(strings.TrimSpace(q.what), asked, false); what != "" && !repeatsCheck(q, a) {
 				for _, para := range strings.Split(what, "\n") {
 					for _, l := range strings.Split(wrap(para, max(10, m.width-len(indent))), "\n") {
-						checks = append(checks, m.styleMarked(indent+l, asked, m.styles.forYou))
+						checks = append(checks, m.styleMarked(indent+l, asked, m.styles.normal))
 					}
 				}
 			}
@@ -1740,6 +1827,37 @@ func (m model) cursorMark(label string, style lipgloss.Style) string {
 		} else {
 			lines[i] = style.Render(l)
 		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+// styleAsking styles a row that begins "<pointer> ? ": the ? alone in the
+// amber of overview ASKED, the rest in style (hhh5fp check 8). cursor draws
+// a leading > as the cursor, as cursorMark does; otherwise the ids marked
+// ▸ in w show as in styleMarked. A row with no "? " is styled whole.
+func (m model) styleAsking(label, w string, style lipgloss.Style, cursor bool) string {
+	lines := strings.Split(label, "\n")
+	whole := func(l string) string {
+		if cursor {
+			return style.Render(l)
+		}
+		return m.styleMarked(l, w, style)
+	}
+	i := strings.Index(lines[0], "? ")
+	if i < 0 {
+		if cursor {
+			return m.cursorMark(label, style)
+		}
+		return m.styleMarked(label, w, style)
+	}
+	head, tail := lines[0][:i], lines[0][i+1:]
+	h := renderSome(style, head)
+	if cursor && strings.HasPrefix(head, ">") {
+		h = m.signIn(">", false) + renderSome(style, head[1:])
+	}
+	lines[0] = h + m.styles.forYou.Render("?") + whole(tail)
+	for k := 1; k < len(lines); k++ {
+		lines[k] = whole(lines[k])
 	}
 	return strings.Join(lines, "\n")
 }

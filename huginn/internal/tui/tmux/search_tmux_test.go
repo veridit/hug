@@ -153,7 +153,10 @@ func TestTmuxSearchResults(t *testing.T) {
 	}
 	// Enter opens; Esc comes back to the results.
 	send("Enter")
-	s = wait("› k5q120")
+	s = wait("Esc back") // the task page (hhh5fp: the crumb has no id)
+	if !strings.Contains(s, "k5q120") {
+		t.Fatalf("the page is not k5q120:\n%s", s)
+	}
 	send("Escape")
 	s = wait("found: / k5q120")
 	// Esc after a pick: all tasks, the pick selected and in view.
@@ -172,7 +175,7 @@ func TestTmuxSearchResults(t *testing.T) {
 	send("/", "k5q120", "Tab")
 	wait("filter: [/ k5q120]")
 	send("Enter")
-	wait("› ")
+	wait("Esc back")
 	send("Escape", "v", "b")
 	wait("filter: [/ k5q120]")
 	send("Escape")

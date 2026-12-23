@@ -2080,6 +2080,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					step = -1
 				}
 				m.stepTask(step)
+			case "Q":
+				// The questions asked of you on this task, in page order
+				// (hhh5fp checks 6-8).
+				m.jumpQuestion()
 			case "H", "L":
 				// The previous and next heading (qs6xxh); in a list H/L mark a column.
 				if k == "L" {

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -165,11 +166,11 @@ func TestDetailBandsInOrder(t *testing.T) {
 	var golden []string
 	for _, stacked := range []bool{false, true} {
 		d := openID(t, m, ids["Main"])
-		want := "HUG · list › state:!done › " + ids["Main"] // the list's default chip (7zg9mf)
+		want := "HUG · list › state:!done" // the list's default chip (7zg9mf)
 		title := "Main"
 		if stacked {
 			d = press(d, "tab", "enter") // the dependency, from the checks
-			want += " › " + ids["Dep"]
+			want += " › " + ids["Main"]
 			title = "Dep"
 		}
 		for _, w := range []int{80, 140} {
@@ -187,7 +188,14 @@ func TestDetailBandsInOrder(t *testing.T) {
 					rules = append(rules, i)
 				}
 			}
-			if len(rules) < 2 || rules[1] != rules[0]+2 || strings.TrimSpace(lines[rules[0]+1]) != title {
+			// The title block (hhh5fp), from each fixture's own epic: Main is in
+			// Epic, so its two rows are the epic's and "ID └ Main"; the followed
+			// Dep is in no epic, so its one row is "ID Dep".
+			rows := []string{"   " + ids["Dep"] + "   Dep"}
+			if !stacked {
+				rows = []string{"   " + ids["Epic"] + "   Epic", "   " + ids["Main"] + "   └ Main"}
+			}
+			if len(rules) < 2 || rules[1] != rules[0]+1+len(rows) || !slices.Equal(trimmed(lines[rules[0]+1:rules[1]]), rows) {
 				t.Fatalf("at %d: no rule, subject %q, rule:\n%s", w, title, strings.Join(lines, "\n"))
 			}
 			if !strings.Contains(strings.Join(lines[1:rules[0]], "\n"), "created ") {
@@ -326,4 +334,13 @@ func TestFooterGroupsHintsSharingAWord(t *testing.T) {
 	if got := ansi.Strip(m.renderHints([]bkey.Binding{hint("j/k", "scroll"), hint("n", "next file"), hint("p", "previous file")}, 20)); got != "j/k scroll …" {
 		t.Fatalf("narrow %q", got)
 	}
+}
+
+// trimmed is lines without their trailing spaces.
+func trimmed(lines []string) []string {
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		out[i] = strings.TrimRight(l, " ")
+	}
+	return out
 }

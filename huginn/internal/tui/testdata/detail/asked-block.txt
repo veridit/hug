@@ -2,7 +2,7 @@
 [doing]  [asked]  [feature]  [high]  assigned:nautilus
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────
-Warm cache under 50 ms                                                          
+   cccccc   Warm cache under 50 ms                                              
 > ? which colour should the ASKED title take on a light terminal, given that the
     warning colour already marks lint findings and the rows there are long?     
     And should it differ under NO_COLOR?                                        
@@ -15,7 +15,7 @@ g
 [doing]  [asked]  [feature]  [high]  assigned:nautilus
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Warm cache under 50 ms                                                                                                                      
+   cccccc   Warm cache under 50 ms                                                                                                          
 > ? which colour should the ASKED title take on a light terminal, given that the warning colour already marks lint findings and the rows    
     there are long?                                                                                                                         
     And should it differ under NO_COLOR?                                                                                                    

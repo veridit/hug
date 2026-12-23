@@ -123,7 +123,7 @@ func TestTmuxListOpensOnNotDone(t *testing.T) {
 	}
 	// Esc from a task keeps the chip.
 	send("Enter")
-	wait("› ")
+	wait("Esc back")
 	send("Escape")
 	s = wait("HUG · repo · list")
 	if !strings.Contains(s, "[state:!done ×]") {

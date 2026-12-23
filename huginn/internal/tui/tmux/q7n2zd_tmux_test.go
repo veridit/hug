@@ -114,7 +114,7 @@ func TestTmuxPasteClipboard(t *testing.T) {
 	// Check 2: in a task V attaches at once. Text with colour is .ans, and
 	// FILES shows it in the next frame.
 	send("#", "cccccc", "Enter")
-	wait(regexp.MustCompile(`› cccccc`))
+	wait(regexp.MustCompile(`Esc back`)) // the task page; its title row names cccccc (hhh5fp)
 	setClip(nil, "\x1b[1;32mPASS\x1b[0m ok  github.com/veridit/hug 0.4s\n\x1b[31mFAIL\x1b[0m one\n")
 	send("V")
 	s := wait(regexp.MustCompile(`clipboard text \(2 lines\) · attached as paste-\d{4}\.ans to cccccc`))

@@ -1,11 +1,11 @@
 == L: Notes opened, at the top
-HUG · overview › IN PROGRESS › 8a0ybb                                                               
+HUG · overview › IN PROGRESS                                                                        
 [doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                  
 created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections                                
 ✓ crab answered question 2: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled …
   unread by bug                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Detail view: short sections before long, folded long sections, scroll markers                       
+   8a0ybb   Detail view: short sections before long, folded long sections, scroll markers           
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
 ▸ NOTES (27) · Enter folds                                                                          
 file:a-opens-100x30.ans (3882 bytes, sha256:11cf6864) mock (a) p87ngv as it opens for jhf (board    
@@ -30,13 +30,13 @@ Goal, Acceptance with ? on check 5, Files, long sections folded to one line
 ↓── Task 1 of 1 · 42% · next · previous · Esc back ─────────────────────────────────────────────────
 Enter open/fold · j/k scroll · n/p task · Esc back · : cmd · ? help                                 
 == H: Notes folded again, the previous heading at the top
-HUG · overview › IN PROGRESS › 8a0ybb                                                               
+HUG · overview › IN PROGRESS                                                                        
 [doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                  
 created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections                                
 ✓ crab answered question 2: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled …
   unread by bug                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Detail view: short sections before long, folded long sections, scroll markers                       
+   8a0ybb   Detail view: short sections before long, folded long sections, scroll markers           
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
 ▸ QUESTIONS (3) · Enter folds                                                                       
 1. crab → you · 2 d ago · answered                                                                  

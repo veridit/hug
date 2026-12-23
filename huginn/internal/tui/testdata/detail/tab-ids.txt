@@ -1,13 +1,13 @@
 == waiting-on id marked at 80
-HUG · list › state:!done › MAIN__                                               
+HUG · list › state:!done                                                        
 [doing]  [feature]  assigned:wyvern · m                                         
 created ########## · updated ########## · main                                  
 └─ waiting on after ▸BLOCKE (crab 17:52) · since ##:##                          
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set MAIN__ --principle "..."                                    
-epic EPIC__  Epic                                                               
 ────────────────────────────────────────────────────────────────────────────────
-Main                                                                            
+   EPIC__   Epic                                                                
+   MAIN__   └ Main                                                              
 ────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                            
 Builds on task:LINKED and task:zzzzzz.                                          
@@ -40,15 +40,15 @@ waits on NOTED_ and zzzzzz first
 ─── Task 2 of 6 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Enter open · n/p task · Esc back · : cmd · ? help                  
 == waiting-on id marked at 140
-HUG · list › state:!done › MAIN__                                                                                                           
+HUG · list › state:!done                                                                                                                    
 [doing]  [feature]  assigned:wyvern · m                                                                                                     
 created ########## · updated ########## · main                                                                                              
 └─ waiting on after ▸BLOCKE (crab 17:52) · since ##:##                                                                                      
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)                                                      
   fix: hug task set MAIN__ --principle "..."                                                                                                
-epic EPIC__  Epic                                                                                                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Main                                                                                                                                        
+   EPIC__   Epic                                                                                                                            
+   MAIN__   └ Main                                                                                                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                        
 Builds on task:LINKED and task:zzzzzz.                                                                                                      

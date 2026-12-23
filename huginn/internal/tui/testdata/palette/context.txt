@@ -1,11 +1,11 @@
 == task, check 2 focused, 80x24
-HUG · list › state:!done › ALPHA_                                               
+HUG · list › state:!done                                                        
 [todo]  [feature]  unassigned                                                   
 created ########## · updated ########## · alpha                                 
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set ALPHA_ --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-Alpha                                                                           
+   ALPHA_   Alpha                                                               
 ↑───────────────────────────────────────────────────────────────────────────────
 ▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. first check of Alpha                                                     
@@ -49,13 +49,13 @@ TASK BETA__ Beta
 Palette · 28 choices, BETA__'s first · type to narrow · › opens a level         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                 
 == task, check 2 focused, 140x40
-HUG · list › state:!done › ALPHA_                                                                                                           
+HUG · list › state:!done                                                                                                                    
 [todo]  [feature]  unassigned                                                                                                               
 created ########## · updated ########## · alpha                                                                                             
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)                                                      
   fix: hug task set ALPHA_ --principle "..."                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Alpha                                                                                                                                       
+   ALPHA_   Alpha                                                                                                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                        
 Goal of Alpha                                                                                                                               
