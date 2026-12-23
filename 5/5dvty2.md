@@ -3,12 +3,13 @@ id: 5dvty2
 title: "Cut setup time before prompt recall"
 state: todo
 type: feature
-priority: ""
+priority: "low"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "ezjqqz"
 ---
 
 ## Goal
