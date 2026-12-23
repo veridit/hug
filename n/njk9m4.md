@@ -1,7 +1,7 @@
 ---
 id: njk9m4
 title: "An approved member cannot take its next task until the land is done"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["puffin"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T05:40"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["puffin"]
+done_at: "2026-12-23T07:05"
 ---
 
 ## Goal
@@ -56,6 +55,7 @@ landed 64e008f on main 2026-12-23: njk9m4: tests first: approved member cannot t
 landed 1cfd89a on main 2026-12-23: njk9m4: an approved member's task is not its active work
 landed c977bdc on main 2026-12-23: njk9m4: changelog; the AMEND test reads the answer and ranks y before x
 landed 39a89bd on main 2026-12-23: Land njk9m4 on main (njk9m4)
+Reflection (open, 2026-12-23, crab): Work that only waits for a land must not block the member who wrote it.
 ## History
 - 2026-12-23T05:40 todo -> doing/active (take)
 - 2026-12-23T06:12 doing/active -> doing/review (review: puffin ticked the last own check)
@@ -65,3 +65,4 @@ landed 39a89bd on main 2026-12-23: Land njk9m4 on main (njk9m4)
   > review by crab
   APPROVE c977bdc7be1fedf737f229d8cf7ee16783c9e1e8 read whole, pretest green. Leaving the plan and the TUI out is right; that is its own small task. I land it.
 - 2026-12-23T06:13 answer 1 delivered to puffin (01a2a246-63c8-7456-8b08-3ea09369d5ae): hug's PiG extension, pid 8658
+- 2026-12-23T07:05 doing/active -> done (done); was doing_since: 2026-12-23T05:40
