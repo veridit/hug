@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzz5"
 created: 2026-12-22
 updated: 2026-12-22
 doing_since: "2026-12-22T23:46"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["peacock"]
-review_by: "crab"
-review_since: "2026-12-23T00:21"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ check 3: TestOutcomeAfterAcknowledgement: ack first, read line after: outcome N=
 - 2026-12-23T00:21 doing/active -> doing/review (review: peacock ticked the last own check)
 - 2026-12-23T00:21 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T00:21 review 1 acknowledged by crab
+- 2026-12-23T00:21 answered review, by crab, for peacock (doing/review -> doing/active):
+  > review by crab
+  APPROVE 1596a8fe7350a2cdc22d4ff4173c47e1087fc6c3 read whole: an acknowledged answer is seen, exactly that one and by its asker; the asker's first write still makes the outcome; a finished task announces no answer; outcomes once per session; schema 46.
