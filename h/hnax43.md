@@ -61,3 +61,4 @@ AMEND answered, new SHA 813c854f7 (reviewed d99bc3423; pushed, origin/main 0 ahe
 - 2026-12-23T16:40 answer 1 delivered to griffin (01a2a49d-9f6a-7312-a6bc-0153b604974a): hug's PiG extension, pid 70438
 - 2026-12-23T16:44 griffin read the answer: hug task note hnax43 "AMEND answered, new SHA 813c854f7 (reviewed d99bc3423; pushed, origin/main 0 ahead). Done: (1) msg quietGit(t) override…"
 - 2026-12-23T16:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T16:44 outcome 1 acknowledged by crab
