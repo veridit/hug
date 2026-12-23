@@ -34,6 +34,22 @@ import (
 type Failure struct {
 	Problem, Fix, Task string
 	Red                *Red
+	// RedRun is the CI run whose job was red on GitHub (gckywj): the land
+	// may regenerate once when its failing packages own generated files.
+	RedRun string
+	// RedJobs are the ids of its failed jobs, whose logs name the packages.
+	RedJobs []int64
+}
+
+// redJobIDs are the ids of v's failed jobs.
+func redJobIDs(v ghrun.Run) []int64 {
+	var ids []int64
+	for _, j := range v.Jobs {
+		if j.Conclusion == "failure" && j.DatabaseID != 0 {
+			ids = append(ids, j.DatabaseID)
+		}
+	}
+	return ids
 }
 
 func (f *Failure) Error() string { return f.Problem }
@@ -438,6 +454,24 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 // finish waits for the CI run of the last land commit (run when one is
 // known: a resumed land) and promotes the commits when it is green.
 func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string, base, ref, known string, greens map[string]bool) (d []Done, moved bool, err error) {
+	d, moved, err = e.finishOnce(ctx, wt, rs, shas, base, ref, known, greens)
+	f, ok := err.(*Failure)
+	if !ok || (f.Red == nil && f.RedRun == "") {
+		return d, moved, err
+	}
+	// gckywj: a local check that ended red on stale generated files gets one
+	// regenerate round: the land commit plus the regenerated files, pushed,
+	// CI and the local checks once more. Never a second round.
+	more, ok := e.regenAfterRed(ctx, wt, rs, shas, ref, f)
+	if !ok {
+		return d, moved, err
+	}
+	return e.finishOnce(ctx, wt, rs, more, base, ref, "", map[string]bool{})
+}
+
+// finishOnce is one round of finish: the CI run and the local checks of the
+// last land commit.
+func (e Env) finishOnce(ctx context.Context, wt string, rs []Request, shas []string, base, ref, known string, greens map[string]bool) (d []Done, moved bool, err error) {
 	final := shas[len(shas)-1]
 	lr := e.startLocal(ctx, wt, rs, final, greens)
 	defer lr.stop()
@@ -846,8 +880,10 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 			if names == "" {
 				names = "conclusion " + v.Conclusion
 			}
-			return verdict{Run: run}, fail(fmt.Sprintf("fix the defect on %s, push it, then hug land %s   (a red job is never rerun)", branch, all),
+			f := fail(fmt.Sprintf("fix the defect on %s, push it, then hug land %s   (a red job is never rerun)", branch, all),
 				"CI run %s on %s is red: %s; main unchanged", run, short(sha), names)
+			f.RedRun, f.RedJobs = run, redJobIDs(v)
+			return verdict{Run: run}, f
 		}
 		// GitHub is green: the pretest part still has to be, here.
 		r, err := lr.await(ctx, false)
