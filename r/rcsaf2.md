@@ -53,6 +53,8 @@ hug land (crab): step: replayed 210c7b9c0b76dce261bb64b8fec336b8eec5f196 as c0c2
 hug land (crab): step: pushed a5860bd37f2b1024bbd5e2edae65eced6260861d to ci/rcsaf2-nc3z5e-land
 hug land (crab): step: CI run 51262151873 on a5860bd37f2b1024bbd5e2edae65eced6260861d
 hug land (crab): step: local green a5860bd37f2b1024bbd5e2edae65eced6260861d extras
+hug land (crab): not landed: batch rcsaf2, nc3z5e: CI run 51262151873 is red: test (ubuntu 3/4)=failure; main unchanged
+fix: fix the defect on the branch of rcsaf2 nc3z5e, push it, then hug land rcsaf2 nc3z5e   (a red job is never rerun)
 ## History
 - 2026-12-23T01:38 todo -> doing/active (take)
 - 2026-12-23T01:49 doing/active -> doing/review (review: rabbit ticked the last own check)
