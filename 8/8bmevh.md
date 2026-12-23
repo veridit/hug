@@ -4,7 +4,7 @@ title: "A restarted Antigravity conversation gets no pushes: hug can't learn its
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["guppy"]
 labels: ["team"]
 rank: "zzzzzzzzzznv"
 created: 2026-12-09
