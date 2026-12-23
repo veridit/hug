@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/internal/fresh"
+	"github.com/veridit/hug/internal/names"
 )
 
 func freshDir(r *rig) string { return filepath.Join(r.c.DataDir, "team", "fresh") }
@@ -49,9 +50,20 @@ func TestHandoverKeepsTheFreshTimeOfTheFirstStart(t *testing.T) {
 	r, _, _ := handoverRig(t, []string{"handover"}, func(int) string { return "p" })
 	r.c.Name = ""
 	r.c.Rand = rand.New(rand.NewSource(1))
-	start := r.c.Now()
-	tick := start
+	tick := r.c.Now()
 	r.c.Now = func() time.Time { t := tick; tick = tick.Add(time.Hour); return t }
+	var first time.Time // the mark while the first session runs
+	rec := r.c.Exec
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		if first.IsZero() {
+			for _, n := range names.List {
+				if at, ok := fresh.Since(freshDir(r), n); ok {
+					first = at
+				}
+			}
+		}
+		return rec(p, a, d, env)
+	}
 	if err := r.c.Run("engineer"); err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +71,7 @@ func TestHandoverKeepsTheFreshTimeOfTheFirstStart(t *testing.T) {
 		t.Fatalf("%d forks, want 2", len(r.exec))
 	}
 	got, ok := fresh.Since(freshDir(r), forkedName(r))
-	if !ok || !got.Equal(start) {
-		t.Fatalf("after the handover the fresh mark is %v, %v; want the first start %v", got, ok, start)
+	if first.IsZero() || !ok || !got.Equal(first) {
+		t.Fatalf("after the handover the fresh mark is %v, %v; want the first start %v", got, ok, first)
 	}
 }
