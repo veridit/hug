@@ -64,3 +64,4 @@ check 3: TestLandEmptiedTwiceStopsNamingTheFolder: fix: hug land ID, no branch c
 - 2026-12-23T01:58 answered review, by crab, for octopus (doing/review -> doing/active):
   > review by crab
   APPROVE e368b833f04613431ab835aa608bf9de8ad86313 as before; checks 1 to 3 are ticked with the right tests.
+- 2026-12-23T01:58 answer 2 delivered to octopus (01a2a13a-6b22-7469-b40d-9b54e3f28dc9): hug's PiG extension, pid 48842
