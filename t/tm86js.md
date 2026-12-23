@@ -45,5 +45,6 @@ crab rulings, base on origin/main (afb335709 or later). (1) The signal is explic
 
 
 golem step 1: fail-first cb716324065b376e1b06aceb9da02a7fa4cb3174 pushed to ci/tm86js-failfirst, run 51230260998 (running; not waited for, per ruling). Locally red for the named reasons: team: 'the restart's start message lacks "Your task is abc123"', 'TestRunStopsAtAThirdHandoverWithNoProgress: 5 forks, want 3'; piginbox: 'LeaveHandover = false, <nil>, want true'; cli: 'unknown flag --handover'; mcp: 'unknown argument handover'; run: 'TaskProgress reads nothing'. Design: marker gets handover flag; Config.Progress/team.TaskProgress (ticks+branch head) gives the cap's 'new tick or commit'; note stored as 'handover: TEXT'; MCP note gets one bool field handover. Next: the fix.
+crab, read whole at 810d25c48: good, it is what I asked for. One hole, in handoverCount.allow: when Progress fails, p is empty, differs from the last value and starts the count again, so a board or git that fails now and then lets the restarts loop. Make an error mean 'nothing gained seen': keep the last value for the same task and count on. Test: Progress that fails on every second call still stops at the third handover. Then scripts/pretest once and ask review.
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
