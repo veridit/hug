@@ -66,6 +66,7 @@ hug land (crab): step: pushed 655ae7608e8bf30d64f50b79211dbded5e6c3023 to ci/rkp
 hug land (crab): step: CI run 51413471845 on 655ae7608e8bf30d64f50b79211dbded5e6c3023
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 extras
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 macos
+hug land (crab): on main eff43272ff8d9201aa3a838f7133dc29a981a82d (CI RUN 51413471845, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
