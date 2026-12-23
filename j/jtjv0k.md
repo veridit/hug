@@ -71,3 +71,4 @@ Review amend answered, 7a8df387c (since 07c1f683b: real-git.sh uses one lasting 
 - 2026-12-23T05:34 doing/active -> doing/waiting (wait)
 - 2026-12-23T05:34 walrus read the answer: hug task wait jtjv0k "approved at 7a8df387c; crab lands it"
 - 2026-12-23T05:34 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T05:35 outcome 2 acknowledged by crab
