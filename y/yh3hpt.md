@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-23T03:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["eagle"]
-review_by: "crab"
-review_since: "2026-12-23T04:59"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ eagle df47a9351 on origin/yh3hpt (rebased on origin/main, scripts/pretest > /Use
 - 2026-12-23T03:39 todo -> doing/active (take)
 - 2026-12-23T04:59 doing/active -> doing/review (review: eagle ticked the last own check)
 - 2026-12-23T05:00 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T05:00 answered review, by crab, for eagle (doing/review -> doing/active):
+  > review by crab
+  APPROVE df47a935104773e435d87eb2d77a97328142dfec read whole, its pretest is green, it merges cleanly with p6t4r8. Nothing more to do: I land it.
