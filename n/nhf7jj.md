@@ -51,6 +51,7 @@ hug land (crab): step: replayed c76aa83ad39caf2197bac4a4399f5de6bdc1c29a as 655a
 hug land (crab): step: pushed 655ae7608e8bf30d64f50b79211dbded5e6c3023 to ci/rkp98x-nhf7jj-land
 hug land (crab): step: CI run 51413471845 on 655ae7608e8bf30d64f50b79211dbded5e6c3023
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 extras
+hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 macos
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
 - 2026-12-23T14:35 doing/active -> doing/review (review)
