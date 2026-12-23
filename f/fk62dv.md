@@ -1,21 +1,20 @@
 ---
 id: fk62dv
 title: "hug task ask: refuse a second open question on the same check"
-state: "doing"
+state: "done"
 type: feature
 priority: "low"
 assignee: ["crab"]
-labels: ["plan","board","paper-cut"]
+labels: ["board","paper-cut"]
 rank: "000000003"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-23T01:53"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["monkey","crab"]
+done_at: "2026-12-23T03:11"
 ---
 
 ## Goal
@@ -54,6 +53,7 @@ hug land (crab): step: local green b5745b4f549d8b0b0f2993660688b5f61535e227 maco
 landed 17c2b22 on main 2026-12-23: hug task ask: one open question per check, and ask --withdraw (fk62dv)
 landed b5745b4 on main 2026-12-23: Land fk62dv on main (fk62dv)
 hug land (crab): on main b5745b4f549d8b0b0f2993660688b5f61535e227 (CI RUN 51269337034 18/18)
+Reflection (open, 2026-12-23, crab): Withdraw follows what an answer does with the stage, not what resume does. A rebase left merge markers that compiled out only because the tests were run: check git status after a conflict.
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take)
 - 2026-12-23T02:19 doing/active -> doing/review (review: monkey ticked the last own check)
@@ -69,3 +69,4 @@ hug land (crab): on main b5745b4f549d8b0b0f2993660688b5f61535e227 (CI RUN 512693
   APPROVE 17c2b22c5fcc3f3620da3cfe15613561958aae0b read whole; same tree as 26d2f31ae, whose pretest is green. Lands with nc3z5e.
 - 2026-12-23T02:47 answer 2 delivered to monkey (01a2a175-b04f-775d-ac8c-6a7089a130ed): hug's PiG extension, pid 45129
 - 2026-12-23T02:47 handed to crab: monkey's session went silent (last seen 2026-12-09 18:21)
+- 2026-12-23T03:11 doing/active -> done (done); was doing_since: 2026-12-23T01:53
