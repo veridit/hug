@@ -55,13 +55,14 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 				By    string `json:"by"`
 				Since string `json:"since"`
 			} `json:"review"`
-			Stage  string            `json:"stage"`
-			Fields map[string]string `json:"fields"`
+			Landing string            `json:"landing"`
+			Stage   string            `json:"stage"`
+			Fields  map[string]string `json:"fields"`
 		}
 		if json.Unmarshal([]byte(line), &r) != nil || r.ID == "" {
 			continue
 		}
-		row := Row{Task: r.ID}
+		row, landing := Row{Task: r.ID}, false
 		for _, a := range r.Acceptance {
 			if a.State == "struck" {
 				continue
@@ -73,38 +74,56 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 				row.Check = a.Text
 			}
 		}
+		// The stage alone says which wait counts: stage objects can coexist
+		// (a stale asked beside an active stage).
 		var since string
-		switch {
-		case r.Stage == "review" && r.Review != nil:
+		switch r.Stage {
+		case "review":
 			row.Wait = "in review"
-			if r.Review.By != "" {
-				row.Wait += " by " + r.Review.By
+			if r.Review != nil {
+				if r.Review.By != "" {
+					row.Wait += " by " + r.Review.By
+				}
+				since = r.Review.Since
 			}
-			since = r.Review.Since
-		case r.Asked != nil:
+		case "asked":
 			row.Wait = "asked"
-			if r.Asked.For != "" {
-				row.Wait += " " + r.Asked.For
+			if q := r.Asked; q != nil {
+				if q.For != "" {
+					row.Wait += " " + q.For
+				}
+				if q.What != "" {
+					row.Wait += ": " + q.What
+				}
+				since = q.Since
 			}
-			if r.Asked.What != "" {
-				row.Wait += ": " + r.Asked.What
-			}
-			since = r.Asked.Since
-		case r.Waiting != nil:
+		case "waiting":
 			row.Wait = "waiting"
-			if r.Waiting.On != "" {
-				row.Wait += " on " + r.Waiting.On
+			if w := r.Waiting; w != nil {
+				if w.On != "" {
+					row.Wait += " on " + w.On
+				}
+				since = w.Since
 			}
-			since = r.Waiting.Since
+		case "active":
+			// An approved task that no land note names yet shows its SHA in
+			// place of the current check (kwfnsj).
+			if l := []rune(Clean(r.Landing)); len(l) > 0 {
+				row.Check = "landing " + string(l[:min(len(l), 9)])
+				landing = true
+			}
 		}
 		if t, err := time.ParseInLocation("2006-01-02T15:04", since, loc); err == nil {
 			row.Since = t
 		}
 		// A member with several doing tasks shows the one it works on: active,
-		// then review, waiting, asked; of two alike, the one taken last.
-		rank := map[string]int{"active": 0, "review": 1, "waiting": 2, "asked": 3}[r.Stage]
-		if _, known := map[string]bool{"active": true, "review": true, "waiting": true, "asked": true}[r.Stage]; !known {
-			rank = 4
+		// then one waiting to land, review, waiting, asked; of two alike, the one taken last.
+		rank, known := map[string]int{"active": 0, "review": 2, "waiting": 3, "asked": 4}[r.Stage]
+		if !known {
+			rank = 5
+		}
+		if landing {
+			rank = 1 // below an ordinary active task, above the rest
 		}
 		doing := r.Fields["doing_since"]
 		for _, who := range r.Assignee {
