@@ -12,12 +12,14 @@ updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T07:09"
 doing_with: "8fj2jx"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "amq7p7"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/crab-amq7p7"
 held_by: ["crab"]
+review_since: "2026-12-23T07:10"
+review_by: "crab"
 ---
 
 ## Goal
@@ -43,3 +45,4 @@ scripts/test-pretest.sh: rg_git without TMPDIR in 15a to 15e; 15g sets it and th
 check 1: scripts/test-pretest.sh case 16, e4ff788f6: red before the fix (53 cases, 1 failed, the link named the test's folder), green after; a caller's empty TMPDIR stays empty, and the shared link here did not change on a second run.
 ## History
 - 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
+- 2026-12-23T07:10 doing/active -> doing/review (review)
