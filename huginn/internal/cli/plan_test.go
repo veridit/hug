@@ -2,6 +2,9 @@ package cli
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -248,5 +251,42 @@ func TestPlanTagIsThePlanAndLintAllowsIt(t *testing.T) {
 	}
 	if _, out = runText(a, "lint", y); strings.Contains(out, "unlisted tag: plan") {
 		t.Fatalf("lint flags the plan tag (exit %d):\n%s", code, out)
+	}
+}
+
+// yh3hpt: next says when age lifted its pick, as text and in JSON (MCP
+// task_next runs this command); hug.toml [next] sets the span.
+func TestNextSaysAgeLiftedIt(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	first := planTask(t, a, "First by rank")
+	old := planTask(t, a, "Waited a long time")
+	if got := nextID(t, a); got != first {
+		t.Fatalf("a fresh board: next = %s, want %s", got, first)
+	}
+	// Age the second task: its created day, a month back.
+	path := filepath.Join(a.Cwd, TaskDir)
+	files, _ := filepath.Glob(filepath.Join(path, "*", old+".md"))
+	if len(files) != 1 {
+		t.Fatalf("task file of %s: %v", old, files)
+	}
+	b, _ := os.ReadFile(files[0])
+	b = regexp.MustCompile(`(?m)^created: .*$`).ReplaceAll(b, []byte("created: 2020-01-02"))
+	if e := os.WriteFile(files[0], b, 0o644); e != nil {
+		t.Fatal(e)
+	}
+	r := execute(t, a, "next")
+	if r["task"].(Reply)["id"] != old || !strings.HasPrefix(r["lifted"].(string), "lifted: waited ") || !strings.HasSuffix(r["lifted"].(string), "days; none of the last 4 taken had") {
+		t.Fatalf("next: %v", r)
+	}
+	if _, out := runText(a, "next"); !strings.Contains(out, "lifted: waited ") {
+		t.Fatalf("text next does not say it:\n%s", out)
+	}
+	if e := os.WriteFile(filepath.Join(path, "hug.toml"), []byte("[next]\naging_every = 0\n"), 0o644); e != nil {
+		t.Fatal(e)
+	}
+	if got := nextID(t, a); got != first {
+		t.Fatalf("aging_every = 0: next = %s, want %s", got, first)
 	}
 }

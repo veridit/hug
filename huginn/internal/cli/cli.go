@@ -810,6 +810,15 @@ func resultJSON(r task.Result, s *session) (Reply, error) {
 	if r.Said != "" {
 		out["message"] = r.Said
 	}
+	// Age lifted this pick (yh3hpt): said where next is seen.
+	if r.Lifted != "" {
+		out["lifted"] = r.Lifted
+		if r.Said != "" {
+			out["message"] = r.Lifted + "\n" + r.Said
+		} else {
+			out["message"] = r.Lifted
+		}
+	}
 	if len(r.Renamed) > 0 {
 		out["renamed"] = r.Renamed
 		out["renames"] = r.Renames

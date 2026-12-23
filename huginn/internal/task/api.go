@@ -33,6 +33,13 @@ func (s *Store) Next(f Filter) (Result, error) {
 	if e != nil {
 		return Result{}, e
 	}
+	if f.Aging == nil {
+		a, ae := ReadAging(s.Root)
+		if ae != nil {
+			return Result{}, ae
+		}
+		f.Aging = &a
+	}
 	r, e := Next(ts, f)
 	if e == nil && r.Task.ID != "" && r.Next == hint(r.Task) {
 		r.Next = StepAt(r.Task, s.Root).NextFor(f.Me)

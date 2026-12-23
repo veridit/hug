@@ -151,45 +151,52 @@ func TestLiftKeepsWhatComesFirst(t *testing.T) {
 	}
 }
 
-// The data Lift reads comes from History: created, a move by hand, a give
-// back; a note alone does not make a task young.
+// The data Lift reads comes from History: created, a give back, a reopen; a note alone does not make a task young.
 func TestWaitSinceFromHistory(t *testing.T) {
 	withClock(t)
 	s := &Store{Root: t.TempDir()}
 	writeAged(t, s, "aaaaaa", day(30), "")
-	writeAged(t, s, "bbbbbb", day(30), "", at(10)+" moved by hand")
+	writeAged(t, s, "bbbbbb", day(30), "", at(10)+" todo/ready -> todo/ready (rank)", at(9)+" moved by hand")
 	writeAged(t, s, "cccccc", day(30), "", at(20)+" todo/ready -> doing/active (take)", at(12)+" doing/active -> todo/ready (give back; was assignee: kestrel)")
 	writeAged(t, s, "dddddd", day(30), "", at(3)+" todo/ready -> todo/ready (note)", at(5)+" answered design")
 	got := map[string]Task{}
 	for _, tk := range all(t, s) {
 		got[tk.ID] = tk
 	}
-	for id, want := range map[string]string{"aaaaaa": day(30) + "T00:00", "bbbbbb": at(10), "cccccc": at(12), "dddddd": day(30) + "T00:00"} {
+	for id, want := range map[string]string{"aaaaaa": day(30) + "T00:00", "bbbbbb": day(30) + "T00:00", "cccccc": at(12), "dddddd": day(30) + "T00:00"} {
 		if got[id].WaitSince != want {
 			t.Errorf("%s waits since %q, want %q", id, got[id].WaitSince, want)
 		}
 	}
-	// The take after 8 days of waiting (12 days after creation... 30-20).
-	if c := got["cccccc"]; c.TakenAt != at(20) || c.TakenWaited != 10*24*60 {
-		t.Errorf("cccccc taken %q after %d minutes, want %q after %d", c.TakenAt, c.TakenWaited, at(20), 10*24*60)
+	// Created day(30) at 00:00, taken 20 days ago at 09:00: 10 days 9 hours.
+	if c := got["cccccc"]; c.TakenAt != at(20) || c.TakenWaited != 10*24*60+9*60 {
+		t.Errorf("cccccc taken %q after %d minutes, want %q after %d", c.TakenAt, c.TakenWaited, at(20), 10*24*60+9*60)
 	}
 }
 
-// Moving a task by hand restarts its waiting, and says so in History.
-func TestMoveByHandRestartsTheWait(t *testing.T) {
+// A move by hand writes nothing and does not restart the wait (crab).
+func TestMoveByHandKeepsTheWait(t *testing.T) {
 	withClock(t)
 	s := &Store{Root: t.TempDir()}
 	writeAged(t, s, "aaaaaa", day(30), "")
 	writeAged(t, s, "bbbbbb", day(30), "")
+	_, before := load(t, s, "bbbbbb")
 	if _, e := s.Move("bbbbbb", MoveOptions{Top: true}); e != nil {
 		t.Fatal(e)
 	}
 	b, raw := load(t, s, "bbbbbb")
-	if b.WaitSince != agingNow.Format("2006-01-02T15:04") || !strings.Contains(raw, "moved by hand") {
-		t.Fatalf("bbbbbb waits since %q; file:\n%s", b.WaitSince, raw)
+	if b.WaitSince != day(30)+"T00:00" || strings.Contains(raw, "moved by hand") || strings.Contains(raw, "History") {
+		t.Fatalf("bbbbbb waits since %q after a move; file:\n%s\nbefore:\n%s", b.WaitSince, raw, before)
 	}
-	if a, _ := load(t, s, "aaaaaa"); a.WaitSince != day(30)+"T00:00" {
-		t.Fatalf("aaaaaa waits since %q: only the task moved by hand restarts", a.WaitSince)
+}
+
+// A reopened task waits from the reopen.
+func TestReopenRestartsTheWait(t *testing.T) {
+	withClock(t)
+	s := &Store{Root: t.TempDir()}
+	writeAged(t, s, "aaaaaa", day(30), "", at(4)+" done -> todo/ready (reopen)")
+	if a, _ := load(t, s, "aaaaaa"); a.WaitSince != at(4) {
+		t.Fatalf("waits since %q, want %q", a.WaitSince, at(4))
 	}
 }
 
