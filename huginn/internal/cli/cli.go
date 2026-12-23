@@ -1132,6 +1132,8 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	var fileOld, fileNew string // file rename: the names for its commit line
 	// setWarn: what set says besides what it wrote (cahk58).
 	var setWarn []string
+	var tagSays []string // what set --tag did, when it was the only field (hthb2n)
+	tagOnly := false
 	// reviewStarted: a check's tick handed the task to review (5yh7hr).
 	var reviewStarted bool
 	switch cmd {
@@ -1849,6 +1851,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		r, e = s.s.Note(f.args[0], f.args[1])
 	case "set":
+		if len(f.args) > 1 && f.has("tag") {
+			// The many-task form takes --tag only (hthb2n); several ids
+			// without it are a wrong count, as before.
+			return a.setTagMany(s, f)
+		}
 		if e = f.count(1); e != nil {
 			return nil, e
 		}
@@ -1859,6 +1866,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				count++
 			}
 		}
+		tagOnly = count == 1 && f.has("tag")
 		if count == 0 {
 			return nil, usage("set needs a field: --budget, --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept", "hug task show "+f.args[0])
 		}
@@ -1923,6 +1931,13 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 				break
 			}
 			r, e = s.s.Tag(f.args[0], spec)
+			if e == nil {
+				n := 0
+				if r.Changed {
+					n = 1
+				}
+				tagSays = append(tagSays, tagSaid(spec, n, 1))
+			}
 		}
 	case "move":
 		if e = f.count(1); e != nil {
@@ -2048,6 +2063,10 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		if len(setWarn) > 0 {
 			reply["warnings"] = append(setWarn, r.Warnings...)
+		}
+		// A tag change says what it did, as the many-task form does (hthb2n).
+		if tagOnly && len(tagSays) > 0 {
+			reply["message"] = strings.Join(tagSays, " · ")
 		}
 	}
 	// A person's request or answer goes to the board's coordinator now
