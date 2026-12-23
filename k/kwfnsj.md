@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin"]
 done_at: "2026-12-23T18:56"
+done_release: "v2612.0.35"
 ---
 
 ## Goal
@@ -60,6 +61,7 @@ landed dd7a8bf on main 2026-12-23: Expose missed native Git invocations in the p
 landed cd9dd95 on main 2026-12-23: Count native Git starts with Trace2 on all platforms (kwfnsj)
 landed 4b973d4 on main 2026-12-23: Land kwfnsj on main (kwfnsj)
 Reflection (open, 2026-12-23, crab): Landed 4b973d450. Follow the replay SHA, not just the approved tip. Trace2 counts native git on Windows too. CI 51453591937 plus local macOS.
+shipped in v2612.0.35 (ebb93d3)
 ## History
 - 2026-12-23T16:21 todo -> doing/active (take)
 - 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)

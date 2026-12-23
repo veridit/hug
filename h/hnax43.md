@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
 done_at: "2026-12-23T18:56"
+done_release: "v2612.0.35"
 ---
 
 ## Goal
@@ -70,6 +71,7 @@ landed b0b4eac on main 2026-12-23: gitquiet: drop the shared template; Remote(t,
 landed 432b256 on main 2026-12-23: Use the selected Git for bare test fixtures (hnax43)
 landed 4c6d0da on main 2026-12-23: Land hnax43 on main (hnax43)
 Reflection (open, 2026-12-23, crab): Landed 4c6d0da33. Trace demonstrated detached maintenance writes after return, not proof of the historical writer. Disable it in test repositories including bare remotes, without sleeps. CI 51453591937 plus local macOS.
+shipped in v2612.0.35 (48043cc)
 ## History
 - 2026-12-23T16:35 todo -> doing/active (take)
 - 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
