@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -36,7 +38,7 @@ var releaseTag = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
 
 // codeGit runs git in the code repository at dir.
 func codeGit(ctx context.Context, dir string, args ...string) (string, error) {
-	out, e := exec.CommandContext(ctx, "git", append([]string{"-C", dir}, args...)...).Output()
+	out, e := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", dir}, args...)...).Output()
 	return strings.TrimRight(string(out), "\n"), e
 }
 

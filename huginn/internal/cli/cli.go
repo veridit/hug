@@ -6,8 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/veridit/hug/internal/env"
-	"github.com/veridit/hug/internal/sharefile"
 	"io"
 	"os"
 	"os/exec"
@@ -19,6 +17,10 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
+
+	"github.com/veridit/hug/internal/env"
+	"github.com/veridit/hug/internal/gitbin"
+	"github.com/veridit/hug/internal/sharefile"
 
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cache"
@@ -304,7 +306,7 @@ func oldLayout(ctx context.Context, root, common string) bool {
 	}
 	// One git process for both refs (44w1ev). A for-each-ref pattern also
 	// matches refs below it (refs/heads/huginn/x), so compare exactly.
-	out, e := exec.CommandContext(ctx, "git", "-C", root, "for-each-ref", "--format=%(refname)",
+	out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", root, "for-each-ref", "--format=%(refname)",
 		"refs/heads/"+OldTaskBranch, "refs/remotes/origin/"+OldTaskBranch).Output()
 	if e != nil {
 		return false
@@ -329,7 +331,7 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 	}
 	// One look at the repository serves the checks below and the board's
 	// checkout (44w1ev: open spawned 13 git processes, ~15 ms each).
-	loc, e := gitbranch.Locate(cwd)
+	loc, e := gitbranch.LocateContext(ctx, cwd)
 	if e != nil {
 		var ge *gitbranch.Error
 		if errors.As(e, &ge) && strings.Contains(ge.Detail, "Git >= 2.42") {
@@ -828,6 +830,7 @@ func resultJSON(r task.Result, s *session) (Reply, error) {
 
 // Execute performs exactly the same operation for shell and MCP callers.
 func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err error) {
+	ctx = gitbranch.WithPaths(ctx) // one command: where git says the checkout is, asked once (bzyt7r)
 	cmd := "help"
 	if len(args) > 0 {
 		cmd = args[0]

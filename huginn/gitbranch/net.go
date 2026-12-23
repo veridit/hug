@@ -6,7 +6,10 @@ import (
 	"os/exec"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // Network calls never hang (0hkaa5, Jørgen 2026-11-16: "graceful detection
@@ -47,13 +50,13 @@ func netArgs(args []string) []string {
 }
 
 // netEnv adds the no-prompt settings to a network command's environment.
-func netEnv(dir string, env []string) []string {
+func (r *Repository) netEnv(dir string, env []string) []string {
 	env = append(env, "GIT_ASKPASS=", "SSH_ASKPASS=", "SSH_ASKPASS_REQUIRE=never", "GCM_INTERACTIVE=never")
 	if os.Getenv("GIT_SSH_COMMAND") != "" || os.Getenv("GIT_SSH") != "" {
 		return env
 	}
 	// GIT_SSH_COMMAND would override the user's core.sshCommand: look first.
-	if out, e := exec.Command("git", "-C", dir, "config", "--get", "core.sshCommand").Output(); e == nil && strings.TrimSpace(string(out)) != "" {
+	if r.hasSSHCommand(dir) {
 		return env
 	}
 	return append(env, "GIT_SSH_COMMAND=ssh -o BatchMode=yes -o ConnectTimeout="+strconv.Itoa(ConnectTimeout))
@@ -67,3 +70,32 @@ func netTimeout(args []string) string {
 // ErrNetTimeout is the cause of an Error from a network command killed at
 // NetTimeout: callers keep their local commits and report them unpushed.
 var ErrNetTimeout = errors.New("remote did not answer in time")
+
+// askedFacts holds the answers a handle keeps for the command that opened it.
+type askedFacts struct {
+	mu  sync.Mutex
+	ssh map[string]bool
+}
+
+// hasSSHCommand: the user's core.sshCommand is set in dir. It cannot change
+// while one command runs, so it is asked once for each folder (bzyt7r).
+func (r *Repository) hasSSHCommand(dir string) bool {
+	ask := func() bool {
+		out, e := exec.Command(gitbin.Path(), "-C", dir, "config", "--get", "core.sshCommand").Output()
+		return e == nil && strings.TrimSpace(string(out)) != ""
+	}
+	if r.asked == nil {
+		return ask()
+	}
+	r.asked.mu.Lock()
+	defer r.asked.mu.Unlock()
+	if v, ok := r.asked.ssh[dir]; ok {
+		return v
+	}
+	v := ask()
+	if r.asked.ssh == nil {
+		r.asked.ssh = map[string]bool{}
+	}
+	r.asked.ssh[dir] = v
+	return v
+}

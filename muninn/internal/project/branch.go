@@ -2,11 +2,13 @@ package project
 
 import (
 	"fmt"
-	"github.com/veridit/hug/internal/env"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/veridit/hug/internal/env"
+	"github.com/veridit/hug/internal/gitbin"
 
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/muninn/internal/ingest"
@@ -169,7 +171,7 @@ func legacyItems(p Project, lines []Line) []ingest.Imported {
 // commit; a hook that leaves a process holding git's output kept this call
 // waiting for that process.
 func migrationGit(root string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", root, "-c", "core.hooksPath=" + os.DevNull}, args...)...)
+	cmd := exec.Command(gitbin.Path(), append([]string{"-C", root, "-c", "core.hooksPath=" + os.DevNull}, args...)...)
 	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_EDITOR=true", "GIT_AUTHOR_NAME=muninn", "GIT_COMMITTER_NAME=muninn", "GIT_AUTHOR_EMAIL=muninn@users.noreply.github.com", "GIT_COMMITTER_EMAIL=muninn@users.noreply.github.com")
 	output, err := cmd.CombinedOutput()
 	if err != nil {

@@ -16,6 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/internal/layout"
 )
@@ -396,7 +398,7 @@ var GitRuns atomic.Int64
 
 func git(dir string, args ...string) (string, error) {
 	GitRuns.Add(1)
-	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd := exec.Command(gitbin.Path(), append([]string{"-C", dir}, args...)...)
 	cmd.Env = append(os.Environ(), "GIT_OPTIONAL_LOCKS=0")
 	out, err := cmd.Output()
 	return strings.TrimSpace(string(out)), err

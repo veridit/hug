@@ -21,6 +21,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"gopkg.in/yaml.v3"
 
 	"github.com/veridit/hug/huginn/internal/ghrun"
@@ -160,7 +162,7 @@ func (e Env) wait() {
 
 // git runs git in dir; a failure carries what git said.
 func (e Env) git(ctx context.Context, dir string, args ...string) (string, error) {
-	cmd := exec.CommandContext(ctx, "git", append([]string{"-c", "merge.conflictStyle=merge", "-C", dir}, args...)...)
+	cmd := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-c", "merge.conflictStyle=merge", "-C", dir}, args...)...)
 	cmd.Env = append(os.Environ(), "GIT_EDITOR=true", "GIT_TERMINAL_PROMPT=0")
 	var out, errb strings.Builder
 	cmd.Stdout, cmd.Stderr = &out, &errb

@@ -5,6 +5,8 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // Command returns the editor command line: $VISUAL, then $EDITOR, then git's
@@ -19,7 +21,7 @@ func CommandFrom(getenv func(string) string) []string {
 			return f
 		}
 	}
-	if out, err := exec.Command("git", "var", "GIT_EDITOR").Output(); err == nil {
+	if out, err := exec.Command(gitbin.Path(), "var", "GIT_EDITOR").Output(); err == nil {
 		if f := strings.Fields(strings.TrimSpace(string(out))); len(f) > 0 {
 			return f
 		}

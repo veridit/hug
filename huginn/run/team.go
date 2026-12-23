@@ -9,6 +9,8 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/internal/cli"
 	"github.com/veridit/hug/huginn/internal/team"
 	"github.com/veridit/hug/huginn/piginbox"
@@ -96,7 +98,7 @@ func init() {
 				break
 			}
 		}
-		head, _ := exec.Command("git", "-C", dir, "rev-parse", "--verify", "-q", "refs/heads/"+id).Output()
+		head, _ := exec.Command(gitbin.Path(), "-C", dir, "rev-parse", "--verify", "-q", "refs/heads/"+id).Output()
 		return fmt.Sprintf("ticks=%d head=%s", ticks, strings.TrimSpace(string(head))), nil
 	}
 }

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -147,7 +149,7 @@ func GitCommonDir(folder string) string {
 	if folder == "" {
 		return ""
 	}
-	out, err := exec.Command("git", "-C", folder, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
+	out, err := exec.Command(gitbin.Path(), "-C", folder, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 	if err != nil {
 		return ""
 	}

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -31,7 +33,7 @@ func (a *App) take(ctx context.Context, s *session, ref string, who taker) (task
 	// between the pull and the push (0hkaa5).
 	defer s.exclusive()()
 	if s.r.Remote != "" {
-		ahead := exec.CommandContext(ctx, "git", "-C", s.r.Dir, "rev-list", "--count", "refs/remotes/"+s.r.Remote+"/"+s.r.Branch+"..HEAD")
+		ahead := exec.CommandContext(ctx, gitbin.Path(), "-C", s.r.Dir, "rev-list", "--count", "refs/remotes/"+s.r.Remote+"/"+s.r.Branch+"..HEAD")
 		count, err := ahead.Output()
 		if err != nil || strings.TrimSpace(string(count)) != "0" {
 			if err = s.r.Sync(); err != nil {

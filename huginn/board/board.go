@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cache"
 	"github.com/veridit/hug/huginn/internal/harness"
@@ -217,7 +219,7 @@ func Open(ctx context.Context, cwd string) (*Snapshot, error) {
 		return nil, nil
 	}
 	if common == "" {
-		out, err := exec.CommandContext(ctx, "git", "-C", root, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
+		out, err := exec.CommandContext(ctx, gitbin.Path(), "-C", root, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 		if err != nil {
 			return nil, err
 		}

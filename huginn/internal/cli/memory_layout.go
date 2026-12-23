@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/internal/layout"
 	"github.com/veridit/hug/internal/memshare"
@@ -24,7 +26,7 @@ func upgradeMemoryLayout(cwd string, dry bool) ([]string, error) {
 		return nil, nil // outside a repository: only machine work can apply
 	}
 	oldPath := filepath.Join(root, layout.OldMemoryDir)
-	refs, err := exec.Command("git", "-C", root, "for-each-ref", "--format=%(refname)", "refs/heads/", "refs/remotes/").Output()
+	refs, err := exec.Command(gitbin.Path(), "-C", root, "for-each-ref", "--format=%(refname)", "refs/heads/", "refs/remotes/").Output()
 	if err != nil {
 		return nil, &OperationError{Problem: "cannot inspect this repository's memory branch refs", Fix: "git -C " + shellQuote(root) + " show-ref"}
 	}
@@ -60,7 +62,7 @@ func upgradeMemoryLayout(cwd string, dry bool) ([]string, error) {
 				return nil, &OperationError{Problem: "project memories remain at " + ref + "; checkout path " + target + " is occupied or unreadable; nothing changed", Fix: "git -C " + shellQuote(root) + " worktree list"}
 			}
 		}
-		trees, e := exec.Command("git", "-C", root, "worktree", "list", "--porcelain").Output()
+		trees, e := exec.Command(gitbin.Path(), "-C", root, "worktree", "list", "--porcelain").Output()
 		if e != nil || strings.Contains(strings.ReplaceAll(string(trees), "\r\n", "\n"), "branch refs/heads/"+layout.OldMemoryBranch+"\n") {
 			return nil, &OperationError{Problem: "project memories remain at " + ref + "; the old branch's checkout registration needs inspection; nothing changed", Fix: "git -C " + shellQuote(root) + " worktree list"}
 		}

@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -59,7 +61,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 	if cwd == "" {
 		cwd = "."
 	}
-	out, err := exec.CommandContext(ctx, "git", "-C", cwd, "rev-parse", "--show-toplevel").Output()
+	out, err := exec.CommandContext(ctx, gitbin.Path(), "-C", cwd, "rev-parse", "--show-toplevel").Output()
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, interrupted(ctx)
@@ -85,7 +87,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 		add("layout upgrade", false, "tasks are on the old layout (branch huginn at .huginn/); hug keeps them on branch hug/tasks at .hug/tasks/", "hug upgrade")
 	}
 	_, statErr := os.Stat(filepath.Join(board, TaskDir))
-	branch := exec.CommandContext(ctx, "git", "-C", root, "rev-parse", "--verify", "--quiet", "refs/heads/"+TaskBranch).Run() == nil
+	branch := exec.CommandContext(ctx, gitbin.Path(), "-C", root, "rev-parse", "--verify", "--quiet", "refs/heads/"+TaskBranch).Run() == nil
 	add("task branch", branch && statErr == nil, "branch "+TaskBranch+" checked out at "+TaskDir+"/", "hug task init")
 
 	// People (89y0b7, Jørgen 15:31): hug finds a person by git email and

@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // upgradedWindow is how long hug task next shows the newest upgrade commit.
@@ -15,7 +17,7 @@ const upgradedWindow = 24 * time.Hour
 // its id, for 24 hours after it (8dmgp2: Seid's board was upgraded with
 // nobody told). It reads git log only; there is no state to keep.
 func (s *session) upgradedLine(now time.Time) string {
-	out, e := exec.Command("git", "-C", s.r.Dir, "log", "-1", "--grep=^hug upgrade", "--format=%h%x09%ct%x09%s").Output()
+	out, e := exec.Command(gitbin.Path(), "-C", s.r.Dir, "log", "-1", "--grep=^hug upgrade", "--format=%h%x09%ct%x09%s").Output()
 	if e != nil {
 		return ""
 	}

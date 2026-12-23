@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -142,7 +144,7 @@ type hookPlace struct {
 }
 
 func findHooks(ctx context.Context, cwd string) (hookPlace, error) {
-	out, e := exec.CommandContext(ctx, "git", "-C", cwd, "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel").Output()
+	out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", cwd, "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel").Output()
 	if e != nil {
 		return hookPlace{}, &OperationError{Problem: "the commit-msg gate needs a Git checkout as its working directory", Fix: "cd /path/to/your/git/repo && hug task install commit-msg"}
 	}
@@ -152,7 +154,7 @@ func findHooks(ctx context.Context, cwd string) (hookPlace, error) {
 	if len(lines) > 1 {
 		top = lines[1]
 	}
-	if hp, e := exec.CommandContext(ctx, "git", "-C", cwd, "config", "--get", "core.hooksPath").Output(); e == nil {
+	if hp, e := exec.CommandContext(ctx, gitbin.Path(), "-C", cwd, "config", "--get", "core.hooksPath").Output(); e == nil {
 		if d := strings.TrimSpace(string(hp)); d != "" {
 			if strings.HasPrefix(d, "~/") {
 				if home, e := os.UserHomeDir(); e == nil {
