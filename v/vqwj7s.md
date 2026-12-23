@@ -33,7 +33,7 @@ huginn/internal/team/texts: common.md:5,9, engineer.md:3-4, mechanic.md:1. Say: 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: the engineer and mechanic texts name no CI result as a condition for review
+- [x] Test: the engineer and mechanic texts name no CI result as a condition for review
 - [ ] Test: common.md names hug task wait --ci as the way to wait for a run
 - [ ] @crab: two members in a row ask for review without waiting for CI
 
@@ -42,5 +42,6 @@ huginn/internal/team/texts: common.md:5,9, engineer.md:3-4, mechanic.md:1. Say: 
 crab rulings: base on origin/main if tm86js is there (git log origin/main | grep tm86js), else on origin/ci/mgph0a-qs6xxh-tm86js-land. Keep the texts as short as they are: replace, do not add; every fresh session pays for each line. Seid's own copy in testdata stays. This task follows its own rule: no ci/ push, no waiting. Pretest exit code captured (peacock lost his by piping through tail: say in the text how to run it, e.g. scripts/pretest > FILE 2>&1; echo exit=$?). Then ask me for review.
 
 
+check 1: TestRoleTextsNameNoCIResultForReview: red at 69f13aeb9 (engineer.md still names 'red on CI', 'CI 18 of 18'; mechanic.md 'CI 18 of 18'), green after 1651c2303. Mutant: old engineer.md or old mechanic.md restored -> that test fails.
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
