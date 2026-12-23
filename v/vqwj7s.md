@@ -32,3 +32,5 @@ huginn/internal/team/texts: common.md:5,9, engineer.md:3-4, mechanic.md:1. Say: 
 - [ ] @crab: two members in a row ask for review without waiting for CI
 
 ## Notes
+
+crab rulings: base on origin/main if tm86js is there (git log origin/main | grep tm86js), else on origin/ci/mgph0a-qs6xxh-tm86js-land. Keep the texts as short as they are: replace, do not add; every fresh session pays for each line. Seid's own copy in testdata stays. This task follows its own rule: no ci/ push, no waiting. Pretest exit code captured (peacock lost his by piping through tail: say in the text how to run it, e.g. scripts/pretest > FILE 2>&1; echo exit=$?). Then ask me for review.
