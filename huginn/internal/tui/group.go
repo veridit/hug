@@ -52,6 +52,10 @@ type groupedRows struct {
 	// under is the tag heading a row is drawn under, which its own tags
 	// leave out (the heading says it).
 	under map[int]string
+	// liftID and liftDays name the task age lifted (yh3hpt), NEXT UP's
+	// first row: its stage cell says how long it has waited.
+	liftID   string
+	liftDays int
 }
 
 // groupHead is a line that heads rows: a tag shared by count rows, or an
@@ -68,9 +72,6 @@ type groupHead struct {
 	epic string
 	// plan marks the plan's heading (pyb4x1): the list view's first rows.
 	plan bool
-	// lifted marks the heading of the task age lifted (yh3hpt): NEXT UP's
-	// first row, with the days it has waited.
-	lifted int
 }
 
 func headRow(h int) int   { return -(h + 2) }
@@ -186,12 +187,12 @@ func (m model) buildGroups(raw []int) groupedRows {
 			raw = rest
 		}
 	}
-	// Age (yh3hpt): the task next lifts leads NEXT UP, under a heading that
-	// says how long it has waited, in no epic block or tag heading below.
+	// Age (yh3hpt): the task next lifts leads NEXT UP, in no epic block or
+	// tag heading below, with no tree mark; its stage cell says how long it
+	// has waited.
 	if m.view == "overview" {
 		if i, days, ok := m.liftedRow(raw); ok {
-			g.heads = append(g.heads, groupHead{lifted: days, count: 1})
-			g.rows = append(g.rows, headRow(len(g.heads)-1))
+			g.liftID, g.liftDays = strings.ToLower(m.visible[i].ID), days
 			g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
 			rest := make([]int, 0, len(raw))
 			for _, r := range raw {
@@ -342,9 +343,6 @@ func (m model) headText(r, p, width int, _ bool) string {
 		lead += strings.Repeat(" ", idCell) + m.styles.dim.Render(h.mark+" ")
 	}
 	count := fmt.Sprintf("  [%d]", h.count)
-	if h.lifted > 0 {
-		return fit(lead+m.styles.dim.Render(fmt.Sprintf("LIFTED  waited %d days", h.lifted)), width)
-	}
 	if h.plan {
 		return fit(lead+m.styles.dim.Render("PLAN"+count), width)
 	}

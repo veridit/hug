@@ -396,9 +396,14 @@ func (m *model) firstPane() {
 		}
 	}
 	m.pickNotEpic()
-	// The first row of NEXT UP is the pick, the task age lifted when there
-	// is one (yh3hpt): a start never keeps a cursor from the order before.
-	if m.view == "overview" && m.pane == sectionNext && m.aging != nil {
+}
+
+// startOnTheLift puts the cursor on NEXT UP's first row when the TUI
+// starts and age lifted a task there (yh3hpt: it is the pick). Only at the
+// start: a refresh, or a task lifted while the TUI is open, leaves the
+// cursor on the task it is on.
+func (m *model) startOnTheLift() {
+	if m.view == "overview" && m.pane == sectionNext && m.aging != nil && m.grouped(sectionNext).liftDays > 0 {
 		m.cursor = -1
 		m.clamp()
 	}
@@ -415,6 +420,10 @@ func (m *model) pickNotEpic() {
 		m.cursor = m.nextPick(m.indices())
 	}
 }
+
+// readAging is hug.toml [next] (yh3hpt); tests replace it so a board dated
+// long ago does not change what a golden shows.
+var readAging = task.ReadAging
 
 // loadCounter counts loads from disk, for the idle-load test.
 type loadCounter struct{ n atomic.Int64 }
@@ -651,6 +660,7 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.pickPane && msg.sn.err == nil {
 				m.pickPane = false
 				m.firstPane()
+				m.startOnTheLift()
 				m.clamp()
 			}
 			if m.jumpPending && m.prompt == "#" {
@@ -702,13 +712,13 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 	if o.Initial != nil {
 		// The board the cache last saw, drawn now; the refresh brings the
 		// rest (vnyz8z).
+		if a, e := readAging(s.Root); e == nil {
+			m.aging = &a
+		}
 		m.apply(initialSnapshot(o.Initial), "")
 		// One small file, so the first frame names the project as every
 		// later one does (0sw0dd).
 		m.project, _ = task.ProjectName(s.Root)
-		if a, e := task.ReadAging(s.Root); e == nil {
-			m.aging = &a
-		}
 		m.loading, m.refreshSince = true, time.Now()
 		if len(o.Initial.Tasks) == 0 {
 			m.message = readingBoard
@@ -717,6 +727,7 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 		m.refresh("")
 	}
 	m.firstPane()
+	m.startOnTheLift()
 	// A first start drew an empty board: the first real one picks the
 	// pane again, as a start with the board in hand would have.
 	m.pickPane = o.Initial != nil && len(o.Initial.Tasks) == 0
@@ -787,7 +798,7 @@ func loadSnapshot(s *task.Store, loads *loadCounter, closes *closeLog, lint func
 	sn := snapshot{tasks: ts, docs: map[string]*task.Document{}, closedAt: closes.latest(), files: map[string][]string{}}
 	sn.people, _ = task.People(s.Root) // a broken hug.toml is lint's to report
 	sn.project, _ = task.ProjectName(s.Root)
-	if a, e := task.ReadAging(s.Root); e == nil {
+	if a, e := readAging(s.Root); e == nil {
 		sn.aging = &a
 	}
 	if tl, e := task.Tags(s.Root); e == nil {

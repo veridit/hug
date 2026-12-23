@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
@@ -196,6 +197,13 @@ func (m model) sectionSame(p int) sameCols {
 // stageCell is the word t's STAGE cell shows: its stage, or for a closed
 // task its state.
 func (m model) stageCell(t task.Task) string {
+	// The task age lifted (yh3hpt) says how long it has waited where the
+	// others say their stage.
+	if m.view == "overview" && m.aging != nil {
+		if g := m.grouped(sectionNext); g.liftDays > 0 && strings.EqualFold(t.ID, g.liftID) {
+			return fmt.Sprintf("wait %d d", g.liftDays)
+		}
+	}
 	word, _ := m.rowStage(t)
 	if word == "" {
 		word = t.State

@@ -61,13 +61,14 @@ func nextUpIDs(m model) []string {
 	return out
 }
 
-// yh3hpt: NEXT UP shows the task age lifted first, with its waiting time;
+// yh3hpt: NEXT UP shows the task age lifted first, with no heading of its
+// own and its waiting time where the others say their stage;
 // the others keep their rank order; aging_every = 0 turns it off.
 func TestNextUpShowsTheLiftedTaskFirst(t *testing.T) {
 	t.Setenv("NO_COLOR", "1")
-	m := agedBoard(t, "")
+	m := agedBoard(t, "[next]\naging_days = 7\n")
 	got := strings.Join(nextUpIDs(m), " | ")
-	if want := "LIFTED  waited 31 days | dddddd | aaaaaa | bbbbbb | cccccc | eeeeee"; got != want {
+	if want := "dddddd | aaaaaa | bbbbbb | cccccc | eeeeee"; got != want {
 		t.Fatalf("NEXT UP rows %q, want %q", got, want)
 	}
 	goldenFile(t, "testdata/yh3hpt/nextup-100x30.txt", ansi.Strip(m.View())+"\n")
@@ -77,13 +78,59 @@ func TestNextUpShowsTheLiftedTaskFirst(t *testing.T) {
 	}
 	// Moving other rows by hand works as before: Echo to the top of the
 	// rest keeps the lifted task first.
-	moved := agedBoard(t, "")
+	moved := agedBoard(t, "[next]\naging_days = 7\n")
 	if _, err := moved.store.Move("eeeeee", task.MoveOptions{Top: true}); err != nil {
 		t.Fatal(err)
 	}
 	moved.apply(loadSnapshot(moved.store, &loadCounter{}, &closeLog{}, func() ([]task.Finding, error) { return nil, nil }), "")
 	moved.setView("overview")
-	if got := strings.Join(nextUpIDs(moved), " | "); got != "LIFTED  waited 31 days | dddddd | eeeeee | aaaaaa | bbbbbb | cccccc" {
+	if got := strings.Join(nextUpIDs(moved), " | "); got != "dddddd | eeeeee | aaaaaa | bbbbbb | cccccc" {
 		t.Fatalf("after moving Echo to the top: %q", got)
+	}
+}
+
+// The cursor starts on the lifted task (the pick); a refresh, or a task
+// lifted while the TUI is open, leaves it on the task it is on.
+func TestLiftDoesNotMoveTheCursor(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m := agedBoard(t, "[next]\naging_days = 7\n")
+	if got := rowID(m); got != "dddddd" {
+		t.Fatalf("at the start the cursor is on %s, want the lifted dddddd", got)
+	}
+	if !strings.Contains(ansi.Strip(m.View()), "wait 31 d") {
+		t.Fatalf("the lifted row does not say how long it waited:\n%s", ansi.Strip(m.View()))
+	}
+	m = press(m, "j")
+	if got := rowID(m); got != "aaaaaa" {
+		t.Fatalf("after j: %s, want aaaaaa", got)
+	}
+	reload := func() {
+		m.applyKeeping(loadSnapshot(m.store, &loadCounter{}, &closeLog{}, func() ([]task.Finding, error) { return nil, nil }))
+	}
+	reload()
+	if got := rowID(m); got != "aaaaaa" {
+		t.Fatalf("after a refresh the cursor is on %s, want aaaaaa", got)
+	}
+	// Echo is lifted while the TUI is open: Delta is taken out of the way.
+	path := filepath.Join(m.store.Root, "0e.eeeeee.t.md")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(b), "2026-11-19", "2026-10-01", 2)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	dp := filepath.Join(m.store.Root, "0d.dddddd.t.md")
+	d, _ := os.ReadFile(dp)
+	if err := os.WriteFile(dp, []byte(strings.Replace(string(d), "2026-10-20", "2026-11-19", 2)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m.store.Invalidate()
+	reload()
+	if got := strings.Join(nextUpIDs(m), " "); !strings.HasPrefix(got, "eeeeee ") {
+		t.Fatalf("Echo should lead NEXT UP now: %q", got)
+	}
+	if got := rowID(m); got != "aaaaaa" {
+		t.Fatalf("a task lifted while open moved the cursor to %s, want aaaaaa", got)
 	}
 }

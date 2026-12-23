@@ -4,16 +4,16 @@ filter: none · sort: rank
 ═══ ASKED · for you  [0] · None                                                                     
 ═══ IN PROGRESS · assigned to  [0] · None                                                           
 ═══ WAITING  [0] · None                                                                             
-═══ NEXT UP · rank order  [5] · all ready · all feature · all high ─────────────────────────────────
-   LIFTED  waited 31 days                                                                           
->  dddddd   Delta task                                                                         ○1   
-   aaaaaa   Alpha task                                                                         ○1   
-   bbbbbb   Bravo task                                                                         ○1   
-   cccccc   Charlie task                                                                       ○1   
-   eeeeee   Echo task                                                                          ○1   
+═══ NEXT UP · rank order  [5] · all feature · all high ─────────────────────────────────────────────
+>  dddddd   Delta task                                                               wait 31 d ○1   
+   aaaaaa   Alpha task                                                               ready     ○1   
+   bbbbbb   Bravo task                                                               ready     ○1   
+   cccccc   Charlie task                                                             ready     ○1   
+   eeeeee   Echo task                                                                ready     ○1   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                                                   
 ═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None                                
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
