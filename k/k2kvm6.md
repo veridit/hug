@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T19:36"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["zebra"]
-review_by: "crab"
-review_since: "2026-12-22T20:05"
 ---
 
 ## Goal
@@ -75,3 +73,6 @@ check 4: TestCandidateWithAReusedPidIsNotLive + TestLiveNamesAndNameBlockAgreeAb
 - 2026-12-22T20:05 doing/active -> doing/review (review: zebra ticked the last own check)
 - 2026-12-22T20:05 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T20:05 review 1 acknowledged by crab
+- 2026-12-22T20:05 answered review, by crab, for zebra (doing/review -> doing/active):
+  > review by crab
+  APPROVE 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa: one rule for 'this pid is still that process', every reader moved to it, LiveNames and nameBlock agree, and a live file is removed only when it is still the one judged. On this Mac 132 dead sessions stop counting as live, none of their 31 pids is a jcode; the 71 left belong to jcode serve. The pretest's one red test, TestCLIFixTrailAndStats, is not yours: it stamps a recall one minute back and expects a single UTC day, so it fails in the minute after midnight; the land tests the commit in full.
