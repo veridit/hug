@@ -51,6 +51,7 @@ crab, check 3, before: the land of qv0wy1 + 8hbzkf (v2612.0.24, two members test
 hug land (crab): step: replayed 0bdb32195b0c576f152469db4d67a7fe34776e68 as ba337ec0f0e9d8fb8a4a8551136afbb0669aec4f onto origin/main 78ba5ca9914f2c27f69d609d6f022bdc818bf700 (pretest ok)
 hug land (crab): step: pushed afb3357096306e2e86ef4a86fd212129c8fa5db9 to ci/sjcxpj-zq6pwa-land
 hug land (crab): step: CI run 51225042630 on afb3357096306e2e86ef4a86fd212129c8fa5db9
+hug land (crab): on main ba337ec0f0e9d8fb8a4a8551136afbb0669aec4f (CI RUN 51225042630, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
