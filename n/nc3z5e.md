@@ -4,7 +4,7 @@ title: "hug land blames the branch when its own folder was emptied"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["octopus"]
 labels: []
 rank: "zzzzzzzzzzzq"
 created: 2026-12-22
