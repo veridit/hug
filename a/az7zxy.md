@@ -53,6 +53,13 @@ hug land (crab): step: pushed 161bf9d73d98cb8015f494db23a2a7cbff0034bb to ci/jtj
 hug land (crab): step: CI run 51305179830 on 161bf9d73d98cb8015f494db23a2a7cbff0034bb
 hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb extras
 hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb macos
+landed 73691b0 on main 2026-12-23: az7zxy: tests: a picked name starts with an empty inbox; fresh package and…
+landed 2a47cb9 on main 2026-12-23: az7zxy: a name hug picked starts with an empty inbox
+landed 48dda47 on main 2026-12-23: az7zxy: handover test reads the first start from the first fork
+landed 2cc661e on main 2026-12-23: az7zxy: changelog fragment
+landed e8de3b1 on main 2026-12-23: az7zxy: the fresh mark binds to a pig session of the name in the repository it…
+landed 9b7540b on main 2026-12-23: az7zxy: the mark's file name is NAME@ and 12 hex of the repository's sha256; the…
+landed 25b8f4a on main 2026-12-23: Land az7zxy on main (az7zxy)
 ## History
 - 2026-12-23T05:13 todo -> doing/active (take)
 - 2026-12-23T05:33 doing/active -> doing/review (review: ibis ticked the last own check)

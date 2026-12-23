@@ -59,6 +59,13 @@ hug land (crab): step: CI run 51305179830 on 161bf9d73d98cb8015f494db23a2a7cbff0
 hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb extras
 hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb macos
 hug land (crab): on main bc44a6358188c9a6226836bfdb50b327b9b406d8 (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed ee37e8b on main 2026-12-23: engineer.md: by hand go test -run the names you touch; pretest runs whole…
+landed a4491d4 on main 2026-12-23: Test: engineer.md names the by-hand and pretest runs and stays within 1875 bytes…
+landed 1dcd757 on main 2026-12-23: Tests first: scripts/real-git.sh prefers the git xcrun names (jtjv0k)
+landed b4952b1 on main 2026-12-23: pretest and ci-local-macos put the git xcrun names first on PATH, through…
+landed 07c1f68 on main 2026-12-23: changelog fragment (jtjv0k)
+landed 7a8df38 on main 2026-12-23: real-git.sh: one lasting folder, the link made again only when missing or…
+landed bc44a63 on main 2026-12-23: Land jtjv0k on main (jtjv0k)
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)

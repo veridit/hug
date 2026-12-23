@@ -52,6 +52,9 @@ hug land (crab): step: pushed 161bf9d73d98cb8015f494db23a2a7cbff0034bb to ci/jtj
 hug land (crab): step: CI run 51305179830 on 161bf9d73d98cb8015f494db23a2a7cbff0034bb
 hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb extras
 hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb macos
+landed 075c9cc on main 2026-12-23: Test that release.yml skips its Test step on yes and text (j64zmq)
+landed 3fcbd05 on main 2026-12-23: release.yml: the Test step waits for scripts/ci-tested.sh's word (j64zmq)
+landed 161bf9d on main 2026-12-23: Land j64zmq on main (j64zmq)
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
