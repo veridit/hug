@@ -1,7 +1,7 @@
 ---
 id: vqwj7s
 title: "Role texts tell members to wait for CI that the land runs anyway"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,12 @@ rank: "zzzzzzzzzzzk"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T00:22"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["mosquito","crab"]
+done_at: "2026-12-23T05:34"
+done_release: "v2612.0.27"
 ---
 
 ## Goal
@@ -35,7 +35,7 @@ huginn/internal/team/texts: common.md:5,9, engineer.md:3-4, mechanic.md:1. Say: 
 ## Acceptance
 - [x] Test: the engineer and mechanic texts name no CI result as a condition for review
 - [x] Test: common.md names hug task wait --ci as the way to wait for a run
-- [ ] @crab: two members in a row ask for review without waiting for CI
+- [x] @crab: two members in a row ask for review without waiting for CI
 
 ## Notes
 
@@ -57,6 +57,7 @@ landed e5c1f09 on main 2026-12-23: changelog.d/vqwj7s.md (vqwj7s)
 landed b35468a on main 2026-12-23: Land vqwj7s on main (vqwj7s)
 shipped in v2612.0.27 (69f13ae)
 handed on after v2612.0.27: check 3 open, crab's active work
+check 3: eagle (yh3hpt), walrus (jtjv0k) and ibis (9rz2we, az7zxy) asked for review one after the other on 2026-12-23 with a red test and pretest exit=0, and none pushed to ci/ or waited for a run.
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
@@ -67,3 +68,4 @@ handed on after v2612.0.27: check 3 open, crab's active work
   APPROVE e5c1f09318a31bb5b47434333f6eb27571188be4 read whole: the texts put local evidence in CI's place, no longer than before; pretest exit=0. Check 3 is mine: the next two members.
 - 2026-12-23T00:48 answer 1 delivered to mosquito (01a2a122-7454-7363-a3af-b6030795d2d5): hug's PiG extension, pid 65688
 - 2026-12-23T00:48 handed to crab: mosquito's session went silent (last seen 2026-12-12 00:21)
+- 2026-12-23T05:34 doing/active -> done (done after crab ticked check 3 (release v2612.0.27)); was doing_since: 2026-12-23T00:22
