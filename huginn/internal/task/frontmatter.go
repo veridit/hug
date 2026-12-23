@@ -2,8 +2,9 @@ package task
 
 import (
 	"fmt"
-	"gopkg.in/yaml.v3"
 	"strings"
+
+	"gopkg.in/yaml.v3"
 )
 
 func (d *Document) parseFrontmatter() {

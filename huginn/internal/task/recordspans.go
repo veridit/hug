@@ -2,7 +2,6 @@ package task
 
 import (
 	"bytes"
-	"regexp"
 )
 
 // Record and live text (7j706s). A task file holds two kinds of text: live
@@ -15,7 +14,7 @@ import (
 
 // closedMark is the line under a question or request that closes it: its
 // answer, its withdrawal or its resolve.
-var closedMark = regexp.MustCompile(`^  (?:answered \S+ by .+:|withdrawn \S+ \(.*\)|resolved \S+ by .+:)\s*$`)
+var closedMark = lazy(`^  (?:answered \S+ by .+:|withdrawn \S+ \(.*\)|resolved \S+ by .+:)\s*$`)
 
 // recordSpans are the byte ranges [start, end) of doc that are record text:
 // the ## History section, and each closed block of ## Questions and
@@ -65,7 +64,7 @@ func recordSpans(doc []byte) [][2]int {
 			if bytes.HasPrefix(line, []byte("- ")) {
 				endBlock(pos)
 				block = pos
-			} else if block >= 0 && closedMark.Match(line) {
+			} else if block >= 0 && closedMark().Match(line) {
 				closed = true
 			}
 		}

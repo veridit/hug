@@ -5,14 +5,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/veridit/hug/huginn/internal/id"
-	"github.com/veridit/hug/internal/sharefile"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 	"unicode"
+
+	"github.com/veridit/hug/huginn/internal/id"
+	"github.com/veridit/hug/internal/sharefile"
 
 	"gopkg.in/yaml.v3"
 )
@@ -201,11 +201,11 @@ func (a Acceptance) State() string {
 // struckForm is a struck-out check's text: standard Markdown strikethrough,
 // then the recorded decision. The reason may hold commas: who and the day
 // are the last two fields.
-var struckForm = regexp.MustCompile(`^~~(.+)~~ \(not relevant: (.+)\)\s*$`)
+var struckForm = lazy(`^~~(.+)~~ \(not relevant: (.+)\)\s*$`)
 
 func parseAcceptance(text string, checked bool, line int) Acceptance {
 	a := Acceptance{Text: text, Checked: checked, Line: line}
-	m := struckForm.FindStringSubmatch(text)
+	m := struckForm().FindStringSubmatch(text)
 	if m == nil || checked {
 		return a
 	}

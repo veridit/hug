@@ -3,7 +3,6 @@ package task
 import (
 	"fmt"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -416,7 +415,7 @@ func oneLineFix(text string) string {
 
 // numberedItem starts an item of a numbered list: "1.", "2)", "(3)",
 // "Q4:" at a line start or after a space.
-var numberedItem = regexp.MustCompile(`(?:^|\s)(?:\(\d{1,2}\)|\d{1,2}[.)]|[Qq]\d{1,2}:)\s`)
+var numberedItem = lazy(`(?:^|\s)(?:\(\d{1,2}\)|\d{1,2}[.)]|[Qq]\d{1,2}:)\s`)
 
 // severalQuestions splits what into the questions of a numbered list (q2adr8
 // check 4, Jørgen: "If you ask three questions, I should have three
@@ -426,7 +425,7 @@ var numberedItem = regexp.MustCompile(`(?:^|\s)(?:\(\d{1,2}\)|\d{1,2}[.)]|[Qq]\d
 // options under one question ("(1) the open ones, (2) the newest, or (3) by
 // rank?") or of facts is one question, and so returns nil.
 func severalQuestions(what string) []string {
-	locs := numberedItem.FindAllStringIndex(what, -1)
+	locs := numberedItem().FindAllStringIndex(what, -1)
 	if len(locs) < 2 {
 		return nil
 	}

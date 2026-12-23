@@ -3,7 +3,6 @@ package task
 import (
 	"fmt"
 	"os"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -104,8 +103,8 @@ func agingStamp(s string) (time.Time, bool) {
 }
 
 var (
-	takeLine    = regexp.MustCompile(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) todo\S* -> doing\S* \(take`)
-	restartLine = regexp.MustCompile(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) (?:doing\S* -> todo\S* \(give back|(?:done|dropped)\S* -> todo\S* \(reopen)`)
+	takeLine    = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) todo\S* -> doing\S* \(take`)
+	restartLine = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) (?:doing\S* -> todo\S* \(give back|(?:done|dropped)\S* -> todo\S* \(reopen)`)
 )
 
 // readWaiting fills WaitSince, TakenAt and TakenWaited from the file's
@@ -117,10 +116,10 @@ func readWaiting(t *Task, history []string) {
 	}
 	for _, l := range history {
 		l = strings.TrimRight(l, "\r\n")
-		if m := restartLine.FindStringSubmatch(l); m != nil {
+		if m := restartLine().FindStringSubmatch(l); m != nil {
 			t.WaitSince = m[1]
 			since, ok = agingStamp(m[1])
-		} else if m := takeLine.FindStringSubmatch(l); m != nil {
+		} else if m := takeLine().FindStringSubmatch(l); m != nil {
 			t.TakenAt, t.TakenWaited = m[1], 0
 			if at, good := agingStamp(m[1]); ok && good && at.After(since) {
 				t.TakenWaited = int(at.Sub(since) / time.Minute)

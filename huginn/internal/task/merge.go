@@ -448,7 +448,7 @@ func mergeHeadings(b, o, t []string) []string {
 	return out
 }
 
-var entryTime = regexp.MustCompile(`^(?:- )?(\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?)\b`)
+var entryTime = lazy(`^(?:- )?(\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?)\b`)
 
 // mergeAppend is the union of both append-only sections (rule 1). Compare
 // entries, not a common text prefix: an earlier replay may have inserted
@@ -528,7 +528,7 @@ func mergeAppend(h string, b, o, t []string, bok, ook, tok bool, keep func(strin
 // key: two resumes a minute apart on two clones are two events.
 func releaseCloseKey(entry string) (string, bool) {
 	line, _, _ := strings.Cut(entry, "\n")
-	m := entryTime.FindStringSubmatchIndex(line)
+	m := entryTime().FindStringSubmatchIndex(line)
 	if m == nil {
 		return "", false
 	}
@@ -573,7 +573,7 @@ func blockTime(b []string) string {
 		if strings.TrimSpace(l) == "" {
 			continue
 		}
-		if m := entryTime.FindStringSubmatch(l); m != nil {
+		if m := entryTime().FindStringSubmatch(l); m != nil {
 			for _, layout := range []string{time.RFC3339Nano, "2006-01-02T15:04Z07:00", "2006-01-02T15:04:05", "2006-01-02T15:04", "2006-01-02"} {
 				if at, e := time.Parse(layout, m[1]); e == nil {
 					return at.UTC().Format("2006-01-02T15:04:05.000000000Z")
@@ -683,8 +683,8 @@ func itemOnly(l []string) []string { body, _ := trimBlank(l); return body }
 // not its display number. Earlier replay may have renumbered a local
 // request after a collision, and a later resolve must follow that request.
 func mergeRequests(b, o, t []string, bok, ook, tok bool, keep func(string, []string, []string, bool)) []string {
-	return mergeNumbered(numberedKind{noun: "request", head: requestHead, closed: resolvedHead, renumber: func(header string, n int) string {
-		return requestHead.ReplaceAllString(header, "- ${1} request "+strconv.Itoa(n)+" by ${3}:")
+	return mergeNumbered(numberedKind{noun: "request", head: requestHead(), closed: resolvedHead(), renumber: func(header string, n int) string {
+		return requestHead().ReplaceAllString(header, "- ${1} request "+strconv.Itoa(n)+" by ${3}:")
 	}}, b, o, t, bok, ook, tok, keep)
 }
 
@@ -692,8 +692,8 @@ func mergeRequests(b, o, t []string, bok, ook, tok bool, keep func(string, []str
 // question asked on both sides keeps both, the later one renumbered past
 // the other's; an answer under it on one side is kept.
 func mergeQuestions(b, o, t []string, bok, ook, tok bool, keep func(string, []string, []string, bool)) []string {
-	return mergeNumbered(numberedKind{noun: "question", head: questionHead, closed: closedUnder, renumber: func(header string, n int) string {
-		m := questionHead.FindStringSubmatchIndex(header)
+	return mergeNumbered(numberedKind{noun: "question", head: questionHead(), closed: closedUnder(), renumber: func(header string, n int) string {
+		m := questionHead().FindStringSubmatchIndex(header)
 		if m == nil {
 			return header
 		}

@@ -264,7 +264,7 @@ func markBack(d *Document, actor string) {
 const wokeWhy = "woke: the date "
 
 // wokeLine is a wake back to active, the History line Woken looks for.
-var wokeLine = regexp.MustCompile(`^- \S+ doing/waiting -> doing/active \(` + regexp.QuoteMeta(wokeWhy))
+var wokeLine = lazy(`^- \S+ doing/waiting -> doing/active \(` + regexp.QuoteMeta(wokeWhy))
 
 // woken says whether the newest History line is a wake back to active:
 // nothing has moved the task since, so next --mine puts it first.
@@ -274,7 +274,7 @@ func woken(history []string) bool {
 		if strings.TrimSpace(l) == "" || strings.HasPrefix(l, "  ") {
 			continue
 		}
-		return wokeLine.MatchString(l)
+		return wokeLine().MatchString(l)
 	}
 	return false
 }

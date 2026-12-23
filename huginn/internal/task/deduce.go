@@ -1,7 +1,6 @@
 package task
 
 import (
-	"regexp"
 	"strings"
 )
 
@@ -26,10 +25,10 @@ func (c Commit) Short() string {
 }
 
 // trailingGroup is the last parenthesised group of a subject, at its end.
-var trailingGroup = regexp.MustCompile(`\(([^()]*)\)\s*$`)
+var trailingGroup = lazy(`\(([^()]*)\)\s*$`)
 
 // idWord is a task id: 6 characters of 0-9 a-z (as task ids are).
-var idWord = regexp.MustCompile(`^[0-9a-z]{6}$`)
+var idWord = lazy(`^[0-9a-z]{6}$`)
 
 // SubjectIDs returns the ticket ids a commit subject names: the trailing
 // "(id)" or "(id, id ...)" group, each comma or semicolon part whose first
@@ -43,7 +42,7 @@ func SubjectIDs(subject string) []string {
 	if head, _, ok := strings.Cut(subject, ":"); ok {
 		for _, w := range strings.Split(head, ",") {
 			w = strings.TrimSpace(w)
-			if !idWord.MatchString(w) {
+			if !idWord().MatchString(w) {
 				out = nil
 				break
 			}
@@ -52,13 +51,13 @@ func SubjectIDs(subject string) []string {
 			}
 		}
 	}
-	m := trailingGroup.FindStringSubmatch(subject)
+	m := trailingGroup().FindStringSubmatch(subject)
 	if m == nil {
 		return out
 	}
 	for _, part := range strings.FieldsFunc(m[1], func(r rune) bool { return r == ',' || r == ';' }) {
 		f := strings.Fields(part)
-		if len(f) == 0 || !idWord.MatchString(f[0]) {
+		if len(f) == 0 || !idWord().MatchString(f[0]) {
 			continue
 		}
 		id := f[0]

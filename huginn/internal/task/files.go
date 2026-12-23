@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"github.com/veridit/hug/internal/sharefile"
 	"os"
 	"path"
 	"path/filepath"
@@ -14,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/veridit/hug/internal/sharefile"
 
 	"github.com/veridit/hug/huginn/internal/id"
 )
@@ -92,7 +93,7 @@ func FolderOf(t Task) string {
 	return filepath.ToSlash(filepath.Join(filepath.Dir(t.Path), t.ID))
 }
 
-var safeName = regexp.MustCompile(`^[A-Za-z0-9_.+,=@-][A-Za-z0-9_.+,=@ -]*$`)
+var safeName = lazy(`^[A-Za-z0-9_.+,=@-][A-Za-z0-9_.+,=@ -]*$`)
 
 // cleanName validates a file name inside a task folder: relative, no '..',
 // no hidden or control characters. Subfolders are allowed (bench/README.md).
@@ -102,7 +103,7 @@ func cleanName(name string) (string, error) {
 		return "", &Error{Kind: "invalid-file-name", Value: name, Fix: "use a relative name such as bench/README.md"}
 	}
 	for _, part := range strings.Split(name, "/") {
-		if part == "" || part == "." || part == ".." || strings.HasPrefix(part, ".") || !safeName.MatchString(part) {
+		if part == "" || part == "." || part == ".." || strings.HasPrefix(part, ".") || !safeName().MatchString(part) {
 			return "", &Error{Kind: "invalid-file-name", Value: name, Fix: "use letters, digits and . _ - + , = @ in each part, no leading dot"}
 		}
 	}
@@ -297,8 +298,8 @@ func (s *Store) Detach(ref, name string) (Result, error) {
 // [...]), as in "file:compare-*.png": the pattern is matched against the
 // task's files (ydwamb).
 var (
-	fileRef = regexp.MustCompile(`(?:^|[\s(\[])file:([A-Za-z0-9_.+,=@/*?\[\]-]*[A-Za-z0-9_+=@*?\]-])`)
-	taskRef = regexp.MustCompile(`(?:^|[\s(\[])task:([A-Za-z0-9.@_-]+)/([A-Za-z0-9_.+,=@/*?\[\]-]*[A-Za-z0-9_+=@*?\]-])`)
+	fileRef = lazy(`(?:^|[\s(\[])file:([A-Za-z0-9_.+,=@/*?\[\]-]*[A-Za-z0-9_+=@*?\]-])`)
+	taskRef = lazy(`(?:^|[\s(\[])task:([A-Za-z0-9.@_-]+)/([A-Za-z0-9_.+,=@/*?\[\]-]*[A-Za-z0-9_+=@*?\]-])`)
 )
 
 // globChars are the shell glob characters a citation's last part may hold.
@@ -392,7 +393,7 @@ func FileRefs(doc []byte, self string) []Ref {
 	// The literals first (3mavpt): most task files cite nothing, and the
 	// regexps cost 17 s over Seid's 2,677 imported files when run on each.
 	if bytes.Contains(doc, []byte("file:")) {
-		for _, m := range fileRef.FindAllSubmatchIndex(doc, -1) {
+		for _, m := range fileRef().FindAllSubmatchIndex(doc, -1) {
 			name, ok := citedName(string(doc[m[2]:m[3]]))
 			// Prose such as "file:line" and URLs (file:///...) are not
 			// references: a reference names a file (has an extension) or a path.
@@ -414,7 +415,7 @@ func FileRefs(doc []byte, self string) []Ref {
 		}
 	}
 	if bytes.Contains(doc, []byte("task:")) {
-		for _, m := range taskRef.FindAllSubmatchIndex(doc, -1) {
+		for _, m := range taskRef().FindAllSubmatchIndex(doc, -1) {
 			// Syntax in prose ("task:REF/NAME", "task:ID/PATH") is not a
 			// reference: a real ref is a lowercase id, alias or slug.
 			ref, name := string(doc[m[2]:m[3]]), string(doc[m[4]:m[5]])
@@ -757,14 +758,14 @@ func renameRefs(doc []byte, old, name string, ours func(ref string) bool, self b
 	var hits []span
 	add := func(at int) { hits = append(hits, span{at, at + len(old)}) }
 	if self && bytes.Contains(doc, []byte("file:")) {
-		for _, m := range fileRef.FindAllSubmatchIndex(doc, -1) {
+		for _, m := range fileRef().FindAllSubmatchIndex(doc, -1) {
 			if n, ok := citedName(string(doc[m[2]:m[3]])); ok && n == old && !lostAfter(doc, m[2]+len(n)) && !bytes.HasSuffix(doc[:m[2]], []byte("detached file:")) {
 				add(m[2])
 			}
 		}
 	}
 	if bytes.Contains(doc, []byte("task:")) {
-		for _, m := range taskRef.FindAllSubmatchIndex(doc, -1) {
+		for _, m := range taskRef().FindAllSubmatchIndex(doc, -1) {
 			if n, ok := citedName(string(doc[m[4]:m[5]])); ok && n == old && ours(string(doc[m[2]:m[3]])) && !lostAfter(doc, m[4]+len(n)) {
 				add(m[4])
 			}

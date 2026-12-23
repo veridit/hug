@@ -285,7 +285,7 @@ func WorkTouched(lines []string) map[string]time.Time {
 		at := time.Unix(sec, 0)
 		subject := parts[1]
 		if f := strings.Fields(subject); len(f) >= 4 && f[0] == "hug" && f[1] == "task" {
-			if verbWord(f[2]) && idWord.MatchString(f[3]) {
+			if verbWord(f[2]) && idWord().MatchString(f[3]) {
 				mark(f[3], at)
 			}
 			continue
@@ -293,7 +293,7 @@ func WorkTouched(lines []string) map[string]time.Time {
 		for _, id := range SubjectIDs(subject) {
 			mark(id, at)
 		}
-		if head, _, ok := strings.Cut(subject, ":"); ok && idWord.MatchString(head) {
+		if head, _, ok := strings.Cut(subject, ":"); ok && idWord().MatchString(head) {
 			mark(head, at)
 		}
 	}

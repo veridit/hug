@@ -2,7 +2,6 @@ package task
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 	"unicode"
 )
@@ -95,7 +94,7 @@ func GoalProblem(goal string) (Problem, bool) {
 // does, "it works. then" does not.
 func Sentences(text string) int {
 	n := 0
-	for _, p := range paragraph.Split(strings.TrimSpace(text), -1) {
+	for _, p := range paragraph().Split(strings.TrimSpace(text), -1) {
 		if p = strings.TrimSpace(p); p != "" {
 			n += 1 + boundaries([]rune(p))
 		}
@@ -103,9 +102,9 @@ func Sentences(text string) int {
 	return n
 }
 
-var paragraph = regexp.MustCompile(`\n[ \t\r]*\n`)
+var paragraph = lazy(`\n[ \t\r]*\n`)
 
-var dotted = regexp.MustCompile(`^([A-Za-z]{1,2}\.)+[A-Za-z]{1,2}$`)
+var dotted = lazy(`^([A-Za-z]{1,2}\.)+[A-Za-z]{1,2}$`)
 
 var abbreviations = map[string]bool{"e.g": true, "i.e": true, "etc": true, "vs": true, "cf": true, "approx": true, "incl": true, "excl": true, "no": true, "nr": true, "mr": true, "mrs": true, "ms": true, "dr": true, "prof": true, "st": true, "jr": true, "sr": true, "fig": true, "eq": true, "ca": true, "al": true, "resp": true, "ex": true, "viz": true, "esp": true}
 
@@ -154,7 +153,7 @@ func abbreviated(rs []rune, i int) bool {
 	if word == "" {
 		return true
 	}
-	if abbreviations[strings.ToLower(word)] || dotted.MatchString(word) {
+	if abbreviations[strings.ToLower(word)] || dotted().MatchString(word) {
 		return true
 	}
 	w := []rune(word)

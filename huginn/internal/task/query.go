@@ -2,9 +2,10 @@ package task
 
 import (
 	"fmt"
-	"github.com/veridit/hug/huginn/internal/rank"
 	"sort"
 	"strings"
+
+	"github.com/veridit/hug/huginn/internal/rank"
 )
 
 type Match struct {

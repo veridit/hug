@@ -3,14 +3,15 @@ package task
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/veridit/hug/huginn/internal/id"
-	"github.com/veridit/hug/internal/sharefile"
 	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/huginn/internal/id"
+	"github.com/veridit/hug/internal/sharefile"
 )
 
 type Result struct {

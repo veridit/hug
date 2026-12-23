@@ -2,14 +2,14 @@ package task
 
 import (
 	"fmt"
-	"github.com/veridit/hug/internal/sharefile"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/veridit/hug/internal/sharefile"
 )
 
 // Reflection is an agent's answer, at done, to "did the instructions guide
@@ -38,7 +38,7 @@ const ReflectQuestion = "did the instructions (AGENTS.md, tool descriptions, hug
 // Unanswered is the state of a done that came without an answer.
 const Unanswered = "unanswered"
 
-var reflectionLine = regexp.MustCompile(`^Reflection \((open|applied|dismissed|unanswered), (\d{4}-\d{2}-\d{2})(?:, ([^)]*))?\)(?:: (.*))?$`)
+var reflectionLine = lazy(`^Reflection \((open|applied|dismissed|unanswered), (\d{4}-\d{2}-\d{2})(?:, ([^)]*))?\)(?:: (.*))?$`)
 
 // quoteMarks pairs each opening mark with its closing one, and the shortest
 // span that counts as quoting an instruction.
@@ -128,7 +128,7 @@ func reflectionHead(state, who string, now time.Time) string {
 func ParseReflections(t Task, text string) []Reflection {
 	var out []Reflection
 	for _, l := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
-		m := reflectionLine.FindStringSubmatch(strings.TrimSpace(l))
+		m := reflectionLine().FindStringSubmatch(strings.TrimSpace(l))
 		if m == nil {
 			continue
 		}
@@ -172,19 +172,19 @@ type ReflectionGroup struct {
 	Reflections []Reflection `json:"reflections"`
 }
 
-var hugCommand = regexp.MustCompile(`\bhug (task|mem) [a-z]+\b`)
+var hugCommand = lazy(`\bhug (task|mem) [a-z]+\b`)
 
 // ReflectionKey is what a reflection is about, for grouping: the hug
 // command inside its quoted instruction, else the quote, else the first hug
 // command in the text, else "". No model: text only (2k68eg principle).
 func ReflectionKey(r Reflection) string {
 	if r.Instruction != "" {
-		if c := hugCommand.FindString(r.Instruction); c != "" {
+		if c := hugCommand().FindString(r.Instruction); c != "" {
 			return c
 		}
 		return r.Instruction
 	}
-	return hugCommand.FindString(r.Text)
+	return hugCommand().FindString(r.Text)
 }
 
 // GroupReflections groups rs by ReflectionKey: the largest group first
@@ -225,7 +225,7 @@ func (s *Store) SetReflection(ref, text, who string, now time.Time) (Result, err
 	lines := append([]string(nil), d.lines...)
 	drop, answered := -1, false
 	for i, l := range lines {
-		m := reflectionLine.FindStringSubmatch(strings.TrimSpace(strings.TrimRight(l, "\r\n")))
+		m := reflectionLine().FindStringSubmatch(strings.TrimSpace(strings.TrimRight(l, "\r\n")))
 		if m != nil && m[1] == Unanswered && drop < 0 {
 			drop = i
 		} else if m != nil {
@@ -261,7 +261,7 @@ func (s *Store) ResolveReflection(ref string, n int, state string) (Result, erro
 	lines := append([]string(nil), d.lines...)
 	seen := 0
 	for i, l := range lines {
-		m := reflectionLine.FindStringSubmatch(strings.TrimSpace(strings.TrimRight(l, "\r\n")))
+		m := reflectionLine().FindStringSubmatch(strings.TrimSpace(strings.TrimRight(l, "\r\n")))
 		if m == nil {
 			continue
 		}

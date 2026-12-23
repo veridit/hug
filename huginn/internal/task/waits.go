@@ -2,7 +2,6 @@ package task
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 	"sync"
 
@@ -40,8 +39,8 @@ type WaitDetail struct {
 }
 
 var (
-	waitLine  = regexp.MustCompile(`(?i)^when\s+(.+?)(?:,?\s+wakes\s+([A-Za-z0-9][A-Za-z0-9._@\-]*))?$`)
-	groupLine = regexp.MustCompile(`(?i)^group:([A-Za-z0-9][A-Za-z0-9._/\-]*)(?:,?\s+wakes\s+([A-Za-z0-9][A-Za-z0-9._@\-]*))?$`)
+	waitLine  = lazy(`(?i)^when\s+(.+?)(?:,?\s+wakes\s+([A-Za-z0-9][A-Za-z0-9._@\-]*))?$`)
+	groupLine = lazy(`(?i)^group:([A-Za-z0-9][A-Za-z0-9._/\-]*)(?:,?\s+wakes\s+([A-Za-z0-9][A-Za-z0-9._@\-]*))?$`)
 )
 
 // parseWaitLine reads a Depends on line that states a condition. ok is
@@ -57,10 +56,10 @@ func parseWaitLine(line string) (w Wait, err error, ok bool) {
 		}
 	}
 	t = strings.Join(strings.Fields(t), " ")
-	if m := groupLine.FindStringSubmatch(t); m != nil {
+	if m := groupLine().FindStringSubmatch(t); m != nil {
 		return Wait{Text: "group " + m[1] + " closed", Wakes: m[2]}, nil, true
 	}
-	m := waitLine.FindStringSubmatch(t)
+	m := waitLine().FindStringSubmatch(t)
 	if m == nil {
 		return Wait{}, nil, false
 	}

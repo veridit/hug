@@ -1,7 +1,6 @@
 package task
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -83,19 +82,19 @@ type Resolution struct {
 func (r Request) Open() bool { return r.Resolved == nil }
 
 var (
-	requestHead  = regexp.MustCompile(`^- (\S+) request (\d+) by (.+):$`)
-	resolvedHead = regexp.MustCompile(`^  resolved (\S+) by (.+):$`)
+	requestHead  = lazy(`^- (\S+) request (\d+) by (.+):$`)
+	resolvedHead = lazy(`^  resolved (\S+) by (.+):$`)
 	// The author of a request for several tasks carries its scope (ec6z6j):
 	// "jhf (for a, b, c)" on the home, "jhf (see a request 3)" on a link.
-	forScope  = regexp.MustCompile(`^(.+) \(for ([^()]+)\)$`)
-	seeScope  = regexp.MustCompile(`^(.+) \(see (\S+) request (\d+)\)$`)
-	targetRow = regexp.MustCompile(`^- \S+ request (\d+) target (\S+) resolved by (.+)$`)
-	closedRow = regexp.MustCompile(`^- \S+ request (\d+) closed: all targets resolved$`)
+	forScope  = lazy(`^(.+) \(for ([^()]+)\)$`)
+	seeScope  = lazy(`^(.+) \(see (\S+) request (\d+)\)$`)
+	targetRow = lazy(`^- \S+ request (\d+) target (\S+) resolved by (.+)$`)
+	closedRow = lazy(`^- \S+ request (\d+) closed: all targets resolved$`)
 )
 
 // scope splits a request head's author into who and the scope.
 func scope(r *Request) {
-	if m := forScope.FindStringSubmatch(r.By); m != nil {
+	if m := forScope().FindStringSubmatch(r.By); m != nil {
 		r.By = m[1]
 		r.Targets = []Target{}
 		for _, id := range strings.Split(m[2], ",") {
@@ -105,7 +104,7 @@ func scope(r *Request) {
 		}
 		return
 	}
-	if m := seeScope.FindStringSubmatch(r.By); m != nil {
+	if m := seeScope().FindStringSubmatch(r.By); m != nil {
 		n, _ := strconv.Atoi(m[3])
 		r.By, r.Home = m[1], &RequestRef{ID: m[2], N: n}
 	}
@@ -119,10 +118,10 @@ func readTargets(t *Task, history []string) {
 	closed := map[string]bool{}
 	for _, l := range history {
 		l = strings.TrimRight(l, "\r\n")
-		if m := targetRow.FindStringSubmatch(l); m != nil {
+		if m := targetRow().FindStringSubmatch(l); m != nil {
 			resolved[m[1]+" "+strings.ToLower(m[2])] = m[3]
 		}
-		if m := closedRow.FindStringSubmatch(l); m != nil {
+		if m := closedRow().FindStringSubmatch(l); m != nil {
 			closed[m[1]] = true
 		}
 	}
@@ -152,7 +151,7 @@ func readTargets(t *Task, history []string) {
 func parseRequests(lines []string) []Request {
 	var out []Request
 	for i := 0; i < len(lines); i++ {
-		m := requestHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		m := requestHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 		if m == nil {
 			continue
 		}
@@ -162,7 +161,7 @@ func parseRequests(lines []string) []Request {
 		for i+1 < len(lines) {
 			l := strings.TrimRight(lines[i+1], "\r\n")
 			if r.Resolved == nil {
-				if rm := resolvedHead.FindStringSubmatch(l); rm != nil {
+				if rm := resolvedHead().FindStringSubmatch(l); rm != nil {
 					r.Resolved = &Resolution{At: rm[1], By: rm[2]}
 					i++
 					continue
@@ -404,7 +403,7 @@ func (s *Store) Resolve(ref string, n int, text, by string) (Result, error) {
 	sec := d.sections[RequestsSection]
 	at := -1
 	for i := sec[0] + 1; i < sec[1]; i++ {
-		m := requestHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		m := requestHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 		if m != nil && m[2] == strconv.Itoa(n) {
 			at = i + 1
 			for at < sec[1] && strings.HasPrefix(lines[at], "  ") {

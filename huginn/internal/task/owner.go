@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -339,10 +338,10 @@ func canonical(p string) string {
 const tailBytes = 256 << 10
 
 var (
-	statusRe = regexp.MustCompile(`"short_name":"[^"]*","status":"([A-Za-z]+)"`)
-	wdRe     = regexp.MustCompile(`"working_dir":"((?:[^"\\]|\\.)*)",(?:"original_working_dir":(?:null|"(?:[^"\\]|\\.)*"),)?"short_name":"[^"]*","status":"`)
-	titleRe  = regexp.MustCompile(`"title":"((?:[^"\\]|\\.)*)"`)
-	youAreRe = regexp.MustCompile(`^You are ([a-z][a-z0-9-]*)[,.]`)
+	statusRe = lazy(`"short_name":"[^"]*","status":"([A-Za-z]+)"`)
+	wdRe     = lazy(`"working_dir":"((?:[^"\\]|\\.)*)",(?:"original_working_dir":(?:null|"(?:[^"\\]|\\.)*"),)?"short_name":"[^"]*","status":"`)
+	titleRe  = lazy(`"title":"((?:[^"\\]|\\.)*)"`)
+	youAreRe = lazy(`^You are ([a-z][a-z0-9-]*)[,.]`)
 )
 
 // SessionStatus is the newest status ("Active", "Closed", ...) and working
@@ -364,15 +363,15 @@ func sessionStatus(files []string) (status, title, wd string) {
 			continue
 		}
 		b := tail(f, info.Size())
-		ms := statusRe.FindAllSubmatch(b, -1)
+		ms := statusRe().FindAllSubmatch(b, -1)
 		if len(ms) > 0 && !info.ModTime().Before(at) {
 			at, status = info.ModTime(), string(ms[len(ms)-1][1])
-			if w := wdRe.FindAllSubmatch(b, -1); len(w) > 0 {
+			if w := wdRe().FindAllSubmatch(b, -1); len(w) > 0 {
 				wd = jsonString(w[len(w)-1][1])
 			}
 		}
 		if title == "" {
-			if m := titleRe.FindSubmatch(head(f)); m != nil {
+			if m := titleRe().FindSubmatch(head(f)); m != nil {
 				title = jsonString(m[1])
 			}
 		}
@@ -414,7 +413,7 @@ func head(path string) []byte {
 // titleName is the name a coordinator gave the session in its first
 // message ("You are kestrel, a worker on hug ..."), or "".
 func titleName(title string) string {
-	if m := youAreRe.FindStringSubmatch(strings.TrimSpace(title)); m != nil {
+	if m := youAreRe().FindStringSubmatch(strings.TrimSpace(title)); m != nil {
 		return m[1]
 	}
 	return ""

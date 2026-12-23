@@ -2,7 +2,6 @@ package task
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 
@@ -86,7 +85,7 @@ func Dependents(t Task, tasks []Task) []DependencyDetail {
 
 // dependencyAlias is an imported id such as TASK-123, GH-12 or TASK-7@drafts:
 // letters, a hyphen, then a part with at least one digit.
-var dependencyAlias = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*-[A-Za-z0-9._]*[0-9][A-Za-z0-9._]*(@[A-Za-z0-9._/-]+)?$`)
+var dependencyAlias = lazy(`^[A-Za-z][A-Za-z0-9_]*-[A-Za-z0-9._]*[0-9][A-Za-z0-9._]*(@[A-Za-z0-9._/-]+)?$`)
 
 // parseDependencyLine reads one non-empty line of the Depends on section.
 // A dependency line is an optional "- " or "* " bullet, one reference (a
@@ -110,7 +109,7 @@ func parseDependencyLine(line string) (ref, note string, ok bool) {
 	if len(ref) > 5 && strings.EqualFold(ref[:5], "task:") {
 		ref = ref[5:]
 	}
-	if id.Valid(strings.ToLower(ref)) || dependencyAlias.MatchString(ref) {
+	if id.Valid(strings.ToLower(ref)) || dependencyAlias().MatchString(ref) {
 		return ref, note, true
 	}
 	return "", "", false
