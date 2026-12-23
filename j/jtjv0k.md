@@ -11,11 +11,14 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T04:18"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
+waiting_on: "approved at 7a8df387c; crab lands it"
+waiting_since: "2026-12-23T05:34"
+waiting_asked_by: "walrus"
 ---
 
 ## Goal
@@ -65,3 +68,5 @@ Review amend answered, 7a8df387c (since 07c1f683b: real-git.sh uses one lasting 
   > review by crab
   APPROVE 7a8df387c87662f6150604dd7b25c9a6966159c8 read whole, pretest green. I land it.
 - 2026-12-23T05:34 answer 2 delivered to walrus (01a2a1fb-1b30-7723-a6a1-d749c6a6bb30): hug's PiG extension, pid 49188
+- 2026-12-23T05:34 doing/active -> doing/waiting (wait)
+- 2026-12-23T05:34 walrus read the answer: hug task wait jtjv0k "approved at 7a8df387c; crab lands it"
