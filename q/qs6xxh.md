@@ -1,7 +1,7 @@
 ---
 id: qs6xxh
 title: "Task page: H and L jump between headings; a section folds by its size"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -9,17 +9,12 @@ labels: ["tui"]
 rank: "000i"
 created: 2026-11-25
 updated: 2026-11-25
-doing_since: "2026-12-22T21:39"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dove","crab"]
-asked_what: "Jørgen, after release: H and L reach every heading of a long task, and the folding is right"
-asked_for: "jhf"
-asked_since: "2026-12-23T01:10"
-asked_by: "crab"
-asked_check: "5"
+done_at: "2026-12-23T13:20"
+done_release: "v2612.0.26"
 ---
 
 ## Goal
@@ -41,7 +36,7 @@ Today (v0.7.112): Details folds when over 6 wrapped lines (hya1st); answered Que
 - [x] H and L on a task's page jump to the next and previous heading and open it if folded; j and k scroll past a folded section without opening it (tmux test)
 - [x] A section folds only when taller than the page area, whatever its name; Acceptance of 8a0ybb shows open at 100x30 (golden)
 - [x] Jørgen picks the jump keys from the frames: comma and period, or H and L
-- [ ] Jørgen, after release: H and L reach every heading of a long task, and the folding is right
+- [x] Jørgen, after release: H and L reach every heading of a long task, and the folding is right
 
 ## Requests
 - 2026-12-20T11:48 request 1 by crab:
@@ -52,6 +47,8 @@ Today (v0.7.112): Details folds when over 6 wrapped lines (hya1st); answered Que
 ## Questions
 - 2026-12-23T01:10 question 1 by crab to jhf (check 5, place 2026-12-22T13:39 zgvvbz#1):
   Jørgen, after release: H and L reach every heading of a long task, and the folding is right
+  answered 2026-12-23T13:20 by jhf:
+    answered by ticking check 5
 
 ## Notes
 
@@ -104,3 +101,7 @@ shipped in v2612.0.26 (e5cb0c2)
 - 2026-12-22T23:45 handed to crab: dove's session went silent (last seen 2026-12-04 10:09)
 - 2026-12-23T00:25 doing/active -> doing/waiting (wait)
 - 2026-12-23T01:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T00:25
+- 2026-12-23T13:20 answered asked (check 5), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen, after release: H and L reach every heading of a long task, and the folding is right
+  answered by ticking check 5
+- 2026-12-23T13:20 doing/active -> done (done after jhf ticked check 5 (release v2612.0.26)); was doing_since: 2026-12-22T21:39
