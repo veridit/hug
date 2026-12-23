@@ -68,6 +68,7 @@ type localRun struct {
 	rs    []Request
 	sha   string
 	logs  string
+	fd    *folder
 	mac   *macRun     // nil: not a Mac
 	extra *localCheck // nil: no pretest part to run here
 }
@@ -213,6 +214,7 @@ func (e Env) pretestKey(wt string) string {
 func (e Env) startLocal(ctx context.Context, wt string, rs []Request, sha string, greens map[string]bool) *localRun {
 	lr := &localRun{e: e, rs: rs, sha: sha, logs: filepath.Dir(wt)}
 	fd := e.newFolder(wt, sha)
+	lr.fd = fd
 	key := e.pretestKey(wt)
 	runPre := key != "" && !greens[key] && !(key == "extras" && greens["pretest"])
 	saved := savedDir(lr.logs, sha)
@@ -260,7 +262,7 @@ func (e Env) startPretest(ctx context.Context, wt, sha, key, logs string, fd *fo
 	c := &localCheck{Step: step, key: key, log: filepath.Join(logs, "pretest-"+short(sha)+".log"), done: make(chan struct{}), cancel: cancel}
 	go func() {
 		defer close(c.done)
-		c.err = fd.guard(cctx, step, func() error { return e.runPretestPart(cctx, wt, key == "extras", c.log) })
+		c.err = fd.guardLogged(cctx, step, c.log, func() error { return e.runPretestPart(cctx, wt, key == "extras", c.log) })
 	}()
 	return c
 }
