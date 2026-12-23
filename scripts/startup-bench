@@ -1,21 +1,35 @@
 #!/bin/sh
 # scripts/startup-bench [BIN] [N]: median and min wall ms of N runs (default 40)
-# of "BIN version"; exit 1 when the median is 10 ms or more (5479y5).
+# of "BIN version"; exit 1 when the median is 10 ms or more, 2 when BIN is not
+# a working hug or N is not a positive integer (5479y5).
 # Without BIN it builds ./cmd/hug into a temp dir. GODEBUG=inittrace=1 BIN version
 # lists what runs before main.
-set -e
 BIN=${1:-}; N=${2:-40}
+case $N in ''|*[!0-9]*|0) echo "startup-bench: N must be a positive integer, got '$N'"; echo "fix: scripts/startup-bench [BIN] 40"; exit 2;; esac
 if [ -z "$BIN" ]; then
 	d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-	go build -o "$d/hug" ./cmd/hug; BIN=$d/hug
+	go build -o "$d/hug" ./cmd/hug || { echo "startup-bench: go build failed"; echo "fix: go build ./cmd/hug"; exit 2; }
+	BIN=$d/hug
 fi
 python3 - "$BIN" "$N" <<'PY'
 import subprocess, sys, time, statistics
-b, n = sys.argv[1], int(sys.argv[2]); t = []
-for _ in range(n):
+b, n = sys.argv[1], int(sys.argv[2])
+def bad(why):
+    print("startup-bench: %s" % why)
+    print("fix: scripts/startup-bench /path/to/hug 40  (a hug binary: hug version prints 'hug VERSION' and exits 0)")
+    sys.exit(2)
+t = []
+for i in range(n):
     s = time.perf_counter()
-    subprocess.run([b, "version"], stdout=subprocess.DEVNULL)
+    try:
+        r = subprocess.run([b, "version"], capture_output=True, text=True)
+    except OSError as e:
+        bad("cannot run %s: %s" % (b, e))
     t.append((time.perf_counter() - s) * 1000)
+    if r.returncode != 0:
+        bad("%s version exited %d, not 0" % (b, r.returncode))
+    if not r.stdout.startswith("hug "):
+        bad("%s version printed %r, not 'hug VERSION'" % (b, r.stdout[:40]))
 m = statistics.median(t)
 print("hug version: median %.1f ms, min %.1f ms, n=%d (target: median < 10)" % (m, min(t), n))
 sys.exit(0 if m < 10 else 1)
