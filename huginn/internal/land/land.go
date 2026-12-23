@@ -73,6 +73,10 @@ type Env struct {
 	// the land worktree over the directory of every OS's ran-/all- files;
 	// "": scripts/ci-local-shards.
 	ShardsCommand string
+	// Busy says who works in a folder (a process); "": nobody.
+	// The cleanup after a land keeps a worktree something works in (qv0wy1).
+	// nil: nobody.
+	Busy func(dir string) string
 	// Host names this machine in the note that says where macOS ran; "":
 	// os.Hostname.
 	Host string
@@ -140,6 +144,7 @@ func (e Env) git(ctx context.Context, dir string, args ...string) (string, error
 	cmd.Env = append(os.Environ(), "GIT_EDITOR=true", "GIT_TERMINAL_PROMPT=0")
 	var out, errb strings.Builder
 	cmd.Stdout, cmd.Stderr = &out, &errb
+	cmd.WaitDelay = 2 * time.Second // a killed git's child must not hold the pipes
 	err := cmd.Run()
 	if err != nil {
 		msg := strings.TrimSpace(errb.String() + "\n" + out.String())

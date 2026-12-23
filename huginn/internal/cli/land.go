@@ -110,6 +110,15 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 				text += "\n" + after
 			}
 		}
+		if lerr == nil {
+			// The task is on main and its note is written: remove what it
+			// left (qv0wy1). It never fails the land.
+			c := land.Clean{ID: id, Branch: r.Branch, LandRef: land.LandRef(reqs)}
+			c.Approved, _ = land.ApprovedSHA(r.Review)
+			if cl := a.cleanEnv().Cleanup(ctx, c); len(cl) > 0 {
+				text += "\n" + strings.Join(cl, "\n")
+			}
+		}
 		if a.Msg != nil && caller != "" {
 			if e := a.Msg(caller, id, "hug land "+id+": "+text); e != nil {
 				fmt.Fprintf(a.Err, "hug land: could not message %s: %v\nfix: hug msg who\n", caller, e)
