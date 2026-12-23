@@ -14,6 +14,7 @@ import (
 // maintenance in its TestMain (gitquiet.Setenv), or a repository in a
 // t.TempDir can still be written by `git maintenance run --auto --detach`
 // when the test ends ("unlinkat .../.git: directory not empty").
+var callsSetenv = regexp.MustCompile(`(?m)^\s*gitquiet\.Setenv\(\)`)
 var runsGit = regexp.MustCompile(`\(\s*"git"\s*,`)
 
 func TestEveryTestPackageThatRunsGitCallsGitquietSetenv(t *testing.T) {
@@ -45,7 +46,7 @@ func TestEveryTestPackageThatRunsGitCallsGitquietSetenv(t *testing.T) {
 		if runsGit.MatchString(s) && !strings.HasPrefix(p, filepath.Join(root, "internal", "gitquiet")) {
 			pkgs[dir].git = true
 		}
-		if strings.Contains(s, "func TestMain(") && strings.Contains(s, "gitquiet.Setenv()") {
+		if strings.Contains(s, "func TestMain(") && callsSetenv.MatchString(s) {
 			pkgs[dir].quiet = true
 		}
 		return nil

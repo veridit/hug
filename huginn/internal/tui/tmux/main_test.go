@@ -21,6 +21,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/homeguard"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
@@ -30,6 +31,7 @@ import (
 var testdataDir = filepath.Join("..", "testdata")
 
 func TestMain(m *testing.M) {
+	gitquiet.Setenv() // hnax43
 	// A tmux server left by a test run that died (wacc33) ends here.
 	if runtime.GOOS != "windows" {
 		if reaped, err := tmuxtest.Reap(); err != nil {

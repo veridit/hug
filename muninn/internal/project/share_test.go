@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/muninn/internal/ingest"
 )
 
@@ -15,6 +16,7 @@ import (
 var localDefault func(string) (bool, error)
 
 func TestMain(m *testing.M) {
+	gitquiet.Setenv() // hnax43
 	localDefault = shareSetting
 	shareSetting = func(string) (bool, error) { return true, nil }
 	os.Exit(m.Run())

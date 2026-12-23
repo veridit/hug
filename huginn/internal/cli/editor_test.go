@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/homeguard"
 )
 
@@ -34,7 +35,7 @@ func TestMain(m *testing.M) {
 		}
 		os.Exit(code)
 	}
-	quietGit()
+	gitquiet.Setenv()
 	// A member's HUG_TEAM_ROLE, HUG_MODEL and HUG_EFFORT (33320s) must not reach
 	// the gate or take through the real git and sh these tests start (3vdxk7).
 	// A test that wants them sets them itself.
