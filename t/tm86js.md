@@ -51,6 +51,7 @@ check 1: TestRunRestartsOnTheSameTaskAfterAHandover (fake pig: handover marker t
 check 2: TestRunStopsAtAThirdHandoverWithNoProgress (3 forks, one coordinator message with fix: hug team run engineer --name wren --task abc123) and TestRunHandoverCountSurvivesAFailingProgress; red at cb716324, green at e7e2b729; mutant cap 3 fails the first
 hug land (crab): step: replayed e7e2b729787c7f12ddfa9352beafbdb90188e7c4 as de00909b27859e753f9ccaf89fd0a7705f9a1ecb onto origin/main c24af60c0981f6e134022467738ec0be13718929
 hug land (crab): step: pushed de00909b27859e753f9ccaf89fd0a7705f9a1ecb to ci/mgph0a-qs6xxh-tm86js-land
+hug land (crab): step: CI run 51242996174 on de00909b27859e753f9ccaf89fd0a7705f9a1ecb
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
 - 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)
