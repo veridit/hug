@@ -695,6 +695,9 @@ func relatedCmd() *cobra.Command {
 	return c
 }
 
+// fixNow is the clock the fix trail is stamped with; tests set it (7phakt).
+var fixNow = time.Now
+
 func statsCmd() *cobra.Command {
 	var view viewFlags
 	var fixes, asJSON bool
