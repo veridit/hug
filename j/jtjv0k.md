@@ -3,12 +3,13 @@ id: jtjv0k
 title: "Members run whole packages by hand and hit the time limit"
 state: todo
 type: bug
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
