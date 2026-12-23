@@ -54,7 +54,7 @@ if [ -n "$state" ] || [ -n "$unmerged" ]; then
   if [ -n "$state" ]; then
     printf '%s: the tree is in the middle of a %s (no test ran)\n' "$ME" "$state" >&2; fixline="git $state --continue   (after resolving and git add; or git $state --abort), then scripts/pretest"
   else
-    printf '%s: the tree has unmerged files (no test ran)\n' "$ME" >&2; fixline="resolve the files, git add them (or git reset --hard to drop the work), then scripts/pretest"
+    printf '%s: the tree has unmerged files (no test ran)\n' "$ME" >&2; fixline="resolve the files, git add them, then scripts/pretest"
   fi
   if [ -n "$unmerged" ]; then
     printf '%s\n' "$unmerged" | head -10 | sed 's/^/  unmerged: /' >&2
