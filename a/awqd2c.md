@@ -60,6 +60,7 @@ hug land (crab): step: pushed 658cbd787cf4bea15b92a5b25a35c50ac375d4b5 to ci/awq
 hug land (crab): step: CI run 51207220095 on 658cbd787cf4bea15b92a5b25a35c50ac375d4b5
 hug land (crab): not landed: batch awqd2c, hthb2n, k2kvm6: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 127: sh: scripts/ci-local-macos: No such file or directory; main unchanged
 fix: fix the failure on the branch of awqd2c hthb2n k2kvm6, push it, then hug land awqd2c hthb2n k2kvm6   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-658cbd787cf4.log)
+hug land (crab): on main af32895e3fb89c36149138f8154acd4c29b387eb (CI RUN 51207220095, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
