@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	_ "aaa.invalid/hugquiet" // before bubbletea's init: no question to the terminal at start (rkp98x)
 	"github.com/charmbracelet/bubbles/textarea"
 	"github.com/charmbracelet/bubbles/textinput"
 	"github.com/charmbracelet/bubbles/viewport"

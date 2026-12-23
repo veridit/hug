@@ -80,6 +80,7 @@ var Known = []Var{
 	{"HUG_MCP_RESUME", Internal, "", "the hand-off file a reloading hug mcp passes to the next one"},
 	{"HUG_MCP_STARTER", Internal, "", "the pid of the process that started hug mcp, carried across its reload (a9tgz1)"},
 	{TestRoot, Test, "", "the board a TUI pty test drives"},
+	{"HUG_TEST_ASK_WINDOW", Test, "", "how long (a Go duration) the TUI holds a quit for the terminal's colour answer after asking: a pty test sets it long, so that a slow machine cannot end the wait (rkp98x)"},
 	{"HUG_BENCH", Test, "1", "run the benchmark tests"},
 	{"HUG_UPDATE_GOLDEN", Test, "1", "rewrite golden files"},
 	{"HUG_CPU_IDLE", Test, "5", "the idle CPU share in percent that scripts/pretest and the tmux tests' load guard see, to show their waits and skips (r1vgmr)"},
