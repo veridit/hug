@@ -49,6 +49,7 @@ check 1: 0bdb32195b0c576f152469db4d67a7fe34776e68: TestLandMacPushesCIBeforeLoca
 check 2: 0bdb32195b0c576f152469db4d67a7fe34776e68: TestLandMacRedLocalRunCancelsTheCIRun, TestLandMacRedPretestExtrasCancelsTheCIRunAndNamesStepAndLog, TestLandMacAfterItCancelledItsRunTheNextLandStartsANewOne
 crab, check 3, before: the land of qv0wy1 + 8hbzkf (v2612.0.24, two members testing on the same Mac): pretest 01:14:32Z to about 01:33Z, about 18 minutes before CI could start, then the macOS run of the same packages. After: the first land with v2612.0.25 or later.
 hug land (crab): step: replayed 0bdb32195b0c576f152469db4d67a7fe34776e68 as ba337ec0f0e9d8fb8a4a8551136afbb0669aec4f onto origin/main 78ba5ca9914f2c27f69d609d6f022bdc818bf700 (pretest ok)
+hug land (crab): step: pushed afb3357096306e2e86ef4a86fd212129c8fa5db9 to ci/sjcxpj-zq6pwa-land
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
