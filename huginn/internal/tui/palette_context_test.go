@@ -135,7 +135,7 @@ func TestPaletteOffersTheFocusedCheck(t *testing.T) {
 	if m.detailPane != focusAcceptance {
 		t.Fatalf("the checks are not focused on open (pane %d)", m.detailPane)
 	}
-	m = press(m, "j", ":")
+	m = press(m, "enter", "j", ":")
 	text := screenOf(m)
 	for _, want := range []string{"CHECK 2", "tick", "promote", "strike"} {
 		if !strings.Contains(text, want) {

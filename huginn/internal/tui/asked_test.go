@@ -54,7 +54,7 @@ func TestAskedCheckIsFocusedOnOpen(t *testing.T) {
 		if n := strings.Count(screen, "look at the state/stage rows"); n != 1 {
 			t.Fatalf("at %d the question shows %d times:\n%s", w, n, screen)
 		}
-		if !strings.Contains(screen, "> ? ☐ 2. b") || !strings.Contains(screen, "  ☑ 1. a") {
+		if !strings.Contains(screen, "> ? ☐ 2. b") || !strings.Contains(screen, "· ☑ 1. a") {
 			t.Fatalf("at %d check 2 does not carry ? and the focus:\n%s", w, screen)
 		}
 		head := ansi.Strip(strings.Join(m.detailHeader(mustSelected(t, m)), "\n"))

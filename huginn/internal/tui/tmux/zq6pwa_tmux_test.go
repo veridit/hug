@@ -3,6 +3,7 @@ package tmux
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -21,7 +22,7 @@ func pageRows(screen string) []string {
 	rules := 0
 	var out []string
 	for _, l := range lines {
-		if strings.HasPrefix(l, "───") || strings.HasPrefix(l, "↑───") {
+		if strings.HasPrefix(l, "───") || strings.HasPrefix(l, "↑───") || strings.HasPrefix(l, "↓──") {
 			rules++
 			if rules == 3 {
 				break // the footer's rule
@@ -121,22 +122,29 @@ func TestTmuxJKScrollUntilTheListIsEntered(t *testing.T) {
 		got := pageRows(s)
 		return len(got) > 0 && got[0] == rows[1]
 	})
+	// J until the focused check is off screen; l takes what is in view and enters it.
+	cur := a.screen()
+	for i := 0; i < 8 && focusRowOf(cur) != ""; i++ {
+		prev := cur
+		a.send("J")
+		cur = a.waitScreen("J scrolls", func(s string) bool { return s != prev })
+	}
+	if focusRowOf(cur) != "" {
+		t.Fatalf("J never scrolled the focus off screen:\n%s", cur)
+	}
 	a.send("l")
-	entered := a.waitScreen("l puts the cursor on an item in view", func(s string) bool { return focusRowOf(s) != "" })
-	view := strings.Join(pageRows(entered), "\n")
+	entered := a.waitScreen("the cursor is on a check in view", func(s string) bool { return focusRowOf(s) != "" && strings.Contains(s, "j/k check") })
 	at := focusRowOf(entered)
 	a.send("j")
-	stepped := a.waitScreen("j in the entered list moves the cursor", func(s string) bool { return focusRowOf(s) != "" && focusRowOf(s) != at })
-	_ = stepped
+	a.waitScreen("j in the entered list moves the cursor", func(s string) bool { return focusRowOf(s) != "" && focusRowOf(s) != at })
 	a.send("Escape")
-	left := a.waitScreen("Esc leaves the list and keeps the page", func(s string) bool { return strings.Contains(s, "p87ngv") })
+	left := a.waitScreen("Esc leaves the list and keeps the page", func(s string) bool { return strings.Contains(s, "j/k scroll") && focusRowOf(s) != "" })
 	rows = pageRows(left)
 	a.send("j")
 	a.waitScreen("j after Esc scrolls one line", func(s string) bool {
 		got := pageRows(s)
 		return len(got) > 0 && got[0] == rows[1]
 	})
-	_ = view
 }
 
 // The page with the gutter signs, 100x30, plain (zq6pwa check 3): p87ngv
@@ -144,13 +152,19 @@ func TestTmuxJKScrollUntilTheListIsEntered(t *testing.T) {
 func TestTmuxGutterFrame(t *testing.T) {
 	a := newLinkTmux(t, "gutter")
 	a.open("p87ngv", "Inline marks on a task's text; resolved dialogue moves to a history file")
-	a.send("J")
-	a.waitScreen("J scrolls", func(s string) bool { return strings.Contains(s, "↑───") })
+	cur := a.screen()
+	for i := 0; i < 8 && focusRowOf(cur) != ""; i++ {
+		prev := cur
+		a.send("J")
+		cur = a.waitScreen("J scrolls", func(s string) bool { return s != prev })
+	}
 	a.send("l")
 	screen := a.waitScreen("l marks an item", func(s string) bool { return focusRowOf(s) != "" })
 	if !strings.Contains(screen, "\n· ") {
 		t.Fatalf("no focusable item in view carries the dim gutter sign:\n%s", screen)
 	}
+	// Ages ("33 d ago") are the real clock's (7phakt): not in the golden.
+	screen = regexp.MustCompile(`\d+ (min|h|d|w|mo|y) ago`).ReplaceAllString(screen, "N ago")
 	path := filepath.Join(testdataDir, "zq6pwa", "gutter-100x30.txt")
 	if os.Getenv("HUG_UPDATE_GOLDEN") == "1" {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

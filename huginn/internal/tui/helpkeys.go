@@ -161,18 +161,19 @@ func (m model) taskHelp() helpSection {
 	var rows []helpRow
 	switch m.detailPane {
 	case focusAcceptance:
-		rows = append(rows, row("j/k", "step through the checks", "j", "k"), row("[ ]", "previous / next check", "[", "]"),
+		rows = append(rows, m.stepRows("checks")...)
+		rows = append(rows, row("[ ]", "previous / next check", "[", "]"),
 			row("Space", "tick the check marked >", " "), row("-", "strike it out as not relevant, with a reason", "-"))
 	case focusDeps:
-		rows = append(rows, row("j/k", "step through the dependencies", "j", "k"), row("Enter", "open the dependency marked >", "enter"))
+		rows = append(rows, m.stepRows("dependencies")[0], row("Enter", "open the dependency marked >", "enter"))
 	case focusLinks:
-		rows = append(rows, row("j/k", "step through the links", "j", "k"), row("Enter", "open the link marked >", "enter"))
+		rows = append(rows, m.stepRows("links")[0], row("Enter", "open the link marked >", "enter"))
 	case focusFiles:
 		enter := row("Enter", "edit the file", "enter")
 		if m.markedPicture() {
 			enter = row("Enter", "open the picture in "+viewerName(), "enter")
 		}
-		rows = append(rows, row("j/k", "step through the files", "j", "k"), row("Space", "show the file", " "), enter,
+		rows = append(rows, m.stepRows("files")[0], row("Space", "show the file", " "), enter,
 			row("m", "rename the file: every reference to it follows", "m"))
 	case focusIDs:
 		if _, ok := m.markedFile(t); ok {
@@ -403,4 +404,14 @@ func (m model) helpSearchText(all []bkey.Binding) string {
 		return head + "\n\n" + m.styles.dim.Render("No key matches. Backspace edits, Esc clears.")
 	}
 	return head + "\n\n" + m.helpModel.FullHelpView([][]bkey.Binding{hits})
+}
+
+// stepRows say what j/k do in a list: step through its items once it is
+// entered (l, h, Tab or Enter put the focus on one), else scroll the page;
+// the mouse wheel only ever scrolls (zq6pwa).
+func (m model) stepRows(what string) []helpRow {
+	if m.listEntered() {
+		return []helpRow{row("j/k", "step through the "+what+"; Esc leaves the list, then j/k scroll", "j", "k")}
+	}
+	return []helpRow{row("j/k", "scroll the page; l, h or Enter steps through the "+what, "j", "k")}
 }

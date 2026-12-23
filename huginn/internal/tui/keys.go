@@ -194,11 +194,16 @@ func (m model) detailPlan() ([]bkey.Binding, bool) {
 	var hints []bkey.Binding
 	switch m.detailPane {
 	case focusAcceptance:
-		hints = append(hints, hint("j/k", "check"), hint("Space", "tick"))
+		// j/k scroll until the list is entered with l, h or Enter (zq6pwa).
+		if m.listEntered() {
+			hints = append(hints, hint("j/k", "check"), hint("Space", "tick"))
+		} else {
+			hints = append(hints, hint("j/k", "scroll"), hint("Space", "tick"))
+		}
 	case focusDeps:
-		hints = append(hints, hint("j/k", "dependency"), hint("Enter", "follow"))
+		hints = append(hints, m.stepHint("dependency"), hint("Enter", "follow"))
 	case focusLinks:
-		hints = append(hints, hint("j/k", "link"), hint("Enter", "follow"))
+		hints = append(hints, m.stepHint("link"), hint("Enter", "follow"))
 	case focusIDs:
 		if _, ok := m.markedFile(t); ok {
 			// A file link (zbdbtm): Space shows it in line, Enter in the
@@ -217,7 +222,7 @@ func (m model) detailPlan() ([]bkey.Binding, bool) {
 	case focusFold:
 		hints = append(hints, hint("Enter", "open/fold"), hint("j/k", "scroll"))
 	case focusFiles:
-		hints = append(hints, hint("j/k", "file"), hint("Space", "show"))
+		hints = append(hints, m.stepHint("file"), hint("Space", "show"))
 	default:
 		hints = append(hints, hint("j/k", "scroll"))
 		// The question asks you (3jtfw9): answering is what you do here.
@@ -226,4 +231,13 @@ func (m model) detailPlan() ([]bkey.Binding, bool) {
 		}
 	}
 	return append(hints, hint("n/p", "task"), hint("Esc", "back")), true
+}
+
+// stepHint is what j/k do in a list: step through its items once it is
+// entered, else scroll the page (zq6pwa).
+func (m model) stepHint(what string) bkey.Binding {
+	if m.listEntered() {
+		return hint("j/k", what)
+	}
+	return hint("j/k", "scroll")
 }

@@ -14,8 +14,8 @@ p
 PRINCIPLE                                                                       
 q                                                                               
                                                                                 
-▸ ACCEPTANCE ◑1/2 · j/k or [ ] step · Space ticks · - strikes out               
-  ☑ 1. a                                                                        
+▸ ACCEPTANCE ◑1/2 · j/k scroll · [ ] step · Space ticks · - strikes out         
+· ☑ 1. a                                                                        
 > ? ☐ 2. b                                                                      
          look at the state/stage rows on your board                             
          └ nautilus · 3 min ago · answer                                        
@@ -28,7 +28,7 @@ no dependencies or dependents
                                                                                 
                                                                                 
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == aaaaaa at 140
 HUG · overview › ASKED › aaaaaa                                                                                                  ? 3 for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                                                                      
@@ -45,8 +45,8 @@ p
 PRINCIPLE                                                                                                                                   
 q                                                                                                                                           
                                                                                                                                             
-▸ ACCEPTANCE ◑1/2 · j/k or [ ] step · Space ticks · - strikes out                                                                           
-  ☑ 1. a                                                                                                                                    
+▸ ACCEPTANCE ◑1/2 · j/k scroll · [ ] step · Space ticks · - strikes out                                                                     
+· ☑ 1. a                                                                                                                                    
 > ? ☐ 2. b                                                                                                                                  
          look at the state/stage rows on your board                                                                                         
          └ nautilus · 3 min ago · answer                                                                                                    
@@ -59,4 +59,4 @@ no dependencies or dependents
                                                                                                                                             
                                                                                                                                             
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                               
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              

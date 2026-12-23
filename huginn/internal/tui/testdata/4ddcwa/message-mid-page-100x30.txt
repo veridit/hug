@@ -8,12 +8,12 @@ Inline marks on a task's text; resolved dialogue moves to a history file
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
     └ question 3 · crab · 10 min ago · answer                                                       
                                                                                                     
-  ? Sigil: should marks use CriticMarkup, an existing plain-text review convention: {==marked       
+· ? Sigil: should marks use CriticMarkup, an existing plain-text review convention: {==marked       
     text==}{>>jhf: why this?<<} for a comment or question, with a request tagged {>>jhf request:    
     shorten<<}? Or do you want a hug-specific sigil?                                                
     └ question 4 · crab · 1 min ago · answer                                                        
                                                                                                     
-  ? History file: one append-only history.md per task in its files (.hug/tasks/p/p87ngv/history.md),
+· ? History file: one append-only history.md per task in its files (.hug/tasks/p/p87ngv/history.md),
     linked from the ticket, with each resolved mark as a dated entry quoting the original text, the 
     exchange and the change made. Is that the right name and shape?                                 
     └ question 5 · crab · 1 min ago · answer                                                        

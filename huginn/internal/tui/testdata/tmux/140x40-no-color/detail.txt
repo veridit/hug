@@ -25,16 +25,16 @@ Show what the task is about before its checks.
 DETAILS
 Synthetic fixture: 60 tasks, two files on 000001.
 
-▸ ACCEPTANCE ○2 · j/k or [ ] step · Space ticks · - strikes out
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out
 > ☐ 1. First acceptance check
-  ☐ 2. Second acceptance check
+· ☐ 2. Second acceptance check
 
 DEPENDENCIES
-  ├ needed by 000005 Docs task 05: make the terminal workflow observable [todo]
-  ├ needed by 000021 Feature task 21: make the terminal workflow observable [todo]
-  ├ needed by 000029 Spike task 29: make the terminal workflow observable with a deliberately long title that must truncate cleanly at the
+· ├ needed by 000005 Docs task 05: make the terminal workflow observable [todo]
+· ├ needed by 000021 Feature task 21: make the terminal workflow observable [todo]
+· ├ needed by 000029 Spike task 29: make the terminal workflow observable with a deliberately long title that must truncate cleanly at the
               right edge 界 🤖 [todo]
-  ├ needed by 000037 Bug task 37: make the terminal workflow observable [todo]
-  ├ needed by 000045 Docs task 45: make the terminal workflow observable [todo]
+· ├ needed by 000037 Bug task 37: make the terminal workflow observable [todo]
+· ├ needed by 000045 Docs task 45: make the terminal workflow observable [todo]
 ↓── Task 1 of 15 · 0% · next · previous · Esc back ─────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                     hug v0.0.0
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                    hug v0.0.0

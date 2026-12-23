@@ -32,7 +32,7 @@ func TestQuestionRepeatingItsCheckShowsOnce(t *testing.T) {
 	lines := strings.Split(ansi.Strip(m.View()), "\n")
 	at := func(prefix string) int {
 		for i, l := range lines {
-			if strings.HasPrefix(strings.TrimLeft(l, " >"), prefix) {
+			if strings.HasPrefix(strings.TrimLeft(l, " >·"), prefix) {
 				return i
 			}
 		}

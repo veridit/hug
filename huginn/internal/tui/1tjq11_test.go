@@ -208,8 +208,8 @@ func TestBigTaskKeys(t *testing.T) {
 	}
 	// The same keys without the memo work the page out whole: what the
 	// check above would see if the memo kept nothing.
-	if work := workOf(unmemoed(notes), "j"); work["md"]+work["wraps"] < 100_000 {
-		t.Fatalf("j without the memo worked out only %v: the check cannot see a page worked out again", work)
+	if work := workOf(unmemoed(notes), "tab"); work["md"]+work["wraps"] < 100_000 {
+		t.Fatalf("tab without the memo worked out only %v: the check cannot see a page worked out again", work)
 	}
 }
 

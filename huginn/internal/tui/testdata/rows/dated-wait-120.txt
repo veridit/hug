@@ -44,9 +44,9 @@ p
 PRINCIPLE                                                                                                               
 q                                                                                                                       
                                                                                                                         
-▸ ACCEPTANCE ◑1/2 · j/k or [ ] step · Space ticks · - strikes out                                                       
+▸ ACCEPTANCE ◑1/2 · j/k scroll · [ ] step · Space ticks · - strikes out                                                 
 > ☑ 1. a                                                                                                                
-  ☐ 2. b                                                                                                                
+· ☐ 2. b                                                                                                                
                                                                                                                         
 no dependencies or dependents                                                                                           
                                                                                                                         
@@ -57,4 +57,4 @@ no dependencies or dependents
                                                                                                                         
                                                                                                                         
 ─── Task 3 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                           
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                          

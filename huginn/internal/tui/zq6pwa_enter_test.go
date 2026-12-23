@@ -205,5 +205,12 @@ func TestGutterFrame100x30(t *testing.T) {
 	m.syncDetail()
 	m = scrolledPast(t, m)
 	m = press(m, "l")
-	goldenFile(t, "testdata/zq6pwa/gutter-100x30.txt", ansi.Strip(m.View())+"\n")
+	// The header (created/updated dates) is the real clock's: the frame
+	// starts at the title row under it.
+	screen := ansi.Strip(m.View())
+	_, page, ok := strings.Cut(screen, "\nLong")
+	if !ok {
+		t.Fatalf("no title row in the frame:\n%s", screen)
+	}
+	goldenFile(t, "testdata/zq6pwa/gutter-100x30.txt", "Long"+page+"\n")
 }

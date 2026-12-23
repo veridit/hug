@@ -7,13 +7,13 @@ created ########## · updated ########## · alpha
 ────────────────────────────────────────────────────────────────────────────────
 Alpha                                                                           
 ↑───────────────────────────────────────────────────────────────────────────────
-  ☐ 1. first check of Alpha                                                     
-> ☐ 2. second check of Alpha                                                    
-                                                                                
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out           
+> ☐ 1. first check of Alpha                                                     
+· ☐ 2. second check of Alpha                                                    
 ────────────────────────────────────────────────────────────────────────────────
 :                                                                               
 TASK ALPHA_ Alpha                                                               
-  CHECK 2 second check of Alpha                                                 
+  CHECK 1 first check of Alpha                                                  
 >   Space tick               Tick this check                                    
     -     strike             Strike it out as not relevant, with why            
           promote            Make this check its own task                       
@@ -56,16 +56,16 @@ created ########## · updated ########## · alpha
   fix: hug task set ALPHA_ --principle "..."                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Alpha                                                                                                                                       
-↑───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-▸ ACCEPTANCE ○2 · j/k or [ ] step · Space ticks · - strikes out                                                                             
-  ☐ 1. first check of Alpha                                                                                                                 
-> ☐ 2. second check of Alpha                                                                                                                
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+GOAL                                                                                                                                        
+Goal of Alpha                                                                                                                               
                                                                                                                                             
-no dependencies or dependents                                                                                                               
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out                                                                       
+> ☐ 1. first check of Alpha                                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 :                                                                                                                                           
 TASK ALPHA_ Alpha                                                                                                                           
-  CHECK 2 second check of Alpha                                                                                                             
+  CHECK 1 first check of Alpha                                                                                                              
 >   Space tick                         Tick this check                                                                                      
     -     strike                       Strike it out as not relevant, with why                                                              
           promote                      Make this check its own task                                                                         

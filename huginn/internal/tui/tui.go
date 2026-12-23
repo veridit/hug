@@ -201,6 +201,11 @@ type model struct {
 	// choose, no heading to fold, no heading under the cursor.
 	cursor, acceptance, offset int
 	dependency, detailPane     int
+	// entered: a list of the page (checks, dependencies, links, files) was
+	// entered with h/l, Tab or Enter, so j/k step through it; else they
+	// scroll (zq6pwa). wheel: the key being handled is the mouse wheel,
+	// which only ever scrolls.
+	entered, wheel bool
 	link                       int // the task:ID marked > in Links (xxvm6t)
 	idAt                       int // with focusIDs: the task id marked, by place in idStops (4bwcgp)
 	file                       int // the file marked > in Files (zgr01t)
@@ -1464,6 +1469,10 @@ func (m *model) back() {
 		// A file shown in line folds away; the link stays marked (zbdbtm).
 		m.inline = nil
 		m.syncDetail()
+	case m.detail && m.entered:
+		// Esc leaves the entered list, the focus kept: j/k scroll again
+		// (zq6pwa). The next Esc goes back.
+		m.entered = false
 	case m.detail && len(m.detailStack) > 0:
 		p := m.detailStack[len(m.detailStack)-1]
 		m.detailStack = m.detailStack[:len(m.detailStack)-1]
@@ -1596,10 +1605,19 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		switch msg.Button {
-		case tea.MouseButtonWheelUp:
-			return m.update(tea.KeyMsg{Type: tea.KeyUp})
-		case tea.MouseButtonWheelDown:
-			return m.update(tea.KeyMsg{Type: tea.KeyDown})
+		case tea.MouseButtonWheelUp, tea.MouseButtonWheelDown:
+			// A pure scroll, even inside an entered list (zq6pwa).
+			code := tea.KeyUp
+			if msg.Button == tea.MouseButtonWheelDown {
+				code = tea.KeyDown
+			}
+			m.wheel = true
+			next, cmd := m.update(tea.KeyMsg{Type: code})
+			if nm, ok := next.(model); ok {
+				nm.wheel = false
+				return nm, cmd
+			}
+			return next, cmd
 		}
 		return m, nil
 	case tea.KeyMsg:
@@ -1874,6 +1892,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if !m.focusFromView(step) {
 					m.cycleFocus(step)
 				}
+				m.entered = m.listPane() // h/l onto a list's item enters it (zq6pwa)
 				m.syncDetail()
 				m.revealAcceptance()
 			case "enter":
@@ -1883,6 +1902,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					break
 				}
 				switch m.detailPane {
+				case focusAcceptance:
+					m.entered = true // Enter opens the checks: j/k step (zq6pwa)
 				case focusDeps:
 					m.followDependency()
 				case focusLinks:
@@ -2030,12 +2051,22 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				// A focus scrolled wholly off screen stays where it is and j/k
 				// scroll on: stepping it would pull the view back to it
 				// (zq6pwa, Jørgen 2026-12-19); l and h pick up what is in view.
+				// j and k scroll, through Questions and Acceptance too,
+				// until a list is entered with h/l, Tab or Enter; the wheel
+				// never steps (zq6pwa).
+				if !m.listEntered() || m.wheel {
+					m.scroll(&m.viewport, k)
+					m.leaveOffScreen()
+					return m, nil
+				}
 				if s, e, ok := m.markedBlock(); ok && (e < m.viewport.YOffset || s >= m.viewport.YOffset+m.viewport.Height) {
 					m.scroll(&m.viewport, k)
+					m.leaveOffScreen()
 					return m, nil
 				}
 				if s, e, ok := m.markedBlock(); ok && (step < 0 && s < m.viewport.YOffset || step > 0 && e >= m.viewport.YOffset+m.viewport.Height) {
 					m.scroll(&m.viewport, k)
+					m.leaveOffScreen()
 					return m, nil
 				}
 				if ok && m.detailPane == focusAcceptance && len(t.Acceptance) > 0 {
@@ -2068,6 +2099,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			default:
 				m.scroll(&m.viewport, k)
 			}
+			m.leaveOffScreen()
 			return m, nil
 		}
 		switch {

@@ -19,7 +19,7 @@ func TestStrikeInTUI(t *testing.T) {
 	if m.detailPane != focusAcceptance {
 		t.Fatal("checks not focused")
 	}
-	m = press(m, "j", "-")
+	m = press(m, "enter", "j", "-")
 	if m.prompt != strikePrompt {
 		t.Fatalf("prompt %q", m.prompt)
 	}
@@ -46,7 +46,7 @@ func TestStrikeInTUI(t *testing.T) {
 	if !a.Struck || a.Reason != "covered by the first" || a.StruckBy != "tester" {
 		t.Fatalf("struck: %+v", a)
 	}
-	m = press(m, "k") // move off, so the line is drawn unselected
+	m = press(m, "enter", "k") // move off, so the line is drawn unselected
 	view := ansi.Strip(m.detailText(tk))
 	if !strings.Contains(view, "☒ 2. second check (not relevant: covered by the first, tester, "+a.StruckOn+")") {
 		t.Fatalf("detail:\n%s", view)

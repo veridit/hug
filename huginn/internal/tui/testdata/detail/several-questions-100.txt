@@ -8,7 +8,7 @@ Status colors: rows and sections share one subtle scheme
 > ? Is the mark sign right?                                                                         
     └ question 1 · nautilus · 3 min ago · answer                                                    
                                                                                                     
-  ? Keep folding on grouped headings?                                                               
+· ? Keep folding on grouped headings?                                                               
     └ question 2 · nautilus · 3 min ago · answer                                                    
                                                                                                     
 GOAL                                                                                                
@@ -30,7 +30,7 @@ created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Status colors: rows and sections share one subtle scheme                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-  ? Is the mark sign right?                                                                         
+· ? Is the mark sign right?                                                                         
     └ question 1 · nautilus · 3 min ago · answer                                                    
                                                                                                     
 > ? Keep folding on grouped headings?                                                               
@@ -70,6 +70,6 @@ PRINCIPLE
 q                                                                                                   
                                                                                                     
 ACCEPTANCE ◑1/2                                                                                     
-  ☑ 1. a                                                                                            
+· ☑ 1. a                                                                                            
 ↓── • answered aaaaaa ──────────────────────────────────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          

@@ -482,12 +482,12 @@ func (m model) questionBlock(t task.Task) []string {
 			out = append(out, "")
 		}
 		focused := m.detailPane == focusQuestion && m.question == k
-		pointer := " "
+		pointer := gutterHold
 		if focused {
 			pointer = ">"
 		}
 		prefix := pointer + " ? "
-		indent := strings.Repeat(" ", len(prefix))
+		indent := strings.Repeat(" ", lipgloss.Width(prefix))
 		w := m.marked(t)(stopQuestion, k)
 		text := markPlain(questionText(q), w, false)
 		var lines []string
@@ -673,6 +673,7 @@ const (
 // (qcq3tm); else its checks when it has any, otherwise the page.
 func (m *model) startFocus() {
 	m.acceptance, m.dependency, m.link, m.file, m.idAt, m.fold = 0, 0, 0, 0, 0, 0
+	m.entered = false // a page opens with no list entered: j/k scroll (zq6pwa)
 	m.unfolded = nil // a new page opens with its long sections folded (8a0ybb)
 	m.glance, m.glanceHead, m.glanceBody = false, "", ""
 	m.glanceReturn = nil
@@ -870,6 +871,69 @@ func (m *model) setStop(s focusStop) {
 	}
 }
 
+// focusPlace is one thing that can take the focus: its stop, for a check
+// which one (else -1), and the page lines it occupies.
+type focusPlace struct {
+	stop     focusStop
+	check    int
+	from, to int
+}
+
+// focusPlaces is what can take focus on t's page, in page order, each with
+// its lines: the focus ring, a list of checks as one place per check. Only
+// what the page draws is a place (an id inside a folded section is not).
+// h and l pick from it once the view has scrolled (focusFromView); the
+// gutter signs and the headline jumps are meant to read it too (zq6pwa,
+// qs6xxh).
+func (m model) focusPlaces(t task.Task) []focusPlace {
+	var all []focusPlace
+	try := func(st focusStop, check int) {
+		c := m
+		c.setStop(st)
+		if check >= 0 {
+			c.acceptance = check
+		}
+		if s, e, ok := c.markedBlock(); ok {
+			all = append(all, focusPlace{st, check, s, e})
+		}
+	}
+	for _, st := range m.focusRing(t) {
+		if st.pane == focusAcceptance {
+			for i := range t.Acceptance {
+				try(st, i)
+			}
+			continue
+		}
+		try(st, -1)
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].from < all[j].from })
+	return all
+}
+
+// listPane says the focus is on an item of a list that j/k can step
+// through once entered: the checks, dependencies, links or files.
+func (m model) listPane() bool {
+	switch m.detailPane {
+	case focusAcceptance, focusDeps, focusLinks, focusFiles:
+		return true
+	}
+	return false
+}
+
+// listEntered says j/k step through the focused list, rather than scroll.
+func (m model) listEntered() bool { return m.entered && m.listPane() }
+
+// leaveOffScreen leaves an entered list whose focused item has scrolled
+// wholly off screen: j/k scroll on, and h/l pick from what is in view.
+func (m *model) leaveOffScreen() {
+	if !m.entered {
+		return
+	}
+	if s, e, ok := m.markedBlock(); ok && (e < m.viewport.YOffset || s >= m.viewport.YOffset+m.viewport.Height) {
+		m.entered = false
+	}
+}
+
 // focusFromView is h and l once the reader has scrolled the focus off
 // screen (zq6pwa, Jørgen 2026-11-20, 2026-12-19: "I jump back to where I
 // was before I scrolled"): l focuses the first focusable thing in view, h
@@ -892,33 +956,8 @@ func (m *model) focusFromView(step int) bool {
 	if !ok || s >= y && s < y+h {
 		return false
 	}
-	type place struct {
-		stop     focusStop
-		check    int
-		from, to int
-	}
-	var all []place
-	try := func(st focusStop, check int) {
-		c := *m
-		c.setStop(st)
-		if check >= 0 {
-			c.acceptance = check
-		}
-		if s, e, ok := c.markedBlock(); ok {
-			all = append(all, place{st, check, s, e})
-		}
-	}
-	for _, st := range m.focusRing(t) {
-		if st.pane == focusAcceptance {
-			for i := range t.Acceptance {
-				try(st, i)
-			}
-			continue
-		}
-		try(st, -1)
-	}
-	sort.SliceStable(all, func(i, j int) bool { return all[i].from < all[j].from })
-	inView := func(p place) bool { return p.from >= y && p.from < y+h }
+	all := m.focusPlaces(t)
+	inView := func(p focusPlace) bool { return p.from >= y && p.from < y+h }
 	pick := -1
 	if step > 0 {
 		for i, p := range all {
@@ -1026,12 +1065,13 @@ func (m model) detailText(t task.Task) string {
 	var checks []string
 	for i, a := range t.Acceptance {
 		q, mine := m.checkQuestion(t, i+1)
-		box, pointer := "☐", " "
+		box, pointer := "☐", gutterHold
 		if a.Checked {
 			box = "☑"
 		}
 		if a.Struck {
 			box = "☒"
+			pointer = "·" // the row is dim already
 		}
 		if m.detailPane == focusAcceptance && i == m.acceptance {
 			pointer = ">"
@@ -1083,7 +1123,7 @@ func (m model) detailText(t task.Task) string {
 			checks = append(append(checks, m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 		}
 	}
-	section(m.sectionHeadingCell("Acceptance", m.progressMark(t), "j/k or [ ] step · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
+	section(m.sectionHeadingCell("Acceptance", m.progressMark(t), m.stepHeading()+" · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
 	var dependencies []string
 	deps := task.DependencyDetails(t, m.all)
 	for i, d := range deps {
@@ -1091,7 +1131,7 @@ func (m model) detailText(t task.Task) string {
 		if d.Missing {
 			state = "depends"
 		}
-		pointer := " "
+		pointer := gutterHold
 		if m.detailPane == focusDeps && i == m.dependency {
 			pointer = ">"
 		}
@@ -1130,7 +1170,7 @@ func (m model) detailText(t task.Task) string {
 	// (h/l, Enter), so the edge is visible from both ends.
 	needers := task.Dependents(t, m.all)
 	for i, d := range needers {
-		pointer := " "
+		pointer := gutterHold
 		if marked, ok := m.markedStop(t); ok && marked.where == stopDependents && marked.index == i {
 			pointer = ">"
 		}
@@ -1140,12 +1180,12 @@ func (m model) detailText(t task.Task) string {
 		}
 		dependencies = append(dependencies, line)
 	}
-	section(m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies or dependents")
+	section(m.sectionHeading("Dependencies", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies or dependents")
 	// Children: an epic's tasks, each one Tab away (4bwcgp).
 	var children []string
 	kids := m.children(t)
 	for i, c := range kids {
-		pointer := " "
+		pointer := gutterHold
 		marked, ok := m.markedStop(t)
 		if ok && marked.where == stopChildren && marked.index == i {
 			pointer = ">"
@@ -1161,7 +1201,10 @@ func (m model) detailText(t task.Task) string {
 	var links []string
 	found := m.links(t)
 	for i, l := range found {
-		pointer := " "
+		pointer := gutterHold
+		if l.Missing {
+			pointer = " " // an id that is no task takes no focus
+		}
 		if m.detailPane == focusLinks && i == m.link {
 			pointer = ">"
 		}
@@ -1178,9 +1221,9 @@ func (m model) detailText(t task.Task) string {
 		}
 		links = append(links, line)
 	}
-	section(m.sectionHeading("Links", "j/k or [ ] step · Enter follows", m.detailPane == focusLinks), strings.Join(links, "\n"), "")
+	section(m.sectionHeading("Links", m.stepHeading()+" · Enter follows", m.detailPane == focusLinks), strings.Join(links, "\n"), "")
 	// Files: the task's folder, each opening in the editor (zgr01t).
-	section(m.sectionHeadingCell("Files", m.fileMark(t), "j/k or [ ] step · Space shows · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
+	section(m.sectionHeadingCell("Files", m.fileMark(t), m.stepHeading()+" · Space shows · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
 	// Any other section, in file order, then Notes and History last.
 	for i, s := range sections {
 		if otherSection(s.name) {
@@ -1207,8 +1250,19 @@ func (m model) detailText(t task.Task) string {
 		}
 	}
 	// A file Space shows in line, under the line naming it (zbdbtm).
-	return m.withInline(t, m.wrapPage(strings.TrimRight(b.String(), "\n"), m.width))
+	page := m.withInline(t, m.wrapPage(strings.TrimRight(b.String(), "\n"), m.width))
+	return strings.ReplaceAll(page, gutterHold, gutterSign)
 }
+
+// gutterHold stands in a row's pointer column, where the row can take the
+// focus and does not have it, until the page is drawn: wrapping and styling
+// then count it as one cell. gutterSign replaces it: a dim · (faint on and
+// off, so the row's colour goes on after it) in the gutter column the
+// cursor > uses, so the text never moves with the focus (zq6pwa).
+const (
+	gutterHold = "\ue000"
+	gutterSign = "\x1b[2m·\x1b[22m"
+)
 
 // hangRow is a Dependencies, Children, Links or Files row: prefix (the
 // pointer and its sign, 4 columns) then text, wrapped to the page and
@@ -1646,4 +1700,13 @@ func treeMark(i, n int) string {
 		return "└"
 	}
 	return "├"
+}
+
+// stepHeading is the focused list's heading hint for j/k: they step once
+// the list is entered, else they scroll and [ ] step (zq6pwa).
+func (m model) stepHeading() string {
+	if m.listEntered() {
+		return "j/k or [ ] step"
+	}
+	return "j/k scroll · [ ] step"
 }
