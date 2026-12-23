@@ -337,6 +337,11 @@ type Task struct {
 	// starts AMEND or BLOCK), nil before one or after a new review: its
 	// next step is the amend, never done. Read from History, never written.
 	Amend *Amend `json:"amend,omitempty"`
+	// Landing is the SHA of the newest review answer when it approves with
+	// a SHA (APPROVE SHA) and no land note in Notes names that SHA yet
+	// (kwfnsj): the member is done with it and the coordinator lands it.
+	// Read from History and Notes alone, never written.
+	Landing string `json:"landing,omitempty"`
 }
 
 // Texts of one task file, see Task.Texts.
