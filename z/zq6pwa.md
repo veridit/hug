@@ -10,12 +10,14 @@ rank: "000000001q"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","ladybug"]
 doing_since: "2026-12-22T20:38"
+review_by: "crab"
+review_since: "2026-12-22T21:38"
 ---
 
 ## Goal
@@ -97,3 +99,4 @@ check 3: 89cc9704b: TestFocusableItemsCarryAGutterSign, TestNoCheckRowInViewHasA
 - 2026-12-20T11:48 crab read the answer: hug task check zq6pwa 4 "jhf 2026-12-20 11:47: 'Yes, this works as advertised' (reading p87ngv with j/J, h/l reach questions without the view ju…"
 - 2026-12-21T18:20 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-19T14:44; doing_with: a4zj2d
 - 2026-12-22T20:38 todo/ready -> doing/active (take)
+- 2026-12-22T21:38 doing/active -> doing/review (review)
