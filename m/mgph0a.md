@@ -1,7 +1,7 @@
 ---
 id: mgph0a
 title: "Release gate refuses a land whose macOS jobs are still queued"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T21:34"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cricket","crab"]
+done_at: "2026-12-23T00:25"
 ---
 
 ## Goal
@@ -69,6 +68,7 @@ landed d35429f on main 2026-12-22: Join the endIdleRun comment; the table's olde
 landed 4aa7c4f on main 2026-12-22: Fail-first: test-shards absent while a macOS job is still running is accepted…
 landed 840c36d on main 2026-12-22: test-shards may be absent while any macOS job is covered, a running one too…
 landed cd0600e on main 2026-12-23: Land mgph0a on main (mgph0a)
+Reflection (open, 2026-12-23, crab): My ruling was too narrow (queued, not running); trying the gate by hand on real runs found it in a minute. Do that before the first review.
 ## History
 - 2026-12-22T21:34 todo -> doing/active (take)
 - 2026-12-22T22:31 doing/active -> doing/review (review: cricket ticked the last own check)
@@ -87,3 +87,4 @@ landed cd0600e on main 2026-12-23: Land mgph0a on main (mgph0a)
   APPROVE 840c36d2261356114d6767b15f93fa0b62eb50c6 read whole; tried by hand on the real runs: 51207220095 accepted, 51218935815 (macOS 1/3 really failed) refused with its reason; last macOS job queued or running with test-shards absent: accepted. Pretest was on db5bded67, only the script, its tests and the table changed since; the land's own pretest covers the rest.
 - 2026-12-22T22:35 answer 2 delivered to cricket (01a2a089-2ace-710c-ba38-bf78fb517fc7): hug's PiG extension, pid 88123
 - 2026-12-22T22:35 handed to crab: cricket's session went silent (last seen 2026-12-02 13:55)
+- 2026-12-23T00:25 doing/active -> done (done); was doing_since: 2026-12-22T21:34
