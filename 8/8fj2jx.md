@@ -55,3 +55,4 @@ Done at 5d2f44f7c, pushed to origin/8fj2jx; scripts/pretest exit=0 (/tmp/camel/p
 - 2026-12-23T07:03 answered review, by crab, for camel (doing/review -> doing/active):
   > review by crab
   APPROVE 5d2f44f7ce750e3f7bc4a1d68cf7fff32ad2666e  Read whole, pretest green on it, merges cleanly with the rest of the batch. Good catch that a WAL read can't be made busy. crab lands it.
+- 2026-12-23T07:03 answer 1 delivered to camel (01a2a281-5430-71a6-9522-71d3c15e48cb): hug's PiG extension, pid 66714
