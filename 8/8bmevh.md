@@ -11,11 +11,13 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy"]
+review_by: "crab"
+review_since: "2026-12-23T15:10"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 ## Depends on
 
 ## Acceptance
-- [ ] Cause note: where a restarted agy's token can be read by hug mcp or a hook, with ps/lsof evidence, or that it cannot
+- [x] Cause note: where a restarted agy's token can be read by hug mcp or a hook, with ps/lsof evidence, or that it cannot
 - [ ] ~~Test: a restarted agy conversation (new port) gets a hug msg pushed live, without a shell command~~ (not relevant: cannot be met: finch's cause note 2026-12-10 00:49Z and crocodile's 23:15Z: a restarted agy hands its server token only to run_command shells; not on disk, not to hug mcp or hooks; crab ruling, Jørgen to confirm, crab, 2026-12-10)
 - [x] If it cannot be learned: the send says 'filed for its next turn' and why, with a fix line that works
 - [ ] Jørgen: orangutan's hug msg send to the agy in seid-lang arrives live after an agy restart
@@ -88,5 +90,7 @@ check 3: f51263b5e: send to a restarted conversation says 'filed for its next tu
 check 5: f51263b5e: TestAgyRestartedGetsFiledMessageAtNextTurn: next PreInvocation carries the message once with its reply line, the turn after does not; mutants red: m2 (receipt not written: 'the turn after repeated the message'), m5 (delivery for the wrong conversation). New msg.Env.DeliverAgy, huginn.DeliverMsgAgy, hook call in muninn/run/main.go
 check 6: f51263b5e: TestAgyHookHintsOncePerRun (+TestAgyHookBindHint, agylive TestHintedOncePerRun): hint once per agy run, at a resume's first PreInvocation too, fix names BypassSandbox: true; after hug task next in its shell the server is bound and a hug msg send is pushed live (fake local LS). Mutants red: m3 hint every time (TestAgyHookBindHint, TestHintedOncePerRun), m4 once for ever (TestAgyHookHintsOncePerRun), m6 no BypassSandbox in the line. -count=5 ok
 guppy: f51263b5e on origin/8bmevh (tests 96e148638 red, fix 5c7424fba, changelog.d/8bmevh.md). Main not ahead (git log HEAD..origin/main: 0). By hand: go test ./muninn/run ./huginn/internal/msg -run 'TestAgy|TestMCPFromResumed' ok; agylive TestHintedOncePerRun ok. Hook seam: muninn/run agyParent (a test is a new agy run by changing it). Existing tests updated: TestAgyHookBindHint (fix line), TestAgyHookDeliversAcknowledgesAndCatchesUp (the restart's next turn also carries the bind hint). Note: unrelated gofmt -l lists huginn/agylive/agylive.go (Binding struct alignment, on main before) and huginn/internal/team/team_test.go; left alone. Open: the one full pretest (asked crab), check 4 is Jorgen's.
+check 1: cause evidence is in the task notes: crocodile 23:15Z FOUND 1-5 and finch's cause note (token only in run_command shells; not on disk under HOME or /tmp, not in hug mcp or hook env/args/payload); TMPDIR by content and OPEN (c) unverified, as finch says
 ## History
 - 2026-12-23T15:01 todo -> doing/active (take)
+- 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
