@@ -32,3 +32,5 @@ release.yml's Test step can ask scripts/ci-tested.sh, as ci.yml does since rcsaf
 - [ ] @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
 
 ## Notes
+
+crab rulings: base on origin/main (rcsaf2 and 2x8cw1 are in; ci.yml shows how scripts/ci-tested.sh is asked and which permissions and fetch depth it needs). The tagged commit is the release's merge commit: its diff to the commit the land tested is CHANGELOG.md and changelog.d only, which ci-tested.sh calls text; check on the real tag v2612.0.28 (commit 8d04cc7d9, landed b607f87aac14) that it says text, and put its output in the note. The status hug/land counts as a pass there too. The no-secrets gate stays outside the condition. An empty or failed answer runs the tests. Extend the test that already checks ci.yml's wiring instead of writing a new kind. Run tests by name, scripts/pretest once at the end with its exit code in a file, changelog.d/j64zmq.md, push the task branch only, review; I land it.
