@@ -32,3 +32,5 @@ internal/names/names.go Pick, called from huginn/internal/team/live.go near 151 
 - [ ] Test: a name not used in 30 days goes first
 
 ## Notes
+
+crab rulings: base on origin/main. Pick gets, per name, the date of its last use and whether it is held. Held: live session file, or assignee of a task that is todo, doing or in review. Everything else is free, ordered: not used in 30 days (random among them, as today), then the longest unused; same day: random among those. The board's names that must never be given (TestRunNeverPicksAWhoName: jhf, crab, people) stay excluded for ever. The refusal is left only for all names held, and says so. A name given again must not inherit the old holder's messages: check what hug msg read and the live file do for a reused name, and write in the note what you found; fix it here only if it is a line or two, else tell me. Run tests by name; scripts/pretest once at the end on the committed, rebased tree, exit code in a file; if it is red, run the red test by name until green before the next pretest. Push nothing to ci/ branches. changelog.d/9rz2we.md. Then push, ask review; I land it.
