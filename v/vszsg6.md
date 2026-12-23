@@ -1,7 +1,7 @@
 ---
 id: vszsg6
 title: "Tag headings name every tag their rows share; tags read #tag everywhere"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
 assignee: ["dolphin"]
@@ -10,6 +10,12 @@ rank: "00000007"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
+doing_since: "2026-12-23T07:20"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["dolphin"]
 ---
 
 ## Goal
@@ -40,3 +46,7 @@ A tag only some rows share stays on those rows. Rows: tagrow.go tagText writes #
 ## Notes
 
 crab rulings: groupHead.tag and groupedRows.under become sets; the set is the tags every row of the group has, in hug.toml's order, and when none is shared by all, tagNest groups as today by its one tag. One function writes a tag (#tag, dim as today) and every place in the TUI uses it: rows, headings, search results, board cards, the task page if it shows them; list them in the note. Widths: # takes one cell of the tag's room, tagMax and the cut rules stay. No extra row. The CLI's output and input stay as they are. hhh5fp (the task page's title block) comes right after and uses your function. Goldens: HUG_UPDATE_GOLDEN=1 for ./huginn/internal/tui and ./huginn/internal/tui/tmux, and look at the diff yourself: only tags may change. Base on origin/main, fail-first golden committed first, tests by name, scripts/pretest once at the end on the committed, rebased tree with its exit code in a file, changelog.d/vszsg6.md. Stop your own runs by pid, never pkill. Check 4 is Jørgen's: leave it. Push the task branch only, nothing to ci/. Then review; crab lands it.
+
+
+## History
+- 2026-12-23T07:20 todo -> doing/active (take)
