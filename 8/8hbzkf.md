@@ -51,6 +51,8 @@ goat: 6d7dc028a pushed to 8hbzkf and ci/8hbzkf (CI not waited for). scripts/pret
 hug land (crab): step: replayed 6d7dc028a758a985f6f40b72219b4d6906686390 as 9246c7586e596de18cd4b7e043cbfb493bbf116f onto origin/main 28e42af284d400dd085cea72cc4418ffac950e5c (pretest ok)
 hug land (crab): step: pushed 9246c7586e596de18cd4b7e043cbfb493bbf116f to ci/qv0wy1-8hbzkf-land
 hug land (crab): step: CI run 51214432634 on 9246c7586e596de18cd4b7e043cbfb493bbf116f
+hug land (crab): not landed: batch qv0wy1, 8hbzkf: CI run 51214432634 is red: test (ubuntu 2/4)=failure; main unchanged
+fix: fix the defect on the branch of qv0wy1 8hbzkf, push it, then hug land qv0wy1 8hbzkf   (a red job is never rerun)
 ## History
 - 2026-12-22T20:06 todo -> doing/active (take)
 - 2026-12-22T20:37 doing/active -> doing/review (review: goat ticked the last own check)
