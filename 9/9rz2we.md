@@ -57,6 +57,10 @@ hug land (crab): step: CI run 51297257899 on 413d0f53eaf05a68cea560e89671162970e
 hug land (crab): step: local green 413d0f53eaf05a68cea560e89671162970e4a15e extras
 hug land (crab): step: local green 413d0f53eaf05a68cea560e89671162970e4a15e macos
 hug land (crab): on main 413d0f53eaf05a68cea560e89671162970e4a15e (CI RUN 51297257899, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed f729b2c on main 2026-12-23: 9rz2we: tests: a name is given when all were used this month
+landed 6563261 on main 2026-12-23: 9rz2we: a new member always gets a name: the one unused longest when none is…
+landed 979144a on main 2026-12-23: 9rz2we: changelog fragment
+landed 413d0f5 on main 2026-12-23: Land 9rz2we on main (9rz2we)
 ## History
 - 2026-12-23T05:00 todo -> doing/active (take)
 - 2026-12-23T05:12 doing/active -> doing/review (review: ibis ticked the last own check)
