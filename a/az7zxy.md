@@ -3,12 +3,13 @@ id: az7zxy
 title: "A member with a reused name gets the old holder's messages"
 state: todo
 type: bug
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
