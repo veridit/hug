@@ -26,6 +26,7 @@ Split from ta6sha, which does the conflict case and brings [land] generated and 
 
 ## Depends on
 
+- ta6sha
 ## Acceptance
 - [ ] Test: a clean replay whose local check fails until regenerate has run lands in one more round, the note naming the files
 - [ ] Test: a local check still red after regenerate, or regenerate changing nothing or an unlisted file, stops the land with main unchanged
