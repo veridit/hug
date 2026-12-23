@@ -46,6 +46,7 @@ crab: read 9bb37586f whole, nothing to change. Approved as soon as its pretest i
 check 1: TestLandGitHubGreenWhileMacStillRunsLandsAtOnce: red on the old code, green on 9bb37586f
 check 2: TestLandGitHubMacRedWhileMacStillRunsStopsAtOnce
 check 3: the fifo's EOF in both tests: every holder is gone
+hug land (crab): step: replayed 9bb37586f996bea53f9bd7b2631189aa0e98e6a0 as 4030dc3ef3f2611298afe3c5ccbf3b4ad176015d onto origin/main 22769b83278a12230d90e85e200358a3dce30fc4
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
