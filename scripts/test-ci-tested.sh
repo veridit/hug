@@ -14,11 +14,12 @@ cat > "$FAKE/bin/gh" <<'G'
 # green count of SHA (a file in $FAKE/green, 0 when absent); FAKE_GH_FAIL makes it fail.
 echo "$*" >> "$FAKE/gh.log"
 [ -z "${FAKE_GH_FAIL:-}" ] || { echo "gh: HTTP 500" >&2; exit 1; }
-# repos/R/commits/SHA/statuses?...: the count of hug/land success statuses on SHA (a file in $FAKE/status, 0 when absent)
+# repos/R/commits/SHA/statuses?... --jq EXPR: EXPR run by jq over the statuses of SHA (a JSON array in $FAKE/status/SHA, [] when absent)
 case "$2" in */commits/*/statuses*)
   sha="$(printf '%s' "$2" | sed -n 's|.*/commits/\([0-9a-f]*\)/statuses.*|\1|p')"
   [ ! -e "$FAKE/failsha" ] || ! grep -qx "$sha" "$FAKE/failsha" || { echo "gh: HTTP 502" >&2; exit 1; }
-  cat "$FAKE/status/$sha" 2>/dev/null || echo 0; exit 0 ;;
+  [ "$3" = --jq ] || { echo "gh: no --jq" >&2; exit 1; }
+  { cat "$FAKE/status/$sha" 2>/dev/null || echo '[]'; } | jq -r "$4"; exit 0 ;;
 esac
 sha="$(printf '%s' "$2" | sed -n 's/.*head_sha=\([0-9a-f]*\).*/\1/p')"
 [ ! -e "$FAKE/failsha" ] || ! grep -qx "$sha" "$FAKE/failsha" || { echo "gh: HTTP 502" >&2; exit 1; }
@@ -97,7 +98,8 @@ fresh; green HEAD; echo m >> CHANGELOG.md; c mid; echo n >> CHANGELOG.md; c rel;
 check "7g gh fails on one ancestor (not on the SHA): no, never skipped over" '[ "$OUT" = no ] && [ -n "$ERR" ]'
 
 # 10: hug land's commit status (2x8cw1) counts as green, beside the green-run count
-recorded() { echo "${2:-1}" > "$FAKE/status/$(git rev-parse "$1")"; }
+# recorded REV [CONTEXT [STATE]]: a status on REV (default hug/land, success)
+recorded() { printf '[{"context":"%s","state":"%s"}]\n' "${2:-hug/land}" "${3:-success}" > "$FAKE/status/$(git rev-parse "$1")"; }
 fresh; recorded HEAD; say
 check "10 no green run, a hug/land status on the SHA: yes" '[ "$OUT" = yes ]'
 check "10b the status query asks for the hug/land context in state success" 'grep -q "commits/$SHA/statuses" "$FAKE/gh.log" && grep -q "hug/land" "$FAKE/gh.log" && grep -q "success" "$FAKE/gh.log"'
@@ -107,8 +109,10 @@ fresh; recorded HEAD; echo more >> CHANGELOG.md; echo y > changelog.d/new.md; c 
 check "10d a release commit over a status-only parent, changelog text only: text" '[ "$OUT" = text ]'
 fresh; recorded HEAD; echo more >> CHANGELOG.md; echo b >> src/a.go; c rel; say
 check "10e a status on the parent but a code file changed: no" '[ "$OUT" = no ]'
-fresh; recorded HEAD 0; say
-check "10f a status count of 0 is not green: no" '[ "$OUT" = no ]'
+fresh; recorded HEAD ci/other; say
+check "10f a success status of another context is not hug land's record: no" '[ "$OUT" = no ]'
+fresh; recorded HEAD hug/land failure; say
+check "10f2 a hug/land status that is not success: no" '[ "$OUT" = no ]'
 fresh; recorded HEAD; git rev-parse HEAD > "$FAKE/failsha"; say; rm -f "$FAKE/failsha"
 check "10g gh fails on the status query: no, with the reason on stderr" '[ "$OUT" = no ] && [ -n "$ERR" ]'
 fresh; echo b >> src/a.go; c other; recorded HEAD~1 ; say
