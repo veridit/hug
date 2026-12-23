@@ -686,6 +686,16 @@ func (m *model) startFocus() {
 	}
 	// Where the reader's answer goes (0gztsy): the check the question is
 	// about, or the question itself.
+	// The section that holds the opening focus stays open, however tall
+	// (qs6xxh): the reader lands on it.
+	defer func() {
+		if m.detailPane == focusAcceptance {
+			if m.unfolded == nil {
+				m.unfolded = map[string]bool{}
+			}
+			m.unfolded["acceptance"] = true
+		}
+	}()
 	if q, mine := m.askedOf(t); mine {
 		m.focusOn(t, q)
 		return
@@ -750,22 +760,39 @@ func (m model) focusRing(t task.Task) []focusStop {
 	ids(stopParent, stopStage, stopFinding, stopAnswer)
 	ring = append(ring, focusStop{focusPage, 0})
 	ids(stopTitle)
+	// A section folded by size is a heading stop in place of its items
+	// (qs6xxh); its items are none while folded.
+	folds := m.folds(t)
+	shut := func(key string) bool { return m.sectionShut(t, key) }
+	head := func(key string) bool {
+		if k := foldIndex(folds, key); k >= 0 && folds[k].generic {
+			ring = append(ring, focusStop{focusFold, k})
+			return true
+		}
+		return false
+	}
 	for k := range m.blockQuestions(t) {
 		ring = append(ring, focusStop{focusQuestion, k})
 	}
 	ids(stopQuestion, stopText)
 	// Details after the Principle (hya1st): short, its ids; long, its
 	// heading, then its ids while open.
-	folds := m.folds(t)
 	if len(folds) > 0 && folds[0].key == "details" {
 		ring = append(ring, focusStop{focusFold, 0})
 	}
 	ids(stopDetails)
-	if len(t.Acceptance) > 0 {
+	head("acceptance")
+	if len(t.Acceptance) > 0 && !shut("acceptance") {
 		ring = append(ring, focusStop{focusAcceptance, 0})
 	}
-	ids(stopCheck, stopAsked)
+	if !shut("acceptance") {
+		ids(stopCheck, stopAsked)
+	}
+	head("dependencies")
 	for i := range t.Dependencies {
+		if shut("dependencies") {
+			break
+		}
 		ring = append(ring, focusStop{focusDeps, i})
 		for k, s := range stops {
 			if s.where == stopDepNote && s.index == i {
@@ -773,21 +800,47 @@ func (m model) focusRing(t task.Task) []focusStop {
 			}
 		}
 	}
-	ids(stopWait, stopDependents, stopChildren)
+	if !shut("dependencies") {
+		ids(stopWait, stopDependents)
+	}
+	head("children")
+	if !shut("children") {
+		ids(stopChildren)
+	}
+	head("links")
 	for i, l := range m.links(t) {
+		if shut("links") {
+			break
+		}
 		if !l.Missing { // an id that is no task is not a stop
 			ring = append(ring, focusStop{focusLinks, i})
 		}
 	}
-	if len(m.filesOf(t)) > 0 {
+	head("files")
+	if len(m.filesOf(t)) > 0 && !shut("files") {
 		ring = append(ring, focusStop{focusFiles, 0})
 	}
-	ids(stopSection, stopRequest, stopResolved)
+	for i, s := range m.sections(t) {
+		if key := "section:" + s.name; otherSection(s.name) && (!head(key) || !shut(key)) {
+			ids2 := func() {
+				for k, st := range stops {
+					if st.where == stopSection && st.index == i {
+						ring = append(ring, focusStop{focusIDs, k})
+					}
+				}
+			}
+			ids2()
+		}
+	}
+	head("requests")
+	if !shut("requests") {
+		ids(stopRequest, stopResolved)
+	}
 	// The long sections, folded (8a0ybb): each heading a stop, and the
 	// ids in one only while it is open (idStops scans no folded text).
 	for k, f := range folds {
-		if f.key == "details" {
-			continue // after the Principle, above
+		if f.key == "details" || f.generic {
+			continue // after the Principle, above; a generic one stands in its place
 		}
 		ring = append(ring, focusStop{focusFold, k})
 		ids(f.stop)
@@ -1024,14 +1077,28 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 	if block := m.questionBlock(t); len(block) > 0 && m.detail {
 		b.WriteString(strings.Join(block, "\n") + "\n\n")
 	}
-	section := func(heading, body, empty string) {
+	tall := m.tallSections(t)
+	folds := m.folds(t)
+	section := func(key, heading, body, empty string) {
 		if strings.TrimSpace(body) == "" {
 			if empty != "" {
 				b.WriteString(m.styles.dim.Render(empty) + "\n\n")
 			}
 			return
 		}
-		b.WriteString(headMark + "-\n" + heading + "\n" + body + "\n\n")
+		if lines, ok := tall[key]; ok {
+			// A section taller than the page area folds (qs6xxh): its
+			// heading, with what it counts, until Enter or a jump opens it.
+			k := foldIndex(folds, key)
+			open := m.unfolded[key]
+			b.WriteString(fmt.Sprintf("%s%s|%d\n", headMark, key, k) + m.sectionFoldLine(heading, k, open, lines) + "\n")
+			if open {
+				b.WriteString(body + "\n")
+			}
+			b.WriteString("\n")
+			return
+		}
+		b.WriteString(headMark + key + "|-1\n" + heading + "\n" + body + "\n\n")
 	}
 	plain := func(title string) string { return m.sectionHeading(title, "", false) }
 	text := func(name string) string { return sectionText(sections, name) }
@@ -1048,14 +1115,13 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 	// Details (the notes that explain them), open when short, else folded
 	// in this place; then the checks, the short sections, and last the
 	// long ones folded.
-	section(plain("Goal"), markdown(stopText, 0, text("description")), "no goal yet")
-	section(plain("Purpose"), markdown(stopText, 1, text("purpose")), "")
-	section(plain("Principle"), markdown(stopText, 2, text("principle")), "")
-	folds := m.folds(t)
+	section("goal", plain("Goal"), markdown(stopText, 0, text("description")), "no goal yet")
+	section("purpose", plain("Purpose"), markdown(stopText, 1, text("purpose")), "")
+	section("principle", plain("Principle"), markdown(stopText, 2, text("principle")), "")
 	foldAt := func(k int) {
 		f := folds[k]
 		open := m.foldOpen(t, f.key)
-		b.WriteString(fmt.Sprintf("%s%d\n", headMark, k) + m.foldLine(f, k, open) + "\n")
+		b.WriteString(fmt.Sprintf("%s%s|%d\n", headMark, f.key, k) + m.foldLine(f, k, open) + "\n")
 		if !open {
 			b.WriteString("\n")
 			return
@@ -1126,7 +1192,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 			checks = append(append(checks, m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 		}
 	}
-	section(m.sectionHeadingCell("Acceptance", m.progressMark(t), m.stepHeading()+" · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
+	section("acceptance", m.sectionHeadingCell("Acceptance", m.progressMark(t), m.stepHeading()+" · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
 	var dependencies []string
 	deps := task.DependencyDetails(t, m.all)
 	for i, d := range deps {
@@ -1183,7 +1249,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		}
 		dependencies = append(dependencies, line)
 	}
-	section(m.sectionHeading("Dependencies", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies or dependents")
+	section("dependencies", m.sectionHeading("Dependencies", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies or dependents")
 	// Children: an epic's tasks, each one Tab away (4bwcgp).
 	var children []string
 	kids := m.children(t)
@@ -1199,7 +1265,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		}
 		children = append(children, line)
 	}
-	section(plain(fmt.Sprintf("Children (%d)", len(children))), strings.Join(children, "\n"), "")
+	section("children", plain(fmt.Sprintf("Children (%d)", len(children))), strings.Join(children, "\n"), "")
 	// Links: every task:ID the text names, to follow with Enter (xxvm6t).
 	var links []string
 	found := m.links(t)
@@ -1224,13 +1290,13 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		}
 		links = append(links, line)
 	}
-	section(m.sectionHeading("Links", m.stepHeading()+" · Enter follows", m.detailPane == focusLinks), strings.Join(links, "\n"), "")
+	section("links", m.sectionHeading("Links", m.stepHeading()+" · Enter follows", m.detailPane == focusLinks), strings.Join(links, "\n"), "")
 	// Files: the task's folder, each opening in the editor (zgr01t).
-	section(m.sectionHeadingCell("Files", m.fileMark(t), m.stepHeading()+" · Space shows · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
+	section("files", m.sectionHeadingCell("Files", m.fileMark(t), m.stepHeading()+" · Space shows · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
 	// Any other section, in file order, then Notes and History last.
 	for i, s := range sections {
 		if otherSection(s.name) {
-			section(plain(s.name), markdown(stopSection, i, s.text), "")
+			section("section:"+s.name, plain(s.name), markdown(stopSection, i, s.text), "")
 		}
 	}
 	// Requests (hbgybn): each verbatim, with its account once resolved;
@@ -1240,7 +1306,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		if m.prompt == requestPrompt {
 			heading = m.sectionHeading("Requests", "Enter sends · Alt-Enter a new line · Esc cancels", true)
 		}
-		section(heading, strings.Join(reqs, "\n"), "")
+		section("requests", heading, strings.Join(reqs, "\n"), "")
 	}
 	// The long sections last, each folded to its heading line until Enter
 	// opens it (8a0ybb): the Questions record (q2adr8: each with its
@@ -1248,7 +1314,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 	// not here), Notes, History. A long Details folded above, after the
 	// Principle (hya1st).
 	for k, f := range folds {
-		if f.key != "details" {
+		if f.key != "details" && !f.generic {
 			foldAt(k)
 		}
 	}
@@ -1261,7 +1327,9 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 	for i := 0; i < len(lines); i++ {
 		if strings.HasPrefix(lines[i], headMark) {
 			h := pageHeading{line: len(out), fold: -1}
-			if n, err := strconv.Atoi(strings.TrimPrefix(lines[i], headMark)); err == nil {
+			key, n, _ := strings.Cut(strings.TrimPrefix(lines[i], headMark), "|")
+			h.key = key
+			if n, err := strconv.Atoi(n); err == nil {
 				h.fold = n
 			}
 			heads = append(heads, h)
@@ -1278,7 +1346,10 @@ const headMark = "\ue001"
 
 // pageHeading is one heading the page draws: its page line, and with a
 // fold the fold's place among folds, else -1 (qs6xxh).
-type pageHeading struct{ line, fold int }
+type pageHeading struct {
+	line, fold int
+	key        string
+}
 
 // pageHeadings are t's headings in page order, each with its line: the
 // one list H and L walk.
@@ -1338,6 +1409,13 @@ func (m model) foldTall(t task.Task, key string) bool {
 	if h <= 0 {
 		return false
 	}
+	// Far more text than the page area holds at any width is tall without
+	// drawing it: a 700 KB Notes is not wrapped on every key.
+	f := m.facts(t)
+	n := map[string]int{"details": len(f.details), "notes": len(f.notes), "history": len(f.history)}[key]
+	if n > 8*m.width*h {
+		return true
+	}
 	text := strings.TrimRight(m.foldText(t, key), "\n ")
 	return len(strings.Split(text, "\n")) > h
 }
@@ -1347,6 +1425,10 @@ func (m model) foldTall(t task.Task, key string) bool {
 func (m model) foldOpen(t task.Task, key string) bool {
 	if v, ok := m.unfolded[key]; ok {
 		return v
+	}
+	if genericKey(key) {
+		_, tall := m.tallSections(t)[key]
+		return !tall
 	}
 	return !m.foldTall(t, key)
 }
@@ -1359,6 +1441,7 @@ func (m model) foldOpen(t task.Task, key string) bool {
 type fold struct {
 	key, heading, stop string
 	count              int
+	generic            bool // a section folded by size besides the four: no text of its own here
 }
 
 // folds are t's long sections with text, in page order.
@@ -1376,6 +1459,21 @@ func (m model) folds(t task.Task) []fold {
 	}
 	if f.history != "" {
 		out = append(out, fold{key: "history", heading: "History", stop: stopHistory, count: f.historyEntries})
+	}
+	// Any other section taller than the page folds the same way (qs6xxh),
+	// in page order after these.
+	if tall := m.tallSections(t); len(tall) > 0 {
+		keys := []string{"acceptance", "dependencies", "children", "links", "files"}
+		for _, s := range m.sections(t) {
+			if otherSection(s.name) {
+				keys = append(keys, "section:"+s.name)
+			}
+		}
+		for _, key := range append(keys, "requests") {
+			if n, ok := tall[key]; ok {
+				out = append(out, fold{key: key, heading: key, count: n, generic: true})
+			}
+		}
 	}
 	return out
 }
@@ -1524,15 +1622,11 @@ func (m model) markedBlock() (int, int, bool) {
 		return 0, 0, false
 	}
 	if m.detailPane == focusFold {
-		// The focused long section's heading line (8a0ybb).
-		fs := m.folds(t)
-		if m.fold < 0 || m.fold >= len(fs) {
-			return 0, 0, false
-		}
-		head := fmt.Sprintf("▸ %s (%d)", strings.ToUpper(fs[m.fold].heading), fs[m.fold].count)
-		for i, l := range m.pageLines(t) {
-			if strings.HasPrefix(l, head) {
-				return i, i, true
+		// The focused long section's heading line (8a0ybb), as the
+		// list of headings has it (qs6xxh).
+		for _, h := range m.pageHeadings(t) {
+			if h.fold == m.fold {
+				return h.line, h.line, true
 			}
 		}
 		return 0, 0, false
@@ -1816,4 +1910,132 @@ func (m *model) jumpHeading(step int) {
 	}
 	m.entered = false
 	m.syncDetail()
+}
+
+// foldIndex is the place of the fold named key among folds, or -1.
+func foldIndex(folds []fold, key string) int {
+	for k, f := range folds {
+		if f.key == key {
+			return k
+		}
+	}
+	return -1
+}
+
+// tallSections are the sections of t's page whose body, drawn open, is
+// taller than the page area: each folds to its heading until opened
+// (qs6xxh, Jørgen 2026-11-25: "for each heading if it is bigger than the
+// whole screen"), whatever its name. Goal, Purpose and Principle keep
+// their text, as the Details, Questions, Notes and History folds have their
+// own rule (foldTall). Acceptance with a check that carries a question to a
+// person never folds. The value is the lines the body takes.
+func (m model) tallSections(t task.Task) map[string]int {
+	if m.noTall || m.viewport.Height <= 0 {
+		return nil
+	}
+	var key tallKey
+	memo := m.page != nil && m.inline == nil
+	if memo {
+		key = tallKey{t.ID, m.opts.User, m.doc(t), m.width, m.viewport.Height, m.board}
+		m.page.mu.Lock()
+		if m.page.tall.ok && m.page.tall.key == key {
+			v := m.page.tall.v
+			m.page.mu.Unlock()
+			return v
+		}
+		m.page.mu.Unlock()
+	}
+	worked("tall", 1)
+	out := m.workTall(t)
+	if memo {
+		m.page.mu.Lock()
+		m.page.tall.key, m.page.tall.v, m.page.tall.ok = key, out, true
+		m.page.mu.Unlock()
+	}
+	return out
+}
+
+// workTall draws t's page open and measures each section.
+func (m model) workTall(t task.Task) map[string]int {
+	o := m
+	o.noTall = true
+	// The four long folds drawn shut: their size is none of this
+	// measure, and a megabyte of Notes is not drawn for it.
+	o.unfolded = map[string]bool{"details": false, "questions": false, "notes": false, "history": false}
+	text, heads := o.detailPage(t)
+	page := strings.Count(text, "\n") + 1
+	var out map[string]int
+	for i, h := range heads {
+		if h.fold >= 0 && h.key != "" && !strings.Contains(h.key, ":") && !genericKey(h.key) {
+			continue // the four long folds have their own rule
+		}
+		if !genericKey(h.key) {
+			continue
+		}
+		end := page
+		if i+1 < len(heads) {
+			end = heads[i+1].line
+		}
+		lines := end - h.line - 2 // the heading and the blank line after the body
+		if lines <= m.viewport.Height {
+			continue
+		}
+		if h.key == "acceptance" && m.anyCheckAsked(t) {
+			continue
+		}
+		if out == nil {
+			out = map[string]int{}
+		}
+		out[h.key] = lines
+	}
+	return out
+}
+
+// genericKey says key names a section the size rule folds besides the four.
+func genericKey(key string) bool {
+	switch key {
+	case "acceptance", "dependencies", "children", "links", "files", "requests":
+		return true
+	}
+	return strings.HasPrefix(key, "section:")
+}
+
+// anyCheckAsked says a check of t carries a question asked of a person.
+func (m model) anyCheckAsked(t task.Task) bool {
+	for i := range t.Acceptance {
+		if _, ok := m.checkQuestion(t, i+1); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// sectionShut says section key is folded by size and not opened: its items
+// are no stops.
+func (m model) sectionShut(t task.Task, key string) bool {
+	if m.unfolded[key] {
+		return false
+	}
+	_, ok := m.tallSections(t)[key]
+	return ok
+}
+
+// sectionFoldLine is a tall section's heading as a fold: › folded, ⌄ open,
+// its title and cell kept, the lines it takes counted.
+func (m model) sectionFoldLine(heading string, k int, open bool, lines int) string {
+	title := strings.TrimPrefix(ansi.Strip(heading), "▸ ")
+	title, _, _ = strings.Cut(title, " · ")
+	title = strings.TrimSpace(title) + fmt.Sprintf(" (%d lines)", lines)
+	if m.detailPane == focusFold && m.fold == k {
+		hint := "Enter opens"
+		if open {
+			hint = "Enter folds"
+		}
+		return m.sectionHeading(title, hint, true)
+	}
+	sign := "› "
+	if open {
+		sign = "⌄ "
+	}
+	return m.styles.accent.Render(sign + title)
 }

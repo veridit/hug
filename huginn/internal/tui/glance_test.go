@@ -65,6 +65,9 @@ func toFiles(t *testing.T, m model) model {
 			t.Fatal("Files never focused")
 		}
 		m = press(m, "l")
+		if m.detailPane == focusFold && strings.Contains(detailPlain(m), "▸ FILES") {
+			m = openFold(m) // the screen is tiny: Files is taller than it, so folded (qs6xxh)
+		}
 	}
 	return m
 }

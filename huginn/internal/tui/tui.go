@@ -221,6 +221,7 @@ type model struct {
 	// jumped: the sections only an H/L jump opened, which the next jump
 	// away folds again; jump where the last one left the view (qs6xxh).
 	jumped map[string]bool
+	noTall bool // a page drawn with no section folded by size: how tall each is
 	jump   jumpAt
 	// glance: a file shown in the detail pane (scrxak); glanceHead is its
 	// "path · size · i of N" line, glanceBody its escaped text.

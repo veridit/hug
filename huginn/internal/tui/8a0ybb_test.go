@@ -85,8 +85,16 @@ func TestPageReadsShortToLong(t *testing.T) {
 			m := fileBoard(t, "testdata/8a0ybb/8a0ybb.md", "8a0ybb", w, h)
 			text := detailPlain(m)
 			want := "GOAL|PURPOSE|PRINCIPLE|DETAILS (5)|ACCEPTANCE|REQUESTS|QUESTIONS (3)|NOTES (27)|HISTORY (22)"
+			if w == 100 {
+				// Its Acceptance is taller than the page and open, since the
+				// focus opened on it; its Requests are taller and folded (qs6xxh).
+				want = "GOAL|PURPOSE|PRINCIPLE|DETAILS (5)|ACCEPTANCE|QUESTIONS (3)|NOTES (27)|HISTORY (22)" // REQUESTS (22 lines) has lower case: checked below
+			}
 			if got := strings.Join(headings(text), "|"); got != want {
 				t.Fatalf("headings\n %s\nwant\n %s\n%s", got, want, text)
+			}
+			if w == 100 && !strings.Contains(text, "\n› REQUESTS (22 lines)\n") {
+				t.Fatalf("Requests, taller than the page, is not folded:\n%s", text)
 			}
 			// The task's own text says "DESCRIPTION heading" (check 13): no
 			// line is that heading.
