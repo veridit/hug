@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/veridit/hug/huginn/internal/land"
 )
 
 // The step due now (erv680, Jørgen 2026-11-26: "the system must tell you
@@ -310,8 +312,18 @@ func readAmend(history []string) *Amend {
 // changes (8f9j4d), or neither; a new review or the task given back ends
 // either.
 func readVerdict(history []string) (*Approval, *Amend) {
+	a, m, _ := readVerdictSHA(history)
+	return a, m
+}
+
+// readVerdictSHA is readVerdict, and the SHA the newest review answer
+// approves with ("APPROVE SHA", land.ApprovedSHA: the parser hug land
+// reads), "" when that answer names none or is not an approval; it ends
+// where the approval does (kwfnsj).
+func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 	var cur *Approval
 	var amend *Amend
+	var sha string
 	for i := 0; i < len(history); i++ {
 		line := strings.TrimRight(history[i], "\r\n")
 		if m := answeredHead.FindStringSubmatch(line); m != nil {
@@ -327,29 +339,35 @@ func readVerdict(history []string) (*Approval, *Amend) {
 				text = append(text, l)
 			}
 			if m[2] == "review" {
-				cur, amend = nil, nil
-				if t := strings.Join(text, "\n"); Approves(t) {
+				cur, amend, sha = nil, nil, ""
+				t := strings.Join(text, "\n")
+				if Approves(t) {
 					cur = &Approval{By: m[4], At: m[1], Text: t}
 				} else if asksChanges(t) {
 					amend = &Amend{By: m[4], At: m[1], Text: t}
 				}
+				sha = approvedSHA(t)
 			}
 			continue
 		}
 		if m := answeredLine.FindStringSubmatch(line); m != nil {
 			if m[2] == "review" {
-				cur, amend = nil, nil
-				if a, e := strconv.Unquote(m[4]); e == nil && Approves(a) {
+				cur, amend, sha = nil, nil, ""
+				a, e := strconv.Unquote(m[4])
+				if e == nil && Approves(a) {
 					cur = &Approval{By: m[5], At: m[1], Text: a}
 				} else if e == nil && asksChanges(a) {
 					amend = &Amend{By: m[5], At: m[1], Text: a}
+				}
+				if e == nil {
+					sha = approvedSHA(a)
 				}
 			}
 			continue
 		}
 		// A new review, or the task given back, ends the approval.
 		if m := moveLine.FindStringSubmatch(line); m != nil && (m[2] == "review" || m[1] == "todo") {
-			cur = nil
+			cur, sha = nil, ""
 			// A give-back does not end an amend (crab's AMEND 2026-12-19):
 			// the next mechanic still owes it. Only a new review request or
 			// a later review answer does.
@@ -358,5 +376,45 @@ func readVerdict(history []string) (*Approval, *Amend) {
 			}
 		}
 	}
-	return cur, amend
+	return cur, amend, sha
+}
+
+// approvedSHA is the SHA text approves with, "" when it is no approval or
+// names none.
+func approvedSHA(text string) string {
+	sha, _ := land.ApprovedSHA(text)
+	return sha
+}
+
+// replayedNote is the step line hug land writes when it replays an approved
+// tip onto main: "hug land (crab): step: replayed APPROVED as REPLAY onto
+// ...". The note that says the work is on main names REPLAY, not APPROVED.
+var replayedNote = regexp.MustCompile(`(?m)^hug land(?: \([^)]*\))?: step: replayed ([0-9a-f]{7,40}) as ([0-9a-f]{7,40})\b`)
+
+// landingOf is sha, the SHA the newest review answer approves with, when
+// no land note in notes names it: the work is approved and waits for its
+// coordinator to land it (kwfnsj). "" when sha is, or a note lands it.
+// Board only: no git. A land note names the commit on main, which is the
+// replay of the approved tip, so the replayed step line (naming the
+// approved tip) links the two; a hand-written "landed SHA" names the tip.
+func landingOf(sha, notes string) string {
+	if sha == "" {
+		return ""
+	}
+	named := []string{sha}
+	for _, m := range replayedNote.FindAllStringSubmatch(notes, -1) {
+		if strings.HasPrefix(sha, m[1]) || strings.HasPrefix(m[1], sha) {
+			named = append(named, m[2])
+		}
+	}
+	for _, re := range landedNotes {
+		for _, m := range re.FindAllStringSubmatch(notes, -1) {
+			for _, n := range named {
+				if strings.HasPrefix(n, m[1]) || strings.HasPrefix(m[1], n) {
+					return ""
+				}
+			}
+		}
+	}
+	return sha
 }

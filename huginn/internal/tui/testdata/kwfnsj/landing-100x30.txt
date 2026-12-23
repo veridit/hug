@@ -1,0 +1,31 @@
+== overview at 100x30
+HUG · overview   11/11 tasks · ! 2 broken                                                           
+view: overview  list  board  !lint   │ todo 3 · doing 8 (1 depends) · depends 0 · done 0 · dropped 0
+filter: none · sort: rank                                                                           
+═══ ASKED · for you  [0] · None                                                                     
+═══ IN PROGRESS · assigned to  [4] · all feature · all high · all nautilus ─────────────────────────
+>  aaaaaa   Status colors: rows and sections share one subtle scheme                 active    ◑1/2 
+   #bug  [3]                                                                                        
+   hhhhhh   ├ Approved work hhhhhh                                                   landing   ●1/1 
+  !iiiiii   ├ Approved work iiiiii                                                   active    ●1/1 
+   jjjjjj   └ Approved work jjjjjj                                                   active    ●1/1 
+────────────────────────────────────────────────────────────────────────────────────────────────────
+═══ WAITING  [5] · all feature · all high                                                           
+   bbbbbb   Release, then hug setup in seid-lang                   review    ◑1/2   nautilus        
+   cccccc   Warm cache under 50 ms                                 waiting   ◑1/2   nautilus        
+   dddddd   One set of variable names                              depends   ◑1/2   nautilus        
+   eeeeee   Tags listed per board                                  design    ◑1/2   unassigned      
+   kkkkkk   #bug · Approved work kkkkkk                            waiting   ●1/1   nautilus        
+═══ NEXT UP · rank order  [2] · all feature · all high                                              
+   ffffff   Depend on a group or epic                                                ready     ◑1/2 
+   gggggg   Answer a question in place                                               deferred  ◑1/2 
+═══ RECENTLY CLOSED · done or dropped  [0] · None                                                   
+═══ LINT · tasks needing attention  [1] · 2 broken · 0 advice                                       
+  !iiiiii   #bug · Approved work iiiiii                             active    ●1/1 feature high     
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+All tasks · : filters and commands · ! lint finding                                                 
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                        

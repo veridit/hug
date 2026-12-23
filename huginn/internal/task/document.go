@@ -678,15 +678,20 @@ func Parse(path string, data []byte) *Document {
 	}
 	d.Task.Woken = woken(d.historyLines())
 	readWaiting(&d.Task, d.historyLines())
-	d.Task.Approval, d.Task.Amend = readVerdict(d.historyLines())
+	var approvedAt string
+	d.Task.Approval, d.Task.Amend, approvedAt = readVerdictSHA(d.historyLines())
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)
 	d.Task.Requests = parseRequests(d.requestLines())
 	d.Task.Questions = parseQuestions(d.questionLines())
 	readTargets(&d.Task, d.historyLines())
 	d.Task.AnswerCount = answerCount(d.historyLines())
 	readReceipts(&d.Task, d.historyLines())
-	d.Task.Landed = notesLanded(notesText(data))
-	d.Task.Texts = &Texts{Bodies: true, Notes: notesText(data), Description: map[string]string{}, Refs: FileRefs(data, d.Task.ID)}
+	notes := notesText(data)
+	d.Task.Landed = notesLanded(notes)
+	if d.Task.State == "doing" {
+		d.Task.Landing = landingOf(approvedAt, notes)
+	}
+	d.Task.Texts = &Texts{Bodies: true, Notes: notes, Description: map[string]string{}, Refs: FileRefs(data, d.Task.ID)}
 	for _, sec := range DescriptionSections {
 		d.Task.Texts.Description[sec] = d.sectionText(sec)
 	}

@@ -35,6 +35,12 @@ func TestPlanSaysLandingForApprovedTask(t *testing.T) {
 	if code != 0 || !want.MatchString(out) {
 		t.Fatalf("plan (exit %d), want %q:\n%s", code, want, out)
 	}
+	// A wait is not masked: the stage says what the task waits on.
+	execute(t, a, "wait", id, "CI", "--as", "robin")
+	if _, out = runText(a, "plan"); strings.Contains(out, "landing") {
+		t.Fatalf("plan of a waiting approved task says landing:\n%s", out)
+	}
+	execute(t, a, "resume", id)
 	execute(t, a, "note", id, "landed a4f1e4f on main 2026-12-23: Approved work", "--as", "crab")
 	if _, out = runText(a, "plan"); strings.Contains(out, "landing") || !strings.Contains(out, id+"  doing  Approved work") {
 		t.Fatalf("plan after the land note:\n%s", out)
