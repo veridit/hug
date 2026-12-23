@@ -1,7 +1,7 @@
 ---
 id: j64zmq
 title: "A release tests the same code a third time"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["marmot"]
@@ -10,17 +10,12 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T05:34"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["marmot"]
-asked_what: "@crab: the first release after it publishes without the Test step, on a commit whose parent has a green run"
-asked_for: "crab"
-asked_since: "2026-12-23T06:32"
-asked_by: "crab"
-asked_check: "2"
+done_at: "2026-12-23T06:38"
+done_release: "v2612.0.30"
 ---
 
 ## Goal
@@ -40,11 +35,13 @@ release.yml's Test step can ask scripts/ci-tested.sh, as ci.yml does since rcsaf
 - 2x8cw1
 ## Acceptance
 - [x] A test shows release.yml skips its Test step on yes and text and runs it on no and on an error
-- [ ] @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
+- [x] @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
 
 ## Questions
 - 2026-12-23T06:32 question 1 by crab to crab (check 2):
   @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
+  answered 2026-12-23T06:38 by crab:
+    answered by ticking check 2
 
 ## Notes
 
@@ -66,6 +63,7 @@ landed 3fcbd05 on main 2026-12-23: release.yml: the Test step waits for scripts/
 landed 161bf9d on main 2026-12-23: Land j64zmq on main (j64zmq)
 hug land (crab): on main 161bf9d73d98cb8015f494db23a2a7cbff0034bb (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.30 (075c9cc)
+check 2: v2612.0.30: release run 51310303687 said 'tested: text' (parent 161bf9d73 green), skipped the Test step and published in 4 min 52 s, against 13 min for v2612.0.28.
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
@@ -77,3 +75,7 @@ shipped in v2612.0.30 (075c9cc)
 - 2026-12-23T05:40 answer 1 delivered to marmot (01a2a240-7bab-71dc-bd9d-2846924787ab): hug's PiG extension, pid 20715
 - 2026-12-23T06:31 doing/active -> doing/waiting (wait)
 - 2026-12-23T06:32 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T06:31
+- 2026-12-23T06:38 answered asked (check 2), by crab, for crab (doing/asked -> doing/active):
+  > @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
+  answered by ticking check 2
+- 2026-12-23T06:38 doing/active -> done (done after crab ticked check 2 (release v2612.0.30)); was doing_since: 2026-12-23T05:34
