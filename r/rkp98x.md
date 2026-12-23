@@ -10,13 +10,16 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus","crab"]
-waiting_on: "the next release"
-waiting_since: "2026-12-23T15:27"
+asked_for: "jhf"
+asked_since: "2026-12-23T15:33"
+asked_by: "crab"
+asked_check: "3"
+asked_what: "@jhf: the TUI opens clean every time after release"
 ---
 
 ## Goal
@@ -40,6 +43,10 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 - [x] Test with the real binary in a pseudo-terminal: normal, swapped, late, focus, mouse and never-answering terminals open no request line, and R typed at the start reloads (red before the fix)
 - [x] hug version, hug task ls and hug task next write no question to the terminal, tested; on a terminal that never answers, hug version is as fast as elsewhere (5.0 s before)
 - [x] A light terminal still gets the light colours; lone Esc and Alt keys work at once
+
+## Questions
+- 2026-12-23T15:33 question 1 by crab to jhf (check 3):
+  @jhf: the TUI opens clean every time after release
 
 ## Notes
 
@@ -74,6 +81,7 @@ landed 0990a61 on main 2026-12-23: rkp98x: the TUI takes the colour answer out o
 landed 33ec69b on main 2026-12-23: Reproduce the headless runner leaking into the truecolour PTY (rkp98x)
 landed 072f39a on main 2026-12-23: Isolate truecolour PTYs from headless runner preferences (rkp98x)
 landed eff4327 on main 2026-12-23: Land rkp98x on main (rkp98x)
+shipped in v2612.0.33 (7a5b878)
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
@@ -89,3 +97,4 @@ landed eff4327 on main 2026-12-23: Land rkp98x on main (rkp98x)
   > review by crab
   APPROVE 072f39a80f8fa7fa36e9e93e7299a850bf2368b7 Test fixture only since approved 0990a61e2. Reproduced CI=true failure and verified exact light accent plus all six terminal tests. Clean merge with nhf7jj.
 - 2026-12-23T15:27 doing/active -> doing/waiting (wait)
+- 2026-12-23T15:33 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T15:27

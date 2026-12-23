@@ -14,6 +14,7 @@ branch: "nhf7jj"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
 done_at: "2026-12-23T15:28"
+done_release: "v2612.0.33"
 ---
 
 ## Goal
@@ -56,6 +57,7 @@ landed 0d1c398 on main 2026-12-23: Test: Up after Down recalls a command instead
 landed c76aa83 on main 2026-12-23: Keep palette arrows on completions after navigating (nhf7jj)
 landed 655ae76 on main 2026-12-23: Land nhf7jj on main (nhf7jj)
 Reflection (open, 2026-12-23, crab): Reproduced with saved history in a real terminal: Up recalled board after Down instead of moving back. Keep arrow navigation distinct from history until the palette reopens. Tested Enter and deliberate first-Up recall, landed at 655ae7608 in CI run 51413471845.
+shipped in v2612.0.33 (0d1c398)
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
 - 2026-12-23T14:35 doing/active -> doing/review (review)
