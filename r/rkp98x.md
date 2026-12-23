@@ -65,6 +65,7 @@ hug land (crab): step: replayed 072f39a80f8fa7fa36e9e93e7299a850bf2368b7 as eff4
 hug land (crab): step: pushed 655ae7608e8bf30d64f50b79211dbded5e6c3023 to ci/rkp98x-nhf7jj-land
 hug land (crab): step: CI run 51413471845 on 655ae7608e8bf30d64f50b79211dbded5e6c3023
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 extras
+hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 macos
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
