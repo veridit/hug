@@ -1,15 +1,22 @@
 ---
 id: az7zxy
 title: "A member with a reused name gets the old holder's messages"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["ibis"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T05:13"
+stage: "active"
+model: "claude-sonnet-5-5"
+effort: "medium"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["ibis"]
 ---
 
 ## Goal
@@ -32,3 +39,7 @@ huginn/internal/msg/msg.go mine(), both the hTeam branch and the takeover branch
 - [ ] Test: a session started with --name, and a restarted coordinator, take over unread messages as today
 
 ## Notes
+
+
+## History
+- 2026-12-23T05:13 todo -> doing/active (take)
