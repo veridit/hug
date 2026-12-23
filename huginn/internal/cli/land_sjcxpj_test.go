@@ -236,3 +236,66 @@ func TestLandMacGreenGitHubStillWaitsForAGreenPretest(t *testing.T) {
 		t.Fatalf("a red pretest --extras landed on a green GitHub run: exit %d\n%s", code, out)
 	}
 }
+
+// A land that cancelled its own CI run (a red local check) is not resumed
+// from that run: it reads as cancelled, so as red. Run again on the same
+// tips, the land replays, pushes and gets a new run (nc3z5e: a local run can
+// fail for no fault of the branch, and hug land again is the answer).
+func TestLandMacAfterItCancelledItsRunTheNextLandStartsANewOne(t *testing.T) {
+	f := newLandFix(t, pretestLog(redWhile))
+	f.macFix(macGreen, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewMacQueued)
+	red := filepath.Join(f.a.Cwd, ".git", "pretest-red")
+	if err := os.WriteFile(red, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "CI run 701 cancelled") {
+		t.Fatalf("the first land should stop on the red pretest and cancel run 701: exit %d\n%s", code, out)
+	}
+	if err := os.Remove(red); err != nil {
+		t.Fatal(err)
+	}
+	code, out := f.land(id)
+	if code != 0 || strings.Contains(out, "resuming CI run 701") || !strings.Contains(out, "CI run 702 on ") {
+		t.Fatalf("the second land resumed the cancelled run 701 instead of starting run 702: exit %d\n%s", code, out)
+	}
+}
+
+// When the cancel itself failed, run N still goes on and may be resumed.
+func TestLandMacCancelThatFailedLeavesTheRunResumable(t *testing.T) {
+	f := newLandFix(t, pretestLog(redWhile))
+	f.macFix(macGreen, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewMacQueued)
+	f.cancelFails()
+	f.write("cancelfail", "1")
+	red := filepath.Join(f.a.Cwd, ".git", "pretest-red")
+	if err := os.WriteFile(red, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "could not cancel CI run 701") {
+		t.Fatalf("the first land should stop on the red pretest, its cancel failing: exit %d\n%s", code, out)
+	}
+	if err := os.Remove(red); err != nil {
+		t.Fatal(err)
+	}
+	f.write("cancelfail", "0")
+	if code, out := f.land(id); code != 0 || !strings.Contains(out, "resuming CI run 701") {
+		t.Fatalf("a run whose cancel failed was not resumed: exit %d\n%s", code, out)
+	}
+}
+
+// cancelFails wraps gh: 'run cancel' fails while the file cancelfail holds 1.
+func (f *landFix) cancelFails() {
+	t := f.t
+	wrap := filepath.Join(f.root, "bin3", "gh")
+	script := "#!/bin/sh\nif [ \"$1 $2\" = \"run cancel\" ] && [ \"$(cat '" + f.fake + "/cancelfail' 2>/dev/null)\" = 1 ]; then echo 'HTTP 500' >&2; exit 1; fi\nexec \"" + f.a.GH + "\" \"$@\"\n"
+	if err := os.MkdirAll(filepath.Dir(wrap), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(wrap, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f.a.GH = wrap
+}
