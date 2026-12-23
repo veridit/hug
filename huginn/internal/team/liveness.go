@@ -138,10 +138,10 @@ func (w *watcher) liveStep() {
 	if !blind {
 		st.blindTold = false
 	}
-	tool, call := openTool(logPath)
+	tool, call, callAt := openTool(logPath)
 	silent, idleIn, watched := now.Sub(logAt), "", false
 	if call != "" && !logAt.IsZero() {
-		if q, in, ok := w.silence(call, logAt, now); ok {
+		if q, in, ok := w.silence(call, callAt, logAt, now); ok {
 			silent, idleIn, watched = q, in, true
 		}
 	} else {
@@ -408,13 +408,13 @@ func (w *watcher) stalled(id, line string, rows []byte, dead string, now, since 
 
 // openTool is the newest tool call in the tail of the pig session log that has
 // no result yet: its name (with the first line of a bash command) and id.
-func openTool(path string) (name, id string) {
+func openTool(path string) (name, id string, at time.Time) {
 	if path == "" {
-		return "", ""
+		return "", "", time.Time{}
 	}
 	f, err := os.Open(path)
 	if err != nil {
-		return "", ""
+		return "", "", time.Time{}
 	}
 	defer f.Close()
 	const tailBytes = 256 << 10
@@ -422,14 +422,18 @@ func openTool(path string) (name, id string) {
 		f.Seek(fi.Size()-tailBytes, io.SeekStart)
 	}
 	b, _ := io.ReadAll(f)
-	type call struct{ id, name string }
+	type call struct {
+		id, name string
+		at       time.Time // the log entry's timestamp: when the call was written
+	}
 	var calls []call
 	answered := map[string]bool{}
 	sc := bufio.NewScanner(bytes.NewReader(b))
 	sc.Buffer(make([]byte, 0, 64<<10), tailBytes+1)
 	for sc.Scan() {
 		var l struct {
-			Message struct {
+			Timestamp string `json:"timestamp"`
+			Message   struct {
 				Role       string `json:"role"`
 				ToolCallID string `json:"toolCallId"`
 				Content    []struct {
@@ -457,7 +461,8 @@ func openTool(path string) (name, id string) {
 						}
 						n += ": " + cmd
 					}
-					calls = append(calls, call{cc.ID, n})
+					ts, _ := time.Parse(time.RFC3339Nano, l.Timestamp)
+					calls = append(calls, call{cc.ID, n, ts})
 				}
 			}
 		case "toolResult":
@@ -466,8 +471,8 @@ func openTool(path string) (name, id string) {
 	}
 	for i := len(calls) - 1; i >= 0; i-- {
 		if !answered[calls[i].id] {
-			return calls[i].name, calls[i].id
+			return calls[i].name, calls[i].id, calls[i].at
 		}
 	}
-	return "", ""
+	return "", "", time.Time{}
 }

@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"bufio"
 	"os"
 	"os/exec"
 	"testing"
@@ -56,4 +57,36 @@ func TestBelowWalksDescendantsOnlyAndStopsAtACycle(t *testing.T) {
 			t.Fatalf("below = %v; want %v", pids, want)
 		}
 	}
+}
+
+// A child that ends moves its CPU time to the parent that waited for it: the
+// outer shell runs a busy inner shell, says done after waiting for it, then
+// blocks reading its stdin. No sleep: the test reads "done" from its stdout.
+func TestProcTreeCountsTheTimeOfChildrenAProcessHasWaitedFor(t *testing.T) {
+	cmd := exec.Command("sh", "-c", `sh -c 'i=0; while [ $i -lt 300000 ]; do i=$((i+1)); done'; echo done; cat`)
+	in, _ := cmd.StdinPipe()
+	out, _ := cmd.StdoutPipe()
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { in.Close(); cmd.Wait() })
+	if line, _ := bufio.NewReader(out).ReadString('\n'); line != "done\n" {
+		t.Fatalf("outer shell said %q; want done", line)
+	}
+	tree, ok := ProcTree(os.Getpid())
+	if !ok {
+		t.Skip("this system does not give the process tree")
+	}
+	for _, p := range tree {
+		if p.Pid == cmd.Process.Pid {
+			if p.CPU < 20*time.Millisecond {
+				t.Fatalf("outer shell's CPU %v after it waited for a busy child; want its time included", p.CPU)
+			}
+			if p.Start.IsZero() || time.Since(p.Start) > time.Minute || time.Since(p.Start) < -2*time.Second {
+				t.Fatalf("start read as %v; want within the last minute", p.Start)
+			}
+			return
+		}
+	}
+	t.Fatalf("outer shell %d not in %+v", cmd.Process.Pid, tree)
 }

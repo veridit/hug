@@ -13,7 +13,10 @@ import (
 // returns), a fake process tree whose CPU times the test sets, and a clock
 // that moves one look (LivePoll) per step, as the classifier does.
 
-const bashCall = `{"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":"c1","name":"bash","arguments":{"command":"scripts/pretest"}}]}}` + "\n"
+// bashCallAt is the log entry of a bash call written at t that never gets a result.
+func bashCallAt(t time.Time) string {
+	return `{"type":"message","timestamp":"` + t.UTC().Format(time.RFC3339Nano) + `","message":{"role":"assistant","content":[{"type":"toolCall","id":"c1","name":"bash","arguments":{"command":"scripts/pretest"}}]}}` + "\n"
+}
 
 type treeRig struct {
 	*liveRig
@@ -43,6 +46,9 @@ func newTreeRig(t *testing.T) *treeRig {
 	return r
 }
 
+// openCall writes the log with the tool call opened now.
+func (r *treeRig) openCall() { r.writeLog(bashCallAt(r.now), r.now) }
+
 // look moves the clock by d (one look is LivePoll) and lets the classifier look.
 func (r *treeRig) look(d time.Duration) {
 	r.now = r.now.Add(d)
@@ -63,7 +69,7 @@ func (r *treeRig) hung() (n int, last string) { return r.told("may be hung") }
 func TestRunDoesNotCallAToolCallHungWhileAChildUsesCPU(t *testing.T) {
 	r := newTreeRig(t)
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.writeLog(bashCallAt(r.now), r.now)
 		r.look(0) // the first look: nothing to compare with
 		for i := 0; i < 40; i++ {
 			r.burn(10 * time.Second) // 10 s in 60 s: far over 1%
@@ -88,7 +94,7 @@ func TestRunDoesNotCallAToolCallHungWhileAChildUsesCPU(t *testing.T) {
 func TestRunTellsOnceOfAToolCallWhoseProcessesAreAllIdle(t *testing.T) {
 	r := newTreeRig(t)
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.writeLog(bashCallAt(r.now), r.now)
 		r.look(0)
 		for i := 1; i <= 40; i++ {
 			r.burn(100 * time.Millisecond) // 0.17% of a minute: noise
@@ -122,7 +128,7 @@ func TestRunCutsTheIdleCommandToAHundredCharacters(t *testing.T) {
 	long := strings.Repeat("x", 300)
 	r.tree = []harness.TreeProc{{Pid: 5001, Ppid: 4242, Args: []string{"sleep", long}}}
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.writeLog(bashCallAt(r.now), r.now)
 		r.look(0)
 		for i := 0; i < 15; i++ {
 			r.look(LivePoll)
@@ -138,28 +144,22 @@ func TestRunCutsTheIdleCommandToAHundredCharacters(t *testing.T) {
 	}
 }
 
-// A process that ends is a change, and so is one that starts: the silence
-// counts again from the look that saw it. The child ended at minute 14 and a
-// new one started at 20: told at 35, 15 minutes after the last change.
-func TestRunCountsAProcessThatEndedOrStartedAsWork(t *testing.T) {
+// A poll loop: every look finds a new sleep with a new pid, and the loop's
+// shell has waited for the last ones, so its CPU time (own plus reaped
+// children) grows by 0.3 s a minute, 0.5%: under the 1%. Told at 15 minutes,
+// naming the sleep it waits in and the loop it is under.
+func TestRunTellsOfAPollLoopWhoseSleepHasANewPidAtEveryLook(t *testing.T) {
 	r := newTreeRig(t)
-	told := 0
+	at := 0
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.openCall()
 		r.look(0)
-		for i := 1; i <= 40; i++ {
-			switch i {
-			case 14:
-				r.tree = r.tree[:1] // the sleep ended
-			case 20:
-				r.tree = append(r.tree, harness.TreeProc{Pid: 5002, Ppid: 5000, Args: []string{"sleep", "40"}}) // and a new one
-			}
+		for i := 1; i <= 30; i++ {
+			r.tree[0].CPU += 300 * time.Millisecond
+			r.tree[1].Pid = 5001 + i // the sleep of this look
 			r.look(LivePoll)
-			if n, _ := r.hung(); n > told {
-				told = n
-				if want := 20 + 15; i != want {
-					t.Errorf("told at minute %d; want %d (15 minutes after the last change, at 20)", i, want)
-				}
+			if n, _ := r.hung(); n > 0 && at == 0 {
+				at = i
 			}
 		}
 		return nil
@@ -167,8 +167,98 @@ func TestRunCountsAProcessThatEndedOrStartedAsWork(t *testing.T) {
 	if err := r.c.Run("mechanic"); err != nil {
 		t.Fatal(err)
 	}
-	if told != 1 {
-		t.Fatalf("told %d times (%q); want once", told, r.sent)
+	n, msg := r.hung()
+	if at != 15 || n != 1 || !strings.Contains(msg, "idle for 15m in: sleep 40") || !strings.Contains(msg, "while ! gh run view 123") {
+		t.Fatalf("told %d times, first at look %d: %q; want once, at 15, naming sleep 40 and the loop", n, at, msg)
+	}
+}
+
+// Many short children, none alive at two looks, each busy: the shell has
+// waited for them, so its CPU time grows 10 s a minute: working.
+func TestRunDoesNotCallAToolCallHungWhileShortBusyChildrenComeAndGo(t *testing.T) {
+	r := newTreeRig(t)
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.openCall()
+		r.look(0)
+		for i := 1; i <= 40; i++ {
+			r.tree[0].CPU += 10 * time.Second
+			r.tree[1].Pid = 5001 + i
+			r.look(LivePoll)
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if n, msg := r.hung(); n != 0 {
+		t.Fatalf("told %q though the loop's children used 17%% CPU", msg)
+	}
+}
+
+// The pig has children that are not the tool call and started before it: here
+// a runner with a child of its own, deeper, at 5% CPU. Their CPU is not the
+// tool's work and they are not what it waits in: an idle poll loop is told at
+// 15 minutes naming sleep 40, not the neighbour.
+func TestRunLooksOnlyAtTheProcessesThatStartedWithTheToolCall(t *testing.T) {
+	r := newTreeRig(t)
+	before := r.now.Add(-time.Hour)
+	after := r.now.Add(time.Second)
+	r.tree[0].Start, r.tree[1].Start = after, after
+	neighbour := []harness.TreeProc{
+		{Pid: 6000, Ppid: 4242, Start: before, Args: []string{"npm", "exec", "@playwright/mcp"}},
+		{Pid: 6001, Ppid: 6000, Start: before, Args: []string{"node", "playwright-mcp"}},
+		{Pid: 6002, Ppid: 6001, Start: before, Args: []string{"chrome", "--headless"}},
+	}
+	r.tree = append(r.tree, neighbour...)
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.openCall()
+		r.look(0)
+		for i := 1; i <= 20; i++ {
+			r.tree[4].CPU += 3 * time.Second // 5% of a minute, in the deepest neighbour
+			r.look(LivePoll)
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	n, msg := r.hung()
+	if n != 1 || !strings.Contains(msg, "idle for 15m in: sleep 40") || strings.Contains(msg, "playwright") || strings.Contains(msg, "chrome") {
+		t.Fatalf("told %d times: %q; want once, in sleep 40, no neighbour named", n, msg)
+	}
+}
+
+// No process started with the call: the whole tree is looked at (the work of
+// a neighbour counts, nothing is named). Busy: not told; idle: told, without a
+// command.
+func TestRunLooksAtTheWholeTreeWhenNothingStartedWithTheToolCall(t *testing.T) {
+	for _, busy := range []bool{true, false} {
+		r := newTreeRig(t)
+		before := r.now.Add(-time.Hour)
+		for i := range r.tree {
+			r.tree[i].Start = before
+		}
+		r.c.Exec = func(p string, a []string, d string, env []string) error {
+			r.openCall()
+			r.look(0)
+			for i := 1; i <= 20; i++ {
+				if busy {
+					r.tree[1].CPU += 3 * time.Second
+				}
+				r.look(LivePoll)
+			}
+			return nil
+		}
+		if err := r.c.Run("mechanic"); err != nil {
+			t.Fatal(err)
+		}
+		n, msg := r.hung()
+		switch {
+		case busy && n != 0:
+			t.Errorf("busy: told %q", msg)
+		case !busy && (n != 1 || !strings.Contains(msg, "idle for 15m") || strings.Contains(msg, " in: ")):
+			t.Errorf("idle: told %d times: %q; want once, 'idle for 15m' and no command", n, msg)
+		}
 	}
 }
 
@@ -180,7 +270,7 @@ func TestRunCountsOneLookForAWallClockJump(t *testing.T) {
 	r := newTreeRig(t)
 	at := 0
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.writeLog(bashCallAt(r.now), r.now)
 		r.look(0)
 		for i := 1; i <= 30; i++ {
 			d := LivePoll
@@ -208,7 +298,7 @@ func TestRunWithNoTreeReadingKeepsTheFifteenMinuteRule(t *testing.T) {
 	r := newTreeRig(t)
 	r.ok = false
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.writeLog(bashCallAt(r.now), r.now)
 		r.look(14 * time.Minute)
 		if n, _ := r.hung(); n != 0 {
 			t.Errorf("told at 14 minutes with no reading")
@@ -231,11 +321,11 @@ func TestRunWithNoTreeReadingKeepsTheFifteenMinuteRule(t *testing.T) {
 func TestRunCountsALogThatGrowsAsWork(t *testing.T) {
 	r := newTreeRig(t)
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.writeLog(bashCallAt(r.now), r.now)
 		r.look(0)
 		for i := 1; i <= 40; i++ {
 			if i%10 == 0 {
-				r.writeLog(bashCall, r.now.Add(LivePoll)) // written in the minute the next look is at
+				r.writeLog(bashCallAt(r.now.Add(LivePoll)), r.now.Add(LivePoll)) // written in the minute the next look is at
 			}
 			r.look(LivePoll)
 		}
@@ -256,7 +346,7 @@ func TestRunCountsOneLookForALogOlderThanTheFirstLook(t *testing.T) {
 	r := newTreeRig(t)
 	at := 0
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		r.writeLog(bashCall, r.now)
+		r.writeLog(bashCallAt(r.now), r.now)
 		r.look(20 * time.Minute) // the first look
 		if n, _ := r.hung(); n != 0 {
 			t.Errorf("told at the first look, 20 wall minutes after the log grew")

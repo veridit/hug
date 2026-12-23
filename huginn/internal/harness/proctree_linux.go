@@ -30,6 +30,7 @@ func osProcTree(root int) ([]TreeProc, bool) {
 		return nil, false
 	}
 	cpu := func(pid int) (time.Duration, bool) { _, c, ok := statOf(pid); return c, ok }
+	start := func(pid int) time.Time { t, _ := osProcStart(pid); return t }
 	args := func(pid int) []string {
 		b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/cmdline")
 		if err != nil {
@@ -37,11 +38,11 @@ func osProcTree(root int) ([]TreeProc, bool) {
 		}
 		return strings.Split(strings.TrimRight(string(b), "\x00"), "\x00")
 	}
-	return treeOf(all, root, cpu, args), true
+	return treeOf(all, root, cpu, start, args), true
 }
 
-// statOf is the parent and the CPU time (utime + stime, fields 14 and 15) in
-// /proc/PID/stat, read from after the command's closing parenthesis.
+// statOf is the parent and the CPU time (utime + stime, fields 14 and 15, and
+// cutime + cstime, 16 and 17: the children it has waited for) in /proc/PID/stat, read from after the command's closing parenthesis.
 func statOf(pid int) (ppid int, cpu time.Duration, ok bool) {
 	b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
 	if err != nil {
@@ -52,15 +53,18 @@ func statOf(pid int) (ppid int, cpu time.Duration, ok bool) {
 	if i < 0 {
 		return 0, 0, false
 	}
-	f := strings.Fields(s[i+1:]) // field 3 (state) first: ppid is f[1], utime f[11], stime f[12]
-	if len(f) < 13 {
+	f := strings.Fields(s[i+1:]) // field 3 (state) first: ppid is f[1], utime f[11] .. cstime f[14]
+	if len(f) < 15 {
 		return 0, 0, false
 	}
 	ppid, _ = strconv.Atoi(f[1])
-	u, e1 := strconv.ParseInt(f[11], 10, 64)
-	sy, e2 := strconv.ParseInt(f[12], 10, 64)
-	if e1 != nil || e2 != nil {
-		return 0, 0, false
+	var ticks int64
+	for _, i := range []int{11, 12, 13, 14} {
+		n, err := strconv.ParseInt(f[i], 10, 64)
+		if err != nil {
+			return 0, 0, false
+		}
+		ticks += n
 	}
-	return ppid, time.Duration(u+sy) * clockTick, true
+	return ppid, time.Duration(ticks) * clockTick, true
 }
