@@ -1,0 +1,3 @@
+# Test data is compared byte for byte: git must not turn its line ends into
+# CRLF on Windows (xgnv9c, CI run 51246861011, windows 8/8).
+**/testdata/** -text
