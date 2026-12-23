@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   actions: read # the secrets job asks whether this commit already passed
+  statuses: read # ... and whether hug land recorded the pass (context hug/land)
 
 # One group per ref (10485m). A push to a ci/ branch cancels that branch's
 # older run, so a superseded run stops holding a macOS runner; main, tags and

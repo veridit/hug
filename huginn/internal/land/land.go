@@ -927,6 +927,27 @@ var (
 	movedErr   = regexp.MustCompile(`non-fast-forward|fetch first|\[rejected\]`)
 )
 
+// recordPass writes the commit status ci.yml's "already passed" step reads
+// (2x8cw1): context hug/land, state success, on exactly sha, just before the
+// push of main, so main's run says "yes" instead of running every job again.
+// Every green land writes it, not only one whose macOS tests ran here. One
+// try: a status that cannot be written is one line and the land goes on (main
+// then runs in full, which is only slower), never a 30 minute wait.
+func (e Env) recordPass(ctx context.Context, wt, sha string, v verdict) {
+	desc := "CI run " + v.Run
+	if v.Local != "" {
+		desc += "; macOS on " + e.host()
+	}
+	if len(desc) > 140 { // GitHub's limit
+		desc = desc[:140]
+	}
+	_, err := ghrun.Output(ctx, e.GH, wt, "api", "repos/{owner}/{repo}/statuses/"+sha,
+		"-f", "state=success", "-f", "context=hug/land", "-f", "description="+desc)
+	if err != nil {
+		e.say("could not record the pass on %s (%s): main will run in full; nothing else changes", short(sha), oneLine(err.Error()))
+	}
+}
+
 // promote pushes the last land commit to main, fast-forward only; a network
 // error is waited out like any other (30 minutes). main moved since base:
 // moved is true and nothing is pushed. Each task's Done has its own commit.
@@ -939,6 +960,7 @@ func (e Env) promote(ctx context.Context, wt string, rs []Request, shas []string
 	if now, _ := e.git(ctx, wt, "rev-parse", Remote+"/main"); now != base {
 		return nil, true, nil
 	}
+	e.recordPass(ctx, wt, sha, v)
 	var o outage
 	for {
 		_, err := e.git(ctx, wt, "push", "--quiet", Remote, sha+":refs/heads/main")

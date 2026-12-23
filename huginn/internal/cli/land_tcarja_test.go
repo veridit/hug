@@ -37,6 +37,11 @@ const fakeGH = `#!/bin/sh
 echo "$*" >> "FAKE/calls"
 echo "$PWD" >> "FAKE/cwds"
 if [ "$1" = api ]; then
+  case "$2" in */statuses/*) # 2x8cw1: a commit status; log where main stood when it was written
+    git --git-dir "ORIGIN" rev-parse main >> "FAKE/status-main-at"
+    if [ -f "FAKE/status-fail" ]; then echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; fi
+    echo '{}'; exit 0 ;;
+  esac
   f="FAKE/annotations-$(basename "$(dirname "$2")").json"
   if [ -f "$f" ]; then cat "$f"; else echo '[]'; fi
   exit 0
