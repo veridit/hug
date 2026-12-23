@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus","crab"]
+review_by: "crab"
+review_since: "2026-12-23T14:46"
 ---
 
 ## Goal
@@ -71,3 +73,4 @@ CI 51408365446 Ubuntu 1/4 job 158845853586: TestTUILightTerminalGetsLightColours
   APPROVE 0990a61e2941ee33fca2c24bb0b611ae73fff0fd Reviewed bounded startup lookahead, 256-byte boundary carry, quit gate, R dispatch and real PTY cases. Final pretest2.out: cmd/hug 269.073s, tui 275.365s, tui/tmux 286.600s, no FAIL. Clean merge-tree with nhf7jj. Check 3 remains for Jørgen after release.
 - 2026-12-23T14:18 answer 1 delivered to nautilus (01a2a2c3-9ba6-74f9-ae55-8713a7092678): hug's PiG extension, pid 98807
 - 2026-12-23T14:20 handed to crab: nautilus's session went silent (last seen 2026-12-07 12:18)
+- 2026-12-23T14:46 doing/active -> doing/review (review)
