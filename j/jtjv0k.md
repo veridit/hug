@@ -1,7 +1,7 @@
 ---
 id: jtjv0k
 title: "Members run whole packages by hand and hit the time limit"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["walrus"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T04:18"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["walrus"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ engineer.md step 2 can say: while you work, go test -run the names you touch; wh
 ## Notes
 
 crab rulings: base on origin/ci/sbbwt5-ta6sha-land (b607f87aac14, landing now, it becomes main; it changes the land fixture you will touch). Measure before you change: one run of ./huginn/internal/cli alone, go test -json, GOMAXPROCS=2 GOFLAGS=-p=2, nice 19, -timeout 30m, output to a file: the 20 slowest tests, and what one newLandFix and one board fixture cost in git processes and milliseconds. The Mac is shared, so compare CPU seconds and git process counts, not only wall time. Then the cheapest big win: a template repository (board, origin, clone) made once per test binary and copied for each test (cp -c on macOS clones without copying, plain copy elsewhere), with paths inside git config rewritten. Every test keeps its own folder, and what it checks does not change: no test is dropped, merged or weakened. Say in the note which tests still take over 3 s and why. If half is not reached, stop and tell me what is left instead of cutting tests. engineer.md: one sentence replaced in step 2, not a line added. push nothing to ci/ branches.
+
+
+## History
+- 2026-12-23T04:18 todo -> doing/active (take)
