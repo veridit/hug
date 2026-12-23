@@ -29,6 +29,9 @@ func TestMemberApprovalSaysWhoLands(t *testing.T) {
 	if got := task.MemberLanding(d, s.r.Dir, "crab"); got != "" {
 		t.Fatalf("MemberLanding for the coordinator = %q, want \"\" (it lands it itself)", got)
 	}
+	if got := task.MemberLanding(d, s.r.Dir, "bystander"); got != "" {
+		t.Fatalf("MemberLanding for one who does not hold the task = %q, want \"\"", got)
+	}
 	// done by the member: refused, and the fix is true for it.
 	code, out := runText(f.a, "done", x, "--as", w)
 	if code == 0 || !strings.Contains(out, "crab lands it; nothing is left for you on this task") || !strings.Contains(out, "fix: hug task next") || strings.Contains(out, "hug land") {
