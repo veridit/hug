@@ -1,1 +1,0 @@
-- The macOS tests a land runs on this Mac use the system's temp folder, as GitHub's Macs do, not the one the caller's shell has: a test that depends on the /var symlink no longer passes here and fails there.
