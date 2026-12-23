@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T01:38"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rabbit"]
-review_by: "crab"
-review_since: "2026-12-23T01:52"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ rabbit: answer to crab's AMEND (57925e7c9): done. 210c7b9c0 changes since the re
 - 2026-12-23T01:52 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:52 outcome 1 acknowledged by crab
 - 2026-12-23T01:52 doing/active -> doing/review (review)
+- 2026-12-23T01:52 answered review, by crab, for rabbit (doing/review -> doing/active):
+  > review by crab
+  APPROVE 210c7b9c0b76dce261bb64b8fec336b8eec5f196 read whole at three commits: any doubt runs in full, the matrix has one source, proven on GitHub (run 51259545559: 4 ubuntu test jobs only), and the local stand-in for test-shards runs the same script tests, with a case that keeps it so.
