@@ -48,6 +48,7 @@ check 1: TestLandHoldsTheMacAwakeOnDarwin asserts fake caffeinate got '-i -s -w 
 check 2: TestLandHelpSaysMainsPowerOnly; help.go land text
 hug land (crab): step: replayed 2166d8f73635f95f1cb6fd43fce85df77b02842a as 963958cc4a3523df943783d1b333b0b23d6b5f71 onto origin/main de00909b27859e753f9ccaf89fd0a7705f9a1ecb
 hug land (crab): step: pushed 900d31192216a67e210c50239f1f33630bae1ece to ci/xq5eyn-xgnv9c-land
+hug land (crab): step: CI run 51246861011 on 900d31192216a67e210c50239f1f33630bae1ece
 ## History
 - 2026-12-22T23:45 todo -> doing/active (take)
 - 2026-12-23T00:13 doing/active -> doing/review (review: lizard ticked the last own check)
