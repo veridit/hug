@@ -51,6 +51,10 @@ hug land (crab): step: CI run 51254351108 on b35468a1a3caa1ca50510bcbba2bc29795f
 hug land (crab): step: local green b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 extras
 hug land (crab): step: local green b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 macos
 hug land (crab): on main b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 (CI RUN 51254351108, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 69f13ae on main 2026-12-23: team texts: tests that no role text waits for CI (vqwj7s)
+landed 1651c23 on main 2026-12-23: team texts: no role text waits for CI; the land runs it (vqwj7s)
+landed e5c1f09 on main 2026-12-23: changelog.d/vqwj7s.md (vqwj7s)
+landed b35468a on main 2026-12-23: Land vqwj7s on main (vqwj7s)
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
