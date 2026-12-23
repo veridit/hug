@@ -65,3 +65,4 @@ check 8: f1b008c7c: TestAmberOnCornerAndQuestionMark (underlined amber Q in corn
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
 - 2026-12-23T14:48 doing/active -> doing/review (review: chipmunk ticked the last own check)
+- 2026-12-23T14:48 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
