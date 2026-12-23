@@ -32,7 +32,7 @@ Cause (origin/main e36db35e3): scanAnswers (huginn/internal/task/answer.go) clea
 ## Depends on
 
 ## Acceptance
-- [ ] Test, failing first: q2adr8's History (answered, delivered, acknowledged, done) gives no unread answer and no recall cue
+- [x] Test, failing first: q2adr8's History (answered, delivered, acknowledged, done) gives no unread answer and no recall cue
 - [ ] Test: an answer that is delivered but not acknowledged is still announced; a later answer on the same task is announced
 - [ ] Test: the coordinator still hears the outcome when the asker acknowledged first and acted afterwards
 
@@ -44,5 +44,6 @@ crab rulings: base on origin/main. One notion of 'seen': the receipt. scanAnswer
 
 
 peacock: SHA 1596a8fe7 (branch xgnv9c, ci/xgnv9c run 51245530016, not waited for, crab's ruling). Fail-first de47450fb (ci/xgnv9c-failfirst run 51241164850): local red, quoted: 'ackanswer_test.go:31: q2adr8: unread answer ... although answer 1 was acknowledged by crab and the task is done'; 'ackreceipt_test.go:22: outcome acknowledged by crab, no delivery line: said to crab again'; 'boardcue_test.go:670: outcome said again after 25h0m0s'. Fix: answer.go scanAnswersOpen (ack 'answer N acknowledged by ASKER' for exactly that N clears Answer, answer stays open for the outcome; markRead uses openAnswer), document.go (done/dropped: Answer nil, Outcome kept), boardcue.go (kind 'answered' said once ever, boardSaid), board.go reached() (acknowledged-only receipt counts for requests, reviews, outcomes: By==name, no delivery line needed), SchemaVersion 46 + fingerprint, changelog.d/xgnv9c.md. Split found: answers (read line vs receipt), outcomes (cue repeated every 24h; ack-only receipt not honoured), requests and reviews (DeliveredTo/ReviewDeliveredTo required a 'delivered to' line, ack-only not honoured). Not changed: answerReads (receipt state answered stays 'asker acted'). Mutants, each fails its named test: ack clears (k<0) -> AcknowledgedAnswerIsNotAnnounced+DeliveredNotAcknowledgedIsAnnounced; exact answer N -> DeliveredNotAcknowledgedIsAnnounced; by asker -> DeliveredNotAcknowledgedIsAnnounced; markRead open->d.Task.Answer -> OutcomeAfterAcknowledgement; done/dropped nil -> DoneTaskAnnouncesNoAnswer; outcome once -> BoardOutcomeToldOnce; reached By clause -> AcknowledgedOnlyIsReached. scripts/pretest on 1596a8fe7 (after rebase onto origin/main): I piped it through tail -25; the visible lines are all ok (cli 742s, task, tui, recall, run, ...), but I did not capture its exit code (the printed exit=0 is tail's) nor the lines above the last 25: not verified as exit 0.
+check 1: TestAcknowledgedAnswerIsNotAnnounced on real q2adr8/byj479 Histories (testdata) red at de47450fb, green at 1596a8fe7; recall half: answer cue follows Task.Answer (nil)
 ## History
 - 2026-12-22T23:46 todo -> doing/active (take)
