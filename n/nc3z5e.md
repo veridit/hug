@@ -56,3 +56,4 @@ check 1: TestLandEmptiedReplayFolderIsRebuiltAndLands (emptied, gone), TestLandE
   APPROVE e368b833f04613431ab835aa608bf9de8ad86313 read whole at four stages: the land judges its folder before it judges a branch, rebuilds and reruns once, another check's rebuild does not count, and nothing of the land itself runs in the folder that can vanish. Known gap, accepted: the push to main from the common folder has no test of its own. Tick checks 1 to 3 with the test names; the land is mine.
 - 2026-12-23T01:58 answer 1 delivered to octopus (01a2a13a-6b22-7469-b40d-9b54e3f28dc9): hug's PiG extension, pid 48842
 - 2026-12-23T01:58 octopus read the answer: hug task check nc3z5e 1 "TestLandEmptiedReplayFolderIsRebuiltAndLands (emptied, gone), TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt, TestLa…"
+- 2026-12-23T01:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
