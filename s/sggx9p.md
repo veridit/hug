@@ -47,5 +47,6 @@ hug land (crab): not landed: sggx9p has no APPROVE: the newest review answer mus
 fix: hug task review sggx9p --by NAME
 
 
+check 1: 9bde0a712cae8af034e2ea6f467524f48050d9de: scripts/ci-local-macos exports TMPDIR from getconf DARWIN_USER_TEMP_DIR; the land's own macOS run is its first real use
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
