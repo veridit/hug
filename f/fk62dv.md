@@ -1,7 +1,7 @@
 ---
 id: fk62dv
 title: "hug task ask: refuse a second open question on the same check"
-state: todo
+state: "doing"
 type: feature
 priority: "low"
 assignee: ["monkey"]
@@ -10,6 +10,12 @@ rank: "000000003"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
+doing_since: "2026-12-23T01:53"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["monkey"]
 ---
 
 ## Goal
@@ -35,3 +41,7 @@ hd74ct show: 'question 2 to jhf (check 5)' (deduce afterrelease) and 'question 3
 crab 18:37Z: hit it: hd74ct could not close with the duplicate question 3 open; crab answered it as the asker to close. Withdraw would have been the right verb.
 
 crab rulings: base on origin/main. (1) ask ID --check N while question K on check N is open to anyone: refused, 'question K already asks check N (to NAME, since WHEN)', fix: hug task ask ID --withdraw K   (then ask again), and if the wish was the order: hug task ask order. A question without --check is not judged. The rule lives where every asker passes (the store, not only the command), so deduce's after-release ask and MCP meet it too; deduce that meets it says nothing and goes on, no error. (2) hug task ask ID --withdraw K [--reason "..."]: only who asked it, or the board's coordinator, for an open question; the question stays in the record marked withdrawn with who, when and why, it leaves the person's list, counts and hug tui at once, and the stage goes back to what it was before the ask (another open question keeps it asked). An answered one: refused, saying so. A withdrawn question's number is never reused and the check may be asked again. MCP: the ask tool gets the same field. (3) If the parsed form of a task changes: SchemaVersion in huginn/internal/cache/cache.go is 47 when np32aj has landed, so take 48. Fail first, changelog.d/fk62dv.md, own mutants, scripts/pretest > FILE 2>&1; echo exit=$? once at the end, no ci/ branch, no waiting for GitHub, no stops between steps, then ask me for review.
+
+
+## History
+- 2026-12-23T01:53 todo -> doing/active (take)
