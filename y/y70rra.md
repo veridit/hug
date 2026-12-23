@@ -3,12 +3,13 @@ id: y70rra
 title: "hug guard: refuse broad kill commands from agents"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: ["board"]
 rank: "zzzzzzzzzzqn"
 created: 2026-12-10
 updated: 2026-12-10
+parent: "g681hf"
 ---
 
 ## Goal
