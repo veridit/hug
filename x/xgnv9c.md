@@ -50,6 +50,7 @@ check 3: TestOutcomeAfterAcknowledgement: ack first, read line after: outcome N=
 peacock handover: crab APPROVED 1596a8fe7 (answer 1). All 3 checks ticked. Nothing open from review. Open: pretest exit code on 1596a8fe7 not captured (see earlier note); CI runs 51245530016 (ci/xgnv9c) and 51241164850 (failfirst) unread. Landing is crab's (scripts/land); I do not merge. Worktree: /Users/jhf/Projects/hug/.hug/wt/peacock-xgnv9c, branch xgnv9c, clean. Mutant script: /tmp/peacock_mut.py.
 hug land (crab): step: replayed 1596a8fe7350a2cdc22d4ff4173c47e1087fc6c3 as 900d31192216a67e210c50239f1f33630bae1ece onto origin/main 963958cc4a3523df943783d1b333b0b23d6b5f71
 hug land (crab): step: pushed 900d31192216a67e210c50239f1f33630bae1ece to ci/xq5eyn-xgnv9c-land
+hug land (crab): step: CI run 51246861011 on 900d31192216a67e210c50239f1f33630bae1ece
 ## History
 - 2026-12-22T23:46 todo -> doing/active (take)
 - 2026-12-23T00:21 doing/active -> doing/review (review: peacock ticked the last own check)
