@@ -112,6 +112,17 @@ top="$(awk '/^jobs:/ {j = 1; next} /^[a-z]/ {j = 0} j && /^  [a-z][a-z-]*:$/ {n+
 want=$((top - 1 + entries))   # the test job counts once per entry
 check "lib-land.sh default job count is ci.yml's ($want)" "$want" "$(sed -n 's/^EXPECT_JOBS="${LAND_CI_JOBS:-\([0-9]*\)}".*/\1/p' "$here/lib-land.sh")"
 
+# mgph0a: lib-land.sh's list of job names is the names ci.yml gives: the top-level
+# jobs but test, and the test job once per matrix entry, named by filling the
+# test job's own `name:` template (matrix.os, matrix.shard, matrix.shards) in.
+tmpl="$(awk '/^  test:$/ {t = 1; next} t && /^    name: / {sub(/^    name: /, ""); print; exit}' "$yml")"
+yml_names="$({ awk '/^jobs:/ {j = 1; next} /^[a-z]/ {j = 0} j && /^  [a-z][a-z-]*:$/ {sub(/^  /, ""); sub(/:$/, ""); if ($0 != "test") print}' "$yml"
+  sed -nE 's/^ +- \{os: ([a-z]+), runner: [a-z-]+, shard: ([0-9]+), shards: ([0-9]+)\}.*/\1 \2 \3/p' "$yml" | while read -r os shard shards; do
+    printf '%s\n' "$tmpl" | sed -e "s|\${{ matrix.os }}|$os|; s|\${{ matrix.shards }}|$shards|; s|\${{ matrix.shard }}|$shard|"
+  done; } | sort)"
+lib_names="$(LAND_CI_NAMES='' bash -c '. "$1"; ci_job_names' x "$here/lib-land.sh" | sort)"
+check "lib-land.sh ci_job_names are ci.yml's job names" "$yml_names" "$lib_names"
+
 # The team texts every fresh member reads and the land/release scripts name
 # the job count as ci.yml has it, or none (vnn2f6 S4): a count of 8 after the
 # workflow grew to $want is what misled them before.

@@ -432,6 +432,7 @@ func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string,
 	d, moved, err = e.promote(ctx, wt, rs, shas, base, v)
 	if err == nil && !moved {
 		_ = os.RemoveAll(savedDir(filepath.Dir(wt), final))
+		e.endIdleRun(ctx, wt, v.Run)
 	}
 	return d, moved, err
 }
@@ -826,6 +827,37 @@ func needsAny(needs map[string][]string, job string, targets, seen map[string]bo
 		}
 	}
 	return false
+}
+
+// endIdleRun cancels CI run after a land whose main has moved (mgph0a; GitHub's
+// run only waits on macOS jobs when the macOS tests ran here): when every job
+// that has not ended is a macOS test job that ran no step (test-shards aside),
+// nobody needs the run and its runners are scarce, and the run then ends. A job that ran a step, or any other job
+// still going, leaves the run alone. One line says so; it never waits, never
+// fails the land and writes no note (a 'step: cancelled CI run' means a red land).
+func (e Env) endIdleRun(ctx context.Context, wt, run string) {
+	v, err := ghrun.View(ctx, e.GH, wt, run)
+	if err != nil {
+		return
+	}
+	idle := 0
+	for _, j := range v.Jobs {
+		switch {
+		case j.Conclusion != "" || isShardsJob(j.Name):
+		case isMacJob(j.Name) && len(j.Steps) == 0:
+			idle++
+		default:
+			return
+		}
+	}
+	if idle == 0 {
+		return
+	}
+	if _, err := ghrun.Output(ctx, e.GH, wt, "run", "cancel", run); err != nil {
+		e.say("could not cancel CI run %s: %v", run, err)
+		return
+	}
+	e.say("ended CI run %s: its macOS jobs never started (the macOS tests ran here)", run)
 }
 
 // cancelSuperseded cancels the queued and in-progress runs of ci/ID: the

@@ -123,23 +123,51 @@ no_runner() {
   gh run view "$1" --repo "$REPO" --json headSha,jobs --jq '[.jobs[]|select((.name|startswith("test")) and (.name|contains("macos")) and .conclusion!="success" and (.steps|length)==0)|.name]|join(", ")' 2>/dev/null || true
 }
 
-# mac_run_judged SHA RUN: one gh read; MAC_WHY says why not.
+# ci_job_names prints the job names a green ci run lists, one per line: ci.yml's
+# secrets, bench and test-shards, and its test job once per matrix entry
+# (scripts/test-ci-shard.sh holds this list to ci.yml). LAND_CI_NAMES, when set,
+# is the list instead (newline separated; the tests' fake runs).
+ci_job_names() {
+  if [ -n "${LAND_CI_NAMES:-}" ]; then printf '%s\n' "$LAND_CI_NAMES"; return; fi
+  local i
+  printf '%s\n' secrets bench test-shards
+  for i in 1 2 3 4; do echo "test (ubuntu $i/4)"; done
+  for i in 1 2 3; do echo "test (macos $i/3)"; done
+  for i in 1 2 3 4 5 6 7 8; do echo "test (windows $i/8)"; done
+}
+
+# mac_run_judged SHA RUN: one gh read; MAC_WHY says why not. Every job of
+# ci_job_names is accounted for: listed (and green, or a macOS job the land's
+# own run covers: one that never ran a step or has not ended), or absent. The
+# one job that may be absent is test-shards, and only while a macOS test job is
+# covered that way: GitHub lists test-shards when the jobs it needs have ended
+# (mgph0a, run 51207220095; a running macOS job leaves it out too).
 mac_run_judged() {
-  local sha="$1" run="$2" raw head total red cov pend
+  local sha="$1" run="$2" raw head total red cov pend unrun missing allowed
   raw="$(gh run view "$run" --repo "$REPO" --json headSha,jobs --jq '.headSha, (.jobs[]|[.name,.conclusion,(.steps|length|tostring)]|join("\t"))' 2>&1)" ||
     { MAC_WHY="gh run view $run failed: $raw"; return 1; }
   head="$(printf '%s\n' "$raw" | head -1)"
   [ "$head" = "$sha" ] || { MAC_WHY="run $run is on $head, not on $sha"; return 1; }
   {
-    read -r total; read -r red; read -r cov; read -r pend
+    read -r total; read -r red; read -r cov; read -r pend; read -r unrun
   } < <(printf '%s\n' "$raw" | tail -n +2 | awk -F'\t' '
     NF { n++; name=$1; c=$2; st=$3+0; i=index(name, " ("); id=(i ? substr(name, 1, i-1) : name)
       if (c == "success") next
-      if (id == "test" && index(name, "macos") > 0) { if (st > 0 && c != "") red = red name "=" c " (it ran on GitHub), "; else cov = cov name ", "; next }
+      if (id == "test" && index(name, "macos") > 0) { if (st > 0 && c != "") red = red name "=" c " (it ran on GitHub), "; else { cov = cov name ", "; u++ }; next }
       if (id == "test-shards") { cov = cov name ", "; next }
       if (c == "") pend = pend name "=pending, "; else red = red name "=" c ", " }
-    END { print n+0; print red; print cov; print pend }')
-  [ "$total" = "$EXPECT_JOBS" ] || { MAC_WHY="run $run has $total jobs, not $EXPECT_JOBS"; return 1; }
+    END { print n+0; print red; print cov; print pend; print u+0 }')
+  missing="$(ci_job_names | grep -vxF -f <(printf '%s\n' "$raw" | tail -n +2 | cut -f1) || true)"
+  allowed=0   # test-shards absent while a macOS job has not run: one job fewer
+  if [ "${unrun:-0}" -gt 0 ] && printf '%s\n' "$missing" | grep -qx test-shards; then
+    allowed=1; missing="$(printf '%s\n' "$missing" | grep -vx test-shards || true)"
+  fi
+  missing="$(printf '%s\n' "$missing" | grep . | paste -sd, - | sed 's/,/, /g' || true)"
+  if [ -n "$missing" ]; then
+    case "$missing" in *,*) missing="$missing are missing" ;; *) missing="$missing is missing" ;; esac
+    MAC_WHY="run $run has $total jobs, not $EXPECT_JOBS: $missing"; return 1
+  fi
+  [ "$total" = "$((EXPECT_JOBS - allowed))" ] || { MAC_WHY="run $run has $total jobs, not $EXPECT_JOBS"; return 1; }
   [ -z "$red" ] || { MAC_WHY="run $run: ${red%, }"; return 1; }
   [ -z "$pend" ] || { MAC_WHY="run $run is still going: ${pend%, }"; return 1; }
   return 0

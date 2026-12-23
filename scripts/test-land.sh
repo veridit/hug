@@ -10,6 +10,15 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 # The fake runs have 8 jobs (jobs8); the real default is ci.yml's count.
 export LAND_CI_JOBS=8
+# ...and these names (the real list is ci.yml's, lib-land.sh's ci_job_names; mgph0a).
+export LAND_CI_NAMES='secrets
+bench
+test (ubuntu-latest 1/1)
+test (windows-latest 1/1)
+test (macos-latest 1/2)
+test (macos-latest 2/2)
+test-shards
+z'
 export MODEL=test-model/none LAND_POLL_SLEEP=0 LAND_POLL_TRIES=2 LAND_REPO=x/y RELEASE_DATE=2030-01-02
 export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
 export T
@@ -385,6 +394,10 @@ out "$R"; check "release: a macOS job that ran a step and failed: refuses" rc 1
 check "release: names the failed macOS job" has "$MAC2=failure"
 check "release: failed macOS job, fix line" has "fix: gh run view 301"
 check "release: failed macOS job, nothing tagged" untagged
+# mgph0a (4): a refusal is two lines, the reason then fix:, both in a file the caller merged with 2>&1
+check "release: a refusal is two lines in the merged file" test "$(grep -c . "$T/o")" = 2
+check "release: the first line is the reason" bash -c "head -1 '$T/o' | grep -q '^release: ci is not 8/8 success on $m8: '"
+check "release: the second line is fix:" bash -c "sed -n 2p '$T/o' | grep -q '^fix: '"
 mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0" | sed 's/test (ubuntu-latest 1\/1)@success/test (ubuntu-latest 1\/1)@failure/')"
 out "$R"; check "release: a ubuntu job failed beside the covered macOS jobs: refuses" rc 1
 check "release: names the failed ubuntu job" has "test (ubuntu-latest 1/1)=failure"
@@ -393,12 +406,22 @@ out "$R"; check "release: the recorded run is for another commit: refuses" rc 1
 check "release: says the run is on another head" has "run 301 is on $other"
 mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0" | sed 's/|z@success@2//')"
 out "$R"; check "release: a job missing from the run: refuses" rc 1
-check "release: says 7 jobs, not 8" has "7 jobs, not $LAND_CI_JOBS"
+check "release: names the missing job, not only a count" has "z is missing"
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0")|extra@success@2"
+out "$R"; check "release: a job ci.yml does not give: refuses" rc 1
+check "release: says 9 jobs, not 8" has "9 jobs, not $LAND_CI_JOBS"
+mkrun 301 "$m8" "$(specmac "$MAC1@success@9" "$MAC2@success@9" | sed 's/|test-shards@skipped@0//')"
+out "$R"; check "release: test-shards absent, every macOS job green: refuses" rc 1
+check "release: names test-shards as the missing job" has "test-shards is missing"
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@@0" | sed 's/|test-shards@skipped@0//; s/|z@success@2//')"
+out "$R"; check "release: test-shards and z absent, macOS queued: refuses" rc 1
+check "release: names the absent z, not test-shards alone" has "z is missing"
 check "release: nothing tagged after all refusals" untagged
-# the accepted case: the record, the run on that commit, macOS jobs that never ran a step
-mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@@0")"
+# the accepted case (mgph0a, the real run 51207220095): the record, the run on that commit, a macOS job
+# that never ran a step, test-shards not listed (GitHub lists it only when the jobs it needs ended)
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@@0" | sed 's/|test-shards@skipped@0//')"
 : > "$FAKE/gh-json.log"
-out "$R"; check "release: macOS jobs with no runner, the land recorded them passing here: exit 0" rc 0
+out "$R"; check "release: macOS jobs with no runner, test-shards not listed, the land recorded them passing here: exit 0" rc 0
 check "release: tag pushed" remote_has "refs/tags/$nv"
 check "release: says macOS passed on testmac" has "macOS passed on testmac"
 check "release: never says 8/8 for it" bash -c "! grep -q '8/8' '$T/o'"
@@ -410,12 +433,13 @@ tab="$here/../huginn/internal/land/testdata/judgemac.tsv"
 cd "$T/op"; git fetch -q; tsha="cccccccccccccccccccccccccccccccccccccccc"
 record t4bl3x "$(rec "$tsha" 700)"; git fetch -q
 cases=0
-while IFS='~' read -r name spec red covered pending; do
+while IFS='~' read -r name spec red covered pending names; do
   case "$name" in '#'*|'') continue ;; esac
   cases=$((cases+1)); n="$(printf '%s' "$spec" | tr '|' '\n' | grep -c .)"
   mkrun 700 "$tsha" "$spec"
   want=1; [ -z "$red" ] && [ "$pending" = false ] && want=0
-  got="$(LAND_CI_JOBS=$n bash -c '. "$1"; if ci_green "$2"; then echo ok; else echo "refused: $CI_REPORT"; fi' x "$here/lib-land.sh" "$tsha" 2>&1)"
+  nm="$(printf '%s' "$spec" | tr '|' '\n' | cut -d@ -f1)"; [ -z "$names" ] || { n=18; nm=""; }   # ci.yml, shell: the real 18 names
+  got="$(LAND_CI_JOBS=$n LAND_CI_NAMES="$nm" bash -c '. "$1"; if ci_green "$2"; then echo ok; else echo "refused: $CI_REPORT"; fi' x "$here/lib-land.sh" "$tsha" 2>&1)"
   if [ "$want" = 0 ]; then check "table: $name: accepted" test "$got" = ok
   else
     check "table: $name: refused" bash -c "case \$1 in refused:*) exit 0;; *) exit 1;; esac" x "$got"
@@ -423,4 +447,5 @@ while IFS='~' read -r name spec red covered pending; do
   fi
 done < <(tr '\t' '~' < "$tab")   # a tab as IFS would drop the empty columns
 check "table: the file has its cases" test "$cases" -ge 10
+check "table: the real run 51207220095 is a case" bash -c "grep -q '^real run 51207220095' '$tab'"
 exit $fail
