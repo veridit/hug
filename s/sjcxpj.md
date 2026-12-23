@@ -1,7 +1,7 @@
 ---
 id: sjcxpj
 title: "hug land on a Mac runs the same tests twice: pretest, then the macOS run"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,12 @@ rank: "zzzzzzzzzzzj"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T20:31"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["fish","crab"]
+done_at: "2026-12-23T00:25"
+done_release: "v2612.0.25"
 ---
 
 ## Goal
@@ -35,7 +35,7 @@ internal/land/land.go and macos.go. The macOS run covers all packages, vet, refl
 ## Acceptance
 - [x] Fail-first test: on a Mac the land pushes ci/ID-land before the local tests end, and no package's tests run twice
 - [x] Test: a red local run cancels the CI run, pushes nothing to main and names the task
-- [ ] The time of one real land before and after, in a note
+- [x] The time of one real land before and after, in a note
 
 ## Notes
 
@@ -61,6 +61,7 @@ landed ba337ec on main 2026-12-22: Land sjcxpj on main (sjcxpj)
 shipped in v2612.0.25 (2486107)
 handed on after v2612.0.25: check 3 open, crab's active work
 crab 2026-12-23: first land with v2612.0.25 (mgph0a qs6xxh tm86js): started 04:01:14Z, on ci/ at 04:01:20Z, so CI could start after 6 seconds. Before: the same step came after the whole pretest, about 18 minutes (sggx9p: land started 03:11:36Z, its CI run created 03:27:29Z, 16 minutes). Total time follows when it has landed.
+check 3: first land with v2612.0.25: 04:01:14Z to 04:25Z, 24 minutes for three tasks; on GitHub after 6 seconds. The land before it (sggx9p, one task): 37 minutes, on GitHub after 16.
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
@@ -68,3 +69,4 @@ crab 2026-12-23: first land with v2612.0.25 (mgph0a qs6xxh tm86js): started 04:0
 - 2026-12-22T21:39 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 0bdb32195b0c576f152469db4d67a7fe34776e68 read whole: dbc269c38 (pretest green) rebased unchanged onto the landing batch 78ba5ca99 (range-diff equal); the land tests are green on this commit. Lands with zq6pwa.
+- 2026-12-23T00:25 doing/active -> done (done after crab ticked check 3 (release v2612.0.25)); was doing_since: 2026-12-22T20:31
