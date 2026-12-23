@@ -1,10 +1,10 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,15 +12,10 @@ import (
 
 // 0sbvnq: a hug command costs its git processes (about 45 ms each on the
 // Windows runner, more under Defender), so their number per command is
-// held, counted rather than timed: git on PATH is a wrapper that logs each
-// call. The numbers are today's; a change that adds a git call to a
-// command fails here, and one that removes one updates the table.
-//
-// Serial: it sets PATH for the process, which every git call reads.
+// held, counted rather than timed using Git Trace2.
+// A change that adds a git call fails here. A saving updates the table.
+// Serial: the counter sets process-wide trace variables.
 func TestGitProcessesPerCommand(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("the git wrapper is a POSIX sh script")
-	}
 	a := app(t)
 	execute(t, a, "init")
 	id := execute(t, a, "new", "Counted", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
@@ -60,37 +55,46 @@ func TestGitProcessesPerCommand(t *testing.T) {
 	}
 }
 
-// gitCounter puts a logging git wrapper first on PATH for the rest of the
-// test and returns a function that runs f and gives the git calls it made.
+// gitCounter records direct invocations, excluding Git's own children
+// whose Trace2 SID starts with a parent SID and a slash.
 func gitCounter(t *testing.T) func(f func()) []string {
 	t.Helper()
-	real, e := exec.LookPath("git")
-	if e != nil {
-		t.Fatal(e)
-	}
-	bin, logFile := t.TempDir(), filepath.Join(t.TempDir(), "calls")
-	// One line per process: its first two words, newlines (a commit
-	// message) folded into spaces.
-	script := "#!/bin/sh\nprintf '%s\\n' \"$(echo \"$*\" | tr '\\n' ' ')\" >> '" + logFile + "'\nexec '" + real + "' \"$@\"\n"
-	if e := os.WriteFile(filepath.Join(bin, "git"), []byte(script), 0o755); e != nil {
-		t.Fatal(e)
-	}
-	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	return func(f func()) []string {
-		_ = os.Remove(logFile)
+		t.Helper()
+		logFile := filepath.Join(t.TempDir(), "calls")
+		t.Setenv("GIT_TRACE2_PARENT_SID", "")
+		t.Setenv("GIT_TRACE2_EVENT", logFile)
+		if err := os.WriteFile(logFile, nil, 0600); err != nil {
+			t.Fatal(err)
+		}
 		f()
-		b, _ := os.ReadFile(logFile)
+		b, err := os.ReadFile(logFile)
+		if err != nil {
+			t.Fatal(err)
+		}
 		var calls []string
-		for _, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
-			if l != "" {
-				// The working directory varies; the command is what counts.
-				if strings.HasPrefix(l, "-C ") {
-					if _, rest, ok := strings.Cut(l[3:], " "); ok {
-						l = rest
-					}
-				}
-				calls = append(calls, l)
+		for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+			if line == "" {
+				continue
 			}
+			var e struct {
+				Event, SID string
+				Argv       []string
+			}
+			if err := json.Unmarshal([]byte(line), &e); err != nil {
+				t.Fatal(err)
+			}
+			if e.Event != "start" || strings.Contains(e.SID, "/") {
+				continue
+			}
+			if len(e.Argv) == 0 {
+				t.Fatal("git trace start missing argv")
+			}
+			args := e.Argv[1:]
+			if len(args) >= 2 && args[0] == "-C" {
+				args = args[2:]
+			}
+			calls = append(calls, strings.Join(args, " "))
 		}
 		return calls
 	}
