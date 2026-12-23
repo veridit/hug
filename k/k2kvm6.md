@@ -33,7 +33,7 @@ live.go liveMembers uses pidAlive only. Readers: hug team ls, the picker of a fr
 ## Depends on
 
 ## Acceptance
-- [ ] Fail-first test: a live file whose pid is alive but is another process is not listed, and its file is removed
+- [x] Fail-first test: a live file whose pid is alive but is another process is not listed, and its file is removed
 - [ ] Test: a real member's run is still listed, also when its pig has ended
 - [ ] Every reader of the live files goes through the shared check (list in the note)
 - [ ] Fail-first test: a jcode session whose last_pid now belongs to a process started after its last write is not live: its name is free to take, and hug team run and hug task take agree
@@ -64,5 +64,6 @@ PRETEST (scripts/pretest on d30c1f27f+3d42d8bbc replay): all ok except muninn/ru
 REAL LIST (ruling 5), this Mac, 6 jcode homes, 10540 sessions with an owner pid: old rule 203 live, new rule 71 live; 132 flip live->dead, 31 distinct pids, full list /tmp/zebra-real.txt (id, pid, record time, process start, command). 99 of 132 are pid 57100 (WebKit XPC, started 22 Dec 07:08; records 4-21 Oct): includes session_unicorn_1792079933837_d6f20cf9971236ea. Others: 25837 docker stats, 79426 iCloudDriveCore, 72427 'justrust status --json --watch', 96910 Google Chrome Framework, etc. ps command of all 31 pids: 0 contain 'jcode'. The 71 that stay live belong to 3 pids, all 'jcode serve': 81197 (13), 87753 (57), 69434 (1, shared-server).
 MUTANTS (guard removed -> test that fails): Same start compare -> '!st.After(written)' / 'st.Year()>0': TestSameDecidesByStartTime. team identity !run||other -> '!run&&other' or off: TestAReusedPidIsNotAMemberAndItsFileGoes + TestAnotherMembersRunIsNotThisOne. remove without second read: TestAFileRewrittenWhileTheProcessListIsReadSurvives. LiveNames all-sessions walk removed: TestLiveNamesAndNameBlockAgreeAboutJcodeSessions. agents.running time removed: TestRunningAsksForTheRecordsTime. deliver PIDRunning: TestDeliverToRefusesAReusedPid. choose Live PIDRunning: TestCandidateWithAReusedPidIsNotLive. changelog.d/k2kvm6.md present.
 OPEN: CI 18 of 18 on 9e04f2a18 not yet seen. gofmt flags team_test.go (not mine, was unformatted on main).
+check 1: TestAReusedPidIsNotAMemberAndItsFileGoes (ls, liveMembers, stop-list), red at 721505f12, green at 9e04f2a18 locally; mutant listed in note
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
