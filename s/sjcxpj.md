@@ -60,6 +60,7 @@ landed 0bdb321 on main 2026-12-22: A land that cancelled its own CI run records 
 landed ba337ec on main 2026-12-22: Land sjcxpj on main (sjcxpj)
 shipped in v2612.0.25 (2486107)
 handed on after v2612.0.25: check 3 open, crab's active work
+crab 2026-12-23: first land with v2612.0.25 (mgph0a qs6xxh tm86js): started 04:01:14Z, on ci/ at 04:01:20Z, so CI could start after 6 seconds. Before: the same step came after the whole pretest, about 18 minutes (sggx9p: land started 03:11:36Z, its CI run created 03:27:29Z, 16 minutes). Total time follows when it has landed.
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
