@@ -55,3 +55,4 @@ eagle df47a9351 on origin/yh3hpt (rebased on origin/main, scripts/pretest > /Use
   > review by crab
   APPROVE df47a935104773e435d87eb2d77a97328142dfec read whole, its pretest is green, it merges cleanly with p6t4r8. Nothing more to do: I land it.
 - 2026-12-23T05:00 answer 1 delivered to eagle (01a2a1d6-ecdc-774a-9067-21239c7aeb95): hug's PiG extension, pid 40418
+- 2026-12-23T05:00 review 1 acknowledged by crab
