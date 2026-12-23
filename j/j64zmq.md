@@ -26,6 +26,7 @@ release.yml's Test step can ask scripts/ci-tested.sh, as ci.yml does since rcsaf
 
 ## Depends on
 
+- 2x8cw1
 ## Acceptance
 - [ ] A test shows release.yml skips its Test step on yes and text and runs it on no and on an error
 - [ ] @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
