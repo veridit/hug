@@ -295,7 +295,14 @@ func TestCleanupLeavesAForeignBranchAlone(t *testing.T) {
 			if code != 0 {
 				t.Fatalf("land: exit %d\n%s", code, out)
 			}
-			code, dout := runText(f.a, "done", id, "--as", w, "--reflect", "none")
+			count := gitCounter(t)
+			var dout string
+			calls := count(func() { code, dout = runText(f.a, "done", id, "--as", w, "--reflect", "none") })
+			for _, c := range calls {
+				if strings.Contains(c, "ls-remote") || strings.Contains(c, "fetch") {
+					t.Fatalf("done of a task on a branch that is not its own talked to origin: %q\n%s", c, strings.Join(calls, "\n"))
+				}
+			}
 			if code != 0 {
 				t.Fatalf("done: exit %d\n%s", code, dout)
 			}
