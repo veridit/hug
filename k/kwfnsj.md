@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T16:21"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin"]
-review_by: "crab"
-review_since: "2026-12-23T18:29"
 ---
 
 ## Goal
@@ -61,3 +59,6 @@ fix: fix the defect on the branch of kwfnsj hnax43, push it, then hug land kwfns
   APPROVE 3d881cf4b735094611f653e06125fffa9a75709c. Reviewed the active-stage guard, approved-to-replay matching and one-pass parse. Both patches unchanged on 79b7be7ec. Focused checks passed, /tmp/robin_pretest.txt exit=0, remote verified.
 - 2026-12-23T17:58 answer 1 delivered to robin (01a2a490-6b4e-7567-8bbe-e158def13b5e): hug's PiG extension, pid 5794
 - 2026-12-23T18:29 doing/active -> doing/review (review)
+- 2026-12-23T18:29 answered review, by crab, for robin (doing/review -> doing/active):
+  > review by crab
+  APPROVE cd9dd959717828f558faaa105b77e5b16e9d7f7c. Windows 7/8 job 158994566194 counted 0 instead of 2 with the POSIX wrapper. TestGitCounterSeesNativeGit reproduced [] before fix. Trace2 now counts direct native invocations, no Windows skip. Five named caller/regression tests passed locally in 9.482s. New CI required.
