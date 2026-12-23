@@ -3,12 +3,13 @@ id: 9rz2we
 title: "hug team run stops when all member names were used this month"
 state: todo
 type: bug
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
