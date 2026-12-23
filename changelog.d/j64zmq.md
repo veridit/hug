@@ -1,1 +1,0 @@
-- A release skips its Test step when the tagged commit is a commit CI already passed, or differs from one only in CHANGELOG.md and changelog.d/ (scripts/ci-tested.sh says yes or text); any other word or an error runs the tests as before (j64zmq).

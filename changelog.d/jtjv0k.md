@@ -1,1 +1,0 @@
-- `scripts/pretest` and `scripts/ci-local-macos` run git through the real git on a Mac instead of Apple's `/usr/bin/git` stub, half the time per call; `engineer.md` tells a member to run only the tests it touches by hand.
