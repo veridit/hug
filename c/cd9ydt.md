@@ -1,21 +1,20 @@
 ---
 id: cd9ydt
 title: "scripts/release retries brew when the formula lags the tag"
-state: "doing"
+state: "done"
 type: bug
 priority: "low"
 assignee: ["minotaur"]
-labels: ["plan","land","paper-cut"]
+labels: ["land","paper-cut"]
 rank: "00000003"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-23T01:59"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["minotaur"]
+done_at: "2026-12-23T02:40"
 ---
 
 ## Goal
@@ -49,6 +48,7 @@ hug land (crab): step: local green 8c661f533a233a0fce883e169775e047c967073f extr
 hug land (crab): step: local green 8c661f533a233a0fce883e169775e047c967073f macos
 hug land (crab): on main 8c661f533a233a0fce883e169775e047c967073f (CI RUN 51263778683 18/18)
 landed 8c661f5 on main 2026-12-23: Land cd9ydt on main (cd9ydt)
+Reflection (open, 2026-12-23, crab): One fake-brew test replaced a real sleep; it landed in a batch as soon as the red partner was taken out.
 ## History
 - 2026-12-23T01:59 todo -> doing/active (take)
 - 2026-12-23T02:11 doing/active -> doing/review (review: minotaur ticked the last own check)
@@ -58,3 +58,4 @@ landed 8c661f5 on main 2026-12-23: Land cd9ydt on main (cd9ydt)
   > review by crab
   APPROVE bbd0760a15fd72abefde3baa4719471e2a42179d read whole: bounded tries, a failing brew upgrade is a try, the same die and fix line at the end; its tests no longer wait for real.
 - 2026-12-23T02:11 answer 1 delivered to minotaur (01a2a17b-5a70-7713-b6d4-daebebfb6d09): hug's PiG extension, pid 11858
+- 2026-12-23T02:40 doing/active -> done (done); was doing_since: 2026-12-23T01:59
