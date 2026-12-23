@@ -1,7 +1,7 @@
 ---
 id: njk9m4
 title: "An approved member cannot take its next task until the land is done"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["puffin"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T05:40"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["puffin"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ huginn/internal/task/busy.go decides busy; landed_done.go has MemberLanding. An 
 ## Notes
 
 crab rulings: base on origin/main (p6t4r8 is in: MemberLanding, NextOf, landed_done.go). Put the rule in one place, where busy.go finds the taker's active task: a task for which MemberLanding(taker) names a coordinator is not the taker's active one. take, next, the refusals and the plan then follow by themselves; check each with a test instead of patching each. Beware the cost: MemberLanding asks git, so ask it only for the taker's own doing tasks that have an approval, never for the whole board (hug task ls makes 2 git calls and show 1, and there are tests that count them). After an AMEND, or a land that came back red, the newest answer is no approval, so the task is active again: a member that has taken another since holds two; show both, name the older first, and refuse neither. hug task done on the approved one keeps saying who lands it. Reproduce walrus's case first, as a test: approved with a SHA not on main, take another. Tests by name, scripts/pretest once at the end with its exit code in a file, changelog.d/njk9m4.md, push the task branch only, review; I land it. If you find that the TUI must change, say so before touching goldens.
+
+
+## History
+- 2026-12-23T05:40 todo -> doing/active (take)
