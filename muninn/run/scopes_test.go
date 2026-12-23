@@ -238,13 +238,17 @@ func TestCrossClientRequiresExplicitAdminFlag(t *testing.T) {
 	f.Bind(t, "global")
 	t.Chdir(f.Cwd)
 	id := f.Units["Personal"].SID
-	for _, args := range [][]string{{id, "--to", "client:acme"}, {f.Units["Client"].SID, "--to", "personal"}} {
-		out, err := cliSurface(t, rescopeCmd(), args...)
-		if err == nil || !strings.Contains(out, "requires --cross-client") {
-			t.Fatalf("unapproved crossing: %s", out)
-		}
+	out, err := cliSurface(t, rescopeCmd(), id, "--to", "client:acme")
+	if err == nil || !strings.Contains(out, "requires --cross-client") {
+		t.Fatalf("unapproved crossing: %s", out)
 	}
-	out, err := cliSurface(t, rescopeCmd(), id, "--to", "client:acme", "--cross-client")
+	// 8fj2jx: a memory this view cannot see reads as absent; the hint about
+	// the crossing would show that it exists.
+	out, err = cliSurface(t, rescopeCmd(), f.Units["Client"].SID, "--to", "personal")
+	if err == nil || strings.Contains(out, "cross-client") || !strings.Contains(out, "no visible memory") {
+		t.Fatalf("hidden memory must read as absent: %s", out)
+	}
+	out, err = cliSurface(t, rescopeCmd(), id, "--to", "client:acme", "--cross-client")
 	if err != nil {
 		t.Fatalf("admin rescope: %s", out)
 	}
