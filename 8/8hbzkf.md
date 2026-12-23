@@ -57,6 +57,11 @@ hug land (crab): step: replayed bcaff0cc8226267142eecd93589aefdaffc0c25e as 78ba
 hug land (crab): step: pushed 78ba5ca9914f2c27f69d609d6f022bdc818bf700 to ci/qv0wy1-8hbzkf-land
 hug land (crab): step: CI run 51218935815 on 78ba5ca9914f2c27f69d609d6f022bdc818bf700
 hug land (crab): on main 78ba5ca9914f2c27f69d609d6f022bdc818bf700 (CI RUN 51218935815, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 348a56f on main 2026-12-22: 8hbzkf: 'may be hung' only when no process under the tool call works
+landed 1676860 on main 2026-12-22: 8hbzkf: count reaped children's CPU; look only at what started with the tool…
+landed 6d7dc02 on main 2026-12-22: 8hbzkf: ProcTree's CPU against ps -o time; timing.Budget on the harness tests
+landed bcaff0c on main 2026-12-22: 8hbzkf: the ps comparison allows for Linux's whole-second ps
+landed 78ba5ca on main 2026-12-22: Land 8hbzkf on main (8hbzkf)
 ## History
 - 2026-12-22T20:06 todo -> doing/active (take)
 - 2026-12-22T20:37 doing/active -> doing/review (review: goat ticked the last own check)

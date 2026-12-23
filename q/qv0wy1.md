@@ -55,6 +55,13 @@ hug land (crab): step: replayed 618b3940d63b194e71c9d373bbb483a0fdf4ad01 as 634f
 hug land (crab): step: pushed 78ba5ca9914f2c27f69d609d6f022bdc818bf700 to ci/qv0wy1-8hbzkf-land
 hug land (crab): step: CI run 51218935815 on 78ba5ca9914f2c27f69d609d6f022bdc818bf700
 hug land (crab): on main 634ffe6900d9123ca0254a69f3354f736f3fba07 (CI RUN 51218935815, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed d9039b3 on main 2026-12-22: Tests: land and done remove a task's worktree and branches, drop lists them…
+landed b7ccf47 on main 2026-12-22: Tests: the drop test passes no --as and the worktree helper has no live process…
+landed bea738e on main 2026-12-22: hug land and hug task done remove a landed task's worktree and branches; drop…
+landed 4fdeee1 on main 2026-12-22: Test: a worktree outside .hug/wt/ is kept (qv0wy1)
+landed 4fb0fb7 on main 2026-12-22: Cleanup: only a branch named for the task, 10 s bound for done, no member list…
+landed 618b394 on main 2026-12-22: Cleanup: no word with origin for a branch that is not the task's (qv0wy1)
+landed 634ffe6 on main 2026-12-22: Land qv0wy1 on main (qv0wy1)
 ## History
 - 2026-12-22T19:37 todo -> doing/active (take)
 - 2026-12-22T20:30 doing/active -> doing/review (review: koala ticked the last own check)
