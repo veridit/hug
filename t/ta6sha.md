@@ -61,6 +61,11 @@ hug land (crab): step: pushed b607f87aac1409bbf2c54e4c71768f57754418df to ci/sbb
 hug land (crab): step: CI run 51284603888 on b607f87aac1409bbf2c54e4c71768f57754418df
 hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df extras
 hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df macos
+landed 7205f45 on main 2026-12-23: Fail-first: a land whose replay conflicts only in generated files regenerates…
+landed ebae46a on main 2026-12-23: Land regenerates generated files when only they conflict (ta6sha)
+landed dd8bfa7 on main 2026-12-23: Fail-first: regenerate that does not write a conflicted listed file stops the…
+landed 92d84de on main 2026-12-23: Regenerate must write every conflicted listed file; config read once (ta6sha)
+landed b607f87 on main 2026-12-23: Land ta6sha on main (ta6sha)
 ## History
 - 2026-12-23T02:53 todo -> doing/active (take)
 - 2026-12-23T03:31 doing/active -> doing/review (review: shrimp ticked the last own check)
