@@ -61,8 +61,8 @@ func TestAgyNextTurnOnlyAfterFailedPush(t *testing.T) {
 		t.Errorf("a message pushed live was handed over again at the next turn: %q", got)
 	}
 
-	// Archived: the push fails, but hug does not know the server is
-	// unknowable here: not marked waiting, not handed over.
+	// Archived: the push fails for another reason than an unknown server:
+	// not marked waiting, so not handed over.
 	arch := w.agy(w.repoA)
 	r, code, out = arch.cli("name", "elk")
 	isNamed(t, r, code, out, "elk")
