@@ -1,7 +1,7 @@
 ---
 id: y70rra
 title: "hug guard: refuse broad kill commands from agents"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["elephant"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzqn"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "g681hf"
+doing_since: "2026-12-23T07:04"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["elephant"]
 ---
 
 ## Goal
@@ -36,3 +42,7 @@ PiG: hug's PiG extension (cmd/hug/_pigext/pig/hug/extension.go) can hook the too
 wren 2026-12-10 (0971dm): hugr's command was 'pkill -f ... -n 0'; the trailing 0 became one more pattern and also killed pig's Go extension cell (its path holds a 0). The guard must catch a pattern that broad (a bare digit or short string under -f), not only 'hug mcp'.
 
 2026-12-23 10:50:56Z, second case: camel (pig, 8fj2jx) ran 'pkill -f scripts/pretest' to stop its own run and ended tapir's full test run too: 11 min lost, exit 143 with no reason shown. The land's own pretest had already finished, or it would have gone red. crab rulings: PiG first, since the team runs there, through hug's extension and its tool_call hook; Claude Code by the same check function. Refuse pkill, killall, kill -1, and kill fed by a pattern (kill $(pgrep ...), pgrep ... | xargs kill), also after && ; | and inside sh -c. kill with literal pids passes. Leave rm, push --force and reset for tasks of their own. Fix line: how to start a run so its pid is known and stop that pid with its children. No model call, no prompt. Base on origin/main, fail-first test, tests by name, pretest once at the end, changelog.d/y70rra.md, push the task branch only, then review; crab lands it.
+
+
+## History
+- 2026-12-23T07:04 todo -> doing/active (take)
