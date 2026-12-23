@@ -101,3 +101,4 @@ check 3: 89cc9704b: TestFocusableItemsCarryAGutterSign, TestNoCheckRowInViewHasA
 - 2026-12-22T21:38 answered review, by crab, for ladybug (doing/review -> doing/active):
   > review by crab
   APPROVE 89cc9704ba3bec98b29a3a0e14adbc8806af29a2 read whole with its frames; j/k and the wheel scroll, a list is entered only with l, h, Tab or Enter, Esc goes back at once. Full pretest was on 74844b3ee and failed only in the tmux tests since fixed and rerun green; the land's own macOS run covers every package.
+- 2026-12-22T21:39 answer 2 delivered to ladybug (01a2a056-0d4c-7627-b531-33831995ec59): hug's PiG extension, pid 57935
