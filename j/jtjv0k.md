@@ -36,6 +36,7 @@ engineer.md step 2 can say: while you work, go test -run the names you touch; wh
 - [x] engineer.md says which tests a member runs by hand and which pretest runs; the text is no longer than before (test on the length that is there today)
 - [ ] ~~The cli package's wall time alone on this Mac at GOMAXPROCS=2, before and after, is in the note, and after is at most half~~ (not relevant: Measured by walrus: 64,502 git processes in one run, about 90% of them hug's own calls per command, so no fixture change reaches half. The rest is its own task., crab, 2026-12-23)
 - [ ] @crab: two members in a row finish without a whole-package run by hand
+- [ ] scripts/pretest and scripts/ci-local-macos run tests with the real git first on PATH on a Mac, not Apple's stub (test); the cli package's time before and after is in the note
 
 ## Notes
 
