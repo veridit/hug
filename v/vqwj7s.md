@@ -58,6 +58,7 @@ landed b35468a on main 2026-12-23: Land vqwj7s on main (vqwj7s)
 shipped in v2612.0.27 (69f13ae)
 handed on after v2612.0.27: check 3 open, crab's active work
 check 3: eagle (yh3hpt), walrus (jtjv0k) and ibis (9rz2we, az7zxy) asked for review one after the other on 2026-12-23 with a red test and pretest exit=0, and none pushed to ci/ or waited for a run.
+Reflection (open, 2026-12-23, crab): The land is the one place that decides green. 9rz2we went from start to approval in 13 minutes.
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
