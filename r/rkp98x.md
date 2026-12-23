@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus"]
+review_by: "crab"
+review_since: "2026-12-23T14:17"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 - [ ] ~~Test: the theme uses the answer lipgloss already has and asks nothing itself (red before the fix)~~ (not relevant: written from a wrong explanation; replaced by the real-binary test, crab, 2026-12-23)
 - [ ] ~~In a pseudo-terminal that answers as iTerm does, hug tui asks once, before it takes the screen, and no request line opens (run in the note, before and after)~~ (not relevant: asking before the TUI starts is what leaks; replaced by the real-binary test, crab, 2026-12-23)
 - [ ] @jhf: the TUI opens clean every time after release
-- [ ] Test with the real binary in a pseudo-terminal: normal, swapped, late, focus, mouse and never-answering terminals open no request line, and R typed at the start reloads (red before the fix)
+- [x] Test with the real binary in a pseudo-terminal: normal, swapped, late, focus, mouse and never-answering terminals open no request line, and R typed at the start reloads (red before the fix)
 - [x] hug version, hug task ls and hug task next write no question to the terminal, tested; on a terminal that never answers, hug version is as fast as elsewhere (5.0 s before)
 - [x] A light terminal still gets the light colours; lone Esc and Alt keys work at once
 
@@ -52,5 +54,7 @@ check 5: b546b11f0: TestCommandsAskTheTerminalNothing (version, task ls, task ne
 check 6: b546b11f0: TestTUILightTerminalGetsLightColours ok (answer rgb:ffff/ffff/ffff gives accent 38;2;0;108;156); mutant: no question asked from Init -> it fails. Lone ESC and Alt-] pass at once: TestStripRepliesTakesTheColourAnswerOutOfTheKeys cases 'a lone ESC passes at once', 'Alt-] passes at once' ok.
 nautilus: mutants (each: change, test that then fails): no stripping in answerReader.Read -> TestTUIOpensCleanOnEveryTerminal; no settle after runOnce -> TestTUIQuitBeforeTheAnswerLeavesNothingForTheShell; hugquiet without SetHasDarkBackground -> TestCommandsAskTheTerminalNothing; no askCmd in Init -> TestTUILightTerminalGetsLightColours; module renamed zzz.invalid -> TestHugquietInitsBeforeBubbleTea. -count=5 of TestTUI|TestCommandsAsk|TestHugquiet: ok 32s. go test ./huginn/internal/tui/tmux -run TestTmuxGolden: ok, git status clean (goldens unchanged). Not run: full pretest (asking crab), Windows/Linux builds (ptyopen_linux_test.go not compiled here; termdrain_windows.go stub not compiled here). Pending in check 4: 'R typed at start reloads' is covered by the '?' probe, not by R itself.
 nautilus: 8bbf0adc7 (rebased on origin/main aca324973, pushed to origin rkp98x; replaces b546b11f0). Since the reviewed b546b11f0: (1) drain after quit is gone (settle/drainTerminal deleted): a tea filter (answerReader.quitGate, tui.go WithFilter) holds a QuitMsg (R's reload too) while the answer is awaited, program running as ever, until the answer is in or askWindow (400ms; HUG_TEST_ASK_WINDOW overrides, on the Known list as Test) since the question; nothing is read and dropped after the program ends. (2) stripReplies: strict grammar ESC ] 11 ; rgb: hex/hex/hex then BEL or ESC \; anything else (a letter, ESC+key, too long, no colour) passes on the spot, so malformed input never swallows keys. (3) a cut start (ESC, ESC ], ...) is held while the answer is awaited, with a bounded lookahead of 20ms (select on the fd) for the rest; none comes: it passes as the keys it were; once the answer is in nothing is held. (4) crab's last point: Read keeps 'reserve' bytes free so a held start always fits; a start cut by the buffer size with its rest in the terminal is carried to the next Read (TestReaderCarriesAStartCutByTheBuffer, fills the 256 buffer at every length around the cut, R before and after; mutant carry removed -> it fails: '225 keys then a reply cut after ESC: the program reads 251 bytes ffff/ffff...'). Tests: TestStripRepliesWholeInOneRead, TestReaderTakesAReplyCutAnywhere (every cut, bytewise, ST/BEL, R both sides), TestReaderTakesAReplyCutTwice (every pair of cuts), TestReaderPassesLoneEscAndAltBracket, TestReaderNeverSwallowsKeysAfterMalformedStart, TestReaderFlushesATruncatedReply, TestRAfterTheColourAnswerReloads (real tea.Program on a pipe through answerReader, newer hug known: reloadTo v0.7.34 and no prompt; one write, two, cut in the reply, after focus, BEL), TestQuitGateWaitsForTheAnswerOnce; pty: TestTUIQuitBeforeTheAnswerLeavesNothingForTheShell (q, then ? shows help = still running, then the answer, shell reads an empty line), TestTUIQuitOnATerminalThatNeverAnswers. Results: go test ./huginn/internal/tui -run 'TestStripReplies|TestReader|TestRAfter|TestQuitGate|TestGuessDark' -count=5 ok; cmd/hug -run 'TestTUI|TestCommandsAsk|TestHugquiet' -count=2 ok (at 414668d2e). Mutants: no lookahead -> TestReaderTakesAReplyCutAnywhere; no grammar check -> TestStripRepliesWholeInOneRead; no strip -> TestRAfterTheColourAnswerReloads; no filter in tui.go -> TestTUIQuitBefore...; carry removed -> TestReaderCarriesAStart.... Honest: at 414668d2e a run of TestTmuxGolden FAILED after 216s on a machine at 10% idle (go test ./huginn/internal/tui/tmux, not looked into: crab said no rerun); at b546b11f0 it was ok in 42s. Limit stated: an answer later than askWindow after a quit within that window leaks (no tool can know a terminal will not answer). Pretest: waiting for the other pretest to end.
+check 4: 0990a61e2: pty matrix TestTUIOpensCleanOnEveryTerminal (normal, swapped, late, focus, mouse, never; red on the old binary, see note at 9dd9c5177/7a5b87894) plus R dispatch through the real reader and a real tea.Program with a newer hug known: TestRAfterTheColourAnswerReloads (reloadTo v0.7.34, no prompt; one write, two, cut inside the reply, after a focus event, BEL); unit tests of every cut/bytewise/ST/BEL/R adjacent/lone Esc/Alt-]/malformed. scripts/pretest on this commit: exit=0.
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
+- 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
