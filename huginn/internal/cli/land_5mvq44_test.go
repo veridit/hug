@@ -2,6 +2,7 @@ package cli
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -61,21 +62,58 @@ func TestLandRemovesAFailFirstBranchThatWasRebased(t *testing.T) {
 	}
 }
 
-// The rebase changed the patch (a conflict resolved by hand); the subject and
-// the author date still match a commit on main, and the branch holds nothing
-// newer: it counts as landed.
-func TestLandRemovesAFailFirstBranchWhosePatchChangedInTheRebase(t *testing.T) {
+// The rebase changed the patch (a conflict resolved by hand, or an amend with
+// unrelated content): --amend --no-edit keeps the subject and the author
+// date, so they prove nothing. Every unmatched patch is kept and named.
+func TestLandKeepsAFailFirstBranchWhosePatchChangedInTheRebase(t *testing.T) {
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(old, "ci/"+id+"-failfirst")
-	f.rebased(id, "feature, resolved\n", "") // another patch, the same author date: only the subject and the date match
+	f.rebased(id, "feature, resolved\n", "")
 	code, out := f.land(id)
 	if code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
 	}
-	if f.remoteHas("ci/" + id + "-failfirst") {
-		t.Fatalf("origin still has ci/%s-failfirst (same subject and author date on main):\n%s", id, out)
+	if !f.remoteHas("ci/"+id+"-failfirst") || !strings.Contains(out, "kept origin/ci/"+id+"-failfirst") || !strings.Contains(out, old[:7]) {
+		t.Fatalf("a patch main lacks must keep the branch and name %s:\n%s", old[:7], out)
 	}
+	noDestructiveFix(t, out)
+}
+
+// noDestructiveFix: a fix: line inspects; it never deletes.
+func noDestructiveFix(t *testing.T, out string) {
+	t.Helper()
+	for _, bad := range []string{"branch -D", "branch -d", "--delete", "worktree remove", "push --force"} {
+		for _, l := range strings.Split(out, "\n") {
+			if strings.HasPrefix(l, "fix: ") && strings.Contains(l, bad) {
+				t.Fatalf("a fix: line must inspect, not delete (%q):\n%s", bad, out)
+			}
+		}
+	}
+}
+
+// gitFailing puts a git on PATH that fails the land environment's git
+// (recognised by its -c merge.conflictStyle=merge) when its arguments hold
+// every word of words, as a git that cannot do the one thing would.
+func (f *landFix) gitFailing(words ...string) {
+	f.t.Helper()
+	real, err := exec.LookPath("git")
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	dir := filepath.Join(f.root, "failgit")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		f.t.Fatal(err)
+	}
+	cond := "[ -n \"$land\" ]"
+	for _, w := range words {
+		cond += " && case \" $* \" in *\" " + w + " \"*) true;; *) false;; esac"
+	}
+	script := "#!/bin/sh\nland=; for a in \"$@\"; do [ \"$a\" = merge.conflictStyle=merge ] && land=1; done\nif " + cond + "; then echo \"fatal: injected failure\" >&2; exit 128; fi\nexec \"" + real + "\" \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(dir, "git"), []byte(script), 0o755); err != nil {
+		f.t.Fatal(err)
+	}
+	f.t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
 
 // Check 2: a fail-first branch with a commit main lacks stays, and the line
@@ -124,22 +162,6 @@ func TestDoneRemovesTheLandBranchAnEarlierLandLeft(t *testing.T) {
 	}
 	if f.remoteHas("ci/"+id+"-land") || !strings.Contains(out, "removed origin/ci/"+id+"-land") {
 		t.Fatalf("done must remove origin/ci/%s-land and say so:\n%s\n%s", id, out, f.ciRefs())
-	}
-}
-
-// A commit with the subject and the author date of one on main, but dated
-// after the approved tip, is not the approved work in another form: kept.
-func TestLandKeepsAFailFirstCommitDatedAfterTheApprovedTip(t *testing.T) {
-	f := newLandFix(t, "")
-	id, _ := f.task("Feature", "feature.txt", "feature\n")
-	lgit(t, f.a.Cwd, "checkout", "-q", id)
-	lgit(t, f.a.Cwd, "commit", "-q", "--amend", "--no-edit", "--date=2099-01-01T00:00:00")
-	future := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
-	lgit(t, f.a.Cwd, "checkout", "-q", "main")
-	f.pushRef(future, "ci/"+id+"-failfirst")
-	f.rebased(id, "feature, resolved\n", "")
-	if code, out := f.land(id); code != 0 || !strings.Contains(out, "kept origin/ci/"+id+"-failfirst") || !f.remoteHas("ci/"+id+"-failfirst") {
-		t.Fatalf("a commit dated after the approved tip must be kept and named (exit %d):\n%s", code, out)
 	}
 }
 
@@ -193,6 +215,72 @@ func TestLandKeepsARunningBatchBranchAndDoesNotNameIt(t *testing.T) {
 	}
 }
 
+// A merge has no patch id: git cherry prints nothing for it. A fail-first
+// branch whose merge adds a file main lacks is kept and the merge is named.
+func TestLandKeepsAFailFirstBranchWhoseMergeAddsWhatMainLacks(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	f.rebased(id, "", "2001-01-01T00:00:00") // main now holds moved.txt and the task's patch
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", "ff-merge", old)
+	lgit(t, f.a.Cwd, "merge", "-q", "--no-ff", "--no-commit", "main")
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "only-in-merge.txt"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "merge main into the tests")
+	merge := lgit(t, f.a.Cwd, "rev-parse", "--short", "HEAD")
+	if lgit(t, f.a.Cwd, "cherry", "main", "HEAD") == "" {
+		t.Log("git cherry prints nothing for the merge, as the case needs")
+	}
+	lgit(t, f.a.Cwd, "push", "-q", "origin", "HEAD:refs/heads/ci/"+id+"-failfirst")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.remoteHas("ci/"+id+"-failfirst") || !strings.Contains(out, "kept origin/ci/"+id+"-failfirst") || !strings.Contains(out, merge) {
+		t.Fatalf("a merge main may lack must keep the branch and name %s:\n%s", merge, out)
+	}
+	noDestructiveFix(t, out)
+}
+
+// A comparison that fails is not a proof: the branch stays, never reads as
+// landed.
+func TestLandKeepsAFailFirstBranchWhenTheComparisonFails(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	f.pushRef(old, "ci/"+id+"-failfirst")
+	f.rebased(id, "", "2001-01-01T00:00:00") // git cherry would say landed
+	f.gitFailing("cherry")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.remoteHas("ci/"+id+"-failfirst") || !strings.Contains(out, "cannot compare") {
+		t.Fatalf("a failed git cherry must keep the branch and say it could not compare:\n%s", out)
+	}
+	noDestructiveFix(t, out)
+}
+
+// When git cannot list the worktrees, no local ref is removed: one of them
+// may be checked out.
+func TestLandRemovesNoLocalRefWhenTheWorktreeListFails(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	br := "ci/" + id + "-failfirst"
+	lgit(t, f.a.Cwd, "branch", br, old)
+	f.rebased(id, "", "2001-01-01T00:00:00")
+	f.gitFailing("worktree", "list")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.localHas(br) || !f.localHas(id) || !strings.Contains(out, "cannot list") {
+		t.Fatalf("with no worktree list %s and %s must stay, and the output say so:\n%s", br, id, out)
+	}
+	noDestructiveFix(t, out)
+}
+
 // B: the local ci/ID-failfirst, judged by the same content test.
 func TestLandRemovesALocalFailFirstBranchThatWasRebased(t *testing.T) {
 	f := newLandFix(t, "")
@@ -228,6 +316,7 @@ func TestLandKeepsALocalFailFirstBranchWithACommitMainLacks(t *testing.T) {
 	if !f.localHas(br) || !strings.Contains(out, "kept branch "+br) || !strings.Contains(out, extra) || !strings.Contains(out, "fix: ") {
 		t.Fatalf("the local %s has a commit main lacks: keep it, name %s, fix: line:\n%s", br, extra, out)
 	}
+	noDestructiveFix(t, out)
 }
 
 func TestLandKeepsALocalFailFirstBranchACheckoutHolds(t *testing.T) {
@@ -245,4 +334,5 @@ func TestLandKeepsALocalFailFirstBranchACheckoutHolds(t *testing.T) {
 	if !f.localHas(br) || !exists(wt) {
 		t.Fatalf("a worktree has %s checked out: it must stay:\n%s", br, out)
 	}
+	noDestructiveFix(t, out)
 }
