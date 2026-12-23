@@ -830,9 +830,9 @@ func needsAny(needs map[string][]string, job string, targets, seen map[string]bo
 }
 
 // endIdleRun cancels CI run after a land whose main has moved (mgph0a; GitHub's
-// run only waits on macOS jobs when the macOS tests ran here): when every job that has not ended is a macOS test job
-// that ran no step (test-shards aside), nobody needs the run and its runners
-// are scarce, and the run then ends. A job that ran a step, or any other job
+// run only waits on macOS jobs when the macOS tests ran here): when every job
+// that has not ended is a macOS test job that ran no step (test-shards aside),
+// nobody needs the run and its runners are scarce, and the run then ends. A job that ran a step, or any other job
 // still going, leaves the run alone. One line says so; it never waits, never
 // fails the land and writes no note (a 'step: cancelled CI run' means a red land).
 func (e Env) endIdleRun(ctx context.Context, wt, run string) {
