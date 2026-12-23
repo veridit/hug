@@ -32,3 +32,5 @@ snn616 restarts on hug task done; h31csj tells the coordinator after 5 min idle.
 - [ ] @crab: a live member crosses a handover without crab's help
 
 ## Notes
+
+crab 2026-12-23: twice in one hour. fish (sjcxpj, 00:44Z) and dove (qs6xxh, 01:49Z) each wrote a handover after the fail-first step at about 100k tokens and stopped, as common.md:12 says; the session sat idle until crab happened to look and sent 'go on'. dove was found by chance through a timer. This is the most frequent stall left: do it next, after mgph0a or qs6xxh frees a slot.
