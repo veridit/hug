@@ -54,6 +54,11 @@ hug land (crab): step: pushed de00909b27859e753f9ccaf89fd0a7705f9a1ecb to ci/mgp
 hug land (crab): step: CI run 51242996174 on de00909b27859e753f9ccaf89fd0a7705f9a1ecb
 hug land (crab): step: local green de00909b27859e753f9ccaf89fd0a7705f9a1ecb extras
 hug land (crab): step: local green de00909b27859e753f9ccaf89fd0a7705f9a1ecb macos
+landed cb71632 on main 2026-12-22: tm86js: failing tests: a handover note restarts the member on the same task
+landed 75b2de5 on main 2026-12-22: tm86js: a handover note restarts the member on the same task
+landed 810d25c on main 2026-12-22: tm86js: tests for the per-task count, done ending it, empty text, the env gate
+landed e7e2b72 on main 2026-12-22: tm86js: a failing Progress keeps the last reading, so the count goes on
+landed de00909 on main 2026-12-23: Land tm86js on main (tm86js)
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
 - 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)

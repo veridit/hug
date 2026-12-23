@@ -67,6 +67,18 @@ hug land (crab): step: pushed de00909b27859e753f9ccaf89fd0a7705f9a1ecb to ci/mgp
 hug land (crab): step: CI run 51242996174 on de00909b27859e753f9ccaf89fd0a7705f9a1ecb
 hug land (crab): step: local green de00909b27859e753f9ccaf89fd0a7705f9a1ecb extras
 hug land (crab): step: local green de00909b27859e753f9ccaf89fd0a7705f9a1ecb macos
+landed e5cb0c2 on main 2026-12-22: tui: fail-first tests for H/L heading jumps and folding by size (qs6xxh)
+landed 291d95a on main 2026-12-22: tui: WIP H/L heading jumps and fold by size, A part (qs6xxh)
+landed 444dafc on main 2026-12-22: tui: older tests and goldens follow the size rule; H/L, Details always a heading…
+landed 2401065 on main 2026-12-22: tui: every section folds by size; the opening focus's section stays open…
+landed c91dcd4 on main 2026-12-22: tui: resize keeps the reader's section open; B tests and golden (qs6xxh)
+landed 9d364ca on main 2026-12-22: tui: H/L in help and key rows, changelog, goldens (qs6xxh)
+landed 2f06ea9 on main 2026-12-22: tui: tests for a question on a check and a find on short sections (qs6xxh)
+landed bb8791a on main 2026-12-22: tui: the find test reaches the guard it names (qs6xxh)
+landed 3b5563f on main 2026-12-22: tui: tmux test for H and L on p87ngv (qs6xxh)
+landed 0ff3884 on main 2026-12-22: tui: a file shown in line is not part of its section's size; tmux tests and…
+landed 1ad2a46 on main 2026-12-22: tui: the inline-file test also measures without the memo (qs6xxh)
+landed c24af60 on main 2026-12-23: Land qs6xxh on main (qs6xxh)
 ## History
 - 2026-12-20T11:48 request 1 by crab
 - 2026-12-20T12:00 resolved request 1 by crab
