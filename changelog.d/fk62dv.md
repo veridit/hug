@@ -1,1 +1,0 @@
-- hug task ask refuses a second open question on a check another question still asks, naming it with the withdraw as the fix, and hug task ask ID --withdraw K [--reason "why"] (MCP: ask with withdraw) lets the asker or the coordinator withdraw an open question: it stays in the record marked withdrawn, leaves the person's list and the task goes back to what it was.

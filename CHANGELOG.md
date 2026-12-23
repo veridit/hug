@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.28 - 2026-12-23
+
+- hug land compares its own replay folder with the land commit when a local macOS or pretest step fails; a folder that lost tracked files (or is gone) is rebuilt at the same commit and that step runs once more, naming the files, instead of telling the worker to fix the branch; a second time it stops with fix: hug land IDS again.
+- hug task ask refuses a second open question on a check another question still asks, naming it with the withdraw as the fix, and hug task ask ID --withdraw K [--reason "why"] (MCP: ask with withdraw) lets the asker or the coordinator withdraw an open question: it stays in the record marked withdrawn, leaves the person's list and the task goes back to what it was.
+- hug land writes a commit status (context hug/land) on the SHA it pushes to main, and main's CI run counts a SHA with it as already tested: a land whose macOS tests ran here no longer starts the 18 jobs again (ci.yml reads `statuses: read`).
+- hug land on a Mac reads GitHub's run every round while the local macOS run works: a green run lands without waiting for the Mac, a red macOS job stops the land at once, and the Mac's run and its children are ended; the 'still queued after 10m' line shows again.
+- Land: a replay that conflicts only in files hug.toml [land] generated lists runs [land] regenerate, commits the result as its own commit, and the land note names the regenerated files; any other conflict still stops (ta6sha)
+
 ## v2612.0.27 - 2026-12-23
 
 - Team texts: a member asks for review on local evidence (the failing test's red line, then scripts/pretest with its exit code) and no longer pushes ci/ branches or waits for a CI run; hug land runs CI on the exact commit, and hug task wait ID --ci RUN is the way to wait for one.
