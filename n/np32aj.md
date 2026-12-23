@@ -34,7 +34,7 @@ hug setup's AGENTS.md section and the role texts (huginn/internal/team/texts) ga
 
 ## Acceptance
 - [x] Test: hug task new without --tag on a board with a tag list prints 'next: hug task set ID --tag …' naming the listed tags
-- [ ] Test: lint gives advice (not an error) for an open task with no tag when the board lists tags
+- [x] Test: lint gives advice (not an error) for an open task with no tag when the board lists tags
 - [ ] The AGENTS.md section and role texts say how to tag: one area tag, plus a workflow tag when needed (golden)
 
 ## Notes
@@ -45,5 +45,6 @@ crab rulings: base on origin/main. (1) hug task new without --tag, on a board wh
 crab, read whole at 7363f7738: good, small and clear. Two points. (1) UntaggedFinding says how many open tasks lack a tag, but not which, and its fix ('hug task tags') does not help to find them: name the ids, the first 5 by rank and then 'N more', and make the fix a command that tags the first one: hug task set ID --tag NAME; if every id is wanted, say the command that lists them, if hug has one. (2) new --tag repeats the word check of set --tag by hand: one function for both, so that they cannot drift; same message, same fix shape. Let the running pretest finish if it is past the cli package, otherwise stop it; after the change scripts/pretest > FILE 2>&1; echo exit=$?, no waiting for GitHub, then ask review.
 crab read 3152a3d09: both points are done well. One clash: xgnv9c is on main since 05:04Z and took cache version 46. Rebase on origin/main and make yours 47 (cache.go comment and fingerprint_test.go), keep xgnv9c's 46 as it is.
 check 1: TestNewWithoutTagOffersTheBoardsTags (cli/untagged_test.go) and TestNewOverMCPOffersTags (mcp/newtags_test.go); red first at d530f8952 (local: next empty, unknown flag --tag; the CI run 51245412373 on that SHA did not finish when I looked, not checked), green at 3c197465e: scripts/pretest exit=0
+check 2: TestLintAdvisesUntaggedOnce, TestLintUntaggedNamesFiveThenMore: one board row, code untagged, exit 0, ids named; green at 3c197465e, scripts/pretest exit=0
 ## History
 - 2026-12-23T00:14 todo -> doing/active (take)
