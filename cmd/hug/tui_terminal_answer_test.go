@@ -338,6 +338,10 @@ func TestTUIOpensCleanOnEveryTerminal(t *testing.T) {
 // A light terminal still gets the light colours, though the first frame is
 // drawn before the answer is read.
 func TestTUILightTerminalGetsLightColours(t *testing.T) {
+	// The test runner may be headless, but the child has a truecolour PTY.
+	t.Setenv("CI", "true")
+	t.Setenv("CLICOLOR", "0")
+	t.Setenv("CLICOLOR_FORCE", "0")
 	fx := newTUIFixture(t)
 	f := newFarEnd(t)
 	f.answer = lightBG
