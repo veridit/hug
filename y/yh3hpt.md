@@ -4,7 +4,7 @@ title: "Low priority tasks are not skipped forever: rank ages with time"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["eagle"]
 labels: ["plan","board"]
 rank: "00000000i"
 created: 2026-12-21
