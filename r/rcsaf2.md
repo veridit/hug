@@ -66,6 +66,8 @@ landed bc608d5 on main 2026-12-23: ci: a release commit that moves only changelo
 landed 57925e7 on main 2026-12-23: ci: the matrix is include from scripts/ci-matrix.sh; exclude would remove…
 landed 210c7b9 on main 2026-12-23: scripts/ci-local-shards runs test-ci-tested.sh; a case keeps it equal to…
 landed 24a6898 on main 2026-12-23: Land rcsaf2 on main (rcsaf2)
+shipped in v2612.0.27 (5c61f7a)
+handed on after v2612.0.27: check 3 open, crab's active work
 ## History
 - 2026-12-23T01:38 todo -> doing/active (take)
 - 2026-12-23T01:49 doing/active -> doing/review (review: rabbit ticked the last own check)

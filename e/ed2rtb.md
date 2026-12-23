@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rabbit","crab"]
 done_at: "2026-12-23T02:04"
+done_release: "v2612.0.27"
 ---
 
 ## Goal
@@ -52,6 +53,7 @@ landed c2cddff on main 2026-12-23: scripts/pretest: refuse a tree mid-rebase/mer
 landed c77a23c on main 2026-12-23: scripts/pretest: no git reset --hard in the unmerged-files fix line (ed2rtb)
 landed 9859139 on main 2026-12-23: Land ed2rtb on main (ed2rtb)
 hug land (crab): on main 9859139920bfceb96eeea54cd22509aa4f1d592c (CI RUN 51258417604, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.27 (c2cddff)
 ## History
 - 2026-12-23T01:31 todo -> doing/active (take)
 - 2026-12-23T01:37 doing/active -> doing/review (review: rabbit ticked the last own check)

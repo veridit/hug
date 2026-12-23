@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["mouse","crab"]
 done_at: "2026-12-23T02:04"
+done_release: "v2612.0.27"
 ---
 
 ## Goal
@@ -58,6 +59,7 @@ landed d530f89 on main 2026-12-23: np32aj: tests first: new offers the board's t
 landed fa04aa9 on main 2026-12-23: np32aj: new asks for tags and takes --tag, lint advises untagged, instructions…
 landed 3c19746 on main 2026-12-23: np32aj: untagged advice names the first five tasks and a fix that tags one; one…
 landed 4c8bc1e on main 2026-12-23: Land np32aj on main (np32aj)
+shipped in v2612.0.27 (d530f89)
 ## History
 - 2026-12-23T00:14 todo -> doing/active (take)
 - 2026-12-23T01:30 doing/active -> doing/review (review: mouse ticked the last own check)

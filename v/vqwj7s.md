@@ -55,6 +55,8 @@ landed 69f13ae on main 2026-12-23: team texts: tests that no role text waits for
 landed 1651c23 on main 2026-12-23: team texts: no role text waits for CI; the land runs it (vqwj7s)
 landed e5c1f09 on main 2026-12-23: changelog.d/vqwj7s.md (vqwj7s)
 landed b35468a on main 2026-12-23: Land vqwj7s on main (vqwj7s)
+shipped in v2612.0.27 (69f13ae)
+handed on after v2612.0.27: check 3 open, crab's active work
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
