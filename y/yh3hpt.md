@@ -1,7 +1,7 @@
 ---
 id: yh3hpt
 title: "Low priority tasks are not skipped forever: rank ages with time"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["eagle"]
@@ -10,6 +10,12 @@ rank: "00000000i"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
+doing_since: "2026-12-23T03:39"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["eagle"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ Code: huginn/internal/rank. Today rank order is priority then position; nothing 
 ## Notes
 
 crab rulings, after reading the code: the order is the hand-made rank only (task.Next in store.go, Sort in query.go); priority plays no part, so 'effective rank = priority plus age' is not the rule. And lifting every task older than a week would bury the fresh ones: on this board dozens are. The rule is a share: of every N tasks taken, at least one is an old one. Derived, no new state: look at the last N-1 tasks taken; if none of them had waited longer than the span when it was taken, Next lifts one: the open, unblocked, unassigned task that has waited longest since it was created, last moved by hand, or last lifted out by a drop or release (a note alone does not make it young). Otherwise the order is as today. The lifted one comes before the plan too, or it never comes up on a board with a long plan; requests, questions, answers and a person's new task still come first, and --mine is not touched. It obeys the same filters (--type, --epic, ...). Said where it is seen: next prints 'lifted: waited 23 days; none of the last 4 taken had' and the TUI's NEXT UP shows that one task first with the waiting time; moving other tasks by hand works as before. hug.toml [next] aging_days = 7, aging_every = 5, aging_skip = ["later"] (tags put off on purpose); aging_every = 0 turns it off. The time comes from the store's clock, tests set it. Pure function over tasks and now, with a table test; next, MCP task_next and the TUI all call that one. Working way: base on origin/main; push nothing to ci/ branches; scripts/pretest once at the end on a committed, rebased tree, its exit code in a file.
+
+
+## History
+- 2026-12-23T03:39 todo -> doing/active (take)
