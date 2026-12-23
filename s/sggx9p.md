@@ -1,7 +1,7 @@
 ---
 id: sggx9p
 title: "The local macOS run uses GitHub's kind of temp folder"
-state: "doing"
+state: "done"
 type: "bug"
 priority: "high"
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T22:30"
-doing_with: "zq6pwa"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "sggx9p"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-22T23:48"
 ---
 
 ## Goal
@@ -61,6 +59,7 @@ hug land (crab): on main 6767d6956e05b006051480d1074b5df155516a24 (CI RUN 512377
 landed 9bde0a7 on main 2026-12-22: The local macOS run uses the system's temp folder, as GitHub's Macs do (sggx9p)
 landed 28d4838 on main 2026-12-22: The land tests' fixture uses the paths git gives, links followed (sggx9p)
 landed 6767d69 on main 2026-12-22: Land sggx9p on main (sggx9p)
+Reflection (open, 2026-12-22, crab): I fixed one test of a family and lost a land on the second. Next time: fix the shared fixture first, and run the whole package in the failing surroundings before the land.
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
 - 2026-12-22T22:30 doing/active -> doing/review (review)
@@ -71,3 +70,4 @@ landed 6767d69 on main 2026-12-22: Land sggx9p on main (sggx9p)
 - 2026-12-22T23:11 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 28d48388024bec981f9973cb32b8354fe4f0cee7 my own fix, not read by a second pair of eyes: the shared land fixture and one test follow links, scripts/ci-local-macos sets TMPDIR; no product code. All land, done, drop and cleanup tests green in the system's temp folder.
+- 2026-12-22T23:48 doing/active -> done (done); was doing_since: 2026-12-22T22:30; doing_with: zq6pwa
