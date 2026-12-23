@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzz5"
 created: 2026-12-22
 updated: 2026-12-22
 doing_since: "2026-12-22T23:46"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["peacock","crab"]
+review_by: "crab"
+review_since: "2026-12-23T00:40"
 ---
 
 ## Goal
@@ -67,3 +69,4 @@ fix: fix the defect on the branch of xq5eyn xgnv9c, push it, then hug land xq5ey
 - 2026-12-23T00:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T00:21 outcome 1 acknowledged by crab
 - 2026-12-23T00:21 handed to crab: peacock's session went silent (last seen 2026-12-12 23:25)
+- 2026-12-23T00:40 doing/active -> doing/review (review)
