@@ -13,71 +13,53 @@ package gitquiet
 import (
 	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
+	"os/exec"
+	"testing"
 )
 
-// template is the config every repository made by git init or git clone
-// starts with when GIT_TEMPLATE_DIR names it. A fixture remote needs it:
-// receive-pack runs in the remote with the environment cleared of
-// GIT_CONFIG_COUNT and reads only the remote's own config, and `git push`
-// to a bare repository starts `maintenance run --auto` there (0n4rnx).
-const template = "[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n"
+// settings are the two entries, in the order they are numbered.
+var settings = [][2]string{{"maintenance.auto", "false"}, {"gc.auto", "0"}}
 
-// Setenv turns off auto maintenance for this process and every process it
-// starts, two ways: maintenance.auto=false and gc.auto=0 through
-// GIT_CONFIG_COUNT (after any entries already there; reaches existing
-// repositories), and GIT_TEMPLATE_DIR (reaches the config of each repository
-// git init or git clone makes, bare remotes included). Call it from
-// TestMain before m.Run; internal/gitquiet's audit test fails for a test
-// package that runs git without it. A child started with an explicit Env
-// takes Env() into it.
+// Setenv sets maintenance.auto=false and gc.auto=0 through GIT_CONFIG_COUNT
+// for this process and every process it starts, after any GIT_CONFIG_COUNT
+// entries already in the environment. Call it from TestMain before m.Run;
+// internal/gitquiet's audit test fails for a test package that runs git
+// without it. It does not reach a fixture remote: receive-pack reads only
+// the remote's own config, so call Remote on each bare repository a test
+// pushes to.
 func Setenv() {
 	n := 0
 	if s, ok := os.LookupEnv("GIT_CONFIG_COUNT"); ok {
 		fmt.Sscan(s, &n)
 	}
-	for _, kv := range [][2]string{{"maintenance.auto", "false"}, {"gc.auto", "0"}} {
+	for _, kv := range settings {
 		os.Setenv(fmt.Sprintf("GIT_CONFIG_KEY_%d", n), kv[0])
 		os.Setenv(fmt.Sprintf("GIT_CONFIG_VALUE_%d", n), kv[1])
 		n++
 	}
 	os.Setenv("GIT_CONFIG_COUNT", fmt.Sprint(n))
-	os.Setenv("GIT_TEMPLATE_DIR", templateDir())
 }
 
-// Env is the settings Setenv made, as KEY=VALUE for a child started with an
-// explicit Env: append gitquiet.Env()... to it.
+// Env is exactly the two settings, numbered from zero, as KEY=VALUE for a
+// child started with an explicit Env: append gitquiet.Env()... to it. It
+// never copies the caller's GIT_CONFIG_* entries (a value may be a
+// credential), so it replaces any the child would have had.
 func Env() []string {
-	var out []string
-	for _, kv := range os.Environ() {
-		if strings.HasPrefix(kv, "GIT_CONFIG_COUNT=") || strings.HasPrefix(kv, "GIT_CONFIG_KEY_") || strings.HasPrefix(kv, "GIT_CONFIG_VALUE_") || strings.HasPrefix(kv, "GIT_TEMPLATE_DIR=") {
-			out = append(out, kv)
-		}
+	out := []string{fmt.Sprintf("GIT_CONFIG_COUNT=%d", len(settings))}
+	for i, kv := range settings {
+		out = append(out, fmt.Sprintf("GIT_CONFIG_KEY_%d=%s", i, kv[0]), fmt.Sprintf("GIT_CONFIG_VALUE_%d=%s", i, kv[1]))
 	}
 	return out
 }
 
-// templateDir returns a shared template folder holding only the config
-// above, written once (a temp file renamed into place, so test binaries
-// started together never see half of it).
-func templateDir() string {
-	dir := filepath.Join(os.TempDir(), "hug-gitquiet-template-1")
-	cfg := filepath.Join(dir, "config")
-	if b, err := os.ReadFile(cfg); err == nil && string(b) == template {
-		return dir
+// Remote sets the two settings in a fixture remote's own config (a bare
+// repository a test pushes to): receive-pack starts `git maintenance run
+// --auto` after a push and reads only that config, not the environment.
+func Remote(t testing.TB, bare string) {
+	t.Helper()
+	for _, kv := range settings {
+		if out, err := exec.Command("git", "-C", bare, "config", kv[0], kv[1]).CombinedOutput(); err != nil {
+			t.Fatalf("git config %s %s in %s: %v\n%s", kv[0], kv[1], bare, err, out)
+		}
 	}
-	if os.MkdirAll(dir, 0o755) != nil {
-		return dir
-	}
-	tmp, err := os.CreateTemp(dir, "config-*")
-	if err != nil {
-		return dir
-	}
-	tmp.WriteString(template)
-	tmp.Close()
-	if os.Rename(tmp.Name(), cfg) != nil {
-		os.Remove(tmp.Name())
-	}
-	return dir
 }

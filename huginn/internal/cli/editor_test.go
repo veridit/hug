@@ -70,6 +70,7 @@ func TestFixtureGitStartsNoMaintenance(t *testing.T) {
 	a := app(t)
 	bare := filepath.Join(t.TempDir(), "remote.git")
 	git(t, a.Cwd, "init", "--bare", "-b", "main", bare)
+	gitquiet.Remote(t, bare)
 	git(t, a.Cwd, "remote", "add", "origin", bare)
 	trace := filepath.Join(t.TempDir(), "trace2")
 	for _, args := range [][]string{{"commit", "--allow-empty", "-m", "x"}, {"push", "-q", "origin", "main"}} {

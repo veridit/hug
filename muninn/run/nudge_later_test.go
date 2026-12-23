@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/muninn/internal/project"
 )
 
@@ -28,6 +29,7 @@ func sharedRepo(t *testing.T, base string) string {
 		return strings.TrimSpace(string(out))
 	}
 	run(base, "", "init", "-q", "--bare", remote)
+	gitquiet.Remote(t, remote)
 	run(repo, "", "remote", "add", "origin", remote)
 	blob := run(repo, "layout = 3\n\n[memory]\nshare = true\n", "hash-object", "-w", "--stdin")
 	tree := run(repo, "100644 blob "+blob+"\thug.toml\n", "mktree")

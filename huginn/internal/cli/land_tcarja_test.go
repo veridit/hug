@@ -8,6 +8,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // tcarja: hug land ID [ID...], end to end in scratch repositories: a bare
@@ -114,6 +116,7 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	root := real(t.TempDir())
 	f := &landFix{t: t, a: a, root: root, origin: filepath.Join(root, "origin.git"), other: filepath.Join(root, "other"), fake: filepath.Join(root, "fake")}
 	lgit(t, root, "init", "-q", "--bare", "-b", "main", f.origin)
+	gitquiet.Remote(t, f.origin)
 	if err := os.MkdirAll(f.fake, 0o755); err != nil {
 		t.Fatal(err)
 	}

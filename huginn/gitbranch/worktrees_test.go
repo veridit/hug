@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // TestWorktreesFromFilesAgreeWithGit: Locate reads the worktree list from
@@ -65,6 +67,7 @@ func TestWorktreesFromFilesAgreeWithGit(t *testing.T) {
 	}
 	bare := filepath.Join(t.TempDir(), "b.git")
 	command(t, base, "init", "-q", "--bare", bare)
+	gitquiet.Remote(t, bare)
 	if _, ok := fastWorktrees(bare); ok {
 		t.Fatal("bare repository read from the files")
 	}

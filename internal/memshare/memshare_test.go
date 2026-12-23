@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 func git(t *testing.T, dir string, args ...string) string {
@@ -100,6 +102,7 @@ func TestSharesFreshCloneFollowsRemote(t *testing.T) {
 	commitConfig(t, repo, "[memory]\nshare = true\n")
 	bare := filepath.Join(t.TempDir(), "remote.git")
 	git(t, repo, "init", "-q", "--bare", "-b", "main", bare)
+	gitquiet.Remote(t, bare)
 	git(t, repo, "push", "-q", bare, "main", "hug/tasks")
 	clone := filepath.Join(t.TempDir(), "clone")
 	git(t, filepath.Dir(clone), "clone", "-q", bare, clone)
