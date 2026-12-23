@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T06:13"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["tapir"]
+review_by: "crab"
+review_since: "2026-12-23T07:09"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Split from ta6sha, which does the conflict case and brings [land] generated and 
 - ta6sha
 ## Acceptance
 - [x] Test: a clean replay whose local check fails until regenerate has run lands in one more round, the note naming the files
-- [ ] Test: a local check still red after regenerate, or regenerate changing nothing or an unlisted file, stops the land with main unchanged
+- [x] Test: a local check still red after regenerate, or regenerate changing nothing or an unlisted file, stops the land with main unchanged
 
 ## Notes
 
@@ -46,5 +48,7 @@ crab rulings: the place is where a local check of the running land ends red (lan
 
 tapir: 7c89c5764 on origin/main (rebased). Tests first f5a7b40 (red: 4 tests failed, no regenerate ran, e.g. 'a land red only on stale goldens did not land: exit 1'). Local-red round, GitHub-red round (reads the red jobs' own logs via gh api --allow-escape-sequences .../actions/jobs/ID/logs; fake gh refuses run view --log-failed while in progress), owner folder rule (ownerOf/ownedBy, unit test with this repo's globs: tui/tmux counts, cli does not). Mutants killed: no-config guard -> TestLandRedWithoutRegenerateConfiguredStops; ownership -> TestLandRedInAPackageWithoutGeneratedFilesDoesNotRegenerate + TestLandGitHubRedInAnotherPackageStopsAsBefore; below-owner -> TestOwnerOf...+TestLandRegeneratesGoldensAfterARedLocalCheck; GH branch -> TestLandGitHubRedOnAGoldenPackageRegeneratesWhileTheLocalCheckRuns; no-package guard -> TestLandRedWithoutAFailingPackageDoesNotRegenerate+TestLandGitHubRedWithoutItsLogStopsAsBefore; clean-folder -> TestLandRegeneratesGoldensAfterARedLocalCheck; changed-nothing -> TestLandRegenerateChangingNothingStops; regenerate-error/stray -> TestLandRegenerateTouchingAnUnlistedFileAfterRedStops; GH cancel -> the GitHub test. Passed -count=5 (GitHub tests -count=25). scripts/pretest on 7c89c5764: exit=1, 44 cli tests red from the shared hug-real-git-501 folder (crab: not mine), every other package ok; those 44 by name on 7c89c5764: ok 18.8s. Not done: a red whose local check is the pre-push pretest on Linux (not beside CI) does not regenerate. Batch: regenerate commit goes on top of the last task.
 check 1: TestLandRegeneratesGoldensAfterARedLocalCheck, TestLandGitHubRedOnAGoldenPackageRegeneratesWhileTheLocalCheckRuns, 7c89c5764
+check 2: TestLandRegenerateThenStillRedStops, TestLandRegenerateChangingNothingStops, TestLandRegenerateTouchingAnUnlistedFileAfterRedStops, 7c89c5764
 ## History
 - 2026-12-23T06:13 todo -> doing/active (take)
+- 2026-12-23T07:09 doing/active -> doing/review (review: tapir ticked the last own check)
