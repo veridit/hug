@@ -4,7 +4,7 @@ title: "Low priority tasks are not skipped forever: rank ages with time"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["eagle"]
+assignee: ["crab"]
 labels: ["plan","board"]
 rank: "00000000i"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["eagle"]
+held_by: ["eagle","crab"]
 ---
 
 ## Goal
@@ -58,3 +58,4 @@ hug land (crab): step: pushed df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f to ci/p6t
   APPROVE df47a935104773e435d87eb2d77a97328142dfec read whole, its pretest is green, it merges cleanly with p6t4r8. Nothing more to do: I land it.
 - 2026-12-23T05:00 answer 1 delivered to eagle (01a2a1d6-ecdc-774a-9067-21239c7aeb95): hug's PiG extension, pid 40418
 - 2026-12-23T05:00 review 1 acknowledged by crab
+- 2026-12-23T05:00 handed to crab: eagle's session went silent (last seen 2026-12-02 19:05)
