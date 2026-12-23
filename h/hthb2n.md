@@ -11,13 +11,16 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T18:24"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["raven"]
-waiting_since: "2026-12-22T20:42"
-waiting_on: "the next release"
+asked_check: "3"
+asked_what: "Jørgen tags a few tasks from the TUI after release"
+asked_for: "jhf"
+asked_since: "2026-12-22T20:47"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -39,6 +42,10 @@ palette.go: tag is a filter field today (line 357). Marks: Space. An unlisted ta
 - [x] Test: with nothing marked it acts on the focused task (row or task page); Tab completes tag names
 - [ ] Jørgen tags a few tasks from the TUI after release
 - [x] Completion: ': tag' offers tag, tag+ and tag-; after 'tag+ ' Tab offers the board's tags the targets lack (a new name is still accepted); after 'tag- ' only tags the targets have (palette golden)
+
+## Questions
+- 2026-12-22T20:47 question 1 by crab to jhf (check 3):
+  Jørgen tags a few tasks from the TUI after release
 
 ## Notes
 
@@ -77,6 +84,7 @@ landed 1a7b45e on main 2026-12-22: tui: tag+ on a task page ignores the marks; a
 landed 059d62f on main 2026-12-22: cli: set with several ids and no --tag stays a wrong count (hthb2n)
 landed 00a0d50 on main 2026-12-22: hthb2n: the tag palette golden has a fixed day
 landed 324d542 on main 2026-12-22: Land hthb2n on main (hthb2n)
+shipped in v2612.0.24 (bb7e110)
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: raven ticked the last own check)
@@ -92,3 +100,4 @@ landed 324d542 on main 2026-12-22: Land hthb2n on main (hthb2n)
   APPROVE 00a0d50ed7ba44d85aef39fbceb5768032bf5390: 059d62f06 as reviewed, plus one test-only commit of mine: TestTagVerbGolden took today's date into its golden and went red after midnight UTC (CI 51201600049, windows 2/8). It now sets the day; it also passes in a zone where it is already tomorrow. No product code changed.
 - 2026-12-22T20:07 answer 2 not delivered to raven: no jcode session named raven on this machine
 - 2026-12-22T20:42 doing/active -> doing/waiting (wait)
+- 2026-12-22T20:47 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-22T20:42

@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["zebra","crab"]
 done_at: "2026-12-22T20:47"
+done_release: "v2612.0.24"
 ---
 
 ## Goal
@@ -79,6 +80,7 @@ landed d30c1f2 on main 2026-12-22: k2kvm6: a pid counts only while it is still t
 landed 3d42d8b on main 2026-12-22: k2kvm6: liveMembers reads every file, then the process list, and removes a file…
 landed 9e04f2a on main 2026-12-22: k2kvm6: test that another member's run is not this member's
 landed 658cbd7 on main 2026-12-22: Land k2kvm6 on main (k2kvm6)
+shipped in v2612.0.24 (721505f)
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
 - 2026-12-22T20:05 doing/active -> doing/review (review: zebra ticked the last own check)

@@ -14,6 +14,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard2"]
 done_at: "2026-12-22T20:47"
+done_release: "v2612.0.24"
 ---
 
 ## Goal
@@ -64,6 +65,7 @@ landed ac9f697 on main 2026-12-22: scripts/release: a macOS job the land recorde
 landed b65b22f on main 2026-12-22: awqd2c: test the record without macOS words; changelog entry
 landed af32895 on main 2026-12-22: Land awqd2c on main (awqd2c)
 Reflection (open, 2026-12-22, crab): The shared table had a state GitHub never gives (macOS queued with test-shards listed), so the gate refused its own first real land: record a real run's job list as a case, not an imagined one.
+shipped in v2612.0.24 (ac9f697)
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
