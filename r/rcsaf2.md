@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T01:38"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rabbit"]
-review_since: "2026-12-23T01:49"
-review_by: "crab"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ check 2: cases 3,3b,4,5b,6b,7,7b-7g: one more file, no green parent, any doubt: 
 - 2026-12-23T01:49 doing/active -> doing/review (review: rabbit ticked the last own check)
 - 2026-12-23T01:49 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:49 review 1 acknowledged by crab
+- 2026-12-23T01:49 answered review, by crab, for rabbit (doing/review -> doing/active):
+  > review by crab
+  AMEND 57925e7c9: the matrix is right now, and the proof on GitHub is what I wanted (run 51259545559: 4 ubuntu test jobs, no macOS, no Windows). One hole left: when GitHub has no Mac, hug land runs the test-shards job here through scripts/ci-local-shards, and that script does not run your new scripts/test-ci-tested.sh, so such a land would skip it. Add the line, and a case that keeps the two equal from now on: every scripts/test-*.sh that ci.yml's test-shards job runs is also run by scripts/ci-local-shards (red without your line). Script tests only, no new full pretest needed beyond what the diff picks. Then ask again.
