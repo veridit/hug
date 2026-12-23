@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-23T14:19"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
+waiting_on: "the next release"
+waiting_since: "2026-12-23T17:04"
 ---
 
 ## Goal
@@ -90,3 +92,4 @@ hug land (crab): on main f792381efc3a5b8927f1ccccabc2e90bcacc8112 (CI RUN 514321
   APPROVE 1258f6294a1cd764718611ad97c89b16a4167697. Six patches unchanged on rebase, reviewed corrected tmux task title wait and snapshots, tall-question wrap, answered filtering, standalone and check marker colours. Pretest tui 352.595s, tui/tmux 385.314s. Check 3 for Jørgen after release.
 - 2026-12-23T16:20 answer 2 delivered to chipmunk (01a2a434-5428-774e-b87b-dc2656f3fb50): hug's PiG extension, pid 44590
 - 2026-12-23T16:20 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
+- 2026-12-23T17:04 doing/active -> doing/waiting (wait)
