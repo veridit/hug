@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T07:20"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dolphin","crab"]
+waiting_on: "the next release"
+waiting_since: "2026-12-23T13:16"
 ---
 
 ## Goal
@@ -72,3 +74,4 @@ hug land (crab): on main 7f32d65f5cca90ca249fc958072ec405e99c349c (CI RUN 513254
   APPROVE e291fb18defe877890ed5d988b2d59c9c00831ae  Read whole, screens looked at; the filter chip and palette stay input syntax, right. Your waiting pretest is stopped: the land runs the same tests, and on battery there is one queue. crab lands it.
 - 2026-12-23T07:52 answer 1 delivered to dolphin (01a2a2a1-aa9b-75c8-8c87-902278969516): hug's PiG extension, pid 75236
 - 2026-12-23T07:52 handed to crab: dolphin's session went silent (last seen 2026-12-09 03:29)
+- 2026-12-23T13:16 doing/active -> doing/waiting (wait)
