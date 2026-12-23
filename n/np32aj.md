@@ -4,7 +4,7 @@ title: "Agents tag tasks: new asks for tags, lint advises, instructions say how"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["mouse"]
 labels: ["board","team","plan"]
 rank: "000000001l"
 created: 2026-12-21
