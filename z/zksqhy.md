@@ -49,6 +49,10 @@ hug land (crab): step: pushed 7f32d65f5cca90ca249fc958072ec405e99c349c to ci/7ph
 hug land (crab): step: CI run 51325463431 on 7f32d65f5cca90ca249fc958072ec405e99c349c
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c extras
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c macos
+landed 758408c on main 2026-12-23: Test: hug msg sent lists read, delivered, unread and nobody-will-read messages…
+landed 30e083f on main 2026-12-23: hug msg sent: your messages with their state, nobody-will-read-it with a fix…
+landed d43e4e7 on main 2026-12-23: hug msg sent: drop a guard forEarlierHolder already holds; changelog (zksqhy)
+landed 25b51be on main 2026-12-23: Land zksqhy on main (zksqhy)
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)

@@ -54,6 +54,12 @@ hug land (crab): step: CI run 51325463431 on 7f32d65f5cca90ca249fc958072ec405e99
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c extras
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c macos
 hug land (crab): on main dc1a0f54b4b750a3ce862783af102313cb8db9cd (CI RUN 51325463431, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 47c871a on main 2026-12-23: 7phakt: TestCLIFixTrailAndStats runs on its own clock (red: CLI ignores it)
+landed 47ffcdb on main 2026-12-23: 7phakt: CLI stamps the fix trail with fixNow; test clock 00:00:30 UTC
+landed d5edb1f on main 2026-12-23: 7phakt: repo check: no testdata file holds its last commit's day (red: stub…
+landed 68041a7 on main 2026-12-23: 7phakt: golden-day check implemented; changelog
+landed 1c5eafd on main 2026-12-23: 7phakt: drop the golden-day check (a land replays commits, so the commit day…
+landed dc1a0f5 on main 2026-12-23: Land 7phakt on main (7phakt)
 ## History
 - 2026-12-23T07:11 todo -> doing/active (take)
 - 2026-12-23T07:19 doing/active -> doing/review (review: hedgehog ticked the last own check)

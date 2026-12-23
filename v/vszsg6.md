@@ -58,6 +58,9 @@ hug land (crab): step: pushed 7f32d65f5cca90ca249fc958072ec405e99c349c to ci/7ph
 hug land (crab): step: CI run 51325463431 on 7f32d65f5cca90ca249fc958072ec405e99c349c
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c extras
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c macos
+landed b6dd541 on main 2026-12-23: Test: a heading names every tag its rows share (vszsg6, red)
+landed e291fb1 on main 2026-12-23: TUI: tag headings name every tag their rows share; tags read #tag (vszsg6)
+landed 7f32d65 on main 2026-12-23: Land vszsg6 on main (vszsg6)
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:51 doing/active -> doing/review (review: dolphin ticked the last own check)

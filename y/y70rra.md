@@ -56,6 +56,10 @@ hug land (crab): step: CI run 51325463431 on 7f32d65f5cca90ca249fc958072ec405e99
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c extras
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c macos
 hug land (crab): on main ad19b42fd710fc152402e1213650394d4cd7f5c8 (CI RUN 51325463431, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed d9780f9 on main 2026-12-23: y70rra: tests first: refuse broad kill commands from agents (red)
+landed 9f439a1 on main 2026-12-23: y70rra: guard refuses broad kill commands (PiG tool_call, Claude Code and Codex…
+landed 762e174 on main 2026-12-23: y70rra: whole-name variable match; kill -0 and -s 0 run
+landed ad19b42 on main 2026-12-23: Land y70rra on main (y70rra)
 ## History
 - 2026-12-23T07:04 todo -> doing/active (take)
 - 2026-12-23T07:19 doing/active -> doing/review (review)
