@@ -1,7 +1,7 @@
 ---
 id: k2kvm6
 title: "A reused pid makes a dead member or session count as live"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzm"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T19:36"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["zebra","crab"]
+done_at: "2026-12-22T20:47"
 ---
 
 ## Goal
@@ -93,3 +92,4 @@ landed 658cbd7 on main 2026-12-22: Land k2kvm6 on main (k2kvm6)
 - 2026-12-22T20:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T20:05 outcome 1 acknowledged by crab
 - 2026-12-22T20:05 handed to crab: zebra's session went silent (last seen 2026-12-09 18:26)
+- 2026-12-22T20:47 doing/active -> done (done); was doing_since: 2026-12-22T19:36
