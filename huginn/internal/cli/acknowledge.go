@@ -245,7 +245,7 @@ func deliverPendingItem(ctx context.Context, home, sid string, getenv func(strin
 	}
 	it.Token = newToken(d.Task.ID, item)
 	ss := harness.Session{ID: sid, Home: home}
-	msg := itemMessage(it.Board, d.Task, item, by, text, answer, it.Token, targets, it.To, it.Missed)
+	msg := itemMessage(it.Board, d.Task, item, by, text, answer, it.Token, targets, it.To, it.Missed, task.MemberLanding(d, s.r.Dir, it.To))
 	took, err := harness.DeliverTo(ss, getenv, msg, it)
 	if err != nil || !took.OK {
 		return "", err

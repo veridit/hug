@@ -35,7 +35,7 @@ const DeliveryFlow = `Requests and answers reach the agent doing the task, else 
 // reads it: the agent doing the task (5yh7hr: it hears first) or the
 // board coordinator; missed, when the agent doing it could not take it
 // live, says so to the coordinator.
-func deliverMessage(board string, t task.Task, item task.Item, by, text string, answer *task.Answer, token string, targets []targetRef, to, missed string) string {
+func deliverMessage(board string, t task.Task, item task.Item, by, text string, answer *task.Answer, token string, targets []targetRef, to, missed, lands string) string {
 	var b strings.Builder
 	// Which board: a coordinator of several boards runs the command there.
 	where := " on board " + filepath.Base(board) + " (" + board + ")"
@@ -149,7 +149,7 @@ func newTaskMessage(board string, t task.Task, token string) string {
 
 // itemMessage is the message for item on t to session name: the review
 // line, the outcome line, or a request's or answer's block.
-func itemMessage(board string, t task.Task, item task.Item, by, text string, answer *task.Answer, token string, targets []targetRef, to, missed string) string {
+func itemMessage(board string, t task.Task, item task.Item, by, text string, answer *task.Answer, token string, targets []targetRef, to, missed, lands string) string {
 	switch item.Kind {
 	case "outcome":
 		return outcomeMessage(board, t, token)
@@ -158,7 +158,7 @@ func itemMessage(board string, t task.Task, item task.Item, by, text string, ans
 	case "new task":
 		return newTaskMessage(board, t, token)
 	}
-	return deliverMessage(board, t, item, by, text, answer, token, targets, to, missed)
+	return deliverMessage(board, t, item, by, text, answer, token, targets, to, missed, lands)
 }
 
 // outcomeMessage is the one line the coordinator's session reads when an
@@ -291,7 +291,7 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	try := func(to, missed string) attempt {
 		token := newToken(d.Task.ID, item)
 		it := harness.InboxItem{Board: board, Task: d.Task.ID, Kind: item.Kind, N: item.N, To: to, Token: token, Missed: missed}
-		msg := itemMessage(board, d.Task, item, by, text, answer, token, targets, to, missed)
+		msg := itemMessage(board, d.Task, item, by, text, answer, token, targets, to, missed, task.MemberLanding(d, root, to))
 		s, via, reason := harness.Deliver(homes, a.getenv, to, board, msg, it)
 		// Another harness never undoes a refusal of two live sessions in
 		// the board's repository (1kgdex: two candidates, never guessed).
