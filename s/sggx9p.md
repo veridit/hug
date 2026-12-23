@@ -54,6 +54,7 @@ hug land (crab): step: pushed 8ed1c2d54f1c72b7c9c95ec2dce45cfbe2732a7a to ci/sgg
 hug land (crab): step: CI run 51231169389 on 8ed1c2d54f1c72b7c9c95ec2dce45cfbe2732a7a
 hug land (crab): not landed: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 1: --- FAIL: TestDoneCleansAfterALandByHandAndNamesWhatItKeeps (4.23s); main unchanged
 fix: fix the failure on the branch of sggx9p, push it, then hug land sggx9p   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-8ed1c2d54f1c.log)
+hug land (crab): step: replayed 28d48388024bec981f9973cb32b8354fe4f0cee7 as 6767d6956e05b006051480d1074b5df155516a24 onto origin/main afb3357096306e2e86ef4a86fd212129c8fa5db9 (pretest ok)
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
 - 2026-12-22T22:30 doing/active -> doing/review (review)
