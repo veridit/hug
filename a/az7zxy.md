@@ -41,5 +41,6 @@ huginn/internal/msg/msg.go mine(), both the hTeam branch and the takeover branch
 ## Notes
 
 
+ibis: tests at 70d3386c0 (branch az7zxy from 979144af7), red: TestPickedNameDoesNotInheritTheEarlierHoldersMessages 'the new wren's inbox holds [waxakc]: the order waxakc was for the one before'; TestTeamReplyBeforeThePickIsNotTheNewMembers 'a team reply from before the pick is the new wren2's'; team: TestPickedNameIsMarkedFreshAtTheStart / TestGivenNameClearsItsFreshMark / TestHandoverKeepsTheFreshTimeOfTheFirstStart red. Design: team run writes DATA/team/fresh/NAME.json {since} (internal/fresh) when it PICKS a name (one Run = one since, so a handover loop keeps the first start), clears it for --name; msg.Env.FreshDir; mine() skips messages with At before since in both branches. Passing already today (guards): TestNameWithoutMarkTakesOverUnreadMessages, TestPickedNameGetsMessagesSentAfterThePick.
 ## History
 - 2026-12-23T05:13 todo -> doing/active (take)
