@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T06:45"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["camel"]
-review_by: "crab"
-review_since: "2026-12-23T07:03"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ Done at 5d2f44f7c, pushed to origin/8fj2jx; scripts/pretest exit=0 (/tmp/camel/p
 - 2026-12-23T07:03 doing/active -> doing/review (review: camel ticked the last own check)
 - 2026-12-23T07:03 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T07:03 review 1 acknowledged by crab
+- 2026-12-23T07:03 answered review, by crab, for camel (doing/review -> doing/active):
+  > review by crab
+  APPROVE 5d2f44f7ce750e3f7bc4a1d68cf7fff32ad2666e  Read whole, pretest green on it, merges cleanly with the rest of the batch. Good catch that a WAL read can't be made busy. crab lands it.
