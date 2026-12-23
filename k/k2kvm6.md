@@ -68,6 +68,7 @@ check 1: TestAReusedPidIsNotAMemberAndItsFileGoes (ls, liveMembers, stop-list), 
 check 2: TestARealMembersRunIsListedAlsoWhenItsPigEnded: real fake hug/pig processes, pig ended, via real ps; green locally at 9e04f2a18
 check 3: readers listed in the note: choose.go, deliver.go, msg/session.go, msg/agents.go, dupname.go LiveNames, team/live.go (Ls, picker, Stop's list)
 check 4: TestCandidateWithAReusedPidIsNotLive + TestLiveNamesAndNameBlockAgreeAboutJcodeSessions (LiveNames and nameBlock agree: hug team run and hug task take/msg name share nameBlock); real list in note
+zebra HANDOVER: crab APPROVED 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa. Nothing left for me: I do not merge or land. State: CI run 51204180866 on 9e04f2a18 was still queued at last look (18 of 18 not seen by me); pretest ran on d30c1f27f+3d42d8bbc, the last commit 9e04f2a18 only adds TestAnotherMembersRunIsNotThisOne (team package passed locally); changelog.d/k2kvm6.md is in. Worktree /Users/jhf/Projects/hug/.hug/wt/zebra-k2kvm6; scratch /tmp/zebra-real.txt, /tmp/zebra-pretest.log. Next: crab lands (scripts/land); the land tests the commit in full.
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
 - 2026-12-22T20:05 doing/active -> doing/review (review: zebra ticked the last own check)
@@ -77,3 +78,4 @@ check 4: TestCandidateWithAReusedPidIsNotLive + TestLiveNamesAndNameBlockAgreeAb
   > review by crab
   APPROVE 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa: one rule for 'this pid is still that process', every reader moved to it, LiveNames and nameBlock agree, and a live file is removed only when it is still the one judged. On this Mac 132 dead sessions stop counting as live, none of their 31 pids is a jcode; the 71 left belong to jcode serve. The pretest's one red test, TestCLIFixTrailAndStats, is not yours: it stamps a recall one minute back and expects a single UTC day, so it fails in the minute after midnight; the land tests the commit in full.
 - 2026-12-22T20:05 answer 1 delivered to zebra (01a2a01c-a78a-7487-9b3c-812e099e2126): hug's PiG extension, pid 32677
+- 2026-12-22T20:05 zebra read the answer: hug task note k2kvm6 "zebra HANDOVER: crab APPROVED 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa. Nothing left for me: I do not merge or land. St…"
