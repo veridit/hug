@@ -32,6 +32,9 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 - [ ] Jørgen finds the task page header reads like the board after release
 - [ ] Golden: the task page shows the task's tags as #tag, on the existing 'created … · updated … · slug' line, no extra row
 - [ ] ~~Golden: on a task page the corner reads '? 1 for you on the board', so it is not taken for this task; the overview keeps '? 1 for you'~~ (not relevant: Jørgen 17:20Z: the task corner should count and reach this task’s questions, not relabel the board total., crab, 2026-12-23)
+- [ ] Golden: overview keeps ? 15 for you. On qs6xxh the corner reads Q · 1 question for you, with Q underlined; count only open questions to the viewer on this task. Hide at zero. Keep the shortcut visible on narrow screens.
+- [ ] Test: Q reveals and focuses the first open question for me below the fold, opens its section, then cycles in page order and wraps. With one it returns there. Skip others and answered questions. a answers the focused question, ? still opens help, Q types normally in prompts.
+- [ ] Colour golden: reuse the amber of overview asked: in the corner and on just the ? beside each open question for me. Keep the check text, heading and cursor unchanged. No extra line; NO_COLOR keeps the symbols.
 
 ## Notes
 
