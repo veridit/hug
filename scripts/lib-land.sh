@@ -137,10 +137,11 @@ ci_job_names() {
 }
 
 # mac_run_judged SHA RUN: one gh read; MAC_WHY says why not. Every job of
-# ci_job_names is accounted for: listed (and green, or a macOS job that never
-# ran a step), or absent. The one job that may be absent is test-shards, and
-# only while a macOS test job has no success and no step: GitHub lists
-# test-shards when the jobs it needs have ended (mgph0a, run 51207220095).
+# ci_job_names is accounted for: listed (and green, or a macOS job the land's
+# own run covers: one that never ran a step or has not ended), or absent. The
+# one job that may be absent is test-shards, and only while a macOS test job is
+# covered that way: GitHub lists test-shards when the jobs it needs have ended
+# (mgph0a, run 51207220095; a running macOS job leaves it out too).
 mac_run_judged() {
   local sha="$1" run="$2" raw head total red cov pend unrun missing allowed
   raw="$(gh run view "$run" --repo "$REPO" --json headSha,jobs --jq '.headSha, (.jobs[]|[.name,.conclusion,(.steps|length|tostring)]|join("\t"))' 2>&1)" ||
@@ -152,7 +153,7 @@ mac_run_judged() {
   } < <(printf '%s\n' "$raw" | tail -n +2 | awk -F'\t' '
     NF { n++; name=$1; c=$2; st=$3+0; i=index(name, " ("); id=(i ? substr(name, 1, i-1) : name)
       if (c == "success") next
-      if (id == "test" && index(name, "macos") > 0) { if (st > 0 && c != "") red = red name "=" c " (it ran on GitHub), "; else { cov = cov name ", "; if (st == 0) u++ }; next }
+      if (id == "test" && index(name, "macos") > 0) { if (st > 0 && c != "") red = red name "=" c " (it ran on GitHub), "; else { cov = cov name ", "; u++ }; next }
       if (id == "test-shards") { cov = cov name ", "; next }
       if (c == "") pend = pend name "=pending, "; else red = red name "=" c ", " }
     END { print n+0; print red; print cov; print pend; print u+0 }')
