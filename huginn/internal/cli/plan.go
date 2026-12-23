@@ -11,10 +11,13 @@ import (
 
 // PlanRow is one planned task, N its place in the board's plan (pyb4x1).
 type PlanRow struct {
-	N        int      `json:"n"`
-	ID       string   `json:"id"`
-	Title    string   `json:"title"`
-	State    string   `json:"state"`
+	N     int    `json:"n"`
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	State string `json:"state"`
+	// Landing is true when the task is approved and no land note names it
+	// yet (kwfnsj): the text says landing in place of its state.
+	Landing  bool     `json:"landing,omitempty"`
 	Assignee []string `json:"assignee,omitempty"`
 }
 
@@ -124,7 +127,7 @@ func planReply(ts []task.Task, ids []string, changed bool) Reply {
 	rows := []PlanRow{}
 	for i, id := range ids {
 		if t, e := task.Resolve(ts, id); e == nil {
-			rows = append(rows, PlanRow{N: i + 1, ID: t.ID, Title: t.Title, State: t.State, Assignee: t.Assignee})
+			rows = append(rows, PlanRow{N: i + 1, ID: t.ID, Title: t.Title, State: t.State, Landing: t.State == "doing" && t.Landing != "" && task.Stage(t, ts) == "active", Assignee: t.Assignee})
 		}
 	}
 	next := "hug task plan A B C"
@@ -148,7 +151,11 @@ func writePlan(w io.Writer, rows []PlanRow) {
 		if len(r.Assignee) > 0 {
 			who = "  [" + strings.Join(r.Assignee, ",") + "]"
 		}
-		fmt.Fprintf(w, "%d. %s  %s  %s%s\n", r.N, r.ID, r.State, r.Title, who)
+		state := r.State
+		if r.Landing {
+			state = "landing"
+		}
+		fmt.Fprintf(w, "%d. %s  %s  %s%s\n", r.N, r.ID, state, r.Title, who)
 	}
 }
 

@@ -337,6 +337,11 @@ type Task struct {
 	// starts AMEND or BLOCK), nil before one or after a new review: its
 	// next step is the amend, never done. Read from History, never written.
 	Amend *Amend `json:"amend,omitempty"`
+	// Landing is the SHA of the newest review answer when it approves with
+	// a SHA (APPROVE SHA) and no land note in Notes names that SHA yet
+	// (kwfnsj): the member is done with it and the coordinator lands it.
+	// Read from History and Notes alone, never written.
+	Landing string `json:"landing,omitempty"`
 }
 
 // Texts of one task file, see Task.Texts.
@@ -673,15 +678,20 @@ func Parse(path string, data []byte) *Document {
 	}
 	d.Task.Woken = woken(d.historyLines())
 	readWaiting(&d.Task, d.historyLines())
-	d.Task.Approval, d.Task.Amend = readVerdict(d.historyLines())
+	var approvedAt string
+	d.Task.Approval, d.Task.Amend, approvedAt = readVerdictSHA(d.historyLines())
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)
 	d.Task.Requests = parseRequests(d.requestLines())
 	d.Task.Questions = parseQuestions(d.questionLines())
 	readTargets(&d.Task, d.historyLines())
 	d.Task.AnswerCount = answerCount(d.historyLines())
 	readReceipts(&d.Task, d.historyLines())
-	d.Task.Landed = notesLanded(notesText(data))
-	d.Task.Texts = &Texts{Bodies: true, Notes: notesText(data), Description: map[string]string{}, Refs: FileRefs(data, d.Task.ID)}
+	notes := notesText(data)
+	d.Task.Landed = notesLanded(notes)
+	if d.Task.State == "doing" {
+		d.Task.Landing = landingOf(approvedAt, notes)
+	}
+	d.Task.Texts = &Texts{Bodies: true, Notes: notes, Description: map[string]string{}, Refs: FileRefs(data, d.Task.ID)}
 	for _, sec := range DescriptionSections {
 		d.Task.Texts.Description[sec] = d.sectionText(sec)
 	}
