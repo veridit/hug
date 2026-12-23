@@ -86,18 +86,22 @@ func TakeRestart(path string) (Restart, bool) {
 // board is the board this done wrote to; the marker is left only when it is
 // the board the run serves (HUG_TEAM_BOARD).
 func LeaveRestart(getenv func(string) string, board, task string, now time.Time) (bool, error) {
+	return leave(getenv, board, task, now, false)
+}
+
+func leave(getenv func(string) string, board, task string, now time.Time, handover bool) (bool, error) {
 	path := strings.TrimSpace(getenv(RestartEnv))
 	member, ok := TeamMember(getenv)
 	if path == "" || !ok || task == "" || !SameBoard(getenv(BoardEnv), board) {
 		return false, nil
 	}
-	return true, WriteRestart(path, Restart{Member: member, Task: task, At: now.UTC()})
+	return true, WriteRestart(path, Restart{Member: member, Task: task, At: now.UTC(), Handover: handover})
 }
 
 // LeaveHandover is LeaveRestart for hug task note ID --handover (tm86js): the
 // same marker with Handover set.
 func LeaveHandover(getenv func(string) string, board, task string, now time.Time) (bool, error) {
-	return false, nil // stub: the fix follows the failing tests
+	return leave(getenv, board, task, now, true)
 }
 
 // RestartPending reports whether hug left a marker at path: the extension

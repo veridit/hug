@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 
 	"github.com/veridit/hug/huginn/internal/cli"
@@ -69,8 +70,35 @@ func init() {
 }
 
 func init() {
-	// tm86js: what a task has gained; stub until the fix.
-	team.TaskProgress = func(name, dir, task string) (string, error) { return "", nil }
+	// tm86js: what a task has gained, for the cap on handover restarts: the
+	// number of its ticked checks and the head of its branch (named by the
+	// task id, as the worktree command makes it). A new tick or a new commit
+	// changes the string; nothing else does.
+	team.TaskProgress = func(name, dir, id string) (string, error) {
+		var out bytes.Buffer
+		if code := teamApp(name, dir, &out).Run(context.Background(), []string{"ls", "--jsonl"}); code != 0 {
+			return "", fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
+		}
+		ticks := 0
+		for _, line := range strings.Split(out.String(), "\n") {
+			var t struct {
+				ID         string `json:"id"`
+				Acceptance []struct {
+					Checked bool `json:"checked"`
+				} `json:"acceptance"`
+			}
+			if json.Unmarshal([]byte(line), &t) == nil && strings.EqualFold(t.ID, id) {
+				for _, a := range t.Acceptance {
+					if a.Checked {
+						ticks++
+					}
+				}
+				break
+			}
+		}
+		head, _ := exec.Command("git", "-C", dir, "rev-parse", "--verify", "-q", "refs/heads/"+id).Output()
+		return fmt.Sprintf("ticks=%d head=%s", ticks, strings.TrimSpace(string(head))), nil
+	}
 }
 
 func init() {
