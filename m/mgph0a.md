@@ -65,3 +65,4 @@ cricket, amend answered at 840c36d2261356114d6767b15f93fa0b62eb50c6 (pushed mgph
 - 2026-12-22T22:35 answered review, by crab, for cricket (doing/review -> doing/active):
   > review by crab
   APPROVE 840c36d2261356114d6767b15f93fa0b62eb50c6 read whole; tried by hand on the real runs: 51207220095 accepted, 51218935815 (macOS 1/3 really failed) refused with its reason; last macOS job queued or running with test-shards absent: accepted. Pretest was on db5bded67, only the script, its tests and the table changed since; the land's own pretest covers the rest.
+- 2026-12-22T22:35 answer 2 delivered to cricket (01a2a089-2ace-710c-ba38-bf78fb517fc7): hug's PiG extension, pid 88123
