@@ -11,6 +11,7 @@ var fixtureNow = time.Date(2026, 12, 23, 18, 30, 0, 0, time.Local)
 const doingFixture = `{"id":"r7pveh","title":"widget","stage":"active","assignee":["shark"],"acceptance":[{"state":"ticked","text":"one"},{"state":"open","text":"A PiG session shows the widget with name, role, model and current task"},{"state":"open","text":"three"},{"state":"struck","text":"old"}]}
 {"id":"2qbtmw","title":"marks","stage":"asked","assignee":["crab"],"acceptance":[{"state":"ticked","text":"a"},{"state":"ticked","text":"b"},{"state":"open","text":"Jørgen sees every tree mark hang from an epic line"}],"asked":{"by":"crab","for":"jhf","since":"2026-12-23T18:17","what":"which frame"}}
 {"id":"5479y5","title":"cost","stage":"waiting","assignee":["phoenix"],"acceptance":[{"state":"open","text":"The note lists the costliest projects"}],"waiting":{"on":"a CI run","since":"2026-12-23T18:02"}}
+{"id":"zz91kq","title":"long","stage":"active","assignee":["butterfly"],"acceptance":[{"state":"ticked","text":"x"},{"state":"ticked","text":"x"},{"state":"ticked","text":"x"},{"state":"ticked","text":"x"},{"state":"ticked","text":"x"},{"state":"open","text":"Every creature name in hug's name list has one Unicode icon shown wherever the name is, tested for uniqueness"},{"state":"open","text":"y"},{"state":"open","text":"z"}]}
 {"id":"hnax43","title":"done","stage":"active","assignee":["griffin"],"acceptance":[{"state":"ticked","text":"x"}]}
 `
 
@@ -64,7 +65,7 @@ func TestCellsAndTruncate(t *testing.T) {
 func fixtureRows() []Row {
 	b := BoardRows([]byte(doingFixture), time.Local)
 	var rows []Row
-	for _, n := range []string{"shark", "crab", "phoenix"} {
+	for _, n := range []string{"shark", "crab", "phoenix", "butterfly"} {
 		r := b[n]
 		r.Name = n
 		rows = append(rows, r)
@@ -75,26 +76,52 @@ func fixtureRows() []Row {
 // The wide frame jhf judges: fixed columns icon, name, task id, dots, then the
 // check text; the wait reason and its elapsed time on an indented line.
 func TestTeamLinesWide(t *testing.T) {
-	got := strings.Join(TeamLines(fixtureRows(), 72, fixtureNow), "\n")
-	want := `team · 3 live
-🦈 shark    r7pveh ●○○ A PiG session shows the widget with name, role, …
-🦀 crab     2qbtmw ●●○ Jørgen sees every tree mark hang from an epic li…
+	got := strings.Join(TeamLines(fixtureRows(), 80, fixtureNow), "\n")
+	want := `team · 4 live
+🦈 shark      r7pveh ●○○      A PiG session shows the widget with name, role, m…
+🦀 crab       2qbtmw ●●○      Jørgen sees every tree mark hang from an epic line
    ◷ asked jhf: which frame · 13m
-🔥 phoenix  5479y5 ○   The note lists the costliest projects
-   ◷ waiting on a CI run · 28m`
+🔥 phoenix    5479y5 ○        The note lists the costliest projects
+   ◷ waiting on a CI run · 28m
+🦋 butterfly  zz91kq ●●●●●○○○ Every creature name in hug's name list has one Un…`
 	if got != want {
 		t.Errorf("wide frame\ngot:\n%s\nwant:\n%s", got, want)
 	}
 }
 
-func TestTeamLinesNarrowTruncatesTextFirst(t *testing.T) {
-	lines := TeamLines(fixtureRows(), 40, fixtureNow)
-	for _, l := range lines {
-		if Cells(l) > 40 {
-			t.Errorf("%q is %d cells, over 40", l, Cells(l))
+// The same rows at every width: no line is wider than the width, the columns
+// before the check text are the same at each width (only the text and the
+// wait's reason are cut), from 32 cells up (the columns are 30), and the long name never pushes the id out.
+func TestTeamLinesAtEveryWidth(t *testing.T) {
+	rows := fixtureRows()
+	wideLines := TeamLines(rows, 120, fixtureNow)
+	for w := 24; w <= 120; w++ {
+		lines := TeamLines(rows, w, fixtureNow)
+		if len(lines) != len(wideLines) {
+			t.Fatalf("width %d: %d lines, at 120 there are %d", w, len(lines), len(wideLines))
+		}
+		for i, l := range lines {
+			if Cells(l) > w {
+				t.Errorf("width %d: %q is %d cells", w, l, Cells(l))
+			}
+			if w >= 32 && i > 0 && !strings.HasPrefix(l, "   ◷") {
+				col := "🦈 shark      r7pveh ●○○ "
+				if strings.HasPrefix(l, "🦋") {
+					col = "🦋 butterfly  zz91kq ●●●●●○○○ "
+				}
+				if strings.HasPrefix(l, "🦈") || strings.HasPrefix(l, "🦋") {
+					if !strings.HasPrefix(l, col) {
+						t.Errorf("width %d: columns moved: %q", w, l)
+					}
+				}
+			}
 		}
 	}
-	if !strings.HasPrefix(lines[1], "🦈 shark    r7pveh ●○○ ") || !strings.HasSuffix(lines[1], "…") {
+}
+
+func TestTeamLinesNarrowTruncatesTextFirst(t *testing.T) {
+	lines := TeamLines(fixtureRows(), 40, fixtureNow)
+	if !strings.HasPrefix(lines[1], "🦈 shark      r7pveh ●○○      ") || !strings.HasSuffix(lines[1], "…") {
 		t.Errorf("narrow: the check text is cut first, the columns stay: %q", lines[1])
 	}
 }

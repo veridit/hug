@@ -1,0 +1,1 @@
+- hug's PiG extension shows, for a team member, a widget with its icon, name, role, model, task, check dots, first open check (or wait and how long) and context used/window, and the coordinator also sees a team heading with one row per live member; the member's name and role are in the footer and the tab title. Every member name has its own Unicode icon.

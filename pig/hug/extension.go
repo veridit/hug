@@ -67,9 +67,6 @@ import (
 // Extension is the factory pig calls.
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
-	// widgetCols is the width the widget's lines are cut to: the SDK call that
-	// says the terminal's width is not used (not verified on pig 1.7.0).
-	const widgetCols = 80
 	showWho := func(ctx sdk.Context) {
 		if name, ok := piginbox.TeamMember(os.Getenv); ok {
 			who := piginbox.Icon(name) + " " + name
@@ -83,37 +80,69 @@ func Extension() *sdk.Extension {
 	// The widget and, for the coordinator, the team heading: redrawn at events
 	// only. hug runs off the handler's path; a draw still under way is not
 	// started twice.
-	var drawing atomic.Bool
+	var (
+		drawing atomic.Bool
+		viewMu  sync.Mutex
+		viewIn  piginbox.SelfInfo
+		viewRow []piginbox.Row
+	)
+	// The host calls the renderers at its terminal width, and again after every
+	// width change, so a line is never laid out for another width; one cell is
+	// kept free, since a line wider than the terminal ends pig. Before the host
+	// reports a width (0) the lines are cut at 80.
+	fit := func(w int) int {
+		if w <= 0 {
+			w = 80
+		}
+		return w - 1
+	}
 	redraw := func(ctx sdk.Context) {
 		name, ok := piginbox.TeamMember(os.Getenv)
 		if !ok || !drawing.CompareAndSwap(false, true) {
 			return
 		}
-		in := piginbox.SelfInfo{Name: name, Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified(), Now: time.Now()}
+		in := piginbox.SelfInfo{Name: name, Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
 		if u, err := ctx.GetContextUsage(); err == nil && u != nil {
 			in.Tokens, in.Window = u.Tokens, u.ContextWindow
 		}
 		cwd := ctx.Cwd()
 		go func() {
 			defer drawing.Store(false)
-			if out, ok := hugOut(cwd, "task", "ls", "--state", "doing", "--jsonl"); ok {
-				board := piginbox.BoardRows(out, time.Local)
-				in.Row = board[name]
-				ctx.SetWidget("hug", piginbox.SelfLines(in, widgetCols))
-				co, _ := hugOut(cwd, "task", "coordinator", "--json")
-				if piginbox.CoordinatorName(co) != name {
-					ctx.SetWidget("hug-team", nil)
-					return
-				}
+			out, ok := hugOut(cwd, "task", "ls", "--state", "doing", "--jsonl")
+			if !ok {
+				return
+			}
+			board := piginbox.BoardRows(out, time.Local)
+			in.Row = board[name]
+			var rows []piginbox.Row
+			co, _ := hugOut(cwd, "task", "coordinator", "--json")
+			if piginbox.CoordinatorName(co) == name {
 				live, _ := hugOut(cwd, "team", "ls")
-				var rows []piginbox.Row
 				for _, n := range piginbox.LiveNames(live) {
 					r := board[n]
 					r.Name = n
 					rows = append(rows, r)
 				}
-				ctx.SetWidget("hug-team", piginbox.TeamLines(rows, widgetCols, time.Now()))
 			}
+			viewMu.Lock()
+			viewIn, viewRow = in, rows
+			viewMu.Unlock()
+			ctx.SetWidgetRenderer("hug", func(w int) []string {
+				viewMu.Lock()
+				defer viewMu.Unlock()
+				v := viewIn
+				v.Now = time.Now()
+				return piginbox.SelfLines(v, fit(w))
+			})
+			if rows == nil {
+				ctx.SetWidgetRenderer("hug-team", nil)
+				return
+			}
+			ctx.SetWidgetRenderer("hug-team", func(w int) []string {
+				viewMu.Lock()
+				defer viewMu.Unlock()
+				return piginbox.TeamLines(viewRow, fit(w), time.Now())
+			})
 		}()
 	}
 	e.OnEvent("tool_call", func(_ sdk.Context, data map[string]any) (any, error) {
