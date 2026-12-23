@@ -57,6 +57,7 @@ hug land (crab): step: local green a5860bd37f2b1024bbd5e2edae65eced6260861d extr
 hug land (crab): not landed: batch rcsaf2, nc3z5e: CI run 51262151873 is red: test (ubuntu 3/4)=failure; main unchanged
 fix: fix the defect on the branch of rcsaf2 nc3z5e, push it, then hug land rcsaf2 nc3z5e   (a red job is never rerun)
 crab: the land with rcsaf2 was red, run 51262151873 ubuntu 3/4: a data race, waitCI and the folder guard wrote the land's lines to one buffer at the same time (point 7 of my review; neither octopus' -race run nor mine hit the window). Fixed by crab on the branch: say lets one line out at a time, TestSayCallsOutOneAtATime counts overlapping calls (39 before, 0 after). rcsaf2 lands without waiting for it.
+hug land (crab): step: replayed e6ff44e2fe3e622b231d2ea53421b5f50891fe6b as 38bcacaf800dee24c74a18ce465c22e10e2041cf onto origin/main f310613f89d8abf746cbfd899cdadcd872d9b95d
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)
