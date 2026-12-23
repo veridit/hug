@@ -140,3 +140,98 @@ func TestLandEmptiedTwiceStopsNamingTheFolder(t *testing.T) {
 		t.Fatalf("the CI run was cancelled for the land's own folder:\n%s", f.calls())
 	}
 }
+
+// Crab's change 2: only CHANGED tracked files, none missing: rebuilt and run
+// once more; failing again it is an ordinary failure naming the files the
+// step changes, not 'hug land again' for ever.
+func TestLandStepThatChangesATrackedFileIsJudgedOrdinary(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macFix(`echo changed >> base.txt; echo "--- FAIL: TestRewrites (0.00s)"; exit 1`, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewMacQueued)
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code == 0 || f.mainSHA() != before {
+		t.Fatalf("a failing step landed: exit %d\n%s", code, out)
+	}
+	if n := f.ranCount("mac-ran"); n != 2 {
+		t.Fatalf("the macOS command ran %d times, want 2 (rebuilt once, run once more)", n)
+	}
+	if !strings.Contains(out, "fix the failure on the branch of "+id) || !strings.Contains(out, "base.txt") || strings.Contains(out, "emptied twice") {
+		t.Fatalf("want an ordinary failure naming base.txt as changed by the step:\n%s", out)
+	}
+}
+
+// Crab's change 3: test-shards' checks run in the folder too.
+func TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt(t *testing.T) {
+	f := newLandFix(t, "")
+	marker := filepath.Join(f.fake, "shards-emptied")
+	f.macFix(macGreen, `if [ ! -e "`+marker+`" ]; then : > "`+marker+`"
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+echo "sh: scripts/ci-local-shards: No such file or directory"; exit 127
+fi
+`+shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewMacQueued)
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code != 0 || f.mainSHA() == before {
+		t.Fatalf("a land whose folder was emptied under test-shards' checks did not land: exit %d\n%s", code, out)
+	}
+	if n := f.ranCount("shards-ran"); n != 2 {
+		t.Fatalf("test-shards' command ran %d times, want 2", n)
+	}
+	if !lostFiles.MatchString(out) || strings.Contains(out, "fix the failure on the branch") {
+		t.Fatalf("the land does not say what its folder lost, or blamed the branch:\n%s", out)
+	}
+}
+
+// Crab's change 4: a green step is no evidence when its folder lost files by
+// the end: go test ./... passes over packages that are gone.
+func TestLandGreenStepOverAnEmptiedFolderRunsAgain(t *testing.T) {
+	f := newLandFix(t, "")
+	marker := filepath.Join(f.fake, "emptied")
+	f.macFix(`if [ ! -e "`+marker+`" ]; then : > "`+marker+`"
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+`+macGreen+`
+exit 0
+fi
+`+macGreen, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewMacQueued)
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if n := f.ranCount("mac-ran"); n != 2 {
+		t.Fatalf("a green macOS run that left its folder emptied ran %d times, want 2:\n%s", n, out)
+	}
+	if !lostFiles.MatchString(out) || !strings.Contains(out, "passed") {
+		t.Fatalf("the land does not say the green run was no evidence:\n%s", out)
+	}
+}
+
+// Crab's change 5: the first run's log is kept beside the second's, and the
+// folder log names it.
+func TestLandEmptiedFolderKeepsTheFirstRunsLog(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macFix(f.emptyReplay(true, "emptied"), shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(viewMacQueued)
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	lm := regexp.MustCompile(`\(log: ([^)]+)\)`).FindStringSubmatch(out)
+	if lm == nil {
+		t.Fatalf("no folder log named:\n%s", out)
+	}
+	b, _ := os.ReadFile(lm[1])
+	m := regexp.MustCompile(`first run's log: (\S+)`).FindStringSubmatch(string(b))
+	if m == nil {
+		t.Fatalf("the folder log does not name the first run's log:\n%s", b)
+	}
+	if first, err := os.ReadFile(m[1]); err != nil || !strings.Contains(string(first), "No such file or directory") {
+		t.Fatalf("the first run's log %s is gone or lacks its output: %v\n%s", m[1], err, first)
+	}
+}
