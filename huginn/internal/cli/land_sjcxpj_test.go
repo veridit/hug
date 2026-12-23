@@ -169,8 +169,8 @@ func TestLandMacResumeRerunsAPretestThatWasRed(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, out := f.land(id)
-	if code != 0 || !strings.Contains(out, "resuming CI run 701") {
-		t.Fatalf("the second land did not resume run 701 and land: exit %d\n%s", code, out)
+	if code != 0 || !strings.Contains(out, "CI run 702 on ") {
+		t.Fatalf("the second land did not start run 702 and land: exit %d\n%s", code, out)
 	}
 	if lines := f.pretestLines(); len(lines) != 2 {
 		t.Fatalf("scripts/pretest ran %d times (%q), want 2: the red run has no green record, so the resumed land runs it again", len(lines), lines)

@@ -304,6 +304,8 @@ func (e Env) localRed(ctx context.Context, wt string, rs []Request, sha, run str
 	cancelled := ""
 	if run != "" {
 		cancelled = fmt.Sprintf("; CI run %s cancelled", run)
+		// The cancelled run reads as red: a land run again must not resume it.
+		e.recordAll(rs, "step: cancelled CI run %s on %s (a local check red)", run, sha)
 	}
 	var f *Failure
 	if r.Step == "macOS tests" {

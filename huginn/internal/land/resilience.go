@@ -125,11 +125,23 @@ func (e Env) recordAll(rs []Request, format string, a ...any) {
 }
 
 var (
-	sha40      = `[0-9a-f]{40}`
-	stepReplay = regexp.MustCompile(`step: replayed (` + sha40 + `) as (` + sha40 + `) onto ` + Remote + `/main (` + sha40 + `)( \(pretest ok\))?`)
-	stepPushed = regexp.MustCompile(`step: pushed (` + sha40 + `) to ci/`)
-	stepCIRun  = regexp.MustCompile(`step: CI run (\d+) on (` + sha40 + `)`)
+	sha40         = `[0-9a-f]{40}`
+	stepReplay    = regexp.MustCompile(`step: replayed (` + sha40 + `) as (` + sha40 + `) onto ` + Remote + `/main (` + sha40 + `)( \(pretest ok\))?`)
+	stepPushed    = regexp.MustCompile(`step: pushed (` + sha40 + `) to ci/`)
+	stepCancelled = regexp.MustCompile(`step: cancelled CI run (\d+) on (` + sha40 + `)`)
+	stepCIRun     = regexp.MustCompile(`step: CI run (\d+) on (` + sha40 + `)`)
 )
+
+// cancelledRun: the notes say this land cancelled run on final itself (a red
+// local check): it reads as red, so it is never resumed.
+func cancelledRun(notes, run, final string) bool {
+	for _, m := range stepCancelled.FindAllStringSubmatch(notes, -1) {
+		if m[1] == run && m[2] == final {
+			return true
+		}
+	}
+	return false
+}
 
 // resumeInfo is what an earlier land of the tasks recorded and this one can
 // go on from: the land commit of each task, and the CI run of the last.
@@ -150,6 +162,9 @@ func (e Env) resumable(ctx context.Context, rs []Request, tips []string, base, r
 	runs := stepCIRun.FindAllStringSubmatch(rs[n-1].Notes, -1)
 	for i := len(runs) - 1; i >= 0; i-- {
 		run, final := runs[i][1], runs[i][2]
+		if cancelledRun(rs[n-1].Notes, run, final) {
+			continue
+		}
 		pushed := false
 		for _, m := range stepPushed.FindAllStringSubmatch(rs[n-1].Notes, -1) {
 			if m[1] == final {
