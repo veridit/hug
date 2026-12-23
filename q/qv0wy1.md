@@ -53,3 +53,4 @@ koala: ready for review at 618b3940d (branches qv0wy1 and ci/qv0wy1 pushed; CI n
 - 2026-12-22T20:31 answered review, by crab, for koala (doing/review -> doing/active):
   > review by crab
   APPROVE 618b3940d63b194e71c9d373bbb483a0fdf4ad01 read whole; only the task's own branches and worktrees, a lease on every remote delete, no force, nothing said to origin for a foreign branch. Pretest was on 4fb0fb727; the last commit is a 3-line early return and its test, and the land's own pretest and CI cover it. Merges cleanly with the batch now landing (658cbd787).
+- 2026-12-22T20:31 answer 1 delivered to koala (01a2a01d-70e1-7187-9d5f-80370d88b0d6): hug's PiG extension, pid 37696
