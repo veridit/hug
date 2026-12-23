@@ -14,8 +14,9 @@ import (
 
 // rebased moves main on, rebases the task's branch onto it, pushes it and
 // approves the new tip: the landed commit is the old one in another form.
-// amend, when set, changes the rebased commit's file (the patch differs).
-func (f *landFix) rebased(id, amend string) {
+// amend, when set, changes the rebased commit's file (the patch differs);
+// date, when set, gives it another author date.
+func (f *landFix) rebased(id, amend, date string) {
 	f.t.Helper()
 	t := f.t
 	f.moveMain("moved.txt", "moved\n")
@@ -27,6 +28,9 @@ func (f *landFix) rebased(id, amend string) {
 			t.Fatal(err)
 		}
 		lgit(t, f.a.Cwd, "commit", "-q", "-a", "--amend", "--no-edit") // keeps the author date
+	}
+	if date != "" {
+		lgit(t, f.a.Cwd, "commit", "-q", "--amend", "--no-edit", "--date="+date)
 	}
 	lgit(t, f.a.Cwd, "push", "-q", "-f", "origin", f.prefix+id)
 	tip := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
@@ -41,7 +45,7 @@ func TestLandRemovesAFailFirstBranchThatWasRebased(t *testing.T) {
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(old, "ci/"+id+"-failfirst")
-	f.rebased(id, "")
+	f.rebased(id, "", "2001-01-01T00:00:00") // same patch, another author date: only git cherry can match it
 	if lgit(t, f.a.Cwd, "rev-parse", "origin/"+id) == old {
 		t.Fatal("the step must change something: the branch must hold a rebased commit, not the old one")
 	}
@@ -64,7 +68,7 @@ func TestLandRemovesAFailFirstBranchWhosePatchChangedInTheRebase(t *testing.T) {
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(old, "ci/"+id+"-failfirst")
-	f.rebased(id, "feature, resolved\n")
+	f.rebased(id, "feature, resolved\n", "") // another patch, the same author date: only the subject and the date match
 	code, out := f.land(id)
 	if code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
@@ -89,7 +93,7 @@ func TestLandKeepsAFailFirstBranchWithACommitMainLacks(t *testing.T) {
 	extra := lgit(t, f.a.Cwd, "rev-parse", "--short", "HEAD")
 	lgit(t, f.a.Cwd, "push", "-q", "-f", "origin", "HEAD:refs/heads/ci/"+id+"-failfirst")
 	lgit(t, f.a.Cwd, "checkout", "-q", "main")
-	f.rebased(id, "")
+	f.rebased(id, "", "")
 	code, out := f.land(id)
 	if code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
@@ -120,5 +124,21 @@ func TestDoneRemovesTheLandBranchAnEarlierLandLeft(t *testing.T) {
 	}
 	if f.remoteHas("ci/"+id+"-land") || !strings.Contains(out, "removed origin/ci/"+id+"-land") {
 		t.Fatalf("done must remove origin/ci/%s-land and say so:\n%s\n%s", id, out, f.ciRefs())
+	}
+}
+
+// A commit with the subject and the author date of one on main, but dated
+// after the approved tip, is not the approved work in another form: kept.
+func TestLandKeepsAFailFirstCommitDatedAfterTheApprovedTip(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	lgit(t, f.a.Cwd, "checkout", "-q", id)
+	lgit(t, f.a.Cwd, "commit", "-q", "--amend", "--no-edit", "--date=2099-01-01T00:00:00")
+	future := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	f.pushRef(future, "ci/"+id+"-failfirst")
+	f.rebased(id, "feature, resolved\n", "")
+	if code, out := f.land(id); code != 0 || !strings.Contains(out, "kept origin/ci/"+id+"-failfirst") || !f.remoteHas("ci/"+id+"-failfirst") {
+		t.Fatalf("a commit dated after the approved tip must be kept and named (exit %d):\n%s", code, out)
 	}
 }

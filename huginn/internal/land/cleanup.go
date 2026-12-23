@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -48,6 +49,11 @@ func (c Clean) remoteNames() []string {
 		return nil
 	}
 	names := []string{c.Branch, "ci/" + c.Branch, "ci/" + c.Branch + "-failfirst"}
+	// The land of this task alone leaves ci/ID-land; hug task done knows no
+	// LandRef, and an earlier land left its branch behind (5mvq44).
+	if land := "ci/" + c.ID + "-land"; c.LandRef != land {
+		names = append(names, land)
+	}
 	if c.LandRef != "" {
 		names = append(names, c.LandRef)
 	}
@@ -176,8 +182,16 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		}
 		ci := strings.HasPrefix(n, "ci/")
 		if !onMain(sha) && !(ci && isAncestor(e, ctx, sha, gate)) {
-			lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its tip %s is not on %s/main: it has newer commits", short(sha), Remote), fmt.Sprintf("git push %s --delete %s   (once its commits are landed or not needed)", Remote, n)))
-			continue
+			if !ci {
+				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its tip %s is not on %s/main: it has newer commits", short(sha), Remote), fmt.Sprintf("git push %s --delete %s   (once its commits are landed or not needed)", Remote, n)))
+				continue
+			}
+			// A ci/ branch holds commits as they were before a rebase: judged
+			// by content, never by name (5mvq44).
+			if what := e.notOnMain(ctx, sha, main, gate); what != "" {
+				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), fmt.Sprintf("git push %s --delete %s   (once its commits are landed or not needed)", Remote, n)))
+				continue
+			}
 		}
 		if _, err := e.git(ctx, e.Dir, "push", "--quiet", Remote, "--force-with-lease=refs/heads/"+n+":"+sha, "--delete", n); err != nil {
 			lines = append(lines, kept(Remote+"/"+n, "could not delete it: "+oneLine(err.Error()), fmt.Sprintf("git push %s --delete %s", Remote, n)))
@@ -252,6 +266,49 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		lines = append(lines, "cleanup skipped: origin did not answer\nfix: hug task done "+c.ID+" again")
 	}
 	return lines
+}
+
+// notOnMain names the first commit of sha (as "SHA subject") that main does
+// not have in any form, "" when every one is there. A commit is there when
+// git cherry finds its patch on main, or when a commit on main since the
+// fork has its subject and its author date and it is not newer than gate,
+// the approved tip (a patch changed by a rebase).
+func (e Env) notOnMain(ctx context.Context, sha, main, gate string) string {
+	out, err := e.git(ctx, e.Dir, "cherry", main, sha)
+	if err != nil {
+		return short(sha) + " (cannot compare it with main: " + oneLine(err.Error()) + ")"
+	}
+	var missing []string
+	for _, l := range strings.Split(out, "\n") {
+		if c, ok := strings.CutPrefix(l, "+ "); ok {
+			missing = append(missing, strings.TrimSpace(c))
+		}
+	}
+	if len(missing) == 0 {
+		return ""
+	}
+	have := map[string]bool{}
+	if base, err := e.git(ctx, e.Dir, "merge-base", main, sha); err == nil {
+		if log, err := e.git(ctx, e.Dir, "log", "--format=%at%x09%s", base+".."+main); err == nil {
+			for _, l := range strings.Split(log, "\n") {
+				have[l] = true
+			}
+		}
+	}
+	gt, _ := e.git(ctx, e.Dir, "log", "-1", "--format=%ct", gate)
+	gateAt, _ := strconv.ParseInt(gt, 10, 64)
+	for _, m := range missing {
+		info, err := e.git(ctx, e.Dir, "log", "-1", "--format=%at%x09%s", m)
+		if err != nil {
+			return short(m)
+		}
+		at, subject, _ := strings.Cut(info, "\t")
+		if n, err := strconv.ParseInt(at, 10, 64); err == nil && have[info] && n <= gateAt {
+			continue
+		}
+		return short(m) + " " + subject
+	}
+	return ""
 }
 
 func isAncestor(e Env, ctx context.Context, sha, of string) bool {
