@@ -38,5 +38,6 @@ Reproduce against v2612.0.32 in an isolated terminal and test the actual key dis
 ## Notes
 
 
+Reproduced on installed v2612.0.32 in isolated tmux, command history [board]: : Down shows 14 choices, Up fills : board and leaves 1 choice. It recalls, not executes. Regression 0d1c398b5 failed: after up: prompt ":" input "board" row 0, want empty palette at row 0.
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
