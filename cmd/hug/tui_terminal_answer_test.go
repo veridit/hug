@@ -142,6 +142,55 @@ func (f *farEnd) output() string {
 	return string(f.out)
 }
 
+// startShell runs bin args as a shell does, then reads a line as the shell
+// would: leftover says what that line held. The shell stays the terminal's
+// session leader, so the terminal outlives the program.
+func (f *farEnd) startShell(bin, dir string, env []string, args ...string) <-chan error {
+	f.t.Helper()
+	script := `"$@"; echo "ENDED:$?"; IFS= read -r line; echo "LEFT:[$line]"`
+	return f.startOn("sh", dir, env, append([]string{"-c", script, "hug", bin}, args...)...)
+}
+
+// ended waits until the program has ended and returns its exit status.
+func (f *farEnd) ended() string {
+	f.t.Helper()
+	var status string
+	f.waitFor("the program's end (ENDED:status)", func(o string) bool {
+		i := strings.Index(o, "ENDED:")
+		if i < 0 {
+			return false
+		}
+		j := strings.IndexAny(o[i:], "\r\n")
+		if j < 0 {
+			return false
+		}
+		status = o[i+len("ENDED:") : i+j]
+		return true
+	})
+	return status
+}
+
+// leftover is what the shell reads from the terminal once the program has
+// ended: a line typed now, with whatever the program left unread in front.
+func (f *farEnd) leftover() string {
+	f.t.Helper()
+	f.write("\n")
+	var left string
+	f.waitFor("the shell's line (LEFT:[...])", func(o string) bool {
+		i := strings.Index(o, "LEFT:[")
+		if i < 0 {
+			return false
+		}
+		j := strings.Index(o[i:], "]\r\n")
+		if j < 0 {
+			return false
+		}
+		left = o[i+len("LEFT:[") : i+j]
+		return true
+	})
+	return left
+}
+
 func (f *farEnd) questions() (osc, cpr int) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -259,20 +308,18 @@ func TestTUIOpensCleanOnEveryTerminal(t *testing.T) {
 			f := newFarEnd(t)
 			f.answer, f.late, f.swap = tc.answer, tc.late, tc.swap
 			f.write(tc.before)
-			done := f.startOn(fx.bin, fx.dir, fx.env, "tui")
+			f.startShell(fx.bin, fx.dir, fx.env, "tui")
 			f.waitFor("the board", func(o string) bool { return strings.Contains(o, "Colour answer fixture") })
 			f.release()
 			// ? opens the help page; in a request line it would be typed.
 			f.write("?")
 			f.waitFor("the help page: the first key after opening must act as a key", func(o string) bool { return strings.Contains(o, "this help (F1 in a text field)") })
 			f.write("q")
-			select {
-			case err := <-done:
-				if err != nil {
-					t.Fatalf("hug tui ended with %v; the terminal got:\n%q", err, tail(f.output(), 1500))
-				}
-			case <-time.After(failBound):
-				t.Fatalf("q did not quit; the terminal got:\n%q", tail(f.output(), 1500))
+			if status := f.ended(); status != "0" {
+				t.Fatalf("hug tui ended with status %s; the terminal got:\n%q", status, tail(f.output(), 1500))
+			}
+			if left := f.leftover(); left != "" {
+				t.Errorf("the shell would read %q from the terminal: an answer was left unread", left)
 			}
 			out := f.output()
 			for _, bad := range []string{"0000/0000", "ffff/ffff", "rgb:"} {
@@ -294,11 +341,11 @@ func TestTUILightTerminalGetsLightColours(t *testing.T) {
 	fx := newTUIFixture(t)
 	f := newFarEnd(t)
 	f.answer = lightBG
-	done := f.startOn(fx.bin, fx.dir, fx.env, "tui")
+	f.startShell(fx.bin, fx.dir, fx.env, "tui")
 	f.waitFor("the light accent colour", func(o string) bool { return strings.Contains(o, lightAccent) })
 	f.write("q")
-	if err := <-done; err != nil {
-		t.Fatalf("hug tui ended with %v", err)
+	if status := f.ended(); status != "0" {
+		t.Fatalf("hug tui ended with status %s", status)
 	}
 	if out := f.output(); strings.Contains(out, "ffff/ffff") || strings.Contains(out, "rgb:") {
 		t.Errorf("the answer was typed:\n%q", tail(out, 1500))
@@ -319,5 +366,75 @@ func TestCommandsAskTheTerminalNothing(t *testing.T) {
 				t.Errorf("hug %v asked the terminal %d colour and %d cursor questions; the terminal got:\n%q", args, osc, cpr, tail(f.output(), 500))
 			}
 		})
+	}
+}
+
+// Bubble Tea's init() asks the terminal for its colour, in every command.
+// internal/hugquiet answers lipgloss first, because Go runs the init of the
+// ready package that sorts first, and its path sorts before bubbletea's. If
+// the order changes (a renamed module, a new Go rule), this fails.
+func TestHugquietInitsBeforeBubbleTea(t *testing.T) {
+	fx := newTUIFixture(t)
+	cmd := exec.Command(fx.bin, "version")
+	cmd.Dir, cmd.Env = fx.dir, append(fx.env, "GODEBUG=inittrace=1")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("hug version: %v\n%s", err, out)
+	}
+	quiet, tea := -1, -1
+	for i, line := range strings.Split(string(out), "\n") {
+		switch {
+		case strings.HasPrefix(line, "init aaa.invalid/hugquiet "):
+			quiet = i
+		case strings.HasPrefix(line, "init github.com/charmbracelet/bubbletea "):
+			tea = i
+		}
+	}
+	if quiet < 0 || tea < 0 || quiet > tea {
+		t.Fatalf("hugquiet's init is line %d and bubbletea's line %d of the init trace (-1: missing); hugquiet must come first, or Bubble Tea asks the terminal at start (rkp98x)", quiet, tea)
+	}
+}
+
+// Quitting before the answer has come leaves nothing for the shell: the
+// program holds the quit until the answer is in, reads it as ever, and then
+// ends, so the answer is neither echoed nor left unread. The answer is held
+// by the far end until the TUI has shown it is still running after q (a ?
+// typed after the q opens help: a program that had quit would not), so the
+// answer certainly comes after the quit. The window is long so that no slow
+// machine ends the wait; the test waits on the events, not on it.
+func TestTUIQuitBeforeTheAnswerLeavesNothingForTheShell(t *testing.T) {
+	fx := newTUIFixture(t)
+	f := newFarEnd(t)
+	f.answer, f.late = darkBG, true
+	f.startShell(fx.bin, fx.dir, append(fx.env, "HUG_TEST_ASK_WINDOW=60s"), "tui")
+	f.waitFor("the colour question", func(o string) bool { return strings.Contains(o, oscQuestion) })
+	f.write("q")
+	f.write("?")
+	f.waitFor("the help page: the program must still run after q, waiting for the answer", func(o string) bool { return strings.Contains(o, "this help (F1 in a text field)") })
+	f.release() // the answer comes after the quit
+	if status := f.ended(); status != "0" {
+		t.Fatalf("hug tui ended with status %s", status)
+	}
+	if left := f.leftover(); left != "" {
+		t.Errorf("the shell would read %q from the terminal: the answer was left for it", left)
+	}
+	if out := f.output(); strings.Contains(out, "rgb:") {
+		t.Errorf("the answer was echoed to the shell:\n%q", tail(out, 500))
+	}
+}
+
+// A terminal that never answers does not keep the TUI open: q right after the
+// question ends it once the answer window is over.
+func TestTUIQuitOnATerminalThatNeverAnswers(t *testing.T) {
+	fx := newTUIFixture(t)
+	f := newFarEnd(t)
+	f.startShell(fx.bin, fx.dir, fx.env, "tui")
+	f.waitFor("the colour question", func(o string) bool { return strings.Contains(o, oscQuestion) })
+	f.write("q")
+	if status := f.ended(); status != "0" {
+		t.Fatalf("hug tui ended with status %s", status)
+	}
+	if left := f.leftover(); left != "" {
+		t.Errorf("the shell would read %q", left)
 	}
 }

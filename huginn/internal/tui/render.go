@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode"
 
+	"aaa.invalid/hugquiet"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
@@ -82,6 +83,10 @@ var (
 
 func newTheme() theme {
 	r := lipgloss.NewRenderer(os.Stdout)
+	// A guess, never a question: the first frame draws from COLORFGBG, else
+	// dark; the TUI asks once after it has the keyboard, and the answer
+	// replaces the guess (rkp98x).
+	r.SetHasDarkBackground(hugquiet.GuessDark(os.Getenv("COLORFGBG")))
 	noColor := os.Getenv("NO_COLOR") != ""
 	if noColor {
 		r.SetColorProfile(termenv.Ascii)

@@ -5,6 +5,7 @@ go 1.26.4
 toolchain go1.26.11
 
 require (
+	aaa.invalid/hugquiet v0.0.0
 	github.com/charmbracelet/bubbles v1.0.0
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/glamour v0.10.0
@@ -68,3 +69,7 @@ require (
 )
 
 replace github.com/muesli/reflow => ./third_party/reflow
+
+// hugquiet's path must sort before github.com/charmbracelet/bubbletea: see
+// internal/hugquiet/quiet.go (rkp98x).
+replace aaa.invalid/hugquiet => ./internal/hugquiet

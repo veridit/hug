@@ -1,0 +1,1 @@
+- The TUI no longer types the terminal's answer to its colour question into a request line, and no hug command but the TUI asks the terminal anything: `hug version` no longer waits five seconds on a terminal that does not answer.

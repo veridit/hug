@@ -132,7 +132,13 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	// The wheel is hug's (6q4fbb, Jørgen 2026-12-19): without mouse
 	// reporting the terminal scrolled its own history and hug off the screen.
 	popts := screenOptions()
-	if opts.Input != nil {
+	if opts.Input == nil {
+		// The program reads the terminal through the one reader that takes
+		// the colour answer out of the keys (rkp98x).
+		if m.answers = newAnswerReader(os.Stdin); m.answers != nil {
+			popts = append(popts, tea.WithInput(m.answers), tea.WithFilter(m.answers.quitGate()))
+		}
+	} else {
 		out := opts.Output
 		if out == nil {
 			out = io.Discard
@@ -179,7 +185,8 @@ type editedTask struct {
 }
 
 type model struct {
-	home            pageHome // where the page stood before a prompt shrank it (pzxk8s)
+	answers         *answerReader // the program's input, when hug may ask the terminal its colour (rkp98x)
+	home            pageHome      // where the page stood before a prompt shrank it (pzxk8s)
 	store           *task.Store
 	opts            Options
 	all, visible    []task.Task
@@ -623,6 +630,10 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case probedMsg:
 		cmd := m.probed(msg)
 		return m, cmd
+	case colourMsg:
+		// The terminal's answer: the theme draws from the next frame on.
+		m.styles.renderer.SetHasDarkBackground(msg.dark)
+		return m, nil
 	case spinMsg:
 		m.spinning = false
 		if strings.HasPrefix(m.message, readingBoard) {
@@ -737,6 +748,10 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 }
 func (m model) Init() tea.Cmd {
 	cmds := []tea.Cmd{m.waitChange(), m.waitBinary()}
+	if m.answers != nil {
+		// Once the program has the keyboard; the answer is never waited for.
+		cmds = append(cmds, m.answers.askCmd())
+	}
 	if m.bin != nil {
 		cmds = append(cmds, idleTick())
 	}

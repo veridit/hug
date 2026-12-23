@@ -123,7 +123,11 @@ func runProgram(ctx context.Context, store *task.Store, opts Options, popts ...t
 }
 
 func runOnce(ctx context.Context, m model, popts ...tea.ProgramOption) (model, error) {
-	final, err := tea.NewProgram(m, append([]tea.ProgramOption{tea.WithContext(ctx)}, popts...)...).Run()
+	p := tea.NewProgram(m, append([]tea.ProgramOption{tea.WithContext(ctx)}, popts...)...)
+	if m.answers != nil {
+		m.answers.setSend(p.Send)
+	}
+	final, err := p.Run()
 	done, ok := final.(model)
 	if !ok {
 		done = m
