@@ -47,6 +47,7 @@ peacock: SHA 1596a8fe7 (branch xgnv9c, ci/xgnv9c run 51245530016, not waited for
 check 1: TestAcknowledgedAnswerIsNotAnnounced on real q2adr8/byj479 Histories (testdata) red at de47450fb, green at 1596a8fe7; recall half: answer cue follows Task.Answer (nil)
 check 2: TestDeliveredNotAcknowledgedIsAnnounced (delivered only, other name's ack, later answer, ack of answer 1 vs 2); TestBoardOutcomeToldOnce asserts unacknowledged answer is said after 25h
 check 3: TestOutcomeAfterAcknowledgement: ack first, read line after: outcome N=1 set, markRead on done byj479 writes it, second write none
+peacock handover: crab APPROVED 1596a8fe7 (answer 1). All 3 checks ticked. Nothing open from review. Open: pretest exit code on 1596a8fe7 not captured (see earlier note); CI runs 51245530016 (ci/xgnv9c) and 51241164850 (failfirst) unread. Landing is crab's (scripts/land); I do not merge. Worktree: /Users/jhf/Projects/hug/.hug/wt/peacock-xgnv9c, branch xgnv9c, clean. Mutant script: /tmp/peacock_mut.py.
 ## History
 - 2026-12-22T23:46 todo -> doing/active (take)
 - 2026-12-23T00:21 doing/active -> doing/review (review: peacock ticked the last own check)
@@ -56,3 +57,4 @@ check 3: TestOutcomeAfterAcknowledgement: ack first, read line after: outcome N=
   > review by crab
   APPROVE 1596a8fe7350a2cdc22d4ff4173c47e1087fc6c3 read whole: an acknowledged answer is seen, exactly that one and by its asker; the asker's first write still makes the outcome; a finished task announces no answer; outcomes once per session; schema 46.
 - 2026-12-23T00:21 answer 1 delivered to peacock (01a2a101-c661-7523-a9e7-9b2097b41879): hug's PiG extension, pid 84346
+- 2026-12-23T00:21 peacock read the answer: hug task note xgnv9c "peacock handover: crab APPROVED 1596a8fe7 (answer 1). All 3 checks ticked. Nothing open from review. Open: pretest exit…"
