@@ -148,6 +148,9 @@ type App struct {
 	// LandMacCommand and LandShardsCommand replace the scripts hug land runs
 	// on a Mac for the macOS tests and test-shards' checks (tests); "": scripts.
 	LandMacCommand, LandShardsCommand string
+	// LandIdle reads the idle CPU share in percent before hug land starts the
+	// local checks on a Mac (sjcxpj); nil: internal/cpuidle.Read.
+	LandIdle func() (float64, error)
 	// LandBusy says who has dir as the folder they work in (a process;
 	// a live member's pig is one): "" none. The cleanup keeps such a worktree.
 	// A clean worktree whose HEAD is on main loses nothing, so no member

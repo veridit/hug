@@ -27,7 +27,11 @@ import (
 
 // Failure is why a land stopped: what happened, and a command that goes on.
 // Task names the task of a batch the failure is about ("": the whole batch).
-type Failure struct{ Problem, Fix, Task string }
+// Red is the local check that failed, when one did (sjcxpj): its step and log.
+type Failure struct {
+	Problem, Fix, Task string
+	Red                *Red
+}
 
 func (f *Failure) Error() string { return f.Problem }
 
@@ -73,6 +77,9 @@ type Env struct {
 	// the land worktree over the directory of every OS's ran-/all- files;
 	// "": scripts/ci-local-shards.
 	ShardsCommand string
+	// Idle reads the idle CPU share in percent; the local checks of a Mac
+	// land start at 20% or after 3 minutes (sjcxpj). nil: internal/cpuidle.Read.
+	Idle func() (float64, error)
 	// Busy says who works in a folder (a process); "": nobody.
 	// The cleanup after a land keeps a worktree something works in (qv0wy1).
 	// nil: nobody.
@@ -376,11 +383,21 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 		shas[i], bases[i], prev = sha, prev, sha
 	}
 	final := shas[len(shas)-1]
-	if err := e.pretest(ctx, wt, rs); err != nil {
-		return nil, false, err
+	// Where the macOS tests run here, they cover every package and the pretest
+	// runs beside the CI run, its extra parts only (sjcxpj); elsewhere it runs
+	// whole, before the push.
+	greens := map[string]bool{}
+	pretestOK := " (pretest ok)"
+	if e.macLocal() {
+		pretestOK = ""
+	} else {
+		if err := e.pretest(ctx, wt, rs); err != nil {
+			return nil, false, err
+		}
+		greens["pretest"] = true
 	}
 	for i, r := range rs {
-		e.record(r.ID, "step: replayed %s as %s onto %s/main %s (pretest ok)", tips[i], shas[i], Remote, bases[i])
+		e.record(r.ID, "step: replayed %s as %s onto %s/main %s%s", tips[i], shas[i], Remote, bases[i], pretestOK)
 	}
 	// The ci ref is scratch: a land after a red one, or the replay after a
 	// moved main, pushes a new SHA to it. Main is never forced.
@@ -396,21 +413,27 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 	for _, r := range rs {
 		e.cancelSuperseded(ctx, wt, r)
 	}
-	return e.finish(ctx, wt, rs, shas, base, ref, "")
+	return e.finish(ctx, wt, rs, shas, base, ref, "", greens)
 }
 
 // finish waits for the CI run of the last land commit (run when one is
 // known: a resumed land) and promotes the commits when it is green.
-func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string, base, ref, known string) (d []Done, moved bool, err error) {
+func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string, base, ref, known string, greens map[string]bool) (d []Done, moved bool, err error) {
 	final := shas[len(shas)-1]
-	v, err := e.waitCI(ctx, wt, rs, final, ref, known)
+	lr := e.startLocal(ctx, wt, rs, final, greens)
+	defer lr.stop()
+	v, err := e.waitCI(ctx, wt, rs, final, ref, known, lr)
 	if err != nil {
 		return nil, false, err
 	}
 	if v.Local == "" {
 		e.say("CI run %s: %d/%d jobs success on %s", v.Run, v.Jobs, v.Jobs, short(final))
 	}
-	return e.promote(ctx, wt, rs, shas, base, v)
+	d, moved, err = e.promote(ctx, wt, rs, shas, base, v)
+	if err == nil && !moved {
+		_ = os.RemoveAll(savedDir(filepath.Dir(wt), final))
+	}
+	return d, moved, err
 }
 
 func (e Env) removeWorktree(ctx context.Context, common, wt string) {
@@ -464,21 +487,10 @@ func (e Env) pretest(ctx context.Context, wt string, rs []Request) error {
 	if len(rs) > 1 {
 		branch = "the branches of " + ids(rs, ", ")
 	}
-	var cmd *exec.Cmd
-	switch {
-	case strings.TrimSpace(e.Pretest) != "":
-		cmd = exec.CommandContext(ctx, "sh", "-c", e.Pretest)
-	default:
-		script := filepath.Join(wt, "scripts", "pretest")
-		if _, err := os.Stat(script); err != nil {
-			e.say("pretest: none (no scripts/pretest, no land.pretest)")
-			return nil
-		}
-		args := []string{}
-		if e.AllowSkip {
-			args = append(args, "--allow-skip")
-		}
-		cmd = exec.CommandContext(ctx, script, args...)
+	cmd := e.pretestCmd(ctx, wt, false)
+	if cmd == nil {
+		e.say("pretest: none (no scripts/pretest, no land.pretest)")
+		return nil
 	}
 	cmd.Dir = wt
 	out, err := cmd.CombinedOutput()
@@ -499,6 +511,32 @@ func (e Env) pretest(ctx context.Context, wt string, rs []Request) error {
 		return fail(fmt.Sprintf("fix the failure on %s, push it, then hug land %s", branch, all), "pretest FAIL on the replay: %s; nothing pushed", first)
 	}
 	return fail(fmt.Sprintf("run it yourself in a worktree of %s: scripts/pretest", rs[0].Branch), "pretest did not run (exit %d): %s; nothing pushed", code, first)
+}
+
+// pretestCmd is the command of the repo's pretest in wt: land.pretest from
+// the board, else scripts/pretest when the repo has one (nil: none). extras
+// asks the script for the parts the macOS run does not cover only.
+func (e Env) pretestCmd(ctx context.Context, wt string, extras bool) *exec.Cmd {
+	var cmd *exec.Cmd
+	switch {
+	case strings.TrimSpace(e.Pretest) != "":
+		cmd = exec.CommandContext(ctx, "sh", "-c", e.Pretest)
+	default:
+		script := filepath.Join(wt, "scripts", "pretest")
+		if _, err := os.Stat(script); err != nil {
+			return nil
+		}
+		args := []string{}
+		if extras {
+			args = append(args, "--extras")
+		}
+		if e.AllowSkip {
+			args = append(args, "--allow-skip")
+		}
+		cmd = exec.CommandContext(ctx, script, args...)
+	}
+	cmd.Dir = wt
+	return cmd
 }
 
 // firstFailing is the first line of a pretest's output that reports a
@@ -529,7 +567,7 @@ type verdict struct {
 // waitCI waits for the CI run on exactly sha and returns it when every job
 // succeeded (or, on a Mac, the jobs GitHub never started succeeded here); a
 // red job is a Failure naming it.
-func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, known string) (verdict, error) {
+func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, known string, lr *localRun) (verdict, error) {
 	all := ids(rs, " ")
 	branch := rs[len(rs)-1].Branch
 	if len(rs) > 1 {
@@ -537,6 +575,9 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 	}
 	run := known
 	for polls := 0; run == ""; polls++ {
+		if r := lr.red(); r != nil {
+			return verdict{}, e.localRed(ctx, wt, rs, sha, "", r)
+		}
 		if polls == noRunPolls {
 			return verdict{}, fail(fmt.Sprintf("gh run list --commit %s   (then hug land %s)", sha, all), "no CI run appeared on %s for %s", ref, short(sha))
 		}
@@ -559,14 +600,7 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 		e.say("CI run %s on %s", run, short(sha))
 		e.recordAll(rs, "step: CI run %s on %s", run, sha)
 	}
-	// On a Mac the macOS shards' tests start here at once, on the land
-	// commit (p9eehn); GitHub's own macOS jobs are not waited for.
-	var mac *macRun
-	if e.macLocal() {
-		mac = e.startMac(ctx, wt, sha)
-		defer mac.stop()
-		e.say("macOS tests started on this Mac (%s): %s", e.host(), mac.command)
-	}
+	mac := lr.mac
 	bad := 0
 	// A line when the run's status changes; while it stays, one 'still'
 	// line each stillEvery, so a reader sees the land is alive.
@@ -593,11 +627,16 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 			continue
 		}
 		bad = 0
+		lr.recordGreens()
+		// GitHub ran every job green: the macOS run here is not needed.
+		if r := lr.red(); r != nil && !(v.Green() && r.Step == "macOS tests") {
+			return verdict{Run: run}, e.localRed(ctx, wt, rs, sha, run, r)
+		}
 		if mac != nil && !v.Green() {
 			if v.HeadSha != "" && !strings.HasPrefix(v.HeadSha, sha) && !strings.HasPrefix(sha, v.HeadSha) {
 				return verdict{Run: run}, fail(fmt.Sprintf("gh run view %s   (then hug land %s)", run, all), "CI run %s is on %s, not on the pushed %s", run, short(v.HeadSha), short(sha))
 			}
-			out, err := e.macDecide(ctx, wt, rs, run, v, mac)
+			out, err := e.macDecide(ctx, wt, rs, run, v, lr)
 			if err != nil {
 				return verdict{Run: run}, err
 			}
@@ -660,6 +699,15 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 			}
 			return verdict{Run: run}, fail(fmt.Sprintf("fix the defect on %s, push it, then hug land %s   (a red job is never rerun)", branch, all),
 				"CI run %s on %s is red: %s; main unchanged", run, short(sha), names)
+		}
+		// GitHub is green: the pretest part still has to be, here.
+		r, err := lr.await(ctx, false)
+		if err != nil {
+			return verdict{Run: run}, fail("hug land "+all, "stopped: %v", err)
+		}
+		lr.recordGreens()
+		if r != nil {
+			return verdict{Run: run}, e.localRed(ctx, wt, rs, sha, run, r)
 		}
 		return verdict{Run: run, Jobs: len(v.Jobs)}, nil
 	}

@@ -53,7 +53,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 	}
 	label := strings.Join(idList, " ")
 	env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
-		MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand,
+		MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand, Idle: a.LandIdle,
 		Record: func(id, line string) {
 			if e := a.landRecord(ctx, id, caller, line); e != nil {
 				fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %q\n", id, e, id, line)
