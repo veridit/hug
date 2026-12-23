@@ -33,12 +33,13 @@ Reproduce against v2612.0.32 in an isolated terminal and test the actual key dis
 
 ## Acceptance
 - [x] A regression test reproduces the reported behavior before the fix and passes afterwards.
-- [ ] Verify Down, Up and deliberate selection in a terminal.
+- [x] Verify Down, Up and deliberate selection in a terminal.
 
 ## Notes
 
 
 Reproduced on installed v2612.0.32 in isolated tmux, command history [board]: : Down shows 14 choices, Up fills : board and leaves 1 choice. It recalls, not executes. Regression 0d1c398b5 failed: after up: prompt ":" input "board" row 0, want empty palette at row 0.
 check 1: TestPaletteArrowsStayOnChoicesWithHistory red at 0d1c398b5, green after the fix. Palette, history and help tests passed in 6.760s.
+check 2: Isolated tmux 110x30 with saved board command: view → Down filter → Up view, all 14 choices still visible. Enter opened view with 4 choices. Reopening and pressing Up first recalled board.
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
