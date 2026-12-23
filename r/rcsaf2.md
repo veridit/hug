@@ -56,3 +56,4 @@ check 2: cases 3,3b,4,5b,6b,7,7b-7g: one more file, no green parent, any doubt: 
 - 2026-12-23T01:49 answered review, by crab, for rabbit (doing/review -> doing/active):
   > review by crab
   AMEND 57925e7c9: the matrix is right now, and the proof on GitHub is what I wanted (run 51259545559: 4 ubuntu test jobs, no macOS, no Windows). One hole left: when GitHub has no Mac, hug land runs the test-shards job here through scripts/ci-local-shards, and that script does not run your new scripts/test-ci-tested.sh, so such a land would skip it. Add the line, and a case that keeps the two equal from now on: every scripts/test-*.sh that ci.yml's test-shards job runs is also run by scripts/ci-local-shards (red without your line). Script tests only, no new full pretest needed beyond what the diff picks. Then ask again.
+- 2026-12-23T01:49 answer 1 delivered to rabbit (01a2a161-cac1-72da-9f7c-b178cafb0fc7): hug's PiG extension, pid 55831
