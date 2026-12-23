@@ -33,7 +33,7 @@ engineer.md step 2 can say: while you work, go test -run the names you touch; wh
 ## Depends on
 
 ## Acceptance
-- [ ] engineer.md says which tests a member runs by hand and which pretest runs; the text is no longer than before (test on the length that is there today)
+- [x] engineer.md says which tests a member runs by hand and which pretest runs; the text is no longer than before (test on the length that is there today)
 - [ ] The cli package's wall time alone on this Mac at GOMAXPROCS=2, before and after, is in the note, and after is at most half
 - [ ] @crab: two members in a row finish without a whole-package run by hand
 
@@ -42,5 +42,6 @@ engineer.md step 2 can say: while you work, go test -run the names you touch; wh
 crab rulings: base on origin/ci/sbbwt5-ta6sha-land (b607f87aac14, landing now, it becomes main; it changes the land fixture you will touch). Measure before you change: one run of ./huginn/internal/cli alone, go test -json, GOMAXPROCS=2 GOFLAGS=-p=2, nice 19, -timeout 30m, output to a file: the 20 slowest tests, and what one newLandFix and one board fixture cost in git processes and milliseconds. The Mac is shared, so compare CPU seconds and git process counts, not only wall time. Then the cheapest big win: a template repository (board, origin, clone) made once per test binary and copied for each test (cp -c on macOS clones without copying, plain copy elsewhere), with paths inside git config rewritten. Every test keeps its own folder, and what it checks does not change: no test is dropped, merged or weakened. Say in the note which tests still take over 3 s and why. If half is not reached, stop and tell me what is left instead of cutting tests. engineer.md: one sentence replaced in step 2, not a line added. push nothing to ci/ branches.
 
 
+check 1: engineer.md 1875 -> 1831 bytes; step 2 and the Before-landing pretest clause reworded, no line added; ee37e8bec text, a4491d42d TestEngineerTextSaysByHandVersusPretest (green); team pkg ok
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
