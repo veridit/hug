@@ -1,9 +1,9 @@
 == aaaaaa at 80
-HUG · overview › ASKED › aaaaaa                                      ? 3 for you
+HUG · overview › ASKED                                               ? 3 for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                          
 created 2026-11-01 · updated 2026-11-01 · t                                     
 ────────────────────────────────────────────────────────────────────────────────
-Status colors: rows and sections share one subtle scheme                        
+   aaaaaa   Status colors: rows and sections share one subtle scheme            
 ────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                            
 g                                                                               
@@ -30,11 +30,11 @@ no dependencies or dependents
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == aaaaaa at 140
-HUG · overview › ASKED › aaaaaa                                                                                                  ? 3 for you
+HUG · overview › ASKED                                                                                                           ? 3 for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                                                                      
 created 2026-11-01 · updated 2026-11-01 · t                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Status colors: rows and sections share one subtle scheme                                                                                    
+   aaaaaa   Status colors: rows and sections share one subtle scheme                                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                        
 g                                                                                                                                           

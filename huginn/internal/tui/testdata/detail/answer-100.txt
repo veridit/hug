@@ -2,7 +2,7 @@
 [todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Tags listed per board                                                                               
+   eeeeee   Tags listed per board                                                                   
 > ? design: drop type from the rows, keep it, or show it only when not feature?                     
     └ crab · 8 min ago · answer                                                                     
                                                                                                     
@@ -12,7 +12,7 @@ g
 [todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Tags listed per board                                                                               
+   eeeeee   Tags listed per board                                                                   
 > ? design: drop type from the rows, keep it, or show it only when not feature?                     
     └ crab · 8 min ago                                                                              
     answer: drop it                                                                                 
@@ -24,7 +24,7 @@ created 2026-11-01 · updated 2026-11-01 · t
 ✓ jhf answered design: drop it                                                                      
   unread by crab                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Tags listed per board                                                                               
+   eeeeee   Tags listed per board                                                                   
 GOAL                                                                                                
 g                                                                                                   
                                                                                                     

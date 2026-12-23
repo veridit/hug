@@ -123,13 +123,13 @@ TASK C_____ C
 Palette · 3 choices, C_____'s first · type to narrow · › opens a level                              
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
 == task page A, : tag
-HUG · list › A_____                                                                                 
+HUG · list                                                                                          
 [todo]  [feature]  unassigned                                                                       
-created 2026-11-20 · updated 2026-11-20 · a                                                         
+created 2026-11-20 · updated 2026-11-20 · a · #api                                                  
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)              
   fix: hug task set A_____ --principle "..."                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-A                                                                                                   
+   A_____   A                                                                                       
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out                               
 > ☐ 1. C                                                                                            

@@ -236,10 +236,10 @@ func TestBreadcrumbNamesThePane(t *testing.T) {
 		ask         bool
 		keys        []string
 	}{
-		{"overview", "HUG · overview › ASKED › bbbbbb", true, []string{"j", "enter"}},
+		{"overview", "HUG · overview › ASKED", true, []string{"j", "enter"}},
 		// The list's crumb names its default chip too (7zg9mf).
-		{"list", "HUG · list › state:!done /state:todo › bbbbbb", false, []string{"v", "l", "/", "state:todo", "tab", "j", "enter"}},
-		{"board", "HUG · board › TODO › bbbbbb", false, []string{"v", "b", "j", "enter"}},
+		{"list", "HUG · list › state:!done /state:todo", false, []string{"v", "l", "/", "state:todo", "tab", "j", "enter"}},
+		{"board", "HUG · board › TODO", false, []string{"v", "b", "j", "enter"}},
 	} {
 		m := slotBoard(t, c.ask, 0)
 		m = press(m, c.keys...)
@@ -264,7 +264,7 @@ func TestBreadcrumbSaysWhereTheTaskIsNow(t *testing.T) {
 		t.Fatalf("before it moves: %q", crumb())
 	}
 	m = press(m, "a", "o", "k", "enter")
-	if want := "HUG · overview › ASKED › bbbbbb · now NEXT UP"; !strings.HasPrefix(crumb(), want) {
+	if want := "HUG · overview › ASKED · now NEXT UP"; !strings.HasPrefix(crumb(), want) {
 		t.Fatalf("after it moved: %q, want %q first", crumb(), want)
 	}
 	if m = press(m, "n"); strings.Contains(crumb(), "now") || openedID(m) != "cccccc" {

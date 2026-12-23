@@ -197,6 +197,7 @@ func TestGutterFrame100x30(t *testing.T) {
 	// The header (created/updated dates) is the real clock's: the frame
 	// starts at the title row under it.
 	screen := ansi.Strip(m.View())
+	screen = regexp.MustCompile(`(?m)^   \w{6}   Long`).ReplaceAllString(screen, "Long"+strings.Repeat(" ", 12))
 	_, page, ok := strings.Cut(screen, "\nLong")
 	if !ok {
 		t.Fatalf("no title row in the frame:\n%s", screen)

@@ -275,7 +275,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 		m.detailPane = pane
 		text := detailPlain(m)
 		heads := strings.Count(text, "▸ ")
-		trail := strings.Contains(ansi.Strip(strings.Join(m.detailHeader(m.visible[m.cursor]), "\n")), "▸ Main")
+		trail := strings.Contains(ansi.Strip(strings.Join(m.detailHeader(m.visible[m.cursor]), "\n")), "▸  "+m.visible[m.cursor].ID+"   Main")
 		switch pane {
 		case focusAcceptance:
 			if heads != 1 || !strings.Contains(text, "▸ ACCEPTANCE") || trail {
@@ -397,15 +397,15 @@ func TestFocusTabBarShowsTrailInTask(t *testing.T) {
 			t.Fatalf("the global band shows %q inside a task:\n%s", v, ansi.Strip(m.View()))
 		}
 	}
-	if got := crumb(m); got != "HUG · list › state:!done › "+main.ID { // the list's default chip (7zg9mf)
+	if got := crumb(m); got != "HUG · list › state:!done" { // the list's default chip (7zg9mf)
 		t.Fatalf("breadcrumb %q", got)
 	}
 	page := press(m, "l", "l")
-	if !strings.Contains(ansi.Strip(page.View()), "▸ Main") || strings.Contains(crumb(page), "▸") {
+	if !strings.Contains(ansi.Strip(page.View()), "▸  "+main.ID+"   Main") || strings.Contains(crumb(page), "▸") {
 		t.Fatalf("page focus: ▸ before the subject, not in the breadcrumb:\n%s", ansi.Strip(page.View()))
 	}
 	followed := press(m, "l", "enter")
-	if tk, _ := followed.selected(); crumb(followed) != "HUG · list › state:!done › "+main.ID+" › "+tk.ID {
+	if crumb(followed) != "HUG · list › state:!done › "+main.ID {
 		t.Fatalf("breadcrumb after following a dependency: %q", crumb(followed))
 	}
 	if back := press(m, "esc"); !strings.Contains(ansi.Strip(back.View()), "view: ") {

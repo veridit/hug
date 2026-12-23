@@ -1710,7 +1710,14 @@ func (m model) detailTrail() string {
 			}
 		}
 	}
-	parts = append(parts, m.styles.accent.Render(oneLine(t.ID))+m.nowCrumb(t))
+	// The task's own id is not a crumb where the title block under the
+	// header says it (hhh5fp); a shown file has no title block, so the id
+	// stays there for context (crab, c9w2yh).
+	if m.detail && m.glance {
+		parts = append(parts, m.styles.accent.Render(oneLine(t.ID))+m.nowCrumb(t))
+	} else if now := m.nowCrumb(t); now != "" {
+		parts[len(parts)-1] += now
+	}
 	if m.detail && m.glance && m.glanceHead != "" {
 		// A shown file is the last crumb: path · size · n of m (z82qsy),
 		// and a zoomed picture's zoom (33v71x).

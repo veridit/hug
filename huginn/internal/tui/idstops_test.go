@@ -90,7 +90,7 @@ func TestTabReachesWaitedOnID(t *testing.T) {
 	m, ids := idBoard(t)
 	m = openID(t, m, ids["Main"])
 	m = press(m, "shift+tab", "shift+tab") // checks -> page -> the epic, right above the title (y5hkqc)
-	if screen := screenOf(m); !strings.Contains(screen, "epic ▸"+ids["Epic"]) {
+	if screen := screenOf(m); !strings.Contains(screen, "▸  "+ids["Epic"]+"   Epic") {
 		t.Fatalf("Shift-Tab from the page does not mark the epic above the title:\n%s", screen)
 	}
 	m = press(m, "shift+tab") // -> the stage's id
@@ -181,7 +181,7 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 	// From the checks (where Main opens) Tab visits the dependency, the
 	// link, the NOTES heading, the note's id, the HISTORY heading, then
 	// wraps to the stage's id and the epic, right above the title (y5hkqc).
-	marks := []string{"> └ " + ids["Dep"], "> ├ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", "waiting on after ▸" + ids["Blocker"], "epic ▸" + ids["Epic"]}
+	marks := []string{"> └ " + ids["Dep"], "> ├ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", "waiting on after ▸" + ids["Blocker"], "▸  " + ids["Epic"] + "   Epic"}
 	for i, mark := range marks {
 		m = press(m, "tab")
 		if i == 2 {

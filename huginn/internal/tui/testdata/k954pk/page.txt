@@ -1,8 +1,8 @@
-HUG · overview › ASKED › aaaaaa                                                          ? 2 for you
+HUG · overview › ASKED                                                                   ? 2 for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                              
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Status colors: rows and sections share one subtle scheme                                            
+   aaaaaa   Status colors: rows and sections share one subtle scheme                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                
 g                                                                                                   

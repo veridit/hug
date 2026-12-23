@@ -146,16 +146,57 @@ func (m model) stageLineStyle(t task.Task) lipgloss.Style {
 	return m.styles.dim
 }
 
+// detailTitle is the task's own row under the rule, drawn as the board
+// draws a row (hhh5fp): its id in the id column, "└" before the title when
+// the task is in an epic, the title bold. Page focus shows as a ▸ in the
+// gutter, so it reads without colour too.
 func (m model) detailTitle(t task.Task) string {
-	// subject: the title alone, bold; page focus shows as a ▸ before it,
-	// as a focused heading shows it, so it reads without colour too. The
-	// id is the breadcrumb's last crumb (header-spec.md, Jørgen 00:02).
 	title := oneLine(t.Title)
 	w := m.marked(t)(stopTitle, 0)
+	gutter := ""
 	if m.detailPane == focusPage {
-		return m.styles.focus.Render("▸ ") + m.styleMarked(fit(markPlain(title, w, false), m.width-2), w, m.styles.normal.Bold(true))
+		gutter = m.styles.focus.Render("▸")
 	}
-	return m.styleMarked(fit(markPlain(title, w, false), m.width), w, m.styles.normal.Bold(true))
+	tree := ""
+	if oneLine(t.Parent) != "" {
+		tree = "└"
+	}
+	room := m.width - rowHead - idCell - ansi.StringWidth(tree) - 1
+	text := m.styleMarked(fit(markPlain(title, w, false), max(0, room)), w, m.styles.normal.Bold(true))
+	return m.idTitleRow(gutter, m.styles.idCell.Render(fit(oneLine(t.ID), idCell-1)), tree, text, m.width)
+}
+
+// idTitleRow is the row the board draws for a task or an epic (s7yrr1,
+// hhh5fp): the gutter (rowHead cells), the id in its idCell cells, the tree
+// mark and a space when there is one, then the title, width cells wide.
+// Every part arrives styled; the board's epic line and the task page's
+// title block both draw it here.
+func (m model) idTitleRow(gutter, id, tree, title string, width int) string {
+	row := gutter + strings.Repeat(" ", max(0, rowHead-lipgloss.Width(gutter)))
+	row += id + strings.Repeat(" ", max(1, idCell-lipgloss.Width(id)))
+	if tree != "" {
+		row += m.styles.dim.Render(tree + " ")
+	}
+	return fit(row+title, width)
+}
+
+// epicRow is the epic's row over the task's own (hhh5fp), dim as the
+// board's epic line is: "" for a task in no epic. Its id is the stop one
+// Tab away from the title (4bwcgp), marked ▸ in the gutter where it stands.
+func (m model) epicRow(t task.Task) string {
+	p := oneLine(t.Parent)
+	if p == "" {
+		return ""
+	}
+	id, gutter := m.styles.dim.Render(fit(p, idCell-1)), ""
+	if marked, ok := m.markedStop(t); ok && marked.where == stopParent {
+		id, gutter = m.styles.selected.Render(fit(p, idCell-1)), m.styles.selected.Render("▸")
+	}
+	title := ""
+	if e, ok := m.taskByID(p); ok {
+		title = m.styles.dim.Render(fit(oneLine(e.Title), max(0, m.width-rowHead-idCell)))
+	}
+	return m.idTitleRow(gutter, id, "", title, m.width)
 }
 
 func (m model) detailHeader(t task.Task) []string {
@@ -196,7 +237,7 @@ func (m model) detailHeader(t task.Task) []string {
 	// (header-spec.md bands, Jørgen 00:03).
 	var lines []string
 	lines = append(lines, strings.Split(wrap(strings.Join(badges, "  "), m.width), "\n")...)
-	lines = append(lines, m.styles.dim.Render("created "+oneLine(t.Created)+" · updated "+oneLine(t.Updated)+" · "+oneLine(t.Slug)))
+	lines = append(lines, m.styles.dim.Render("created "+oneLine(t.Created)+" · updated "+oneLine(t.Updated)+" · "+oneLine(t.Slug)+m.tagSuffix(t)))
 	// What it waits on, as its row's second line says it, with the
 	// person's long name here (89y0b7, Jørgen 15:33: rows the short name,
 	// the detail the long one).
@@ -232,26 +273,22 @@ func (m model) detailHeader(t task.Task) []string {
 		}
 	}
 	lines = append(lines, m.questionLines(t)...)
-	// The epic it belongs to, one Tab away (4bwcgp), on the line right
-	// above the task's title, as the crumbs read overview › epic › task
-	// (y5hkqc, jhf 2026-12-20): not in the meta line.
-	if p := oneLine(t.Parent); p != "" {
-		id := m.styles.accent.Render(p)
-		if isMarked && marked.where == stopParent {
-			id = m.styles.selected.Render("▸" + p)
-		}
-		line := m.styles.dim.Render("epic ") + id
-		if e, ok := m.taskByID(p); ok {
-			used := lipgloss.Width(line) + 2
-			if room := m.width - used; room > 0 {
-				line += "  " + m.styles.dim.Render(fit(oneLine(e.Title), room))
-			}
-		}
-		lines = append(lines, line)
-	}
 	// A dim rule above the subject too, so it stands out (Jørgen 00:04):
 	// breadcrumb, context, rule, subject, rule, details.
-	return append(lines, m.styles.dim.Render(strings.Repeat("─", m.width)), title)
+	lines = append(lines, m.styles.dim.Render(strings.Repeat("─", m.width)))
+	if epic := m.epicRow(t); epic != "" {
+		lines = append(lines, epic)
+	}
+	return append(lines, title)
+}
+
+// tagSuffix is the task's tags on the created line: " · #docs #ui", the
+// words the board writes (vszsg6); "" for a task with none.
+func (m model) tagSuffix(t task.Task) string {
+	if tags := m.tagText(t, nil); tags != "" {
+		return " · " + tags
+	}
+	return ""
 }
 
 // headProblems are the findings the header shows for t: what the last

@@ -431,8 +431,7 @@ func (m model) epicLine(h groupHead, width int) string {
 	if where != "" {
 		title += " · " + where
 	}
-	lead := strings.Repeat(" ", rowHead) + fit(oneLine(h.epic), idCell)
-	return fit(m.styles.dim.Render(ansi.Truncate(lead+title, width, "…")), width)
+	return m.idTitleRow("", m.styles.dim.Render(fit(oneLine(h.epic), idCell-1)), "", m.styles.dim.Render(ansi.Truncate(title, max(0, width-rowHead-idCell), "…")), width)
 }
 
 // placeCell is where t belongs, before its text: "└gem59b" for an epic

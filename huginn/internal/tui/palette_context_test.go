@@ -61,7 +61,7 @@ func TestPaletteKeepsTheTaskAbove(t *testing.T) {
 	if len(lines) != 24 {
 		t.Fatalf("screen has %d lines, want 24", len(lines))
 	}
-	if !strings.Contains(lines[0], "HUG ·") || !strings.Contains(lines[0], ids["Alpha"]) {
+	if !strings.Contains(lines[0], "HUG ·") || strings.Contains(lines[0], ids["Alpha"]) {
 		t.Fatalf("the task's breadcrumb is gone with the palette open:\n%s", strings.Join(lines, "\n"))
 	}
 	if at := lineOf(lines, "Alpha"); at < 1 || at > 8 {
