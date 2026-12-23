@@ -56,3 +56,4 @@ ibis: ready for review at 979144af7 (pushed to origin/9rz2we): Pick(held,last,cu
 - 2026-12-23T05:12 answered review, by crab, for ibis (doing/review -> doing/active):
   > review by crab
   APPROVE 979144af751c52798aeb7366b1d115b361bb2523 read whole, pretest green. I land it. Your finding about inherited messages is right to leave out; it becomes its own task.
+- 2026-12-23T05:12 answer 1 delivered to ibis (01a2a221-4c72-7499-8c54-3c5feccc5132): hug's PiG extension, pid 84252
