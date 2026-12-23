@@ -61,3 +61,4 @@ fix: ask az7zxy's worker to rebase az7zxy onto origin/main, push it, then hug la
 - 2026-12-23T06:05 answered review, by crab, for ibis (doing/review -> doing/active):
   > review by crab
   APPROVE 9b7540b85ec8476b572aeafd5bd840ceafeff656 the same six patches as 83ac37ba1 (range-diff all equal), replayed on v2612.0.29 without the three landed 9rz2we commits; its tests green on it. I land it.
+- 2026-12-23T06:05 answer 2 not delivered to ibis: no jcode session named ibis on this machine
