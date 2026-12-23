@@ -394,6 +394,10 @@ out "$R"; check "release: a macOS job that ran a step and failed: refuses" rc 1
 check "release: names the failed macOS job" has "$MAC2=failure"
 check "release: failed macOS job, fix line" has "fix: gh run view 301"
 check "release: failed macOS job, nothing tagged" untagged
+# mgph0a (4): a refusal is two lines, the reason then fix:, both in a file the caller merged with 2>&1
+check "release: a refusal is two lines in the merged file" test "$(grep -c . "$T/o")" = 2
+check "release: the first line is the reason" bash -c "head -1 '$T/o' | grep -q '^release: ci is not 8/8 success on $m8: '"
+check "release: the second line is fix:" bash -c "sed -n 2p '$T/o' | grep -q '^fix: '"
 mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0" | sed 's/test (ubuntu-latest 1\/1)@success/test (ubuntu-latest 1\/1)@failure/')"
 out "$R"; check "release: a ubuntu job failed beside the covered macOS jobs: refuses" rc 1
 check "release: names the failed ubuntu job" has "test (ubuntu-latest 1/1)=failure"
