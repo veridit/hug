@@ -11,13 +11,16 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy","crab"]
-waiting_on: "the next release"
-waiting_since: "2026-12-23T17:05"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "After an AGY restart in Seid, does orangutan’s message arrive on the next turn, and does live push resume after the one-time inbox step?"
+asked_for: "jhf"
+asked_since: "2026-12-23T17:25"
 ---
 
 ## Goal
@@ -41,6 +44,10 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 - [ ] Jørgen: orangutan's hug msg send to the agy in seid-lang arrives live after an agy restart
 - [x] Test: a restarted agy conversation (new port) gets a filed hug msg at its next turn (PreInvocation hook), no shell command; the sender's receipt says why and when
 - [x] Test: at each new agy run (new pid) of a conversation hug knew before, the hook tells the agent once to run one hug command outside the sandbox; the line names BypassSandbox: true, and after that command a hug msg is pushed live
+
+## Questions
+- 2026-12-23T17:25 question 1 by crab to jhf (check 4):
+  After an AGY restart in Seid, does orangutan’s message arrive on the next turn, and does live push resume after the one-time inbox step?
 
 ## Notes
 
@@ -129,3 +136,4 @@ hug land (crab): on main 45080eb0359f7e43905bc6c0bcd28bb0f381160e (CI RUN 514321
 - 2026-12-23T16:34 answer 2 delivered to guppy (01a2a447-bff3-72c1-9edc-41716594d3a6): hug's PiG extension, pid 36555
 - 2026-12-23T16:35 handed to crab: guppy's session went silent (last seen 2026-12-16 02:34)
 - 2026-12-23T17:05 doing/active -> doing/waiting (wait)
+- 2026-12-23T17:25 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T17:05
