@@ -13,14 +13,17 @@ import (
 	"time"
 )
 
-// nc3z5e: the local checks run in the land's own replay folder. When one
-// fails, the folder is compared with the land commit before the failure is
-// judged: HEAD other than the commit, a tracked file missing or changed, or
-// no folder is the land's own problem, never the branch's. The land rebuilds
-// the folder at the same commit and runs that step again, once; a second
-// time it stops with a fix: that is hug land again. A failure with the
-// folder whole is judged as before and never run again. Untracked files are
-// ignored: tests write them.
+// nc3z5e: the local checks run in the land's own replay folder. When a check
+// ends, green or red, the folder is compared with the land commit before the
+// result is judged. Emptied (a tracked file missing, no folder, HEAD
+// elsewhere) is the land's own problem, never the branch's: the folder is
+// rebuilt at the same commit and the step runs again, once per check; a second
+// time the land stops with a fix: that is hug land again. A step that only
+// CHANGES tracked files and fails is rebuilt and run once more; failing again
+// it is an ordinary failure naming the files it changes. A rebuild by another
+// check under a run is not that check's attempt. A failure with the folder
+// whole is judged as before and never run again. Untracked files are ignored:
+// tests write them.
 
 // maxNamed is how many lost files a message names before it gives a count.
 const maxNamed = 5
@@ -47,8 +50,7 @@ type folder struct {
 	wt, common, sha string
 	log             string // what the land logs about the folder when it finds it damaged
 	mu              sync.Mutex
-	gen             int    // rebuilds so far
-	lastLost        string // what the last rebuild was for
+	gen             int // rebuilds so far
 }
 
 func (e Env) newFolder(wt, sha string) *folder {
@@ -102,11 +104,6 @@ func (d damage) String() string {
 	return strings.Join(parts, "; ")
 }
 
-// guard runs run, a local check in the folder (see guardLogged).
-func (fd *folder) guard(ctx context.Context, step string, run func() error) error {
-	return fd.guardLogged(ctx, step, "", run)
-}
-
 // guardLogged runs run, a local check in the folder whose output goes to log.
 // The folder is compared with the land commit at the end of the run, green or
 // red: a green run over a folder that lost files is no evidence (go test ./...
@@ -116,13 +113,14 @@ func (fd *folder) guard(ctx context.Context, step string, run func() error) erro
 // run is rebuilt and run once more, and failing again it is an ordinary
 // failure naming the files the step changes.
 func (fd *folder) guardLogged(ctx context.Context, step, log string, run func() error) error {
-	for attempt := 0; ; attempt++ {
+	own := 0 // rebuilds this check made: at most one
+	for {
 		gen := fd.generation()
 		err := run()
 		if ctx.Err() != nil {
 			return err
 		}
-		d, under, rebuildErr := fd.judge(ctx, gen, err != nil, attempt == 0)
+		v, rebuildErr := fd.judge(ctx, gen, err != nil, own == 0)
 		if rebuildErr != nil {
 			what := step + " passed"
 			if err != nil {
@@ -130,40 +128,39 @@ func (fd *folder) guardLogged(ctx context.Context, step, log string, run func() 
 			}
 			return &emptiedError{folder: fd.wt, log: fd.log, what: what + "; rebuild: " + oneLine(rebuildErr.Error())}
 		}
-		bad := d.emptied() || under
-		if err == nil && !bad {
-			return nil
-		}
-		if err != nil && !bad && len(d.changed) == 0 {
-			return err
-		}
-		desc := d.String()
-		if desc == "" {
-			desc = fd.lastLost
-		}
-		if attempt > 0 {
-			if bad {
-				what := step + " passed again"
-				if err != nil {
-					what = step + " failed again (" + oneLine(err.Error()) + ")"
-				}
-				return &emptiedError{folder: fd.wt, log: fd.log, what: what + ": the folder " + desc, twice: true}
-			}
-			return fmt.Errorf("%w; the step changes tracked files: %s", err, named(d.changed))
-		}
-		first := ""
-		if log != "" {
-			first = log + ".first"
-			if os.Rename(log, first) != nil {
-				first = ""
-			}
-		}
-		fd.appendLog("%s: first run's log: %s\n", fd.e.now().Format("15:04:05.000"), first)
+		d := v.d
 		how := "passed, which is no evidence over such a folder"
 		if err != nil {
 			how = "failed (" + oneLine(err.Error()) + ")"
 		}
-		fd.e.say("the land's own folder %s %s when the %s %s; rebuilt it at %s, running the %s again (log: %s)", fd.wt, desc, step, how, short(fd.sha), step, fd.log)
+		switch {
+		case v.rebuilt:
+			own++
+			first := ""
+			if log != "" {
+				first = log + ".first"
+				if os.Rename(log, first) != nil {
+					first = ""
+				}
+			}
+			fd.appendLog("%s: first run's log: %s\n", fd.e.now().Format("15:04:05.000"), first)
+			fd.e.say("the land's own folder %s %s when the %s %s; rebuilt it at %s, running the %s again (log: %s)", fd.wt, d, step, how, short(fd.sha), step, fd.log)
+		case v.under && !d.emptied():
+			// Another check rebuilt the folder while this one ran: not this check's attempt.
+			fd.e.say("the land's own folder %s was rebuilt by another check while the %s ran; running the %s again (log: %s)", fd.wt, step, step, fd.log)
+		case d.emptied():
+			what := step + " passed again"
+			if err != nil {
+				what = step + " failed again (" + oneLine(err.Error()) + ")"
+			}
+			return &emptiedError{folder: fd.wt, log: fd.log, what: what + ": the folder " + d.String(), twice: true}
+		case err == nil:
+			return nil
+		case len(d.changed) == 0:
+			return err
+		default:
+			return fmt.Errorf("%w; the step changes tracked files: %s", err, named(d.changed))
+		}
 	}
 }
 
@@ -173,24 +170,31 @@ func (fd *folder) generation() int {
 	return fd.gen
 }
 
+// verdict is what judge found: the damage, whether another check rebuilt the
+// folder while this run went (under), and whether judge rebuilt it now.
+type folderVerdict struct {
+	d              damage
+	under, rebuilt bool
+}
+
 // judge compares the folder with the land commit after a run that started at
-// generation gen. under: another check rebuilt the folder while this one ran.
-// A folder that is emptied, or changed when failed and mayRebuild, is logged
-// and rebuilt here, under the lock, so two failed checks rebuild it once.
-func (fd *folder) judge(ctx context.Context, gen int, failed, mayRebuild bool) (d damage, under bool, err error) {
+// generation gen. A folder that is emptied, or (when the run failed and was
+// not under a rebuild) changed, is logged and rebuilt here, under the lock,
+// when mayRebuild: two checks never rebuild it at once.
+func (fd *folder) judge(ctx context.Context, gen int, failed, mayRebuild bool) (v folderVerdict, err error) {
 	fd.mu.Lock()
 	defer fd.mu.Unlock()
-	d = fd.inspectDamage(ctx)
-	under = fd.gen != gen
-	if mayRebuild && (d.emptied() || (failed && len(d.changed) > 0)) {
-		fd.snapshot(ctx, d.String())
+	v.d = fd.inspectDamage(ctx)
+	v.under = fd.gen != gen
+	if mayRebuild && (v.d.emptied() || (failed && !v.under && len(v.d.changed) > 0)) {
+		fd.snapshot(ctx, v.d.String())
 		if err := fd.rebuild(ctx); err != nil {
-			return d, under, err
+			return v, err
 		}
 		fd.gen++
-		fd.lastLost = d.String()
+		v.rebuilt = true
 	}
-	return d, under, nil
+	return v, nil
 }
 
 func (fd *folder) appendLog(format string, a ...any) {
@@ -201,9 +205,6 @@ func (fd *folder) appendLog(format string, a ...any) {
 	defer f.Close()
 	fmt.Fprintf(f, format, a...)
 }
-
-// inspect describes what the folder lacks of the land commit, "" when whole.
-func (fd *folder) inspect(ctx context.Context) string { return fd.inspectDamage(ctx).String() }
 
 // inspectDamage compares the folder with the land commit: HEAD, the tracked
 // files of the commit that are absent, and those that differ (git diff

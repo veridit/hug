@@ -77,6 +77,12 @@ func TestLandEmptiedReplayFolderIsRebuiltAndLands(t *testing.T) {
 			if b, err := os.ReadFile(lm[1]); err != nil || !strings.Contains(string(b), "--- ls -la") || !strings.Contains(string(b), "--- processes with a working folder") {
 				t.Fatalf("the folder log %s lacks the listings and the processes: %v\n%s", lm[1], err, b)
 			}
+			// Only the local checks run in the replay folder: no gh call is made from it,
+			// whatever the timing (the folder may be gone or rebuilt meanwhile).
+			cwds, _ := os.ReadFile(filepath.Join(f.fake, "cwds"))
+			if !strings.Contains(string(cwds), "\n") || strings.Contains(string(cwds), filepath.Join("hug-land", "replay")) {
+				t.Fatalf("gh was called from the replay folder (or never):\n%s", cwds)
+			}
 			if f.ranCount("shards-ran") != 1 {
 				t.Fatalf("test-shards' checks ran %d times, want 1", f.ranCount("shards-ran"))
 			}

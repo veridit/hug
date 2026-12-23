@@ -220,7 +220,7 @@ func (e Env) localShards(ctx context.Context, wt string, rs []Request, run strin
 		return fail("hug land "+all, "could not collect the shard artifacts of CI run %s: %v", run, err)
 	}
 	slog := filepath.Join(m.logs, "shards-"+m.sha+".log")
-	if err := fd.guardLogged(ctx, "test-shards' checks", slog, func() error { return e.runNiced(ctx, wt, e.shardsCommand(), m.dir, slog) }); err != nil {
+	if err := fd.guardLogged(ctx, "test-shards' checks", slog, func() error { return e.runNiced(ctx, fd.wt, e.shardsCommand(), m.dir, slog) }); err != nil {
 		if x := emptied(err); x != nil {
 			return fail(fmt.Sprintf("hug land %s   (the folder log, with who was in it: %s)", all, x.log), "%v; main unchanged", x)
 		}
