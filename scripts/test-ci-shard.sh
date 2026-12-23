@@ -108,7 +108,7 @@ mk; sed -i.bak 's/$/\r/' "$T/d/ran-windows-1.txt" "$T/d/all-windows.txt"; "$C" "
 # scripts/lib-land.sh expects as many jobs as ci.yml makes: the top-level
 # jobs, the test job once per matrix entry.
 yml="$here/../.github/workflows/ci.yml"
-top="$(awk '/^jobs:/ {j = 1; next} /^[a-z]/ {j = 0} j && /^  [a-z][a-z-]*:$/ {n++} END {print n}' "$yml")"; entries="$(grep -cE '^ +- \{os: ' "$yml")"
+top="$(awk '/^jobs:/ {j = 1; next} /^[a-z]/ {j = 0} j && /^  [a-z][a-z-]*:$/ {n++} END {print n}' "$yml")"; entries="$("$here/ci-matrix.sh" | wc -l | tr -d ' ')"
 want=$((top - 1 + entries))   # the test job counts once per entry
 check "lib-land.sh default job count is ci.yml's ($want)" "$want" "$(sed -n 's/^EXPECT_JOBS="${LAND_CI_JOBS:-\([0-9]*\)}".*/\1/p' "$here/lib-land.sh")"
 
@@ -117,7 +117,7 @@ check "lib-land.sh default job count is ci.yml's ($want)" "$want" "$(sed -n 's/^
 # test job's own `name:` template (matrix.os, matrix.shard, matrix.shards) in.
 tmpl="$(awk '/^  test:$/ {t = 1; next} t && /^    name: / {sub(/^    name: /, ""); print; exit}' "$yml")"
 yml_names="$({ awk '/^jobs:/ {j = 1; next} /^[a-z]/ {j = 0} j && /^  [a-z][a-z-]*:$/ {sub(/^  /, ""); sub(/:$/, ""); if ($0 != "test") print}' "$yml"
-  sed -nE 's/^ +- \{os: ([a-z]+), runner: [a-z-]+, shard: ([0-9]+), shards: ([0-9]+)\}.*/\1 \2 \3/p' "$yml" | while read -r os shard shards; do
+  "$here/ci-matrix.sh" | while read -r os runner shard shards; do
     printf '%s\n' "$tmpl" | sed -e "s|\${{ matrix.os }}|$os|; s|\${{ matrix.shards }}|$shards|; s|\${{ matrix.shard }}|$shard|"
   done; } | sort)"
 lib_names="$(LAND_CI_NAMES='' bash -c '. "$1"; ci_job_names' x "$here/lib-land.sh" | sort)"
@@ -136,4 +136,10 @@ gopinned="$(grep -c 'go-version: \${{ steps.go.outputs.version }}' "$root"/.gith
 check "every setup-go installs go.mod's toolchain ($gosetup)" "$gosetup" "$gopinned"
 check "no workflow uses go-version-file" "" "$(grep -ln 'go-version-file' "$root"/.github/workflows/*.yml || true)"
 check "go.mod has a toolchain line" 1 "$(grep -c '^toolchain go' "$root/go.mod")"
+# rcsaf2: when GitHub has no Mac, hug land runs the test-shards job here (scripts/ci-local-shards):
+# every scripts/test-*.sh that job runs in ci.yml is run there too, and no other.
+ci_tests="$(awk '/^  test-shards:/ {t = 1; next} /^  [a-z][a-z-]*:$/ {t = 0} t' "$yml" | grep -oE 'run: scripts/test-[a-z0-9-]+\.sh' | sed 's/^run: //' | sort)"
+local_tests="$(grep -oE '^run scripts/test-[a-z0-9-]+\.sh' "$here/ci-local-shards" | sed 's/^run //' | sort)"
+check "test-shards runs scripts/test-*.sh (the list is read)" 1 "$([ -n "$ci_tests" ] && echo 1 || echo 0)"
+check "scripts/ci-local-shards runs the same scripts/test-*.sh as ci.yml's test-shards job" "$ci_tests" "$local_tests"
 exit $fail

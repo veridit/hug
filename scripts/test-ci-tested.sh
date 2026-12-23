@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Tests scripts/ci-tested.sh (rcsaf2): the word ci.yml's "already passed" step reads,
+# with a fake gh on PATH (the green-run count per SHA comes from $FAKE/green/SHA)
+# and small scratch git repositories. Touches no real repo, board or CI. No sleeps.
+# Usage: scripts/test-ci-tested.sh      (prints PASS/FAIL per case; exit 1 on any FAIL)
+set -uo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+export FAKE="$T/fake"; mkdir -p "$FAKE/bin" "$FAKE/green"
+cat > "$FAKE/bin/gh" <<'G'
+#!/usr/bin/env bash
+# gh api repos/R/actions/runs?head_sha=SHA&... --jq EXPR: log the call, print the
+# green count of SHA (a file in $FAKE/green, 0 when absent); FAKE_GH_FAIL makes it fail.
+echo "$*" >> "$FAKE/gh.log"
+[ -z "${FAKE_GH_FAIL:-}" ] || { echo "gh: HTTP 500" >&2; exit 1; }
+sha="$(printf '%s' "$2" | sed -n 's/.*head_sha=\([0-9a-f]*\).*/\1/p')"
+[ ! -e "$FAKE/failsha" ] || ! grep -qx "$sha" "$FAKE/failsha" || { echo "gh: HTTP 502" >&2; exit 1; }
+cat "$FAKE/green/$sha" 2>/dev/null || echo 0
+G
+chmod +x "$FAKE/bin/gh"; export PATH="$FAKE/bin:$PATH"
+export REPO=o/r RUN=777 GH_TOKEN=x
+
+fails=0; n=0
+check() { n=$((n+1)); if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fails=$((fails+1)); [ -n "${OUT:-}" ] && printf '%s\n' "$OUT" | sed 's/^/    | /'; fi; }
+green() { echo "${2:-1}" > "$FAKE/green/$(git rev-parse "$1")"; }
+c() { git add -A; git commit -qm "$1"; }   # commit what is staged in the work tree
+# say: the word the script prints for HEAD, in the repository at $PWD
+say() { rm -f "$FAKE/gh.log"; export SHA; SHA="$(git rev-parse HEAD)"; OUT="$("$here/ci-tested.sh" 2>"$T/err")"; RC=$?; ERR="$(cat "$T/err")"; }
+fresh() { rm -rf "$T/r" "$FAKE/green"/*; git init -q -b main "$T/r"; cd "$T/r" || exit 1; mkdir -p changelog.d src; echo a > src/a.go; echo "# c" > CHANGELOG.md; echo x > changelog.d/old.md; c base; }
+
+# 1: this very SHA has a green run: yes, as today, and no ancestor is asked
+fresh; green HEAD; say
+check "1 the SHA itself has a green run: yes" '[ "$OUT" = yes ] && [ "$(wc -l < "$FAKE/gh.log" | tr -d " ")" = 1 ]'
+check "1b the query leaves this run out (id != RUN) and asks for status=success" 'grep -q "id != 777" "$FAKE/gh.log" && grep -q "status=success" "$FAKE/gh.log"'
+
+# 2: only CHANGELOG.md and changelog.d/ moved since the green parent: text
+fresh; green HEAD; echo more >> CHANGELOG.md; echo y > changelog.d/new.md; c rel; say
+check "2 a green parent, changelog text only: text" '[ "$OUT" = text ]'
+fresh; green HEAD; git rm -q changelog.d/old.md; mkdir -p changelog.d; echo y > changelog.d/new.md; c rel; say
+check "2b a changelog.d file removed and one added: text" '[ "$OUT" = text ]'
+
+# 3: one more file: no
+fresh; green HEAD; echo more >> CHANGELOG.md; echo b >> src/a.go; c rel; say
+check "3 changelog text and one code file: no" '[ "$OUT" = no ]'
+for f in docs/CHANGELOG.md changelog.dx/y.md .github/workflows/ci.yml scripts/land; do
+  fresh; green HEAD; mkdir -p "$(dirname "$f")"; echo z > "$f"; c rel; say
+  check "3b only $f changed: no" '[ "$OUT" = no ]'
+done
+
+# 4: no green run anywhere: no
+fresh; echo more >> CHANGELOG.md; c rel; say
+check "4 no green run on any ancestor: no" '[ "$OUT" = no ]'
+
+# 5: the newest ancestor with a green run, not only the parent
+fresh; green HEAD; echo m >> CHANGELOG.md; c mid; echo n >> CHANGELOG.md; c rel; say
+check "5 the green commit is two back, both steps changelog text: text" '[ "$OUT" = text ]'
+fresh; green HEAD; echo b >> src/a.go; c mid; echo n >> CHANGELOG.md; c rel; say
+check "5b a code change in the commit between: no" '[ "$OUT" = no ]'
+fresh; echo b >> src/a.go; c mid; green HEAD; echo n >> CHANGELOG.md; c rel; say
+check "5c a code change older than the newest green ancestor does not count: text" '[ "$OUT" = text ]'
+
+# 6: a release merge: first parent green, the release branch brings changelog text only
+fresh; green HEAD; git checkout -q -b relbr; echo r >> CHANGELOG.md; c relbr; git checkout -q main
+git merge -q --no-ff --no-edit relbr; say
+check "6 a merge commit: its first parent is green, the side branch changed changelog text only: text" '[ "$OUT" = text ]'
+fresh; green HEAD; git checkout -q -b relbr; echo r >> CHANGELOG.md; echo b >> src/a.go; c relbr; git checkout -q main
+git merge -q --no-ff --no-edit relbr; say
+check "6b a merge whose side branch changed code: no" '[ "$OUT" = no ]'
+fresh; git checkout -q -b side; echo b >> src/a.go; c sidec; green HEAD; git checkout -q main; echo m >> CHANGELOG.md; c mainc
+git merge -q --no-ff --no-edit side; say
+check "6c only the first-parent line counts: a green commit on the side branch is not one: no" '[ "$OUT" = no ]'
+
+# 7: a doubt runs in full
+fresh; green HEAD; echo more >> CHANGELOG.md; c rel; FAKE_GH_FAIL=1 say
+check "7 gh fails: no (and says why on stderr)" '[ "$OUT" = no ] && [ -n "$ERR" ]'
+fresh; green HEAD; echo more >> CHANGELOG.md; c rel; git clone -q --depth 1 "file://$T/r" "$T/shallow"; cd "$T/shallow" || exit 1; say
+check "7b a history too shallow to reach the green commit: no" '[ "$OUT" = no ]'
+cd "$T/r" || exit 1
+fresh; green HEAD; echo more >> CHANGELOG.md; c rel; cd "$T" || exit 1; mkdir -p "$T/nogit"; cd "$T/nogit" || exit 1; OUT="$(SHA=0123456789abcdef0123456789abcdef01234567 "$here/ci-tested.sh" 2>/dev/null)"
+check "7c not a git repository (git fails): no" '[ "$OUT" = no ]'
+cd "$T/r" || exit 1
+fresh; green HEAD; for i in $(seq 1 31); do echo $i >> CHANGELOG.md; c "t$i"; done; say
+check "7d a green commit more than 30 back: no (the search is bounded)" '[ "$OUT" = no ]'
+fresh; green HEAD; for i in $(seq 1 29); do echo $i >> CHANGELOG.md; c "t$i"; done; say
+check "7e a green commit 29 back: text" '[ "$OUT" = text ]'
+fresh; green HEAD 0; echo more >> CHANGELOG.md; c rel; say
+check "7f a count of 0 is not green: no" '[ "$OUT" = no ]'
+
+fresh; green HEAD; echo m >> CHANGELOG.md; c mid; echo n >> CHANGELOG.md; c rel; git rev-parse HEAD~1 > "$FAKE/failsha"; say; rm -f "$FAKE/failsha"
+check "7g gh fails on one ancestor (not on the SHA): no, never skipped over" '[ "$OUT" = no ] && [ -n "$ERR" ]'
+
+# 8: the workflow uses it
+yml="$here/../.github/workflows/ci.yml"
+check "8 ci.yml's tested step calls scripts/ci-tested.sh" 'grep -q "scripts/ci-tested.sh" "$yml"'
+check "8b the checkout of the secrets job has history for it (fetch-depth)" 'awk "/^  secrets:/ {s=1; next} /^  [a-z]/ {s=0} s && /fetch-depth: / {f=1} END {exit !f}" "$yml"'
+check "8c ci.yml's matrix is include: fromJSON of the secrets job's matrix, and has no exclude (GitHub applies exclude before include: it would remove nothing)" 'grep -qE "^ +include: .*fromJSON\(needs.secrets.outputs.matrix" "$yml" && ! grep -qE "^ +exclude:" "$yml" && ! grep -qE "^ +- \{os: " "$yml"'
+check "8d the secrets job gives the matrix on every event, from scripts/ci-matrix.sh, outside the main-only step" 'grep -q "scripts/ci-matrix.sh --json" "$yml" && grep -q "matrix: \${{ steps.matrix.outputs.matrix }}" "$yml"'
+check "8d2 test-shards checks the OS list the secrets job gives, not a fixed one" 'grep -q "needs.secrets.outputs.oses" "$yml"'
+check "8e the test job and bench still wait for tested != yes" '[ "$(grep -c "needs.secrets.outputs.tested != .yes." "$yml")" -ge 3 ]'
+
+# 9: the matrix script (include takes its output)
+m="$here/ci-matrix.sh"
+check "9 no word: 15 entries, 4 ubuntu, 3 macos, 8 windows" '[ "$("$m" | wc -l | tr -d " ")" = 15 ] && [ "$("$m" | grep -c "^ubuntu ")" = 4 ] && [ "$("$m" | grep -c "^macos ")" = 3 ] && [ "$("$m" | grep -c "^windows ")" = 8 ]'
+check "9b text: the 4 ubuntu entries, no macos, no windows" '[ "$("$m" text | wc -l | tr -d " ")" = 4 ] && [ "$("$m" text | grep -vc "^ubuntu ")" = 0 ]'
+check "9c yes, no and an empty word keep everything" '[ "$("$m" yes | wc -l | tr -d " ")" = 15 ] && [ "$("$m" no | wc -l | tr -d " ")" = 15 ] && [ "$("$m" "" | wc -l | tr -d " ")" = 15 ]'
+check "9d --oses: all three, or ubuntu for text" '[ "$("$m" --oses)" = "ubuntu macos windows" ] && [ "$("$m" --oses text)" = ubuntu ]'
+check "9e --json is a valid array of the entries (jq), os and shard of the last entry as listed" '[ "$("$m" --json | jq length)" = 15 ] && [ "$("$m" --json text | jq length)" = 4 ] && [ "$("$m" --json | jq -r ".[14] | .os + \" \" + (.shard|tostring) + \" \" + (.shards|tostring)")" = "windows 8 8" ] && [ "$("$m" --json | jq -r "[.[] | select(.os == \"macos\")] | length")" = 3 ]'
+check "9f --json is one line" '[ "$("$m" --json | wc -l | tr -d " ")" = 1 ]'
+check "9g an unknown flag exits 1 with a fix: line" '[ "$("$m" --nope 2>&1 >/dev/null | grep -c "^fix: ")" = 1 ]'
+
+echo "$n cases checked, $fails failed"
+[ "$fails" = 0 ]
