@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:00"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
-review_by: "crab"
-review_since: "2026-12-23T05:12"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ ibis: ready for review at 979144af7 (pushed to origin/9rz2we): Pick(held,last,cu
 - 2026-12-23T05:12 doing/active -> doing/review (review: ibis ticked the last own check)
 - 2026-12-23T05:12 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:12 review 1 acknowledged by crab
+- 2026-12-23T05:12 answered review, by crab, for ibis (doing/review -> doing/active):
+  > review by crab
+  APPROVE 979144af751c52798aeb7366b1d115b361bb2523 read whole, pretest green. I land it. Your finding about inherited messages is right to leave out; it becomes its own task.
