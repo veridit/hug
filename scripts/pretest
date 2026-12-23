@@ -42,6 +42,27 @@ done
 BASE="${BASE:-origin/main}"
 
 git rev-parse --git-dir >/dev/null 2>&1 || die "not in a git worktree" "cd your task worktree, then scripts/pretest"
+# An unfinished rebase, merge, cherry-pick or revert, or an unmerged path, is refused
+# before anything that costs time (ed2rtb): the tree is half-merged and a result means nothing.
+# git says where the state lives (a linked worktree has its own), never .git/ by hand.
+state=""; cont=""
+for pair in "rebase-merge:rebase" "rebase-apply:rebase" "MERGE_HEAD:merge" "CHERRY_PICK_HEAD:cherry-pick" "REVERT_HEAD:revert"; do
+  if [ -e "$(git rev-parse --git-path "${pair%%:*}")" ]; then state="${pair##*:}"; break; fi
+done
+unmerged="$(git diff --name-only --diff-filter=U)"
+if [ -n "$state" ] || [ -n "$unmerged" ]; then
+  if [ -n "$state" ]; then
+    printf '%s: the tree is in the middle of a %s (no test ran)\n' "$ME" "$state" >&2; fixline="git $state --continue   (after resolving and git add; or git $state --abort), then scripts/pretest"
+  else
+    printf '%s: the tree has unmerged files (no test ran)\n' "$ME" >&2; fixline="resolve the files, git add them, then scripts/pretest"
+  fi
+  if [ -n "$unmerged" ]; then
+    printf '%s\n' "$unmerged" | head -10 | sed 's/^/  unmerged: /' >&2
+    total="$(printf '%s\n' "$unmerged" | wc -l | tr -d ' ')"
+    [ "$total" -le 10 ] || printf '  and %s more\n' "$((total - 10))" >&2
+  fi
+  printf 'fix: %s\n' "$fixline" >&2; exit 1
+fi
 # Only the base branch is fetched, never every ref: a full fetch raced the
 # board's fetch of hug/tasks ('cannot lock ref', 6rb08b). A network error or a
 # ref lock held by another fetch is waited out, one line per retry, for up to
