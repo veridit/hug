@@ -1,7 +1,7 @@
 ---
 id: hnax43
 title: "Test cleanup in huginn/board can find .git not empty"
-state: "doing"
+state: "done"
 type: bug
 priority: "medium"
 assignee: ["griffin"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzxs"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
-doing_since: "2026-12-23T16:35"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
+done_at: "2026-12-23T18:56"
 ---
 
 ## Goal
@@ -70,6 +69,7 @@ landed 216061b on main 2026-12-23: gitquiet: template config for bare remotes, E
 landed b0b4eac on main 2026-12-23: gitquiet: drop the shared template; Remote(t, bare) for fixture remotes; Env is…
 landed 432b256 on main 2026-12-23: Use the selected Git for bare test fixtures (hnax43)
 landed 4c6d0da on main 2026-12-23: Land hnax43 on main (hnax43)
+Reflection (open, 2026-12-23, crab): Landed 4c6d0da33. Trace demonstrated detached maintenance writes after return, not proof of the historical writer. Disable it in test repositories including bare remotes, without sleeps. CI 51453591937 plus local macOS.
 ## History
 - 2026-12-23T16:35 todo -> doing/active (take)
 - 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
@@ -100,3 +100,4 @@ landed 4c6d0da on main 2026-12-23: Land hnax43 on main (hnax43)
   > review by crab
   APPROVE 432b256d83873b63e0e1b2e9cda2ddf212a283a8. Windows 158994566194 and Ubuntu 158994566300 exposed internal/gitquiet/gitquiet.go:61 starting a literal git. Reproduced locally then fixed with gitbin.Path(). Both internal/gitbin and internal/gitquiet now pass locally. New CI required.
 - 2026-12-23T18:29 answer 4 not delivered to griffin: no jcode session named griffin on this machine
+- 2026-12-23T18:56 doing/active -> done (done); was doing_since: 2026-12-23T16:35
