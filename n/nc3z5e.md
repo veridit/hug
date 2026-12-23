@@ -1,7 +1,7 @@
 ---
 id: nc3z5e
 title: "hug land blames the branch when its own folder was emptied"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzm"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-23T00:48"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["octopus","crab"]
+done_at: "2026-12-23T03:11"
 ---
 
 ## Goal
@@ -70,6 +69,7 @@ landed 02ccadc on main 2026-12-23: hug land: other checks' rebuild is not an att
 landed e6ff44e on main 2026-12-23: hug land: one line out at a time; the local checks speak from their own…
 landed 38bcaca on main 2026-12-23: Land nc3z5e on main (nc3z5e)
 hug land (crab): on main 38bcacaf800dee24c74a18ce465c22e10e2041cf (CI RUN 51269337034 18/18)
+Reflection (open, 2026-12-23, crab): The race came from two checks speaking at once; Ubuntu's -race run found it, my own land tests ran without -race. Run ./huginn/internal/land with -race before approving code that starts goroutines.
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)
@@ -92,3 +92,4 @@ hug land (crab): on main 38bcacaf800dee24c74a18ce465c22e10e2041cf (CI RUN 512693
 - 2026-12-23T02:18 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE e6ff44e2fe3e622b231d2ea53421b5f50891fe6b the approved e368b833f rebased on main, plus one commit of mine: lines go out one at a time (the data race of CI run 51262151873). Red test first; ./internal/land and the folder tests of cli green under -race, 6 times over.
+- 2026-12-23T03:11 doing/active -> done (done); was doing_since: 2026-12-23T00:48
