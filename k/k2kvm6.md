@@ -75,6 +75,11 @@ hug land (crab): step: CI run 51207220095 on 658cbd787cf4bea15b92a5b25a35c50ac37
 hug land (crab): not landed: batch awqd2c, hthb2n, k2kvm6: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 127: sh: scripts/ci-local-macos: No such file or directory; main unchanged
 fix: fix the failure on the branch of awqd2c hthb2n k2kvm6, push it, then hug land awqd2c hthb2n k2kvm6   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-658cbd787cf4.log)
 hug land (crab): on main 658cbd787cf4bea15b92a5b25a35c50ac375d4b5 (CI RUN 51207220095, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 721505f on main 2026-12-22: k2kvm6: fail-first tests: a reused pid makes a dead member or session live
+landed d30c1f2 on main 2026-12-22: k2kvm6: a pid counts only while it is still the process its record named
+landed 3d42d8b on main 2026-12-22: k2kvm6: liveMembers reads every file, then the process list, and removes a file…
+landed 9e04f2a on main 2026-12-22: k2kvm6: test that another member's run is not this member's
+landed 658cbd7 on main 2026-12-22: Land k2kvm6 on main (k2kvm6)
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
 - 2026-12-22T20:05 doing/active -> doing/review (review: zebra ticked the last own check)

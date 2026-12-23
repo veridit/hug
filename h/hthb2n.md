@@ -67,6 +67,16 @@ hug land (crab): step: CI run 51207220095 on 658cbd787cf4bea15b92a5b25a35c50ac37
 hug land (crab): not landed: batch awqd2c, hthb2n, k2kvm6: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 127: sh: scripts/ci-local-macos: No such file or directory; main unchanged
 fix: fix the failure on the branch of awqd2c hthb2n k2kvm6, push it, then hug land awqd2c hthb2n k2kvm6   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-658cbd787cf4.log)
 hug land (crab): on main 324d54215df2bcd156793cd26387ab14e3aa0c78 (CI RUN 51207220095, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed bb7e110 on main 2026-12-22: tests: set takes several ids for --tag; the palette's tag+ and tag- (hthb2n)
+landed ec3963d on main 2026-12-22: tests: several ids refused for another field names --tag only (hthb2n)
+landed 673223c on main 2026-12-22: tui, cli: set takes several ids for --tag; palette tag+ and tag- on the marked…
+landed 071ba18 on main 2026-12-22: tui: a golden test for the tag rows of the palette (hthb2n)
+landed 3a89baf on main 2026-12-22: tui: goldens for the tag rows and the palette help line (hthb2n)
+landed 2acc2ae on main 2026-12-22: changelog: tag+ and tag- in the TUI (hthb2n)
+landed 1a7b45e on main 2026-12-22: tui: tag+ on a task page ignores the marks; a tag name is one word (tests)…
+landed 059d62f on main 2026-12-22: cli: set with several ids and no --tag stays a wrong count (hthb2n)
+landed 00a0d50 on main 2026-12-22: hthb2n: the tag palette golden has a fixed day
+landed 324d542 on main 2026-12-22: Land hthb2n on main (hthb2n)
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: raven ticked the last own check)
