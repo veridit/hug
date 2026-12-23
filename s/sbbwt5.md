@@ -4,7 +4,7 @@ title: "hug land misses GitHub's green while the Mac tests"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["kangaroo"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
