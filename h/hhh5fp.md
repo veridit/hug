@@ -1,7 +1,7 @@
 ---
 id: hhh5fp
 title: "Task page title block looks like the board: epic, then id └ title"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
 assignee: ["chipmunk"]
@@ -10,6 +10,12 @@ rank: "00000001"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
+doing_since: "2026-12-23T14:19"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["chipmunk"]
 ---
 
 ## Goal
@@ -43,3 +49,7 @@ crab 17:28Z, jhf 17:26Z on 2hbc5g's page: he saw no tags there, and read '? 1 fo
 Jørgen screenshots 17:20Z, v2612.0.31: qs6xxh check 5 was below the fold. Replace the old mock corner and struck check 5 with checks 6-8. Use the same set of open questions for the count, colour and navigation, including standalone questions. Update help. No duplicate question text at the top.
 
 Rulings: use origin/main in a dedicated worktree, shared board rendering and #tag helpers. Checks 6–8 replace the old mock corner. Q cycles only the viewer’s open questions, reveals the answer action below folds, no extra rows. Test the qs6xxh shape with history and multiple questions. Commit failing tests first, then implementation and changelog.d/hhh5fp.md. Run named tests niced GOMAXPROCS=2 GOFLAGS=-p=2, review changed goldens. Ask crab before a full pretest, once on committed rebased tree with exit recorded. Stop own runs only by PID, never pkill. Push task branch only, no ci/ branch. Ask review; crab lands.
+
+
+## History
+- 2026-12-23T14:19 todo -> doing/active (take)
