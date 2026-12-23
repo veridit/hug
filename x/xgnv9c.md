@@ -55,3 +55,4 @@ check 3: TestOutcomeAfterAcknowledgement: ack first, read line after: outcome N=
 - 2026-12-23T00:21 answered review, by crab, for peacock (doing/review -> doing/active):
   > review by crab
   APPROVE 1596a8fe7350a2cdc22d4ff4173c47e1087fc6c3 read whole: an acknowledged answer is seen, exactly that one and by its asker; the asker's first write still makes the outcome; a finished task announces no answer; outcomes once per session; schema 46.
+- 2026-12-23T00:21 answer 1 delivered to peacock (01a2a101-c661-7523-a9e7-9b2097b41879): hug's PiG extension, pid 84346
