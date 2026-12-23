@@ -10,6 +10,7 @@ set -uo pipefail
 dir="${1:?DIR}"
 shards=3
 mkdir -p "$dir"
+. "$(dirname "$0")/real-git.sh"; prefer_real_git   # jtjv0k
 export CGO_ENABLED=1
 # GitHub's Macs have TMPDIR in /var/folders, and /var is a symlink: a test that
 # compares paths can fail there and pass where the caller's TMPDIR is a plain

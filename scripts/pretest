@@ -40,6 +40,7 @@ for a in "$@"; do
   esac
 done
 BASE="${BASE:-origin/main}"
+. "$(dirname "$0")/real-git.sh"; prefer_real_git   # a Mac's git stub costs twice the real git per call (jtjv0k)
 
 git rev-parse --git-dir >/dev/null 2>&1 || die "not in a git worktree" "cd your task worktree, then scripts/pretest"
 # An unfinished rebase, merge, cherry-pick or revert, or an unmerged path, is refused
@@ -123,7 +124,7 @@ while IFS= read -r f; do
     huginn/internal/tui/*) tui=1 ;;
   esac
   case "$f" in
-    scripts/pretest|scripts/test-pretest.sh) pretest_self=1; scripts=1 ;;
+    scripts/pretest|scripts/test-pretest.sh|scripts/real-git.sh) pretest_self=1; scripts=1 ;;
     scripts/*) scripts=1 ;;
   esac
   d="$(dirname "$f")"

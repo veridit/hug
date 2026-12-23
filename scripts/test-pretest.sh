@@ -271,5 +271,22 @@ run "$here/pretest"
 check "14 a dirty tree and an untracked file, no operation: runs, exit 0, go test saw package a" '[ $RC = 0 ] && has /a && printf "%s\n" "$OUT" | grep -q "uncommitted changes are not tested"'
 git checkout -q -- c/c.go; rm -f untracked.txt
 
+# 15 (jtjv0k): scripts/real-git.sh puts the git xcrun names first, only on a Mac, only
+# when PATH's git is the stub, once; otherwise PATH is untouched. Fakes: uname, xcrun, a stub git.
+mkdir -p "$T/rg/stub" "$T/rg/x" "$T/rg/real"
+printf '#!/bin/sh\necho stub\n' > "$T/rg/stub/git"; printf '#!/bin/sh\necho real\n' > "$T/rg/real/git"
+printf '#!/bin/sh\necho "$FAKE_UNAME"\n' > "$T/rg/x/uname"
+printf '#!/bin/sh\n[ -z "$FAKE_XCRUN_FAIL" ] || exit 1\necho "$FAKE_XCRUN_OUT"\n' > "$T/rg/x/xcrun"
+chmod +x "$T/rg/stub/git" "$T/rg/real/git" "$T/rg/x/uname" "$T/rg/x/xcrun"
+# rg_git ENV...: the first git on PATH after sourcing the helper, run once, as "stub", "real" or other.
+rg_git() { env REAL_GIT_STUB="$T/rg/stub/git" PATH="$T/rg/stub:$T/rg/x:/usr/bin:/bin" "$@" bash -c ". '$here/real-git.sh'; prefer_real_git; echo \"\${REAL_GIT_DIR:+dir}:\$(git)\""; }
+check "15a a Mac whose git is the stub gets the git xcrun names" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)" = dir:real ]'
+check "15b not a Mac: PATH untouched" '[ "$(rg_git FAKE_UNAME=Linux FAKE_XCRUN_OUT=$T/rg/real/git)" = :stub ]'
+check "15c xcrun fails: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_FAIL=1)" = :stub ]'
+check "15d xcrun names no executable: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/none)" = :stub ]'
+check "15e PATH's git is not the stub (a Homebrew git, a fake): PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git REAL_GIT_STUB=/nonexistent/git)" = :stub ]'
+check "15f both scripts source the helper and call it" 'grep -q "real-git.sh\"; prefer_real_git" "$here/pretest" && grep -q "real-git.sh\"; prefer_real_git" "$here/ci-local-macos"'
+check "15g two runs leave one folder, and a changed xcrun answer gives the new git" 'TMPDIR="$T/rg/tmp"; export TMPDIR; mkdir -p "$TMPDIR"; a="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; b="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; mkdir -p "$T/rg/real2"; printf "#!/bin/sh\necho real2\n" > "$T/rg/real2/git"; chmod +x "$T/rg/real2/git"; c="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real2/git)"; unset TMPDIR; [ "$a" = dir:real ] && [ "$b" = dir:real ] && [ "$c" = dir:real2 ] && [ "$(ls "$T/rg/tmp" | wc -l | tr -d " ")" = 1 ] && [ "$(ls "$T/rg/tmp"/hug-real-git-*/ | wc -l | tr -d " ")" = 1 ]'
+
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]
