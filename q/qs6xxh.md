@@ -29,7 +29,7 @@ Today (v0.7.112): Details folds when over 6 wrapped lines (hya1st); answered Que
 - [ ] Jørgen picks from ANSI frames of 8a0ybb at 100x30: which sections fold, and where H and L land
 - [ ] H and L on a task's page jump to the next and previous heading and open it if folded; j and k scroll past a folded section without opening it (tmux test)
 - [ ] A section folds only when taller than the page area, whatever its name; Acceptance of 8a0ybb shows open at 100x30 (golden)
-- [ ] Jørgen picks the jump keys from the frames: comma and period, or H and L
+- [x] Jørgen picks the jump keys from the frames: comma and period, or H and L
 
 ## Requests
 - 2026-12-20T11:48 request 1 by crab:
@@ -43,6 +43,7 @@ Jørgen 2026-11-25 10:42 (request 1 on 9a479v): 'a bit like when I jump to the a
 
 
 crab: jhf's key map (zq6pwa answer 2026-12-20): h/l = next/previous focusable thing (link, question, check); H/L = next/previous heading only (Goal, Purpose, Principle, Details, Acceptance, Notes...); j/k = line down/up; J/K = page down/up. This is the next TUI task after the bug run's TUI items.
+check 4: jhf 2026-12-20 on zq6pwa: H/L jumps between the headlines only, h/l between anything linkable, j/k lines, J/K pages
 ## History
 - 2026-12-20T11:48 request 1 by crab
 - 2026-12-20T12:00 resolved request 1 by crab
