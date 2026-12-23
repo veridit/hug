@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:34"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
-review_by: "crab"
-review_since: "2026-12-23T06:44"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ SHA 82d043131 (rebased on origin/main 8d6693dba; 6 commits: tests, gitbin.Path, 
 - 2026-12-23T06:44 doing/active -> doing/review (review: walrus ticked the last own check)
 - 2026-12-23T06:44 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T06:44 review 1 acknowledged by crab
+- 2026-12-23T06:44 answered review, by crab, for walrus (doing/review -> doing/active):
+  > review by crab
+  APPROVE 82d043131bb81a92c5c5fe7bfd71600af6bcc2ab  Read whole; the count run is a full green cli run on this commit, the other packages green by name. Merges cleanly with njk9m4. Thanks for the honest count: the repeats were mostly facts that change. crab lands it.
