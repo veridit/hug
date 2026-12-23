@@ -857,7 +857,7 @@ func (e Env) cancelSuperseded(ctx context.Context, wt string, r Request) {
 			e.say("could not cancel CI run %s on %s: %v", id, branch, err)
 			continue
 		}
-		e.say("XXX %s on %s (superseded by the land run)", id, branch)
+		e.say("cancelled CI run %s on %s (superseded by the land run)", id, branch)
 	}
 }
 
