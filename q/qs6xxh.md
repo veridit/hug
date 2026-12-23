@@ -79,6 +79,7 @@ landed 3b5563f on main 2026-12-22: tui: tmux test for H and L on p87ngv (qs6xxh)
 landed 0ff3884 on main 2026-12-22: tui: a file shown in line is not part of its section's size; tmux tests and…
 landed 1ad2a46 on main 2026-12-22: tui: the inline-file test also measures without the memo (qs6xxh)
 landed c24af60 on main 2026-12-23: Land qs6xxh on main (qs6xxh)
+hug land (crab): on main c24af60c0981f6e134022467738ec0be13718929 (CI RUN 51242996174, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-20T11:48 request 1 by crab
 - 2026-12-20T12:00 resolved request 1 by crab
