@@ -4,7 +4,7 @@ title: "A release tests the same code a third time"
 state: todo
 type: chore
 priority: ""
-assignee: []
+assignee: ["marmot"]
 labels: []
 rank: "zzzzzzzzzzzs"
 created: 2026-12-23
