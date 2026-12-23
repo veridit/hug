@@ -52,6 +52,10 @@ hug land (crab): step: CI run 51311424599 on 39a89bdc20b34341701900a2032c83fcd9d
 hug land (crab): step: local green 39a89bdc20b34341701900a2032c83fcd9dfc337 extras
 hug land (crab): step: local green 39a89bdc20b34341701900a2032c83fcd9dfc337 macos
 hug land (crab): on main 39a89bdc20b34341701900a2032c83fcd9dfc337 (CI RUN 51311424599, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 64e008f on main 2026-12-23: njk9m4: tests first: approved member cannot take or next (red)
+landed 1cfd89a on main 2026-12-23: njk9m4: an approved member's task is not its active work
+landed c977bdc on main 2026-12-23: njk9m4: changelog; the AMEND test reads the answer and ranks y before x
+landed 39a89bd on main 2026-12-23: Land njk9m4 on main (njk9m4)
 ## History
 - 2026-12-23T05:40 todo -> doing/active (take)
 - 2026-12-23T06:12 doing/active -> doing/review (review: puffin ticked the last own check)
