@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard","crab"]
 done_at: "2026-12-23T01:04"
+done_release: "v2612.0.26"
 ---
 
 ## Goal
@@ -60,6 +61,7 @@ hug land (crab): on main 9b255a7a27ee145fdf0d8e8c04f75ef46680206c (CI RUN 512490
 landed 7cf8ef4 on main 2026-12-23: xq5eyn: tests first: land holds caffeinate -i -s, says mains power only; release…
 landed 2166d8f on main 2026-12-23: xq5eyn: land holds caffeinate -i -s -w PID and says mains power only; release…
 landed 9b255a7 on main 2026-12-23: Land xq5eyn on main (xq5eyn)
+shipped in v2612.0.26 (7cf8ef4)
 ## History
 - 2026-12-22T23:45 todo -> doing/active (take)
 - 2026-12-23T00:13 doing/active -> doing/review (review: lizard ticked the last own check)

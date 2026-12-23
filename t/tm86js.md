@@ -11,13 +11,16 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-22T22:36"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["golem"]
-waiting_on: "the next release"
-waiting_since: "2026-12-23T00:25"
+asked_what: "@crab: a live member crosses a handover without crab's help"
+asked_for: "crab"
+asked_since: "2026-12-23T01:10"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -38,6 +41,10 @@ snn616 restarts on hug task done; h31csj tells the coordinator after 5 min idle.
 - [x] fake pig: a handover note then idle restarts the member on the same task with the handover as start message
 - [x] fake pig: a third handover with no new tick or commit tells the coordinator and does not restart
 - [ ] @crab: a live member crosses a handover without crab's help
+
+## Questions
+- 2026-12-23T01:10 question 1 by crab to crab (check 3):
+  @crab: a live member crosses a handover without crab's help
 
 ## Notes
 
@@ -62,6 +69,7 @@ landed 810d25c on main 2026-12-22: tm86js: tests for the per-task count, done en
 landed e7e2b72 on main 2026-12-22: tm86js: a failing Progress keeps the last reading, so the count goes on
 landed de00909 on main 2026-12-23: Land tm86js on main (tm86js)
 hug land (crab): on main de00909b27859e753f9ccaf89fd0a7705f9a1ecb (CI RUN 51242996174, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.26 (cb71632)
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
 - 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)
@@ -72,3 +80,4 @@ hug land (crab): on main de00909b27859e753f9ccaf89fd0a7705f9a1ecb (CI RUN 512429
   APPROVE e7e2b729787c7f12ddfa9352beafbdb90188e7c4 read whole at 810d25c48, and the count fix with its test after it; pretest exit 0 on this commit by golem's note. Check 3 is mine after the release: a member that crosses a handover without my help.
 - 2026-12-22T23:45 answer 1 delivered to golem (01a2a0c1-82a0-75e6-b5fd-a4fe958386e2): hug's PiG extension, pid 18842
 - 2026-12-23T00:25 doing/active -> doing/waiting (wait)
+- 2026-12-23T01:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T00:25

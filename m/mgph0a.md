@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cricket","crab"]
 done_at: "2026-12-23T00:25"
+done_release: "v2612.0.26"
 ---
 
 ## Goal
@@ -69,6 +70,7 @@ landed 4aa7c4f on main 2026-12-22: Fail-first: test-shards absent while a macOS 
 landed 840c36d on main 2026-12-22: test-shards may be absent while any macOS job is covered, a running one too…
 landed cd0600e on main 2026-12-23: Land mgph0a on main (mgph0a)
 Reflection (open, 2026-12-23, crab): My ruling was too narrow (queued, not running); trying the gate by hand on real runs found it in a minute. Do that before the first review.
+shipped in v2612.0.26 (7c290ec)
 ## History
 - 2026-12-22T21:34 todo -> doing/active (take)
 - 2026-12-22T22:31 doing/active -> doing/review (review: cricket ticked the last own check)

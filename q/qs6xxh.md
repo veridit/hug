@@ -10,13 +10,16 @@ rank: "000i"
 created: 2026-11-25
 updated: 2026-11-25
 doing_since: "2026-12-22T21:39"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dove","crab"]
-waiting_since: "2026-12-23T00:25"
-waiting_on: "the next release"
+asked_what: "Jørgen, after release: H and L reach every heading of a long task, and the folding is right"
+asked_for: "jhf"
+asked_since: "2026-12-23T01:10"
+asked_by: "crab"
+asked_check: "5"
 ---
 
 ## Goal
@@ -45,6 +48,10 @@ Today (v0.7.112): Details folds when over 6 wrapped lines (hya1st); answered Que
   jhf 2026-12-20 on zq6pwa: I still didn't get my wish of being able to jump between the headlines. h/l jumps between anything linkable, and H/L jumps between the headlines only. Then j/k goes down/up and J/K goes page down/page up (as now)
   resolved 2026-12-20T12:00 by crab:
     Key map written as a crab note on qs6xxh: h/l anything focusable, H/L headings only, j/k lines, J/K pages.
+
+## Questions
+- 2026-12-23T01:10 question 1 by crab to jhf (check 5):
+  Jørgen, after release: H and L reach every heading of a long task, and the folding is right
 
 ## Notes
 
@@ -82,6 +89,7 @@ landed 0ff3884 on main 2026-12-22: tui: a file shown in line is not part of its 
 landed 1ad2a46 on main 2026-12-22: tui: the inline-file test also measures without the memo (qs6xxh)
 landed c24af60 on main 2026-12-23: Land qs6xxh on main (qs6xxh)
 hug land (crab): on main c24af60c0981f6e134022467738ec0be13718929 (CI RUN 51242996174, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.26 (e5cb0c2)
 ## History
 - 2026-12-20T11:48 request 1 by crab
 - 2026-12-20T12:00 resolved request 1 by crab
@@ -95,3 +103,4 @@ hug land (crab): on main c24af60c0981f6e134022467738ec0be13718929 (CI RUN 512429
 - 2026-12-22T23:44 answer 1 delivered to dove (01a2a08d-7326-7097-abe1-0976362f7786): hug's PiG extension, pid 55457
 - 2026-12-22T23:45 handed to crab: dove's session went silent (last seen 2026-12-04 10:09)
 - 2026-12-23T00:25 doing/active -> doing/waiting (wait)
+- 2026-12-23T01:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T00:25
