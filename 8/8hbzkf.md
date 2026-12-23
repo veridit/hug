@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T20:06"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["goat","crab"]
+review_since: "2026-12-22T21:14"
+review_by: "crab"
 ---
 
 ## Goal
@@ -63,3 +65,4 @@ fix: fix the defect on the branch of qv0wy1 8hbzkf, push it, then hug land qv0wy
   APPROVE 6d7dc028a758a985f6f40b72219b4d6906686390 read whole; the macOS reading agrees with ps, the silence is idle awake time of what the call started, and a poll loop is still told once. The Linux reader has only been compiled here: the land's Ubuntu jobs run it. Lands with qv0wy1 after the running batch.
 - 2026-12-22T20:38 answer 1 delivered to goat (01a2a038-05fb-77eb-910b-46121772afef): hug's PiG extension, pid 67563
 - 2026-12-22T20:38 handed to crab: goat's session went silent (last seen 2026-12-12 13:24)
+- 2026-12-22T21:14 doing/active -> doing/review (review)
