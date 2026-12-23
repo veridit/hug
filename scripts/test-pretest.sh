@@ -11,6 +11,8 @@ CALLER_TMP="${TMPDIR:-/tmp}"
 real_git_link() { readlink "$CALLER_TMP/hug-real-git-$(id -u)/git" 2>/dev/null || echo none; }
 LINK_BEFORE="$(real_git_link)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+# Everything below, and every script it runs, writes under $T only.
+export TMPDIR="$T/tmp"; mkdir -p "$TMPDIR"
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
 REAL_GO="$(command -v go)"; export REAL_GO
@@ -290,7 +292,7 @@ check "15c xcrun fails: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRU
 check "15d xcrun names no executable: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/none)" = :stub ]'
 check "15e PATH's git is not the stub (a Homebrew git, a fake): PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git REAL_GIT_STUB=/nonexistent/git)" = :stub ]'
 check "15f both scripts source the helper and call it" 'grep -q "real-git.sh\"; prefer_real_git" "$here/pretest" && grep -q "real-git.sh\"; prefer_real_git" "$here/ci-local-macos"'
-check "15g two runs leave one folder, and a changed xcrun answer gives the new git" 'TMPDIR="$T/rg/tmp"; export TMPDIR; mkdir -p "$TMPDIR"; a="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; b="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; mkdir -p "$T/rg/real2"; printf "#!/bin/sh\necho real2\n" > "$T/rg/real2/git"; chmod +x "$T/rg/real2/git"; c="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real2/git)"; unset TMPDIR; [ "$a" = dir:real ] && [ "$b" = dir:real ] && [ "$c" = dir:real2 ] && [ "$(ls "$T/rg/tmp" | wc -l | tr -d " ")" = 1 ] && [ "$(ls "$T/rg/tmp"/hug-real-git-*/ | wc -l | tr -d " ")" = 1 ]'
+check "15g two runs leave one folder, and a changed xcrun answer gives the new git" 'a="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; b="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; mkdir -p "$T/rg/real2"; printf "#!/bin/sh\necho real2\n" > "$T/rg/real2/git"; chmod +x "$T/rg/real2/git"; c="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real2/git)"; [ "$a" = dir:real ] && [ "$b" = dir:real ] && [ "$c" = dir:real2 ] && [ "$(ls -d "$TMPDIR"/hug-real-git-* | wc -l | tr -d " ")" = 1 ] && [ "$(ls "$TMPDIR"/hug-real-git-*/ | wc -l | tr -d " ")" = 1 ]'
 # 16 (amq7p7): every other test run on this Mac takes its git from that folder.
 check "16 the caller's shared real-git folder does not link into this test's folder" 'l="$(real_git_link)"; echo "$l" | grep -vqF "$T" || { echo "it was $LINK_BEFORE, now $l"; false; }'
 
