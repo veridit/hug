@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T13:43"
-stage: "review"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "nhf7jj"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "crab"
-review_since: "2026-12-23T14:35"
 ---
 
 ## Goal
@@ -46,3 +44,6 @@ check 2: Isolated tmux 110x30 with saved board command: view → Down filter →
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
 - 2026-12-23T14:35 doing/active -> doing/review (review)
+- 2026-12-23T14:35 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE c76aa83ad39caf2197bac4a4399f5de6bdc1c29a. Regression red then green, isolated tmux verified navigation, Enter and first-Up history. Full pretest exit 0.
