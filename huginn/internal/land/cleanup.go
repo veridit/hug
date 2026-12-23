@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -118,7 +119,13 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 	}
 	// One look at origin names the tips of main and of the task's branches;
 	// one fetch makes their commits local. No origin: nothing to do.
-	tips, err := e.remoteTips(ctx, append([]string{"main"}, c.remoteNames()...))
+	look := append([]string{"main"}, c.remoteNames()...)
+	if c.Own() {
+		// The same look finds batch lands and fail-first branches that hold
+		// the task's id in a longer name (5mvq44).
+		look = append(look, "ci/*-land", "ci/*-failfirst")
+	}
+	tips, err := e.remoteTips(ctx, look)
 	if err != nil {
 		if ctx.Err() != nil {
 			return []string{"cleanup skipped: origin did not answer\nfix: hug task done " + c.ID + " again"}
@@ -130,11 +137,23 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		return nil
 	}
 	args := []string{"fetch", "--quiet", Remote, "main"}
+	exact := map[string]bool{}
 	for _, n := range c.remoteNames() {
+		exact[n] = true
 		if sha := tips[n]; sha != "" {
 			remote[n] = sha
 			args = append(args, "refs/heads/"+n)
 		}
+	}
+	var extras []string // ci/ branches of a batch, sorted for a stable order
+	for n, sha := range tips {
+		if c.Own() && sha != "" && !exact[n] && n != "main" && strings.HasPrefix(n, "ci/") && hasToken(n, c.ID) {
+			extras = append(extras, n)
+		}
+	}
+	sort.Strings(extras)
+	for _, n := range extras {
+		args = append(args, "refs/heads/"+n)
 	}
 	if _, err := e.git(ctx, e.Dir, args...); err != nil {
 		if ctx.Err() != nil {
@@ -199,6 +218,19 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		}
 		lines = append(lines, "removed "+Remote+"/"+n)
 	}
+	// A batch branch goes when every commit on it is on main; otherwise it
+	// may be a land that runs now: nothing is said, so no fix: line can
+	// delete it.
+	for _, n := range extras {
+		sha := tips[n]
+		if !onMain(sha) && !isAncestor(e, ctx, sha, gate) && e.notOnMain(ctx, sha, main, gate) != "" {
+			continue
+		}
+		if _, err := e.git(ctx, e.Dir, "push", "--quiet", Remote, "--force-with-lease=refs/heads/"+n+":"+sha, "--delete", n); err == nil {
+			lines = append(lines, "removed "+Remote+"/"+n)
+		}
+	}
+	lines = append(lines, e.localFailFirst(ctx, c, main, gate)...)
 	keptWt := false
 	for _, w := range e.worktrees(ctx) {
 		if w.Branch != c.Branch {
@@ -309,6 +341,41 @@ func (e Env) notOnMain(ctx context.Context, sha, main, gate string) string {
 		return short(m) + " " + subject
 	}
 	return ""
+}
+
+// localFailFirst judges the local ci/BRANCH-failfirst by content, as the one
+// on origin: removed with the value it was judged at, never while a worktree
+// has it checked out.
+func (e Env) localFailFirst(ctx context.Context, c Clean, main, gate string) []string {
+	n := "ci/" + c.Branch + "-failfirst"
+	sha, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", "refs/heads/"+n+"^{commit}")
+	if err != nil || sha == "" {
+		return nil
+	}
+	for _, w := range e.worktrees(ctx) {
+		if w.Branch == n {
+			return []string{kept("branch "+n, "checked out in "+w.Path, "git worktree remove "+w.Path+"   (when nothing works in it any more)")}
+		}
+	}
+	if !isAncestor(e, ctx, sha, main) && !isAncestor(e, ctx, sha, gate) {
+		if what := e.notOnMain(ctx, sha, main, gate); what != "" {
+			return []string{kept("branch "+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), "git branch -D "+n+"   (once its commits are landed or not needed)")}
+		}
+	}
+	if _, err := e.git(ctx, e.Dir, "update-ref", "-d", "refs/heads/"+n, sha); err != nil {
+		return []string{kept("branch "+n, "could not delete it: "+oneLine(err.Error()), "git branch -D "+n)}
+	}
+	return []string{"removed branch " + n}
+}
+
+// hasToken: the id is a whole token of the branch name, split as Own does.
+func hasToken(name, id string) bool {
+	for _, tok := range strings.FieldsFunc(name, func(r rune) bool { return r == '/' || r == '-' || r == '_' || r == '.' }) {
+		if tok == id && id != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func isAncestor(e Env, ctx context.Context, sha, of string) bool {
