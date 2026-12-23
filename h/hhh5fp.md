@@ -39,7 +39,7 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 - [x] Golden: the task page shows the task's tags as #tag, on the existing 'created … · updated … · slug' line, no extra row
 - [ ] ~~Golden: on a task page the corner reads '? 1 for you on the board', so it is not taken for this task; the overview keeps '? 1 for you'~~ (not relevant: Jørgen 17:20Z: the task corner should count and reach this task’s questions, not relabel the board total., crab, 2026-12-23)
 - [x] Golden: overview keeps ? 15 for you. On qs6xxh the corner reads Q · 1 question for you, with Q underlined; count only open questions to the viewer on this task. Hide at zero. Keep the shortcut visible on narrow screens.
-- [ ] Test: Q reveals and focuses the first open question for me below the fold, opens its section, then cycles in page order and wraps. With one it returns there. Skip others and answered questions. a answers the focused question, ? still opens help, Q types normally in prompts.
+- [x] Test: Q reveals and focuses the first open question for me below the fold, opens its section, then cycles in page order and wraps. With one it returns there. Skip others and answered questions. a answers the focused question, ? still opens help, Q types normally in prompts.
 - [ ] Colour golden: reuse the amber of overview asked: in the corner and on just the ? beside each open question for me. Keep the check text, heading and cursor unchanged. No extra line; NO_COLOR keeps the symbols.
 
 ## Notes
@@ -57,6 +57,7 @@ check 1: f1b008c7c: TestTitleBlockReadsLikeTheBoard green; goldens testdata/deta
 check 2: f1b008c7c: same test (breadcrumb without id, no-epic row 'ID title'); testdata/24403z/breadcrumb-100x30.txt regenerated
 check 4: f1b008c7c: TestTitleBlockReadsLikeTheBoard asserts #tag words on the created line
 check 6: f1b008c7c: TestCornerCountsThisTasksQuestions (3 questions, overview keeps '? N for you', no Q on a task with none, width 36 keeps Q), TestCornerOneQuestionIsSingular. Mutants: singular off -> TestCornerOneQuestionIsSingular FAIL; overview-only guard off -> TestCornerCountsThisTasksQuestions FAIL; narrow squeeze off -> same FAIL
+check 7: f1b008c7c: TestQRevealsAndCyclesMyQuestions, TestQWithOneQuestionReturnsThere, TestQKeysAroundIt (a answers, ? help, Q typed in the answer). Mutant: out-of-view reveal off -> TestQRevealsAndCyclesMyQuestions FAIL. Help row Q in helpkeys.go. Not tested: a folded Acceptance opening on Q (code in jumpQuestion, no test).
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
