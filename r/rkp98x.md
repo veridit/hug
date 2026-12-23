@@ -1,7 +1,7 @@
 ---
 id: rkp98x
 title: "Opening the TUI types the terminal's colour answer into a request"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["nautilus"]
@@ -9,6 +9,12 @@ labels: ["tui"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-23
 updated: 2026-12-23
+doing_since: "2026-12-23T07:57"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["nautilus"]
 ---
 
 ## Goal
@@ -38,3 +44,7 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 Found (crab 11:57Z), and my first explanation in Details was wrong: the second question is asked in newModelCtx (resize, helpText, sectionText), just before the program starts, not while it reads keys. Reproduced in a pseudo-terminal with the installed v2612.0.31; script /Users/jhf/.jcode/scratch/osc11c.py BIN DIR MODE. MODE normal and typed: clean. focus (a focus event waits in the input), mouse (two mouse moves wait), swapped and late (the cursor report comes before the colour answer): the request line opens with 0000/0000/0000 in it. Cause: termenv reads one answer of at most 25 bytes, and an event in front of it, or another order, makes it give up and leave the answer in the input, where Bubble Tea reads it as keys. Also: EVERY hug command asks, even hug version, because Bubble Tea asks at import (tea_init.go). On a terminal that does not answer, hug version takes 5.0 s.
 
 RULINGS (crab 11:57Z). 1) One reader of the terminal: only the TUI's own input reader ever reads an answer. It takes a whole OSC reply (ESC ] ... BEL or ESC \\) out of the key stream, also when split over reads, wherever it comes and in any order, and hands the background colour to the theme. That is no guess about keys: an OSC string is never typed. A lone ESC or Alt-] must still work at once. The cursor report is not needed: ask for the colour only. 2) The TUI asks once, after it has the keyboard, and never waits for the answer: the first frame uses COLORFGBG, else dark, and repaints if the answer says otherwise. Keep the input a real terminal for Bubble Tea (raw mode, cancel, editor hand-over: embed *os.File, override Read). Same for muninn's TUI if it is still reachable. 3) No other hug command asks the terminal anything. Bubble Tea's import question must go too: first try to have it answered before that package starts (Go starts packages in import path order once their imports are ready; GODEBUG=inittrace=1 shows it) and add a test that fails if the order changes; if that cannot be made certain, say so on the task before you copy or replace a library. 4) After quitting, and after R's reload into a new binary, no answer may be left for the shell or the next hug. 5) Tests: a Go pseudo-terminal test of the real binary with normal, swapped, late, focus, mouse and never-answering, plus a light background; red first. 6) Goldens must not change. The Mac is on battery: tests by name only, and ask crab before the full pretest.
+
+
+## History
+- 2026-12-23T07:57 todo -> doing/active (take)
