@@ -1,7 +1,7 @@
 ---
 id: gckywj
 title: "Land regenerates goldens a clean replay made stale"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["tapir"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T06:13"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["tapir"]
 ---
 
 ## Goal
@@ -36,3 +42,7 @@ Split from ta6sha, which does the conflict case and brings [land] generated and 
 crab 2026-12-23: hug.toml [land] generated and regenerate are set since 09:04Z (the TUI's expected screens: testdata/*/*.txt and testdata/tmux/*/*.txt, not the boards used as input). Tried on clean main b607f87aa: 0 files changed, 6 min 39 s on the busy Mac at 2 processes. So regenerate only when the replay changed what the screens are made of, not on every land.
 
 crab rulings: the place is where a local check of the running land ends red (land.go, macos.go, local.go), after nc3z5e's check that the replay folder is whole. Use ta6sha's regenerate() with no conflicted files, so nothing is removed first; a stray file stops the land as it does there. To save the 6 min 39 s: run it only when the failing step names a package or folder that holds a generated file (match the FAIL line's package against [land] generated); any other red stops at once as today. The commit it makes is new code: cancel the old CI run, push once, one more round, and never a second. A CI red on GitHub that is only goldens counts the same way. Tests aim by event in the notes, never by the count of gh calls (sbbwt5). Base on origin/main. Fail-first test committed first. Tests by name; scripts/pretest once at the end on the committed, rebased tree, exit code in a file. changelog.d/ID.md. Push the task branch only, nothing to ci/. Then review; I land it.
+
+
+## History
+- 2026-12-23T06:13 todo -> doing/active (take)
