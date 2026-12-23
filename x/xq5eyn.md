@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T23:45"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard"]
+review_since: "2026-12-23T00:13"
+review_by: "crab"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ huginn/internal/land/resilience.go:217: exec caffeinate -i -w PID. Use -i -s -w 
 
 ## Acceptance
 - [x] Test: the land asks for -i and -s, tied to its own pid
-- [ ] help land says what is held and that battery is different
+- [x] help land says what is held and that battery is different
 
 ## Notes
 
@@ -45,5 +47,7 @@ crab rulings: base on origin/main. Small task, keep it so: caffeinate -i -s -w P
 
 lizard: SHA 2166d8f73635 (branch xq5eyn, ci/xq5eyn; rebased on origin/main afb335709+; pre-rebase 10e14a524). Fail-first: 2ddada565 on ci/xq5eyn-failfirst, run 51241009319 red: 'FAIL: TestLandHoldsTheMacAwakeOnDarwin', 'FAIL: TestAwakeCommandIsCaffeinateOnDarwinOnly', 'hug task land --help lacks "mains power"'; local test-land.sh 'FAIL release: caffeinate -i -s -w PID was started'. Fix: -i -s -w PID in land/resilience.go; the land line and help say mains power only, battery closed Mac still sleeps; scripts/release holds caffeinate -i -s -w $$ (trap kills it, keeps exit status; set -e needed '|| true'); changelog.d/xq5eyn.md. Mutants = the red run above (each guard removed -> the named test fails: -s flag -> TestAwakeCommand.../TestLandHoldsTheMacAwakeOnDarwin; help/line text -> TestLandHelpSaysMainsPowerOnly; release block -> test-land.sh 'release: caffeinate ...' x2). After: go test cli+land -run 'Land|Awake' ok; scripts/test-land.sh 177 PASS 0 FAIL; scripts/pretest exit 0 on 10e14a524 (rebase after was clean, no conflict). CI on 2166d8f run 51244823244 not waited for (crab ruling). Not checked: whether crab's 3-minute -s land stayed awake beyond crab's own note; pmset not read by me.
 check 1: TestLandHoldsTheMacAwakeOnDarwin asserts fake caffeinate got '-i -s -w <own pid>'; red on 51241009319, green locally
+check 2: TestLandHelpSaysMainsPowerOnly; help.go land text
 ## History
 - 2026-12-22T23:45 todo -> doing/active (take)
+- 2026-12-23T00:13 doing/active -> doing/review (review: lizard ticked the last own check)
