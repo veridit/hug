@@ -4,6 +4,13 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.32 - 2026-12-23
+
+- Fixed: tests no longer go red around midnight UTC: the fix-trail tests take their own clock (hug mem forget, remember and rescope stamp the trail from it).
+- Refuses broad kill commands from agents: in a PiG session (hug's extension, at `tool_call`) and in Claude Code and Codex (a `PreToolUse` hook that `hug mem install` adds, `hug mem hook claude-guard` / `codex-guard`), a bash command with `pkill`, `killall`, `kill -1`, `kill 0`, `fuser -k`, or a kill whose pids come from `pgrep`, `ps`, `lsof` or `pidof` (also after `&&`, `;`, `|`, and inside `sh -c`) is refused before it runs, with a `fix:` line that shows how to keep a run's pid and stop that pid with its children; `kill` by a literal pid or `$!` runs as before. No model call, no prompt (y70rra).
+- `hug msg sent [--unread]` shows a sender which of its messages were read, delivered or are still unread, oldest unread first; a message to a member whose name went to a new one says "nobody will read it" with a `fix:` line that sends the text to the task's holder (or the coordinator), and a send that is only filed ends with `next: hug msg sent` (zksqhy).
+- The TUI writes a tag `#tag` everywhere (rows, headings, board cards, search results), and a tag heading names every tag all its rows share (`#paper-cut #plan  [3]`), so those rows no longer repeat them; a tag only some rows have stays on those rows (vszsg6).
+
 ## v2612.0.31 - 2026-12-23
 
 - An approved member goes straight on: while the coordinator lands its approved work, that task is no longer its active one, so `hug task take` and `hug task next --mine` go on to the next task at once; an AMEND or a red land brings it back, and with two in hand the older is named first (njk9m4).
