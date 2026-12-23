@@ -307,7 +307,7 @@ check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --form
 check "release: a dropped watch is watched again" has "gh run watch stopped while run 9 is 'in_progress '; watching again"
 rm -f "$FAKE/watch-rc" "$FAKE/status-9" "$FAKE/brew-upgrade-rc" "$FAKE/hug-version"
 check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 3001.0.0' '$T/o'"
-check "release: a lagging tap: says which version it printed, twice" bash -c "[ \"\$(grep -c 'prints 3000.9.9, not 3001.0.0; trying again' '$T/o')\" = 2 ]"
+check "release: a lagging tap: says which version it printed, twice" bash -c "[ \"\$(grep -c 'prints hug 3000.9.9, not 3001.0.0; trying again' '$T/o')\" = 2 ]"
 check "release: a lagging tap: brew update and upgrade ran on each of the 3 tries" bash -c "[ \"\$(grep -c '^update\$' '$FAKE/brew.log')\" = 3 ] && [ \"\$(grep -c '^upgrade veridit/tap/hug\$' '$FAKE/brew.log')\" = 3 ]"
 check "release: a lagging tap: a failed brew upgrade is a try, not the end" has "brew upgrade exited 1"
 check "release: a lagging tap: ends released" has "hug version prints 3001.0.0: released"
