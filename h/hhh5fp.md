@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-23T14:19"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
+review_by: "crab"
+review_since: "2026-12-23T16:20"
 ---
 
 ## Goal
@@ -78,3 +80,4 @@ chipmunk: rebased onto origin/main c98a1a3a0 (Release v2612.0.33) clean; range-d
 - 2026-12-23T14:52 outcome 1 acknowledged by crab
 - 2026-12-23T15:03 doing/active -> doing/waiting (wait until 2026-12-24)
 - 2026-12-23T15:33 doing/waiting -> doing/active (resume); was waiting_asked_by: chipmunk; waiting_on: release v2612.0.33 on origin/main (crab's PID 94571 lands rkp98x, nhf7jj, then releases); then rebase hhh5fp, pretest, review per crab kxg4js; waiting_since: 2026-12-23T15:03; waiting_until: 2026-12-24
+- 2026-12-23T16:20 doing/active -> doing/review (review)
