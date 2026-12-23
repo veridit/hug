@@ -4,7 +4,7 @@ title: "Land regenerates generated files when only they conflict"
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["shrimp"]
+assignee: ["crab"]
 labels: ["land","team"]
 rank: "zzzzzzzzzzyn"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["shrimp"]
+held_by: ["shrimp","crab"]
 ---
 
 ## Goal
@@ -59,3 +59,4 @@ check 3: same test asserts the note names testdata/g.golden
   > review by crab
   APPROVE 92d84ded944f4ec3bedff56ac6d60048a9c7fbb3 read whole, pretest green on it. The second case is gckywj.
 - 2026-12-23T03:31 answer 1 delivered to shrimp (01a2a1ad-2570-77ed-8b05-1c38427c11fd): hug's PiG extension, pid 84024
+- 2026-12-23T03:31 handed to crab: shrimp's session went silent (last seen 2026-12-12 05:19)
