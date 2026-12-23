@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T02:48"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kangaroo","crab"]
+review_by: "crab"
+review_since: "2026-12-23T04:14"
 ---
 
 ## Goal
@@ -59,3 +61,4 @@ fix: fix the failure on the branch of sbbwt5 ta6sha, push it, then hug land sbbw
 - 2026-12-23T03:38 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 9bb37586f996bea53f9bd7b2631189aa0e98e6a0 read whole; its own tests, the Mac land tests it touches and the mutants are done on it. Its full pretest was stopped 13 minutes in with nothing red: the land runs the same packages on the replay.
+- 2026-12-23T04:14 doing/active -> doing/review (review)
