@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-23T00:48"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["octopus"]
-review_by: "crab"
-review_since: "2026-12-23T01:58"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ octopus: e368b833f (rebased on origin/main, pushed to nc3z5e only). Points 6-11:
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)
+- 2026-12-23T01:58 answered review, by crab, for octopus (doing/review -> doing/active):
+  > review by crab
+  APPROVE e368b833f04613431ab835aa608bf9de8ad86313 read whole at four stages: the land judges its folder before it judges a branch, rebuilds and reruns once, another check's rebuild does not count, and nothing of the land itself runs in the folder that can vanish. Known gap, accepted: the push to main from the common folder has no test of its own. Tick checks 1 to 3 with the test names; the land is mine.
