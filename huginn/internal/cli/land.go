@@ -38,18 +38,18 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 	// One batch: every task is read from the board first, so a task that is
 	// not landable stops all of them before anything is replayed.
 	var reqs []land.Request
-	var pretest, regenerate string
-	var generated []string
+	var pretest string
 	for _, ref := range f.args {
 		id, branch, review, notes, pt, err := a.landTask(ctx, ref)
-		if err == nil {
-			generated, regenerate, err = a.landRegen(ctx)
-		}
 		if err != nil {
 			return nil, err
 		}
 		reqs = append(reqs, land.Request{ID: id, Branch: branch, Review: review, Notes: notes})
 		pretest = pt
+	}
+	generated, regenerate, err := a.landRegen(ctx)
+	if err != nil {
+		return nil, err
 	}
 	idList := make([]string, len(reqs))
 	for i, r := range reqs {

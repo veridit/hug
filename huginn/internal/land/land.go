@@ -557,6 +557,11 @@ func matchesAny(globs []string, name string) bool {
 // a file that is not generated stops the land naming it. regen names the
 // files and the lines; the whole diff is in the land's log folder.
 func (e Env) regenerate(ctx context.Context, wt string, r Request, conflicted []string) (sha, regen string, err error) {
+	// main's version stands in the land commit; it is removed from the folder
+	// so that a file regenerate does not write cannot keep it unnoticed.
+	for _, f := range conflicted {
+		_ = os.Remove(filepath.Join(wt, f))
+	}
 	cmd := exec.CommandContext(ctx, "sh", "-c", e.Regenerate)
 	if nice, err := exec.LookPath("nice"); err == nil {
 		cmd = exec.CommandContext(ctx, nice, "-n", "19", "sh", "-c", e.Regenerate)
@@ -568,6 +573,12 @@ func (e Env) regenerate(ctx context.Context, wt string, r Request, conflicted []
 		lines := strings.Split(strings.TrimSpace(string(out)+"\n"), "\n")
 		return "", "", fail(fmt.Sprintf("run it yourself in a worktree of %s: %s", r.Branch, e.Regenerate),
 			"regenerate failed on the replay of %s: %v: %s; nothing pushed", r.Branch, runErr, firstFailing(lines))
+	}
+	for _, f := range conflicted {
+		if _, err := os.Stat(filepath.Join(wt, f)); err != nil {
+			return "", "", fail(fmt.Sprintf("ask %s's worker to rebase %s onto %s/main, push it, then hug land %s", r.ID, r.Branch, Remote, r.ID),
+				"conflict in %s on the replay of %s/%s: hug.toml [land] generated lists it but regenerate did not write it; nothing pushed", f, Remote, r.Branch)
+		}
 	}
 	modified, _ := e.git(ctx, wt, "diff", "--name-only")
 	untracked, _ := e.git(ctx, wt, "ls-files", "--others", "--exclude-standard")
