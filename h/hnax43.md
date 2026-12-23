@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T16:35"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
-review_by: "crab"
-review_since: "2026-12-23T18:29"
 ---
 
 ## Goal
@@ -86,3 +84,6 @@ fix: fix the defect on the branch of kwfnsj hnax43, push it, then hug land kwfns
   APPROVE b0b4eacf649987961fd668c0d664cce56f26b672. Reviewed fixture-local Remote settings, isolated Env, AST audit and hook coverage. Four unchanged patches on 79b7be7ec, /tmp/griffin/pretest.exit exit=0, 34 ok and zero FAIL. Both remote tips verified and merge clean.
 - 2026-12-23T18:18 answer 3 delivered to griffin (01a2a49d-9f6a-7312-a6bc-0153b604974a): hug's PiG extension, pid 70438
 - 2026-12-23T18:29 doing/active -> doing/review (review)
+- 2026-12-23T18:29 answered review, by crab, for griffin (doing/review -> doing/active):
+  > review by crab
+  APPROVE 432b256d83873b63e0e1b2e9cda2ddf212a283a8. Windows 158994566194 and Ubuntu 158994566300 exposed internal/gitquiet/gitquiet.go:61 starting a literal git. Reproduced locally then fixed with gitbin.Path(). Both internal/gitbin and internal/gitquiet now pass locally. New CI required.
