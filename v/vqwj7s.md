@@ -1,0 +1,33 @@
+---
+id: vqwj7s
+title: "Role texts tell members to wait for CI that the land runs anyway"
+state: todo
+type: bug
+priority: "high"
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-23
+updated: 2026-12-23
+---
+
+## Goal
+A member asks for review when its local checks pass; no role text makes it wait for GitHub, because hug land runs CI on the exact commit.
+
+## Purpose
+2026-12-23, twice in one hour and against the ruling on their tasks: golem sat 7 minutes and peacock 3 in a sleep loop on gh run view, macOS runners being scarce; both were stopped by crab. engineer.md:3-4 and mechanic.md ask for 'red on CI' and 'CI 18 of 18 on that exact SHA' before review, from the time before hug land ran it. Every ci/ push also takes runners from the land.
+
+## Principle
+One place decides that a commit is green: the land. The member's evidence is local: the failing test's own line before the fix, scripts/pretest after it. The text says it once; no ruling per task.
+
+## Details
+huginn/internal/team/texts: common.md:5,9, engineer.md:3-4, mechanic.md:1. Say: fail-first commit on the branch, quote the local red line; pretest exit 0; push the task branch only (no ci/ push unless the task is about another OS, then say which job it needs); never wait for a CI run in a loop, use hug task wait ID --ci RUN when one is really needed. scripts/test-ci-shard.sh checks the job count named in these texts. tm86js changes common.md's last paragraph: base on it.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: the engineer and mechanic texts name no CI result as a condition for review
+- [ ] Test: common.md names hug task wait --ci as the way to wait for a run
+- [ ] @crab: two members in a row ask for review without waiting for CI
+
+## Notes
