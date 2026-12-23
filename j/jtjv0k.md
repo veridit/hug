@@ -52,3 +52,4 @@ check 4: scripts/test-pretest.sh 15a-15f, 51 cases 0 failed; cli alone 18m46s ->
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
+- 2026-12-23T05:26 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
