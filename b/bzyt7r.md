@@ -53,6 +53,13 @@ hug land (crab): step: CI run 51317655093 on 68a4ae2695216e6f5f243e2f37b913a13d9
 hug land (crab): step: local green 68a4ae2695216e6f5f243e2f37b913a13d955ef3 extras
 hug land (crab): step: local green 68a4ae2695216e6f5f243e2f37b913a13d955ef3 macos
 hug land (crab): on main 08dad46f9faa686eceb2e70db07bb354b84f04db (CI RUN 51317655093, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 3f9156d on main 2026-12-23: Tests first: the Mac git stub is passed over when the real git is there (bzyt7r)
+landed 46f8090 on main 2026-12-23: Every git hug starts goes through gitbin.Path: on a Mac the real git, not…
+landed a4c45f6 on main 2026-12-23: Fail-first: no unchanging fact is asked of git twice within one command; gitbin…
+landed 56e3534 on main 2026-12-23: One command asks git once for the top folder, the common dir and core.sshCommand…
+landed 830805c on main 2026-12-23: changelog fragment (bzyt7r)
+landed 82d0431 on main 2026-12-23: piginbox/poke.go keeps its literal git: the pig extension copies it outside…
+landed 08dad46 on main 2026-12-23: Land bzyt7r on main (bzyt7r)
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T06:44 doing/active -> doing/review (review: walrus ticked the last own check)

@@ -46,6 +46,9 @@ hug land (crab): step: pushed 68a4ae2695216e6f5f243e2f37b913a13d955ef3 to ci/bzy
 hug land (crab): step: CI run 51317655093 on 68a4ae2695216e6f5f243e2f37b913a13d955ef3
 hug land (crab): step: local green 68a4ae2695216e6f5f243e2f37b913a13d955ef3 extras
 hug land (crab): step: local green 68a4ae2695216e6f5f243e2f37b913a13d955ef3 macos
+landed f2a5f14 on main 2026-12-23: Fail-first: test-pretest leaves the caller's real-git folder alone (amq7p7)
+landed e4ff788 on main 2026-12-23: test-pretest: the whole script's TMPDIR is its own folder (amq7p7)
+landed 68a4ae2 on main 2026-12-23: Land amq7p7 on main (amq7p7)
 ## History
 - 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
 - 2026-12-23T07:10 doing/active -> doing/review (review)
