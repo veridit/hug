@@ -36,7 +36,7 @@ crab wrote /Users/jhf/Projects/hug/.pig/settings.json: compaction enabled, reser
 ## Acceptance
 - [x] Probe: a scratch pig session with a low threshold writes a compaction entry; the exact setting and trust that made it fire, noted
 - [ ] A live team session's log shows a compaction at ~150k
-- [ ] Thresholds come from hug settings: default 150000, per model, per member/role, 0 never; changed without restart; test per case
+- [x] Thresholds come from hug settings: default 150000, per model, per member/role, 0 never; changed without restart; test per case
 - [ ] Each compaction is logged with tokens before/after, model, member and task
 
 ## Notes
@@ -105,6 +105,7 @@ handed on after v0.7.146: check 2 open, hugr's active work
 2026-12-17 crab: taken over from hugr. All code landed and shipped (v0.7.146: 17ce01f, 204177f, 9412d6e, 601e653). Left: tick checks 3-4 against main's tests, and check 2 live (a team session compacting at its threshold).
 crab 12-19: checks 2-4 open (live compaction, thresholds from settings, compaction log); unstarted, giving it back to todo until staffed.
 crab 11:32: z5v6fs (approved eb23f0827, landing) makes hug team install the current PiG extension before each member starts, so the compaction this task shipped finally reaches members. Check 2 can be observed on the first member that passes 150k after the next release.
+check 3: 0760de0cb: TestThresholdFromSettings and TestSettingsAreReadEachTime passed. Default 256000 per Jørgen (9412d6e replaces 150000), model/role/member, zero disables, reload each agent_end in pig/hug/extension.go:116.
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
