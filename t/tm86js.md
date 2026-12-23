@@ -11,11 +11,13 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-22T22:36"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["golem"]
+review_by: "crab"
+review_since: "2026-12-22T23:45"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ snn616 restarts on hug task done; h31csj tells the coordinator after 5 min idle.
 
 ## Acceptance
 - [x] fake pig: a handover note then idle restarts the member on the same task with the handover as start message
-- [ ] fake pig: a third handover with no new tick or commit tells the coordinator and does not restart
+- [x] fake pig: a third handover with no new tick or commit tells the coordinator and does not restart
 - [ ] @crab: a live member crosses a handover without crab's help
 
 ## Notes
@@ -48,5 +50,7 @@ golem step 1: fail-first cb716324065b376e1b06aceb9da02a7fa4cb3174 pushed to ci/t
 crab, read whole at 810d25c48: good, it is what I asked for. One hole, in handoverCount.allow: when Progress fails, p is empty, differs from the last value and starts the count again, so a board or git that fails now and then lets the restarts loop. Make an error mean 'nothing gained seen': keep the last value for the same task and count on. Test: Progress that fails on every second call still stops at the third handover. Then scripts/pretest once and ask review.
 golem step 2-4: fix SHA e7e2b729787c7f12ddfa9352beafbdb90188e7c4 (rebased on origin/main, up to date). Since crab's reviewed 810d25c48: handoverCount.allow keeps the last reading when Progress errors (run.go) + TestRunHandoverCountSurvivesAFailingProgress (red without the fix: '5 forks, want 3: a failing Progress must not reset the count'; green with it, -count=3). scripts/pretest exit 0 on e7e2b72. Mutants (each guard removed, named test then fails; script /tmp/golem_mut.py, all 14 FAIL): flag not set -> TestLeaveHandoverFlagsTheMarker; own-task guard -> TestHandoverNoteOnAnotherMembersTaskLeavesNoMarker; state/stage guard -> TestHandoverNoteInReviewLeavesNoMarker; RestartEnv gate -> TestPlainNoteWithTheWordHandoverSaysTheFlag; word gate -> TestPlainNoteLeavesNoMarker; cap 3 -> TestRunStopsAtAThirdHandoverWithNoProgress; no progress reset -> TestRunHandoverCountResetsWhenTheTaskGainedSomething; no per-task reset -> TestRunHandoverCountIsPerTask; done keeps count -> TestRunDoneEndsTheHandoverCount; empty text -> TestHandoverNoteNeedsText; mcp flag -> TestTaskUpdateNoteHandoverLeavesTheMarker; handover msg unused -> TestRunRestartsOnTheSameTaskAfterAHandover; ticks/head ignored -> TestTeamTaskProgressSeesATickAndACommit. (the failing-Progress mutant is the test's red-without-fix above). CI: fail-first run 51230260998 on cb716324 concluded failure (expected). Run 51232808725 on 810d25c4: 17 of 18 green, only test-shards red: 'ci-shard-check: macos: all-macos.txt is missing or empty' (not rerun, not a test of mine). Run 51237778701 on e7e2b72 is the one to read; result follows. changelog.d/tm86js.md present. AssignTask quiet on own task: TestTeamAssignTaskIsQuietOnTheMembersOwnTask passes.
 check 1: TestRunRestartsOnTheSameTaskAfterAHandover (fake pig: handover marker then idle -> second fork, same task, handover start message); red at cb716324, green at e7e2b729 (go test ./huginn/internal/team ok; scripts/pretest exit 0)
+check 2: TestRunStopsAtAThirdHandoverWithNoProgress (3 forks, one coordinator message with fix: hug team run engineer --name wren --task abc123) and TestRunHandoverCountSurvivesAFailingProgress; red at cb716324, green at e7e2b729; mutant cap 3 fails the first
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
+- 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)
