@@ -1,0 +1,1 @@
+- A land no longer breaks other test runs on the same Mac: its script test put a fake git in the folder they take theirs from.
