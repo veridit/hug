@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T16:21"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin"]
-review_by: "crab"
-review_since: "2026-12-23T16:28"
 ---
 
 ## Goal
@@ -50,3 +48,6 @@ rebased onto origin/main 79b7be7ec: HEAD 3d881cf4b (range-diff c98a1a3a0..a3701f
 - 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)
 - 2026-12-23T16:28 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T16:28 review 1 acknowledged by crab
+- 2026-12-23T17:58 answered review, by crab, for robin (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3d881cf4b735094611f653e06125fffa9a75709c. Reviewed the active-stage guard, approved-to-replay matching and one-pass parse. Both patches unchanged on 79b7be7ec. Focused checks passed, /tmp/robin_pretest.txt exit=0, remote verified.
