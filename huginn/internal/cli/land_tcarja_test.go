@@ -72,6 +72,8 @@ case "$1 $2" in
   c=$(cat "FAKE/viewcalls" 2>/dev/null || echo 0); c=$((c+1)); echo $c > "FAKE/viewcalls"
   v="FAKE/view.json"; n=$(cat "FAKE/reran" 2>/dev/null || echo 0)
   if [ -f "FAKE/view-after-main.json" ] && [ "$(git --git-dir "ORIGIN" rev-parse main)" != "$(cat "FAKE/main-start")" ]; then sed "s/@SHA@/$sha/" "FAKE/view-after-main.json"; exit 0; fi
+  # sbbwt5: served once the board's notes hold both local green steps, macos and extras
+  if [ -f "FAKE/view-after-greens.json" ] && grep -rqE 'step: local green [0-9a-f]{40} macos' "BOARD" && grep -rqE 'step: local green [0-9a-f]{40} extras' "BOARD"; then sed "s/@SHA@/$sha/" "FAKE/view-after-greens.json"; exit 0; fi
   if [ -f "FAKE/view-call-$c.json" ]; then sed "s/@SHA@/$sha/" "FAKE/view-call-$c.json"; exit 0; fi
   if [ -f "FAKE/view-rerun-$n.json" ]; then v="FAKE/view-rerun-$n.json"; elif [ "$n" -gt 0 ] && [ -f "FAKE/view-rerun.json" ]; then v="FAKE/view-rerun.json"; fi
   sed "s/@SHA@/$sha/" "$v" ;;
@@ -117,7 +119,7 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 		}
 	}
 	gh := filepath.Join(root, "bin", "gh")
-	write(gh, strings.ReplaceAll(strings.ReplaceAll(fakeGH, "FAKE", f.fake), "ORIGIN", f.origin), 0o755)
+	write(gh, strings.NewReplacer("FAKE", f.fake, "ORIGIN", f.origin, "BOARD", filepath.Join(a.Cwd, ".hug", "tasks")).Replace(fakeGH), 0o755)
 	write(filepath.Join(f.fake, "view.json"), viewGreen, 0o644)
 	a.GH = gh
 	a.LandOS = "linux"                                       // never the host's: a Mac would run the macOS tests locally (p9eehn)
