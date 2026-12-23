@@ -4,7 +4,7 @@ title: "hug land on a Mac runs the same tests twice: pretest, then the macOS run
 state: "doing"
 type: feature
 priority: ""
-assignee: ["fish"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["fish"]
+held_by: ["fish","crab"]
 review_by: "crab"
 review_since: "2026-12-22T21:33"
 ---
@@ -50,3 +50,4 @@ fish step 2: fix at dbc269c3831718799fd0dba10c5dd7894ee3a2fa (branch sjcxpj, ci/
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
+- 2026-12-22T21:34 handed to crab: fish's session went silent (last seen 2026-12-03 08:39)
