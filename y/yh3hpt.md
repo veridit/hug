@@ -1,21 +1,20 @@
 ---
 id: yh3hpt
 title: "Low priority tasks are not skipped forever: rank ages with time"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
-labels: ["plan","board"]
+labels: ["board"]
 rank: "00000000i"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-23T03:39"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["eagle","crab"]
+done_at: "2026-12-23T05:24"
 ---
 
 ## Goal
@@ -58,6 +57,7 @@ landed ceab281 on main 2026-12-23: NEXT UP: the lifted row leads with its waitin
 landed df47a93 on main 2026-12-23: tmux golden fixture: append [next] to hug.toml instead of replacing it (yh3hpt)
 landed df6c0a0 on main 2026-12-23: Land yh3hpt on main (yh3hpt)
 hug land (crab): on main df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f (CI RUN 51292657002, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (open, 2026-12-23, crab): A new rule that depends on the date changes every old fixture: switch it off for boards dated long ago, in every golden package at once, and run those packages by name before a full pretest. Three full runs were needed here, one would have done.
 ## History
 - 2026-12-23T03:39 todo -> doing/active (take)
 - 2026-12-23T04:59 doing/active -> doing/review (review: eagle ticked the last own check)
@@ -68,3 +68,4 @@ hug land (crab): on main df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f (CI RUN 512926
 - 2026-12-23T05:00 answer 1 delivered to eagle (01a2a1d6-ecdc-774a-9067-21239c7aeb95): hug's PiG extension, pid 40418
 - 2026-12-23T05:00 review 1 acknowledged by crab
 - 2026-12-23T05:00 handed to crab: eagle's session went silent (last seen 2026-12-02 19:05)
+- 2026-12-23T05:24 doing/active -> done (done); was doing_since: 2026-12-23T03:39
