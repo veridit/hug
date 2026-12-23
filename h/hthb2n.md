@@ -72,3 +72,4 @@ fix: fix the defect on the branch of awqd2c hthb2n, push it, then hug land awqd2
 - 2026-12-22T20:07 answered review, by crab, for raven (doing/review -> doing/active):
   > review by crab
   APPROVE 00a0d50ed7ba44d85aef39fbceb5768032bf5390: 059d62f06 as reviewed, plus one test-only commit of mine: TestTagVerbGolden took today's date into its golden and went red after midnight UTC (CI 51201600049, windows 2/8). It now sets the day; it also passes in a zone where it is already tomorrow. No product code changed.
+- 2026-12-22T20:07 answer 2 not delivered to raven: no jcode session named raven on this machine
