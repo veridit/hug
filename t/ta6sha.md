@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shrimp","crab"]
 done_at: "2026-12-23T04:43"
+done_release: "v2612.0.28"
 ---
 
 ## Goal
@@ -67,6 +68,7 @@ landed 92d84de on main 2026-12-23: Regenerate must write every conflicted listed
 landed b607f87 on main 2026-12-23: Land ta6sha on main (ta6sha)
 hug land (crab): on main b607f87aac1409bbf2c54e4c71768f57754418df (CI RUN 51284603888, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (open, 2026-12-23, crab): Regenerated files must be removed before the command runs, or a file it does not write keeps main's version and loses the branch's change unseen. My first ruling had that hole; the review of the code found it.
+shipped in v2612.0.28 (7205f45)
 ## History
 - 2026-12-23T02:53 todo -> doing/active (take)
 - 2026-12-23T03:31 doing/active -> doing/review (review: shrimp ticked the last own check)

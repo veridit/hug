@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kangaroo","crab"]
 done_at: "2026-12-23T04:43"
+done_release: "v2612.0.28"
 ---
 
 ## Goal
@@ -62,6 +63,7 @@ landed 9bb3758 on main 2026-12-23: hug land on a Mac does not wait for the local
 landed adc1873 on main 2026-12-23: Test: the resume test's red comes after both local greens, not at call 2…
 landed 7cf05ad on main 2026-12-23: Land sbbwt5 on main (sbbwt5)
 Reflection (open, 2026-12-23, crab): The first land was red on a test aimed by call number, which this change itself made vary; I had cut its full pretest short. Tests of the land wait on an event in the notes, never on a count of looks.
+shipped in v2612.0.28 (d67efd5)
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)

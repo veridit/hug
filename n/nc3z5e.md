@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["octopus","crab"]
 done_at: "2026-12-23T03:11"
+done_release: "v2612.0.28"
 ---
 
 ## Goal
@@ -70,6 +71,7 @@ landed e6ff44e on main 2026-12-23: hug land: one line out at a time; the local c
 landed 38bcaca on main 2026-12-23: Land nc3z5e on main (nc3z5e)
 hug land (crab): on main 38bcacaf800dee24c74a18ce465c22e10e2041cf (CI RUN 51269337034 18/18)
 Reflection (open, 2026-12-23, crab): The race came from two checks speaking at once; Ubuntu's -race run found it, my own land tests ran without -race. Run ./huginn/internal/land with -race before approving code that starts goroutines.
+shipped in v2612.0.28 (ae102ff)
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)

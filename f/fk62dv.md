@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["monkey","crab"]
 done_at: "2026-12-23T03:11"
+done_release: "v2612.0.28"
 ---
 
 ## Goal
@@ -54,6 +55,7 @@ landed 17c2b22 on main 2026-12-23: hug task ask: one open question per check, an
 landed b5745b4 on main 2026-12-23: Land fk62dv on main (fk62dv)
 hug land (crab): on main b5745b4f549d8b0b0f2993660688b5f61535e227 (CI RUN 51269337034 18/18)
 Reflection (open, 2026-12-23, crab): Withdraw follows what an answer does with the stage, not what resume does. A rebase left merge markers that compiled out only because the tests were run: check git status after a conflict.
+shipped in v2612.0.28 (17c2b22)
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take)
 - 2026-12-23T02:19 doing/active -> doing/review (review: monkey ticked the last own check)
