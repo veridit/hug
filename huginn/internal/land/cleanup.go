@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 )
 
@@ -69,10 +68,10 @@ func kept(what, why, fix string) string {
 type worktree struct{ Path, Head, Branch string }
 
 // worktrees lists the repository's worktrees that have a branch checked out.
-func (e Env) worktrees(ctx context.Context) []worktree {
+func (e Env) worktrees(ctx context.Context) ([]worktree, error) {
 	out, err := e.git(ctx, e.Dir, "worktree", "list", "--porcelain")
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	var all []worktree
 	var cur worktree
@@ -97,7 +96,7 @@ func (e Env) worktrees(ctx context.Context) []worktree {
 		}
 	}
 	flush()
-	return all
+	return all, nil
 }
 
 // inWt: path is a member's worktree, under .hug/wt/.
@@ -202,18 +201,18 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		ci := strings.HasPrefix(n, "ci/")
 		if !onMain(sha) && !(ci && isAncestor(e, ctx, sha, gate)) {
 			if !ci {
-				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its tip %s is not on %s/main: it has newer commits", short(sha), Remote), fmt.Sprintf("git push %s --delete %s   (once its commits are landed or not needed)", Remote, n)))
+				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its tip %s is not on %s/main: it has newer commits", short(sha), Remote), fmt.Sprintf("git fetch %s %s && git log --oneline %s/main..FETCH_HEAD", Remote, n, Remote)))
 				continue
 			}
 			// A ci/ branch holds commits as they were before a rebase: judged
 			// by content, never by name (5mvq44).
-			if what := e.notOnMain(ctx, sha, main, gate); what != "" {
-				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), fmt.Sprintf("git push %s --delete %s   (once its commits are landed or not needed)", Remote, n)))
+			if what := e.notOnMain(ctx, sha, main); what != "" {
+				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), fmt.Sprintf("git fetch %s %s && git log --oneline %s/main..FETCH_HEAD", Remote, n, Remote)))
 				continue
 			}
 		}
 		if _, err := e.git(ctx, e.Dir, "push", "--quiet", Remote, "--force-with-lease=refs/heads/"+n+":"+sha, "--delete", n); err != nil {
-			lines = append(lines, kept(Remote+"/"+n, "could not delete it: "+oneLine(err.Error()), fmt.Sprintf("git push %s --delete %s", Remote, n)))
+			lines = append(lines, kept(Remote+"/"+n, "could not delete it: "+oneLine(err.Error()), fmt.Sprintf("git fetch %s %s && git log --oneline %s/main..FETCH_HEAD", Remote, n, Remote)))
 			continue
 		}
 		lines = append(lines, "removed "+Remote+"/"+n)
@@ -223,7 +222,7 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 	// delete it.
 	for _, n := range extras {
 		sha := tips[n]
-		if !onMain(sha) && !isAncestor(e, ctx, sha, gate) && e.notOnMain(ctx, sha, main, gate) != "" {
+		if !onMain(sha) && !isAncestor(e, ctx, sha, gate) && e.notOnMain(ctx, sha, main) != "" {
 			continue
 		}
 		if _, err := e.git(ctx, e.Dir, "push", "--quiet", Remote, "--force-with-lease=refs/heads/"+n+":"+sha, "--delete", n); err == nil {
@@ -231,12 +230,17 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		}
 	}
 	lines = append(lines, e.localFailFirst(ctx, c, main, gate)...)
+	wts, wtErr := e.worktrees(ctx)
 	keptWt := false
-	for _, w := range e.worktrees(ctx) {
+	if wtErr != nil { // fail closed: with no list, nothing local is removed
+		keptWt = true
+		lines = append(lines, kept("worktrees of "+c.ID, "cannot list them: "+oneLine(wtErr.Error()), "git worktree list"))
+	}
+	for _, w := range wts {
 		if w.Branch != c.Branch {
 			continue
 		}
-		fix := "git worktree remove " + w.Path + "   (when nothing works in it any more)"
+		fix := "git -C " + w.Path + " status   (inspect it; remove it yourself when nothing works in it any more)"
 		if !inWt(w.Path) {
 			keptWt = true
 			lines = append(lines, kept(w.Path, "branch "+c.Branch+" is checked out outside .hug/wt/", "git -C "+w.Path+" checkout --detach"))
@@ -289,7 +293,7 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		if !onMain(local) {
 			lines = append(lines, kept("branch "+c.Branch, fmt.Sprintf("its tip %s is not on %s/main", short(local), Remote), "git log --oneline "+Remote+"/main.."+c.Branch))
 		} else if _, err := e.git(ctx, e.Dir, "update-ref", "-d", "refs/heads/"+c.Branch, local); err != nil {
-			lines = append(lines, kept("branch "+c.Branch, "could not delete it: "+oneLine(err.Error()), "git branch -d "+c.Branch))
+			lines = append(lines, kept("branch "+c.Branch, "could not delete it: "+oneLine(err.Error()), "git log --oneline "+Remote+"/main.."+c.Branch))
 		} else {
 			lines = append(lines, "removed branch "+c.Branch)
 		}
@@ -301,44 +305,31 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 }
 
 // notOnMain names the first commit of sha (as "SHA subject") that main does
-// not have in any form, "" when every one is there. A commit is there when
-// git cherry finds its patch on main, or when a commit on main since the
-// fork has its subject and its author date and it is not newer than gate,
-// the approved tip (a patch changed by a rebase).
-func (e Env) notOnMain(ctx context.Context, sha, main, gate string) string {
+// not have, "" when every one is there, proved by content: git cherry finds
+// its patch on main. Nothing else proves it: a subject and a date survive an
+// amend that changes everything. A merge has no patch id, so a merge main
+// lacks is kept unless proved otherwise; and a comparison that fails is
+// "not proved" too: it never reads as landed.
+func (e Env) notOnMain(ctx context.Context, sha, main string) string {
+	label := func(c string) string {
+		subject, _ := e.git(ctx, e.Dir, "log", "-1", "--format=%s", c)
+		return strings.TrimSpace(short(c) + " " + subject)
+	}
+	merges, err := e.git(ctx, e.Dir, "rev-list", "--merges", main+".."+sha)
+	if err != nil {
+		return short(sha) + " (cannot compare it with main: " + oneLine(err.Error()) + ")"
+	}
+	if first, _, _ := strings.Cut(merges, "\n"); first != "" {
+		return label(first) + " (a merge: main may not hold its content)"
+	}
 	out, err := e.git(ctx, e.Dir, "cherry", main, sha)
 	if err != nil {
 		return short(sha) + " (cannot compare it with main: " + oneLine(err.Error()) + ")"
 	}
-	var missing []string
 	for _, l := range strings.Split(out, "\n") {
 		if c, ok := strings.CutPrefix(l, "+ "); ok {
-			missing = append(missing, strings.TrimSpace(c))
+			return label(strings.TrimSpace(c))
 		}
-	}
-	if len(missing) == 0 {
-		return ""
-	}
-	have := map[string]bool{}
-	if base, err := e.git(ctx, e.Dir, "merge-base", main, sha); err == nil {
-		if log, err := e.git(ctx, e.Dir, "log", "--format=%at%x09%s", base+".."+main); err == nil {
-			for _, l := range strings.Split(log, "\n") {
-				have[l] = true
-			}
-		}
-	}
-	gt, _ := e.git(ctx, e.Dir, "log", "-1", "--format=%ct", gate)
-	gateAt, _ := strconv.ParseInt(gt, 10, 64)
-	for _, m := range missing {
-		info, err := e.git(ctx, e.Dir, "log", "-1", "--format=%at%x09%s", m)
-		if err != nil {
-			return short(m)
-		}
-		at, subject, _ := strings.Cut(info, "\t")
-		if n, err := strconv.ParseInt(at, 10, 64); err == nil && have[info] && n <= gateAt {
-			continue
-		}
-		return short(m) + " " + subject
 	}
 	return ""
 }
@@ -352,18 +343,23 @@ func (e Env) localFailFirst(ctx context.Context, c Clean, main, gate string) []s
 	if err != nil || sha == "" {
 		return nil
 	}
-	for _, w := range e.worktrees(ctx) {
+	inspect := "git log --oneline " + Remote + "/main.." + n
+	wts, err := e.worktrees(ctx)
+	if err != nil { // fail closed: with no list, no ref is removed
+		return []string{kept("branch "+n, "cannot list the worktrees: "+oneLine(err.Error()), "git worktree list")}
+	}
+	for _, w := range wts {
 		if w.Branch == n {
-			return []string{kept("branch "+n, "checked out in "+w.Path, "git worktree remove "+w.Path+"   (when nothing works in it any more)")}
+			return []string{kept("branch "+n, "checked out in "+w.Path, "git -C "+w.Path+" status")}
 		}
 	}
 	if !isAncestor(e, ctx, sha, main) && !isAncestor(e, ctx, sha, gate) {
-		if what := e.notOnMain(ctx, sha, main, gate); what != "" {
-			return []string{kept("branch "+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), "git branch -D "+n+"   (once its commits are landed or not needed)")}
+		if what := e.notOnMain(ctx, sha, main); what != "" {
+			return []string{kept("branch "+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), inspect)}
 		}
 	}
 	if _, err := e.git(ctx, e.Dir, "update-ref", "-d", "refs/heads/"+n, sha); err != nil {
-		return []string{kept("branch "+n, "could not delete it: "+oneLine(err.Error()), "git branch -D "+n)}
+		return []string{kept("branch "+n, "could not delete it: "+oneLine(err.Error()), inspect)}
 	}
 	return []string{"removed branch " + n}
 }
@@ -400,7 +396,8 @@ func (e Env) Leftovers(ctx context.Context, c Clean) (lines []string, remove str
 		return nil, ""
 	}
 	var cmds []string
-	for _, w := range e.worktrees(ctx) {
+	wts, _ := e.worktrees(ctx)
+	for _, w := range wts {
 		if w.Branch == c.Branch && inWt(w.Path) {
 			lines = append(lines, "worktree "+w.Path)
 			cmds = append(cmds, "git worktree remove "+w.Path)
