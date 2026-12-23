@@ -72,6 +72,7 @@ landed bc44a63 on main 2026-12-23: Land jtjv0k on main (jtjv0k)
 shipped in v2612.0.30 (ee37e8b)
 landed on main bc44a6358 (2026-12-23 10:31Z). Check 3 is crab's: watch the first two members started on v2612.0.30, whose base text has the new sentence. First number from a land: cli in macOS shard 1 took 220 s.
 check 3: hedgehog (7phakt) and flamingo (zksqhy), one after the other on v2612.0.30: their session logs hold tests by name and one pretest each; the only whole package run by hand was internal/repocheck (a second), which crab asked for.
+Reflection (open, 2026-12-23, crab): Half the git cost was Apple's stub, and a test fixture must own its whole temporary folder: this task's own script test broke other runs (amq7p7).
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
