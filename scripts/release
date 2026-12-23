@@ -24,6 +24,14 @@
 set -euo pipefail
 . "$(dirname "$0")/lib-land.sh"
 
+# Hold the Mac awake for this run (macOS: caffeinate exists), on mains power
+# only: -i and -s, tied to this script's pid (xq5eyn). Gone when the script ends.
+if command -v caffeinate >/dev/null 2>&1; then
+  caffeinate -i -s -w $$ &
+  awake=$!
+  trap 'rc=$?; kill "$awake" 2>/dev/null || true; wait "$awake" 2>/dev/null || true; exit $rc' EXIT
+fi
+
 date="${RELEASE_DATE:-$(date -u +%F)}"
 if [ "${1:-}" = --next ]; then
   fetch
