@@ -50,6 +50,8 @@ hug land (crab): step: replayed 9bb37586f996bea53f9bd7b2631189aa0e98e6a0 as 4030
 hug land (crab): step: pushed f8f67ba2c647710d005a02a26f42453edcd7d576 to ci/sbbwt5-ta6sha-land
 hug land (crab): step: CI run 51278043813 on f8f67ba2c647710d005a02a26f42453edcd7d576
 hug land (crab): step: local green f8f67ba2c647710d005a02a26f42453edcd7d576 extras
+hug land (crab): not landed: batch sbbwt5, ta6sha: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 1: --- FAIL: TestLandMacResumeSkipsWhatIsGreen (2.55s); main unchanged
+fix: fix the failure on the branch of sbbwt5 ta6sha, push it, then hug land sbbwt5 ta6sha   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-f8f67ba2c647.log)
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
