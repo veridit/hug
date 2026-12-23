@@ -2,8 +2,8 @@
 id: sggx9p
 title: "The local macOS run uses GitHub's kind of temp folder"
 state: todo
-type: feature
-priority: ""
+type: "bug"
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzv"
