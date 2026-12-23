@@ -55,7 +55,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
@@ -69,19 +68,16 @@ func Extension() *sdk.Extension {
 	e := sdk.New("hug")
 	showWho := func(ctx sdk.Context) {
 		if name, ok := piginbox.TeamMember(os.Getenv); ok {
-			who := piginbox.Icon(name) + " " + name
-			if role := piginbox.TeamRole(os.Getenv); role != "" {
-				who += " · " + role
-			}
+			who := piginbox.WhoLine(name, piginbox.TeamRole(os.Getenv))
 			ctx.SetTitle(who)
 			ctx.SetStatus("hug", who)
 		}
 	}
 	// The widget and, for the coordinator, the team heading: redrawn at events
-	// only. hug runs off the handler's path; a draw still under way is not
-	// started twice.
+	// only, by one worker. hug runs off the handler's path; a request that comes
+	// while a draw runs is kept (the latest) and drawn when it ends, so the end
+	// of a run is never lost behind a slow start.
 	var (
-		drawing atomic.Bool
 		viewMu  sync.Mutex
 		viewIn  piginbox.SelfInfo
 		viewRow []piginbox.Row
@@ -96,61 +92,74 @@ func Extension() *sdk.Extension {
 		}
 		return w - 1
 	}
-	redraw := func(ctx sdk.Context) {
-		name, ok := piginbox.TeamMember(os.Getenv)
-		if !ok || !drawing.CompareAndSwap(false, true) {
-			return
-		}
-		in := piginbox.SelfInfo{Name: name, Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
-		if u, err := ctx.GetContextUsage(); err == nil && u != nil {
-			in.Tokens, in.Window = u.Tokens, u.ContextWindow
-		}
-		cwd := ctx.Cwd()
-		go func() {
-			defer drawing.Store(false)
-			out, ok := hugOut(cwd, "task", "ls", "--state", "doing", "--jsonl")
-			if !ok {
+	type drawReq struct {
+		ctx  sdk.Context
+		in   piginbox.SelfInfo
+		cwd  string
+		mine []byte // this member's doing rows when the caller has them already
+	}
+	name, member := piginbox.TeamMember(os.Getenv)
+	draw := piginbox.NewCoalescer(func(q drawReq) {
+		mine := q.mine
+		if mine == nil {
+			var ok bool
+			if mine, ok = doingRows(q.cwd, name); !ok {
 				return
 			}
-			board := piginbox.BoardRows(out, time.Local)
-			in.Row = board[name]
-			var rows []piginbox.Row
-			co, _ := hugOut(cwd, "task", "coordinator", "--json")
-			if piginbox.CoordinatorName(co) == name {
-				live, _ := hugOut(cwd, "team", "ls")
+		}
+		in := q.in
+		in.Row = piginbox.BoardRows(mine, time.Local)[name]
+		var rows []piginbox.Row
+		co, _ := hugOut(q.cwd, "task", "coordinator", "--json")
+		if piginbox.CoordinatorName(co) == name {
+			if all, ok := hugOut(q.cwd, "task", "ls", "--state", "doing", "--jsonl"); ok {
+				board := piginbox.BoardRows(all, time.Local)
+				live, _ := hugOut(q.cwd, "team", "ls")
 				for _, n := range piginbox.LiveNames(live) {
 					r := board[n]
 					r.Name = n
 					rows = append(rows, r)
 				}
 			}
+		}
+		viewMu.Lock()
+		viewIn, viewRow = in, rows
+		viewMu.Unlock()
+		q.ctx.SetWidgetRenderer("hug", func(w int) []string {
 			viewMu.Lock()
-			viewIn, viewRow = in, rows
-			viewMu.Unlock()
-			ctx.SetWidgetRenderer("hug", func(w int) []string {
-				viewMu.Lock()
-				defer viewMu.Unlock()
-				v := viewIn
-				v.Now = time.Now()
-				return piginbox.SelfLines(v, fit(w))
-			})
-			if rows == nil {
-				ctx.SetWidgetRenderer("hug-team", nil)
-				return
-			}
-			ctx.SetWidgetRenderer("hug-team", func(w int) []string {
-				viewMu.Lock()
-				defer viewMu.Unlock()
-				return piginbox.TeamLines(viewRow, fit(w), time.Now())
-			})
-		}()
+			defer viewMu.Unlock()
+			v := viewIn
+			v.Now = time.Now()
+			return piginbox.SelfLines(v, fit(w))
+		})
+		if rows == nil {
+			q.ctx.SetWidgetRenderer("hug-team", nil)
+			return
+		}
+		q.ctx.SetWidgetRenderer("hug-team", func(w int) []string {
+			viewMu.Lock()
+			defer viewMu.Unlock()
+			return piginbox.TeamLines(viewRow, fit(w), time.Now())
+		})
+	})
+	// redraw asks for a draw; mine is this member's doing rows when the
+	// handler read them already (agent_end), nil to read them.
+	redraw := func(ctx sdk.Context, mine []byte) {
+		if !member {
+			return
+		}
+		in := piginbox.SelfInfo{Name: name, Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
+		if u, err := ctx.GetContextUsage(); err == nil && u != nil {
+			in.Tokens, in.Window = u.Tokens, u.ContextWindow
+		}
+		draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), mine: mine})
 	}
 	e.OnEvent("tool_call", func(_ sdk.Context, data map[string]any) (any, error) {
 		return guard.PiG(data), nil
 	})
 	e.OnEvent("before_agent_start", func(ctx sdk.Context, data map[string]any) (any, error) {
 		showWho(ctx)
-		redraw(ctx)
+		redraw(ctx, nil)
 		piginbox.ClearIdle(os.Getenv(piginbox.IdleEnv)) // a turn starts: the member is not idle
 		bin, err := exec.LookPath("hug")
 		if err != nil {
@@ -165,7 +174,6 @@ func Extension() *sdk.Extension {
 	compactor := &piginbox.Compactor{}
 	e.OnEvent("agent_end", func(ctx sdk.Context, data map[string]any) (any, error) {
 		showWho(ctx)
-		redraw(ctx)
 		member, ok := piginbox.TeamMember(os.Getenv)
 		if !ok {
 			return nil, nil
@@ -188,8 +196,15 @@ func Extension() *sdk.Extension {
 		// Idle: nothing follows this end. The marker is left when the task is
 		// active (no wait); hug team run reads it, and alone decides whether the
 		// member is stalled and pokes it (pg9hn8).
-		if rows, ok := doingRows(ctx.Cwd(), member); ok && !busy {
+		// The same read draws the widget, so agent_end asks hug once.
+		rows, rowsOK := doingRows(ctx.Cwd(), member)
+		if rowsOK && !busy {
 			piginbox.MarkIdle(os.Getenv(piginbox.IdleEnv), member, busy, rows, time.Now())
+		}
+		if rowsOK {
+			redraw(ctx, rows)
+		} else {
+			redraw(ctx, nil)
 		}
 		usage, err := ctx.GetContextUsage()
 		if err != nil || usage == nil {
@@ -269,7 +284,7 @@ func Extension() *sdk.Extension {
 	}
 	e.OnLoaded(func(ctx sdk.Context) {
 		showWho(ctx)
-		redraw(ctx)
+		redraw(ctx, nil)
 		name := strings.TrimSpace(os.Getenv("HUG_USER"))
 		dir, err := sdk.AgentDir()
 		if err != nil {

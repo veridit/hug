@@ -274,7 +274,11 @@ func waitText(r Row, now time.Time, w int) string {
 	if !r.Since.IsZero() && !now.Before(r.Since) {
 		tail = " · " + Elapsed(now.Sub(r.Since))
 	}
-	return "◷ " + Truncate(r.Wait, w-2-Cells(tail)) + tail
+	reason := Truncate(r.Wait, w-2-Cells(tail))
+	if reason == "" {
+		return "◷ " + strings.TrimPrefix(tail, " · ")
+	}
+	return "◷ " + reason + tail
 }
 
 // TeamLines is the heading the coordinator sees: "team · N live", then one
