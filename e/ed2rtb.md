@@ -48,6 +48,7 @@ rabbit: fail-first d3a92ee00 (scripts/test-pretest.sh, 10 of 45 cases red: 13..1
 check 1: cases 13,13a,13b (rebase), 13c-13i; 45 cases 0 failed at c77a23cc5; no fetch/go/sleep before refusal asserted
 check 2: case 14 passes, exit 0 with a dirty tree and an untracked file
 hug land (crab): step: replayed c77a23cc549fa6064a629a57f7b1341c5f54587a as 9859139920bfceb96eeea54cd22509aa4f1d592c onto origin/main 4c8bc1e8850d3eecb6f630e432b39318a86e0c6a
+hug land (crab): step: pushed 9859139920bfceb96eeea54cd22509aa4f1d592c to ci/np32aj-ed2rtb-land
 ## History
 - 2026-12-23T01:31 todo -> doing/active (take)
 - 2026-12-23T01:37 doing/active -> doing/review (review: rabbit ticked the last own check)
