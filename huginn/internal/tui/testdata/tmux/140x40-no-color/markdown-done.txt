@@ -1,8 +1,8 @@
-HUG · repo · list › state:!done › 000003 · now RECENTLY CLOSED
+HUG · repo · list › state:!done · now RECENTLY CLOSED
 [done]  [feature]  [medium]  unassigned
-created 2026-11-01 · updated 2026-11-19 · render-compiler-lang-task
+created 2026-11-01 · updated 2026-11-19 · render-compiler-lang-task · #terminal #compiler
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-▸ Render compiler-lang task detail without storage markers
+▸  000003   Render compiler-lang task detail without storage markers
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL
 Provide compiler-lang support with huginn and clear sections.

@@ -768,9 +768,10 @@ func (m model) myQuestions(t task.Task) []asked {
 }
 
 // jumpQuestion is Q: the focus goes to the question after the focused one
-// (the first when none is focused), in page order, around the end; a
-// folded Acceptance opens, and the page scrolls to show the question with
-// its answer action (hhh5fp check 7).
+// (the first when none is focused), in page order, around the end, and the
+// page scrolls to show the question with its answer action (hhh5fp check
+// 7). No section needs opening: a list that asks something is never
+// folded by size (workTall).
 func (m *model) jumpQuestion() {
 	t, ok := m.selected()
 	if !ok || m.glance {

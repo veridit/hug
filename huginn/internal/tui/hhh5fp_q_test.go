@@ -187,6 +187,11 @@ func TestAmberOnCornerAndQuestionMark(t *testing.T) {
 				}
 			}
 		}
+		for _, key := range []string{"Is the mark sign right?", "☐ 2. b", "         Ship it today?"} {
+			if rows[key] == "" {
+				t.Fatalf("focused=%v: no row for %q in:\n%s", focused, key, ansi.Strip(v.detailText(tk)))
+			}
+		}
 		for key, row := range rows {
 			if strings.Contains(key, "Ship") {
 				continue
@@ -200,7 +205,7 @@ func TestAmberOnCornerAndQuestionMark(t *testing.T) {
 		}
 		// The block question's text, punctuation and all, is the normal colour.
 		block := rows["Is the mark sign right?"]
-		if want := v.styles.normal.Render(" Is the mark sign right?"); !strings.HasSuffix(block, want) && !strings.HasSuffix(block, v.styles.normal.Render(" Is the mark sign right?")) {
+		if want := v.styles.normal.Render(" Is the mark sign right?"); !strings.HasSuffix(block, want) {
 			t.Fatalf("focused=%v: block text is not the normal colour: %q (want it to end in %q)", focused, block, want)
 		}
 		if focused {

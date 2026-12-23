@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -97,11 +98,18 @@ func TestTmuxActionKeepsTheSlot(t *testing.T) {
 					tmux("send-keys", "-t", target, k)
 				}
 			}
-			// The open task is the breadcrumb's last crumb, on the first row.
+			// The open task is the one whose id stands in the title row.
 			open := func(id string) {
 				t.Helper()
-				screen := wait("› " + id)
-				if first, _, _ := strings.Cut(screen, "\n"); !strings.Contains(first, "› "+id) {
+				// The crumb ends at the section (hhh5fp); the id stands in the
+				// title row. A page left behind by n or p shows another id, so
+				// poll until this one's row is drawn.
+				screen := wait("Esc back")
+				row := regexp.MustCompile("(?m)^ {3}" + id + " {3}")
+				for deadline := time.Now().Add(15 * time.Second); !row.MatchString(screen) && time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+					screen = capture()
+				}
+				if !row.MatchString(screen) || !strings.Contains(screen, "Esc back") {
 					t.Fatalf("%s: %s is not the open task:\n%s", p.name, id, screen)
 				}
 			}

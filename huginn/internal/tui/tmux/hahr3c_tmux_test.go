@@ -119,7 +119,7 @@ func TestTmuxNFromTheOverviewOpensTheNewTask(t *testing.T) {
 	send("Tmux fresh", "Enter")
 	wait("confirm", []string{"Tmux fresh"})
 	send("Enter")
-	wait("page", []string{"overview › NEXT UP › ", "no dependencies"}, "new title", "Confirm")
+	wait("page", []string{"overview › NEXT UP", "no dependencies"}, "new title", "Confirm")
 	send("Escape")
 	rows := wait("rows", []string{"Tmux fresh"}, "no dependencies")
 	cursor := ""

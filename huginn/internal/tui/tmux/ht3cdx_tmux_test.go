@@ -114,8 +114,9 @@ func keepView(t *testing.T, tmux func(...string) string, socket, dir, binary, vi
 	// A task open over the view: 'view › PANE › ID' (24403z).
 	opened := func(what, id string) {
 		t.Helper()
-		crumb := "HUG · repo · " + view + " › " + panes[id] + " › " + id
-		if screen := wait("› " + id); !strings.HasPrefix(first(screen), crumb) {
+		// The crumb ends at the section; the id is in the title row (hhh5fp).
+		crumb := "HUG · repo · " + view + " › " + panes[id]
+		if screen := wait(crumb); !strings.HasPrefix(first(screen), crumb) || strings.Contains(first(screen), id) || !regexp.MustCompile("(?m)^ {3}"+id+" {3}").MatchString(screen) {
 			t.Fatalf("%s: %s did not open %s over the %s (want %q):\n%s", view, what, id, view, crumb, screen)
 		}
 	}
