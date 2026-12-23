@@ -85,9 +85,10 @@ func isMuninnGroup(g any, h string) bool {
 	return false
 }
 
-// editPromptHook adds (install) or removes (uninstall) hug's
-// UserPromptSubmit group in a JSON hooks file, preserving everything else.
-func editPromptHook(path, h, command string, timeout int, install, dry bool) (InstallResult, error) {
+// editPromptHook adds (install) or removes (uninstall) hug's hooks in a JSON
+// hooks file, preserving everything else: the recall hook (UserPromptSubmit)
+// and the guard (PreToolUse, matcher Bash, `hug mem hook h-guard`, y70rra).
+func editPromptHook(path, h, command, guardCommand string, timeout int, install, dry bool) (InstallResult, error) {
 	res := InstallResult{File: path}
 	root := map[string]any{}
 	if b, err := os.ReadFile(path); err == nil && len(bytes.TrimSpace(b)) > 0 {
@@ -101,39 +102,12 @@ func editPromptHook(path, h, command string, timeout int, install, dry bool) (In
 	if hooks == nil {
 		hooks = map[string]any{}
 	}
-	groups, _ := hooks["UserPromptSubmit"].([]any)
-	var kept []any
-	found := false
-	for _, g := range groups {
-		if isMuninnGroup(g, h) {
-			found = true
-			continue
-		}
-		kept = append(kept, g)
-	}
-	want := map[string]any{"hooks": []any{map[string]any{"type": "command", "command": command, "timeout": timeout}}}
-	if install {
-		kept = append(kept, want)
-	}
-	if install && found {
-		// Replace only if the command changed.
-		for _, g := range groups {
-			if isMuninnGroup(g, h) {
-				old, _ := json.Marshal(g)
-				nw, _ := json.Marshal(want)
-				if bytes.Equal(old, nw) {
-					return res, nil
-				}
-			}
-		}
-	}
-	if !install && !found {
+	recall := map[string]any{"hooks": []any{map[string]any{"type": "command", "command": command, "timeout": timeout}}}
+	guard := map[string]any{"matcher": "Bash", "hooks": []any{map[string]any{"type": "command", "command": guardCommand, "timeout": 5}}}
+	c1 := editGroup(hooks, "UserPromptSubmit", h, recall, install)
+	c2 := editGroup(hooks, "PreToolUse", h+"-guard", guard, install)
+	if !c1 && !c2 {
 		return res, nil
-	}
-	if len(kept) == 0 {
-		delete(hooks, "UserPromptSubmit")
-	} else {
-		hooks["UserPromptSubmit"] = kept
 	}
 	root["hooks"] = hooks
 	out, _ := json.MarshalIndent(root, "", "  ")
@@ -149,10 +123,44 @@ func editPromptHook(path, h, command string, timeout int, install, dry bool) (In
 	return res, writeAtomic(path, out)
 }
 
+// editGroup puts want (install) in or takes hug's group for h (uninstall) off
+// the event's list in hooks, keeping every other group; it reports whether
+// the list changed.
+func editGroup(hooks map[string]any, event, h string, want map[string]any, install bool) bool {
+	groups, _ := hooks[event].([]any)
+	var kept []any
+	found, same := false, false
+	for _, g := range groups {
+		if isMuninnGroup(g, h) {
+			found = true
+			old, _ := json.Marshal(g)
+			nw, _ := json.Marshal(want)
+			same = bytes.Equal(old, nw)
+			continue
+		}
+		kept = append(kept, g)
+	}
+	if install && found && same {
+		return false // already as wanted: replaced only if the command changed
+	}
+	if !install && !found {
+		return false
+	}
+	if install {
+		kept = append(kept, want)
+	}
+	if len(kept) == 0 {
+		delete(hooks, event)
+	} else {
+		hooks[event] = kept
+	}
+	return true
+}
+
 // InstallClaude wires `hug mem hook claude` into ~/.claude/settings.json.
 func InstallClaude(bin string, install, dry bool) (InstallResult, error) {
 	home, _ := os.UserHomeDir()
-	r, err := editPromptHook(filepath.Join(home, ".claude", "settings.json"), "claude", hugconf.HookCommand(bin, "claude"), 15, install, dry)
+	r, err := editPromptHook(filepath.Join(home, ".claude", "settings.json"), "claude", hugconf.HookCommand(bin, "claude"), hugconf.HookCommand(bin, "claude-guard"), 15, install, dry)
 	r.Harness = "claude"
 	return r, err
 }
@@ -161,7 +169,7 @@ func InstallClaude(bin string, install, dry bool) (InstallResult, error) {
 // requires the user to trust a new hook before it runs.
 func InstallCodex(bin string, install, dry bool) (InstallResult, error) {
 	home, _ := os.UserHomeDir()
-	r, err := editPromptHook(filepath.Join(home, ".codex", "hooks.json"), "codex", hugconf.HookCommand(bin, "codex"), 15, install, dry)
+	r, err := editPromptHook(filepath.Join(home, ".codex", "hooks.json"), "codex", hugconf.HookCommand(bin, "codex"), hugconf.HookCommand(bin, "codex-guard"), 15, install, dry)
 	r.Harness = "codex"
 	if install && r.Changed {
 		r.Note = "Codex runs new hooks only after you trust them: open Codex and approve it in /hooks."

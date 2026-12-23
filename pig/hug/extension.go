@@ -34,6 +34,10 @@
 //     activity. It alone classifies each doing task (working, live wait,
 //     stalled), pokes a stalled member (xkc80k's text, two per unchanged
 //     state) and tells the coordinator (pg9hn8); this extension sends no poke.
+//   - Guard (y70rra): at tool_call, a bash command that can end processes this
+//     session did not start (pkill, killall, kill -1, kill fed by pgrep) is
+//     blocked before it runs, with the reason and a fix: line, by the check
+//     every harness shares (huginn/guard). No model call, no prompt.
 //
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
@@ -48,6 +52,7 @@ import (
 	"time"
 
 	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/veridit/hug/huginn/guard"
 	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/muninn/pigrecall"
 )
@@ -55,6 +60,9 @@ import (
 // Extension is the factory pig calls.
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
+	e.OnEvent("tool_call", func(_ sdk.Context, data map[string]any) (any, error) {
+		return guard.PiG(data), nil
+	})
 	e.OnEvent("before_agent_start", func(ctx sdk.Context, data map[string]any) (any, error) {
 		piginbox.ClearIdle(os.Getenv(piginbox.IdleEnv)) // a turn starts: the member is not idle
 		bin, err := exec.LookPath("hug")
