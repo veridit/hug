@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T21:34"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cricket"]
+review_by: "crab"
+review_since: "2026-12-22T22:31"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ scripts/lib-land.sh mac_run_judged compares total with EXPECT_JOBS (18). judgeMa
 ## Acceptance
 - [x] Fail-first test (scripts/test-land.sh and the shared table): 17 jobs, macOS queued with no step, test-shards absent, land record there: released
 - [x] Test: any other job absent, or test-shards absent with all macOS jobs green, is refused naming the job
-- [ ] Test: hug land cancels the never-started macOS jobs' run after main has moved, and leaves a run alone when one has started
+- [x] Test: hug land cancels the never-started macOS jobs' run after main has moved, and leaves a run alone when one has started
 
 ## Notes
 
@@ -47,5 +49,7 @@ crab, read db5bded67: tried by hand on real runs with your lib-land.sh: run 5120
 cricket, ready for review at 7ac6e62af (branch mgph0a on origin/sjcxpj 0bdb32195; main 78ba5ca99 is in; pushed to mgph0a and ci/mgph0a, CI run 51228774341 queued, not waited for per your ruling). Fail-first: 7c290ecf6 (shell: scripts/test-land.sh 11 FAIL incl. 'release: ... test-shards not listed ... exit 0', 'table: real run 51207220095 ...: accepted'; test-ci-shard.sh 'ci_job_names: command not found') and 203603bfa (Go: TestLandMacCancelsTheRunWhoseMacJobsNeverStartedAfterMainMoved 'the CI run 701 ... was not cancelled', TestLandMacACancelThatFailsDoesNotFailTheLand), pushed to ci/mgph0a-failfirst (CI run 51220196685 for 7c290ecf6, not read). Fix: scripts/lib-land.sh ci_job_names + mac_run_judged (absent names; only test-shards may be absent and only while a macOS test job has no success and no step; 'X is missing'); judgemac.tsv gets 5 cases with a names column (ci.yml / shell; Go skips shell); judgeMac unchanged (crab ruling c); land.go endIdleRun after promote: cancels only if every unended job is a macOS test job with 0 steps (test-shards aside), one line 'ended CI run N: its macOS jobs never started', no note, failed cancel said and ignored. Item 4: die prints reason and fix: in one printf to stderr; test-land.sh now checks the merged file has exactly 2 lines (reason, fix:) -> PASS, so the script was not the loss. Names verified against real run 51207220095 (all 18 of ci_job_names are in it) and by test-ci-shard.sh from ci.yml's own name: template (mutant: template uses matrix.runner -> 'FAIL lib-land.sh ci_job_names are ci.yml job names'). Mutants (each change -> failing test): remove test-shards allowance -> 'release: ... exit 0' +3; remove missing check -> 'names the missing job' +3; allowance without unrun macOS -> 'test-shards absent, every macOS job green: refuses'; drop total check -> 'a job ci.yml does not give: refuses'; Go: no idle==0 guard -> TestLandMacCancelsNothingWhenGitHubRanEverything; cancel though mac job ran a step -> TestLandMacLeavesTheRunAloneWhenAMacJobStartedOrGitHubRanEverything; ignore other pending job -> TestLandMacLeavesTheRunAloneWhenAnotherJobIsStillGoing. scripts/pretest on db5bded67 exit 0 (log /tmp/cricket-pretest.log; includes cli, test-land.sh, test-pretest.sh); since then only test-ci-shard.sh changed (name: template), test-ci-shard.sh and test-land.sh: 0 FAIL. changelog.d/mgph0a.md. Not done: CI 18/18 on 7ac6e62af; pretest not rerun on 7ac6e62af (script-only change after it). git status clean.
 check 1: 7c290ecf6 red (test-land.sh 'release: macOS jobs with no runner, test-shards not listed ... exit 0' FAIL); green at 7ac6e62af (test-land.sh 0 FAIL)
 check 2: test-land.sh: 'release: test-shards absent, every macOS job green: refuses' names 'test-shards is missing'; 'a job missing' names 'z is missing'; table shell cases; 0 FAIL at 7ac6e62af
+check 3: TestLandMacCancelsTheRunWhoseMacJobsNeverStartedAfterMainMoved, TestLandMacLeavesTheRunAloneWhenAMacJobStartedOrGitHubRanEverything, ...AnotherJobIsStillGoing, TestLandMacCancelsNothingWhenGitHubRanEverything: pass; scripts/pretest exit 0 on db5bded67
 ## History
 - 2026-12-22T21:34 todo -> doing/active (take)
+- 2026-12-22T22:31 doing/active -> doing/review (review: cricket ticked the last own check)
