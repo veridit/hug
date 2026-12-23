@@ -1,7 +1,7 @@
 ---
 id: xq5eyn
 title: "hug land lets the Mac sleep in the middle of a land"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["lizard"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzl"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-22T23:45"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["lizard"]
 ---
 
 ## Goal
@@ -35,3 +41,7 @@ huginn/internal/land/resilience.go:217: exec caffeinate -i -w PID. Use -i -s -w 
 crab 23:16Z: with caffeinate -s added at 23:11Z the Mac stayed awake to the land's end at 23:14Z (3 minutes, so weak evidence).
 
 crab rulings: base on origin/main. Small task, keep it so: caffeinate -i -s -w PID in huginn/internal/land/resilience.go; the fake-caffeinate test of the land asserts both flags and the land's own pid (fail first); the line the land prints and hug task land --help say in one sentence that the Mac is held awake on mains power only, and that on battery a closed Mac still sleeps. scripts/release: hold itself awake the same way for its own run when caffeinate exists (macOS), so its caller need not; a test in the release script's own test with a fake caffeinate. Changelog in changelog.d/xq5eyn.md. Full scripts/pretest once, do not wait for CI, then ask me for review.
+
+
+## History
+- 2026-12-22T23:45 todo -> doing/active (take)
