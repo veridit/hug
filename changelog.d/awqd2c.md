@@ -1,1 +1,0 @@
-- `scripts/release` and `scripts/land --promote` accept a commit whose macOS jobs got no runner on GitHub when `hug land` recorded them passing on this Mac on that same commit; the run is judged as `hug land` judges it, and the output says "macOS passed on HOST", never "18/18".

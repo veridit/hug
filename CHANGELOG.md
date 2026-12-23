@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.24 - 2026-12-23
+
+- `scripts/release` and `scripts/land --promote` accept a commit whose macOS jobs got no runner on GitHub when `hug land` recorded them passing on this Mac on that same commit; the run is judged as `hug land` judges it, and the output says "macOS passed on HOST", never "18/18".
+- In hug tui, ': tag+ NAME' and ': tag- NAME' add or remove a tag on the marked tasks, else on the focused row or the open task, in one board commit; the message says what changed ('#ui on 3 tasks', '#ui already on 1 of 3') and a name hug.toml tags does not list gets the unlisted-tag advice. Tab offers the board's tags the tasks lack, or for tag- the tags they have; ': tag NAME' still filters. hug task set ID ID... --tag NAME is the same many-task form on the command line: all the tasks or none.
+- A reused pid no longer makes a dead member or session count as live: `hug team ls`, the name `hug team run` picks, `hug team stop`, `hug msg` delivery, `hug msg name` and `hug task take --as` count a process as a member's or a jcode session's only when it is still that process (a hug team run for a member; for a session, a process that started no later than the record naming its pid was written). `hug team ls` removes the live file of a run that is gone, and `hug team run` and `hug msg name` now agree on which jcode session names are in use.
+
 ## v2612.0.23 - 2026-12-22
 
 - A landed task leaves IN PROGRESS: after `hug land`, a task whose only open checks are a person's waits on the next release (the release then asks the person; a repo with no release tag asks at once), one with its own check open stays active and the land reply names the check; and `hug task done` (CLI and MCP) refuses while the task's approved SHA is not on origin/main, with `fix: hug land ID` (z31v58).
