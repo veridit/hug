@@ -153,6 +153,12 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 	if pending || len(covered) == 0 {
 		return nil, nil
 	}
+	// sbbwt5: a local check that still works is not waited for here: waitCI
+	// reads GitHub's run again each round, so a green or red run on GitHub
+	// decides at once and the queued-for line keeps showing.
+	if !lr.allEnded() {
+		return nil, nil
+	}
 	r, err := lr.await(ctx, true)
 	if err != nil {
 		return nil, fail("hug land "+all, "stopped: %v", err)

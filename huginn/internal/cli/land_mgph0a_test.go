@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -79,29 +78,16 @@ func TestLandMacACancelThatFailsDoesNotFailTheLand(t *testing.T) {
 // The guard that no other job is going: the run is read once more after
 // main moved (the last look at it), and a job that started since leaves it alone.
 func TestLandMacLeavesTheRunAloneWhenAnotherJobIsStillGoing(t *testing.T) {
-	looks := func(f *landFix) int {
-		return strings.Count(f.calls(), "run view 701 --json status,conclusion,headSha,updatedAt,jobs")
-	}
-	base := newLandFix(t, "")
-	base.macFix(macGreen, shardsCheck)
-	id, _ := base.task("Feature", "feature.txt", "feature\n")
-	base.setView(viewMacQueued)
-	if code, out := base.land(id); code != 0 {
-		t.Fatalf("the baseline land did not land: exit %d\n%s", code, out)
-	}
-	last := looks(base) // the look that endIdleRun makes is the last one
 	f := newLandFix(t, "")
 	f.macFix(macGreen, shardsCheck)
-	id, _ = f.task("Feature", "feature.txt", "feature\n")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewMacQueued)
-	going := strings.Replace(viewMacQueued, `"name":"test (windows 1/3)","status":"completed","conclusion":"success"`, `"name":"test (windows 1/3)","status":"in_progress","conclusion":""`, 1)
-	f.write("view-call-"+strconv.Itoa(last)+".json", going)
+	// Served once main has moved: the look endIdleRun makes. No count of looks.
+	f.write("view-after-main.json", strings.Replace(viewMacQueued, `"name":"test (windows 1/3)","status":"completed","conclusion":"success"`, `"name":"test (windows 1/3)","status":"in_progress","conclusion":""`, 1))
+	before := f.mainSHA()
 	code, out := f.land(id)
-	if code != 0 {
+	if code != 0 || f.mainSHA() == before {
 		t.Fatalf("the land did not land: exit %d\n%s", code, out)
-	}
-	if looks(f) != last {
-		t.Fatalf("the land looked %d times at run 701, the baseline %d: the test no longer aims at the last look", looks(f), last)
 	}
 	if strings.Contains(f.calls(), "run cancel") {
 		t.Fatalf("a run with a windows job still going was cancelled:\n%s", f.calls())

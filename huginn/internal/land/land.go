@@ -721,6 +721,8 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 		if r != nil {
 			return verdict{Run: run}, e.localRed(ctx, wt, rs, sha, run, r)
 		}
+		// sbbwt5: GitHub decided; the Mac's run and its children end before main moves.
+		lr.endMac()
 		return verdict{Run: run, Jobs: len(v.Jobs)}, nil
 	}
 }

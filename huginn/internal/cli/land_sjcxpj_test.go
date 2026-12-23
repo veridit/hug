@@ -213,6 +213,7 @@ func TestLandMacBusyCPUWaitsThreeMinutesThenStarts(t *testing.T) {
 	f := newLandFix(t, "")
 	f.macFix(macGreen, shardsCheck)
 	f.a.LandIdle = func() (float64, error) { return 5, nil }
+	f.onWait = nil // the first looks are the idle waits, before the macOS run exists
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewMacQueued)
 	code, out := f.land(id)

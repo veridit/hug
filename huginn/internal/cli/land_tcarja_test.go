@@ -71,6 +71,7 @@ case "$1 $2" in
   fi
   c=$(cat "FAKE/viewcalls" 2>/dev/null || echo 0); c=$((c+1)); echo $c > "FAKE/viewcalls"
   v="FAKE/view.json"; n=$(cat "FAKE/reran" 2>/dev/null || echo 0)
+  if [ -f "FAKE/view-after-main.json" ] && [ "$(git --git-dir "ORIGIN" rev-parse main)" != "$(cat "FAKE/main-start")" ]; then sed "s/@SHA@/$sha/" "FAKE/view-after-main.json"; exit 0; fi
   if [ -f "FAKE/view-call-$c.json" ]; then sed "s/@SHA@/$sha/" "FAKE/view-call-$c.json"; exit 0; fi
   if [ -f "FAKE/view-rerun-$n.json" ]; then v="FAKE/view-rerun-$n.json"; elif [ "$n" -gt 0 ] && [ -f "FAKE/view-rerun.json" ]; then v="FAKE/view-rerun.json"; fi
   sed "s/@SHA@/$sha/" "$v" ;;
@@ -144,6 +145,7 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	lgit(t, a.Cwd, "remote", "add", "origin", f.origin)
 	lgit(t, a.Cwd, "push", "-q", "origin", "main")
 	lgit(t, a.Cwd, "fetch", "-q", "origin")
+	write(filepath.Join(f.fake, "main-start"), lgit(t, f.origin, "rev-parse", "main"), 0o644)
 	lgit(t, a.Cwd, "branch", "-q", "--set-upstream-to=origin/main", "main")
 	lgit(t, root, "clone", "-q", f.origin, f.other)
 	lgit(t, f.other, "config", "user.name", "Other")
