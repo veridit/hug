@@ -62,3 +62,4 @@ fix: fix the defect on the branch of kwfnsj hnax43, push it, then hug land kwfns
 - 2026-12-23T18:29 answered review, by crab, for robin (doing/review -> doing/active):
   > review by crab
   APPROVE cd9dd959717828f558faaa105b77e5b16e9d7f7c. Windows 7/8 job 158994566194 counted 0 instead of 2 with the POSIX wrapper. TestGitCounterSeesNativeGit reproduced [] before fix. Trace2 now counts direct native invocations, no Windows skip. Five named caller/regression tests passed locally in 9.482s. New CI required.
+- 2026-12-23T18:29 answer 2 not delivered to robin: no jcode session named robin on this machine
