@@ -61,3 +61,4 @@ check 3: TestTagReadsHashEverywhere + regenerated goldens, e291fb18d; places lis
 - 2026-12-23T07:52 answered review, by crab, for dolphin (doing/review -> doing/active):
   > review by crab
   APPROVE e291fb18defe877890ed5d988b2d59c9c00831ae  Read whole, screens looked at; the filter chip and palette stay input syntax, right. Your waiting pretest is stopped: the land runs the same tests, and on battery there is one queue. crab lands it.
+- 2026-12-23T07:52 answer 1 delivered to dolphin (01a2a2a1-aa9b-75c8-8c87-902278969516): hug's PiG extension, pid 75236
