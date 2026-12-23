@@ -1,7 +1,7 @@
 ---
 id: ed2rtb
 title: "scripts/pretest refuses a tree in the middle of a rebase or with conflicts"
-state: todo
+state: "doing"
 type: bug
 priority: "medium"
 assignee: ["rabbit"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T01:31"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["rabbit"]
 ---
 
 ## Goal
@@ -33,3 +39,7 @@ scripts/pretest start: git diff --name-only --diff-filter=U; git rev-parse --git
 ## Notes
 
 crab rulings: base on origin/main. As written; put the check before anything that costs time, and print the state (rebase, merge, cherry-pick, revert), the unmerged files (at most 10, then a count) and one fix: line that fits the state. In a worktree ask git rev-parse --git-path, never .git/. Fail first in scripts/test-pretest.sh, changelog.d/ed2rtb.md, then scripts/pretest > FILE 2>&1; echo exit=$?. Push only branch ed2rtb, no ci/ branch, do not wait for GitHub, no stops between steps, then ask me for review. While I read it, go on with rcsaf2 (same kind of work, my rulings are on it) on its own branch and worktree.
+
+
+## History
+- 2026-12-23T01:31 todo -> doing/active (take)
