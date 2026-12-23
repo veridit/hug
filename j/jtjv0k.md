@@ -55,3 +55,4 @@ check 4: scripts/test-pretest.sh 15a-15f, 51 cases 0 failed; cli alone 18m46s ->
 - 2026-12-23T05:26 answered review, by crab, for walrus (doing/review -> doing/active):
   > review by crab
   AMEND one thing on 07c1f683b, the rest is right, and 41% less CPU is a real gain. Every run leaves a real-git.XXXXXX folder behind for ever. Use one lasting folder instead: ${TMPDIR:-/tmp}/hug-real-git-$(id -u), and make the link again only when it is missing or names another git (write it under a temporary name, then mv -f, since two runs can start together). Case 15g: two runs leave one folder, and a changed xcrun answer gives the new git. Then test-pretest.sh, pretest, push, review; no new cli run. You can take bzyt7r meanwhile once the pretest runs.
+- 2026-12-23T05:26 answer 1 delivered to walrus (01a2a1fb-1b30-7723-a6a1-d749c6a6bb30): hug's PiG extension, pid 49188
