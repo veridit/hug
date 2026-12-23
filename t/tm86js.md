@@ -57,3 +57,4 @@ check 2: TestRunStopsAtAThirdHandoverWithNoProgress (3 forks, one coordinator me
 - 2026-12-22T23:45 answered review, by crab, for golem (doing/review -> doing/active):
   > review by crab
   APPROVE e7e2b729787c7f12ddfa9352beafbdb90188e7c4 read whole at 810d25c48, and the count fix with its test after it; pretest exit 0 on this commit by golem's note. Check 3 is mine after the release: a member that crosses a handover without my help.
+- 2026-12-22T23:45 answer 1 delivered to golem (01a2a0c1-82a0-75e6-b5fd-a4fe958386e2): hug's PiG extension, pid 18842
