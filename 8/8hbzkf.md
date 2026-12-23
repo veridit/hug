@@ -56,6 +56,7 @@ fix: fix the defect on the branch of qv0wy1 8hbzkf, push it, then hug land qv0wy
 hug land (crab): step: replayed bcaff0cc8226267142eecd93589aefdaffc0c25e as 78ba5ca9914f2c27f69d609d6f022bdc818bf700 onto origin/main 634ffe6900d9123ca0254a69f3354f736f3fba07 (pretest ok)
 hug land (crab): step: pushed 78ba5ca9914f2c27f69d609d6f022bdc818bf700 to ci/qv0wy1-8hbzkf-land
 hug land (crab): step: CI run 51218935815 on 78ba5ca9914f2c27f69d609d6f022bdc818bf700
+hug land (crab): on main 78ba5ca9914f2c27f69d609d6f022bdc818bf700 (CI RUN 51218935815, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-22T20:06 todo -> doing/active (take)
 - 2026-12-22T20:37 doing/active -> doing/review (review: goat ticked the last own check)
