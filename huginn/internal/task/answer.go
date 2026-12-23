@@ -1,7 +1,6 @@
 package task
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -48,17 +47,17 @@ type Answer struct {
 }
 
 var (
-	answeredLine = regexp.MustCompile(`^- (\S+) answered (\w+): ("(?:[^"\\]|\\.)*") -> ("(?:[^"\\]|\\.)*"), by (.+?)(?:, for (.+?))? \(`)
+	answeredLine = lazy(`^- (\S+) answered (\w+): ("(?:[^"\\]|\\.)*") -> ("(?:[^"\\]|\\.)*"), by (.+?)(?:, for (.+?))? \(`)
 	// answeredHead starts a block answer (41hhgn): the texts follow on
 	// "  > " (question) and "  " (answer) lines.
 	// q2adr8: "(question N, check C)", "(question N)" or "(check C)";
 	// the question number is the last group, so the others keep theirs.
-	answeredHead      = regexp.MustCompile(`^- (\S+) answered (\w+)(?: \((?:question \d+, )?check (\d+)\)| \(question \d+\))?, by (.+?)(?:, for (.+?))? \([^()]*\):$`)
-	answeredQuestionN = regexp.MustCompile(`^- \S+ answered \w+ \(question (\d+)`)
-	readLine          = regexp.MustCompile(`^- (\S+) (.+?) read the answer(?:: (.*))?$`)
+	answeredHead      = lazy(`^- (\S+) answered (\w+)(?: \((?:question \d+, )?check (\d+)\)| \(question \d+\))?, by (.+?)(?:, for (.+?))? \([^()]*\):$`)
+	answeredQuestionN = lazy(`^- \S+ answered \w+ \(question (\d+)`)
+	readLine          = lazy(`^- (\S+) (.+?) read the answer(?:: (.*))?$`)
 	// answerAck is the receipt of answer N (receipt.go): "answer N
 	// acknowledged by NAME".
-	answerAck = regexp.MustCompile(`^- \S+ answer (\d+) acknowledged by (\S+)`)
+	answerAck = lazy(`^- \S+ answer (\d+) acknowledged by (\S+)`)
 )
 
 // unseenAnswer is the newest answered line in history whose asker has not
@@ -125,13 +124,13 @@ func scanAnswersOpen(history []string) (cur *Answer, outcome *Outcome, last *Ans
 	n := 0 // answer blocks so far, counted as answerCount does: cur is "answer n"
 	for i := 0; i < len(history); i++ {
 		line := strings.TrimRight(history[i], "\r\n")
-		if answerHeadAny.MatchString(line) {
+		if answerHeadAny().MatchString(line) {
 			n++
 		}
-		if m := answeredHead.FindStringSubmatch(line); m != nil {
+		if m := answeredHead().FindStringSubmatch(line); m != nil {
 			c, _ := strconv.Atoi(m[3])
 			a := &Answer{At: m[1], Stage: m[2], Check: c, By: m[4], For: m[5], n: n}
-			if qm := answeredQuestionN.FindStringSubmatch(line); qm != nil {
+			if qm := answeredQuestionN().FindStringSubmatch(line); qm != nil {
 				a.QuestionN, _ = strconv.Atoi(qm[1])
 			}
 			var q, t []string
@@ -151,7 +150,7 @@ func scanAnswersOpen(history []string) (cur *Answer, outcome *Outcome, last *Ans
 			seen()
 			continue
 		}
-		if m := answeredLine.FindStringSubmatch(line); m != nil {
+		if m := answeredLine().FindStringSubmatch(line); m != nil {
 			q, e1 := strconv.Unquote(m[3])
 			a, e2 := strconv.Unquote(m[4])
 			if e1 != nil || e2 != nil {
@@ -162,7 +161,7 @@ func scanAnswersOpen(history []string) (cur *Answer, outcome *Outcome, last *Ans
 			seen()
 			continue
 		}
-		if m := answerAck.FindStringSubmatch(line); m != nil && cur != nil {
+		if m := answerAck().FindStringSubmatch(line); m != nil && cur != nil {
 			// Exactly this answer, by exactly its asker: a later answer is
 			// news again, and so is one only somebody else acknowledged.
 			if k, _ := strconv.Atoi(m[1]); k == cur.n && strings.EqualFold(m[2], receiptName(cur.For)) {
@@ -170,7 +169,7 @@ func scanAnswersOpen(history []string) (cur *Answer, outcome *Outcome, last *Ans
 			}
 			continue
 		}
-		if m := readLine.FindStringSubmatch(line); m != nil && open != nil && strings.EqualFold(m[2], open.For) {
+		if m := readLine().FindStringSubmatch(line); m != nil && open != nil && strings.EqualFold(m[2], open.For) {
 			outcome = nil
 			if m[3] != "" {
 				outcome = &Outcome{Stage: open.Stage, By: open.By, For: open.For, At: m[1], Text: m[3], N: open.n, Check: open.Check, Answer: open.Text}

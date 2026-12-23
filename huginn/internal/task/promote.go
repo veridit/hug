@@ -2,12 +2,11 @@ package task
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 )
 
 // promoteRef matches an acceptance item that waits on another task.
-var promoteRef = regexp.MustCompile(`(?i)\bdone when task:([0-9a-z]{6}) is done\b`)
+var promoteRef = lazy(`(?i)\bdone when task:([0-9a-z]{6}) is done\b`)
 
 // Promote turns acceptance item n of ref into its own task: a sibling under
 // the same epic (standalone when the source has no parent), ranked right
@@ -29,7 +28,7 @@ func (s *Store) Promote(ref string, n int) (Result, error) {
 	if item.Struck {
 		return Result{}, &Error{Kind: "struck-out", ID: src.ID, Value: fmt.Sprintf("item %d is struck out as not relevant (%s); nothing to promote", n, item.Reason), Fix: fmt.Sprintf("hug task strike %s %d --undo", src.ID, n)}
 	}
-	if m := promoteRef.FindStringSubmatch(item.Text); m != nil {
+	if m := promoteRef().FindStringSubmatch(item.Text); m != nil {
 		return Result{}, &Error{Kind: "already-promoted", ID: src.ID, Value: fmt.Sprintf("item %d already waits on task:%s", n, m[1]), Fix: "hug task show " + m[1]}
 	}
 	text := strings.TrimSpace(item.Text)
@@ -125,7 +124,7 @@ func (s *Store) tickWaiting(id string) ([]string, error) {
 			if a.Settled() {
 				continue
 			}
-			if m := promoteRef.FindStringSubmatch(a.Text); m != nil && strings.EqualFold(m[1], id) {
+			if m := promoteRef().FindStringSubmatch(a.Text); m != nil && strings.EqualFold(m[1], id) {
 				d, _, e := s.load(t.ID)
 				if e != nil {
 					return ticked, e

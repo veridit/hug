@@ -23,10 +23,10 @@ import (
 // unlanded approval. A note naming a commit git does not know counts for
 // nothing.
 
-var landedNotes = []*regexp.Regexp{
-	regexp.MustCompile(`(?m)^hug land(?: \([^)]*\))?: on main ([0-9a-f]{7,40})\b`),
-	regexp.MustCompile(`(?m)^landed ([0-9a-f]{7,40}) on `),
-	regexp.MustCompile(`(?m)^shipped in \S+ \(([0-9a-f]{7,40})\)`),
+var landedNotes = []func() *regexp.Regexp{
+	lazy(`(?m)^hug land(?: \([^)]*\))?: on main ([0-9a-f]{7,40})\b`),
+	lazy(`(?m)^landed ([0-9a-f]{7,40}) on `),
+	lazy(`(?m)^shipped in \S+ \(([0-9a-f]{7,40})\)`),
 }
 
 // unlandedApproval is the SHA of d's newest approval and the branch it is
@@ -57,7 +57,7 @@ func unlandedApproval(d *Document, repo string) (sha, branch string) {
 	}
 	notes := d.SectionText("Notes")
 	for _, re := range landedNotes {
-		for _, m := range re.FindAllStringSubmatch(notes, -1) {
+		for _, m := range re().FindAllStringSubmatch(notes, -1) {
 			if git("merge-base", "--is-ancestor", m[1], ref).Run() != nil {
 				continue // unknown to git, or not on origin/main
 			}

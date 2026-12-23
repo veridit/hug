@@ -2,8 +2,9 @@ package task
 
 import (
 	"errors"
-	"github.com/veridit/hug/huginn/internal/rank"
 	"path/filepath"
+
+	"github.com/veridit/hug/huginn/internal/rank"
 )
 
 // Rename describes one pure filesystem rename, including automatic rank repair.

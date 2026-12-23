@@ -2,7 +2,6 @@ package task
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -32,7 +31,7 @@ type Slot struct {
 	N   int    // that question's number
 }
 
-var placePart = regexp.MustCompile(`^(\S+) (\S+)#(\d+)$`)
+var placePart = lazy(`^(\S+) (\S+)#(\d+)$`)
 
 // ParseStamp reads a stamp as hug writes it: UTC with a Z, RFC 3339, or
 // local to the minute.
@@ -53,7 +52,7 @@ func ParseStamp(stamp string) (time.Time, bool) {
 // SlotFrom is the slot question n of task id holds: the place written on
 // it when it reads, else its own (asked at at).
 func SlotFrom(id, at, place string, n int) Slot {
-	if m := placePart.FindStringSubmatch(strings.TrimSpace(place)); m != nil {
+	if m := placePart().FindStringSubmatch(strings.TrimSpace(place)); m != nil {
 		k, _ := strconv.Atoi(m[3])
 		return newSlot(m[1], m[2], k)
 	}
@@ -238,7 +237,7 @@ func (d *Document) setQuestionPlace(n int, place string) error {
 	}
 	lines := append([]string(nil), d.lines...)
 	for i := sec[0] + 1; i < sec[1]; i++ {
-		m := questionHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		m := questionHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 		if m == nil || m[2] != strconv.Itoa(n) {
 			continue
 		}

@@ -2,7 +2,6 @@ package task
 
 import (
 	"fmt"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -71,13 +70,13 @@ func ageText(d time.Duration) string {
 	return fmt.Sprintf("%dd %dh", m/(24*60), m%(24*60)/60)
 }
 
-var reminderLine = regexp.MustCompile(`^- (\S+) review (\d+) reminder (\d+) of \d+$`)
+var reminderLine = lazy(`^- (\S+) review (\d+) reminder (\d+) of \d+$`)
 
 // reviewReminders is how many reminders History holds for review n, and the
 // stamp of the newest ("" for none).
 func reviewReminders(history []string, n int) (count int, last string) {
 	for _, l := range history {
-		if m := reminderLine.FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil && m[2] == strconv.Itoa(n) {
+		if m := reminderLine().FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil && m[2] == strconv.Itoa(n) {
 			count, last = count+1, m[1]
 		}
 	}

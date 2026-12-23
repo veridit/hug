@@ -1,8 +1,9 @@
 package task
 
 import (
-	"github.com/veridit/hug/internal/sharefile"
 	"strings"
+
+	"github.com/veridit/hug/internal/sharefile"
 )
 
 // Canonical section order (jnaspy, Jørgen 2026-11-16): opening a task shows

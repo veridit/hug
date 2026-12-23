@@ -11,14 +11,14 @@ import (
 // ydwamb).
 func fileRefsPlain(doc []byte, self string) []Ref {
 	var out []Ref
-	for _, m := range fileRef.FindAllSubmatchIndex(doc, -1) {
+	for _, m := range fileRef().FindAllSubmatchIndex(doc, -1) {
 		name, ok := citedName(string(doc[m[2]:m[3]]))
 		if !ok || strings.HasPrefix(name, "/") || (!strings.Contains(name, ".") && !strings.Contains(name, "/")) || lostAfter(doc, m[2]+len(name)) {
 			continue
 		}
 		out = append(out, Ref{Task: self, Name: name, Raw: "file:" + name})
 	}
-	for _, m := range taskRef.FindAllSubmatchIndex(doc, -1) {
+	for _, m := range taskRef().FindAllSubmatchIndex(doc, -1) {
 		ref, name := string(doc[m[2]:m[3]]), string(doc[m[4]:m[5]])
 		name, ok := citedName(name)
 		if !ok || (ref == strings.ToUpper(ref) && strings.ToLower(ref) != ref && !strings.ContainsAny(ref, "0123456789")) || lostAfter(doc, m[4]+len(name)) {

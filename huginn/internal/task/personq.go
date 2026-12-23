@@ -93,7 +93,7 @@ var ownerWords = map[string]bool{"owner": true, "the owner": true}
 
 // addressee matches a wait that opens by naming who it is for: "owner:",
 // "jhf: check 2: ...", "Jørgen - approve ...".
-var addressee = regexp.MustCompile(`^\s*@?([\p{L}\p{N}][\p{L}\p{N} ._-]{0,40}?)\s*(?::|\s-\s)\s*(.*)$`)
+var addressee = lazy(`^\s*@?([\p{L}\p{N}][\p{L}\p{N} ._-]{0,40}?)\s*(?::|\s-\s)\s*(.*)$`)
 
 // lead is what may open a wait before who it is for: "check N:".
 const lead = `^\s*(?:check\s+#?\d+\s*[:,-]\s*)?`
@@ -103,18 +103,18 @@ const lead = `^\s*(?:check\s+#?\d+\s*[:,-]\s*)?`
 // answer on footer-mock.md". Further in, it describes what the wait is
 // on, not who answers ("tje4sx first (Jørgen's ruling)" waits on a task),
 // and a thing of theirs is no question ("on Jørgen's machine").
-var possessive = regexp.MustCompile(`(?i)` + lead + `(?:the\s+)?([\p{L}][\p{L}\p{N}._-]*)['’]s\s+(?:decision|decisions|go-ahead|go ahead|answer|answers|approval|ok|okay|sign-off|signoff|verdict|choice|call|ruling|input|feedback|reply|confirmation|review|opinion|pick|say-so|word|look)\b`)
+var possessive = lazy(`(?i)` + lead + `(?:the\s+)?([\p{L}][\p{L}\p{N}._-]*)['’]s\s+(?:decision|decisions|go-ahead|go ahead|answer|answers|approval|ok|okay|sign-off|signoff|verdict|choice|call|ruling|input|feedback|reply|confirmation|review|opinion|pick|say-so|word|look)\b`)
 
 // ownerActs is a wait that opens on the owner and what they do: "owner
 // confirms time frames", "check #4: owner removes a test record"
 // (Statbus waits of 2026-11-17). "owner" is a word as well as a person
 // ("the owner table"), so it keeps a list of what the owner does; a
 // person by name needs none (personActs).
-var ownerActs = regexp.MustCompile(`(?i)` + lead + `(?:the\s+)?(owner)\s+(?:approve|answer|confirm|decide|choose|pick|review|look|try|verify|test|check|remove|open|say|run|sign|tick)s?\b`)
+var ownerActs = lazy(`(?i)` + lead + `(?:the\s+)?(owner)\s+(?:approve|answer|confirm|decide|choose|pick|review|look|try|verify|test|check|remove|open|say|run|sign|tick)s?\b`)
 
 // leadThe is what personActs skips before the subject: "check N:" and
 // "the" ("the King signs off").
-var leadThe = regexp.MustCompile(`(?i)` + lead + `(?:the\s+)?`)
+var leadThe = lazy(`(?i)` + lead + `(?:the\s+)?`)
 
 // personActs finds the person a text opens on as its subject, whatever
 // the verb (ebben8: 5z4zt4's "Jørgen attaches a screenshot ..." was
@@ -126,7 +126,7 @@ var leadThe = regexp.MustCompile(`(?i)` + lead + `(?:the\s+)?`)
 // ..."), a thing of his ("Jørgen's machine") or a file ("jhf/tasks")
 // are not him acting.
 func personActs(people []Person, text string) (Person, bool) {
-	words := strings.Fields(text[len(leadThe.FindString(text)):])
+	words := strings.Fields(text[len(leadThe().FindString(text)):])
 	for k := min(4, len(words)-1); k >= 1; k-- {
 		if next, _ := utf8.DecodeRuneInString(words[k]); !unicode.IsLower(next) {
 			continue
@@ -140,7 +140,7 @@ func personActs(people []Person, text string) (Person, bool) {
 
 // theOwner finds the owner as the one who acts: "waiting for the owner
 // to merge", "until the owner confirms", "an answer from the owner".
-var theOwner = regexp.MustCompile(`(?i)\b(?:the owner to|(?:for|from) the owner|the owner (?:decides|confirms|answers|approves|says|replies|picks|chooses|reviews|tests|verifies|checks))\b`)
+var theOwner = lazy(`(?i)\b(?:the owner to|(?:for|from) the owner|the owner (?:decides|confirms|answers|approves|says|replies|picks|chooses|reviews|tests|verifies|checks))\b`)
 
 // PersonWait is a wait written to a person: who it is for (a [people]
 // short name) and the question, as hug task ask takes it (a leading
@@ -174,14 +174,14 @@ func AddressesPerson(people []Person, text string, checks int) (PersonWait, bool
 		return PersonMatch(people, name)
 	}
 	w := PersonWait{What: text}
-	if m := addressee.FindStringSubmatch(text); m != nil && strings.TrimSpace(m[2]) != "" {
+	if m := addressee().FindStringSubmatch(text); m != nil && strings.TrimSpace(m[2]) != "" {
 		if p, ok := who(m[1]); ok {
 			w.For = p.Short
 			w.What = strings.TrimSpace(m[2])
 		}
 	}
 	if w.For == "" {
-		for _, re := range []*regexp.Regexp{possessive, ownerActs} {
+		for _, re := range []*regexp.Regexp{possessive(), ownerActs()} {
 			if m := re.FindStringSubmatch(text); m != nil {
 				if p, ok := who(m[1]); ok {
 					w.For = p.Short
@@ -195,7 +195,7 @@ func AddressesPerson(people []Person, text string, checks int) (PersonWait, bool
 			w.For = p.Short
 		}
 	}
-	if w.For == "" && theOwner.MatchString(text) {
+	if w.For == "" && theOwner().MatchString(text) {
 		p, _ := Owner(people)
 		w.For = p.Short
 	}
@@ -204,11 +204,11 @@ func AddressesPerson(people []Person, text string, checks int) (PersonWait, bool
 	}
 	// "check N: what" (N a check of the task) is asked as --check N; a
 	// question that only names its check keeps its words.
-	if m := checkPrefix.FindStringSubmatch(w.What); m != nil {
+	if m := checkPrefix().FindStringSubmatch(w.What); m != nil {
 		if n, _ := strconv.Atoi(m[1]); n >= 1 && n <= checks {
 			w.Check, w.What = n, strings.TrimSpace(w.What[len(m[0]):])
 		}
-	} else if m := leadingCheck.FindStringSubmatch(w.What); m != nil {
+	} else if m := leadingCheck().FindStringSubmatch(w.What); m != nil {
 		if n, _ := strconv.Atoi(m[1]); n >= 1 && n <= checks {
 			w.Check = n
 		}
@@ -218,7 +218,7 @@ func AddressesPerson(people []Person, text string, checks int) (PersonWait, bool
 
 // leadingCheck is a question that opens on its check without a colon:
 // "check 4 on Norway rc.02 (...)", "check 6 (plain paging ...)".
-var leadingCheck = regexp.MustCompile(`^(?i)check\s+#?(\d+)\b`)
+var leadingCheck = lazy(`^(?i)check\s+#?(\d+)\b`)
 
 // AskCommand is the hug task ask that says w on task id.
 func (w PersonWait) AskCommand(id string) string {

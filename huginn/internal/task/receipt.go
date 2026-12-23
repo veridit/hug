@@ -1,7 +1,6 @@
 package task
 
 import (
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -88,15 +87,15 @@ func (r Receipt) Label() string {
 }
 
 var (
-	receiptLine   = regexp.MustCompile(`^- (\S+) ((?:request|answer|outcome|review|question|new task) \d+) (delivered to|not delivered to|not delivered|acknowledged by|in progress by)(?: ([^\s:()]+))?(?: \((\S+)\))?(?:: (.*))?$`)
-	answerHeadAny = regexp.MustCompile(`^- \S+ answered \w+`)
+	receiptLine   = lazy(`^- (\S+) ((?:request|answer|outcome|review|question|new task) \d+) (delivered to|not delivered to|not delivered|acknowledged by|in progress by)(?: ([^\s:()]+))?(?: \((\S+)\))?(?:: (.*))?$`)
+	answerHeadAny = lazy(`^- \S+ answered \w+`)
 )
 
 // receipts reads every item's receipt lines from History.
 func receipts(history []string) map[string]*Receipt {
 	out := map[string]*Receipt{}
 	for _, l := range history {
-		m := receiptLine.FindStringSubmatch(strings.TrimRight(l, "\r\n"))
+		m := receiptLine().FindStringSubmatch(strings.TrimRight(l, "\r\n"))
 		if m == nil {
 			continue
 		}
@@ -136,7 +135,7 @@ func receipts(history []string) map[string]*Receipt {
 func answerCount(history []string) int {
 	n := 0
 	for _, l := range history {
-		if answerHeadAny.MatchString(strings.TrimRight(l, "\r\n")) {
+		if answerHeadAny().MatchString(strings.TrimRight(l, "\r\n")) {
 			n++
 		}
 	}
@@ -150,21 +149,21 @@ func answerReads(history []string) map[int]bool {
 	n, asker := 0, ""
 	for _, l := range history {
 		l = strings.TrimRight(l, "\r\n")
-		if m := answeredHead.FindStringSubmatch(l); m != nil {
+		if m := answeredHead().FindStringSubmatch(l); m != nil {
 			n, asker = n+1, m[5]
 			if asker == "" || strings.EqualFold(asker, m[4]) {
 				out[n] = true
 			}
 			continue
 		}
-		if m := answeredLine.FindStringSubmatch(l); m != nil {
+		if m := answeredLine().FindStringSubmatch(l); m != nil {
 			n, asker = n+1, m[6]
 			if asker == "" || strings.EqualFold(asker, m[5]) {
 				out[n] = true
 			}
 			continue
 		}
-		if m := readLine.FindStringSubmatch(l); m != nil && n > 0 && strings.EqualFold(m[2], asker) {
+		if m := readLine().FindStringSubmatch(l); m != nil && n > 0 && strings.EqualFold(m[2], asker) {
 			out[n] = true
 		}
 	}
@@ -186,13 +185,13 @@ type NewTask struct {
 // Open says whether the coordinator has yet to act on the new task.
 func (n NewTask) Open() bool { return n.Receipt.State == ReceiptPending }
 
-var newTaskLine = regexp.MustCompile(`^- (\S+) new task 1 by (\S+)$`)
+var newTaskLine = lazy(`^- (\S+) new task 1 by (\S+)$`)
 
 // readNewTask finds the "new task 1 by NAME" line Store.New wrote for a
 // task a person made.
 func readNewTask(history []string, get func(string) Receipt) *NewTask {
 	for _, l := range history {
-		if m := newTaskLine.FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil {
+		if m := newTaskLine().FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil {
 			return &NewTask{N: 1, At: m[1], By: m[2], Receipt: get("new task 1")}
 		}
 	}
@@ -534,7 +533,7 @@ func (d *Document) AnswerN(n int) *Answer {
 	h := d.historyLines()
 	for j := range h {
 		l := strings.TrimRight(h[j], "\r\n")
-		if answerHeadAny.MatchString(l) {
+		if answerHeadAny().MatchString(l) {
 			i++
 			if i == n {
 				_, _, out = scanAnswers(h[:j+blockEnd(h, j)])

@@ -1,7 +1,6 @@
 package task
 
 import (
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -100,11 +99,11 @@ func reaskCommand(t Task, k, short string) string {
 
 // checkPrefix is a leading "check N:" in a question (0gztsy wrote them so
 // before asked_check, 41hhgn); Statbus writes "check #4:".
-var checkPrefix = regexp.MustCompile(`^(?i)check\s+#?(\d+)\s*[:,-]\s*`)
+var checkPrefix = lazy(`^(?i)check\s+#?(\d+)\s*[:,-]\s*`)
 
 // namesCheck finds "check N" anywhere in a wait's text, N a check of a
 // task with n checks.
-var namesCheck = regexp.MustCompile(`(?i)\bchecks?\s+#?(\d+)\b`)
+var namesCheck = lazy(`(?i)\bchecks?\s+#?(\d+)\b`)
 
 // readsAsQuestion says whether a wait's text asks a person something: a
 // '?', a check of the task named ("approve ..., check 1"), or a request
@@ -130,7 +129,7 @@ func readsAsQuestion(what string, checks int) bool {
 			return true
 		}
 	}
-	for _, m := range namesCheck.FindAllStringSubmatch(what, -1) {
+	for _, m := range namesCheck().FindAllStringSubmatch(what, -1) {
 		if n, _ := strconv.Atoi(m[1]); n >= 1 && n <= checks {
 			return true
 		}
@@ -210,7 +209,7 @@ func (s *Store) MoveToAsked(people []Person, dryRun bool) (changed, lines []stri
 			who, what = p.Short, strings.TrimSpace(rest)
 		}
 		check := ""
-		if m := checkPrefix.FindStringSubmatch(what); m != nil {
+		if m := checkPrefix().FindStringSubmatch(what); m != nil {
 			if n, _ := strconv.Atoi(m[1]); n >= 1 && n <= len(t.Acceptance) {
 				check, what = m[1], strings.TrimSpace(what[len(m[0]):])
 			}

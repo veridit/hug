@@ -2,7 +2,6 @@ package task
 
 import (
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -274,13 +273,13 @@ func asksChanges(text string) bool {
 // change request never reads as ship it.
 var approvalWords = map[string]bool{"looks right": true, "looks good": true, "approved": true, "approve": true, "lgtm": true, "ok": true, "okay": true, "yes": true, "ship it": true}
 
-var clauseBreak = regexp.MustCompile(`[,.;:!\n]+`)
+var clauseBreak = lazy(`[,.;:!\n]+`)
 
 // Approves reports whether a review answer approves: it has a clause, and
 // every clause, case and spaces aside, is one of approvalWords.
 func Approves(text string) bool {
 	seen := false
-	for _, c := range clauseBreak.Split(text, -1) {
+	for _, c := range clauseBreak().Split(text, -1) {
 		c = strings.Join(strings.Fields(strings.ToLower(c)), " ")
 		if c == "" {
 			continue
@@ -294,7 +293,7 @@ func Approves(text string) bool {
 }
 
 // moveLine is a History move: "- STAMP FROM -> TO ...".
-var moveLine = regexp.MustCompile(`^- \S+ [a-z]+(?:/[a-z]+)? -> ([a-z]+)(?:/([a-z]+))?\b`)
+var moveLine = lazy(`^- \S+ [a-z]+(?:/[a-z]+)? -> ([a-z]+)(?:/([a-z]+))?\b`)
 
 // readApproval is the approval History holds now, or nil.
 func readApproval(history []string) *Approval {
@@ -326,7 +325,7 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 	var sha string
 	for i := 0; i < len(history); i++ {
 		line := strings.TrimRight(history[i], "\r\n")
-		if m := answeredHead.FindStringSubmatch(line); m != nil {
+		if m := answeredHead().FindStringSubmatch(line); m != nil {
 			// The question's lines ("> ") come first, then the answer's, as
 			// scanAnswers reads them.
 			var text []string
@@ -350,7 +349,7 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 			}
 			continue
 		}
-		if m := answeredLine.FindStringSubmatch(line); m != nil {
+		if m := answeredLine().FindStringSubmatch(line); m != nil {
 			if m[2] == "review" {
 				cur, amend, sha = nil, nil, ""
 				a, e := strconv.Unquote(m[4])
@@ -366,7 +365,7 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 			continue
 		}
 		// A new review, or the task given back, ends the approval.
-		if m := moveLine.FindStringSubmatch(line); m != nil && (m[2] == "review" || m[1] == "todo") {
+		if m := moveLine().FindStringSubmatch(line); m != nil && (m[2] == "review" || m[1] == "todo") {
 			cur, sha = nil, ""
 			// A give-back does not end an amend (crab's AMEND 2026-12-19):
 			// the next mechanic still owes it. Only a new review request or

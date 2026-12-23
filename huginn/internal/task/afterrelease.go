@@ -1,7 +1,6 @@
 package task
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -98,7 +97,7 @@ func (s *Store) askAfterRelease(id string) (Question, bool, error) {
 
 // releaseOf is the release a task's newest shipped note names ("" none).
 func releaseOf(d *Document) string {
-	m := shippedLine.FindAllStringSubmatch(d.SectionText("Notes"), -1)
+	m := shippedLine().FindAllStringSubmatch(d.SectionText("Notes"), -1)
 	if len(m) == 0 {
 		return ""
 	}
@@ -158,7 +157,7 @@ func AnswerDoneLine(who string, n int, tag string) string {
 
 // handedOnLine is the note handOn writes: "handed on after v0.7.87: check 3
 // open, crab's active work".
-var handedOnLine = regexp.MustCompile(`(?m)^handed on after (\S+): check (\d+) open, `)
+var handedOnLine = lazy(`(?m)^handed on after (\S+): check (\d+) open, `)
 
 // HandedOnNote is that note.
 func HandedOnNote(tag string, n int, owner string) string {
@@ -167,7 +166,7 @@ func HandedOnNote(tag string, n int, owner string) string {
 
 // handedOn reports whether notes hand the task on after tag.
 func handedOn(notes, tag string) bool {
-	for _, m := range handedOnLine.FindAllStringSubmatch(notes, -1) {
+	for _, m := range handedOnLine().FindAllStringSubmatch(notes, -1) {
 		if m[1] == tag {
 			return true
 		}
@@ -177,7 +176,7 @@ func handedOn(notes, tag string) bool {
 
 // newestShipped is the release the newest shipped note in notes names.
 func newestShipped(notes string) string {
-	m := shippedLine.FindAllStringSubmatch(notes, -1)
+	m := shippedLine().FindAllStringSubmatch(notes, -1)
 	if len(m) == 0 {
 		return ""
 	}

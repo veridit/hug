@@ -1,7 +1,6 @@
 package task
 
 import (
-	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -47,14 +46,14 @@ func ReviewDue(t Task, people []Person, who, coordinator string) (string, bool) 
 }
 
 // partyMark opens a check on who does it: "@crab: ..." (0bye3z).
-var partyMark = regexp.MustCompile(`^\s*@([\p{L}\p{N}][\p{L}\p{N}._-]*):\s`)
+var partyMark = lazy(`^\s*@([\p{L}\p{N}][\p{L}\p{N}._-]*):\s`)
 
 // CheckMark is the name a check's text opens on as its party mark
 // ("@crab: Go's race detector passes" -> "crab"); "" with no mark. A mark
 // decides who does the check before any prose rule (onlyOthersOpen,
 // firstPersonCheck).
 func CheckMark(text string) string {
-	if m := partyMark.FindStringSubmatch(text); m != nil {
+	if m := partyMark().FindStringSubmatch(text); m != nil {
 		return m[1]
 	}
 	return ""
@@ -91,13 +90,13 @@ func onlyOthersOpen(t Task, people []Person, who, coordinator string) bool {
 
 // possessiveName opens a check on a plain name's possessive: one capital,
 // then lower case only ("Seid's"), so TestRetry's and CI's do not match.
-var possessiveName = regexp.MustCompile(`^\p{Lu}\p{Ll}+['’]s\s`)
+var possessiveName = lazy(`^\p{Lu}\p{Ll}+['’]s\s`)
 
 // namesOtherParty reports whether a check's text opens on another party
 // (see onlyOthersOpen).
 func namesOtherParty(text, coordinator string) bool {
-	rest := text[len(leadThe.FindString(text)):]
-	if possessiveName.MatchString(rest) {
+	rest := text[len(leadThe().FindString(text)):]
+	if possessiveName().MatchString(rest) {
 		return true
 	}
 	if w, tail, ok := strings.Cut(rest, " "); ok && SameName(w, coordinator) {
@@ -156,7 +155,7 @@ func (s *Store) StartReview(id, who string) (string, error) {
 func reviewCount(history []string) int {
 	n := 0
 	for _, l := range history {
-		if m := moveLine.FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil && m[1] == "doing" && m[2] == "review" {
+		if m := moveLine().FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil && m[1] == "doing" && m[2] == "review" {
 			n++
 		}
 	}
@@ -202,7 +201,7 @@ func (d *Document) OwedTo(item Item, name string) bool {
 // delivered to, or that acknowledged it; "" while nobody has (anrxa8).
 func GotBy(history []string, item Item) string {
 	for _, l := range history {
-		m := receiptLine.FindStringSubmatch(strings.TrimRight(l, "\r\n"))
+		m := receiptLine().FindStringSubmatch(strings.TrimRight(l, "\r\n"))
 		if m == nil || m[2] != item.Name() {
 			continue
 		}

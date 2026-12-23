@@ -2,7 +2,6 @@ package task
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -61,20 +60,20 @@ type AskedQuestion struct {
 func (q AskedQuestion) Open() bool { return q.Answer == nil && q.Withdrawn == nil }
 
 var (
-	questionHead = regexp.MustCompile(`^- (\S+) question (\d+) by (.+?) to (.+?)(?: \(([^()]*)\))?:$`)
-	answerUnder  = regexp.MustCompile(`^  answered (\S+) by (.+):$`)
+	questionHead = lazy(`^- (\S+) question (\d+) by (.+?) to (.+?)(?: \(([^()]*)\))?:$`)
+	answerUnder  = lazy(`^  answered (\S+) by (.+):$`)
 	// withdrawnUnder closes a question nobody answered: the task left
 	// asked ("  withdrawn 2026-11-18T20:10 (doing/asked -> doing/active)").
-	withdrawnUnder = regexp.MustCompile(`^  withdrawn (\S+) \((.*)\)$`)
+	withdrawnUnder = lazy(`^  withdrawn (\S+) \((.*)\)$`)
 	// closedUnder is either: the end of a question's own text.
-	closedUnder = regexp.MustCompile(`^  (?:answered \S+ by .+:|withdrawn \S+ \(.*\))$`)
+	closedUnder = lazy(`^  (?:answered \S+ by .+:|withdrawn \S+ \(.*\))$`)
 )
 
 // parseQuestions reads the blocks of the Questions section's lines.
 func parseQuestions(lines []string) []AskedQuestion {
 	var out []AskedQuestion
 	for i := 0; i < len(lines); i++ {
-		m := questionHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		m := questionHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 		if m == nil {
 			continue
 		}
@@ -93,12 +92,12 @@ func parseQuestions(lines []string) []AskedQuestion {
 		for i+1 < len(lines) {
 			l := strings.TrimRight(lines[i+1], "\r\n")
 			if q.Answer == nil && q.Withdrawn == nil {
-				if wm := withdrawnUnder.FindStringSubmatch(l); wm != nil {
+				if wm := withdrawnUnder().FindStringSubmatch(l); wm != nil {
 					q.Withdrawn = &Resolution{At: wm[1], Text: wm[2]}
 					i++
 					continue
 				}
-				if am := answerUnder.FindStringSubmatch(l); am != nil {
+				if am := answerUnder().FindStringSubmatch(l); am != nil {
 					q.Answer = &Resolution{At: am[1], By: am[2]}
 					i++
 					continue
@@ -415,7 +414,7 @@ func (d *Document) rewriteQuestionHead(q AskedQuestion, who string, check int, s
 	}
 	lines := append([]string(nil), d.lines...)
 	for i := sec[0] + 1; i < sec[1]; i++ {
-		m := questionHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		m := questionHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 		if m == nil || m[2] != strconv.Itoa(q.N) {
 			continue
 		}
@@ -436,7 +435,7 @@ func (d *Document) writeAnswerUnder(n int, text, by string) error {
 	}
 	at := -1
 	for i := sec[0] + 1; i < sec[1]; i++ {
-		m := questionHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		m := questionHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 		if m != nil && m[2] == strconv.Itoa(n) {
 			at = i + 1
 			for at < sec[1] && strings.HasPrefix(lines[at], "  ") {
@@ -463,7 +462,7 @@ func (d *Document) insertAfterQuestion(n int, text string) error {
 	}
 	lines := append([]string(nil), d.lines...)
 	for i := sec[0] + 1; i < sec[1]; i++ {
-		m := questionHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		m := questionHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 		if m == nil || m[2] != strconv.Itoa(n) {
 			continue
 		}
@@ -498,7 +497,7 @@ func withdrawOpen(d *Document, moved string) {
 			return
 		}
 		for i := sec[0] + 1; i < sec[1]; i++ {
-			m := questionHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+			m := questionHead().FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
 			if m == nil || m[2] != strconv.Itoa(q.N) {
 				continue
 			}
