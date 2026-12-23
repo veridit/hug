@@ -55,7 +55,7 @@ type macRun struct {
 }
 
 // startMac starts the macOS shards' command in wt, niced.
-func (e Env) startMac(ctx context.Context, wt, sha string) *macRun {
+func (e Env) startMac(ctx context.Context, wt, sha string, fd *folder) *macRun {
 	cctx, cancel := context.WithCancel(ctx)
 	dir, err := os.MkdirTemp("", "hug-land-macos-")
 	logs := filepath.Dir(wt)
@@ -68,7 +68,7 @@ func (e Env) startMac(ctx context.Context, wt, sha string) *macRun {
 	}
 	go func() {
 		defer close(m.done)
-		m.err = e.runNiced(cctx, wt, m.command, dir, m.log)
+		m.err = fd.guard(cctx, "macOS tests", func() error { return e.runNiced(cctx, wt, m.command, dir, m.log) })
 	}()
 	return m
 }

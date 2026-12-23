@@ -212,6 +212,7 @@ func (e Env) pretestKey(wt string) string {
 // On a Mac it first waits for an idle CPU, at most idleWait.
 func (e Env) startLocal(ctx context.Context, wt string, rs []Request, sha string, greens map[string]bool) *localRun {
 	lr := &localRun{e: e, rs: rs, sha: sha, logs: filepath.Dir(wt)}
+	fd := e.newFolder(wt, sha)
 	key := e.pretestKey(wt)
 	runPre := key != "" && !greens[key] && !(key == "extras" && greens["pretest"])
 	saved := savedDir(lr.logs, sha)
@@ -236,11 +237,11 @@ func (e Env) startLocal(ctx context.Context, wt string, rs []Request, sha string
 		}
 	}
 	if runMac {
-		lr.mac = e.startMac(ctx, wt, sha)
+		lr.mac = e.startMac(ctx, wt, sha, fd)
 		e.say("macOS tests started on this Mac (%s): %s", e.host(), lr.mac.command)
 	}
 	if runPre {
-		lr.extra = e.startPretest(ctx, wt, sha, key, lr.logs)
+		lr.extra = e.startPretest(ctx, wt, sha, key, lr.logs, fd)
 		e.say("pretest started beside the CI run: %s", lr.extra.Step)
 	}
 	if key != "" && !runPre {
@@ -250,7 +251,7 @@ func (e Env) startLocal(ctx context.Context, wt string, rs []Request, sha string
 }
 
 // startPretest runs the pretest part named by key in wt, its output in a log.
-func (e Env) startPretest(ctx context.Context, wt, sha, key, logs string) *localCheck {
+func (e Env) startPretest(ctx context.Context, wt, sha, key, logs string, fd *folder) *localCheck {
 	cctx, cancel := context.WithCancel(ctx)
 	step := "pretest"
 	if key == "extras" {
@@ -259,7 +260,7 @@ func (e Env) startPretest(ctx context.Context, wt, sha, key, logs string) *local
 	c := &localCheck{Step: step, key: key, log: filepath.Join(logs, "pretest-"+short(sha)+".log"), done: make(chan struct{}), cancel: cancel}
 	go func() {
 		defer close(c.done)
-		c.err = e.runPretestPart(cctx, wt, key == "extras", c.log)
+		c.err = fd.guard(cctx, step, func() error { return e.runPretestPart(cctx, wt, key == "extras", c.log) })
 	}()
 	return c
 }
@@ -300,6 +301,13 @@ func (e Env) runPretestPart(ctx context.Context, wt string, extras bool, log str
 // main is unchanged.
 func (e Env) localRed(ctx context.Context, wt string, rs []Request, sha, run string, r *Red) error {
 	all := ids(rs, " ")
+	if x := emptied(r.Err); x != nil {
+		// The land's own folder, not the branch: the CI run goes on, so a
+		// land again resumes it.
+		f := fail(fmt.Sprintf("hug land %s   (the folder log, with who was in it: %s)", all, x.log), "%s; main unchanged", x.Error())
+		f.Red = r
+		return f
+	}
 	run = e.cancelRun(ctx, wt, sha, run)
 	cancelled := ""
 	if run != "" {

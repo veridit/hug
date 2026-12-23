@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -68,11 +69,21 @@ func TestLandEmptiedReplayFolderIsRebuiltAndLands(t *testing.T) {
 			if list == nil || len(strings.Split(strings.Split(list[1], " and ")[0], ", ")) > 5 {
 				t.Fatalf("want at most 5 file names, then a count, in parentheses:\n%s", out)
 			}
+			// The land's own log says who was in the folder when it was found damaged.
+			lm := regexp.MustCompile(`\(log: ([^)]+)\)`).FindStringSubmatch(out)
+			if lm == nil {
+				t.Fatalf("the message names no folder log:\n%s", out)
+			}
+			if b, err := os.ReadFile(lm[1]); err != nil || !strings.Contains(string(b), "--- ls -la") || !strings.Contains(string(b), "--- processes with a working folder") {
+				t.Fatalf("the folder log %s lacks the listings and the processes: %v\n%s", lm[1], err, b)
+			}
 			if f.ranCount("shards-ran") != 1 {
 				t.Fatalf("test-shards' checks ran %d times, want 1", f.ranCount("shards-ran"))
 			}
-			if strings.Contains(f.calls(), "run cancel") {
-				t.Fatalf("the CI run was cancelled for the land's own folder:\n%s", f.calls())
+			// After the land, endIdleRun cancels the never-started jobs: only a
+			// cancel before test-shards' artifacts were fetched is the folder's.
+			if c := f.calls(); strings.Contains(c[:strings.Index(c, "run download")], "run cancel") {
+				t.Fatalf("the CI run was cancelled for the land's own folder:\n%s", c)
 			}
 		})
 	}
