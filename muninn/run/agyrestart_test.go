@@ -19,14 +19,18 @@ import (
 // sandbox, and hand a filed message over at the conversation's next turn.
 // Synthetic agy, hook and server only; no token is read from anywhere.
 
-// restart is agy --conversation=C in a new agy: the record names an agy
-// that is not the hook's parent, as after a quit and a resume.
-func (r *agyHookRig) restart(conv string, pid int) {
+// restart is agy --conversation=C in a new agy: the hook's parent is
+// another process than the agy hug saw (a resume fires no SessionStart).
+func (r *agyHookRig) restart(pid int) {
 	r.t.Helper()
-	if err := agylive.Seen(agyBase(), conv, pid, r.transcriptOf(conv), r.repo); err != nil {
-		r.t.Fatal(err)
-	}
+	prev := agyParent
+	agyParent = func() int { return pid }
+	r.t.Cleanup(func() { agyParent = prev })
 }
+
+// realAgy is the test process again as the agy above the hug commands the
+// rig runs, so that hug verifies them.
+func (r *agyHookRig) realAgy() { agyParent = os.Getppid }
 
 // msgSend runs hug msg send as fox, the agent of conversation hookConv2, from
 // its own shell: another conversation than the one it writes to.
@@ -89,19 +93,21 @@ func TestAgyHookHintsOncePerRun(t *testing.T) {
 	if got := r.hook("wolf", "PreInvocation", hookConv, "x"); hinted(got) {
 		t.Fatalf("same run, PreInvocation: %q, want no second hint", got)
 	}
-	r.restart(hookConv, 1<<30)
+	r.restart(1 << 30)
 	if got := r.hook("wolf", "PreInvocation", hookConv, "x"); !hinted(got) {
 		t.Fatalf("second run (agy resumed, no SessionStart): %q, want the hint at its first PreInvocation", got)
 	}
 	if got := r.hook("wolf", "PreInvocation", hookConv, "x"); hinted(got) {
 		t.Fatalf("second run, next turn: %q, want no second hint", got)
 	}
-	r.restart(hookConv, 1<<30+1)
+	r.restart(1<<30 + 1)
 	if got := r.hook("wolf", "PreInvocation", hookConv, "x"); !hinted(got) {
 		t.Fatalf("third run: %q, want the hint again (once per run, not once for ever)", got)
 	}
 	// One hug command in its shell binds the server: the next run, whose
 	// agy hug sees again, is told again, and a bound run is not.
+	r.realAgy()
+	r.hook("wolf", "PreInvocation", hookConv, "x") // the run hug commands verify
 	r.ls.Set(hookConv, "RUN_STATE_IDLE", false)
 	r.hugCode(hookConv, "next")
 	if b, _ := agylive.Load(agyBase(), hookConv); !b.Bound() {
@@ -120,7 +126,7 @@ func TestAgyRestartedGetsFiledMessageAtNextTurn(t *testing.T) {
 	r := newAgyHookRig(t)
 	r.hook("fox", "SessionStart", hookConv2, "")
 	r.hook("wolf", "SessionStart", hookConv, "")
-	r.restart(hookConv, 1<<30)
+	r.restart(1 << 30)
 	r.hook("wolf", "PreInvocation", hookConv, "x") // the new run is recorded; server unknown
 
 	rep := r.msgSend("wolf", "are you back?")
@@ -147,6 +153,8 @@ func TestAgyRestartedGetsFiledMessageAtNextTurn(t *testing.T) {
 		}
 	}
 	// One hug command in its shell: its server is known, the next send is live.
+	r.realAgy()
+	r.hook("wolf", "PreInvocation", hookConv, "x")
 	r.ls.Set(hookConv, "RUN_STATE_IDLE", false)
 	r.hugCode(hookConv, "next")
 	rep = r.msgSend("wolf", "welcome back")

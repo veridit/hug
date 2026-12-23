@@ -999,8 +999,10 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 	user := strings.TrimSpace(os.Getenv("HUG_USER"))
 	// grw097: what hug msg verifies the conversation by later: the agy
 	// running it (this hook's parent), its transcript and its folder.
-	if in.HookEventName == "SessionStart" || !agentSeen(base, conv, os.Getppid()) {
-		errs = append(errs, agylive.Seen(base, conv, os.Getppid(), in.TranscriptPath, in.Cwd))
+	agy := agyParent()
+	before, _ := agylive.Load(base, conv)
+	if in.HookEventName == "SessionStart" || !agentSeen(base, conv, agy) {
+		errs = append(errs, agylive.Seen(base, conv, agy, in.TranscriptPath, in.Cwd))
 	}
 	var steps []string
 	if nameStep := agentNameStep("antigravity", conv, user, in.HookEventName == "SessionStart"); nameStep != "" {
@@ -1021,8 +1023,25 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 			logHook("antigravity %s %s: delivered %d waiting", short(conv), in.HookEventName, len(items))
 		}
 	}
-	if in.HookEventName == "SessionStart" && user != "" && !b.Bound() && !agylive.Hinted(base, conv) {
-		steps = append(steps, "hug: requests and answers for "+user+" reach this conversation live only once hug knows its Antigravity server, from a hug command run in its shell; until then they wait for its next turn.\nfix: run hug task next in your shell once")
+	// Messages filed to this conversation that no push reached (8bmevh).
+	if msgs, err := huginn.DeliverMsgAgy(conv, b.Cwd); err != nil {
+		errs = append(errs, err)
+	} else {
+		steps = append(steps, msgs...)
+		if len(msgs) > 0 {
+			logHook("antigravity %s %s: delivered %d filed messages", short(conv), in.HookEventName, len(msgs))
+		}
+	}
+	// A new agy run (a resume fires no SessionStart: the pid hug saw before
+	// is another) has a server of its own that only its shells know: said
+	// once per run, with the way that works through agy's sandbox.
+	newRun := in.HookEventName == "SessionStart" || before.AgyPID > 0 && before.AgyPID != agy
+	if newRun && len(names) > 0 && !b.Bound() && !agylive.HintedRun(base, conv, agy) {
+		forWho := ""
+		if user != "" {
+			forWho = " for " + user
+		}
+		steps = append(steps, "hug: requests, answers and messages"+forWho+" reach this conversation live only once hug knows its Antigravity server, which agy gives only to the shells it starts; until then they wait for its next turn.\nfix: run hug task next in your shell once, with BypassSandbox: true (agy's sandbox blocks hug from writing its data)")
 	}
 	return steps, errors.Join(errs...)
 }

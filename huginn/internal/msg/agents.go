@@ -653,6 +653,46 @@ func pushText(m Message) string {
 		"\nreply: hug msg reply " + m.ID + ` "text"` + " (hug msg read " + m.ID + " marks it read)"
 }
 
+// noServerPrefix starts the reason of a push to an Antigravity conversation
+// whose server hug does not know: agy hands the server's address and token
+// only to the shells it starts (8bmevh), so after a restart hug cannot learn
+// them. The message is filed and reaches the conversation at its next turn
+// (DeliverAgy).
+const noServerPrefix = "hug does not know the server of Antigravity conversation "
+
+// agyNextTurnFix is the sender's fix line, and what the addressee does to
+// be pushed to live again.
+const agyNextTurnFix = "hug msg sent (shows when it was read); for live pushes again its conversation runs one hug command, e.g. hug msg inbox, in its shell with BypassSandbox: true (agy's sandbox blocks hug from writing ~/.hug)"
+
+// DeliverAgy hands Antigravity conversation conv (folder: where hug's hook
+// saw it) the messages filed to it that no push reached, at its next turn:
+// each once, with a delivered receipt. Unread stays unread until hug msg
+// read. The texts are what a push would have said.
+func (e Env) DeliverAgy(conv, folder string) ([]string, error) {
+	p, err := locate(canonical(folder))
+	if err != nil {
+		return nil, err
+	}
+	c := me{Party: Party{Session: conv, Harness: hAgy, Folder: canonical(folder), Repo: p.Repo, Client: p.Client}, at: p}
+	var out []string
+	for _, s := range e.messages(c) {
+		m := s.Message
+		if s.read || m.To.Harness != hAgy || m.To.Session != conv {
+			continue
+		}
+		path := deliveredPath(m.ID, m.To)
+		if _, err := s.office.read(path); err == nil {
+			continue
+		}
+		b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: m.To}, "", "  ")
+		if err := s.office.add("hug msg delivered "+m.ID+" to "+m.To.Name+" at its next turn", map[string][]byte{path: append(b, '\n')}); err != nil {
+			return out, err
+		}
+		out = append(out, pushText(m))
+	}
+	return out, nil
+}
+
 // push hands m to its addressee's live session now: an Antigravity
 // conversation through its server (agentapi, to that conversation id
 // only), a PiG session through hug's extension in that run, a jcode
@@ -664,7 +704,7 @@ func (e Env) push(m Message) (tried, ok bool, via, reason string) {
 	case hAgy:
 		b, found := agylive.Load(e.AgyBase, to.Session)
 		if !found || !b.Bound() {
-			return true, false, "", "hug does not know the server of Antigravity conversation " + to.Session + " (no hug command has run in its shell)"
+			return true, false, "", noServerPrefix + to.Session + " (no hug command has run in its shell since it started or restarted)"
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()

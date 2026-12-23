@@ -297,6 +297,13 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 			r["message"] = r["message"].(string) + ", and pushed to its session (" + via + ")"
 			b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: to}, "", "  ")
 			office.add("hug msg delivered "+m.ID+" to "+to.Name, map[string][]byte{deliveredPath(m.ID, to): append(b, '\n')})
+		} else if to.Harness == hAgy && strings.HasPrefix(reason, noServerPrefix) {
+			// Its server cannot be learned by hug (8bmevh): the conversation's
+			// next turn carries it, through hug's hook.
+			r["message"] = r["message"].(string) + "; filed for its next turn, not pushed: " + reason + " (hug's hook hands it over when " + to.Name + "'s conversation next starts a turn; it also sees it with hug msg inbox)"
+			r["when"] = "at its next turn"
+			r["fix"] = agyNextTurnFix
+			r["next"] = "hug msg sent" // whether it was ever read
 		} else {
 			r["message"] = r["message"].(string) + "; filed, not pushed: " + reason + " (" + to.Name + " sees it with hug msg inbox)"
 			r["next"] = "hug msg sent" // whether it was ever read
@@ -1243,6 +1250,9 @@ func printText(out io.Writer, r Reply) {
 	}
 	if n, ok := r["note"].(string); ok {
 		fmt.Fprintln(out, "note: "+n)
+	}
+	if f, ok := r["fix"].(string); ok {
+		fmt.Fprintln(out, "fix: "+f)
 	}
 	if n, ok := r["next"].(string); ok {
 		fmt.Fprintln(out, "next: "+n)
