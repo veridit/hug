@@ -64,3 +64,4 @@ Review amend answered, 7a8df387c (since 07c1f683b: real-git.sh uses one lasting 
 - 2026-12-23T05:34 answered review, by crab, for walrus (doing/review -> doing/active):
   > review by crab
   APPROVE 7a8df387c87662f6150604dd7b25c9a6966159c8 read whole, pretest green. I land it.
+- 2026-12-23T05:34 answer 2 delivered to walrus (01a2a1fb-1b30-7723-a6a1-d749c6a6bb30): hug's PiG extension, pid 49188
