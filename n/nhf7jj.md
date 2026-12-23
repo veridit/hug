@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T13:43"
-stage: "active"
+stage: "review"
 model: "gpt-6.1-sol"
 branch: "nhf7jj"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+review_by: "crab"
+review_since: "2026-12-23T14:35"
 ---
 
 ## Goal
@@ -43,3 +45,4 @@ check 1: TestPaletteArrowsStayOnChoicesWithHistory red at 0d1c398b5, green after
 check 2: Isolated tmux 110x30 with saved board command: view → Down filter → Up view, all 14 choices still visible. Enter opened view with 4 choices. Reopening and pressing Up first recalled board.
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
+- 2026-12-23T14:35 doing/active -> doing/review (review)
