@@ -48,6 +48,7 @@ check 1: scripts/test-ci-tested.sh cases 11c (yes, text skip) and 11d (no, fail,
 hug land (crab): not landed: the batch jtjv0k az7zxy j64zmq stopped at az7zxy: conflict in huginn/internal/team/live.go on the replay of origin/az7zxy onto origin/main 2d93807dfaa3; nothing pushed
 fix: ask az7zxy's worker to rebase az7zxy onto origin/main, push it, then hug land az7zxy
 hug land (crab): step: replayed e53bc7830efaeb6043083f9699c51556e21dc78a as 161bf9d73d98cb8015f494db23a2a7cbff0034bb onto origin/main 25b8f4af46542041280d786f72290d0756d07e74
+hug land (crab): step: pushed 161bf9d73d98cb8015f494db23a2a7cbff0034bb to ci/jtjv0k-az7zxy-j64zmq-land
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
