@@ -10,4 +10,5 @@ run() { "$@" || { echo "FAIL $*"; echo "fix: run it yourself: $*"; exit 1; }; }
 run scripts/test-ci-shard.sh
 run scripts/test-land.sh
 run scripts/test-pretest.sh
+run scripts/test-ci-tested.sh
 run scripts/ci-shard-check.sh "$dir" ubuntu macos windows

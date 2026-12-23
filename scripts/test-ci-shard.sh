@@ -136,4 +136,10 @@ gopinned="$(grep -c 'go-version: \${{ steps.go.outputs.version }}' "$root"/.gith
 check "every setup-go installs go.mod's toolchain ($gosetup)" "$gosetup" "$gopinned"
 check "no workflow uses go-version-file" "" "$(grep -ln 'go-version-file' "$root"/.github/workflows/*.yml || true)"
 check "go.mod has a toolchain line" 1 "$(grep -c '^toolchain go' "$root/go.mod")"
+# rcsaf2: when GitHub has no Mac, hug land runs the test-shards job here (scripts/ci-local-shards):
+# every scripts/test-*.sh that job runs in ci.yml is run there too, and no other.
+ci_tests="$(awk '/^  test-shards:/ {t = 1; next} /^  [a-z][a-z-]*:$/ {t = 0} t' "$yml" | grep -oE 'run: scripts/test-[a-z0-9-]+\.sh' | sed 's/^run: //' | sort)"
+local_tests="$(grep -oE '^run scripts/test-[a-z0-9-]+\.sh' "$here/ci-local-shards" | sed 's/^run //' | sort)"
+check "test-shards runs scripts/test-*.sh (the list is read)" 1 "$([ -n "$ci_tests" ] && echo 1 || echo 0)"
+check "scripts/ci-local-shards runs the same scripts/test-*.sh as ci.yml's test-shards job" "$ci_tests" "$local_tests"
 exit $fail
