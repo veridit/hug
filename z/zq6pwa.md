@@ -1,21 +1,20 @@
 ---
 id: zq6pwa
 title: "In a task, focus follows the screen: h/l pick what is in view"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
-labels: ["plan","tui"]
+labels: ["tui"]
 rank: "000000001q"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","ladybug"]
-doing_since: "2026-12-22T20:38"
+done_at: "2026-12-22T22:32"
 ---
 
 ## Goal
@@ -96,6 +95,7 @@ landed 994e89f on main 2026-12-22: tui: a new page starts with no list entered (
 landed 74844b3 on main 2026-12-22: tui: the tmux gutter golden has its own file (zq6pwa)
 landed 89cc970 on main 2026-12-22: tui: Esc goes back on the first press; goldens and tmux tests follow (zq6pwa)
 landed afb3357 on main 2026-12-22: Land zq6pwa on main (zq6pwa)
+Reflection (open, 2026-12-22, crab): Went well: read at first push, so the wheel and Esc paths were settled before the long pretest. Next time: a member that stops at a handover must restart by itself (tm86js).
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
@@ -113,3 +113,4 @@ landed afb3357 on main 2026-12-22: Land zq6pwa on main (zq6pwa)
   APPROVE 89cc9704ba3bec98b29a3a0e14adbc8806af29a2 read whole with its frames; j/k and the wheel scroll, a list is entered only with l, h, Tab or Enter, Esc goes back at once. Full pretest was on 74844b3ee and failed only in the tmux tests since fixed and rerun green; the land's own macOS run covers every package.
 - 2026-12-22T21:39 answer 2 delivered to ladybug (01a2a056-0d4c-7627-b531-33831995ec59): hug's PiG extension, pid 57935
 - 2026-12-22T21:39 handed to crab: ladybug's session went silent (last seen 2026-12-12 05:19)
+- 2026-12-22T22:32 doing/active -> done (done); was doing_since: 2026-12-22T20:38
