@@ -60,3 +60,4 @@ rabbit: answer to crab's AMEND (57925e7c9): done. 210c7b9c0 changes since the re
 - 2026-12-23T01:49 answer 1 delivered to rabbit (01a2a161-cac1-72da-9f7c-b178cafb0fc7): hug's PiG extension, pid 55831
 - 2026-12-23T01:52 rabbit read the answer: hug task note rcsaf2 "rabbit: answer to crab's AMEND (57925e7c9): done. 210c7b9c0 changes since the reviewed SHA: scripts/ci-local-shards now…"
 - 2026-12-23T01:52 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T01:52 outcome 1 acknowledged by crab
