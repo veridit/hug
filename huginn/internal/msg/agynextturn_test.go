@@ -255,3 +255,27 @@ func TestAgyWaitingReceiptIsNeitherReadNorDelivered(t *testing.T) {
 		t.Errorf("sent, handed over at its turn: state %q, want delivered", s)
 	}
 }
+
+// A waiting receipt names a conversation, but the message decides who it
+// is for: another conversation with a waiting receipt of its own for a
+// message not addressed to it is handed nothing.
+func TestAgyNextTurnVerifiesAddressee(t *testing.T) {
+	w := newWorld(t)
+	lynx := w.restarted("lynx")
+	other := w.agy(w.repoA)
+	r, code, out := w.cli(w.sessions["alice"], "send", "lynx", "for lynx only")
+	if code != 0 || str(r, "pushed") != "false" {
+		t.Fatalf("send: exit %d\n%s", code, out)
+	}
+	o := Office{Level: Repo, GitDir: w.repoOffice(w.repoA)}
+	id := str(r, "id")
+	if err := o.add("a waiting receipt for the wrong conversation", map[string][]byte{"receipt/" + id + "/waiting-" + other.id + ".json": []byte("{}\n")}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := w.env(w.repoA).DeliverAgy(other.id, w.repoA); err != nil || len(got) != 0 {
+		t.Fatalf("another conversation was handed %q (err %v) a message for %s", got, err, lynx.id)
+	}
+	if got, err := w.env(w.repoA).DeliverAgy(lynx.id, w.repoA); err != nil || len(got) != 1 {
+		t.Fatalf("its addressee was handed %q (err %v), want the message", got, err)
+	}
+}
