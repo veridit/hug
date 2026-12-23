@@ -1,7 +1,7 @@
 ---
 id: 8hbzkf
 title: "'It may be hung' is told about a member whose tests are running"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T20:06"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["goat","crab"]
+done_at: "2026-12-22T21:52"
 ---
 
 ## Goal
@@ -62,6 +61,7 @@ landed 1676860 on main 2026-12-22: 8hbzkf: count reaped children's CPU; look onl
 landed 6d7dc02 on main 2026-12-22: 8hbzkf: ProcTree's CPU against ps -o time; timing.Budget on the harness tests
 landed bcaff0c on main 2026-12-22: 8hbzkf: the ps comparison allows for Linux's whole-second ps
 landed 78ba5ca on main 2026-12-22: Land 8hbzkf on main (8hbzkf)
+Reflection (open, 2026-12-22, crab): A test that compares with a system tool must allow for how that tool rounds on each OS: Linux ps prints whole seconds. Reader code for another OS can be run here in a container before CI.
 ## History
 - 2026-12-22T20:06 todo -> doing/active (take)
 - 2026-12-22T20:37 doing/active -> doing/review (review: goat ticked the last own check)
@@ -76,3 +76,4 @@ landed 78ba5ca on main 2026-12-22: Land 8hbzkf on main (8hbzkf)
 - 2026-12-22T21:14 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE bcaff0cc8226267142eecd93589aefdaffc0c25e: 6d7dc028a as reviewed, plus one test-only commit of mine: TestProcTreeCPUAgreesWithPsWithinAFactorOfTwo failed on Ubuntu because Linux's ps prints whole seconds (0.63 s read as 0 s, CI 51214432634). Run natively in ubuntu:jammy arm64, three times: ProcTree 2.8 s, ps 2 s; the other reader tests and the team tests pass there too. No product code changed.
+- 2026-12-22T21:52 doing/active -> done (done); was doing_since: 2026-12-22T20:06
