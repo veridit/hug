@@ -112,7 +112,7 @@ func (a *askedTmux) waitScreen(what string, ok func(screen string) bool) string 
 }
 
 // zq6pwa check 2: on p87ngv, j scrolls one line even with a check focused
-// in view; l enters the list and j then steps; Esc leaves it and j scrolls.
+// in view; l enters the list and j then steps.
 func TestTmuxJKScrollUntilTheListIsEntered(t *testing.T) {
 	a := newLinkTmux(t, "enter")
 	a.open("p87ngv", "Inline marks on a task's text; resolved dialogue moves to a history file")
@@ -137,14 +137,6 @@ func TestTmuxJKScrollUntilTheListIsEntered(t *testing.T) {
 	at := focusRowOf(entered)
 	a.send("j")
 	a.waitScreen("j in the entered list moves the cursor", func(s string) bool { return focusRowOf(s) != "" && focusRowOf(s) != at })
-	a.send("Escape")
-	left := a.waitScreen("Esc leaves the list and keeps the page", func(s string) bool { return strings.Contains(s, "j/k scroll") && focusRowOf(s) != "" })
-	rows = pageRows(left)
-	a.send("j")
-	a.waitScreen("j after Esc scrolls one line", func(s string) bool {
-		got := pageRows(s)
-		return len(got) > 0 && got[0] == rows[1]
-	})
 }
 
 // The page with the gutter signs, 100x30, plain (zq6pwa check 3): p87ngv

@@ -411,7 +411,7 @@ func (m model) helpSearchText(all []bkey.Binding) string {
 // the mouse wheel only ever scrolls (zq6pwa).
 func (m model) stepRows(what string) []helpRow {
 	if m.listEntered() {
-		return []helpRow{row("j/k", "step through the "+what+"; Esc leaves the list, then j/k scroll", "j", "k")}
+		return []helpRow{row("j/k", "step through the "+what+"; scrolling the item off screen leaves the list", "j", "k")}
 	}
 	return []helpRow{row("j/k", "scroll the page; l, h or Enter steps through the "+what, "j", "k")}
 }

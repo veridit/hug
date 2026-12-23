@@ -55,24 +55,13 @@ func TestLEntersTheListAndJKStepInIt(t *testing.T) {
 	}
 }
 
-func TestEscLeavesTheEnteredList(t *testing.T) {
+// crab's amendment: l onto a check, then Esc goes back on the first press.
+func TestEscGoesBackFromAnEnteredList(t *testing.T) {
 	t.Parallel()
 	m := scrolledPast(t, longChecks(t))
 	m = press(m, "l")
-	at, y := m.acceptance, m.viewport.YOffset
-	m = press(m, "esc")
-	if !m.detail {
-		t.Fatalf("the first Esc closed the page; it leaves the entered list and keeps the focus")
-	}
-	if m.acceptance != at || m.detailPane != focusAcceptance {
-		t.Fatalf("Esc moved the focus: pane %d check %d, want check %d kept", m.detailPane, m.acceptance+1, at+1)
-	}
-	m = press(m, "j")
-	if m.acceptance != at || m.viewport.YOffset != y+1 {
-		t.Fatalf("j after Esc: check %d offset %d, want check %d kept and offset %d", m.acceptance+1, m.viewport.YOffset, at+1, y+1)
-	}
 	if m = press(m, "esc"); m.detail {
-		t.Fatalf("the second Esc did not go back")
+		t.Fatalf("the first Esc after l onto a check did not go back")
 	}
 }
 

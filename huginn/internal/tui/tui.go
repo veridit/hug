@@ -1469,10 +1469,6 @@ func (m *model) back() {
 		// A file shown in line folds away; the link stays marked (zbdbtm).
 		m.inline = nil
 		m.syncDetail()
-	case m.detail && m.entered:
-		// Esc leaves the entered list, the focus kept: j/k scroll again
-		// (zq6pwa). The next Esc goes back.
-		m.entered = false
 	case m.detail && len(m.detailStack) > 0:
 		p := m.detailStack[len(m.detailStack)-1]
 		m.detailStack = m.detailStack[:len(m.detailStack)-1]

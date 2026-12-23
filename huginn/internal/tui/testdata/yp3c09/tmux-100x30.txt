@@ -7,22 +7,22 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Inline marks on a task's text; resolved dialogue moves to a history file
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
-  ☐ 6. Resolving a mark rewrites or keeps the marked text, removes the mark, and appends mark,
+· ☐ 6. Resolving a mark rewrites or keeps the marked text, removes the mark, and appends mark,
        replies, who and when to the history file; the ticket holds no dialogue afterwards (test)
-  ☐ 7. Several questions in one call become separate inline marks, each answered on its own (test)
-  ☐ 8. An open mark shows in the person's ASKED or the assignee's requests and is delivered as today
+· ☐ 7. Several questions in one call become separate inline marks, each answered on its own (test)
+· ☐ 8. An open mark shows in the person's ASKED or the assignee's requests and is delivered as today
        (gmzd87) (test)
-  ☐ 9. The agent instructions say: lead with clarity in the ticket, act on or answer marks, post
+· ☐ 9. The agent instructions say: lead with clarity in the ticket, act on or answer marks, post
        questions as marks, move the dialogue to the history file (fd0j4p wording)
-  ☐ 10. Jørgen marks a sentence in hug tui, the assignee resolves it, and the ticket reads clearer
+· ☐ 10. Jørgen marks a sentence in hug tui, the assignee resolves it, and the ticket reads clearer
         without a DM
 
 no dependencies or dependents
 
 ▸ FILES ⎘3 · j/k or [ ] step · Space shows · Enter edits · E folder
 > ⎘ before.md  1.8 KiB  3 d
-  ⎘ long.txt  1.1 KiB  3 d
-  ⎘ shot.png  67 B  3 d
+· ⎘ long.txt  1.1 KiB  3 d
+· ⎘ shot.png  67 B  3 d
 
 › NOTES (1)
 
