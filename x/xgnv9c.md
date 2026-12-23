@@ -63,6 +63,7 @@ landed b77d574 on main 2026-12-23: xgnv9c: failing tests: an acknowledged answer
 landed 1596a8f on main 2026-12-23: xgnv9c: an acknowledged answer is seen; a done task announces no answer; an…
 landed bc4bdde on main 2026-12-23: Test data keeps its line ends on Windows (xgnv9c)
 landed b72484c on main 2026-12-23: Land xgnv9c on main (xgnv9c)
+hug land (crab): on main b72484c28b8c85d33ee776fda0bd46b2291988b3 (CI RUN 51249041269 18/18)
 ## History
 - 2026-12-22T23:46 todo -> doing/active (take)
 - 2026-12-23T00:21 doing/active -> doing/review (review: peacock ticked the last own check)
