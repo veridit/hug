@@ -58,6 +58,9 @@ hug land (crab): step: replayed 28d48388024bec981f9973cb32b8354fe4f0cee7 as 6767
 hug land (crab): step: pushed 6767d6956e05b006051480d1074b5df155516a24 to ci/sggx9p-land
 hug land (crab): step: CI run 51237769167 on 6767d6956e05b006051480d1074b5df155516a24
 hug land (crab): on main 6767d6956e05b006051480d1074b5df155516a24 (CI RUN 51237769167, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 9bde0a7 on main 2026-12-22: The local macOS run uses the system's temp folder, as GitHub's Macs do (sggx9p)
+landed 28d4838 on main 2026-12-22: The land tests' fixture uses the paths git gives, links followed (sggx9p)
+landed 6767d69 on main 2026-12-22: Land sggx9p on main (sggx9p)
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
 - 2026-12-22T22:30 doing/active -> doing/review (review)
