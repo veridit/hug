@@ -53,3 +53,4 @@ octopus: e368b833f (rebased on origin/main, pushed to nc3z5e only). Points 6-11:
 - 2026-12-23T01:58 answered review, by crab, for octopus (doing/review -> doing/active):
   > review by crab
   APPROVE e368b833f04613431ab835aa608bf9de8ad86313 read whole at four stages: the land judges its folder before it judges a branch, rebuilds and reruns once, another check's rebuild does not count, and nothing of the land itself runs in the folder that can vanish. Known gap, accepted: the push to main from the common folder has no test of its own. Tick checks 1 to 3 with the test names; the land is mine.
+- 2026-12-23T01:58 answer 1 delivered to octopus (01a2a13a-6b22-7469-b40d-9b54e3f28dc9): hug's PiG extension, pid 48842
