@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -126,8 +127,14 @@ const (
 	ghTries = 3
 )
 
+// saying lets one line out at a time: the local checks speak from goroutines
+// of their own while the land waits for CI (nc3z5e).
+var saying sync.Mutex
+
 func (e Env) say(format string, a ...any) {
 	if e.Out != nil {
+		saying.Lock()
+		defer saying.Unlock()
 		e.Out(fmt.Sprintf(format, a...))
 	}
 }
@@ -411,7 +418,7 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 	e.say("pushed %s to %s", short(final), ref)
 	e.recordAll(rs, "step: pushed %s to %s", final, ref)
 	for _, r := range rs {
-		e.cancelSuperseded(ctx, wt, r)
+		e.cancelSuperseded(ctx, common, r)
 	}
 	return e.finish(ctx, wt, rs, shas, base, ref, "", greens)
 }
@@ -422,17 +429,21 @@ func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string,
 	final := shas[len(shas)-1]
 	lr := e.startLocal(ctx, wt, rs, final, greens)
 	defer lr.stop()
-	v, err := e.waitCI(ctx, wt, rs, final, ref, known, lr)
+	// nc3z5e: only the local checks run in the replay folder, and it may be
+	// emptied or rebuilt while they do: every gh call and every read of the
+	// land commit made meanwhile runs from the common folder, which stays.
+	ctl := filepath.Dir(filepath.Dir(wt))
+	v, err := e.waitCI(ctx, ctl, rs, final, ref, known, lr)
 	if err != nil {
 		return nil, false, err
 	}
 	if v.Local == "" {
 		e.say("CI run %s: %d/%d jobs success on %s", v.Run, v.Jobs, v.Jobs, short(final))
 	}
-	d, moved, err = e.promote(ctx, wt, rs, shas, base, v)
+	d, moved, err = e.promote(ctx, ctl, rs, shas, base, v)
 	if err == nil && !moved {
 		_ = os.RemoveAll(savedDir(filepath.Dir(wt), final))
-		e.endIdleRun(ctx, wt, v.Run)
+		e.endIdleRun(ctx, ctl, v.Run)
 	}
 	return d, moved, err
 }
@@ -677,7 +688,7 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 			continue
 		}
 		if !v.Green() {
-			if lost, down := e.noRunner(ctx, wt, v); len(lost) > 0 {
+			if lost, down := e.noRunner(ctx, wt, sha, v); len(lost) > 0 {
 				names := strings.Join(lost, ", ")
 				if len(down) > 0 {
 					names += " (and " + strings.Join(down, ", ") + ", downstream of them)"
@@ -721,8 +732,8 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 // lost job: test-shards runs always() after the shards and fails on their
 // missing artifacts (run 50914853441). Both are nil when any non-green job
 // is neither, or none was lost.
-func (e Env) noRunner(ctx context.Context, wt string, v ghrun.Run) (lost, downstream []string) {
-	needs := workflowNeeds(wt)
+func (e Env) noRunner(ctx context.Context, wt, sha string, v ghrun.Run) (lost, downstream []string) {
+	needs := e.workflowNeeds(ctx, wt, sha)
 	lostIDs := map[string]bool{}
 	var rest []ghrun.Job
 	for _, j := range v.Jobs {
@@ -784,13 +795,15 @@ func jobID(name string) string {
 	return id
 }
 
-// workflowNeeds reads job id -> needs from ci.yml of the replay; empty when
+// workflowNeeds reads job id -> needs from ci.yml of the land commit sha, as
+// git in dir (not the replay folder, which may be gone) has it; empty when
 // the file cannot be read (then no job is downstream of another).
-func workflowNeeds(wt string) map[string][]string {
-	b, err := os.ReadFile(filepath.Join(wt, ".github", "workflows", "ci.yml"))
+func (e Env) workflowNeeds(ctx context.Context, dir, sha string) map[string][]string {
+	text, err := e.git(ctx, dir, "show", sha+":.github/workflows/ci.yml")
 	if err != nil {
 		return nil
 	}
+	b := []byte(text)
 	var w struct {
 		Jobs map[string]struct {
 			Needs any `yaml:"needs"`

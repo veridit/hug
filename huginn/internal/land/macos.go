@@ -55,7 +55,7 @@ type macRun struct {
 }
 
 // startMac starts the macOS shards' command in wt, niced.
-func (e Env) startMac(ctx context.Context, wt, sha string) *macRun {
+func (e Env) startMac(ctx context.Context, wt, sha string, fd *folder) *macRun {
 	cctx, cancel := context.WithCancel(ctx)
 	dir, err := os.MkdirTemp("", "hug-land-macos-")
 	logs := filepath.Dir(wt)
@@ -68,7 +68,7 @@ func (e Env) startMac(ctx context.Context, wt, sha string) *macRun {
 	}
 	go func() {
 		defer close(m.done)
-		m.err = e.runNiced(cctx, wt, m.command, dir, m.log)
+		m.err = fd.guardLogged(cctx, "macOS tests", m.log, func() error { return e.runNiced(cctx, wt, m.command, dir, m.log) })
 	}()
 	return m
 }
@@ -185,7 +185,7 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 	}
 	v, covered = v2, covered2
 	e.say("macOS tests green on this Mac (%s); GitHub's %s did not run: checking test-shards here", e.host(), strings.Join(covered, ", "))
-	if err := e.localShards(ctx, wt, rs, run, m); err != nil {
+	if err := e.localShards(ctx, wt, rs, run, m, lr.fd); err != nil {
 		return nil, err
 	}
 	ok := 0
@@ -200,7 +200,7 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 // localShards is test-shards, here: the ubuntu and windows ran-/all- files of
 // the GitHub run are downloaded next to the macOS ones, and the command runs
 // over all three. A missing artifact or a unit no shard ran stops the land.
-func (e Env) localShards(ctx context.Context, wt string, rs []Request, run string, m *macRun) error {
+func (e Env) localShards(ctx context.Context, wt string, rs []Request, run string, m *macRun, fd *folder) error {
 	all := ids(rs, " ")
 	dl, err := os.MkdirTemp("", "hug-land-artifacts-")
 	if err != nil {
@@ -220,7 +220,10 @@ func (e Env) localShards(ctx context.Context, wt string, rs []Request, run strin
 		return fail("hug land "+all, "could not collect the shard artifacts of CI run %s: %v", run, err)
 	}
 	slog := filepath.Join(m.logs, "shards-"+m.sha+".log")
-	if err := e.runNiced(ctx, wt, e.shardsCommand(), m.dir, slog); err != nil {
+	if err := fd.guardLogged(ctx, "test-shards' checks", slog, func() error { return e.runNiced(ctx, fd.wt, e.shardsCommand(), m.dir, slog) }); err != nil {
+		if x := emptied(err); x != nil {
+			return fail(fmt.Sprintf("hug land %s   (the folder log, with who was in it: %s)", all, x.log), "%v; main unchanged", x)
+		}
 		return fail(fmt.Sprintf("fix it on the branch of %s, push it, then hug land %s   (the log: %s)", all, all, slog),
 			"test-shards' checks failed on this Mac (%s): %v; main unchanged", e.host(), err)
 	}

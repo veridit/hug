@@ -1,0 +1,1 @@
+- hug land compares its own replay folder with the land commit when a local macOS or pretest step fails; a folder that lost tracked files (or is gone) is rebuilt at the same commit and that step runs once more, naming the files, instead of telling the worker to fix the branch; a second time it stops with fix: hug land IDS again.
