@@ -11,13 +11,16 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-23T14:19"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
-waiting_on: "the next release"
-waiting_since: "2026-12-23T17:04"
+asked_what: "In v2612.0.34, does the header read like the board? On a task with questions for you, does the amber Q count lead you to the matching ? and cycle through the questions?"
+asked_for: "jhf"
+asked_since: "2026-12-23T17:25"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -43,6 +46,10 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 - [x] Golden: overview keeps ? 15 for you. On qs6xxh the corner reads Q · 1 question for you, with Q underlined; count only open questions to the viewer on this task. Hide at zero. Keep the shortcut visible on narrow screens.
 - [x] Test: Q reveals and focuses the first open question for me below the fold, opens its section, then cycles in page order and wraps. With one it returns there. Skip others and answered questions. a answers the focused question, ? still opens help, Q types normally in prompts.
 - [x] Colour golden: reuse the amber of overview asked: in the corner and on just the ? beside each open question for me. Keep the check text, heading and cursor unchanged. No extra line; NO_COLOR keeps the symbols.
+
+## Questions
+- 2026-12-23T17:25 question 1 by crab to jhf (check 3):
+  In v2612.0.34, does the header read like the board? On a task with questions for you, does the amber Q count lead you to the matching ? and cycle through the questions?
 
 ## Notes
 
@@ -101,3 +108,4 @@ landed f792381 on main 2026-12-23: Land hhh5fp on main (hhh5fp)
 - 2026-12-23T16:20 answer 2 delivered to chipmunk (01a2a434-5428-774e-b87b-dc2656f3fb50): hug's PiG extension, pid 44590
 - 2026-12-23T16:20 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
 - 2026-12-23T17:04 doing/active -> doing/waiting (wait)
+- 2026-12-23T17:25 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T17:04
