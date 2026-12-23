@@ -48,6 +48,7 @@ hug land (crab): step: replayed d43e4e7a3f9991abecd0ac1d5b77f4659223e552 as 25b5
 hug land (crab): step: pushed 7f32d65f5cca90ca249fc958072ec405e99c349c to ci/7phakt-y70rra-zksqhy-vszsg6-land
 hug land (crab): step: CI run 51325463431 on 7f32d65f5cca90ca249fc958072ec405e99c349c
 hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c extras
+hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c macos
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)
