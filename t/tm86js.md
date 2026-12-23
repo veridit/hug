@@ -59,6 +59,7 @@ landed 75b2de5 on main 2026-12-22: tm86js: a handover note restarts the member o
 landed 810d25c on main 2026-12-22: tm86js: tests for the per-task count, done ending it, empty text, the env gate
 landed e7e2b72 on main 2026-12-22: tm86js: a failing Progress keeps the last reading, so the count goes on
 landed de00909 on main 2026-12-23: Land tm86js on main (tm86js)
+hug land (crab): on main de00909b27859e753f9ccaf89fd0a7705f9a1ecb (CI RUN 51242996174, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
 - 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)
