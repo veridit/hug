@@ -4,7 +4,7 @@ title: "Tests depend on today's date: red after midnight UTC"
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["hedgehog"]
 labels: []
 rank: "zzzzzzzzzzzc"
 created: 2026-12-22
