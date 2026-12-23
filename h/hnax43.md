@@ -87,3 +87,4 @@ fix: fix the defect on the branch of kwfnsj hnax43, push it, then hug land kwfns
 - 2026-12-23T18:29 answered review, by crab, for griffin (doing/review -> doing/active):
   > review by crab
   APPROVE 432b256d83873b63e0e1b2e9cda2ddf212a283a8. Windows 158994566194 and Ubuntu 158994566300 exposed internal/gitquiet/gitquiet.go:61 starting a literal git. Reproduced locally then fixed with gitbin.Path(). Both internal/gitbin and internal/gitquiet now pass locally. New CI required.
+- 2026-12-23T18:29 answer 4 not delivered to griffin: no jcode session named griffin on this machine
