@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.27 - 2026-12-23
+
+- Team texts: a member asks for review on local evidence (the failing test's red line, then scripts/pretest with its exit code) and no longer pushes ci/ branches or waits for a CI run; hug land runs CI on the exact commit, and hug task wait ID --ci RUN is the way to wait for one.
+- Agents are asked to tag tasks. On a board whose hug.toml lists tags, `hug task new` without a tag ends with `next: hug task set ID --tag NAME   (tags: ...)`, the most used tags on open tasks first, at most 8 and then `N more: hug task tags`; MCP `task_new` carries the same line. `hug task new --tag NAME` (repeatable, one word each; `task_new` takes `tag`) files the task tagged. `hug task lint` gives one advice line for the board, code `untagged`, when open tasks have no tag (`hug task lint --code untagged` has the count); never an error, and a board with no list is not judged. The AGENTS.md section `hug setup` writes and the team's common.md gain one two-sentence line: one area tag, plus a workflow tag (pr, half-done, owner-decision, next-release) when the board cannot say it otherwise.
+- scripts/pretest stops at once, before any fetch or test, when a rebase, merge, cherry-pick or revert is unfinished or a file has conflicts, and prints the state, the files and one fix: line.
+- CI on a release commit that differs from an already tested commit only in CHANGELOG.md and changelog.d/ runs the ubuntu jobs and no macOS or Windows job, so the next land gets the Macs (scripts/ci-tested.sh, scripts/ci-matrix.sh).
+- scripts/release: when the Homebrew formula lags the tag, it says which version `hug version` printed and runs `brew update` and `brew upgrade` again, 6 tries 30 s apart (LAND_BREW_TRIES, LAND_BREW_SLEEP), before it fails with the same fix: line.
+
 ## v2612.0.26 - 2026-12-23
 
 - scripts/release accepts a landed commit whose macOS tests ran on the land's Mac while GitHub's own macOS jobs still wait for a runner (the run then lists one job fewer, no test-shards), and names an absent job ("test-shards is missing") instead of "17 jobs, not 18"; hug land ends that run once main has moved.

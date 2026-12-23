@@ -1,1 +1,0 @@
-- scripts/pretest stops at once, before any fetch or test, when a rebase, merge, cherry-pick or revert is unfinished or a file has conflicts, and prints the state, the files and one fix: line.
