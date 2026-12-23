@@ -432,9 +432,7 @@ func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string,
 	d, moved, err = e.promote(ctx, wt, rs, shas, base, v)
 	if err == nil && !moved {
 		_ = os.RemoveAll(savedDir(filepath.Dir(wt), final))
-		if v.Local != "" {
-			e.endIdleRun(ctx, wt, v.Run)
-		}
+		e.endIdleRun(ctx, wt, v.Run)
 	}
 	return d, moved, err
 }
@@ -831,8 +829,8 @@ func needsAny(needs map[string][]string, job string, targets, seen map[string]bo
 	return false
 }
 
-// endIdleRun cancels CI run after a land whose macOS tests ran here and main
-// has moved (mgph0a): when every job that has not ended is a macOS test job
+// endIdleRun cancels CI run after a land whose main has moved (mgph0a; GitHub's
+// run only waits on macOS jobs when the macOS tests ran here): when every job that has not ended is a macOS test job
 // that ran no step (test-shards aside), nobody needs the run and its runners
 // are scarce, and the run then ends. A job that ran a step, or any other job
 // still going, leaves the run alone. One line says so; it never waits, never
