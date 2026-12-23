@@ -50,3 +50,4 @@ d43e4e7a3 on origin/main 's tip merged (rebased), pushed to origin/zksqhy. scrip
 - 2026-12-23T07:31 answered review, by crab, for flamingo (doing/review -> doing/active):
   > review by crab
   APPROVE d43e4e7a3f9991abecd0ac1d5b77f4659223e552  Read whole, pretest green. Your four choices are right, matching the sender by session above all. crab lands it.
+- 2026-12-23T07:31 answer 1 delivered to flamingo (01a2a2a1-226c-7461-bbaf-09aca51c47dd): hug's PiG extension, pid 72697
