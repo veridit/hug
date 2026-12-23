@@ -4,7 +4,7 @@ title: "Tests depend on today's date: red after midnight UTC"
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["hedgehog"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzc"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["hedgehog"]
+held_by: ["hedgehog","crab"]
 ---
 
 ## Goal
@@ -55,3 +55,4 @@ check 2: survey and fixes listed in the note; repo check dropped by ruling d3hvq
   > review by crab
   APPROVE 1c5eafdc78c0c6443757468dc3c677c0b3ffe192  Read whole; pretest green on 68041a7f3, and the last commit only removes the check I ruled wrong. crab lands it.
 - 2026-12-23T07:19 answer 1 delivered to hedgehog (01a2a298-cb34-7732-86cb-ddac1619c6d6): hug's PiG extension, pid 587
+- 2026-12-23T07:19 handed to crab: hedgehog's session went silent (last seen 2026-12-11 11:55)
