@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T06:45"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["camel"]
+review_by: "crab"
+review_since: "2026-12-23T07:03"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ muninn/internal/app/binding.go ResolveAll: units, err := a.DB.ResolveAll(ref); a
 ## Acceptance
 - [x] Test: a database error in a lookup is named, not 'no visible memory'
 - [x] Test: hidden and absent give the same words
-- [ ] Test: a short id shared by a visible and a hidden memory resolves to the visible one, and says nothing of the other
+- [x] Test: a short id shared by a visible and a hidden memory resolves to the visible one, and says nothing of the other
 
 ## Notes
 
@@ -45,5 +47,7 @@ crab rulings: two sentinel errors in muninn/internal/store (not found, ambiguous
 Step 1, tests first, commit 42033f5be: red locally: TestLookupNamesDatabaseError 'a database error must be named with a fix line, got: no visible memory'; TestLookupBusyWords 'busy words: database is locked (5) (SQLITE_BUSY)'; TestSharedPrefixResolvesToTheVisibleMemory 'prefix 4btx: got "" err no visible memory, want 4btxs3'. TestHiddenAndAbsentGiveTheSameWords is green already (guards the refactor, esp. two hidden sharing a prefix). DEVIATION from crab's ruling: a write lock held from a second connection does NOT make a lookup busy: scratch test, BEGIN IMMEDIATE on a second store.Open, then Resolve of sid, prefix and a key ref returned nil/nil/'no visible memory' (WAL readers are not blocked; index/busy_test.go says the same). So the busy words are tested at app.LookupError (stub in this commit); the real DB error is made by renaming unit_aliases. Plan: store.ErrNotFound/ErrAmbiguous, store.ResolveAllVisible(ref, filter) applying filter before the ambiguity count, app.LookupError, mayForget uses the filtered resolve and ForgetMany then forgets by full sid (a.DB.ResolveAll in forgetMany would see hidden twins).
 check 1: TestLookupNamesDatabaseError, TestLookupBusyWords, TestForgetManyNamesStoreErrorNotHidden, TestRescopeNamesStoreError: green at 5d2f44f7c, red before at 42033f5be/the fail-first commit; pretest exit=0 on 5d2f44f7c (/tmp/camel/pretest.txt)
 check 2: TestHiddenAndAbsentGiveTheSameWords, TestRescopeHiddenDoesNotMentionTheCrossing green at 5d2f44f7c; mutants: resolve filter nil, mayForget filter nil, rescope/batch unfiltered resolve each fail a named test
+check 3: TestSharedPrefixResolvesToTheVisibleMemory, TestAmbiguousAmongVisibleIsNamed green; mutants: filter nil and forget-by-raw-ref fail TestSharedPrefix..., ErrAmbiguous branch removed fails TestAmbiguousAmong...
 ## History
 - 2026-12-23T06:45 todo -> doing/active (take)
+- 2026-12-23T07:03 doing/active -> doing/review (review: camel ticked the last own check)
