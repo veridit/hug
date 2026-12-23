@@ -60,6 +60,7 @@ landed 2cc661e on main 2026-12-23: az7zxy: changelog fragment
 landed e8de3b1 on main 2026-12-23: az7zxy: the fresh mark binds to a pig session of the name in the repository it…
 landed 9b7540b on main 2026-12-23: az7zxy: the mark's file name is NAME@ and 12 hex of the repository's sha256; the…
 landed 25b8f4a on main 2026-12-23: Land az7zxy on main (az7zxy)
+hug land (crab): on main 25b8f4af46542041280d786f72290d0756d07e74 (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T05:13 todo -> doing/active (take)
 - 2026-12-23T05:33 doing/active -> doing/review (review: ibis ticked the last own check)
