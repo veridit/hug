@@ -53,6 +53,7 @@ check 4: scripts/test-pretest.sh 15a-15f, 51 cases 0 failed; cli alone 18m46s ->
 Review amend answered, 7a8df387c (since 07c1f683b: real-git.sh uses one lasting folder ${TMPDIR:-/tmp}/hug-real-git-$(id -u); the link is made again only when missing or readlink differs, written as git.$$ then mv -f; test 15g). Done: TestPretest case 15g (two runs, one folder with one entry; a changed xcrun answer gives the new git); 52 cases 0 failed. Mutants: relink never when present -> FAIL 15g; never link -> FAIL 15a, 15g. scripts/pretest > /tmp/walrus/pretest2.out 2>&1; echo exit=$? printed exit=0. After the run: 1 hug-real-git folder in TMPDIR (old real-git.* folders of mine removed). No new cli run.
 hug land (crab): not landed: the batch jtjv0k az7zxy j64zmq stopped at az7zxy: conflict in huginn/internal/team/live.go on the replay of origin/az7zxy onto origin/main 2d93807dfaa3; nothing pushed
 fix: ask az7zxy's worker to rebase az7zxy onto origin/main, push it, then hug land az7zxy
+hug land (crab): step: replayed 7a8df387c87662f6150604dd7b25c9a6966159c8 as bc44a6358188c9a6226836bfdb50b327b9b406d8 onto origin/main 8d6693dbabcea7b833aee640c5edc97056f248ff
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
