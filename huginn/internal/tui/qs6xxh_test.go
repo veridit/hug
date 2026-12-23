@@ -305,3 +305,46 @@ func TestFindLeavesAShortSectionOpen(t *testing.T) {
 		t.Fatalf("a find folded a short section:\n%s", text)
 	}
 }
+
+// A file shown in line (Space on a file link) is not part of its section's
+// size: the section does not fold on it, and the page's measure is kept
+// (at most one on Space, none on j).
+func TestAFileShownInLineDoesNotFoldItsSection(t *testing.T) {
+	s := &task.Store{Root: t.TempDir()}
+	acc := []string{"open sample.txt first"}
+	for i := 0; i < 17; i++ {
+		acc = append(acc, fmt.Sprintf("check %d", i))
+	}
+	r, err := s.New(task.NewOptions{Title: "Main", Goal: "g", Acceptance: acc, Top: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := r.Task.ID
+	if _, _, err := s.Attach(id, "sample.txt", []byte(strings.Repeat("a line of the file\n", 40)), "", false); err != nil {
+		t.Fatal(err)
+	}
+	m := newModel(s, Options{User: "tester", Checkout: t.TempDir()})
+	m.width, m.height = 100, 30
+	m.resize()
+	m = openID(t, m, id)
+	m = tabTo(t, m, "open ▸sample.txt")
+	m.unfolded = nil // the focus came another way than the opening one
+	n := 0
+	f := func(slot string, _ int) {
+		if slot == "tall" {
+			n++
+		}
+	}
+	pageWorked.Store(&f)
+	defer pageWorked.Store(nil)
+	m = press(m, " ")
+	onSpace := n
+	n = 0
+	m = press(m, "j")
+	if text := pageText(m); !strings.Contains(text, "a line of the file") || strings.Contains(text, "› ACCEPTANCE") {
+		t.Fatalf("the file shown in line folded its section or is gone:\n%s", text)
+	}
+	if onSpace > 1 || n != 0 {
+		t.Fatalf("page measured %d times on Space and %d on j, want at most 1 and 0", onSpace, n)
+	}
+}

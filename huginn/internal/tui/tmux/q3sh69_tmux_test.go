@@ -268,8 +268,13 @@ func pulseRepo(t *testing.T, dir, binary string) string {
 	run("git", "commit", "-q", "--allow-empty", "-m", "fixture")
 	run(binary, "init")
 	tasks := filepath.Join(repo, ".hug", "tasks")
+	// Four sections of 20 lines: each shorter than the page area, so none
+	// folds by size (qs6xxh); a single Log of 80 would.
 	var notes strings.Builder
 	for i := 1; i <= 80; i++ {
+		if i%20 == 1 {
+			fmt.Fprintf(&notes, "\n## Log %d\n", i/20+1)
+		}
 		fmt.Fprintf(&notes, "- note %d\n", i)
 	}
 	for i, id := range []string{"aaaaaa", "tttttt", "zzzzzz"} {
@@ -277,7 +282,7 @@ func pulseRepo(t *testing.T, dir, binary string) string {
 		if id == "tttttt" {
 			// A long page to scroll: a section of its own, as Notes fold
 			// to one line (8a0ybb).
-			body += "\n## Log\n" + notes.String()
+			body += notes.String()
 		}
 		if err := os.WriteFile(filepath.Join(tasks, "0"+string(rune('a'+i))+"."+id+".t.md"), []byte(body), 0o644); err != nil {
 			t.Fatal(err)

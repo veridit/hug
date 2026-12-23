@@ -26,5 +26,5 @@ Inline marks on a task's text; resolved dialogue moves to a history file
         delivered to the assignee or coordinator with task, file and commit; a no-change edit
         delivers nothing (test with an injected deliverer)
 · ☐ 15. A new open mark written outside hug (any editor) is delivered on the next hug sync, once
-↓── Task 1 of 1 · 43% · next · previous · Esc back ─────────────────────────────────────────────────
+↓── Task 1 of 1 · 74% · next · previous · Esc back ─────────────────────────────────────────────────
 j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                hug dev

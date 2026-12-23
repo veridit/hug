@@ -822,14 +822,11 @@ func (m model) focusRing(t task.Task) []focusStop {
 	}
 	for i, s := range m.sections(t) {
 		if key := "section:" + s.name; otherSection(s.name) && (!head(key) || !shut(key)) {
-			ids2 := func() {
-				for k, st := range stops {
-					if st.where == stopSection && st.index == i {
-						ring = append(ring, focusStop{focusIDs, k})
-					}
+			for k, st := range stops {
+				if st.where == stopSection && st.index == i {
+					ring = append(ring, focusStop{focusIDs, k})
 				}
 			}
-			ids2()
 		}
 	}
 	head("requests")
@@ -1934,7 +1931,7 @@ func (m model) tallSections(t task.Task) map[string]int {
 		return nil
 	}
 	var key tallKey
-	memo := m.page != nil && m.inline == nil
+	memo := m.page != nil
 	if memo {
 		key = tallKey{t.ID, m.opts.User, m.doc(t), m.width, m.viewport.Height, m.board}
 		m.page.mu.Lock()
@@ -1959,6 +1956,7 @@ func (m model) tallSections(t task.Task) map[string]int {
 func (m model) workTall(t task.Task) map[string]int {
 	o := m
 	o.noTall = true
+	o.inline = nil // a file shown in line is no part of its section's size
 	// The four long folds drawn shut: their size is none of this
 	// measure, and a megabyte of Notes is not drawn for it.
 	o.unfolded = map[string]bool{"details": false, "questions": false, "notes": false, "history": false}
