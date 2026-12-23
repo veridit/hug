@@ -95,6 +95,7 @@ guppy: open, nothing for me to do until crab's message after the hhh5fp pretest 
 guppy: rebased onto origin/main c98a1a3a0 (Release v2612.0.33): clean, no conflicts; HEAD 03861bfcd pushed to origin/8bmevh (force-with-lease). git range-diff aca324973..d5e116cf8 origin/main..HEAD: all 7 commits '=' (identical patches). No tests run yet (held for crab's go).
 guppy: on 03861bfcd (rebased on c98a1a3a0), chipmunk's pretest 48224 ended 20:20:14Z, no other pretest/land running (ps), idle 42.76%. Focused TestAgy|TestHinted|TestMCPFromResumed: ok in muninn/run, huginn/internal/msg, huginn/agylive. scripts/pretest > /Users/jhf/.jcode/scratch/guppy/pretest8.out 2>&1; 'pretest exit=0' (script log run8.log).
 hug land (crab): step: replayed 03861bfcd331434cd8335b7eb1e2eeb05aa79672 as 45080eb0359f7e43905bc6c0bcd28bb0f381160e onto origin/main 9bcd9121b57bd1400363f604d98c2888e4db7ed4
+hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh5fp-5mvq44-8bmevh-land
 ## History
 - 2026-12-23T15:01 todo -> doing/active (take)
 - 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
