@@ -99,6 +99,7 @@ landed afb3357 on main 2026-12-22: Land zq6pwa on main (zq6pwa)
 Reflection (open, 2026-12-22, crab): Went well: read at first push, so the wheel and Esc paths were settled before the long pretest. Next time: a member that stops at a handover must restart by itself (tm86js).
 shipped in v2612.0.25 (dd23eef)
 landed 1258f62 on main 2026-12-23: hhh5fp: tmux goldens and a wait the first pretest found (d3br33, hahr3c, yp3c09…
+shipped in v2612.0.34 (1258f62)
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)

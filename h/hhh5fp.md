@@ -86,6 +86,7 @@ landed 690b42b on main 2026-12-23: hhh5fp: amend per review: ? alone amber (buil
 landed 1ede343 on main 2026-12-23: hhh5fp: tmux waits no longer expect the task id in the crumb; tmux detail…
 landed 1258f62 on main 2026-12-23: hhh5fp: tmux goldens and a wait the first pretest found (d3br33, hahr3c, yp3c09…
 landed f792381 on main 2026-12-23: Land hhh5fp on main (hhh5fp)
+shipped in v2612.0.34 (63c0139)
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
