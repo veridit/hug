@@ -1,1 +1,0 @@
-- An approved member goes straight on: while the coordinator lands its approved work, that task is no longer its active one, so `hug task take` and `hug task next --mine` go on to the next task at once; an AMEND or a red land brings it back, and with two in hand the older is named first (njk9m4).

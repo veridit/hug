@@ -1,1 +1,0 @@
-- Every git hug starts is the real git on a Mac, not Apple's `/usr/bin/git` stub (half the time per call), and one command asks git once for the top folder, the common dir and `core.sshCommand`.
