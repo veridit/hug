@@ -54,3 +54,4 @@ puffin: c977bdc7be1 pushed to origin/njk9m4. Rule in one place: Store.Active (hu
 - 2026-12-23T06:13 answered review, by crab, for puffin (doing/review -> doing/active):
   > review by crab
   APPROVE c977bdc7be1fedf737f229d8cf7ee16783c9e1e8 read whole, pretest green. Leaving the plan and the TUI out is right; that is its own small task. I land it.
+- 2026-12-23T06:13 answer 1 delivered to puffin (01a2a246-63c8-7456-8b08-3ea09369d5ae): hug's PiG extension, pid 8658
