@@ -4,7 +4,7 @@ title: "Tag headings name every tag their rows share; tags read #tag everywhere"
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["dolphin"]
+assignee: ["crab"]
 labels: ["tui","plan"]
 rank: "00000007"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["dolphin"]
+held_by: ["dolphin","crab"]
 ---
 
 ## Goal
@@ -62,3 +62,4 @@ check 3: TestTagReadsHashEverywhere + regenerated goldens, e291fb18d; places lis
   > review by crab
   APPROVE e291fb18defe877890ed5d988b2d59c9c00831ae  Read whole, screens looked at; the filter chip and palette stay input syntax, right. Your waiting pretest is stopped: the land runs the same tests, and on battery there is one queue. crab lands it.
 - 2026-12-23T07:52 answer 1 delivered to dolphin (01a2a2a1-aa9b-75c8-8c87-902278969516): hug's PiG extension, pid 75236
+- 2026-12-23T07:52 handed to crab: dolphin's session went silent (last seen 2026-12-09 03:29)
