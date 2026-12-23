@@ -296,9 +296,9 @@ func (s *Store) finish(d *Document, changed bool) (Result, error) {
 		if e := s.refreshWritten(d.Task.Path); e != nil {
 			return Result{}, e
 		}
-		return Result{Task: d.Task, Changed: changed, Next: s.hint(d.Task), Outcome: outcome}, nil
+		return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor), Outcome: outcome}, nil
 	}
-	return Result{Task: d.Task, Changed: changed, Next: s.hint(d.Task)}, nil
+	return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor)}, nil
 }
 func safeGroup(g string) error {
 	if filepath.IsAbs(g) || g == ".." || strings.HasPrefix(filepath.Clean(g), ".."+string(filepath.Separator)) || strings.Contains(g, "\\") {
@@ -662,7 +662,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		if e := reviewDoneRefusal(d.Task, s.Actor, coord); e != nil {
 			return Result{}, e
 		}
-		if e := notLandedRefusal(d, s.Root); e != nil {
+		if e := notLandedRefusal(d, s.Root, s.Actor); e != nil {
 			return Result{}, e
 		}
 	}

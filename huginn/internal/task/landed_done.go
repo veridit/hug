@@ -27,27 +27,29 @@ var landedNotes = []*regexp.Regexp{
 	regexp.MustCompile(`(?m)^shipped in \S+ \(([0-9a-f]{7,40})\)`),
 }
 
-// notLandedRefusal is done's refusal of d, nil when done may go on.
-func notLandedRefusal(d *Document, repo string) error {
+// unlandedApproval is the SHA of d's newest approval and the branch it is
+// not on, "" when done may go on (no such approval, no origin/main, on
+// main, or a land note that counts).
+func unlandedApproval(d *Document, repo string) (sha, branch string) {
 	a := d.LastAnswer()
 	if a == nil || a.Stage != "review" {
-		return nil
+		return "", ""
 	}
 	sha, ok := land.ApprovedSHA(a.Text)
 	if !ok || sha == "" {
-		return nil
+		return "", ""
 	}
-	branch := gitbranch.DefaultBranch(repo)
+	branch = gitbranch.DefaultBranch(repo)
 	if branch == "" {
-		return nil
+		return "", ""
 	}
 	ref := "refs/remotes/origin/" + branch
 	git := func(args ...string) *exec.Cmd { return exec.Command("git", append([]string{"-C", repo}, args...)...) }
 	if git("rev-parse", "--verify", "--quiet", ref).Run() != nil {
-		return nil
+		return "", ""
 	}
 	if git("merge-base", "--is-ancestor", sha, ref).Run() == nil {
-		return nil
+		return "", ""
 	}
 	notes := d.SectionText("Notes")
 	for _, re := range landedNotes {
@@ -57,11 +59,61 @@ func notLandedRefusal(d *Document, repo string) error {
 			}
 			out, e := git("show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M", m[1]).Output()
 			if e == nil && minute(string(out)) >= minute(a.At) {
-				return nil
+				return "", ""
 			}
 		}
 	}
+	return sha, branch
+}
+
+// MemberLanding is the one decision behind what a member is told after an
+// approval (p6t4r8): the coordinator who lands d's work, when reader is an
+// assignee who is not the board's coordinator, the board has one, and the
+// approval's SHA is not on main. "" otherwise: the coordinator, a board
+// without one, work with no SHA or already on main hear and do as before.
+// The delivered answer and done's refusal ask this; the next: line of a write or show reads it through NextOf.
+func MemberLanding(d *Document, root, reader string) string {
+	coord, _ := Coordinator(root)
+	coord = strings.TrimSpace(coord)
+	if coord == "" || !IsAssignee(d.Task, reader) || SameName(coord, reader) {
+		return ""
+	}
+	if sha, _ := unlandedApproval(d, root); sha == "" {
+		return ""
+	}
+	return coord
+}
+
+// NextOf is NextAt for a task read as a Document: a member whose approved
+// work the coordinator lands is sent to its next own task, whatever the
+// approval's words (an APPROVE with a SHA is not Task.Approval, Approves).
+func NextOf(d *Document, root, who string) string {
+	if MemberLanding(d, root, who) != "" {
+		return "hug task next"
+	}
+	return NextAt(d.Task, root, who)
+}
+
+// MemberLandsLine is what the member reads, in the delivered answer and in
+// done's refusal.
+func MemberLandsLine(coord string) string {
+	return "approved: " + coord + " lands it; nothing is left for you on this task."
+}
+
+// notLandedRefusal is done's refusal of d by actor, nil when done may go
+// on. A member whose approval the coordinator lands is told so, with the
+// fix that is true for it.
+func notLandedRefusal(d *Document, repo, actor string) error {
+	sha, branch := unlandedApproval(d, repo)
+	if sha == "" {
+		return nil
+	}
 	id := d.Task.ID
+	if coord := MemberLanding(d, repo, actor); coord != "" {
+		return &Error{Kind: "not-landed", ID: id,
+			Value: id + " is not done here: " + strings.TrimPrefix(MemberLandsLine(coord), "approved: "),
+			Fix:   "hug task next"}
+	}
 	return &Error{Kind: "not-landed", ID: id,
 		Value: id + " is not done: its approved " + sha + " is not on origin/" + branch + " here (nothing is fetched; if it landed from another clone, git fetch origin first)",
 		Fix:   "hug land " + id + " --model MODEL"}

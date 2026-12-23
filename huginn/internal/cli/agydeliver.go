@@ -186,7 +186,7 @@ func deliverPendingAgyItem(ctx context.Context, conv string, it harness.InboxIte
 		}
 	}
 	it.Token = newToken(d.Task.ID, item)
-	msg := itemMessage(it.Board, d.Task, item, by, text, answer, it.Token, targets, it.To, it.Missed)
+	msg := itemMessage(it.Board, d.Task, item, by, text, answer, it.Token, targets, it.To, it.Missed, task.MemberLanding(d, s.r.Dir, it.To))
 	if _, err = s.s.DeliveredVia(d.Task.ID, item, it.To, "agy:"+conv, "at its turn's start", ""); err != nil {
 		return nil, err
 	}
