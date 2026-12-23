@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T07:20"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["flamingo"]
-review_by: "crab"
-review_since: "2026-12-23T07:30"
 ---
 
 ## Goal
@@ -49,3 +47,6 @@ d43e4e7a3 on origin/main 's tip merged (rebased), pushed to origin/zksqhy. scrip
 - 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)
 - 2026-12-23T07:30 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T07:30 review 1 acknowledged by crab
+- 2026-12-23T07:31 answered review, by crab, for flamingo (doing/review -> doing/active):
+  > review by crab
+  APPROVE d43e4e7a3f9991abecd0ac1d5b77f4659223e552  Read whole, pretest green. Your four choices are right, matching the sender by session above all. crab lands it.
