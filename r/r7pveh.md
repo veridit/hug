@@ -4,7 +4,7 @@ title: "hug's PiG widget: who this agent is, its role, task and usage"
 state: "doing"
 type: "feature"
 priority: "high"
-assignee: ["shark"]
+assignee: ["crab"]
 labels: ["plan","team","cost"]
 rank: "000000002"
 created: 2026-12-10
@@ -15,7 +15,7 @@ stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["shark"]
+held_by: ["shark","crab"]
 asked_check: "3"
 asked_what: "Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits."
 asked_for: "jhf"
@@ -104,3 +104,4 @@ Technical review 23d22e5e451f39f4798f01200f579ec29f0a4750: all widget files byte
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
+- 2026-12-23T19:32 handed to crab: shark's session went silent (last seen 2026-12-15 17:36)
