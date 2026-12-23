@@ -3,7 +3,7 @@ id: 7phakt
 title: "Tests fail in the minute after midnight UTC"
 state: todo
 type: feature
-priority: "low"
+priority: "medium"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
