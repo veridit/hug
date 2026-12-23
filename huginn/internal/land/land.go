@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -126,8 +127,14 @@ const (
 	ghTries = 3
 )
 
+// saying lets one line out at a time: the local checks speak from goroutines
+// of their own while the land waits for CI (nc3z5e).
+var saying sync.Mutex
+
 func (e Env) say(format string, a ...any) {
 	if e.Out != nil {
+		saying.Lock()
+		defer saying.Unlock()
 		e.Out(fmt.Sprintf(format, a...))
 	}
 }
