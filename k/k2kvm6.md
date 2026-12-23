@@ -72,6 +72,8 @@ zebra HANDOVER: crab APPROVED 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa. Nothing 
 hug land (crab): step: replayed 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa as 658cbd787cf4bea15b92a5b25a35c50ac375d4b5 onto origin/main 324d54215df2bcd156793cd26387ab14e3aa0c78 (pretest ok)
 hug land (crab): step: pushed 658cbd787cf4bea15b92a5b25a35c50ac375d4b5 to ci/awqd2c-hthb2n-k2kvm6-land
 hug land (crab): step: CI run 51207220095 on 658cbd787cf4bea15b92a5b25a35c50ac375d4b5
+hug land (crab): not landed: batch awqd2c, hthb2n, k2kvm6: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 127: sh: scripts/ci-local-macos: No such file or directory; main unchanged
+fix: fix the failure on the branch of awqd2c hthb2n k2kvm6, push it, then hug land awqd2c hthb2n k2kvm6   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-658cbd787cf4.log)
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
 - 2026-12-22T20:05 doing/active -> doing/review (review: zebra ticked the last own check)
