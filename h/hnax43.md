@@ -62,6 +62,7 @@ hug land (crab): step: replayed 432b256d83873b63e0e1b2e9cda2ddf212a283a8 as 4c6d
 hug land (crab): step: pushed 4c6d0da3378d7babcd79b655c6496c4a5022ce9c to ci/kwfnsj-hnax43-land
 hug land (crab): step: CI run 51453591937 on 4c6d0da3378d7babcd79b655c6496c4a5022ce9c
 hug land (crab): step: local green 4c6d0da3378d7babcd79b655c6496c4a5022ce9c extras
+hug land (crab): step: local green 4c6d0da3378d7babcd79b655c6496c4a5022ce9c macos
 ## History
 - 2026-12-23T16:35 todo -> doing/active (take)
 - 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
