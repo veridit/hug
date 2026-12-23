@@ -4,7 +4,7 @@ title: "scripts/pretest refuses a tree in the middle of a rebase or with conflic
 state: "doing"
 type: bug
 priority: "medium"
-assignee: ["rabbit"]
+assignee: ["crab"]
 labels: ["team"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
@@ -15,7 +15,7 @@ stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["rabbit"]
+held_by: ["rabbit","crab"]
 waiting_on: "branch ed2rtb merged"
 waiting_since: "2026-12-23T01:38"
 waiting_asked_by: "rabbit"
@@ -64,3 +64,4 @@ hug land (crab): step: local green 9859139920bfceb96eeea54cd22509aa4f1d592c extr
 - 2026-12-23T01:38 rabbit read the answer: hug task wait ed2rtb "branch ed2rtb merged"
 - 2026-12-23T01:38 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:38 outcome 1 acknowledged by crab
+- 2026-12-23T01:52 handed to crab: rabbit's session went silent (last seen 2026-12-14 21:33)

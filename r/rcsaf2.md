@@ -4,7 +4,7 @@ title: "A release commit's CI does not hold the Macs the next land waits for"
 state: "doing"
 type: chore
 priority: ""
-assignee: ["rabbit"]
+assignee: ["crab"]
 labels: ["land"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["rabbit"]
+held_by: ["rabbit","crab"]
 ---
 
 ## Goal
@@ -66,3 +66,4 @@ rabbit: answer to crab's AMEND (57925e7c9): done. 210c7b9c0 changes since the re
   > review by crab
   APPROVE 210c7b9c0b76dce261bb64b8fec336b8eec5f196 read whole at three commits: any doubt runs in full, the matrix has one source, proven on GitHub (run 51259545559: 4 ubuntu test jobs only), and the local stand-in for test-shards runs the same script tests, with a case that keeps it so.
 - 2026-12-23T01:52 answer 2 delivered to rabbit (01a2a161-cac1-72da-9f7c-b178cafb0fc7): hug's PiG extension, pid 55831
+- 2026-12-23T01:52 handed to crab: rabbit's session went silent (last seen 2026-12-14 21:33)
