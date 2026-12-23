@@ -1,7 +1,7 @@
 ---
 id: ta6sha
 title: "Land regenerates generated files when only they conflict"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
 assignee: ["shrimp"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzyn"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-23T02:53"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["shrimp"]
 ---
 
 ## Goal
@@ -38,3 +44,7 @@ crab 07:16Z evidence: same night, two more lands failed not on a conflict but on
 crab rulings: after z31v58 lands (same land code). Take both cases together: a conflict only in listed paths, and a clean replay whose pretest fails only in listed paths. Test the second by result, not by reading test output: run regenerate, and if only listed files changed and pretest then passes, land. If regenerate changes an unlisted file, stop and name it. The regenerated diff's line count and files go in the land note, the full diff in the land's log folder. The regenerate commit is its own commit in that task's place in the batch, so a batch still names which task needed it. hug.toml for this repo: '**/testdata/**' and HUG_UPDATE_GOLDEN=1 go test ./huginn/internal/tui/ ./huginn/internal/tui/tmux/ (two packages have goldens). regenerate runs niced, bounded like pretest.
 
 crab rulings, updated to today's land code: base on origin/ci/nc3z5e-fk62dv-land (b5745b4f549d, it is landing now and becomes main). kangaroo works on sbbwt5 in macos.go (macDecide) and minotaur's 2x8cw1 adds a line to promote in land.go: keep out of both. The checks now run beside GitHub's run, after the push (sjcxpj), so the second case reads: when a LOCAL check ends red and [land] regenerate is set, run it once in the replay; if it changed listed files only, commit that, cancel the outdated CI run as a red local check does today, push the new land commit and go one more round; if it changed nothing or an unlisted file, stop with today's message (and name the unlisted file). At most one such round per land. Build case one first (a conflict only in listed files), it is the smaller and gives check 1 to 3. No hug.toml key, or no match: nothing changes. The task's own approved SHA stays as it is; the record says which files were regenerated. Red tests first, on this Mac only: push nothing to ci/ branches. Do not wait for CI, do not stop between steps; scripts/pretest once at the end on a committed, rebased tree, its exit code in a file; an unchanged tree is not tested twice. Then push the branch and hug task review. I land it, you do not.
+
+
+## History
+- 2026-12-23T02:53 todo -> doing/active (take)
