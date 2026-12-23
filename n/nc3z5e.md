@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-23T00:48"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["octopus","crab"]
-review_by: "crab"
-review_since: "2026-12-23T02:18"
 ---
 
 ## Goal
@@ -78,3 +76,6 @@ crab: the land with rcsaf2 was red, run 51262151873 ubuntu 3/4: a data race, wai
 - 2026-12-23T01:58 review 2 acknowledged by crab
 - 2026-12-23T01:59 handed to crab: octopus's session went silent (last seen 2026-12-09 15:34)
 - 2026-12-23T02:18 doing/active -> doing/review (review)
+- 2026-12-23T02:18 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE e6ff44e2fe3e622b231d2ea53421b5f50891fe6b the approved e368b833f rebased on main, plus one commit of mine: lines go out one at a time (the data race of CI run 51262151873). Red test first; ./internal/land and the folder tests of cli green under -race, 6 times over.
