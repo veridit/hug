@@ -179,3 +179,21 @@ func TestBoardRowsLandingShowsInPlaceOfTheCheckBelowOrdinaryActive(t *testing.T)
 		t.Errorf("landing replaces the current check, the dots stay: %+v", only)
 	}
 }
+
+// "no checks" and "all checks ticked" are fallbacks for an empty text only: a
+// landing SHA stays when no check is counted (none, or all struck).
+func TestLandingSurvivesWithNoCountedChecks(t *testing.T) {
+	for name, acc := range map[string]string{"none": `[]`, "all struck": `[{"state":"struck","text":"x"}]`} {
+		js := `{"id":"land77","stage":"active","assignee":["wolf"],"landing":"0123456789abcdef","acceptance":` + acc + `}`
+		row := BoardRows([]byte(js), time.Local)["wolf"]
+		if row.Total != 0 || row.Check != "landing 012345678" {
+			t.Fatalf("%s: row %+v", name, row)
+		}
+		if l := TeamLines([]Row{row}, 80, fixtureNow)[1]; !strings.HasSuffix(l, "landing 012345678") {
+			t.Errorf("%s: TeamLines: %q", name, l)
+		}
+		if l := SelfLines(SelfInfo{Name: "wolf", Row: row}, 80)[1]; !strings.HasSuffix(l, "landing 012345678") {
+			t.Errorf("%s: SelfLines: %q", name, l)
+		}
+	}
+}
