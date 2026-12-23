@@ -52,6 +52,7 @@ func (s *session) boardFindings(ctx context.Context, cwd string) ([]task.Finding
 		// Each tag on hug.toml's list (txjkrm): config, not file content.
 		if tags, e := task.Tags(s.r.Dir); e == nil {
 			fs = append(fs, task.TagFindings(tags, ts)...)
+			fs = append(fs, task.UntaggedFinding(tags, ts)...)
 		}
 		// Who holds a task and whether its owner is gone are board state,
 		// not file content: they are steps (take, next --mine and the

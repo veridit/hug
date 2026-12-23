@@ -78,6 +78,7 @@ var findingCodes = []struct{ prefix, code string }{
 	{"nobody known: ", "unknown-person"},
 	{"a question waits as a wait: ", "wait-on-person"},
 	{"unlisted tag: ", "unlisted-tag"},
+	{"untagged: ", "untagged"},
 	{"backlog leftover", "backlog-leftover"},
 }
 

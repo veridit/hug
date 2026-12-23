@@ -147,6 +147,76 @@ func TagFindings(list TagList, ts []Task) []Finding {
 	return out
 }
 
+// NameShown is how many tags the new-task line names before "N more".
+const NameShown = 8
+
+// openTagCounts counts the listed tags on open tasks.
+func openTagCounts(ts []Task) map[string]int {
+	counts := map[string]int{}
+	for _, t := range ts {
+		if t.State == "done" || t.State == "dropped" {
+			continue
+		}
+		for _, l := range t.Labels {
+			counts[l]++
+		}
+	}
+	return counts
+}
+
+// TagAsk is the line a new task without a tag gets (np32aj): the command
+// that tags it, NAME a placeholder (hug does not guess a tag), and the
+// board's tags, the most used on open tasks first (the list's order breaks
+// a tie), at most NameShown and then "N more: hug task tags". Empty when
+// the board has no list.
+func TagAsk(list TagList, ts []Task, id string) string {
+	if len(list.List) == 0 {
+		return ""
+	}
+	counts := openTagCounts(ts)
+	names := append([]string(nil), list.List...)
+	sort.SliceStable(names, func(i, j int) bool { return counts[names[i]] > counts[names[j]] })
+	more := ""
+	if len(names) > NameShown {
+		more = ", " + strconv.Itoa(len(names)-NameShown) + " more: hug task tags"
+		names = names[:NameShown]
+	}
+	return "hug task set " + id + " --tag NAME   (tags: " + strings.Join(names, ", ") + more + ")"
+}
+
+// UntaggedFinding is advice for the board, once, not one finding per task:
+// open tasks with no tag when the board lists tags (np32aj). Nil when the
+// board has no list or every open task has a tag. A system tag is no tag
+// an agent chose.
+func UntaggedFinding(list TagList, ts []Task) []Finding {
+	if len(list.List) == 0 {
+		return nil
+	}
+	open, bare := 0, 0
+	for _, t := range ts {
+		if t.State == "done" || t.State == "dropped" {
+			continue
+		}
+		open++
+		tagged := false
+		for _, l := range t.Labels {
+			if strings.TrimSpace(l) != "" && !IsSystemTag(l) {
+				tagged = true
+			}
+		}
+		if !tagged {
+			bare++
+		}
+	}
+	if bare == 0 {
+		return nil
+	}
+	fix := "hug task tags"
+	return []Finding{{Path: "board", Line: 1, Code: "untagged",
+		Problem: "untagged: " + strconv.Itoa(bare) + " of " + strconv.Itoa(open) + " open tasks have no tag, and hug.toml lists tags: one area tag each, plus a workflow tag when needed (hug task set ID --tag NAME)",
+		Fix:     fix, Fixes: []string{fix}}}
+}
+
 // WithTag returns hug.toml text with name added to the top-level tags
 // list, once; the list is written on one line, every other line kept.
 func WithTag(text, name string) string {

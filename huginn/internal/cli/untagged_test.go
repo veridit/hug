@@ -98,11 +98,17 @@ func TestLintAdvisesUntaggedOnce(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("advice failed lint: exit %d\n%s", code, out)
 	}
-	if n := strings.Count(out, "untagged"); n < 1 || strings.Count(out, "[untagged]") != 1 {
-		t.Fatalf("want one [untagged] line, got:\n%s", out)
+	// The overview: one row for the board, not one per task.
+	if !strings.Contains(out, "1 finding (0 broken) on 1 task, in 1 code:") || strings.Count(out, "  untagged  -> hug task tags") != 1 {
+		t.Fatalf("want one board row for untagged:\n%s", out)
 	}
-	if !strings.Contains(out, "2 of 5 open tasks have no tag") {
-		t.Fatalf("count missing (2 of 5 open):\n%s", out)
+	code, out = runText(a, "lint", "--code", "untagged")
+	if code != 0 || strings.Count(out, "[untagged]") != 1 || !strings.Contains(out, "2 of 5 open tasks have no tag") {
+		t.Fatalf("lint --code untagged (exit %d), want one finding saying 2 of 5 open:\n%s", code, out)
+	}
+	// A task's own lint is not told: the advice is for the board.
+	if _, out = runText(a, "lint", ids[0]); strings.Contains(out, "untagged") {
+		t.Fatalf("lint ID repeats the board's advice:\n%s", out)
 	}
 	if _, sum := runText(a, "lint", "--summary"); !strings.Contains(sum, "untagged") {
 		t.Fatalf("summary lacks the code:\n%s", sum)

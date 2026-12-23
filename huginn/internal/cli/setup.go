@@ -410,6 +410,7 @@ New work: hug task new "short title" --goal "..." --purpose "..." --principle ".
 ` + task.SectionsRule + `
 The Goal is one sentence of at most 140 characters; detail goes in Details.
 Titles stay under 80 characters.
+Tag each task you file: one area tag, plus a workflow tag (pr, half-done, owner-decision, next-release) when the board cannot say it otherwise. hug task tags lists the board's tags; hug task new --tag NAME tags at birth, hug task set ID --tag NAME later.
 A document for one task is attached to that task (hug task attach ID FILE); only
 decisions go into repo docs. Name a file in the task's text (MOCK.md, or
 docs/DESIGN.md#Section) and hug tui opens it from there.
