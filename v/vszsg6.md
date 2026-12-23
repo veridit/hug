@@ -38,7 +38,7 @@ A tag only some rows share stays on those rows. Rows: tagrow.go tagText writes #
 ## Depends on
 
 ## Acceptance
-- [ ] Fail-first golden: three rows sharing two tags get '#a #b  [3]' and show neither tag themselves
+- [x] Fail-first golden: three rows sharing two tags get '#a #b  [3]' and show neither tag themselves
 - [ ] Golden: a tag shared by only some rows stays on those rows; order in the heading is hug.toml's
 - [ ] Every place the TUI shows a tag writes #tag (list in the note, golden)
 - [ ] Jørgen reads the headings and tags without wondering after release
@@ -49,5 +49,6 @@ crab rulings: groupHead.tag and groupedRows.under become sets; the set is the ta
 
 
 dolphin: b9d8f1d3c fail-first tests huginn/internal/tui/vszsg6_test.go. Red: TestHeadingNamesEveryTagTheRowsShare: "no '#b #a  [3]' heading", screen shows '#a  [3]' with rows '├ b · Row A'. TestTagOnlySomeRowsShareStaysOnThem red too (rows lack #).
+check 1: b9d8f1d3c, red as quoted in note
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
