@@ -186,7 +186,9 @@ func TestLandMacResumeSkipsWhatIsGreen(t *testing.T) {
 	f.macFix(macGreen, shardsCheck)
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewMacQueued)
-	f.write("view-call-2.json", viewMacRanRed) // the read after the local checks
+	// Red from the moment both local greens are recorded: the read after the
+	// local checks, however many rounds the land made before it (sbbwt5).
+	f.write("view-after-greens.json", viewMacRanRed)
 	if code, out := f.land(id); code == 0 || !strings.Contains(out, "read again after the macOS tests") {
 		t.Fatalf("the first land should stop on GitHub's red macOS job: exit %d\n%s", code, out)
 	}
@@ -195,6 +197,9 @@ func TestLandMacResumeSkipsWhatIsGreen(t *testing.T) {
 		if !regexp.MustCompile(`step: local green [0-9a-f]{40}` + key).MatchString(n) {
 			t.Fatalf("the notes lack 'step: local green SHA%s':\n%s", key, n)
 		}
+	}
+	if err := os.Remove(filepath.Join(f.fake, "view-after-greens.json")); err != nil {
+		t.Fatal(err)
 	}
 	code, out := f.land(id)
 	if code != 0 || !strings.Contains(out, "resuming CI run 701") {
@@ -213,6 +218,7 @@ func TestLandMacBusyCPUWaitsThreeMinutesThenStarts(t *testing.T) {
 	f := newLandFix(t, "")
 	f.macFix(macGreen, shardsCheck)
 	f.a.LandIdle = func() (float64, error) { return 5, nil }
+	f.onWait = nil // the first looks are the idle waits, before the macOS run exists
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewMacQueued)
 	code, out := f.land(id)

@@ -94,6 +94,25 @@ func (lr *localRun) red() *Red {
 	return nil
 }
 
+// allEnded says whether every local check has ended.
+func (lr *localRun) allEnded() bool {
+	for _, c := range lr.checks() {
+		if !c.finished() {
+			return false
+		}
+	}
+	return true
+}
+
+// endMac ends the macOS run with its whole process group and waits for it:
+// GitHub decided the land, so the Mac's run is not needed (sbbwt5).
+func (lr *localRun) endMac() {
+	if lr.mac != nil {
+		lr.mac.cancel()
+		<-lr.mac.done
+	}
+}
+
 // await waits for the checks (all: also the macOS run; else the pretest part
 // only) and returns the first red one.
 func (lr *localRun) await(ctx context.Context, all bool) (*Red, error) {

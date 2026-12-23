@@ -170,11 +170,31 @@ func (f *landFix) macFix(mac, shards string) {
 	t := f.t
 	f.fakeCaffeinate()
 	f.a.LandOS = "darwin"
-	// A land that waits on GitHub's queued macOS jobs would wait for ever:
-	// fail the test instead of hanging it.
+	// sbbwt5: the land reads GitHub's run each round while the local run
+	// works. A round that finds the local run still going waits here for its
+	// end (the macOS command's EXIT trap writes the fifo), so the number of
+	// rounds never depends on how fast the machine is. A test that holds the
+	// run sets its own onWait.
+	fifo := filepath.Join(f.root, "mac-done.fifo")
+	if err := exec.Command("mkfifo", fifo).Run(); err != nil {
+		t.Skipf("no mkfifo: %v", err)
+	}
+	// The test holds the fifo open read-write, so the trap's write never
+	// blocks and its byte waits in the pipe until a round asks for it.
+	hold, err := os.OpenFile(fifo, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { hold.Close() })
+	ended := false
 	f.onWait = func(n int) {
-		if n > 20 {
-			t.Fatalf("the land is still waiting after %d looks at GitHub's run: it did not run the macOS tests here", n)
+		if ended {
+			return
+		}
+		ended = true
+		var one [1]byte
+		if _, err := hold.Read(one[:]); err != nil {
+			t.Fatal(err)
 		}
 	}
 	script := func(name, body string) string {
@@ -184,7 +204,8 @@ func (f *landFix) macFix(mac, shards string) {
 		}
 		return p
 	}
-	f.a.LandMacCommand = script("mac.sh", `echo "$PWD" >> "`+f.fake+`/mac-ran"
+	f.a.LandMacCommand = script("mac.sh", `trap 'echo done > "`+fifo+`"' EXIT
+echo "$PWD" >> "`+f.fake+`/mac-ran"
 `+mac)
 	f.a.LandShardsCommand = script("shards.sh", `echo "$PWD" >> "`+f.fake+`/shards-ran"
 `+shards)
@@ -358,7 +379,8 @@ func TestLandMacRunOfAnotherShaIsRefused(t *testing.T) {
 }
 
 // Crab's amend 4: GitHub's run was read before the local macOS run ended. A
-// macOS job that was queued then and has run and failed since stops the land.
+// macOS job that was queued then and has run and failed since stops the land
+// (sbbwt5: at the next round's read; the read after the local run's end stays as a guard).
 func TestLandMacRereadsTheRunAfterTheLocalRun(t *testing.T) {
 	f := newLandFix(t, "")
 	f.macFix(macGreen, shardsCheck)
@@ -367,7 +389,7 @@ func TestLandMacRereadsTheRunAfterTheLocalRun(t *testing.T) {
 	f.write("view-call-2.json", viewMacRanRed) // the read after the local run
 	before := f.mainSHA()
 	code, out := f.land(id)
-	if code == 0 || !strings.Contains(out, "test (macos 1/3)=failure") || !strings.Contains(out, "read again after the macOS tests") {
+	if code == 0 || !strings.Contains(out, "test (macos 1/3)=failure") {
 		t.Fatalf("a macOS job that failed on GitHub while the local run went did not stop the land: exit %d\n%s", code, out)
 	}
 	if f.mainSHA() != before {
