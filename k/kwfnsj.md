@@ -1,0 +1,29 @@
+---
+id: kwfnsj
+title: "IN PROGRESS shows approved work as if the member still did it"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-23
+updated: 2026-12-23
+---
+
+## Goal
+The plan and the TUI say who has an approved task now: approved, crab lands it.
+
+## Purpose
+Since njk9m4 a member goes on after an approval and can stand on two rows at once, one of which it no longer works on (puffin's finding, 2026-12-23).
+
+## Principle
+Same place, other words: the row keeps its member and tag, the stage cell says landing. Read from the board only: no git call per row, so a task is landing when its newest answer is an approval with a SHA and no land note names it yet.
+
+## Depends on
+
+## Acceptance
+- [ ] Test with golden: an approved task that is not landed says landing in IN PROGRESS and in hug task plan
+- [ ] Test: hug task ls still makes 2 git calls
+
+## Notes
