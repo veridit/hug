@@ -4,7 +4,7 @@ title: "Land regenerates goldens a clean replay made stale"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["tapir"]
 labels: []
 rank: "zzzzzzzzzzzr"
 created: 2026-12-23
