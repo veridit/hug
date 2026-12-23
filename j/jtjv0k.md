@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T04:18"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
-review_by: "crab"
-review_since: "2026-12-23T05:33"
 ---
 
 ## Goal
@@ -63,3 +61,6 @@ Review amend answered, 7a8df387c (since 07c1f683b: real-git.sh uses one lasting 
 - 2026-12-23T05:33 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:33 outcome 1 acknowledged by crab
 - 2026-12-23T05:33 doing/active -> doing/review (review)
+- 2026-12-23T05:34 answered review, by crab, for walrus (doing/review -> doing/active):
+  > review by crab
+  APPROVE 7a8df387c87662f6150604dd7b25c9a6966159c8 read whole, pretest green. I land it.
