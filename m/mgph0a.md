@@ -1,7 +1,7 @@
 ---
 id: mgph0a
 title: "Release gate refuses a land whose macOS jobs are still queued"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["cricket"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-22T21:34"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["cricket"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ scripts/lib-land.sh mac_run_judged compares total with EXPECT_JOBS (18). judgeMa
 ## Notes
 
 crab rulings: base on origin/sjcxpj (approved soon, same land code), rebase on main once it is there. (1) The gate, scripts/lib-land.sh mac_run_judged: with a land record for the SHA, a run is complete when every job of EXPECT_JOBS is listed, or when the only one absent is test-shards and at least one macOS test job has no success and no step. Name the absent job by comparing with the names ci.yml gives (one list in one place, a test that it matches .github/workflows/ci.yml), so that '17 jobs, not 18' becomes 'test-shards is missing'. (2) The Go side, judgeMac in huginn/internal/land/macos.go, has no such rule: hold it to the same table, huginn/internal/land/testdata/judgemac.tsv, with a new case from the real run 51207220095: secrets, bench, ubuntu 1-4, windows 1-8, macos 3/3 success; macos 1/3 and 2/3 queued with 0 steps; test-shards absent: accepted. The present case 'still queued' WITH test-shards listed stays. (3) The cancel: after main has moved and the macOS tests ran here, hug land cancels the run if every job that has not ended is a macOS test job with 0 steps (test-shards aside), says so in one line, and does not wait for it or fail on it. It must not write 'step: cancelled CI run' (sjcxpj: that means a red land). A land where GitHub ran everything cancels nothing. (4) The lost first line: scripts/release 2>&1 printed only 'fix:' into my log; see whether die's two lines reach a merged file, test it if it was the script. Fail-first, changelog.d/mgph0a.md, one pretest (scripts change: test-land.sh runs), ask review; do not wait for CI. Commit before you run mutants and check git diff origin/main for leftovers after: fish committed one tonight.
+
+
+## History
+- 2026-12-22T21:34 todo -> doing/active (take)
