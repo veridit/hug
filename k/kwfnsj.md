@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T16:21"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin"]
+review_by: "crab"
+review_since: "2026-12-23T18:29"
 ---
 
 ## Goal
@@ -58,3 +60,4 @@ fix: fix the defect on the branch of kwfnsj hnax43, push it, then hug land kwfns
   > review by crab
   APPROVE 3d881cf4b735094611f653e06125fffa9a75709c. Reviewed the active-stage guard, approved-to-replay matching and one-pass parse. Both patches unchanged on 79b7be7ec. Focused checks passed, /tmp/robin_pretest.txt exit=0, remote verified.
 - 2026-12-23T17:58 answer 1 delivered to robin (01a2a490-6b4e-7567-8bbe-e158def13b5e): hug's PiG extension, pid 5794
+- 2026-12-23T18:29 doing/active -> doing/review (review)
