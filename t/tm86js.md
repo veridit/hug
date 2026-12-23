@@ -4,7 +4,7 @@ title: "A member that stops with a handover is restarted fresh on the same task"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["golem"]
 labels: ["team"]
 rank: "zzzzzzzzzzx3"
 created: 2026-12-20
