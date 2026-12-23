@@ -68,6 +68,7 @@ hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh
 hug land (crab): step: CI run 51432158524 on 45080eb0359f7e43905bc6c0bcd28bb0f381160e
 hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e extras
 hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e macos
+hug land (crab): on main f792381efc3a5b8927f1ccccabc2e90bcacc8112 (CI RUN 51432158524, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
