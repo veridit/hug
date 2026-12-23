@@ -51,6 +51,7 @@ hug land (crab): step: replayed e53bc7830efaeb6043083f9699c51556e21dc78a as 161b
 hug land (crab): step: pushed 161bf9d73d98cb8015f494db23a2a7cbff0034bb to ci/jtjv0k-az7zxy-j64zmq-land
 hug land (crab): step: CI run 51305179830 on 161bf9d73d98cb8015f494db23a2a7cbff0034bb
 hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb extras
+hug land (crab): step: local green 161bf9d73d98cb8015f494db23a2a7cbff0034bb macos
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
