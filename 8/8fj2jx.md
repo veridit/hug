@@ -4,7 +4,7 @@ title: "Memory lookups hide the real error behind 'no visible memory'"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["camel"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-23
