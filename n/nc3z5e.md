@@ -62,6 +62,13 @@ hug land (crab): step: pushed b5745b4f549d8b0b0f2993660688b5f61535e227 to ci/nc3
 hug land (crab): step: CI run 51269337034 on b5745b4f549d8b0b0f2993660688b5f61535e227
 hug land (crab): step: local green b5745b4f549d8b0b0f2993660688b5f61535e227 extras
 hug land (crab): step: local green b5745b4f549d8b0b0f2993660688b5f61535e227 macos
+landed ae102ff on main 2026-12-23: Tests first: a land whose replay folder was emptied (nc3z5e)
+landed 0185dc5 on main 2026-12-23: hug land: an emptied replay folder is the land's problem: rebuild, run the step…
+landed 06615ab on main 2026-12-23: Tests first for crab's five changes on the emptied replay folder (nc3z5e)
+landed 92a4370 on main 2026-12-23: hug land: crab's five changes on the emptied replay folder (nc3z5e)
+landed 02ccadc on main 2026-12-23: hug land: other checks' rebuild is not an attempt; gh, git and promote run from…
+landed e6ff44e on main 2026-12-23: hug land: one line out at a time; the local checks speak from their own…
+landed 38bcaca on main 2026-12-23: Land nc3z5e on main (nc3z5e)
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)

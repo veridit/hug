@@ -51,6 +51,8 @@ hug land (crab): step: pushed b5745b4f549d8b0b0f2993660688b5f61535e227 to ci/nc3
 hug land (crab): step: CI run 51269337034 on b5745b4f549d8b0b0f2993660688b5f61535e227
 hug land (crab): step: local green b5745b4f549d8b0b0f2993660688b5f61535e227 extras
 hug land (crab): step: local green b5745b4f549d8b0b0f2993660688b5f61535e227 macos
+landed 17c2b22 on main 2026-12-23: hug task ask: one open question per check, and ask --withdraw (fk62dv)
+landed b5745b4 on main 2026-12-23: Land fk62dv on main (fk62dv)
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take)
 - 2026-12-23T02:19 doing/active -> doing/review (review: monkey ticked the last own check)
