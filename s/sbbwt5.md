@@ -57,6 +57,7 @@ hug land (crab): step: pushed b607f87aac1409bbf2c54e4c71768f57754418df to ci/sbb
 hug land (crab): step: CI run 51284603888 on b607f87aac1409bbf2c54e4c71768f57754418df
 hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df extras
 hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df macos
+hug land (crab): on main 7cf05ad43be0cc2077bc69cc4427e53f4348118f (CI RUN 51284603888, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
