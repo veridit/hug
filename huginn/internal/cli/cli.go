@@ -331,7 +331,7 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 	}
 	// One look at the repository serves the checks below and the board's
 	// checkout (44w1ev: open spawned 13 git processes, ~15 ms each).
-	loc, e := gitbranch.Locate(cwd)
+	loc, e := gitbranch.LocateContext(ctx, cwd)
 	if e != nil {
 		var ge *gitbranch.Error
 		if errors.As(e, &ge) && strings.Contains(ge.Detail, "Git >= 2.42") {
@@ -830,6 +830,7 @@ func resultJSON(r task.Result, s *session) (Reply, error) {
 
 // Execute performs exactly the same operation for shell and MCP callers.
 func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err error) {
+	ctx = gitbranch.WithPaths(ctx) // one command: where git says the checkout is, asked once (bzyt7r)
 	cmd := "help"
 	if len(args) > 0 {
 		cmd = args[0]

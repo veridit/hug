@@ -3,6 +3,7 @@
 package gitbranch
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -83,5 +84,28 @@ func TestGitAnswerOnceGitExits(t *testing.T) {
 		if syscall.Kill(p, 0) != nil {
 			t.Fatalf("pid %d, a process holding git's output, is gone: the answers waited for it", p)
 		}
+	}
+}
+
+// bzyt7r: under WithPaths the top level and common dir are asked once, but the
+// worktree list is read again: a command that adds a checkout sees it.
+func TestLocateUnderWithPathsKeepsPlacesAndRereadsTheWorktreeList(t *testing.T) {
+	r := bornRepo(t, "main")
+	ctx := WithPaths(context.Background())
+	first, e := LocateContext(ctx, r.Dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	extra := filepath.Join(t.TempDir(), "extra")
+	run(t, r.Dir, "worktree", "add", "-q", "-b", "extra", extra)
+	second, e := LocateContext(ctx, r.Dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if first.Root != second.Root || first.Common != second.Common {
+		t.Fatalf("places changed: %q %q -> %q %q", first.Root, first.Common, second.Root, second.Common)
+	}
+	if len(second.list) != len(first.list)+1 {
+		t.Fatalf("the worktree list was not read again: %d entries before the add, %d after", len(first.list), len(second.list))
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/veridit/hug/internal/gitbin"
@@ -72,6 +73,9 @@ type Repository struct {
 	// maintenance (9w3vzy). Set on a copy while hug owns a private
 	// worktree (a replay), never on the caller's handle.
 	noMaintenance bool
+	// asked keeps what git said about a fact that cannot change while the
+	// command that opened this handle runs (bzyt7r); nil asks every time.
+	asked *askedFacts
 }
 
 // LayoutError is a sync stopped because this clone's unpushed commits and
@@ -211,7 +215,7 @@ func (r *Repository) runAt(dir string, args ...string) (string, error) {
 	c.WaitDelay = 2 * time.Second
 	c.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_EDITOR=true", "GIT_MERGE_AUTOEDIT=no")
 	if net {
-		c.Env = netEnv(dir, c.Env)
+		c.Env = r.netEnv(dir, c.Env)
 	}
 	if r.Identity.Name != "" {
 		c.Env = append(c.Env, "GIT_AUTHOR_NAME="+r.Identity.Name, "GIT_COMMITTER_NAME="+r.Identity.Name)
@@ -367,9 +371,45 @@ type Location struct {
 }
 
 // Locate finds the Location of dir. Outside a git repository it fails.
-func Locate(dir string) (*Location, error) {
+func Locate(dir string) (*Location, error) { return LocateContext(context.Background(), dir) }
+
+// paths keeps, for one command, where git says each folder's checkout and
+// common git dir are: they cannot change while a command runs (bzyt7r). The
+// worktree list can (a command adds the board's checkout), so it is read again.
+type commandPaths struct {
+	mu sync.Mutex
+	m  map[string]string
+}
+
+type pathsKey struct{}
+
+// WithPaths marks ctx as one command's: LocateContext under it asks git for
+// a folder's top level and common dir once. Never put it on a context that
+// outlives a command.
+func WithPaths(ctx context.Context) context.Context {
+	if ctx.Value(pathsKey{}) != nil {
+		return ctx
+	}
+	return context.WithValue(ctx, pathsKey{}, &commandPaths{m: map[string]string{}})
+}
+
+// LocateContext is Locate, asking git for the top level and common dir once
+// for each folder under a context from WithPaths.
+func LocateContext(ctx context.Context, dir string) (*Location, error) {
 	r := &Repository{Dir: dir}
-	paths, err := r.runAt(dir, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir")
+	var out string
+	var err error
+	if p, ok := ctx.Value(pathsKey{}).(*commandPaths); ok {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		if v, hit := p.m[dir]; hit {
+			out = v
+		} else if out, err = r.runAt(dir, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"); err == nil {
+			p.m[dir] = out
+		}
+	} else {
+		out, err = r.runAt(dir, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir")
+	}
 	if err != nil {
 		// --path-format needs Git 2.31; say what to upgrade rather than
 		// echoing an unknown-option error.
@@ -378,9 +418,9 @@ func Locate(dir string) (*Location, error) {
 		}
 		return nil, err
 	}
-	root, common, ok := strings.Cut(paths, "\n")
+	root, common, ok := strings.Cut(out, "\n")
 	if !ok {
-		return nil, &Error{Op: "rev-parse", Detail: "unexpected output " + strconv.Quote(paths), Fix: "git -C " + quote(dir) + " rev-parse --path-format=absolute --show-toplevel --git-common-dir"}
+		return nil, &Error{Op: "rev-parse", Detail: "unexpected output " + strconv.Quote(out), Fix: "git -C " + quote(dir) + " rev-parse --path-format=absolute --show-toplevel --git-common-dir"}
 	}
 	l := &Location{Root: root, Common: strings.TrimSpace(common)}
 	if list, ok := fastWorktrees(l.Common); ok {
@@ -395,7 +435,7 @@ func Locate(dir string) (*Location, error) {
 // Open opens or initializes branch's worktree at dir (relative to the main
 // worktree) in the located repository; see the package-level Open.
 func (l *Location) Open(branch, dir string, options ...Option) (*Repository, error) {
-	r := &Repository{Dir: l.Root}
+	r := &Repository{Dir: l.Root, asked: &askedFacts{}}
 	for _, o := range options {
 		o(r)
 	}

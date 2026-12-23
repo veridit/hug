@@ -46,14 +46,14 @@ func TestNetworkEnvNeverPrompts(t *testing.T) {
 	root, _ := fixture(t, false)
 	t.Setenv("GIT_SSH_COMMAND", "")
 	t.Setenv("GIT_SSH", "")
-	env := strings.Join(netEnv(root, nil), "\n")
+	env := strings.Join((&Repository{}).netEnv(root, nil), "\n")
 	for _, want := range []string{"GIT_SSH_COMMAND=ssh -o BatchMode=yes -o ConnectTimeout=10", "GIT_ASKPASS=", "SSH_ASKPASS_REQUIRE=never", "GCM_INTERACTIVE=never"} {
 		if !strings.Contains(env, want) {
 			t.Fatalf("network env misses %q:\n%s", want, env)
 		}
 	}
 	command(t, root, "config", "core.sshCommand", "ssh -i /my/key")
-	if env := strings.Join(netEnv(root, nil), "\n"); strings.Contains(env, "GIT_SSH_COMMAND=") {
+	if env := strings.Join((&Repository{}).netEnv(root, nil), "\n"); strings.Contains(env, "GIT_SSH_COMMAND=") {
 		t.Fatalf("overrides the user's core.sshCommand:\n%s", env)
 	}
 	if !isNet([]string{"-c", "x=y", "push", "origin"}) || isNet([]string{"commit", "-m", "push"}) {
