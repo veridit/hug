@@ -135,3 +135,47 @@ func TestCoalescerRunsLatestAfterSlowRun(t *testing.T) {
 		t.Errorf("runs: %v", ran)
 	}
 }
+
+// Stage objects can coexist (cli.go stageObjects): the stage alone says which
+// one counts.
+const conflictFixture = `{"id":"act111","stage":"active","assignee":["a"],"acceptance":[{"state":"open","text":"c"}],"asked":{"for":"jhf","what":"stale","since":"2026-12-23T18:00"},"waiting":{"on":"stale","since":"2026-12-23T18:00"},"review":{"by":"x","since":"2026-12-23T18:00"}}
+{"id":"ask222","stage":"asked","assignee":["b"],"acceptance":[{"state":"open","text":"c"}],"asked":{"for":"jhf","what":"q","since":"2026-12-23T18:00"},"waiting":{"on":"stale","since":"2026-12-23T18:01"},"review":{"by":"x","since":"2026-12-23T18:01"}}
+{"id":"wai333","stage":"waiting","assignee":["c"],"acceptance":[{"state":"open","text":"c"}],"asked":{"for":"jhf","what":"stale","since":"2026-12-23T18:01"},"waiting":{"on":"CI","since":"2026-12-23T18:02"}}
+{"id":"rev444","stage":"review","assignee":["d"],"acceptance":[{"state":"open","text":"c"}],"asked":{"for":"jhf","what":"stale","since":"2026-12-23T18:01"},"review":{"by":"crab","since":"2026-12-23T18:03"}}
+{"id":"ask555","stage":"asked","assignee":["e"],"landing":"deadbeefcafe","acceptance":[{"state":"open","text":"c"}]}
+`
+
+func TestBoardRowsStageGatesTheWait(t *testing.T) {
+	rows := BoardRows([]byte(conflictFixture), time.Local)
+	for who, want := range map[string]string{"a": "", "b": "asked jhf: q", "c": "waiting on CI", "d": "in review by crab", "e": "asked"} {
+		if got := rows[who].Wait; got != want {
+			t.Errorf("%s (stage %s): Wait = %q, want %q", who, who, got, want)
+		}
+	}
+	if !rows["b"].Since.Equal(time.Date(2026, 12, 23, 18, 0, 0, 0, time.Local)) {
+		t.Errorf("b: since %v is not the asked.since", rows["b"].Since)
+	}
+	if rows["e"].Check == "landing deadbeef" || strings.Contains(rows["e"].Check, "landing") {
+		t.Errorf("e: a landing on a task that is not active shows nothing: %q", rows["e"].Check)
+	}
+}
+
+const landingFixture = `{"id":"land11","stage":"active","assignee":["shark"],"landing":"0123456789abcdef","fields":{"doing_since":"2026-12-23T18:00"},"acceptance":[{"state":"ticked","text":"a"},{"state":"open","text":"an open check"}]}
+{"id":"work22","stage":"active","assignee":["shark"],"fields":{"doing_since":"2026-12-22T10:00"},"acceptance":[{"state":"open","text":"real work"}]}
+{"id":"land33","stage":"active","assignee":["fox"],"landing":"abcdef0123456789","acceptance":[]}
+{"id":"rev44","stage":"review","assignee":["fox"],"review":{"by":"crab","since":"2026-12-23T18:03"},"acceptance":[]}
+`
+
+func TestBoardRowsLandingShowsInPlaceOfTheCheckBelowOrdinaryActive(t *testing.T) {
+	rows := BoardRows([]byte(landingFixture), time.Local)
+	if s := rows["shark"]; s.Task != "work22" || s.Check != "real work" {
+		t.Errorf("shark: %+v, an ordinary active task comes before one that waits to land", s)
+	}
+	if f := rows["fox"]; f.Task != "land33" || f.Check != "landing abcdef012" || f.Wait != "" {
+		t.Errorf("fox: %+v, a landing task comes before review and shows 'landing SHA' (9 characters) in place of the check", f)
+	}
+	only := BoardRows([]byte(strings.SplitN(landingFixture, "\n", 2)[0]), time.Local)["shark"]
+	if only.Check != "landing 012345678" || only.Done != 1 || only.Total != 2 {
+		t.Errorf("landing replaces the current check, the dots stay: %+v", only)
+	}
+}
