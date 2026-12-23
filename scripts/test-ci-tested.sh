@@ -7,13 +7,19 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-export FAKE="$T/fake"; mkdir -p "$FAKE/bin" "$FAKE/green"
+export FAKE="$T/fake"; mkdir -p "$FAKE/bin" "$FAKE/green" "$FAKE/status"
 cat > "$FAKE/bin/gh" <<'G'
 #!/usr/bin/env bash
 # gh api repos/R/actions/runs?head_sha=SHA&... --jq EXPR: log the call, print the
 # green count of SHA (a file in $FAKE/green, 0 when absent); FAKE_GH_FAIL makes it fail.
 echo "$*" >> "$FAKE/gh.log"
 [ -z "${FAKE_GH_FAIL:-}" ] || { echo "gh: HTTP 500" >&2; exit 1; }
+# repos/R/commits/SHA/statuses?...: the count of hug/land success statuses on SHA (a file in $FAKE/status, 0 when absent)
+case "$2" in */commits/*/statuses*)
+  sha="$(printf '%s' "$2" | sed -n 's|.*/commits/\([0-9a-f]*\)/statuses.*|\1|p')"
+  [ ! -e "$FAKE/failsha" ] || ! grep -qx "$sha" "$FAKE/failsha" || { echo "gh: HTTP 502" >&2; exit 1; }
+  cat "$FAKE/status/$sha" 2>/dev/null || echo 0; exit 0 ;;
+esac
 sha="$(printf '%s' "$2" | sed -n 's/.*head_sha=\([0-9a-f]*\).*/\1/p')"
 [ ! -e "$FAKE/failsha" ] || ! grep -qx "$sha" "$FAKE/failsha" || { echo "gh: HTTP 502" >&2; exit 1; }
 cat "$FAKE/green/$sha" 2>/dev/null || echo 0
@@ -27,7 +33,7 @@ green() { echo "${2:-1}" > "$FAKE/green/$(git rev-parse "$1")"; }
 c() { git add -A; git commit -qm "$1"; }   # commit what is staged in the work tree
 # say: the word the script prints for HEAD, in the repository at $PWD
 say() { rm -f "$FAKE/gh.log"; export SHA; SHA="$(git rev-parse HEAD)"; OUT="$("$here/ci-tested.sh" 2>"$T/err")"; RC=$?; ERR="$(cat "$T/err")"; }
-fresh() { rm -rf "$T/r" "$FAKE/green"/*; git init -q -b main "$T/r"; cd "$T/r" || exit 1; mkdir -p changelog.d src; echo a > src/a.go; echo "# c" > CHANGELOG.md; echo x > changelog.d/old.md; c base; }
+fresh() { rm -rf "$T/r" "$FAKE/green"/* "$FAKE/status"/*; git init -q -b main "$T/r"; cd "$T/r" || exit 1; mkdir -p changelog.d src; echo a > src/a.go; echo "# c" > CHANGELOG.md; echo x > changelog.d/old.md; c base; }
 
 # 1: this very SHA has a green run: yes, as today, and no ancestor is asked
 fresh; green HEAD; say
@@ -90,6 +96,24 @@ check "7f a count of 0 is not green: no" '[ "$OUT" = no ]'
 fresh; green HEAD; echo m >> CHANGELOG.md; c mid; echo n >> CHANGELOG.md; c rel; git rev-parse HEAD~1 > "$FAKE/failsha"; say; rm -f "$FAKE/failsha"
 check "7g gh fails on one ancestor (not on the SHA): no, never skipped over" '[ "$OUT" = no ] && [ -n "$ERR" ]'
 
+# 10: hug land's commit status (2x8cw1) counts as green, beside the green-run count
+recorded() { echo "${2:-1}" > "$FAKE/status/$(git rev-parse "$1")"; }
+fresh; recorded HEAD; say
+check "10 no green run, a hug/land status on the SHA: yes" '[ "$OUT" = yes ]'
+check "10b the status query asks for the hug/land context in state success" 'grep -q "commits/$SHA/statuses" "$FAKE/gh.log" && grep -q "hug/land" "$FAKE/gh.log" && grep -q "success" "$FAKE/gh.log"'
+fresh; green HEAD; say
+check "10c a green run alone still says yes in one gh call (the status is asked only when the run count is 0)" '[ "$OUT" = yes ] && [ "$(wc -l < "$FAKE/gh.log" | tr -d " ")" = 1 ]'
+fresh; recorded HEAD; echo more >> CHANGELOG.md; echo y > changelog.d/new.md; c rel; say
+check "10d a release commit over a status-only parent, changelog text only: text" '[ "$OUT" = text ]'
+fresh; recorded HEAD; echo more >> CHANGELOG.md; echo b >> src/a.go; c rel; say
+check "10e a status on the parent but a code file changed: no" '[ "$OUT" = no ]'
+fresh; recorded HEAD 0; say
+check "10f a status count of 0 is not green: no" '[ "$OUT" = no ]'
+fresh; recorded HEAD; git rev-parse HEAD > "$FAKE/failsha"; say; rm -f "$FAKE/failsha"
+check "10g gh fails on the status query: no, with the reason on stderr" '[ "$OUT" = no ] && [ -n "$ERR" ]'
+fresh; echo b >> src/a.go; c other; recorded HEAD~1 ; say
+check "10h a status on another commit, not on this SHA, and a code change since: no" '[ "$OUT" = no ]'
+
 # 8: the workflow uses it
 yml="$here/../.github/workflows/ci.yml"
 check "8 ci.yml's tested step calls scripts/ci-tested.sh" 'grep -q "scripts/ci-tested.sh" "$yml"'
@@ -97,6 +121,7 @@ check "8b the checkout of the secrets job has history for it (fetch-depth)" 'awk
 check "8c ci.yml's matrix is include: fromJSON of the secrets job's matrix, and has no exclude (GitHub applies exclude before include: it would remove nothing)" 'grep -qE "^ +include: .*fromJSON\(needs.secrets.outputs.matrix" "$yml" && ! grep -qE "^ +exclude:" "$yml" && ! grep -qE "^ +- \{os: " "$yml"'
 check "8d the secrets job gives the matrix on every event, from scripts/ci-matrix.sh, outside the main-only step" 'grep -q "scripts/ci-matrix.sh --json" "$yml" && grep -q "matrix: \${{ steps.matrix.outputs.matrix }}" "$yml"'
 check "8d2 test-shards checks the OS list the secrets job gives, not a fixed one" 'grep -q "needs.secrets.outputs.oses" "$yml"'
+check "8f ci.yml's token may read statuses (the step reads hug/land's)" 'awk "/^permissions:/ {p=1; next} /^[a-z]/ {p=0} p && /statuses: read/ {f=1} END {exit !f}" "$yml"'
 check "8e the test job and bench still wait for tested != yes" '[ "$(grep -c "needs.secrets.outputs.tested != .yes." "$yml")" -ge 3 ]'
 
 # 9: the matrix script (include takes its output)
