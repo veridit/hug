@@ -106,7 +106,8 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	write(gh, strings.ReplaceAll(strings.ReplaceAll(fakeGH, "FAKE", f.fake), "ORIGIN", f.origin), 0o755)
 	write(filepath.Join(f.fake, "view.json"), viewGreen, 0o644)
 	a.GH = gh
-	a.LandOS = "linux" // never the host's: a Mac would run the macOS tests locally (p9eehn)
+	a.LandOS = "linux"                                       // never the host's: a Mac would run the macOS tests locally (p9eehn)
+	a.LandIdle = func() (float64, error) { return 100, nil } // never the host's CPU (sjcxpj)
 	a.LandWait = func() {
 		f.waits++
 		if f.onWait != nil {
