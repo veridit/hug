@@ -31,7 +31,7 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 - [ ] Golden: the breadcrumb ends at the section (overview › ASKED), no task id; a task with no epic shows 'ID title' only
 - [ ] Jørgen finds the task page header reads like the board after release
 - [ ] Golden: the task page shows the task's tags as #tag, on the existing 'created … · updated … · slug' line, no extra row
-- [ ] Golden: on a task page the corner reads '? 1 for you on the board', so it is not taken for this task; the overview keeps '? 1 for you'
+- [ ] ~~Golden: on a task page the corner reads '? 1 for you on the board', so it is not taken for this task; the overview keeps '? 1 for you'~~ (not relevant: Jørgen 17:20Z: the task corner should count and reach this task’s questions, not relabel the board total., crab, 2026-12-23)
 
 ## Notes
 
