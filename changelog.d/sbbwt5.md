@@ -1,1 +1,0 @@
-- hug land on a Mac reads GitHub's run every round while the local macOS run works: a green run lands without waiting for the Mac, a red macOS job stops the land at once, and the Mac's run and its children are ended; the 'still queued after 10m' line shows again.
