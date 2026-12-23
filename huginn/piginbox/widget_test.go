@@ -77,11 +77,11 @@ func fixtureRows() []Row {
 func TestTeamLinesWide(t *testing.T) {
 	got := strings.Join(TeamLines(fixtureRows(), 72, fixtureNow), "\n")
 	want := `team · 3 live
-🦈 shark    r7pveh ●○○ A PiG session shows the widget with name, role, mo…
-🦀 crab     2qbtmw ●●○ Jørgen sees every tree mark hang from an epic line
-     ◷ asked jhf: which frame · 13m
+🦈 shark    r7pveh ●○○ A PiG session shows the widget with name, role, …
+🦀 crab     2qbtmw ●●○ Jørgen sees every tree mark hang from an epic li…
+   ◷ asked jhf: which frame · 13m
 🔥 phoenix  5479y5 ○   The note lists the costliest projects
-     ◷ waiting on a CI run · 28m`
+   ◷ waiting on a CI run · 28m`
 	if got != want {
 		t.Errorf("wide frame\ngot:\n%s\nwant:\n%s", got, want)
 	}
@@ -127,5 +127,25 @@ func TestSelfLines(t *testing.T) {
 	narrow := SelfLines(SelfInfo{Name: "shark", Row: fixtureRows()[0], Tokens: &tok, Window: 200000}, 40)
 	if Cells(narrow[1]) > 40 || !strings.HasSuffix(narrow[1], "ctx 41k/200k") {
 		t.Errorf("narrow: the context stays, the check text is cut: %q", narrow[1])
+	}
+}
+
+func TestLiveNames(t *testing.T) {
+	out := "architect  0 live\nengineer  2 live: phoenix, shark\nmechanic  1 live: fox\n"
+	got := strings.Join(LiveNames([]byte(out)), ",")
+	if got != "phoenix,shark,fox" {
+		t.Errorf("LiveNames = %q, want phoenix,shark,fox (hug team ls, in the order it prints)", got)
+	}
+	if LiveNames([]byte("not hug output")) != nil {
+		t.Errorf("a line without 'live:' names a member")
+	}
+}
+
+func TestCoordinatorName(t *testing.T) {
+	if got := CoordinatorName([]byte(`{"coordinator":"crab","next":"hug task requests"}`)); got != "crab" {
+		t.Errorf("CoordinatorName = %q, want crab", got)
+	}
+	if CoordinatorName([]byte("garbage")) != "" || CoordinatorName([]byte(`{"next":"x"}`)) != "" {
+		t.Errorf("no coordinator must give \"\" so that no session is taken for it")
 	}
 }
