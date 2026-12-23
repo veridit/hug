@@ -69,6 +69,7 @@ landed 92a4370 on main 2026-12-23: hug land: crab's five changes on the emptied 
 landed 02ccadc on main 2026-12-23: hug land: other checks' rebuild is not an attempt; gh, git and promote run from…
 landed e6ff44e on main 2026-12-23: hug land: one line out at a time; the local checks speak from their own…
 landed 38bcaca on main 2026-12-23: Land nc3z5e on main (nc3z5e)
+hug land (crab): on main 38bcacaf800dee24c74a18ce465c22e10e2041cf (CI RUN 51269337034 18/18)
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)
