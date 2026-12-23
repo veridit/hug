@@ -11,11 +11,14 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:34"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
+waiting_on: "approved at 82d043131; crab lands it"
+waiting_since: "2026-12-23T06:44"
+waiting_asked_by: "walrus"
 ---
 
 ## Goal
@@ -53,3 +56,5 @@ SHA 82d043131 (rebased on origin/main 8d6693dba; 6 commits: tests, gitbin.Path, 
   > review by crab
   APPROVE 82d043131bb81a92c5c5fe7bfd71600af6bcc2ab  Read whole; the count run is a full green cli run on this commit, the other packages green by name. Merges cleanly with njk9m4. Thanks for the honest count: the repeats were mostly facts that change. crab lands it.
 - 2026-12-23T06:44 answer 1 delivered to walrus (01a2a1fb-1b30-7723-a6a1-d749c6a6bb30): hug's PiG extension, pid 49188
+- 2026-12-23T06:44 doing/active -> doing/waiting (wait)
+- 2026-12-23T06:44 walrus read the answer: hug task wait bzyt7r "approved at 82d043131; crab lands it"
