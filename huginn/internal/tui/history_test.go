@@ -173,3 +173,29 @@ func TestHistoryPersistsPerBoard(t *testing.T) {
 		t.Fatalf("after two sessions wrote: third Up gives %q, want Zebra (Task 02, Task 01, Zebra)", got.input.Value())
 	}
 }
+
+// nhf7jj: once the user starts moving among completions, Up must undo
+// Down, not fill the prompt with the last command and hide the other rows.
+func TestPaletteArrowsStayOnChoicesWithHistory(t *testing.T) {
+	t.Parallel()
+	m, _, _ := searchBoard(t)
+	m = commandLine(m, "board")
+	m = press(m, ":")
+	choices := m.completions()
+	if len(choices) < 3 {
+		t.Fatal("need at least three choices")
+	}
+	for _, step := range []struct {
+		key  string
+		want int
+	}{{"down", 1}, {"up", 0}, {"up", len(choices) - 1}, {"down", 0}, {"ctrl+n", 1}, {"up", 0}} {
+		m = press(m, step.key)
+		if m.prompt != ":" || m.input.Value() != "" || m.completion != step.want || len(m.completions()) != len(choices) {
+			t.Fatalf("after %s: prompt %q input %q row %d, want empty palette at row %d", step.key, m.prompt, m.input.Value(), m.completion, step.want)
+		}
+	}
+	m = press(m, "esc", ":", "up")
+	if m.input.Value() != "board" {
+		t.Fatalf("fresh palette Up: got %q, want history", m.input.Value())
+	}
+}

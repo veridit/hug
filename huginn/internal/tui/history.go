@@ -151,6 +151,10 @@ func (m *model) historyKey(k string) bool {
 		// In / search ↓ always picks a match (5cjy88, crab 09:16Z): only
 		// ↑ recalls, in the empty prompt, and goes on back.
 		return false
+	case m.prompt == ":" && m.palettePicking && (k == "up" || k == "down"):
+		// Once a row was picked, Up reverses Down rather than replacing
+		// the empty query with the last command. Enter still records it.
+		return false
 	case k == "up" || k == "down":
 		return m.recall(kind, k == "up")
 	case k == "enter" && m.prompt == findPrompt:
