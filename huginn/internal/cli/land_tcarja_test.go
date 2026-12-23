@@ -42,6 +42,7 @@ if [ "$1" = api ]; then
 fi
 case "$1 $2" in
 "run cancel")
+  if [ -f "FAKE/cancel-fail" ]; then echo "HTTP 502: bad gateway" >&2; exit 1; fi
   git --git-dir "ORIGIN" for-each-ref refs/heads/ci/ >> "FAKE/cancel-saw"; exit 0 ;;
 "run download")
   d=; while [ $# -gt 0 ]; do [ "$1" = -D ] && d=$2; shift; done
