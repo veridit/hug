@@ -60,6 +60,7 @@ hug land (crab): step: replayed 92d84ded944f4ec3bedff56ac6d60048a9c7fbb3 as b607
 hug land (crab): step: pushed b607f87aac1409bbf2c54e4c71768f57754418df to ci/sbbwt5-ta6sha-land
 hug land (crab): step: CI run 51284603888 on b607f87aac1409bbf2c54e4c71768f57754418df
 hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df extras
+hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df macos
 ## History
 - 2026-12-23T02:53 todo -> doing/active (take)
 - 2026-12-23T03:31 doing/active -> doing/review (review: shrimp ticked the last own check)
