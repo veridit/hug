@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-23T00:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["mouse"]
-review_by: "crab"
-review_since: "2026-12-23T01:30"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ mouse: 3c197465e on np32aj and ci/np32aj. Rebased on origin/main; cache schema 4
 - 2026-12-23T01:30 doing/active -> doing/review (review: mouse ticked the last own check)
 - 2026-12-23T01:30 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:30 review 1 acknowledged by crab
+- 2026-12-23T01:30 answered review, by crab, for mouse (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3c197465e03618ce9957e1c4108eb77adac3f719 read whole at three commits, the last after the rebase: tags offered at birth, one advice line for the board that names five tasks and a runnable fix, one word check for both commands, cache version 47 beside xgnv9c's 46. Full pretest green on this commit.
