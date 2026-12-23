@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T02:48"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kangaroo","crab"]
-review_by: "crab"
-review_since: "2026-12-23T04:14"
 ---
 
 ## Goal
@@ -62,3 +60,6 @@ fix: fix the failure on the branch of sbbwt5 ta6sha, push it, then hug land sbbw
   > review by crab
   APPROVE 9bb37586f996bea53f9bd7b2631189aa0e98e6a0 read whole; its own tests, the Mac land tests it touches and the mutants are done on it. Its full pretest was stopped 13 minutes in with nothing red: the land runs the same packages on the replay.
 - 2026-12-23T04:14 doing/active -> doing/review (review)
+- 2026-12-23T04:14 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE adc1873220b9375d7973bed6de889945aee3b1d0 9bb37586f plus one test commit of mine: the resume test's red is served after both local greens, not at call 2. That test 10 times and the Mac, GitHub, resume, batch and emptied land tests 4 times under -race, all green.
