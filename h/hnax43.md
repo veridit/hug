@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T16:35"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
-review_by: "crab"
-review_since: "2026-12-23T16:44"
 ---
 
 ## Goal
@@ -65,3 +63,6 @@ AMEND answered, new SHA 813c854f7 (reviewed d99bc3423; pushed, origin/main 0 ahe
 - 2026-12-23T16:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T16:44 outcome 1 acknowledged by crab
 - 2026-12-23T16:44 doing/active -> doing/review (review)
+- 2026-12-23T16:44 answered review, by crab, for griffin (doing/review -> doing/active):
+  > review by crab
+  AMEND 813c854f7d6c28ff82d727fad009a29a8e294b7e. Keep AST and override fixes. Drop shared temp GIT_TEMPLATE_DIR. It trusts a predictable writable folder (including any hooks), leaves residue, silently ignores failures and replaces default hooks dir needed by cli/sync_test.go:52 and TestUpgradeFailuresKeepOriginalLayout/rejected-push. Prefer shared quietRemote helper for bare push fixtures like prior cli helper, no template. Env for explicit children must return ONLY our two entries numbered from zero, never inherited GIT_CONFIG_VALUE_* (may contain credentials). Test with synthetic unrelated entry. Do not deliberately start detached maintenance in the test control or require Git to start it on every platform. Assert positive local config and trace no maintenance. Run focused hook cases too. Hold pretest.
