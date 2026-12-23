@@ -4,14 +4,19 @@ import (
 	"bufio"
 	"os"
 	"os/exec"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/internal/timing"
 )
 
 // 8hbzkf: the system reader sees a child of this process, its command line,
 // and CPU time that only grows. A child is started with a blocking read of a
 // pipe: it is there until the test closes the pipe, no sleep.
 func TestProcTreeSeesAChildOfThisProcessWithItsCommand(t *testing.T) {
+	timing.Budget(t)
 	cmd := exec.Command("cat")
 	in, err := cmd.StdinPipe()
 	if err != nil {
@@ -63,6 +68,7 @@ func TestBelowWalksDescendantsOnlyAndStopsAtACycle(t *testing.T) {
 // outer shell runs a busy inner shell, says done after waiting for it, then
 // blocks reading its stdin. No sleep: the test reads "done" from its stdout.
 func TestProcTreeCountsTheTimeOfChildrenAProcessHasWaitedFor(t *testing.T) {
+	timing.Budget(t)
 	cmd := exec.Command("sh", "-c", `sh -c 'i=0; while [ $i -lt 300000 ]; do i=$((i+1)); done'; echo done; cat`)
 	in, _ := cmd.StdinPipe()
 	out, _ := cmd.StdoutPipe()
@@ -89,4 +95,62 @@ func TestProcTreeCountsTheTimeOfChildrenAProcessHasWaitedFor(t *testing.T) {
 		}
 	}
 	t.Fatalf("outer shell %d not in %+v", cmd.Process.Pid, tree)
+}
+
+// The CPU unit is right: a shell that has been busy for about a second is read
+// by ProcTree within a factor of two of what ps -o time says of it. A wrong
+// tick unit (macOS counts in ticks of hw.tbfrequency, Linux in 10 ms) would be
+// 40 times off or more and pass every fake.
+func TestProcTreeCPUAgreesWithPsWithinAFactorOfTwo(t *testing.T) {
+	timing.Budget(t)
+	cmd := exec.Command("sh", "-c", `i=0; while [ $i -lt 400000 ]; do i=$((i+1)); done; echo done; cat`)
+	in, _ := cmd.StdinPipe()
+	out, _ := cmd.StdoutPipe()
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { in.Close(); cmd.Wait() })
+	if line, _ := bufio.NewReader(out).ReadString('\n'); line != "done\n" {
+		t.Fatalf("shell said %q; want done", line)
+	}
+	b, err := exec.Command("ps", "-o", "time=", "-p", strconv.Itoa(cmd.Process.Pid)).Output()
+	if err != nil {
+		t.Skip("no ps -o time here: " + err.Error())
+	}
+	psCPU := parsePsTime(t, strings.TrimSpace(string(b)))
+	tree, ok := ProcTree(os.Getpid())
+	if !ok {
+		t.Skip("this system does not give the process tree")
+	}
+	for _, p := range tree {
+		if p.Pid == cmd.Process.Pid {
+			t.Logf("ProcTree CPU %v, ps time %v", p.CPU, psCPU)
+			if p.CPU < psCPU/2 || p.CPU > psCPU*2+20*time.Millisecond {
+				t.Fatalf("ProcTree CPU %v, ps time %v: not within a factor of two", p.CPU, psCPU)
+			}
+			return
+		}
+	}
+	t.Fatalf("shell %d not in %+v", cmd.Process.Pid, tree)
+}
+
+// parsePsTime reads ps's [DD-][HH:]MM:SS[.hh].
+func parsePsTime(t *testing.T, s string) time.Duration {
+	t.Helper()
+	var d time.Duration
+	if i := strings.IndexByte(s, '-'); i >= 0 {
+		n, _ := strconv.Atoi(s[:i])
+		d += time.Duration(n) * 24 * time.Hour
+		s = s[i+1:]
+	}
+	units := []time.Duration{time.Second, time.Minute, time.Hour}
+	parts := strings.Split(s, ":")
+	for i := range parts {
+		f, err := strconv.ParseFloat(parts[len(parts)-1-i], 64)
+		if err != nil {
+			t.Fatalf("ps time %q", s)
+		}
+		d += time.Duration(f * float64(units[i]))
+	}
+	return d
 }
