@@ -35,11 +35,11 @@ promote() {
   fi
   if ! ci_green "$sha"; then
     die "ci is not $EXPECT_JOBS/$EXPECT_JOBS success on $sha: $CI_REPORT" \
-      "gh run list --repo $REPO --commit $sha   (wait for it; never rerun a red job, fix the defect and land again)"
+      "${CI_FIX:-gh run list --repo $REPO --commit $sha   (wait for it; never rerun a red job, fix the defect and land again)}"
   fi
   git push "$REMOTE" "$sha:refs/heads/main" || die "git push of main was refused (main moved since the check?)" \
     "git fetch $REMOTE; scripts/land --promote $sha"
-  echo "promoted $sha to main; ci run $CI_RUN: $EXPECT_JOBS/$EXPECT_JOBS success"
+  echo "promoted $sha to main; ${CI_NOTE:-ci run $CI_RUN: $EXPECT_JOBS/$EXPECT_JOBS success}"
 }
 
 land() {

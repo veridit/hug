@@ -15,7 +15,8 @@ export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
 export T
 
 # gh answers per commit: ids-SHA lists the ci runs on SHA, jobs-ID its jobs,
-# status-ID its "status conclusion" (default completed success). `run view`
+# status-ID its "status conclusion" (default completed success), json-ID the
+# whole run (headSha, jobs with steps; --json headSha is answered by jq on it, as gh --jq does). `run view`
 # first runs $FAKE/on-view once, if there is one: a hook for "main moves after
 # the checks, before the push".
 cat > "$FAKE/bin/gh" <<'G'
@@ -30,7 +31,8 @@ case "$1 $2" in
     else cat "$FAKE/ids-$(arg --commit "$@")" 2>/dev/null; fi ;;
   "run view")
     if [ -f "$FAKE/on-view" ]; then bash "$FAKE/on-view"; rm -f "$FAKE/on-view"; fi
-    if [[ "$*" == *"--json status"* ]]; then pop "$FAKE/status-$3" 2>/dev/null || echo "completed success"
+    if [[ "$*" == *"--json headSha"* ]]; then echo "$*" >> "$FAKE/gh-json.log"; jq -r "$(arg --jq "$@")" "$FAKE/json-$3"
+    elif [[ "$*" == *"--json status"* ]]; then pop "$FAKE/status-$3" 2>/dev/null || echo "completed success"
     else cat "$FAKE/jobs-$3"; fi ;;
   "run watch") echo "watched $3"; exit "$(pop "$FAKE/watch-rc" 2>/dev/null || echo 0)" ;;
 esac
@@ -340,4 +342,85 @@ echo "pig: hug's PiG extension is stale (an older hug's extension: x); fix: hug 
 out "$R" --next; nv="$(cat "$T/o")"; echo "${nv#v}" > "$FAKE/hug-version"; out "$R" "$nv"; check "release: a stale PiG extension after brew fails" rc 1
 check "release: names the stale extension, fix line" bash -c "grep -q 'still reports the PiG extension stale' '$T/o' && grep -q '^fix: hug upgrade' '$T/o'"
 rm -f "$FAKE/upgrade-out" "$FAKE/hug-version"
+
+# --- awqd2c: a macOS job that passed on this Mac counts (the land recorded it)
+# mkrun RUN SHA SPEC: the run RUN on SHA, jobs as in testdata/judgemac.tsv
+# (NAME@CONCLUSION@STEPS joined by |); gh lists it on SHA and says it is not green.
+mkrun() {
+  jq -n --arg sha "$2" --arg spec "$3" '{headSha:$sha, status:"completed", conclusion:"failure",
+    jobs:($spec|split("|")|map(split("@")|{name:.[0],conclusion:.[1],steps:[range(0;(.[2]|tonumber))|{}]}))}' > "$FAKE/json-$1"
+  jq -r '.jobs[]|[.name,.conclusion]|join("\t")' "$FAKE/json-$1" > "$FAKE/jobs-$1"
+  echo "$1" > "$FAKE/ids-$2"; echo "completed failure" > "$FAKE/status-$1"
+}
+# record TASK TEXT: a note line on the task, on origin/hug/tasks (what hug land writes).
+record() {
+  (cd "$T/work" && git fetch -q && git checkout -q -f -B hugtasks origin/hug/tasks && mkdir -p "${1:0:1}" &&
+    printf 'notes:\n%s\n' "$2" >> "${1:0:1}/$1.md" && git add -A && git commit -qm "note $1" && git push -q origin hugtasks:hug/tasks)
+}
+MAC1='test (macos-latest 1/2)'; MAC2='test (macos-latest 2/2)'
+specmac() { printf 'secrets@success@3|bench@success@3|test (ubuntu-latest 1/1)@success@9|test (windows-latest 1/1)@success@9|%s|%s|test-shards@skipped@0|z@success@2' "$1" "$2"; }
+cd "$T/op"; git checkout -q --detach origin/main; "$T/mover" fragaa; git fetch -q
+m8="$(git rev-parse origin/main)"; other="$(git rev-parse "$m8^")"
+rec() { printf 'on main %s (CI RUN %s, 6 jobs green on GitHub); macOS tests ran on testmac (macOS shards, and test-shards checks over every OS artifacts), not on GitHub' "$1" "$2"; }
+out "$R" --next; nv="$(cat "$T/o")"; echo "${nv#v}" > "$FAKE/hug-version"
+rm -f "$FAKE/watch-rc" "$FAKE/status-9"; echo 9 > "$FAKE/release-ids"
+untagged() { ! git -C "$O" rev-parse -q --verify "refs/tags/$nv" >/dev/null; }
+# no record: today's rule and message stay, plus the jobs that had no runner and the fix
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0")"
+out "$R"; check "release: macOS jobs without a runner and no record: refuses" rc 1
+check "release: no record, names the jobs that had no runner" bash -c "grep -qF 'no runner: $MAC1, $MAC2' '$T/o'"
+check "release: no record, fix is hug land" bash -c "grep -q '^fix: hug land' '$T/o'"
+check "release: no record, nothing tagged" untagged
+# a record for another commit, or without the macOS words, is no record
+record k7m2qx "$(rec "$other" 301)"
+out "$R"; check "release: a record for another commit: refuses" rc 1
+check "release: other commit's record, says no record for this commit" has "no land record for $m8"
+record k7m2qx "on main $m8 (CI RUN 301, 6 jobs green on GitHub); the macOS jobs were not run"
+out "$R"; check "release: a record without 'macOS tests ran on': refuses" rc 1
+check "release: no macOS words, nothing tagged" untagged
+record k7m2qx "$(rec "$m8" 301)"
+# the record is there; the run must still be judged
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@failure@6")"
+out "$R"; check "release: a macOS job that ran a step and failed: refuses" rc 1
+check "release: names the failed macOS job" has "$MAC2=failure"
+check "release: failed macOS job, fix line" has "fix: gh run view 301"
+check "release: failed macOS job, nothing tagged" untagged
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0" | sed 's/test (ubuntu-latest 1\/1)@success/test (ubuntu-latest 1\/1)@failure/')"
+out "$R"; check "release: a ubuntu job failed beside the covered macOS jobs: refuses" rc 1
+check "release: names the failed ubuntu job" has "test (ubuntu-latest 1/1)=failure"
+mkrun 301 "$other" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0")"; echo 301 > "$FAKE/ids-$m8"
+out "$R"; check "release: the recorded run is for another commit: refuses" rc 1
+check "release: says the run is on another head" has "run 301 is on $other"
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0" | sed 's/|z@success@2//')"
+out "$R"; check "release: a job missing from the run: refuses" rc 1
+check "release: says 7 jobs, not 8" has "7 jobs, not $LAND_CI_JOBS"
+check "release: nothing tagged after all refusals" untagged
+# the accepted case: the record, the run on that commit, macOS jobs that never ran a step
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@@0")"
+: > "$FAKE/gh-json.log"
+out "$R"; check "release: macOS jobs with no runner, the land recorded them passing here: exit 0" rc 0
+check "release: tag pushed" remote_has "refs/tags/$nv"
+check "release: says macOS passed on testmac" has "macOS passed on testmac"
+check "release: never says 8/8 for it" bash -c "! grep -q '8/8' '$T/o'"
+check "release: the recorded run was read once from gh" test "$(grep -c . "$FAKE/gh-json.log")" = 1
+rm -f "$FAKE/hug-version"
+
+# the same rule, case by case, as the Go test reads it (huginn/internal/land/testdata/judgemac.tsv)
+tab="$here/../huginn/internal/land/testdata/judgemac.tsv"
+cd "$T/op"; git fetch -q; tsha="cccccccccccccccccccccccccccccccccccccccc"
+record t4bl3x "$(rec "$tsha" 700)"; git fetch -q
+cases=0
+while IFS='~' read -r name spec red covered pending; do
+  case "$name" in '#'*|'') continue ;; esac
+  cases=$((cases+1)); n="$(printf '%s' "$spec" | tr '|' '\n' | grep -c .)"
+  mkrun 700 "$tsha" "$spec"
+  want=1; [ -z "$red" ] && [ "$pending" = false ] && want=0
+  got="$(LAND_CI_JOBS=$n bash -c '. "$1"; if ci_green "$2"; then echo ok; else echo "refused: $CI_REPORT"; fi' x "$here/lib-land.sh" "$tsha" 2>&1)"
+  if [ "$want" = 0 ]; then check "table: $name: accepted" test "$got" = ok
+  else
+    check "table: $name: refused" bash -c "case \$1 in refused:*) exit 0;; *) exit 1;; esac" x "$got"
+    if [ -n "$red" ]; then check "table: $name: names the red job" bash -c "IFS='|'; for r in \$2; do case \$1 in *\"\$r\"*) ;; *) exit 1;; esac; done" x "$got" "$red"; fi
+  fi
+done < <(tr '\t' '~' < "$tab")   # a tab as IFS would drop the empty columns
+check "table: the file has its cases" test "$cases" -ge 10
 exit $fail

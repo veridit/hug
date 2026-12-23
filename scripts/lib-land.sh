@@ -61,7 +61,7 @@ fetch() {
 # Otherwise CI_REPORT says what it saw.
 ci_green() {
   local sha="$1" ids id jobs total ok
-  CI_REPORT=""
+  CI_REPORT=""; CI_FIX=""; CI_NOTE=""
   ids="$(gh run list --repo "$REPO" --commit "$sha" --workflow ci.yml --json databaseId --jq '.[].databaseId' 2>&1)" ||
     { CI_REPORT="gh run list failed: $ids"; return 1; }
   [ -n "$ids" ] || { CI_REPORT="no ci run on $sha"; return 1; }
@@ -78,7 +78,71 @@ ci_green() {
     fi
     CI_REPORT="run $id: $ok of $EXPECT_JOBS jobs success ($total jobs); not success: $(printf '%s\n' "$jobs" | awk -F'\t' 'NF&&$2!="success"{printf "%s=%s ", $1, ($2==""?"pending":$2)}')"
   done
+  mac_record_ok "$sha" "$ids" && return 0
   return 1
+}
+
+# awqd2c: GitHub may give a macOS job no runner. hug land then ran the macOS
+# tests on its own Mac, on the same commit, and wrote on each landed task
+#   on main FULLSHA (CI RUN N, J jobs green on GitHub); macOS tests ran on HOST (...), not on GitHub
+# (huginn/internal/cli/land.go). That line is the evidence, never a flag.
+# mac_record_ok SHA IDS: succeeds when the line for SHA is on $REMOTE/hug/tasks
+# and run N it names is judged as judgeMac (huginn/internal/land/macos.go)
+# does; the table huginn/internal/land/testdata/judgemac.tsv holds both
+# languages to one rule. Then CI_RUN is N and CI_NOTE says "macOS passed on
+# HOST". Otherwise CI_REPORT says why and CI_FIX is the command that helps.
+# Why shell and not a hidden hug subcommand: the operator runs the brew hug,
+# which is older than the commit being released and may not have it.
+mac_record_ok() {
+  local sha="$1" ids="$2" lines n host seen="" runs why="" none
+  lines="$(git grep -hE "on main $sha \(CI RUN [0-9]+,.*macOS tests ran on " "$REMOTE/hug/tasks" 2>/dev/null || true)"
+  runs="$(printf '%s\n' "$lines" | sed -nE "s/.*on main $sha \(CI RUN ([0-9]+),.*/\1/p" | awk '!s[$0]++')"
+  if [ -z "$runs" ]; then
+    none="$(no_runner "$(printf '%s\n' "$ids" | head -1)")"
+    if [ -n "$none" ]; then
+      CI_REPORT="$CI_REPORT; no land record for $sha that macOS tests ran on this Mac (hug land writes it on the task); no runner: $none"
+      CI_FIX="hug land TASK   (the task of this commit: it runs the macOS jobs here and writes the record; a red job is never rerun)"
+    fi
+    return 1
+  fi
+  for n in $runs; do
+    host="$(printf '%s\n' "$lines" | grep -F "CI RUN $n," | head -1 | sed -E 's/.*macOS tests ran on //; s/ \(.*//; s/,? not on GitHub.*//; s/ on that commit.*//')"
+    if mac_run_judged "$sha" "$n"; then
+      CI_RUN="$n"; CI_NOTE="run $n: macOS passed on $host (the land record), the other jobs on GitHub"; return 0
+    fi
+    why="$why; $MAC_WHY"
+  done
+  CI_REPORT="$CI_REPORT; the land record names run $runs but it does not count:${why#;}"
+  CI_FIX="gh run view ${runs%%$'\n'*} --repo $REPO   (a red job is never rerun; fix the defect and land again)"
+  return 1
+}
+
+# no_runner RUN prints the macOS test jobs of RUN that never ran a step.
+no_runner() {
+  [ -n "$1" ] || return 0
+  gh run view "$1" --repo "$REPO" --json headSha,jobs --jq '[.jobs[]|select((.name|startswith("test")) and (.name|contains("macos")) and .conclusion!="success" and (.steps|length)==0)|.name]|join(", ")' 2>/dev/null || true
+}
+
+# mac_run_judged SHA RUN: one gh read; MAC_WHY says why not.
+mac_run_judged() {
+  local sha="$1" run="$2" raw head total red cov pend
+  raw="$(gh run view "$run" --repo "$REPO" --json headSha,jobs --jq '.headSha, (.jobs[]|[.name,.conclusion,(.steps|length|tostring)]|join("\t"))' 2>&1)" ||
+    { MAC_WHY="gh run view $run failed: $raw"; return 1; }
+  head="$(printf '%s\n' "$raw" | head -1)"
+  [ "$head" = "$sha" ] || { MAC_WHY="run $run is on $head, not on $sha"; return 1; }
+  {
+    read -r total; read -r red; read -r cov; read -r pend
+  } < <(printf '%s\n' "$raw" | tail -n +2 | awk -F'\t' '
+    NF { n++; name=$1; c=$2; st=$3+0; i=index(name, " ("); id=(i ? substr(name, 1, i-1) : name)
+      if (c == "success") next
+      if (id == "test" && index(name, "macos") > 0) { if (st > 0 && c != "") red = red name "=" c " (it ran on GitHub), "; else cov = cov name ", "; next }
+      if (id == "test-shards") { cov = cov name ", "; next }
+      if (c == "") pend = pend name "=pending, "; else red = red name "=" c ", " }
+    END { print n+0; print red; print cov; print pend }')
+  [ "$total" = "$EXPECT_JOBS" ] || { MAC_WHY="run $run has $total jobs, not $EXPECT_JOBS"; return 1; }
+  [ -z "$red" ] || { MAC_WHY="run $run: ${red%, }"; return 1; }
+  [ -z "$pend" ] || { MAC_WHY="run $run is still going: ${pend%, }"; return 1; }
+  return 0
 }
 
 # release_entries SHA prints the changelog lines SHA would release (1d313y):
