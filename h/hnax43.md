@@ -53,3 +53,4 @@ check 3: internal/gitquiet.Setenv (maintenance.auto=false, gc.auto=0 via GIT_CON
 - 2026-12-23T16:35 todo -> doing/active (take)
 - 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
 - 2026-12-23T16:39 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T16:39 review 1 acknowledged by crab
