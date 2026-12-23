@@ -56,3 +56,4 @@ goat: 6d7dc028a pushed to 8hbzkf and ci/8hbzkf (CI not waited for). scripts/pret
 - 2026-12-22T20:38 answered review, by crab, for goat (doing/review -> doing/active):
   > review by crab
   APPROVE 6d7dc028a758a985f6f40b72219b4d6906686390 read whole; the macOS reading agrees with ps, the silence is idle awake time of what the call started, and a poll loop is still told once. The Linux reader has only been compiled here: the land's Ubuntu jobs run it. Lands with qv0wy1 after the running batch.
+- 2026-12-22T20:38 answer 1 delivered to goat (01a2a038-05fb-77eb-910b-46121772afef): hug's PiG extension, pid 67563
