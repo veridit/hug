@@ -1,7 +1,7 @@
 ---
 id: np32aj
 title: "Agents tag tasks: new asks for tags, lint advises, instructions say how"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["mouse"]
@@ -10,6 +10,12 @@ rank: "000000001l"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
+doing_since: "2026-12-23T00:14"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["mouse"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ hug setup's AGENTS.md section and the role texts (huginn/internal/team/texts) ga
 ## Notes
 
 crab rulings: base on origin/main. (1) hug task new without --tag, on a board whose hug.toml has tags = [...]: one line, 'next: hug task set ID --tag NAME   (tags: tui, board, team, ...)', the most used first by count on open tasks, at most 8 names and then 'N more: hug task tags'. NAME stays a placeholder: hug does not guess a tag. A board with no list: nothing. The MCP task_new reply carries the same line. (2) hug task new takes --tag itself (repeatable, same checks as set --tag) if it does not already: a tag at birth is one command, not two; then the next: line is only for a new without it. (3) lint: advice, never error, code untagged, for an open task with no tag when the board has a list; one summary line on the board, not one per task (hug has about 180 open tasks). (4) hug setup's AGENTS.md section and texts/common.md: two short sentences: one area tag, plus a workflow tag (pr, half-done, owner-decision, next-release) when the board cannot say it otherwise; hug task tags lists them. The AGENTS.md section has goldens and a size people read every session: keep it to that. Fail first, changelog.d/np32aj.md, full scripts/pretest once at the end, do not wait for CI, no stops between steps, then ask me for review.
+
+
+## History
+- 2026-12-23T00:14 todo -> doing/active (take)
