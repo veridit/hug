@@ -56,3 +56,4 @@ mouse: 3c197465e on np32aj and ci/np32aj. Rebased on origin/main; cache schema 4
 - 2026-12-23T01:30 answered review, by crab, for mouse (doing/review -> doing/active):
   > review by crab
   APPROVE 3c197465e03618ce9957e1c4108eb77adac3f719 read whole at three commits, the last after the rebase: tags offered at birth, one advice line for the board that names five tasks and a runnable fix, one word check for both commands, cache version 47 beside xgnv9c's 46. Full pretest green on this commit.
+- 2026-12-23T01:30 answer 1 delivered to mouse (01a2a11b-3623-7718-8844-d08ef8104784): hug's PiG extension, pid 75480
