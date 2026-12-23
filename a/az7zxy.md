@@ -11,12 +11,14 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:13"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 effort: "medium"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
+review_by: "crab"
+review_since: "2026-12-23T06:05"
 ---
 
 ## Goal
@@ -57,3 +59,4 @@ fix: ask az7zxy's worker to rebase az7zxy onto origin/main, push it, then hug la
   > review by crab
   APPROVE 83ac37ba1e715b9ac563e38ea491ea2329aeffcf read whole, pretest green. I land it. The sender's side becomes its own task.
 - 2026-12-23T05:34 answer 1 delivered to ibis (01a2a221-4c72-7499-8c54-3c5feccc5132): hug's PiG extension, pid 84252
+- 2026-12-23T06:05 doing/active -> doing/review (review)
