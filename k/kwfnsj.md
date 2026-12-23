@@ -46,6 +46,7 @@ rebased onto origin/main 79b7be7ec: HEAD 3d881cf4b (range-diff c98a1a3a0..a3701f
 hug land (crab): step: replayed 3d881cf4b735094611f653e06125fffa9a75709c as 92cfad6453b22ad366294c586f648ae0f75b00c6 onto origin/main 79b7be7ec011c680fb57ff6b8993e4c1ec64bc35
 hug land (crab): step: pushed 0a54604562ce6dd94a473d7a474fba642805eeea to ci/kwfnsj-hnax43-land
 hug land (crab): step: CI run 51451676570 on 0a54604562ce6dd94a473d7a474fba642805eeea
+hug land (crab): step: local green 0a54604562ce6dd94a473d7a474fba642805eeea extras
 ## History
 - 2026-12-23T16:21 todo -> doing/active (take)
 - 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)
