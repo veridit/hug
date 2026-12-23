@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -37,7 +38,7 @@ func TestTmuxAutoRefresh(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	env := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=other-terminal", "GOMAXPROCS=2", "GOFLAGS=-p=2"}
+	env := append([]string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=other-terminal", "GOMAXPROCS=2", "GOFLAGS=-p=2"}, gitquiet.Env()...)
 	// The other terminal also sets an old variable name, so every hug it
 	// runs prints the stale-name warning on stderr (cmd/hug/env.go,
 	// "hug: hug reads only HUG_* variables: ..."). ladybug 2026-11-21 ran

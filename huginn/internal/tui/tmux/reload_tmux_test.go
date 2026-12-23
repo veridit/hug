@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/huginn/internal/tui/testfixture"
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -64,7 +65,7 @@ func TestTmuxReload(t *testing.T) {
 	for _, p := range []string{home, repo} {
 		os.MkdirAll(p, 0o755)
 	}
-	env := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=terminal-fixture", "TERM=xterm-256color", "NO_COLOR=1", "GOMAXPROCS=2", "PATH=" + filepath.Dir(link) + ":/usr/bin:/bin"}
+	env := append([]string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=terminal-fixture", "TERM=xterm-256color", "NO_COLOR=1", "GOMAXPROCS=2", "PATH=" + filepath.Dir(link) + ":/usr/bin:/bin"}, gitquiet.Env()...)
 	run := func(args ...string) {
 		t.Helper()
 		cmd := exec.Command(args[0], args[1:]...)

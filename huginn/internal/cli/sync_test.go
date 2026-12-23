@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/huginn/gitbranch"
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // Background sync tests (0hkaa5) run the real detached child: this test
@@ -46,7 +47,6 @@ func clones(t *testing.T) (a, b *App, bare string) {
 	base := t.TempDir()
 	bare = filepath.Join(base, "remote.git")
 	git(t, base, "init", "--bare", "-b", "main", bare)
-	quietRemote(t, bare)
 	// Count pushes: every push appends its refs to bare/pushes.
 	hook := "#!/bin/sh\ncat >> \"$GIT_DIR/pushes\"\n"
 	if e := os.WriteFile(filepath.Join(bare, "hooks", "post-receive"), []byte(hook), 0o755); e != nil {
@@ -88,7 +88,7 @@ func clones(t *testing.T) (a, b *App, bare string) {
 		return &App{Cwd: dir, In: strings.NewReader(""), Out: &bytes.Buffer{}, Err: &bytes.Buffer{},
 			Env: map[string]string{"HUG_USER": "tester", "HUG_MODEL": "test-model", "HUG_TEAM_ROLE": "", "JCODE_SESSION_ID": "", "JCODE_HOME": filepath.Join(base, ".no-jcode")},
 			Sync: &SyncSettings{Spawn: []string{exe, "task", "sync", SyncChildArg}, FetchAfter: 500 * time.Millisecond,
-				Env: []string{"GIT_CONFIG_GLOBAL=" + os.DevNull, "GIT_CONFIG_NOSYSTEM=1", childSettle + "=" + testSettle, "GIT_TRACE2_EVENT=" + trace}}}
+				Env: append([]string{"GIT_CONFIG_GLOBAL=" + os.DevNull, "GIT_CONFIG_NOSYSTEM=1", childSettle + "=" + testSettle, "GIT_TRACE2_EVENT=" + trace}, gitquiet.Env()...)}}
 	}
 	a, b = mk(one), mk(two)
 	execute(t, a, "init")

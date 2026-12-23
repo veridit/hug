@@ -14,6 +14,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // ajfy9q check 2, end to end: a real pig -p run with hug's PiG extension
@@ -48,6 +50,7 @@ func TestPigRecallOncePerUserMessage(t *testing.T) {
 	env := []string{"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"), "HOME=" + home, "USERPROFILE=" + home,
 		"HUG_HOME=" + hugHome, "HUG_NO_EMBED=1", "HUG_SYNC=off", "JCODE_HOME=" + filepath.Join(home, "no-jcode"),
 		"PIG_HOME=" + pigHome, "GOMAXPROCS=2", "GOFLAGS=-p=2", "GIT_CONFIG_GLOBAL=" + os.DevNull, "GIT_CONFIG_NOSYSTEM=1"}
+	env = append(env, gitquiet.Env()...)
 	for _, k := range []string{"GOCACHE", "GOMODCACHE", "GOPATH", "TMPDIR"} {
 		if v := os.Getenv(k); v != "" {
 			env = append(env, k+"="+v)
