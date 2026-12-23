@@ -52,6 +52,9 @@ hug land (crab): step: pushed 9859139920bfceb96eeea54cd22509aa4f1d592c to ci/np3
 hug land (crab): step: CI run 51258417604 on 9859139920bfceb96eeea54cd22509aa4f1d592c
 hug land (crab): step: local green 9859139920bfceb96eeea54cd22509aa4f1d592c extras
 hug land (crab): step: local green 9859139920bfceb96eeea54cd22509aa4f1d592c macos
+landed c2cddff on main 2026-12-23: scripts/pretest: refuse a tree mid-rebase/merge/cherry-pick/revert or with…
+landed c77a23c on main 2026-12-23: scripts/pretest: no git reset --hard in the unmerged-files fix line (ed2rtb)
+landed 9859139 on main 2026-12-23: Land ed2rtb on main (ed2rtb)
 ## History
 - 2026-12-23T01:31 todo -> doing/active (take)
 - 2026-12-23T01:37 doing/active -> doing/review (review: rabbit ticked the last own check)

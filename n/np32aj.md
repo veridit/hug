@@ -55,6 +55,10 @@ hug land (crab): step: CI run 51258417604 on 9859139920bfceb96eeea54cd22509aa4f1
 hug land (crab): step: local green 9859139920bfceb96eeea54cd22509aa4f1d592c extras
 hug land (crab): step: local green 9859139920bfceb96eeea54cd22509aa4f1d592c macos
 hug land (crab): on main 4c8bc1e8850d3eecb6f630e432b39318a86e0c6a (CI RUN 51258417604, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed d530f89 on main 2026-12-23: np32aj: tests first: new offers the board's tags, lint advises untagged…
+landed fa04aa9 on main 2026-12-23: np32aj: new asks for tags and takes --tag, lint advises untagged, instructions…
+landed 3c19746 on main 2026-12-23: np32aj: untagged advice names the first five tasks and a fix that tags one; one…
+landed 4c8bc1e on main 2026-12-23: Land np32aj on main (np32aj)
 ## History
 - 2026-12-23T00:14 todo -> doing/active (take)
 - 2026-12-23T01:30 doing/active -> doing/review (review: mouse ticked the last own check)
