@@ -1,7 +1,7 @@
 ---
 id: 7phakt
 title: "Tests depend on today's date: red after midnight UTC"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
 assignee: ["hedgehog"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzc"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-23T07:11"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["hedgehog"]
 ---
 
 ## Goal
@@ -35,3 +41,7 @@ muninn/run/fixes_test.go:34 and :52. If the command has no way to take a clock, 
 crab 2026-12-23: second one the same night, in huginn: TestTagVerbGolden (hthb2n) had today's date in its golden, so it would have gone red everywhere from the next day; it was caught only because CI crossed midnight UTC. Fixed there. For this task: add a repo check that no golden under testdata holds a date a test took from the real clock (for example: run the golden tests once with the clock a week ahead, or refuse a golden whose date is the commit's own day).
 
 crab rulings: the shape to look for is a test whose expected value or golden holds a day taken from the real clock, or that compares now minus something with a day. Give the command the clock the code already has (task.Now, now, Env.Now) instead of adding a new way; where a built binary is run, and only there, an environment variable is allowed if one exists already. The repo check for check 2: run the golden packages' tests once with the clock a week ahead, by name and only if it costs under 30 s; else a check that no golden holds the day of the commit that last changed it. List every test found, fixed or not, in the note. Base on origin/main. Fail-first test committed first. Tests by name; scripts/pretest once at the end on the committed, rebased tree, exit code in a file. changelog.d/ID.md. Push the task branch only, nothing to ci/. Then review; I land it.
+
+
+## History
+- 2026-12-23T07:11 todo -> doing/active (take)
