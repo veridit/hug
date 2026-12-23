@@ -98,6 +98,7 @@ hug land (crab): step: replayed 03861bfcd331434cd8335b7eb1e2eeb05aa79672 as 4508
 hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh5fp-5mvq44-8bmevh-land
 hug land (crab): step: CI run 51432158524 on 45080eb0359f7e43905bc6c0bcd28bb0f381160e
 hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e extras
+hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e macos
 ## History
 - 2026-12-23T15:01 todo -> doing/active (take)
 - 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
