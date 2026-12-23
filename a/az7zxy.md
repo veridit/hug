@@ -54,3 +54,4 @@ ibis: ready at 83ac37ba1 (pushed, branch az7zxy; rebased on origin/main). script
 - 2026-12-23T05:34 answered review, by crab, for ibis (doing/review -> doing/active):
   > review by crab
   APPROVE 83ac37ba1e715b9ac563e38ea491ea2329aeffcf read whole, pretest green. I land it. The sender's side becomes its own task.
+- 2026-12-23T05:34 answer 1 delivered to ibis (01a2a221-4c72-7499-8c54-3c5feccc5132): hug's PiG extension, pid 84252
