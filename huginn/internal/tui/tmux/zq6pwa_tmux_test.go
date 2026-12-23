@@ -1,6 +1,8 @@
 package tmux
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -27,7 +29,7 @@ func pageRows(screen string) []string {
 			continue
 		}
 		if rules == 2 {
-			l = strings.NewReplacer("▸", " ", "> ", "  ").Replace(l)
+			l = strings.NewReplacer("▸", " ", "> ", "  ", "· ", "  ").Replace(l)
 			out = append(out, strings.TrimRight(l, " "))
 		}
 	}
@@ -83,4 +85,86 @@ func TestTmuxFocusFollowsTheScreen(t *testing.T) {
 		t.Fatalf("l marked nothing in view:\n%s", afterL)
 	}
 	a.save("p87ngv after J J j l")
+}
+
+// focusRowOf is the page row carrying the cursor, without it.
+func focusRowOf(screen string) string {
+	for _, l := range strings.Split(screen, "\n") {
+		if strings.HasPrefix(l, "> ") {
+			return strings.TrimRight(l[2:], " ")
+		}
+	}
+	return ""
+}
+
+// waitScreen is the screen once ok holds of it.
+func (a *askedTmux) waitScreen(what string, ok func(screen string) bool) string {
+	a.t.Helper()
+	last := ""
+	for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+		if last = a.screen(); ok(last) {
+			return last
+		}
+	}
+	a.t.Fatalf("%s: the screen never changed so:\n%s", what, last)
+	return ""
+}
+
+// zq6pwa check 2: on p87ngv, j scrolls one line even with a check focused
+// in view; l enters the list and j then steps; Esc leaves it and j scrolls.
+func TestTmuxJKScrollUntilTheListIsEntered(t *testing.T) {
+	a := newLinkTmux(t, "enter")
+	a.open("p87ngv", "Inline marks on a task's text; resolved dialogue moves to a history file")
+	rows := pageRows(a.screen())
+	a.send("j")
+	a.waitScreen("j scrolls one line on a freshly opened page", func(s string) bool {
+		got := pageRows(s)
+		return len(got) > 0 && got[0] == rows[1]
+	})
+	a.send("l")
+	entered := a.waitScreen("l puts the cursor on an item in view", func(s string) bool { return focusRowOf(s) != "" })
+	view := strings.Join(pageRows(entered), "\n")
+	at := focusRowOf(entered)
+	a.send("j")
+	stepped := a.waitScreen("j in the entered list moves the cursor", func(s string) bool { return focusRowOf(s) != "" && focusRowOf(s) != at })
+	_ = stepped
+	a.send("Escape")
+	left := a.waitScreen("Esc leaves the list and keeps the page", func(s string) bool { return strings.Contains(s, "p87ngv") })
+	rows = pageRows(left)
+	a.send("j")
+	a.waitScreen("j after Esc scrolls one line", func(s string) bool {
+		got := pageRows(s)
+		return len(got) > 0 && got[0] == rows[1]
+	})
+	_ = view
+}
+
+// The page with the gutter signs, 100x30, plain (zq6pwa check 3): p87ngv
+// scrolled into its checks with l.
+func TestTmuxGutterFrame(t *testing.T) {
+	a := newLinkTmux(t, "gutter")
+	a.open("p87ngv", "Inline marks on a task's text; resolved dialogue moves to a history file")
+	a.send("J")
+	a.waitScreen("J scrolls", func(s string) bool { return strings.Contains(s, "↑───") })
+	a.send("l")
+	screen := a.waitScreen("l marks an item", func(s string) bool { return focusRowOf(s) != "" })
+	if !strings.Contains(screen, "\n· ") {
+		t.Fatalf("no focusable item in view carries the dim gutter sign:\n%s", screen)
+	}
+	path := filepath.Join(testdataDir, "zq6pwa", "gutter-100x30.txt")
+	if os.Getenv("HUG_UPDATE_GOLDEN") == "1" {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(screen), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("%v\nfix: HUG_UPDATE_GOLDEN=1 go test -run TestTmuxGutterFrame ./huginn/internal/tui/tmux/", err)
+	}
+	if string(want) != screen {
+		t.Fatalf("golden drift %s\nGOT:\n%s\nWANT:\n%s", path, screen, want)
+	}
 }
