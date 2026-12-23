@@ -21,7 +21,7 @@ TASK ALPHA_ Alpha
   x     drop                 Drop it, with why                                  
   e     edit                 Open it in the editor                              
         tag+ ›               Add a tag to the marked tasks, else this one       
-Palette · 34 choices, ALPHA_'s first · type to narrow · › opens a level         
+Palette · 36 choices, ALPHA_'s first · type to narrow · › opens a level         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                 
 == list, Beta selected, 80x24
 HUG · list   2/2 tasks · ! 0 broken · 4 advice                                  
@@ -87,7 +87,7 @@ TASK ALPHA_ Alpha
   V     paste                          Paste the clipboard as a file                                                                        
 GLOBAL                                                                                                                                      
   v     view ›                         Overview, list, board, lint                                                                          
-Palette · 34 choices, ALPHA_'s first · type to narrow · › opens a level                                                                     
+Palette · 36 choices, ALPHA_'s first · type to narrow · › opens a level                                                                     
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                             
 == list, Beta selected, 140x40
 HUG · list   2/2 tasks · ! 0 broken · 4 advice                                                                                              

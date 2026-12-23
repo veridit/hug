@@ -201,6 +201,7 @@ func (m model) taskHelp() helpSection {
 	}
 	rows = append(rows,
 		row("J / K", "half a page down / up", "J", "K"),
+		row("H / L", "previous / next heading; a section taller than the page opens as you land on it", "H", "L"), // qs6xxh
 		row("n / p", "next / previous task of the list", "n", "p"),
 		row("u / Esc", "up: back from a followed id, else to the view", "u"),
 		row("/", "find in this task; n / N step the matches", "/"),
