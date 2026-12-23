@@ -142,7 +142,7 @@ Tab          complete the choice
 Enter        complete, or run a complete command                                
 ↑↓ ctrl-n/p  pick a completion                                                  
 Esc          up a level; on the top level, close                                
-↑ empty      recall earlier commands, ↑ again older, ↓ newer; Enter runs it     
+↑ first      recall earlier commands, ↑ again older, ↓ newer; Enter runs it     
 TASK id      the task you are in or on: take, done, drop, edit, note, set, move,
              mv, dep ...                                                        
 tag+ tag-    add or remove a tag: on the marked tasks, else on this one; : tag  
@@ -241,7 +241,7 @@ Tab          complete the choice                                       F1      t
 Enter        complete, or run a complete command                       ctrl-c  quit                                                         
 ↑↓ ctrl-n/p  pick a completion                                         
 Esc          up a level; on the top level, close                       
-↑ empty      recall earlier commands, ↑ again older, ↓ newer; Enter    
+↑ first      recall earlier commands, ↑ again older, ↓ newer; Enter    
              runs it                                                   
 TASK id      the task you are in or on: take, done, drop, edit, note,  
              set, move, mv, dep ...                                    

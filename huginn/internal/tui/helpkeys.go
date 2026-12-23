@@ -73,7 +73,7 @@ func (m model) contextHelp() helpSection {
 		return helpSection{"IN THE : PALETTE", []helpRow{
 			row("Tab", "complete the choice", "tab"), row("Enter", "complete, or run a complete command", "enter"),
 			row("↑↓ ctrl-n/p", "pick a completion"), row("Esc", "up a level; on the top level, close", "esc"),
-			row("↑ empty", "recall earlier commands, ↑ again older, ↓ newer; Enter runs it"),
+			row("↑ first", "recall earlier commands, ↑ again older, ↓ newer; Enter runs it"),
 			row("TASK id", "the task you are in or on: take, done, drop, edit, note, set, move, mv, dep ..."),
 			row("tag+ tag-", "add or remove a tag: on the marked tasks, else on this one; : tag NAME still filters"),
 			row("CHECK n", "with a check focused: tick or untick, strike, promote"),

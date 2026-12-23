@@ -327,6 +327,7 @@ type model struct {
 	viewport, helpViewport viewport.Model
 	helpModel              help.Model
 	completion             int
+	palettePicking         bool // arrows are browsing choices, even back at row zero (nhf7jj)
 	chips                  []filterChip
 	pickerField            string
 	pickerNot              bool // ! in the f picker: the value picked is negated (7zg9mf)
@@ -1418,6 +1419,7 @@ func (m *model) openInput(prompt, value string) tea.Cmd {
 	m.newParent, m.newBack, m.newWaiter = "", nil, ""
 	m.prompt = prompt
 	m.jumpPending = false
+	m.palettePicking = false
 	m.completion = 0
 	m.input.Prompt = prompt + " "
 	m.input.SetValue(value)
@@ -2279,11 +2281,13 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		switch k {
 		case "ctrl+n", "down":
 			if len(cs) > 0 {
+				m.palettePicking = true
 				m.completion = (m.completion + 1) % len(cs)
 			}
 			return m, nil
 		case "ctrl+p", "up":
 			if len(cs) > 0 {
+				m.palettePicking = true
 				m.completion = (m.completion + len(cs) - 1) % len(cs)
 			}
 			return m, nil
