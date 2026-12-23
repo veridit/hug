@@ -48,5 +48,6 @@ fix: hug task review sggx9p --by NAME
 
 
 check 1: 9bde0a712cae8af034e2ea6f467524f48050d9de: scripts/ci-local-macos exports TMPDIR from getconf DARWIN_USER_TEMP_DIR; the land's own macOS run is its first real use
+check 2: 9bde0a712cae8af034e2ea6f467524f48050d9de: with TMPDIR under /var/folders FAIL before (as GitHub's output), ok after
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
