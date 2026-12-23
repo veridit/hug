@@ -8,3 +8,7 @@ email = ["jorgen@veridit.no"]
 
 [board]
 coordinator = "crab"
+
+[land]
+generated = ["huginn/internal/tui/testdata/*/*.txt", "huginn/internal/tui/testdata/tmux/*/*.txt"]
+regenerate = "HUG_UPDATE_GOLDEN=1 go test -count=1 -timeout 30m ./huginn/internal/tui ./huginn/internal/tui/tmux"
