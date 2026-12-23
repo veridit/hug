@@ -61,6 +61,7 @@ hug land (crab): step: local green 7f32d65f5cca90ca249fc958072ec405e99c349c maco
 landed b6dd541 on main 2026-12-23: Test: a heading names every tag its rows share (vszsg6, red)
 landed e291fb1 on main 2026-12-23: TUI: tag headings name every tag their rows share; tags read #tag (vszsg6)
 landed 7f32d65 on main 2026-12-23: Land vszsg6 on main (vszsg6)
+hug land (crab): on main 7f32d65f5cca90ca249fc958072ec405e99c349c (CI RUN 51325463431, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:51 doing/active -> doing/review (review: dolphin ticked the last own check)
