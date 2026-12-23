@@ -3,12 +3,13 @@ id: amq7p7
 title: "A land's script test puts a fake git in the folder every test run uses"
 state: todo
 type: bug
-priority: ""
+priority: "high"
 assignee: []
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
