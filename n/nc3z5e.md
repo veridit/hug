@@ -4,7 +4,7 @@ title: "hug land blames the branch when its own folder was emptied"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["octopus"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzq"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["octopus"]
+held_by: ["octopus","crab"]
 ---
 
 ## Goal
@@ -67,3 +67,4 @@ check 3: TestLandEmptiedTwiceStopsNamingTheFolder: fix: hug land ID, no branch c
 - 2026-12-23T01:58 answer 2 delivered to octopus (01a2a13a-6b22-7469-b40d-9b54e3f28dc9): hug's PiG extension, pid 48842
 - 2026-12-23T01:58 outcome 1 acknowledged by crab
 - 2026-12-23T01:58 review 2 acknowledged by crab
+- 2026-12-23T01:59 handed to crab: octopus's session went silent (last seen 2026-12-09 15:34)
