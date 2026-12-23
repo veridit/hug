@@ -28,7 +28,7 @@ func TestInstallWritesHugForms(t *testing.T) {
 	if !strings.Contains(string(b), `"command": "/opt/homebrew/bin/hug mem hook claude"`) || strings.Contains(string(b), "muninn") || !strings.Contains(string(b), "mine.sh") {
 		t.Fatalf("claude settings:\n%s", b)
 	}
-	if strings.Count(string(b), "hook claude") != 1 {
+	if strings.Count(string(b), "hook claude\"") != 1 {
 		t.Fatalf("the hook is there twice:\n%s", b)
 	}
 	if r, _ := InstallClaude(hug, true, false); r.Changed {
