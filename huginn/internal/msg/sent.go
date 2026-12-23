@@ -36,9 +36,6 @@ func sentBy(c me, m Message) bool {
 // session that is over, and hug team run has since given its name to a new
 // member (az7zxy: forEarlierHolder, the rule inbox already uses).
 func (e Env) nobodyReads(m Message) bool {
-	if m.To.Harness != hPig || m.To.Session == "" {
-		return false
-	}
 	if p, ok := piginbox.RunOf(e.PigDirs, m.To.Session); ok && !p.ExtensionGone {
 		return false
 	}
