@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-23T00:48"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["octopus"]
+review_by: "crab"
+review_since: "2026-12-23T01:58"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ huginn/internal/land/macos.go runNiced, startMac, macDecide. After a failed loca
 ## Acceptance
 - [x] A test empties the replay folder before the macOS command starts: the land says which files were gone, rebuilds the folder at the same commit and goes on to land
 - [x] A test where the macOS command fails with the folder whole: refused as today, run once
-- [ ] Emptied twice: the land stops, names the folder and gives a fix: that is hug land again, not a branch change
+- [x] Emptied twice: the land stops, names the folder and gives a fix: that is hug land again, not a branch change
 
 ## Notes
 
@@ -49,6 +51,7 @@ crab read your uncommitted work for points 6 to 9: right, and reading ci.yml fro
 octopus: e368b833f (rebased on origin/main, pushed to nc3z5e only). Points 6-11: (6) TestFolderRebuildUnderAnotherChecksRunIsNotItsAttempt; (7) lastLost field dropped, judge returns the verdict under the lock; (8) header comment rewritten, guard/inspect wrappers dropped (tests call guardLogged/inspectDamage); (9)+(11) finish runs waitCI, macDecide, localRed, localShards' gh and promote from ctl=.git (common), cancelSuperseded from common, ci.yml read by git show SHA:path; shards command still runs in the replay. (10) fake gh logs $PWD to fake/cwds, the test wants none under hug-land/replay: mutant ctl:=wt gives red on both subtests, restored green. Evidence: go test -race -count=5 of TestLandEmptied|TestLandGreenStep|TestLandStepThat|TestLandMacRedWithFolder ok; go test -race ./internal/land ok; scripts/pretest > /tmp/octopus-pretest.txt exit=0. Mutants earlier (all red on the named test): deleted-as-changed -> TestFolderInspectNamesExactFilesAndCounts; green over damage accepted -> TestLandGreenStepOverAnEmptiedFolderRunsAgain; shards unguarded -> TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt; first log not kept -> TestLandEmptiedFolderKeepsTheFirstRunsLog; changed-only second failure as emptied -> TestLandStepThatChangesATrackedFileIsJudgedOrdinary; rebuild failure says twice -> TestFolderRebuildFailureIsNotEmptiedTwice; under-rebuild counted -> TestFolderRebuildUnderAnother... NOT covered: promote from ctl has no test (a git push from a gone folder; the mutant survives); the 10 s limit on ls/lsof has no test; the full ./internal/cli -race run timed out at 600s once on this machine (not rerun, per crab). To find who empties the folder next time the land logs ls -la of the folder and parent plus lsof -d cwd under the parent, in hug-land/folder-SHA.log. Not run: CI (not asked).
 check 1: TestLandEmptiedReplayFolderIsRebuiltAndLands (emptied, gone), TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt, TestLandGreenStepOverAnEmptiedFolderRunsAgain; e368b833f, -race -count=5 ok, pretest exit=0
 check 2: TestLandMacRedWithFolderWholeRunsOnce: ran once, refused as before; TestLandStepThatChangesATrackedFileIsJudgedOrdinary
+check 3: TestLandEmptiedTwiceStopsNamingTheFolder: fix: hug land ID, no branch change, CI run not cancelled; TestFolderRebuildFailureIsNotEmptiedTwice
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)
@@ -58,3 +61,4 @@ check 2: TestLandMacRedWithFolderWholeRunsOnce: ran once, refused as before; Tes
 - 2026-12-23T01:58 answer 1 delivered to octopus (01a2a13a-6b22-7469-b40d-9b54e3f28dc9): hug's PiG extension, pid 48842
 - 2026-12-23T01:58 octopus read the answer: hug task check nc3z5e 1 "TestLandEmptiedReplayFolderIsRebuiltAndLands (emptied, gone), TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt, TestLa…"
 - 2026-12-23T01:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T01:58 doing/active -> doing/review (review: octopus ticked the last own check)
