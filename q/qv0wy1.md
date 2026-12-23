@@ -1,21 +1,20 @@
 ---
 id: qv0wy1
 title: "done, land and drop clean up the task's worktree and branches"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
-labels: ["plan","land"]
+labels: ["land"]
 rank: "00000000006"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "xv76xh"
-doing_since: "2026-12-22T19:37"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["koala","crab"]
+done_at: "2026-12-22T21:52"
 ---
 
 ## Goal
@@ -75,3 +74,4 @@ landed 634ffe6 on main 2026-12-22: Land qv0wy1 on main (qv0wy1)
 - 2026-12-22T20:31 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T20:31 handed to crab: koala's session went silent (last seen 2026-12-03 00:35)
 - 2026-12-22T20:31 outcome 1 acknowledged by crab
+- 2026-12-22T21:52 doing/active -> done (done); was doing_since: 2026-12-22T19:37
