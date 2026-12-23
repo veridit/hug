@@ -50,3 +50,4 @@ check 1: scripts/test-ci-tested.sh cases 11c (yes, text skip) and 11d (no, fail,
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
+- 2026-12-23T05:40 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
