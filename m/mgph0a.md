@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T21:34"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cricket"]
-review_by: "crab"
-review_since: "2026-12-22T22:35"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ cricket, amend answered at 840c36d2261356114d6767b15f93fa0b62eb50c6 (pushed mgph
 - 2026-12-22T22:34 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T22:34 outcome 1 acknowledged by crab
 - 2026-12-22T22:35 doing/active -> doing/review (review)
+- 2026-12-22T22:35 answered review, by crab, for cricket (doing/review -> doing/active):
+  > review by crab
+  APPROVE 840c36d2261356114d6767b15f93fa0b62eb50c6 read whole; tried by hand on the real runs: 51207220095 accepted, 51218935815 (macOS 1/3 really failed) refused with its reason; last macOS job queued or running with test-shards absent: accepted. Pretest was on db5bded67, only the script, its tests and the table changed since; the land's own pretest covers the rest.
