@@ -674,7 +674,7 @@ const (
 func (m *model) startFocus() {
 	m.acceptance, m.dependency, m.link, m.file, m.idAt, m.fold = 0, 0, 0, 0, 0, 0
 	m.entered = false // a page opens with no list entered: j/k scroll (zq6pwa)
-	m.unfolded = nil // a new page opens with its long sections folded (8a0ybb)
+	m.unfolded = nil  // a new page opens with its long sections folded (8a0ybb)
 	m.glance, m.glanceHead, m.glanceBody = false, "", ""
 	m.glanceReturn = nil
 	m.glanceRepo, m.glanceSection, m.inline = "", "", nil

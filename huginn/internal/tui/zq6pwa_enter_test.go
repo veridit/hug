@@ -214,3 +214,18 @@ func TestGutterFrame100x30(t *testing.T) {
 	}
 	goldenFile(t, "testdata/zq6pwa/gutter-100x30.txt", "Long"+page+"\n")
 }
+
+// A page that opens (a followed dependency, n/p to another task) starts
+// with no list entered, whatever the last page had.
+func TestANewPageStartsWithNoListEntered(t *testing.T) {
+	t.Parallel()
+	m := scrolledPast(t, longChecks(t))
+	m = press(m, "l") // entered
+	m.startFocus()
+	m.syncDetail()
+	m.openTop()
+	y := m.viewport.YOffset
+	if m = press(m, "j"); m.acceptance != 0 || m.viewport.YOffset != y+1 {
+		t.Fatalf("j on a new page: check %d offset %d, want check 1 kept and offset %d (a list entered on the last page carried over)", m.acceptance+1, m.viewport.YOffset, y+1)
+	}
+}
