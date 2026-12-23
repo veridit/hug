@@ -1,1 +1,0 @@
-- Test repositories no longer fail their cleanup with "unlinkat .../.git: directory not empty": every test package that runs git turns off git's detached auto maintenance (internal/gitquiet, hnax43).

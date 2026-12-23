@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.35 - 2026-12-23
+
+- An approved task that no land note names yet says landing in the stage cell of IN PROGRESS and in hug task plan, on its member's row, instead of looking like active work.
+- Test repositories no longer fail their cleanup with "unlinkat .../.git: directory not empty": every test package that runs git turns off git's detached auto maintenance (internal/gitquiet, hnax43).
+
 ## v2612.0.34 - 2026-12-23
 
 - A task page's title block reads like the board: the epic row, then `ID └ title`, ids in one column, the tags as #tag on the created line, and the breadcrumb without the task id. On a task page the corner counts this task's open questions for you (`Q · 2 questions for you`), and Q goes to the first, then the next, wrapping; the amber `?` marks each. The overview keeps `? N for you`.
