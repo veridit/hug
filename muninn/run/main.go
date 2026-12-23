@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/veridit/hug/huginn/agylive"
+	"github.com/veridit/hug/huginn/guard"
 	huginn "github.com/veridit/hug/huginn/run"
 	"github.com/veridit/hug/internal/env"
 	"io"
@@ -770,7 +771,7 @@ func gcCmd() *cobra.Command {
 // hookCmd is the harness entry point: `hug mem hook antigravity|claude|codex|jcode|pig`.
 func hookCmd() *cobra.Command {
 	var budget time.Duration
-	c := &cobra.Command{Use: "hook <antigravity|claude|codex|jcode|pig>", Short: "Run as a harness hook (reads the harness payload)", Args: cobra.ExactArgs(1),
+	c := &cobra.Command{Use: "hook <antigravity|claude|codex|claude-guard|codex-guard|jcode|pig>", Short: "Run as a harness hook (reads the harness payload)", Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			// A hook must never break the harness: errors are logged, exit 0.
 			// A jcode line names the session and event, so a timeout can be
@@ -792,6 +793,12 @@ func runHook(name string, budget time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), budget)
 	defer cancel()
 	switch name {
+	case "claude-guard", "codex-guard":
+		// PreToolUse (y70rra): a Bash command that can end processes the
+		// agent did not start is denied with a fix: line; anything else
+		// prints nothing and runs.
+		os.Stdout.Write(guard.Hook(os.Stdin))
+		return nil
 	case "claude", "codex":
 		in, err := harness.ReadPromptHook(os.Stdin)
 		if err != nil {
@@ -938,7 +945,7 @@ func runHook(name string, budget time.Duration) error {
 			len(resp.Hits), resp.Elapsed, turn.ID, err)
 		return err
 	default:
-		return fmt.Errorf("unknown harness %q (antigravity, claude, codex, jcode, pig)", name)
+		return fmt.Errorf("unknown harness %q (antigravity, claude, codex, claude-guard, codex-guard, jcode, pig)", name)
 	}
 }
 
