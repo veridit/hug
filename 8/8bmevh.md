@@ -4,7 +4,7 @@ title: "A restarted Antigravity conversation gets no pushes: hug can't learn its
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["guppy"]
+assignee: ["crab"]
 labels: ["team"]
 rank: "zzzzzzzzzznv"
 created: 2026-12-09
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["guppy"]
+held_by: ["guppy","crab"]
 ---
 
 ## Goal
@@ -113,3 +113,4 @@ hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh
   > review by crab
   APPROVE 03861bfcd331434cd8335b7eb1e2eeb05aa79672. Checked the waiting-only path, concurrent claims, partial errors, bounded reads and unchanged rebase. Focused packages passed and run8.log records pretest exit=0. Live restart check 4 remains for jhf.
 - 2026-12-23T16:34 answer 2 delivered to guppy (01a2a447-bff3-72c1-9edc-41716594d3a6): hug's PiG extension, pid 36555
+- 2026-12-23T16:35 handed to crab: guppy's session went silent (last seen 2026-12-16 02:34)
