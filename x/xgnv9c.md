@@ -48,6 +48,7 @@ check 1: TestAcknowledgedAnswerIsNotAnnounced on real q2adr8/byj479 Histories (t
 check 2: TestDeliveredNotAcknowledgedIsAnnounced (delivered only, other name's ack, later answer, ack of answer 1 vs 2); TestBoardOutcomeToldOnce asserts unacknowledged answer is said after 25h
 check 3: TestOutcomeAfterAcknowledgement: ack first, read line after: outcome N=1 set, markRead on done byj479 writes it, second write none
 peacock handover: crab APPROVED 1596a8fe7 (answer 1). All 3 checks ticked. Nothing open from review. Open: pretest exit code on 1596a8fe7 not captured (see earlier note); CI runs 51245530016 (ci/xgnv9c) and 51241164850 (failfirst) unread. Landing is crab's (scripts/land); I do not merge. Worktree: /Users/jhf/Projects/hug/.hug/wt/peacock-xgnv9c, branch xgnv9c, clean. Mutant script: /tmp/peacock_mut.py.
+hug land (crab): step: replayed 1596a8fe7350a2cdc22d4ff4173c47e1087fc6c3 as 900d31192216a67e210c50239f1f33630bae1ece onto origin/main 963958cc4a3523df943783d1b333b0b23d6b5f71
 ## History
 - 2026-12-22T23:46 todo -> doing/active (take)
 - 2026-12-23T00:21 doing/active -> doing/review (review: peacock ticked the last own check)
