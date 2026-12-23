@@ -10,13 +10,11 @@ rank: "000i"
 created: 2026-11-25
 updated: 2026-11-25
 doing_since: "2026-12-22T21:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dove"]
-review_by: "crab"
-review_since: "2026-12-22T23:44"
 ---
 
 ## Goal
@@ -71,3 +69,6 @@ check 3: TestSectionFoldsBySizeNotName, TestDetailsFoldsOnlyWhenTallerThanThePag
 - 2026-12-22T23:44 doing/active -> doing/review (review: dove ticked the last own check)
 - 2026-12-22T23:44 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T23:44 review 1 acknowledged by crab
+- 2026-12-22T23:44 answered review, by crab, for dove (doing/review -> doing/active):
+  > review by crab
+  APPROVE 1ad2a460cf04d27c6f7fc117de3a95c659f23e33 read whole (3b5563f99 by hand with a probe, the fix and its test after it), frames of 8a0ybb and the jump golden looked at. The size measure is once per page in the memo and none on j, tested; no bench run, accepted. The land's pretest and CI cover the rest.
