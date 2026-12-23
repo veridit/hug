@@ -664,10 +664,27 @@ const noServerPrefix = "hug does not know the server of Antigravity conversation
 // be pushed to live again.
 const agyNextTurnFix = "hug msg sent (shows when it was read); for live pushes again its conversation runs one hug command, e.g. hug msg inbox, in its shell with BypassSandbox: true (agy's sandbox blocks hug from writing ~/.hug)"
 
+// waitingPath is the receipt of a message whose push to an Antigravity
+// conversation failed because hug cannot know its server: the only kind
+// the conversation's next turn hands over (DeliverAgy).
+func waitingPath(id string, to Party) string {
+	return "receipt/" + id + "/waiting-" + safe(to.Session) + ".json"
+}
+
+// markWaiting files the waiting receipt of m, after its push failed.
+func (e Env) markWaiting(o Office, m Message) error {
+	b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "waiting", Reader: m.To}, "", "  ")
+	return o.add("hug msg waiting "+m.ID+" for "+m.To.Name+"'s next turn", map[string][]byte{waitingPath(m.ID, m.To): append(b, '\n')})
+}
+
 // DeliverAgy hands Antigravity conversation conv (folder: where hug's hook
-// saw it) the messages filed to it that no push reached, at its next turn:
-// each once, with a delivered receipt. Unread stays unread until hug msg
-// read. The texts are what a push would have said.
+// saw it) the messages whose push failed for want of its server, at its
+// next turn: each once, however many hooks run at once. The delivered
+// receipt is the claim: a post office never rewrites a file, so of two
+// hooks one files it and the other is refused and skips the message.
+// Unread stays unread until hug msg read. The texts are what a push would
+// have said. When a later claim fails with a real error, the texts of the
+// earlier claims are returned with it: they are already delivered.
 func (e Env) DeliverAgy(conv, folder string) ([]string, error) {
 	p, err := locate(canonical(folder))
 	if err != nil {
@@ -680,12 +697,22 @@ func (e Env) DeliverAgy(conv, folder string) ([]string, error) {
 		if s.read || m.To.Harness != hAgy || m.To.Session != conv {
 			continue
 		}
+		if _, err := s.office.read(waitingPath(m.ID, m.To)); err != nil {
+			continue // not marked waiting: live, or its push is still being tried
+		}
 		path := deliveredPath(m.ID, m.To)
 		if _, err := s.office.read(path); err == nil {
 			continue
 		}
 		b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: m.To}, "", "  ")
-		if err := s.office.add("hug msg delivered "+m.ID+" to "+m.To.Name+" at its next turn", map[string][]byte{path: append(b, '\n')}); err != nil {
+		add := Office.add
+		if e.addReceipt != nil {
+			add = e.addReceipt
+		}
+		if err := add(s.office, "hug msg delivered "+m.ID+" to "+m.To.Name+" at its next turn", map[string][]byte{path: append(b, '\n')}); err != nil {
+			if _, taken := s.office.read(path); taken == nil {
+				continue // another hook claimed it first
+			}
 			return out, err
 		}
 		out = append(out, pushText(m))

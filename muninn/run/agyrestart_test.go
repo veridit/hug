@@ -2,6 +2,7 @@ package run
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -160,5 +161,24 @@ func TestAgyRestartedGetsFiledMessageAtNextTurn(t *testing.T) {
 	rep = r.msgSend("wolf", "welcome back")
 	if rep["pushed"] != true {
 		t.Fatalf("send after the rebind: %v, want pushed live", rep)
+	}
+}
+
+// A later failure while handing messages over must not drop the ones
+// already claimed (their receipts are filed): they reach the hook's output.
+func TestAgyHookKeepsClaimedMessagesOnError(t *testing.T) {
+	r := newAgyHookRig(t)
+	prev := deliverMsgAgy
+	deliverMsgAgy = func(conv, folder string) ([]string, error) {
+		return []string{"claimed one"}, errors.New("second receipt failed")
+	}
+	t.Cleanup(func() { deliverMsgAgy = prev })
+	steps := r.hook("wolf", "PreInvocation", hookConv, "x")
+	found := false
+	for _, s := range steps {
+		found = found || s == "claimed one"
+	}
+	if !found {
+		t.Fatalf("the hook printed %q after a failing delivery, want the claimed message among them", steps)
 	}
 }

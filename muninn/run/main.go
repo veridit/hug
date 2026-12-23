@@ -1024,13 +1024,11 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 		}
 	}
 	// Messages filed to this conversation that no push reached (8bmevh).
-	if msgs, err := huginn.DeliverMsgAgy(conv, b.Cwd); err != nil {
-		errs = append(errs, err)
-	} else {
-		steps = append(steps, msgs...)
-		if len(msgs) > 0 {
-			logHook("antigravity %s %s: delivered %d filed messages", short(conv), in.HookEventName, len(msgs))
-		}
+	msgs, err := deliverMsgAgy(conv, b.Cwd)
+	steps = append(steps, msgs...) // already delivered, even when a later one failed
+	errs = append(errs, err)
+	if len(msgs) > 0 {
+		logHook("antigravity %s %s: delivered %d filed messages", short(conv), in.HookEventName, len(msgs))
 	}
 	// A new agy run (a resume fires no SessionStart: the pid hug saw before
 	// is another) has a server of its own that only its shells know: said
