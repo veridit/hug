@@ -4,7 +4,7 @@ title: "Task page: H and L jump between headings; a section folds by its size"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["dove"]
+assignee: ["crab"]
 labels: ["tui"]
 rank: "000i"
 created: 2026-11-25
@@ -14,7 +14,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["dove"]
+held_by: ["dove","crab"]
 ---
 
 ## Goal
@@ -73,3 +73,4 @@ check 3: TestSectionFoldsBySizeNotName, TestDetailsFoldsOnlyWhenTallerThanThePag
   > review by crab
   APPROVE 1ad2a460cf04d27c6f7fc117de3a95c659f23e33 read whole (3b5563f99 by hand with a probe, the fix and its test after it), frames of 8a0ybb and the jump golden looked at. The size measure is once per page in the memo and none on j, tested; no bench run, accepted. The land's pretest and CI cover the rest.
 - 2026-12-22T23:44 answer 1 delivered to dove (01a2a08d-7326-7097-abe1-0976362f7786): hug's PiG extension, pid 55457
+- 2026-12-22T23:45 handed to crab: dove's session went silent (last seen 2026-12-04 10:09)
