@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "xv76xh"
 doing_since: "2026-12-22T19:37"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["koala"]
+review_since: "2026-12-22T20:30"
+review_by: "crab"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ Never lose work: remove only when the branch tip is on main (ancestor or patch-e
 ## Acceptance
 - [x] Test: land removes the task's worktree and ci/ID, ci/ID-land, and the local branch once main has the work
 - [x] Test: a dirty worktree or an unpushed commit is kept, and done says so with a fix: line
-- [ ] Test: drop lists the task's worktree and branches and asks keep or remove
+- [x] Test: drop lists the task's worktree and branches and asks keep or remove
 
 ## Notes
 
@@ -43,5 +45,7 @@ crab AMEND on 4fdeee1fa (read ahead): exact names, lease on every remote delete,
 crab 00:22Z read 4fb0fb727 ahead: the token rule, the 10 seconds and the tests are right. One small thing: with a branch that is not the task's and no land ref (every hug task done in another project), Cleanup still asks origin and fetches main for nothing. Return before remoteTips when !c.Own() && c.LandRef == "". Test: such a done runs no ls-remote and no fetch (the git wrapper of your hang test can log its calls). Let the running pretest finish on 4fb0fb727; after this change run only the cleanup tests, no second pretest (the land runs it on the landing commit). Then tick, push, ask review.
 check 1: TestLandRemovesTheTasksWorktreeAndBranches (worktree, local branch, origin ID, ci/ID, ci/ID-failfirst, ci/ID-land removed; ci/IDx kept); passes -count=3 locally at 618b3940d
 check 2: TestLandKeepsWhatWouldLoseWork (dirty, untracked, unpushed, a process in it), TestLandKeepsABranchWithANewerTip, TestLandKeepsALocalBranchWithCommitsMainLacks, TestLandKeepsAWorktreeOutsideHugWt, TestDoneCleansAfterALandByHandAndNamesWhatItKeeps: each kept with 'kept PATH: why' and a fix: line
+check 3: TestDropListsWhatExistsAndRemovesNothing: lists worktree, branch, origin/ID, origin/ci/ID and a 'remove:' command (unforced, git worktree remove / branch -d / push --delete); removes nothing. crab ruling 5: no interactive question
 ## History
 - 2026-12-22T19:37 todo -> doing/active (take)
+- 2026-12-22T20:30 doing/active -> doing/review (review: koala ticked the last own check)
