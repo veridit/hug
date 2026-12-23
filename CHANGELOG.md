@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.36 - 2026-12-23
+
+- hug starts faster: the task package no longer compiles its 64 regular expressions before main (1.1 MB and about 1 ms less at the start of every command, hooks included).
+
 ## v2612.0.35 - 2026-12-23
 
 - An approved task that no land note names yet says landing in the stage cell of IN PROGRESS and in hug task plan, on its member's row, instead of looking like active work.
