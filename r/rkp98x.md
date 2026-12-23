@@ -18,10 +18,10 @@ The TUI never reads the terminal's answer to a colour question as keys.
 jhf 2026-12-23 11:52Z, seen many times: on opening the TUI a request line stands open with 'gb:0000/0000/0000\' in it, and R does not reload but types an R.
 
 ## Principle
-Ask the terminal once, before the TUI reads keys; the theme takes that answer. No filter that guesses which keys are real.
+One reader of the terminal: the TUI's own input. It takes a terminal's answer out of the keys and never waits for it. No other hug command asks the terminal anything.
 
 ## Details
-huginn/internal/tui/render.go newTheme makes its own lipgloss renderer, which asks again (ESC ]11;?) at the first style it draws, while Bubble Tea already reads the keyboard. Both read the answer ESC ]11;rgb:0000/0000/0000 ESC \; what Bubble Tea gets starts at r, the key for a new request. Bubble Tea itself asks once at import, before the program runs (tea_init.go), and lipgloss keeps that answer. Our terminal tests run in tmux, where no question is asked, so they never saw it.
+Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: huginn/internal/tui/render.go (newTheme), start.go, tui.go; Bubble Tea's tea_init.go asks at import.
 
 ## Depends on
 
@@ -29,6 +29,9 @@ huginn/internal/tui/render.go newTheme makes its own lipgloss renderer, which as
 - [ ] Test: the theme uses the answer lipgloss already has and asks nothing itself (red before the fix)
 - [ ] In a pseudo-terminal that answers as iTerm does, hug tui asks once, before it takes the screen, and no request line opens (run in the note, before and after)
 - [ ] @jhf: the TUI opens clean every time after release
+- [ ] Test with the real binary in a pseudo-terminal: normal, swapped, late, focus, mouse and never-answering terminals open no request line, and R typed at the start reloads (red before the fix)
+- [ ] hug version, hug task ls and hug task next write no question to the terminal, tested; on a terminal that never answers, hug version is as fast as elsewhere (5.0 s before)
+- [ ] A light terminal still gets the light colours; lone Esc and Alt keys work at once
 
 ## Notes
 
