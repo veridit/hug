@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T02:48"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kangaroo","crab"]
+review_by: "crab"
+review_since: "2026-12-23T03:38"
 ---
 
 ## Goal
@@ -49,3 +51,4 @@ check 3: the fifo's EOF in both tests: every holder is gone
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
+- 2026-12-23T03:38 doing/active -> doing/review (review)
