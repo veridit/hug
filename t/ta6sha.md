@@ -66,6 +66,7 @@ landed ebae46a on main 2026-12-23: Land regenerates generated files when only th
 landed dd8bfa7 on main 2026-12-23: Fail-first: regenerate that does not write a conflicted listed file stops the…
 landed 92d84de on main 2026-12-23: Regenerate must write every conflicted listed file; config read once (ta6sha)
 landed b607f87 on main 2026-12-23: Land ta6sha on main (ta6sha)
+hug land (crab): on main b607f87aac1409bbf2c54e4c71768f57754418df (CI RUN 51284603888, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T02:53 todo -> doing/active (take)
 - 2026-12-23T03:31 doing/active -> doing/review (review: shrimp ticked the last own check)
