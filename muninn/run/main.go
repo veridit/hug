@@ -337,7 +337,7 @@ func rememberCmd() *cobra.Command {
 						b = b.Refresh(a)
 					}
 				}
-				ctx = app.WithFix(ctx, a.HarnessFix("cli", reason))
+				ctx = app.WithFix(ctx, cliFix(a, reason))
 				u, reinforced, err := b.RememberPlaced(ctx, a, strings.Join(args, " "), category, scope, tags, safeReason, place, placeReason, app.RememberDecision{NewReason: newReason, Reinforce: reinforce, Type: typ, Holds: holdsCond, Supersedes: supersedes, Trigger: cliTrigger(when, whenNot, caseScopes, casePaths, caseTools), ClearTrigger: noTrigger})
 				if err != nil {
 					return err
@@ -414,7 +414,7 @@ func forgetCmd() *cobra.Command {
 					return err
 				}
 				// The fix trail (rjk44w): who forgot, and why when given.
-				ctx = app.WithFix(ctx, a.HarnessFix("cli", reason))
+				ctx = app.WithFix(ctx, cliFix(a, reason))
 				out, err := view.binding(a).ForgetMany(ctx, a, ids, app.HarnessSessions()...)
 				if err != nil {
 					return err
@@ -483,7 +483,7 @@ func rescopeCmd() *cobra.Command {
 			return withApp(func(ctx context.Context, a *app.App) error {
 				cwd, _ := os.Getwd()
 				// Who moved what lands in the fix trail (j13xs0).
-				ctx = app.WithFix(ctx, a.HarnessFix("cli", ""))
+				ctx = app.WithFix(ctx, cliFix(a, ""))
 				if from != "" {
 					items, err := readRescopeItems(from)
 					if err != nil {
@@ -693,6 +693,16 @@ func relatedCmd() *cobra.Command {
 		}}
 	view.flags(c)
 	return c
+}
+
+// fixNow is the clock the fix trail is stamped with; tests set it (7phakt).
+var fixNow = time.Now
+
+// cliFix is the fix context of a CLI call, stamped with fixNow.
+func cliFix(a *app.App, reason string) app.FixContext {
+	fc := a.HarnessFix("cli", reason)
+	fc.Now = fixNow()
+	return fc
 }
 
 func statsCmd() *cobra.Command {
