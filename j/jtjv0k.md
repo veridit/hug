@@ -4,7 +4,7 @@ title: "Members run whole packages by hand and hit the time limit"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["walrus"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
