@@ -16,6 +16,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
 done_at: "2026-12-23T06:32"
+done_release: "v2612.0.30"
 ---
 
 ## Goal
@@ -61,6 +62,7 @@ landed 9b7540b on main 2026-12-23: az7zxy: the mark's file name is NAME@ and 12 
 landed 25b8f4a on main 2026-12-23: Land az7zxy on main (az7zxy)
 hug land (crab): on main 25b8f4af46542041280d786f72290d0756d07e74 (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (open, 2026-12-23, crab): A branch that starts from another's unlanded work must not be rebased onto main by hand before that work lands: it then carries copies that conflict. Rebase it with --onto after the land.
+shipped in v2612.0.30 (73691b0)
 ## History
 - 2026-12-23T05:13 todo -> doing/active (take)
 - 2026-12-23T05:33 doing/active -> doing/review (review: ibis ticked the last own check)

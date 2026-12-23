@@ -11,13 +11,16 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:34"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["marmot"]
-waiting_on: "the next release"
-waiting_since: "2026-12-23T06:31"
+asked_what: "@crab: the first release after it publishes without the Test step, on a commit whose parent has a green run"
+asked_for: "crab"
+asked_since: "2026-12-23T06:32"
+asked_by: "crab"
+asked_check: "2"
 ---
 
 ## Goal
@@ -39,6 +42,10 @@ release.yml's Test step can ask scripts/ci-tested.sh, as ci.yml does since rcsaf
 - [x] A test shows release.yml skips its Test step on yes and text and runs it on no and on an error
 - [ ] @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
 
+## Questions
+- 2026-12-23T06:32 question 1 by crab to crab (check 2):
+  @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
+
 ## Notes
 
 crab rulings: base on origin/main (rcsaf2 and 2x8cw1 are in; ci.yml shows how scripts/ci-tested.sh is asked and which permissions and fetch depth it needs). The tagged commit is the release's merge commit: its diff to the commit the land tested is CHANGELOG.md and changelog.d only, which ci-tested.sh calls text; check on the real tag v2612.0.28 (commit 8d04cc7d9, landed b607f87aac14) that it says text, and put its output in the note. The status hug/land counts as a pass there too. The no-secrets gate stays outside the condition. An empty or failed answer runs the tests. Extend the test that already checks ci.yml's wiring instead of writing a new kind. Run tests by name, scripts/pretest once at the end with its exit code in a file, changelog.d/j64zmq.md, push the task branch only, review; I land it.
@@ -58,6 +65,7 @@ landed 075c9cc on main 2026-12-23: Test that release.yml skips its Test step on 
 landed 3fcbd05 on main 2026-12-23: release.yml: the Test step waits for scripts/ci-tested.sh's word (j64zmq)
 landed 161bf9d on main 2026-12-23: Land j64zmq on main (j64zmq)
 hug land (crab): on main 161bf9d73d98cb8015f494db23a2a7cbff0034bb (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.30 (075c9cc)
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
@@ -68,3 +76,4 @@ hug land (crab): on main 161bf9d73d98cb8015f494db23a2a7cbff0034bb (CI RUN 513051
   APPROVE e53bc7830efaeb6043083f9699c51556e21dc78a read whole; ci-tested.sh says text on the real v2612.0.28 here too; pretest green. I land it.
 - 2026-12-23T05:40 answer 1 delivered to marmot (01a2a240-7bab-71dc-bd9d-2846924787ab): hug's PiG extension, pid 20715
 - 2026-12-23T06:31 doing/active -> doing/waiting (wait)
+- 2026-12-23T06:32 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T06:31

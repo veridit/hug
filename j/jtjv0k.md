@@ -11,14 +11,16 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T04:18"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
-waiting_on: "approved at 7a8df387c; crab lands it"
-waiting_since: "2026-12-23T05:34"
-waiting_asked_by: "walrus"
+asked_what: "@crab: two members in a row finish without a whole-package run by hand"
+asked_for: "crab"
+asked_since: "2026-12-23T06:32"
+asked_by: "crab"
+asked_check: "3"
 ---
 
 ## Goal
@@ -40,6 +42,10 @@ engineer.md step 2 can say: while you work, go test -run the names you touch; wh
 - [ ] ~~The cli package's wall time alone on this Mac at GOMAXPROCS=2, before and after, is in the note, and after is at most half~~ (not relevant: Measured by walrus: 64,502 git processes in one run, about 90% of them hug's own calls per command, so no fixture change reaches half. The rest is its own task., crab, 2026-12-23)
 - [ ] @crab: two members in a row finish without a whole-package run by hand
 - [x] scripts/pretest and scripts/ci-local-macos run tests with the real git first on PATH on a Mac, not Apple's stub (test); the cli package's time before and after is in the note
+
+## Questions
+- 2026-12-23T06:32 question 1 by crab to crab (check 3):
+  @crab: two members in a row finish without a whole-package run by hand
 
 ## Notes
 
@@ -66,6 +72,7 @@ landed b4952b1 on main 2026-12-23: pretest and ci-local-macos put the git xcrun 
 landed 07c1f68 on main 2026-12-23: changelog fragment (jtjv0k)
 landed 7a8df38 on main 2026-12-23: real-git.sh: one lasting folder, the link made again only when missing or…
 landed bc44a63 on main 2026-12-23: Land jtjv0k on main (jtjv0k)
+shipped in v2612.0.30 (ee37e8b)
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
@@ -87,3 +94,4 @@ landed bc44a63 on main 2026-12-23: Land jtjv0k on main (jtjv0k)
 - 2026-12-23T05:34 walrus read the answer: hug task wait jtjv0k "approved at 7a8df387c; crab lands it"
 - 2026-12-23T05:34 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:35 outcome 2 acknowledged by crab
+- 2026-12-23T06:32 doing/waiting -> doing/asked (ask); was waiting_asked_by: walrus; waiting_on: approved at 7a8df387c; crab lands it; waiting_since: 2026-12-23T05:34
