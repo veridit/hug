@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T20:06"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["goat","crab"]
-review_since: "2026-12-22T21:14"
-review_by: "crab"
 ---
 
 ## Goal
@@ -66,3 +64,6 @@ fix: fix the defect on the branch of qv0wy1 8hbzkf, push it, then hug land qv0wy
 - 2026-12-22T20:38 answer 1 delivered to goat (01a2a038-05fb-77eb-910b-46121772afef): hug's PiG extension, pid 67563
 - 2026-12-22T20:38 handed to crab: goat's session went silent (last seen 2026-12-12 13:24)
 - 2026-12-22T21:14 doing/active -> doing/review (review)
+- 2026-12-22T21:14 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE bcaff0cc8226267142eecd93589aefdaffc0c25e: 6d7dc028a as reviewed, plus one test-only commit of mine: TestProcTreeCPUAgreesWithPsWithinAFactorOfTwo failed on Ubuntu because Linux's ps prints whole seconds (0.63 s read as 0 s, CI 51214432634). Run natively in ubuntu:jammy arm64, three times: ProcTree 2.8 s, ps 2 s; the other reader tests and the team tests pass there too. No product code changed.
