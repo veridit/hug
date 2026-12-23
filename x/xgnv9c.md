@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzz5"
 created: 2026-12-22
 updated: 2026-12-22
 doing_since: "2026-12-22T23:46"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["peacock","crab"]
-review_by: "crab"
-review_since: "2026-12-23T00:40"
 ---
 
 ## Goal
@@ -70,3 +68,6 @@ fix: fix the defect on the branch of xq5eyn xgnv9c, push it, then hug land xq5ey
 - 2026-12-23T00:21 outcome 1 acknowledged by crab
 - 2026-12-23T00:21 handed to crab: peacock's session went silent (last seen 2026-12-12 23:25)
 - 2026-12-23T00:40 doing/active -> doing/review (review)
+- 2026-12-23T00:40 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE bc4bdde01c5a560f1b5cb4ce2dc9a9af96d54adb 1596a8fe7 as approved before, plus my .gitattributes (3 lines, not read by a second pair of eyes): test data keeps its line ends. windows 8/8 of run 51246861011 failed on a CRLF fixture; reproduced here with a core.autocrlf clone, red before, green after. No product code changed.
