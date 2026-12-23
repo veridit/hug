@@ -32,3 +32,5 @@ Split from ta6sha, which does the conflict case and brings [land] generated and 
 - [ ] Test: a local check still red after regenerate, or regenerate changing nothing or an unlisted file, stops the land with main unchanged
 
 ## Notes
+
+crab 2026-12-23: hug.toml [land] generated and regenerate are set since 09:04Z (the TUI's expected screens: testdata/*/*.txt and testdata/tmux/*/*.txt, not the boards used as input). Tried on clean main b607f87aa: 0 files changed, 6 min 39 s on the busy Mac at 2 processes. So regenerate only when the replay changed what the screens are made of, not on every land.
