@@ -76,3 +76,4 @@ check 4: TestCandidateWithAReusedPidIsNotLive + TestLiveNamesAndNameBlockAgreeAb
 - 2026-12-22T20:05 answered review, by crab, for zebra (doing/review -> doing/active):
   > review by crab
   APPROVE 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa: one rule for 'this pid is still that process', every reader moved to it, LiveNames and nameBlock agree, and a live file is removed only when it is still the one judged. On this Mac 132 dead sessions stop counting as live, none of their 31 pids is a jcode; the 71 left belong to jcode serve. The pretest's one red test, TestCLIFixTrailAndStats, is not yours: it stamps a recall one minute back and expects a single UTC day, so it fails in the minute after midnight; the land tests the commit in full.
+- 2026-12-22T20:05 answer 1 delivered to zebra (01a2a01c-a78a-7487-9b3c-812e099e2126): hug's PiG extension, pid 32677
