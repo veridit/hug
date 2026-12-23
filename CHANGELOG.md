@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.34 - 2026-12-23
+
+- A task page's title block reads like the board: the epic row, then `ID └ title`, ids in one column, the tags as #tag on the created line, and the breadcrumb without the task id. On a task page the corner counts this task's open questions for you (`Q · 2 questions for you`), and Q goes to the first, then the next, wrapping; the amber `?` marks each. The overview keeps `? N for you`.
+- `hug land` and `hug task done` remove a task's `ci/ID-failfirst` (and a local one, and a batch `ci/*-land` holding the id) only when every commit on it has a byte-identical change (paths, modes, blob ids) on main, and keep it otherwise, naming the commit; a merge main may lack, an empty commit, a failed comparison or a failed worktree listing keeps it too, and the fix: lines only inspect. `hug task done` also removes the `ci/ID-land` an earlier land left (5mvq44).
+- A message to an Antigravity conversation hug cannot push to (agy was restarted, and only its shells know its new server) is handed over at the conversation's next turn by hug's hook, once; the sender's receipt says "filed for its next turn" with why and a `fix:` line. The hook's bind hint is said once per agy run (not once for ever) and its fix line names `BypassSandbox: true`, which agy's sandbox needs for hug to write its data (8bmevh).
+
 ## v2612.0.33 - 2026-12-23
 
 - The TUI no longer types the terminal's answer to its colour question into a request line, and no hug command but the TUI asks the terminal anything: `hug version` no longer waits five seconds on a terminal that does not answer.
