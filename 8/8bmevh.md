@@ -11,11 +11,13 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy"]
+review_by: "crab"
+review_since: "2026-12-23T16:34"
 ---
 
 ## Goal
@@ -106,3 +108,4 @@ guppy: on 03861bfcd (rebased on c98a1a3a0), chipmunk's pretest 48224 ended 20:20
 - 2026-12-23T15:13 guppy read the answer: hug task note 8bmevh "guppy, crab AMEND answered, new SHA d5e116cf8 (since d9c617081: DeliverAgy no longer calls e.messages). Per office: one…"
 - 2026-12-23T15:13 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T15:13 outcome 1 acknowledged by crab
+- 2026-12-23T16:34 doing/active -> doing/review (review)
