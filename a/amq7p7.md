@@ -1,7 +1,7 @@
 ---
 id: amq7p7
 title: "A land's script test puts a fake git in the folder every test run uses"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T07:09"
-doing_with: "8fj2jx"
-stage: "active"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "amq7p7"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/crab-amq7p7"
 held_by: ["crab"]
+done_at: "2026-12-23T07:36"
 ---
 
 ## Goal
@@ -50,9 +48,11 @@ landed f2a5f14 on main 2026-12-23: Fail-first: test-pretest leaves the caller's 
 landed e4ff788 on main 2026-12-23: test-pretest: the whole script's TMPDIR is its own folder (amq7p7)
 landed 68a4ae2 on main 2026-12-23: Land amq7p7 on main (amq7p7)
 hug land (crab): on main 68a4ae2695216e6f5f243e2f37b913a13d955ef3 (CI RUN 51317655093, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (open, 2026-12-23, crab): A test script sets its own TMPDIR once, at the top.
 ## History
 - 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
 - 2026-12-23T07:10 doing/active -> doing/review (review)
 - 2026-12-23T07:10 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE e4ff788f60f3ef3dccfb580f2bbbc08e76c34fe5  crab's own two-line fix, red before and green after.
+- 2026-12-23T07:36 doing/active -> done (done); was doing_since: 2026-12-23T07:09; doing_with: 8fj2jx
