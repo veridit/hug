@@ -652,3 +652,33 @@ func TestBoardStepForAnotherRole(t *testing.T) {
 		t.Fatalf("wolf heard crab's step: %q %q", kind, line)
 	}
 }
+
+// xgnv9c: an outcome is told once. The same line again after RepeatEvery
+// (24 h), or weeks later, was the November outcome of 34r1ft announced on
+// 22 December; an answer nobody acknowledged is still said again.
+func TestBoardOutcomeToldOnce(t *testing.T) {
+	now := time.Date(2026, 12, 22, 17, 0, 0, 0, time.UTC)
+	tk := recall.BoardTask{ID: "34r1ft", Title: "share", State: "done", Assignee: []string{"iwazaru"},
+		Outcome: &recall.BoardOutcome{Stage: "asked", By: "jhf", For: "iwazaru", At: "2026-11-18T18:58", Text: `hug task check 34r1ft 1 "ok"`}}
+	in := recall.BoardInput{Tasks: []recall.BoardTask{tk}, Self: recall.BoardSelf{Name: "crab"}, Coordinator: "crab"}
+	e := boardEngine(t)
+	if _, kind := e.BoardCue("c", "go on", "", now, src(in)); kind != "answered" {
+		t.Fatalf("first: kind %q, want answered", kind)
+	}
+	for _, later := range []time.Duration{25 * time.Hour, 30 * 24 * time.Hour} {
+		if line, kind := e.BoardCue("c", "go on", "", now.Add(later), src(in)); kind == "answered" {
+			t.Fatalf("outcome said again after %s: %q", later, line)
+		}
+	}
+	// An answer for this session nobody acknowledged is still said again.
+	ans := recall.BoardTask{ID: "q2adr8", Title: "t", State: "doing", Assignee: []string{"crab"}, Checks: 1, Open: 1,
+		Answer: &recall.BoardAnswer{Stage: "asked", Question: "q", Text: "a", By: "jhf", For: "crab", At: "2026-11-20T11:34"}}
+	in2 := recall.BoardInput{Tasks: []recall.BoardTask{ans}, Self: recall.BoardSelf{Name: "crab"}, Coordinator: "crab"}
+	e2 := boardEngine(t)
+	if _, kind := e2.BoardCue("c", "go on", "", now, src(in2)); kind != "answer" {
+		t.Fatalf("answer first: %q", kind)
+	}
+	if _, kind := e2.BoardCue("c", "go on", "", now.Add(25*time.Hour), src(in2)); kind != "answer" {
+		t.Fatalf("unacknowledged answer not said again after 25 h: %q", kind)
+	}
+}
