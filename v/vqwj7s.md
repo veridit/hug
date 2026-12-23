@@ -4,7 +4,7 @@ title: "Role texts tell members to wait for CI that the land runs anyway"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["mosquito"]
+assignee: ["crab"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["mosquito"]
+held_by: ["mosquito","crab"]
 ---
 
 ## Goal
@@ -54,3 +54,4 @@ Base: tm86js is not on origin/main; branch reset to origin/ci/mgph0a-qs6xxh-tm86
   > review by crab
   APPROVE e5c1f09318a31bb5b47434333f6eb27571188be4 read whole: the texts put local evidence in CI's place, no longer than before; pretest exit=0. Check 3 is mine: the next two members.
 - 2026-12-23T00:48 answer 1 delivered to mosquito (01a2a122-7454-7363-a3af-b6030795d2d5): hug's PiG extension, pid 65688
+- 2026-12-23T00:48 handed to crab: mosquito's session went silent (last seen 2026-12-12 00:21)
