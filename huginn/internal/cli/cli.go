@@ -1291,7 +1291,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if rows := costReply(spend); len(rows) > 0 {
 			tj["cost"] = rows
 		}
-		return Reply{"task": tj, "files": files, "next": task.NextAt(d.Task, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
+		return Reply{"task": tj, "files": files, "next": task.NextOf(d, s.r.Dir, s.s.Actor)}.withLint(s, d.Task), nil
 	case "attach":
 		if len(f.args) < 2 && !(len(f.args) == 1 && f.has("content")) {
 			return nil, usage("attach needs a task and at least one file", `hug task attach ID FILE... [--name NAME] [--note "what this shows"] [--replace]`)

@@ -99,6 +99,9 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 		// the coordinator's alone to act on (anrxa8), not to route.
 		if answer != nil && answer.For != "" && !strings.EqualFold(answer.For, by) && !task.SameName(answer.For, to) && !(missed != "" && (task.IsAssignee(t, answer.For) || strings.HasPrefix(missed, "Not delivered live to "+answer.For+", "))) {
 			b.WriteString("Route it to " + answer.For + ", who asked, or act on it: hug task show " + t.ID + "\n")
+		} else if lands != "" && task.IsAssignee(t, to) {
+			// p6t4r8: the member is told who lands it, not offered done.
+			b.WriteString(task.MemberLandsLine(lands) + "\nnext: hug task next\n")
 		} else if t.Approval != nil && task.IsAssignee(t, to) {
 			// 7f21nd: the coordinator does not close a member's task; the
 			// member's own done restarts its session.
