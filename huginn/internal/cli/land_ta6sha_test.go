@@ -132,3 +132,21 @@ func (f *landFix) moveMainDir(file, content string) {
 	}
 	f.moveMain(file, content)
 }
+
+// A listed file that regenerate does not write (a hand-written file under
+// testdata) must not silently keep main's version and lose the branch's
+// change: the land stops naming it, nothing pushed.
+func TestLandRegenerateThatDoesNotWriteAConflictedFileStops(t *testing.T) {
+	f := newLandFix(t, "")
+	f.boardRegen("**/testdata/**", "echo regenerated > testdata/other.golden")
+	id := f.taskFiles("Edits hand-written", "testdata/hand.tsv", "from branch\n")
+	f.moveMainDir("testdata/hand.tsv", "from main\n")
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "testdata/hand.tsv") || !strings.Contains(out, "fix: ask "+id) {
+		t.Fatalf("a conflicted file regenerate did not write was not named: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != before || f.ciRefs() != "" {
+		t.Fatalf("pushed: main %s, ci %q", f.mainSHA(), f.ciRefs())
+	}
+}
