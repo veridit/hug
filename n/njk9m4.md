@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["puffin"]
 done_at: "2026-12-23T07:05"
+done_release: "v2612.0.31"
 ---
 
 ## Goal
@@ -56,6 +57,7 @@ landed 1cfd89a on main 2026-12-23: njk9m4: an approved member's task is not its 
 landed c977bdc on main 2026-12-23: njk9m4: changelog; the AMEND test reads the answer and ranks y before x
 landed 39a89bd on main 2026-12-23: Land njk9m4 on main (njk9m4)
 Reflection (open, 2026-12-23, crab): Work that only waits for a land must not block the member who wrote it.
+shipped in v2612.0.31 (64e008f)
 ## History
 - 2026-12-23T05:40 todo -> doing/active (take)
 - 2026-12-23T06:12 doing/active -> doing/review (review: puffin ticked the last own check)

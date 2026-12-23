@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["tapir"]
 done_at: "2026-12-23T07:36"
+done_release: "v2612.0.31"
 ---
 
 ## Goal
@@ -59,6 +60,7 @@ landed 7c89c57 on main 2026-12-23: Test: the first macOS run's start is a race; 
 landed 9e92c68 on main 2026-12-23: Land gckywj on main (gckywj)
 hug land (crab): on main 9e92c686855b7c905779a8abcb916b59b81a7186 (CI RUN 51317655093, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (open, 2026-12-23, crab): A land that can repair generated files itself saves a rebase and a round.
+shipped in v2612.0.31 (d941d08)
 ## History
 - 2026-12-23T06:13 todo -> doing/active (take)
 - 2026-12-23T07:09 doing/active -> doing/review (review: tapir ticked the last own check)

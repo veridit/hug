@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
 done_at: "2026-12-23T07:36"
+done_release: "v2612.0.31"
 ---
 
 ## Goal
@@ -57,6 +58,7 @@ landed 830805c on main 2026-12-23: changelog fragment (bzyt7r)
 landed 82d0431 on main 2026-12-23: piginbox/poke.go keeps its literal git: the pig extension copies it outside…
 landed 08dad46 on main 2026-12-23: Land bzyt7r on main (bzyt7r)
 Reflection (open, 2026-12-23, crab): Count before you promise: only 3% of the git calls were true repeats; the rest asked about things that change.
+shipped in v2612.0.31 (3f9156d)
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T06:44 doing/active -> doing/review (review: walrus ticked the last own check)

@@ -16,6 +16,7 @@ branch: "amq7p7"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/crab-amq7p7"
 held_by: ["crab"]
 done_at: "2026-12-23T07:36"
+done_release: "v2612.0.31"
 ---
 
 ## Goal
@@ -49,6 +50,7 @@ landed e4ff788 on main 2026-12-23: test-pretest: the whole script's TMPDIR is it
 landed 68a4ae2 on main 2026-12-23: Land amq7p7 on main (amq7p7)
 hug land (crab): on main 68a4ae2695216e6f5f243e2f37b913a13d955ef3 (CI RUN 51317655093, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (open, 2026-12-23, crab): A test script sets its own TMPDIR once, at the top.
+shipped in v2612.0.31 (f2a5f14)
 ## History
 - 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
 - 2026-12-23T07:10 doing/active -> doing/review (review)

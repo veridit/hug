@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["camel","crab"]
 done_at: "2026-12-23T07:36"
+done_release: "v2612.0.31"
 ---
 
 ## Goal
@@ -59,6 +60,7 @@ landed d41dac4 on main 2026-12-23: Lookup family: rescope, batch, supersedes, ca
 landed 5d2f44f on main 2026-12-23: TestCrossClientRequiresExplicitAdminFlag: a hidden memory reads as absent, not…
 landed 0b82fb2 on main 2026-12-23: Land 8fj2jx on main (8fj2jx)
 Reflection (open, 2026-12-23, crab): A test that hides the real error costs a day of guessing; one function now words every lookup error.
+shipped in v2612.0.31 (42033f5)
 ## History
 - 2026-12-23T06:45 todo -> doing/active (take)
 - 2026-12-23T07:03 doing/active -> doing/review (review: camel ticked the last own check)
