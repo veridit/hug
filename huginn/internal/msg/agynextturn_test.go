@@ -2,6 +2,7 @@ package msg
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -155,5 +156,102 @@ func TestAgyNextTurnKeepsClaimedOnLaterError(t *testing.T) {
 	got, err = w.env(w.repoA).DeliverAgy(lynx.id, w.repoA)
 	if err != nil || len(got) != 1 || !strings.Contains(got[0], "second one") {
 		t.Fatalf("next turn: got %q, err %v; want only the second message", got, err)
+	}
+}
+
+// Every PreInvocation asks DeliverAgy: with a long history of other
+// messages and delivered ones it reads receipt names only, never a message
+// body, and loads just the message waiting for the conversation.
+func TestAgyNextTurnReadsNoUnrelatedHistory(t *testing.T) {
+	w := newWorld(t)
+	alice := w.sessions["alice"]
+	lynx := w.restarted("lynx")
+	// History: messages to bob (pushed or filed, none for lynx) and
+	// messages to lynx already handed over.
+	for i := 0; i < 6; i++ {
+		if _, code, out := w.cli(alice, "send", "bob", "to bob "+strconv.Itoa(i)); code != 0 {
+			t.Fatalf("send to bob: exit %d\n%s", code, out)
+		}
+		if r, code, out := w.cli(alice, "send", "lynx", "old "+strconv.Itoa(i)); code != 0 || str(r, "pushed") != "false" {
+			t.Fatalf("send to lynx: exit %d\n%s", code, out)
+		}
+	}
+	e := w.env(w.repoA)
+	if got, err := e.DeliverAgy(lynx.id, w.repoA); err != nil || len(got) != 6 {
+		t.Fatalf("handing over the history: %d texts, err %v, want 6", len(got), err)
+	}
+
+	var mu sync.Mutex
+	var calls []string
+	trace := func(args []string) { mu.Lock(); calls = append(calls, strings.Join(args, " ")); mu.Unlock() }
+	gitTrace.Store(&trace)
+	t.Cleanup(func() { gitTrace.Store(nil) })
+	bodies := func() (n int) {
+		for _, c := range calls {
+			if strings.Contains(c, "--batch") || strings.Contains(c, ":msg/") || strings.Contains(c, "ls-tree -r --name-only") && strings.Contains(c, "msg/") {
+				n++
+			}
+		}
+		return n
+	}
+
+	// Nothing waiting: receipt listings only, a bounded number of git commands.
+	if got, err := w.env(w.repoA).DeliverAgy(lynx.id, w.repoA); err != nil || len(got) != 0 {
+		t.Fatalf("nothing waiting: got %q, err %v", got, err)
+	}
+	t.Logf("nothing waiting: %d git commands", len(calls))
+	if n := bodies(); n != 0 || len(calls) > 4 {
+		t.Errorf("nothing waiting: %d message-body reads and %d git commands, want none and at most 4 (history of 12 messages):\n%s", n, len(calls), strings.Join(calls, "\n"))
+	}
+
+	// One waiting: exactly its message is loaded.
+	if r, code, out := w.cli(alice, "send", "lynx", "new one"); code != 0 || str(r, "pushed") != "false" {
+		t.Fatalf("send: exit %d\n%s", code, out)
+	}
+	mu.Lock()
+	calls = nil
+	mu.Unlock()
+	got, err := w.env(w.repoA).DeliverAgy(lynx.id, w.repoA)
+	if err != nil || len(got) != 1 || !strings.Contains(got[0], "new one") {
+		t.Fatalf("one waiting: got %q, err %v", got, err)
+	}
+	loads := 0
+	for _, c := range calls {
+		if strings.Contains(c, "cat-file blob") && strings.Contains(c, ":msg/") {
+			loads++
+		}
+	}
+	if loads != 1 || strings.Contains(strings.Join(calls, "\n"), "--batch") {
+		t.Errorf("one waiting among 13: %d message loads, want 1, no batch read of all:\n%s", loads, strings.Join(calls, "\n"))
+	}
+}
+
+// A waiting receipt is not a read or a delivered one: the sender's hug msg
+// sent says unread until the conversation's turn claims the message, then
+// delivered.
+func TestAgyWaitingReceiptIsNeitherReadNorDelivered(t *testing.T) {
+	w := newWorld(t)
+	alice := w.sessions["alice"]
+	lynx := w.restarted("lynx")
+	r, code, out := w.cli(alice, "send", "lynx", "waiting one")
+	if code != 0 || str(r, "pushed") != "false" {
+		t.Fatalf("send: exit %d\n%s", code, out)
+	}
+	state := func() string {
+		r, code, out := w.cli(alice, "sent")
+		ss := list(r, "sent")
+		if code != 0 || len(ss) != 1 {
+			t.Fatalf("hug msg sent: exit %d\n%s", code, out)
+		}
+		return str(ss[0], "state")
+	}
+	if s := state(); s != "unread" {
+		t.Errorf("sent, waiting: state %q, want unread", s)
+	}
+	if got, err := w.env(w.repoA).DeliverAgy(lynx.id, w.repoA); err != nil || len(got) != 1 {
+		t.Fatalf("turn: %q %v", got, err)
+	}
+	if s := state(); s != "delivered" {
+		t.Errorf("sent, handed over at its turn: state %q, want delivered", s)
 	}
 }

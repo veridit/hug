@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync/atomic"
 
 	"github.com/veridit/hug/internal/gitbin"
 )
@@ -71,8 +72,15 @@ func (o Office) git(stdin []byte, args ...string) (string, error) {
 	return gitDir(o.GitDir, stdin, nil, args...)
 }
 
+// gitTrace, when set (tests), sees the arguments of every git command the
+// post offices run.
+var gitTrace atomic.Pointer[func(args []string)]
+
 // gitDir runs git with --git-dir gitdir.
 func gitDir(gitdir string, stdin []byte, env []string, args ...string) (string, error) {
+	if f := gitTrace.Load(); f != nil {
+		(*f)(args)
+	}
 	c := exec.Command(gitbin.Path(), append([]string{"--git-dir=" + gitdir}, args...)...)
 	c.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	c.Env = append(c.Env, env...)
@@ -208,6 +216,9 @@ func (o Office) readAll(dir string) map[string][]byte {
 	var in bytes.Buffer
 	for _, p := range paths {
 		fmt.Fprintf(&in, "%s:%s\n", h, p)
+	}
+	if f := gitTrace.Load(); f != nil {
+		(*f)([]string{"cat-file", "--batch"})
 	}
 	c := exec.Command(gitbin.Path(), "--git-dir="+o.GitDir, "cat-file", "--batch")
 	c.Stdin = &in

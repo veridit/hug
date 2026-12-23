@@ -691,26 +691,61 @@ func (e Env) DeliverAgy(conv, folder string) ([]string, error) {
 		return nil, err
 	}
 	c := me{Party: Party{Session: conv, Harness: hAgy, Folder: canonical(folder), Repo: p.Repo, Client: p.Client}, at: p}
+	// What is waiting is found by receipt names alone (one listing per
+	// office, no message body): a waiting receipt of this conversation, no
+	// read or delivered receipt of it. Only those messages are loaded, and
+	// each is checked to be addressed to conv before it is claimed. Nothing
+	// waiting: nothing more is read, whatever the history's size.
+	key := safe(conv)
+	type cand struct {
+		m Message
+		o Office
+	}
+	var cands []cand
+	for _, o := range e.offices(c.at) {
+		waiting, closed := map[string]bool{}, map[string]bool{}
+		for _, rp := range o.list("receipt") {
+			parts := strings.Split(rp, "/")
+			if len(parts) != 3 {
+				continue
+			}
+			switch parts[2] {
+			case "waiting-" + key + ".json":
+				waiting[parts[1]] = true
+			case "read-" + key + ".json", "delivered-" + key + ".json":
+				closed[parts[1]] = true
+			}
+		}
+		for id := range waiting {
+			if closed[id] {
+				continue
+			}
+			body, err := o.read("msg/" + id + ".json")
+			if err != nil {
+				continue
+			}
+			var m Message
+			if json.Unmarshal(body, &m) != nil || m.ID != id || m.To.Harness != hAgy || m.To.Session != conv {
+				continue
+			}
+			cands = append(cands, cand{m, o})
+		}
+	}
+	sort.SliceStable(cands, func(i, j int) bool {
+		a, b := cands[i].m, cands[j].m
+		return a.At < b.At || a.At == b.At && a.ID < b.ID
+	})
 	var out []string
-	for _, s := range e.messages(c) {
-		m := s.Message
-		if s.read || m.To.Harness != hAgy || m.To.Session != conv {
-			continue
-		}
-		if _, err := s.office.read(waitingPath(m.ID, m.To)); err != nil {
-			continue // not marked waiting: live, or its push is still being tried
-		}
+	for _, cd := range cands {
+		m, o := cd.m, cd.o
 		path := deliveredPath(m.ID, m.To)
-		if _, err := s.office.read(path); err == nil {
-			continue
-		}
 		b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: m.To}, "", "  ")
 		add := Office.add
 		if e.addReceipt != nil {
 			add = e.addReceipt
 		}
-		if err := add(s.office, "hug msg delivered "+m.ID+" to "+m.To.Name+" at its next turn", map[string][]byte{path: append(b, '\n')}); err != nil {
-			if _, taken := s.office.read(path); taken == nil {
+		if err := add(o, "hug msg delivered "+m.ID+" to "+m.To.Name+" at its next turn", map[string][]byte{path: append(b, '\n')}); err != nil {
+			if _, taken := o.read(path); taken == nil {
 				continue // another hook claimed it first
 			}
 			return out, err
