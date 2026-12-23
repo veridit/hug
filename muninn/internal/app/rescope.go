@@ -9,6 +9,7 @@ import (
 
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/project"
+	"github.com/veridit/hug/muninn/internal/store"
 )
 
 // Rescope is owner-only (CLI or confirmed terminal action), never a hook, MCP or HTTP route.
@@ -33,18 +34,27 @@ func (b Binding) rescope(ctx context.Context, a *App, ref, target string, crossC
 	if target == "" || strings.ContainsAny(target, "*!\r\n") {
 		return "", fmt.Errorf("--to requires a literal scope")
 	}
-	u, err := a.DB.Resolve(ref)
-	if err != nil {
-		return "", fmt.Errorf("no visible memory")
+	// Without --cross-client the view decides first: a memory it cannot see
+	// reads as absent, and only a visible one hears about the crossing.
+	var u store.Unit
+	var err error
+	if crossClient {
+		u, err = a.DB.Resolve(ref)
+		if err != nil {
+			return "", LookupError(ref, err)
+		}
+	} else {
+		rows, err := b.resolveRaw(a, ref)
+		if err != nil {
+			return "", err
+		}
+		u = rows[0]
 	}
 	crossing := clientOf(u.Scope) != clientOf(target)
 	if crossing && !crossClient {
 		return "", fmt.Errorf("crossing a client boundary requires --cross-client")
 	}
 	if !crossClient {
-		if _, err := b.Resolve(a, ref); err != nil {
-			return "", err
-		}
 		if _, err := b.WriteScope(target); err != nil {
 			return "", err
 		}

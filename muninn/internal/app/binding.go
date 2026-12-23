@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -412,12 +413,30 @@ func (b Binding) ResolveAll(a *App, ref string) ([]store.Unit, error) {
 	if b.Err != nil {
 		return nil, b.Err
 	}
-	units, err := a.DB.ResolveAll(ref)
+	return b.ResolveHere(a, ref)
+}
+
+// resolveRaw resolves ref among the memories this view can see, without a
+// Refresh (the caller's b is already refreshed), and returns the stored rows.
+// Visibility is decided before the ambiguity count, so a hidden memory is
+// neither found nor counted.
+func (b Binding) resolveRaw(a *App, ref string) ([]store.Unit, error) {
+	units, err := a.DB.ResolveAllVisible(ref, func(rows []store.Unit) bool {
+		_, ok := b.Present(rows[0])
+		return ok
+	})
 	if err != nil {
-		return nil, fmt.Errorf("no visible memory")
+		return nil, LookupError(ref, err)
 	}
-	if _, ok := b.Present(units[0]); !ok {
-		return nil, fmt.Errorf("no visible memory")
+	return units, nil
+}
+
+// ResolveHere is ResolveAll without the Refresh, for callers that refreshed b
+// for this snapshot already (a tidy plan resolves many refs).
+func (b Binding) ResolveHere(a *App, ref string) ([]store.Unit, error) {
+	units, err := b.resolveRaw(a, ref)
+	if err != nil {
+		return nil, err
 	}
 	var visible []store.Unit
 	for _, u := range units {
@@ -426,7 +445,7 @@ func (b Binding) ResolveAll(a *App, ref string) ([]store.Unit, error) {
 		}
 	}
 	if len(visible) == 0 {
-		return nil, fmt.Errorf("no visible memory")
+		return nil, LookupError(ref, store.ErrNotFound)
 	}
 	return visible, nil
 }
@@ -459,18 +478,24 @@ func (b Binding) ForgetMany(ctx context.Context, a *App, refs []string, sessions
 		return nil, b.Err
 	}
 	var hidden []string
-	for _, ref := range refs {
-		if err := b.mayForget(a, ref, sessions); err != nil {
+	sids := make([]string, len(refs))
+	for i, ref := range refs {
+		sid, err := b.mayForget(a, ref, sessions)
+		if err != nil {
 			if len(refs) == 1 {
 				return nil, err
 			}
+			if !errors.Is(err, store.ErrNotFound) {
+				return nil, fmt.Errorf("%s: %w", ref, err)
+			}
 			hidden = append(hidden, ref)
 		}
+		sids[i] = sid
 	}
 	if len(hidden) > 0 {
 		return nil, fmt.Errorf("nothing forgotten: no visible memory %s", strings.Join(hidden, ", "))
 	}
-	return forgetHeld(a.forgetMany(withSessions(ctx, sessions), refs))
+	return forgetHeld(a.forgetMany(withSessions(ctx, sessions), sids))
 }
 
 // withSessions adds the caller's sessions to the fix context on ctx, so the
@@ -559,11 +584,19 @@ func unchangedSince(saved map[string]ingest.FileStat) bool {
 	return true
 }
 
-func (b Binding) mayForget(a *App, ref string, sessions []string) error {
+// mayForget checks one ref and returns the full sid it names, so the write
+// that follows cannot be made ambiguous by a memory this view cannot see.
+func (b Binding) mayForget(a *App, ref string, sessions []string) (string, error) {
 	// Check the underlying write policy even for an explicitly widened view.
-	units, err := a.DB.ResolveAll(ref)
+	units, err := a.DB.ResolveAllVisible(ref, func(rows []store.Unit) bool {
+		if a.shownInSession(rows[0].ID, sessions) {
+			return true
+		}
+		_, ok := b.Present(rows[0])
+		return ok
+	})
 	if err != nil {
-		return fmt.Errorf("no visible memory")
+		return "", LookupError(ref, err)
 	}
 	// The recall block tells the agent "Fix: memory_forget <id>". A memory
 	// recalled into this session must be forgettable from it, even when the
@@ -572,15 +605,15 @@ func (b Binding) mayForget(a *App, ref string, sessions []string) error {
 	// ~/Projects, refused from ~/Projects/muninn). Client sealing still holds:
 	// a memory is only ever recalled into a session that may see it.
 	if a.shownInSession(units[0].ID, sessions) {
-		return nil
+		return units[0].SID, nil
 	}
 	if _, ok := b.Present(units[0]); !ok {
-		return fmt.Errorf("no visible memory")
+		return "", LookupError(ref, store.ErrNotFound)
 	}
 	for _, u := range units {
 		var kind string
 		if err := a.DB.QueryRow(`SELECT kind FROM sources WHERE id=?`, u.SourceID).Scan(&kind); err != nil {
-			return err
+			return "", err
 		}
 		// The canonical memory owns the identity. Suppressing an upstream
 		// mirror is safe after an explicit rescope, even in its old scope.
@@ -589,13 +622,13 @@ func (b Binding) mayForget(a *App, ref string, sessions []string) error {
 		}
 		shown, ok := b.Present(u)
 		if !ok {
-			return fmt.Errorf("no visible memory")
+			return "", LookupError(ref, store.ErrNotFound)
 		}
 		if _, err := b.WriteScope(shown.Scope); err != nil {
-			return fmt.Errorf("no visible memory")
+			return "", LookupError(ref, store.ErrNotFound)
 		}
 	}
-	return nil
+	return units[0].SID, nil
 }
 
 type sourceBoundary struct {
@@ -876,6 +909,9 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 	var superseded store.Unit
 	if ref := strings.TrimSpace(decision.Supersedes); ref != "" {
 		if superseded, err = b.Resolve(a, ref); err != nil {
+			if !errors.Is(err, store.ErrNotFound) {
+				return store.Unit{}, false, fmt.Errorf("supersedes %s: %w", ref, err)
+			}
 			return store.Unit{}, false, fmt.Errorf("supersedes %s: no visible memory\nfix: hug mem search WORDS to find its id, or leave out --supersedes", ref)
 		}
 		// The same text with a new trigger, or none (jrj1vq): the note is

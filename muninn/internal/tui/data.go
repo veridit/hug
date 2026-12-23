@@ -330,14 +330,11 @@ func latestPlan(kind string, b app.Binding, a *app.App) (tidy.Plan, string) {
 // The caller already refreshed the binding for this snapshot. Avoid rediscovering
 // project ancestry once for every entry in a large tidy plan.
 func resolveVisible(a *app.App, b app.Binding, ref string) (store.Unit, error) {
-	u, err := a.DB.Resolve(ref)
+	units, err := b.ResolveHere(a, ref)
 	if err != nil {
-		return store.Unit{}, fmt.Errorf("no visible memory")
+		return store.Unit{}, err
 	}
-	if shown, ok := b.Present(u); ok {
-		return shown, nil
-	}
-	return store.Unit{}, fmt.Errorf("no visible memory")
+	return units[0], nil
 }
 func nativeMeta(a *app.App, u store.Unit) (ingest.NativeMemory, error) {
 	var path, kind string
