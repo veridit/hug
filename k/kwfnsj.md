@@ -44,6 +44,7 @@ check 1: TestApprovedTaskSaysLandingInProgress + golden tui/testdata/kwfnsj/land
 check 2: TestLsWithApprovedTaskStartsTwoGitProcesses: 2 git calls with an approved task on the board, at a3701f8149bced126104e0afd6dca9bfcbdca219
 rebased onto origin/main 79b7be7ec: HEAD 3d881cf4b (range-diff c98a1a3a0..a3701f814 vs origin/main..HEAD: both commits '='). Focused tests ok (cache, task, cli, tui). scripts/pretest on the committed tree > /tmp/robin_pretest.txt: exit=0, 0 FAIL lines, tui/tmux ok 231s. Pushed with lease to origin/kwfnsj.
 hug land (crab): step: replayed 3d881cf4b735094611f653e06125fffa9a75709c as 92cfad6453b22ad366294c586f648ae0f75b00c6 onto origin/main 79b7be7ec011c680fb57ff6b8993e4c1ec64bc35
+hug land (crab): step: pushed 0a54604562ce6dd94a473d7a474fba642805eeea to ci/kwfnsj-hnax43-land
 ## History
 - 2026-12-23T16:21 todo -> doing/active (take)
 - 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)
