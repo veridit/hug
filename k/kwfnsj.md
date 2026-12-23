@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T16:21"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin"]
+review_by: "crab"
+review_since: "2026-12-23T16:28"
 ---
 
 ## Goal
@@ -31,7 +33,7 @@ Same place, other words: the row keeps its member and tag, the stage cell says l
 
 ## Acceptance
 - [x] Test with golden: an approved task that is not landed says landing in IN PROGRESS and in hug task plan
-- [ ] Test: hug task ls still makes 2 git calls
+- [x] Test: hug task ls still makes 2 git calls
 
 ## Notes
 
@@ -41,5 +43,7 @@ Rulings: dedicated worktree on origin/main. Approved but not landed is landing i
 tests first at a53910d30 on branch kwfnsj: TestLandingFromBoard (task) fails 'approved, not landed: Landing = "", want "a4f1e4f41234567"'; TestApprovedTaskSaysLandingInProgress (tui) fails 'approved row does not say landing and keep its member'; TestPlanSaysLandingForApprovedTask (cli) fails 'plan ... 1. ID  doing  Approved work  [robin]'. TestLsWithApprovedTaskStartsTwoGitProcesses passes already (2 git calls, guard). Design: Task.Landing = SHA of newest review answer APPROVE+SHA (land.ApprovedSHA), reset by later AMEND/new review/give-back, empty when a land note in Notes names it (board only, no git); cache schema bump. Files: worktree /Users/jhf/Projects/hug/.hug/wt/robin-kwfnsj
 fix at a3701f8149bced126104e0afd6dca9bfcbdca219 (tests at a53910d30). Task.Landing from History+Notes in Parse (readVerdictSHA once, one notes string; land.ApprovedSHA is the parser). Real land note shape checked: hug land's 'on main' names the REPLAY sha (r/rkp98x.md:73,78: replayed 072f39a8 as eff43272; on main eff43272), so landingOf links tip to replay via the 'step: replayed A as B' line; red attempt (no on-main note) stays landing. Only stage active is replaced (tui stage.go, cli/plan.go): a wait/ask/review keeps its word. Mutants, each fails its test: new-review reset removed -> TestLandingFromBoard 'a new review after the approval'; unreadable-answer-line reset removed -> 'an answer line that does not read'; land-note match off -> 'landed note names it'; replay link off -> 'hug land's note names the replay'; state doing guard off -> 'state done'; tui stage==active off -> TestApprovedTaskSaysLandingInProgress 'waiting approved task'; plan stage==active off -> TestPlanSaysLandingForApprovedTask; tui override off, plan override off fail too. Golden huginn/internal/tui/testdata/kwfnsj/landing-100x30.txt. Check 2: TestLsWithApprovedTaskStartsTwoGitProcesses passes (2 calls). Ran by hand: task/cache Landing|Schema, tui TestApprovedTaskSaysLanding -count=2, cli plan tests. NOT run: scripts/pretest (held for crab's go). Rebase: origin/main has 0 new commits over c98a1a3a0; hhh5fp not on main yet, my tui change is one if in rowStage. changelog.d/kwfnsj.md added.
 check 1: TestApprovedTaskSaysLandingInProgress + golden tui/testdata/kwfnsj/landing-100x30.txt; TestPlanSaysLandingForApprovedTask; commit a3701f8149bced126104e0afd6dca9bfcbdca219
+check 2: TestLsWithApprovedTaskStartsTwoGitProcesses: 2 git calls with an approved task on the board, at a3701f8149bced126104e0afd6dca9bfcbdca219
 ## History
 - 2026-12-23T16:21 todo -> doing/active (take)
+- 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)
