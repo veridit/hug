@@ -11,11 +11,15 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-23T14:19"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
+waiting_on: "release v2612.0.33 on origin/main (crab's PID 94571 lands rkp98x, nhf7jj, then releases); then rebase hhh5fp, pretest, review per crab kxg4js"
+waiting_since: "2026-12-23T15:03"
+waiting_asked_by: "chipmunk"
+waiting_until: "2026-12-24"
 ---
 
 ## Goal
@@ -75,3 +79,4 @@ chipmunk: 711cbfdd01607824005ad140e07c140099e75e77 tmux audit. Old-crumb waits f
 - 2026-12-23T14:52 chipmunk read the answer: hug task note hhh5fp "chipmunk: AMEND answered on ccba4f2b6 (was f1b008c7c). (1) Q trap: out-of-view test now looks at the block's first line…"
 - 2026-12-23T14:52 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T14:52 outcome 1 acknowledged by crab
+- 2026-12-23T15:03 doing/active -> doing/waiting (wait until 2026-12-24)
