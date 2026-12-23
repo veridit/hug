@@ -60,3 +60,4 @@ mouse: mutants on 3c197465e (each applied to a clean tree, then reverted; git st
 - 2026-12-23T01:30 answer 1 delivered to mouse (01a2a11b-3623-7718-8844-d08ef8104784): hug's PiG extension, pid 75480
 - 2026-12-23T01:32 mouse read the answer: hug task note np32aj "mouse: mutants on 3c197465e (each applied to a clean tree, then reverted; git status clean): (1) TagAsk without its no-…"
 - 2026-12-23T01:32 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T01:32 outcome 1 acknowledged by crab
