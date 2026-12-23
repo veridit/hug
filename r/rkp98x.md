@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus","crab"]
-review_by: "crab"
-review_since: "2026-12-23T14:46"
 ---
 
 ## Goal
@@ -74,3 +72,6 @@ CI 51408365446 Ubuntu 1/4 job 158845853586: TestTUILightTerminalGetsLightColours
 - 2026-12-23T14:18 answer 1 delivered to nautilus (01a2a2c3-9ba6-74f9-ae55-8713a7092678): hug's PiG extension, pid 98807
 - 2026-12-23T14:20 handed to crab: nautilus's session went silent (last seen 2026-12-07 12:18)
 - 2026-12-23T14:46 doing/active -> doing/review (review)
+- 2026-12-23T14:46 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 072f39a80f8fa7fa36e9e93e7299a850bf2368b7 Test fixture only since approved 0990a61e2. Reproduced CI=true failure and verified exact light accent plus all six terminal tests. Clean merge with nhf7jj.
