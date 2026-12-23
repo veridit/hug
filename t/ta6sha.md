@@ -1,7 +1,7 @@
 ---
 id: ta6sha
 title: "Land regenerates generated files when only they conflict"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzyn"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-23T02:53"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shrimp","crab"]
+done_at: "2026-12-23T04:43"
 ---
 
 ## Goal
@@ -67,6 +66,7 @@ landed dd8bfa7 on main 2026-12-23: Fail-first: regenerate that does not write a 
 landed 92d84de on main 2026-12-23: Regenerate must write every conflicted listed file; config read once (ta6sha)
 landed b607f87 on main 2026-12-23: Land ta6sha on main (ta6sha)
 hug land (crab): on main b607f87aac1409bbf2c54e4c71768f57754418df (CI RUN 51284603888, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (open, 2026-12-23, crab): Regenerated files must be removed before the command runs, or a file it does not write keeps main's version and loses the branch's change unseen. My first ruling had that hole; the review of the code found it.
 ## History
 - 2026-12-23T02:53 todo -> doing/active (take)
 - 2026-12-23T03:31 doing/active -> doing/review (review: shrimp ticked the last own check)
@@ -77,3 +77,4 @@ hug land (crab): on main b607f87aac1409bbf2c54e4c71768f57754418df (CI RUN 512846
   APPROVE 92d84ded944f4ec3bedff56ac6d60048a9c7fbb3 read whole, pretest green on it. The second case is gckywj.
 - 2026-12-23T03:31 answer 1 delivered to shrimp (01a2a1ad-2570-77ed-8b05-1c38427c11fd): hug's PiG extension, pid 84024
 - 2026-12-23T03:31 handed to crab: shrimp's session went silent (last seen 2026-12-12 05:19)
+- 2026-12-23T04:43 doing/active -> done (done); was doing_since: 2026-12-23T02:53
