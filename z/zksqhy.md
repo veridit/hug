@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["flamingo","crab"]
 done_at: "2026-12-23T13:16"
+done_release: "v2612.0.32"
 ---
 
 ## Goal
@@ -54,6 +55,7 @@ landed d43e4e7 on main 2026-12-23: hug msg sent: drop a guard forEarlierHolder a
 landed 25b51be on main 2026-12-23: Land zksqhy on main (zksqhy)
 hug land (crab): on main 25b51be6daa8c8ca18c8b2bd1c2016637b863cdb (CI RUN 51325463431, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (open, 2026-12-23, crab): Main 25b51be6d. The sender can inspect delivery and read status directly with hug msg sent.
+shipped in v2612.0.32 (758408c)
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)

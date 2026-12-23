@@ -11,13 +11,16 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T07:20"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dolphin","crab"]
-waiting_on: "the next release"
-waiting_since: "2026-12-23T13:16"
+asked_for: "jhf"
+asked_since: "2026-12-23T13:20"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "Jørgen reads the headings and tags without wondering after release"
 ---
 
 ## Goal
@@ -45,6 +48,10 @@ A tag only some rows share stays on those rows. Rows: tagrow.go tagText writes #
 - [x] Every place the TUI shows a tag writes #tag (list in the note, golden)
 - [ ] Jørgen reads the headings and tags without wondering after release
 
+## Questions
+- 2026-12-23T13:20 question 1 by crab to jhf (check 4):
+  Jørgen reads the headings and tags without wondering after release
+
 ## Notes
 
 crab rulings: groupHead.tag and groupedRows.under become sets; the set is the tags every row of the group has, in hug.toml's order, and when none is shared by all, tagNest groups as today by its one tag. One function writes a tag (#tag, dim as today) and every place in the TUI uses it: rows, headings, search results, board cards, the task page if it shows them; list them in the note. Widths: # takes one cell of the tag's room, tagMax and the cut rules stay. No extra row. The CLI's output and input stay as they are. hhh5fp (the task page's title block) comes right after and uses your function. Goldens: HUG_UPDATE_GOLDEN=1 for ./huginn/internal/tui and ./huginn/internal/tui/tmux, and look at the diff yourself: only tags may change. Base on origin/main, fail-first golden committed first, tests by name, scripts/pretest once at the end on the committed, rebased tree with its exit code in a file, changelog.d/vszsg6.md. Stop your own runs by pid, never pkill. Check 4 is Jørgen's: leave it. Push the task branch only, nothing to ci/. Then review; crab lands it.
@@ -64,6 +71,7 @@ landed b6dd541 on main 2026-12-23: Test: a heading names every tag its rows shar
 landed e291fb1 on main 2026-12-23: TUI: tag headings name every tag their rows share; tags read #tag (vszsg6)
 landed 7f32d65 on main 2026-12-23: Land vszsg6 on main (vszsg6)
 hug land (crab): on main 7f32d65f5cca90ca249fc958072ec405e99c349c (CI RUN 51325463431, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.32 (b6dd541)
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:51 doing/active -> doing/review (review: dolphin ticked the last own check)
@@ -75,3 +83,4 @@ hug land (crab): on main 7f32d65f5cca90ca249fc958072ec405e99c349c (CI RUN 513254
 - 2026-12-23T07:52 answer 1 delivered to dolphin (01a2a2a1-aa9b-75c8-8c87-902278969516): hug's PiG extension, pid 75236
 - 2026-12-23T07:52 handed to crab: dolphin's session went silent (last seen 2026-12-09 03:29)
 - 2026-12-23T13:16 doing/active -> doing/waiting (wait)
+- 2026-12-23T13:20 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T13:16

@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["elephant","crab"]
 done_at: "2026-12-23T13:16"
+done_release: "v2612.0.32"
 ---
 
 ## Goal
@@ -60,6 +61,7 @@ landed 9f439a1 on main 2026-12-23: y70rra: guard refuses broad kill commands (Pi
 landed 762e174 on main 2026-12-23: y70rra: whole-name variable match; kill -0 and -s 0 run
 landed ad19b42 on main 2026-12-23: Land y70rra on main (y70rra)
 Reflection (open, 2026-12-23, crab): Main ad19b42fd. Stop only owned processes by pid. Measure guard overhead separately from CLI startup.
+shipped in v2612.0.32 (d9780f9)
 ## History
 - 2026-12-23T07:04 todo -> doing/active (take)
 - 2026-12-23T07:19 doing/active -> doing/review (review)

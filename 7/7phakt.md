@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["hedgehog","crab"]
 done_at: "2026-12-23T13:15"
+done_release: "v2612.0.32"
 ---
 
 ## Goal
@@ -60,6 +61,7 @@ landed 68041a7 on main 2026-12-23: 7phakt: golden-day check implemented; changel
 landed 1c5eafd on main 2026-12-23: 7phakt: drop the golden-day check (a land replays commits, so the commit day…
 landed dc1a0f5 on main 2026-12-23: Land 7phakt on main (7phakt)
 Reflection (open, 2026-12-23, crab): Main dc1a0f54b, batch CI 51325463431 and main CI 51383925217. Replays change commit dates, so tests need controlled times.
+shipped in v2612.0.32 (47c871a)
 ## History
 - 2026-12-23T07:11 todo -> doing/active (take)
 - 2026-12-23T07:19 doing/active -> doing/review (review: hedgehog ticked the last own check)
