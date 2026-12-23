@@ -32,6 +32,7 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 - [ ] If it cannot be learned: the send says 'filed for its next turn' and why, with a fix line that works
 - [ ] Jørgen: orangutan's hug msg send to the agy in seid-lang arrives live after an agy restart
 - [ ] Test: a restarted agy conversation (new port) gets a filed hug msg at its next turn (PreInvocation hook), no shell command; the sender's receipt says why and when
+- [ ] Test: at each new agy run (new pid) of a conversation hug knew before, the hook tells the agent once to run one hug command outside the sandbox; the line names BypassSandbox: true, and after that command a hug msg is pushed live
 
 ## Notes
 
