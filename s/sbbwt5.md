@@ -56,6 +56,7 @@ hug land (crab): step: replayed adc1873220b9375d7973bed6de889945aee3b1d0 as 7cf0
 hug land (crab): step: pushed b607f87aac1409bbf2c54e4c71768f57754418df to ci/sbbwt5-ta6sha-land
 hug land (crab): step: CI run 51284603888 on b607f87aac1409bbf2c54e4c71768f57754418df
 hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df extras
+hug land (crab): step: local green b607f87aac1409bbf2c54e4c71768f57754418df macos
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
