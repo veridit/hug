@@ -4,7 +4,7 @@ title: "hug land on a Mac runs the same tests twice: pretest, then the macOS run
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["fish"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-22
