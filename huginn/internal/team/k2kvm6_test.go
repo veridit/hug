@@ -111,3 +111,14 @@ func TestAFileRewrittenWhileTheProcessListIsReadSurvives(t *testing.T) {
 		t.Fatalf("live file = %s; want the new run's pid %d", b, newPid)
 	}
 }
+
+// k2kvm6: a pid that is another member's hug team run (a name the file does
+// not carry) is not this member's.
+func TestAnotherMembersRunIsNotThisOne(t *testing.T) {
+	r := newStopRig(t)
+	r.c.Procs = procsOf(map[int]string{os.Getpid(): "/opt/bin/hug team run engineer --name bee"})
+	r.live("fox", os.Getpid(), "")
+	if got := r.c.liveMembers(); len(got) != 0 || r.liveFile("fox") {
+		t.Fatalf("liveMembers = %v, fox's file present %v; pid %d is bee's run", got, r.liveFile("fox"), os.Getpid())
+	}
+}
