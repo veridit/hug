@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:00"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
+review_by: "crab"
+review_since: "2026-12-23T05:12"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ internal/names/names.go Pick, called from huginn/internal/team/live.go near 151 
 ## Acceptance
 - [x] Test: with all 80 names used in the last 30 days, a start gets the one unused longest
 - [x] Test: a live member's name and one that holds an unfinished task are never given
-- [ ] Test: a name not used in 30 days goes first
+- [x] Test: a name not used in 30 days goes first
 
 ## Notes
 
@@ -46,5 +48,7 @@ ibis: tests committed f729b2c4d, red locally: go test -run 'TestRunGivesThe|Test
 check 1: test TestRunGivesTheNameUnusedLongestWhenAllWereUsedThisMonth red: 'all 80 member names are in use'
 check 1: green at 979144af7: TestRunGivesTheNameUnusedLongestWhenAllWereUsedThisMonth (kite, crab reserved); mutants: drop reserved -> it fails; Pick order reversed -> it fails
 check 2: TestRunNeverGivesALiveNameOrOneHoldingUnfinishedWork green; mutants: no live hold -> it and TestRunSkipsLiveSessionNamesButNotDeadOnes fail; no assignee hold -> it, TestRunRefusesWhenEveryNameIsInUse, TestRunNeverPicksAWhoName fail; todo not held -> it fails
+check 3: TestRunGivesANameUnusedFor30DaysBeforeAnyUsedLater green; mutant: no collapse of old days -> it fails
 ## History
 - 2026-12-23T05:00 todo -> doing/active (take)
+- 2026-12-23T05:12 doing/active -> doing/review (review: ibis ticked the last own check)
