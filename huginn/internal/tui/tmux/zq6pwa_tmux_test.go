@@ -165,7 +165,7 @@ func TestTmuxGutterFrame(t *testing.T) {
 	}
 	// Ages ("33 d ago") are the real clock's (7phakt): not in the golden.
 	screen = regexp.MustCompile(`\d+ (min|h|d|w|mo|y) ago`).ReplaceAllString(screen, "N ago")
-	path := filepath.Join(testdataDir, "zq6pwa", "gutter-100x30.txt")
+	path := filepath.Join(testdataDir, "zq6pwa", "tmux-gutter-100x30.txt")
 	if os.Getenv("HUG_UPDATE_GOLDEN") == "1" {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
