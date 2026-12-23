@@ -234,8 +234,11 @@ func TestLandGitHubRedOnAGoldenPackageRegeneratesWhileTheLocalCheckRuns(t *testi
 	if !strings.Contains(n, "regenerate:") || !strings.Contains(n, staleFile) || !strings.Contains(n, "step: cancelled CI run 701") {
 		t.Fatalf("the note does not name the file or the cancelled outdated run:\n%s", n)
 	}
-	if f.ranCount("regen-ran") != 1 || f.ranCount("mac-ran") != 2 {
-		t.Fatalf("regenerate ran %d times and the macOS command %d, want 1 and 2 (the first was still running when GitHub was red)", f.ranCount("regen-ran"), f.ranCount("mac-ran"))
+	// The first macOS run waits until it is ended (macHolds), so it never
+	// finished: whether its process had started when GitHub's red was read is
+	// a race; the round that landed ran its command, which needs the screens.
+	if f.ranCount("regen-ran") != 1 || f.ranCount("mac-ran") < 1 {
+		t.Fatalf("regenerate ran %d times and the macOS command %d, want 1 and at least 1", f.ranCount("regen-ran"), f.ranCount("mac-ran"))
 	}
 }
 
