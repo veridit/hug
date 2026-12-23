@@ -4,7 +4,7 @@ title: "Tag headings name every tag their rows share; tags read #tag everywhere"
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["dolphin"]
 labels: ["tui","plan"]
 rank: "00000007"
 created: 2026-12-22
