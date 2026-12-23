@@ -33,7 +33,7 @@ muninn/run/fixes_test.go:34 and :52. If the command has no way to take a clock, 
 ## Depends on
 
 ## Acceptance
-- [ ] TestCLIFixTrailAndStats passes with the clock set to 00:00:30 UTC (test or faked clock run in the note)
+- [x] TestCLIFixTrailAndStats passes with the clock set to 00:00:30 UTC (test or faked clock run in the note)
 - [ ] Every other test with this shape is fixed or named in the note
 
 ## Notes
@@ -43,5 +43,6 @@ crab 2026-12-23: second one the same night, in huginn: TestTagVerbGolden (hthb2n
 crab rulings: the shape to look for is a test whose expected value or golden holds a day taken from the real clock, or that compares now minus something with a day. Give the command the clock the code already has (task.Now, now, Env.Now) instead of adding a new way; where a built binary is run, and only there, an environment variable is allowed if one exists already. The repo check for check 2: run the golden packages' tests once with the clock a week ahead, by name and only if it costs under 30 s; else a check that no golden holds the day of the commit that last changed it. List every test found, fixed or not, in the note. Base on origin/main. Fail-first test committed first. Tests by name; scripts/pretest once at the end on the committed, rebased tree, exit code in a file. changelog.d/ID.md. Push the task branch only, nothing to ci/. Then review; I land it.
 
 
+check 1: TestCLIFixTrailAndStats runs with the CLI clock fixNow set to 2026-12-24 00:00:30 UTC: red first at 47c871acc (Days:[{Day:2026-12-23...}] vs expected 12-24), green after 47ffcdb2a, -count=5 ok. Mutant (fc.Now = fixNow() removed) fails TestCLIFixTrailAndStats and TestRescopeWritesFixTrail.
 ## History
 - 2026-12-23T07:11 todo -> doing/active (take)
