@@ -1,15 +1,21 @@
 ---
 id: rcsaf2
 title: "A release commit's CI does not hold the Macs the next land waits for"
-state: todo
+state: "doing"
 type: chore
 priority: ""
-assignee: []
+assignee: ["rabbit"]
 labels: ["land"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T01:38"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["rabbit"]
 ---
 
 ## Goal
@@ -36,3 +42,7 @@ ci.yml's secrets job already says tested=true for a main commit that passed on a
 crab rulings: base on origin/main, own branch. Move the 'already passed' step of ci.yml into a script (scripts/ci-tested.sh) that the step calls, so that a test can run it with a fake gh and a small git repository. It says one of three words: yes (this SHA has a green ci run, as today), text (the newest ancestor on the first-parent line with a green ci run differs only in CHANGELOG.md and changelog.d/), no (everything else, and also when gh or git fails or the history is too shallow: a doubt runs in full). text: the ubuntu jobs run, the macOS and Windows jobs do not. test-shards and every job that needs the shards must still pass honestly: it checks the ubuntu units only and says so. Look at who reads the run afterwards: hug land and scripts/release want every job green on the SHA they are given; a land commit always changes more than changelog text, so check that no land can get 'text' (a changelog-only branch would: then its macOS tests are skipped rightly or not? run in full on ci/ branches, 'text' is for pushes to main only). checkout needs enough history: fetch-depth for that job only. Fail first, changelog.d/rcsaf2.md, pretest once, no waiting for GitHub, then review.
 
 crab correction: the land of vqwj7s did not get its last Mac because GitHub never assigned one (05:30Z: 'The job was not acquired by Runner of type hosted even after multiple attempts', capacity). The release run had taken one Mac and queued for two more in the same minutes, so it competed, but it was not shown to be the only cause. The goal stands.
+
+
+## History
+- 2026-12-23T01:38 todo -> doing/active (take)
