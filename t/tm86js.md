@@ -11,13 +11,11 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 doing_since: "2026-12-22T22:36"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["golem"]
-review_by: "crab"
-review_since: "2026-12-22T23:45"
 ---
 
 ## Goal
@@ -56,3 +54,6 @@ check 2: TestRunStopsAtAThirdHandoverWithNoProgress (3 forks, one coordinator me
 - 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)
 - 2026-12-22T23:45 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T23:45 review 1 acknowledged by crab
+- 2026-12-22T23:45 answered review, by crab, for golem (doing/review -> doing/active):
+  > review by crab
+  APPROVE e7e2b729787c7f12ddfa9352beafbdb90188e7c4 read whole at 810d25c48, and the count fix with its test after it; pretest exit 0 on this commit by golem's note. Check 3 is mine after the release: a member that crosses a handover without my help.
