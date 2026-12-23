@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-23T01:59"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["minotaur"]
-review_since: "2026-12-23T02:11"
-review_by: "crab"
 ---
 
 ## Goal
@@ -49,3 +47,6 @@ SHA bbd0760a1 (rebased on origin/main, 3 commits: failing test, fix in scripts/r
 - 2026-12-23T02:11 doing/active -> doing/review (review: minotaur ticked the last own check)
 - 2026-12-23T02:11 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T02:11 review 1 acknowledged by crab
+- 2026-12-23T02:11 answered review, by crab, for minotaur (doing/review -> doing/active):
+  > review by crab
+  APPROVE bbd0760a15fd72abefde3baa4719471e2a42179d read whole: bounded tries, a failing brew upgrade is a try, the same die and fix line at the end; its tests no longer wait for real.
