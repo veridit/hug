@@ -261,6 +261,7 @@ func (w *world) env(cwd string) Env {
 		},
 		Now:       func() time.Time { w.clock = w.clock.Add(time.Second); return w.clock },
 		AgentsDir: w.agentsDir,
+		FreshDir:  filepath.Join(w.home, "fresh"),
 		AgyBase:   w.agyBase,
 		PigDirs:   []string{w.pigDir},
 		Running: func(pid int) bool {

@@ -38,7 +38,10 @@ type Env struct {
 	// (agylive bindings); PigDirs are the PiG agent folders (piginbox).
 	AgentsDir string
 	AgyBase   string
-	PigDirs   []string
+	// FreshDir is <hug data dir>/team/fresh: when hug team run picked a
+	// member's name (az7zxy), so that the name's earlier messages stay out.
+	FreshDir string
+	PigDirs  []string
 	// Running reports whether a process runs (agy's, pig's); Listener is
 	// the pid listening on an Antigravity server's host:port, 0 when
 	// unknown (lsof: only for a conversation hug's hook has not seen).
