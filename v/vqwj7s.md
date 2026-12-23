@@ -50,6 +50,7 @@ hug land (crab): step: pushed b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 to ci/vqw
 hug land (crab): step: CI run 51254351108 on b35468a1a3caa1ca50510bcbba2bc29795f0a4c7
 hug land (crab): step: local green b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 extras
 hug land (crab): step: local green b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 macos
+hug land (crab): on main b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 (CI RUN 51254351108, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
