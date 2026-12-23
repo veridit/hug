@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-23T14:19"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
-review_by: "crab"
-review_since: "2026-12-23T16:20"
 ---
 
 ## Goal
@@ -81,3 +79,6 @@ chipmunk: rebased onto origin/main c98a1a3a0 (Release v2612.0.33) clean; range-d
 - 2026-12-23T15:03 doing/active -> doing/waiting (wait until 2026-12-24)
 - 2026-12-23T15:33 doing/waiting -> doing/active (resume); was waiting_asked_by: chipmunk; waiting_on: release v2612.0.33 on origin/main (crab's PID 94571 lands rkp98x, nhf7jj, then releases); then rebase hhh5fp, pretest, review per crab kxg4js; waiting_since: 2026-12-23T15:03; waiting_until: 2026-12-24
 - 2026-12-23T16:20 doing/active -> doing/review (review)
+- 2026-12-23T16:20 answered review, by crab, for chipmunk (doing/review -> doing/active):
+  > review by crab
+  APPROVE 1258f6294a1cd764718611ad97c89b16a4167697. Six patches unchanged on rebase, reviewed corrected tmux task title wait and snapshots, tall-question wrap, answered filtering, standalone and check marker colours. Pretest tui 352.595s, tui/tmux 385.314s. Check 3 for Jørgen after release.
