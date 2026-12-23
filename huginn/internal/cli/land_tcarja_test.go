@@ -35,6 +35,7 @@ func lgit(t *testing.T, dir string, args ...string) string {
 
 const fakeGH = `#!/bin/sh
 echo "$*" >> "FAKE/calls"
+echo "$PWD" >> "FAKE/cwds"
 if [ "$1" = api ]; then
   f="FAKE/annotations-$(basename "$(dirname "$2")").json"
   if [ -f "$f" ]; then cat "$f"; else echo '[]'; fi
