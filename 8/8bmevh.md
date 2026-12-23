@@ -11,11 +11,13 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy","crab"]
+waiting_on: "the next release"
+waiting_since: "2026-12-23T17:05"
 ---
 
 ## Goal
@@ -126,3 +128,4 @@ hug land (crab): on main 45080eb0359f7e43905bc6c0bcd28bb0f381160e (CI RUN 514321
   APPROVE 03861bfcd331434cd8335b7eb1e2eeb05aa79672. Checked the waiting-only path, concurrent claims, partial errors, bounded reads and unchanged rebase. Focused packages passed and run8.log records pretest exit=0. Live restart check 4 remains for jhf.
 - 2026-12-23T16:34 answer 2 delivered to guppy (01a2a447-bff3-72c1-9edc-41716594d3a6): hug's PiG extension, pid 36555
 - 2026-12-23T16:35 handed to crab: guppy's session went silent (last seen 2026-12-16 02:34)
+- 2026-12-23T17:05 doing/active -> doing/waiting (wait)
