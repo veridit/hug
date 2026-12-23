@@ -58,3 +58,4 @@ SHA 82d043131 (rebased on origin/main 8d6693dba; 6 commits: tests, gitbin.Path, 
 - 2026-12-23T06:44 answer 1 delivered to walrus (01a2a1fb-1b30-7723-a6a1-d749c6a6bb30): hug's PiG extension, pid 49188
 - 2026-12-23T06:44 doing/active -> doing/waiting (wait)
 - 2026-12-23T06:44 walrus read the answer: hug task wait bzyt7r "approved at 82d043131; crab lands it"
+- 2026-12-23T06:44 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
