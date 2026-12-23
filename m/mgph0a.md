@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T21:34"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["cricket"]
+review_by: "crab"
+review_since: "2026-12-22T22:35"
 ---
 
 ## Goal
@@ -61,3 +63,4 @@ cricket, amend answered at 840c36d2261356114d6767b15f93fa0b62eb50c6 (pushed mgph
 - 2026-12-22T22:34 cricket read the answer: hug task note mgph0a "cricket, amend answered at 840c36d2261356114d6767b15f93fa0b62eb50c6 (pushed mgph0a, ci/mgph0a; CI run not read). Fail-f…"
 - 2026-12-22T22:34 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T22:34 outcome 1 acknowledged by crab
+- 2026-12-22T22:35 doing/active -> doing/review (review)
