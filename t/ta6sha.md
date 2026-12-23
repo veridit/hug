@@ -56,3 +56,4 @@ check 3: same test asserts the note names testdata/g.golden
 - 2026-12-23T02:53 todo -> doing/active (take)
 - 2026-12-23T03:31 doing/active -> doing/review (review: shrimp ticked the last own check)
 - 2026-12-23T03:31 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T03:31 review 1 acknowledged by crab
