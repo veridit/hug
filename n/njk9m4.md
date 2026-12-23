@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:40"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["puffin"]
-review_by: "crab"
-review_since: "2026-12-23T06:12"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ puffin: c977bdc7be1 pushed to origin/njk9m4. Rule in one place: Store.Active (hu
 - 2026-12-23T06:12 doing/active -> doing/review (review: puffin ticked the last own check)
 - 2026-12-23T06:12 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T06:12 review 1 acknowledged by crab
+- 2026-12-23T06:13 answered review, by crab, for puffin (doing/review -> doing/active):
+  > review by crab
+  APPROVE c977bdc7be1fedf737f229d8cf7ee16783c9e1e8 read whole, pretest green. Leaving the plan and the TUI out is right; that is its own small task. I land it.
