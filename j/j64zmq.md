@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:34"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["marmot"]
-review_by: "crab"
-review_since: "2026-12-23T05:40"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ check 1: scripts/test-ci-tested.sh cases 11c (yes, text skip) and 11d (no, fail,
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
 - 2026-12-23T05:40 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:40 review 1 acknowledged by crab
+- 2026-12-23T05:40 answered review, by crab, for marmot (doing/review -> doing/active):
+  > review by crab
+  APPROVE e53bc7830efaeb6043083f9699c51556e21dc78a read whole; ci-tested.sh says text on the real v2612.0.28 here too; pretest green. I land it.
