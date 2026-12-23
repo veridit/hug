@@ -1,0 +1,1 @@
+- hug team run always gives a new member a name: when every name was used in the last 30 days it takes the one unused longest; a live member's name, one that holds an unfinished task and the coordinator's are never given, and only when all names are held does it refuse.

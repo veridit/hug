@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 var word = regexp.MustCompile(`^[a-z]+$`)
@@ -76,33 +77,34 @@ func TestNoTwoNamesSoundAlike(t *testing.T) {
 	}
 }
 
-func TestPickSkipsTakenAndNeverSuffixes(t *testing.T) {
-	taken := map[string]bool{}
+func TestPickSkipsHeldAndNeverSuffixes(t *testing.T) {
+	held := map[string]bool{}
 	for _, n := range List[:len(List)-1] {
-		taken[n] = true
+		held[n] = true
 	}
-	got, err := Pick(taken, rand.New(rand.NewSource(1)))
+	now := time.Date(2030, 1, 2, 0, 0, 0, 0, time.UTC)
+	got, err := Pick(held, nil, now, rand.New(rand.NewSource(1)))
 	if err != nil || got != List[len(List)-1] {
 		t.Fatalf("Pick with one name free = %q, %v; want %q", got, err, List[len(List)-1])
 	}
 	for i := int64(0); i < 50; i++ {
-		got, err := Pick(map[string]bool{"otter": true}, rand.New(rand.NewSource(i)))
+		got, err := Pick(map[string]bool{"otter": true}, nil, now, rand.New(rand.NewSource(i)))
 		if err != nil || got == "otter" {
-			t.Fatalf("Pick = %q, %v; must not return a taken name", got, err)
+			t.Fatalf("Pick = %q, %v; must not return a held name", got, err)
 		}
 	}
 }
 
-func TestPickWhenAllTakenRefusesWithFix(t *testing.T) {
-	taken := map[string]bool{}
+func TestPickWhenAllHeldRefusesWithFix(t *testing.T) {
+	held := map[string]bool{}
 	for _, n := range List {
-		taken[n] = true
+		held[n] = true
 	}
-	got, err := Pick(taken, rand.New(rand.NewSource(1)))
+	got, err := Pick(held, nil, time.Now(), rand.New(rand.NewSource(1)))
 	if err == nil {
-		t.Fatalf("Pick = %q with every name taken; want an error, never a digit suffix", got)
+		t.Fatalf("Pick = %q with every name held; want an error, never a digit suffix", got)
 	}
-	if !strings.Contains(err.Error(), "\nfix: ") {
-		t.Errorf("error %q has no fix: line", err)
+	if !strings.Contains(err.Error(), "\nfix: ") || !strings.Contains(err.Error(), "held by a live member or an unfinished task") {
+		t.Errorf("error %q has no fix: line or does not say every name is held", err)
 	}
 }

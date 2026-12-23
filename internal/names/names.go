@@ -34,10 +34,11 @@ package names
 import (
 	"fmt"
 	"math/rand"
+	"time"
 )
 
 // List is every name hug may give a member. A name is never changed by a
-// digit: when all are in use Pick refuses.
+// digit: when all are held Pick refuses.
 var List = []string{
 	"owl", "crab", "badger", "fox", "cat", "chipmunk", "cricket", "dove", "eagle",
 	"fish", "giraffe", "ladybug", "mosquito",
@@ -51,16 +52,32 @@ var List = []string{
 	"nautilus", "unicorn", "dragon", "griffin", "phoenix", "sphinx", "kraken", "yeti", "hydra", "pegasus", "minotaur", "golem", "robot", "droid", "wren", "finch", "heron", "kite", "robin", "tern", "raven",
 }
 
-// Pick returns a name from List that is not in taken, chosen with rnd.
-func Pick(taken map[string]bool, rnd *rand.Rand) (string, error) {
-	var free []string
+// Pick returns a name from List for a new member, chosen with rnd. held are
+// names never given: a live member's, an unfinished task's assignee, and the
+// board's own (coordinator, people). last is the day each name was last used
+// on the board (a name not in it was never used). Among the rest, a name last
+// used before cut comes first (random among them), then the one used longest
+// ago (random among those of the same day). Pick refuses only when every name
+// is held.
+func Pick(held map[string]bool, last map[string]time.Time, cut time.Time, rnd *rand.Rand) (string, error) {
+	var best []string
+	var bestDay time.Time
 	for _, n := range List {
-		if !taken[n] {
-			free = append(free, n)
+		if held[n] {
+			continue
+		}
+		day := last[n]
+		if day.Before(cut) {
+			day = time.Time{} // unused for the whole window: all of these tie
+		}
+		if best == nil || day.Before(bestDay) {
+			best, bestDay = []string{n}, day
+		} else if day.Equal(bestDay) {
+			best = append(best, n)
 		}
 	}
-	if len(free) == 0 {
-		return "", fmt.Errorf("hug team: all %d member names are in use on this board\nfix: hug team run ROLE --name NAME (a name of your own that no task uses)", len(List))
+	if len(best) == 0 {
+		return "", fmt.Errorf("hug team: all %d member names are held by a live member or an unfinished task\nfix: hug team run ROLE --name NAME (a name of your own that no task uses)", len(List))
 	}
-	return free[rnd.Intn(len(free))], nil
+	return best[rnd.Intn(len(best))], nil
 }

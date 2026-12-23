@@ -132,23 +132,24 @@ func (c Config) register(role string) (Config, func(), error) {
 	}
 	defer unlock()
 	if c.Name == "" {
-		taken := map[string]bool{}
+		held := map[string]bool{}
 		for _, l := range c.liveMembers() {
-			taken[l.Name] = true
+			held[l.Name] = true
 		}
 		if c.WhoNames != nil {
 			for _, n := range c.WhoNames() {
-				taken[n] = true
+				held[n] = true
 			}
 		}
-		for n := range boardNames(repoRoot(c.Cwd), c.now().Add(-NameWindow)) {
-			taken[n] = true
+		last, work := boardUse(repoRoot(c.Cwd))
+		for n := range work {
+			held[n] = true
 		}
 		rnd := c.Rand
 		if rnd == nil {
 			rnd = rand.New(rand.NewSource(c.now().UnixNano()))
 		}
-		if c.Name, err = names.Pick(taken, rnd); err != nil {
+		if c.Name, err = names.Pick(held, last, c.now().Add(-NameWindow).UTC().Truncate(24*time.Hour), rnd); err != nil {
 			return c, nil, err
 		}
 	}
@@ -164,21 +165,38 @@ var (
 	dateRe   = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
 	assignRe = regexp.MustCompile(`(?m)^(?:assignee|held_by): *\[(.*)\]`)
 	nameRe   = regexp.MustCompile(`^[a-z]+$`)
+	stateRe  = regexp.MustCompile(`(?m)^state: *"?([a-z]+)`)
+	// reservedRe matches hug.toml's [people.NAME] tables and the coordinator.
+	reservedRe = regexp.MustCompile(`(?m)^\[people\.([a-z]+)\]|^coordinator *= *"([a-z]+)"`)
 )
 
-// boardNames are the names the board used since the cutoff: the assignees
-// and holders of a task whose newest date is not before it, and the author
-// (the first word) of each note paragraph dated, or in a task dated, not
-// before it. A task file's dates are every YYYY-MM-DD in it, because
-// `updated:` is not moved by a note. root is the repository's main checkout;
-// "" has no board and no names.
-func boardNames(root string, since time.Time) map[string]bool {
-	out := map[string]bool{}
+// boardUse reads the board: last is, per name, the newest day it was used
+// (assignee or holder of a task dated that day, author of a note paragraph
+// dated that day; a task file's dates are every YYYY-MM-DD in it, because
+// `updated:` is not moved by a note), and held are the names never to give:
+// the assignee of a task that is todo or doing (a task in review is doing),
+// the board's coordinator and its people (hug.toml). root is the repository's
+// main checkout; "" has no board and no names.
+func boardUse(root string) (last map[string]time.Time, held map[string]bool) {
+	last, held = map[string]time.Time{}, map[string]bool{}
 	if root == "" {
-		return out
+		return
 	}
-	cut := since.UTC().Format("2006-01-02")
-	filepath.WalkDir(filepath.Join(root, ".hug", "tasks"), func(p string, d os.DirEntry, err error) error {
+	use := func(n, day string) {
+		if !nameRe.MatchString(n) {
+			return
+		}
+		if d, err := time.Parse("2006-01-02", day); err == nil && d.After(last[n]) {
+			last[n] = d
+		}
+	}
+	dir := filepath.Join(root, ".hug", "tasks")
+	if b, err := os.ReadFile(filepath.Join(dir, "hug.toml")); err == nil {
+		for _, m := range reservedRe.FindAllStringSubmatch(string(b), -1) {
+			addName(held, m[1]+m[2])
+		}
+	}
+	filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".md") {
 			return nil
 		}
@@ -193,10 +211,16 @@ func boardNames(root string, since time.Time) map[string]bool {
 				newest = m
 			}
 		}
-		if newest >= cut {
-			for _, m := range assignRe.FindAllStringSubmatch(text, -1) {
-				for _, n := range strings.Split(m[1], ",") {
-					addName(out, strings.Trim(strings.TrimSpace(n), `"`))
+		unfinished := false
+		if m := stateRe.FindStringSubmatch(text); m != nil {
+			unfinished = m[1] == "todo" || m[1] == "doing"
+		}
+		for _, m := range assignRe.FindAllStringSubmatch(text, -1) {
+			for _, n := range strings.Split(m[1], ",") {
+				n = strings.Trim(strings.TrimSpace(n), `"`)
+				use(n, newest)
+				if unfinished && strings.HasPrefix(m[0], "assignee") {
+					addName(held, n)
 				}
 			}
 		}
@@ -214,17 +238,14 @@ func boardNames(root string, since time.Time) map[string]bool {
 			if m := dateRe.FindString(para); m != "" {
 				day = m
 			}
-			if day < cut {
-				continue
-			}
 			first := strings.FieldsFunc(para, func(r rune) bool { return r == ' ' || r == ':' || r == ',' || r == '\n' })
 			if len(first) > 0 {
-				addName(out, first[0])
+				use(first[0], day)
 			}
 		}
 		return nil
 	})
-	return out
+	return
 }
 
 func addName(m map[string]bool, n string) {
