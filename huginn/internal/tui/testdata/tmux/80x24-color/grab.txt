@@ -4,21 +4,21 @@ filter: none · sort: rank
 ─── TASKS  [60] · 1–15 shown ───────────────────────────────────────────────────
    ID       TITLE                            STAGE     ✓       TYPE    PRIORITY
    #terminal  [60]
-  ·000002   ├ compiler · Bug task 02: make … active    ◑1/2    bug     critical
-   000003   ├ compiler · Render compiler-la… done              feature medium
-≡ ·000001   ├ compiler · Feature task 01: m… ready     ○2   ⎘2 feature critical
-   000004   ├ runtime · Spike task 04: make… dropped           spike   critical
-  ·000005   ├ runtime · Docs task 05: make … depends   ○2      docs    critical
-  ·000006   ├ runtime · Feature task 06: ma… active    ◑1/2    feature high
-   000007   ├ docs · Bug task 07: make the … done      ●2      bug     high
-   000008   ├ docs · Chore task 08: make th… dropped           chore   high
-  ·000009   ├ docs · Spike task 09: make th… ready     ○2      spike   high
-  ·000010   ├ compiler · Docs task 10: make… active    ◑1/2    docs    high
-   000011   ├ compiler · Feature task 11: m… done      ●2      feature medium
-   000012   ├ compiler · Bug task 12: make … dropped           bug     medium
-  !000013   ├ runtime · Chore task 13: make… depends   ○2      chore   medium
-  ·000014   ├ runtime · Spike task 14: make… active    ◑1/2    spike   medium
-   000015   ├ runtime · Docs task 15: make … done      ●2      docs    medium
+  ·000002   ├ #compiler · Bug task 02: make… active    ◑1/2    bug     critical
+   000003   ├ #compiler · Render compiler-l… done              feature medium
+≡ ·000001   ├ #compiler · Feature task 01: … ready     ○2   ⎘2 feature critical
+   000004   ├ #runtime · Spike task 04: mak… dropped           spike   critical
+  ·000005   ├ #runtime · Docs task 05: make… depends   ○2      docs    critical
+  ·000006   ├ #runtime · Feature task 06: m… active    ◑1/2    feature high
+   000007   ├ #docs · Bug task 07: make the… done      ●2      bug     high
+   000008   ├ #docs · Chore task 08: make t… dropped           chore   high
+  ·000009   ├ #docs · Spike task 09: make t… ready     ○2      spike   high
+  ·000010   ├ #compiler · Docs task 10: mak… active    ◑1/2    docs    high
+   000011   ├ #compiler · Feature task 11: … done      ●2      feature medium
+   000012   ├ #compiler · Bug task 12: make… dropped           bug     medium
+  !000013   ├ #runtime · Chore task 13: mak… depends   ○2      chore   medium
+  ·000014   ├ #runtime · Spike task 14: mak… active    ◑1/2    spike   medium
+   000015   ├ #runtime · Docs task 15: make… done      ●2      docs    medium
 ↓───────────────────────────────────────────────────────────────────────────────
 Moving 000001 · row 3 of 60 in the list (was 1) · nothing written until Enter
 j/k move · < > top/bottom · Enter drop · Esc cancel                   hug v0.0.0

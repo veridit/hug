@@ -75,14 +75,14 @@ func TestTagsSitRightAfterTheID(t *testing.T) {
 		t.Fatalf("the column header is not ID TITLE STAGE ✓ TYPE PRIORITY, or has TAGS:\n%s", s)
 	}
 	row := rowOf(t, s, ids["Both areas"])
-	want := regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   parser compiler · Both areas\s+\S+\s+○1\s+feature\s+high`)
+	want := regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   #parser #compiler · Both areas\s+\S+\s+○1\s+feature\s+high`)
 	if !want.MatchString(row) {
 		t.Fatalf("Both areas row is not id, tags · title (listed order), stage, ✓, type, priority:\n%q", row)
 	}
 	// The cap: the tags never pass 22 columns, cut with an ellipsis, and
 	// the title follows them.
 	long := rowOf(t, s, ids["Long tags"])
-	title := regexp.MustCompile(`   (backend codegen[^·]*…) · Long tags`).FindStringSubmatch(long)
+	title := regexp.MustCompile(`   (#backend #codegen[^·]*…) · Long tags`).FindStringSubmatch(long)
 	if title == nil {
 		t.Fatalf("long tags %q: want the listed order, cut with … inside 22 columns, then the title", long)
 	}
@@ -97,7 +97,7 @@ func TestTagsSitRightAfterTheID(t *testing.T) {
 	m.styles = newTheme()
 	m.styles.renderer.SetColorProfile(termenv.TrueColor)
 	color := m.View()
-	if dim := m.styles.dim.Render("parser compiler · "); dim == "parser compiler · " || !strings.Contains(color, dim) {
+	if dim := m.styles.dim.Render("#parser #compiler · "); dim == "#parser #compiler · " || !strings.Contains(color, dim) {
 		t.Fatalf("the tags are not dim:\n%q", rowOf(t, color, ids["Both areas"]))
 	}
 	// Every row is one line within the width (102bc0).
@@ -115,7 +115,7 @@ func TestTagsAt80Columns(t *testing.T) {
 	m, ids := tagRowBoard(t, 80)
 	s := screen(m)
 	row := rowOf(t, s, ids["Both areas"])
-	if !regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   parser compiler · Both areas`).MatchString(row) {
+	if !regexp.MustCompile(regexp.QuoteMeta(ids["Both areas"]) + `   #parser #compiler · Both areas`).MatchString(row) {
 		t.Fatalf("at 80 the tags are not the title's prefix:\n%q", row)
 	}
 	for _, line := range strings.Split(s, "\n") {

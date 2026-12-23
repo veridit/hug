@@ -81,7 +81,7 @@ func TestSearchWalkNeverStopsOnEpicLineOrTagHeading(t *testing.T) {
 			}
 		}
 		want := []int{m.visibleIndex(ids["Alpha "+walkWord]), headRow(0), m.visibleIndex(ids["Fuel "+walkWord]), headRow(1), m.visibleIndex(ids["Doc one "+walkWord]), m.visibleIndex(ids["Doc two "+walkWord])}
-		if !slices.Equal(rows, want) || heads != 2 || m.grouped(pane).heads[0].epic == "" || m.grouped(pane).heads[1].tag != "docs" {
+		if !slices.Equal(rows, want) || heads != 2 || m.grouped(pane).heads[0].epic == "" || !slices.Equal(m.grouped(pane).heads[1].tags, []string{"docs"}) {
 			t.Fatalf("%s: the rows are not Alpha, the epic's line, Fuel, #docs, Doc one, Doc two: %v\n%s", view, rows, screen(m))
 		}
 		at := func(m model, step, title string) {

@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -12,21 +13,23 @@ import (
 // so they say at a glance what a task is about and take no column width
 // of their own. At most tagMax columns (titleCell).
 
-// tagText is t's tags as its row shows them, but under, the tag heading
-// the row is drawn under (0r39a5): the ones hug.toml lists, in the list's
-// order (the board's order of areas), then the others in the task's own
-// order; "" with none.
-func (m model) tagText(t task.Task, under string) string {
-	if len(t.Labels) == 0 {
-		return ""
+// tagWord is how a tag is written wherever the TUI shows it (vszsg6): #tag.
+// The CLI's input stays as it is (--tag tui).
+func tagWord(tag string) string { return "#" + tag }
+
+// tagWords is tags written by tagWord, space apart.
+func tagWords(tags []string) string {
+	words := make([]string, len(tags))
+	for i, tg := range tags {
+		words[i] = tagWord(tg)
 	}
-	tags := make([]string, 0, len(t.Labels))
-	for _, tg := range t.Labels {
-		// The heading the row is under names its tag (0r39a5).
-		if tg = oneLine(tg); tg != "" && tg != under {
-			tags = append(tags, tg)
-		}
-	}
+	return strings.Join(words, " ")
+}
+
+// orderTags is tags in the order a row or heading shows them: the ones
+// hug.toml lists, in the list's order (the board's order of areas), then
+// the others as given. It sorts in place and returns tags.
+func (m model) orderTags(tags []string) []string {
 	sort.SliceStable(tags, func(i, j int) bool {
 		a, okA := m.tagOrder[tags[i]]
 		b, okB := m.tagOrder[tags[j]]
@@ -35,5 +38,21 @@ func (m model) tagText(t task.Task, under string) string {
 		}
 		return okA && a < b
 	})
-	return strings.Join(tags, " ")
+	return tags
+}
+
+// tagText is t's tags as its row shows them, written #tag, but under, the
+// tags of the heading the row is drawn under (0r39a5, vszsg6): the heading
+// names them, so the row does not. "" with none.
+func (m model) tagText(t task.Task, under []string) string {
+	if len(t.Labels) == 0 {
+		return ""
+	}
+	tags := make([]string, 0, len(t.Labels))
+	for _, tg := range t.Labels {
+		if tg = oneLine(tg); tg != "" && !slices.Contains(under, tg) {
+			tags = append(tags, tg)
+		}
+	}
+	return tagWords(m.orderTags(tags))
 }

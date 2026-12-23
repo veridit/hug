@@ -3,6 +3,7 @@ package tui
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -63,12 +64,13 @@ func TestHeadingNamesEveryTagTheRowsShare(t *testing.T) {
 	if !strings.Contains(lines[h+3], "#c · Row C") || strings.Contains(lines[h+1], "#c") || strings.Contains(lines[h+2], "#c") {
 		t.Fatalf("#c is not on Row C alone:\n%s", strings.Join(lines, "\n"))
 	}
+	golden(t, "testdata/vszsg6/shared.txt", "TestHeadingNamesEveryTagTheRowsShare", maskIDs(strings.Join(lines, "\n"), ids))
 }
 
 // Check 2: a tag only some rows share stays on those rows.
 func TestTagOnlySomeRowsShareStaysOnThem(t *testing.T) {
 	t.Parallel()
-	m, _ := sharedTagsBoard(t, []string{"x", "y", "z"}, [][]string{{"x", "y"}, {"x"}, {"x", "y", "z"}})
+	m, ids := sharedTagsBoard(t, []string{"x", "y", "z"}, [][]string{{"x", "y"}, {"x"}, {"x", "y", "z"}})
 	lines := strings.Split(screen(m), "\n")
 	h := lineOf(lines, "#x  [3]")
 	if h < 0 {
@@ -77,4 +79,48 @@ func TestTagOnlySomeRowsShareStaysOnThem(t *testing.T) {
 	if !strings.Contains(lines[h+1], "#y · Row A") || strings.Contains(lines[h+2], "#") || !strings.Contains(lines[h+3], "#y #z · Row C") {
 		t.Fatalf("#y and #z are not on the rows that alone have them:\n%s", strings.Join(lines, "\n"))
 	}
+	golden(t, "testdata/vszsg6/some.txt", "TestTagOnlySomeRowsShareStaysOnThem", maskIDs(strings.Join(lines, "\n"), ids))
+}
+
+// Check 3: a tag reads #tag wherever the TUI shows it. Rows, headings,
+// board cards and search results all draw it by tagWord (tagrow.go);
+// no place writes a bare tag. The task page shows no tags (nothing to
+// change there). The filter chip and the palette's value lists stay
+// field:value input (tag:ui), as the CLI's --tag ui does.
+func TestTagReadsHashEverywhere(t *testing.T) {
+	t.Parallel()
+	m, ids := tagRowBoard(t, 140)
+	var shots []string
+	view := func(what, want string, m model) {
+		t.Helper()
+		s := screen(m)
+		row := rowOf(t, s, ids["Both areas"])
+		if !strings.Contains(row, want) {
+			t.Fatalf("%s: tags do not read #tag:\n%q", what, row)
+		}
+		if strings.Contains(row, " parser ") || strings.Contains(row, " compiler ") {
+			t.Fatalf("%s: a bare tag is shown:\n%q", what, row)
+		}
+		shots = append(shots, "== "+what, row)
+	}
+	view("list", "#parser #compiler · Both areas", m)
+	m.setView("overview")
+	view("overview", "#parser #compiler · Both areas", m)
+	m.setView("board")
+	m.width = 240
+	m.resize()
+	view("board", "#parser … · Both areas", m) // a board column cuts the tags
+	m.setView("list")
+	m = press(m, "/", "Both areas", "enter")
+	view("search results", "#parser #compiler · Both areas", m)
+	golden(t, "testdata/vszsg6/everywhere.txt", "TestTagReadsHashEverywhere", maskIDs(strings.Join(shots, "\n")+"\n", []string{ids["Both areas"]}))
+}
+
+// maskIDs is text with each task id (random per run) written id0001, id0002
+// in the order of ids, six cells as the id is, so a golden is stable.
+func maskIDs(text string, ids []string) string {
+	for i, id := range ids {
+		text = strings.ReplaceAll(text, id, "id"+strconv.Itoa(10000 + i)[1:])
+	}
+	return text
 }

@@ -115,7 +115,7 @@ func checkTagNesting(t *testing.T, where string, lines []string, ids map[string]
 		fail("UI three has a heading of its own (ui is on one loose row)")
 	}
 	// A tag on one row makes no heading.
-	if strings.Contains(text, "#zeta") || strings.Contains(text, "#api") {
+	if strings.Contains(text, "#zeta  [") || strings.Contains(text, "#api  [") {
 		fail("a tag on one row has a heading")
 	}
 	// Inside the epic: ui is on 3 children (b, c, d), api on 2 (a, b):

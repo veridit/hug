@@ -4,13 +4,13 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ─── TASKS  [45] · 1–7 shown ────────────────────────────────────────────────────
    ID       TITLE                            STAGE     ✓       TYPE    PRIORITY
    #terminal  [45]
-  ·000001   ├ compiler · Feature task 01: m… ready     ○2   ⎘2 feature critical
-  ·000002   ├ compiler · Bug task 02: make … active    ◑1/2    bug     critical
-   000004   ├ runtime · Spike task 04: make… dropped           spike   critical
-  ·000005   ├ runtime · Docs task 05: make … depends   ○2      docs    critical
-  ·000006   ├ runtime · Feature task 06: ma… active    ◑1/2    feature high
-   000008   ├ docs · Chore task 08: make th… dropped           chore   high
-  ·000009   ├ docs · Spike task 09: make th… ready     ○2      spike   high
+  ·000001   ├ #compiler · Feature task 01: … ready     ○2   ⎘2 feature critical
+  ·000002   ├ #compiler · Bug task 02: make… active    ◑1/2    bug     critical
+   000004   ├ #runtime · Spike task 04: mak… dropped           spike   critical
+  ·000005   ├ #runtime · Docs task 05: make… depends   ○2      docs    critical
+  ·000006   ├ #runtime · Feature task 06: m… active    ◑1/2    feature high
+   000008   ├ #docs · Chore task 08: make t… dropped           chore   high
+  ·000009   ├ #docs · Spike task 09: make t… ready     ○2      spike   high
 ↓───────────────────────────────────────────────────────────────────────────────
 ────────────────────────────────────────────────────────────────────────────────
 : type

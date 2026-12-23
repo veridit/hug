@@ -395,7 +395,7 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 // belongs and its text. The text is what is cut (check 5); the tags only
 // at tagMax cells, or where the text would keep less than titleMinCompact
 // (a narrow board column).
-func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgloss.Style, under string, stageShown bool) string {
+func (m model) titleCell(t task.Task, width int, soft func(lipgloss.Style) lipgloss.Style, under []string, stageShown bool) string {
 	if width <= 0 {
 		return ""
 	}

@@ -1,6 +1,6 @@
 ═══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown                         
    #terminal  [30]                                                                                  
-  !000013   ├ runtime · Chore task 13: make the terminal workfl… depends   ○2      chore   medium   
-  !000026   ├ docs · Feature task 26: make the terminal workflo… depends   ◑1/2    feature high     
+  !000013   ├ #runtime · Chore task 13: make the terminal workf… depends   ○2      chore   medium   
+  !000026   ├ #docs · Feature task 26: make the terminal workfl… depends   ◑1/2    feature high     
 saved 000001                                                                                        
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                        

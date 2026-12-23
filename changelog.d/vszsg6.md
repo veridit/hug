@@ -1,0 +1,1 @@
+- The TUI writes a tag `#tag` everywhere (rows, headings, board cards, search results), and a tag heading names every tag all its rows share (`#paper-cut #plan  [3]`), so those rows no longer repeat them; a tag only some rows have stays on those rows (vszsg6).

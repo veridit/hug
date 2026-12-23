@@ -5,27 +5,27 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ─── TASKS  [45] · 1–21 shown ───────────────────────────────
    ID       TITLE                   STAGE     ✓    PRIORITY
    #terminal  [45]
-> ·000001   ├ compi… · Feature tas… ready     ○2   critical
-  ·000002   ├ compi… · Bug task 02… active    ◑1/2 critical
-   000004   ├ runti… · Spike task … dropped        critical
-  ·000005   ├ runti… · Docs task 0… depends   ○2   critical
-  ·000006   ├ runti… · Feature tas… active    ◑1/2 high
-   000008   ├ docs · Chore task 08… dropped        high
-  ·000009   ├ docs · Spike task 09… ready     ○2   high
-  ·000010   ├ compi… · Docs task 1… active    ◑1/2 high
-   000012   ├ compi… · Bug task 12… dropped        medium
-  !000013   ├ runti… · Chore task … depends   ○2   medium
-  ·000014   ├ runti… · Spike task … active    ◑1/2 medium
-   000016   ├ docs · Feature task … dropped        low
-  ·000017   ├ docs · Bug task 17: … ready     ○2   low
-  ·000018   ├ docs · Chore task 18… active    ◑1/2 low
-   000020   ├ compi… · Docs task 2… dropped        low
-  ·000021   ├ compi… · Feature tas… depends   ○2   critical
-  ·000022   ├ runti… · Bug task 22… active    ◑1/2 critical
-   000024   ├ runti… · Spike task … dropped        critical
-  ·000025   ├ docs · Docs task 25:… ready     ○2   critical
-  !000026   ├ docs · Feature task … depends   ◑1/2 high
-   000028   ├ compi… · Chore task … dropped        high
+> ·000001   ├ #comp… · Feature tas… ready     ○2   critical
+  ·000002   ├ #comp… · Bug task 02… active    ◑1/2 critical
+   000004   ├ #runt… · Spike task … dropped        critical
+  ·000005   ├ #runt… · Docs task 0… depends   ○2   critical
+  ·000006   ├ #runt… · Feature tas… active    ◑1/2 high
+   000008   ├ #docs · Chore task 0… dropped        high
+  ·000009   ├ #docs · Spike task 0… ready     ○2   high
+  ·000010   ├ #comp… · Docs task 1… active    ◑1/2 high
+   000012   ├ #comp… · Bug task 12… dropped        medium
+  !000013   ├ #runt… · Chore task … depends   ○2   medium
+  ·000014   ├ #runt… · Spike task … active    ◑1/2 medium
+   000016   ├ #docs · Feature task… dropped        low
+  ·000017   ├ #docs · Bug task 17:… ready     ○2   low
+  ·000018   ├ #docs · Chore task 1… active    ◑1/2 low
+   000020   ├ #comp… · Docs task 2… dropped        low
+  ·000021   ├ #comp… · Feature tas… depends   ○2   critical
+  ·000022   ├ #runt… · Bug task 22… active    ◑1/2 critical
+   000024   ├ #runt… · Spike task … dropped        critical
+  ·000025   ├ #docs · Docs task 25… ready     ○2   critical
+  !000026   ├ #docs · Feature task… depends   ◑1/2 high
+   000028   ├ #comp… · Chore task … dropped        high
 ↓───────────────────────────────────────────────────────────
 state=!done · F clears · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help
@@ -36,14 +36,14 @@ filter: none · sort: rank
 ─── TODO [8] ───────────────────────────────────────────────
    ID       TITLE                               ✓       T P
    #terminal  [8]
-> ·000001   ├ compiler · Feature task 01: make… ○2   ⎘2 F C
-  ·000009   ├ docs · Spike task 09: make the t… ○2      S H
-  ·000017   ├ docs · Bug task 17: make the ter… ○2      B L
-  ·000025   ├ docs · Docs task 25: make the te… ○2      D C
-  ·000033   ├ runtime · Chore task 33: make th… ○2      C M
-  ·000041   ├ runtime · Feature task 41: make … ○2      F C
-  ·000049   ├ runtime · Spike task 49: make th… ○2      S H
-  ·000057   └ compiler · Bug task 57: make the… ○2      B L
+> ·000001   ├ #compiler · Feature task 01: mak… ○2   ⎘2 F C
+  ·000009   ├ #docs · Spike task 09: make the … ○2      S H
+  ·000017   ├ #docs · Bug task 17: make the te… ○2      B L
+  ·000025   ├ #docs · Docs task 25: make the t… ○2      D C
+  ·000033   ├ #runtime · Chore task 33: make t… ○2      C M
+  ·000041   ├ #runtime · Feature task 41: make… ○2      F C
+  ·000049   ├ #runtime · Spike task 49: make t… ○2      S H
+  ·000057   └ #compiler · Bug task 57: make th… ○2      B L
 
 
 
@@ -67,27 +67,27 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ─── TASKS  [45] · 1–21 shown ───────────────────────────────────────────────────────────────────────
    ID       TITLE                                                STAGE     ✓       TYPE    PRIORITY
    #terminal  [45]
-> ·000001   ├ compiler · Feature task 01: make the terminal wor… ready     ○2   ⎘2 feature critical
-  ·000002   ├ compiler · Bug task 02: make the terminal workflo… active    ◑1/2    bug     critical
-   000004   ├ runtime · Spike task 04: make the terminal workfl… dropped           spike   critical
-  ·000005   ├ runtime · Docs task 05: make the terminal workflo… depends   ○2      docs    critical
-  ·000006   ├ runtime · Feature task 06: make the terminal work… active    ◑1/2    feature high
-   000008   ├ docs · Chore task 08: make the terminal workflow … dropped           chore   high
-  ·000009   ├ docs · Spike task 09: make the terminal workflow … ready     ○2      spike   high
-  ·000010   ├ compiler · Docs task 10: make the terminal workfl… active    ◑1/2    docs    high
-   000012   ├ compiler · Bug task 12: make the terminal workflo… dropped           bug     medium
-  !000013   ├ runtime · Chore task 13: make the terminal workfl… depends   ○2      chore   medium
-  ·000014   ├ runtime · Spike task 14: make the terminal workfl… active    ◑1/2    spike   medium
-   000016   ├ docs · Feature task 16: make the terminal workflo… dropped           feature low
-  ·000017   ├ docs · Bug task 17: make the terminal workflow ob… ready     ○2      bug     low
-  ·000018   ├ docs · Chore task 18: make the terminal workflow … active    ◑1/2    chore   low
-   000020   ├ compiler · Docs task 20: make the terminal workfl… dropped           docs    low
-  ·000021   ├ compiler · Feature task 21: make the terminal wor… depends   ○2      feature critical
-  ·000022   ├ runtime · Bug task 22: make the terminal workflow… active    ◑1/2    bug     critical
-   000024   ├ runtime · Spike task 24: make the terminal workfl… dropped           spike   critical
-  ·000025   ├ docs · Docs task 25: make the terminal workflow o… ready     ○2      docs    critical
-  !000026   ├ docs · Feature task 26: make the terminal workflo… depends   ◑1/2    feature high
-   000028   ├ compiler · Chore task 28: make the terminal workf… dropped           chore   high
+> ·000001   ├ #compiler · Feature task 01: make the terminal wo… ready     ○2   ⎘2 feature critical
+  ·000002   ├ #compiler · Bug task 02: make the terminal workfl… active    ◑1/2    bug     critical
+   000004   ├ #runtime · Spike task 04: make the terminal workf… dropped           spike   critical
+  ·000005   ├ #runtime · Docs task 05: make the terminal workfl… depends   ○2      docs    critical
+  ·000006   ├ #runtime · Feature task 06: make the terminal wor… active    ◑1/2    feature high
+   000008   ├ #docs · Chore task 08: make the terminal workflow… dropped           chore   high
+  ·000009   ├ #docs · Spike task 09: make the terminal workflow… ready     ○2      spike   high
+  ·000010   ├ #compiler · Docs task 10: make the terminal workf… active    ◑1/2    docs    high
+   000012   ├ #compiler · Bug task 12: make the terminal workfl… dropped           bug     medium
+  !000013   ├ #runtime · Chore task 13: make the terminal workf… depends   ○2      chore   medium
+  ·000014   ├ #runtime · Spike task 14: make the terminal workf… active    ◑1/2    spike   medium
+   000016   ├ #docs · Feature task 16: make the terminal workfl… dropped           feature low
+  ·000017   ├ #docs · Bug task 17: make the terminal workflow o… ready     ○2      bug     low
+  ·000018   ├ #docs · Chore task 18: make the terminal workflow… active    ◑1/2    chore   low
+   000020   ├ #compiler · Docs task 20: make the terminal workf… dropped           docs    low
+  ·000021   ├ #compiler · Feature task 21: make the terminal wo… depends   ○2      feature critical
+  ·000022   ├ #runtime · Bug task 22: make the terminal workflo… active    ◑1/2    bug     critical
+   000024   ├ #runtime · Spike task 24: make the terminal workf… dropped           spike   critical
+  ·000025   ├ #docs · Docs task 25: make the terminal workflow … ready     ○2      docs    critical
+  !000026   ├ #docs · Feature task 26: make the terminal workfl… depends   ◑1/2    feature high
+   000028   ├ #compiler · Chore task 28: make the terminal work… dropped           chore   high
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────
 state=!done · F clears · ! lint finding · depends = a dependency is not done
 j/k move · Enter open · Space mark · / find · : cmd · ? help
@@ -98,21 +98,21 @@ filter: none · sort: rank
 ─── TODO [8] ────────────────────────────────────  ─── DOING [15] ──────────────────────────────────
    ID       TITLE                    ✓       T P      ID       TITLE                    ✓       T P
    #terminal  [8]                                     #terminal  [15]
-> ·000001   ├ compil… · Feature tas… ○2   ⎘2 F C     ·000002   ├ compil… · Bug task 02… ◑1/2    B C
-  ·000009   ├ docs · Spike task 09:… ○2      S H     ·000006   ├ runtime · Feature tas… ◑1/2    F H
-  ·000017   ├ docs · Bug task 17: m… ○2      B L     ·000010   ├ compil… · Docs task 1… ◑1/2    D H
-  ·000025   ├ docs · Docs task 25: … ○2      D C     ·000014   ├ runtime · Spike task … ◑1/2    S M
-  ·000033   ├ runtime · Chore task … ○2      C M     ·000018   ├ docs · Chore task 18:… ◑1/2    C L
-  ·000041   ├ runtime · Feature tas… ○2      F C     ·000022   ├ runtime · Bug task 22… ◑1/2    B C
-  ·000049   ├ runtime · Spike task … ○2      S H     !000026   ├ docs · Feature task 2… ◑1/2    F H
-  ·000057   └ compil… · Bug task 57… ○2      B L     ·000030   ├ compil… · Docs task 3… ◑1/2    D H
-                                                     ·000034   ├ docs · Spike task 34:… ◑1/2    S M
-                                                     ·000038   ├ compil… · Chore task … ◑1/2    C L
-                                                     ·000042   ├ runtime · Bug task 42… ◑1/2    B C
-                                                     ·000046   ├ compil… · Feature tas… ◑1/2    F H
-                                                     ·000050   ├ runtime · Docs task 5… ◑1/2    D H
-                                                     ·000054   ├ docs · Spike task 54:… ◑1/2    S M
-                                                     ·000058   └ runtime · Chore task … ◑1/2    C L
+> ·000001   ├ #compi… · Feature tas… ○2   ⎘2 F C     ·000002   ├ #compi… · Bug task 02… ◑1/2    B C
+  ·000009   ├ #docs · Spike task 09… ○2      S H     ·000006   ├ #runti… · Feature tas… ◑1/2    F H
+  ·000017   ├ #docs · Bug task 17: … ○2      B L     ·000010   ├ #compi… · Docs task 1… ◑1/2    D H
+  ·000025   ├ #docs · Docs task 25:… ○2      D C     ·000014   ├ #runti… · Spike task … ◑1/2    S M
+  ·000033   ├ #runti… · Chore task … ○2      C M     ·000018   ├ #docs · Chore task 18… ◑1/2    C L
+  ·000041   ├ #runti… · Feature tas… ○2      F C     ·000022   ├ #runti… · Bug task 22… ◑1/2    B C
+  ·000049   ├ #runti… · Spike task … ○2      S H     !000026   ├ #docs · Feature task … ◑1/2    F H
+  ·000057   └ #compi… · Bug task 57… ○2      B L     ·000030   ├ #compi… · Docs task 3… ◑1/2    D H
+                                                     ·000034   ├ #docs · Spike task 34… ◑1/2    S M
+                                                     ·000038   ├ #compi… · Chore task … ◑1/2    C L
+                                                     ·000042   ├ #runti… · Bug task 42… ◑1/2    B C
+                                                     ·000046   ├ #compi… · Feature tas… ◑1/2    F H
+                                                     ·000050   ├ #runti… · Docs task 5… ◑1/2    D H
+                                                     ·000054   ├ #docs · Spike task 54… ◑1/2    S M
+                                                     ·000058   └ #runti… · Chore task … ◑1/2    C L
 
 
 

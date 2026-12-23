@@ -5,10 +5,10 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ─── TASKS  [5] ─────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                   STAGE     ✓    TYPE    PRIORITY 
 > ·eeeeee   Bare                                                    ready     ○1   chore   low      
-  ·aaaaaa   lexer · Lex the input                                   ready     ○1   bug     high     
-  ·bbbbbb   parser compiler · Both areas                            ready     ○1   feature high     
-  ·cccccc   backend codegen runti… · Long tags                      ready     ○1   feature medium   
-  ·dddddd   zzz · Odd one                                           depends   ○1   feature high     
+  ·aaaaaa   #lexer · Lex the input                                  ready     ○1   bug     high     
+  ·bbbbbb   #parser #compiler · Both areas                          ready     ○1   feature high     
+  ·cccccc   #backend #codegen #ru… · Long tags                      ready     ○1   feature medium   
+  ·dddddd   #zzz · Odd one                                          depends   ○1   feature high     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                     
                                                                                                     
@@ -38,18 +38,18 @@ filter: none · sort: rank
 ═══ WAITING  [0] · None                                                                             
 ═══ NEXT UP · rank order  [5] ──────────────────────────────────────────────────────────────────────
 > ·eeeeee   Bare                                                    ready     ○1   chore   low      
-  ·aaaaaa   lexer · Lex the input                                   ready     ○1   bug     high     
-  ·bbbbbb   parser compiler · Both areas                            ready     ○1   feature high     
-  ·cccccc   backend codegen runti… · Long tags                      ready     ○1   feature medium   
-  ·dddddd   zzz · Odd one                                           depends   ○1   feature high     
+  ·aaaaaa   #lexer · Lex the input                                  ready     ○1   bug     high     
+  ·bbbbbb   #parser #compiler · Both areas                          ready     ○1   feature high     
+  ·cccccc   #backend #codegen #ru… · Long tags                      ready     ○1   feature medium   
+  ·dddddd   #zzz · Odd one                                          depends   ○1   feature high     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                                                   
 ═══ LINT · tasks needing attention  [5] · 0 broken · 10 advice                                      
   ·eeeeee   Bare                                                    ready     ○1   chore   low      
-  ·aaaaaa   lexer · Lex the input                                   ready     ○1   bug     high     
-  ·bbbbbb   parser compiler · Both areas                            ready     ○1   feature high     
-  ·cccccc   backend codegen runti… · Long tags                      ready     ○1   feature medium   
-  ·dddddd   zzz · Odd one                                           depends   ○1   feature high     
+  ·aaaaaa   #lexer · Lex the input                                  ready     ○1   bug     high     
+  ·bbbbbb   #parser #compiler · Both areas                          ready     ○1   feature high     
+  ·cccccc   #backend #codegen #ru… · Long tags                      ready     ○1   feature medium   
+  ·dddddd   #zzz · Odd one                                          depends   ○1   feature high     
                                                                                                     
                                                                                                     
                                                                                                     
@@ -67,9 +67,9 @@ filter: none · sort: rank
 ─── TODO [4] ────────────────────────────────────  ─── DOING [0] · None ────────────────────────────
    ID       TITLE                       ✓    T P                                                    
 > ·eeeeee   Bare                        ○1   C L                                                    
-  ·aaaaaa   lexer · Lex the input       ○1   B H                                                    
-  ·bbbbbb   parser comp… · Both areas   ○1   F H                                                    
-  ·cccccc   backend cod… · Long tags    ○1   F M                                                    
+  ·aaaaaa   #lexer · Lex the input      ○1   B H                                                    
+  ·bbbbbb   #parser #co… · Both areas   ○1   F H                                                    
+  ·cccccc   #backend #c… · Long tags    ○1   F M                                                    
                                                                                                     
                                                                                                     
                                                                                                     

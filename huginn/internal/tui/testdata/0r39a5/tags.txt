@@ -7,26 +7,26 @@ filter: none · sort: rank
 ═══ WAITING  [0] · None                                                         
 ═══ NEXT UP · rank order  [10] · all ready · all feature ───────────────────────
    #docs  [2]                                                                   
-> ·DOCS01   ├ ui · Docs one                                       ○1            
+> ·DOCS01   ├ #ui · Docs one                                      ○1            
   ·DOCS02   └ Docs two                                            ○1            
   ·PLAIN0   Plain                                                 ○1            
   ·EPICE0   Epic E                                                ○1            
-  ·KIDA00   ├ api · Kid a                                         ○1            
+  ·KIDA00   ├ #api · Kid a                                        ○1            
             └ #ui  [3]                                                          
-  ·KIDB00     ├ api · Kid b                                       ○1            
+  ·KIDB00     ├ #api · Kid b                                      ○1            
   ·KIDC00     ├ Kid c                                             ○1            
   ·KIDD00     └ Kid d                                             ○1            
-  ·SOLO00   zeta · Solo                                           ○1            
-  ·UI0003   ui · UI three                                         ○1            
+  ·SOLO00   #zeta · Solo                                          ○1            
+  ·UI0003   #ui · UI three                                        ○1            
 ────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                               
 ═══ LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–5 shown · a…
    #docs  [2]                                                                   
-  ·DOCS01   ├ ui · Docs one                                       ○1            
+  ·DOCS01   ├ #ui · Docs one                                      ○1            
   ·DOCS02   └ Docs two                                            ○1            
   ·PLAIN0   Plain                                                 ○1            
   ·EPICE0   Epic E                                                ○1            
-  ·KIDA00   ├ api · Kid a                                         ○1            
+  ·KIDA00   ├ #api · Kid a                                        ○1            
 All tasks · : filters and commands · ! lint finding                             
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == list · 80x30
@@ -36,17 +36,17 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ─── TASKS  [10] · all ready · all feature ──────────────────────────────────────
    ID       TITLE                                                 ✓    PRIORITY 
    #docs  [2]                                                                   
-> ·DOCS01   ├ ui · Docs one                                       ○1            
+> ·DOCS01   ├ #ui · Docs one                                      ○1            
   ·DOCS02   └ Docs two                                            ○1            
   ·PLAIN0   Plain                                                 ○1            
   ·EPICE0   Epic E                                                ○1            
-  ·KIDA00   ├ api · Kid a                                         ○1            
+  ·KIDA00   ├ #api · Kid a                                        ○1            
             └ #ui  [3]                                                          
-  ·KIDB00     ├ api · Kid b                                       ○1            
+  ·KIDB00     ├ #api · Kid b                                      ○1            
   ·KIDC00     ├ Kid c                                             ○1            
   ·KIDD00     └ Kid d                                             ○1            
-  ·SOLO00   zeta · Solo                                           ○1            
-  ·UI0003   ui · UI three                                         ○1            
+  ·SOLO00   #zeta · Solo                                          ○1            
+  ·UI0003   #ui · UI three                                        ○1            
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
                                                                                 
@@ -69,26 +69,26 @@ filter: none · sort: rank
 ═══ WAITING  [0] · None                                                                                                                     
 ═══ NEXT UP · rank order  [10] · all ready · all feature ───────────────────────────────────────────────────────────────────────────────────
    #docs  [2]                                                                                                                               
-> ·DOCS01   ├ ui · Docs one                                                                                                   ○1            
+> ·DOCS01   ├ #ui · Docs one                                                                                                  ○1            
   ·DOCS02   └ Docs two                                                                                                        ○1            
   ·PLAIN0   Plain                                                                                                             ○1            
   ·EPICE0   Epic E                                                                                                            ○1            
-  ·KIDA00   ├ api · Kid a                                                                                                     ○1            
+  ·KIDA00   ├ #api · Kid a                                                                                                    ○1            
             └ #ui  [3]                                                                                                                      
-  ·KIDB00     ├ api · Kid b                                                                                                   ○1            
+  ·KIDB00     ├ #api · Kid b                                                                                                  ○1            
   ·KIDC00     ├ Kid c                                                                                                         ○1            
   ·KIDD00     └ Kid d                                                                                                         ○1            
-  ·SOLO00   zeta · Solo                                                                                                       ○1            
-  ·UI0003   ui · UI three                                                                                                     ○1            
+  ·SOLO00   #zeta · Solo                                                                                                      ○1            
+  ·UI0003   #ui · UI three                                                                                                    ○1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                                                                                           
 ═══ LINT · tasks needing attention  [10] · 0 broken · 20 advice · 1–5 shown · all ready · all feature                                       
    #docs  [2]                                                                                                                               
-  ·DOCS01   ├ ui · Docs one                                                                                                   ○1            
+  ·DOCS01   ├ #ui · Docs one                                                                                                  ○1            
   ·DOCS02   └ Docs two                                                                                                        ○1            
   ·PLAIN0   Plain                                                                                                             ○1            
   ·EPICE0   Epic E                                                                                                            ○1            
-  ·KIDA00   ├ api · Kid a                                                                                                     ○1            
+  ·KIDA00   ├ #api · Kid a                                                                                                    ○1            
 All tasks · : filters and commands · ! lint finding                                                                                         
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == list · 140x30
@@ -98,17 +98,17 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
 ─── TASKS  [10] · all ready · all feature ──────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                                             ✓    PRIORITY 
    #docs  [2]                                                                                                                               
-> ·DOCS01   ├ ui · Docs one                                                                                                   ○1            
+> ·DOCS01   ├ #ui · Docs one                                                                                                  ○1            
   ·DOCS02   └ Docs two                                                                                                        ○1            
   ·PLAIN0   Plain                                                                                                             ○1            
   ·EPICE0   Epic E                                                                                                            ○1            
-  ·KIDA00   ├ api · Kid a                                                                                                     ○1            
+  ·KIDA00   ├ #api · Kid a                                                                                                    ○1            
             └ #ui  [3]                                                                                                                      
-  ·KIDB00     ├ api · Kid b                                                                                                   ○1            
+  ·KIDB00     ├ #api · Kid b                                                                                                  ○1            
   ·KIDC00     ├ Kid c                                                                                                         ○1            
   ·KIDD00     └ Kid d                                                                                                         ○1            
-  ·SOLO00   zeta · Solo                                                                                                       ○1            
-  ·UI0003   ui · UI three                                                                                                     ○1            
+  ·SOLO00   #zeta · Solo                                                                                                      ○1            
+  ·UI0003   #ui · UI three                                                                                                    ○1            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                             
                                                                                                                                             
