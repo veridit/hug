@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
+	"unicode"
 )
 
 // The team heading and the member's own widget (r7pveh). Pure text: the
@@ -27,6 +29,11 @@ type Row struct {
 // and waiting.since, never from wait_since (backlog age) or a file time.
 func BoardRows(out []byte, loc *time.Location) map[string]Row {
 	rows := map[string]Row{}
+	type pick struct {
+		rank  int
+		doing string
+	}
+	chosen := map[string]pick{}
 	for _, line := range strings.Split(string(out), "\n") {
 		var r struct {
 			ID         string   `json:"id"`
@@ -44,6 +51,12 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 				On    string `json:"on"`
 				Since string `json:"since"`
 			} `json:"waiting"`
+			Review *struct {
+				By    string `json:"by"`
+				Since string `json:"since"`
+			} `json:"review"`
+			Stage  string            `json:"stage"`
+			Fields map[string]string `json:"fields"`
 		}
 		if json.Unmarshal([]byte(line), &r) != nil || r.ID == "" {
 			continue
@@ -62,6 +75,12 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 		}
 		var since string
 		switch {
+		case r.Stage == "review" && r.Review != nil:
+			row.Wait = "in review"
+			if r.Review.By != "" {
+				row.Wait += " by " + r.Review.By
+			}
+			since = r.Review.Since
 		case r.Asked != nil:
 			row.Wait = "asked"
 			if r.Asked.For != "" {
@@ -81,14 +100,93 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 		if t, err := time.ParseInLocation("2006-01-02T15:04", since, loc); err == nil {
 			row.Since = t
 		}
+		// A member with several doing tasks shows the one it works on: active,
+		// then review, waiting, asked; of two alike, the one taken last.
+		rank := map[string]int{"active": 0, "review": 1, "waiting": 2, "asked": 3}[r.Stage]
+		if _, known := map[string]bool{"active": true, "review": true, "waiting": true, "asked": true}[r.Stage]; !known {
+			rank = 4
+		}
+		doing := r.Fields["doing_since"]
 		for _, who := range r.Assignee {
-			if _, taken := rows[who]; !taken {
-				row.Name = who
-				rows[who] = row
+			if c, held := chosen[who]; held && (c.rank < rank || c.rank == rank && c.doing >= doing) {
+				continue
 			}
+			chosen[who] = pick{rank, doing}
+			row.Name = who
+			rows[who] = row
 		}
 	}
 	return rows
+}
+
+// Clean makes s one line of printable text: a control, format or line-break
+// character (newline, tab, ESC, bidi marks) becomes a space, runs of spaces
+// become one. Everything a widget, title or status shows from the board, the
+// environment or the model passes through it.
+func Clean(s string) string {
+	var b strings.Builder
+	space := true
+	for _, r := range s {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) && r != 0xFE0F || r == 0x2028 || r == 0x2029 || unicode.IsSpace(r) {
+			if !space {
+				b.WriteByte(' ')
+			}
+			space = true
+			continue
+		}
+		b.WriteRune(r)
+		space = false
+	}
+	return strings.TrimRight(b.String(), " ")
+}
+
+// WhoLine is "ICON NAME · ROLE", the tab title and the footer status.
+func WhoLine(name, role string) string {
+	name, role = Clean(name), Clean(role)
+	who := Icon(name) + " " + name
+	if role != "" {
+		who += " · " + role
+	}
+	return who
+}
+
+// Coalescer runs a refresh off the caller's path, one at a time. A request that
+// arrives while one runs is not dropped and does not queue behind others: the
+// latest waits and runs when the running one ends, so the end of a run is drawn
+// even when the start's refresh was slow.
+type Coalescer[T any] struct {
+	run     func(T)
+	mu      sync.Mutex
+	running bool
+	pending *T
+}
+
+// NewCoalescer makes a Coalescer that calls run.
+func NewCoalescer[T any](run func(T)) *Coalescer[T] { return &Coalescer[T]{run: run} }
+
+// Do asks for a refresh with req.
+func (c *Coalescer[T]) Do(req T) {
+	c.mu.Lock()
+	if c.running {
+		c.pending = &req
+		c.mu.Unlock()
+		return
+	}
+	c.running = true
+	c.mu.Unlock()
+	go func() {
+		for {
+			c.run(req)
+			c.mu.Lock()
+			if c.pending == nil {
+				c.running = false
+				c.mu.Unlock()
+				return
+			}
+			req, c.pending = *c.pending, nil
+			c.mu.Unlock()
+		}
+	}()
 }
 
 // Elapsed is a wait's age as 13m, 2h 5m or 1d 2h.
@@ -187,6 +285,10 @@ func TeamLines(rows []Row, width int, now time.Time) []string {
 	if len(rows) == 0 {
 		return nil
 	}
+	rows = append([]Row(nil), rows...)
+	for i, r := range rows {
+		rows[i].Name, rows[i].Task, rows[i].Check, rows[i].Wait = Clean(r.Name), Clean(r.Task), Clean(r.Check), Clean(r.Wait)
+	}
 	var nameW, idW, dotW int
 	for _, r := range rows {
 		nameW, idW, dotW = max(nameW, Cells(r.Name)), max(idW, Cells(r.Task)), max(dotW, Cells(dots(r.Done, r.Total)))
@@ -198,13 +300,15 @@ func TeamLines(rows []Row, width int, now time.Time) []string {
 		switch {
 		case r.Task == "":
 			text = "no task"
+		case r.Total == 0:
+			text = "no checks"
 		case text == "":
 			text = "all checks ticked"
 		}
 		head += pad(r.Task, idW) + " " + pad(dots(r.Done, r.Total), dotW) + " "
 		out = append(out, strings.TrimRight(Truncate(head+Truncate(text, max(width-Cells(head), 1)), width), " "))
 		if r.Wait != "" {
-			out = append(out, "   "+waitText(r, now, width-3))
+			out = append(out, Truncate("   "+waitText(r, now, width-3), width))
 		}
 	}
 	return out
@@ -236,6 +340,8 @@ func SelfLines(in SelfInfo, width int) []string {
 	if in.Name == "" {
 		return nil
 	}
+	in.Name, in.Role, in.Model = Clean(in.Name), Clean(in.Role), Clean(in.Model)
+	in.Row.Task, in.Row.Check, in.Row.Wait = Clean(in.Row.Task), Clean(in.Row.Check), Clean(in.Row.Wait)
 	model := in.Model
 	if i := strings.LastIndex(model, "/"); i >= 0 {
 		model = model[i+1:]
@@ -255,11 +361,19 @@ func SelfLines(in SelfInfo, width int) []string {
 		return []string{Truncate(head, width), Truncate("no task taken"+ctx, width)}
 	}
 	text := r.Check
-	if r.Wait != "" {
-		text = waitText(r, in.Now, width)
-	}
 	line := r.Task + " " + dots(r.Done, r.Total) + " "
 	room := max(width-Cells(line)-Cells(ctx), 1)
+	switch {
+	case r.Wait != "":
+		text = waitText(r, in.Now, room) // the reason is cut, never its elapsed time
+	case r.Total == 0:
+		text = "no checks"
+	case text == "":
+		text = "all checks ticked"
+	}
+	if r.Wait != "" {
+		return []string{Truncate(head, width), Truncate(line+text+ctx, width)}
+	}
 	return []string{Truncate(head, width), Truncate(line+Truncate(text, room)+ctx, width)}
 }
 

@@ -11,7 +11,7 @@ import (
 func TestCleanMakesOneLineOfPrintableText(t *testing.T) {
 	for in, want := range map[string]string{
 		"a\nb\tc\x1b[31md\u202ee": "a b c [31md e",
-		"  two   spaces ":          "two spaces",
+		"  two   spaces ":         "two spaces",
 		"\x00\x07\x7f\u0085":      "",
 		"Jørgen 🦈":                "Jørgen 🦈",
 	} {
