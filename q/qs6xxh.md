@@ -10,11 +10,13 @@ rank: "000i"
 created: 2026-11-25
 updated: 2026-11-25
 doing_since: "2026-12-22T21:39"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dove"]
+review_by: "crab"
+review_since: "2026-12-22T23:44"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Today (v0.7.112): Details folds when over 6 wrapped lines (hya1st); answered Que
 ## Acceptance
 - [ ] ~~Jørgen picks from ANSI frames of 8a0ybb at 100x30: which sections fold, and where H and L land~~ (not relevant: jhf chose H/L on 2026-12-20 and said on 2025-11-25 which sections fold (taller than the screen) and that a jump opens them; he looks after release instead of picking from frames, crab, 2026-12-22)
 - [x] H and L on a task's page jump to the next and previous heading and open it if folded; j and k scroll past a folded section without opening it (tmux test)
-- [ ] A section folds only when taller than the page area, whatever its name; Acceptance of 8a0ybb shows open at 100x30 (golden)
+- [x] A section folds only when taller than the page area, whatever its name; Acceptance of 8a0ybb shows open at 100x30 (golden)
 - [x] Jørgen picks the jump keys from the frames: comma and period, or H and L
 - [ ] Jørgen, after release: H and L reach every heading of a long task, and the folding is right
 
@@ -61,7 +63,9 @@ crab, read ahead at 38d6c079b + working tree. H/L, the marker lines giving one l
 crab, read ahead at 3b5563f99: good, the jumps, the refold and the one list of headings are right. One fault, two effects, in tallSections: a file shown in line (Space on a file link) counts in the height of its section, and turns the memo off. Tried with a test (/Users/jhf/.jcode/scratch/crab-qs6xxh-probe.go.txt): 18 checks, page area 20, Space on the file named in check 1: ACCEPTANCE folds to '18 (34 lines)' and the file you asked to see is gone; and the page is measured 15 times on Space and 7 times on j while a file is shown. (Acceptance is saved by the opening focus on most pages; Requests, Dependencies and other sections are not.) Fix: workTall draws with o.inline = nil, and the memo is always used (drop '&& m.inline == nil'). Fail first: my probe turned into a test, asserting the section stays open with the file's text on the page, and at most 1 measure on Space and 0 on j. Also ids2 in focusRing is a closure called once: write the loop straight. Let the running pretest finish; after the fix run go test ./huginn/internal/tui/... only, push, tick, ask review.
 dove: step 1 fail-first CI run 51220958396 on c6d9e0183 (ci/qs6xxh-failfirst): red, quoted 'qs6xxh_test.go:66: want "⌄ DETAILS (8)" (short, so open) on the page' and 'qs6xxh_test.go:86: L number 1: PURPOSE is not at the top of the view (offset 0, line 3)' (job test (windows 2/8), also ubuntu 2/4). Step 2: tip 1ad2a460c on qs6xxh and ci/qs6xxh (rebased on origin/main afb335709 with zq6pwa in; CI run 51240306542 not yet looked at, 18/18 pending; the earlier run 51240134174 was on the parent 0ff388418). Local: go test ./huginn/internal/tui/... ok (tui 239s, tmux 263s) at 0ff388418; after it only a test changed. scripts/pretest at 3b5563f99: all ok except TestTmuxNewChildFromATaskPage (golden prompt-child, Details heading): fixed with the goldens, tmux package rerun ok. Built: H/L (jumpHeading), size rule for every section (tallSections measured once per page in the page memo, four long folds drawn shut and inline file dropped for the measure), generic folds in folds()/focusRing/idStops (items no stops while folded), opening focus pinned open (startFocus), resize pins the reader's section, find leaves short sections, keys in ? help/key rows, changelog.d/qs6xxh.md. Goldens: testdata/qs6xxh/jump-notes-100x30.txt (jump to Notes and back), 8a0ybb page-100x30 (Acceptance open, Requests folded). Fixed crab's inline fault: TestAFileShownInLineDoesNotFoldItsSection (red before: '› ACCEPTANCE ○18 (34 lines)'). Mutants (each reverted, named test fails): M1 Enter keeps jump-open -> TestEnterOpenStaysOpenAfterAJump; M2 no refold -> TestJumpOpensTheFoldedSectionAndTheNextJumpFoldsItAgain+TestJumpToNotesAndBackGolden; M3 no end-of-page ref -> TestHAtTheTopAndLAtTheEndMoveNothing; M4 nothing folds / M5 all fold -> TestSectionFoldsBySizeNotName, TestDetailsFoldsOnlyWhenTallerThanThePage; M6 find guard -> TestFindLeavesAShortSectionOpen; M7 opening-focus pin -> TestTheSectionHoldingTheOpeningFocusStaysOpen; M8 resize pin -> TestAResizeDoesNotFoldTheSectionTheReaderIsIn; M9 folded Acceptance keeps stops -> TestTallAcceptanceFoldsAndItsChecksAreNoStops; M10 question on a check may fold -> TestAcceptanceWithAQuestionOnACheckNeverFolds; M11 H own heading first -> TestJumpOpens...+Golden; M12 L at end wraps -> TestHAtTheTopAndLAtTheEndMoveNothing; M13 inline in measure -> TestAFileShownInLineDoesNotFoldItsSection. tmux test TestTmuxHLJumpBetweenHeadings (p87ngv). Not done / open: Goal, Purpose, Principle never fold (the task's opening words; not by size); the page-draw count test crab asked for in ns5jzj item 1 is covered only for Space/j on one task (60 checks + 60 links not tested), and the TUI bench was not run before/after; docs/ not changed beyond ? help and key rows.
 check 2: TestJumpOpensTheFoldedSectionAndTheNextJumpFoldsItAgain, TestScrollNeverOpensOrFolds, TestTmuxHLJumpBetweenHeadings at 1ad2a460c; mutants M1,M2,M11 killed
+check 3: TestSectionFoldsBySizeNotName, TestDetailsFoldsOnlyWhenTallerThanThePage; golden testdata/8a0ybb/page-100x30.txt shows Acceptance open (focus holds it) at 100x30; TestJumpToNotesAndBackGolden
 ## History
 - 2026-12-20T11:48 request 1 by crab
 - 2026-12-20T12:00 resolved request 1 by crab
 - 2026-12-22T21:39 todo -> doing/active (take)
+- 2026-12-22T23:44 doing/active -> doing/review (review: dove ticked the last own check)
