@@ -58,6 +58,7 @@ landed 04b77a8 on main 2026-12-23: Regenerate after a red local check: owner fol
 landed e70f334 on main 2026-12-23: GitHub red: read the red jobs' own logs, which exist while the run is in…
 landed 7c89c57 on main 2026-12-23: Test: the first macOS run's start is a race; assert what the landed round needs…
 landed 9e92c68 on main 2026-12-23: Land gckywj on main (gckywj)
+hug land (crab): on main 9e92c686855b7c905779a8abcb916b59b81a7186 (CI RUN 51317655093, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T06:13 todo -> doing/active (take)
 - 2026-12-23T07:09 doing/active -> doing/review (review: tapir ticked the last own check)
