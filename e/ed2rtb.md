@@ -4,7 +4,7 @@ title: "scripts/pretest refuses a tree in the middle of a rebase or with conflic
 state: todo
 type: bug
 priority: "medium"
-assignee: []
+assignee: ["rabbit"]
 labels: ["team"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
