@@ -58,3 +58,4 @@ check 2: case 14 passes, exit 0 with a dirty tree and an untracked file
 - 2026-12-23T01:37 answer 1 delivered to rabbit (01a2a161-cac1-72da-9f7c-b178cafb0fc7): hug's PiG extension, pid 55831
 - 2026-12-23T01:38 doing/active -> doing/waiting (wait)
 - 2026-12-23T01:38 rabbit read the answer: hug task wait ed2rtb "branch ed2rtb merged"
+- 2026-12-23T01:38 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
