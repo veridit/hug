@@ -17,6 +17,11 @@ import (
 // the old and new scope; a dry run leaves none; hug mem stats --fixes shows them.
 func TestRescopeWritesFixTrail(t *testing.T) {
 	f := scopetest.New(t)
+	// 7phakt: the CLI stamps the trail with the test's clock, 30 s past midnight UTC.
+	clock := time.Date(2026, 12, 24, 0, 0, 30, 0, time.UTC)
+	oldNow := fixNow
+	fixNow = func() time.Time { return clock }
+	t.Cleanup(func() { fixNow = oldNow })
 	f.Bind(t, "global")
 	t.Chdir(f.Cwd)
 	t.Setenv("JCODE_SESSION_ID", "")
@@ -64,9 +69,16 @@ func TestRescopeWritesFixTrail(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &s); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}
-	today := time.Now().UTC().Format("2006-01-02")
-	if len(s.Days) != 1 || s.Days[0]["day"] != today || s.Days[0]["rescope"] != float64(3) || s.Days[0]["fixes"] != float64(3) {
-		t.Fatalf("days %+v", s.Days)
+	today := clock.Format("2006-01-02")
+	// The fixture's recall blocks sit on the real day; the fixes on the clock's.
+	var day map[string]any
+	for _, d := range s.Days {
+		if d["day"] == today {
+			day = d
+		}
+	}
+	if day == nil || day["rescope"] != float64(3) || day["fixes"] != float64(3) {
+		t.Fatalf("days %+v, want %s with 3 rescopes", s.Days, today)
 	}
 	want := []struct{ sid, from, mode string }{{shared.SID, shared.Scope, "batch"}, {jg.SID, jg.Scope, "batch"}, {named.SID, named.Scope, "single"}}
 	if len(s.Recent) != len(want) {
