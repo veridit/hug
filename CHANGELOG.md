@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.30 - 2026-12-23
+
+- `scripts/pretest` and `scripts/ci-local-macos` run git through the real git on a Mac instead of Apple's `/usr/bin/git` stub, half the time per call; `engineer.md` tells a member to run only the tests it touches by hand.
+- hug team run: a member whose name hug picked starts with an empty inbox; messages sent to the name's earlier holder stay unread and are not shown to it (a name given with --name, a handover and a restarted coordinator take over as before).
+- A release skips its Test step when the tagged commit is a commit CI already passed, or differs from one only in CHANGELOG.md and changelog.d/ (scripts/ci-tested.sh says yes or text); any other word or an error runs the tests as before (j64zmq).
+
 ## v2612.0.29 - 2026-12-23
 
 - Approved members are told who lands: the delivered APPROVE, `hug task done` and the next: line say the coordinator lands it and send the member to `hug task next`, instead of offering done or `hug land` (p6t4r8).

@@ -1,1 +1,0 @@
-- hug team run: a member whose name hug picked starts with an empty inbox; messages sent to the name's earlier holder stay unread and are not shown to it (a name given with --name, a handover and a restarted coordinator take over as before).
