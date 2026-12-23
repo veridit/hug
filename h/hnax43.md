@@ -63,6 +63,7 @@ hug land (crab): step: pushed 4c6d0da3378d7babcd79b655c6496c4a5022ce9c to ci/kwf
 hug land (crab): step: CI run 51453591937 on 4c6d0da3378d7babcd79b655c6496c4a5022ce9c
 hug land (crab): step: local green 4c6d0da3378d7babcd79b655c6496c4a5022ce9c extras
 hug land (crab): step: local green 4c6d0da3378d7babcd79b655c6496c4a5022ce9c macos
+hug land (crab): on main 4c6d0da3378d7babcd79b655c6496c4a5022ce9c (CI RUN 51453591937, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T16:35 todo -> doing/active (take)
 - 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
