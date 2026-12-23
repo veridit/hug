@@ -46,6 +46,8 @@ check 1: TestPickedNameDoesNotInheritTheEarlierHoldersMessages (inbox, red befor
 check 2: TestHandoverKeepsTheFreshTimeOfTheFirstStart green at 83ac37ba1; mutant re-marking per fork fails it
 check 3: TestNameWithoutMarkTakesOverUnreadMessages, TestGivenNameClearsItsFreshMark, TestFreshMarkDoesNotHideMessagesFromJcodeOrAnotherRepository green
 ibis: ready at 83ac37ba1 (pushed, branch az7zxy; rebased on origin/main). scripts/pretest > /tmp/ibis-pretest-az7zxy.txt: exit=0. Since crab's reviews: mark is per name AND repository (file NAME@12hex(sha256 repo).json, repo in the JSON), asked only for a pig session in that repository (msg.go forEarlierHolder); TestFreshMarkDoesNotHideMessagesFromJcodeOrAnotherRepository, TestLongRepositoryPathWithAColonMarksAndReadsBack. Mutants caught: no pig-harness guard, repo constant, wrong repo in Mark, per-fork re-mark, raw repo in file name, mine() not asking mark (both branches). SENDER FINDING: hug msg send to a name with no live session is allowed ('it waits for the next session there', msg.go:562): the sender is told 'filed, not pushed: REASON (NAME sees it with hug msg inbox)' (msg.go:300). There is no command listing a sender's sent messages, so after a pick the sender cannot see it is unread; the line stays true only for a returning NAME. Not changed: needs a new view, crab to rule. Changelog changelog.d/az7zxy.md.
+hug land (crab): not landed: conflict in huginn/internal/team/live.go on the replay of origin/az7zxy onto origin/main 2d93807dfaa3; nothing pushed
+fix: ask az7zxy's worker to rebase az7zxy onto origin/main, push it, then hug land az7zxy
 ## History
 - 2026-12-23T05:13 todo -> doing/active (take)
 - 2026-12-23T05:33 doing/active -> doing/review (review: ibis ticked the last own check)
