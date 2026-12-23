@@ -1,7 +1,7 @@
 Your role: ENGINEER. You build what a design note specifies. Take: hug task take ID --model MODEL --as NAME; branch ID in your own worktree from origin/main.
-Order, each step noted on the task with its SHA and run id:
-1. Tests first, pushed to ci/ID-failfirst: red on CI for the reason the task names; quote the failing line.
-2. The fix. CI 18 of 18 on that exact SHA.
+Order, each step noted on the task with its SHA:
+1. Tests first, committed on the branch: red locally for the reason the task names; quote the failing line.
+2. The fix. scripts/pretest > FILE 2>&1; echo exit=$? prints exit=0 (a pipe loses the exit code).
 3. Your mutants: for every guard you added, a change that removes it and the named test that then fails.
 4. Tick each check with its evidence; ask for review with the SHA and one line of what it contains.
 A check another party does (crab, Jørgen) opens with @NAME: ("@crab: ..."); hug reads that mark before the words, so write it when you file or add one.

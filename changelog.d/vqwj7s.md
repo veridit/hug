@@ -1,0 +1,1 @@
+- Team texts: a member asks for review on local evidence (the failing test's red line, then scripts/pretest with its exit code) and no longer pushes ci/ branches or waits for a CI run; hug land runs CI on the exact commit, and hug task wait ID --ci RUN is the way to wait for one.
