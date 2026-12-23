@@ -73,6 +73,9 @@ type Env struct {
 	// the land worktree over the directory of every OS's ran-/all- files;
 	// "": scripts/ci-local-shards.
 	ShardsCommand string
+	// Idle reads the idle CPU share in percent; the local checks of a Mac
+	// land start at 20% or after 3 minutes (sjcxpj). nil: internal/cpuidle.Read.
+	Idle func() (float64, error)
 	// Busy says who works in a folder (a process); "": nobody.
 	// The cleanup after a land keeps a worktree something works in (qv0wy1).
 	// nil: nobody.
