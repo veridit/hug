@@ -44,6 +44,7 @@ check 2: TestSentSaysNobodyWillReadAMessageToAnEarlierHolderOfTheName; fix line:
 d43e4e7a3 on origin/main 's tip merged (rebased), pushed to origin/zksqhy. scripts/pretest > /tmp/flamingo-zksqhy-pretest.txt printed exit=0. Mutants (each removed guard -> named test fails): live-run guard, forEarlierHolder, read-first order, sentBy, limit 20, --unread filter, task-holder fix, next=hug msg sent, delivered state -> TestSentSaysNobody.../TestSentShows.../TestSentUnreadAndTheDefaultLimit/TestSendToAMemberNotLiveEndsWithNextSent. Ruling gaps I decided (crab, say if wrong): --unread = everything not read (unread, delivered, nobody); matches senders by session (terminal: user), not by name, so a new member of a name does not see the predecessor's sent; 'nobody will read it' only for pig addressees (az7zxy's rule is pig-only); holder = first assignee on hug/tasks; JSON key sent[]; no MCP tool (ruling: help only). changelog.d/zksqhy.md written.
 hug land (crab): step: replayed d43e4e7a3f9991abecd0ac1d5b77f4659223e552 as f7e1ba92c20e25ff3281e24265595d5d2106863f onto origin/main f9afe70ab93f619f413e52a6fbddf553455169d0
 hug land (crab): step: pushed f7e1ba92c20e25ff3281e24265595d5d2106863f to ci/7phakt-y70rra-zksqhy-land
+hug land (crab): step: replayed d43e4e7a3f9991abecd0ac1d5b77f4659223e552 as 25b51be6daa8c8ca18c8b2bd1c2016637b863cdb onto origin/main ad19b42fd710fc152402e1213650394d4cd7f5c8
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)
