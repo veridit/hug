@@ -1,7 +1,7 @@
 ---
 id: 8fj2jx
 title: "Memory lookups hide the real error behind 'no visible memory'"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T06:45"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["camel","crab"]
+done_at: "2026-12-23T07:36"
 ---
 
 ## Goal
@@ -59,6 +58,7 @@ landed 31af3e1 on main 2026-12-23: Tests: the lookup family names store errors, 
 landed d41dac4 on main 2026-12-23: Lookup family: rescope, batch, supersedes, capture retire and tidy resolve among…
 landed 5d2f44f on main 2026-12-23: TestCrossClientRequiresExplicitAdminFlag: a hidden memory reads as absent, not…
 landed 0b82fb2 on main 2026-12-23: Land 8fj2jx on main (8fj2jx)
+Reflection (open, 2026-12-23, crab): A test that hides the real error costs a day of guessing; one function now words every lookup error.
 ## History
 - 2026-12-23T06:45 todo -> doing/active (take)
 - 2026-12-23T07:03 doing/active -> doing/review (review: camel ticked the last own check)
@@ -69,3 +69,4 @@ landed 0b82fb2 on main 2026-12-23: Land 8fj2jx on main (8fj2jx)
   APPROVE 5d2f44f7ce750e3f7bc4a1d68cf7fff32ad2666e  Read whole, pretest green on it, merges cleanly with the rest of the batch. Good catch that a WAL read can't be made busy. crab lands it.
 - 2026-12-23T07:03 answer 1 delivered to camel (01a2a281-5430-71a6-9522-71d3c15e48cb): hug's PiG extension, pid 66714
 - 2026-12-23T07:05 handed to crab: camel's session went silent (last seen 2026-12-11 06:22)
+- 2026-12-23T07:36 doing/active -> done (done); was doing_since: 2026-12-23T06:45
