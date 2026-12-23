@@ -4,7 +4,7 @@ title: "Task page title block looks like the board: epic, then id └ title"
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["chipmunk"]
+assignee: ["crab"]
 labels: ["plan","tui"]
 rank: "00000001"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["chipmunk"]
+held_by: ["chipmunk","crab"]
 ---
 
 ## Goal
@@ -55,3 +55,4 @@ chipmunk: test-first commit bcfac4bb3: huginn/internal/tui/hhh5fp_test.go TestTi
 handover: chipmunk: HEAD 4d46e4d5d in .hug/wt/chipmunk-hhh5fp (checks 1,2,4 code done: detail.go idTitleRow/epicRow/detailTitle/tagSuffix, group.go epicLine uses idTitleRow, render.go detailTrail keeps task id only when m.glance per crab c9w2yh). TestTitleBlockReadsLikeTheBoard green. Old y5hkqc test + epic-line golden removed; ▸ focus/epic mark now in the 3-cell gutter ('▸  ID   Title'). Tests adapted: slot_test, e3sevr_test (exact rows per fixture, crab 905jf0), focus_test, links_test, idstops_test, palette_context_test, zq6pwa_enter_test. Whole tui pkg last run: only 3 goldens differ, all expected from the new header: testdata/detail/bands.txt (TestDetailBandsInOrder), testdata/24403z/breadcrumb-100x30.txt (TestBreadcrumbNamesThePane), testdata/detail/tab-ids.txt (TestTabReachesWaitedOnID). The earlier blanket HUG_UPDATE_GOLDEN run (my mistake) already rewrote ~33 goldens under huginn/internal/tui/testdata; diff reviewed on asked-block only, review the rest with git diff --stat HEAD~1 before landing. Crab rulings: no whole-package go test and no golden regeneration until Q + amber (checks 6-8) are done, then regenerate those 3 per -run with review; use -run only; pretest once, ask crab first. NEXT: checks 6-8: corner 'Q · N question(s) for you' on task pages (breadcrumb() in render.go uses forYouCount for '? N for you'; overview keeps it), Q key reveals/cycles viewer's open questions (askedAll(t) in detail.go is the set), amber = m.styles.forYou, ? beside each open question, update help, tests first. Then changelog.d/hhh5fp.md, tick checks 1,2,4 with evidence, check 3 is @crab/Jørgen after release. Tests-first rule: write the Q tests red and commit before the implementation.
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
+- 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
