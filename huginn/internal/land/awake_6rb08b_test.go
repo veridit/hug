@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-// 6rb08b rule 4: the assertion is caffeinate -i -w PID on macOS only, and
+// 6rb08b rule 4: the assertion is caffeinate -i -s -w PID (xq5eyn: -s too) on macOS only, and
 // it is gone when the land returns.
 func TestAwakeCommandIsCaffeinateOnDarwinOnly(t *testing.T) {
 	cmd := awakeCommand("darwin", 4242)
-	if cmd == nil || strings.Join(cmd.Args, " ") != "caffeinate -i -w 4242" {
-		t.Fatalf("darwin: %v, want caffeinate -i -w 4242", cmd)
+	if cmd == nil || strings.Join(cmd.Args, " ") != "caffeinate -i -s -w 4242" {
+		t.Fatalf("darwin: %v, want caffeinate -i -s -w 4242", cmd)
 	}
 	for _, goos := range []string{"linux", "windows", "freebsd"} {
 		if awakeCommand(goos, 4242) != nil {
