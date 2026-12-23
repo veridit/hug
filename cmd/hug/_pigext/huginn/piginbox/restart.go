@@ -43,6 +43,10 @@ type Restart struct {
 	Member string    `json:"member"`
 	Task   string    `json:"task"`
 	At     time.Time `json:"at"`
+	// Handover: the member wrote hug task note ID --handover and stopped with
+	// the task still doing (tm86js): hug team run starts a fresh session on the
+	// same task, not the next one.
+	Handover bool `json:"handover,omitempty"`
 }
 
 // WriteRestart leaves the marker at path.
@@ -88,6 +92,12 @@ func LeaveRestart(getenv func(string) string, board, task string, now time.Time)
 		return false, nil
 	}
 	return true, WriteRestart(path, Restart{Member: member, Task: task, At: now.UTC()})
+}
+
+// LeaveHandover is LeaveRestart for hug task note ID --handover (tm86js): the
+// same marker with Handover set.
+func LeaveHandover(getenv func(string) string, board, task string, now time.Time) (bool, error) {
+	return false, nil // stub: the fix follows the failing tests
 }
 
 // RestartPending reports whether hug left a marker at path: the extension

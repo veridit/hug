@@ -69,6 +69,11 @@ func init() {
 }
 
 func init() {
+	// tm86js: what a task has gained; stub until the fix.
+	team.TaskProgress = func(name, dir, task string) (string, error) { return "", nil }
+}
+
+func init() {
 	// s6cvz0: the reviews waiting on the member that are due, sent again.
 	team.ReviewResend = func(name, dir string) ([]string, error) {
 		return teamApp(name, dir, &bytes.Buffer{}).ResendReviews(context.Background(), name)

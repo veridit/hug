@@ -56,3 +56,107 @@ func TestTeamAssignTaskPutsTheMemberOnTheTask(t *testing.T) {
 		t.Fatal("an unknown task was assigned")
 	}
 }
+
+// tm86js: Run restarts a member on a task it already holds, so AssignTask on
+// the member's own doing task changes nothing and says nothing wrong.
+func TestTeamAssignTaskIsQuietOnTheMembersOwnTask(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("HUG_HOME", home+"/hug")
+	for _, k := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
+		t.Setenv(k, "T")
+	}
+	for _, k := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
+		t.Setenv(k, "t@example.invalid")
+	}
+	dir := t.TempDir()
+	for _, g := range [][]string{{"init", "-q"}, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init"}} {
+		if o, err := exec.Command("git", append([]string{"-C", dir}, g...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s %v", g, o, err)
+		}
+	}
+	var out bytes.Buffer
+	do := func(user string, args ...string) (int, string) {
+		out.Reset()
+		a := &cli.App{Cwd: dir, Out: &out, Err: &out, Env: map[string]string{"HUG_USER": user, "HUG_MODEL": "m"}}
+		return a.Run(context.Background(), args), out.String()
+	}
+	do("crab", "init")
+	_, o := do("crab", "new", "Own task", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--json")
+	id := o[strings.Index(o, `"id":"`)+6:][:6]
+	if _, err := team.AssignTask("raccoon", dir, id); err != nil {
+		t.Fatal(err)
+	}
+	if code, o := do("raccoon", "take", id, "--model", "m", "--as", "raccoon"); code != 0 {
+		t.Fatalf("take: %s", o)
+	}
+	_, before := do("raccoon", "show", id)
+	title, err := team.AssignTask("raccoon", dir, id)
+	if err != nil || title != "Own task" {
+		t.Fatalf("AssignTask on the member's own doing task = %q, %v", title, err)
+	}
+	if _, after := do("raccoon", "show", id); after != before {
+		t.Fatalf("AssignTask changed the task:\nbefore:\n%s\nafter:\n%s", before, after)
+	}
+}
+
+// tm86js: what a task has gained is a new ticked check or a new commit on
+// its branch; anything else leaves the reading the same.
+func TestTeamTaskProgressSeesATickAndACommit(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("HUG_HOME", home+"/hug")
+	for _, k := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
+		t.Setenv(k, "T")
+	}
+	for _, k := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
+		t.Setenv(k, "t@example.invalid")
+	}
+	dir := t.TempDir()
+	git := func(args ...string) {
+		t.Helper()
+		if o, err := exec.Command("git", append([]string{"-C", dir}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s %v", args, o, err)
+		}
+	}
+	git("init", "-q")
+	git("-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init")
+	var out bytes.Buffer
+	do := func(user string, args ...string) (int, string) {
+		out.Reset()
+		a := &cli.App{Cwd: dir, Out: &out, Err: &out, Env: map[string]string{"HUG_USER": user, "HUG_MODEL": "m"}}
+		return a.Run(context.Background(), args), out.String()
+	}
+	do("crab", "init")
+	_, o := do("crab", "new", "Gains", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one", "--accept", "two", "--json")
+	id := o[strings.Index(o, `"id":"`)+6:][:6]
+	git("branch", id)
+	do("raccoon", "take", id, "--model", "m", "--as", "raccoon")
+	read := func() string {
+		s, err := team.TaskProgress("raccoon", dir, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	p0 := read()
+	if p0 == "" {
+		t.Fatal("TaskProgress reads nothing")
+	}
+	do("raccoon", "note", id, "a plain note")
+	if read() != p0 {
+		t.Fatal("a plain note changed the progress")
+	}
+	if code, o := do("raccoon", "check", id, "1", "evidence: it holds"); code != 0 {
+		t.Fatalf("check: %s", o)
+	}
+	p1 := read()
+	if p1 == p0 {
+		t.Fatal("a ticked check did not change the progress")
+	}
+	git("-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "work")
+	git("branch", "-f", id, "HEAD")
+	if p2 := read(); p2 == p1 {
+		t.Fatal("a commit on the task's branch did not change the progress")
+	}
+}

@@ -66,6 +66,11 @@ var Tell func(name, dir, text string) error
 // title (t9133j); hug sets it to run its own task commands as the member.
 var AssignTask func(name, dir, task string) (string, error)
 
+// TaskProgress reads what task has gained for member name in folder dir
+// (tm86js): a string that changes with a new ticked check or a new commit on
+// the task's branch; hug sets it. nil: no progress is ever seen.
+var TaskProgress func(name, dir, task string) (string, error)
+
 // WhoNames lists the names of every live session hug msg who knows (sqmry3);
 // hug sets it. nil: only the board's and the team's names are avoided.
 var WhoNames func() []string
@@ -178,6 +183,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		c.WhoNames = WhoNames
 	}
 	c.AssignTask = AssignTask
+	c.Progress = TaskProgress
 	c.InstallPigExt = InstallPigExt
 	do := c.Fork
 	if args[0] == "run" {

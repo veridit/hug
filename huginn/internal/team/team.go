@@ -81,20 +81,26 @@ type Config struct {
 	// so hug task next --mine lists it) and returns its title (t9133j). nil:
 	// nothing is recorded and the brief has no title.
 	AssignTask func(name, dir, task string) (title string, err error)
-	Resume     string               // ez1c9h: start pig on this session log (--session) instead of forking the base
-	ResumeMsg  string               // the message the resumed member starts with
-	rs         *restartBox          // hug team run: what the watcher asks of Run
-	Next       bool                 // a restart under hug team run: the member takes the next task queued for it
-	Restart    string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
-	IdleTick   <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
-	GH         string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
-	Board      string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
-	Model      string               // pig --model, same for base and fork
-	Thinking   string               // pig --thinking, same for base and fork
-	Env        []string             // the environment pig runs in
-	Out        io.Writer            // what hug says
-	Now        func() time.Time
-	Rand       *rand.Rand // picks a member name; nil: seeded from the clock
+	// Progress reads what a task has gained, as one opaque string that changes
+	// with a new ticked check or a new commit on its branch (tm86js): hug team
+	// run restarts a member on the same task after a handover at most twice
+	// while it does not change. nil: no progress is ever seen.
+	Progress  func(name, dir, task string) (string, error)
+	Handover  bool                 // a restart after a handover: the member continues Task
+	Resume    string               // ez1c9h: start pig on this session log (--session) instead of forking the base
+	ResumeMsg string               // the message the resumed member starts with
+	rs        *restartBox          // hug team run: what the watcher asks of Run
+	Next      bool                 // a restart under hug team run: the member takes the next task queued for it
+	Restart   string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
+	IdleTick  <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
+	GH        string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
+	Board     string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
+	Model     string               // pig --model, same for base and fork
+	Thinking  string               // pig --thinking, same for base and fork
+	Env       []string             // the environment pig runs in
+	Out       io.Writer            // what hug says
+	Now       func() time.Time
+	Rand      *rand.Rand // picks a member name; nil: seeded from the clock
 	// WhoNames lists the names of every live session hug msg who knows, in
 	// any repository or client (sqmry3): a picked name is never one of them.
 	WhoNames func() []string
