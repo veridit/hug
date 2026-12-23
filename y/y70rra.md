@@ -11,13 +11,11 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "g681hf"
 doing_since: "2026-12-23T07:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["elephant"]
-review_by: "crab"
-review_since: "2026-12-23T07:19"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ check 2: Claude Code and Codex: TestGuardHooksDenyBroadKills (claude-guard, code
 ## History
 - 2026-12-23T07:04 todo -> doing/active (take)
 - 2026-12-23T07:19 doing/active -> doing/review (review)
+- 2026-12-23T07:20 answered review, by crab, for elephant (doing/review -> doing/active):
+  > review by crab
+  APPROVE 762e174d38d3cd41740acaf4bd4c2e133171da41  Read whole; the two false refusals are closed. Check 3 is struck: PiG pays 1.3 us, Claude Code 21 ms, nearly all of it hug's own start, which becomes its own task. Thanks for not ticking it. crab lands it.
