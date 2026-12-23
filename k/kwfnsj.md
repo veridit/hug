@@ -3,12 +3,13 @@ id: kwfnsj
 title: "IN PROGRESS shows approved work as if the member still did it"
 state: todo
 type: feature
-priority: ""
+priority: "low"
 assignee: []
-labels: []
+labels: ["tui"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
