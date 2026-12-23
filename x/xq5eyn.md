@@ -58,6 +58,9 @@ hug land (crab): step: CI run 51249041269 on b72484c28b8c85d33ee776fda0bd46b2291
 hug land (crab): step: local green b72484c28b8c85d33ee776fda0bd46b2291988b3 extras
 hug land (crab): step: local green b72484c28b8c85d33ee776fda0bd46b2291988b3 macos
 hug land (crab): on main 9b255a7a27ee145fdf0d8e8c04f75ef46680206c (CI RUN 51249041269 18/18)
+landed 7cf8ef4 on main 2026-12-23: xq5eyn: tests first: land holds caffeinate -i -s, says mains power only; release…
+landed 2166d8f on main 2026-12-23: xq5eyn: land holds caffeinate -i -s -w PID and says mains power only; release…
+landed 9b255a7 on main 2026-12-23: Land xq5eyn on main (xq5eyn)
 ## History
 - 2026-12-22T23:45 todo -> doing/active (take)
 - 2026-12-23T00:13 doing/active -> doing/review (review: lizard ticked the last own check)
