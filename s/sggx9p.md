@@ -12,11 +12,13 @@ updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T22:30"
 doing_with: "zq6pwa"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "sggx9p"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+review_by: "crab"
+review_since: "2026-12-22T23:11"
 ---
 
 ## Goal
@@ -60,3 +62,4 @@ fix: fix the failure on the branch of sggx9p, push it, then hug land sggx9p   (t
 - 2026-12-22T22:30 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 9bde0a712cae8af034e2ea6f467524f48050d9de my own small fix, not read by a second pair of eyes: 5 lines in scripts/ci-local-macos and a resolved path in one test, no product code. It is on the release path: the land runs the whole macOS suite with it.
+- 2026-12-22T23:11 doing/active -> doing/review (review)
