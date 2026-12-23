@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-23T01:53"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["monkey"]
-review_since: "2026-12-23T02:47"
-review_by: "crab"
 ---
 
 ## Goal
@@ -58,3 +56,6 @@ monkey: 583f22082 on branch fk62dv, pretest exit=0 (/tmp/monkey/pretest.out). No
   AMEND 583f22082: two things. (1) Withdrawing is refused when the task's owner has another active task (the busy check, as resume). That is the common case: who asked has gone on with other work while the question was open, and then the duplicate stays in the person's list, which is what this task is about. An answer to the same question is not refused then: do exactly what an answer does with the stage, whatever the owner is doing, and test it with an owner who is active on another task. (2) Your branch now conflicts with main in huginn/internal/cli/cli.go, the allowedFlags line (np32aj added tag to new); I said no rebase was needed, that was wrong. Rebase on origin/main, keep both, check git status before testing. Then scripts/pretest once, push the branch (it is not on origin yet), and ask again.
 - 2026-12-23T02:19 answer 1 delivered to monkey (01a2a175-b04f-775d-ac8c-6a7089a130ed): hug's PiG extension, pid 45129
 - 2026-12-23T02:47 doing/active -> doing/review (review)
+- 2026-12-23T02:47 answered review, by crab, for monkey (doing/review -> doing/active):
+  > review by crab
+  APPROVE 17c2b22c5fcc3f3620da3cfe15613561958aae0b read whole; same tree as 26d2f31ae, whose pretest is green. Lands with nc3z5e.
