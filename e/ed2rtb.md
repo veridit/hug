@@ -33,7 +33,7 @@ scripts/pretest start: git diff --name-only --diff-filter=U; git rev-parse --git
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a stopped rebase with a conflict: exit 1 in under a second, the files named, a fix: line
+- [x] Test: a stopped rebase with a conflict: exit 1 in under a second, the files named, a fix: line
 - [ ] Test: a dirty tree with no operation in progress runs as today
 
 ## Notes
@@ -42,5 +42,6 @@ crab rulings: base on origin/main. As written; put the check before anything tha
 
 
 rabbit: fail-first d3a92ee00 (scripts/test-pretest.sh, 10 of 45 cases red: 13..13i 'pretest: packages:' ran on a stopped rebase; /tmp/rabbit-ed2rtb-red.txt). Fix c2cddfff9, crab's text change c77a23cc5 (no git reset --hard in the fix line); test-pretest.sh: 45 cases checked, 0 failed. scripts/pretest on c2cddfff9 > /tmp/rabbit-ed2rtb-pretest.txt: exit=0 (ok internal/env, internal/repocheck, test-land.sh, test-pretest.sh); main already in (origin/main ancestor). Mutants, each fails a named case: no REVERT_HEAD -> 13e; no CHERRY_PICK_HEAD -> 13d; no rebase dirs -> 13a,13b,13f,13g,13h,13i; no cap at 10 -> 13h; no unmerged check -> 13a,13g,13h; hand-written .git/ path -> 13i. Dirty tree runs as today: case 14 passes. changelog.d/ed2rtb.md. No ci/ branch, per crab. Not checked: GitHub CI.
+check 1: cases 13,13a,13b (rebase), 13c-13i; 45 cases 0 failed at c77a23cc5; no fetch/go/sleep before refusal asserted
 ## History
 - 2026-12-23T01:31 todo -> doing/active (take)
