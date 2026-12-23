@@ -50,6 +50,7 @@ SHA 82d043131 (rebased on origin/main 8d6693dba; 6 commits: tests, gitbin.Path, 
 hug land (crab): step: replayed 82d043131bb81a92c5c5fe7bfd71600af6bcc2ab as 08dad46f9faa686eceb2e70db07bb354b84f04db onto origin/main 39a89bdc20b34341701900a2032c83fcd9dfc337
 hug land (crab): step: pushed 68a4ae2695216e6f5f243e2f37b913a13d955ef3 to ci/bzyt7r-8fj2jx-gckywj-amq7p7-land
 hug land (crab): step: CI run 51317655093 on 68a4ae2695216e6f5f243e2f37b913a13d955ef3
+hug land (crab): step: local green 68a4ae2695216e6f5f243e2f37b913a13d955ef3 extras
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T06:44 doing/active -> doing/review (review: walrus ticked the last own check)
