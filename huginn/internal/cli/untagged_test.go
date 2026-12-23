@@ -70,8 +70,14 @@ func TestNewTakesTagAtBirth(t *testing.T) {
 		t.Fatalf("a tagged new offers tags again: %v", r["next"])
 	}
 	code, out := runText(a, "new", "Bad", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--tag", "two words")
-	if code != 2 || !strings.Contains(out, "a tag is one word") || !strings.Contains(out, "fix: hug task ") {
+	if code != 2 || !strings.Contains(out, `a tag is one word: "two words"`) || !strings.Contains(out, `fix: hug task new "Bad" --tag two-words`) {
 		t.Fatalf("two words: exit %d\n%s", code, out)
+	}
+	// One check for both: set --tag words it the same way.
+	id = execute(t, a, "new", "Plain", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	code, out = runText(a, "set", id, "--tag", "two words")
+	if code != 2 || !strings.Contains(out, `a tag is one word: "two words"`) || !strings.Contains(out, "fix: hug task set "+id+" --tag two-words") {
+		t.Fatalf("set two words: exit %d\n%s", code, out)
 	}
 }
 
@@ -99,11 +105,11 @@ func TestLintAdvisesUntaggedOnce(t *testing.T) {
 		t.Fatalf("advice failed lint: exit %d\n%s", code, out)
 	}
 	// The overview: one row for the board, not one per task.
-	if !strings.Contains(out, "1 finding (0 broken) on 1 task, in 1 code:") || strings.Count(out, "  untagged  -> hug task tags") != 1 {
+	if !strings.Contains(out, "1 finding (0 broken) on 1 task, in 1 code:") || strings.Count(out, "  untagged  -> hug task set ") != 1 {
 		t.Fatalf("want one board row for untagged:\n%s", out)
 	}
 	code, out = runText(a, "lint", "--code", "untagged")
-	if code != 0 || strings.Count(out, "[untagged]") != 1 || !strings.Contains(out, "2 of 5 open tasks have no tag") {
+	if code != 0 || strings.Count(out, "[untagged]") != 1 || !strings.Contains(out, "2 of 5 open tasks have no tag (first by rank: "+ids[0]+", "+ids[1]+")") || !strings.Contains(out, "fix: hug task set "+ids[0]+" --tag NAME") {
 		t.Fatalf("lint --code untagged (exit %d), want one finding saying 2 of 5 open:\n%s", code, out)
 	}
 	// A task's own lint is not told: the advice is for the board.
@@ -117,5 +123,19 @@ func TestLintAdvisesUntaggedOnce(t *testing.T) {
 	execute(t, a, append([]string{"set"}, append(ids, "--tag", "alpha")...)...)
 	if _, out = runText(a, "lint"); strings.Contains(out, "untagged") {
 		t.Fatalf("still advised after tagging:\n%s", out)
+	}
+}
+
+// np32aj: with more than five untagged tasks the advice names the first
+// five by rank and then "N more".
+func TestLintUntaggedNamesFiveThenMore(t *testing.T) {
+	t.Parallel()
+	a, ids := untaggedBoard(t)
+	for i := 0; i < 4; i++ {
+		ids = append(ids, execute(t, a, "new", "more", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string))
+	}
+	_, out := runText(a, "lint", "--code", "untagged")
+	if !strings.Contains(out, "6 of 9 open tasks have no tag (first by rank: ") || !strings.Contains(out, ", 1 more)") {
+		t.Fatalf("want five ids then 1 more:\n%s", out)
 	}
 }

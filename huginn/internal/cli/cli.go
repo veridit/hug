@@ -1500,8 +1500,11 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		labels := append([]string(nil), f.values["label"]...)
 		for _, tag := range f.values["tag"] {
 			name := strings.TrimSpace(tag)
-			if name == "" || strings.ContainsAny(name, " \t,[]\"=") {
-				return nil, usage("a tag is one word: "+strconv.Quote(tag), "hug task new "+strconv.Quote(f.args[0])+" --tag "+strings.Join(strings.FieldsFunc(name, func(r rune) bool { return strings.ContainsRune(" \t,[]\"=", r) }), "-"))
+			if e = task.CheckTagWord("", name, "hug task new "+strconv.Quote(f.args[0])+" --tag "); e != nil {
+				return nil, e
+			}
+			if name == "" {
+				return nil, usage("--tag needs a tag: NAME", "hug task new "+strconv.Quote(f.args[0])+" --tag NAME")
 			}
 			if !slices.Contains(labels, name) {
 				labels = append(labels, name)
