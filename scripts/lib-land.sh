@@ -131,9 +131,9 @@ ci_job_names() {
   if [ -n "${LAND_CI_NAMES:-}" ]; then printf '%s\n' "$LAND_CI_NAMES"; return; fi
   local i
   printf '%s\n' secrets bench test-shards
-  for i in 1 2 3 4; do echo "test (ubuntu-latest $i/4)"; done
-  for i in 1 2 3; do echo "test (macos-latest $i/3)"; done
-  for i in 1 2 3 4 5 6 7 8; do echo "test (windows-latest $i/8)"; done
+  for i in 1 2 3 4; do echo "test (ubuntu $i/4)"; done
+  for i in 1 2 3; do echo "test (macos $i/3)"; done
+  for i in 1 2 3 4 5 6 7 8; do echo "test (windows $i/8)"; done
 }
 
 # mac_run_judged SHA RUN: one gh read; MAC_WHY says why not. Every job of

@@ -115,7 +115,7 @@ check "lib-land.sh default job count is ci.yml's ($want)" "$want" "$(sed -n 's/^
 # mgph0a: lib-land.sh's list of job names is the names ci.yml gives: the top-level
 # jobs but test, and the test job once per matrix entry, 'test (RUNNER SHARD/SHARDS)'.
 yml_names="$({ awk '/^jobs:/ {j = 1; next} /^[a-z]/ {j = 0} j && /^  [a-z][a-z-]*:$/ {sub(/^  /, ""); sub(/:$/, ""); if ($0 != "test") print}' "$yml"
-  sed -nE 's/^ +- \{os: [a-z]+, runner: ([a-z-]+), shard: ([0-9]+), shards: ([0-9]+)\}.*/test (\1 \2\/\3)/p' "$yml"; } | sort)"
+  sed -nE 's/^ +- \{os: ([a-z]+), runner: [a-z-]+, shard: ([0-9]+), shards: ([0-9]+)\}.*/test (\1 \2\/\3)/p' "$yml"; } | sort)"
 lib_names="$(LAND_CI_NAMES='' bash -c '. "$1"; ci_job_names' x "$here/lib-land.sh" | sort)"
 check "lib-land.sh ci_job_names are ci.yml's job names" "$yml_names" "$lib_names"
 
