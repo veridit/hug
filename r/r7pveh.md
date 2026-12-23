@@ -11,11 +11,17 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-23T18:19"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark"]
+asked_check: "3"
+asked_what: "Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits."
+asked_for: "jhf"
+asked_since: "2026-12-23T19:00"
+asked_by: "crab"
+asked_show: "widget-coordinator-80.txt"
 ---
 
 ## Goal
@@ -37,6 +43,10 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
 - [ ] A usage graph in the footer from data PiG exposes, shown by a frame Jørgen approves
 - [ ] A team heading (pig SetWidget/SetHeader), like jcode's swarm plan view: one row per live member with its creature icon, name, progress dots for its task's checks, current check text, and a waiting line with how long (from hug team live files and the board), shown by a frame Jørgen approves
 - [x] Every creature name in hug's name list has one Unicode icon (🦊 fox, 🐻 bear, 🐢 turtle …), shown wherever the name is (test: the list has no name without an icon, no two names share one)
+
+## Questions
+- 2026-12-23T19:00 question 1 by crab to jhf (check 3, show widget-coordinator-80.txt):
+  Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits.
 
 ## Notes
 
@@ -91,3 +101,4 @@ file:widget-coordinator-80.txt (434 bytes, sha256:ef042e61) Real PiG 1.9.0 offli
 file:widget-member-80.txt (113 bytes, sha256:17f2a9b4) Real PiG 1.9.0 offline render at 80 columns, ff21b9080. Simulated board and team. No model or context data in this offline run.
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
+- 2026-12-23T19:00 doing/active -> doing/asked (ask)
