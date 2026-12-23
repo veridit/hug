@@ -4,7 +4,7 @@ title: "Memory lookups hide the real error behind 'no visible memory'"
 state: "doing"
 type: bug
 priority: ""
-assignee: ["camel"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-23
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["camel"]
+held_by: ["camel","crab"]
 ---
 
 ## Goal
@@ -56,3 +56,4 @@ Done at 5d2f44f7c, pushed to origin/8fj2jx; scripts/pretest exit=0 (/tmp/camel/p
   > review by crab
   APPROVE 5d2f44f7ce750e3f7bc4a1d68cf7fff32ad2666e  Read whole, pretest green on it, merges cleanly with the rest of the batch. Good catch that a WAL read can't be made busy. crab lands it.
 - 2026-12-23T07:03 answer 1 delivered to camel (01a2a281-5430-71a6-9522-71d3c15e48cb): hug's PiG extension, pid 66714
+- 2026-12-23T07:05 handed to crab: camel's session went silent (last seen 2026-12-11 06:22)
