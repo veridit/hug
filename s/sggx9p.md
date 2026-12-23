@@ -15,6 +15,7 @@ branch: "sggx9p"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
 done_at: "2026-12-22T23:48"
+done_release: "v2612.0.25"
 ---
 
 ## Goal
@@ -60,6 +61,7 @@ landed 9bde0a7 on main 2026-12-22: The local macOS run uses the system's temp fo
 landed 28d4838 on main 2026-12-22: The land tests' fixture uses the paths git gives, links followed (sggx9p)
 landed 6767d69 on main 2026-12-22: Land sggx9p on main (sggx9p)
 Reflection (open, 2026-12-22, crab): I fixed one test of a family and lost a land on the second. Next time: fix the shared fixture first, and run the whole package in the failing surroundings before the land.
+shipped in v2612.0.25 (9bde0a7)
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
 - 2026-12-22T22:30 doing/active -> doing/review (review)

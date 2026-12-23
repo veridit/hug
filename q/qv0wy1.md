@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["koala","crab"]
 done_at: "2026-12-22T21:52"
+done_release: "v2612.0.25"
 ---
 
 ## Goal
@@ -61,6 +62,7 @@ landed 4fdeee1 on main 2026-12-22: Test: a worktree outside .hug/wt/ is kept (qv
 landed 4fb0fb7 on main 2026-12-22: Cleanup: only a branch named for the task, 10 s bound for done, no member list…
 landed 618b394 on main 2026-12-22: Cleanup: no word with origin for a branch that is not the task's (qv0wy1)
 landed 634ffe6 on main 2026-12-22: Land qv0wy1 on main (qv0wy1)
+shipped in v2612.0.25 (d9039b3)
 ## History
 - 2026-12-22T19:37 todo -> doing/active (take)
 - 2026-12-22T20:30 doing/active -> doing/review (review: koala ticked the last own check)

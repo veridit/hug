@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["goat","crab"]
 done_at: "2026-12-22T21:52"
+done_release: "v2612.0.25"
 ---
 
 ## Goal
@@ -62,6 +63,7 @@ landed 6d7dc02 on main 2026-12-22: 8hbzkf: ProcTree's CPU against ps -o time; ti
 landed bcaff0c on main 2026-12-22: 8hbzkf: the ps comparison allows for Linux's whole-second ps
 landed 78ba5ca on main 2026-12-22: Land 8hbzkf on main (8hbzkf)
 Reflection (open, 2026-12-22, crab): A test that compares with a system tool must allow for how that tool rounds on each OS: Linux ps prints whole seconds. Reader code for another OS can be run here in a container before CI.
+shipped in v2612.0.25 (348a56f)
 ## History
 - 2026-12-22T20:06 todo -> doing/active (take)
 - 2026-12-22T20:37 doing/active -> doing/review (review: goat ticked the last own check)

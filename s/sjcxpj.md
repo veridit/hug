@@ -58,6 +58,8 @@ landed ad8ce29 on main 2026-12-22: Restore the cancelled-CI-run line a mutant ru
 landed 0408e68 on main 2026-12-22: Fail-first: a land that cancelled its own CI run does not resume it (sjcxpj)
 landed 0bdb321 on main 2026-12-22: A land that cancelled its own CI run records it and never resumes it (sjcxpj)
 landed ba337ec on main 2026-12-22: Land sjcxpj on main (sjcxpj)
+shipped in v2612.0.25 (2486107)
+handed on after v2612.0.25: check 3 open, crab's active work
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)

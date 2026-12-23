@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","ladybug"]
 done_at: "2026-12-22T22:32"
+done_release: "v2612.0.25"
 ---
 
 ## Goal
@@ -96,6 +97,7 @@ landed 74844b3 on main 2026-12-22: tui: the tmux gutter golden has its own file 
 landed 89cc970 on main 2026-12-22: tui: Esc goes back on the first press; goldens and tmux tests follow (zq6pwa)
 landed afb3357 on main 2026-12-22: Land zq6pwa on main (zq6pwa)
 Reflection (open, 2026-12-22, crab): Went well: read at first push, so the wheel and Esc paths were settled before the long pretest. Next time: a member that stops at a handover must restart by itself (tm86js).
+shipped in v2612.0.25 (dd23eef)
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
