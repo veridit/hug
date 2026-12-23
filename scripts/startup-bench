@@ -1,0 +1,22 @@
+#!/bin/sh
+# scripts/startup-bench [BIN] [N]: median and min wall ms of N runs (default 40)
+# of "BIN version"; exit 1 when the median is 10 ms or more (5479y5).
+# Without BIN it builds ./cmd/hug into a temp dir. GODEBUG=inittrace=1 BIN version
+# lists what runs before main.
+set -e
+BIN=${1:-}; N=${2:-40}
+if [ -z "$BIN" ]; then
+	d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+	go build -o "$d/hug" ./cmd/hug; BIN=$d/hug
+fi
+python3 - "$BIN" "$N" <<'PY'
+import subprocess, sys, time, statistics
+b, n = sys.argv[1], int(sys.argv[2]); t = []
+for _ in range(n):
+    s = time.perf_counter()
+    subprocess.run([b, "version"], stdout=subprocess.DEVNULL)
+    t.append((time.perf_counter() - s) * 1000)
+m = statistics.median(t)
+print("hug version: median %.1f ms, min %.1f ms, n=%d (target: median < 10)" % (m, min(t), n))
+sys.exit(0 if m < 10 else 1)
+PY
