@@ -4,7 +4,7 @@ title: "'It may be hung' is told about a member whose tests are running"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["goat"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2026-12-22
