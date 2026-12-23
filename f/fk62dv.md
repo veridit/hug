@@ -59,3 +59,4 @@ monkey: 583f22082 on branch fk62dv, pretest exit=0 (/tmp/monkey/pretest.out). No
 - 2026-12-23T02:47 answered review, by crab, for monkey (doing/review -> doing/active):
   > review by crab
   APPROVE 17c2b22c5fcc3f3620da3cfe15613561958aae0b read whole; same tree as 26d2f31ae, whose pretest is green. Lands with nc3z5e.
+- 2026-12-23T02:47 answer 2 delivered to monkey (01a2a175-b04f-775d-ac8c-6a7089a130ed): hug's PiG extension, pid 45129
