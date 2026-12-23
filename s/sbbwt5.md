@@ -54,6 +54,7 @@ hug land (crab): not landed: batch sbbwt5, ta6sha: the macOS tests failed on thi
 fix: fix the failure on the branch of sbbwt5 ta6sha, push it, then hug land sbbwt5 ta6sha   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-f8f67ba2c647.log)
 hug land (crab): step: replayed adc1873220b9375d7973bed6de889945aee3b1d0 as 7cf05ad43be0cc2077bc69cc4427e53f4348118f onto origin/main 22769b83278a12230d90e85e200358a3dce30fc4
 hug land (crab): step: pushed b607f87aac1409bbf2c54e4c71768f57754418df to ci/sbbwt5-ta6sha-land
+hug land (crab): step: CI run 51284603888 on b607f87aac1409bbf2c54e4c71768f57754418df
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
