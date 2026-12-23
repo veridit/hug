@@ -67,6 +67,7 @@ hug land (crab): step: replayed 1258f6294a1cd764718611ad97c89b16a4167697 as f792
 hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh5fp-5mvq44-8bmevh-land
 hug land (crab): step: CI run 51432158524 on 45080eb0359f7e43905bc6c0bcd28bb0f381160e
 hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e extras
+hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e macos
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
