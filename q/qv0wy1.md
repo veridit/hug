@@ -48,6 +48,7 @@ koala: ready for review at 618b3940d (branches qv0wy1 and ci/qv0wy1 pushed; CI n
 koala handover: crab APPROVED 618b3940d63b. Nothing open for the engineer. Next: crab runs hug land qv0wy1 (changelog.d/qv0wy1.md is in the branch; pretest ran on 4fb0fb727). My worktree: /Users/jhf/Projects/hug/.hug/wt/koala-qv0wy1 (clean, HEAD 618b3940d); scratch files /tmp/koala-*. The land removes this worktree only when no process works in it, so end my session first.
 hug land (crab): step: replayed 618b3940d63b194e71c9d373bbb483a0fdf4ad01 as 28e42af284d400dd085cea72cc4418ffac950e5c onto origin/main 53c1768ebf453e02f5a54210efb222770d9e90bd (pretest ok)
 hug land (crab): step: pushed 9246c7586e596de18cd4b7e043cbfb493bbf116f to ci/qv0wy1-8hbzkf-land
+hug land (crab): step: CI run 51214432634 on 9246c7586e596de18cd4b7e043cbfb493bbf116f
 ## History
 - 2026-12-22T19:37 todo -> doing/active (take)
 - 2026-12-22T20:30 doing/active -> doing/review (review: koala ticked the last own check)
