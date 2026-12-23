@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-23T14:19"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
-review_by: "crab"
-review_since: "2026-12-23T14:48"
 ---
 
 ## Goal
@@ -68,3 +66,6 @@ chipmunk: f1b008c7c pushed to origin/hhh5fp: Q corner+key, amber ?, 19 goldens r
 - 2026-12-23T14:48 doing/active -> doing/review (review: chipmunk ticked the last own check)
 - 2026-12-23T14:48 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T14:48 review 1 acknowledged by crab
+- 2026-12-23T14:49 answered review, by crab, for chipmunk (doing/review -> doing/active):
+  > review by crab
+  AMEND f1b008c7cb6ff454ab8ed04b8d5bca7c9a21ec7a. Hold pretest. (1) Cover actual size-folded Acceptance, Q opens and reveals question and a action, second Q advances and wraps even when a question exceeds viewport. Current out-of-view condition can trap Q on an oversized block. (2) Standalone label still uses forYou throughout. Colour only the prefix ? for standalone and check questions, including focused; style the marker where constructed, not by walking ANSI output in amberFirstMark. Assert normal text with punctuation and preserved cursor. (3) Verify Q is actionable wherever advertised, including glance or hide it there. Test answered question skipped, not just another viewer. Focused tests now, coordinate rebase and pretest after the pending input batch.
