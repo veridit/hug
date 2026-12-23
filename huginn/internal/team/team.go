@@ -18,6 +18,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/piginbox"
 	envpkg "github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/flock"
@@ -66,7 +67,12 @@ type Config struct {
 	Name    string // the member's name
 	// Procs lists the running processes (k2kvm6): hug team ls and the name
 	// picker keep a member only while its pid is its hug team run. nil: ps.
-	Procs  func() ([]Proc, error)
+	Procs func() ([]Proc, error)
+	// Tree reads the processes below the member's pig, root, with the CPU time
+	// each has used (8hbzkf): what tells a tool call that works from one that
+	// waits. ok false: no reading, and a silent tool call is judged by the log
+	// alone. nil: harness.ProcTree.
+	Tree   func(root int) ([]harness.TreeProc, bool)
 	Tmux   string // hug team stop: the tmux binary; "" is tmux on PATH
 	Pane   string // hug team run: the tmux pane the run lives in (TMUX_PANE), recorded in its live file
 	Socket string // hug team run: that pane's tmux server socket (first field of TMUX), recorded likewise
