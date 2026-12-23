@@ -214,6 +214,15 @@ func (e *Engine) BoardCue(session, msg, brk string, now time.Time, src BoardSour
 		}
 		// An answer is said once (its key names the answer), never held
 		// back by the hourly rate: a person is waiting on the agent.
+		// An outcome is told once, ever (xgnv9c): nobody waits on it, and
+		// a November outcome said again in December is noise.
+		if c.kind == "answered" {
+			if e.boardSaid(session, c.key()) {
+				continue
+			}
+			e.boardMark(session, c.key(), now)
+			return c.line, c.kind
+		}
 		if once[c.kind] && e.boardDue(session, c.key(), RepeatEvery, now) {
 			e.boardMark(session, c.key(), now)
 			return c.line, c.kind
@@ -303,6 +312,13 @@ func (e *Engine) boardDue(session, kind string, every time.Duration, now time.Ti
 	var at int64
 	e.DB.QueryRow(`SELECT at_ns FROM board_cues WHERE session=? AND kind=?`, session, kind).Scan(&at)
 	return at == 0 || now.Sub(time.Unix(0, at)) >= every
+}
+
+// boardSaid says whether the line keyed key was ever said to session.
+func (e *Engine) boardSaid(session, key string) bool {
+	var at int64
+	e.DB.QueryRow(`SELECT at_ns FROM board_cues WHERE session=? AND kind=?`, session, key).Scan(&at)
+	return at != 0
 }
 
 func (e *Engine) boardMark(session, kind string, now time.Time) {

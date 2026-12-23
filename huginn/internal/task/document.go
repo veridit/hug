@@ -658,6 +658,11 @@ func Parse(path string, data []byte) *Document {
 	}
 	d.Task.Goal = strings.ToValidUTF8(stripBacklogMarkers(d.Task.Goal), "\ufffd")
 	d.Task.Answer, d.Task.Outcome = readAnswers(d.historyLines())
+	if d.Task.State == "done" || d.Task.State == "dropped" {
+		// A finished task announces no answer to anybody (xgnv9c); its
+		// outcome stays for the coordinator.
+		d.Task.Answer = nil
+	}
 	d.Task.Woken = woken(d.historyLines())
 	d.Task.Approval, d.Task.Amend = readVerdict(d.historyLines())
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)

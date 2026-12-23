@@ -337,31 +337,40 @@ func (g repoGit) Diff(_ context.Context, a, b string) ([]cache.Change, error) {
 // request is in that session's transcript, so the board cue does not name
 // it to that session again.
 func DeliveredTo(r task.Request, name string) bool {
+	return reached(r.Receipt, name)
+}
+
+// reached says whether the item with receipt r is in the transcript of the
+// session named name: hug delivered it to name, or name acknowledged it.
+// An acknowledgement stands on its own (xgnv9c): the receipt's To is set by
+// a delivery line only, and one session's hook can acknowledge an item
+// that no delivery line names.
+func reached(r task.Receipt, name string) bool {
 	name = strings.TrimSpace(name)
-	if name == "" || !strings.EqualFold(r.Receipt.To, name) {
+	if name == "" {
 		return false
 	}
-	return r.Receipt.Delivered != "" || r.Receipt.State != task.ReceiptPending
+	if r.State != task.ReceiptPending && strings.EqualFold(r.By, receiptName(name)) {
+		return true
+	}
+	if !strings.EqualFold(r.To, name) {
+		return false
+	}
+	return r.Delivered != "" || r.State != task.ReceiptPending
 }
+
+func receiptName(n string) string { return strings.Join(strings.Fields(n), "-") }
 
 // ReviewDeliveredTo is DeliveredTo for the review hug handed to the
 // task's reviewer when it entered review (5yh7hr): the board cue does not
 // say the review step again to the session that has it.
 func ReviewDeliveredTo(r *task.Item, name string) bool {
-	name = strings.TrimSpace(name)
-	if r == nil || name == "" || !strings.EqualFold(r.Receipt.To, name) {
-		return false
-	}
-	return r.Receipt.Delivered != "" || r.Receipt.State != task.ReceiptPending
+	return r != nil && reached(r.Receipt, name)
 }
 
 // OutcomeDeliveredTo is DeliveredTo for an answer's outcome (41hhgn check
 // 11): hug handed it to the session named name, or name acknowledged it,
 // so the board cue does not say it to that session again.
 func OutcomeDeliveredTo(o *task.Outcome, name string) bool {
-	name = strings.TrimSpace(name)
-	if o == nil || o.Receipt == nil || name == "" || !strings.EqualFold(o.Receipt.To, name) {
-		return false
-	}
-	return o.Receipt.Delivered != "" || o.Receipt.State != task.ReceiptPending
+	return o != nil && o.Receipt != nil && reached(*o.Receipt, name)
 }
