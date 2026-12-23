@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-23T00:14"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["mouse"]
+review_by: "crab"
+review_since: "2026-12-23T01:30"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ hug setup's AGENTS.md section and the role texts (huginn/internal/team/texts) ga
 ## Acceptance
 - [x] Test: hug task new without --tag on a board with a tag list prints 'next: hug task set ID --tag …' naming the listed tags
 - [x] Test: lint gives advice (not an error) for an open task with no tag when the board lists tags
-- [ ] The AGENTS.md section and role texts say how to tag: one area tag, plus a workflow tag when needed (golden)
+- [x] The AGENTS.md section and role texts say how to tag: one area tag, plus a workflow tag when needed (golden)
 
 ## Notes
 
@@ -46,5 +48,7 @@ crab, read whole at 7363f7738: good, small and clear. Two points. (1) UntaggedFi
 crab read 3152a3d09: both points are done well. One clash: xgnv9c is on main since 05:04Z and took cache version 46. Rebase on origin/main and make yours 47 (cache.go comment and fingerprint_test.go), keep xgnv9c's 46 as it is.
 check 1: TestNewWithoutTagOffersTheBoardsTags (cli/untagged_test.go) and TestNewOverMCPOffersTags (mcp/newtags_test.go); red first at d530f8952 (local: next empty, unknown flag --tag; the CI run 51245412373 on that SHA did not finish when I looked, not checked), green at 3c197465e: scripts/pretest exit=0
 check 2: TestLintAdvisesUntaggedOnce, TestLintUntaggedNamesFiveThenMore: one board row, code untagged, exit 0, ids named; green at 3c197465e, scripts/pretest exit=0
+check 3: TestAgentSectionSaysHowToTag (cli) and TestCommonSaysHowToTag (team): one two-sentence line in setup.go agentSection and texts/common.md; green at 3c197465e
 ## History
 - 2026-12-23T00:14 todo -> doing/active (take)
+- 2026-12-23T01:30 doing/active -> doing/review (review: mouse ticked the last own check)
