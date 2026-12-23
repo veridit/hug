@@ -39,3 +39,5 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 ## Notes
 
 crab 17:28Z, jhf 17:26Z on 2hbc5g's page: he saw no tags there, and read '? 1 for you' as possibly about the task; it counts the whole board. Added checks 4 and 5. Write tags as vszsg6 does (#tag).
+
+Jørgen screenshots 17:20Z, v2612.0.31: qs6xxh check 5 was below the fold. Replace the old mock corner and struck check 5 with checks 6-8. Use the same set of open questions for the count, colour and navigation, including standalone questions. Update help. No duplicate question text at the top.
