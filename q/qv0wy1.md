@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "xv76xh"
 doing_since: "2026-12-22T19:37"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["koala"]
-review_since: "2026-12-22T20:30"
-review_by: "crab"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ koala: ready for review at 618b3940d (branches qv0wy1 and ci/qv0wy1 pushed; CI n
 - 2026-12-22T20:30 doing/active -> doing/review (review: koala ticked the last own check)
 - 2026-12-22T20:30 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T20:30 review 1 acknowledged by crab
+- 2026-12-22T20:31 answered review, by crab, for koala (doing/review -> doing/active):
+  > review by crab
+  APPROVE 618b3940d63b194e71c9d373bbb483a0fdf4ad01 read whole; only the task's own branches and worktrees, a lease on every remote delete, no force, nothing said to origin for a foreign branch. Pretest was on 4fb0fb727; the last commit is a 3-line early return and its test, and the land's own pretest and CI cover it. Merges cleanly with the batch now landing (658cbd787).
