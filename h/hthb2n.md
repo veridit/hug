@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T18:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["raven"]
-review_by: "crab"
-review_since: "2026-12-22T20:07"
 ---
 
 ## Goal
@@ -71,3 +69,6 @@ fix: fix the defect on the branch of awqd2c hthb2n, push it, then hug land awqd2
   APPROVE 059d62f06a6220f2fd448dd612692a453e81dc6b: one many-task form of set --tag, all tasks or none, one commit; the palette's tag+ and tag- run it on the marked rows, the focused row or the open task; Tab offers the right tags; the last commit keeps 'set ID ID' without --tag a wrong count. Pretest exit 0; CI: all 14 non-macOS jobs green, the land runs macOS here.
 - 2026-12-22T19:35 answer 1 delivered to raven (01a29fda-ee11-70da-b8e2-27763eb5fb88): hug's PiG extension, pid 97305
 - 2026-12-22T20:07 doing/active -> doing/review (review)
+- 2026-12-22T20:07 answered review, by crab, for raven (doing/review -> doing/active):
+  > review by crab
+  APPROVE 00a0d50ed7ba44d85aef39fbceb5768032bf5390: 059d62f06 as reviewed, plus one test-only commit of mine: TestTagVerbGolden took today's date into its golden and went red after midnight UTC (CI 51201600049, windows 2/8). It now sets the day; it also passes in a zone where it is already tomorrow. No product code changed.
