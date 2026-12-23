@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T04:18"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
+review_by: "crab"
+review_since: "2026-12-23T05:26"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ engineer.md step 2 can say: while you work, go test -run the names you touch; wh
 - [x] engineer.md says which tests a member runs by hand and which pretest runs; the text is no longer than before (test on the length that is there today)
 - [ ] ~~The cli package's wall time alone on this Mac at GOMAXPROCS=2, before and after, is in the note, and after is at most half~~ (not relevant: Measured by walrus: 64,502 git processes in one run, about 90% of them hug's own calls per command, so no fixture change reaches half. The rest is its own task., crab, 2026-12-23)
 - [ ] @crab: two members in a row finish without a whole-package run by hand
-- [ ] scripts/pretest and scripts/ci-local-macos run tests with the real git first on PATH on a Mac, not Apple's stub (test); the cli package's time before and after is in the note
+- [x] scripts/pretest and scripts/ci-local-macos run tests with the real git first on PATH on a Mac, not Apple's stub (test); the cli package's time before and after is in the note
 
 ## Notes
 
@@ -46,5 +48,7 @@ crab rulings: base on origin/ci/sbbwt5-ta6sha-land (b607f87aac14, landing now, i
 check 1: engineer.md 1875 -> 1831 bytes; step 2 and the Before-landing pretest clause reworded, no line added; ee37e8bec text, a4491d42d TestEngineerTextSaysByHandVersusPretest (green); team pkg ok
 MEASURED BEFORE (base b607f87aa, nothing changed): go test -json -timeout 30m ./huginn/internal/cli at GOMAXPROCS=2 GOFLAGS=-p=2 nice 19: real 18m46s, user 8m05s, sys 10m20s (go test said ok 1079s); file /tmp/walrus/before.json. 681 tests+subtests, 178 over 3 s on the clock (parallel, so inflated); slowest: TestLandKeepsWhatWouldLoseWork 17.1s, TestLandOtherRedRunsAreNeverRerun 11.4, TestDeliveryInstructionsMatchCode 10.8, TestBackgroundSyncSameTaskAppendsConvergeAfterUpgrade 10.8, TestOrdinarySyncScalarFieldsKeepBoardAndReportLocal 10.6, TestSettledWaitsForSlowChild 10.3, TestReleaseCloseTwoClones 10.3. GIT PROCESS COUNT (PATH shim logging every git, one full run, 19m50s): 64,502 git processes for the package, ~18 ms each => essentially all of the CPU. By subcommand: rev-parse 13234, commit 6209, add 5775, diff 4823, remote 4492, config 3439, worktree 2473, show-ref 2168, symbolic-ref 1922, push 1157, init 811, check-ref-format 669. Mean 110 per test; top tests 250-390 each (TestReleaseCloseTwoClones 387). ONE app()+init test (TestLifecycleJSONContract, 20 hug commands): 166 git calls, of which the fixture is app() = 4 (init, 2 config, commit) + hug init ~12; the other ~150 are hug's own per-command calls (each Execute: rev-parse --show-toplevel, check-ref-format, remote, show-ref, symbolic-ref, rev-parse --verify HEAD; 34 rev-parse, 29 remote in that one test). newLandFix test (TestLandApprovedGreenFastForwards): 150 git calls, 4.9 s alone on a quiet machine. FINDING: the fixtures are a minority of the git calls (a template repo saves ~16 of ~110 per app() test, more for land/two-clone), the majority is production code re-asking git per command. A template alone cannot reach half. Also: /usr/bin/git is the Xcode stub: 14 ms/call vs 7 ms for /Applications/Xcode.app/Contents/Developer/usr/bin/git (xcrun --find git), but on a 3-test sample (TestCatchUp|TestLifecycle|TestLandBatch) putting it first on PATH gave 71 s -> 57 s wall, user 41.7 -> 25.5 s: -20% wall. Check 2 NOT met yet. Working branch jtjv0k at a4491d42d (check 1 only). Asking crab which way.
 AFTER (crab ruling B): 07c1f683b = base b607f87aa + ee37e8bec engineer.md, a4491d42d its test, b4952b14d scripts/real-git.sh (prefer_real_git: Mac only, only when PATH's git is /usr/bin/git, xcrun --find git once per script run, link in its own temp folder, else PATH untouched) sourced by scripts/pretest and scripts/ci-local-macos, + changelog.d/jtjv0k.md. Tests: scripts/test-pretest.sh cases 15a-15f (51 cases, 0 failed); mutants: drop the Darwin guard -> FAIL 15b; drop the stub guard -> FAIL 15e (and 10-10e); drop the -x guard -> FAIL 15d; (dropping '|| return 0' after xcrun is not a guard: the next line -x covers it, same outcome). scripts/pretest > /tmp/walrus/pretest.out 2>&1; echo exit=$? printed exit=0 (the diff touches only scripts and team, so pretest did not run cli). CLI PACKAGE ALONE, same command as before (GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -json -timeout 30m ./huginn/internal/cli), real git first on PATH via the helper: BEFORE real 18m46s user 8m05s sys 10m20s; AFTER real 12m10s user 4m45s sys 7m30s (-35% wall, -41% user, ok 663s). Machine shared both times (idle 49% before, 60% after at start), so read CPU not wall. Tests still over 3 s: not re-listed; every one is 100-390 git processes of hug's own per-command calls, which is bzyt7r. Pretest's cli run is the one whole-package run a member makes.
+check 4: scripts/test-pretest.sh 15a-15f, 51 cases 0 failed; cli alone 18m46s -> 12m10s wall, user 8m05s -> 4m45s (note); 07c1f683b
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
+- 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
