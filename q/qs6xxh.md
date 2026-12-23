@@ -1,7 +1,7 @@
 ---
 id: qs6xxh
 title: "Task page: H and L jump between headings; a section folds by its size"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["dove"]
@@ -9,6 +9,12 @@ labels: ["tui"]
 rank: "000i"
 created: 2026-11-25
 updated: 2026-11-25
+doing_since: "2026-12-22T21:39"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["dove"]
 ---
 
 ## Goal
@@ -51,3 +57,4 @@ crab: the strike reason on check 1 says 2025-11-25; the right date is 2026-11-25
 ## History
 - 2026-12-20T11:48 request 1 by crab
 - 2026-12-20T12:00 resolved request 1 by crab
+- 2026-12-22T21:39 todo -> doing/active (take)
