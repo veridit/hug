@@ -5,9 +5,9 @@
 # `xcrun --find git` names first on PATH, once per script run. It changes
 # nothing when this is not a Mac, xcrun is missing or fails, it names no
 # executable, or the git that PATH finds is not the stub (a Homebrew git, or a
-# fake a test put in front). A link in a folder of its own, not the Xcode
-# folder: that one holds a compiler, make and more that would shadow the
-# caller's. REAL_GIT_STUB names the stub (default /usr/bin/git) for the test.
+# fake a test put in front). The link lives in one lasting folder of its own,
+# ${TMPDIR:-/tmp}/hug-real-git-UID, not the Xcode folder: that one holds a
+# compiler, make and more that would shadow the caller's. REAL_GIT_STUB names the stub (default /usr/bin/git) for the test.
 prefer_real_git() {
   local found real dir
   [ "$(uname -s 2>/dev/null)" = Darwin ] || return 0
@@ -16,8 +16,14 @@ prefer_real_git() {
   command -v xcrun >/dev/null 2>&1 || return 0
   real="$(xcrun --find git 2>/dev/null)" || return 0
   [ -x "$real" ] || return 0
-  dir="$(mktemp -d "${TMPDIR:-/tmp}/real-git.XXXXXX")" || return 0
-  ln -s "$real" "$dir/git" || return 0
+  dir="${TMPDIR:-/tmp}/hug-real-git-$(id -u)"
+  mkdir -p "$dir" || return 0
+  # One lasting folder; the link is made again only when it is missing or names
+  # another git, under a temporary name and then mv -f: two runs can start together.
+  if [ "$(readlink "$dir/git" 2>/dev/null)" != "$real" ]; then
+    ln -s "$real" "$dir/git.$$" || return 0
+    mv -f "$dir/git.$$" "$dir/git" || { rm -f "$dir/git.$$"; return 0; }
+  fi
   PATH="$dir:$PATH"; export PATH; hash -r
   REAL_GIT_DIR="$dir"
 }
