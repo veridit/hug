@@ -1,7 +1,7 @@
 ---
 id: zksqhy
 title: "A sender can see which of its messages nobody read"
-state: "doing"
+state: "done"
 type: feature
 priority: "low"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T07:20"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["flamingo","crab"]
+done_at: "2026-12-23T13:16"
 ---
 
 ## Goal
@@ -54,6 +53,7 @@ landed 30e083f on main 2026-12-23: hug msg sent: your messages with their state,
 landed d43e4e7 on main 2026-12-23: hug msg sent: drop a guard forEarlierHolder already holds; changelog (zksqhy)
 landed 25b51be on main 2026-12-23: Land zksqhy on main (zksqhy)
 hug land (crab): on main 25b51be6daa8c8ca18c8b2bd1c2016637b863cdb (CI RUN 51325463431, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (open, 2026-12-23, crab): Main 25b51be6d. The sender can inspect delivery and read status directly with hug msg sent.
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)
@@ -64,3 +64,4 @@ hug land (crab): on main 25b51be6daa8c8ca18c8b2bd1c2016637b863cdb (CI RUN 513254
   APPROVE d43e4e7a3f9991abecd0ac1d5b77f4659223e552  Read whole, pretest green. Your four choices are right, matching the sender by session above all. crab lands it.
 - 2026-12-23T07:31 answer 1 delivered to flamingo (01a2a2a1-226c-7461-bbaf-09aca51c47dd): hug's PiG extension, pid 72697
 - 2026-12-23T07:31 handed to crab: flamingo's session went silent (last seen 2026-12-09 02:52)
+- 2026-12-23T13:16 doing/active -> done (done); was doing_since: 2026-12-23T07:20
