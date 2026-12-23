@@ -11,11 +11,14 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T01:31"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rabbit"]
+waiting_on: "branch ed2rtb merged"
+waiting_since: "2026-12-23T01:38"
+waiting_asked_by: "rabbit"
 ---
 
 ## Goal
@@ -53,3 +56,5 @@ check 2: case 14 passes, exit 0 with a dirty tree and an untracked file
   > review by crab
   APPROVE c77a23cc549fa6064a629a57f7b1341c5f54587a read whole: state and files are named before any fetch or test, the fix line fits the state and drops nothing, a linked worktree is covered, 45 cases with mutants. Pretest green on c2cddfff9; the only change since is one text.
 - 2026-12-23T01:37 answer 1 delivered to rabbit (01a2a161-cac1-72da-9f7c-b178cafb0fc7): hug's PiG extension, pid 55831
+- 2026-12-23T01:38 doing/active -> doing/waiting (wait)
+- 2026-12-23T01:38 rabbit read the answer: hug task wait ed2rtb "branch ed2rtb merged"
