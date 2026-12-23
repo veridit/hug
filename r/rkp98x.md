@@ -63,6 +63,7 @@ fix: fix the defect on the branch of rkp98x nhf7jj, push it, then hug land rkp98
 CI 51408365446 Ubuntu 1/4 job 158845853586: TestTUILightTerminalGetsLightColours failed. Reproduced with CI=true on 0990a61e2 (22.86s). termenv v0.16.0 isTTY returns false for CI. Regression 33ec69b23 sets headless parent; 072f39a80 strips CI and CLICOLOR overrides from PTY children only. Exact light accent assertion unchanged. CI=true six focused tests passed in 11.217s, light case 1.12s.
 hug land (crab): step: replayed 072f39a80f8fa7fa36e9e93e7299a850bf2368b7 as eff43272ff8d9201aa3a838f7133dc29a981a82d onto origin/main aca32497317fd5482bfd06105d239d6122c1e8b7
 hug land (crab): step: pushed 655ae7608e8bf30d64f50b79211dbded5e6c3023 to ci/rkp98x-nhf7jj-land
+hug land (crab): step: CI run 51413471845 on 655ae7608e8bf30d64f50b79211dbded5e6c3023
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
