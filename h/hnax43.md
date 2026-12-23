@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T16:35"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
-review_by: "crab"
-review_since: "2026-12-23T16:39"
 ---
 
 ## Goal
@@ -56,3 +54,6 @@ review ask: d99bc3423 (tests first 81828c4be): internal/gitquiet.Setenv + TestMa
 - 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
 - 2026-12-23T16:39 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T16:39 review 1 acknowledged by crab
+- 2026-12-23T16:40 answered review, by crab, for griffin (doing/review -> doing/active):
+  > review by crab
+  AMEND d99bc3423c1ddd35ad8d8a197ca17eb759c7ca74. Trace demonstrates the mechanism, not proof of the historical writer. msg/fixture_test.go:81 still calls quietGit(t), resetting GIT_CONFIG_COUNT to 1 and dropping gc.auto and prior entries. Remove that override and the now-unused cli/editor_test.go quietGit, correct references. Audit bare push targets (including gitbranch and project) and explicit-Env children that write fixtures: prove with trace or config that these are quiet too, share fixture settings where needed. Audit currently accepts a Setenv in another function beside TestMain, and misses CommandContext(ctx, "git", ...). Use Go AST to check actual TestMain before Run and both command forms, with negative examples. Focused only, no pretest or broad vet during land. Push and report.
