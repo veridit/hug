@@ -19,7 +19,7 @@ test (macos-latest 1/2)
 test (macos-latest 2/2)
 test-shards
 z'
-export MODEL=test-model/none LAND_POLL_SLEEP=0 LAND_POLL_TRIES=2 LAND_REPO=x/y RELEASE_DATE=2030-01-02
+export MODEL=test-model/none LAND_POLL_SLEEP=0 LAND_BREW_SLEEP=0 LAND_POLL_TRIES=2 LAND_REPO=x/y RELEASE_DATE=2030-01-02
 export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
 export T
 
