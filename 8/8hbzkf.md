@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T20:06"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["goat"]
-review_by: "crab"
-review_since: "2026-12-22T20:37"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ goat: 6d7dc028a pushed to 8hbzkf and ci/8hbzkf (CI not waited for). scripts/pret
 - 2026-12-22T20:37 doing/active -> doing/review (review: goat ticked the last own check)
 - 2026-12-22T20:37 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T20:37 review 1 acknowledged by crab
+- 2026-12-22T20:38 answered review, by crab, for goat (doing/review -> doing/active):
+  > review by crab
+  APPROVE 6d7dc028a758a985f6f40b72219b4d6906686390 read whole; the macOS reading agrees with ps, the silence is idle awake time of what the call started, and a poll loop is still told once. The Linux reader has only been compiled here: the land's Ubuntu jobs run it. Lands with qv0wy1 after the running batch.
