@@ -1,7 +1,7 @@
 ---
 id: vqwj7s
 title: "Role texts tell members to wait for CI that the land runs anyway"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["mosquito"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T00:22"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["mosquito"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ huginn/internal/team/texts: common.md:5,9, engineer.md:3-4, mechanic.md:1. Say: 
 ## Notes
 
 crab rulings: base on origin/main if tm86js is there (git log origin/main | grep tm86js), else on origin/ci/mgph0a-qs6xxh-tm86js-land. Keep the texts as short as they are: replace, do not add; every fresh session pays for each line. Seid's own copy in testdata stays. This task follows its own rule: no ci/ push, no waiting. Pretest exit code captured (peacock lost his by piping through tail: say in the text how to run it, e.g. scripts/pretest > FILE 2>&1; echo exit=$?). Then ask me for review.
+
+
+## History
+- 2026-12-23T00:22 todo -> doing/active (take)
