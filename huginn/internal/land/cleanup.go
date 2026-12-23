@@ -338,14 +338,24 @@ func (e Env) notOnMain(ctx context.Context, sha, main string) string {
 	if err != nil {
 		return cannot(err)
 	}
-	const rec = "--no-merges"
+	// -z: every record ends in the NUL after its last path, so nothing that
+	// trims the output (e.git does) can reach a path's own bytes; only the
+	// separators between records are dropped, never a byte of a path.
 	records := func(rev ...string) ([]string, error) {
-		args := append([]string{"log", rec, "--root", "--raw", "--no-abbrev", "--no-renames", "--format=%x02"}, rev...)
+		args := append([]string{"log", "-z", "--no-merges", "--root", "--raw", "--no-abbrev", "--no-renames", "--format=%x02%H%x03"}, rev...)
 		out, err := e.git(ctx, e.Dir, args...)
 		if err != nil {
 			return nil, err
 		}
-		return strings.Split(out, "\x02")[1:], nil
+		var recs []string
+		for _, chunk := range strings.Split(out, "\x02")[1:] {
+			_, rest, ok := strings.Cut(chunk, "\x03")
+			if !ok {
+				return nil, fmt.Errorf("unexpected output of git log")
+			}
+			recs = append(recs, strings.TrimLeft(rest, "\x00\n"))
+		}
+		return recs, nil
 	}
 	onMain, err := records(base + ".." + main)
 	if err != nil {
@@ -353,14 +363,14 @@ func (e Env) notOnMain(ctx context.Context, sha, main string) string {
 	}
 	have := map[string]bool{}
 	for _, r := range onMain {
-		have[strings.TrimSpace(r)] = true
+		have[r] = true
 	}
 	for _, c := range strings.Split(side, "\n") {
 		one, err := records("-1", c)
 		if err != nil || len(one) != 1 {
 			return cannot(fmt.Errorf("cannot read the change of %s", short(c)))
 		}
-		r := strings.TrimSpace(one[0])
+		r := one[0]
 		if r == "" || !have[r] { // an empty change proves nothing
 			return label(c)
 		}
