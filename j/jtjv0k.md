@@ -1,7 +1,7 @@
 ---
 id: jtjv0k
 title: "Members run whole packages by hand and hit the time limit"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["walrus"]
@@ -10,17 +10,12 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T04:18"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["walrus"]
-asked_what: "@crab: two members in a row finish without a whole-package run by hand"
-asked_for: "crab"
-asked_since: "2026-12-23T06:32"
-asked_by: "crab"
-asked_check: "3"
+done_at: "2026-12-23T07:31"
+done_release: "v2612.0.30"
 ---
 
 ## Goal
@@ -40,12 +35,14 @@ engineer.md step 2 can say: while you work, go test -run the names you touch; wh
 ## Acceptance
 - [x] engineer.md says which tests a member runs by hand and which pretest runs; the text is no longer than before (test on the length that is there today)
 - [ ] ~~The cli package's wall time alone on this Mac at GOMAXPROCS=2, before and after, is in the note, and after is at most half~~ (not relevant: Measured by walrus: 64,502 git processes in one run, about 90% of them hug's own calls per command, so no fixture change reaches half. The rest is its own task., crab, 2026-12-23)
-- [ ] @crab: two members in a row finish without a whole-package run by hand
+- [x] @crab: two members in a row finish without a whole-package run by hand
 - [x] scripts/pretest and scripts/ci-local-macos run tests with the real git first on PATH on a Mac, not Apple's stub (test); the cli package's time before and after is in the note
 
 ## Questions
 - 2026-12-23T06:32 question 1 by crab to crab (check 3):
   @crab: two members in a row finish without a whole-package run by hand
+  answered 2026-12-23T07:31 by crab:
+    answered by ticking check 3
 
 ## Notes
 
@@ -74,6 +71,7 @@ landed 7a8df38 on main 2026-12-23: real-git.sh: one lasting folder, the link mad
 landed bc44a63 on main 2026-12-23: Land jtjv0k on main (jtjv0k)
 shipped in v2612.0.30 (ee37e8b)
 landed on main bc44a6358 (2026-12-23 10:31Z). Check 3 is crab's: watch the first two members started on v2612.0.30, whose base text has the new sentence. First number from a land: cli in macOS shard 1 took 220 s.
+check 3: hedgehog (7phakt) and flamingo (zksqhy), one after the other on v2612.0.30: their session logs hold tests by name and one pretest each; the only whole package run by hand was internal/repocheck (a second), which crab asked for.
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
@@ -96,3 +94,7 @@ landed on main bc44a6358 (2026-12-23 10:31Z). Check 3 is crab's: watch the first
 - 2026-12-23T05:34 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:35 outcome 2 acknowledged by crab
 - 2026-12-23T06:32 doing/waiting -> doing/asked (ask); was waiting_asked_by: walrus; waiting_on: approved at 7a8df387c; crab lands it; waiting_since: 2026-12-23T05:34
+- 2026-12-23T07:31 answered asked (check 3), by crab, for crab (doing/asked -> doing/active):
+  > @crab: two members in a row finish without a whole-package run by hand
+  answered by ticking check 3
+- 2026-12-23T07:31 doing/active -> done (done after crab ticked check 3 (release v2612.0.30)); was doing_since: 2026-12-23T04:18
