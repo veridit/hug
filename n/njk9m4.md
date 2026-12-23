@@ -3,12 +3,13 @@ id: njk9m4
 title: "An approved member cannot take its next task until the land is done"
 state: todo
 type: bug
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
