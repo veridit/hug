@@ -47,6 +47,7 @@ hug land (crab): step: CI run 51408365446 on 661c653096775404b77b06b87c268d6aaad
 hug land (crab): step: local green 661c653096775404b77b06b87c268d6aaad10894 extras
 hug land (crab): not landed: batch rkp98x, nhf7jj: CI run 51408365446 is red: test (ubuntu 1/4)=failure; main unchanged
 fix: fix the defect on the branch of rkp98x nhf7jj, push it, then hug land rkp98x nhf7jj   (a red job is never rerun)
+hug land (crab): step: replayed c76aa83ad39caf2197bac4a4399f5de6bdc1c29a as 655ae7608e8bf30d64f50b79211dbded5e6c3023 onto origin/main eff43272ff8d9201aa3a838f7133dc29a981a82d
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
 - 2026-12-23T14:35 doing/active -> doing/review (review)
