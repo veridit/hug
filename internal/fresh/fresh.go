@@ -7,6 +7,7 @@ package fresh
 
 import (
 	"encoding/json"
+	"net/url"
 	"os"
 	"path/filepath"
 	"time"
@@ -16,27 +17,33 @@ type mark struct {
 	Since string `json:"since"`
 }
 
-func path(dir, name string) string { return filepath.Join(dir, name+".json") }
+// path is one file per name and repository: the same name picked in two
+// repositories is two members.
+func path(dir, name, repo string) string {
+	return filepath.Join(dir, name+"@"+url.PathEscape(repo)+".json")
+}
 
-// Mark records that name was picked, and its run started, at t.
-func Mark(dir, name string, t time.Time) error {
+// Mark records that name was picked in repo (the repository root as hug msg
+// names it in a message's To.Repo), and its run started, at t.
+func Mark(dir, name, repo string, t time.Time) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
 	b, _ := json.Marshal(mark{Since: t.UTC().Format(time.RFC3339)})
-	return os.WriteFile(path(dir, name), append(b, '\n'), 0o644)
+	return os.WriteFile(path(dir, name, repo), append(b, '\n'), 0o644)
 }
 
 // Clear forgets the mark of name: a name given with --name takes over what
 // was sent to it, as ever.
-func Clear(dir, name string) { os.Remove(path(dir, name)) }
+func Clear(dir, name, repo string) { os.Remove(path(dir, name, repo)) }
 
-// Since is when name was last picked; false when it was not (or dir is "").
-func Since(dir, name string) (time.Time, bool) {
-	if dir == "" || name == "" {
+// Since is when name was last picked in repo; false when it was not (or dir
+// or repo is "").
+func Since(dir, name, repo string) (time.Time, bool) {
+	if dir == "" || name == "" || repo == "" {
 		return time.Time{}, false
 	}
-	b, err := os.ReadFile(path(dir, name))
+	b, err := os.ReadFile(path(dir, name, repo))
 	if err != nil {
 		return time.Time{}, false
 	}

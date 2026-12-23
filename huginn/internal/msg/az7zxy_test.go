@@ -46,7 +46,7 @@ func inboxIDs(t *testing.T, w *world, p *pigRun) []string {
 func TestPickedNameDoesNotInheritTheEarlierHoldersMessages(t *testing.T) {
 	w := newWorld(t)
 	next, id := wrenSucceeded(t, w)
-	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", w.clock.Add(time.Minute)); err != nil {
+	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.clock.Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
 	if got := inboxIDs(t, w, next); len(got) != 0 {
@@ -77,7 +77,7 @@ func TestNameWithoutMarkTakesOverUnreadMessages(t *testing.T) {
 func TestPickedNameGetsMessagesSentAfterThePick(t *testing.T) {
 	w := newWorld(t)
 	next, _ := wrenSucceeded(t, w)
-	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", w.clock.Add(-time.Hour)); err != nil {
+	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.clock.Add(-time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	if got := inboxIDs(t, w, next); len(got) != 1 {
@@ -89,7 +89,7 @@ func TestPickedNameGetsMessagesSentAfterThePick(t *testing.T) {
 // is not the new member's; one after it is.
 func TestTeamReplyBeforeThePickIsNotTheNewMembers(t *testing.T) {
 	dir := t.TempDir()
-	if err := fresh.Mark(dir, "wren2", time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)); err != nil {
+	if err := fresh.Mark(dir, "wren2", "/r", time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)); err != nil {
 		t.Fatal(err)
 	}
 	e := Env{FreshDir: dir}
@@ -103,5 +103,32 @@ func TestTeamReplyBeforeThePickIsNotTheNewMembers(t *testing.T) {
 	}
 	if !(Env{}).mine(c, Message{To: to, At: "2030-01-02T03:04:04Z"}) {
 		t.Error("with no mark, a team reply to wren2 is not its own (takeover as today)")
+	}
+}
+
+// The mark binds to what was picked: a pig session of the name in that
+// repository. A jcode session of the same name, and a pig member of the
+// name in another repository, still take over what was sent to the one
+// before them.
+func TestFreshMarkDoesNotHideMessagesFromJcodeOrAnotherRepository(t *testing.T) {
+	dir := t.TempDir()
+	if err := fresh.Mark(dir, "otter", "/r", time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)); err != nil {
+		t.Fatal(err)
+	}
+	e := Env{FreshDir: dir}
+	before := "2030-01-02T03:04:04Z"
+	jcodeOld := Message{At: before, To: Party{Name: "otter", Harness: "jcode", Session: "old", Repo: "/r"}}
+	jcodeNew := me{Party: Party{Name: "otter", Harness: "jcode", Session: "new", Repo: "/r"}}
+	if !e.mine(jcodeNew, jcodeOld) {
+		t.Error("a jcode otter in /r does not take over a message to the earlier jcode otter: the pig mark hides it")
+	}
+	pigOld := Message{At: before, To: Party{Name: "otter", Harness: hPig, Session: "old", Repo: "/other"}}
+	pigNew := me{Party: Party{Name: "otter", Harness: hPig, Session: "new", Repo: "/other"}}
+	if !e.mine(pigNew, pigOld) {
+		t.Error("a pig otter in /other does not take over: the mark is of /r")
+	}
+	teamOld := Message{At: before, To: Party{Name: "otter", Harness: "team", Repo: "/other"}}
+	if !e.mine(pigNew, teamOld) {
+		t.Error("a team reply to otter in /other is hidden by the mark of /r")
 	}
 }

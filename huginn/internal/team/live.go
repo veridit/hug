@@ -160,12 +160,13 @@ func (c Config) register(role string) (Config, func(), error) {
 	}
 	// A name hug picked belongs to a new member: hug msg leaves out what was
 	// sent to it before now (az7zxy). A name given keeps taking over.
+	repo := canonicalPath(repoRoot(c.Cwd))
 	if picked {
-		if err := fresh.Mark(c.freshDir(), c.Name, c.now()); err != nil {
+		if err := fresh.Mark(c.freshDir(), c.Name, repo, c.now()); err != nil {
 			return c, nil, refuse("cannot write "+c.freshDir()+": "+err.Error(), "chmod u+w "+filepath.Dir(c.freshDir()))
 		}
 	} else {
-		fresh.Clear(c.freshDir(), c.Name)
+		fresh.Clear(c.freshDir(), c.Name, repo)
 	}
 	b, _ := json.Marshal(Live{Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Started: c.now().UTC().Format(time.RFC3339)})
 	p := filepath.Join(c.liveDir(), c.Name+".json")
@@ -266,4 +267,17 @@ func addName(m map[string]bool, n string) {
 	if nameRe.MatchString(n) {
 		m[n] = true
 	}
+}
+
+// canonicalPath is p as hug msg names a repository: cleaned, symlinks
+// resolved ("" stays "").
+func canonicalPath(p string) string {
+	if p == "" {
+		return ""
+	}
+	p = filepath.Clean(p)
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		p = r
+	}
+	return p
 }

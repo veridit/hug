@@ -744,8 +744,14 @@ func (e Env) mine(c me, m Message) bool {
 
 // forEarlierHolder reports whether m was sent before hug team run picked
 // c's name for a new member (az7zxy): it was for whoever held the name then.
+// Only a pig session's name in the repository it was picked in is marked: a
+// jcode session of the same name, or a member in another repository, is not
+// that member.
 func (e Env) forEarlierHolder(c me, m Message) bool {
-	since, ok := fresh.Since(e.FreshDir, c.Name)
+	if c.Harness != hPig {
+		return false
+	}
+	since, ok := fresh.Since(e.FreshDir, c.Name, c.Repo)
 	if !ok {
 		return false
 	}
