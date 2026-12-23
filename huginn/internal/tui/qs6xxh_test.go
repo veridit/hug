@@ -9,6 +9,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // qs6xxh (Jørgen 2026-11-25 on 9a479v, jhf 2026-12-20): H and L on a task's
@@ -256,5 +257,47 @@ func TestAResizeDoesNotFoldTheSectionTheReaderIsIn(t *testing.T) {
 	m = next.(model)
 	if !strings.Contains(detailPlain(m), "⌄ DETAILS (20)") {
 		t.Fatalf("the resize folded the Details the reader is in:\n%s", detailPlain(m))
+	}
+}
+
+// A check that carries a question to a person keeps Acceptance open,
+// however tall, even with the focus elsewhere.
+func TestAcceptanceWithAQuestionOnACheckNeverFolds(t *testing.T) {
+	s := &task.Store{Root: t.TempDir()}
+	var checks []string
+	for i := 1; i <= 40; i++ {
+		checks = append(checks, fmt.Sprintf("check number %d", i))
+	}
+	r, err := s.New(task.NewOptions{Title: "Asked", Goal: "g", Acceptance: checks})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Take(r.Task.ID, "tester"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Ask(r.Task.ID, task.Question{What: "which one?", For: "tester", Check: 5}, "bot"); err != nil {
+		t.Fatal(err)
+	}
+	m := newModel(s, Options{User: "tester"})
+	m.width, m.height = 100, 30
+	m.resize()
+	m = openID(t, m, r.Task.ID)
+	m.unfolded = nil
+	m.detailPane = focusPage
+	m.syncDetail()
+	text := detailPlain(m)
+	if !strings.Contains(text, "check number 40") || strings.Contains(text, "› ACCEPTANCE") {
+		t.Fatalf("Acceptance with a question on a check folded:\n%s", text)
+	}
+}
+
+// A find leaves a section that is short, so open, as it is: typing text it
+// does not hold must not fold it.
+func TestFindLeavesAShortSectionOpen(t *testing.T) {
+	m := sizedTask(t, 2, 3, 3)
+	m = typeFind(m, "zzz no such text")
+	text := detailPlain(m)
+	if !strings.Contains(text, "⌄ NOTES (3)") || !strings.Contains(text, "⌄ HISTORY (3)") {
+		t.Fatalf("a find folded a short section:\n%s", text)
 	}
 }
