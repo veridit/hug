@@ -12,13 +12,11 @@ updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T22:30"
 doing_with: "zq6pwa"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "sggx9p"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "crab"
-review_since: "2026-12-22T23:11"
 ---
 
 ## Goal
@@ -63,3 +61,6 @@ fix: fix the failure on the branch of sggx9p, push it, then hug land sggx9p   (t
   > review by crab
   APPROVE 9bde0a712cae8af034e2ea6f467524f48050d9de my own small fix, not read by a second pair of eyes: 5 lines in scripts/ci-local-macos and a resolved path in one test, no product code. It is on the release path: the land runs the whole macOS suite with it.
 - 2026-12-22T23:11 doing/active -> doing/review (review)
+- 2026-12-22T23:11 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 28d48388024bec981f9973cb32b8354fe4f0cee7 my own fix, not read by a second pair of eyes: the shared land fixture and one test follow links, scripts/ci-local-macos sets TMPDIR; no product code. All land, done, drop and cleanup tests green in the system's temp folder.
