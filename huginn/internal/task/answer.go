@@ -56,6 +56,9 @@ var (
 	answeredHead      = regexp.MustCompile(`^- (\S+) answered (\w+)(?: \((?:question \d+, )?check (\d+)\)| \(question \d+\))?, by (.+?)(?:, for (.+?))? \([^()]*\):$`)
 	answeredQuestionN = regexp.MustCompile(`^- \S+ answered \w+ \(question (\d+)`)
 	readLine          = regexp.MustCompile(`^- (\S+) (.+?) read the answer(?:: (.*))?$`)
+	// answerAck is the receipt of answer N (receipt.go): "answer N
+	// acknowledged by NAME".
+	answerAck = regexp.MustCompile(`^- \S+ answer (\d+) acknowledged by (\S+)`)
 )
 
 // unseenAnswer is the newest answered line in history whose asker has not
@@ -95,10 +98,29 @@ func readAnswers(history []string) (*Answer, *Outcome) {
 // scanAnswers is readAnswers, and the newest answer block seen or not
 // (gmzd87: what an answer's delivery says).
 func scanAnswers(history []string) (cur *Answer, outcome *Outcome, last *Answer) {
+	cur, outcome, last, _ = scanAnswersOpen(history)
+	return cur, outcome, last
+}
+
+// openAnswer is the newest answer its asker has not acted on, whether or
+// not the asker has it (acknowledged): the one a write by the asker turns
+// into an outcome (markRead).
+func openAnswer(history []string) *Answer {
+	_, _, _, open := scanAnswersOpen(history)
+	return open
+}
+
+// scanAnswersOpen is scanAnswers, and the newest answer its asker has not
+// acted on yet. One notion of seen (xgnv9c): the receipt. An answer N
+// acknowledged by its asker is seen (cur is nil), as one the asker acted on
+// is; but it is still open, so the asker's first write after it still
+// reads as its outcome.
+func scanAnswersOpen(history []string) (cur *Answer, outcome *Outcome, last *Answer, open *Answer) {
 	seen := func() {
 		if cur != nil && (cur.For == "" || strings.EqualFold(cur.For, cur.By)) {
 			cur = nil
 		}
+		open = cur
 	}
 	n := 0 // answer blocks so far, counted as answerCount does: cur is "answer n"
 	for i := 0; i < len(history); i++ {
@@ -140,15 +162,23 @@ func scanAnswers(history []string) (cur *Answer, outcome *Outcome, last *Answer)
 			seen()
 			continue
 		}
-		if m := readLine.FindStringSubmatch(line); m != nil && cur != nil && strings.EqualFold(m[2], cur.For) {
+		if m := answerAck.FindStringSubmatch(line); m != nil && cur != nil {
+			// Exactly this answer, by exactly its asker: a later answer is
+			// news again, and so is one only somebody else acknowledged.
+			if k, _ := strconv.Atoi(m[1]); k == cur.n && strings.EqualFold(m[2], receiptName(cur.For)) {
+				cur = nil
+			}
+			continue
+		}
+		if m := readLine.FindStringSubmatch(line); m != nil && open != nil && strings.EqualFold(m[2], open.For) {
 			outcome = nil
 			if m[3] != "" {
-				outcome = &Outcome{Stage: cur.Stage, By: cur.By, For: cur.For, At: m[1], Text: m[3], N: cur.n, Check: cur.Check, Answer: cur.Text}
+				outcome = &Outcome{Stage: open.Stage, By: open.By, For: open.For, At: m[1], Text: m[3], N: open.n, Check: open.Check, Answer: open.Text}
 			}
-			cur = nil
+			cur, open = nil, nil
 		}
 	}
-	return cur, outcome, last
+	return cur, outcome, last, open
 }
 
 // answerBlock is the History block of an answer: the head (without the
@@ -316,7 +346,10 @@ func answerOn(d *Document, ts []Task, q int, text, by string) error {
 // the answer counts as seen). It reports whether it wrote an outcome (a
 // read line with the write in it, 41hhgn check 11).
 func markRead(d *Document, actor, action string) bool {
-	if actor = strings.TrimSpace(actor); actor == "" || !AnswerFor(d.Task, actor) {
+	// The open answer, not Task.Answer: one its asker acknowledged (or on a
+	// task since done) is still the asker's to act on (xgnv9c).
+	open := openAnswer(d.historyLines())
+	if actor = strings.TrimSpace(actor); actor == "" || open == nil || !strings.EqualFold(open.For, actor) {
 		return false
 	}
 	line := stamp() + " " + actor + " read the answer"

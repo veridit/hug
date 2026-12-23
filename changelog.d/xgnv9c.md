@@ -1,0 +1,1 @@
+- An answer its asker acknowledged (the receipt line "answer N acknowledged by NAME") is no longer announced again, and a done or dropped task announces no answer; the board's coordinator hears what an asker did with an answer once, not again every day; an item a session acknowledged without a delivery line is not said to that session again.
