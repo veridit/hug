@@ -1,0 +1,1 @@
+- CI on a release commit that differs from an already tested commit only in CHANGELOG.md and changelog.d/ runs the ubuntu jobs and no macOS or Windows job, so the next land gets the Macs (scripts/ci-tested.sh).

@@ -22,15 +22,23 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tested: ${{ steps.tested.outputs.tested }}
+      exclude: ${{ steps.tested.outputs.exclude }}
+      oses: ${{ steps.tested.outputs.oses }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50 # scripts/ci-tested.sh looks 30 first-parent commits back
       - name: No-secrets gate (whole repository)
         run: ./muninn/scripts/check-secrets.sh --all
       - name: Already passed on a land branch? (main only)
         # scripts/land --promote moves main to a commit whose ci run on
         # ci/X-land passed every job; running all 18 jobs again on main is
         # the same test twice (6 of 30 runs, 2026-12-19). A commit pushed to
-        # main without a green run (a release merge, a direct push) runs in full.
+        # main without a green run (a direct push) runs in full. A release
+        # commit differs from the commit CI passed in CHANGELOG.md and
+        # changelog.d/ only: scripts/ci-tested.sh says "text", and the macOS
+        # and Windows test jobs are left out (rcsaf2, test-shards then checks
+        # the ubuntu units only). Any other file, or any doubt: "no", in full.
         id: tested
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -39,10 +47,13 @@ jobs:
           SHA: ${{ github.sha }}
           RUN: ${{ github.run_id }}
         run: |
-          n="$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&status=success&per_page=100" \
-            --jq "[.workflow_runs[] | select(.path == \".github/workflows/ci.yml\" and .id != $RUN)] | length")"
-          echo "green ci runs on $SHA: $n"
-          if [ "$n" -gt 0 ]; then echo tested=yes >> "$GITHUB_OUTPUT"; fi
+          word="$(scripts/ci-tested.sh)"
+          echo "tested: $word"
+          echo "tested=$word" >> "$GITHUB_OUTPUT"
+          if [ "$word" = text ]; then
+            echo 'exclude=[{"os":"macos"},{"os":"windows"}]' >> "$GITHUB_OUTPUT"
+            echo 'oses=ubuntu' >> "$GITHUB_OUTPUT"
+          fi
 
   test:
     # The suite in shards (7s66md): one OS run was 14 minutes on one runner.
@@ -58,6 +69,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # "text" (a release commit, scripts/ci-tested.sh): no macOS, no Windows.
+        exclude: ${{ fromJSON(needs.secrets.outputs.exclude || '[]') }}
         include:
           - {os: ubuntu, runner: ubuntu-latest, shard: 1, shards: 4}
           - {os: ubuntu, runner: ubuntu-latest, shard: 2, shards: 4}
@@ -189,8 +202,14 @@ jobs:
           go-version: ${{ steps.go.outputs.version }}
       - name: scripts/pretest tests (fake go test, scratch repos)
         run: scripts/test-pretest.sh
+      - name: scripts/ci-tested.sh tests (fake gh, scratch repos)
+        run: scripts/test-ci-tested.sh
       - name: Each unit ran in exactly one shard
-        run: scripts/ci-shard-check.sh . ubuntu macos windows
+        # A "text" commit (scripts/ci-tested.sh) ran the ubuntu shards only.
+        run: |
+          oses="${{ needs.secrets.outputs.oses || 'ubuntu macos windows' }}"
+          [ "$oses" = "ubuntu macos windows" ] || echo "only $oses ran (changelog text only since a green commit): checking those"
+          scripts/ci-shard-check.sh . $oses
 
   bench:
     # Benchmarks out of the normal suite (Jørgen, 2026-11-17 10:00): one

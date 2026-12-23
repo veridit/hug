@@ -15,6 +15,7 @@ cat > "$FAKE/bin/gh" <<'G'
 echo "$*" >> "$FAKE/gh.log"
 [ -z "${FAKE_GH_FAIL:-}" ] || { echo "gh: HTTP 500" >&2; exit 1; }
 sha="$(printf '%s' "$2" | sed -n 's/.*head_sha=\([0-9a-f]*\).*/\1/p')"
+[ ! -e "$FAKE/failsha" ] || ! grep -qx "$sha" "$FAKE/failsha" || { echo "gh: HTTP 502" >&2; exit 1; }
 cat "$FAKE/green/$sha" 2>/dev/null || echo 0
 G
 chmod +x "$FAKE/bin/gh"; export PATH="$FAKE/bin:$PATH"
@@ -85,6 +86,9 @@ fresh; green HEAD; for i in $(seq 1 29); do echo $i >> CHANGELOG.md; c "t$i"; do
 check "7e a green commit 29 back: text" '[ "$OUT" = text ]'
 fresh; green HEAD 0; echo more >> CHANGELOG.md; c rel; say
 check "7f a count of 0 is not green: no" '[ "$OUT" = no ]'
+
+fresh; green HEAD; echo m >> CHANGELOG.md; c mid; echo n >> CHANGELOG.md; c rel; git rev-parse HEAD~1 > "$FAKE/failsha"; say; rm -f "$FAKE/failsha"
+check "7g gh fails on one ancestor (not on the SHA): no, never skipped over" '[ "$OUT" = no ] && [ -n "$ERR" ]'
 
 # 8: the workflow uses it
 yml="$here/../.github/workflows/ci.yml"
