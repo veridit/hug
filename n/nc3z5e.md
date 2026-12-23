@@ -62,3 +62,4 @@ check 3: TestLandEmptiedTwiceStopsNamingTheFolder: fix: hug land ID, no branch c
 - 2026-12-23T01:58 octopus read the answer: hug task check nc3z5e 1 "TestLandEmptiedReplayFolderIsRebuiltAndLands (emptied, gone), TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt, TestLa…"
 - 2026-12-23T01:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:58 doing/active -> doing/review (review: octopus ticked the last own check)
+- 2026-12-23T01:58 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
