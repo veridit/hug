@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-23T01:53"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["monkey"]
+review_by: "crab"
+review_since: "2026-12-23T02:19"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ hd74ct show: 'question 2 to jhf (check 5)' (deduce afterrelease) and 'question 3
 
 ## Acceptance
 - [x] a test: hug task ask ID --check N while question K on check N is open exits non-zero with 'question K already asks check N' and a fix: line
-- [ ] a test: the asker withdraws its open question (hug task ask ID --withdraw K or similar); the person's ASKED no longer lists it
+- [x] a test: the asker withdraws its open question (hug task ask ID --withdraw K or similar); the person's ASKED no longer lists it
 
 ## Notes
 
@@ -44,5 +46,7 @@ crab rulings: base on origin/main. (1) ask ID --check N while question K on chec
 
 
 check 1: 583f22082: TestAskRefusesSecondOpenQuestionOnCheck (task), TestAskSecondOpenQuestionOnCheckRefused (cli, exit 2, 'question 1 already asks check 1 (to jhf, since ...)', fix: hug task ask ID --withdraw 1), MCP TestAskDuplicateAndWithdrawOverMCP; red before the fix: 'a second open question on check 1 was accepted'; scripts/pretest exit=0
+check 2: 583f22082: TestWithdrawQuestion (task), TestAskWithdrawLeavesPersonsList (cli: ls --asked --to jhf no longer lists it), MCP withdraw field; stranger refused with fix: hug msg send ASKER; pretest exit=0
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take)
+- 2026-12-23T02:19 doing/active -> doing/review (review: monkey ticked the last own check)
