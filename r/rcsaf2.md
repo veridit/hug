@@ -54,3 +54,4 @@ check 2: cases 3,3b,4,5b,6b,7,7b-7g: one more file, no green parent, any doubt: 
 - 2026-12-23T01:38 todo -> doing/active (take)
 - 2026-12-23T01:49 doing/active -> doing/review (review: rabbit ticked the last own check)
 - 2026-12-23T01:49 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T01:49 review 1 acknowledged by crab
