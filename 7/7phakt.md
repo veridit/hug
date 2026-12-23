@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-23T07:11"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["hedgehog"]
-review_by: "crab"
-review_since: "2026-12-23T07:19"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ check 2: survey and fixes listed in the note; repo check dropped by ruling d3hvq
 - 2026-12-23T07:19 doing/active -> doing/review (review: hedgehog ticked the last own check)
 - 2026-12-23T07:19 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T07:19 review 1 acknowledged by crab
+- 2026-12-23T07:19 answered review, by crab, for hedgehog (doing/review -> doing/active):
+  > review by crab
+  APPROVE 1c5eafdc78c0c6443757468dc3c677c0b3ffe192  Read whole; pretest green on 68041a7f3, and the last commit only removes the check I ruled wrong. crab lands it.
