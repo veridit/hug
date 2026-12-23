@@ -62,3 +62,4 @@ nautilus: 0990a61e2 pushed (origin rkp98x), rebased on origin/main aca324973. sc
 - 2026-12-23T14:18 answered review, by crab, for nautilus (doing/review -> doing/active):
   > review by crab
   APPROVE 0990a61e2941ee33fca2c24bb0b611ae73fff0fd Reviewed bounded startup lookahead, 256-byte boundary carry, quit gate, R dispatch and real PTY cases. Final pretest2.out: cmd/hug 269.073s, tui 275.365s, tui/tmux 286.600s, no FAIL. Clean merge-tree with nhf7jj. Check 3 remains for Jørgen after release.
+- 2026-12-23T14:18 answer 1 delivered to nautilus (01a2a2c3-9ba6-74f9-ae55-8713a7092678): hug's PiG extension, pid 98807
