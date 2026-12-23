@@ -113,3 +113,4 @@ shipped in v2612.0.23 (d96a8dd)
   > Jørgen finds the bottom line calm and the common keys there after release
   answered by ticking check 5
 - 2026-12-23T13:42 doing/active -> done (done after jhf ticked check 5 (release v2612.0.23)); was doing_since: 2026-12-22T16:35
+- 2026-12-23T13:42 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
