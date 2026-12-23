@@ -35,7 +35,7 @@ live.go liveMembers uses pidAlive only. Readers: hug team ls, the picker of a fr
 ## Acceptance
 - [x] Fail-first test: a live file whose pid is alive but is another process is not listed, and its file is removed
 - [x] Test: a real member's run is still listed, also when its pig has ended
-- [ ] Every reader of the live files goes through the shared check (list in the note)
+- [x] Every reader of the live files goes through the shared check (list in the note)
 - [ ] Fail-first test: a jcode session whose last_pid now belongs to a process started after its last write is not live: its name is free to take, and hug team run and hug task take agree
 
 ## Notes
@@ -66,5 +66,6 @@ MUTANTS (guard removed -> test that fails): Same start compare -> '!st.After(wri
 OPEN: CI 18 of 18 on 9e04f2a18 not yet seen. gofmt flags team_test.go (not mine, was unformatted on main).
 check 1: TestAReusedPidIsNotAMemberAndItsFileGoes (ls, liveMembers, stop-list), red at 721505f12, green at 9e04f2a18 locally; mutant listed in note
 check 2: TestARealMembersRunIsListedAlsoWhenItsPigEnded: real fake hug/pig processes, pig ended, via real ps; green locally at 9e04f2a18
+check 3: readers listed in the note: choose.go, deliver.go, msg/session.go, msg/agents.go, dupname.go LiveNames, team/live.go (Ls, picker, Stop's list)
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
