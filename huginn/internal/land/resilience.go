@@ -231,11 +231,13 @@ var awakeCommand = func(goos string, pid int) *exec.Cmd {
 	if goos != "darwin" {
 		return nil
 	}
-	return exec.Command("caffeinate", "-i", "-w", strconv.Itoa(pid))
+	return exec.Command("caffeinate", "-i", "-s", "-w", strconv.Itoa(pid))
 }
 
-// holdAwake holds the no-idle-sleep assertion (macOS) until the returned
-// function runs: the Mac slept 48 min under queued lands (ez1c9h).
+// holdAwake holds the no-idle-sleep (-i) and no-system-sleep (-s) assertions
+// (macOS) until the returned function runs: the Mac slept 48 min under queued
+// lands (ez1c9h), and 16 min in a dark wake under -i alone (xq5eyn). -s holds
+// on mains power only; on battery a closed Mac still sleeps.
 func (e Env) holdAwake() func() {
 	goos := e.OS
 	if goos == "" {
@@ -253,7 +255,7 @@ func (e Env) holdAwake() func() {
 		e.say("could not run %s (%v): the machine may sleep during this land", strings.Join(cmd.Args, " "), err)
 		return func() {}
 	}
-	e.say("holding the machine awake for this land: %s", strings.Join(cmd.Args, " "))
+	e.say("holding the machine awake for this land: %s (mains power only: on battery a closed Mac still sleeps)", strings.Join(cmd.Args, " "))
 	return func() {
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()

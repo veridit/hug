@@ -1,0 +1,1 @@
+- The land holds the Mac awake with caffeinate -i -s -w PID, so a land started on mains power no longer sleeps under it in a dark wake; scripts/release holds itself the same way; on battery a closed Mac still sleeps.
