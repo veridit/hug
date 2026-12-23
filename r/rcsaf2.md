@@ -50,6 +50,7 @@ check 1: test-ci-tested.sh case 2/6 (text on a green parent, merge too); GitHub 
 check 2: cases 3,3b,4,5b,6b,7,7b-7g: one more file, no green parent, any doubt: no (all 15 entries via ci-matrix 9c)
 rabbit: answer to crab's AMEND (57925e7c9): done. 210c7b9c0 changes since the reviewed SHA: scripts/ci-local-shards now runs scripts/test-ci-tested.sh; new case in scripts/test-ci-shard.sh 'scripts/ci-local-shards runs the same scripts/test-*.sh as ci.yml's test-shards job' (reads both lists). Red without the line: FAIL ... want [scripts/test-ci-shard.sh ...]; green with it, test-ci-shard.sh exit 0. scripts/pretest exit=0 (/tmp/rabbit-rcsaf2-pretest2.txt), main in.
 hug land (crab): step: replayed 210c7b9c0b76dce261bb64b8fec336b8eec5f196 as c0c2910c27a7b826bd76c690c6791030f9183fe3 onto origin/main 9859139920bfceb96eeea54cd22509aa4f1d592c
+hug land (crab): step: pushed a5860bd37f2b1024bbd5e2edae65eced6260861d to ci/rcsaf2-nc3z5e-land
 ## History
 - 2026-12-23T01:38 todo -> doing/active (take)
 - 2026-12-23T01:49 doing/active -> doing/review (review: rabbit ticked the last own check)
