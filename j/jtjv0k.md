@@ -59,3 +59,4 @@ Review amend answered, 7a8df387c (since 07c1f683b: real-git.sh uses one lasting 
 - 2026-12-23T05:26 answer 1 delivered to walrus (01a2a1fb-1b30-7723-a6a1-d749c6a6bb30): hug's PiG extension, pid 49188
 - 2026-12-23T05:33 walrus read the answer: hug task note jtjv0k "Review amend answered, 7a8df387c (since 07c1f683b: real-git.sh uses one lasting folder ${TMPDIR:-/tmp}/hug-real-git-$(i…"
 - 2026-12-23T05:33 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T05:33 outcome 1 acknowledged by crab
