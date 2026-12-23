@@ -244,6 +244,68 @@ func TestLandKeepsAFailFirstBranchWhoseMergeAddsWhatMainLacks(t *testing.T) {
 	noDestructiveFix(t, out)
 }
 
+// git cherry compares patch ids, which ignore whitespace and are blind to
+// more: a string "a b" and "ab" have one patch id. Only a byte-identical
+// record (paths, modes, both blob ids) on main proves a commit landed.
+func TestLandJudgesAFailFirstCommitByItsExactContent(t *testing.T) {
+	cases := []struct {
+		name                string
+		mainBytes, ffBytes  string
+		mainMode, ffMode    os.FileMode
+		kept                bool
+		cherryCallsItLanded bool
+	}{
+		{name: "whitespace in a string", mainBytes: "const word = \"ab\"\n", ffBytes: "const word = \"a b\"\n", mainMode: 0o644, ffMode: 0o644, kept: true, cherryCallsItLanded: true},
+		{name: "binary file that differs", mainBytes: "\x00ab\x01", ffBytes: "\x00a b\x01", mainMode: 0o644, ffMode: 0o644, kept: true},
+		{name: "mode change", mainBytes: "echo hi\n", ffBytes: "echo hi\n", mainMode: 0o644, ffMode: 0o755, kept: true},
+		{name: "identical text", mainBytes: "const word = \"ab\"\n", ffBytes: "const word = \"ab\"\n", mainMode: 0o644, ffMode: 0o644},
+		{name: "identical binary and mode", mainBytes: "\x00ab\x01", ffBytes: "\x00ab\x01", mainMode: 0o755, ffMode: 0o755},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			f := newLandFix(t, "")
+			id, old := f.task("Feature", "feature.txt", "feature\n")
+			// main gets a commit editing base.txt (it exists on both sides: a new file has another patch id), as its own commit
+			lgit(t, f.other, "pull", "-q", "origin", "main")
+			if err := os.WriteFile(filepath.Join(f.other, "base.txt"), []byte(c.mainBytes), c.mainMode); err != nil {
+				t.Fatal(err)
+			}
+			lgit(t, f.other, "add", "-A")
+			lgit(t, f.other, "commit", "-q", "-m", "edit base")
+			lgit(t, f.other, "push", "-q", "origin", "HEAD:main")
+			// the fail-first branch holds the task's commit and an edit of base.txt
+			lgit(t, f.a.Cwd, "checkout", "-q", "-b", "ff-blob", old)
+			if err := os.WriteFile(filepath.Join(f.a.Cwd, "base.txt"), []byte(c.ffBytes), c.ffMode); err != nil {
+				t.Fatal(err)
+			}
+			lgit(t, f.a.Cwd, "add", "-A")
+			lgit(t, f.a.Cwd, "commit", "-q", "-m", "edit base")
+			blob := lgit(t, f.a.Cwd, "rev-parse", "--short", "HEAD")
+			lgit(t, f.a.Cwd, "push", "-q", "origin", "HEAD:refs/heads/ci/"+id+"-failfirst")
+			lgit(t, f.a.Cwd, "checkout", "-q", "main")
+			f.rebased(id, "", "2001-01-01T00:00:00")
+			if c.cherryCallsItLanded {
+				if got := lgit(t, f.a.Cwd, "cherry", "origin/main", "ff-blob"); !strings.Contains(got, "- "+lgit(t, f.a.Cwd, "rev-parse", "ff-blob")) {
+					t.Fatalf("the case needs git cherry to call the edit landed ('- SHA'), it said:\n%s", got)
+				}
+			}
+			code, out := f.land(id)
+			if code != 0 {
+				t.Fatalf("land: exit %d\n%s", code, out)
+			}
+			name := "ci/" + id + "-failfirst"
+			if c.kept {
+				if !f.remoteHas(name) || !strings.Contains(out, "kept origin/"+name) || !strings.Contains(out, blob) {
+					t.Fatalf("content main lacks: %s must stay and the line name %s:\n%s", name, blob, out)
+				}
+				noDestructiveFix(t, out)
+			} else if f.remoteHas(name) {
+				t.Fatalf("every commit on %s is on main byte for byte; it must go:\n%s", name, out)
+			}
+		})
+	}
+}
+
 // A comparison that fails is not a proof: the branch stays, never reads as
 // landed.
 func TestLandKeepsAFailFirstBranchWhenTheComparisonFails(t *testing.T) {
