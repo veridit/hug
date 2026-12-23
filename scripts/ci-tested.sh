@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The word ci.yml's "already passed" step reads for a push to main (rcsaf2):
 #   yes   this SHA has a green ci run (a land branch's run: the same test twice)
+#         or a hug/land success status (hug land's record of that pass, 2x8cw1)
 #   text  the newest ancestor on the first-parent line with a green ci run differs
 #         from this SHA only in CHANGELOG.md and changelog.d/ (a release commit):
 #         the ubuntu jobs run, the macOS and Windows jobs do not
@@ -15,10 +16,19 @@ LIMIT=30   # ancestors searched
 say() { echo "$1"; exit 0; }
 why() { echo "ci-tested: $1" >&2; }
 
-# green SHA: the number of green ci runs on SHA, or fails.
+# green SHA: the number of green ci runs on SHA, or, when there are none, the
+# number of success statuses hug/land wrote on it (2x8cw1: hug land writes one
+# on the SHA it pushes to main, after CI passed there and the macOS tests ran
+# here). The status is trusted without asking who wrote it: only an account
+# that can push to this repository can write a commit status on it. Or fails.
 green() {
-  gh api "repos/$REPO/actions/runs?head_sha=$1&status=success&per_page=100" \
-    --jq "[.workflow_runs[] | select(.path == \".github/workflows/ci.yml\" and .id != $RUN)] | length"
+  local n
+  n="$(gh api "repos/$REPO/actions/runs?head_sha=$1&status=success&per_page=100" \
+    --jq "[.workflow_runs[] | select(.path == \".github/workflows/ci.yml\" and .id != $RUN)] | length")" || return 1
+  case "$n" in ''|*[!0-9]*) echo "$n"; return 0 ;; esac
+  [ "$n" -gt 0 ] && { echo "$n"; return 0; }
+  gh api "repos/$REPO/commits/$1/statuses?per_page=100" \
+    --jq '[.[] | select(.context == "hug/land" and .state == "success")] | length'
 }
 
 n="$(green "$SHA" 2>&1)" || { why "gh failed on $SHA: $n"; say no; }
