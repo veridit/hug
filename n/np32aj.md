@@ -51,6 +51,7 @@ mouse: 3c197465e on np32aj and ci/np32aj. Rebased on origin/main; cache schema 4
 mouse: mutants on 3c197465e (each applied to a clean tree, then reverted; git status clean): (1) TagAsk without its no-list guard: TestNewOnBoardWithoutTagListSaysNothing fails. (2) UntaggedFinding without it: TestNewOnBoardWithoutTagListSaysNothing fails. (3) closed tasks counted as open: TestLintAdvisesUntaggedOnce and TestLintUntaggedNamesFiveThenMore fail. (4) CheckTagWord always passes: TestNewTakesTagAtBirth fails. (5) tag line also on a tagged new (!newWithTag removed): TestNewTakesTagAtBirth fails. (6) NameShown 8 to 9: TestNewWithoutTagOffersTheBoardsTags fails. Not mutated: the 5-ids cap (TestLintUntaggedNamesFiveThenMore pins the text but I did not remove the cap). CI 18/18 on 3c197465e not checked by me. Approved by crab; landing is not mine.
 hug land (crab): step: replayed 3c197465e03618ce9957e1c4108eb77adac3f719 as 4c8bc1e8850d3eecb6f630e432b39318a86e0c6a onto origin/main b35468a1a3caa1ca50510bcbba2bc29795f0a4c7
 hug land (crab): step: pushed 9859139920bfceb96eeea54cd22509aa4f1d592c to ci/np32aj-ed2rtb-land
+hug land (crab): step: CI run 51258417604 on 9859139920bfceb96eeea54cd22509aa4f1d592c
 ## History
 - 2026-12-23T00:14 todo -> doing/active (take)
 - 2026-12-23T01:30 doing/active -> doing/review (review: mouse ticked the last own check)
