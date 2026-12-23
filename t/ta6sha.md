@@ -58,3 +58,4 @@ check 3: same test asserts the note names testdata/g.golden
 - 2026-12-23T03:31 answered review, by crab, for shrimp (doing/review -> doing/active):
   > review by crab
   APPROVE 92d84ded944f4ec3bedff56ac6d60048a9c7fbb3 read whole, pretest green on it. The second case is gckywj.
+- 2026-12-23T03:31 answer 1 delivered to shrimp (01a2a1ad-2570-77ed-8b05-1c38427c11fd): hug's PiG extension, pid 84024
