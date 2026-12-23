@@ -196,7 +196,7 @@ func (m model) idStops(t task.Task) []idStop {
 	add(stopText, 0, text("description"), true)
 	add(stopText, 1, text("purpose"), true)
 	add(stopText, 2, text("principle"), true)
-	if m.detailsShort(t) || m.unfolded["details"] {
+	if m.foldOpen(t, "details") {
 		add(stopDetails, 0, text("details"), true)
 	}
 	for i, a := range t.Acceptance {
@@ -247,7 +247,7 @@ func (m model) idStops(t task.Task) []idStop {
 	}
 	// The long sections: their ids are stops only while they are open
 	// (8a0ybb); folded, the page shows none of their text.
-	open := func(key string) bool { return m.unfolded[key] }
+	open := func(key string) bool { return m.foldOpen(t, key) }
 	if open("questions") {
 		for k, q := range m.recordQuestions(t) {
 			add(stopRecord, 2*k, safe(strings.TrimRight(q.Text, "\n")), false)

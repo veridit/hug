@@ -42,7 +42,9 @@ func sizedTask(t *testing.T, d, n, h int) model {
 	if err := os.WriteFile(file, []byte(b.String()), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	return fileBoard(t, file, "qs6x01", 100, 30)
+	m := fileBoard(t, file, "qs6x01", 100, 30)
+	m.viewport.GotoTop() // a page opens scrolled to its focus (the first check)
+	return m
 }
 
 // topLine is the page line at the top of the view, plain.

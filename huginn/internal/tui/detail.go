@@ -673,8 +673,8 @@ const (
 // (qcq3tm); else its checks when it has any, otherwise the page.
 func (m *model) startFocus() {
 	m.acceptance, m.dependency, m.link, m.file, m.idAt, m.fold = 0, 0, 0, 0, 0, 0
-	m.entered = false // a page opens with no list entered: j/k scroll (zq6pwa)
-	m.unfolded = nil  // a new page opens with its long sections folded (8a0ybb)
+	m.entered = false                                 // a page opens with no list entered: j/k scroll (zq6pwa)
+	m.unfolded, m.jumped, m.jump = nil, nil, jumpAt{} // a new page opens with its tall sections folded (8a0ybb, qs6xxh)
 	m.glance, m.glanceHead, m.glanceBody = false, "", ""
 	m.glanceReturn = nil
 	m.glanceRepo, m.glanceSection, m.inline = "", "", nil
@@ -1011,6 +1011,11 @@ func (m model) sectionHeadingCell(title, cell, hint string, focused bool) string
 	return out
 }
 func (m model) detailText(t task.Task) string {
+	page, _ := m.detailPage(t)
+	return page
+}
+
+func (m model) detailPage(t task.Task) (string, []pageHeading) {
 	sections := m.sections(t)
 	var b strings.Builder
 	// The questions that name no check open the details. A file a
@@ -1026,7 +1031,7 @@ func (m model) detailText(t task.Task) string {
 			}
 			return
 		}
-		b.WriteString(heading + "\n" + body + "\n\n")
+		b.WriteString(headMark + "-\n" + heading + "\n" + body + "\n\n")
 	}
 	plain := func(title string) string { return m.sectionHeading(title, "", false) }
 	text := func(name string) string { return sectionText(sections, name) }
@@ -1049,17 +1054,15 @@ func (m model) detailText(t task.Task) string {
 	folds := m.folds(t)
 	foldAt := func(k int) {
 		f := folds[k]
-		open := m.unfolded[f.key]
-		b.WriteString(m.foldLine(f, k, open) + "\n")
+		open := m.foldOpen(t, f.key)
+		b.WriteString(fmt.Sprintf("%s%d\n", headMark, k) + m.foldLine(f, k, open) + "\n")
 		if !open {
 			b.WriteString("\n")
 			return
 		}
 		b.WriteString(m.foldBody(t, f.key, sections, markAt) + "\n\n")
 	}
-	if m.detailsShort(t) {
-		section(plain("Details"), m.foldBody(t, "details", sections, markAt), "")
-	} else if len(folds) > 0 && folds[0].key == "details" {
+	if len(folds) > 0 && folds[0].key == "details" {
 		foldAt(0)
 	}
 	var checks []string
@@ -1251,7 +1254,37 @@ func (m model) detailText(t task.Task) string {
 	}
 	// A file Space shows in line, under the line naming it (zbdbtm).
 	page := m.withInline(t, m.wrapPage(strings.TrimRight(b.String(), "\n"), m.width))
-	return strings.ReplaceAll(page, gutterHold, gutterSign)
+	// The marker lines out, the heading each stood over noted (qs6xxh).
+	var heads []pageHeading
+	lines := strings.Split(page, "\n")
+	out := lines[:0]
+	for i := 0; i < len(lines); i++ {
+		if strings.HasPrefix(lines[i], headMark) {
+			h := pageHeading{line: len(out), fold: -1}
+			if n, err := strconv.Atoi(strings.TrimPrefix(lines[i], headMark)); err == nil {
+				h.fold = n
+			}
+			heads = append(heads, h)
+			continue
+		}
+		out = append(out, lines[i])
+	}
+	return strings.ReplaceAll(strings.Join(out, "\n"), gutterHold, gutterSign), heads
+}
+
+// headMark starts a line of its own that stands over each heading while
+// the page is built: "-" for a plain section, the fold's number for a fold.
+const headMark = "\ue001"
+
+// pageHeading is one heading the page draws: its page line, and with a
+// fold the fold's place among folds, else -1 (qs6xxh).
+type pageHeading struct{ line, fold int }
+
+// pageHeadings are t's headings in page order, each with its line: the
+// one list H and L walk.
+func (m model) pageHeadings(t task.Task) []pageHeading {
+	_, h := m.detailPage(t)
+	return h
 }
 
 // gutterHold stands in a row's pointer column, where the row can take the
@@ -1297,21 +1330,25 @@ func (m model) foldText(t task.Task, key string) string {
 	return wrap(m.foldBody(t, key, m.sections(t), func(string, int) string { return "" }), m.width)
 }
 
-// detailsOpenLines is the most lines a Details text may take, wrapped at
-// the page's width, to show open (hya1st, Jørgen 2026-11-24: "DETAILS can
-// show if not big?"; 6 is provisional); a longer one folds to one line.
-const detailsOpenLines = 6
-
-// detailsShort: t's Details has text and fits in detailsOpenLines at the
-// page's width, so the page shows it open, under its plain heading, and
-// it is no fold.
-func (m model) detailsShort(t task.Task) bool {
-	f := m.facts(t)
-	if f.details == "" {
+// foldTall says fold key's text, drawn open and wrapped at the page's
+// width, is taller than the page area: it starts folded (qs6xxh, Jørgen
+// 2026-11-25: "if it is bigger than the whole screen ... compacted").
+func (m model) foldTall(t task.Task, key string) bool {
+	h := m.viewport.Height
+	if h <= 0 {
 		return false
 	}
-	text := strings.TrimRight(m.foldText(t, "details"), "\n ")
-	return len(strings.Split(text, "\n")) <= detailsOpenLines
+	text := strings.TrimRight(m.foldText(t, key), "\n ")
+	return len(strings.Split(text, "\n")) > h
+}
+
+// foldOpen says fold key shows its text: what the reader or a jump chose,
+// else open unless taller than the page area.
+func (m model) foldOpen(t task.Task, key string) bool {
+	if v, ok := m.unfolded[key]; ok {
+		return v
+	}
+	return !m.foldTall(t, key)
 }
 
 // fold is one of a page's long sections (8a0ybb): Details when it is over
@@ -1328,7 +1365,7 @@ type fold struct {
 func (m model) folds(t task.Task) []fold {
 	f := m.facts(t) // the texts and their counts, once per file (pageMemo)
 	var out []fold
-	if f.details != "" && !m.detailsShort(t) {
+	if f.details != "" {
 		out = append(out, fold{key: "details", heading: "Details", stop: stopDetails, count: f.detailsParagraphs})
 	}
 	if n := m.recordCount(t); n > 0 {
@@ -1422,7 +1459,8 @@ func (m *model) toggleSection() {
 		m.unfolded = map[string]bool{}
 	}
 	key := fs[m.fold].key
-	m.unfolded[key] = !m.unfolded[key]
+	m.unfolded[key] = !m.foldOpen(t, key)
+	delete(m.jumped, key) // Enter's own open stays open (qs6xxh)
 	m.syncDetail()
 	if s, _, ok := m.markedBlock(); ok {
 		if m.unfolded[key] {
@@ -1709,4 +1747,73 @@ func (m model) stepHeading() string {
 		return "j/k or [ ] step"
 	}
 	return "j/k scroll · [ ] step"
+}
+
+// jumpAt is where an H or L jump left the view: the heading's line and
+// the offset the view took, which says the view has not moved since.
+type jumpAt struct {
+	line, y int
+	ok      bool
+}
+
+// jumpHeading is H (step -1) and L (1) on a task's page: the view goes to
+// the previous or next heading, which comes to the top of the page area
+// (as high as the end of the page allows) and, a fold, takes the focus
+// and opens if folded. A section only a jump opened folds again at the
+// next jump. From inside a section H goes to its own heading first. At
+// either end nothing moves (qs6xxh).
+func (m *model) jumpHeading(step int) {
+	t, ok := m.selected()
+	if !ok {
+		return
+	}
+	hs := m.pageHeadings(t)
+	// The reference line: the view's top, or the heading the last jump
+	// went to while the view is where it left it (the end of the page
+	// stops the view below the heading).
+	ref := m.viewport.YOffset
+	if m.jump.ok && m.jump.y == ref {
+		ref = m.jump.line
+	}
+	pick := -1
+	if step > 0 {
+		for i, h := range hs {
+			if h.line > ref {
+				pick = i
+				break
+			}
+		}
+	} else {
+		for i := len(hs) - 1; i >= 0; i-- {
+			if hs[i].line < ref {
+				pick = i
+				break
+			}
+		}
+	}
+	if pick < 0 {
+		return
+	}
+	fs := m.folds(t)
+	// Fold again what only a jump opened; the headings' lines move.
+	for key := range m.jumped {
+		delete(m.unfolded, key)
+	}
+	m.jumped = nil
+	if f := hs[pick].fold; f >= 0 && f < len(fs) && !m.foldOpen(t, fs[f].key) {
+		if m.unfolded == nil {
+			m.unfolded = map[string]bool{}
+		}
+		m.unfolded[fs[f].key] = true
+		m.jumped = map[string]bool{fs[f].key: true}
+	}
+	m.syncDetail()
+	hs = m.pageHeadings(t)
+	m.viewport.SetYOffset(hs[pick].line)
+	m.jump = jumpAt{line: hs[pick].line, y: m.viewport.YOffset, ok: true}
+	if f := hs[pick].fold; f >= 0 {
+		m.setStop(focusStop{focusFold, f})
+	}
+	m.entered = false
+	m.syncDetail()
 }
