@@ -10,7 +10,10 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	tea "github.com/charmbracelet/bubbletea"
+
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -53,7 +56,7 @@ func git(root string, args ...string) (string, error) {
 }
 
 func realGit(root string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", root}, args...)...).Output()
+	out, err := exec.Command(gitbin.Path(), append([]string{"-C", root}, args...)...).Output()
 	return string(out), err
 }
 

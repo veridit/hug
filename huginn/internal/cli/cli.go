@@ -6,8 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/veridit/hug/internal/env"
-	"github.com/veridit/hug/internal/sharefile"
 	"io"
 	"os"
 	"os/exec"
@@ -19,6 +17,10 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
+
+	"github.com/veridit/hug/internal/env"
+	"github.com/veridit/hug/internal/gitbin"
+	"github.com/veridit/hug/internal/sharefile"
 
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cache"
@@ -304,7 +306,7 @@ func oldLayout(ctx context.Context, root, common string) bool {
 	}
 	// One git process for both refs (44w1ev). A for-each-ref pattern also
 	// matches refs below it (refs/heads/huginn/x), so compare exactly.
-	out, e := exec.CommandContext(ctx, "git", "-C", root, "for-each-ref", "--format=%(refname)",
+	out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", root, "for-each-ref", "--format=%(refname)",
 		"refs/heads/"+OldTaskBranch, "refs/remotes/origin/"+OldTaskBranch).Output()
 	if e != nil {
 		return false

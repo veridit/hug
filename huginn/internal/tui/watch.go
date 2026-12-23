@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/internal/fsnotify"
@@ -54,7 +56,7 @@ func gitPaths(root string) watchPaths {
 		root = r
 	}
 	p := watchPaths{root: root}
-	out, err := exec.Command("git", "-C", root, "rev-parse", "--git-common-dir").Output()
+	out, err := exec.Command(gitbin.Path(), "-C", root, "rev-parse", "--git-common-dir").Output()
 	if err != nil {
 		return p
 	}
@@ -62,7 +64,7 @@ func gitPaths(root string) watchPaths {
 	if !filepath.IsAbs(common) {
 		common = filepath.Join(root, common)
 	}
-	head, err := exec.Command("git", "-C", root, "symbolic-ref", "-q", "HEAD").Output()
+	head, err := exec.Command(gitbin.Path(), "-C", root, "symbolic-ref", "-q", "HEAD").Output()
 	if err != nil {
 		return p
 	}

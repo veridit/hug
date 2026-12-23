@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/internal/clientroot"
@@ -432,7 +434,7 @@ func locate(folder string) (place, error) {
 	if folder == "" {
 		return p, nil
 	}
-	out, err := exec.Command("git", "-C", folder, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
+	out, err := exec.Command(gitbin.Path(), "-C", folder, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 	if err == nil {
 		p.GitDir = canonical(strings.TrimSpace(string(out)))
 		if filepath.Base(p.GitDir) == ".git" {

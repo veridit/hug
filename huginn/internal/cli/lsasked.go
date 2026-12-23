@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/internal/tui"
 )
@@ -50,7 +52,7 @@ func (a *App) askedFor(ctx context.Context, f flags, dir string, people []task.P
 
 // gitEmail is git config user.email in dir, "" when unset.
 func gitEmail(ctx context.Context, dir string) string {
-	out, e := exec.CommandContext(ctx, "git", "-C", dir, "config", "user.email").Output()
+	out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", dir, "config", "user.email").Output()
 	if e != nil {
 		return ""
 	}

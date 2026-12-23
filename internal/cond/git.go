@@ -5,6 +5,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // LoadAverage is the 5-minute load average of this machine; tests replace
@@ -45,7 +47,7 @@ func Local(dir string, mainBranch func() string) State {
 		return a
 	}
 	git := func(args ...string) (string, bool) {
-		c := exec.Command("git", append([]string{"-C", dir}, args...)...)
+		c := exec.Command(gitbin.Path(), append([]string{"-C", dir}, args...)...)
 		c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_TERMINAL_PROMPT=0")
 		out, err := c.Output()
 		return strings.TrimSpace(string(out)), err == nil
@@ -121,7 +123,7 @@ func Local(dir string, mainBranch func() string) State {
 // on origin), or empty: recorded with a branch condition when it is written.
 func Tip(dir, name string) string {
 	for _, ref := range []string{"refs/heads/" + name, "refs/remotes/origin/" + name} {
-		c := exec.Command("git", "-C", dir, "rev-parse", "--verify", "--quiet", ref+"^{commit}")
+		c := exec.Command(gitbin.Path(), "-C", dir, "rev-parse", "--verify", "--quiet", ref+"^{commit}")
 		c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0")
 		if out, err := c.Output(); err == nil {
 			if s := strings.TrimSpace(string(out)); s != "" {

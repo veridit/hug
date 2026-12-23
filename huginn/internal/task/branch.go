@@ -3,6 +3,8 @@ package task
 import (
 	"os/exec"
 	"strings"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // BranchFindings flags doing tasks whose branch is merged into the main
@@ -56,7 +58,7 @@ func BranchFindings(repoDir, main string, ts []Task) []Finding {
 }
 
 func gitLines(dir string, args ...string) ([]string, error) {
-	c := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	c := exec.Command(gitbin.Path(), append([]string{"-C", dir}, args...)...)
 	c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0")
 	b, err := c.Output()
 	if err != nil {

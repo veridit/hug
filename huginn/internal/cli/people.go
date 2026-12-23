@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -117,7 +119,7 @@ func nonPersonEmail(email string) bool {
 // no [people] entry covers: emails grouped by author name, the short name
 // from the first email (Jørgen 15:33).
 func peopleOffers(ctx context.Context, cwd string, people []task.Person) []task.Person {
-	out, e := exec.CommandContext(ctx, "git", "-C", cwd, "log", "--format=%aN%x09%aE", "-n", "2000").Output()
+	out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", cwd, "log", "--format=%aN%x09%aE", "-n", "2000").Output()
 	if e != nil {
 		return nil
 	}

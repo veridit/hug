@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // Network calls never hang (0hkaa5, Jørgen 2026-11-16: "graceful detection
@@ -53,7 +55,7 @@ func netEnv(dir string, env []string) []string {
 		return env
 	}
 	// GIT_SSH_COMMAND would override the user's core.sshCommand: look first.
-	if out, e := exec.Command("git", "-C", dir, "config", "--get", "core.sshCommand").Output(); e == nil && strings.TrimSpace(string(out)) != "" {
+	if out, e := exec.Command(gitbin.Path(), "-C", dir, "config", "--get", "core.sshCommand").Output(); e == nil && strings.TrimSpace(string(out)) != "" {
 		return env
 	}
 	return append(env, "GIT_SSH_COMMAND=ssh -o BatchMode=yes -o ConnectTimeout="+strconv.Itoa(ConnectTimeout))

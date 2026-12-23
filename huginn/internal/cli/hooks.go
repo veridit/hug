@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/importer"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -130,7 +132,7 @@ func (a *App) runTUI(ctx context.Context, s *session, f flags) (Reply, error) {
 	agent := who.Name
 	email := ""
 	if agent == "" {
-		if out, e := exec.CommandContext(ctx, "git", "-C", a.Cwd, "config", "user.email").Output(); e == nil {
+		if out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", a.Cwd, "config", "user.email").Output(); e == nil {
 			email = strings.TrimSpace(string(out))
 		}
 		people, _ := task.People(s.r.Dir)
@@ -380,10 +382,10 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 		if _, e := os.Stat(filepath.Join(dir, "huginn.toml")); e == nil {
 			if _, e := os.Stat(filepath.Join(dir, task.ConfigName)); os.IsNotExist(e) {
 				if !dry {
-					if out, e := exec.CommandContext(ctx, "git", "-C", dir, "mv", "huginn.toml", task.ConfigName).CombinedOutput(); e != nil {
+					if out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", dir, "mv", "huginn.toml", task.ConfigName).CombinedOutput(); e != nil {
 						return nil, &OperationError{Problem: "rename huginn.toml: " + strings.TrimSpace(string(out)), Fix: "git -C " + dir + " mv huginn.toml " + task.ConfigName}
 					}
-					if out, e := exec.CommandContext(ctx, "git", "-C", dir, "commit", "-q", "-m", upf("hug upgrade: huginn.toml -> %s", task.ConfigName)).CombinedOutput(); e != nil {
+					if out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", dir, "commit", "-q", "-m", upf("hug upgrade: huginn.toml -> %s", task.ConfigName)).CombinedOutput(); e != nil {
 						return nil, &OperationError{Problem: "commit rename: " + strings.TrimSpace(string(out)), Fix: "git -C " + dir + " status"}
 					}
 				}

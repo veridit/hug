@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/land"
 )
@@ -44,7 +46,9 @@ func unlandedApproval(d *Document, repo string) (sha, branch string) {
 		return "", ""
 	}
 	ref := "refs/remotes/origin/" + branch
-	git := func(args ...string) *exec.Cmd { return exec.Command("git", append([]string{"-C", repo}, args...)...) }
+	git := func(args ...string) *exec.Cmd {
+		return exec.Command(gitbin.Path(), append([]string{"-C", repo}, args...)...)
+	}
 	if git("rev-parse", "--verify", "--quiet", ref).Run() != nil {
 		return "", ""
 	}

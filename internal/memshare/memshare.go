@@ -22,6 +22,8 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // Fix is the command that opts a repository in. It is for a person: hug
@@ -69,11 +71,11 @@ func Shares(dir string) (bool, error) {
 // Config returns hug.toml as committed on hug/tasks (or origin/hug/tasks
 // before this clone has its own), and false when there is none.
 func Config(dir string) ([]byte, bool) {
-	if exec.Command("git", "-C", dir, "rev-parse", "--git-dir").Run() != nil {
+	if exec.Command(gitbin.Path(), "-C", dir, "rev-parse", "--git-dir").Run() != nil {
 		return nil, false
 	}
 	for _, ref := range []string{"refs/heads/" + taskBranch, "refs/remotes/origin/" + taskBranch} {
-		out, err := exec.Command("git", "-C", dir, "cat-file", "blob", ref+":"+configName).Output()
+		out, err := exec.Command(gitbin.Path(), "-C", dir, "cat-file", "blob", ref+":"+configName).Output()
 		if err != nil {
 			continue // no such branch, or no hug.toml on it
 		}

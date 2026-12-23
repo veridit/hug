@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/internal/importer"
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -54,7 +56,7 @@ type CleanupPlan struct {
 }
 
 func gitIn(ctx context.Context, dir string, args ...string) (string, error) {
-	c := exec.CommandContext(ctx, "git", append([]string{"-C", dir}, args...)...)
+	c := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", dir}, args...)...)
 	var out, errb bytes.Buffer
 	c.Stdout, c.Stderr = &out, &errb
 	if e := c.Run(); e != nil {
@@ -252,7 +254,7 @@ func (a *App) removeLeftover(ctx context.Context, f flags, top, rel string, reco
 			return nil, &OperationError{Problem: "git rm -r " + rel + ": " + e.Error(), Fix: "git -C " + top + " status -- " + rel}
 		}
 		msg := fmt.Sprintf("tasks live in hug: leftover %s removed (hug task import backlog %s --cleanup)\n\nIt was imported and retired in %s.\n\nModel: %s\n", rel, rel, shortHash(recorded.Commit), model)
-		c := exec.CommandContext(ctx, "git", "-C", top, "commit", "-q", "-F", "-", "--", rel)
+		c := exec.CommandContext(ctx, gitbin.Path(), "-C", top, "commit", "-q", "-F", "-", "--", rel)
 		c.Stdin = strings.NewReader(msg)
 		if out, e := c.CombinedOutput(); e != nil {
 			gitIn(ctx, top, "reset", "-q", "--", rel)
@@ -347,7 +349,7 @@ func (p *CleanupPlan) commit(ctx context.Context, top, model string) error {
 		}
 	}
 	msg += "\n\nModel: " + model + "\n"
-	c := exec.CommandContext(ctx, "git", "-C", top, "commit", "-q", "-F", "-")
+	c := exec.CommandContext(ctx, gitbin.Path(), "-C", top, "commit", "-q", "-F", "-")
 	c.Stdin = strings.NewReader(msg)
 	out, e := c.CombinedOutput()
 	if e != nil {

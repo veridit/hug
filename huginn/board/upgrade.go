@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cache"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -140,7 +142,7 @@ func oldMemory(repo, common string) bool {
 	localNew, okNew := refAt(common, "refs/heads/hug/memory")
 	remote, okRemote := remoteRef(common, "muninn-notes")
 	if !okOld || !okNew || !okRemote {
-		out, err := exec.Command("git", "-C", repo, "for-each-ref", "--format=%(refname)", "refs/heads/", "refs/remotes/").Output()
+		out, err := exec.Command(gitbin.Path(), "-C", repo, "for-each-ref", "--format=%(refname)", "refs/heads/", "refs/remotes/").Output()
 		if err != nil {
 			return false
 		}
@@ -214,7 +216,7 @@ func where(cwd string) (repo, common string) {
 	if err != nil {
 		return "", ""
 	}
-	out, err := exec.Command("git", "-C", gp.Main, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
+	out, err := exec.Command(gitbin.Path(), "-C", gp.Main, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 	if err != nil {
 		return gp.Main, filepath.Join(gp.Main, ".git")
 	}

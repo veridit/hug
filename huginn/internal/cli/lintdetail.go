@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -82,7 +84,7 @@ func workTouched(ctx context.Context, board, cwd, who string, ts []task.Task) (l
 	}
 	since := "--since=" + oldest.Add(-time.Minute).Format(time.RFC3339)
 	log := func(dir string, args ...string) ([]string, string) {
-		c := exec.CommandContext(ctx, "git", append([]string{"-C", dir, "log", since, "--format=%ct%x09%s%x09%(trailers:key=Model,valueonly,separator=%x2C)"}, args...)...)
+		c := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", dir, "log", since, "--format=%ct%x09%s%x09%(trailers:key=Model,valueonly,separator=%x2C)"}, args...)...)
 		c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0")
 		var stderr bytes.Buffer
 		c.Stderr = &stderr

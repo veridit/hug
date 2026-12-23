@@ -1,6 +1,13 @@
 package gitbin
 
-import "testing"
+import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+)
 
 const stub = "/usr/bin/git"
 const dev = "/var/db/xcode_select_link/usr/bin/git"
@@ -37,4 +44,35 @@ func TestPathIsMemoizedAndRunnable(t *testing.T) {
 	if Path() == "" || Path() != Path() {
 		t.Fatalf("Path: %q", Path())
 	}
+}
+
+// Every place that starts git names it through Path: a literal "git" in an
+// exec call would pay for the stub again, on a Mac, on every call.
+func TestNoProductionCodeStartsALiteralGit(t *testing.T) {
+	root, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lit := regexp.MustCompile(`exec\.Command(Context)?\((\w+, )?"git"`)
+	skip := map[string]bool{"internal/gitbin": true, "muninn/cmd/board4": true, "cmd/hug/_pigext": true, "third_party": true, ".hug": true, ".git": true}
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, _ error) error {
+		rel, _ := filepath.Rel(root, p)
+		if d.IsDir() && skip[filepath.ToSlash(rel)] {
+			return filepath.SkipDir
+		}
+		if d.IsDir() || !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") {
+			return nil
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Error(err)
+			return nil
+		}
+		for i, line := range strings.Split(string(b), "\n") {
+			if lit.MatchString(line) {
+				t.Errorf("%s:%d starts a literal git; use gitbin.Path()", rel, i+1)
+			}
+		}
+		return nil
+	})
 }

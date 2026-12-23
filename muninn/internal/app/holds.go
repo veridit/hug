@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/gitbin"
+
 	"github.com/veridit/hug/huginn/board"
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/muninn/internal/holds"
@@ -69,7 +71,7 @@ func loadRepoState(ctx context.Context, repo string) *repoState {
 }
 
 func gitLines(ctx context.Context, dir string, args ...string) ([]string, error) {
-	c := exec.CommandContext(ctx, "git", append([]string{"-C", dir}, args...)...)
+	c := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", dir}, args...)...)
 	c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0")
 	out, err := c.Output()
 	if err != nil {

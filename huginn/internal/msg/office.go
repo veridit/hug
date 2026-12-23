@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // Post offices (btk63z, Jørgen 2026-12-04 19:48Z): one at each level,
@@ -71,7 +73,7 @@ func (o Office) git(stdin []byte, args ...string) (string, error) {
 
 // gitDir runs git with --git-dir gitdir.
 func gitDir(gitdir string, stdin []byte, env []string, args ...string) (string, error) {
-	c := exec.Command("git", append([]string{"--git-dir=" + gitdir}, args...)...)
+	c := exec.Command(gitbin.Path(), append([]string{"--git-dir=" + gitdir}, args...)...)
 	c.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	c.Env = append(c.Env, env...)
 	if stdin != nil {
@@ -207,7 +209,7 @@ func (o Office) readAll(dir string) map[string][]byte {
 	for _, p := range paths {
 		fmt.Fprintf(&in, "%s:%s\n", h, p)
 	}
-	c := exec.Command("git", "--git-dir="+o.GitDir, "cat-file", "--batch")
+	c := exec.Command(gitbin.Path(), "--git-dir="+o.GitDir, "cat-file", "--batch")
 	c.Stdin = &in
 	out, err := c.Output()
 	if err != nil {

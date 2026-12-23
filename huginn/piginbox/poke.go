@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // The poke (xkc80k, moved by pg9hn8 into hug team run's classifier), as
@@ -215,7 +217,7 @@ func TaskHead(cwd string, rows []byte) string {
 func gitOut(dir string, args ...string) string {
 	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(c, "git", args...)
+	cmd := exec.CommandContext(c, gitbin.Path(), args...)
 	cmd.Dir = dir
 	out, err := cmd.Output()
 	if err != nil {

@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // objects reads one repository's objects for one replay or one pending
@@ -40,7 +42,7 @@ func readObjects(dir string) *objects {
 }
 
 func (o *objects) start() error {
-	c := exec.Command("git", "-C", o.dir, "cat-file", "--batch")
+	c := exec.Command(gitbin.Path(), "-C", o.dir, "cat-file", "--batch")
 	c.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	in, e := c.StdinPipe()
 	if e != nil {

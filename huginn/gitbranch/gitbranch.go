@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // Identity overrides Git's configured author and committer for this handle.
@@ -203,7 +205,7 @@ func (r *Repository) runAt(dir string, args ...string) (string, error) {
 		ctx, cancel = context.WithTimeout(ctx, NetTimeout)
 	}
 	defer cancel()
-	c := exec.CommandContext(ctx, "git", append([]string{"-C", dir}, full...)...)
+	c := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", dir}, full...)...)
 	// After a deadline kill, stop waiting on git after 2 s (its output goes
 	// to files, so nothing else holds this call open: see output).
 	c.WaitDelay = 2 * time.Second
