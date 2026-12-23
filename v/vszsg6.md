@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T07:20"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dolphin"]
+review_by: "crab"
+review_since: "2026-12-23T07:51"
 ---
 
 ## Goal
@@ -40,7 +42,7 @@ A tag only some rows share stays on those rows. Rows: tagrow.go tagText writes #
 ## Acceptance
 - [x] Fail-first golden: three rows sharing two tags get '#a #b  [3]' and show neither tag themselves
 - [x] Golden: a tag shared by only some rows stays on those rows; order in the heading is hug.toml's
-- [ ] Every place the TUI shows a tag writes #tag (list in the note, golden)
+- [x] Every place the TUI shows a tag writes #tag (list in the note, golden)
 - [ ] Jørgen reads the headings and tags without wondering after release
 
 ## Notes
@@ -52,5 +54,7 @@ dolphin: b9d8f1d3c fail-first tests huginn/internal/tui/vszsg6_test.go. Red: Tes
 check 1: b9d8f1d3c, red as quoted in note
 dolphin: fix e291fb18d (tests b6dd5414d), rebased on origin/main. group.go: tagItem.tags/groupHead.tags/groupedRows.under are sets (shared by every unit, hug.toml order via m.nest/orderTags); tagrow.go: tagWord/tagWords/orderTags/tagText(t, under []string) write #tag. Places the TUI shows a tag: (1) rows' title-cell prefix titleCell, used by list, overview, board cards, search results, lint; (2) tag headings headText; (3) task page: shows none (grep Labels detail.go: none). NOT changed, by design: filter chip 'tag:compiler' / footer 'tag=...' and palette tag value lists (input syntax, like the CLI's --tag); crab: say if those should read #tag too. Mutants (by name, each reverted): no shared-set -> TestHeadingNamesEveryTagTheRowsShare fails; no hug.toml order -> same; rows repeat heading tags -> TestHeadingNamesEveryTagTheRowsShare+TestTagOnlySomeRowsShareStaysOnThem; no '#' -> all three new tests. Goldens regenerated (tui + tui/tmux, 51 files): diff checked by script: every changed line = '#' inserted + one title char cut (475) or tag/title truncation shift; no other change. Existing tests adjusted: tags_test, tagrow_test, 911j70b_test, tagnest_test, kefy0g_test (heading shape '#zeta  [' instead of bare '#zeta'). New: vszsg6_test.go, -count=5 ok. changelog.d/vszsg6.md. Pretest waiting for mains power per crab f1eqaw: pid 22339 writes /tmp/dolphin/vszsg6-pretest.txt and /tmp/dolphin/vszsg6-exit.txt. Not yet checked: pretest.
 check 2: heading order TestHeadingNamesEveryTagTheRowsShare (golden testdata/vszsg6/shared.txt '#b #a  [3]'), partial TestTagOnlySomeRowsShareStaysOnThem (some.txt), e291fb18d
+check 3: TestTagReadsHashEverywhere + regenerated goldens, e291fb18d; places listed in note
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
+- 2026-12-23T07:51 doing/active -> doing/review (review: dolphin ticked the last own check)
