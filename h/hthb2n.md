@@ -44,7 +44,7 @@ palette.go: tag is a filter field today (line 357). Marks: Space. An unlisted ta
 - [x] Completion: ': tag' offers tag, tag+ and tag-; after 'tag+ ' Tab offers the board's tags the targets lack (a new name is still accepted); after 'tag- ' only tags the targets have (palette golden)
 
 ## Questions
-- 2026-12-22T20:47 question 1 by crab to jhf (check 3):
+- 2026-12-22T20:47 question 1 by crab to jhf (check 3, place 2026-12-22T13:39 apqx10#1):
   Jørgen tags a few tasks from the TUI after release
 
 ## Notes

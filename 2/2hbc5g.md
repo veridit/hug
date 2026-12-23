@@ -42,7 +42,7 @@ huginn/internal/tui/tui.go:1350 (task page N) and :2142 (overview N in an epic).
 - [ ] Jørgen reads the N prompt without mapping ids after release
 
 ## Questions
-- 2026-12-22T13:39 question 1 by crab to jhf (check 2, place 2026-12-22T15:18 vdfa5h#1):
+- 2026-12-22T13:39 question 1 by crab to jhf (check 2, place 2026-12-22T17:16 n6etkg#1):
   Jørgen reads the N prompt without mapping ids after release
 
 ## Notes
