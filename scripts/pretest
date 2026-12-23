@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # The local tests a diff needs before it lands (gwzv4x).
 #
-#   scripts/pretest [--allow-skip] [BASE]     BASE defaults to origin/main
+#   scripts/pretest [--allow-skip] [--extras] [BASE]     BASE defaults to origin/main
+#
+# --extras (sjcxpj): only what a full run of every package (hug land's macOS run) does not
+# cover: scripts/test-land.sh and scripts/test-pretest.sh when scripts changed. No Go
+# packages, no CPU wait (hug land waited before it started the macOS run).
 #
 # The diff is BASE...HEAD, run on the replayed merge: a temporary detached
 # worktree at BASE with HEAD merged in (--no-commit), removed after, so the
@@ -26,12 +30,13 @@ set -uo pipefail
 ME="$(basename "$0")"
 die() { printf '%s: %s\nfix: %s\n' "$ME" "$1" "$2" >&2; exit 1; }
 
-allow_skip=0; BASE=""
+allow_skip=0; extras=0; BASE=""
 for a in "$@"; do
   case "$a" in
     --allow-skip) allow_skip=1 ;;
-    -*) die "unknown flag $a" "scripts/pretest [--allow-skip] [BASE]" ;;
-    *) [ -z "$BASE" ] || die "two bases: $BASE and $a" "scripts/pretest [--allow-skip] [BASE]"; BASE="$a" ;;
+    --extras) extras=1 ;;
+    -*) die "unknown flag $a" "scripts/pretest [--allow-skip] [--extras] [BASE]" ;;
+    *) [ -z "$BASE" ] || die "two bases: $BASE and $a" "scripts/pretest [--allow-skip] [--extras] [BASE]"; BASE="$a" ;;
   esac
 done
 BASE="${BASE:-origin/main}"
@@ -134,6 +139,7 @@ pkgs="$(awk -v all_pkgs="$all_pkgs" -v mod="$mod" '
 idle() { (cd "$ROOT" && go run ./internal/cpuidle/cmd/cpuidle); }
 
 echo "$ME: $BASE...$(git rev-parse --short "$HEADSHA") replayed in $WT"
+[ "$extras" = 1 ] && pkgs=""   # the full macOS run covers every package
 echo "$ME: packages:"
 printf '%s\n' "$pkgs" | sed 's/^/  /'
 [ "$scripts" = 1 ] && echo "  scripts/test-land.sh"
@@ -141,7 +147,7 @@ printf '%s\n' "$pkgs" | sed 's/^/  /'
 
 # Busy CPU: the tmux guard's rule (idle under 20% waits).
 waited=0; limit="${PRETEST_WAIT:-180}"; sleeper="${PRETEST_SLEEP:-sleep}"
-while :; do
+while [ "$extras" = 0 ]; do
   cpu="$(idle)" && [ -n "$cpu" ] || die "cannot read the idle CPU share" "HUG_CPU_IDLE=N scripts/pretest $BASE   (N = idle percent; or run go run ./internal/cpuidle/cmd/cpuidle and read its error)"
   if awk -v i="$cpu" 'BEGIN{exit !(i >= 20)}'; then break; fi
   if [ "$waited" -ge "$limit" ]; then

@@ -194,5 +194,16 @@ check "11c pretest read the idle share through the shared helper (go run ./inter
 FAKE_IDLE_FAIL=1 run "$here/pretest"
 check "11d a helper that cannot read: exit 1 with a fix: line, never a silent run" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: " && [ ! -f "$FAKE/go.log" ]'
 
+# 12 (sjcxpj): --extras runs only the script tests: no Go package, no CPU wait
+branch; echo '# x' >> scripts/other.sh; echo '// x' >> a/a.go; commit
+FAKE_IDLE=5 run "$here/pretest" --extras
+check "12 --extras with scripts changed: test-land.sh ran, go test never ran, no wait, exit 0" '[ $RC = 0 ] && [ -f "$FAKE/land-ran" ] && [ ! -f "$FAKE/go.log" ] && [ ! -f "$FAKE/sleeps" ] && [ ! -f "$FAKE/idle.log" ]'
+branch; echo '// x' >> a/a.go; commit
+run "$here/pretest" --extras
+check "12b --extras with no scripts change: nothing runs, exit 0" '[ $RC = 0 ] && [ ! -f "$FAKE/land-ran" ] && [ ! -f "$FAKE/go.log" ]'
+branch; echo '# x' >> scripts/other.sh; commit
+run "$here/pretest"
+check "12c without --extras the same diff still runs the Go packages and the idle wait" '[ -f "$FAKE/land-ran" ] && has /internal/env && [ -f "$FAKE/idle.log" ]'
+
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]
