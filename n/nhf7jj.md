@@ -43,6 +43,7 @@ check 1: TestPaletteArrowsStayOnChoicesWithHistory red at 0d1c398b5, green after
 check 2: Isolated tmux 110x30 with saved board command: view → Down filter → Up view, all 14 choices still visible. Enter opened view with 4 choices. Reopening and pressing Up first recalled board.
 hug land (crab): step: replayed c76aa83ad39caf2197bac4a4399f5de6bdc1c29a as 661c653096775404b77b06b87c268d6aaad10894 onto origin/main 96a7e69ba559d7608904aa49d1975dc41222cc94
 hug land (crab): step: pushed 661c653096775404b77b06b87c268d6aaad10894 to ci/rkp98x-nhf7jj-land
+hug land (crab): step: CI run 51408365446 on 661c653096775404b77b06b87c268d6aaad10894
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
 - 2026-12-23T14:35 doing/active -> doing/review (review)
