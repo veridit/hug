@@ -10,7 +10,7 @@ Bug task 02: make the terminal workflow observable
 > ? look at the IN PROGRESS rows                                                
     └ question 1 · alice · 10 min ago · answer                                  
                                                                                 
-  ? do the colours read as one scheme?                                          
+· ? do the colours read as one scheme?                                          
     → colours-overview.ans · Enter shows                                        
     └ question 2 · alice · 10 min ago · answer                                  
                                                                                 
@@ -31,15 +31,15 @@ PRINCIPLE
 Synthetic.                                                                      
                                                                                 
 ACCEPTANCE ◑1/2                                                                 
-  ☑ 1. First acceptance check                                                   
-  ☐ 2. Second acceptance check                                                  
+· ☑ 1. First acceptance check                                                   
+· ☐ 2. Second acceptance check                                                  
                                                                                 
 no dependencies or dependents                                                   
                                                                                 
 FILES ⎘3                                                                        
-  ⎘ colours-overview.ans  2.3 KiB                                               
-  ⎘ rows.ans  102 B                                                             
-  ⎘ shot.png  67 B                                                              
+· ⎘ colours-overview.ans  2.3 KiB                                               
+· ⎘ rows.ans  102 B                                                             
+· ⎘ shot.png  67 B                                                              
                                                                                 
 › NOTES (4)                                                                     
                                                                                 
@@ -71,7 +71,7 @@ Bug task 02: make the terminal workflow observable
 > ? look at the IN PROGRESS rows                                                                                                            
     └ question 1 · alice · 10 min ago · answer                                                                                              
                                                                                                                                             
-  ? do the colours read as one scheme?                                                                                                      
+· ? do the colours read as one scheme?                                                                                                      
     → colours-overview.ans · Enter shows                                                                                                    
     └ question 2 · alice · 10 min ago · answer                                                                                              
                                                                                                                                             
@@ -92,15 +92,15 @@ PRINCIPLE
 Synthetic.                                                                                                                                  
                                                                                                                                             
 ACCEPTANCE ◑1/2                                                                                                                             
-  ☑ 1. First acceptance check                                                                                                               
-  ☐ 2. Second acceptance check                                                                                                              
+· ☑ 1. First acceptance check                                                                                                               
+· ☐ 2. Second acceptance check                                                                                                              
                                                                                                                                             
 no dependencies or dependents                                                                                                               
                                                                                                                                             
 FILES ⎘3                                                                                                                                    
-  ⎘ colours-overview.ans  2.3 KiB                                                                                                           
-  ⎘ rows.ans  102 B                                                                                                                         
-  ⎘ shot.png  67 B                                                                                                                          
+· ⎘ colours-overview.ans  2.3 KiB                                                                                                           
+· ⎘ rows.ans  102 B                                                                                                                         
+· ⎘ shot.png  67 B                                                                                                                          
                                                                                                                                             
 › NOTES (4)                                                                                                                                 
                                                                                                                                             

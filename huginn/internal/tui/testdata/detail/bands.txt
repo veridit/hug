@@ -12,14 +12,14 @@ Main
 GOAL                                                                            
 Builds on task:LINKED and task:zzzzzz.                                          
                                                                                 
-▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                 
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
-  └ DEP___ Dep [done]                                                           
+· └ DEP___ Dep [done]                                                           
                                                                                 
 LINKS                                                                           
-  ├ LINKED Linked [todo]                                                        
+· ├ LINKED Linked [todo]                                                        
   └ zzzzzz no task has this id                                                  
                                                                                 
 › NOTES (1)                                                                     
@@ -28,7 +28,7 @@ LINKS
                                                                                 
                                                                                 
 ─── Task 2 of 6 · 100% · next · previous · Esc back ────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == one task at 140
 HUG · list › state:!done › MAIN__                                                                                                           
 [doing]  [feature]  assigned:wyvern · m                                                                                                     
@@ -43,14 +43,14 @@ Main
 GOAL                                                                                                                                        
 Builds on task:LINKED and task:zzzzzz.                                                                                                      
                                                                                                                                             
-▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                                                                             
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out                                                                       
 > ☐ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                
-  └ DEP___ Dep [done]                                                                                                                       
+· └ DEP___ Dep [done]                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       
-  ├ LINKED Linked [todo]                                                                                                                    
+· ├ LINKED Linked [todo]                                                                                                                    
   └ zzzzzz no task has this id                                                                                                              
                                                                                                                                             
 › NOTES (1)                                                                                                                                 
@@ -59,7 +59,7 @@ LINKS
                                                                                                                                             
                                                                                                                                             
 ─── Task 2 of 6 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                               
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              
 == two stacked at 80
 HUG · list › state:!done › MAIN__ › DEP___                                      
 [done]  [feature]  assigned:kestrel · m                                         
@@ -70,11 +70,11 @@ Dep
 GOAL                                                                            
 g                                                                               
                                                                                 
-▸ ACCEPTANCE ●1 · j/k or [ ] step · Space ticks · - strikes out                 
+▸ ACCEPTANCE ●1 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☑ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
-  └ needed by MAIN__ Main [doing]                                               
+· └ needed by MAIN__ Main [doing]                                               
                                                                                 
 › HISTORY (2)                                                                   
                                                                                 
@@ -90,7 +90,7 @@ DEPENDENCIES
                                                                                 
                                                                                 
 ─── Detail · 100% · Esc back ───────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == two stacked at 140
 HUG · list › state:!done › MAIN__ › DEP___                                                                                                  
 [done]  [feature]  assigned:kestrel · m                                                                                                     
@@ -101,11 +101,11 @@ Dep
 GOAL                                                                                                                                        
 g                                                                                                                                           
                                                                                                                                             
-▸ ACCEPTANCE ●1 · j/k or [ ] step · Space ticks · - strikes out                                                                             
+▸ ACCEPTANCE ●1 · j/k scroll · [ ] step · Space ticks · - strikes out                                                                       
 > ☑ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                
-  └ needed by MAIN__ Main [doing]                                                                                                           
+· └ needed by MAIN__ Main [doing]                                                                                                           
                                                                                                                                             
 › HISTORY (2)                                                                                                                               
                                                                                                                                             
@@ -121,4 +121,4 @@ DEPENDENCIES
                                                                                                                                             
                                                                                                                                             
 ─── Detail · 100% · Esc back ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                               
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              

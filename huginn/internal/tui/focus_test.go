@@ -77,6 +77,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 		for _, b := range func() []string {
 			mm := m
 			mm.detailPane = pane
+			mm.entered = true // the bar says what j/k do in an entered list (zq6pwa)
 			var out []string
 			for _, h := range mm.detailHints() {
 				out = append(out, h.Help().Key+"="+h.Help().Desc)
@@ -85,6 +86,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 		}() {
 			fresh, _ := focusModel(t)
 			fresh.detailPane = pane
+			fresh.entered = true // j/k step in an entered list (zq6pwa)
 			fresh.syncDetail()
 			before := fresh
 			name, desc, _ := strings.Cut(b, "=")
@@ -146,11 +148,11 @@ func TestFocusHintsAreHonest(t *testing.T) {
 				}
 				after = l
 			case "Esc":
-				if after = press(fresh, "esc"); after.detail {
+				if after = press(listLeft(fresh), "esc"); after.detail {
 					t.Fatal("Esc did not leave the task")
 				}
 			case "u":
-				if after = press(fresh, "u"); after.detail {
+				if after = press(listLeft(fresh), "u"); after.detail {
 					t.Fatal("u did not go up out of the task")
 				}
 			case ":":
@@ -230,7 +232,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 	}
 
 	// The headings' own hints: "[ ]" steps, Space ticks, Enter follows.
-	m.detailPane = focusAcceptance
+	m.detailPane, m.entered = focusAcceptance, true
 	if !regexp.MustCompile(`ACCEPTANCE [○◔◑◕●]\S+ · j/k or \[ \] step · Space ticks`).MatchString(detailPlain(m)) {
 		t.Fatalf("acceptance heading:\n%s", detailPlain(m))
 	}
@@ -320,7 +322,11 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 		t.Fatal(err)
 	}
 	m.refresh(tk.Path)
-	m = press(m, "esc", "enter")
+	m = press(m, "esc")
+	if m.detail {
+		m = press(m, "esc") // the first Esc left the entered list (zq6pwa)
+	}
+	m = press(m, "enter")
 	if got, _ := m.selected(); len(got.Acceptance) != 0 || m.detailPane != focusPage {
 		t.Fatalf("no checks: %d checks, focus %d", len(got.Acceptance), m.detailPane)
 	}
@@ -337,7 +343,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 func TestFocusPageScrollsAcceptanceSteps(t *testing.T) {
 	t.Parallel()
 	m, _ := focusModel(t)
-	m = press(m, "j", "j")
+	m = press(m, "enter", "j", "j") // Enter steps into the checks: until then j/k scroll (zq6pwa)
 	if m.acceptance != 2 {
 		t.Fatalf("acceptance focus: j j -> check %d", m.acceptance)
 	}
@@ -565,4 +571,10 @@ func TestNAndPMoveInListsAndNCreates(t *testing.T) {
 	if m = press(m, "N"); m.prompt != "new title" {
 		t.Fatalf("N opened %q", m.prompt)
 	}
+}
+
+// listLeft is m with no list entered: Esc and u go up a level from there.
+func listLeft(m model) model {
+	m.entered = false
+	return m
 }

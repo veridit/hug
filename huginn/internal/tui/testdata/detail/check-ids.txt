@@ -18,8 +18,8 @@ DETAILS
 Seen in DETAIL.                                                                 
                                                                                 
 ACCEPTANCE ○2                                                                   
-  ☐ 1. a                                                                        
-  ? ☐ 2. Jørgen opens ▸CHECKD and says it reads clearly                         
+· ☐ 1. a                                                                        
+· ? ☐ 2. Jørgen opens ▸CHECKD and says it reads clearly                         
          after the release: open ASKEDQ (or CHECKD): does it read clearly?      
          └ wyvern · 3 min ago · answer                                          
                                                                                 
@@ -79,8 +79,8 @@ DETAILS
 Seen in DETAIL.                                                                                                                             
                                                                                                                                             
 ACCEPTANCE ○2                                                                                                                               
-  ☐ 1. a                                                                                                                                    
-  ? ☐ 2. Jørgen opens ▸CHECKD and says it reads clearly                                                                                     
+· ☐ 1. a                                                                                                                                    
+· ? ☐ 2. Jørgen opens ▸CHECKD and says it reads clearly                                                                                     
          after the release: open ASKEDQ (or CHECKD): does it read clearly?                                                                  
          └ wyvern · 3 min ago · answer                                                                                                      
                                                                                                                                             

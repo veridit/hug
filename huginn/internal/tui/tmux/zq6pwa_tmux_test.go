@@ -1,6 +1,9 @@
 package tmux
 
 import (
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -19,7 +22,7 @@ func pageRows(screen string) []string {
 	rules := 0
 	var out []string
 	for _, l := range lines {
-		if strings.HasPrefix(l, "───") || strings.HasPrefix(l, "↑───") {
+		if strings.HasPrefix(l, "───") || strings.HasPrefix(l, "↑───") || strings.HasPrefix(l, "↓──") {
 			rules++
 			if rules == 3 {
 				break // the footer's rule
@@ -27,7 +30,7 @@ func pageRows(screen string) []string {
 			continue
 		}
 		if rules == 2 {
-			l = strings.NewReplacer("▸", " ", "> ", "  ").Replace(l)
+			l = strings.NewReplacer("▸", " ", "> ", "  ", "· ", "  ").Replace(l)
 			out = append(out, strings.TrimRight(l, " "))
 		}
 	}
@@ -83,4 +86,91 @@ func TestTmuxFocusFollowsTheScreen(t *testing.T) {
 		t.Fatalf("l marked nothing in view:\n%s", afterL)
 	}
 	a.save("p87ngv after J J j l")
+}
+
+// focusRowOf is the page row carrying the cursor, without it.
+func focusRowOf(screen string) string {
+	for _, l := range strings.Split(screen, "\n") {
+		if strings.HasPrefix(l, "> ") {
+			return strings.TrimRight(l[2:], " ")
+		}
+	}
+	return ""
+}
+
+// waitScreen is the screen once ok holds of it.
+func (a *askedTmux) waitScreen(what string, ok func(screen string) bool) string {
+	a.t.Helper()
+	last := ""
+	for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+		if last = a.screen(); ok(last) {
+			return last
+		}
+	}
+	a.t.Fatalf("%s: the screen never changed so:\n%s", what, last)
+	return ""
+}
+
+// zq6pwa check 2: on p87ngv, j scrolls one line even with a check focused
+// in view; l enters the list and j then steps.
+func TestTmuxJKScrollUntilTheListIsEntered(t *testing.T) {
+	a := newLinkTmux(t, "enter")
+	a.open("p87ngv", "Inline marks on a task's text; resolved dialogue moves to a history file")
+	rows := pageRows(a.screen())
+	a.send("j")
+	a.waitScreen("j scrolls one line on a freshly opened page", func(s string) bool {
+		got := pageRows(s)
+		return len(got) > 0 && got[0] == rows[1]
+	})
+	// J until the focused check is off screen; l takes what is in view and enters it.
+	cur := a.screen()
+	for i := 0; i < 8 && focusRowOf(cur) != ""; i++ {
+		prev := cur
+		a.send("J")
+		cur = a.waitScreen("J scrolls", func(s string) bool { return s != prev })
+	}
+	if focusRowOf(cur) != "" {
+		t.Fatalf("J never scrolled the focus off screen:\n%s", cur)
+	}
+	a.send("l")
+	entered := a.waitScreen("the cursor is on a check in view", func(s string) bool { return focusRowOf(s) != "" && strings.Contains(s, "j/k check") })
+	at := focusRowOf(entered)
+	a.send("j")
+	a.waitScreen("j in the entered list moves the cursor", func(s string) bool { return focusRowOf(s) != "" && focusRowOf(s) != at })
+}
+
+// The page with the gutter signs, 100x30, plain (zq6pwa check 3): p87ngv
+// scrolled into its checks with l.
+func TestTmuxGutterFrame(t *testing.T) {
+	a := newLinkTmux(t, "gutter")
+	a.open("p87ngv", "Inline marks on a task's text; resolved dialogue moves to a history file")
+	cur := a.screen()
+	for i := 0; i < 8 && focusRowOf(cur) != ""; i++ {
+		prev := cur
+		a.send("J")
+		cur = a.waitScreen("J scrolls", func(s string) bool { return s != prev })
+	}
+	a.send("l")
+	screen := a.waitScreen("l marks an item", func(s string) bool { return focusRowOf(s) != "" })
+	if !strings.Contains(screen, "\n· ") {
+		t.Fatalf("no focusable item in view carries the dim gutter sign:\n%s", screen)
+	}
+	// Ages ("33 d ago") are the real clock's (7phakt): not in the golden.
+	screen = regexp.MustCompile(`\d+ (min|h|d|w|mo|y) ago`).ReplaceAllString(screen, "N ago")
+	path := filepath.Join(testdataDir, "zq6pwa", "tmux-gutter-100x30.txt")
+	if os.Getenv("HUG_UPDATE_GOLDEN") == "1" {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(screen), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("%v\nfix: HUG_UPDATE_GOLDEN=1 go test -run TestTmuxGutterFrame ./huginn/internal/tui/tmux/", err)
+	}
+	if string(want) != screen {
+		t.Fatalf("golden drift %s\nGOT:\n%s\nWANT:\n%s", path, screen, want)
+	}
 }

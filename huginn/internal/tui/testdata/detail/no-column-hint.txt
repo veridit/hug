@@ -1,8 +1,8 @@
 == two stacked at 80
                                                                                 
 ─── Detail · 100% · Esc back ───────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == two stacked at 140
                                                                                                                                             
 ─── Detail · 100% · Esc back ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                               
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              

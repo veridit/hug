@@ -18,8 +18,8 @@ PRINCIPLE
 q                                                                                                   
                                                                                                     
 ACCEPTANCE ○2                                                                                       
-  ☐ 1. one                                                                                          
-  ☐ 2. two                                                                                          
+· ☐ 1. one                                                                                          
+· ☐ 2. two                                                                                          
                                                                                                     
 no dependencies or dependents                                                                       
                                                                                                     
@@ -45,9 +45,9 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE ○2 · j/k or [ ] step · Space ticks · - strikes out                                     
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out                               
 > ☐ 1. one                                                                                          
-  ☐ 2. two                                                                                          
+· ☐ 2. two                                                                                          
                                                                                                     
 no dependencies or dependents                                                                       
                                                                                                     
@@ -59,7 +59,7 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                      
 == board 100x30
 HUG · board › TODO › bbbbbb                                                                         
 [todo]  [feature]  [high]  unassigned                                                               
@@ -76,9 +76,9 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE ○2 · j/k or [ ] step · Space ticks · - strikes out                                     
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out                               
 > ☐ 1. one                                                                                          
-  ☐ 2. two                                                                                          
+· ☐ 2. two                                                                                          
                                                                                                     
 no dependencies or dependents                                                                       
                                                                                                     
@@ -90,4 +90,4 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                      

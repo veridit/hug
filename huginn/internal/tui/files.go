@@ -90,7 +90,7 @@ func (m model) fileMark(t task.Task) string {
 func (m model) filesLines(t task.Task) []string {
 	var out []string
 	for i, name := range m.filesOf(t) {
-		pointer := " "
+		pointer := gutterHold
 		if m.detailPane == focusFiles && i == m.file {
 			pointer = ">"
 		}

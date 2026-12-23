@@ -181,7 +181,7 @@ func TestTmuxAskedTaskOpensOnItsQuestion(t *testing.T) {
 	// hjbfzd: the oldest question is on check 5; check 6's has a file.
 	a.open("hjbfzd", "Screen capture: attach to a chosen task, pick one, or create a new task")
 	a.wait("hjbfzd opens on its question (check 1)", []string{"> ? ☐ 5. Jørgen confirms on his board after release", "└ question 1 · crab"}, "capture, as it was taken", "▸ capture-wording-100x30.ans")
-	a.send("j")
+	a.send("Enter", "j") // Enter on a check with no file steps into the checks (zq6pwa)
 	q6 := []string{"> ? ☐ 6.", "→ capture-wording-100x30.ans · Enter shows", "└ question 2 · crab"}
 	a.wait("hjbfzd j reaches check 6 and its link", q6, "capture, as it was taken")
 	a.send("Enter")

@@ -40,7 +40,7 @@ func longChecks(t *testing.T) model {
 	return m
 }
 
-var checkRow = regexp.MustCompile(`^[> ] [☐☑] (\d+)\. `)
+var checkRow = regexp.MustCompile(`^[> ·] [☐☑] (\d+)\. `)
 
 // checksInView are the numbers (1-based) of the checks whose first line is on screen.
 func checksInView(m model) []int {

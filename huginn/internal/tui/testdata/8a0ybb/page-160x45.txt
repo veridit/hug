@@ -18,32 +18,32 @@ You land on your question, a file it names is a link on it, and the page reads s
                                                                                                                                                                 
 › DETAILS (5)                                                                                                                                                   
                                                                                                                                                                 
-▸ ACCEPTANCE ○3 · j/k or [ ] step · Space ticks · - strikes out                                                                                                 
+▸ ACCEPTANCE ○3 · j/k scroll · [ ] step · Space ticks · - strikes out                                                                                           
 > ☒ 1. Jørgen approves a mock of p87ngv's detail with FOR YOU first, the link, and the short-to-long order (frames attached) (not relevant: the FOR YOU mock is 
        replaced: Jørgen chose scroll-to-question, no FOR YOU block (request 1, 2026-11-20); new mock is check 10, crab, 2026-11-20)                             
-  ☒ 2. Enter on a question's target opens that file in the file frame, or scrolls to that section or check, in one key (test per target kind) (not relevant:    
+· ☒ 2. Enter on a question's target opens that file in the file frame, or scrolls to that section or check, in one key (test per target kind) (not relevant:    
        taken over by p87ngv: marks point into files and sections, and you act on them where they are (Jørgen request 2, 2026-11-20), crab, 2026-11-20)          
-  ☒ 3. A task with asked_show no longer inlines the file above the question; the question shows its target as a link (golden) (not relevant: moved to qcq3tm    
+· ☒ 3. A task with asked_show no longer inlines the file above the question; the question shows its target as a link (golden) (not relevant: moved to qcq3tm    
        (high), which ships ahead of the FOR YOU decision, crab, 2026-11-20)                                                                                     
-  ☒ 4. Details, Files, Notes and History are folded to one line until opened; Purpose, Principle, Goal, Acceptance show in that order (golden 100x30 and 160x45)
+· ☒ 4. Details, Files, Notes and History are folded to one line until opened; Purpose, Principle, Goal, Acceptance show in that order (golden 100x30 and 160x45)
        (not relevant: order revised by Jørgen 11:31Z: Description heading goes, Details after Files and other short sections; replaced by check 6, crab, 2026-  
        11-19)                                                                                                                                                   
-  ☒ 5. Jørgen opens an asked task in hug tui and reaches the thing he is asked about in one key (not relevant: covered by qcq3tm check 3 now and by p87ngv marks
+· ☒ 5. Jørgen opens an asked task in hug tui and reaches the thing he is asked about in one key (not relevant: covered by qcq3tm check 3 now and by p87ngv marks
        later, crab, 2026-11-20)                                                                                                                                 
-  ☒ 6. No DESCRIPTION heading; order is FOR YOU, Purpose, Principle, Goal, Acceptance, short sections (Files, Depends on, Parent/children, requests), then      
+· ☒ 6. No DESCRIPTION heading; order is FOR YOU, Purpose, Principle, Goal, Acceptance, short sections (Files, Depends on, Parent/children, requests), then      
        Relevant details, Notes, History; long sections fold to one line until opened (golden 100x30 and 160x45) (not relevant: replaced by check 11 without FOR 
        YOU (request 1, 2026-11-20), crab, 2026-11-20)                                                                                                           
-  ☒ 7. Opening an asked task focuses its question; the picture line under it (asked_show) is a link: Enter shows the file, Esc returns to the question, a       
+· ☒ 7. Opening an asked task focuses its question; the picture line under it (asked_show) is a link: Enter shows the file, Esc returns to the question, a       
        answers from either (tmux test on 911j70's board copy) (not relevant: moved to qcq3tm checks 1-2 (land on the question, the file a link on it), crab,    
        2026-11-20)                                                                                                                                              
-  ☒ 8. Opening a task asked of you scrolls to its first open question, wherever it is on the page; nothing is drawn above the page for it, and the --show file  
+· ☒ 8. Opening a task asked of you scrolls to its first open question, wherever it is on the page; nothing is drawn above the page for it, and the --show file  
        is a link on the question, never inlined (tmux test on hjbfzd's board copy) (not relevant: moved to qcq3tm (high), which ships ahead of the FOR YOU      
        decision, crab, 2026-11-20)                                                                                                                              
-  ☒ 9. The detail page shows ↑ in a top corner when there is more above and ↓ in a bottom corner when there is more below, as the overview marks more rows      
+· ☒ 9. The detail page shows ↑ in a top corner when there is more above and ↓ in a bottom corner when there is more below, as the overview marks more rows      
        (golden 100x30 scrolled mid-page) (not relevant: replaced by 4ddcwa: ↑ on the top rule, ↓ and the page status on a bottom rule (Jørgen 2026-11-20), crab,
        2026-11-20)                                                                                                                                              
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                                                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                                                  
 == at the end
 HUG · overview › IN PROGRESS › 8a0ybb                                                                                                                           
 [doing]  [feature]  [medium]  assigned:ox · claude-opus-5-5 · main                                                                                              
@@ -55,13 +55,13 @@ Detail view: short sections before long, folded long sections, scroll markers
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
        (golden 100x30 scrolled mid-page) (not relevant: replaced by 4ddcwa: ↑ on the top rule, ↓ and the page status on a bottom rule (Jørgen 2026-11-20), crab,
        2026-11-20)                                                                                                                                              
-  ☒ 10. Jørgen approves frames (ANSI at 100x30) of 8a0ybb's own detail: opened scrolled to its question with the file as a link, and the order Purpose,         
+· ☒ 10. Jørgen approves frames (ANSI at 100x30) of 8a0ybb's own detail: opened scrolled to its question with the file as a link, and the order Purpose,         
         Principle, Goal, Acceptance, short sections, then long sections folded (not relevant: the question landing is qcq3tm's; replaced by check 12, the order 
         only, crab, 2026-11-20)                                                                                                                                 
-  ☐ 11. No DESCRIPTION heading and no FOR YOU block; order is Purpose, Principle, Goal, Acceptance, short sections (Files, Depends on, Parent/children,         
+· ☐ 11. No DESCRIPTION heading and no FOR YOU block; order is Purpose, Principle, Goal, Acceptance, short sections (Files, Depends on, Parent/children,         
         requests), then Relevant details, Notes, History; long sections fold to one line until opened (golden 100x30 and 160x45)                                
-  ☐ 12. Jørgen approves frames (ANSI at 100x30) of this task's page in the new order, the long sections folded, ↑/↓ markers shown                               
-  ☐ 13. The page has no DESCRIPTION heading: the Goal shows under GOAL, and 'Relevant details' is headed DETAILS in hug tui and hug task show; new tasks write  
+· ☐ 12. Jørgen approves frames (ANSI at 100x30) of this task's page in the new order, the long sections folded, ↑/↓ markers shown                               
+· ☐ 13. The page has no DESCRIPTION heading: the Goal shows under GOAL, and 'Relevant details' is headed DETAILS in hug tui and hug task show; new tasks write  
         '## Details' and both names still read (test, golden)                                                                                                   
                                                                                                                                                                 
 no dependencies or dependents                                                                                                                                   
@@ -89,4 +89,4 @@ REQUESTS
                                                                                                                                                                 
 › HISTORY (22)                                                                                                                                                  
 ─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                                                                                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                                                  

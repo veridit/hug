@@ -94,6 +94,7 @@ func TestDetailJKMirrorInEveryList(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			m := jkModel(t)
 			m.detailPane = tc.pane
+			m.entered = true // j/k step in an entered list (zq6pwa)
 			tc.set(&m)
 			m.syncDetail()
 			m.viewport.GotoTop()
@@ -121,6 +122,10 @@ func TestDetailJKMirrorInEveryList(t *testing.T) {
 			for i := 0; tc.at(m) > 0 || markedRow(t, m) < m.viewport.YOffset; i++ {
 				y, at, row := m.viewport.YOffset, tc.at(m), markedRow(t, m)
 				above := row < y
+				// Scrolling an item off screen leaves the list (zq6pwa):
+				// k scrolls back until it is in view, and the reader enters
+				// the list again (Enter) to step.
+				m.entered = !above
 				m = press(m, "k")
 				if d := y - m.viewport.YOffset; d < 0 || d > 1 {
 					t.Fatalf("k %d (item %d, line %d, offset %d): the page jumped to %d", i+1, at, row, y, m.viewport.YOffset)
@@ -201,7 +206,7 @@ func TestFocusedCheckShowsWhole(t *testing.T) {
 	}
 	whole(m, "on open")
 	// By j: check 1 marked on the page's last row, j to check 2.
-	m = press(m, "k")
+	m = press(m, "enter", "k") // Enter steps into the checks (zq6pwa)
 	if m.acceptance != 0 {
 		t.Fatalf("k: check %d, want 1", m.acceptance+1)
 	}
@@ -224,7 +229,7 @@ func TestFocusedCheckShowsWhole(t *testing.T) {
 	// Taller than the page: from its first line, then j reads it down a
 	// line at a time before it steps to check 3.
 	tall := strings.TrimSpace(strings.Repeat("A line of a very long question.\n", 40))
-	m = askedModel(t, tall)
+	m = press(askedModel(t, tall), "enter")
 	if page := onScreen(m); !strings.HasPrefix(strings.TrimLeft(strings.SplitN(page, "\n", 2)[0], " "), "> ? ☐ 2.") {
 		t.Fatalf("a check taller than the page must show from its first line, page starts:\n%s", page)
 	}

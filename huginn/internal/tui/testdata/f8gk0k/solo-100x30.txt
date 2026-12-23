@@ -13,7 +13,7 @@ P
 PRINCIPLE                                                                                           
 Q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                                     
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out                               
 > ☐ 1. C                                                                                            
                                                                                                     
 no dependencies or dependents                                                                       
@@ -27,4 +27,4 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 3 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                      

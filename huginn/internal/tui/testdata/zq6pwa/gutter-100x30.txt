@@ -1,0 +1,24 @@
+Long                                                                                                
+↑───────────────────────────────────────────────────────────────────────────────────────────────────
+> ☐ 7. check number 7 of the long list                                                              
+· ☐ 8. check number 8 of the long list                                                              
+· ☐ 9. check number 9 of the long list                                                              
+· ☐ 10. check number 10 of the long list                                                            
+· ☐ 11. check number 11 of the long list                                                            
+· ☐ 12. check number 12 of the long list                                                            
+· ☐ 13. check number 13 of the long list                                                            
+· ☐ 14. check number 14 of the long list                                                            
+· ☐ 15. check number 15 of the long list                                                            
+· ☐ 16. check number 16 of the long list                                                            
+· ☐ 17. check number 17 of the long list                                                            
+· ☐ 18. check number 18 of the long list                                                            
+· ☐ 19. check number 19 of the long list                                                            
+· ☐ 20. check number 20 of the long list                                                            
+· ☐ 21. check number 21 of the long list                                                            
+· ☐ 22. check number 22 of the long list                                                            
+· ☐ 23. check number 23 of the long list                                                            
+· ☐ 24. check number 24 of the long list                                                            
+· ☐ 25. check number 25 of the long list                                                            
+· ☐ 26. check number 26 of the long list                                                            
+↓── Task 1 of 1 · 62% · next · previous · Esc back ─────────────────────────────────────────────────
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       

@@ -40,7 +40,7 @@ func TestSeveralQuestionsEachAnswered(t *testing.T) {
 	for _, want := range []string{
 		"> ? Is the mark sign right?",
 		"└ question 1 · nautilus",
-		"  ? Keep folding on grouped headings?",
+		"· ? Keep folding on grouped headings?",
 		"└ question 2 · nautilus",
 		"? ☐ 2. b",
 		"Ship it today?",

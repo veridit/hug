@@ -10,7 +10,7 @@ Docs page
 GOAL                                                                            
 G                                                                               
                                                                                 
-▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                 
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. C                                                                        
                                                                                 
 no dependencies or dependents                                                   
@@ -22,7 +22,7 @@ REQUESTS
                                                                                 
 › HISTORY (2)                                                                   
 ─── Task 1 of 4 · 100% · next · previous · Esc back ────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == link bbbbbb (resolved) at 80x24
 HUG · list › state:!done › bbbbbb                                               
 [todo]  [feature]  unassigned                                                   
@@ -34,7 +34,7 @@ Spike fit
 ↑───────────────────────────────────────────────────────────────────────────────
 G                                                                               
                                                                                 
-▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                 
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. C                                                                        
                                                                                 
 no dependencies or dependents                                                   
@@ -47,7 +47,7 @@ REQUESTS
                                                                                 
 › HISTORY (2)                                                                   
 ─── Task 2 of 4 · 100% · next · previous · Esc back ────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == link cccccc (pending) at 80x24
 HUG · list › state:!done › cccccc                                               
 [todo]  [feature]  unassigned                                                   
@@ -60,7 +60,7 @@ Feature quiet
 GOAL                                                                            
 G                                                                               
                                                                                 
-▸ ACCEPTANCE ○1 · j/k or [ ] step · Space ticks · - strikes out                 
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. C                                                                        
                                                                                 
 no dependencies or dependents                                                   
@@ -72,4 +72,4 @@ REQUESTS
                                                                                 
 › HISTORY (1)                                                                   
 ─── Task 3 of 4 · 100% · next · previous · Esc back ────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                   
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  

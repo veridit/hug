@@ -13,11 +13,11 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE ◔1/3 · j/k or [ ] step · Space ticks · - strikes out                                   
-  ☑ 1. a                                                                                            
+▸ ACCEPTANCE ◔1/3 · j/k scroll · [ ] step · Space ticks · - strikes out                             
+· ☑ 1. a                                                                                            
 > ? ☐ 2. b                                                                                          
          └ question 1 · nautilus · 3 min ago · answer                                               
-  ? ☐ 3. c                                                                                          
+· ? ☐ 3. c                                                                                          
          is c still right?                                                                          
          └ question 2 · nautilus · 3 min ago · answer                                               
                                                                                                     
@@ -37,4 +37,4 @@ no dependencies or dependents
                                                                                                     
                                                                                                     
 ─── Task 1 of 2 · 100% · next · previous · Esc back ────────────────────────────────────────────────
-j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                       
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                      

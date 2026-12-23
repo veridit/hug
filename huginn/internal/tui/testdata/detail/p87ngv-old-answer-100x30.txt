@@ -11,11 +11,11 @@ Inline marks on a task's text; resolved dialogue moves to a history file
     are replaced (old ones migrated), or do threads sit beside them?                                
     └ question 1 · crab · 10 min ago · answer                                                       
                                                                                                     
-  ? Who may resolve a thread: only the person who opened it, or also the agent once it has acted on 
+· ? Who may resolve a thread: only the person who opened it, or also the agent once it has acted on 
     it?                                                                                             
     └ question 2 · crab · 10 min ago · answer                                                       
                                                                                                     
-  ? Besides task text, should threads anchor to an attached file such as a mock sheet (a region or a
+· ? Besides task text, should threads anchor to an attached file such as a mock sheet (a region or a
     line in it)?                                                                                    
     └ question 3 · crab · 10 min ago · answer                                                       
                                                                                                     
@@ -38,7 +38,7 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Inline marks on a task's text; resolved dialogue moves to a history file                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-  ? Should questions and requests both become threads, so the ## Questions and ## Requests sections 
+· ? Should questions and requests both become threads, so the ## Questions and ## Requests sections 
     are replaced (old ones migrated), or do threads sit beside them?                                
     └ question 1 · crab · 10 min ago · answer                                                       
                                                                                                     
@@ -47,7 +47,7 @@ Inline marks on a task's text; resolved dialogue moves to a history file
     └ question 2 · crab · 10 min ago                                                                
     answer: both may resolve                                                                        
                                                                                                     
-  ? Besides task text, should threads anchor to an attached file such as a mock sheet (a region or a
+· ? Besides task text, should threads anchor to an attached file such as a mock sheet (a region or a
     line in it)?                                                                                    
     └ question 3 · crab · 10 min ago · answer                                                       
                                                                                                     
@@ -75,7 +75,7 @@ Inline marks on a task's text; resolved dialogue moves to a history file
     are replaced (old ones migrated), or do threads sit beside them?                                
     └ question 1 · crab · 10 min ago · answer                                                       
                                                                                                     
-  ? Besides task text, should threads anchor to an attached file such as a mock sheet (a region or a
+· ? Besides task text, should threads anchor to an attached file such as a mock sheet (a region or a
     line in it)?                                                                                    
     └ question 3 · crab · 10 min ago · answer                                                       
                                                                                                     

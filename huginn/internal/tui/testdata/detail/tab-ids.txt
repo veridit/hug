@@ -13,13 +13,13 @@ GOAL
 Builds on task:LINKED and task:zzzzzz.                                          
                                                                                 
 ACCEPTANCE ○1                                                                   
-  ☐ 1. a                                                                        
+· ☐ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
-  └ DEP___ Dep [done]                                                           
+· └ DEP___ Dep [done]                                                           
                                                                                 
 LINKS                                                                           
-  ├ LINKED Linked [todo]                                                        
+· ├ LINKED Linked [todo]                                                        
   └ zzzzzz no task has this id                                                  
                                                                                 
 › NOTES (1)                                                                     
@@ -54,13 +54,13 @@ GOAL
 Builds on task:LINKED and task:zzzzzz.                                                                                                      
                                                                                                                                             
 ACCEPTANCE ○1                                                                                                                               
-  ☐ 1. a                                                                                                                                    
+· ☐ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                
-  └ DEP___ Dep [done]                                                                                                                       
+· └ DEP___ Dep [done]                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       
-  ├ LINKED Linked [todo]                                                                                                                    
+· ├ LINKED Linked [todo]                                                                                                                    
   └ zzzzzz no task has this id                                                                                                              
                                                                                                                                             
 › NOTES (1)                                                                                                                                 

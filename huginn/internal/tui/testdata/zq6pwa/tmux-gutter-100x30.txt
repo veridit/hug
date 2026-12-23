@@ -1,0 +1,30 @@
+HUG · repo · overview › ASKED › p87ngv                                                   ? 1 for you
+[doing]  [asked]  [feature]  assigned:crab · claude-opus-5-5 · main
+created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Inline marks on a task's text; resolved dialogue moves to a history file
+↑───────────────────────────────────────────────────────────────────────────────────────────────────
+> ☐ 6. Resolving a mark rewrites or keeps the marked text, removes the mark, and appends mark,
+       replies, who and when to the history file; the ticket holds no dialogue afterwards (test)
+· ☐ 7. Several questions in one call become separate inline marks, each answered on its own (test)
+· ☐ 8. An open mark shows in the person's ASKED or the assignee's requests and is delivered as today
+       (gmzd87) (test)
+· ☐ 9. The agent instructions say: lead with clarity in the ticket, act on or answer marks, post
+       questions as marks, move the dialogue to the history file (fd0j4p wording)
+· ☐ 10. Jørgen marks a sentence in hug tui, the assignee resolves it, and the ticket reads clearer
+        without a DM
+· ☐ 11. A mark that points into an attachment (NAME plus line or section) is shown beside that place
+        in hug tui's file view, and resolving it records the pointer in the history (test)
+· ☐ 12. hug task lint checks marks: unknown kind, unknown property, an .on quote not found in its
+        unit, an .in pointer to a missing file or line, an unclosed triple-quoted string, and a done
+        task that still holds an open mark, each with a fix: line (test per finding)
+· ☐ 13. Scanner tests: a table of SeidDataMarkdown inputs (prose with dotfiles, .Thing in prose, :.
+        values with and without parentheses, triple quotes touching the closer, a broken mark
+        followed by prose) with the exact marks expected, plus a fuzz test that the scanner never
+        reads past the first non-dot token and never panics
+· ☐ 14. After an edit from hug tui (task file or an attachment), a commit that adds lines is
+        delivered to the assignee or coordinator with task, file and commit; a no-change edit
+        delivers nothing (test with an injected deliverer)
+· ☐ 15. A new open mark written outside hug (any editor) is delivered on the next hug sync, once
+↓── Task 1 of 1 · 43% · next · previous · Esc back ─────────────────────────────────────────────────
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                hug dev
