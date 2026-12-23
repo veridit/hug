@@ -19,12 +19,34 @@ type Clean struct {
 	LandRef string
 }
 
+// Own says the branch is the task's: its name holds the task's id as a whole
+// token (split at / - _ .). The branch recorded at take is whatever the
+// taker's folder was on, develop or an ops/ branch among them, and its tip is
+// on main: only a branch named for the task may be removed.
+func (c Clean) Own() bool {
+	for _, tok := range strings.FieldsFunc(c.Branch, func(r rune) bool { return r == '/' || r == '-' || r == '_' || r == '.' }) {
+		if tok == c.ID && c.ID != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // LandRef is the ci/ branch a land of rs pushes its replay to.
 func LandRef(rs []Request) string { return "ci/" + ids(rs, "-") + "-land" }
 
 // remoteNames are the branches on origin a task leaves, exact names only:
 // the code branch first (its tip must be on main), then the CI branches.
 func (c Clean) remoteNames() []string {
+	if !c.Own() {
+		// The recorded branch is not the task's (develop, staging): left
+		// alone, and so are the ci/ names derived from it. The land's own
+		// ci/...-land is hug's.
+		if c.LandRef != "" {
+			return []string{c.LandRef}
+		}
+		return nil
+	}
 	names := []string{c.Branch, "ci/" + c.Branch, "ci/" + c.Branch + "-failfirst"}
 	if c.LandRef != "" {
 		names = append(names, c.LandRef)
@@ -89,6 +111,9 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 	// one fetch makes their commits local. No origin: nothing to do.
 	tips, err := e.remoteTips(ctx, append([]string{"main"}, c.remoteNames()...))
 	if err != nil {
+		if ctx.Err() != nil {
+			return []string{"cleanup skipped: origin did not answer\nfix: hug task done " + c.ID + " again"}
+		}
 		return nil
 	}
 	main, remote := tips["main"], map[string]string{}
@@ -103,6 +128,9 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		}
 	}
 	if _, err := e.git(ctx, e.Dir, args...); err != nil {
+		if ctx.Err() != nil {
+			return []string{"cleanup skipped: origin did not answer\nfix: hug task done " + c.ID + " again"}
+		}
 		return nil
 	}
 	onMain := func(sha string) bool {
@@ -110,6 +138,17 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		return err == nil
 	}
 	local, _ := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", "refs/heads/"+c.Branch+"^{commit}")
+	if !c.Own() { // only this land's own ci/ branch: no tip of the task to judge by
+		var lines []string
+		for _, n := range c.remoteNames() {
+			if sha, ok := remote[n]; ok && onMain(sha) {
+				if _, err := e.git(ctx, e.Dir, "push", "--quiet", Remote, "--force-with-lease=refs/heads/"+n+":"+sha, "--delete", n); err == nil {
+					lines = append(lines, "removed "+Remote+"/"+n)
+				}
+			}
+		}
+		return lines
+	}
 	gate := ""
 	for _, s := range []string{c.Approved, local, remote[c.Branch]} {
 		if s == "" {
@@ -156,7 +195,7 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		}
 		if who := e.busy(w.Path); who != "" {
 			keptWt = true
-			lines = append(lines, kept(w.Path, "in use by "+who+" (it may still be writing its handover)", fix))
+			lines = append(lines, kept(w.Path, "in use by "+who+"", fix))
 			continue
 		}
 		st, err := e.git(ctx, w.Path, "status", "--porcelain")
@@ -206,6 +245,9 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 			lines = append(lines, "removed branch "+c.Branch)
 		}
 	}
+	if ctx.Err() != nil {
+		lines = append(lines, "cleanup skipped: origin did not answer\nfix: hug task done "+c.ID+" again")
+	}
 	return lines
 }
 
@@ -227,7 +269,7 @@ func (e Env) busy(dir string) string {
 // forces: a worktree with changes or a branch with unmerged commits stays
 // until the person says so.
 func (e Env) Leftovers(ctx context.Context, c Clean) (lines []string, remove string) {
-	if c.Branch == "" || c.Branch == "main" || strings.HasPrefix(c.Branch, "-") {
+	if !c.Own() {
 		return nil, ""
 	}
 	var cmds []string
