@@ -126,7 +126,7 @@ func (e Env) recordAll(rs []Request, format string, a ...any) {
 
 var (
 	sha40      = `[0-9a-f]{40}`
-	stepReplay = regexp.MustCompile(`step: replayed (` + sha40 + `) as (` + sha40 + `) onto ` + Remote + `/main (` + sha40 + `) \(pretest ok\)`)
+	stepReplay = regexp.MustCompile(`step: replayed (` + sha40 + `) as (` + sha40 + `) onto ` + Remote + `/main (` + sha40 + `)( \(pretest ok\))?`)
 	stepPushed = regexp.MustCompile(`step: pushed (` + sha40 + `) to ci/`)
 	stepCIRun  = regexp.MustCompile(`step: CI run (\d+) on (` + sha40 + `)`)
 )
@@ -136,6 +136,8 @@ var (
 type resumeInfo struct {
 	SHAs []string
 	Run  string
+	// Greens are the local checks the notes record green on the last commit.
+	Greens map[string]bool
 }
 
 // resumable reads the recorded steps in the Notes of the tasks: the newest CI
@@ -193,7 +195,7 @@ func (e Env) resumable(ctx context.Context, rs []Request, tips []string, base, r
 			}
 		}
 		if ok {
-			return resumeInfo{SHAs: shas, Run: run}, true
+			return resumeInfo{SHAs: shas, Run: run, Greens: greensOf(rs[n-1].Notes, final)}, true
 		}
 	}
 	return resumeInfo{}, false
@@ -205,7 +207,7 @@ func (e Env) resume(ctx context.Context, common, wt string, rs []Request, res re
 		return nil, false, fail("git worktree prune; hug land "+ids(rs, " "), "%v", err)
 	}
 	defer e.removeWorktree(ctx, common, wt)
-	return e.finish(ctx, wt, rs, res.SHAs, base, ref, res.Run)
+	return e.finish(ctx, wt, rs, res.SHAs, base, ref, res.Run, res.Greens)
 }
 
 // awakeCommand is the process that keeps the machine from idle sleep for as

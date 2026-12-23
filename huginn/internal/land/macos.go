@@ -44,24 +44,14 @@ func (e Env) host() string {
 
 // macRun is the local macOS test run: a process in the land worktree.
 type macRun struct {
+	*localCheck
 	// dir gets its ran-macos-K.txt and all-macos.txt, then the other OSs'.
 	dir string
-	// log is the output of the run; it lives in the land's own folder next
-	// to the replay worktree, so the fix: line of a red run can name it.
-	log     string
+	// logs is the land's own folder next to the replay worktree: the log of
+	// the run lives there, so the fix: line of a red run can name it.
 	logs    string
 	sha     string
 	command string
-	done    chan struct{}
-	err     error
-	cancel  context.CancelFunc
-}
-
-// stop ends the run if it still goes and removes its files.
-func (m *macRun) stop() {
-	m.cancel()
-	<-m.done
-	_ = os.RemoveAll(m.dir)
 }
 
 // startMac starts the macOS shards' command in wt, niced.
@@ -69,7 +59,8 @@ func (e Env) startMac(ctx context.Context, wt, sha string) *macRun {
 	cctx, cancel := context.WithCancel(ctx)
 	dir, err := os.MkdirTemp("", "hug-land-macos-")
 	logs := filepath.Dir(wt)
-	m := &macRun{dir: dir, logs: logs, sha: short(sha), log: filepath.Join(logs, "macos-"+short(sha)+".log"), command: e.macCommand(), done: make(chan struct{}), cancel: cancel}
+	m := &macRun{dir: dir, logs: logs, sha: short(sha), command: e.macCommand(),
+		localCheck: &localCheck{Step: "macOS tests", key: "macos", log: filepath.Join(logs, "macos-"+short(sha)+".log"), done: make(chan struct{}), cancel: cancel}}
 	if err != nil {
 		m.err = fmt.Errorf("could not make a directory for the macOS run: %v", err)
 		close(m.done)
@@ -79,6 +70,26 @@ func (e Env) startMac(ctx context.Context, wt, sha string) *macRun {
 		defer close(m.done)
 		m.err = e.runNiced(cctx, wt, m.command, dir, m.log)
 	}()
+	return m
+}
+
+// reuseMac is a macOS run that is not run: it was green on this commit, and
+// its ran-/all- files were kept in saved.
+func (e Env) reuseMac(logs, sha, saved string) *macRun {
+	dir, err := os.MkdirTemp("", "hug-land-macos-")
+	m := &macRun{dir: dir, logs: logs, sha: short(sha), command: "(green on this commit already)",
+		localCheck: &localCheck{Step: "macOS tests", key: "macos", log: filepath.Join(logs, "macos-"+short(sha)+".log"), done: make(chan struct{}), cancel: func() {}, recorded: true}}
+	if err != nil {
+		m.err = err
+	} else {
+		files, _ := filepath.Glob(filepath.Join(saved, "*.txt"))
+		for _, f := range files {
+			if cerr := copyFile(f, filepath.Join(dir, filepath.Base(f))); cerr != nil {
+				m.err = cerr
+			}
+		}
+	}
+	close(m.done)
 	return m
 }
 
@@ -129,33 +140,28 @@ func isShardsJob(name string) bool { return jobID(name) == "test-shards" }
 // Covered by the local run: the macOS test jobs that did not run a step or
 // are still going, and test-shards. Stopping: any other job that failed, a
 // macOS job that ran a step and failed, and a red local run.
-func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string, v ghrun.Run, m *macRun) (*verdict, error) {
+func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string, v ghrun.Run, lr *localRun) (*verdict, error) {
 	all := ids(rs, " ")
 	red, covered, pending := judgeMac(v)
 	if len(red) > 0 {
 		return nil, fail(fmt.Sprintf("fix the defect on the branch of %s, push it, then hug land %s   (a red job is never rerun)", all, all),
 			"CI run %s is red: %s; main unchanged", run, strings.Join(red, ", "))
 	}
-	select {
-	case <-m.done:
-		if m.err != nil {
-			return nil, fail(fmt.Sprintf("fix the failure on the branch of %s, push it, then hug land %s   (the macOS log: %s)", all, all, m.log),
-				"the macOS tests failed on this Mac (%s): %v; main unchanged", e.host(), m.err)
-		}
-	default:
+	if r := lr.red(); r != nil {
+		return nil, e.localRed(ctx, wt, rs, lr.sha, run, r)
 	}
 	if pending || len(covered) == 0 {
 		return nil, nil
 	}
-	select {
-	case <-m.done:
-	case <-ctx.Done():
-		return nil, fail("hug land "+all, "stopped: %v", ctx.Err())
+	r, err := lr.await(ctx, true)
+	if err != nil {
+		return nil, fail("hug land "+all, "stopped: %v", err)
 	}
-	if m.err != nil {
-		return nil, fail(fmt.Sprintf("fix the failure on the branch of %s, push it, then hug land %s   (the macOS log: %s)", all, all, m.log),
-			"the macOS tests failed on this Mac (%s): %v; main unchanged", e.host(), m.err)
+	lr.recordGreens()
+	if r != nil {
+		return nil, e.localRed(ctx, wt, rs, lr.sha, run, r)
 	}
+	m := lr.mac
 	// The run was read before the local one ended, minutes ago: a macOS job
 	// that was queued or running then may have failed since. Read it again.
 	var v2 ghrun.Run

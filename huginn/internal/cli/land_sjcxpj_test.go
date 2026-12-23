@@ -223,3 +223,16 @@ func TestLandMacBusyCPUWaitsThreeMinutesThenStarts(t *testing.T) {
 		t.Fatalf("%d idle waits, want 6 of 30 s (3 minutes):\n%s", got, out)
 	}
 }
+
+// GitHub's run green does not excuse the pretest part: it has not been run
+// anywhere else.
+func TestLandMacGreenGitHubStillWaitsForAGreenPretest(t *testing.T) {
+	f := newLandFix(t, pretestLog(`echo "FAIL scripts/test-land.sh"; exit 1`))
+	f.macFix(macGreen, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	before := f.mainSHA() // the view stays viewGreen: every job green on GitHub
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "FAIL scripts/test-land.sh") || f.mainSHA() != before {
+		t.Fatalf("a red pretest --extras landed on a green GitHub run: exit %d\n%s", code, out)
+	}
+}
