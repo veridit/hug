@@ -524,6 +524,10 @@ func analyze(cmds []simple, depth int) string {
 // killArgs checks the arguments of kill: the first option is the signal (kill
 // -9, -TERM, -s TERM), the rest are pids.
 func killArgs(args []string, finder, loopFinds bool, tainted map[string]bool) string {
+	// Signal 0 only asks whether a process lives; it ends nothing.
+	if len(args) > 0 && (args[0] == "-0" || len(args) > 1 && (args[0] == "-s" || args[0] == "-n") && args[1] == "0") {
+		return ""
+	}
 	if finder {
 		return whyPids
 	}
@@ -553,8 +557,8 @@ func killArgs(args []string, finder, loopFinds bool, tainted map[string]bool) st
 			if loopFinds && !strings.HasPrefix(a, "%") {
 				return whyPids
 			}
-			for name := range tainted {
-				if strings.Contains(a, "$"+name) || strings.Contains(a, "${"+name) {
+			for _, name := range varNames(a) {
+				if tainted[name] {
 					return whyPids
 				}
 			}
@@ -564,4 +568,26 @@ func killArgs(args []string, finder, loopFinds bool, tainted map[string]bool) st
 		return whyGroup // kill -1: the intent is every process
 	}
 	return ""
+}
+
+// varNames are the variables a word names: $NAME and ${NAME}, whole names.
+func varNames(w string) []string {
+	var out []string
+	for i := 0; i < len(w); i++ {
+		if w[i] != '$' {
+			continue
+		}
+		j := i + 1
+		if j < len(w) && w[j] == '{' {
+			j++
+		}
+		k := j
+		for k < len(w) && (w[k] == '_' || w[k] >= '0' && w[k] <= '9' || w[k] >= 'a' && w[k] <= 'z' || w[k] >= 'A' && w[k] <= 'Z') {
+			k++
+		}
+		if k > j {
+			out = append(out, w[j:k])
+		}
+	}
+	return out
 }

@@ -54,6 +54,8 @@ var refused = []string{
 	`echo "$(pkill -f hug)"`,
 	// a pattern kept in a variable or a loop, then killed
 	`pids=$(pgrep -f hug); kill $pids`,
+	`P=$(pgrep x); kill ${P}`,
+	`P=$(pgrep x); kill $P`,
 	`for p in $(pgrep -f hug); do kill $p; done`,
 	`pgrep -f hug | while read p; do kill -9 $p; done`,
 }
@@ -68,6 +70,9 @@ var passes = []string{
 	`kill -s TERM 12345`,
 	`kill -1 12345`,
 	`kill $!`,
+	`P=$(pgrep x); kill $PID`,
+	`kill -0 $(pgrep -f x)`,
+	`kill -s 0 $(pgrep -f x)`,
 	`kill $PID`,
 	`kill "$pid"`,
 	`kill -TERM -- -12345`,
