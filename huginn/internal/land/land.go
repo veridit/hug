@@ -35,6 +35,19 @@ type Failure struct {
 	// RedRun is the CI run whose job was red on GitHub (gckywj): the land
 	// may regenerate once when its failing packages own generated files.
 	RedRun string
+	// RedJobs are the ids of its failed jobs, whose logs name the packages.
+	RedJobs []int64
+}
+
+// redJobIDs are the ids of v's failed jobs.
+func redJobIDs(v ghrun.Run) []int64 {
+	var ids []int64
+	for _, j := range v.Jobs {
+		if j.Conclusion == "failure" && j.DatabaseID != 0 {
+			ids = append(ids, j.DatabaseID)
+		}
+	}
+	return ids
 }
 
 func (f *Failure) Error() string { return f.Problem }
@@ -867,7 +880,7 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 			}
 			f := fail(fmt.Sprintf("fix the defect on %s, push it, then hug land %s   (a red job is never rerun)", branch, all),
 				"CI run %s on %s is red: %s; main unchanged", run, short(sha), names)
-			f.RedRun = run
+			f.RedRun, f.RedJobs = run, redJobIDs(v)
 			return verdict{Run: run}, f
 		}
 		// GitHub is green: the pretest part still has to be, here.

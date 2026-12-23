@@ -211,7 +211,7 @@ fi`
 func (f *landFix) ghRed(log string) {
 	f.write("view-call-1.json", viewUbuntuRedMacQueued)
 	if log != "" {
-		f.write("failed-log-701", "test (ubuntu 1/3)\tTest\t2026-12-23T01:02:03.000Z "+log+"\n")
+		f.write("job-log-9002", "2026-12-23T01:02:03.0000000Z "+log+"\n") // the red Ubuntu job's id in viewMacQueued
 	}
 }
 

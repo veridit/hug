@@ -8,6 +8,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -39,10 +40,14 @@ func (e Env) regenAfterRed(ctx context.Context, wt string, rs []Request, shas []
 	case f.Red != nil:
 		pkgs = failedPackages(f.Red.Log)
 	case f.RedRun != "":
-		// A job red on GitHub: its failing packages are in the job's log; when
-		// the log cannot be had the land stops as before.
-		out, _ := e.gh(ctx, ctl, "gh run view "+f.RedRun+" --log-failed", "run", "view", f.RedRun, "--log-failed")
-		pkgs = packagesIn(string(out)) // no log: no package, the land stops
+		// A job red on GitHub: its failing packages are in the job's log, which
+		// is there as soon as that job is over (the run's own log is not, while
+		// jobs still wait); a log that cannot be had names no package.
+		for _, id := range f.RedJobs {
+			n := strconv.FormatInt(id, 10)
+			out, _ := e.gh(ctx, ctl, "gh api log of job "+n, "api", "--allow-escape-sequences", "repos/{owner}/{repo}/actions/jobs/"+n+"/logs")
+			pkgs = append(pkgs, packagesIn(string(out))...)
+		}
 	}
 	if len(pkgs) == 0 {
 		return nil, false

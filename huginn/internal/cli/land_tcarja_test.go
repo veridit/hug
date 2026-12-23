@@ -37,6 +37,8 @@ const fakeGH = `#!/bin/sh
 echo "$*" >> "FAKE/calls"
 echo "$PWD" >> "FAKE/cwds"
 if [ "$1" = api ]; then
+  [ "$2" = --allow-escape-sequences ] && shift
+  case "$2" in */actions/jobs/*/logs) cat "FAKE/job-log-$(basename "$(dirname "$2")")" 2>/dev/null; exit $? ;; esac
   case "$2" in */statuses/*) # 2x8cw1: a commit status; log where main stood when it was written
     git --git-dir "ORIGIN" rev-parse main >> "FAKE/status-main-at"
     if [ -f "FAKE/status-fail" ]; then echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; fi
@@ -66,7 +68,7 @@ case "$1 $2" in
   n=$(wc -l < "FAKE/shas" | tr -d ' ')
   printf '[{"databaseId":%s,"headSha":"%s"}]\n' "$((700+n))" "$sha" ;;
 "run view")
-  for a in "$@"; do [ "$a" = --log-failed ] && { cat "FAKE/failed-log-$3" 2>/dev/null; exit $?; }; done
+  for a in "$@"; do [ "$a" = --log-failed ] && { echo "run $3 is still in progress; logs will be available when it is complete" >&2; exit 1; }; done
   id=$3; sha=$(sed -n "$((id-700))p" "FAKE/shas")
   if [ -s "FAKE/pending-$id" ]; then
     n=$(cat "FAKE/pending-$id")

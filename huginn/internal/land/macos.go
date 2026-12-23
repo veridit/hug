@@ -146,7 +146,7 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 	if len(red) > 0 {
 		f := fail(fmt.Sprintf("fix the defect on the branch of %s, push it, then hug land %s   (a red job is never rerun)", all, all),
 			"CI run %s is red: %s; main unchanged", run, strings.Join(red, ", "))
-		f.RedRun = run
+		f.RedRun, f.RedJobs = run, redJobIDs(v)
 		return nil, f
 	}
 	if r := lr.red(); r != nil {
@@ -187,7 +187,7 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 	if len(red2) > 0 {
 		f := fail(fmt.Sprintf("fix the defect on the branch of %s, push it, then hug land %s   (a red job is never rerun)", all, all),
 			"CI run %s is red: %s (read again after the macOS tests); main unchanged", run, strings.Join(red2, ", "))
-		f.RedRun = run
+		f.RedRun, f.RedJobs = run, redJobIDs(v2)
 		return nil, f
 	}
 	if pending2 || len(covered2) == 0 {
