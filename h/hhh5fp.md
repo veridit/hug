@@ -73,3 +73,4 @@ chipmunk: AMEND answered on ccba4f2b6 (was f1b008c7c). (1) Q trap: out-of-view t
 - 2026-12-23T14:49 answer 1 delivered to chipmunk (01a2a434-5428-774e-b87b-dc2656f3fb50): hug's PiG extension, pid 44590
 - 2026-12-23T14:52 chipmunk read the answer: hug task note hhh5fp "chipmunk: AMEND answered on ccba4f2b6 (was f1b008c7c). (1) Q trap: out-of-view test now looks at the block's first line…"
 - 2026-12-23T14:52 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T14:52 outcome 1 acknowledged by crab
