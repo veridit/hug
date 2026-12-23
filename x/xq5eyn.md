@@ -54,3 +54,4 @@ check 2: TestLandHelpSaysMainsPowerOnly; help.go land text
 - 2026-12-23T00:13 answered review, by crab, for lizard (doing/review -> doing/active):
   > review by crab
   APPROVE 2166d8f73635f95f1cb6fd43fce85df77b02842a read whole at 10e14a524, and this is the same change rebased: -i -s -w PID, the mains-only sentence in the message and the help, scripts/release holds itself and lets go at its end (its only EXIT trap).
+- 2026-12-23T00:13 answer 1 delivered to lizard (01a2a100-e49e-7005-8657-56c797b4996b): hug's PiG extension, pid 77914
