@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T07:20"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["flamingo"]
+review_by: "crab"
+review_since: "2026-12-23T07:30"
 ---
 
 ## Goal
@@ -31,7 +33,7 @@ Read from the receipts that exist; no new state. The oldest unread ones first.
 
 ## Acceptance
 - [x] Test: hug msg sent shows a read, a delivered and an unread message with their state
-- [ ] Test: a message whose addressee's name went to a new member says that nobody will read it, with fix: send it to the task's holder
+- [x] Test: a message whose addressee's name went to a new member says that nobody will read it, with fix: send it to the task's holder
 
 ## Notes
 
@@ -40,5 +42,7 @@ crab rulings: hug msg sent [--unread] [--json] in the caller's name, default the
 
 red tests committed at 758408c8b: huginn/internal/msg/sent_test.go. Run: go test -run 'TestSent|TestSendToAMemberNotLive' ./huginn/internal/msg/ prints: sent_test.go:73: hug msg sent []: exit 2 ... unknown command "sent"; and sent_test.go:182: send to a closed session: next = "hug msg inbox", want hug msg sent. Design choices (mine, within crab's ruling): senders matched by session (terminal: by name); 'nobody will read it' = pig addressee, not read, its run no longer live (piginbox.RunOf), and forEarlierHolder true for the addressee; fix: hug msg send HOLDER 'text' --task ID (holder = Assignee[0] on hug/tasks of the sender's repo), else board@coordinator; JSON key sent[]; no MCP tool (ruling: help only).
 check 1: TestSentShowsReadDeliveredAndUnreadWithTheirState (huginn/internal/msg/sent_test.go); red at 758408c8b: 'unknown command "sent"'; green at d43e4e7a3
+check 2: TestSentSaysNobodyWillReadAMessageToAnEarlierHolderOfTheName; fix line: hug msg send wren 'order for the task' --task k3p9d2
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
+- 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)
