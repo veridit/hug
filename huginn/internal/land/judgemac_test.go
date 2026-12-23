@@ -12,23 +12,27 @@ import (
 
 // judgeMacCases reads testdata/judgemac.tsv, the table scripts/test-land.sh
 // also reads: the same rule in Go (judgeMac) and in shell (ci_green, awqd2c).
-func judgeMacCases(t *testing.T) [][5]string {
+func judgeMacCases(t *testing.T) [][6]string {
 	f, err := os.Open("testdata/judgemac.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	var out [][5]string
+	var out [][6]string
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		if strings.HasPrefix(sc.Text(), "#") || strings.TrimSpace(sc.Text()) == "" {
 			continue
 		}
 		c := strings.Split(sc.Text(), "\t")
-		if len(c) != 5 {
-			t.Fatalf("judgemac.tsv: want 5 columns, got %d: %q", len(c), sc.Text())
+		if len(c) != 5 && len(c) != 6 {
+			t.Fatalf("judgemac.tsv: want 5 or 6 columns, got %d: %q", len(c), sc.Text())
 		}
-		out = append(out, [5]string{c[0], c[1], c[2], c[3], c[4]})
+		row := [6]string{c[0], c[1], c[2], c[3], c[4]}
+		if len(c) == 6 {
+			row[5] = c[5]
+		}
+		out = append(out, row)
 	}
 	if len(out) < 10 {
 		t.Fatalf("judgemac.tsv has %d cases; want at least 10", len(out))
@@ -38,6 +42,9 @@ func judgeMacCases(t *testing.T) [][5]string {
 
 func TestJudgeMacTable(t *testing.T) {
 	for _, c := range judgeMacCases(t) {
+		if c[5] == "shell" {
+			continue // an absent job by name: only scripts/lib-land.sh can judge it (mgph0a)
+		}
 		t.Run(c[0], func(t *testing.T) {
 			var v ghrun.Run
 			for _, spec := range strings.Split(c[1], "|") {
