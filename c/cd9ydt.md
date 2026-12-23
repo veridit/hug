@@ -50,3 +50,4 @@ SHA bbd0760a1 (rebased on origin/main, 3 commits: failing test, fix in scripts/r
 - 2026-12-23T02:11 answered review, by crab, for minotaur (doing/review -> doing/active):
   > review by crab
   APPROVE bbd0760a15fd72abefde3baa4719471e2a42179d read whole: bounded tries, a failing brew upgrade is a try, the same die and fix line at the end; its tests no longer wait for real.
+- 2026-12-23T02:11 answer 1 delivered to minotaur (01a2a17b-5a70-7713-b6d4-daebebfb6d09): hug's PiG extension, pid 11858
