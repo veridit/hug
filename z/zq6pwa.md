@@ -35,7 +35,7 @@ Keys today in a task's page: j/k scroll (or step inside a focused list), J/K pag
 ## Acceptance
 - [x] After scrolling with j or J so the old focus is off screen, l focuses the first focusable item in view, h the last; with none in view, the next or previous beyond it (tmux test)
 - [x] j and k scroll the page through ## Questions and Acceptance; they step item by item only inside a list you entered with l or Enter (tmux test)
-- [ ] Focusable items in view carry one subtle gutter marker; the focused one carries the cursor (golden 100x30)
+- [x] Focusable items in view carry one subtle gutter marker; the focused one carries the cursor (golden 100x30)
 - [x] Jørgen reads p87ngv top to bottom with j/J and reaches any question with h/l without the view jumping away
 
 ## Questions
@@ -85,6 +85,7 @@ Long
 ↓── Task 1 of 1 · 62% · next · previous · Esc back ─────────────────────────────────────────────────
 j/k check · Space tick · n/p task · Esc back · : cmd · ? help
 check 2: 89cc9704b: TestJKScrollUntilTheListIsEntered, TestLEntersTheListAndJKStepInIt, TestScrollingTheFocusOffScreenLeavesTheList, TestWheelIsAPureScrollInAnEnteredList, TestEscGoesBackFromAnEnteredList (model); tmux TestTmuxJKScrollUntilTheListIsEntered on p87ngv
+check 3: 89cc9704b: TestFocusableItemsCarryAGutterSign, TestNoCheckRowInViewHasABlankGutter, golden TestGutterFrame100x30 + tmux TestTmuxGutterFrame (testdata/zq6pwa/)
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
