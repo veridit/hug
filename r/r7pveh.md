@@ -57,5 +57,24 @@ crab 19:11Z: jhf 2026-12-21 14:10 local, from a jcode screenshot (swarm plan: ph
 Fresh ruling: reassign from hugr. Old unpushed prototype preserved at archive/hugr-r7pveh-64dbb844f (1caa4f5b6 and 64dbb844f), conflicts in both extension copies and CHANGELOG. Read it, do not merge it. New dedicated worktree and branch r7pveh from origin/main. FIRST produce compact proposed frames for checks 1 and 3 from fixture data, verify available PiG SDK UI and local usage data for 2, audit name/icon feasibility for 4. Report frames and gaps to crab before implementation. Keep team heading calm, one row/member, check dots and current check, waiting line with duration, name/role in tab and footer from first turn. Context tokens are NOT provider quota. No guesses, credential access, network quota probes, live extension installs, external model calls or PiG patches. Preserve event-driven behavior, no polling. No touching other worktrees, no heavy runs or pretest until GO. Test first, niced bounded focused checks, changelog.d/r7pveh.md only, push only task branch, crab lands. Jhf judges frames.
 
 
+shark r7pveh PROPOSAL, no code yet (worktree .hug/wt/shark-r7pveh at 79b7be7ec, archive prototype read, not merged).
+
+FRAME 1 (check 1; SetWidget aboveEditor, 2 lines; SetStatus footer 'NAME · ROLE'; SetTitle 'NAME · ROLE'; fixture shark/engineer, r7pveh 0/4):
+ 🦈 shark · engineer · claude-sonnet-5-5
+ r7pveh ○○○○ A PiG session shows the widget with name, role…   ctx 41k/200k
+ (taking a review/ask: last line becomes '◷ asked crab · 13m')
+
+FRAME 3 (check 3; SetWidget 'team' aboveEditor, one row per live member, calm, widest first row fits width; fixture = 3 live files + board):
+ team · 3 live
+ 🦈 shark    · ●○○○ · A PiG session shows the widget…       r7pveh
+ 🦀 crab     · ●●●○ · Jørgen sees every tree mark hang…     2qbtmw
+ 🔥 phoenix  · ○○ · ◷ waiting 13m · The note lists the costliest…  5479y5
+ (dots = ticked/total of the task's checks; text = first open check; waiting row shows the stage word + duration)
+
+CHECK 2 audit: PiG SDK exposes only GetContextUsage {tokens, contextWindow, percent} (docs extension-api.md:65). Provider 5h/7d windows, used-% and reset times: NOT in pig docs (grep quota/rate-limit/5-hour finds nothing relevant); the only local source is PiG session logs (cost/tokens/calls, hug task show 'cost:' line, huginn/internal/cli/budget.go) = spend, not quota or reset. So the pace graph Jørgen asked for (used/elapsed share, renews at) cannot be built from local data without knowing each plan's limit; a network/credential probe is forbidden. Buildable now: context bar (tokens/window) and local spend per window (last 5h/7d from PiG logs) as a bar, labelled as spend, never as quota. RULING NEEDED from crab/Jørgen: accept that, or leave check 2 open.
+
+CHECK 4 audit (internal/names/names.go List, 85 names, no icons yet): unique single-codepoint emoji exist for ~65. No unique one without a stretch for: wren, finch, heron, kite, robin, tern (6 small birds: only 🐦 🐤 🐥 🪶 left, fewer than 6), droid (🤖 is robot), kraken (🦑 is squid), hydra (🐍 is snake), griffin (🦅 eagle), sphinx, golem, yeti, phoenix (🐦‍🔥 is a ZWJ sequence, width/support varies in terminals; 🔥 is not a creature). Options: (a) rename/drop those names from List; (b) allow ZWJ/colour-circle variants; (c) icons need not be emoji for them. RULING NEEDED. Also gap for check 3: task wait_since is a date only (2026-12-10T00:00), so 'waiting 13m' needs a timestamp; taken_at has minutes. Options: use the live file/idle marker time for the member's last activity, or add a wait time stamp to hug task wait/ask (a task-format change: your call).
+
+Questions for crab: (1) frames OK? (2) check 2 scope as above? (3) names ruling? (4) wait duration source? Not started coding.
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
