@@ -3,12 +3,13 @@ id: sbbwt5
 title: "hug land misses GitHub's green while the Mac tests"
 state: todo
 type: bug
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
