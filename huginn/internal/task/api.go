@@ -40,7 +40,11 @@ func (s *Store) Next(f Filter) (Result, error) {
 		}
 		f.Aging = &a
 	}
-	r, e := Next(ts, f)
+	var handed func(Task) bool
+	if f.Mine != "" {
+		handed = s.handedOff(f.Mine)
+	}
+	r, e := nextWith(ts, f, handed)
 	if e == nil && r.Task.ID != "" && r.Next == hint(r.Task) {
 		r.Next = StepAt(r.Task, s.Root).NextFor(f.Me)
 	}

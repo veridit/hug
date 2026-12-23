@@ -495,7 +495,7 @@ func (s *Store) Resume(ref string) (Result, error) {
 	// A task taken with the active one, or the one it was taken with, is
 	// the same work (byj479), so it resumes (g4qy60).
 	for _, who := range d.Task.Assignee {
-		if a, ok := Active(who, d.Task.ID, ts); ok && !takenTogether(d.Task, a) {
+		if a, ok := s.Active(who, d.Task.ID, ts); ok && !takenTogether(d.Task, a) {
 			return Result{}, busy(d.Task, Taker{Name: who}, a, false)
 		}
 	}
