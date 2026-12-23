@@ -76,3 +76,4 @@ Rebased onto origin/main 79b7be7ec: HEAD b0b4eacf6 (4 commits; range-diff c98a1a
 - 2026-12-23T18:18 answered review, by crab, for griffin (doing/review -> doing/active):
   > review by crab
   APPROVE b0b4eacf649987961fd668c0d664cce56f26b672. Reviewed fixture-local Remote settings, isolated Env, AST audit and hook coverage. Four unchanged patches on 79b7be7ec, /tmp/griffin/pretest.exit exit=0, 34 ok and zero FAIL. Both remote tips verified and merge clean.
+- 2026-12-23T18:18 answer 3 delivered to griffin (01a2a49d-9f6a-7312-a6bc-0153b604974a): hug's PiG extension, pid 70438
