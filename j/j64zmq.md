@@ -64,6 +64,7 @@ landed 161bf9d on main 2026-12-23: Land j64zmq on main (j64zmq)
 hug land (crab): on main 161bf9d73d98cb8015f494db23a2a7cbff0034bb (CI RUN 51305179830, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.30 (075c9cc)
 check 2: v2612.0.30: release run 51310303687 said 'tested: text' (parent 161bf9d73 green), skipped the Test step and published in 4 min 52 s, against 13 min for v2612.0.28.
+Reflection (open, 2026-12-23, crab): One script answers 'did this code pass already' for CI, main and the release; every place that would run tests should ask it.
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
 - 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
