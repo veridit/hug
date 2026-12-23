@@ -407,6 +407,9 @@ check "release: says the run is on another head" has "run 301 is on $other"
 mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0" | sed 's/|z@success@2//')"
 out "$R"; check "release: a job missing from the run: refuses" rc 1
 check "release: names the missing job, not only a count" has "z is missing"
+mkrun 301 "$m8" "$(specmac "$MAC1@cancelled@0" "$MAC2@cancelled@0")|extra@success@2"
+out "$R"; check "release: a job ci.yml does not give: refuses" rc 1
+check "release: says 9 jobs, not 8" has "9 jobs, not $LAND_CI_JOBS"
 mkrun 301 "$m8" "$(specmac "$MAC1@success@9" "$MAC2@success@9" | sed 's/|test-shards@skipped@0//')"
 out "$R"; check "release: test-shards absent, every macOS job green: refuses" rc 1
 check "release: names test-shards as the missing job" has "test-shards is missing"
