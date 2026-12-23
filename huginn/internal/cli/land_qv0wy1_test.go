@@ -3,9 +3,11 @@ package cli
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/land"
 )
@@ -96,7 +98,7 @@ func TestLandKeepsWhatWouldLoseWork(t *testing.T) {
 			lgit(t, wt, "add", "-A")
 			lgit(t, wt, "commit", "-q", "-m", "after the approval")
 		}, want: "not on main"},
-		{name: "live member", setup: func(f *landFix, id, wt string) {}, busy: "koala", want: "koala"},
+		{name: "a process in it", setup: func(f *landFix, id, wt string) {}, busy: "koala", want: "koala"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -257,5 +259,92 @@ func TestLandKeepsAWorktreeOutsideHugWt(t *testing.T) {
 	}
 	if !exists(wt) || !f.localHas(id) || !strings.Contains(out, "kept "+wt) || !strings.Contains(out, "fix: ") {
 		t.Fatalf("a worktree outside .hug/wt/ must stay, named with a fix: line:\n%s", out)
+	}
+}
+
+// The branch recorded at take is whatever branch the taker was on. Only a
+// branch named for the task (its id as a whole token) is the task's: develop,
+// and abc123x beside abc123, stay, are not named, and drop lists nothing.
+func TestCleanupLeavesAForeignBranchAlone(t *testing.T) {
+	for _, kind := range []string{"develop", "id+x"} {
+		t.Run(kind, func(t *testing.T) {
+			f := newLandFix(t, "")
+			id := newTicket(t, f.a, "Feature")
+			br := "develop"
+			if kind == "id+x" {
+				br = id + "x"
+			}
+			lgit(t, f.a.Cwd, "checkout", "-q", "-b", br, "main")
+			if err := os.WriteFile(filepath.Join(f.a.Cwd, "feature.txt"), []byte("f\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			lgit(t, f.a.Cwd, "add", "-A")
+			lgit(t, f.a.Cwd, "commit", "-q", "-m", "Feature ("+id+")")
+			lgit(t, f.a.Cwd, "push", "-q", "origin", br)
+			tip := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+			lgit(t, f.a.Cwd, "checkout", "-q", "main")
+			wt := filepath.Join(f.a.Cwd, ".hug", "wt", "w-"+br)
+			lgit(t, f.a.Cwd, "worktree", "add", "-q", wt, br)
+			f.a.LandBusy = func(string) string { return "" }
+			w := "w" + id
+			execute(t, f.a, "take", id, "--model", "test-model", "--as", w, "--branch", br)
+			execute(t, f.a, "check", id, "1", "--as", w)
+			execute(t, f.a, "review", id, "--by", "crab", "--as", w)
+			f.answer(id, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+			code, out := f.land(id)
+			if code != 0 {
+				t.Fatalf("land: exit %d\n%s", code, out)
+			}
+			code, dout := runText(f.a, "done", id, "--as", w, "--reflect", "none")
+			if code != 0 {
+				t.Fatalf("done: exit %d\n%s", code, dout)
+			}
+			if !f.remoteHas(br) || !f.localHas(br) || !exists(wt) {
+				t.Fatalf("%s is not the task's branch and must stay (origin %v, here %v, worktree %v)\n%s\n%s", br, f.remoteHas(br), f.localHas(br), exists(wt), out, dout)
+			}
+			for _, o := range []string{out, dout} {
+				for _, l := range strings.Split(o, "\n") {
+					if (strings.HasPrefix(l, "removed") || strings.HasPrefix(l, "kept")) && strings.Contains(l, br) {
+						t.Fatalf("the output names %s: %q", br, l)
+					}
+				}
+			}
+			if lines, rm := f.a.cleanEnv().Leftovers(context.Background(), land.Clean{ID: id, Branch: br}); len(lines) > 0 || rm != "" {
+				t.Fatalf("drop would list %q and %q for a branch that is not the task's", lines, rm)
+			}
+		})
+	}
+}
+
+// done is written before the cleanup; a git that hangs on origin costs the
+// cleanup, not the done, and it says so with a fix: line.
+func TestDoneCleanupGivesUpWhenOriginDoesNotAnswer(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.worktree(id)
+	f.a.LandBusy = func(string) string { return "busy" } // the land keeps the worktree
+	if code, out := f.land(id); code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	real, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bin := t.TempDir()
+	script := "#!/bin/sh\ncase \"$*\" in *ls-remote*) exec sleep 60;; esac\nexec '" + real + "' \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	f.a.CleanTimeout = 100 * time.Millisecond
+	code, out := runText(f.a, "done", id, "--as", "w"+id, "--reflect", "none")
+	if code != 0 {
+		t.Fatalf("done: exit %d\n%s", code, out)
+	}
+	if !strings.Contains(out, "cleanup skipped: origin did not answer") || !strings.Contains(out, "fix: hug task done "+id) {
+		t.Fatalf("done must say the cleanup was skipped, with a fix: line:\n%s", out)
+	}
+	if st := execute(t, f.a, "show", id)["task"].(Reply)["state"]; st != "done" {
+		t.Fatalf("done was not written before the cleanup: state %v", st)
 	}
 }

@@ -1,12 +1,14 @@
 package cli
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/land"
 )
@@ -19,6 +21,15 @@ func (a *App) cleanEnv() land.Env {
 		busy = procBusy
 	}
 	return land.Env{Dir: a.Cwd, GH: a.GH, Busy: busy}
+}
+
+// cleanCtx bounds a cleanup that talks to origin.
+func (a *App) cleanCtx(ctx context.Context) (context.Context, context.CancelFunc) {
+	d := a.CleanTimeout
+	if d == 0 {
+		d = 10 * time.Second
+	}
+	return context.WithTimeout(ctx, d)
 }
 
 // taskClean is what task id leaves behind: its branch (the one recorded at

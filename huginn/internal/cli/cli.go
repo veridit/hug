@@ -148,10 +148,14 @@ type App struct {
 	// LandMacCommand and LandShardsCommand replace the scripts hug land runs
 	// on a Mac for the macOS tests and test-shards' checks (tests); "": scripts.
 	LandMacCommand, LandShardsCommand string
-	// LandBusy says who has dir as the folder they work in (a live member, a
-	// process): "" none. The cleanup after a land keeps such a worktree
-	// (qv0wy1). nil: the processes whose working folder is under dir.
+	// LandBusy says who has dir as the folder they work in (a process;
+	// a live member's pig is one): "" none. The cleanup keeps such a worktree.
+	// A clean worktree whose HEAD is on main loses nothing, so no member
+	// list is read (qv0wy1). nil: the processes whose working folder is under dir.
 	LandBusy func(dir string) string
+	// CleanTimeout bounds the cleanup of hug task done and drop, which
+	// talks to origin; 0: 10 seconds (qv0wy1).
+	CleanTimeout time.Duration
 	// Msg sends a message to a session name about a task (hug msg send TO
 	// TEXT --task ID); hug land tells its caller the outcome with it. Nil:
 	// nothing is sent (cmd/hug sets it).
@@ -2141,7 +2145,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// branches, or say what is kept (qv0wy1).
 	if e == nil && cmd == "done" && r.Task.ID != "" {
 		if c, ok := a.taskClean(s, r.Task.ID); ok {
-			if cl := a.cleanEnv().Cleanup(ctx, c); len(cl) > 0 {
+			cctx, stop := a.cleanCtx(ctx)
+			defer stop()
+			if cl := a.cleanEnv().Cleanup(cctx, c); len(cl) > 0 {
 				g, _ := reply["guide"].([]string)
 				reply["guide"] = append(g, cl...)
 			}
@@ -2156,7 +2162,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// drop keeps everything and says what exists and the command that removes it (qv0wy1).
 	if e == nil && cmd == "drop" && r.Task.ID != "" {
 		if c, ok := a.taskClean(s, r.Task.ID); ok {
-			if lines, rm := a.cleanEnv().Leftovers(ctx, c); len(lines) > 0 {
+			cctx, stop := a.cleanCtx(ctx)
+			defer stop()
+			if lines, rm := a.cleanEnv().Leftovers(cctx, c); len(lines) > 0 {
 				g, _ := reply["guide"].([]string)
 				reply["guide"] = append(g, "kept, nothing removed: "+strings.Join(lines, ", "), "remove: "+rm)
 			}
