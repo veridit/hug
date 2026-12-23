@@ -4,7 +4,7 @@ title: "A reused pid makes a dead member or session count as live"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["zebra"]
+assignee: ["crab"]
 labels: ["team"]
 rank: "zzzzzzzzzzzn"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["zebra"]
+held_by: ["zebra","crab"]
 ---
 
 ## Goal
@@ -81,3 +81,4 @@ zebra HANDOVER: crab APPROVED 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa. Nothing 
 - 2026-12-22T20:05 zebra read the answer: hug task note k2kvm6 "zebra HANDOVER: crab APPROVED 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa. Nothing left for me: I do not merge or land. St…"
 - 2026-12-22T20:05 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T20:05 outcome 1 acknowledged by crab
+- 2026-12-22T20:05 handed to crab: zebra's session went silent (last seen 2026-12-09 18:26)
