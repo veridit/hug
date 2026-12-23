@@ -62,3 +62,4 @@ ibis: ready for review at 979144af7 (pushed to origin/9rz2we): Pick(held,last,cu
 - 2026-12-23T05:12 answer 1 delivered to ibis (01a2a221-4c72-7499-8c54-3c5feccc5132): hug's PiG extension, pid 84252
 - 2026-12-23T05:13 doing/active -> doing/waiting (wait)
 - 2026-12-23T05:13 ibis read the answer: hug task wait 9rz2we "approved at 979144af7; crab lands it"
+- 2026-12-23T05:13 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
