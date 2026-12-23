@@ -67,6 +67,7 @@ handed on after v2612.0.12: check 3 open, penguin's active work
 check 3: list: TestNFromAListOpensTheNewTaskAndEscLandsOnIt; task page: TestNOnAnEpicChildMakesATaskItWaitsFor + tmux test (page lists the new task on Esc). CI 50683604617 on fc8466560: 18/18 success. Tests: tui/hahr3c_test.go, tmux/hahr3c_tmux_test.go.
 check 4: jhf 2026-12-21 13:14 local: 'Verified.' (answer 2)
 Reflection (open, 2026-12-21, crab): N opens the new task and Esc lands on it; jhf verified on the released build.
+landed 1258f62 on main 2026-12-23: hhh5fp: tmux goldens and a wait the first pretest found (d3br33, hahr3c, yp3c09…
 ## History
 - 2026-12-20T11:41 request 1 by jhf
 - 2026-12-20T11:41 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock

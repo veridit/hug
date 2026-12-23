@@ -99,6 +99,14 @@ hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh
 hug land (crab): step: CI run 51432158524 on 45080eb0359f7e43905bc6c0bcd28bb0f381160e
 hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e extras
 hug land (crab): step: local green 45080eb0359f7e43905bc6c0bcd28bb0f381160e macos
+landed b3e60d5 on main 2026-12-23: 8bmevh: tests, red: hint once per agy run, filed message at the next turn
+landed 139bacb on main 2026-12-23: 8bmevh: hint once per agy run, filed message handed over at the next turn…
+landed 3c9adc6 on main 2026-12-23: 8bmevh: changelog fragment
+landed 10e748e on main 2026-12-23: 8bmevh: next-turn delivery only for messages marked waiting after a failed push…
+landed 9db4d90 on main 2026-12-23: 8bmevh: test comment
+landed 3e9543d on main 2026-12-23: 8bmevh: next-turn delivery reads receipt names, loads only the waiting messages
+landed 03861bf on main 2026-12-23: 8bmevh: test the addressee is verified before a claim
+landed 45080eb on main 2026-12-23: Land 8bmevh on main (8bmevh)
 ## History
 - 2026-12-23T15:01 todo -> doing/active (take)
 - 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
