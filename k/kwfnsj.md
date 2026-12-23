@@ -55,6 +55,11 @@ hug land (crab): step: CI run 51453591937 on 4c6d0da3378d7babcd79b655c6496c4a502
 hug land (crab): step: local green 4c6d0da3378d7babcd79b655c6496c4a5022ce9c extras
 hug land (crab): step: local green 4c6d0da3378d7babcd79b655c6496c4a5022ce9c macos
 hug land (crab): on main 4b973d450c47d1f960cecb03c7a3c5d38d8b6832 (CI RUN 51453591937, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed ebb93d3 on main 2026-12-23: kwfnsj: failing tests, an approved task that is not landed says landing in IN…
+landed 3d881cf on main 2026-12-23: kwfnsj: an approved task no land note names says landing in IN PROGRESS and hug…
+landed dd7a8bf on main 2026-12-23: Expose missed native Git invocations in the process counter (kwfnsj)
+landed cd9dd95 on main 2026-12-23: Count native Git starts with Trace2 on all platforms (kwfnsj)
+landed 4b973d4 on main 2026-12-23: Land kwfnsj on main (kwfnsj)
 ## History
 - 2026-12-23T16:21 todo -> doing/active (take)
 - 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)
