@@ -427,3 +427,34 @@ func TestLandKeepsAFailFirstBranchWithAnEmptyCommit(t *testing.T) {
 		t.Fatalf("an empty commit proves nothing: keep the branch and name %s:\n%s", empty, out)
 	}
 }
+
+// A record's last path may end in a space: trimming the output lost it, and
+// "file" and "file " (same bytes) read as one change.
+func TestLandKeepsAFailFirstBranchWhosePathEndsInASpace(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	lgit(t, f.other, "pull", "-q", "origin", "main")
+	if err := os.WriteFile(filepath.Join(f.other, "file"), []byte("same bytes\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.other, "add", "-A")
+	lgit(t, f.other, "commit", "-q", "-m", "add file")
+	lgit(t, f.other, "push", "-q", "origin", "HEAD:main")
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", "ff-space", old)
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "file "), []byte("same bytes\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "add file")
+	sp := lgit(t, f.a.Cwd, "rev-parse", "--short", "HEAD")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", "HEAD:refs/heads/ci/"+id+"-failfirst")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	f.rebased(id, "", "2001-01-01T00:00:00")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.remoteHas("ci/"+id+"-failfirst") || !strings.Contains(out, sp) {
+		t.Fatalf("a file named %q is not %q: keep the branch and name %s:\n%s", "file ", "file", sp, out)
+	}
+}
