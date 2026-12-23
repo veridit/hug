@@ -52,3 +52,4 @@ check 2: TestLandRegenerateThenStillRedStops, TestLandRegenerateChangingNothingS
 ## History
 - 2026-12-23T06:13 todo -> doing/active (take)
 - 2026-12-23T07:09 doing/active -> doing/review (review: tapir ticked the last own check)
+- 2026-12-23T07:09 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
