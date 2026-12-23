@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/fresh"
 	"io"
 	"net"
 	"os"
@@ -38,7 +39,10 @@ type Env struct {
 	// (agylive bindings); PigDirs are the PiG agent folders (piginbox).
 	AgentsDir string
 	AgyBase   string
-	PigDirs   []string
+	// FreshDir is <hug data dir>/team/fresh: when hug team run picked a
+	// member's name (az7zxy), so that the name's earlier messages stay out.
+	FreshDir string
+	PigDirs  []string
 	// Running reports whether a process runs (agy's, pig's); Listener is
 	// the pid listening on an Antigravity server's host:port, 0 when
 	// unknown (lsof: only for a conversation hug's hook has not seen).
@@ -718,7 +722,7 @@ type stored struct {
 func (e Env) mine(c me, m Message) bool {
 	if m.To.Harness == hTeam {
 		// A reply to hug team run's message: the member's pig session.
-		return c.Harness == hPig && c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo
+		return c.Harness == hPig && c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo && !e.forEarlierHolder(c, m)
 	}
 	if m.To.Harness == "terminal" {
 		return c.Session == "" && m.To.Name == c.Name
@@ -735,7 +739,24 @@ func (e Env) mine(c me, m Message) bool {
 	if s, ok := findSession(e.JcodeHomes, m.To.Session); ok && s.live() {
 		return false
 	}
-	return true
+	return !e.forEarlierHolder(c, m)
+}
+
+// forEarlierHolder reports whether m was sent before hug team run picked
+// c's name for a new member (az7zxy): it was for whoever held the name then.
+// Only a pig session's name in the repository it was picked in is marked: a
+// jcode session of the same name, or a member in another repository, is not
+// that member.
+func (e Env) forEarlierHolder(c me, m Message) bool {
+	if c.Harness != hPig {
+		return false
+	}
+	since, ok := fresh.Since(e.FreshDir, c.Name, c.Repo)
+	if !ok {
+		return false
+	}
+	at, err := time.Parse(time.RFC3339, m.At)
+	return err == nil && at.Before(since)
 }
 
 // messages are every message in c's offices, oldest first, each marked

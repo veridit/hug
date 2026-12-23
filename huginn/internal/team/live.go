@@ -14,6 +14,7 @@ import (
 
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/internal/flock"
+	"github.com/veridit/hug/internal/fresh"
 	"github.com/veridit/hug/internal/names"
 )
 
@@ -35,6 +36,8 @@ type Live struct {
 }
 
 func (c Config) liveDir() string { return filepath.Join(c.DataDir, "team", "live") }
+
+func (c Config) freshDir() string { return filepath.Join(c.DataDir, "team", "fresh") }
 
 func (c Config) now() time.Time {
 	if c.Now != nil {
@@ -131,6 +134,7 @@ func (c Config) register(role string) (Config, func(), error) {
 		return c, nil, refuse("cannot lock the member names: "+err.Error(), "chmod u+w "+filepath.Dir(c.liveDir()))
 	}
 	defer unlock()
+	picked := false
 	if c.Name == "" {
 		held := map[string]bool{}
 		for _, l := range c.liveMembers() {
@@ -149,9 +153,20 @@ func (c Config) register(role string) (Config, func(), error) {
 		if rnd == nil {
 			rnd = rand.New(rand.NewSource(c.now().UnixNano()))
 		}
+		picked = true
 		if c.Name, err = names.Pick(held, last, c.now().Add(-NameWindow).UTC().Truncate(24*time.Hour), rnd); err != nil {
 			return c, nil, err
 		}
+	}
+	// A name hug picked belongs to a new member: hug msg leaves out what was
+	// sent to it before now (az7zxy). A name given keeps taking over.
+	repo := canonicalPath(repoRoot(c.Cwd))
+	if picked {
+		if err := fresh.Mark(c.freshDir(), c.Name, repo, c.now()); err != nil {
+			return c, nil, refuse("cannot write "+c.freshDir()+": "+err.Error(), "chmod u+w "+filepath.Dir(c.freshDir()))
+		}
+	} else {
+		fresh.Clear(c.freshDir(), c.Name, repo)
 	}
 	b, _ := json.Marshal(Live{Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Started: c.now().UTC().Format(time.RFC3339)})
 	p := filepath.Join(c.liveDir(), c.Name+".json")
@@ -252,4 +267,17 @@ func addName(m map[string]bool, n string) {
 	if nameRe.MatchString(n) {
 		m[n] = true
 	}
+}
+
+// canonicalPath is p as hug msg names a repository: cleaned, symlinks
+// resolved ("" stays "").
+func canonicalPath(p string) string {
+	if p == "" {
+		return ""
+	}
+	p = filepath.Clean(p)
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		p = r
+	}
+	return p
 }
