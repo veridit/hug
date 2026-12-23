@@ -1,0 +1,1 @@
+- Land: a replay that conflicts only in files hug.toml [land] generated lists runs [land] regenerate, commits the result as its own commit, and the land note names the regenerated files; any other conflict still stops (ta6sha)

@@ -211,3 +211,36 @@ func LandPretest(root string) (string, error) {
 	}
 	return "", nil
 }
+
+// LandRegen reads hug.toml's [land] generated (a list of path globs) and
+// regenerate (a shell command) (ta6sha): a land whose replay conflicts only
+// in generated files runs regenerate there. Both empty: not set.
+func LandRegen(root string) (generated []string, regenerate string, err error) {
+	b, e := os.ReadFile(configPath(root))
+	if os.IsNotExist(e) {
+		return nil, "", nil
+	}
+	if e != nil {
+		return nil, "", e
+	}
+	section := ""
+	for _, line := range strings.Split(string(b), "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "[") {
+			section = line
+			continue
+		}
+		key, value, ok := strings.Cut(line, "=")
+		key = strings.TrimSpace(key)
+		if !ok || section != "[land]" {
+			continue
+		}
+		switch key {
+		case "generated":
+			generated = list(value)
+		case "regenerate":
+			regenerate = scalar(value)
+		}
+	}
+	return generated, regenerate, nil
+}
