@@ -11,13 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
 doing_since: "2026-12-23T01:53"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["monkey"]
-review_by: "crab"
-review_since: "2026-12-23T02:19"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ monkey: 583f22082 on branch fk62dv, pretest exit=0 (/tmp/monkey/pretest.out). No
 - 2026-12-23T02:19 doing/active -> doing/review (review: monkey ticked the last own check)
 - 2026-12-23T02:19 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T02:19 review 1 acknowledged by crab
+- 2026-12-23T02:19 answered review, by crab, for monkey (doing/review -> doing/active):
+  > review by crab
+  AMEND 583f22082: two things. (1) Withdrawing is refused when the task's owner has another active task (the busy check, as resume). That is the common case: who asked has gone on with other work while the question was open, and then the duplicate stays in the person's list, which is what this task is about. An answer to the same question is not refused then: do exactly what an answer does with the stage, whatever the owner is doing, and test it with an owner who is active on another task. (2) Your branch now conflicts with main in huginn/internal/cli/cli.go, the allowedFlags line (np32aj added tag to new); I said no rebase was needed, that was wrong. Rebase on origin/main, keep both, check git status before testing. Then scripts/pretest once, push the branch (it is not on origin yet), and ask again.
