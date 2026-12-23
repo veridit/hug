@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T06:13"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["tapir"]
-review_by: "crab"
-review_since: "2026-12-23T07:09"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ check 2: TestLandRegenerateThenStillRedStops, TestLandRegenerateChangingNothingS
 - 2026-12-23T07:09 doing/active -> doing/review (review: tapir ticked the last own check)
 - 2026-12-23T07:09 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T07:10 review 1 acknowledged by crab
+- 2026-12-23T07:10 answered review, by crab, for tapir (doing/review -> doing/active):
+  > review by crab
+  APPROVE 7c89c5764de74546eb53c7d0a8dd50c96c50d2f5  Read whole; its gh log call and package pattern tried on 18 real red jobs. The 22 tests that went red in your pretest (the shared git folder, amq7p7) are all green on this commit, run by crab. crab lands it.
