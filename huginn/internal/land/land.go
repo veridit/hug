@@ -436,6 +436,24 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 // finish waits for the CI run of the last land commit (run when one is
 // known: a resumed land) and promotes the commits when it is green.
 func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string, base, ref, known string, greens map[string]bool) (d []Done, moved bool, err error) {
+	d, moved, err = e.finishOnce(ctx, wt, rs, shas, base, ref, known, greens)
+	f, ok := err.(*Failure)
+	if !ok || f.Red == nil {
+		return d, moved, err
+	}
+	// gckywj: a local check that ended red on stale generated files gets one
+	// regenerate round: the land commit plus the regenerated files, pushed,
+	// CI and the local checks once more. Never a second round.
+	more, ok := e.regenAfterRed(ctx, wt, rs, shas, ref, f)
+	if !ok {
+		return d, moved, err
+	}
+	return e.finishOnce(ctx, wt, rs, more, base, ref, "", map[string]bool{})
+}
+
+// finishOnce is one round of finish: the CI run and the local checks of the
+// last land commit.
+func (e Env) finishOnce(ctx context.Context, wt string, rs []Request, shas []string, base, ref, known string, greens map[string]bool) (d []Done, moved bool, err error) {
 	final := shas[len(shas)-1]
 	lr := e.startLocal(ctx, wt, rs, final, greens)
 	defer lr.stop()
