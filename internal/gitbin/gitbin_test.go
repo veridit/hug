@@ -54,7 +54,8 @@ func TestNoProductionCodeStartsALiteralGit(t *testing.T) {
 		t.Fatal(err)
 	}
 	lit := regexp.MustCompile(`exec\.Command(Context)?\((\w+, )?"git"`)
-	skip := map[string]bool{"internal/gitbin": true, "muninn/cmd/board4": true, "cmd/hug/_pigext": true, "third_party": true, ".hug": true, ".git": true}
+	skip := map[string]bool{"internal/gitbin": true, "muninn/cmd/board4": true, "cmd/hug/_pigext": true, "third_party": true, "huginn/piginbox": true, // the pig extension copies piginbox into pig's own module (cmd/hug/_pigext), which cannot import hug/internal
+		".hug": true, ".git": true}
 	filepath.WalkDir(root, func(p string, d fs.DirEntry, _ error) error {
 		rel, _ := filepath.Rel(root, p)
 		if d.IsDir() && skip[filepath.ToSlash(rel)] {
