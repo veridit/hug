@@ -34,7 +34,7 @@ huginn/internal/task/busy.go decides busy; landed_done.go has MemberLanding. An 
 
 ## Acceptance
 - [x] Test: after a delivered APPROVE with a SHA, the member's hug task take of another task succeeds with no --with and no wait
-- [ ] Test: hug task next offers that member a new task, not the approved one
+- [x] Test: hug task next offers that member a new task, not the approved one
 - [ ] Test: an AMEND after it makes the task the member's active work again, and names it first
 
 ## Notes
@@ -43,5 +43,6 @@ crab rulings: base on origin/main (p6t4r8 is in: MemberLanding, NextOf, landed_d
 
 
 check 1: TestApprovedMemberTakesNextTask (cli/approvedgoeson_njk9m4_test.go): red first at 7c? commit 'tests first' (take refused: 'w.. is on X (Approved): one ticket in doing at a time'), green at c977bdc7be1
+check 2: TestApprovedMemberNextOffersNewTask: red first ('next --mine offers the approved task'), green at c977bdc7be1; plain next offers the new task
 ## History
 - 2026-12-23T05:40 todo -> doing/active (take)
