@@ -64,14 +64,16 @@ type agentRef struct {
 	run piginbox.Presence
 }
 
-func (e Env) running(pid int) bool {
+// running: pid is still the process a record written at (zero: unknown)
+// named; a reused pid is not (k2kvm6). Env.Running, when set, decides alone.
+func (e Env) running(pid int, written time.Time) bool {
 	if pid <= 0 {
 		return false
 	}
 	if e.Running != nil {
 		return e.Running(pid)
 	}
-	return harness.PIDRunning(pid)
+	return harness.PIDRunningSince(pid, written)
 }
 
 func (e Env) listener(addr string) int {
@@ -462,11 +464,11 @@ func (e Env) agentLive(ctx context.Context, a agents.Agent) bool {
 		// hug msg keep current: a resumed conversation runs in a new agy
 		// (j2ks7d); else the agy it was named in.
 		b, ok := agylive.Load(e.AgyBase, a.ID)
-		pid := a.PID
+		pid, at := a.PID, a.At
 		if ok && b.AgyPID > 0 {
-			pid = b.AgyPID
+			pid, at = b.AgyPID, b.Updated
 		}
-		if !e.running(pid) {
+		if !e.running(pid, at) {
 			return false
 		}
 		if !ok || !b.Bound() {
@@ -722,7 +724,7 @@ func (e Env) whoAgents(c me) []Reply {
 		cs = append(cs, cand{a: a})
 	}
 	for _, b := range agylive.All(e.AgyBase) {
-		if b.AgyPID > 0 && !seen[hAgy+" "+b.Conversation] && e.running(b.AgyPID) {
+		if b.AgyPID > 0 && !seen[hAgy+" "+b.Conversation] && e.running(b.AgyPID, b.Updated) {
 			seen[hAgy+" "+b.Conversation] = true
 			cs = append(cs, cand{a: agents.Agent{Harness: hAgy, ID: b.Conversation, Folder: b.Cwd, PID: b.AgyPID}, unnamed: true})
 		}

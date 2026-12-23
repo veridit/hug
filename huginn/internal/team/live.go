@@ -1,6 +1,7 @@
 package team
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"math/rand"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/internal/flock"
 	"github.com/veridit/hug/internal/names"
 )
@@ -41,25 +43,64 @@ func (c Config) now() time.Time {
 	return time.Now()
 }
 
-// liveMembers are the runs whose pid is alive, by name.
+// liveMembers are the runs whose pid is still that member's hug team run,
+// by name (k2kvm6). A pid alone proves nothing: it is reused, and a gone run's
+// pid can belong to any process now. So the process list is read once, and a
+// member is live only when its pid is a hug team run that is not another
+// member's (memberIn, the check hug team stop makes). A live file that fails
+// it is stale and is removed. Where the process list cannot be read (Windows
+// has no ps) the rule is the old one: the pid exists, and it started no later
+// than the file says.
 func (c Config) liveMembers() []Live {
+	// Every file first, then the process list, then the judgment: a run that
+	// starts after its file was read has a pid the list may not show.
+	type rec struct {
+		l    Live
+		file string
+		raw  []byte
+	}
 	ents, _ := os.ReadDir(c.liveDir())
-	var out []Live
+	var recs []rec
 	for _, e := range ents {
 		n, ok := strings.CutSuffix(e.Name(), ".json")
 		if !ok {
 			continue
 		}
-		b, err := os.ReadFile(filepath.Join(c.liveDir(), e.Name()))
+		file := filepath.Join(c.liveDir(), e.Name())
+		b, err := os.ReadFile(file)
 		var l Live
-		if err != nil || json.Unmarshal(b, &l) != nil || !pidAlive(l.Pid) {
+		if err != nil || json.Unmarshal(b, &l) != nil {
 			continue
 		}
 		l.Name = n
-		out = append(out, l)
+		recs = append(recs, rec{l, file, b})
+	}
+	procs, perr := c.procs()
+	var out []Live
+	for _, r := range recs {
+		if perr == nil {
+			if run, other, _ := memberIn(procs, r.l.Name, r.l.Pid); !run || other {
+				// Remove it only if it is still what was judged: a new run
+				// under this name may have written it since.
+				if now, err := os.ReadFile(r.file); err == nil && bytes.Equal(now, r.raw) {
+					os.Remove(r.file)
+				}
+				continue
+			}
+		} else if !c.sameProcess(r.l) {
+			continue
+		}
+		out = append(out, r.l)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
+}
+
+// sameProcess is the rule without a process list: l's pid exists and started
+// no later than l.Started.
+func (c Config) sameProcess(l Live) bool {
+	at, _ := time.Parse(time.RFC3339, l.Started)
+	return harness.Same(l.Pid, at, pidAlive, harness.ProcStart)
 }
 
 // Ls says, for every role, how many members of it are running and who.

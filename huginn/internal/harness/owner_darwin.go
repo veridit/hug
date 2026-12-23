@@ -78,3 +78,12 @@ func ParentPID(pid int) int {
 	}
 	return int(k.Eproc.Ppid)
 }
+
+// osProcStart is process pid's start time (kern.proc.pid p_starttime).
+func osProcStart(pid int) (time.Time, bool) {
+	k, err := unix.SysctlKinfoProc("kern.proc.pid", pid)
+	if err != nil || k == nil || k.Proc.P_starttime.Sec == 0 {
+		return time.Time{}, false
+	}
+	return time.Unix(k.Proc.P_starttime.Sec, int64(k.Proc.P_starttime.Usec)*1000), true
+}

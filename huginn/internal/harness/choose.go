@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -25,14 +26,19 @@ type Candidate struct {
 	Folder string
 	Status string
 	Owner  int
-	loaded bool
+	// OwnerAt is when the record that names Owner was last written (k2kvm6):
+	// a process that started after it is not the owner, its pid was reused.
+	OwnerAt time.Time
+	loaded  bool
 }
 
 // Closed: jcode ended it.
 func (c Candidate) Closed() bool { return c.Status == "Closed" }
 
 // Live: jcode has not closed it and its owning daemon runs.
-func (c Candidate) Live() bool { return !c.Closed() && c.Owner > 0 && PIDRunning(c.Owner) }
+func (c Candidate) Live() bool {
+	return !c.Closed() && c.Owner > 0 && PIDRunningSince(c.Owner, c.OwnerAt)
+}
 
 // Unknown: not closed, and jcode recorded no owner (or hug cannot find a
 // daemon's sockets on this system): only its daemon's answer tells.
@@ -44,7 +50,8 @@ func (c Candidate) Unknown() bool { return !c.Closed() && c.Owner <= 0 }
 func Candidates(homes []string, name string) []Candidate {
 	var out []Candidate
 	for _, s := range SessionsNamed(homes, name) {
-		out = append(out, Candidate{Session: s, Owner: OwnerPID(s.Home, s.ID)})
+		pid, at := OwnerRecord(s.Home, s.ID)
+		out = append(out, Candidate{Session: s, Owner: pid, OwnerAt: at})
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Start.After(out[j].Start) })
 	return out
@@ -95,7 +102,7 @@ func Choose(cands []Candidate, gitdir string) Choice {
 	}
 	for i := range cands {
 		c := &cands[i]
-		dead := c.Owner > 0 && !PIDRunning(c.Owner)
+		dead := c.Owner > 0 && !PIDRunningSince(c.Owner, c.OwnerAt)
 		if dead && ch.Ended != nil {
 			continue // dead, and a newer ended one in the repo is already known
 		}

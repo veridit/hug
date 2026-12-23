@@ -27,12 +27,23 @@ func OwnerPID(home, sid string) int {
 	if !ownerSupported {
 		return 0
 	}
-	if b, err := os.ReadFile(filepath.Join(home, "active_pids", sid)); err == nil {
-		if pid, err := strconv.Atoi(strings.TrimSpace(string(b))); err == nil && pid > 0 {
-			return pid
-		}
+	if pid := ownerFromActive(filepath.Join(home, "active_pids", sid)); pid > 0 {
+		return pid
 	}
 	return lastPID(filepath.Join(home, "sessions", sid+".json"))
+}
+
+// ownerFromActive is the pid in an active_pids file, 0 when it has none.
+func ownerFromActive(file string) int {
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return 0
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	if err != nil || pid <= 0 {
+		return 0
+	}
+	return pid
 }
 
 var lastPIDField = regexp.MustCompile(`"last_pid":\s*(\d+)`)
