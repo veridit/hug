@@ -571,7 +571,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1655,6 +1655,24 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 			}
 			r, e = s.s.OrderQuestions(f.get("to"), refs, f.has("top"))
 			cmd = "ask order"
+			break
+		}
+		if f.has("withdraw") {
+			// hug task ask ID --withdraw K [--reason "..."] (fk62dv): the
+			// asker, or the coordinator, withdraws open question K. Not an
+			// ask: nothing is delivered.
+			if e = f.count(1); e != nil {
+				return nil, e
+			}
+			n, err := strconv.Atoi(strings.TrimSpace(f.get("withdraw")))
+			if err != nil || n < 1 {
+				return nil, usage("--withdraw takes a question number (1, 2, ...), not "+strconv.Quote(f.get("withdraw")), "hug task show "+f.args[0])
+			}
+			if e = a.agentCheck(ctx, "ask", f.args[0]); e != nil {
+				return nil, e
+			}
+			r, e = s.s.Withdraw(f.args[0], n, a.whoTakes(f).assignee(), f.get("reason"))
+			cmd = "ask withdraw"
 			break
 		}
 		if len(f.args) == 1 {
