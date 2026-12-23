@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.25 - 2026-12-23
+
+- hug land and hug task done remove a finished task's worktree (.hug/wt/), its local branch and its branches on origin (ID, ci/ID, ci/ID-failfirst, the land's ci/...-land) once its work is on main; a dirty or unpushed worktree, a branch with a newer tip and a worktree a process works in are kept and named with a fix: line; hug task drop lists what exists and the command that removes it.
+- `hug team run` no longer tells the coordinator "it may be hung" about a member whose tool call is working: it reads the CPU time of the processes under the member's pig once a minute (the processes that started with the tool call, children it has waited for included) and counts a tool call as silent only for the awake time (a Mac that slept adds one look, not the sleep) in which they used no more than 1% CPU and the session log did not grow; the notice now says what it idles in ("idle for 15m in: sleep 40 (under: bash -c ...)"). Where the processes cannot be read (Windows) the rule is as before: 15 minutes since the log last grew.
+- hug land on a Mac pushes ci/ID-land first and runs its local checks beside GitHub's run: the macOS run covers every package, so scripts/pretest runs only its new `--extras` part (the script tests) instead of the Go packages a second time; a red local check cancels the CI run and names its step and log; what was green on a commit is recorded by SHA and a resumed land reruns only the rest.
+- In a task's page, j/k and the mouse wheel scroll one line, through Questions and Acceptance too; l, h, Tab or Enter enter a list of checks, dependencies, links or files and only then do j/k step through it (scrolling the item off screen leaves it); every item that can take focus carries a dim · in the gutter, the focused one the > cursor.
+- The macOS tests a land runs on this Mac use the system's temp folder, as GitHub's Macs do, not the one the caller's shell has: a test that depends on the /var symlink no longer passes here and fails there.
+
 ## v2612.0.24 - 2026-12-23
 
 - `scripts/release` and `scripts/land --promote` accept a commit whose macOS jobs got no runner on GitHub when `hug land` recorded them passing on this Mac on that same commit; the run is judged as `hug land` judges it, and the output says "macOS passed on HOST", never "18/18".
