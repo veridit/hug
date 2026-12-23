@@ -24,6 +24,14 @@ import (
 //	              a date not reached, a question or review not yet answered
 //	stalled       the rest, since max(last activity, when the last wait resolved)
 //
+// A tool call that works is not a hang (8hbzkf): with the processes under the
+// member's pig readable (Config.Tree), the silence that counts is time in which
+// no process of the tree used CPU (more than 1% of the time between two looks),
+// started or ended and the log did not grow, on awake time: a look adds at most
+// one LivePoll, so a Mac that slept adds one look, not the sleep. Told once, with
+// what the tree waits in. Without a reading the rule is the wall time since the
+// log last grew.
+//
 // A stalled member is poked (piginbox.Poker: PokeCap per unchanged state),
 // then the coordinator is told once. A tool call open and the log silent for
 // HangGrace is a hang: the coordinator is told once, naming the tool; the
@@ -84,6 +92,7 @@ type liveState struct {
 	restarts  map[string][]time.Time // task: when its member's pig was restarted (ez1c9h)
 	restartAt time.Time              // the last restart: its quiet is not a dead turn
 	capTold   map[string]bool        // task: the coordinator was told restarts stopped
+	tool      toolWatch              // the open tool call's processes (8hbzkf)
 }
 
 type liveRow struct {
@@ -130,6 +139,14 @@ func (w *watcher) liveStep() {
 		st.blindTold = false
 	}
 	tool, call := openTool(logPath)
+	silent, idleIn, watched := now.Sub(logAt), "", false
+	if call != "" && !logAt.IsZero() {
+		if q, in, ok := w.silence(call, logAt, now); ok {
+			silent, idleIn, watched = q, in, true
+		}
+	} else {
+		st.tool = toolWatch{}
+	}
 	for _, line := range strings.Split(string(rows), "\n") {
 		var row liveRow
 		if json.Unmarshal([]byte(line), &row) != nil || row.ID == "" {
@@ -139,13 +156,17 @@ func (w *watcher) liveStep() {
 			continue // a question or a review is a live wait: a person answers it
 		}
 		id := row.ID
-		if call != "" && !logAt.IsZero() && now.Sub(logAt) >= HangGrace {
+		if call != "" && !logAt.IsZero() && silent >= HangGrace {
 			if st.hangTold == nil {
 				st.hangTold = map[string]bool{}
 			}
 			if !st.hangTold[call] {
 				st.hangTold[call] = true
-				w.tell(fmt.Sprintf("hug team run: %s has a tool call open and its session log has not grown for %s (%s), working on %s: it may be hung.\nfix: hug task show %s", c.Name, now.Sub(logAt).Round(time.Minute), tool, id, id))
+				if watched {
+					w.tell(fmt.Sprintf("hug team run: %s has a tool call open (%s) and nothing under it has worked for %s, working on %s: it may be hung; %s.\nfix: hug task show %s", c.Name, tool, silent.Round(time.Minute), id, idleIn, id))
+				} else {
+					w.tell(fmt.Sprintf("hug team run: %s has a tool call open and its session log has not grown for %s (%s), working on %s: it may be hung.\nfix: hug task show %s", c.Name, now.Sub(logAt).Round(time.Minute), tool, id, id))
+				}
 			}
 			delete(st.told, id)
 			continue

@@ -248,3 +248,31 @@ func TestRunCountsALogThatGrowsAsWork(t *testing.T) {
 		t.Fatalf("told %q though the log grew every 10 minutes", msg)
 	}
 }
+
+// The first look after the Mac slept (or after hug team run started late):
+// the log is 20 minutes old on the wall clock, and that is one look of
+// silence, not 20 minutes. Told 14 looks later, at the 15th.
+func TestRunCountsOneLookForALogOlderThanTheFirstLook(t *testing.T) {
+	r := newTreeRig(t)
+	at := 0
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.writeLog(bashCall, r.now)
+		r.look(20 * time.Minute) // the first look
+		if n, _ := r.hung(); n != 0 {
+			t.Errorf("told at the first look, 20 wall minutes after the log grew")
+		}
+		for i := 2; i <= 30; i++ {
+			r.look(LivePoll)
+			if n, _ := r.hung(); n > 0 && at == 0 {
+				at = i
+			}
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if at != 15 {
+		t.Fatalf("told at look %d; want 15", at)
+	}
+}
