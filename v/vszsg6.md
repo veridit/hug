@@ -54,6 +54,7 @@ dolphin: fix e291fb18d (tests b6dd5414d), rebased on origin/main. group.go: tagI
 check 2: heading order TestHeadingNamesEveryTagTheRowsShare (golden testdata/vszsg6/shared.txt '#b #a  [3]'), partial TestTagOnlySomeRowsShareStaysOnThem (some.txt), e291fb18d
 check 3: TestTagReadsHashEverywhere + regenerated goldens, e291fb18d; places listed in note
 hug land (crab): step: replayed e291fb18defe877890ed5d988b2d59c9c00831ae as 7f32d65f5cca90ca249fc958072ec405e99c349c onto origin/main 25b51be6daa8c8ca18c8b2bd1c2016637b863cdb
+hug land (crab): step: pushed 7f32d65f5cca90ca249fc958072ec405e99c349c to ci/7phakt-y70rra-zksqhy-vszsg6-land
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:51 doing/active -> doing/review (review: dolphin ticked the last own check)
