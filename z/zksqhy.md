@@ -53,6 +53,7 @@ landed 758408c on main 2026-12-23: Test: hug msg sent lists read, delivered, unr
 landed 30e083f on main 2026-12-23: hug msg sent: your messages with their state, nobody-will-read-it with a fix…
 landed d43e4e7 on main 2026-12-23: hug msg sent: drop a guard forEarlierHolder already holds; changelog (zksqhy)
 landed 25b51be on main 2026-12-23: Land zksqhy on main (zksqhy)
+hug land (crab): on main 25b51be6daa8c8ca18c8b2bd1c2016637b863cdb (CI RUN 51325463431, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T07:20 todo -> doing/active (take)
 - 2026-12-23T07:30 doing/active -> doing/review (review: flamingo ticked the last own check)
