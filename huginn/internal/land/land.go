@@ -32,6 +32,9 @@ import (
 type Failure struct {
 	Problem, Fix, Task string
 	Red                *Red
+	// RedRun is the CI run whose job was red on GitHub (gckywj): the land
+	// may regenerate once when its failing packages own generated files.
+	RedRun string
 }
 
 func (f *Failure) Error() string { return f.Problem }
@@ -438,7 +441,7 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 func (e Env) finish(ctx context.Context, wt string, rs []Request, shas []string, base, ref, known string, greens map[string]bool) (d []Done, moved bool, err error) {
 	d, moved, err = e.finishOnce(ctx, wt, rs, shas, base, ref, known, greens)
 	f, ok := err.(*Failure)
-	if !ok || f.Red == nil {
+	if !ok || (f.Red == nil && f.RedRun == "") {
 		return d, moved, err
 	}
 	// gckywj: a local check that ended red on stale generated files gets one
@@ -862,8 +865,10 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 			if names == "" {
 				names = "conclusion " + v.Conclusion
 			}
-			return verdict{Run: run}, fail(fmt.Sprintf("fix the defect on %s, push it, then hug land %s   (a red job is never rerun)", branch, all),
+			f := fail(fmt.Sprintf("fix the defect on %s, push it, then hug land %s   (a red job is never rerun)", branch, all),
 				"CI run %s on %s is red: %s; main unchanged", run, short(sha), names)
+			f.RedRun = run
+			return verdict{Run: run}, f
 		}
 		// GitHub is green: the pretest part still has to be, here.
 		r, err := lr.await(ctx, false)

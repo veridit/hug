@@ -66,6 +66,7 @@ case "$1 $2" in
   n=$(wc -l < "FAKE/shas" | tr -d ' ')
   printf '[{"databaseId":%s,"headSha":"%s"}]\n' "$((700+n))" "$sha" ;;
 "run view")
+  for a in "$@"; do [ "$a" = --log-failed ] && { cat "FAKE/failed-log-$3" 2>/dev/null; exit $?; }; done
   id=$3; sha=$(sed -n "$((id-700))p" "FAKE/shas")
   if [ -s "FAKE/pending-$id" ]; then
     n=$(cat "FAKE/pending-$id")

@@ -144,8 +144,10 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 	all := ids(rs, " ")
 	red, covered, pending := judgeMac(v)
 	if len(red) > 0 {
-		return nil, fail(fmt.Sprintf("fix the defect on the branch of %s, push it, then hug land %s   (a red job is never rerun)", all, all),
+		f := fail(fmt.Sprintf("fix the defect on the branch of %s, push it, then hug land %s   (a red job is never rerun)", all, all),
 			"CI run %s is red: %s; main unchanged", run, strings.Join(red, ", "))
+		f.RedRun = run
+		return nil, f
 	}
 	if r := lr.red(); r != nil {
 		return nil, e.localRed(ctx, wt, rs, lr.sha, run, r)
@@ -183,8 +185,10 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 	}
 	red2, covered2, pending2 := judgeMac(v2)
 	if len(red2) > 0 {
-		return nil, fail(fmt.Sprintf("fix the defect on the branch of %s, push it, then hug land %s   (a red job is never rerun)", all, all),
+		f := fail(fmt.Sprintf("fix the defect on the branch of %s, push it, then hug land %s   (a red job is never rerun)", all, all),
 			"CI run %s is red: %s (read again after the macOS tests); main unchanged", run, strings.Join(red2, ", "))
+		f.RedRun = run
+		return nil, f
 	}
 	if pending2 || len(covered2) == 0 {
 		return nil, nil

@@ -15,15 +15,16 @@ import (
 // Against the Mac fixture (the macOS command is the local check).
 
 const (
-	stalePkg   = "testdata/screens"
-	staleFile  = "testdata/screens/a.txt"
-	redOnStale = "FAIL\texample.test/testdata/screens\t0.01s"
+	staleFile  = "pkg/ui/testdata/screens/a.txt"
+	leftFile   = "pkg/ui/testdata/screens/left.txt"
+	redOnStale = "FAIL\texample.test/pkg/ui/tmux\t0.01s" // below the folder that owns the screens
+	redOther   = "FAIL\texample.test/pkg/other\t0.01s"
 )
 
 // macStale is a macOS command body that leaves a stray file in the folder,
 // then fails with a go test package line until the screen says "regenerated".
 func macStale(failLine string) string {
-	return `touch testdata/screens/left.txt
+	return `touch pkg/ui/testdata/screens/left.txt
 if grep -q regenerated ` + staleFile + `; then
   ` + macGreen + `
 else
@@ -40,8 +41,8 @@ func (f *landFix) regenLog(write string) string {
 // that adds a stale screen; mac is the macOS command body.
 func (f *landFix) goldenLand(mac, regenerate string) string {
 	f.macFix(mac, shardsCheck)
-	f.boardRegen("testdata/screens/*.txt", regenerate)
-	id := f.taskFiles("Adds a screen", staleFile, "stale\n")
+	f.boardRegen("pkg/ui/testdata/*/*.txt", regenerate)
+	id := f.taskFiles("Adds a screen", staleFile, "stale\n", "pkg/ui/tmux/t.go", "package tmux\n", "pkg/other/o.go", "package other\n")
 	f.setView(viewMacQueued)
 	// Each round's local run ends before the next look at GitHub's run: the
 	// run's exit trap writes the fifo; no look reads a byte before a run
@@ -96,7 +97,7 @@ func TestLandRegeneratesGoldensAfterARedLocalCheck(t *testing.T) {
 	if !strings.Contains(log, "Land "+id+" on main ("+id+")") || !strings.Contains(log, "Regenerate") || strings.Count(log, "\n") != 1 {
 		t.Fatalf("first-parent history since the old main:\n%s\nwant the land commit and one Regenerate commit", log)
 	}
-	if err := exec.Command("git", "-C", f.origin, "cat-file", "-e", after+":testdata/screens/left.txt").Run(); err == nil {
+	if err := exec.Command("git", "-C", f.origin, "cat-file", "-e", after+":"+leftFile).Run(); err == nil {
 		t.Fatal("a file the red run left in the replay folder went into the regenerate commit")
 	}
 	n := notesOf(t, f.a, id)
@@ -115,7 +116,7 @@ func TestLandRegeneratesGoldensAfterARedLocalCheck(t *testing.T) {
 // regenerate ran once and the local check twice, never a third time.
 func TestLandRegenerateThenStillRedStops(t *testing.T) {
 	f := newLandFix(t, "")
-	id := f.goldenLand(`printf 'FAIL\texample.test/testdata/screens\t0.01s\n'; exit 1`, f.regenLog("echo regenerated > "+staleFile))
+	id := f.goldenLand(`printf 'FAIL\texample.test/pkg/ui\t0.01s\n'; exit 1`, f.regenLog("echo regenerated > "+staleFile))
 	before := f.mainSHA()
 	code, out := f.land(id)
 	f.stopsRed(id, before, code, out)
@@ -151,7 +152,7 @@ func TestLandRegenerateTouchingAnUnlistedFileAfterRedStops(t *testing.T) {
 // Check 2: the failing package holds no generated file: regenerate never runs.
 func TestLandRedInAPackageWithoutGeneratedFilesDoesNotRegenerate(t *testing.T) {
 	f := newLandFix(t, "")
-	id := f.goldenLand(macStale("FAIL\texample.test/internal/other\t0.01s"), f.regenLog("echo regenerated > "+staleFile))
+	id := f.goldenLand(macStale(redOther), f.regenLog("echo regenerated > "+staleFile))
 	before := f.mainSHA()
 	code, out := f.land(id)
 	f.stopsRed(id, before, code, out)
@@ -176,13 +177,91 @@ func TestLandRedWithoutAFailingPackageDoesNotRegenerate(t *testing.T) {
 func TestLandRedWithoutRegenerateConfiguredStops(t *testing.T) {
 	f := newLandFix(t, "")
 	id := f.goldenLand(macStale(redOnStale), f.regenLog("echo regenerated > "+staleFile))
-	if err := os.WriteFile(filepath.Join(f.a.Cwd, ".hug", "tasks", "hug.toml"), []byte("[land]\ngenerated = [\"testdata/screens/*.txt\"]\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, ".hug", "tasks", "hug.toml"), []byte("[land]\ngenerated = [\"pkg/ui/testdata/*/*.txt\"]\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	before := f.mainSHA()
 	code, out := f.land(id)
 	f.stopsRed(id, before, code, out)
-	if f.ranCount("regen-ran") != 0 || f.ranCount("mac-ran") != 1 {
-		t.Fatalf("regenerate ran %d times and the macOS command %d, want 0 and 1", f.ranCount("regen-ran"), f.ranCount("mac-ran"))
+	if f.ranCount("regen-ran") != 0 || f.ranCount("mac-ran") != 1 || strings.Contains(out, "regenerate was tried") {
+		t.Fatalf("regenerate ran %d times and the macOS command %d, want 0 and 1; the stop must not claim a try:\n%s", f.ranCount("regen-ran"), f.ranCount("mac-ran"), out)
+	}
+}
+
+// viewUbuntuRedMacQueued: the Ubuntu shard is red on GitHub, the macOS ones
+// have not started.
+var viewUbuntuRedMacQueued = strings.Replace(viewMacQueued, `"name":"test (ubuntu 1/3)","status":"completed","conclusion":"success"`, `"name":"test (ubuntu 1/3)","status":"completed","conclusion":"failure"`, 1)
+
+// macHolds is a macOS command that waits (until it is ended) while the
+// screens are stale, and is green once they are regenerated.
+func macHolds(f *landFix) string {
+	fifo := filepath.Join(f.root, "never-written.fifo")
+	if err := exec.Command("mkfifo", fifo).Run(); err != nil {
+		f.t.Skipf("no mkfifo: %v", err)
+	}
+	return `if grep -q regenerated ` + staleFile + `; then
+  ` + macGreen + `
+else
+  cat "` + fifo + `"
+fi`
+}
+
+// ghRed makes GitHub's first look at run 701 red on the Ubuntu shard, with
+// log as the failed jobs' log ("" : the log cannot be had).
+func (f *landFix) ghRed(log string) {
+	f.write("view-call-1.json", viewUbuntuRedMacQueued)
+	if log != "" {
+		f.write("failed-log-701", "test (ubuntu 1/3)\tTest\t2026-12-23T01:02:03.000Z "+log+"\n")
+	}
+}
+
+// Check 1, GitHub's side: Ubuntu finishes the TUI tests first and is red on a
+// package that lies below the owner of the generated screens, while the
+// local check still runs: the land regenerates and goes one more round.
+func TestLandGitHubRedOnAGoldenPackageRegeneratesWhileTheLocalCheckRuns(t *testing.T) {
+	f := newLandFix(t, "")
+	id := f.goldenLand(macHolds(f), f.regenLog("echo regenerated > "+staleFile))
+	f.ghRed(redOnStale)
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("a GitHub red on stale goldens did not land: exit %d\n%s", code, out)
+	}
+	if got := lgit(t, f.origin, "show", f.mainSHA()+":"+staleFile); got != "regenerated" || f.mainSHA() == before {
+		t.Fatalf("%s on main is %q (main moved: %v), want the regenerated content", staleFile, got, f.mainSHA() != before)
+	}
+	n := notesOf(t, f.a, id)
+	if !strings.Contains(n, "regenerate:") || !strings.Contains(n, staleFile) || !strings.Contains(n, "step: cancelled CI run 701") {
+		t.Fatalf("the note does not name the file or the cancelled outdated run:\n%s", n)
+	}
+	if f.ranCount("regen-ran") != 1 || f.ranCount("mac-ran") != 2 {
+		t.Fatalf("regenerate ran %d times and the macOS command %d, want 1 and 2 (the first was still running when GitHub was red)", f.ranCount("regen-ran"), f.ranCount("mac-ran"))
+	}
+}
+
+// Check 2: GitHub's red log cannot be had: the land stops as today.
+func TestLandGitHubRedWithoutItsLogStopsAsBefore(t *testing.T) {
+	f := newLandFix(t, "")
+	id := f.goldenLand(macHolds(f), f.regenLog("echo regenerated > "+staleFile))
+	f.ghRed("")
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code == 0 || f.mainSHA() != before || !strings.Contains(out, "is red: test (ubuntu 1/3)=failure") {
+		t.Fatalf("a GitHub red with no log did not stop as before: exit %d\n%s", code, out)
+	}
+	if f.ranCount("regen-ran") != 0 {
+		t.Fatalf("regenerate ran %d times without a log naming a package", f.ranCount("regen-ran"))
+	}
+}
+
+// Check 2: GitHub's red is in a package that owns no generated file.
+func TestLandGitHubRedInAnotherPackageStopsAsBefore(t *testing.T) {
+	f := newLandFix(t, "")
+	id := f.goldenLand(macHolds(f), f.regenLog("echo regenerated > "+staleFile))
+	f.ghRed(redOther)
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code == 0 || f.mainSHA() != before || f.ranCount("regen-ran") != 0 {
+		t.Fatalf("a GitHub red in pkg/other: exit %d, regenerate ran %d times\n%s", code, f.ranCount("regen-ran"), out)
 	}
 }

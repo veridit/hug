@@ -19,25 +19,37 @@ import (
 // with the message of the red check, as before.
 
 // goPkgFail is a package line of go test's output: "FAIL<tab>pkg<tab>0.1s".
-var goPkgFail = regexp.MustCompile(`^FAIL\s+(\S+)`)
+// A job's log puts a step name and a time before it.
+var goPkgFail = regexp.MustCompile(`(?:^|\s)FAIL\s+(\S+)\s+(?:\(?[0-9.]+s|\[)`)
 
 // regenAfterRed says whether the red local check of f is one regenerate may
 // fix and, when it is, does it: it returns the land commits of the new round
 // (the last one is the regenerate commit). ok false: the land stops with f,
 // which then says what regenerate did.
 func (e Env) regenAfterRed(ctx context.Context, wt string, rs []Request, shas []string, ref string, f *Failure) (more []string, ok bool) {
-	if e.Regenerate == "" || len(e.Generated) == 0 || f.Red == nil {
+	if e.Regenerate == "" || len(e.Generated) == 0 || (f.Red == nil && f.RedRun == "") {
 		return nil, false
 	}
 	if _, err := os.Stat(filepath.Join(wt, ".git")); err != nil {
 		return nil, false
 	}
-	pkgs := failedPackages(f.Red.Log)
+	ctl := filepath.Dir(filepath.Dir(wt))
+	var pkgs []string
+	switch {
+	case f.Red != nil:
+		pkgs = failedPackages(f.Red.Log)
+	case f.RedRun != "":
+		// A job red on GitHub: its failing packages are in the job's log; when
+		// the log cannot be had the land stops as before.
+		out, _ := e.gh(ctx, ctl, "gh run view "+f.RedRun+" --log-failed", "run", "view", f.RedRun, "--log-failed")
+		pkgs = packagesIn(string(out)) // no log: no package, the land stops
+	}
 	if len(pkgs) == 0 {
 		return nil, false
 	}
+	owners := e.generatedOwners(ctx, wt)
 	for _, p := range pkgs {
-		if !e.holdsGenerated(ctx, wt, p) {
+		if !e.ownsPackage(ctx, wt, owners, p) {
 			return nil, false
 		}
 	}
@@ -57,8 +69,15 @@ func (e Env) regenAfterRed(ctx context.Context, wt string, rs []Request, shas []
 		f.Problem += "; [land] regenerate was tried once and changed nothing"
 		return nil, false
 	}
-	e.say("%s: a local check was red on %s; %s", last.ID, short(old), regen)
-	e.record(last.ID, "regenerate: %s (after %s red on %s)", regen, f.Red.Step, old)
+	what := "a CI job"
+	if f.Red != nil {
+		what = f.Red.Step
+	} else if run := e.cancelRun(ctx, ctl, old, f.RedRun); run != "" {
+		// The outdated run may still hold queued jobs; a local red cancelled it already.
+		e.recordAll(rs, "step: cancelled CI run %s on %s (red on stale generated files)", run, old)
+	}
+	e.say("%s: %s was red on %s; %s", last.ID, what, short(old), regen)
+	e.record(last.ID, "regenerate: %s (after %s red on %s)", regen, what, old)
 	err = e.retry("push of "+short(sha)+" to "+ref, func() error {
 		_, err := e.git(ctx, wt, "push", "--quiet", "--force", Remote, sha+":refs/heads/"+ref)
 		return err
@@ -69,7 +88,6 @@ func (e Env) regenAfterRed(ctx context.Context, wt string, rs []Request, shas []
 	}
 	e.say("pushed %s to %s", short(sha), ref)
 	e.recordAll(rs, "step: pushed %s to %s", sha, ref)
-	ctl := filepath.Dir(filepath.Dir(wt))
 	for _, r := range rs {
 		e.cancelSuperseded(ctx, ctl, r)
 	}
@@ -80,14 +98,18 @@ func (e Env) regenAfterRed(ctx context.Context, wt string, rs []Request, shas []
 
 // failedPackages are the packages named on the FAIL lines of a check's log.
 func failedPackages(log string) []string {
-	fh, err := os.Open(log)
+	b, err := os.ReadFile(log)
 	if err != nil {
 		return nil
 	}
-	defer fh.Close()
+	return packagesIn(string(b))
+}
+
+// packagesIn are the packages on the go test FAIL lines of text.
+func packagesIn(text string) []string {
 	var out []string
 	seen := map[string]bool{}
-	sc := bufio.NewScanner(fh)
+	sc := bufio.NewScanner(strings.NewReader(text))
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	for sc.Scan() {
 		if m := goPkgFail.FindStringSubmatch(sc.Text()); m != nil && !seen[m[1]] {
@@ -98,26 +120,59 @@ func failedPackages(log string) []string {
 	return out
 }
 
-// holdsGenerated: the package (an import path or folder; leading parts that
-// are not folders of the replay, a module path, are dropped) is a folder of
-// wt with a tracked file that hug.toml [land] generated lists.
-func (e Env) holdsGenerated(ctx context.Context, wt, pkg string) bool {
+// ownerOf is the folder that owns a generated file: the one before its
+// testdata/ folder, else the file's own folder; "." is the repository root.
+func ownerOf(file string) string {
+	s := "/" + file
+	if i := strings.Index(s, "/testdata/"); i >= 0 {
+		if i == 0 {
+			return "."
+		}
+		return s[1:i]
+	}
+	return path.Dir(file)
+}
+
+// ownedBy: package folder dir is the owner or lies below it (the root owns
+// only its own package).
+func ownedBy(owners []string, dir string) bool {
+	for _, o := range owners {
+		if o == dir || (o != "." && strings.HasPrefix(dir, o+"/")) {
+			return true
+		}
+	}
+	return false
+}
+
+// generatedOwners are the owners of the replay's tracked generated files.
+func (e Env) generatedOwners(ctx context.Context, wt string) []string {
+	out, err := e.git(ctx, wt, "ls-files")
+	if err != nil {
+		return nil
+	}
+	var owners []string
+	seen := map[string]bool{}
+	for _, f := range strings.Split(out, "\n") {
+		if f != "" && matchesAny(e.Generated, f) {
+			if o := ownerOf(f); !seen[o] {
+				seen[o] = true
+				owners = append(owners, o)
+			}
+		}
+	}
+	return owners
+}
+
+// ownsPackage: the package (an import path or a folder; leading parts that
+// are not folders of the replay, a module path, are dropped) is, or lies below,
+// the owner of a generated file.
+func (e Env) ownsPackage(ctx context.Context, wt string, owners []string, pkg string) bool {
 	parts := strings.Split(path.Clean(pkg), "/")
 	for i := range parts {
 		dir := strings.Join(parts[i:], "/")
-		if dir == "." || dir == "" {
-			continue
+		if out, err := e.git(ctx, wt, "ls-files", "--", dir); err == nil && strings.TrimSpace(out) != "" {
+			return ownedBy(owners, dir)
 		}
-		out, err := e.git(ctx, wt, "ls-files", "--", dir)
-		if err != nil || strings.TrimSpace(out) == "" {
-			continue
-		}
-		for _, f := range strings.Fields(out) {
-			if matchesAny(e.Generated, f) {
-				return true
-			}
-		}
-		return false
 	}
 	return false
 }
