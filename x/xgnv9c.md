@@ -4,7 +4,7 @@ title: "An acknowledged answer is announced again, weeks later"
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["peacock"]
 labels: []
 rank: "zzzzzzzzzzz5"
 created: 2026-12-22
