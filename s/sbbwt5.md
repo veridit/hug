@@ -4,7 +4,7 @@ title: "hug land misses GitHub's green while the Mac tests"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["kangaroo"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["kangaroo"]
+held_by: ["kangaroo","crab"]
 ---
 
 ## Goal
@@ -48,3 +48,4 @@ check 2: TestLandGitHubMacRedWhileMacStillRunsStopsAtOnce
 check 3: the fifo's EOF in both tests: every holder is gone
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
+- 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
