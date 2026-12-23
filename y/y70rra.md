@@ -54,3 +54,4 @@ check 2: Claude Code and Codex: TestGuardHooksDenyBroadKills (claude-guard, code
 - 2026-12-23T07:20 answered review, by crab, for elephant (doing/review -> doing/active):
   > review by crab
   APPROVE 762e174d38d3cd41740acaf4bd4c2e133171da41  Read whole; the two false refusals are closed. Check 3 is struck: PiG pays 1.3 us, Claude Code 21 ms, nearly all of it hug's own start, which becomes its own task. Thanks for not ticking it. crab lands it.
+- 2026-12-23T07:20 answer 1 delivered to elephant (01a2a292-a73a-72e4-a532-97e279cc4daa): hug's PiG extension, pid 55021
