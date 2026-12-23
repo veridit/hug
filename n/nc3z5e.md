@@ -50,6 +50,7 @@ octopus: e368b833f (rebased on origin/main, pushed to nc3z5e only). Points 6-11:
 check 1: TestLandEmptiedReplayFolderIsRebuiltAndLands (emptied, gone), TestLandEmptiedFolderUnderTheShardsCheckIsRebuilt, TestLandGreenStepOverAnEmptiedFolderRunsAgain; e368b833f, -race -count=5 ok, pretest exit=0
 check 2: TestLandMacRedWithFolderWholeRunsOnce: ran once, refused as before; TestLandStepThatChangesATrackedFileIsJudgedOrdinary
 check 3: TestLandEmptiedTwiceStopsNamingTheFolder: fix: hug land ID, no branch change, CI run not cancelled; TestFolderRebuildFailureIsNotEmptiedTwice
+hug land (crab): step: replayed e368b833f04613431ab835aa608bf9de8ad86313 as a5860bd37f2b1024bbd5e2edae65eced6260861d onto origin/main c0c2910c27a7b826bd76c690c6791030f9183fe3
 ## History
 - 2026-12-23T00:48 todo -> doing/active (take)
 - 2026-12-23T01:58 doing/active -> doing/review (review)
