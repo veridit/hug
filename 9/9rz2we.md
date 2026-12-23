@@ -4,7 +4,7 @@ title: "hug team run stops when all member names were used this month"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["ibis"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
