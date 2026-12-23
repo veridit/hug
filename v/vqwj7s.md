@@ -49,6 +49,7 @@ hug land (crab): step: replayed e5c1f09318a31bb5b47434333f6eb27571188be4 as b354
 hug land (crab): step: pushed b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 to ci/vqwj7s-land
 hug land (crab): step: CI run 51254351108 on b35468a1a3caa1ca50510bcbba2bc29795f0a4c7
 hug land (crab): step: local green b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 extras
+hug land (crab): step: local green b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 macos
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
