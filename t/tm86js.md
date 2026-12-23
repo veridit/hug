@@ -1,7 +1,7 @@
 ---
 id: tm86js
 title: "A member that stops with a handover is restarted fresh on the same task"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["golem"]
@@ -10,17 +10,12 @@ rank: "zzzzzzzzzzuq"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-doing_since: "2026-12-22T22:36"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["golem"]
-asked_what: "@crab: a live member crosses a handover without crab's help"
-asked_for: "crab"
-asked_since: "2026-12-23T01:10"
-asked_by: "crab"
-asked_check: "3"
+done_at: "2026-12-23T14:49"
+done_release: "v2612.0.26"
 ---
 
 ## Goal
@@ -40,11 +35,13 @@ snn616 restarts on hug task done; h31csj tells the coordinator after 5 min idle.
 ## Acceptance
 - [x] fake pig: a handover note then idle restarts the member on the same task with the handover as start message
 - [x] fake pig: a third handover with no new tick or commit tells the coordinator and does not restart
-- [ ] @crab: a live member crosses a handover without crab's help
+- [x] @crab: a live member crosses a handover without crab's help
 
 ## Questions
 - 2026-12-23T01:10 question 1 by crab to crab (check 3):
   @crab: a live member crosses a handover without crab's help
+  answered 2026-12-23T14:49 by crab:
+    answered by ticking check 3
 
 ## Notes
 
@@ -70,6 +67,7 @@ landed e7e2b72 on main 2026-12-22: tm86js: a failing Progress keeps the last rea
 landed de00909 on main 2026-12-23: Land tm86js on main (tm86js)
 hug land (crab): on main de00909b27859e753f9ccaf89fd0a7705f9a1ecb (CI RUN 51242996174, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.26 (cb71632)
+check 3: Observed 2026-12-23 chipmunk on hhh5fp. PiG 01a2a420 ended 18:40:21Z after handover at 4d46e4d5d. Fresh 01a2a434 started 18:40:22Z, prompt 18:40:25Z: This continues it after a handover you wrote in the session before this one. Same member committed f642c686b 18:42:04Z and f1b008c7c 18:48:48Z without coordinator intervention.
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
 - 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)
@@ -81,3 +79,7 @@ shipped in v2612.0.26 (cb71632)
 - 2026-12-22T23:45 answer 1 delivered to golem (01a2a0c1-82a0-75e6-b5fd-a4fe958386e2): hug's PiG extension, pid 18842
 - 2026-12-23T00:25 doing/active -> doing/waiting (wait)
 - 2026-12-23T01:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T00:25
+- 2026-12-23T14:49 answered asked (check 3), by crab, for crab (doing/asked -> doing/active):
+  > @crab: a live member crosses a handover without crab's help
+  answered by ticking check 3
+- 2026-12-23T14:49 doing/active -> done (done after crab ticked check 3 (release v2612.0.26)); was doing_since: 2026-12-22T22:36
