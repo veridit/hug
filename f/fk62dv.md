@@ -49,6 +49,7 @@ monkey: 583f22082 on branch fk62dv, pretest exit=0 (/tmp/monkey/pretest.out). No
 hug land (crab): step: replayed 17c2b22c5fcc3f3620da3cfe15613561958aae0b as b5745b4f549d8b0b0f2993660688b5f61535e227 onto origin/main 38bcacaf800dee24c74a18ce465c22e10e2041cf
 hug land (crab): step: pushed b5745b4f549d8b0b0f2993660688b5f61535e227 to ci/nc3z5e-fk62dv-land
 hug land (crab): step: CI run 51269337034 on b5745b4f549d8b0b0f2993660688b5f61535e227
+hug land (crab): step: local green b5745b4f549d8b0b0f2993660688b5f61535e227 extras
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take)
 - 2026-12-23T02:19 doing/active -> doing/review (review: monkey ticked the last own check)
