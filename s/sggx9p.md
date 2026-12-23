@@ -12,11 +12,13 @@ updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T22:30"
 doing_with: "zq6pwa"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-5"
 branch: "sggx9p"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+review_by: "crab"
+review_since: "2026-12-22T22:30"
 ---
 
 ## Goal
@@ -51,3 +53,4 @@ check 1: 9bde0a712cae8af034e2ea6f467524f48050d9de: scripts/ci-local-macos export
 check 2: 9bde0a712cae8af034e2ea6f467524f48050d9de: with TMPDIR under /var/folders FAIL before (as GitHub's output), ok after
 ## History
 - 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
+- 2026-12-22T22:30 doing/active -> doing/review (review)
