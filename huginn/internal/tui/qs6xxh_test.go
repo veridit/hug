@@ -295,7 +295,11 @@ func TestAcceptanceWithAQuestionOnACheckNeverFolds(t *testing.T) {
 // does not hold must not fold it.
 func TestFindLeavesAShortSectionOpen(t *testing.T) {
 	m := sizedTask(t, 2, 3, 3)
-	m = typeFind(m, "zzz no such text")
+	m = typeFind(m, "note entry 1") // Notes holds it: the find "opens" it, already open
+	for i := 0; i < len("note entry 1"); i++ {
+		m = press(m, "backspace")
+	}
+	m = press(m, "z", "z", "z") // no section holds this
 	text := detailPlain(m)
 	if !strings.Contains(text, "⌄ NOTES (3)") || !strings.Contains(text, "⌄ HISTORY (3)") {
 		t.Fatalf("a find folded a short section:\n%s", text)
