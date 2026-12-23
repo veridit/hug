@@ -62,6 +62,8 @@ func TestAmendBringsApprovedTaskBackAndNamesItFirst(t *testing.T) {
 	w := "w" + x
 	y := newTicket(t, f.a, "Next one")
 	z := newTicket(t, f.a, "Third")
+	// y ranks before x, so the board's order says y; only its age says x.
+	execute(t, f.a, "move", y, "--before", x)
 	at = at.Add(10 * time.Minute)
 	if code, out := runText(f.a, "take", y, "--model", "test-model", "--as", w); code != 0 {
 		t.Fatalf("take %s after the approval: exit %d\n%s", y, code, out)
@@ -78,6 +80,8 @@ func TestAmendBringsApprovedTaskBackAndNamesItFirst(t *testing.T) {
 	if code == 0 || !strings.Contains(out, w+" is on "+x+" ") || strings.Contains(out, w+" is on "+y+" ") {
 		t.Fatalf("take %s with %s (older) and %s active: exit %d, want a refusal naming %s first\n%s", z, x, y, code, x, out)
 	}
+	// The member reads the AMEND first (an unread answer comes before all).
+	execute(t, f.a, "note", x, "read the AMEND", "--as", w)
 	if got := execute(t, f.a, "next", "--mine", "--as", w)["task"].(Reply)["id"]; got != x {
 		t.Fatalf("next --mine names %v first, want the older %s", got, x)
 	}
