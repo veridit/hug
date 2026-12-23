@@ -35,3 +35,6 @@ scripts/ci-local-macos: export TMPDIR=$(getconf DARWIN_USER_TEMP_DIR). Test: fil
 check 1: 9bde0a712cae8af034e2ea6f467524f48050d9de: scripts/ci-local-macos exports TMPDIR from getconf DARWIN_USER_TEMP_DIR; the land's own macOS run is its first real use
 
 check 2: 9bde0a712cae8af034e2ea6f467524f48050d9de: with TMPDIR=/var/folders/...: FAIL before (02:28Z, GitHub's output the same), ok after
+
+hug land (crab): not landed: sggx9p has no APPROVE: the newest review answer must open with APPROVE and a SHA (no review answer)
+fix: hug task review sggx9p --by NAME
