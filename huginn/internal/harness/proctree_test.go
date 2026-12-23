@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"os"
 	"os/exec"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -97,13 +98,19 @@ func TestProcTreeCountsTheTimeOfChildrenAProcessHasWaitedFor(t *testing.T) {
 	t.Fatalf("outer shell %d not in %+v", cmd.Process.Pid, tree)
 }
 
-// The CPU unit is right: a shell that has been busy for about a second is read
-// by ProcTree within a factor of two of what ps -o time says of it. A wrong
-// tick unit (macOS counts in ticks of hw.tbfrequency, Linux in 10 ms) would be
-// 40 times off or more and pass every fake.
+// The CPU unit is right: ProcTree reads a shell that has been busy for a second
+// or more within a factor of two of what ps -o time says of it. A wrong tick
+// unit (macOS counts in ticks of hw.tbfrequency, Linux in 10 ms) would be 10
+// times off or more and pass every fake. macOS's ps prints hundredths; Linux's
+// prints whole seconds, cut, so the shell works longer there and the second
+// that ps cuts off is allowed for (0.63 s read as 0 s in CI 51214432634).
 func TestProcTreeCPUAgreesWithPsWithinAFactorOfTwo(t *testing.T) {
 	timing.Budget(t)
-	cmd := exec.Command("sh", "-c", `i=0; while [ $i -lt 400000 ]; do i=$((i+1)); done; echo done; cat`)
+	loops := "400000"
+	if runtime.GOOS != "darwin" {
+		loops = "2000000"
+	}
+	cmd := exec.Command("sh", "-c", `i=0; while [ $i -lt "$1" ]; do i=$((i+1)); done; echo done; cat`, "sh", loops)
 	in, _ := cmd.StdinPipe()
 	out, _ := cmd.StdoutPipe()
 	if err := cmd.Start(); err != nil {
@@ -117,7 +124,14 @@ func TestProcTreeCPUAgreesWithPsWithinAFactorOfTwo(t *testing.T) {
 	if err != nil {
 		t.Skip("no ps -o time here: " + err.Error())
 	}
-	psCPU := parsePsTime(t, strings.TrimSpace(string(b)))
+	psTime := strings.TrimSpace(string(b))
+	psCPU, grain := parsePsTime(t, psTime), time.Second
+	if strings.Contains(psTime, ".") {
+		grain = 10 * time.Millisecond
+	}
+	if psCPU == 0 {
+		t.Fatalf("ps time %q after %s loops: too little CPU to compare", psTime, loops)
+	}
 	tree, ok := ProcTree(os.Getpid())
 	if !ok {
 		t.Skip("this system does not give the process tree")
@@ -125,7 +139,7 @@ func TestProcTreeCPUAgreesWithPsWithinAFactorOfTwo(t *testing.T) {
 	for _, p := range tree {
 		if p.Pid == cmd.Process.Pid {
 			t.Logf("ProcTree CPU %v, ps time %v", p.CPU, psCPU)
-			if p.CPU < psCPU/2 || p.CPU > psCPU*2+20*time.Millisecond {
+			if p.CPU < psCPU/2 || p.CPU > (psCPU+grain)*2 {
 				t.Fatalf("ProcTree CPU %v, ps time %v: not within a factor of two", p.CPU, psCPU)
 			}
 			return
