@@ -262,6 +262,7 @@ type model struct {
 	files           map[string][]string         // task path -> its file names (zgr01t)
 	people          []task.Person               // hug.toml [people]: short names, long names, emails (89y0b7)
 	project         string                      // hug.toml [board] project, "" when unset (0sw0dd)
+	aging           *task.Aging                 // hug.toml [next] (yh3hpt); nil is off
 	tagOrder        map[string]int              // hug.toml tags: tag -> its place on the list, the order of a row's tags (txjkrm)
 	lastExec        *exec.Cmd                   // the editor command last started, for tests (zgr01t)
 	lastEdit        editorMsg                   // and the message it reports when it closes
@@ -397,6 +398,17 @@ func (m *model) firstPane() {
 	m.pickNotEpic()
 }
 
+// startOnTheLift puts the cursor on NEXT UP's first row when the TUI
+// starts and age lifted a task there (yh3hpt: it is the pick). Only at the
+// start: a refresh, or a task lifted while the TUI is open, leaves the
+// cursor on the task it is on.
+func (m *model) startOnTheLift() {
+	if m.view == "overview" && m.pane == sectionNext && m.aging != nil && m.grouped(sectionNext).liftDays > 0 {
+		m.cursor = -1
+		m.clamp()
+	}
+}
+
 // pickNotEpic moves a cursor left on NEXT UP's epic by a start or a pane
 // change (an index from another pane, no memo) to the pick: NEXT UP is
 // never entered on an epic (s7yrr1 check 3). j/k still reach it.
@@ -408,6 +420,10 @@ func (m *model) pickNotEpic() {
 		m.cursor = m.nextPick(m.indices())
 	}
 }
+
+// readAging is hug.toml [next] (yh3hpt); tests replace it so a board dated
+// long ago does not change what a golden shows.
+var readAging = task.ReadAging
 
 // loadCounter counts loads from disk, for the idle-load test.
 type loadCounter struct{ n atomic.Int64 }
@@ -644,6 +660,7 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.pickPane && msg.sn.err == nil {
 				m.pickPane = false
 				m.firstPane()
+				m.startOnTheLift()
 				m.clamp()
 			}
 			if m.jumpPending && m.prompt == "#" {
@@ -695,6 +712,9 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 	if o.Initial != nil {
 		// The board the cache last saw, drawn now; the refresh brings the
 		// rest (vnyz8z).
+		if a, e := readAging(s.Root); e == nil {
+			m.aging = &a
+		}
 		m.apply(initialSnapshot(o.Initial), "")
 		// One small file, so the first frame names the project as every
 		// later one does (0sw0dd).
@@ -707,6 +727,7 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 		m.refresh("")
 	}
 	m.firstPane()
+	m.startOnTheLift()
 	// A first start drew an empty board: the first real one picks the
 	// pane again, as a start with the board in hand would have.
 	m.pickPane = o.Initial != nil && len(o.Initial.Tasks) == 0
@@ -760,6 +781,7 @@ type snapshot struct {
 	files        map[string][]string
 	people       []task.Person // hug.toml [people] (89y0b7)
 	project      string        // hug.toml [board] project (0sw0dd)
+	aging        *task.Aging   // hug.toml [next] (yh3hpt)
 	tags         []string      // hug.toml tags, in their order (txjkrm)
 	err, readErr error
 }
@@ -776,6 +798,9 @@ func loadSnapshot(s *task.Store, loads *loadCounter, closes *closeLog, lint func
 	sn := snapshot{tasks: ts, docs: map[string]*task.Document{}, closedAt: closes.latest(), files: map[string][]string{}}
 	sn.people, _ = task.People(s.Root) // a broken hug.toml is lint's to report
 	sn.project, _ = task.ProjectName(s.Root)
+	if a, e := readAging(s.Root); e == nil {
+		sn.aging = &a
+	}
 	if tl, e := task.Tags(s.Root); e == nil {
 		sn.tags = tl.List
 	}
@@ -839,6 +864,9 @@ func (m *model) apply(sn snapshot, path string) {
 	}
 	ts := sn.tasks
 	m.all = ts
+	if sn.aging != nil {
+		m.aging = sn.aging
+	}
 	m.board = boardSerial.Add(1)
 	m.docs = sn.docs
 	if sn.readErr != nil {

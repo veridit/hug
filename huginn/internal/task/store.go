@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Result struct {
@@ -20,6 +21,8 @@ type Result struct {
 	// Said is one line the command says before next: (resume: what the
 	// task was waiting on, 4tycwd), not a warning.
 	Said string `json:"said,omitempty"`
+	// Lifted says age lifted this pick, and by how much (yh3hpt).
+	Lifted string `json:"lifted,omitempty"`
 	// Guide: what to do now, at this state change (see Guide).
 	Guide   []string `json:"guide,omitempty"`
 	Renamed []string `json:"renamed,omitempty"`
@@ -61,6 +64,11 @@ type Filter struct {
 	// Me is who asks for next, and Coordinator the board's (hbgybn): an
 	// open request that routes to Me comes first, until it is resolved.
 	Me, Coordinator string
+	// Aging is the aging rule (yh3hpt); nil is off in Next, and the
+	// store's Next fills it from hug.toml [next]. Now is the clock it
+	// reads, the zero time meaning Now().
+	Aging *Aging
+	Now   time.Time
 }
 
 // Not splits a filter value into the value and whether it is negated: a
@@ -959,6 +967,21 @@ func Next(tasks []Task, f Filter) (Result, error) {
 	if asked != nil {
 		q := askedQ
 		return Result{Task: *asked, Next: "hug task show " + asked.ID + ", answer question " + strconv.Itoa(q.N) + " by " + q.By + ": hug task answer " + asked.ID + " " + strconv.Itoa(q.N) + ` "the answer"`}, nil
+	}
+	// Age (yh3hpt): of every N tasks taken, one is the longest waiting. It
+	// comes before the plan, after what someone asked; --mine is not touched.
+	if f.Mine == "" && f.Aging != nil {
+		now := f.Now
+		if now.IsZero() {
+			now = Now()
+		}
+		eligible := func(t Task) bool {
+			return !Waiting(t, tasks) && len(epics[strings.ToLower(t.ID)]) == 0 && InEpic(t, tasks, f.Epic) &&
+				len(t.Assignee) == 0 && (Filter{Type: f.Type, Priority: f.Priority, Label: f.Label}).Keeps(t, nil)
+		}
+		if t, days, ok := Lift(tasks, *f.Aging, now, eligible); ok {
+			return Result{Task: t, Next: hint(t), Lifted: LiftedLine(t.ID, days, *f.Aging)}, nil
+		}
 	}
 	if f.Mine != "" {
 		// An answer to my question comes first, whatever its state

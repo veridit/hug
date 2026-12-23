@@ -254,10 +254,17 @@ type Task struct {
 	// of them may change its budget, in any state (finch's re-review of
 	// 2fc85e49, M3; zknz8h). Written wherever a doing task's assignee is
 	// set or leaves, not only at take.
-	HeldBy   []string `json:"held_by,omitempty"`
-	Created  string   `json:"created"`
-	Updated  string   `json:"updated"`
-	Assignee []string `json:"assignee"`
+	HeldBy  []string `json:"held_by,omitempty"`
+	Created string   `json:"created"`
+	Updated string   `json:"updated"`
+	// WaitSince is when the task began to wait (yh3hpt): created, last
+	// given back or reopened; TakenAt is when it was last
+	// taken and TakenWaited the minutes it had waited then. Read from
+	// History, never written; Lift (aging.go) is their one reader.
+	WaitSince   string   `json:"wait_since,omitempty"`
+	TakenAt     string   `json:"taken_at,omitempty"`
+	TakenWaited int      `json:"taken_waited,omitempty"`
+	Assignee    []string `json:"assignee"`
 	// Model is the model that took the task (claude-opus-5-5, gpt-6.1-sol,
 	// or human), recorded by hug task take --model (et85h1).
 	Model string `json:"model,omitempty"`
@@ -665,6 +672,7 @@ func Parse(path string, data []byte) *Document {
 		d.Task.Answer = nil
 	}
 	d.Task.Woken = woken(d.historyLines())
+	readWaiting(&d.Task, d.historyLines())
 	d.Task.Approval, d.Task.Amend = readVerdict(d.historyLines())
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)
 	d.Task.Requests = parseRequests(d.requestLines())

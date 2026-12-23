@@ -52,6 +52,10 @@ type groupedRows struct {
 	// under is the tag heading a row is drawn under, which its own tags
 	// leave out (the heading says it).
 	under map[int]string
+	// liftID and liftDays name the task age lifted (yh3hpt), NEXT UP's
+	// first row: its stage cell says how long it has waited.
+	liftID   string
+	liftDays int
 }
 
 // groupHead is a line that heads rows: a tag shared by count rows, or an
@@ -179,6 +183,22 @@ func (m model) buildGroups(raw []int) groupedRows {
 			for _, i := range planned {
 				g.tree[i], g.under[i] = strconv.Itoa(at[strings.ToLower(m.visible[i].ID)])+".", task.PlanTag
 				g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
+			}
+			raw = rest
+		}
+	}
+	// Age (yh3hpt): the task next lifts leads NEXT UP, in no epic block or
+	// tag heading below, with no tree mark; its stage cell says how long it
+	// has waited.
+	if m.view == "overview" {
+		if i, days, ok := m.liftedRow(raw); ok {
+			g.liftID, g.liftDays = strings.ToLower(m.visible[i].ID), days
+			g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
+			rest := make([]int, 0, len(raw))
+			for _, r := range raw {
+				if r != i {
+					rest = append(rest, r)
+				}
 			}
 			raw = rest
 		}
@@ -471,4 +491,24 @@ func (g groupedRows) stickyAbove(indices []int, start int) []int {
 		}
 	}
 	return nil
+}
+
+// liftedRow is the row of raw that task.Lift picks (yh3hpt), the one next
+// offers first: the same rule over the shown tasks, in NEXT UP's terms.
+func (m model) liftedRow(raw []int) (int, int, bool) {
+	if m.aging == nil || len(raw) == 0 || !m.inSection(m.visible[raw[0]], sectionNext) {
+		return 0, 0, false
+	}
+	shown := map[string]int{}
+	for _, i := range raw {
+		shown[strings.ToLower(m.visible[i].ID)] = i
+	}
+	t, days, ok := task.Lift(m.all, *m.aging, task.Now(), func(t task.Task) bool {
+		_, in := shown[strings.ToLower(t.ID)]
+		return in && !m.epics[strings.ToLower(t.ID)]
+	})
+	if !ok {
+		return 0, 0, false
+	}
+	return shown[strings.ToLower(t.ID)], max(days, 1), true
 }

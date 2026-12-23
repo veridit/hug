@@ -1,0 +1,30 @@
+HUG · overview   5/5 tasks · ! 0 broken                                                             
+view: overview  list  board  !lint               │ todo 5 · doing 0 · depends 0 · done 0 · dropped 0
+filter: none · sort: rank                                                                           
+═══ ASKED · for you  [0] · None                                                                     
+═══ IN PROGRESS · assigned to  [0] · None                                                           
+═══ WAITING  [0] · None                                                                             
+═══ NEXT UP · rank order  [5] · all feature · all high ─────────────────────────────────────────────
+>  dddddd   Delta task                                                               wait 31 d ○1   
+   aaaaaa   Alpha task                                                               ready     ○1   
+   bbbbbb   Bravo task                                                               ready     ○1   
+   cccccc   Charlie task                                                             ready     ○1   
+   eeeeee   Echo task                                                                ready     ○1   
+────────────────────────────────────────────────────────────────────────────────────────────────────
+═══ RECENTLY CLOSED · done or dropped  [0] · None                                                   
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None                                
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+All tasks · : filters and commands · ! lint finding                                                 
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                        

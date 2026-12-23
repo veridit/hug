@@ -337,10 +337,7 @@ func (m model) taskRowCols(t task.Task, width int, selected, compact bool, mark 
 	cells := map[int]string{0: id, 1: tree + m.titleCell(t, title, soft, c.under, c.status && !compact)}
 	// The stage's reason replaces the title (6ephqk check 5); the word is
 	// the STAGE cell, or for a closed task its state.
-	word, _ := m.rowStage(t)
-	if word == "" {
-		word = t.State // done and dropped have no stage: the list shows the state
-	}
+	word := m.stageCell(t) // done and dropped have no stage: the list shows the state
 	if c.status && !compact {
 		if closed {
 			cells[2] = styled(m.styles.status, t.State, stageCell-1)

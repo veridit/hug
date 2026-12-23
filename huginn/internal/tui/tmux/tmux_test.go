@@ -240,6 +240,18 @@ func TestTmuxGolden(t *testing.T) {
 	if err := testfixture.Seed(filepath.Join(repo, ".hug", "tasks")); err != nil {
 		t.Fatal(err)
 	}
+	// The fixture is dated long ago: with aging (yh3hpt) the golden would
+	// show a lifted task and change with the day.
+	toml, err := os.OpenFile(filepath.Join(repo, ".hug", "tasks", "hug.toml"), os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := toml.WriteString("\n[next]\naging_every = 0\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := toml.Close(); err != nil {
+		t.Fatal(err)
+	}
 	for _, size := range [][2]int{{80, 24}, {140, 40}} {
 		for _, noColor := range []bool{false, true} {
 			mode := "color"

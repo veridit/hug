@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -28,6 +29,15 @@ func TestMain(m *testing.M) {
 	// screen names the macOS viewer, so goldens read the same on each OS;
 	// TestPictureOpensInTheViewer checks each OS's argv.
 	startOpener = func([]string) error { return nil }
+	// Aging (yh3hpt) is off unless a test's hug.toml has a [next] section:
+	// the boards here are dated long ago, and every one would lift a task.
+	readAging = func(root string) (task.Aging, error) {
+		a, err := task.ReadAging(root)
+		if b, e := os.ReadFile(filepath.Join(root, "hug.toml")); e != nil || !strings.Contains(string(b), "[next]") {
+			a.Every = 0
+		}
+		return a, err
+	}
 	openerOS = "darwin"
 	if text, ok := os.LookupEnv(tuiEdit); ok && len(os.Args) > 1 {
 		os.Exit(fakeAppend(os.Args[len(os.Args)-1], text))
