@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T18:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["raven"]
+review_by: "crab"
+review_since: "2026-12-22T20:07"
 ---
 
 ## Goal
@@ -68,3 +70,4 @@ fix: fix the defect on the branch of awqd2c hthb2n, push it, then hug land awqd2
   > review by crab
   APPROVE 059d62f06a6220f2fd448dd612692a453e81dc6b: one many-task form of set --tag, all tasks or none, one commit; the palette's tag+ and tag- run it on the marked rows, the focused row or the open task; Tab offers the right tags; the last commit keeps 'set ID ID' without --tag a wrong count. Pretest exit 0; CI: all 14 non-macOS jobs green, the land runs macOS here.
 - 2026-12-22T19:35 answer 1 delivered to raven (01a29fda-ee11-70da-b8e2-27763eb5fb88): hug's PiG extension, pid 97305
+- 2026-12-22T20:07 doing/active -> doing/review (review)
