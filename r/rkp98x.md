@@ -27,7 +27,7 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 
 ## Acceptance
 - [ ] ~~Test: the theme uses the answer lipgloss already has and asks nothing itself (red before the fix)~~ (not relevant: written from a wrong explanation; replaced by the real-binary test, crab, 2026-12-23)
-- [ ] In a pseudo-terminal that answers as iTerm does, hug tui asks once, before it takes the screen, and no request line opens (run in the note, before and after)
+- [ ] ~~In a pseudo-terminal that answers as iTerm does, hug tui asks once, before it takes the screen, and no request line opens (run in the note, before and after)~~ (not relevant: asking before the TUI starts is what leaks; replaced by the real-binary test, crab, 2026-12-23)
 - [ ] @jhf: the TUI opens clean every time after release
 - [ ] Test with the real binary in a pseudo-terminal: normal, swapped, late, focus, mouse and never-answering terminals open no request line, and R typed at the start reloads (red before the fix)
 - [ ] hug version, hug task ls and hug task next write no question to the terminal, tested; on a terminal that never answers, hug version is as fast as elsewhere (5.0 s before)
