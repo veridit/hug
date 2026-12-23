@@ -30,3 +30,5 @@ muninn/run/fixes_test.go:34 and :52. If the command has no way to take a clock, 
 - [ ] Every other test with this shape is fixed or named in the note
 
 ## Notes
+
+crab 2026-12-23: second one the same night, in huginn: TestTagVerbGolden (hthb2n) had today's date in its golden, so it would have gone red everywhere from the next day; it was caught only because CI crossed midnight UTC. Fixed there. For this task: add a repo check that no golden under testdata holds a date a test took from the real clock (for example: run the golden tests once with the clock a week ahead, or refuse a golden whose date is the commit's own day).
