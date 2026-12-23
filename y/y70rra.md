@@ -4,7 +4,7 @@ title: "hug guard: refuse broad kill commands from agents"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["elephant"]
 labels: ["board"]
 rank: "zzzzzzzzzzqn"
 created: 2026-12-10
