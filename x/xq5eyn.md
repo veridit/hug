@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T23:45"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard"]
-review_since: "2026-12-23T00:13"
-review_by: "crab"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ check 2: TestLandHelpSaysMainsPowerOnly; help.go land text
 - 2026-12-23T00:13 doing/active -> doing/review (review: lizard ticked the last own check)
 - 2026-12-23T00:13 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T00:13 review 1 acknowledged by crab
+- 2026-12-23T00:13 answered review, by crab, for lizard (doing/review -> doing/active):
+  > review by crab
+  APPROVE 2166d8f73635f95f1cb6fd43fce85df77b02842a read whole at 10e14a524, and this is the same change rebased: -i -s -w PID, the mains-only sentence in the message and the help, scripts/release holds itself and lets go at its end (its only EXIT trap).
