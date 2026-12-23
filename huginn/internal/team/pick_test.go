@@ -266,3 +266,115 @@ func TestRunNeverPicksAWhoName(t *testing.T) {
 		t.Fatalf("with every name taken Run = %v, forked %v; want a refusal with a fix: line", err, r.exec)
 	}
 }
+
+// usedOn is a board where each name of List has one finished task, dated by
+// day(name), and a hug.toml whose coordinator is crab.
+func (r *rig) usedOn(day func(name string) string) {
+	r.t.Helper()
+	files := map[string]string{}
+	for i, n := range names.List {
+		id := fmt.Sprintf("u%05d", i)
+		files[id] = taskFile(id, "done", day(n), []string{n}, "")
+	}
+	r.board(files)
+	toml := "[people.jhf]\nname = \"J\"\n\n[board]\ncoordinator = \"crab\"\n"
+	if err := os.WriteFile(filepath.Join(r.c.Cwd, ".hug", "tasks", "hug.toml"), []byte(toml), 0o644); err != nil {
+		r.t.Fatal(err)
+	}
+}
+
+// 9rz2we check 1: "now" is 2030-01-02, so every name used on 2029-12-04 or
+// later is inside the 30 days. All 80 are; the one unused longest is given,
+// and crab, the coordinator, is never given though it rested longest.
+func TestRunGivesTheNameUnusedLongestWhenAllWereUsedThisMonth(t *testing.T) {
+	r := newRig(t)
+	r.c.Name = ""
+	r.usedOn(func(n string) string {
+		switch n {
+		case "crab":
+			return "2029-12-04"
+		case "kite":
+			return "2029-12-05"
+		}
+		return "2029-12-2" + fmt.Sprint(len(n)%10)
+	})
+	for seed := int64(0); seed < 40; seed++ {
+		r.c.Rand = rand.New(rand.NewSource(seed))
+		r.exec = nil
+		if err := r.c.Run("mechanic"); err != nil {
+			t.Fatalf("seed %d: %v", seed, err)
+		}
+		if got := forkedName(r); got != "kite" {
+			t.Fatalf("seed %d picked %q; kite rested longest (2029-12-05), crab is reserved", seed, got)
+		}
+	}
+}
+
+// 9rz2we check 2: a live member's name and the name of an unfinished task's
+// assignee (todo, doing, in review: a doing task at stage review) are never
+// given, though they rested longest.
+func TestRunNeverGivesALiveNameOrOneHoldingUnfinishedWork(t *testing.T) {
+	r := newRig(t)
+	r.c.Name = ""
+	r.usedOn(func(n string) string {
+		switch n {
+		case "otter", "fox", "owl", "bear":
+			return "2029-12-04"
+		case "kite":
+			return "2029-12-10"
+		}
+		return "2029-12-28"
+	})
+	r.board(map[string]string{
+		"fox000": taskFile("fox000", "todo", "2029-12-04", []string{"fox"}, ""),
+		"owl000": strings.Replace(taskFile("owl000", "doing", "2029-12-04", []string{"owl"}, ""), "\n---\n", "\nstage: \"review\"\n---\n", 1),
+		"bear00": taskFile("bear00", "doing", "2029-12-04", []string{"bear"}, ""),
+	})
+	os.MkdirAll(r.c.liveDir(), 0o755)
+	b, _ := json.Marshal(map[string]any{"pid": os.Getpid(), "role": "mechanic", "board": "b", "started": "2030-01-02T00:00:00Z"})
+	os.WriteFile(filepath.Join(r.c.liveDir(), "otter.json"), b, 0o644)
+	for seed := int64(0); seed < 40; seed++ {
+		r.c.Rand = rand.New(rand.NewSource(seed))
+		r.exec = nil
+		if err := r.c.Run("mechanic"); err != nil {
+			t.Fatalf("seed %d: %v", seed, err)
+		}
+		if got := forkedName(r); got != "kite" {
+			t.Fatalf("seed %d picked %q; otter is live, fox/owl/bear hold work: kite (2029-12-10) is the longest unused free name", seed, got)
+		}
+	}
+}
+
+// 9rz2we check 3: a name not used in 30 days goes before one used 29 days
+// ago, and among those it is random, not the oldest.
+func TestRunGivesANameUnusedFor30DaysBeforeAnyUsedLater(t *testing.T) {
+	r := newRig(t)
+	r.c.Name = ""
+	r.usedOn(func(n string) string {
+		switch n {
+		case "fox":
+			return "2029-10-01"
+		case "wolf":
+			return "2029-12-01"
+		case "cat":
+			return "2029-12-03" // 30 days before 2030-01-02 is 2029-12-03: not before it, so in use
+		}
+		return "2029-12-28"
+	})
+	picked := map[string]bool{}
+	for seed := int64(0); seed < 60; seed++ {
+		r.c.Rand = rand.New(rand.NewSource(seed))
+		r.exec = nil
+		if err := r.c.Run("mechanic"); err != nil {
+			t.Fatalf("seed %d: %v", seed, err)
+		}
+		got := forkedName(r)
+		if got != "fox" && got != "wolf" {
+			t.Fatalf("seed %d picked %q; only fox and wolf were unused for 30 days", seed, got)
+		}
+		picked[got] = true
+	}
+	if !picked["fox"] || !picked["wolf"] {
+		t.Fatalf("60 picks gave %v; among the names unused for 30 days the choice is random", picked)
+	}
+}
