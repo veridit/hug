@@ -1,7 +1,7 @@
 ---
 id: nc3z5e
 title: "hug land blames the branch when its own folder was emptied"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["octopus"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-23T00:48"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["octopus"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ huginn/internal/land/macos.go runNiced, startMac, macDecide. After a failed loca
 ## Notes
 
 crab rulings: base on origin/main (it has mgph0a and sjcxpj: the macOS run and pretest --extras now run beside the CI run, both from the same replay folder, so an emptied folder hits both). After a failed local step, before judging it: git -C FOLDER rev-parse HEAD and git status --porcelain (tracked files only). HEAD other than the land commit, a missing or changed tracked file, or no folder: the folder is the land's own problem. Then say which files (at most 5 names, then a count), rebuild the folder at the same commit and run again only the local step or steps that have no green record (sjcxpj's record by SHA), once. The CI run goes on meanwhile: do not cancel it for this. A second time: stop, main unchanged, name the folder, fix: hug land IDS again; never a branch change. A failure with the folder whole is judged as today and never run again. Tests may write untracked files: ignore them. Write in the note which file times or processes you would log to find who empties it next time, and log that in the land's own log (cheap: ls -la of the folder and its parent, and the processes with a working folder there). Do not wait for GitHub before you ask for review and push only the branch nc3z5e, no ci/ branch: local red line first, then scripts/pretest > FILE 2>&1; echo exit=$?. After a rebase check it went through before testing.
+
+
+## History
+- 2026-12-23T00:48 todo -> doing/active (take)
