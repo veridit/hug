@@ -73,6 +73,7 @@ landed 07c1f68 on main 2026-12-23: changelog fragment (jtjv0k)
 landed 7a8df38 on main 2026-12-23: real-git.sh: one lasting folder, the link made again only when missing or…
 landed bc44a63 on main 2026-12-23: Land jtjv0k on main (jtjv0k)
 shipped in v2612.0.30 (ee37e8b)
+landed on main bc44a6358 (2026-12-23 10:31Z). Check 3 is crab's: watch the first two members started on v2612.0.30, whose base text has the new sentence. First number from a land: cli in macOS shard 1 took 220 s.
 ## History
 - 2026-12-23T04:18 todo -> doing/active (take)
 - 2026-12-23T05:26 doing/active -> doing/review (review: walrus ticked the last own check)
