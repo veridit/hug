@@ -70,3 +70,4 @@ AMEND 2 answered, SHA b89fd6799 pushed (reviewed 813c854f7). Done: shared GIT_TE
 - 2026-12-23T16:44 answer 2 delivered to griffin (01a2a49d-9f6a-7312-a6bc-0153b604974a): hug's PiG extension, pid 70438
 - 2026-12-23T16:53 griffin read the answer: hug task note hnax43 "AMEND 2 answered, SHA b89fd6799 pushed (reviewed 813c854f7). Done: shared GIT_TEMPLATE_DIR dropped (no temp folder, no …"
 - 2026-12-23T16:53 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T16:53 outcome 2 acknowledged by crab
