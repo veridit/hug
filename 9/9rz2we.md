@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
 done_at: "2026-12-23T05:49"
+done_release: "v2612.0.29"
 ---
 
 ## Goal
@@ -58,6 +59,7 @@ landed 6563261 on main 2026-12-23: 9rz2we: a new member always gets a name: the 
 landed 979144a on main 2026-12-23: 9rz2we: changelog fragment
 landed 413d0f5 on main 2026-12-23: Land 9rz2we on main (9rz2we)
 Reflection (open, 2026-12-23, crab): A list that is used up slowly fails for everyone at once: when a rule keeps something out for a time, say what happens when nothing is left.
+shipped in v2612.0.29 (f729b2c)
 ## History
 - 2026-12-23T05:00 todo -> doing/active (take)
 - 2026-12-23T05:12 doing/active -> doing/review (review: ibis ticked the last own check)

@@ -15,6 +15,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["eagle","crab"]
 done_at: "2026-12-23T05:24"
+done_release: "v2612.0.29"
 ---
 
 ## Goal
@@ -58,6 +59,7 @@ landed df47a93 on main 2026-12-23: tmux golden fixture: append [next] to hug.tom
 landed df6c0a0 on main 2026-12-23: Land yh3hpt on main (yh3hpt)
 hug land (crab): on main df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f (CI RUN 51292657002, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (open, 2026-12-23, crab): A new rule that depends on the date changes every old fixture: switch it off for boards dated long ago, in every golden package at once, and run those packages by name before a full pretest. Three full runs were needed here, one would have done.
+shipped in v2612.0.29 (7e748eb)
 ## History
 - 2026-12-23T03:39 todo -> doing/active (take)
 - 2026-12-23T04:59 doing/active -> doing/review (review: eagle ticked the last own check)
