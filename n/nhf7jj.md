@@ -1,14 +1,20 @@
 ---
 id: nhf7jj
 title: "Command palette: Up appears to choose the highlighted command"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: ["tui"]
 rank: "zzzzzzzzzzzv"
 created: 2026-12-23
 updated: 2026-12-23
+doing_since: "2026-12-23T13:43"
+stage: "active"
+model: "gpt-6.1-sol"
+branch: "nhf7jj"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ Reproduce against v2612.0.32 in an isolated terminal and test the actual key dis
 - [ ] Verify Down, Up and deliberate selection in a terminal.
 
 ## Notes
+
+
+## History
+- 2026-12-23T13:43 todo -> doing/active (take)
