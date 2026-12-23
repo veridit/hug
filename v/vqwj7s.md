@@ -4,7 +4,7 @@ title: "Role texts tell members to wait for CI that the land runs anyway"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["mosquito"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
