@@ -34,7 +34,7 @@ Code: huginn/internal/rank. Today rank order is priority then position; nothing 
 
 ## Acceptance
 - [x] Test: a low task untouched for the aging span ranks above a fresh medium one in hug task next and the NEXT UP order
-- [ ] hug task next names the reason when age lifted the pick (test)
+- [x] hug task next names the reason when age lifted the pick (test)
 - [ ] The aging span is set in hug.toml with a sensible default (test)
 
 ## Notes
@@ -44,5 +44,6 @@ crab rulings, after reading the code: the order is the hand-made rank only (task
 
 crab ruling: a move by hand does not restart the wait (no record of it exists, and three tests pin that a move edits the rank line only). Age = created, given back or reopened. Tag later puts a task off.
 check 1: TestLiftTable, TestNextLiftsTheOldestWaiting (task pkg), TestNextUpShowsTheLiftedTaskFirst (tui golden testdata/yh3hpt/nextup-100x30.txt); red first at 7e748eb3f: 'unknown field WaitSince in struct literal of type Task' (aging_test.go:21); df47a9351, scripts/pretest exit=0
+check 2: TestNextLiftsTheOldestWaiting r.Lifted 'lifted: waited 23 days; none of the last 4 taken had; to leave it: hug task set bbbbbb --tag later'; TestNextSaysAgeLiftedIt (cli: text, JSON 'lifted', and set --tag later takes it out); df47a9351
 ## History
 - 2026-12-23T03:39 todo -> doing/active (take)
