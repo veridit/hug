@@ -4,7 +4,7 @@ title: "Land regenerates generated files when only they conflict"
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["shrimp"]
 labels: ["land","team"]
 rank: "zzzzzzzzzzyn"
 created: 2026-12-22
