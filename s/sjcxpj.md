@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-22T20:31"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["fish","crab"]
-review_by: "crab"
-review_since: "2026-12-22T21:33"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ crab, check 3, before: the land of qv0wy1 + 8hbzkf (v2612.0.24, two members test
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
 - 2026-12-22T21:34 handed to crab: fish's session went silent (last seen 2026-12-03 08:39)
+- 2026-12-22T21:39 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0bdb32195b0c576f152469db4d67a7fe34776e68 read whole: dbc269c38 (pretest green) rebased unchanged onto the landing batch 78ba5ca99 (range-diff equal); the land tests are green on this commit. Lands with zq6pwa.
