@@ -4,7 +4,7 @@ title: "hug land lets the Mac sleep in the middle of a land"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["lizard"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzl"
 created: 2026-12-22
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["lizard"]
+held_by: ["lizard","crab"]
 ---
 
 ## Goal
@@ -55,3 +55,4 @@ check 2: TestLandHelpSaysMainsPowerOnly; help.go land text
   > review by crab
   APPROVE 2166d8f73635f95f1cb6fd43fce85df77b02842a read whole at 10e14a524, and this is the same change rebased: -i -s -w PID, the mains-only sentence in the message and the help, scripts/release holds itself and lets go at its end (its only EXIT trap).
 - 2026-12-23T00:13 answer 1 delivered to lizard (01a2a100-e49e-7005-8657-56c797b4996b): hug's PiG extension, pid 77914
+- 2026-12-23T00:13 handed to crab: lizard's session went silent (last seen 2026-12-09 18:33)
