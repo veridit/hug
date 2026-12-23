@@ -1,7 +1,7 @@
 ---
 id: awqd2c
 title: "scripts/release counts a job that passed on this Mac"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["lizard2"]
@@ -9,12 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzq"
 created: 2026-12-22
 updated: 2026-12-22
-doing_since: "2026-12-22T18:24"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard2"]
+done_at: "2026-12-22T20:47"
 ---
 
 ## Goal
@@ -64,6 +63,7 @@ hug land (crab): on main af32895e3fb89c36149138f8154acd4c29b387eb (CI RUN 512072
 landed ac9f697 on main 2026-12-22: scripts/release: a macOS job the land recorded passing here counts (awqd2c)
 landed b65b22f on main 2026-12-22: awqd2c: test the record without macOS words; changelog entry
 landed af32895 on main 2026-12-22: Land awqd2c on main (awqd2c)
+Reflection (open, 2026-12-22, crab): The shared table had a state GitHub never gives (macOS queued with test-shards listed), so the gate refused its own first real land: record a real run's job list as a case, not an imagined one.
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: lizard2 ticked the last own check)
@@ -76,3 +76,4 @@ landed af32895 on main 2026-12-22: Land awqd2c on main (awqd2c)
 - 2026-12-22T19:36 lizard2 read the answer: hug task note awqd2c "handover (lizard2): crab APPROVED b65b22f1caa80d7f088603e7da9f6d28182c5adc. Both checks ticked, changelog.d/awqd2c.md i…"
 - 2026-12-22T19:36 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-22T19:36 outcome 1 acknowledged by crab
+- 2026-12-22T20:47 doing/active -> done (done); was doing_since: 2026-12-22T18:24
