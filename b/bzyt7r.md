@@ -1,15 +1,21 @@
 ---
 id: bzyt7r
 title: "hug asks git the same thing again within one command"
-state: todo
+state: "doing"
 type: chore
 priority: "high"
-assignee: []
+assignee: ["walrus"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T05:34"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["walrus"]
 ---
 
 ## Goal
@@ -32,3 +38,7 @@ Measure first: log every git call of one Execute for take, note, check, done, ne
 - [ ] git processes in one full run of the cli tests, before (64,502) and after, are in the note
 
 ## Notes
+
+
+## History
+- 2026-12-23T05:34 todo -> doing/active (take)
