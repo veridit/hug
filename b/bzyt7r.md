@@ -3,12 +3,13 @@ id: bzyt7r
 title: "hug asks git the same thing again within one command"
 state: todo
 type: chore
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
