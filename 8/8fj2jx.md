@@ -1,7 +1,7 @@
 ---
 id: 8fj2jx
 title: "Memory lookups hide the real error behind 'no visible memory'"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["camel"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T06:45"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["camel"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ muninn/internal/app/binding.go ResolveAll: units, err := a.DB.ResolveAll(ref); a
 ## Notes
 
 crab rulings: two sentinel errors in muninn/internal/store (not found, ambiguous), wrapped with %w, and one function in muninn/internal/app that turns them into words; all call sites in binding.go use it. The database busy case: say it is busy and give a fix: line to run the same command again, no retry loop of our own. The visibility filter goes before the ambiguity check, not after. A test for the busy case holds a write lock from a second connection, with no sleep. Base on origin/main. Fail-first test committed first. Tests by name; scripts/pretest once at the end on the committed, rebased tree, exit code in a file. changelog.d/ID.md. Push the task branch only, nothing to ci/. Then review; I land it.
+
+
+## History
+- 2026-12-23T06:45 todo -> doing/active (take)
