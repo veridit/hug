@@ -61,10 +61,21 @@ func (b Binding) RescopeBatch(ctx context.Context, a *App, items []RescopeItem, 
 			problems = append(problems, fmt.Errorf("%s: target must be a literal scope", line))
 			continue
 		}
-		u, err := a.DB.Resolve(it.Ref)
-		if err != nil {
-			problems = append(problems, fmt.Errorf("%s: no visible memory", line))
-			continue
+		// b was refreshed once above: visibility first, then everything else.
+		var u store.Unit
+		if crossClient {
+			var err error
+			if u, err = a.DB.Resolve(it.Ref); err != nil {
+				problems = append(problems, fmt.Errorf("%s: %w", line, LookupError(it.Ref, err)))
+				continue
+			}
+		} else {
+			rows, err := b.resolveRaw(a, it.Ref)
+			if err != nil {
+				problems = append(problems, fmt.Errorf("%s: %w", line, err))
+				continue
+			}
+			u = rows[0]
 		}
 		if seen[u.SID] {
 			problems = append(problems, fmt.Errorf("%s: listed twice", line))
@@ -76,12 +87,6 @@ func (b Binding) RescopeBatch(ctx context.Context, a *App, items []RescopeItem, 
 			continue
 		}
 		if !crossClient {
-			// b was refreshed once above, so check visibility directly
-			// (Binding.Resolve refreshes per call, ~90 ms each on a live store).
-			if _, ok := b.Present(u); !ok {
-				problems = append(problems, fmt.Errorf("%s: no visible memory", line))
-				continue
-			}
 			if _, err := b.WriteScope(it.Target); err != nil {
 				problems = append(problems, fmt.Errorf("%s: %v", line, err))
 				continue

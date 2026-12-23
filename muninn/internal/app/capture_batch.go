@@ -138,7 +138,7 @@ func (c *captureBatch) apply(ctx context.Context, b Binding, a *App, scope strin
 		var units []store.Unit
 		if targetPresent {
 			var err error
-			units, err = a.DB.ResolveAll(retireTarget)
+			units, err = b.resolveRaw(a, retireTarget)
 			if err != nil {
 				return err
 			}

@@ -61,16 +61,16 @@ func TestRescopeHiddenDoesNotMentionTheCrossing(t *testing.T) {
 	b := f.Bind(t, "client")
 	hidden, visible := f.Units["OutsideNote"], f.Units["ClientNote"]
 	ctx := context.Background()
-	_, absent := b.Rescope(ctx, f.App, "zzzzzz", "global", false)
-	_, got := b.Rescope(ctx, f.App, hidden.SID, "global", false)
+	_, absent := b.Rescope(ctx, f.App, "zzzzzz", "client:other", false)
+	_, got := b.Rescope(ctx, f.App, hidden.SID, "client:other", false)
 	if absent == nil || got == nil || got.Error() != absent.Error() || got.Error() != "no visible memory" {
 		t.Fatalf("rescope: hidden says %v, absent says %v", got, absent)
 	}
-	_, got = b.Rescope(ctx, f.App, visible.SID, "global", false)
+	_, got = b.Rescope(ctx, f.App, visible.SID, "client:other", false)
 	if got == nil || !strings.Contains(got.Error(), "--cross-client") {
 		t.Fatalf("a visible memory must get the hint: %v", got)
 	}
-	items := func(ref string) []app.RescopeItem { return []app.RescopeItem{{Ref: ref, Target: "global"}} }
+	items := func(ref string) []app.RescopeItem { return []app.RescopeItem{{Ref: ref, Target: "client:other"}} }
 	_, gotB := b.RescopeBatch(ctx, f.App, items(hidden.SID), false, true)
 	_, absentB := b.RescopeBatch(ctx, f.App, items("zzzzzz"), false, true)
 	if gotB == nil || absentB == nil || strings.Contains(gotB.Error(), "cross-client") || strings.ReplaceAll(gotB.Error(), hidden.SID, "X") != strings.ReplaceAll(absentB.Error(), "zzzzzz", "X") {
