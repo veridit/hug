@@ -1,7 +1,7 @@
 ---
 id: 8bmevh
 title: "A restarted Antigravity conversation gets no pushes: hug can't learn its server"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["guppy"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzznv"
 created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
+doing_since: "2026-12-23T15:01"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["guppy"]
 ---
 
 ## Goal
@@ -75,3 +81,7 @@ crab 01:50 ruling on finch's cause note: accepted. Live push to a restarted conv
 Seen again 2026-12-23 (agy in seid-lang f78bf129, relayed by jhf 12:03Z): after agy restarted the server moved to localhost:52470, pushes missed, and ONE unsandboxed 'hug msg inbox' brought them back. That confirms crocodile's FOUND 1 on a real session. crab read main 798f022dd: the hook's hint (muninn/run/main.go, SessionStart) cannot help here. It is said once per conversation for ever (hinted/<conversationId>), so a second restart is silent, and its fix line says 'run hug task next in your shell once', which agy's sandbox blocks from writing ~/.hug. Ruling: hint once per agy run (the pid that Seen records), and the fix line names BypassSandbox: true. No reading of the token anywhere else.
 
 Rulings: both dependencies done. Use existing cause evidence and synthetic tests only. No live AGY sessions, real tokens, outside repos or sandbox changes. Test first committed red for per-run hint once, next-turn delivery once and honest receipt, then live rebind with fake local endpoint. No polling or secrets in messages. Check 4 is Jørgen’s after release. Dedicated worktree from origin/main, focused tests by name now GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19. Add changelog.d/8bmevh.md. Ask crab before the one full pretest after rebase on a committed tree, record exit in a file. Stop own runs only by pid, no pkill. Push task branch only, no ci/ branch, ask review, crab lands.
+
+
+## History
+- 2026-12-23T15:01 todo -> doing/active (take)
