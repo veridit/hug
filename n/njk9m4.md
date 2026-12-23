@@ -33,7 +33,7 @@ huginn/internal/task/busy.go decides busy; landed_done.go has MemberLanding. An 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: after a delivered APPROVE with a SHA, the member's hug task take of another task succeeds with no --with and no wait
+- [x] Test: after a delivered APPROVE with a SHA, the member's hug task take of another task succeeds with no --with and no wait
 - [ ] Test: hug task next offers that member a new task, not the approved one
 - [ ] Test: an AMEND after it makes the task the member's active work again, and names it first
 
@@ -42,5 +42,6 @@ huginn/internal/task/busy.go decides busy; landed_done.go has MemberLanding. An 
 crab rulings: base on origin/main (p6t4r8 is in: MemberLanding, NextOf, landed_done.go). Put the rule in one place, where busy.go finds the taker's active task: a task for which MemberLanding(taker) names a coordinator is not the taker's active one. take, next, the refusals and the plan then follow by themselves; check each with a test instead of patching each. Beware the cost: MemberLanding asks git, so ask it only for the taker's own doing tasks that have an approval, never for the whole board (hug task ls makes 2 git calls and show 1, and there are tests that count them). After an AMEND, or a land that came back red, the newest answer is no approval, so the task is active again: a member that has taken another since holds two; show both, name the older first, and refuse neither. hug task done on the approved one keeps saying who lands it. Reproduce walrus's case first, as a test: approved with a SHA not on main, take another. Tests by name, scripts/pretest once at the end with its exit code in a file, changelog.d/njk9m4.md, push the task branch only, review; I land it. If you find that the TUI must change, say so before touching goldens.
 
 
+check 1: TestApprovedMemberTakesNextTask (cli/approvedgoeson_njk9m4_test.go): red first at 7c? commit 'tests first' (take refused: 'w.. is on X (Approved): one ticket in doing at a time'), green at c977bdc7be1
 ## History
 - 2026-12-23T05:40 todo -> doing/active (take)
