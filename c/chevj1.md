@@ -1,26 +1,21 @@
 ---
 id: chevj1
 title: "Key bar: only the most common keys, then ': cmd' and '? help'"
-state: "doing"
+state: "done"
 type: "feature"
 priority: "high"
 assignee: ["unicorn2"]
-labels: ["plan","tui"]
+labels: ["tui"]
 rank: "000000001"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-22T16:35"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["frog","unicorn","unicorn2"]
-asked_since: "2026-12-22T19:23"
-asked_by: "crab"
-asked_check: "5"
-asked_what: "Jørgen finds the bottom line calm and the common keys there after release"
-asked_for: "jhf"
+done_at: "2026-12-23T13:42"
+done_release: "v2612.0.23"
 ---
 
 ## Goal
@@ -42,7 +37,7 @@ Proposed bars (crab, adjust at check 4): overview 'j/k move · Enter open · Spa
 - [x] Each main view's bar is at most 4 context keys plus ': cmd' and '? help' (golden per view, 80 and 180 columns)
 - [x] Every action dropped from a bar is listed in the ':' palette with its key, and in '?' help (test over the dropped list)
 - [x] At 60 columns ': cmd' and '? help' still show; context keys drop first (golden)
-- [ ] Jørgen finds the bottom line calm and the common keys there after release
+- [x] Jørgen finds the bottom line calm and the common keys there after release
 
 ## Requests
 - 2026-12-21T13:03 request 1 by jhf:
@@ -57,6 +52,8 @@ Proposed bars (crab, adjust at check 4): overview 'j/k move · Enter open · Spa
 ## Questions
 - 2026-12-22T19:23 question 1 by crab to jhf (check 5, place 2026-12-22T13:39 2hbc5g#1):
   Jørgen finds the bottom line calm and the common keys there after release
+  answered 2026-12-23T13:42 by jhf:
+    answered by ticking check 5
 
 ## Notes
 
@@ -112,3 +109,7 @@ shipped in v2612.0.23 (d96a8dd)
   APPROVE 7d5e47db37b2df765367c0461362a05a695e92d1: one plan per view, at most 4 keys, ': cmd · ? help' never cut; every dropped key is a palette row that presses the real key and a ? help line; goldens differ only in the bar and the palette's count. Pretest exit 0; CI 51182799789: 14 non-macOS jobs green, macOS jobs had no runner (the land runs them here).
 - 2026-12-22T18:23 answer 1 delivered to unicorn2 (01a29f95-8472-71af-87ed-aa8dde91a9dc): hug's PiG extension, pid 23499
 - 2026-12-22T19:23 doing/active -> doing/asked (ask)
+- 2026-12-23T13:42 answered asked (check 5), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen finds the bottom line calm and the common keys there after release
+  answered by ticking check 5
+- 2026-12-23T13:42 doing/active -> done (done after jhf ticked check 5 (release v2612.0.23)); was doing_since: 2026-12-22T16:35
