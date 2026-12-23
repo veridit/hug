@@ -17,12 +17,18 @@ import (
 // and --reinforce) and hug mem stats --fixes reports it.
 func TestCLIFixTrailAndStats(t *testing.T) {
 	memHome(t)
+	// 7phakt: the clock is the test's own, 30 s after midnight UTC: the
+	// recall 20 s back is still today, so the summary has one day.
+	clock := time.Date(2026, 12, 24, 0, 0, 30, 0, time.UTC)
+	old := fixNow
+	fixNow = func() time.Time { return clock }
+	t.Cleanup(func() { fixNow = old })
 	t.Setenv("JCODE_SESSION_ID", "session_otter_1_abc")
 	ids := rememberN(t, 3)
 	if _, _, code := runCLI(t, "", "index"); code != 0 {
 		t.Fatal("index failed")
 	}
-	// Recall showed ids[0] to this session a minute ago.
+	// Recall showed ids[0] to this session 20 s ago.
 	db, err := store.Open(config.DBPath())
 	if err != nil {
 		t.Fatal(err)
@@ -31,7 +37,7 @@ func TestCLIFixTrailAndStats(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec(`INSERT INTO injections(session,unit_id,content_hash,harness,at_ns) VALUES('jcode:session_otter_1_abc',?,?,'jcode',?)`, u.ID, u.ContentHash, time.Now().Add(-time.Minute).UnixNano()); err != nil {
+	if _, err := db.Exec(`INSERT INTO injections(session,unit_id,content_hash,harness,at_ns) VALUES('jcode:session_otter_1_abc',?,?,'jcode',?)`, u.ID, u.ContentHash, clock.Add(-20*time.Second).UnixNano()); err != nil {
 		t.Fatal(err)
 	}
 	db.Close()
@@ -49,7 +55,7 @@ func TestCLIFixTrailAndStats(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &s); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}
-	today := time.Now().UTC().Format("2006-01-02")
+	today := clock.Format("2006-01-02")
 	if len(s.Days) != 1 || s.Days[0].Day != today || s.Days[0].Forgets != 1 || s.Days[0].Supersedes != 1 || s.Days[0].Fixes != 2 || s.Days[0].OfShown != 1 || s.Days[0].Blocks < 1 {
 		t.Fatalf("summary %+v", s)
 	}
@@ -58,13 +64,13 @@ func TestCLIFixTrailAndStats(t *testing.T) {
 	}
 	// Text form: a header, one row per day, then the recent fixes.
 	out, _, code = runCLI(t, "", "stats", "--fixes")
-	for _, want := range []string{"day         blocks  fixes  of-shown  not-shown  forget  reinforce  supersede  undone  rescope", today + " ", "forget " + ids[0] + " shown 1m", "reason: superseded by the 2026 policy", "supersede " + ids[1] + " -> "} {
+	for _, want := range []string{"day         blocks  fixes  of-shown  not-shown  forget  reinforce  supersede  undone  rescope", today + " ", "forget " + ids[0] + " shown 20s", "reason: superseded by the 2026 policy", "supersede " + ids[1] + " -> "} {
 		if code != 0 || !strings.Contains(out, want) {
 			t.Fatalf("text lacks %q:\n%s", want, out)
 		}
 	}
 	// --since drops older days.
-	out, _, code = runCLI(t, "", "stats", "--fixes", "--since", time.Now().Add(48*time.Hour).Format("2006-01-02"), "--json")
+	out, _, code = runCLI(t, "", "stats", "--fixes", "--since", clock.Add(48*time.Hour).Format("2006-01-02"), "--json")
 	if err := json.Unmarshal([]byte(out), &s); err != nil || code != 0 || len(s.Days) != 0 {
 		t.Fatalf("--since: %d %v %s", code, err, out)
 	}

@@ -28,6 +28,10 @@ func TestVersionRunningFlagsOlderHug(t *testing.T) {
 	cachedHug(t, oldBin, "0.0.1-old")
 	cachedHug(t, sameBin, "0.0.2-new")
 	cachedHug(t, thisBin, "0.0.2-new")
+	// 7phakt: the servers start on the real clock; the row holds their start
+	// day, so take the day before they start and after the listing: a run
+	// across midnight sees both, never a red.
+	dayBefore := time.Now().Format("2006-01-02")
 	oldCmd, _, _, _ := startMCP(t, filepath.Join(dir, "a"), oldBin)
 	sameCmd, _, _, _ := startMCP(t, filepath.Join(dir, "b"), sameBin)
 	cmd := exec.Command(thisBin, "version", "--running")
@@ -38,6 +42,10 @@ func TestVersionRunningFlagsOlderHug(t *testing.T) {
 		code = ee.ExitCode()
 	} else if err != nil {
 		t.Fatal(err)
+	}
+	dayAfter := time.Now().Format("2006-01-02")
+	hasDay := func(row string) bool {
+		return strings.Contains(row, dayBefore) || strings.Contains(row, dayAfter)
 	}
 	got := string(out)
 	if !strings.HasPrefix(got, "hug 0.0.2-new\n") {
@@ -52,18 +60,23 @@ func TestVersionRunningFlagsOlderHug(t *testing.T) {
 		t.Fatalf("no row for pid %d:\n%s", pid, got)
 		return ""
 	}
-	today := time.Now().Format("2006-01-02")
 	old := row(oldCmd.Process.Pid)
-	for _, want := range []string{" mcp ", " 0.0.1-old ", oldBin, today, "older than this hug"} {
+	for _, want := range []string{" mcp ", " 0.0.1-old ", oldBin, "older than this hug"} {
 		if !strings.Contains(old, want) {
 			t.Errorf("old server's row lacks %q:\n%s\nall:\n%s", want, old, got)
 		}
 	}
+	if !hasDay(old) {
+		t.Errorf("old server's row holds neither %s nor %s:\n%s", dayBefore, dayAfter, old)
+	}
 	same := row(sameCmd.Process.Pid)
-	for _, want := range []string{" mcp ", " 0.0.2-new ", sameBin, today} {
+	for _, want := range []string{" mcp ", " 0.0.2-new ", sameBin} {
 		if !strings.Contains(same, want) {
 			t.Errorf("current server's row lacks %q:\n%s", want, same)
 		}
+	}
+	if !hasDay(same) {
+		t.Errorf("current server's row holds neither %s nor %s:\n%s", dayBefore, dayAfter, same)
 	}
 	// The flag phrases, not "older": macOS temp paths hold /var/folders/.
 	if strings.Contains(same, "older than this hug") || strings.Contains(same, "not the installed hug") {

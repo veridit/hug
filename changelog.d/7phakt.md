@@ -1,0 +1,1 @@
+- Fixed: tests no longer go red around midnight UTC: the fix-trail tests take their own clock (hug mem forget, remember and rescope stamp the trail from it).
