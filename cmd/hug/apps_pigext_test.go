@@ -125,7 +125,7 @@ var pigExtPath = regexp.MustCompile(`^(.*)/pig-extension/([0-9a-f]{12})/pig/hug$
 func pigExtSources(t *testing.T) map[string]string {
 	t.Helper()
 	out := map[string]string{}
-	for _, dir := range []string{"pig/hug", "huginn/piginbox", "muninn/pigrecall"} {
+	for _, dir := range []string{"pig/hug", "huginn/guard", "huginn/piginbox", "muninn/pigrecall"} {
 		ents, err := os.ReadDir(filepath.Join("..", "..", dir))
 		if err != nil {
 			t.Fatal(err)
