@@ -49,6 +49,7 @@ crab read 3152a3d09: both points are done well. One clash: xgnv9c is on main sin
 check 1: TestNewWithoutTagOffersTheBoardsTags (cli/untagged_test.go) and TestNewOverMCPOffersTags (mcp/newtags_test.go); red first at d530f8952 (local: next empty, unknown flag --tag; the CI run 51245412373 on that SHA did not finish when I looked, not checked), green at 3c197465e: scripts/pretest exit=0
 check 2: TestLintAdvisesUntaggedOnce, TestLintUntaggedNamesFiveThenMore: one board row, code untagged, exit 0, ids named; green at 3c197465e, scripts/pretest exit=0
 check 3: TestAgentSectionSaysHowToTag (cli) and TestCommonSaysHowToTag (team): one two-sentence line in setup.go agentSection and texts/common.md; green at 3c197465e
+mouse: 3c197465e on np32aj and ci/np32aj. Rebased on origin/main; cache schema 47 (main's 46 kept), fingerprint 9f00fc0b. Done from review: untagged advice names the first 5 ids by rank then 'N more', fix 'hug task set FIRSTID --tag NAME' (TestLintAdvisesUntaggedOnce, TestLintUntaggedNamesFiveThenMore); one task.CheckTagWord for set --tag and new --tag (TestNewTakesTagAtBirth checks both messages). New without --tag replaces next: (take) with the tag line, as ruled. scripts/pretest exit=0 at 3c197465e (/tmp/mouse/pretest3.out). Not done: step 3 mutants (guards not removed one by one), CI 18/18 not checked (told not to wait); changelog.d/np32aj.md is in.
 ## History
 - 2026-12-23T00:14 todo -> doing/active (take)
 - 2026-12-23T01:30 doing/active -> doing/review (review: mouse ticked the last own check)
