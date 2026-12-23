@@ -57,6 +57,8 @@ CHOICES THE DESIGN LEFT OPEN (crab to rule): (a) marks stay after tag+/tag- (bul
 hug land (crab): step: replayed 059d62f06a6220f2fd448dd612692a453e81dc6b as efa810b23dd56412a406ec451b16e60549b636b7 onto origin/main a24ab534d39561a538d24f0788c665dc998d83af (pretest ok)
 hug land (crab): step: pushed efa810b23dd56412a406ec451b16e60549b636b7 to ci/awqd2c-hthb2n-land
 hug land (crab): step: CI run 51201600049 on efa810b23dd56412a406ec451b16e60549b636b7
+hug land (crab): not landed: batch awqd2c, hthb2n: CI run 51201600049 is red: test (windows 2/8)=failure; main unchanged
+fix: fix the defect on the branch of awqd2c hthb2n, push it, then hug land awqd2c hthb2n   (a red job is never rerun)
 ## History
 - 2026-12-22T18:24 todo -> doing/active (take)
 - 2026-12-22T19:35 doing/active -> doing/review (review: raven ticked the last own check)
