@@ -323,9 +323,10 @@ func TeamLines(rows []Row, width int, now time.Time) []string {
 		switch {
 		case r.Task == "":
 			text = "no task"
+		case text != "":
 		case r.Total == 0:
 			text = "no checks"
-		case text == "":
+		default:
 			text = "all checks ticked"
 		}
 		head += pad(r.Task, idW) + " " + pad(dots(r.Done, r.Total), dotW) + " "
@@ -389,9 +390,10 @@ func SelfLines(in SelfInfo, width int) []string {
 	switch {
 	case r.Wait != "":
 		text = waitText(r, in.Now, room) // the reason is cut, never its elapsed time
+	case text != "":
 	case r.Total == 0:
 		text = "no checks"
-	case text == "":
+	default:
 		text = "all checks ticked"
 	}
 	if r.Wait != "" {
