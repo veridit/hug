@@ -1,7 +1,7 @@
 ---
 id: gckywj
 title: "Land regenerates goldens a clean replay made stale"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["tapir"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T06:13"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["tapir"]
+done_at: "2026-12-23T07:36"
 ---
 
 ## Goal
@@ -59,6 +58,7 @@ landed e70f334 on main 2026-12-23: GitHub red: read the red jobs' own logs, whic
 landed 7c89c57 on main 2026-12-23: Test: the first macOS run's start is a race; assert what the landed round needs…
 landed 9e92c68 on main 2026-12-23: Land gckywj on main (gckywj)
 hug land (crab): on main 9e92c686855b7c905779a8abcb916b59b81a7186 (CI RUN 51317655093, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (open, 2026-12-23, crab): A land that can repair generated files itself saves a rebase and a round.
 ## History
 - 2026-12-23T06:13 todo -> doing/active (take)
 - 2026-12-23T07:09 doing/active -> doing/review (review: tapir ticked the last own check)
@@ -68,3 +68,4 @@ hug land (crab): on main 9e92c686855b7c905779a8abcb916b59b81a7186 (CI RUN 513176
   > review by crab
   APPROVE 7c89c5764de74546eb53c7d0a8dd50c96c50d2f5  Read whole; its gh log call and package pattern tried on 18 real red jobs. The 22 tests that went red in your pretest (the shared git folder, amq7p7) are all green on this commit, run by crab. crab lands it.
 - 2026-12-23T07:10 answer 1 delivered to tapir (01a2a263-f107-777b-b771-60f4ffd791a5): hug's PiG extension, pid 31354
+- 2026-12-23T07:36 doing/active -> done (done); was doing_since: 2026-12-23T06:13
