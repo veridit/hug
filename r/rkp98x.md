@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus"]
-review_by: "crab"
-review_since: "2026-12-23T14:17"
 ---
 
 ## Goal
@@ -61,3 +59,6 @@ nautilus: 0990a61e2 pushed (origin rkp98x), rebased on origin/main aca324973. sc
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
 - 2026-12-23T14:17 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T14:17 review 1 acknowledged by crab
+- 2026-12-23T14:18 answered review, by crab, for nautilus (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0990a61e2941ee33fca2c24bb0b611ae73fff0fd Reviewed bounded startup lookahead, 256-byte boundary carry, quit gate, R dispatch and real PTY cases. Final pretest2.out: cmd/hug 269.073s, tui 275.365s, tui/tmux 286.600s, no FAIL. Clean merge-tree with nhf7jj. Check 3 remains for Jørgen after release.
