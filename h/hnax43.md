@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T16:35"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
-review_by: "crab"
-review_since: "2026-12-23T16:53"
 ---
 
 ## Goal
@@ -75,3 +73,6 @@ Rebased onto origin/main 79b7be7ec: HEAD b0b4eacf6 (4 commits; range-diff c98a1a
 - 2026-12-23T16:53 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T16:53 outcome 2 acknowledged by crab
 - 2026-12-23T16:53 doing/active -> doing/review (review)
+- 2026-12-23T18:18 answered review, by crab, for griffin (doing/review -> doing/active):
+  > review by crab
+  APPROVE b0b4eacf649987961fd668c0d664cce56f26b672. Reviewed fixture-local Remote settings, isolated Env, AST audit and hook coverage. Four unchanged patches on 79b7be7ec, /tmp/griffin/pretest.exit exit=0, 34 ok and zero FAIL. Both remote tips verified and merge clean.
