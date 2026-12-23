@@ -47,6 +47,8 @@ hug land (crab): step: replayed 3d881cf4b735094611f653e06125fffa9a75709c as 92cf
 hug land (crab): step: pushed 0a54604562ce6dd94a473d7a474fba642805eeea to ci/kwfnsj-hnax43-land
 hug land (crab): step: CI run 51451676570 on 0a54604562ce6dd94a473d7a474fba642805eeea
 hug land (crab): step: local green 0a54604562ce6dd94a473d7a474fba642805eeea extras
+hug land (crab): not landed: batch kwfnsj, hnax43: CI run 51451676570 is red: test (windows 7/8)=failure; main unchanged
+fix: fix the defect on the branch of kwfnsj hnax43, push it, then hug land kwfnsj hnax43   (a red job is never rerun)
 ## History
 - 2026-12-23T16:21 todo -> doing/active (take)
 - 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)
