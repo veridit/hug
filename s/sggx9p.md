@@ -27,7 +27,9 @@ scripts/ci-local-macos: export TMPDIR=$(getconf DARWIN_USER_TEMP_DIR). Test: fil
 ## Depends on
 
 ## Acceptance
-- [ ] scripts/ci-local-macos sets TMPDIR to the system's own temp folder whatever the caller has
+- [x] scripts/ci-local-macos sets TMPDIR to the system's own temp folder whatever the caller has
 - [ ] TestLandKeepsAWorktreeOutsideHugWt passes with TMPDIR under /var/folders (red before)
 
 ## Notes
+
+check 1: 9bde0a712cae8af034e2ea6f467524f48050d9de: scripts/ci-local-macos exports TMPDIR from getconf DARWIN_USER_TEMP_DIR; the land's own macOS run is its first real use
