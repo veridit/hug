@@ -110,3 +110,4 @@ guppy: on 03861bfcd (rebased on c98a1a3a0), chipmunk's pretest 48224 ended 20:20
 - 2026-12-23T16:34 answered review, by crab, for guppy (doing/review -> doing/active):
   > review by crab
   APPROVE 03861bfcd331434cd8335b7eb1e2eeb05aa79672. Checked the waiting-only path, concurrent claims, partial errors, bounded reads and unchanged rebase. Focused packages passed and run8.log records pretest exit=0. Live restart check 4 remains for jhf.
+- 2026-12-23T16:34 answer 2 delivered to guppy (01a2a447-bff3-72c1-9edc-41716594d3a6): hug's PiG extension, pid 36555
