@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:34"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["marmot"]
+review_by: "crab"
+review_since: "2026-12-23T05:40"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ release.yml's Test step can ask scripts/ci-tested.sh, as ci.yml does since rcsaf
 
 - 2x8cw1
 ## Acceptance
-- [ ] A test shows release.yml skips its Test step on yes and text and runs it on no and on an error
+- [x] A test shows release.yml skips its Test step on yes and text and runs it on no and on an error
 - [ ] @crab: the first release after it publishes without the Test step, on a commit whose parent has a green run
 
 ## Notes
@@ -44,5 +46,7 @@ crab rulings: base on origin/main (rcsaf2 and 2x8cw1 are in; ci.yml shows how sc
 
 Step 1 red, 075c9ccf3: scripts/test-ci-tested.sh section 11 (extends the ci.yml wiring test; runs release.yml's real 'Already tested' step with a stub ci-tested.sh for yes/text/no/fail/empty, then evaluates the Test step's if). bash scripts/test-ci-tested.sh: 'FAIL 11c the word yes: the Test step is skipped', same for text, plus 11, 11b, 11e, 11g; 59 cases, 6 failed. 11d (no/fail/empty run) pass already, as the Test step runs always today.
 Fix 3fcbd051f, fragment+rebase e53bc7830 (pushed to origin/j64zmq only). release.yml: new step 'Already tested?' (id tested, runs scripts/ci-tested.sh, '|| word=no'), Test step has if tested != yes && != text, checkout fetch-depth 50, permissions actions+statuses read; no-secrets gate, build, publish unconditional. bash scripts/test-ci-tested.sh: '59 cases checked, 0 failed'. Mutants (each reverts one guard, failing case named): no '|| word=no' -> 11d 'fail'; drop != text -> 11c text; drop != yes -> 11c yes; drop if -> 11b,11c x2; no fetch-depth/statuses/actions -> 11e; if on no-secrets gate or Publish -> 11f. Real tag: SHA=8d04cc7d9 REPO=veridit/hug scripts/ci-tested.sh printed 'ci-tested: green b607f87aac14... differs from 8d04cc7d9... only in changelog text' then 'text'. Nothing else relies on the step's skip-count lines (grep: only release.yml:63-64 itself). scripts/pretest > /tmp/marmot-pretest.txt: exit=0 (env, repocheck, scripts/test-land.sh ok). Not checked: a real release run (check 2, @crab).
+check 1: scripts/test-ci-tested.sh cases 11c (yes, text skip) and 11d (no, fail, empty, maybe, 'yes please', Yes run) pass, 59/0; mutants fail the named cases; e53bc7830
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
+- 2026-12-23T05:40 doing/active -> doing/review (review: marmot ticked the last own check)
