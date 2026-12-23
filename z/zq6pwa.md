@@ -1,7 +1,7 @@
 ---
 id: zq6pwa
 title: "In a task, focus follows the screen: h/l pick what is in view"
-state: "todo"
+state: "doing"
 type: "bug"
 priority: ""
 assignee: ["ladybug"]
@@ -10,11 +10,12 @@ rank: "000000001q"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
-stage: "ready"
-model: "claude-opus-5-5"
+stage: "active"
+model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["crab"]
+held_by: ["crab","ladybug"]
+doing_since: "2026-12-22T20:38"
 ---
 
 ## Goal
@@ -67,3 +68,4 @@ crab rulings for checks 2 and 3: base on origin/ci/awqd2c-hthb2n-k2kvm6-land (65
 - 2026-12-20T11:47 answer 1 acknowledged by crab
 - 2026-12-20T11:48 crab read the answer: hug task check zq6pwa 4 "jhf 2026-12-20 11:47: 'Yes, this works as advertised' (reading p87ngv with j/J, h/l reach questions without the view ju…"
 - 2026-12-21T18:20 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-19T14:44; doing_with: a4zj2d
+- 2026-12-22T20:38 todo/ready -> doing/active (take)
