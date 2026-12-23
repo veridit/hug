@@ -49,6 +49,7 @@ hug land (crab): step: local green 68a4ae2695216e6f5f243e2f37b913a13d955ef3 maco
 landed f2a5f14 on main 2026-12-23: Fail-first: test-pretest leaves the caller's real-git folder alone (amq7p7)
 landed e4ff788 on main 2026-12-23: test-pretest: the whole script's TMPDIR is its own folder (amq7p7)
 landed 68a4ae2 on main 2026-12-23: Land amq7p7 on main (amq7p7)
+hug land (crab): on main 68a4ae2695216e6f5f243e2f37b913a13d955ef3 (CI RUN 51317655093, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
 - 2026-12-23T07:10 doing/active -> doing/review (review)
