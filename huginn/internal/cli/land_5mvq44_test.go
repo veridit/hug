@@ -142,3 +142,107 @@ func TestLandKeepsAFailFirstCommitDatedAfterTheApprovedTip(t *testing.T) {
 		t.Fatalf("a commit dated after the approved tip must be kept and named (exit %d):\n%s", code, out)
 	}
 }
+
+// A stopped or earlier batch land leaves ci/A-B-land, and a batch that runs
+// now leaves the same kind of name. Any ci/...-land or ...-failfirst branch
+// holding the task's id as a whole token goes when every commit on it is on
+// main; a branch with a commit main lacks may be a land that runs now: it
+// stays and nothing is said about it.
+func TestLandRemovesABatchLandBranchWhoseCommitsAreOnMain(t *testing.T) {
+	f := newLandFix(t, "")
+	id, tip := f.task("Feature", "feature.txt", "feature\n")
+	f.pushRef(tip, "ci/"+id+"-zzzzzz-land")
+	f.pushRef(tip, "ci/yyyyyy-"+id+"-land")
+	f.pushRef(tip, "ci/"+id+"x-zzzzzz-land") // the id is not a whole token here: another task's
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	for _, n := range []string{"ci/" + id + "-zzzzzz-land", "ci/yyyyyy-" + id + "-land"} {
+		if f.remoteHas(n) {
+			t.Fatalf("origin still has %s, whose commits are on main:\n%s", n, out)
+		}
+	}
+	if !f.remoteHas("ci/" + id + "x-zzzzzz-land") {
+		t.Fatalf("ci/%sx-zzzzzz-land is another task's and must stay:\n%s", id, out)
+	}
+}
+
+func TestLandKeepsARunningBatchBranchAndDoesNotNameIt(t *testing.T) {
+	f := newLandFix(t, "")
+	id, tip := f.task("Feature", "feature.txt", "feature\n")
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", "batch", tip)
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "other.txt"), []byte("other\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "another task of the batch")
+	batch := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	name := "ci/" + id + "-zzzzzz-land"
+	f.pushRef(batch, name)
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.remoteHas(name) {
+		t.Fatalf("%s has a commit main lacks (a land that runs now) and must stay:\n%s", name, out)
+	}
+	if strings.Contains(out, name) || strings.Contains(out, batch[:7]) {
+		t.Fatalf("nothing may be said about %s: a fix: line that deletes it would break that land:\n%s", name, out)
+	}
+}
+
+// B: the local ci/ID-failfirst, judged by the same content test.
+func TestLandRemovesALocalFailFirstBranchThatWasRebased(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	lgit(t, f.a.Cwd, "branch", "ci/"+id+"-failfirst", old)
+	f.rebased(id, "", "2001-01-01T00:00:00")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if f.localHas("ci/"+id+"-failfirst") || !strings.Contains(out, "removed branch ci/"+id+"-failfirst") {
+		t.Fatalf("the local ci/%s-failfirst is on main in another form and must go:\n%s", id, out)
+	}
+}
+
+func TestLandKeepsALocalFailFirstBranchWithACommitMainLacks(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	br := "ci/" + id + "-failfirst"
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", br, old)
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "extra.txt"), []byte("extra\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "a test main never got")
+	extra := lgit(t, f.a.Cwd, "rev-parse", "--short", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	f.rebased(id, "", "")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.localHas(br) || !strings.Contains(out, "kept branch "+br) || !strings.Contains(out, extra) || !strings.Contains(out, "fix: ") {
+		t.Fatalf("the local %s has a commit main lacks: keep it, name %s, fix: line:\n%s", br, extra, out)
+	}
+}
+
+func TestLandKeepsALocalFailFirstBranchACheckoutHolds(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	br := "ci/" + id + "-failfirst"
+	lgit(t, f.a.Cwd, "branch", br, old)
+	wt := filepath.Join(f.a.Cwd, ".hug", "wt", "ff-"+id)
+	lgit(t, f.a.Cwd, "worktree", "add", "-q", wt, br)
+	f.rebased(id, "", "2001-01-01T00:00:00")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.localHas(br) || !exists(wt) {
+		t.Fatalf("a worktree has %s checked out: it must stay:\n%s", br, out)
+	}
+}
