@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["nautilus"]
 labels: ["tui"]
-rank: "zzzzzzzzzzzz"
+rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"

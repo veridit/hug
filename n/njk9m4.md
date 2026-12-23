@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["puffin"]
 labels: []
-rank: "zzzzzzzzzzzv"
+rank: "zzzzzzzzzzzj"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"

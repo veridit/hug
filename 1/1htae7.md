@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: []
 labels: ["memory"]
-rank: "zzzzzzzzzzla"
+rank: "zzzzzzzzzzl6"
 created: 2026-11-27
 updated: 2026-11-27
 parent: "9taa9d"

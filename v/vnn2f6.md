@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["otter"]
 labels: []
-rank: "zzzzzzzzzztq"
+rank: "zzzzzzzzzzrn"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "ezjqqz"

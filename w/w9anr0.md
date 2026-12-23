@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: []
 labels: ["board"]
-rank: "zzzzzzzzzzye"
+rank: "zzzzzzzzzzx3"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "xv76xh"

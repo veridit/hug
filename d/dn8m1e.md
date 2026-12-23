@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: []
 labels: ["cost","land"]
-rank: "zzzzzzzzzzu3"
+rank: "zzzzzzzzzzs"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"

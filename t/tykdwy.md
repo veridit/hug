@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: []
 labels: ["cost","tui"]
-rank: "zzzzzzzzzzul"
+rank: "zzzzzzzzzzsh"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"

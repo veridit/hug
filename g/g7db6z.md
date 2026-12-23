@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["wren"]
 labels: ["cost"]
-rank: "zzzzzzzzzzsh"
+rank: "zzzzzzzzzzqj"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"

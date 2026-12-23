@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["wren"]
 labels: []
-rank: "zzzzzzzzzzq3"
+rank: "zzzzzzzzzzoh"
 created: 2026-12-10
 updated: 2026-12-10
 model: "claude-opus-5-5"

@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: []
 labels: ["tui","memory"]
-rank: "zzzzzzzzzzq5"
+rank: "zzzzzzzzzzoj"
 created: 2026-12-10
 updated: 2026-12-10
 stage: "ready"

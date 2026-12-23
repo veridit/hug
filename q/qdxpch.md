@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["hugr"]
 labels: ["cost","team"]
-rank: "zzzzzzzzzzss"
+rank: "zzzzzzzzzzqv"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
