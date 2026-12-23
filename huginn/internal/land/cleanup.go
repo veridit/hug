@@ -107,6 +107,9 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 	if c.Branch == "" || c.Branch == "main" || strings.HasPrefix(c.Branch, "-") {
 		return nil
 	}
+	if !c.Own() && c.LandRef == "" {
+		return nil // nothing of this task's to remove: no word with origin
+	}
 	// One look at origin names the tips of main and of the task's branches;
 	// one fetch makes their commits local. No origin: nothing to do.
 	tips, err := e.remoteTips(ctx, append([]string{"main"}, c.remoteNames()...))
