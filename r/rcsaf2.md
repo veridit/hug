@@ -1,7 +1,7 @@
 ---
 id: rcsaf2
 title: "A release commit's CI does not hold the Macs the next land waits for"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,12 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T01:38"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["rabbit","crab"]
+done_at: "2026-12-23T02:41"
+done_release: "v2612.0.27"
 ---
 
 ## Goal
@@ -35,7 +35,7 @@ ci.yml's secrets job already says tested=true for a main commit that passed on a
 ## Acceptance
 - [x] A test of the step: a merge that changes only CHANGELOG.md and changelog.d/ on a green parent skips the macOS and Windows jobs
 - [x] The same merge with one more file changed, or a parent without a green run, runs every job
-- [ ] @crab: the CI run of the next release commit starts no Mac
+- [x] @crab: the CI run of the next release commit starts no Mac
 
 ## Notes
 
@@ -68,6 +68,7 @@ landed 210c7b9 on main 2026-12-23: scripts/ci-local-shards runs test-ci-tested.s
 landed 24a6898 on main 2026-12-23: Land rcsaf2 on main (rcsaf2)
 shipped in v2612.0.27 (5c61f7a)
 handed on after v2612.0.27: check 3 open, crab's active work
+check 3: release commit f310613f8 (v2612.0.27), ci run 51268174174: secrets, bench and test (ubuntu 1/4..4/4) only, no macOS or Windows job
 ## History
 - 2026-12-23T01:38 todo -> doing/active (take)
 - 2026-12-23T01:49 doing/active -> doing/review (review: rabbit ticked the last own check)
@@ -86,3 +87,4 @@ handed on after v2612.0.27: check 3 open, crab's active work
   APPROVE 210c7b9c0b76dce261bb64b8fec336b8eec5f196 read whole at three commits: any doubt runs in full, the matrix has one source, proven on GitHub (run 51259545559: 4 ubuntu test jobs only), and the local stand-in for test-shards runs the same script tests, with a case that keeps it so.
 - 2026-12-23T01:52 answer 2 delivered to rabbit (01a2a161-cac1-72da-9f7c-b178cafb0fc7): hug's PiG extension, pid 55831
 - 2026-12-23T01:52 handed to crab: rabbit's session went silent (last seen 2026-12-14 21:33)
+- 2026-12-23T02:41 doing/active -> done (done after crab ticked check 3 (release v2612.0.27)); was doing_since: 2026-12-23T01:38
