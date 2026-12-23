@@ -50,6 +50,7 @@ hug land (crab): step: replayed c977bdc7be1fedf737f229d8cf7ee16783c9e1e8 as 39a8
 hug land (crab): step: pushed 39a89bdc20b34341701900a2032c83fcd9dfc337 to ci/njk9m4-land
 hug land (crab): step: CI run 51311424599 on 39a89bdc20b34341701900a2032c83fcd9dfc337
 hug land (crab): step: local green 39a89bdc20b34341701900a2032c83fcd9dfc337 extras
+hug land (crab): step: local green 39a89bdc20b34341701900a2032c83fcd9dfc337 macos
 ## History
 - 2026-12-23T05:40 todo -> doing/active (take)
 - 2026-12-23T06:12 doing/active -> doing/review (review: puffin ticked the last own check)
