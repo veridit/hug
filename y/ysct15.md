@@ -6,7 +6,7 @@ type: "bug"
 priority: ""
 assignee: []
 labels: ["tui"]
-rank: "zzzzzzzzzzxa"
+rank: "zzzzzzzzzzx6"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"

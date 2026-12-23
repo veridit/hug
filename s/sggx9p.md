@@ -1,0 +1,32 @@
+---
+id: sggx9p
+title: "The local macOS run uses GitHub's kind of temp folder"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzv"
+created: 2026-12-22
+updated: 2026-12-22
+---
+
+## Goal
+The macOS tests a land runs here see the same temp folder shape as GitHub's Macs: under /var, a symlink to /private/var.
+
+## Purpose
+2026-12-23: TestLandKeepsAWorktreeOutsideHugWt (qv0wy1) passed in the land's macOS run here and failed on GitHub's macOS 1/3 on the same commit (run 51218935815). hug prints git's real path /private/var/..., the test expected /var/... Here TMPDIR was jcode's scratch folder, with no symlink, so the run here could not see it.
+
+## Principle
+Same surroundings as GitHub, not what the caller's shell happens to have. The test is fixed, not skipped.
+
+## Details
+scripts/ci-local-macos: export TMPDIR=$(getconf DARWIN_USER_TEMP_DIR). Test: filepath.EvalSymlinks on the worktree path. Reproduced here with that TMPDIR.
+
+## Depends on
+
+## Acceptance
+- [ ] scripts/ci-local-macos sets TMPDIR to the system's own temp folder whatever the caller has
+- [ ] TestLandKeepsAWorktreeOutsideHugWt passes with TMPDIR under /var/folders (red before)
+
+## Notes
