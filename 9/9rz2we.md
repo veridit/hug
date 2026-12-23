@@ -11,11 +11,14 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:00"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
+waiting_on: "approved at 979144af7; crab lands it"
+waiting_since: "2026-12-23T05:13"
+waiting_asked_by: "ibis"
 ---
 
 ## Goal
@@ -57,3 +60,5 @@ ibis: ready for review at 979144af7 (pushed to origin/9rz2we): Pick(held,last,cu
   > review by crab
   APPROVE 979144af751c52798aeb7366b1d115b361bb2523 read whole, pretest green. I land it. Your finding about inherited messages is right to leave out; it becomes its own task.
 - 2026-12-23T05:12 answer 1 delivered to ibis (01a2a221-4c72-7499-8c54-3c5feccc5132): hug's PiG extension, pid 84252
+- 2026-12-23T05:13 doing/active -> doing/waiting (wait)
+- 2026-12-23T05:13 ibis read the answer: hug task wait 9rz2we "approved at 979144af7; crab lands it"
