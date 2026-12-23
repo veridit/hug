@@ -107,3 +107,19 @@ func TestLandMacLeavesTheRunAloneWhenAnotherJobIsStillGoing(t *testing.T) {
 		t.Fatalf("a run with a windows job still going was cancelled:\n%s", f.calls())
 	}
 }
+
+// A land where GitHub ran everything cancels nothing: a finished run has
+// no job to end, and gh would refuse the cancel.
+func TestLandMacCancelsNothingWhenGitHubRanEverything(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macFix(macGreen, shardsCheck)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	before := f.mainSHA() // the view stays viewGreen: every job green on GitHub
+	code, out := f.land(id)
+	if code != 0 || f.mainSHA() == before {
+		t.Fatalf("the land did not land: exit %d\n%s", code, out)
+	}
+	if strings.Contains(f.calls(), "run cancel") || strings.Contains(out, "never started") {
+		t.Fatalf("a run GitHub finished itself was cancelled:\n%s\n%s", f.calls(), out)
+	}
+}
