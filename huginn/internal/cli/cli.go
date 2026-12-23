@@ -2200,7 +2200,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	if e == nil && cmd == "check" && r.Task.State == "todo" {
 		who := a.whoTakes(f)
 		ts, _ := s.s.Tasks()
-		if fix := task.TakeHint(r.Task, task.Taker{Name: who.assignee(), Model: who.Model}, ts); fix != "" {
+		if fix := s.s.TakeHint(r.Task, task.Taker{Name: who.assignee(), Model: who.Model}, ts); fix != "" {
 			reply["message"] = r.Task.ID + " is not taken: a check ticked on it is work in hand, so take it (with the task you are on when they ship together)"
 			reply["fix"] = fix
 		}

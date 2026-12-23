@@ -1,6 +1,10 @@
 package task
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/veridit/hug/internal/sharefile"
+)
 
 // One ticket in doing per agent (n2hq8p): doing means someone is on it now,
 // so a second take by the same name is refused while the first is active.
@@ -23,19 +27,58 @@ import "strings"
 // while that other is name's active task; once it is done, parked or
 // given back, the one taken with it is the work in hand again.
 func Active(name, except string, ts []Task) (Task, bool) {
+	return activeSkipping(name, except, ts, nil)
+}
+
+// activeSkipping is Active without the tasks handed says are not name's
+// work in hand (nil: none). With more than one active task (an AMEND brought
+// an approved one back), the one taken first is the one named: the older.
+func activeSkipping(name, except string, ts []Task, handed func(Task) bool) (Task, bool) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		return Task{}, false
 	}
+	var best Task
+	found := false
 	for _, t := range ts {
 		if t.ID == except || t.State != "doing" || !contains(t.Assignee, name) || HeldWith(t, ts) != "" {
 			continue
 		}
-		if Stage(t, ts) == "active" {
-			return t, true
+		if Stage(t, ts) != "active" || (handed != nil && handed(t)) {
+			continue
+		}
+		if !found || t.TakenAt < best.TakenAt {
+			best, found = t, true
 		}
 	}
-	return Task{}, false
+	return best, found
+}
+
+// Store.Active is Active with the one rule of njk9m4: a task whose approval the
+// coordinator lands (MemberLanding names one for name) is no longer the
+// taker's active work. The task stays name's (messages, cost, an AMEND still
+// reach it); nothing is written. Git is asked only for name's own doing
+// active tasks whose newest answer is an approval, never for the board.
+func (s *Store) Active(name, except string, ts []Task) (Task, bool) {
+	return activeSkipping(name, except, ts, s.handedOff(name))
+}
+
+// handedOff says whether a task is with the coordinator for landing, for name.
+func (s *Store) handedOff(name string) func(Task) bool {
+	return func(t Task) bool {
+		if t.AnswerCount == 0 {
+			return false
+		}
+		path, e := s.diskPath(t.Path)
+		if e != nil {
+			return false
+		}
+		b, e := sharefile.ReadFile(path)
+		if e != nil {
+			return false
+		}
+		return MemberLanding(Parse(t.Path, b), s.Root, name) != ""
+	}
 }
 
 // HeldWith is the task t is held alongside now: its doing_with, while
@@ -168,10 +211,19 @@ func withRefused(ref Task, who Taker, with string, active Task, ok bool) *Error 
 // (they ship together), or take it when nothing is active. "" when t is
 // not todo, someone else holds it, or who is unknown.
 func TakeHint(t Task, who Taker, ts []Task) string {
+	return takeHint(t, who, ts, Active)
+}
+
+// TakeHint is TakeHint under Store.Active's rule (njk9m4).
+func (s *Store) TakeHint(t Task, who Taker, ts []Task) string {
+	return takeHint(t, who, ts, s.Active)
+}
+
+func takeHint(t Task, who Taker, ts []Task, active func(name, except string, ts []Task) (Task, bool)) string {
 	if t.State != "todo" || strings.TrimSpace(who.Name) == "" || (len(t.Assignee) > 0 && !contains(t.Assignee, who.Name)) {
 		return ""
 	}
-	if a, ok := Active(who.Name, t.ID, ts); ok {
+	if a, ok := active(who.Name, t.ID, ts); ok {
 		return WithFix(t.ID, a.ID, who.args())
 	}
 	return "hug task take " + t.ID + who.args()

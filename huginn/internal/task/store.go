@@ -727,7 +727,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 	if with != "" {
 		// Taken with the taker's active task (byj479): only that one, so
 		// the link is what the taker is on now, never guessed.
-		a, ok := Active(user, d.Task.ID, ts)
+		a, ok := s.Active(user, d.Task.ID, ts)
 		if status != "doing" || user == "" || d.Task.State != "todo" {
 			return Result{}, usageErr(d.Task.ID, "--with takes a todo task alongside your active one", "hug task show "+d.Task.ID)
 		}
@@ -741,7 +741,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		}
 		with = w.ID
 	} else if status == "doing" && user != "" && d.Task.State != "doing" && d.Task.Stage != "review" {
-		if a, ok := Active(user, d.Task.ID, ts); ok {
+		if a, ok := s.Active(user, d.Task.ID, ts); ok {
 			return Result{}, busy(d.Task, who, a, true)
 		}
 	}
@@ -907,7 +907,13 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 	}
 	return r, e
 }
-func Next(tasks []Task, f Filter) (Result, error) {
+func Next(tasks []Task, f Filter) (Result, error) { return nextWith(tasks, f, nil) }
+
+// nextWith is Next without the tasks handed says are with the coordinator
+// for landing (the store's Next passes it, njk9m4): next --mine does not
+// offer them.
+func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
+	handedOff := func(_ Filter, t Task) bool { return handed != nil && handed(t) }
 	if typ, not := Not(f.Type); f.Type != "" && !contains(Types, typ) {
 		e := Invalid("type", f.Type, Types)
 		if not {
@@ -988,7 +994,7 @@ func Next(tasks []Task, f Filter) (Result, error) {
 		// (3jtfw9): reading it is the next thing to do. Newest first.
 		var newest *Task
 		for i := range ts {
-			if AnswerFor(ts[i], f.Mine) && (newest == nil || ts[i].Answer.At > newest.Answer.At) {
+			if AnswerFor(ts[i], f.Mine) && !(ts[i].State == "doing" && handedOff(f, ts[i])) && (newest == nil || ts[i].Answer.At > newest.Answer.At) {
 				newest = &ts[i]
 			}
 		}
@@ -998,11 +1004,18 @@ func Next(tasks []Task, f Filter) (Result, error) {
 		// A task its date woke comes next (z2vmte): the owner asked to be
 		// brought back to it.
 		for _, t := range ts {
-			if t.Woken && t.State == "doing" && contains(t.Assignee, f.Mine) && InEpic(t, tasks, f.Epic) {
+			if t.Woken && t.State == "doing" && contains(t.Assignee, f.Mine) && InEpic(t, tasks, f.Epic) && !handedOff(f, t) {
 				return Result{Task: t, Next: hint(t)}, nil
 			}
 		}
-		sort.SliceStable(ts, func(i, j int) bool { return ts[i].State == "doing" && ts[j].State != "doing" })
+		// Doing first; of two in hand (an AMEND brought an approved one back,
+		// njk9m4) the older one, taken first.
+		sort.SliceStable(ts, func(i, j int) bool {
+			if ts[i].State != "doing" || ts[j].State != "doing" {
+				return ts[i].State == "doing" && ts[j].State != "doing"
+			}
+			return ts[i].TakenAt < ts[j].TakenAt
+		})
 	}
 	// My doing tasks in stage waiting are not work now (4tycwd, crab
 	// 17:57): hug wakes a wait (--until, its condition), resume ends it.
@@ -1023,7 +1036,7 @@ func Next(tasks []Task, f Filter) (Result, error) {
 			continue
 		}
 		if f.Mine != "" {
-			if !contains(t.Assignee, f.Mine) {
+			if !contains(t.Assignee, f.Mine) || (t.State == "doing" && handedOff(f, t)) {
 				continue
 			}
 		} else if len(t.Assignee) > 0 {
