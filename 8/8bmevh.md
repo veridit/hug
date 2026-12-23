@@ -107,6 +107,7 @@ landed 9db4d90 on main 2026-12-23: 8bmevh: test comment
 landed 3e9543d on main 2026-12-23: 8bmevh: next-turn delivery reads receipt names, loads only the waiting messages
 landed 03861bf on main 2026-12-23: 8bmevh: test the addressee is verified before a claim
 landed 45080eb on main 2026-12-23: Land 8bmevh on main (8bmevh)
+hug land (crab): on main 45080eb0359f7e43905bc6c0bcd28bb0f381160e (CI RUN 51432158524, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T15:01 todo -> doing/active (take)
 - 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
