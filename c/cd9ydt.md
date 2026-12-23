@@ -4,7 +4,7 @@ title: "scripts/release retries brew when the formula lags the tag"
 state: todo
 type: bug
 priority: "low"
-assignee: []
+assignee: ["minotaur"]
 labels: ["plan","land","paper-cut"]
 rank: "00000003"
 created: 2026-12-21
