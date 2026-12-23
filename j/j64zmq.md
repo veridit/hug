@@ -53,3 +53,4 @@ check 1: scripts/test-ci-tested.sh cases 11c (yes, text skip) and 11d (no, fail,
 - 2026-12-23T05:40 answered review, by crab, for marmot (doing/review -> doing/active):
   > review by crab
   APPROVE e53bc7830efaeb6043083f9699c51556e21dc78a read whole; ci-tested.sh says text on the real v2612.0.28 here too; pretest green. I land it.
+- 2026-12-23T05:40 answer 1 delivered to marmot (01a2a240-7bab-71dc-bd9d-2846924787ab): hug's PiG extension, pid 20715
