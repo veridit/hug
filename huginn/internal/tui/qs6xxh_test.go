@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -27,7 +28,7 @@ func sizedTask(t *testing.T, d, n, h int) model {
 		fmt.Fprintf(&b, "details line %d\n\n", i)
 	}
 	b.WriteString("## Acceptance\n")
-	for i := 1; i <= 20; i++ {
+	for i := 1; i <= 40; i++ {
 		fmt.Fprintf(&b, "- [ ] check number %d\n", i)
 	}
 	b.WriteString("\n## Notes\n")
@@ -173,4 +174,87 @@ func openFold(m model) model {
 		m = press(m, "enter")
 	}
 	return m
+}
+
+// Goldens at 100x30 on 8a0ybb's shape (a long Acceptance that holds the
+// focus, so open; Requests, Questions, Notes and History taller than the
+// page, folded): a jump to the folded Notes, which opens it, and the way
+// back, which folds it again.
+func TestJumpToNotesAndBackGolden(t *testing.T) {
+	m := fileBoard(t, "testdata/8a0ybb/8a0ybb.md", "8a0ybb", 100, 30)
+	to := 0
+	for ; to < 30 && !strings.Contains(detailPlain(m), "▸ NOTES (27) · Enter folds"); to++ {
+		m = press(m, "L")
+	}
+	if !strings.Contains(detailPlain(m), "▸ NOTES (27) · Enter folds") {
+		t.Fatalf("L never opened NOTES:\n%s", detailPlain(m))
+	}
+	if got := topLine(m); !strings.HasPrefix(got, "▸ NOTES") {
+		t.Fatalf("the jump left %q at the top, want the NOTES heading", got)
+	}
+	arrived := ansi.Strip(m.View())
+	m = press(m, "H")
+	if strings.Contains(detailPlain(m), "NOTES (27) · Enter folds") || strings.Contains(detailPlain(m), "⌄ NOTES") {
+		t.Fatalf("H away from NOTES left it open")
+	}
+	goldenFile(t, "testdata/qs6xxh/jump-notes-100x30.txt", "== L: Notes opened, at the top\n"+arrived+"\n== H: Notes folded again, the previous heading at the top\n"+ansi.Strip(m.View())+"\n")
+}
+
+// A tall Acceptance folds when the focus is not on it (crab's rule: one
+// size rule for every section with a heading); its checks are no stops
+// then, h/l land on its heading, and Enter opens it.
+func TestTallAcceptanceFoldsAndItsChecksAreNoStops(t *testing.T) {
+	m := sizedTask(t, 2, 3, 3)
+	m = press(m, "esc") // leave the page, then open it from the list: the focus opens on the checks
+	m = openID(t, m, "qs6x01")
+	m.unfolded = nil // as if the focus had not opened on the checks
+	m.detailPane = focusPage
+	text := detailPlain(m)
+	if !strings.Contains(text, "› ACCEPTANCE ○40 (") {
+		t.Fatalf("a 40-check Acceptance at 100x30 is not folded:\n%s", text)
+	}
+	tk, _ := m.selected()
+	for _, s := range m.focusRing(tk) {
+		if s.pane == focusAcceptance {
+			t.Fatalf("a check is a stop while Acceptance is folded: %+v", m.focusRing(tk))
+		}
+	}
+	m = press(m, "l", "l")
+	for i := 0; i < 8 && !strings.Contains(detailPlain(m), "▸ ACCEPTANCE"); i++ {
+		m = press(m, "l")
+	}
+	if !strings.Contains(detailPlain(m), "▸ ACCEPTANCE ○40 (") {
+		t.Fatalf("l never landed on the folded ACCEPTANCE heading:\n%s", detailPlain(m))
+	}
+	if m = press(m, "enter"); !strings.Contains(detailPlain(m), "check number 40") {
+		t.Fatalf("Enter did not open ACCEPTANCE:\n%s", detailPlain(m))
+	}
+}
+
+// The task opens on its checks: that section stays open, however tall.
+func TestTheSectionHoldingTheOpeningFocusStaysOpen(t *testing.T) {
+	m := sizedTask(t, 2, 3, 3)
+	if m.detailPane != focusAcceptance || !strings.Contains(detailPlain(m), "check number 40") {
+		t.Fatalf("pane %d: the 40 checks (taller than the page) are not open under the opening focus:\n%s", m.detailPane, detailPlain(m))
+	}
+}
+
+// A resize that makes the section the reader is in taller than the page
+// does not fold it.
+func TestAResizeDoesNotFoldTheSectionTheReaderIsIn(t *testing.T) {
+	m := sizedTask(t, 20, 3, 3) // Details: 20 paragraphs, 40 lines: open on a tall page
+	m.height = 60
+	m.resize()
+	m.unfolded = nil
+	m.detailPane = focusPage
+	m.syncDetail()
+	if !strings.Contains(detailPlain(m), "⌄ DETAILS (20)") {
+		t.Fatalf("fixture: Details not open at 60 rows:\n%s", detailPlain(m))
+	}
+	m.viewport.SetYOffset(headLine(m, "DETAILS") + 1) // the reader is in it
+	next, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
+	m = next.(model)
+	if !strings.Contains(detailPlain(m), "⌄ DETAILS (20)") {
+		t.Fatalf("the resize folded the Details the reader is in:\n%s", detailPlain(m))
+	}
 }

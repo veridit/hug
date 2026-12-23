@@ -2039,3 +2039,35 @@ func (m model) sectionFoldLine(heading string, k int, open bool, lines int) stri
 	}
 	return m.styles.accent.Render(sign + title)
 }
+
+// pinReaderSection keeps the section the view's top line is in open
+// through a resize that would make it taller than the page area: the
+// reader is in it (qs6xxh).
+func (m *model) pinReaderSection() {
+	if !m.detail || m.glance {
+		return
+	}
+	t, ok := m.selected()
+	if !ok {
+		return
+	}
+	hs := m.pageHeadings(t)
+	y := m.viewport.YOffset
+	for i, h := range hs {
+		if y < h.line || i+1 < len(hs) && y >= hs[i+1].line {
+			continue
+		}
+		if _, set := m.unfolded[h.key]; set || h.key == "" {
+			return
+		}
+		open := true
+		if !genericKey(h.key) {
+			open = m.foldOpen(t, h.key)
+		}
+		if m.unfolded == nil {
+			m.unfolded = map[string]bool{}
+		}
+		m.unfolded[h.key] = open
+		return
+	}
+}
