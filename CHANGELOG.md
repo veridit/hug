@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.29 - 2026-12-23
+
+- Approved members are told who lands: the delivered APPROVE, `hug task done` and the next: line say the coordinator lands it and send the member to `hug task next`, instead of offering done or `hug land` (p6t4r8).
+- hug task next lifts the task that has waited longest (created, given back or reopened), once it has waited 7 days, when none of the last 4 tasks taken had; it says "lifted: waited N days; ...", NEXT UP shows it first, and hug.toml [next] aging_days, aging_every (0 turns it off) and aging_skip (default ["later"]) tune it.
+- hug team run always gives a new member a name: when every name was used in the last 30 days it takes the one unused longest; a live member's name, one that holds an unfinished task and the coordinator's are never given, and only when all names are held does it refuse.
+
 ## v2612.0.28 - 2026-12-23
 
 - hug land compares its own replay folder with the land commit when a local macOS or pretest step fails; a folder that lost tracked files (or is gone) is rebuilt at the same commit and that step runs once more, naming the files, instead of telling the worker to fix the branch; a second time it stops with fix: hug land IDS again.

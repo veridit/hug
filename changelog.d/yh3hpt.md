@@ -1,1 +1,0 @@
-- hug task next lifts the task that has waited longest (created, given back or reopened), once it has waited 7 days, when none of the last 4 tasks taken had; it says "lifted: waited N days; ...", NEXT UP shows it first, and hug.toml [next] aging_days, aging_every (0 turns it off) and aging_skip (default ["later"]) tune it.
