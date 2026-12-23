@@ -44,6 +44,7 @@ check 1: scripts/test-land.sh 'a lagging tap' cases (brew upgrade fails once, hu
 SHA bbd0760a1 (rebased on origin/main, 3 commits: failing test, fix in scripts/release, LAND_BREW_SLEEP=0). Red run before fix: /tmp/minotaur/red.txt, 8 FAIL lines e.g. 'FAIL release: a lagging tap: ends released'. After: test-land.sh exit 0, 0 FAIL. Time of test-land.sh: 2m43s with the 30 s default sleeps, 40s with LAND_BREW_SLEEP=0 set at the top of the test. Mutants: (1) force BREW_TRIES=1 -> fails 'a lagging tap: says which version it printed, twice', '...ran on each of the 3 tries', 'ends released'; (2) seq 2 instead of seq $BREW_TRIES -> fails '...ran on each of the 3 tries', 'never-caught-up: tried exactly LAND_BREW_TRIES times'. scripts/pretest > /tmp/minotaur/pretest.txt 2>&1: exit=0 on bbd0760a1. Changelog changelog.d/cd9ydt.md. No ci/ branch pushed, not checked on GitHub. Names LAND_BREW_TRIES/LAND_BREW_SLEEP (defaults 6, 30).
 hug land (crab): step: replayed bbd0760a15fd72abefde3baa4719471e2a42179d as 8c661f533a233a0fce883e169775e047c967073f onto origin/main 24a68986c46a56139407b41b51cba47fef60e0b5
 hug land (crab): step: pushed 8c661f533a233a0fce883e169775e047c967073f to ci/rcsaf2-cd9ydt-land
+hug land (crab): step: CI run 51263778683 on 8c661f533a233a0fce883e169775e047c967073f
 ## History
 - 2026-12-23T01:59 todo -> doing/active (take)
 - 2026-12-23T02:11 doing/active -> doing/review (review: minotaur ticked the last own check)
