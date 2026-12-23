@@ -47,6 +47,7 @@ check 2: TestCommonTextWaitsForARunWithTaskWaitCI: red at 69f13aeb9 (common.md l
 Base: tm86js is not on origin/main; branch reset to origin/ci/mgph0a-qs6xxh-tm86js-land de00909b2. Fail-first 69f13aeb9 local red lines: 'engineer.md still names "red on CI"', 'common.md lacks "hug task wait ID --ci RUN"' (no ci/ push, per ruling). Fix 1651c2303: replaced lines in common.md:5,9, engineer.md:1-2, mechanic.md:1; removed the 'green is 18 of 18' check from scripts/test-ci-shard.sh (its stale-count check stays, passes). Changelog e5c1f0931 (changelog.d/vqwj7s.md). scripts/pretest origin/main > FILE 2>&1 on e5c1f09318a31bb5b47434333f6eb27571188be4: exit=0, last line 'ok  scripts/test-land.sh', no FAIL. Pushed to origin/vqwj7s only; no CI run waited for. Open: @crab check 3, review.
 hug land (crab): step: replayed e5c1f09318a31bb5b47434333f6eb27571188be4 as b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 onto origin/main 0a0bf9d502fd1eb86d3234b78da2d33439400ff7
 hug land (crab): step: pushed b35468a1a3caa1ca50510bcbba2bc29795f0a4c7 to ci/vqwj7s-land
+hug land (crab): step: CI run 51254351108 on b35468a1a3caa1ca50510bcbba2bc29795f0a4c7
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
