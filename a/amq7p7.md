@@ -35,10 +35,11 @@ scripts/test-pretest.sh: rg_git without TMPDIR in 15a to 15e; 15g sets it and th
 ## Depends on
 
 ## Acceptance
-- [ ] Test: after the script ran, the caller's TMPDIR holds no hug-real-git folder made by it (red before the fix)
+- [x] Test: after the script ran, the caller's TMPDIR holds no hug-real-git folder made by it (red before the fix)
 
 ## Notes
 
 
+check 1: scripts/test-pretest.sh case 16, e4ff788f6: red before the fix (53 cases, 1 failed, the link named the test's folder), green after; a caller's empty TMPDIR stays empty, and the shared link here did not change on a second run.
 ## History
 - 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
