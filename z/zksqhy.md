@@ -4,7 +4,7 @@ title: "A sender can see which of its messages nobody read"
 state: todo
 type: feature
 priority: "low"
-assignee: []
+assignee: ["flamingo"]
 labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-23
