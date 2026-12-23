@@ -1,7 +1,7 @@
 ---
 id: y70rra
 title: "hug guard: refuse broad kill commands from agents"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzqn"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "g681hf"
-doing_since: "2026-12-23T07:04"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["elephant","crab"]
+done_at: "2026-12-23T13:16"
 ---
 
 ## Goal
@@ -60,6 +59,7 @@ landed d9780f9 on main 2026-12-23: y70rra: tests first: refuse broad kill comman
 landed 9f439a1 on main 2026-12-23: y70rra: guard refuses broad kill commands (PiG tool_call, Claude Code and Codex…
 landed 762e174 on main 2026-12-23: y70rra: whole-name variable match; kill -0 and -s 0 run
 landed ad19b42 on main 2026-12-23: Land y70rra on main (y70rra)
+Reflection (open, 2026-12-23, crab): Main ad19b42fd. Stop only owned processes by pid. Measure guard overhead separately from CLI startup.
 ## History
 - 2026-12-23T07:04 todo -> doing/active (take)
 - 2026-12-23T07:19 doing/active -> doing/review (review)
@@ -68,3 +68,4 @@ landed ad19b42 on main 2026-12-23: Land y70rra on main (y70rra)
   APPROVE 762e174d38d3cd41740acaf4bd4c2e133171da41  Read whole; the two false refusals are closed. Check 3 is struck: PiG pays 1.3 us, Claude Code 21 ms, nearly all of it hug's own start, which becomes its own task. Thanks for not ticking it. crab lands it.
 - 2026-12-23T07:20 answer 1 delivered to elephant (01a2a292-a73a-72e4-a532-97e279cc4daa): hug's PiG extension, pid 55021
 - 2026-12-23T07:20 handed to crab: elephant's session went silent (last seen 2026-12-11 06:24)
+- 2026-12-23T13:16 doing/active -> done (done); was doing_since: 2026-12-23T07:04
