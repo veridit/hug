@@ -22,8 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tested: ${{ steps.tested.outputs.tested }}
-      exclude: ${{ steps.tested.outputs.exclude }}
-      oses: ${{ steps.tested.outputs.oses }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      oses: ${{ steps.matrix.outputs.oses }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,10 +50,13 @@ jobs:
           word="$(scripts/ci-tested.sh)"
           echo "tested: $word"
           echo "tested=$word" >> "$GITHUB_OUTPUT"
-          if [ "$word" = text ]; then
-            echo 'exclude=[{"os":"macos"},{"os":"windows"}]' >> "$GITHUB_OUTPUT"
-            echo 'oses=ubuntu' >> "$GITHUB_OUTPUT"
-          fi
+      - name: Test matrix (every event; "text" keeps the ubuntu entries)
+        id: matrix
+        env:
+          WORD: ${{ steps.tested.outputs.tested }}
+        run: |
+          echo "matrix=$(scripts/ci-matrix.sh --json "$WORD")" >> "$GITHUB_OUTPUT"
+          echo "oses=$(scripts/ci-matrix.sh --oses "$WORD")" >> "$GITHUB_OUTPUT"
 
   test:
     # The suite in shards (7s66md): one OS run was 14 minutes on one runner.
@@ -69,24 +72,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # "text" (a release commit, scripts/ci-tested.sh): no macOS, no Windows.
-        exclude: ${{ fromJSON(needs.secrets.outputs.exclude || '[]') }}
-        include:
-          - {os: ubuntu, runner: ubuntu-latest, shard: 1, shards: 4}
-          - {os: ubuntu, runner: ubuntu-latest, shard: 2, shards: 4}
-          - {os: ubuntu, runner: ubuntu-latest, shard: 3, shards: 4}
-          - {os: ubuntu, runner: ubuntu-latest, shard: 4, shards: 4}
-          - {os: macos, runner: macos-latest, shard: 1, shards: 3}
-          - {os: macos, runner: macos-latest, shard: 2, shards: 3}
-          - {os: macos, runner: macos-latest, shard: 3, shards: 3}
-          - {os: windows, runner: windows-latest, shard: 1, shards: 8}
-          - {os: windows, runner: windows-latest, shard: 2, shards: 8}
-          - {os: windows, runner: windows-latest, shard: 3, shards: 8}
-          - {os: windows, runner: windows-latest, shard: 4, shards: 8}
-          - {os: windows, runner: windows-latest, shard: 5, shards: 8}
-          - {os: windows, runner: windows-latest, shard: 6, shards: 8}
-          - {os: windows, runner: windows-latest, shard: 7, shards: 8}
-          - {os: windows, runner: windows-latest, shard: 8, shards: 8}
+        # The entries are scripts/ci-matrix.sh's, one place, and the secrets job
+        # gives them: a release commit that moved changelog text only ("text",
+        # scripts/ci-tested.sh) gets the ubuntu entries and no macOS or Windows
+        # job (rcsaf2). Not matrix.exclude: GitHub applies exclude before include
+        # and every entry here is an include. 4 + 3 + 8 = 15 test jobs.
+        include: ${{ fromJSON(needs.secrets.outputs.matrix) }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -207,7 +198,7 @@ jobs:
       - name: Each unit ran in exactly one shard
         # A "text" commit (scripts/ci-tested.sh) ran the ubuntu shards only.
         run: |
-          oses="${{ needs.secrets.outputs.oses || 'ubuntu macos windows' }}"
+          oses="${{ needs.secrets.outputs.oses }}"
           [ "$oses" = "ubuntu macos windows" ] || echo "only $oses ran (changelog text only since a green commit): checking those"
           scripts/ci-shard-check.sh . $oses
 

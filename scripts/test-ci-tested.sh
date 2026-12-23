@@ -94,9 +94,20 @@ check "7g gh fails on one ancestor (not on the SHA): no, never skipped over" '[ 
 yml="$here/../.github/workflows/ci.yml"
 check "8 ci.yml's tested step calls scripts/ci-tested.sh" 'grep -q "scripts/ci-tested.sh" "$yml"'
 check "8b the checkout of the secrets job has history for it (fetch-depth)" 'awk "/^  secrets:/ {s=1; next} /^  [a-z]/ {s=0} s && /fetch-depth: / {f=1} END {exit !f}" "$yml"'
-check "8c the test matrix excludes the macOS and Windows entries when the word is text" 'grep -qE "exclude: .*fromJSON\(needs.secrets.outputs.exclude" "$yml" && grep -q "{\\\"os\\\":\\\"macos\\\"}" "$yml"'
-check "8d test-shards checks the OS list the secrets job gives, not a fixed one" 'grep -q "needs.secrets.outputs.oses" "$yml"'
+check "8c ci.yml's matrix is include: fromJSON of the secrets job's matrix, and has no exclude (GitHub applies exclude before include: it would remove nothing)" 'grep -qE "^ +include: .*fromJSON\(needs.secrets.outputs.matrix" "$yml" && ! grep -qE "^ +exclude:" "$yml" && ! grep -qE "^ +- \{os: " "$yml"'
+check "8d the secrets job gives the matrix on every event, from scripts/ci-matrix.sh, outside the main-only step" 'grep -q "scripts/ci-matrix.sh --json" "$yml" && grep -q "matrix: \${{ steps.matrix.outputs.matrix }}" "$yml"'
+check "8d2 test-shards checks the OS list the secrets job gives, not a fixed one" 'grep -q "needs.secrets.outputs.oses" "$yml"'
 check "8e the test job and bench still wait for tested != yes" '[ "$(grep -c "needs.secrets.outputs.tested != .yes." "$yml")" -ge 3 ]'
+
+# 9: the matrix script (include takes its output)
+m="$here/ci-matrix.sh"
+check "9 no word: 15 entries, 4 ubuntu, 3 macos, 8 windows" '[ "$("$m" | wc -l | tr -d " ")" = 15 ] && [ "$("$m" | grep -c "^ubuntu ")" = 4 ] && [ "$("$m" | grep -c "^macos ")" = 3 ] && [ "$("$m" | grep -c "^windows ")" = 8 ]'
+check "9b text: the 4 ubuntu entries, no macos, no windows" '[ "$("$m" text | wc -l | tr -d " ")" = 4 ] && [ "$("$m" text | grep -vc "^ubuntu ")" = 0 ]'
+check "9c yes, no and an empty word keep everything" '[ "$("$m" yes | wc -l | tr -d " ")" = 15 ] && [ "$("$m" no | wc -l | tr -d " ")" = 15 ] && [ "$("$m" "" | wc -l | tr -d " ")" = 15 ]'
+check "9d --oses: all three, or ubuntu for text" '[ "$("$m" --oses)" = "ubuntu macos windows" ] && [ "$("$m" --oses text)" = ubuntu ]'
+check "9e --json is a valid array of the entries (jq), os and shard of the last entry as listed" '[ "$("$m" --json | jq length)" = 15 ] && [ "$("$m" --json text | jq length)" = 4 ] && [ "$("$m" --json | jq -r ".[14] | .os + \" \" + (.shard|tostring) + \" \" + (.shards|tostring)")" = "windows 8 8" ] && [ "$("$m" --json | jq -r "[.[] | select(.os == \"macos\")] | length")" = 3 ]'
+check "9f --json is one line" '[ "$("$m" --json | wc -l | tr -d " ")" = 1 ]'
+check "9g an unknown flag exits 1 with a fix: line" '[ "$("$m" --nope 2>&1 >/dev/null | grep -c "^fix: ")" = 1 ]'
 
 echo "$n cases checked, $fails failed"
 [ "$fails" = 0 ]
