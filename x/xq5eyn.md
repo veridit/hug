@@ -4,7 +4,7 @@ title: "hug land lets the Mac sleep in the middle of a land"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["lizard"]
 labels: []
 rank: "zzzzzzzzzzzl"
 created: 2026-12-22
