@@ -149,3 +149,11 @@ func TestCoordinatorName(t *testing.T) {
 		t.Errorf("no coordinator must give \"\" so that no session is taken for it")
 	}
 }
+
+func TestSelfLinesWithoutTask(t *testing.T) {
+	tok := 5000
+	got := SelfLines(SelfInfo{Name: "fox", Role: "mechanic", Tokens: &tok, Window: 200000}, 80)
+	if len(got) != 2 || got[0] != "🦊 fox · mechanic" || got[1] != "no task taken · ctx 5k/200k" {
+		t.Errorf("no task: %q", got)
+	}
+}
