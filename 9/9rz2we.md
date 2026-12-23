@@ -33,7 +33,7 @@ internal/names/names.go Pick, called from huginn/internal/team/live.go near 151 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with all 80 names used in the last 30 days, a start gets the one unused longest
+- [x] Test: with all 80 names used in the last 30 days, a start gets the one unused longest
 - [ ] Test: a live member's name and one that holds an unfinished task are never given
 - [ ] Test: a name not used in 30 days goes first
 
@@ -43,5 +43,6 @@ crab rulings: base on origin/main. Pick gets, per name, the date of its last use
 
 
 ibis: tests committed f729b2c4d, red locally: go test -run 'TestRunGivesThe|TestRunNeverGivesA|TestRunGivesANameUnused' fails 2 of 3 with 'seed 0: hug team: all 80 member names are in use on this board' (check 1 and 2). Check 3 test (fox/wolf unused 30 days, random) passes already: today's behaviour, it guards the new order. Design: Pick(held, last, cut, rnd); reserved = coordinator+people from hug.toml, never given.
+check 1: test TestRunGivesTheNameUnusedLongestWhenAllWereUsedThisMonth red: 'all 80 member names are in use'
 ## History
 - 2026-12-23T05:00 todo -> doing/active (take)
