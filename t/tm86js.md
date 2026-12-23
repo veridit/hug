@@ -53,6 +53,7 @@ hug land (crab): step: replayed e7e2b729787c7f12ddfa9352beafbdb90188e7c4 as de00
 hug land (crab): step: pushed de00909b27859e753f9ccaf89fd0a7705f9a1ecb to ci/mgph0a-qs6xxh-tm86js-land
 hug land (crab): step: CI run 51242996174 on de00909b27859e753f9ccaf89fd0a7705f9a1ecb
 hug land (crab): step: local green de00909b27859e753f9ccaf89fd0a7705f9a1ecb extras
+hug land (crab): step: local green de00909b27859e753f9ccaf89fd0a7705f9a1ecb macos
 ## History
 - 2026-12-22T22:36 todo -> doing/active (take)
 - 2026-12-22T23:45 doing/active -> doing/review (review: golem ticked the last own check)
