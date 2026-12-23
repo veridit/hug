@@ -57,6 +57,7 @@ landed e28842d on main 2026-12-23: Aging in the TUI's NEXT UP, the way out in th
 landed ceab281 on main 2026-12-23: NEXT UP: the lifted row leads with its waiting time, no heading; cursor moves…
 landed df47a93 on main 2026-12-23: tmux golden fixture: append [next] to hug.toml instead of replacing it (yh3hpt)
 landed df6c0a0 on main 2026-12-23: Land yh3hpt on main (yh3hpt)
+hug land (crab): on main df6c0a0efdac7fd5fd1d0bc93934d06293fa9e5f (CI RUN 51292657002, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T03:39 todo -> doing/active (take)
 - 2026-12-23T04:59 doing/active -> doing/review (review: eagle ticked the last own check)
