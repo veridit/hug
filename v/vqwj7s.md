@@ -11,13 +11,11 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T00:22"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["mosquito"]
-review_by: "crab"
-review_since: "2026-12-23T00:47"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ Base: tm86js is not on origin/main; branch reset to origin/ci/mgph0a-qs6xxh-tm86
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
 - 2026-12-23T00:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T00:47 review 1 acknowledged by crab
+- 2026-12-23T00:47 answered review, by crab, for mosquito (doing/review -> doing/active):
+  > review by crab
+  APPROVE e5c1f09318a31bb5b47434333f6eb27571188be4 read whole: the texts put local evidence in CI's place, no longer than before; pretest exit=0. Check 3 is mine: the next two members.
