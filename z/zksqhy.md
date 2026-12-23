@@ -3,12 +3,13 @@ id: zksqhy
 title: "A sender can see which of its messages nobody read"
 state: todo
 type: feature
-priority: ""
+priority: "low"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-23
 updated: 2026-12-23
+parent: "g681hf"
 ---
 
 ## Goal
