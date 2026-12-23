@@ -4,7 +4,7 @@ title: "An approved member cannot take its next task until the land is done"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["puffin"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
