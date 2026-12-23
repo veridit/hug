@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/fresh"
 	"io"
 	"net"
 	"os"
@@ -721,7 +722,7 @@ type stored struct {
 func (e Env) mine(c me, m Message) bool {
 	if m.To.Harness == hTeam {
 		// A reply to hug team run's message: the member's pig session.
-		return c.Harness == hPig && c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo
+		return c.Harness == hPig && c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo && !e.forEarlierHolder(c, m)
 	}
 	if m.To.Harness == "terminal" {
 		return c.Session == "" && m.To.Name == c.Name
@@ -738,7 +739,18 @@ func (e Env) mine(c me, m Message) bool {
 	if s, ok := findSession(e.JcodeHomes, m.To.Session); ok && s.live() {
 		return false
 	}
-	return true
+	return !e.forEarlierHolder(c, m)
+}
+
+// forEarlierHolder reports whether m was sent before hug team run picked
+// c's name for a new member (az7zxy): it was for whoever held the name then.
+func (e Env) forEarlierHolder(c me, m Message) bool {
+	since, ok := fresh.Since(e.FreshDir, c.Name)
+	if !ok {
+		return false
+	}
+	at, err := time.Parse(time.RFC3339, m.At)
+	return err == nil && at.Before(since)
 }
 
 // messages are every message in c's offices, oldest first, each marked
