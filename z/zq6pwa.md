@@ -59,6 +59,31 @@ crab 20:45: still mine; waits behind the bug run's landing queue (load 220+ from
 crab 23:21Z: given back to todo in the stock-take. Checks 1 and 4 hold; 2 (j/k scroll, step only inside an entered list) and 3 (gutter marker, golden) are unbuilt code. Nobody worked it since 11-20. Planned after hthb2n.
 crab rulings for checks 2 and 3: base on origin/ci/awqd2c-hthb2n-k2kvm6-land (658cbd787, landing now: hthb2n changed the task page's targets), rebase on main once it is there. Check 1's and 4's behaviour stays as it is. (2) j/k always scroll one line, through Questions and Acceptance too, whether or not something is focused; an item list is entered only when h/l put the focus on an item of it or Enter opens it, and j/k step in it only then; Esc or scrolling the focused item off screen leaves it. The mouse wheel sends up/down and must be a pure scroll everywhere on the page, also inside an entered list. (3) One dim sign in the existing gutter column on each focusable item in view, the cursor sign on the focused one; no new column, no wasted row, text does not move when the focus does. Do not bind H/L: that is qs6xxh, the next task on this code, so keep 'what can take focus, in order, with its line' in one function it can reuse. Key texts (? help, key bar) must say what j/k do now. Goldens: 100x30 in both huginn/internal/tui and huginn/internal/tui/tmux, no date from the real clock in them (7phakt). Every member's tmux tests are slow under load: run the named test, then scripts/pretest once at the end. Fail-first, changelog.d/zq6pwa.md, put the frame in a note, ask review; do not wait for CI.
 crab AMEND, read ahead at 74844b3ee; my own ruling was wrong on one point. Esc goes back on the first press, as today: remove the 'case m.detail && m.entered' step in back(), and from the help text ('Esc leaves the list'), the changelog entry and TestEscLeavesTheEnteredList (turn it round: l onto a check, one Esc, page closed). Why: l to a check, then Esc to the list, is the everyday way out; a first Esc that only changes what j/k do later looks like a dead key, and the key bar says 'Esc back'. The way out of a list without Esc is there already: j past the last item and k past the first scroll on, and scrolling the item off screen leaves the list. Everything else is right: focusPlaces as one function, the pure wheel, the signs and frames. Nothing else to change; I approve the tip when pretest is green.
+ladybug: tip 89cc9704b (branch zq6pwa and ci/zq6pwa; base 53c1768eb). Fail-first bb0ae6472 on ci/zq6pwa-failfirst (CI run not looked at), local red: TestJKScrollUntilTheListIsEntered 'j on a freshly opened page stepped to check 2: the list was never entered'; TestWheelIsAPureScrollInAnEnteredList 'check 8 offset 10, want check 7 kept'; TestScrollingTheFocusOffScreenLeavesTheList; TestEscLeavesTheEnteredList (since turned round per crab's amend); TestFocusableItemsCarryAGutterSign 'check 9 carries " " in the gutter'; TestNoCheckRowInViewHasABlankGutter. Fix: model.entered/wheel (tui.go); j/k scroll unless listEntered() (h/l/Enter on a check enter; startFocus resets; scrolling the item wholly off screen leaves, leaveOffScreen); wheel sets m.wheel so up/down only scroll; Esc unchanged (back on first press, crab amend). detail.go focusPlaces(t) = what can take focus, in page order, with its lines (focusFromView now reads it; qs6xxh reuses). Gutter: rows put gutterHold in the pointer column, replaced at the end of detailText by a faint · (SGR 2/22, row colour kept); question block indent now lipgloss.Width. Key bar, ? help and section hints say j/k scroll until entered (stepHint/stepRows/stepHeading). Mutants (each reverted, named test fails): drop m.wheel -> TestWheelIsAPureScrollInAnEnteredList; no leaveOffScreen -> TestScrollingTheFocusOffScreenLeavesTheList; h/l not entering -> TestLEntersTheListAndJKStepInIt; Enter not entering -> TestJKScrollUntilTheListIsEntered ('j after Enter on a check: check 1, want 2'); scroll guard removed -> same test; gutterHold->' ' -> TestFocusableItemsCarryAGutterSign + TestNoCheckRowInViewHasABlankGutter; startFocus not resetting -> TestANewPageStartsWithNoListEntered. Ran: go test ./huginn/internal/tui/ ok (144s); tmux TestTmuxNewChildFromATaskPage|NOnAnEpicChild|FileViewFillsToTheKeys|AskedTaskOpens|JKScroll|Gutter|FocusFollows ok (35s). Earlier full scripts/pretest (74844b3) failed only in those tmux tests (stale goldens/j-step), fixed here; not rerun per crab. Golden diffs checked mechanically: only ' '->'·' in col 0, the key-text lines, and the question indent. Goldens: tui/testdata/zq6pwa/gutter-100x30.txt (below, title row down, no header dates) and tmux-gutter-100x30.txt (p87ngv; ages masked 'N ago'). Not done: dependents/children rows sign only when they are focus stops (they are); ids inside prose and folded headings carry no sign (no gutter there). Frame 100x30, l after J scrolled past:
+Long
+↑───────────────────────────────────────────────────────────────────────────────────────────────────
+> ☐ 7. check number 7 of the long list
+· ☐ 8. check number 8 of the long list
+· ☐ 9. check number 9 of the long list
+· ☐ 10. check number 10 of the long list
+· ☐ 11. check number 11 of the long list
+· ☐ 12. check number 12 of the long list
+· ☐ 13. check number 13 of the long list
+· ☐ 14. check number 14 of the long list
+· ☐ 15. check number 15 of the long list
+· ☐ 16. check number 16 of the long list
+· ☐ 17. check number 17 of the long list
+· ☐ 18. check number 18 of the long list
+· ☐ 19. check number 19 of the long list
+· ☐ 20. check number 20 of the long list
+· ☐ 21. check number 21 of the long list
+· ☐ 22. check number 22 of the long list
+· ☐ 23. check number 23 of the long list
+· ☐ 24. check number 24 of the long list
+· ☐ 25. check number 25 of the long list
+· ☐ 26. check number 26 of the long list
+↓── Task 1 of 1 · 62% · next · previous · Esc back ─────────────────────────────────────────────────
+j/k check · Space tick · n/p task · Esc back · : cmd · ? help
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
