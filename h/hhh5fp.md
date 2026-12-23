@@ -4,7 +4,7 @@ title: "Task page title block looks like the board: epic, then id └ title"
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["chipmunk"]
 labels: ["plan","tui"]
 rank: "00000001"
 created: 2026-12-21
