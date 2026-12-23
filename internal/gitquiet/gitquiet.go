@@ -15,6 +15,8 @@ import (
 	"os"
 	"os/exec"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitbin"
 )
 
 // settings are the two entries, in the order they are numbered.
@@ -58,7 +60,7 @@ func Env() []string {
 func Remote(t testing.TB, bare string) {
 	t.Helper()
 	for _, kv := range settings {
-		if out, err := exec.Command("git", "-C", bare, "config", kv[0], kv[1]).CombinedOutput(); err != nil {
+		if out, err := exec.Command(gitbin.Path(), "-C", bare, "config", kv[0], kv[1]).CombinedOutput(); err != nil {
 			t.Fatalf("git config %s %s in %s: %v\n%s", kv[0], kv[1], bare, err, out)
 		}
 	}
