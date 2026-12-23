@@ -12,14 +12,12 @@ updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T07:09"
 doing_with: "8fj2jx"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "amq7p7"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/crab-amq7p7"
 held_by: ["crab"]
-review_since: "2026-12-23T07:10"
-review_by: "crab"
 ---
 
 ## Goal
@@ -46,3 +44,6 @@ check 1: scripts/test-pretest.sh case 16, e4ff788f6: red before the fix (53 case
 ## History
 - 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
 - 2026-12-23T07:10 doing/active -> doing/review (review)
+- 2026-12-23T07:10 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE e4ff788f60f3ef3dccfb580f2bbbc08e76c34fe5  crab's own two-line fix, red before and green after.
