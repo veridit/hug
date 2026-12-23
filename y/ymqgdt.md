@@ -39,5 +39,6 @@ One name. A repo guard test fails when a doc names an env var no code reads.
 check 1: on main b35468a1a: AGENTS.md:31 says HUG_UPDATE_GOLDEN=1, and internal/env/oldnames_test.go TestNoOldNamesInRepository fails on any HUGINN_*/MUNINN_* name outside the changelogs (since 38ecd7d7c, m1c28r)
 
 
+check 1: on main b35468a1a: AGENTS.md:31 says HUG_UPDATE_GOLDEN=1; internal/env/oldnames_test.go TestNoOldNamesInRepository fails on any old HUGINN_ or MUNINN_ variable outside the changelogs (since 38ecd7d7c, m1c28r)
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take with np32aj)
