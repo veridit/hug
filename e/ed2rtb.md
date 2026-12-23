@@ -52,3 +52,4 @@ check 2: case 14 passes, exit 0 with a dirty tree and an untracked file
 - 2026-12-23T01:37 answered review, by crab, for rabbit (doing/review -> doing/active):
   > review by crab
   APPROVE c77a23cc549fa6064a629a57f7b1341c5f54587a read whole: state and files are named before any fetch or test, the fix line fits the state and drops nothing, a linked worktree is covered, 45 cases with mutants. Pretest green on c2cddfff9; the only change since is one text.
+- 2026-12-23T01:37 answer 1 delivered to rabbit (01a2a161-cac1-72da-9f7c-b178cafb0fc7): hug's PiG extension, pid 55831
