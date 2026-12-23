@@ -53,6 +53,9 @@ hug land (crab): step: CI run 51413471845 on 655ae7608e8bf30d64f50b79211dbded5e6
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 extras
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 macos
 hug land (crab): on main 655ae7608e8bf30d64f50b79211dbded5e6c3023 (CI RUN 51413471845, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 0d1c398 on main 2026-12-23: Test: Up after Down recalls a command instead of moving back (nhf7jj)
+landed c76aa83 on main 2026-12-23: Keep palette arrows on completions after navigating (nhf7jj)
+landed 655ae76 on main 2026-12-23: Land nhf7jj on main (nhf7jj)
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
 - 2026-12-23T14:35 doing/active -> doing/review (review)

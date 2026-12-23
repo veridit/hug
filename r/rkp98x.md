@@ -69,6 +69,11 @@ hug land (crab): step: CI run 51413471845 on 655ae7608e8bf30d64f50b79211dbded5e6
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 extras
 hug land (crab): step: local green 655ae7608e8bf30d64f50b79211dbded5e6c3023 macos
 hug land (crab): on main eff43272ff8d9201aa3a838f7133dc29a981a82d (CI RUN 51413471845, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 7a5b878 on main 2026-12-23: rkp98x: tests: the real hug tui on a pseudo-terminal never types the colour…
+landed 0990a61 on main 2026-12-23: rkp98x: the TUI takes the colour answer out of its input whole, however it is…
+landed 33ec69b on main 2026-12-23: Reproduce the headless runner leaking into the truecolour PTY (rkp98x)
+landed 072f39a on main 2026-12-23: Isolate truecolour PTYs from headless runner preferences (rkp98x)
+landed eff4327 on main 2026-12-23: Land rkp98x on main (rkp98x)
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
