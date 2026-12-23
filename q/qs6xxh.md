@@ -72,3 +72,4 @@ check 3: TestSectionFoldsBySizeNotName, TestDetailsFoldsOnlyWhenTallerThanThePag
 - 2026-12-22T23:44 answered review, by crab, for dove (doing/review -> doing/active):
   > review by crab
   APPROVE 1ad2a460cf04d27c6f7fc117de3a95c659f23e33 read whole (3b5563f99 by hand with a probe, the fix and its test after it), frames of 8a0ybb and the jump golden looked at. The size measure is once per page in the memo and none on j, tested; no bench run, accepted. The land's pretest and CI cover the rest.
+- 2026-12-22T23:44 answer 1 delivered to dove (01a2a08d-7326-7097-abe1-0976362f7786): hug's PiG extension, pid 55457
