@@ -53,3 +53,4 @@ Base: tm86js is not on origin/main; branch reset to origin/ci/mgph0a-qs6xxh-tm86
 - 2026-12-23T00:47 answered review, by crab, for mosquito (doing/review -> doing/active):
   > review by crab
   APPROVE e5c1f09318a31bb5b47434333f6eb27571188be4 read whole: the texts put local evidence in CI's place, no longer than before; pretest exit=0. Check 3 is mine: the next two members.
+- 2026-12-23T00:48 answer 1 delivered to mosquito (01a2a122-7454-7363-a3af-b6030795d2d5): hug's PiG extension, pid 65688
