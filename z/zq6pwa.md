@@ -90,6 +90,12 @@ hug land (crab): step: replayed 89cc9704ba3bec98b29a3a0e14adbc8806af29a2 as afb3
 hug land (crab): step: pushed afb3357096306e2e86ef4a86fd212129c8fa5db9 to ci/sjcxpj-zq6pwa-land
 hug land (crab): step: CI run 51225042630 on afb3357096306e2e86ef4a86fd212129c8fa5db9
 hug land (crab): on main afb3357096306e2e86ef4a86fd212129c8fa5db9 (CI RUN 51225042630, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed dd23eef on main 2026-12-22: tui: failing tests: j/k scroll until a list is entered, wheel pure scroll…
+landed a042854 on main 2026-12-22: tui: j/k scroll until a list is entered; the wheel only scrolls; a dim gutter…
+landed 994e89f on main 2026-12-22: tui: a new page starts with no list entered (zq6pwa)
+landed 74844b3 on main 2026-12-22: tui: the tmux gutter golden has its own file (zq6pwa)
+landed 89cc970 on main 2026-12-22: tui: Esc goes back on the first press; goldens and tmux tests follow (zq6pwa)
+landed afb3357 on main 2026-12-22: Land zq6pwa on main (zq6pwa)
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)

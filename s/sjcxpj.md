@@ -52,6 +52,12 @@ hug land (crab): step: replayed 0bdb32195b0c576f152469db4d67a7fe34776e68 as ba33
 hug land (crab): step: pushed afb3357096306e2e86ef4a86fd212129c8fa5db9 to ci/sjcxpj-zq6pwa-land
 hug land (crab): step: CI run 51225042630 on afb3357096306e2e86ef4a86fd212129c8fa5db9
 hug land (crab): on main ba337ec0f0e9d8fb8a4a8551136afbb0669aec4f (CI RUN 51225042630, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 2486107 on main 2026-12-22: Fail-first: on a Mac ci/ID-land is pushed before the local checks, no package's…
+landed 650464d on main 2026-12-22: hug land on a Mac: push ci/ID-land first, run macOS tests and pretest --extras…
+landed ad8ce29 on main 2026-12-22: Restore the cancelled-CI-run line a mutant run left behind (sjcxpj)
+landed 0408e68 on main 2026-12-22: Fail-first: a land that cancelled its own CI run does not resume it (sjcxpj)
+landed 0bdb321 on main 2026-12-22: A land that cancelled its own CI run records it and never resumes it (sjcxpj)
+landed ba337ec on main 2026-12-22: Land sjcxpj on main (sjcxpj)
 ## History
 - 2026-12-22T20:31 todo -> doing/active (take)
 - 2026-12-22T21:33 doing/active -> doing/review (review)
