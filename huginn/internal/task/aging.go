@@ -181,6 +181,7 @@ func Lift(ts []Task, a Aging, now time.Time, eligible func(Task) bool) (Task, in
 }
 
 // LiftedLine is what next says when age lifted its pick.
-func LiftedLine(days int, a Aging) string {
-	return fmt.Sprintf("lifted: waited %d days; none of the last %d taken had", days, a.Every-1)
+// It stays first until the task is taken, so it says the way out.
+func LiftedLine(id string, days int, a Aging) string {
+	return fmt.Sprintf("lifted: waited %d days; none of the last %d taken had; to leave it: hug task set %s --tag later", days, a.Every-1, id)
 }

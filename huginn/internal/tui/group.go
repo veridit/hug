@@ -68,6 +68,9 @@ type groupHead struct {
 	epic string
 	// plan marks the plan's heading (pyb4x1): the list view's first rows.
 	plan bool
+	// lifted marks the heading of the task age lifted (yh3hpt): NEXT UP's
+	// first row, with the days it has waited.
+	lifted int
 }
 
 func headRow(h int) int   { return -(h + 2) }
@@ -179,6 +182,22 @@ func (m model) buildGroups(raw []int) groupedRows {
 			for _, i := range planned {
 				g.tree[i], g.under[i] = strconv.Itoa(at[strings.ToLower(m.visible[i].ID)])+".", task.PlanTag
 				g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
+			}
+			raw = rest
+		}
+	}
+	// Age (yh3hpt): the task next lifts leads NEXT UP, under a heading that
+	// says how long it has waited, in no epic block or tag heading below.
+	if m.view == "overview" {
+		if i, days, ok := m.liftedRow(raw); ok {
+			g.heads = append(g.heads, groupHead{lifted: days, count: 1})
+			g.rows = append(g.rows, headRow(len(g.heads)-1))
+			g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
+			rest := make([]int, 0, len(raw))
+			for _, r := range raw {
+				if r != i {
+					rest = append(rest, r)
+				}
 			}
 			raw = rest
 		}
@@ -323,6 +342,9 @@ func (m model) headText(r, p, width int, _ bool) string {
 		lead += strings.Repeat(" ", idCell) + m.styles.dim.Render(h.mark+" ")
 	}
 	count := fmt.Sprintf("  [%d]", h.count)
+	if h.lifted > 0 {
+		return fit(lead+m.styles.dim.Render(fmt.Sprintf("LIFTED  waited %d days", h.lifted)), width)
+	}
 	if h.plan {
 		return fit(lead+m.styles.dim.Render("PLAN"+count), width)
 	}
@@ -471,4 +493,24 @@ func (g groupedRows) stickyAbove(indices []int, start int) []int {
 		}
 	}
 	return nil
+}
+
+// liftedRow is the row of raw that task.Lift picks (yh3hpt), the one next
+// offers first: the same rule over the shown tasks, in NEXT UP's terms.
+func (m model) liftedRow(raw []int) (int, int, bool) {
+	if m.aging == nil || len(raw) == 0 || !m.inSection(m.visible[raw[0]], sectionNext) {
+		return 0, 0, false
+	}
+	shown := map[string]int{}
+	for _, i := range raw {
+		shown[strings.ToLower(m.visible[i].ID)] = i
+	}
+	t, days, ok := task.Lift(m.all, *m.aging, task.Now(), func(t task.Task) bool {
+		_, in := shown[strings.ToLower(t.ID)]
+		return in && !m.epics[strings.ToLower(t.ID)]
+	})
+	if !ok {
+		return 0, 0, false
+	}
+	return shown[strings.ToLower(t.ID)], max(days, 1), true
 }

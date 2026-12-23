@@ -980,7 +980,7 @@ func Next(tasks []Task, f Filter) (Result, error) {
 				len(t.Assignee) == 0 && (Filter{Type: f.Type, Priority: f.Priority, Label: f.Label}).Keeps(t, nil)
 		}
 		if t, days, ok := Lift(tasks, *f.Aging, now, eligible); ok {
-			return Result{Task: t, Next: hint(t), Lifted: LiftedLine(days, *f.Aging)}, nil
+			return Result{Task: t, Next: hint(t), Lifted: LiftedLine(t.ID, days, *f.Aging)}, nil
 		}
 	}
 	if f.Mine != "" {

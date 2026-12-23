@@ -108,7 +108,7 @@ func TestNextLiftsTheOldestWaiting(t *testing.T) {
 		t.Fatalf("next: %s, %v; want bbbbbb, the one that waited 23 days", r.Task.ID, e)
 	}
 	// Check 2: it says why.
-	if want := "lifted: waited 23 days; none of the last 4 taken had"; r.Lifted != want {
+	if want := "lifted: waited 23 days; none of the last 4 taken had; to leave it: hug task set bbbbbb --tag later"; r.Lifted != want {
 		t.Fatalf("lifted %q, want %q", r.Lifted, want)
 	}
 	// Off: the order is as today.

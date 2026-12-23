@@ -262,6 +262,7 @@ type model struct {
 	files           map[string][]string         // task path -> its file names (zgr01t)
 	people          []task.Person               // hug.toml [people]: short names, long names, emails (89y0b7)
 	project         string                      // hug.toml [board] project, "" when unset (0sw0dd)
+	aging           *task.Aging                 // hug.toml [next] (yh3hpt); nil is off
 	tagOrder        map[string]int              // hug.toml tags: tag -> its place on the list, the order of a row's tags (txjkrm)
 	lastExec        *exec.Cmd                   // the editor command last started, for tests (zgr01t)
 	lastEdit        editorMsg                   // and the message it reports when it closes
@@ -395,6 +396,12 @@ func (m *model) firstPane() {
 		}
 	}
 	m.pickNotEpic()
+	// The first row of NEXT UP is the pick, the task age lifted when there
+	// is one (yh3hpt): a start never keeps a cursor from the order before.
+	if m.view == "overview" && m.pane == sectionNext && m.aging != nil {
+		m.cursor = -1
+		m.clamp()
+	}
 }
 
 // pickNotEpic moves a cursor left on NEXT UP's epic by a start or a pane
@@ -699,6 +706,9 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 		// One small file, so the first frame names the project as every
 		// later one does (0sw0dd).
 		m.project, _ = task.ProjectName(s.Root)
+		if a, e := task.ReadAging(s.Root); e == nil {
+			m.aging = &a
+		}
 		m.loading, m.refreshSince = true, time.Now()
 		if len(o.Initial.Tasks) == 0 {
 			m.message = readingBoard
@@ -760,6 +770,7 @@ type snapshot struct {
 	files        map[string][]string
 	people       []task.Person // hug.toml [people] (89y0b7)
 	project      string        // hug.toml [board] project (0sw0dd)
+	aging        *task.Aging   // hug.toml [next] (yh3hpt)
 	tags         []string      // hug.toml tags, in their order (txjkrm)
 	err, readErr error
 }
@@ -776,6 +787,9 @@ func loadSnapshot(s *task.Store, loads *loadCounter, closes *closeLog, lint func
 	sn := snapshot{tasks: ts, docs: map[string]*task.Document{}, closedAt: closes.latest(), files: map[string][]string{}}
 	sn.people, _ = task.People(s.Root) // a broken hug.toml is lint's to report
 	sn.project, _ = task.ProjectName(s.Root)
+	if a, e := task.ReadAging(s.Root); e == nil {
+		sn.aging = &a
+	}
 	if tl, e := task.Tags(s.Root); e == nil {
 		sn.tags = tl.List
 	}
@@ -839,6 +853,9 @@ func (m *model) apply(sn snapshot, path string) {
 	}
 	ts := sn.tasks
 	m.all = ts
+	if sn.aging != nil {
+		m.aging = sn.aging
+	}
 	m.board = boardSerial.Add(1)
 	m.docs = sn.docs
 	if sn.readErr != nil {

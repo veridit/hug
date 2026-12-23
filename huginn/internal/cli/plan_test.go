@@ -277,11 +277,20 @@ func TestNextSaysAgeLiftedIt(t *testing.T) {
 		t.Fatal(e)
 	}
 	r := execute(t, a, "next")
-	if r["task"].(Reply)["id"] != old || !strings.HasPrefix(r["lifted"].(string), "lifted: waited ") || !strings.HasSuffix(r["lifted"].(string), "days; none of the last 4 taken had") {
+	if r["task"].(Reply)["id"] != old || !strings.HasPrefix(r["lifted"].(string), "lifted: waited ") || !strings.HasSuffix(r["lifted"].(string), "days; none of the last 4 taken had; to leave it: hug task set "+old+" --tag later") {
 		t.Fatalf("next: %v", r)
 	}
 	if _, out := runText(a, "next"); !strings.Contains(out, "lifted: waited ") {
 		t.Fatalf("text next does not say it:\n%s", out)
+	}
+	// The way out the line names works: tagged later, it is left alone.
+	execute(t, a, "set", old, "--tag", "later")
+	if got := nextID(t, a); got != first {
+		t.Fatalf("after set --tag later: next = %s, want %s", got, first)
+	}
+	execute(t, a, "set", old, "--tag", "later=")
+	if got := nextID(t, a); got != old {
+		t.Fatalf("tag later removed: next = %s, want %s", got, old)
 	}
 	if e := os.WriteFile(filepath.Join(path, "hug.toml"), []byte("[next]\naging_every = 0\n"), 0o644); e != nil {
 		t.Fatal(e)
