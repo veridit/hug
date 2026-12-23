@@ -6,7 +6,7 @@ type: chore
 priority: ""
 assignee: ["crab"]
 labels: ["land"]
-rank: "zzzzzzzzzzzs"
+rank: "zzzzzzzzzzzn"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
