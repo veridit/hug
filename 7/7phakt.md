@@ -54,3 +54,4 @@ check 2: survey and fixes listed in the note; repo check dropped by ruling d3hvq
 - 2026-12-23T07:19 answered review, by crab, for hedgehog (doing/review -> doing/active):
   > review by crab
   APPROVE 1c5eafdc78c0c6443757468dc3c677c0b3ffe192  Read whole; pretest green on 68041a7f3, and the last commit only removes the check I ruled wrong. crab lands it.
+- 2026-12-23T07:19 answer 1 delivered to hedgehog (01a2a298-cb34-7732-86cb-ddac1619c6d6): hug's PiG extension, pid 587
