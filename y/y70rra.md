@@ -11,11 +11,13 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "g681hf"
 doing_since: "2026-12-23T07:04"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["elephant"]
+review_by: "crab"
+review_since: "2026-12-23T07:19"
 ---
 
 ## Goal
@@ -50,3 +52,4 @@ check 1: TestPigExtensionRefusesBroadKillBeforeItRuns (real pig, fake model, 762
 check 2: Claude Code and Codex: TestGuardHooksDenyBroadKills (claude-guard, codex-guard), TestInstallAddsPreToolUseGuard (settings.json, hooks.json). jcode/antigravity: no pre-tool event in repo; upstream not checked
 ## History
 - 2026-12-23T07:04 todo -> doing/active (take)
+- 2026-12-23T07:19 doing/active -> doing/review (review)
