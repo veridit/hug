@@ -89,6 +89,7 @@ check 3: 89cc9704b: TestFocusableItemsCarryAGutterSign, TestNoCheckRowInViewHasA
 hug land (crab): step: replayed 89cc9704ba3bec98b29a3a0e14adbc8806af29a2 as afb3357096306e2e86ef4a86fd212129c8fa5db9 onto origin/main ba337ec0f0e9d8fb8a4a8551136afbb0669aec4f (pretest ok)
 hug land (crab): step: pushed afb3357096306e2e86ef4a86fd212129c8fa5db9 to ci/sjcxpj-zq6pwa-land
 hug land (crab): step: CI run 51225042630 on afb3357096306e2e86ef4a86fd212129c8fa5db9
+hug land (crab): on main afb3357096306e2e86ef4a86fd212129c8fa5db9 (CI RUN 51225042630, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-19T14:44 todo -> doing/active (take with a4zj2d)
 - 2026-12-19T16:43 doing/active -> doing/asked (ask)
