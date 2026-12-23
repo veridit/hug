@@ -4,7 +4,7 @@ title: "hug task ask: refuse a second open question on the same check"
 state: "doing"
 type: feature
 priority: "low"
-assignee: ["monkey"]
+assignee: ["crab"]
 labels: ["plan","board","paper-cut"]
 rank: "000000003"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["monkey"]
+held_by: ["monkey","crab"]
 ---
 
 ## Goal
@@ -62,3 +62,4 @@ hug land (crab): step: pushed b5745b4f549d8b0b0f2993660688b5f61535e227 to ci/nc3
   > review by crab
   APPROVE 17c2b22c5fcc3f3620da3cfe15613561958aae0b read whole; same tree as 26d2f31ae, whose pretest is green. Lands with nc3z5e.
 - 2026-12-23T02:47 answer 2 delivered to monkey (01a2a175-b04f-775d-ac8c-6a7089a130ed): hug's PiG extension, pid 45129
+- 2026-12-23T02:47 handed to crab: monkey's session went silent (last seen 2026-12-09 18:21)
