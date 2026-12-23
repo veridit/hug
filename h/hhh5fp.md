@@ -65,6 +65,7 @@ chipmunk: 711cbfdd01607824005ad140e07c140099e75e77 tmux audit. Old-crumb waits f
 chipmunk: rebased onto origin/main c98a1a3a0 (Release v2612.0.33) clean; range-diff aca324973..711cbfdd0 vs origin/main..HEAD: all 6 commits '='. First pretest (/tmp/chipmunk/pretest-hhh5fp.txt) exit=1: 4 tmux failures my earlier subset run missed: TestTmuxNewChildFromATaskPage, TestTmuxNOnAnEpicChildMakesATaskItWaitsFor, TestTmuxGutterFrame (goldens d3br33/hahr3c/zq6pwa, diff reviewed: crumb without id, title row, Q corner, #tags) and TestTmuxFileViewFillsToTheKeys (yp3c09:140 waited for '› p87ngv'; now waits for the title row). Fixed in 1258f6294. Second pretest on 1258f6294 (/tmp/chipmunk/pretest-hhh5fp-2.txt): exit=0, ok cmd/hug, cli, mcp, tui, tui/tmux, run, env, repocheck, muninn/run. Pushed hhh5fp with --force-with-lease=hhh5fp:711cbfdd0. changelog.d/hhh5fp.md present. Ask review of 1258f6294.
 hug land (crab): step: replayed 1258f6294a1cd764718611ad97c89b16a4167697 as f792381efc3a5b8927f1ccccabc2e90bcacc8112 onto origin/main c98a1a3a08bbdab212a6095f5d00c3d1b781a832
 hug land (crab): step: pushed 45080eb0359f7e43905bc6c0bcd28bb0f381160e to ci/hhh5fp-5mvq44-8bmevh-land
+hug land (crab): step: CI run 51432158524 on 45080eb0359f7e43905bc6c0bcd28bb0f381160e
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
