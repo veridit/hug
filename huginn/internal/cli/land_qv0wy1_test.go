@@ -121,6 +121,7 @@ func TestLandKeepsWhatWouldLoseWork(t *testing.T) {
 			if !exists(wt) || !f.localHas(id) {
 				t.Fatalf("the worktree or the local branch was removed; work could be lost:\n%s", out)
 			}
+			noDestructiveFix(t, out)
 			if !strings.Contains(out, "kept "+wt) || !strings.Contains(out, c.want) || !strings.Contains(out, "fix: ") {
 				t.Fatalf("the output must say kept %s, why (%q) and a fix: line:\n%s", wt, c.want, out)
 			}
