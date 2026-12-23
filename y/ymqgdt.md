@@ -1,23 +1,21 @@
 ---
 id: ymqgdt
 title: "AGENTS.md names HUGINN_UPDATE_GOLDEN; the tests read HUG_UPDATE_GOLDEN"
-state: "doing"
+state: "done"
 type: "bug"
 priority: "low"
 assignee: ["crab"]
-labels: ["docs","paper-cut","plan"]
+labels: ["docs","paper-cut"]
 rank: "00000005"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
-doing_since: "2026-12-23T01:53"
-doing_with: "np32aj"
-stage: "active"
 model: "claude-opus-5-5"
 effort: "high"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-23T01:53"
 ---
 
 ## Goal
@@ -40,5 +38,7 @@ check 1: on main b35468a1a: AGENTS.md:31 says HUG_UPDATE_GOLDEN=1, and internal/
 
 
 check 1: on main b35468a1a: AGENTS.md:31 says HUG_UPDATE_GOLDEN=1; internal/env/oldnames_test.go TestNoOldNamesInRepository fails on any old HUGINN_ or MUNINN_ variable outside the changelogs (since 38ecd7d7c, m1c28r)
+Reflection (open, 2026-12-23, crab): Filed from an old local AGENTS.md: the main checkout lagged origin/main. Read origin/main before filing a doc fault.
 ## History
 - 2026-12-23T01:53 todo -> doing/active (take with np32aj)
+- 2026-12-23T01:53 doing/active -> done (done); was doing_since: 2026-12-23T01:53; doing_with: np32aj
