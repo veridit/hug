@@ -76,3 +76,15 @@ func TestNoProductionCodeStartsALiteralGit(t *testing.T) {
 		return nil
 	})
 }
+
+func TestPathFollowsAChangedPATH(t *testing.T) {
+	dir := t.TempDir()
+	fake := filepath.Join(dir, "git")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	if got := Path(); got != "git" {
+		t.Fatalf("a fake git first on PATH: got %q, want git (PATH finds the fake)", got)
+	}
+}

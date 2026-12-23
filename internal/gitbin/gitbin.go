@@ -20,22 +20,30 @@ const (
 )
 
 var (
-	once sync.Once
-	path string
+	mu       sync.Mutex
+	lastPath string
+	decided  bool
+	path     string
 )
 
-// Path is the git to start, decided once: the real git under the selected
-// developer folder when this is a Mac, the git PATH finds is Apple's stub and
-// the real one is there; otherwise "git", looked up on PATH as before (a
-// Homebrew git, a fake a test put first, Linux, Windows).
+// Path is the git to start: the real git under the selected developer folder
+// when this is a Mac, the git PATH finds is Apple's stub and the real one is
+// there; otherwise "git", looked up on PATH as before (a Homebrew git, a fake a
+// test put first, Linux, Windows). It is decided once per PATH value, so a
+// process that changes PATH (a test) gets the git that PATH now names.
 func Path() string {
-	once.Do(func() {
-		found, _ := exec.LookPath("git")
-		path = pick(runtime.GOOS, found, selected, func(p string) bool {
-			fi, err := os.Stat(p)
-			return err == nil && fi.Mode().IsRegular() && fi.Mode()&0o111 != 0
-		})
+	env := os.Getenv("PATH")
+	mu.Lock()
+	defer mu.Unlock()
+	if decided && env == lastPath {
+		return path
+	}
+	found, _ := exec.LookPath("git")
+	path = pick(runtime.GOOS, found, selected, func(p string) bool {
+		fi, err := os.Stat(p)
+		return err == nil && fi.Mode().IsRegular() && fi.Mode()&0o111 != 0
 	})
+	lastPath, decided = env, true
 	return path
 }
 
