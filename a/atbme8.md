@@ -1,20 +1,22 @@
 ---
 id: atbme8
 title: "Team pig sessions compact at about 150k tokens"
-state: "todo"
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: ["team","cost"]
 rank: "zzzzzzzzzzpv"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "ready"
-model: "claude-sonnet-5-5"
+stage: "active"
+model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+doing_since: "2026-12-23T18:57"
+effort: "medium"
 ---
 
 ## Goal
@@ -116,3 +118,4 @@ crab 11:32: z5v6fs (approved eb23f0827, landing) makes hug team install the curr
 - 2026-12-10T15:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-10T15:21 outcome 1 acknowledged by crab
 - 2026-12-19T12:50 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-10T15:08
+- 2026-12-23T18:57 todo/ready -> doing/active (take)
