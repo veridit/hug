@@ -52,6 +52,8 @@ hug land (crab): step: replayed 1596a8fe7350a2cdc22d4ff4173c47e1087fc6c3 as 900d
 hug land (crab): step: pushed 900d31192216a67e210c50239f1f33630bae1ece to ci/xq5eyn-xgnv9c-land
 hug land (crab): step: CI run 51246861011 on 900d31192216a67e210c50239f1f33630bae1ece
 hug land (crab): step: local green 900d31192216a67e210c50239f1f33630bae1ece extras
+hug land (crab): not landed: batch xq5eyn, xgnv9c: CI run 51246861011 is red: test (windows 8/8)=failure; main unchanged
+fix: fix the defect on the branch of xq5eyn xgnv9c, push it, then hug land xq5eyn xgnv9c   (a red job is never rerun)
 ## History
 - 2026-12-22T23:46 todo -> doing/active (take)
 - 2026-12-23T00:21 doing/active -> doing/review (review: peacock ticked the last own check)
