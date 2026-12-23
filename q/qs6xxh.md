@@ -50,7 +50,7 @@ Today (v0.7.112): Details folds when over 6 wrapped lines (hya1st); answered Que
     Key map written as a crab note on qs6xxh: h/l anything focusable, H/L headings only, j/k lines, J/K pages.
 
 ## Questions
-- 2026-12-23T01:10 question 1 by crab to jhf (check 5):
+- 2026-12-23T01:10 question 1 by crab to jhf (check 5, place 2026-12-22T13:39 zgvvbz#1):
   Jørgen, after release: H and L reach every heading of a long task, and the folding is right
 
 ## Notes

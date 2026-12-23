@@ -50,7 +50,7 @@ Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_
     Reproduced: the epic line is lost after > then < on v2612.0.20. 2qbtmw already fixed it on main, so it comes with v2612.0.21; a test that presses those keys is attached and will be added to main.
 
 ## Questions
-- 2026-12-22T15:18 question 1 by crab to jhf (check 3):
+- 2026-12-22T15:18 question 1 by crab to jhf (check 3, place 2026-12-22T17:16 n6etkg#1):
   In the overview, press > and then <. Is the epic line still above the first group? It is fixed in v2612.0.21.
 
 ## Notes

@@ -41,7 +41,7 @@ Reuse the request delivery and receipt (pending, delivered, acknowledged), no se
 - [ ] Jørgen makes a task and the coordinator reacts without a request after release
 
 ## Questions
-- 2026-12-22T13:39 question 1 by crab to jhf (check 3, place 2026-12-22T19:23 chevj1#1):
+- 2026-12-22T13:39 question 1 by crab to jhf (check 3, place 2026-12-22T20:47 hthb2n#1):
   Jørgen makes a task and the coordinator reacts without a request after release
 
 ## Notes
