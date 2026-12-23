@@ -95,3 +95,24 @@ func gitCounter(t *testing.T) func(f func()) []string {
 		return calls
 	}
 }
+
+// A PATH wrapper misses Git for Windows (git.exe) and absolute executable paths.
+func TestGitCounterSeesNativeGit(t *testing.T) {
+	real, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := gitCounter(t)
+	dir := filepath.Join(t.TempDir(), "with spaces")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	calls := count(func() {
+		if err := exec.Command(real, "-C", dir, "version").Run(); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if len(calls) != 1 || calls[0] != "version" {
+		t.Fatalf("native git calls = %q, want [version]", calls)
+	}
+}
