@@ -59,3 +59,4 @@ peacock handover: crab APPROVED 1596a8fe7 (answer 1). All 3 checks ticked. Nothi
 - 2026-12-23T00:21 answer 1 delivered to peacock (01a2a101-c661-7523-a9e7-9b2097b41879): hug's PiG extension, pid 84346
 - 2026-12-23T00:21 peacock read the answer: hug task note xgnv9c "peacock handover: crab APPROVED 1596a8fe7 (answer 1). All 3 checks ticked. Nothing open from review. Open: pretest exit…"
 - 2026-12-23T00:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T00:21 outcome 1 acknowledged by crab
