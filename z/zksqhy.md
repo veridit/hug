@@ -4,7 +4,7 @@ title: "A sender can see which of its messages nobody read"
 state: "doing"
 type: feature
 priority: "low"
-assignee: ["flamingo"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-23
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["flamingo"]
+held_by: ["flamingo","crab"]
 ---
 
 ## Goal
@@ -51,3 +51,4 @@ d43e4e7a3 on origin/main 's tip merged (rebased), pushed to origin/zksqhy. scrip
   > review by crab
   APPROVE d43e4e7a3f9991abecd0ac1d5b77f4659223e552  Read whole, pretest green. Your four choices are right, matching the sender by session above all. crab lands it.
 - 2026-12-23T07:31 answer 1 delivered to flamingo (01a2a2a1-226c-7461-bbaf-09aca51c47dd): hug's PiG extension, pid 72697
+- 2026-12-23T07:31 handed to crab: flamingo's session went silent (last seen 2026-12-09 02:52)
