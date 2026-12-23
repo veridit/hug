@@ -128,6 +128,52 @@ check "8d2 test-shards checks the OS list the secrets job gives, not a fixed one
 check "8f ci.yml's token may read statuses (the step reads hug/land's)" 'awk "/^permissions:/ {p=1; next} /^[a-z]/ {p=0} p && /statuses: read/ {f=1} END {exit !f}" "$yml"'
 check "8e the test job and bench still wait for tested != yes" '[ "$(grep -c "needs.secrets.outputs.tested != .yes." "$yml")" -ge 3 ]'
 
+# 11: release.yml asks the same script before its Test step (j64zmq). The words are run
+# through the real step: its run block is cut out of the workflow and executed in a scratch
+# checkout whose scripts/ci-tested.sh is a stub, then the Test step's if is evaluated on
+# what the step wrote to GITHUB_OUTPUT.
+rel="$here/../.github/workflows/release.yml"
+# stepfield FILE NAMEREGEX run|if: the step whose name matches; its run block or its if line
+stepfield() {
+  awk -v pat="$2" -v want="$3" '
+    /^      - / { on = 0; inrun = 0 }
+    /^      - name: / { on = ($0 ~ pat) }
+    on && inrun { if ($0 ~ /^          / || $0 ~ /^$/) { sub(/^          /, ""); print; next } inrun = 0 }
+    on && want == "run" && /^        run: \|[ ]*$/ { inrun = 1; next }
+    on && want == "if" && /^        if: / { sub(/^        if: /, ""); sub(/^\$\{\{ */, ""); sub(/ *\}\}$/, ""); print }
+  ' "$1"
+}
+# release_runs WORD_MODE: run the tested step with a stub ci-tested.sh; echo "run" or "skip" for the Test step
+release_runs() {
+  local d="$T/rel" cond word
+  rm -rf "$d"; mkdir -p "$d/scripts"; : > "$d/out"
+  case "$1" in
+    fail) printf '#!/usr/bin/env bash\necho boom >&2\nexit 1\n' ;;
+    empty) printf '#!/usr/bin/env bash\nexit 0\n' ;;
+    *) printf '#!/usr/bin/env bash\necho "%s"\n' "$1" ;;
+  esac > "$d/scripts/ci-tested.sh"; chmod +x "$d/scripts/ci-tested.sh"
+  stepfield "$rel" '^      - name: Already tested' run > "$d/step.sh"
+  [ -s "$d/step.sh" ] || { echo run; return; }
+  # bash -e as GitHub runs a step: a failing script that the step does not catch fails the release
+  (cd "$d" && GITHUB_OUTPUT="$d/out" SHA=0 REPO=o/r RUN=1 GH_TOKEN=x bash -e "$d/step.sh" >/dev/null 2>&1) || { echo stepfailed; return; }
+  word="$(sed -n 's/^tested=//p' "$d/out" | tail -n 1)"
+  cond="$(stepfield "$rel" '^      - name: Test$' if)"
+  [ -n "$cond" ] || { echo run; return; }
+  cond="${cond//steps.tested.outputs.tested/\"\$word\"}"
+  if eval "[[ $cond ]]"; then echo run; else echo skip; fi
+}
+check "11 release.yml asks scripts/ci-tested.sh in a step before Test" '[ -n "$(stepfield "$rel" "^      - name: Already tested" run)" ] && stepfield "$rel" "^      - name: Already tested" run | grep -q "scripts/ci-tested.sh"'
+check "11b the Test step has an if on the tested word" 'stepfield "$rel" "^      - name: Test\$" if | grep -q "steps.tested.outputs.tested"'
+for w in yes text; do
+  check "11c the word $w: the Test step is skipped" '[ "$(release_runs $w)" = skip ]'
+done
+for w in no fail empty maybe "yes please" Yes; do
+  check "11d the word '$w': the Test step runs" '[ "$(release_runs "$w")" = run ]'
+done
+check "11e the history and permissions the script needs: fetch-depth 50, actions: read, statuses: read, contents: write kept" 'grep -q "fetch-depth: 50" "$rel" && awk "/^permissions:/ {p=1; next} /^[a-z]/ {p=0} p && /actions: read/ {a=1} p && /statuses: read/ {s=1} p && /contents: write/ {w=1} END {exit !(a && s && w)}" "$rel"'
+check "11f the no-secrets gate, the build and the publish have no if (only Test is conditional)" '! awk "/^      - / {on=0} /^      - name: (No-secrets gate|Build all platforms|Publish)/ {on=1} on && /^        if:/ {f=1} END {exit !f}" "$rel"'
+check "11g the tested step hands the script SHA, REPO and GH_TOKEN, and an error means no word, not a failed release" 'stepfield "$rel" "^      - name: Already tested" run | grep -q "ci-tested.sh" && awk "/^      - name: Already tested/ {on=1; next} /^      - / {on=0} on && /SHA:/ {a=1} on && /REPO:/ {b=1} on && /GH_TOKEN:/ {c=1} END {exit !(a&&b&&c)}" "$rel"'
+
 # 9: the matrix script (include takes its output)
 m="$here/ci-matrix.sh"
 check "9 no word: 15 entries, 4 ubuntu, 3 macos, 8 windows" '[ "$("$m" | wc -l | tr -d " ")" = 15 ] && [ "$("$m" | grep -c "^ubuntu ")" = 4 ] && [ "$("$m" | grep -c "^macos ")" = 3 ] && [ "$("$m" | grep -c "^windows ")" = 8 ]'
