@@ -1,6 +1,6 @@
 ---
 id: 7phakt
-title: "Tests fail in the minute after midnight UTC"
+title: "Tests depend on today's date: red after midnight UTC"
 state: todo
 type: feature
 priority: "medium"
