@@ -41,21 +41,21 @@ FILES ⎘3
 · ⎘ rows.ans  102 B                                                             
 · ⎘ shot.png  67 B                                                              
                                                                                 
-› NOTES (4)                                                                     
+⌄ NOTES (4)                                                                     
+Evidence: integration tests are synthetic.                                      
                                                                                 
-› HISTORY (3)                                                                   
+file:rows.ans (102 bytes, sha256:9c947110)                                      
                                                                                 
+file:shot.png (67 bytes, sha256:d0afbaf7)                                       
                                                                                 
+file:colours-overview.ans (2307 bytes, sha256:39fc6d23)                         
                                                                                 
+⌄ HISTORY (3)                                                                   
+2026-11-10: created by the terminal acceptance fixture.                         
                                                                                 
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+• 2026-11-17T14:42 doing -> doing/asked (ask)                                   
+• 2026-11-17T14:42 asked question 2 of jhf, 2 open (doing/asked ->              
+doing/asked)                                                                    
                                                                                 
 ─── Task 2 of 45 · 100% · next · previous · Esc back ───────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                      
@@ -102,20 +102,20 @@ FILES ⎘3
 · ⎘ rows.ans  102 B                                                                                                                         
 · ⎘ shot.png  67 B                                                                                                                          
                                                                                                                                             
-› NOTES (4)                                                                                                                                 
+⌄ NOTES (4)                                                                                                                                 
+Evidence: integration tests are synthetic.                                                                                                  
                                                                                                                                             
-› HISTORY (3)                                                                                                                               
+file:rows.ans (102 bytes, sha256:9c947110)                                                                                                  
                                                                                                                                             
+file:shot.png (67 bytes, sha256:d0afbaf7)                                                                                                   
                                                                                                                                             
+file:colours-overview.ans (2307 bytes, sha256:39fc6d23)                                                                                     
                                                                                                                                             
+⌄ HISTORY (3)                                                                                                                               
+2026-11-10: created by the terminal acceptance fixture.                                                                                     
                                                                                                                                             
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
+• 2026-11-17T14:42 doing -> doing/asked (ask)                                                                                               
+• 2026-11-17T14:42 asked question 2 of jhf, 2 open (doing/asked -> doing/asked)                                                             
                                                                                                                                             
                                                                                                                                             
 ─── Task 2 of 45 · 100% · next · previous · Esc back ───────────────────────────────────────────────────────────────────────────────────────

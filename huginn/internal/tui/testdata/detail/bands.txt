@@ -22,12 +22,12 @@ LINKS
 · ├ LINKED Linked [todo]                                                        
   └ zzzzzz no task has this id                                                  
                                                                                 
-› NOTES (1)                                                                     
+⌄ NOTES (1)                                                                     
+waits on NOTED_ and zzzzzz first                                                
                                                                                 
-› HISTORY (2)                                                                   
+⌄ HISTORY (2)                                                                   
                                                                                 
-                                                                                
-─── Task 2 of 6 · 100% · next · previous · Esc back ────────────────────────────
+↓── Task 2 of 6 · 0% · next · previous · Esc back ──────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == one task at 140
 HUG · list › state:!done › MAIN__                                                                                                           
@@ -53,12 +53,12 @@ LINKS
 · ├ LINKED Linked [todo]                                                                                                                    
   └ zzzzzz no task has this id                                                                                                              
                                                                                                                                             
-› NOTES (1)                                                                                                                                 
+⌄ NOTES (1)                                                                                                                                 
+waits on NOTED_ and zzzzzz first                                                                                                            
                                                                                                                                             
-› HISTORY (2)                                                                                                                               
+⌄ HISTORY (2)                                                                                                                               
                                                                                                                                             
-                                                                                                                                            
-─── Task 2 of 6 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────
+↓── Task 2 of 6 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              
 == two stacked at 80
 HUG · list › state:!done › MAIN__ › DEP___                                      
@@ -76,11 +76,11 @@ g
 DEPENDENCIES                                                                    
 · └ needed by MAIN__ Main [doing]                                               
                                                                                 
-› HISTORY (2)                                                                   
+⌄ HISTORY (2)                                                                   
                                                                                 
-                                                                                
-                                                                                
-                                                                                
+• ################ todo -> doing/active (take)                                  
+• ################ doing/active -> done (done); was doing_since: 2026-11-       
+17T17:50                                                                        
                                                                                 
                                                                                 
                                                                                 
@@ -107,10 +107,10 @@ g
 DEPENDENCIES                                                                                                                                
 · └ needed by MAIN__ Main [doing]                                                                                                           
                                                                                                                                             
-› HISTORY (2)                                                                                                                               
+⌄ HISTORY (2)                                                                                                                               
                                                                                                                                             
-                                                                                                                                            
-                                                                                                                                            
+• ################ todo -> doing/active (take)                                                                                              
+• ################ doing/active -> done (done); was doing_since: ################                                                           
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

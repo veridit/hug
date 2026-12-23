@@ -78,6 +78,8 @@ func sectionBody(text, heading string) []string {
 	return nil
 }
 
+var tallDetails = sevenLines + strings.Repeat("\n\nAnother note.", 40)
+
 const (
 	// Three paragraphs, the last wrapping to two lines at 100 columns:
 	// 1 + blank + 1 + blank + 2 = 6 lines.
@@ -94,7 +96,7 @@ func TestPageReadsGoalPurposePrincipleDetails(t *testing.T) {
 	m, ids := detailsBoard(t, 100, 30, map[string]string{"Short": "Seen 2026-11-24 on the branch run."})
 	m = openTask(t, m, ids["Short"])
 	text := detailPlain(m)
-	if got, want := strings.Join(headings(text), "|"), "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE"; got != want {
+	if got, want := strings.Join(headings(text), "|"), "GOAL|PURPOSE|PRINCIPLE|DETAILS (1)|ACCEPTANCE"; got != want {
 		t.Fatalf("headings\n %s\nwant\n %s\n%s", got, want, text)
 	}
 	if !strings.Contains(text, "Seen 2026-11-24 on the branch run.") {
@@ -102,49 +104,38 @@ func TestPageReadsGoalPurposePrincipleDetails(t *testing.T) {
 	}
 }
 
-// hya1st check 2: at the threshold. 6 lines open, 7 folded to one line
-// with its count, in the same place (after PRINCIPLE, before ACCEPTANCE);
-// the bound is counted at the page's width.
-func TestDetailsOpenAtSixLinesFoldedAtSeven(t *testing.T) {
+// qs6xxh (was: open at six lines, folded at seven): Details folds only
+// when its text, at the page's width, is taller than the page area; its
+// heading carries the count either way.
+func TestDetailsFoldsOnlyWhenTallerThanThePage(t *testing.T) {
 	for _, c := range []struct {
 		name, details string
-		width         int
+		width, height int
 		open          bool
 		count         int
 	}{
-		{"six", sixLines, 100, true, 3},
-		{"seven", sevenLines, 100, false, 4},
-		{"wide-at-100", widthBound, 100, false, 3},
-		{"wide-at-160", widthBound, 160, true, 3},
+		{"six", sixLines, 100, 30, true, 3},
+		{"seven", sevenLines, 100, 30, true, 4},
+		{"wide-at-100", widthBound, 100, 30, true, 3},
+		{"tall", tallDetails, 100, 30, false, 44},
+		{"seven-on-a-small-screen", sevenLines, 100, 10, false, 4},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			m, ids := detailsBoard(t, c.width, 40, map[string]string{"T": c.details})
+			m, ids := detailsBoard(t, c.width, c.height, map[string]string{"T": c.details})
 			m = openTask(t, m, ids["T"])
 			text := detailPlain(m)
-			if c.open {
-				if got, want := strings.Join(headings(text), "|"), "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE"; got != want {
-					t.Fatalf("headings %s, want %s:\n%s", got, want, text)
-				}
-				body := sectionBody(text, "DETAILS")
-				if len(body) != 6 && c.name == "six" || len(body) > 6 {
-					t.Fatalf("Details open in %d lines:\n%s", len(body), strings.Join(body, "\n"))
-				}
-				if !strings.Contains(text, "Third note") {
-					t.Fatalf("Details text not on the page:\n%s", text)
-				}
-				return
-			}
 			head := fmt.Sprintf("DETAILS (%d)", c.count)
 			if got, want := strings.Join(headings(text), "|"), "GOAL|PURPOSE|PRINCIPLE|"+head+"|ACCEPTANCE"; got != want {
 				t.Fatalf("headings %s, want %s:\n%s", got, want, text)
 			}
+			if c.open {
+				if !strings.Contains(text, "\n⌄ "+head+"\n") || !strings.Contains(text, "Second note.") {
+					t.Fatalf("Details is not open:\n%s", text)
+				}
+				return
+			}
 			if !strings.Contains(text, "\n› "+head+"\n") || strings.Contains(text, "Second note.") {
 				t.Fatalf("Details is not folded to one line:\n%s", text)
-			}
-			// Opened, it is the full text, measured as it is folded: 7 lines.
-			open := detailPlain(m.withUnfolded("details"))
-			if body := sectionBody(open, "⌄ "+head); len(body) < 7 {
-				t.Fatalf("opened Details has %d lines, want 7 or more:\n%s", len(body), open)
 			}
 		})
 	}
@@ -163,7 +154,7 @@ func TestTabFollowsGoalPurposePrincipleDetails(t *testing.T) {
 		t.Fatalf("stops\n %s\nwant\n %s", got, want)
 	}
 	m.detailPane = focusPage
-	for k, mark := range []string{"Builds on ▸" + ids["Goalid"], "So ▸" + ids["Purpos"], "As ▸" + ids["Princi"], "Seen in ▸" + ids["Detail"]} {
+	for k, mark := range []string{"Builds on ▸" + ids["Goalid"], "So ▸" + ids["Purpos"], "As ▸" + ids["Princi"], "▸ DETAILS", "Seen in ▸" + ids["Detail"]} {
 		m = press(m, "tab")
 		if text := detailPlain(m); !strings.Contains(text, mark) || strings.Count(text, "▸") != 1 {
 			t.Fatalf("Tab %d: no single mark %q:\n%s", k+1, mark, text)
@@ -179,7 +170,7 @@ func TestTabFollowsGoalPurposePrincipleDetails(t *testing.T) {
 	// A long Details: its heading is a stop after Principle's text, the
 	// only one (the ring is the page, DETAILS, the checks: no second
 	// DETAILS stop at the end).
-	l, lids := detailsBoard(t, 100, 30, map[string]string{"Long": sevenLines})
+	l, lids := detailsBoard(t, 100, 30, map[string]string{"Long": tallDetails})
 	l = openTask(t, l, lids["Long"])
 	lt, _ := l.selected()
 	var ring []string
@@ -190,19 +181,19 @@ func TestTabFollowsGoalPurposePrincipleDetails(t *testing.T) {
 		t.Fatalf("ring %s, want %s (page, DETAILS, checks)", got, want)
 	}
 	l.detailPane = focusPage
-	if l = press(l, "tab"); !strings.Contains(detailPlain(l), "▸ DETAILS (4) · Enter opens") {
+	if l = press(l, "tab"); !strings.Contains(detailPlain(l), "▸ DETAILS (44) · Enter opens") {
 		t.Fatalf("Tab from the title does not reach the folded DETAILS:\n%s", detailPlain(l))
 	}
 	l = press(l, "enter")
 	text := detailPlain(l)
-	d, a, s := strings.Index(text, "▸ DETAILS (4) · Enter folds"), strings.Index(text, "Fourth note."), strings.Index(text, "ACCEPTANCE")
+	d, a, s := strings.Index(text, "▸ DETAILS (44) · Enter folds"), strings.Index(text, "Fourth note."), strings.Index(text, "ACCEPTANCE")
 	if d < 0 || a < d || s < a || strings.Index(text, "PRINCIPLE") > d {
 		t.Fatalf("Enter did not open Details in its place (heading %d, text %d, acceptance %d):\n%s", d, a, s, text)
 	}
 	if l = press(l, "tab"); l.detailPane != focusAcceptance {
 		t.Fatalf("Tab after the open DETAILS: pane %d, want the checks", l.detailPane)
 	}
-	if l = press(l, "shift+tab"); !strings.Contains(detailPlain(l), "▸ DETAILS (4)") {
+	if l = press(l, "shift+tab"); !strings.Contains(detailPlain(l), "▸ DETAILS (44)") {
 		t.Fatalf("Shift-Tab from the checks does not come back to DETAILS:\n%s", detailPlain(l))
 	}
 }
@@ -211,7 +202,7 @@ func TestTabFollowsGoalPurposePrincipleDetails(t *testing.T) {
 // terms: a short Details open, a long one folded (what the reader opened
 // on another page does not carry over).
 func TestNextPreviousKeepTheDetailsRule(t *testing.T) {
-	m, ids := detailsBoard(t, 100, 30, map[string]string{"A long": sevenLines, "B short": "One note."})
+	m, ids := detailsBoard(t, 100, 30, map[string]string{"A long": tallDetails, "B short": "One note."})
 	m = openTask(t, m, ids["A long"])
 	m = press(m, "shift+tab")
 	for n := 0; n < 10 && !strings.Contains(detailPlain(m), "▸ DETAILS"); n++ {
@@ -227,11 +218,11 @@ func TestNextPreviousKeepTheDetailsRule(t *testing.T) {
 		text := detailPlain(m)
 		switch tk.ID {
 		case ids["B short"]:
-			if !strings.Contains(text, "\nDETAILS\nOne note.") {
+			if !strings.Contains(text, "\n⌄ DETAILS (1)\nOne note.") {
 				t.Fatalf("%s: short Details not open:\n%s", k, text)
 			}
 		case ids["A long"]:
-			if strings.Contains(text, "Fourth note.") || !strings.Contains(text, "› DETAILS (4)") {
+			if strings.Contains(text, "Fourth note.") || !strings.Contains(text, "› DETAILS (44)") {
 				t.Fatalf("%s: long Details not folded again:\n%s", k, text)
 			}
 		default:
@@ -250,8 +241,8 @@ func TestKkj0mnPageGolden(t *testing.T) {
 		w, h  int
 		heads string
 	}{
-		{100, 30, "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE"},
-		{160, 45, "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE"},
+		{100, 30, "GOAL|PURPOSE|PRINCIPLE|DETAILS (1)|ACCEPTANCE"},
+		{160, 45, "GOAL|PURPOSE|PRINCIPLE|DETAILS (1)|ACCEPTANCE"},
 	} {
 		w, h := c.w, c.h
 		t.Run(fmt.Sprintf("%dx%d", w, h), func(t *testing.T) {

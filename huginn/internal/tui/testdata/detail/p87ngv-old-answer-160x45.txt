@@ -35,7 +35,7 @@ plain text in the field they are about, so git, grep, any editor and any agent s
 agent instruction: lead with clarity in the ticket, answer and act on marks, post new questions as marks, move the dialogue to history. Reuse an existing       
 markup convention for the sigil if one fits.                                                                                                                    
                                                                                                                                                                 
-DETAILS                                                                                                                                                         
+⌄ DETAILS (1)                                                                                                                                                   
 Supersedes the 08:56Z thread sketch (threads in ## Threads, rejected by Jørgen 09:05Z). Replaces ## Questions and ## Requests over time (q2adr8, hbgybn): open  
 marks show in ASKED / requests as those do now; delivery as gmzd87. History file name, format and sigil are open design questions on this task. Candidate       
 sigil: CriticMarkup ({==marked text==}{>>jhf: comment<<}), an existing plain-text review convention. TUI: a mark mode in the detail view selects a span; c      
@@ -82,7 +82,7 @@ plain text in the field they are about, so git, grep, any editor and any agent s
 agent instruction: lead with clarity in the ticket, answer and act on marks, post new questions as marks, move the dialogue to history. Reuse an existing       
 markup convention for the sigil if one fits.                                                                                                                    
                                                                                                                                                                 
-DETAILS                                                                                                                                                         
+⌄ DETAILS (1)                                                                                                                                                   
 Supersedes the 08:56Z thread sketch (threads in ## Threads, rejected by Jørgen 09:05Z). Replaces ## Questions and ## Requests over time (q2adr8, hbgybn): open  
 marks show in ASKED / requests as those do now; delivery as gmzd87. History file name, format and sigil are open design questions on this task. Candidate       
 sigil: CriticMarkup ({==marked text==}{>>jhf: comment<<}), an existing plain-text review convention. TUI: a mark mode in the detail view selects a span; c      
@@ -126,7 +126,7 @@ plain text in the field they are about, so git, grep, any editor and any agent s
 agent instruction: lead with clarity in the ticket, answer and act on marks, post new questions as marks, move the dialogue to history. Reuse an existing       
 markup convention for the sigil if one fits.                                                                                                                    
                                                                                                                                                                 
-DETAILS                                                                                                                                                         
+⌄ DETAILS (1)                                                                                                                                                   
 Supersedes the 08:56Z thread sketch (threads in ## Threads, rejected by Jørgen 09:05Z). Replaces ## Questions and ## Requests over time (q2adr8, hbgybn): open  
 marks show in ASKED / requests as those do now; delivery as gmzd87. History file name, format and sigil are open design questions on this task. Candidate       
 sigil: CriticMarkup ({==marked text==}{>>jhf: comment<<}), an existing plain-text review convention. TUI: a mark mode in the detail view selects a span; c      

@@ -28,7 +28,7 @@ func TestDetailSectionOrderGolden(t *testing.T) {
 	var heads []string
 	for _, line := range strings.Split(text, "\n") {
 		for _, h := range []string{"DESCRIPTION", "PURPOSE", "PRINCIPLE", "GOAL", "RELEVANT DETAILS", "DETAILS", "ACCEPTANCE", "DEPENDENCIES", "FILES", "NOTES", "HISTORY"} {
-			if strings.HasPrefix(strings.TrimPrefix(strings.TrimPrefix(line, "▸ "), "› "), h) {
+			if strings.HasPrefix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(line, "▸ "), "› "), "⌄ "), h) {
 				heads = append(heads, h)
 			}
 		}

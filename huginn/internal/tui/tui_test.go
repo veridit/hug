@@ -277,7 +277,7 @@ func TestDependenciesAndAllSections(t *testing.T) {
 		t.Fatal(e)
 	}
 	raw := strings.Replace(string(d.Bytes()), "## Depends on\n", "## Depends on\n- "+b.ID+"\n", 1)
-	raw += "\n## Description\nFull prose survives\n\n## History\n2026-11-10: created\n" + strings.Repeat("History line\n", 100)
+	raw += "\n## Description\nFull prose survives\n\n## History\n2026-11-10: created\n" + strings.Repeat("History line\n\n", 100)
 	if e = task.AtomicWrite(filepath.Join(m.store.Root, a.Path), []byte(raw)); e != nil {
 		t.Fatal(e)
 	}

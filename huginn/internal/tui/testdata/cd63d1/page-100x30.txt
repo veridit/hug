@@ -43,7 +43,9 @@ REQUESTS
    └ ox: Scroll to the question; no block at the top. A second sentence makes this answer long
      enough to wrap on a page a hundred columns wide.
 
-› HISTORY (1)
+⌄ HISTORY (1)
+                                                                                                  
+• 2026-11-22T05:15 todo/ready -> doing/active (take)                                              
 == at the end
 HUG · overview › WAITING › cd63d1                                                                   
 [depends]  [bug]  [high]  assigned:rooster                                                          
@@ -52,13 +54,6 @@ created 2026-11-22 · updated 2026-11-22 · request-s-wrapped-lines
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 A request's wrapped lines start at column 0 on a task's page                                        
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
-CHILDREN (1)                                                                                        
-· └ w0rap1 The task this one waits on, with a title long enough to fill a row [todo]                
-                                                                                                    
-REQUESTS                                                                                            
-1. jhf · 42 h ago · resolved                                                                        
-   And we're working on a much more intricate system of inline things where we use the new syntax   
-   and everything. It's another ticket. So wouldn't that kind of replace this, being taken over by  
    the other task (w0rap1)?                                                                         
    └ crab: Yes, mostly. Jumping to the things and acting on them where they are is p87ngv's inline  
      marks, so this task's jump check and its land-on-the-question checks are struck and point      
@@ -70,8 +65,15 @@ REQUESTS
    A second line of the request that runs on long enough that the page has to wrap it at a hundred  
    columns, twice.                                                                                  
                                                                                                     
-› QUESTIONS (1)                                                                                     
+⌄ QUESTIONS (1)                                                                                     
+1. crab → ox · 43 h ago · answered                                                                  
+   Your idea differs from the mock in question 2: the mock opens on a block at the top that lists   
+   your questions as links; yours opens the page scrolled to the question where it sits.            
+   └ ox: Scroll to the question; no block at the top. A second sentence makes this answer long      
+     enough to wrap on a page a hundred columns wide.                                               
                                                                                                     
-› HISTORY (1)                                                                                       
+⌄ HISTORY (1)                                                                                       
+                                                                                                    
+• 2026-11-22T05:15 todo/ready -> doing/active (take)                                                
 ─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                      

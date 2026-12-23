@@ -95,9 +95,15 @@ func TestPageReadsShortToLong(t *testing.T) {
 					t.Fatalf("an old heading is on the page: %q\n%s", l, text)
 				}
 			}
+			// At 160x45 the Details is shorter than the page, so open
+			// (qs6xxh); the rest are taller than either page.
+			details, detailsLine, questions, questionsLine := "Headings (Jørgen 2026-11-20 10:26Z on ddpxs8)", "› DETAILS (5)", "1. crab → ", "› QUESTIONS (3)"
+			if w == 160 {
+				details, detailsLine, questions, questionsLine = "no such text", "⌄ DETAILS (5)", "no such text", "⌄ QUESTIONS (3)"
+			}
 			for _, folded := range []string{
-				"Headings (Jørgen 2026-11-20 10:26Z on ddpxs8)", // Details
-				"1. crab → ",                          // Questions record
+				details,                               // Details
+				questions,                             // Questions record
 				"crab 01:21Z: reviewed the mock",      // Notes
 				"handed to crab: bug's session ended", // History
 			} {
@@ -105,7 +111,7 @@ func TestPageReadsShortToLong(t *testing.T) {
 					t.Fatalf("folded text %q is on the page:\n%s", folded, text)
 				}
 			}
-			for _, line := range []string{"› DETAILS (5)", "› QUESTIONS (3)", "› NOTES (27)", "› HISTORY (22)"} {
+			for _, line := range []string{detailsLine, questionsLine, "› NOTES (27)", "› HISTORY (22)"} {
 				if !strings.Contains(text, "\n"+line+"\n") && !strings.HasSuffix(text, "\n"+line) {
 					t.Fatalf("no folded line %q:\n%s", line, text)
 				}
@@ -192,7 +198,7 @@ func TestNewTaskDetailsHeadedDetails(t *testing.T) {
 	m := newModel(s, Options{User: "jhf"})
 	m = openTask(t, m, r.Task.ID)
 	text := detailPlain(m)
-	if got := strings.Join(headings(text), "|"); got != "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE" || !strings.Contains(text, "\nDETAILS\nFacts that matter.") {
+	if got := strings.Join(headings(text), "|"); got != "GOAL|PURPOSE|PRINCIPLE|DETAILS (1)|ACCEPTANCE" || !strings.Contains(text, "\n⌄ DETAILS (1)\nFacts that matter.") {
 		t.Fatalf("headings %s:\n%s", got, text)
 	}
 }
@@ -229,7 +235,7 @@ func TestAnswerKeepsOpenSections(t *testing.T) {
 	for n := 0; n < 20 && !strings.Contains(detailPlain(m), "▸ HISTORY"); n++ {
 		m = press(m, "shift+tab")
 	}
-	if m = press(m, "enter"); !strings.Contains(detailPlain(m), "⌄ HISTORY") && !strings.Contains(detailPlain(m), "▸ HISTORY (2) · Enter folds") {
+	if m = openFold(m); !strings.Contains(detailPlain(m), "⌄ HISTORY") && !strings.Contains(detailPlain(m), "▸ HISTORY (2) · Enter folds") {
 		t.Fatalf("HISTORY did not open:\n%s", detailPlain(m))
 	}
 	m = press(m, "a", "y", "e", "s", "enter")

@@ -143,12 +143,12 @@ func TestIDsInTextsAreStopsInReadingOrder(t *testing.T) {
 		ring = append(ring, strconv.Itoa(s.pane))
 	}
 	p, a, i, f := strconv.Itoa(focusPage), strconv.Itoa(focusAcceptance), strconv.Itoa(focusIDs), strconv.Itoa(focusFold)
-	if got, want := strings.Join(ring, " "), strings.Join([]string{p, i, i, i, i, a, i, i, i, i, i, f}, " "); got != want {
-		t.Fatalf("ring %s, want %s (page, 3 description ids, the Details id, checks, 3 check ids, 2 request ids, HISTORY folded)", got, want)
+	if got, want := strings.Join(ring, " "), strings.Join([]string{p, i, i, i, f, i, a, i, i, i, i, i, f}, " "); got != want {
+		t.Fatalf("ring %s, want %s (page, 3 description ids, DETAILS, the Details id, checks, 3 check ids, 2 request ids, HISTORY folded)", got, want)
 	}
 	// From the page, Tab marks each where it stands.
 	m.detailPane = focusPage
-	marks := []string{"Builds on ▸" + ids["Goalid"], "So ▸" + ids["Purpos"], "As ▸" + ids["Princi"], "Seen in ▸" + ids["Detail"],
+	marks := []string{"Builds on ▸" + ids["Goalid"], "So ▸" + ids["Purpos"], "As ▸" + ids["Princi"], "▸ DETAILS", "Seen in ▸" + ids["Detail"],
 		"", "opens ▸" + ids["Checkd"], "open ▸" + ids["Askedq"], "(or ▸" + ids["Checkd"], "at ▸" + ids["Reques"], "in ▸" + ids["Resolv"]}
 	for k, mark := range marks {
 		m = press(m, "tab")
@@ -173,11 +173,13 @@ func TestIDsInTextsAreStopsInReadingOrder(t *testing.T) {
 	// is open (8a0ybb: folded, it shows none of its text).
 	m = openTask(t, press(m, "esc", "esc"), ids["Answrd"])
 	tk, _ = m.selected()
-	if got := stopsOf(m, tk, ids); got != "answer:Answer" {
-		t.Fatalf("Answrd stops %q, want answer:Answer", got)
+	if got := stopsOf(m, tk, ids); got != "answer:Answer record:Answer history:Answer" {
+		t.Fatalf("Answrd stops %q, want answer:Answer record:Answer history:Answer (short, so open)", got)
 	}
-	if got := stopsOf(m.withUnfolded("history"), tk, ids); got != "answer:Answer history:Answer" {
-		t.Fatalf("Answrd stops with History open %q, want answer:Answer history:Answer", got)
+	shut := m
+	shut.unfolded = map[string]bool{"history": false, "questions": false}
+	if got := stopsOf(shut, tk, ids); got != "answer:Answer" {
+		t.Fatalf("Answrd stops with History and Questions folded %q, want answer:Answer", got)
 	}
 	m = press(m, "shift+tab")
 	m = press(m, "shift+tab")

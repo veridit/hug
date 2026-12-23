@@ -165,3 +165,12 @@ func TestHAtTheTopAndLAtTheEndMoveNothing(t *testing.T) {
 		t.Fatalf("L past the last heading changed the page (wrapped or moved)")
 	}
 }
+
+// openFold opens the focused section if it is folded; Enter on an open one
+// folds it, which older tests did not mean.
+func openFold(m model) model {
+	if strings.Contains(detailPlain(m), "· Enter opens") {
+		m = press(m, "enter")
+	}
+	return m
+}

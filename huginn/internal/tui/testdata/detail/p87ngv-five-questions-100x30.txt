@@ -89,5 +89,5 @@ sigil. The agent picks marks up, acts or answers, and resolves each by rewriting
 to the clarified result and removing the mark. The dialogue that led there (the mark, replies, who  
 and when) is appended to a history file attached to the task, never kept in the ticket.             
                                                                                                     
-↓── Task 1 of 1 · 14% · next · previous · Esc back ─────────────────────────────────────────────────
+↓── Task 1 of 1 · 13% · next · previous · Esc back ─────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          

@@ -214,16 +214,16 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 		}
 	}
 	// Enter on each kind opens it; Esc comes back. A page opens with the
-	// Notes folded: l reaches NOTES, Enter opens it, l its id.
+	// Notes open (short): l reaches NOTES, l its id.
 	for i, c := range []struct {
 		wantID string
 		keys   []string
 	}{
 		{ids["Dep"], []string{"l"}},
 		{ids["Linked"], []string{"l", "l"}},
-		{ids["Noted"], []string{"l", "l", "l", "enter", "l"}},
-		{ids["Blocker"], []string{"l", "l", "l", "l", "l"}},
-		{ids["Epic"], []string{"l", "l", "l", "l", "l", "l"}},
+		{ids["Noted"], []string{"l", "l", "l", "l"}},
+		{ids["Blocker"], []string{"l", "l", "l", "l", "l", "l"}},
+		{ids["Epic"], []string{"l", "l", "l", "l", "l", "l", "l"}},
 	} {
 		wantID := c.wantID
 		m = openID(t, press(m, "esc", "esc"), ids["Main"])

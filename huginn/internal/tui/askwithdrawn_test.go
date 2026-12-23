@@ -40,9 +40,9 @@ func TestWithdrawnQuestionDrawnDim(t *testing.T) {
 		t.Fatalf("open questions %+v, want question 2 alone", open)
 	}
 	// The withdrawn question is in the Questions record, a long section:
-	// opened here (8a0ybb), folded it is QUESTIONS (1).
-	if folded := ansi.Strip(m.detailText(tk)); !strings.Contains(folded, "› QUESTIONS (1)") || strings.Contains(folded, "withdrawn 2026-11-17") {
-		t.Fatalf("the record is not folded to QUESTIONS (1):\n%s", folded)
+	// short, so open (qs6xxh: a section folds only when taller than the page).
+	if shown := ansi.Strip(m.detailText(tk)); !strings.Contains(shown, "⌄ QUESTIONS (1)") || !strings.Contains(shown, "withdrawn 2026-11-17") {
+		t.Fatalf("the record is not open as QUESTIONS (1):\n%s", shown)
 	}
 	m = m.withUnfolded("questions")
 	color := m.detailText(tk)

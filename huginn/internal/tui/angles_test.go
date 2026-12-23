@@ -26,7 +26,7 @@ func TestDetailShowsAngleBracketsLiterally(t *testing.T) {
 	for n := 0; n < 20 && !strings.Contains(detailPlain(m), "▸ NOTES"); n++ {
 		m = press(m, "shift+tab")
 	}
-	m = press(m, "enter")
+	m = openFold(m)
 	view := ansi.Strip(m.View())
 	if !m.detail || !strings.Contains(view, note) {
 		t.Fatalf("note not shown as written: want %q in\n%s", note, view)
