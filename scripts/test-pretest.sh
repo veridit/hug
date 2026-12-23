@@ -205,5 +205,71 @@ branch; echo '# x' >> scripts/other.sh; commit
 run "$here/pretest"
 check "12c without --extras the same diff still runs the Go packages and the idle wait" '[ -f "$FAKE/land-ran" ] && has /internal/env && [ -f "$FAKE/idle.log" ]'
 
+# 13 (ed2rtb): a tree in the middle of an operation, or with unmerged files, is refused before anything
+# costs time: no fetch, no go, no wait. Uncommitted work alone is fine.
+# conflict K: leaves the tree on branch "other" with K files that both "side" and "other" add.
+conflict() {
+  git fetch -q origin
+  git checkout -q -B side origin/main; mkdir -p x; for i in $(seq 1 "$1"); do echo side > "x/f$i.txt"; done; git add -A; git commit -qm side
+  git checkout -q -B other origin/main; mkdir -p x; for i in $(seq 1 "$1"); do echo other > "x/f$i.txt"; done; git add -A; git commit -qm other
+}
+refused() { # refused: no fetch, no go test, no idle read, no sleep
+  [ $RC = 1 ] && [ ! -f "$FAKE/fetches" ] && [ ! -f "$FAKE/go.log" ] && [ ! -f "$FAKE/idle.log" ] && [ ! -f "$FAKE/sleeps" ]
+}
+finish() { git "$@" --abort >/dev/null 2>&1; git reset -q --hard; git checkout -q -f main; }
+rm -f "$FAKE/fetches"
+conflict 2; git rebase side >/dev/null 2>&1
+FAKE_FETCH_LOG=1 run "$here/pretest"
+check "13 a stopped rebase with conflicts: exit 1, no fetch, no go test, no wait" 'refused'
+check "13a it says rebase and names both files" 'printf "%s\n" "$OUT" | grep -q "rebase" && printf "%s\n" "$OUT" | grep -q "x/f1.txt" && printf "%s\n" "$OUT" | grep -q "x/f2.txt"'
+check "13b one fix: line for a rebase: git rebase --continue, or --abort" '[ "$(printf "%s\n" "$OUT" | grep -c "^fix: ")" = 1 ] && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git rebase --continue" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git rebase --abort"'
+finish rebase
+conflict 2; git merge side >/dev/null 2>&1
+FAKE_FETCH_LOG=1 run "$here/pretest"
+check "13c a merge in progress: refused, says merge, fix: git merge --abort" 'refused && printf "%s\n" "$OUT" | grep -q "merge" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git merge --abort"'
+finish merge
+conflict 2; git cherry-pick side >/dev/null 2>&1
+FAKE_FETCH_LOG=1 run "$here/pretest"
+check "13d a cherry-pick in progress: refused, says cherry-pick, fix: git cherry-pick --abort" 'refused && printf "%s\n" "$OUT" | grep -q "cherry-pick" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git cherry-pick --abort"'
+finish cherry-pick
+git checkout -q -B rv origin/main; mkdir -p x; echo a > x/f1.txt; git add -A; git commit -qm a; A="$(git rev-parse HEAD)"; echo b > x/f1.txt; git add -A; git commit -qm b
+git revert --no-edit "$A" >/dev/null 2>&1
+FAKE_FETCH_LOG=1 run "$here/pretest"
+check "13e a revert in progress: refused, says revert, fix: git revert --abort" 'refused && printf "%s\n" "$OUT" | grep -q "revert" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git revert --abort"'
+finish revert
+# a stopped rebase with no conflict left (an edit stop) is still an operation in progress
+conflict 1; git rebase side >/dev/null 2>&1; echo resolved > x/f1.txt; git add -A
+FAKE_FETCH_LOG=1 run "$here/pretest"
+check "13f a rebase stopped with every conflict resolved but not continued: still refused" 'refused && printf "%s\n" "$OUT" | grep -q "rebase"'
+finish rebase
+# unmerged files with no operation (a stash pop that conflicts)
+git checkout -q -B sp origin/main; echo base > c/c.go; git add -A; git commit -qm sp-base
+echo stashed > c/c.go; git stash -q; echo other > c/c.go; git add -A; git commit -qm sp-other
+git stash pop >/dev/null 2>&1
+FAKE_FETCH_LOG=1 run "$here/pretest"
+check "13g unmerged files without any operation: refused, names the file, fix: line" 'refused && printf "%s\n" "$OUT" | grep -q "c/c.go" && [ "$(printf "%s\n" "$OUT" | grep -c "^fix: ")" = 1 ]'
+git reset -q --hard; git stash drop -q 2>/dev/null; git checkout -q -f main
+# twelve unmerged files: ten named, then a count
+conflict 12; git merge side >/dev/null 2>&1
+FAKE_FETCH_LOG=1 run "$here/pretest"
+check "13h twelve unmerged files: ten named, then a count of the other two" 'refused && [ "$(printf "%s\n" "$OUT" | grep -c "x/f[0-9]*.txt")" = 10 ] && printf "%s\n" "$OUT" | grep -q "2 more"'
+finish merge
+# a linked worktree has its own rebase state: ask git where it is
+git checkout -q -B wtb origin/main; git worktree add -q "$T/wt" -b wtb2 origin/main
+( cd "$T/wt" && mkdir -p x && echo other > x/f1.txt && git add -A && git commit -qm wt-other )
+git -C "$T/work" checkout -q -B side2 origin/main; mkdir -p x; echo side > x/f1.txt; git add -A; git commit -qm side2
+( cd "$T/wt" && git rebase side2 >/dev/null 2>&1 )
+rm -f "$FAKE/fetches"
+FAKE_FETCH_LOG=1 run bash -c 'cd "$1" && exec "$2"' _ "$T/wt" "$here/pretest"
+check "13i a rebase stopped in a linked worktree is refused too" 'refused && printf "%s\n" "$OUT" | grep -q "rebase"'
+( cd "$T/wt" && git rebase --abort >/dev/null 2>&1 )
+git worktree remove --force "$T/wt"; git checkout -q -f main
+# uncommitted work alone: runs as today
+branch; echo '// x' >> a/a.go; commit
+echo '// dirty' >> c/c.go; echo scratch > untracked.txt
+run "$here/pretest"
+check "14 a dirty tree and an untracked file, no operation: runs, exit 0, go test saw package a" '[ $RC = 0 ] && has /a && printf "%s\n" "$OUT" | grep -q "uncommitted changes are not tested"'
+git checkout -q -- c/c.go; rm -f untracked.txt
+
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]
