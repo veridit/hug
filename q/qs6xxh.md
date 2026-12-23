@@ -44,6 +44,7 @@ Jørgen 2026-11-25 10:42 (request 1 on 9a479v): 'a bit like when I jump to the a
 
 crab: jhf's key map (zq6pwa answer 2026-12-20): h/l = next/previous focusable thing (link, question, check); H/L = next/previous heading only (Goal, Purpose, Principle, Details, Acceptance, Notes...); j/k = line down/up; J/K = page down/up. This is the next TUI task after the bug run's TUI items.
 check 4: jhf 2026-12-20 on zq6pwa: H/L jumps between the headlines only, h/l between anything linkable, j/k lines, J/K pages
+crab 2026-12-23: goes right after zq6pwa, same code; wished for twice, 11-25 and 12-20.
 ## History
 - 2026-12-20T11:48 request 1 by crab
 - 2026-12-20T12:00 resolved request 1 by crab
