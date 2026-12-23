@@ -1,7 +1,7 @@
 ---
 id: xgnv9c
 title: "An acknowledged answer is announced again, weeks later"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
@@ -9,12 +9,11 @@ labels: []
 rank: "zzzzzzzzzzz5"
 created: 2026-12-22
 updated: 2026-12-22
-doing_since: "2026-12-22T23:46"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["peacock","crab"]
+done_at: "2026-12-23T01:04"
 ---
 
 ## Goal
@@ -64,6 +63,7 @@ landed 1596a8f on main 2026-12-23: xgnv9c: an acknowledged answer is seen; a don
 landed bc4bdde on main 2026-12-23: Test data keeps its line ends on Windows (xgnv9c)
 landed b72484c on main 2026-12-23: Land xgnv9c on main (xgnv9c)
 hug land (crab): on main b72484c28b8c85d33ee776fda0bd46b2291988b3 (CI RUN 51249041269 18/18)
+Reflection (open, 2026-12-23, crab): Red once on Windows: a fixture checked out with CRLF. Test data now keeps its line ends everywhere (.gitattributes), so no later fixture can fail that way.
 ## History
 - 2026-12-22T23:46 todo -> doing/active (take)
 - 2026-12-23T00:21 doing/active -> doing/review (review: peacock ticked the last own check)
@@ -81,3 +81,4 @@ hug land (crab): on main b72484c28b8c85d33ee776fda0bd46b2291988b3 (CI RUN 512490
 - 2026-12-23T00:40 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE bc4bdde01c5a560f1b5cb4ce2dc9a9af96d54adb 1596a8fe7 as approved before, plus my .gitattributes (3 lines, not read by a second pair of eyes): test data keeps its line ends. windows 8/8 of run 51246861011 failed on a CRLF fixture; reproduced here with a core.autocrlf clone, red before, green after. No product code changed.
+- 2026-12-23T01:04 doing/active -> done (done); was doing_since: 2026-12-22T23:46
