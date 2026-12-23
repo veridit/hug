@@ -388,7 +388,7 @@ func approvedSHA(text string) string {
 // replayedNote is the step line hug land writes when it replays an approved
 // tip onto main: "hug land (crab): step: replayed APPROVED as REPLAY onto
 // ...". The note that says the work is on main names REPLAY, not APPROVED.
-var replayedNote = regexp.MustCompile(`(?m)^hug land(?: \([^)]*\))?: step: replayed ([0-9a-f]{7,40}) as ([0-9a-f]{7,40})\b`)
+var replayedNote = lazy(`(?m)^hug land(?: \([^)]*\))?: step: replayed ([0-9a-f]{7,40}) as ([0-9a-f]{7,40})\b`)
 
 // landingOf is sha, the SHA the newest review answer approves with, when
 // no land note in notes names it: the work is approved and waits for its
@@ -401,13 +401,13 @@ func landingOf(sha, notes string) string {
 		return ""
 	}
 	named := []string{sha}
-	for _, m := range replayedNote.FindAllStringSubmatch(notes, -1) {
+	for _, m := range replayedNote().FindAllStringSubmatch(notes, -1) {
 		if strings.HasPrefix(sha, m[1]) || strings.HasPrefix(m[1], sha) {
 			named = append(named, m[2])
 		}
 	}
 	for _, re := range landedNotes {
-		for _, m := range re.FindAllStringSubmatch(notes, -1) {
+		for _, m := range re().FindAllStringSubmatch(notes, -1) {
 			for _, n := range named {
 				if strings.HasPrefix(n, m[1]) || strings.HasPrefix(m[1], n) {
 					return ""
