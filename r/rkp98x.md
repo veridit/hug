@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus","crab"]
+waiting_on: "the next release"
+waiting_since: "2026-12-23T15:27"
 ---
 
 ## Goal
@@ -81,3 +83,4 @@ hug land (crab): on main eff43272ff8d9201aa3a838f7133dc29a981a82d (CI RUN 514134
 - 2026-12-23T14:46 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 072f39a80f8fa7fa36e9e93e7299a850bf2368b7 Test fixture only since approved 0990a61e2. Reproduced CI=true failure and verified exact light accent plus all six terminal tests. Clean merge with nhf7jj.
+- 2026-12-23T15:27 doing/active -> doing/waiting (wait)
