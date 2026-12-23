@@ -1,15 +1,23 @@
 ---
 id: amq7p7
 title: "A land's script test puts a fake git in the folder every test run uses"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
+doing_since: "2026-12-23T07:09"
+doing_with: "8fj2jx"
+stage: "active"
+model: "claude-opus-5-5"
+effort: "high"
+branch: "amq7p7"
+worktree: "/Users/jhf/Projects/hug/.hug/wt/crab-amq7p7"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -30,3 +38,7 @@ scripts/test-pretest.sh: rg_git without TMPDIR in 15a to 15e; 15g sets it and th
 - [ ] Test: after the script ran, the caller's TMPDIR holds no hug-real-git folder made by it (red before the fix)
 
 ## Notes
+
+
+## History
+- 2026-12-23T07:09 todo -> doing/active (take with 8fj2jx)
