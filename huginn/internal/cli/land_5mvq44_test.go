@@ -267,7 +267,10 @@ func TestLandJudgesAFailFirstCommitByItsExactContent(t *testing.T) {
 			id, old := f.task("Feature", "feature.txt", "feature\n")
 			// main gets a commit editing base.txt (it exists on both sides: a new file has another patch id), as its own commit
 			lgit(t, f.other, "pull", "-q", "origin", "main")
-			if err := os.WriteFile(filepath.Join(f.other, "base.txt"), []byte(c.mainBytes), c.mainMode); err != nil {
+			if err := os.WriteFile(filepath.Join(f.other, "base.txt"), []byte(c.mainBytes), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chmod(filepath.Join(f.other, "base.txt"), c.mainMode); err != nil { // WriteFile keeps the mode of a file that exists
 				t.Fatal(err)
 			}
 			lgit(t, f.other, "add", "-A")
@@ -275,7 +278,10 @@ func TestLandJudgesAFailFirstCommitByItsExactContent(t *testing.T) {
 			lgit(t, f.other, "push", "-q", "origin", "HEAD:main")
 			// the fail-first branch holds the task's commit and an edit of base.txt
 			lgit(t, f.a.Cwd, "checkout", "-q", "-b", "ff-blob", old)
-			if err := os.WriteFile(filepath.Join(f.a.Cwd, "base.txt"), []byte(c.ffBytes), c.ffMode); err != nil {
+			if err := os.WriteFile(filepath.Join(f.a.Cwd, "base.txt"), []byte(c.ffBytes), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chmod(filepath.Join(f.a.Cwd, "base.txt"), c.ffMode); err != nil {
 				t.Fatal(err)
 			}
 			lgit(t, f.a.Cwd, "add", "-A")
@@ -312,14 +318,14 @@ func TestLandKeepsAFailFirstBranchWhenTheComparisonFails(t *testing.T) {
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(old, "ci/"+id+"-failfirst")
-	f.rebased(id, "", "2001-01-01T00:00:00") // git cherry would say landed
-	f.gitFailing("cherry")
+	f.rebased(id, "", "2001-01-01T00:00:00") // its records match main
+	f.gitFailing("rev-list", "--no-merges")  // the read of the commits only main lacks
 	code, out := f.land(id)
 	if code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
 	}
 	if !f.remoteHas("ci/"+id+"-failfirst") || !strings.Contains(out, "cannot compare") {
-		t.Fatalf("a failed git cherry must keep the branch and say it could not compare:\n%s", out)
+		t.Fatalf("a failed comparison must keep the branch and say it could not compare:\n%s", out)
 	}
 	noDestructiveFix(t, out)
 }
@@ -397,4 +403,27 @@ func TestLandKeepsALocalFailFirstBranchACheckoutHolds(t *testing.T) {
 		t.Fatalf("a worktree has %s checked out: it must stay:\n%s", br, out)
 	}
 	noDestructiveFix(t, out)
+}
+
+// An empty commit has the empty record, which every empty commit shares: it
+// proves nothing, so a branch holding one main "has" is kept.
+func TestLandKeepsAFailFirstBranchWithAnEmptyCommit(t *testing.T) {
+	f := newLandFix(t, "")
+	id, old := f.task("Feature", "feature.txt", "feature\n")
+	lgit(t, f.other, "pull", "-q", "origin", "main")
+	lgit(t, f.other, "commit", "-q", "--allow-empty", "-m", "nothing")
+	lgit(t, f.other, "push", "-q", "origin", "HEAD:main")
+	lgit(t, f.a.Cwd, "checkout", "-q", "-b", "ff-empty", old)
+	lgit(t, f.a.Cwd, "commit", "-q", "--allow-empty", "-m", "nothing")
+	empty := lgit(t, f.a.Cwd, "rev-parse", "--short", "HEAD")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", "HEAD:refs/heads/ci/"+id+"-failfirst")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	f.rebased(id, "", "2001-01-01T00:00:00")
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	if !f.remoteHas("ci/"+id+"-failfirst") || !strings.Contains(out, empty) {
+		t.Fatalf("an empty commit proves nothing: keep the branch and name %s:\n%s", empty, out)
+	}
 }

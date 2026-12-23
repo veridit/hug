@@ -305,30 +305,64 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 }
 
 // notOnMain names the first commit of sha (as "SHA subject") that main does
-// not have, "" when every one is there, proved by content: git cherry finds
-// its patch on main. Nothing else proves it: a subject and a date survive an
-// amend that changes everything. A merge has no patch id, so a merge main
-// lacks is kept unless proved otherwise; and a comparison that fails is
-// "not proved" too: it never reads as landed.
+// not have, "" when every one is there. A commit is there only when its record
+// (git diff-tree --raw --no-abbrev: paths, modes, both blob ids) is byte for
+// byte the record of a commit on main since the fork: a patch id ignores
+// whitespace, so git cherry can call "a b" and "ab" one change. A rebase onto
+// an unrelated main keeps the record; a rewrite does not, and stays kept. A
+// merge has no patch, so a merge main lacks is kept too, and a comparison that
+// fails is "not proved": it never reads as landed.
 func (e Env) notOnMain(ctx context.Context, sha, main string) string {
+	cannot := func(err error) string {
+		return short(sha) + " (cannot compare it with main: " + oneLine(err.Error()) + ")"
+	}
 	label := func(c string) string {
 		subject, _ := e.git(ctx, e.Dir, "log", "-1", "--format=%s", c)
 		return strings.TrimSpace(short(c) + " " + subject)
 	}
 	merges, err := e.git(ctx, e.Dir, "rev-list", "--merges", main+".."+sha)
 	if err != nil {
-		return short(sha) + " (cannot compare it with main: " + oneLine(err.Error()) + ")"
+		return cannot(err)
 	}
 	if first, _, _ := strings.Cut(merges, "\n"); first != "" {
 		return label(first) + " (a merge: main may not hold its content)"
 	}
-	out, err := e.git(ctx, e.Dir, "cherry", main, sha)
+	side, err := e.git(ctx, e.Dir, "rev-list", "--no-merges", "--reverse", main+".."+sha)
 	if err != nil {
-		return short(sha) + " (cannot compare it with main: " + oneLine(err.Error()) + ")"
+		return cannot(err)
 	}
-	for _, l := range strings.Split(out, "\n") {
-		if c, ok := strings.CutPrefix(l, "+ "); ok {
-			return label(strings.TrimSpace(c))
+	if side == "" {
+		return ""
+	}
+	base, err := e.git(ctx, e.Dir, "merge-base", main, sha)
+	if err != nil {
+		return cannot(err)
+	}
+	const rec = "--no-merges"
+	records := func(rev ...string) ([]string, error) {
+		args := append([]string{"log", rec, "--root", "--raw", "--no-abbrev", "--no-renames", "--format=%x02"}, rev...)
+		out, err := e.git(ctx, e.Dir, args...)
+		if err != nil {
+			return nil, err
+		}
+		return strings.Split(out, "\x02")[1:], nil
+	}
+	onMain, err := records(base + ".." + main)
+	if err != nil {
+		return cannot(err)
+	}
+	have := map[string]bool{}
+	for _, r := range onMain {
+		have[strings.TrimSpace(r)] = true
+	}
+	for _, c := range strings.Split(side, "\n") {
+		one, err := records("-1", c)
+		if err != nil || len(one) != 1 {
+			return cannot(fmt.Errorf("cannot read the change of %s", short(c)))
+		}
+		r := strings.TrimSpace(one[0])
+		if r == "" || !have[r] { // an empty change proves nothing
+			return label(c)
 		}
 	}
 	return ""
