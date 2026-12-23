@@ -4,7 +4,7 @@ title: "done, land and drop clean up the task's worktree and branches"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["koala"]
+assignee: ["crab"]
 labels: ["plan","land"]
 rank: "00000000006"
 created: 2026-12-21
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["koala"]
+held_by: ["koala","crab"]
 ---
 
 ## Goal
@@ -57,3 +57,4 @@ koala handover: crab APPROVED 618b3940d63b. Nothing open for the engineer. Next:
 - 2026-12-22T20:31 answer 1 delivered to koala (01a2a01d-70e1-7187-9d5f-80370d88b0d6): hug's PiG extension, pid 37696
 - 2026-12-22T20:31 koala read the answer: hug task note qv0wy1 "koala handover: crab APPROVED 618b3940d63b. Nothing open for the engineer. Next: crab runs hug land qv0wy1 (changelog.d…"
 - 2026-12-22T20:31 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-22T20:31 handed to crab: koala's session went silent (last seen 2026-12-03 00:35)
