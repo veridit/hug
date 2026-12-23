@@ -3,7 +3,7 @@ id: rkp98x
 title: "Opening the TUI types the terminal's colour answer into a request"
 state: todo
 type: bug
-priority: ""
+priority: "high"
 assignee: []
 labels: ["tui"]
 rank: "zzzzzzzzzzzz"
