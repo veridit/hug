@@ -1,7 +1,7 @@
 ---
 id: hnax43
 title: "Test cleanup in huginn/board can find .git not empty"
-state: todo
+state: "doing"
 type: bug
 priority: "medium"
 assignee: ["griffin"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzxs"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
+doing_since: "2026-12-23T16:35"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["griffin"]
 ---
 
 ## Goal
@@ -34,3 +40,7 @@ Suspect, not proven: git's detached automatic maintenance after commit or worktr
 ## Notes
 
 Rulings: dedicated worktree from origin/main. Trace the writer before choosing a fix. Isolated disposable test repos only, no changes to user git config, no cleanup retries or sleeps. Commit a failing regression first. Audit shared test helper coverage, production unaffected. Coordinate before touching kwfnsj files. Focused tests by name only, GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19. No heavy stress or scripts/pretest until crab GO. One pretest on committed rebased tree with exit in file then. changelog.d/hnax43.md, stop only own pids never pkill, push task branch only no ci/, request review. Crab lands.
+
+
+## History
+- 2026-12-23T16:35 todo -> doing/active (take)
