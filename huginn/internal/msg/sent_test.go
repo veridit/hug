@@ -106,16 +106,33 @@ func TestSentSaysNobodyWillReadAMessageToAnEarlierHolderOfTheName(t *testing.T) 
 	if got := sentList(t, w, alice); str(got[0], "state") != "delivered" || str(got[1], "state") != "delivered" {
 		t.Fatalf("while the old wren runs the orders are delivered, got %v", got)
 	}
-	old.stopExtension()
-	w.userRun(w.pig(w.repoA), "wren")
+	rRead, code, out := w.cli(alice, "send", "wren", "read before the end")
+	if code != 0 {
+		t.Fatalf("alice -> wren: exit %d\n%s", code, out)
+	}
+	if _, code, out := w.runAsPig(old, nil, "read", str(rRead, "id")); code != 0 {
+		t.Fatalf("old wren read: exit %d\n%s", code, out)
+	}
+	// The name is picked again while the old run still lives: it still
+	// reads, so its messages are not lost.
 	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.clock.Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
+	for _, it := range sentList(t, w, alice) {
+		if str(it, "state") == "nobody will read it" {
+			t.Fatalf("the old wren still runs, yet: %v", it)
+		}
+	}
+	old.stopExtension()
+	w.userRun(w.pig(w.repoA), "wren")
 
 	items := sentList(t, w, alice)
 	by := map[string]map[string]any{}
 	for _, it := range items {
 		by[str(it, "id")] = it
+	}
+	if str(by[str(rRead, "id")], "state") != "read" {
+		t.Errorf("a message the old wren read stays read: %v", by[str(rRead, "id")])
 	}
 	for _, id := range []string{str(rTask, "id"), str(rPlain, "id")} {
 		if str(by[id], "state") != "nobody will read it" {
