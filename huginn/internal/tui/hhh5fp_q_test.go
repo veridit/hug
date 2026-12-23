@@ -56,7 +56,9 @@ func TestCornerCountsThisTasksQuestions(t *testing.T) {
 	if got := cornerOf(o); !strings.Contains(got, "? ") || !strings.HasSuffix(got, "for you") || strings.Contains(got, "Q ·") {
 		t.Fatalf("overview corner = %q, want '? N for you' and no Q", got)
 	}
-	d := stageBoard(t)
+	// Another task, the board still asking the viewer elsewhere: no Q corner
+	// and not the board's total either.
+	d := press(m, "esc")
 	d = openTask(t, d, "bbbbbb")
 	if got := cornerOf(d); strings.Contains(got, "Q ·") || strings.Contains(got, "for you") {
 		t.Fatalf("a task with no question for the viewer shows %q, want no Q corner", got)

@@ -1,5 +1,5 @@
 == check id marked at 80
-HUG · overview › ASKED                                               ? 1 for you
+HUG · overview › ASKED                                    Q · 1 question for you
 [doing]  [asked]  [feature]  assigned:wyvern · m                                
 created ########## · updated ########## · mainta                                
 ────────────────────────────────────────────────────────────────────────────────
@@ -60,7 +60,7 @@ REQUESTS
 ─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Enter open · n/p task · Esc back · : cmd · ? help                  
 == check id marked at 140
-HUG · overview › ASKED                                                                                                           ? 1 for you
+HUG · overview › ASKED                                                                                                Q · 1 question for you
 [doing]  [asked]  [feature]  assigned:wyvern · m                                                                                            
 created ########## · updated ########## · mainta                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

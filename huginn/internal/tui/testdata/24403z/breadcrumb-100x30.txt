@@ -1,9 +1,9 @@
 == overview 100x30
-HUG · overview › ASKED › bbbbbb                                                          ? 5 for you
+HUG · overview › ASKED                                                        Q · 1 question for you
 [todo]  [design]  [feature]  [high]  unassigned                                                     
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Bravo task                                                                                          
+   bbbbbb   Bravo task                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? pick one?                                                                                       
     └ crab · 3 min ago · answer                                                                     
@@ -30,11 +30,11 @@ no dependencies or dependents
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == list 100x30
-HUG · list › state:!done /state:todo › bbbbbb                                                       
+HUG · list › state:!done /state:todo                                                                
 [todo]  [feature]  [high]  unassigned                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Bravo task                                                                                          
+   bbbbbb   Bravo task                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                
 g                                                                                                   
@@ -61,11 +61,11 @@ no dependencies or dependents
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                      
 == board 100x30
-HUG · board › TODO › bbbbbb                                                                         
+HUG · board › TODO                                                                                  
 [todo]  [feature]  [high]  unassigned                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Bravo task                                                                                          
+   bbbbbb   Bravo task                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                
 g                                                                                                   

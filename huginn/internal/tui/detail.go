@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/charmbracelet/glamour"
 	gansi "github.com/charmbracelet/glamour/ansi"
@@ -757,6 +758,59 @@ func (m *model) focusOn(t task.Task, q asked) {
 	}
 }
 
+// myQuestions are the open questions t asks the viewer in page order: the
+// blocks at the top, then those on a check, by check (hhh5fp check 7).
+func (m model) myQuestions(t task.Task) []asked {
+	out := m.blockQuestions(t)
+	var onCheck []asked
+	for _, q := range m.askedAll(t) {
+		if q.check > 0 {
+			onCheck = append(onCheck, q)
+		}
+	}
+	sort.SliceStable(onCheck, func(i, j int) bool { return onCheck[i].check < onCheck[j].check })
+	return append(out, onCheck...)
+}
+
+// jumpQuestion is Q: the focus goes to the question after the focused one
+// (the first when none is focused), in page order, around the end; a
+// folded Acceptance opens, and the page scrolls to show the question with
+// its answer action (hhh5fp check 7).
+func (m *model) jumpQuestion() {
+	t, ok := m.selected()
+	if !ok {
+		return
+	}
+	qs := m.myQuestions(t)
+	if len(qs) == 0 {
+		m.message = "no open question for you on this task"
+		return
+	}
+	next := 0
+	if cur, ok := m.focusedQuestion(t); ok {
+		for i, q := range qs {
+			if q.n == cur.n && q.check == cur.check && q.what == cur.what {
+				next = (i + 1) % len(qs)
+				// A focused question out of view is shown first, not passed.
+				if s, e, ok := m.markedBlock(); ok && (s < m.viewport.YOffset || e >= m.viewport.YOffset+m.viewport.Height) {
+					next = i
+				}
+			}
+		}
+	}
+	q := qs[next]
+	if q.check > 0 && m.sectionShut(t, "acceptance") {
+		if m.unfolded == nil {
+			m.unfolded = map[string]bool{}
+		}
+		m.unfolded["acceptance"] = true
+	}
+	m.focusOn(t, q)
+	m.entered = false
+	m.syncDetail()
+	m.showMarked()
+}
+
 // focusedQuestion is the question asked of you where the focus is: the
 // focused block, or the focused check's question.
 func (m model) focusedQuestion(t task.Task) (asked, bool) {
@@ -1214,6 +1268,12 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 			checks = append(checks, m.styleMarked(label, w, m.checkStyle(a.Checked)))
 		}
 		if mark != "" {
+			// Only the ? is amber, the row's own colours stay (hhh5fp check 8).
+			outer := m.checkStyle(a.Checked)
+			if a.Struck {
+				outer = m.styles.dim.Strikethrough(true)
+			}
+			checks[len(checks)-1] = m.amberFirstMark(checks[len(checks)-1], outer)
 			// The question once, under its check: what it asks, then who.
 			asked := markAt(stopAsked, i)
 			if what := markPlain(strings.TrimSpace(q.what), asked, false); what != "" && !repeatsCheck(q, a) {
@@ -1779,6 +1839,51 @@ func (m model) cursorMark(label string, style lipgloss.Style) string {
 		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+// amberFirstMark draws the first "?" of the styled row in the amber of
+// overview ASKED and opens the row's own style again after it. A row with
+// no colour (NO_COLOR) is returned as it is.
+func (m model) amberFirstMark(row string, outer lipgloss.Style) string {
+	rendered := outer.Render("x")
+	open, _, _ := strings.Cut(rendered, "x")
+	line, rest, more := strings.Cut(row, "\n")
+	plain := ansi.Strip(line)
+	b := strings.Index(plain, "?")
+	if b < 0 {
+		return row
+	}
+	// Walk the first line to the rune that is the at'th visible one.
+	at := utf8.RuneCountInString(plain[:b])
+	visible, i := 0, 0
+	for i < len(line) {
+		if line[i] == 0x1b {
+			j := i + 1
+			for j < len(line) && !(line[j] >= '@' && line[j] <= '~' && j > i+1) {
+				j++
+			}
+			i = j + 1
+			continue
+		}
+		if visible == at {
+			break
+		}
+		_, w := utf8.DecodeRuneInString(line[i:])
+		i += w
+		visible++
+	}
+	if i >= len(line) {
+		return row
+	}
+	reset := ""
+	if open != "" {
+		reset = "\x1b[0m"
+	}
+	line = line[:i] + reset + m.styles.forYou.Render("?") + open + line[i+1:]
+	if more {
+		line += "\n" + rest
+	}
+	return line
 }
 
 // checkStyle colours an acceptance check: ticked ones green, open ones in the
