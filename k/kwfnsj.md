@@ -4,7 +4,7 @@ title: "IN PROGRESS shows approved work as if the member still did it"
 state: todo
 type: feature
 priority: "low"
-assignee: []
+assignee: ["robin"]
 labels: ["tui"]
 rank: "zzzzzzzzzzzl"
 created: 2026-12-23
