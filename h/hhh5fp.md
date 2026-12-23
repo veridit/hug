@@ -61,6 +61,7 @@ check 4: f1b008c7c: TestTitleBlockReadsLikeTheBoard asserts #tag words on the cr
 check 6: f1b008c7c: TestCornerCountsThisTasksQuestions (3 questions, overview keeps '? N for you', no Q on a task with none, width 36 keeps Q), TestCornerOneQuestionIsSingular. Mutants: singular off -> TestCornerOneQuestionIsSingular FAIL; overview-only guard off -> TestCornerCountsThisTasksQuestions FAIL; narrow squeeze off -> same FAIL
 check 7: f1b008c7c: TestQRevealsAndCyclesMyQuestions, TestQWithOneQuestionReturnsThere, TestQKeysAroundIt (a answers, ? help, Q typed in the answer). Mutant: out-of-view reveal off -> TestQRevealsAndCyclesMyQuestions FAIL. Help row Q in helpkeys.go. Not tested: a folded Acceptance opening on Q (code in jumpQuestion, no test).
 check 8: f1b008c7c: TestAmberOnCornerAndQuestionMark (underlined amber Q in corner, only the ? amber on check 2 row, NO_COLOR keeps symbols). Mutant: amberFirstMark call off -> FAIL
+chipmunk: f1b008c7c pushed to origin/hhh5fp: Q corner+key, amber ?, 19 goldens regenerated (diff reviewed: only title block and corner lines changed), changelog.d/hhh5fp.md, go vet tui ok. Whole tui pkg run once before regenerating listed the 19; the 17 -run names re-ran ok after update. Not done: pretest (asking crab), main not yet merged in.
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
