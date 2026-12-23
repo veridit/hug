@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: ["lizard2"]
 labels: []
-rank: "zzzzzzzzzzzs"
+rank: "zzzzzzzzzzzr"
 created: 2026-12-22
 updated: 2026-12-22
 doing_since: "2026-12-22T18:24"
