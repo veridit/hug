@@ -4,7 +4,7 @@ title: "hug task ask: refuse a second open question on the same check"
 state: todo
 type: feature
 priority: "low"
-assignee: []
+assignee: ["monkey"]
 labels: ["plan","board","paper-cut"]
 rank: "000000003"
 created: 2026-12-21
