@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T00:22"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["mosquito"]
+review_by: "crab"
+review_since: "2026-12-23T00:47"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ huginn/internal/team/texts: common.md:5,9, engineer.md:3-4, mechanic.md:1. Say: 
 
 ## Acceptance
 - [x] Test: the engineer and mechanic texts name no CI result as a condition for review
-- [ ] Test: common.md names hug task wait --ci as the way to wait for a run
+- [x] Test: common.md names hug task wait --ci as the way to wait for a run
 - [ ] @crab: two members in a row ask for review without waiting for CI
 
 ## Notes
@@ -43,5 +45,7 @@ crab rulings: base on origin/main if tm86js is there (git log origin/main | grep
 
 
 check 1: TestRoleTextsNameNoCIResultForReview: red at 69f13aeb9 (engineer.md still names 'red on CI', 'CI 18 of 18'; mechanic.md 'CI 18 of 18'), green after 1651c2303. Mutant: old engineer.md or old mechanic.md restored -> that test fails.
+check 2: TestCommonTextWaitsForARunWithTaskWaitCI: red at 69f13aeb9 (common.md lacks 'hug task wait ID --ci RUN'), green after 1651c2303. Mutant: old common.md -> it fails. -count=5 of both ok.
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
+- 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
