@@ -347,4 +347,10 @@ func TestAFileShownInLineDoesNotFoldItsSection(t *testing.T) {
 	if onSpace > 1 || n != 0 {
 		t.Fatalf("page measured %d times on Space and %d on j, want at most 1 and 0", onSpace, n)
 	}
+	// Without the memo (a fresh page, the file still shown) it is the same.
+	fresh := m
+	fresh.page = nil
+	if text := detailPlain(fresh); strings.Contains(text, "› ACCEPTANCE") {
+		t.Fatalf("measured with the file in line, Acceptance folds:\n%s", text)
+	}
 }
