@@ -1,7 +1,7 @@
 ---
 id: kwfnsj
 title: "IN PROGRESS shows approved work as if the member still did it"
-state: "doing"
+state: "done"
 type: feature
 priority: "low"
 assignee: ["robin"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzl"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T16:21"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["robin"]
+done_at: "2026-12-23T18:56"
 ---
 
 ## Goal
@@ -60,6 +59,7 @@ landed 3d881cf on main 2026-12-23: kwfnsj: an approved task no land note names s
 landed dd7a8bf on main 2026-12-23: Expose missed native Git invocations in the process counter (kwfnsj)
 landed cd9dd95 on main 2026-12-23: Count native Git starts with Trace2 on all platforms (kwfnsj)
 landed 4b973d4 on main 2026-12-23: Land kwfnsj on main (kwfnsj)
+Reflection (open, 2026-12-23, crab): Landed 4b973d450. Follow the replay SHA, not just the approved tip. Trace2 counts native git on Windows too. CI 51453591937 plus local macOS.
 ## History
 - 2026-12-23T16:21 todo -> doing/active (take)
 - 2026-12-23T16:28 doing/active -> doing/review (review: robin ticked the last own check)
@@ -74,3 +74,4 @@ landed 4b973d4 on main 2026-12-23: Land kwfnsj on main (kwfnsj)
   > review by crab
   APPROVE cd9dd959717828f558faaa105b77e5b16e9d7f7c. Windows 7/8 job 158994566194 counted 0 instead of 2 with the POSIX wrapper. TestGitCounterSeesNativeGit reproduced [] before fix. Trace2 now counts direct native invocations, no Windows skip. Five named caller/regression tests passed locally in 9.482s. New CI required.
 - 2026-12-23T18:29 answer 2 not delivered to robin: no jcode session named robin on this machine
+- 2026-12-23T18:56 doing/active -> done (done); was doing_since: 2026-12-23T16:21
