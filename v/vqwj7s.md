@@ -49,3 +49,4 @@ check 2: TestCommonTextWaitsForARunWithTaskWaitCI: red at 69f13aeb9 (common.md l
 ## History
 - 2026-12-23T00:22 todo -> doing/active (take)
 - 2026-12-23T00:47 doing/active -> doing/review (review: mosquito ticked the last own check)
+- 2026-12-23T00:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
