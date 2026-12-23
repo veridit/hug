@@ -20,9 +20,9 @@ ACCEPTANCE ○2
                                                                                                     
 no dependencies or dependents                                                                       
                                                                                                     
-› HISTORY (1)                                                                                       
+⌄ HISTORY (1)                                                                                       
                                                                                                     
-                                                                                                    
+• 2026-11-20T09:50 todo -> doing/active (take)                                                      
                                                                                                     
                                                                                                     
                                                                                                     
@@ -58,5 +58,5 @@ Inline marks on a task's text; resolved dialogue moves to a history file
 · ? History file: one append-only history.md per task in its files (.hug/tasks/p/p87ngv/history.md),
     linked from the ticket, with each resolved mark as a dated entry quoting the original text, the 
     exchange and the change made. Is that the right name and shape?                                 
-↓── • match 1 of 28 · next · N previous · Esc clear ────────────────────────────────────────────────
+↓── • match 1 of 25 · next · N previous · Esc clear ────────────────────────────────────────────────
 next-, N previous match · / find again · Esc clear · ? help · quit                                  

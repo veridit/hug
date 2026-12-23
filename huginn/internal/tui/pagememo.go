@@ -62,6 +62,20 @@ type pageMemo struct {
 		page string
 		v    []string
 	}
+	// tall: the sections taller than the page area, worked out once per
+	// page, size and board (qs6xxh): it takes a whole page drawn open.
+	tall struct {
+		key tallKey
+		v   map[string]int
+		ok  bool
+	}
+}
+
+type tallKey struct {
+	id, user      string
+	doc           *task.Document
+	width, height int
+	board         int64
 }
 
 func newPageMemo() *pageMemo { return &pageMemo{} }

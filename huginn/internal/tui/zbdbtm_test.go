@@ -165,17 +165,17 @@ func TestEnterOnSectionLinkOpensAtHeading(t *testing.T) {
 // that names it; Space again (or Esc) folds it away; the focus stays.
 func TestSpaceShowsFileInLine(t *testing.T) {
 	t.Parallel()
-	m := tabTo(t, fileLinkModel(t), "▸sample.txt")
+	m := tabTo(t, fileLinkModel(t), "open ▸sample.txt")
 	m = press(m, " ")
 	page := pageText(m)
-	at := strings.Index(page, "▸sample.txt")
+	at := strings.Index(page, "open ▸sample.txt")
 	in := strings.Index(page, "line 1: sample text file for zbdbtm")
 	next := strings.Index(page, "An attachment link")
 	if m.glance || at < 0 || in < at || next < in {
 		t.Fatalf("Space on sample.txt: not in line under its line (glance %v):\n%s", m.glance, page)
 	}
 	m = press(m, "esc")
-	if page := pageText(m); strings.Contains(page, "line 1: sample text file") || !marked(page, "▸sample.txt") {
+	if page := pageText(m); strings.Contains(page, "line 1: sample text file") || !marked(page, "open ▸sample.txt") {
 		t.Fatalf("Esc did not fold the file away and keep the link:\n%s", page)
 	}
 }

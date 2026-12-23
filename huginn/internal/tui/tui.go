@@ -218,6 +218,11 @@ type model struct {
 	// page, by key (8a0ybb). A new page opens with them all folded.
 	fold     int
 	unfolded map[string]bool
+	// jumped: the sections only an H/L jump opened, which the next jump
+	// away folds again; jump where the last one left the view (qs6xxh).
+	jumped map[string]bool
+	noTall bool // a page drawn with no section folded by size: how tall each is
+	jump   jumpAt
 	// glance: a file shown in the detail pane (scrxak); glanceHead is its
 	// "path · size · i of N" line, glanceBody its escaped text.
 	glance                 bool
@@ -1538,6 +1543,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Some PTYs report zero before their first usable size is available.
 		// Keep the default or last layout until both dimensions are known.
 		if msg.Width > 0 && msg.Height > 0 {
+			m.pinReaderSection()
 			m.width = msg.Width
 			m.height = msg.Height
 			m.resize()
@@ -2029,6 +2035,13 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					step = -1
 				}
 				m.stepTask(step)
+			case "H", "L":
+				// The previous and next heading (qs6xxh); in a list H/L mark a column.
+				if k == "L" {
+					m.jumpHeading(1)
+				} else {
+					m.jumpHeading(-1)
+				}
 			case "j", "down", "k", "up":
 				// With a list focused, j/k step through it and scroll the
 				// page past either end; with the page focused they scroll.

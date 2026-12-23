@@ -113,7 +113,7 @@ func TestTmuxZhvkmjFilesOnItself(t *testing.T) {
 	for i := 0; i < 6; i++ {
 		send("Tab")
 		time.Sleep(150 * time.Millisecond)
-		if strings.Contains(tmux("capture-pane", "-p", "-t", "zhv:0.0"), "▸ FILES (2)") {
+		if strings.Contains(tmux("capture-pane", "-p", "-t", "zhv:0.0"), "▸ FILES") {
 			break
 		}
 	}

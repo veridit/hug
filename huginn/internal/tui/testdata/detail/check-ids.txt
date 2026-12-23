@@ -14,7 +14,7 @@ So PURPOS reads clearly.
 PRINCIPLE                                                                       
 As PRINCI does.                                                                 
                                                                                 
-DETAILS                                                                         
+⌄ DETAILS (1)                                                                   
 Seen in DETAIL.                                                                 
                                                                                 
 ACCEPTANCE ○2                                                                   
@@ -30,12 +30,12 @@ REQUESTS
    Please look at REQUES too.                                                   
    └ crab: Done, as in RESOLV.                                                  
                                                                                 
-› HISTORY (4)                                                                   
+⌄ HISTORY (4)                                                                   
                                                                                 
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+• ################ todo -> doing/active (take)                                  
+• ################ doing/active -> doing/asked (ask)                            
+• ################ request 1 by jhf                                             
+• ################ resolved request 1 by crab                                   
                                                                                 
                                                                                 
                                                                                 
@@ -75,7 +75,7 @@ So PURPOS reads clearly.
 PRINCIPLE                                                                                                                                   
 As PRINCI does.                                                                                                                             
                                                                                                                                             
-DETAILS                                                                                                                                     
+⌄ DETAILS (1)                                                                                                                               
 Seen in DETAIL.                                                                                                                             
                                                                                                                                             
 ACCEPTANCE ○2                                                                                                                               
@@ -91,12 +91,12 @@ REQUESTS
    Please look at REQUES too.                                                                                                               
    └ crab: Done, as in RESOLV.                                                                                                              
                                                                                                                                             
-› HISTORY (4)                                                                                                                               
+⌄ HISTORY (4)                                                                                                                               
                                                                                                                                             
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
+• ################ todo -> doing/active (take)                                                                                              
+• ################ doing/active -> doing/asked (ask)                                                                                        
+• ################ request 1 by jhf                                                                                                         
+• ################ resolved request 1 by crab                                                                                               
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

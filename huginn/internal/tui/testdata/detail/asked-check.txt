@@ -22,9 +22,9 @@ q
                                                                                 
 no dependencies or dependents                                                   
                                                                                 
-› HISTORY (1)                                                                   
+⌄ HISTORY (1)                                                                   
                                                                                 
-                                                                                
+• 2026-11-17T09:50 doing/active -> doing/asked (ask)                            
                                                                                 
                                                                                 
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────
@@ -53,9 +53,9 @@ q
                                                                                                                                             
 no dependencies or dependents                                                                                                               
                                                                                                                                             
-› HISTORY (1)                                                                                                                               
+⌄ HISTORY (1)                                                                                                                               
                                                                                                                                             
-                                                                                                                                            
+• 2026-11-17T09:50 doing/active -> doing/asked (ask)                                                                                        
                                                                                                                                             
                                                                                                                                             
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────

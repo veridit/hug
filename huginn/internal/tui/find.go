@@ -267,6 +267,9 @@ func (m *model) openFoldsHolding(text string) {
 	}
 	changed := false
 	for _, f := range m.folds(t) {
+		if !m.foldTall(t, f.key) {
+			continue // short: open without a find
+		}
 		if m.unfolded[f.key] && !m.find.opened[f.key] {
 			continue // the reader opened it
 		}

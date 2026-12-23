@@ -35,7 +35,7 @@ func TestPageShowsBothDetailsTexts(t *testing.T) {
 	m = openTask(t, m, r.Task.ID)
 	// Three lines, so open on the page (hya1st), both texts in it.
 	page := detailPlain(m)
-	if !strings.Contains(page, "\nDETAILS\n") || strings.Contains(page, "› DETAILS") {
+	if !strings.Contains(page, "\n⌄ DETAILS (2)\n") || strings.Contains(page, "› DETAILS") {
 		t.Fatalf("the short Details is not open:\n%s", page)
 	}
 	n, o := strings.Index(page, "New hug wrote this."), strings.Index(page, "Old hug wrote this.")

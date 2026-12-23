@@ -19,7 +19,7 @@ You land on your question, a file it names is a link on it, and the page reads s
                                                                                                     
 › DETAILS (5)                                                                                       
                                                                                                     
-▸ ACCEPTANCE ○3 · j/k scroll · [ ] step · Space ticks · - strikes out                               
+⌄ ACCEPTANCE ○3 (46 lines)                                                                          
 > ☒ 1. Jørgen approves a mock of p87ngv's detail with FOR YOU first, the link, and the short-to-long
        order (frames attached) (not relevant: the FOR YOU mock is replaced: Jørgen chose scroll-to- 
        question, no FOR YOU block (request 1, 2026-11-20); new mock is check 10, crab, 2026-11-20)  
@@ -38,20 +38,20 @@ created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Detail view: short sections before long, folded long sections, scroll markers                       
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
-     (its checks 1-2). Here: old mock check 1 and the FOR YOU order check 6 are struck, the FOR YOU 
-     questions 2 and 3 are closed with your answer, and the order check is rewritten without FOR YOU
-     (check 11).                                                                                    
-2. jhf · 42 h ago · resolved                                                                        
-   And we're working on a much more intricate system of inline things where we use the new syntax   
-   and everything. It's another ticket. So wouldn't that kind of replace this let's write something 
-   special in the header, but we can jump down to the things and then you can interact with them    
-   where you're at. So this is kind of moot at that point, being taken over by the other task?      
-   └ crab: Yes, mostly. Jumping to the things and acting on them where they are is p87ngv's inline  
-     marks, so this task's jump check (2) and its land-on-the-question checks (5, 7, 10) are struck 
-     and point there or to qcq3tm (the landing fix shipping now). What p87ngv does not cover stays  
-     here, now medium priority: the section order (Purpose, Principle, Goal, Acceptance, short      
-     sections, then long ones folded, check 11) and the ↑/↓ scroll markers (check 9). Title and Goal
-     say just that. Check 12 is your look at frames of it.                                          
+        sections, then long sections folded (not relevant: the question landing is qcq3tm's;        
+        replaced by check 12, the order only, crab, 2026-11-20)                                     
+· ☐ 11. No DESCRIPTION heading and no FOR YOU block; order is Purpose, Principle, Goal, Acceptance, 
+        short sections (Files, Depends on, Parent/children, requests), then Relevant details, Notes,
+        History; long sections fold to one line until opened (golden 100x30 and 160x45)             
+· ☐ 12. Jørgen approves frames (ANSI at 100x30) of this task's page in the new order, the long      
+        sections folded, ↑/↓ markers shown                                                          
+· ☐ 13. The page has no DESCRIPTION heading: the Goal shows under GOAL, and 'Relevant details' is   
+        headed DETAILS in hug tui and hug task show; new tasks write '## Details' and both names    
+        still read (test, golden)                                                                   
+                                                                                                    
+no dependencies or dependents                                                                       
+                                                                                                    
+› REQUESTS (22 lines)                                                                               
                                                                                                     
 › QUESTIONS (3)                                                                                     
                                                                                                     

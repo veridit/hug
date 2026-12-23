@@ -196,16 +196,25 @@ func (m model) idStops(t task.Task) []idStop {
 	add(stopText, 0, text("description"), true)
 	add(stopText, 1, text("purpose"), true)
 	add(stopText, 2, text("principle"), true)
-	if m.detailsShort(t) || m.unfolded["details"] {
+	if m.foldOpen(t, "details") {
 		add(stopDetails, 0, text("details"), true)
 	}
+	// A section folded by size has no ids to stop on (qs6xxh).
+	tall := m.tallSections(t)
+	shut := func(key string) bool { _, ok := tall[key]; return ok && !m.unfolded[key] }
 	for i, a := range t.Acceptance {
+		if shut("acceptance") {
+			break
+		}
 		add(stopCheck, i, checkText(a), true)
 		if cq, ok := m.checkQuestion(t, i+1); ok && !repeatsCheck(cq, a) {
 			add(stopAsked, i, strings.TrimSpace(cq.what), false)
 		}
 	}
 	for i, d := range task.DependencyDetails(t, m.all) {
+		if shut("dependencies") {
+			break
+		}
 		if !d.Missing {
 			if target, err := task.Resolve(m.all, d.ID); err == nil {
 				out = append(out, idStop{where: stopDeps, index: i, shown: target.ID, target: target})
@@ -216,18 +225,27 @@ func (m model) idStops(t task.Task) []idStop {
 	// A condition as written; what hug saw when it checked is not
 	// scanned: checking runs git, and this runs on every frame.
 	for i, w := range t.Waits {
+		if shut("dependencies") {
+			break
+		}
 		add(stopWait, i, oneLine(w.Text), false)
 	}
 	for i, d := range task.Dependents(t, m.all) {
+		if shut("dependencies") {
+			break
+		}
 		if target, err := task.Resolve(m.all, d.ID); err == nil {
 			out = append(out, idStop{where: stopDependents, index: i, shown: target.ID, target: target})
 		}
 	}
 	for i, c := range m.children(t) {
+		if shut("children") {
+			break
+		}
 		out = append(out, idStop{where: stopChildren, index: i, shown: c.ID, target: c})
 	}
 	for i, l := range m.links(t) {
-		if l.Missing {
+		if l.Missing || shut("links") {
 			continue
 		}
 		if target, ok := m.taskAt(l.Path); ok {
@@ -235,11 +253,14 @@ func (m model) idStops(t task.Task) []idStop {
 		}
 	}
 	for i, s := range sections {
-		if otherSection(s.name) {
+		if otherSection(s.name) && !shut("section:"+s.name) {
 			add(stopSection, i, s.text, true)
 		}
 	}
 	for i, r := range t.Requests {
+		if shut("requests") {
+			break
+		}
 		add(stopRequest, i, requestStopText(m.shownRequest(r)), true) // a link's home and the targets too (ec6z6j)
 		if r.Resolved != nil {
 			add(stopResolved, i, r.Resolved.Text, true)
@@ -247,7 +268,7 @@ func (m model) idStops(t task.Task) []idStop {
 	}
 	// The long sections: their ids are stops only while they are open
 	// (8a0ybb); folded, the page shows none of their text.
-	open := func(key string) bool { return m.unfolded[key] }
+	open := func(key string) bool { return m.foldOpen(t, key) }
 	if open("questions") {
 		for k, q := range m.recordQuestions(t) {
 			add(stopRecord, 2*k, safe(strings.TrimRight(q.Text, "\n")), false)

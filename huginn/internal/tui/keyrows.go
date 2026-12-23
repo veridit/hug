@@ -47,6 +47,8 @@ var keyRows = []keyRow{
 	{"previous column", "H", "Mark the previous column", inRows},
 	{"order", "o", "Order by the marked column; again flips it", inRows},
 	{"up to the epic", "u", "Up one level, as Esc does", inDetail},
+	{"next heading", "L", "Jump to the next heading; a tall section opens", inTask},
+	{"previous heading", "H", "Jump to the previous heading", inTask},
 	{"page down", "J", "Scroll half a page down", inTask},
 	{"page up", "K", "Scroll half a page up", inTask},
 	{"find", "/", "Find in this page or file; n / N step the matches", inDetail},

@@ -126,9 +126,7 @@ func (a *askedTmux) tabTo(want string) string {
 func TestTmuxTryItHereLinksOpen(t *testing.T) {
 	a := newLinkTmux(t, "try")
 	a.open("zbdbtm", "A file named in a task opens from the task in the embedded viewer")
-	// Details is a long section, folded: Tab to it, Enter opens it.
-	a.tabTo("▸ DETAILS")
-	a.send("Enter")
+	// Details is short, so open on the page (qs6xxh).
 	a.wait("zbdbtm Details open", []string{"TRY IT HERE"})
 
 	for _, c := range []struct {

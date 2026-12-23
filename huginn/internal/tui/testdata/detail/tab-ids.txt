@@ -22,13 +22,13 @@ LINKS
 · ├ LINKED Linked [todo]                                                        
   └ zzzzzz no task has this id                                                  
                                                                                 
-› NOTES (1)                                                                     
+⌄ NOTES (1)                                                                     
+waits on NOTED_ and zzzzzz first                                                
                                                                                 
-› HISTORY (2)                                                                   
+⌄ HISTORY (2)                                                                   
                                                                                 
-                                                                                
-                                                                                
-                                                                                
+• ################ todo -> doing/active (take)                                  
+• ################ doing/active -> doing/waiting (wait)                         
                                                                                 
                                                                                 
                                                                                 
@@ -63,13 +63,13 @@ LINKS
 · ├ LINKED Linked [todo]                                                                                                                    
   └ zzzzzz no task has this id                                                                                                              
                                                                                                                                             
-› NOTES (1)                                                                                                                                 
+⌄ NOTES (1)                                                                                                                                 
+waits on NOTED_ and zzzzzz first                                                                                                            
                                                                                                                                             
-› HISTORY (2)                                                                                                                               
+⌄ HISTORY (2)                                                                                                                               
                                                                                                                                             
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
+• ################ todo -> doing/active (take)                                                                                              
+• ################ doing/active -> doing/waiting (wait)                                                                                     
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

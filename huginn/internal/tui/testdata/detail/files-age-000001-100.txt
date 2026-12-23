@@ -14,7 +14,7 @@ Operators can see why the workflow exists.
 PRINCIPLE
 Show what the task is about before its checks.                                                    
 
-DETAILS
+⌄ DETAILS (1)
 Synthetic fixture: 60 tasks, two files on 000001.                                                 
 
 ▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out                               
@@ -34,6 +34,8 @@ FILES ⎘2
 · ⎘ bench/README.md  32 B  3 min
 · ⎘ bench/results.tsv  12 B  5 d
 
-› NOTES (1)
+⌄ NOTES (1)
+Evidence: integration tests are synthetic.                                                        
 
-› HISTORY (1)
+⌄ HISTORY (1)
+2026-11-10: created by the terminal acceptance fixture.                                           
