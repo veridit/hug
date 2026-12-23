@@ -454,6 +454,30 @@ func (d *Document) writeAnswerUnder(n int, text, by string) error {
 	return nil
 }
 
+// insertAfterQuestion writes text, a closing line of the question's block
+// ("  withdrawn ..."), after question n's last line.
+func (d *Document) insertAfterQuestion(n int, text string) error {
+	sec, ok := d.sections[QuestionsSection]
+	if !ok {
+		return &Error{Kind: "broken-file", ID: d.Task.ID, Fix: "hug task lint " + d.Task.ID}
+	}
+	lines := append([]string(nil), d.lines...)
+	for i := sec[0] + 1; i < sec[1]; i++ {
+		m := questionHead.FindStringSubmatch(strings.TrimRight(lines[i], "\r\n"))
+		if m == nil || m[2] != strconv.Itoa(n) {
+			continue
+		}
+		at := i + 1
+		for at < sec[1] && strings.HasPrefix(lines[at], "  ") {
+			at++
+		}
+		lines = append(lines[:at], append([]string{text}, lines[at:]...)...)
+		d.replace(lines)
+		return nil
+	}
+	return &Error{Kind: "broken-file", ID: d.Task.ID, Fix: "hug task lint " + d.Task.ID}
+}
+
 // withdrawOpen closes d's open questions when the task has left asked
 // (resume, wait, done, drop): nobody is waiting on them, so a later ask
 // must not bring them back. moved is the move, "doing/asked ->

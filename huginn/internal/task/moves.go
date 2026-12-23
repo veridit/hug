@@ -277,6 +277,9 @@ func (s *Store) Ask(ref string, q Question, by string) (Result, error) {
 			continue
 		}
 		c, _ := strconv.Atoi(check)
+		if e = checkAskedOpen(d.Task, c, q.N); e != nil {
+			return Result{}, e
+		}
 		if e = d.rewriteQuestionHead(q, who, c, show); e != nil {
 			return Result{}, e
 		}
@@ -304,8 +307,12 @@ func (s *Store) Ask(ref string, q Question, by string) (Result, error) {
 	if lq, ok := legacyQuestion(d.Task); ok && lq.Text != what {
 		d.appendToSection(QuestionsSection, questionHeadAt(orStamp(lq.At), 1, lq.By, lq.To, lq.Check, lq.Show)+d.newline+indent(lq.Text, "  ", d.newline))
 	}
-	n := nextQuestion(d)
 	c, _ := strconv.Atoi(check)
+	// fk62dv: one open question per check, whoever asked it.
+	if e = checkAskedOpen(d.Task, c, 0); e != nil {
+		return Result{}, e
+	}
+	n := nextQuestion(d)
 	d.appendToSection(QuestionsSection, questionBlock(n, asker, who, c, show, what, d.newline))
 	if q.Top {
 		// First among the open questions to who (s789h7).
@@ -799,4 +806,99 @@ func (s *Store) MigrateState(dryRun bool) (changed, lines []string, err error) {
 		}
 	}
 	return changed, lines, nil
+}
+
+// checkAskedOpen refuses a question about check (0: none, not judged) when
+// another open question, not except, already asks it (fk62dv): the person
+// would see two questions for one check. The rule lives here, in the store,
+// so every asker meets it: the command, MCP, the TUI, and deduce's
+// after-release ask, which says nothing of it and goes on.
+func checkAskedOpen(t Task, check, except int) error {
+	if check == 0 {
+		return nil
+	}
+	for _, q := range OpenQuestions(t) {
+		if q.Check != check || q.N == except {
+			continue
+		}
+		k, c := strconv.Itoa(q.N), strconv.Itoa(check)
+		since := strings.Replace(q.At, "T", " ", 1)
+		return usageErr(t.ID, "question "+k+" already asks check "+c+" (to "+q.To+", since "+since+"): withdraw it and ask again; to put a question first instead, hug task ask order --to "+q.To+" "+t.ID+"#"+k, "hug task ask "+t.ID+" --withdraw "+k)
+	}
+	return nil
+}
+
+// Withdraw withdraws open question n on ref (fk62dv): only by, who asked it,
+// or the board's coordinator may. The question stays in ## Questions marked
+// withdrawn with who, when and why (reason may be empty); it is no longer
+// open to its person. Another open question keeps the task asked, with the
+// stage on the oldest; the last one sends the task back to what it was
+// before the ask, as resume does. Its number is not reused, and the check
+// may be asked again. An answered or withdrawn question is refused.
+func (s *Store) Withdraw(ref string, n int, by, reason string) (Result, error) {
+	d, ts, e := s.load(ref)
+	if e != nil {
+		return Result{}, e
+	}
+	id := d.Task.ID
+	var q AskedQuestion
+	for _, x := range d.Task.Questions {
+		if x.N == n {
+			q = x
+		}
+	}
+	switch {
+	case q.N == 0:
+		return Result{}, usageErr(id, "no question "+strconv.Itoa(n)+" on "+id, "hug task show "+id)
+	case q.Answer != nil:
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was answered at "+strings.Replace(q.Answer.At, "T", " ", 1)+": an answer stays", "hug task show "+id)
+	case q.Withdrawn != nil:
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" is already withdrawn ("+strings.Replace(q.Withdrawn.At, "T", " ", 1)+", "+q.Withdrawn.Text+")", PersonWait{For: q.To, What: q.Text, Check: q.Check}.AskCommand(id))
+	}
+	by = strings.TrimSpace(by)
+	coordinator, _ := Coordinator(s.Root)
+	if by == "" || !(SameName(q.By, by) || (coordinator != "" && SameName(coordinator, by))) {
+		who := q.By
+		if coordinator != "" && !SameName(coordinator, q.By) {
+			who += " or the coordinator " + coordinator
+		}
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was asked by "+q.By+": only "+who+" withdraws it", "hug msg send "+q.By+" "+strconv.Quote("withdraw question "+strconv.Itoa(n)+" on "+id))
+	}
+	why := "withdrawn by " + by
+	if r := strings.Join(strings.Fields(reason), " "); r != "" {
+		why += ": " + r
+	}
+	withdrawn := "  withdrawn " + stamp() + " (" + why + ")" + d.newline
+	if e = d.insertAfterQuestion(n, withdrawn); e != nil {
+		return Result{}, e
+	}
+	line := "withdrew question " + strconv.Itoa(n) + " of " + q.To
+	if rest := OpenQuestions(d.Task); len(rest) > 0 {
+		set, clear := mirrorOn(d.Task.State, rest[0])
+		m := askMove(d.Task.State, set, clear)
+		m.line = line + ", " + strconv.Itoa(len(rest)) + " open"
+		if e = applyMove(d, ts, m); e != nil {
+			return Result{}, e
+		}
+		return s.finish(d, true)
+	}
+	if d.Task.State == "todo" {
+		if ownHolds(d.Task, "design") {
+			m := move{state: "todo", clear: []string{"design_question", "design_since", "design_asked_by", "design_for", "design_show"}, why: "withdraw", line: line}
+			if e = applyMove(d, ts, m); e != nil {
+				return Result{}, e
+			}
+		}
+		return s.finish(d, true)
+	}
+	if d.Task.State == "doing" && ownHolds(d.Task, "asked") {
+		// As an answer does with the stage, whatever the owner is doing
+		// meanwhile: no busy check (resume has one; a withdraw must not
+		// leave the duplicate in the person's list).
+		m := move{state: "doing", clear: stageFields("doing", "asked"), why: "withdraw", line: line}
+		if e = applyMove(d, ts, m); e != nil {
+			return Result{}, e
+		}
+	}
+	return s.finish(d, true)
 }
