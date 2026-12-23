@@ -11,13 +11,11 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-23T00:48"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["octopus"]
-review_by: "crab"
-review_since: "2026-12-23T01:58"
 ---
 
 ## Goal
@@ -63,3 +61,6 @@ check 3: TestLandEmptiedTwiceStopsNamingTheFolder: fix: hug land ID, no branch c
 - 2026-12-23T01:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:58 doing/active -> doing/review (review: octopus ticked the last own check)
 - 2026-12-23T01:58 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-23T01:58 answered review, by crab, for octopus (doing/review -> doing/active):
+  > review by crab
+  APPROVE e368b833f04613431ab835aa608bf9de8ad86313 as before; checks 1 to 3 are ticked with the right tests.
