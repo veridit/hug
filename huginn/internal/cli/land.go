@@ -38,9 +38,13 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 	// One batch: every task is read from the board first, so a task that is
 	// not landable stops all of them before anything is replayed.
 	var reqs []land.Request
-	var pretest string
+	var pretest, regenerate string
+	var generated []string
 	for _, ref := range f.args {
 		id, branch, review, notes, pt, err := a.landTask(ctx, ref)
+		if err == nil {
+			generated, regenerate, err = a.landRegen(ctx)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -52,7 +56,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 		idList[i] = r.ID
 	}
 	label := strings.Join(idList, " ")
-	env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
+	env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, Generated: generated, Regenerate: regenerate, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
 		MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand, Idle: a.LandIdle,
 		Record: func(id, line string) {
 			if e := a.landRecord(ctx, id, caller, line); e != nil {
@@ -162,6 +166,16 @@ func (a *App) landTask(ctx context.Context, ref string) (id, branch, review, not
 	notes = d.SectionText("Notes")
 	pretest, err = task.LandPretest(s.r.Dir)
 	return id, branch, review, notes, pretest, err
+}
+
+// landRegen reads the board's [land] generated and regenerate (ta6sha).
+func (a *App) landRegen(ctx context.Context) ([]string, string, error) {
+	s, err := a.open(ctx)
+	if err != nil {
+		return nil, "", err
+	}
+	defer s.c.Close()
+	return task.LandRegen(s.r.Dir)
 }
 
 // landRecord writes the outcome as a note on id and commits the board.

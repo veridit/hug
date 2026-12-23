@@ -92,9 +92,13 @@ func TestLandConflictInAnUnlistedFileStillStops(t *testing.T) {
 	}
 }
 
-// Check 2: no [land] generated key: a golden conflict stops as before.
-func TestLandGoldenConflictWithoutTheKeyStops(t *testing.T) {
+// Check 2: [land] generated without regenerate (or no [land] at all): a
+// golden conflict stops as before.
+func TestLandGoldenConflictWithoutRegenerateStops(t *testing.T) {
 	f := newLandFix(t, "")
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, ".hug", "tasks", "hug.toml"), []byte("[land]\ngenerated = [\"**/testdata/**\"]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	id := f.taskFiles("Adds golden", "testdata/g.golden", "from branch\n")
 	f.moveMainDir("testdata/g.golden", "from main\n")
 	code, out := f.land(id)

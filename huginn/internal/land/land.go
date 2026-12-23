@@ -62,6 +62,12 @@ type Env struct {
 	Model string
 	// Pretest replaces scripts/pretest (land.pretest on the board).
 	Pretest string
+	// Generated are the path globs hug.toml [land] generated lists, and
+	// Regenerate the command that rewrites them (ta6sha): a replay that
+	// conflicts only in generated files runs it and goes on. Either empty:
+	// every conflict stops.
+	Generated  []string
+	Regenerate string
 	// AllowSkip goes on when the pretest skipped for load.
 	AllowSkip bool
 	// OS is the operating system, for the macOS no-idle-sleep assertion;
@@ -379,7 +385,7 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 	bases := make([]string, len(rs))
 	prev := base
 	for i, r := range rs {
-		sha, err := e.replay(ctx, wt, r, tips[i], prev)
+		sha, regen, err := e.replay(ctx, wt, r, tips[i], prev)
 		if err != nil {
 			if f, ok := err.(*Failure); ok {
 				err = taskFail(r.ID, f)
@@ -387,6 +393,10 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 			return nil, false, err
 		}
 		e.say("replayed %s onto %s: %s", r.Branch, short(prev), sha)
+		if regen != "" {
+			e.say("%s", regen)
+			e.record(r.ID, "regenerate: %s", regen)
+		}
 		shas[i], bases[i], prev = sha, prev, sha
 	}
 	final := shas[len(shas)-1]
@@ -464,31 +474,145 @@ func short(sha string) string {
 var markers = regexp.MustCompile(`(?m)^(<<<<<<<|\|{7}|>>>>>>>)( |$)`)
 
 // replay merges tip into the worktree at base, --no-ff --no-commit, and
-// commits it. Any conflict stops, with the files.
-func (e Env) replay(ctx context.Context, wt string, r Request, tip, base string) (string, error) {
+// commits it. Any conflict stops, with the files, unless every conflicting
+// file is generated and a regenerate command is set (ta6sha): then main's
+// version stands in, the land is committed, and regenerate's result is a
+// commit of its own after it; regen says what it changed.
+func (e Env) replay(ctx context.Context, wt string, r Request, tip, base string) (sha, regen string, err error) {
 	_, mergeErr := e.git(ctx, wt, "merge", "--no-ff", "--no-commit", tip)
 	if _, err := e.git(ctx, wt, "rev-parse", "-q", "--verify", "MERGE_HEAD"); err != nil {
-		return "", fail(fmt.Sprintf("git log %s/main..%s/%s   (empty: it is already in main, nothing to land)", Remote, Remote, r.Branch), "git merge of %s/%s made no merge: %v", Remote, r.Branch, mergeErr)
+		return "", "", fail(fmt.Sprintf("git log %s/main..%s/%s   (empty: it is already in main, nothing to land)", Remote, Remote, r.Branch), "git merge of %s/%s made no merge: %v", Remote, r.Branch, mergeErr)
 	}
 	files, _ := e.git(ctx, wt, "diff", "--name-only", "--diff-filter=U")
-	if files != "" {
-		_, _ = e.git(ctx, wt, "merge", "--abort")
-		return "", fail(fmt.Sprintf("ask %s's worker to rebase %s onto %s/main, push it, then hug land %s", r.ID, r.Branch, Remote, r.ID),
-			"conflict in %s on the replay of %s/%s onto %s/main %s; nothing pushed", strings.Join(strings.Fields(files), ", "), Remote, r.Branch, Remote, short(base))
+	conflicted := strings.Fields(files)
+	if len(conflicted) > 0 {
+		resolved := e.Regenerate != "" && len(e.Generated) > 0
+		for _, f := range conflicted {
+			resolved = resolved && matchesAny(e.Generated, f)
+		}
+		if resolved {
+			_, err := e.git(ctx, wt, append([]string{"checkout", "--ours", "--"}, conflicted...)...)
+			if err == nil {
+				_, err = e.git(ctx, wt, append([]string{"add", "--"}, conflicted...)...)
+			}
+			resolved = err == nil
+		}
+		if !resolved {
+			_, _ = e.git(ctx, wt, "merge", "--abort")
+			return "", "", fail(fmt.Sprintf("ask %s's worker to rebase %s onto %s/main, push it, then hug land %s", r.ID, r.Branch, Remote, r.ID),
+				"conflict in %s on the replay of %s/%s onto %s/main %s; nothing pushed", strings.Join(conflicted, ", "), Remote, r.Branch, Remote, short(base))
+		}
 	}
 	staged, _ := e.git(ctx, wt, "diff", "--cached", "--name-only")
 	for _, f := range strings.Fields(staged) {
 		if b, err := os.ReadFile(filepath.Join(wt, f)); err == nil && markers.Match(b) {
 			_, _ = e.git(ctx, wt, "merge", "--abort")
-			return "", fail(fmt.Sprintf("git grep -nE '^(<<<<<<<|=======|>>>>>>>)' %s/%s -- %s   (fix on the branch, then hug land %s)", Remote, r.Branch, f, r.ID),
+			return "", "", fail(fmt.Sprintf("git grep -nE '^(<<<<<<<|=======|>>>>>>>)' %s/%s -- %s   (fix on the branch, then hug land %s)", Remote, r.Branch, f, r.ID),
 				"conflict markers in %s; nothing pushed", f)
 		}
 	}
 	if _, err := e.git(ctx, wt, "commit", "-q", "-m", fmt.Sprintf("Land %s on main (%s)", r.Branch, r.ID), "-m", "Model: "+e.Model); err != nil {
 		_, _ = e.git(ctx, wt, "merge", "--abort")
-		return "", fail("git config user.name; git config user.email; hug land "+r.ID, "%v", err)
+		return "", "", fail("git config user.name; git config user.email; hug land "+r.ID, "%v", err)
 	}
-	return e.git(ctx, wt, "rev-parse", "HEAD")
+	sha, err = e.git(ctx, wt, "rev-parse", "HEAD")
+	if err != nil || len(conflicted) == 0 {
+		return sha, "", err
+	}
+	return e.regenerate(ctx, wt, r, conflicted)
+}
+
+// matchesAny: the slash path name matches one of the globs, where ** crosses
+// folders and * does not.
+func matchesAny(globs []string, name string) bool {
+	for _, g := range globs {
+		var b strings.Builder
+		b.WriteString("^")
+		for i := 0; i < len(g); i++ {
+			switch {
+			case strings.HasPrefix(g[i:], "**/"):
+				b.WriteString("(.*/)?")
+				i += 2
+			case strings.HasPrefix(g[i:], "**"):
+				b.WriteString(".*")
+				i++
+			case g[i] == '*':
+				b.WriteString("[^/]*")
+			case g[i] == '?':
+				b.WriteString("[^/]")
+			default:
+				b.WriteString(regexp.QuoteMeta(g[i : i+1]))
+			}
+		}
+		b.WriteString("$")
+		if re, err := regexp.Compile(b.String()); err == nil && re.MatchString(name) {
+			return true
+		}
+	}
+	return false
+}
+
+// regenerate runs the regenerate command in the replay, niced and bounded as
+// the pretest is, and commits what it changed as its own commit. A change to
+// a file that is not generated stops the land naming it. regen names the
+// files and the lines; the whole diff is in the land's log folder.
+func (e Env) regenerate(ctx context.Context, wt string, r Request, conflicted []string) (sha, regen string, err error) {
+	cmd := exec.CommandContext(ctx, "sh", "-c", e.Regenerate)
+	if nice, err := exec.LookPath("nice"); err == nil {
+		cmd = exec.CommandContext(ctx, nice, "-n", "19", "sh", "-c", e.Regenerate)
+	}
+	cmd.Dir = wt
+	cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOFLAGS=-p=2")
+	out, runErr := cmd.CombinedOutput()
+	if runErr != nil {
+		lines := strings.Split(strings.TrimSpace(string(out)+"\n"), "\n")
+		return "", "", fail(fmt.Sprintf("run it yourself in a worktree of %s: %s", r.Branch, e.Regenerate),
+			"regenerate failed on the replay of %s: %v: %s; nothing pushed", r.Branch, runErr, firstFailing(lines))
+	}
+	modified, _ := e.git(ctx, wt, "diff", "--name-only")
+	untracked, _ := e.git(ctx, wt, "ls-files", "--others", "--exclude-standard")
+	var changed, stray []string
+	for _, f := range strings.Fields(modified + "\n" + untracked) {
+		if matchesAny(e.Generated, f) {
+			changed = append(changed, f)
+		} else {
+			stray = append(stray, f)
+		}
+	}
+	if len(stray) > 0 {
+		return "", "", fail(fmt.Sprintf("run it yourself in a worktree of %s: %s   (it must write only %s)", r.Branch, e.Regenerate, strings.Join(e.Generated, ", ")),
+			"regenerate changed %s, which hug.toml [land] generated does not list; nothing pushed", strings.Join(stray, ", "))
+	}
+	if len(changed) == 0 {
+		return e.regenHead(ctx, wt, "regenerate changed nothing: the replay keeps main's version of "+strings.Join(conflicted, ", "))
+	}
+	if _, err := e.git(ctx, wt, append([]string{"add", "--"}, changed...)...); err != nil {
+		return "", "", fail("hug land "+r.ID, "%v", err)
+	}
+	if _, err := e.git(ctx, wt, "commit", "-q", "-m", fmt.Sprintf("Regenerate generated files of %s (%s)", r.Branch, r.ID), "-m", "Model: "+e.Model); err != nil {
+		return "", "", fail("git config user.name; git config user.email; hug land "+r.ID, "%v", err)
+	}
+	stat, _ := e.git(ctx, wt, "diff", "--numstat", "HEAD~1", "HEAD")
+	lines := 0
+	for _, l := range strings.Split(stat, "\n") {
+		f := strings.Fields(l)
+		if len(f) >= 2 {
+			a, _ := strconv.Atoi(f[0])
+			d, _ := strconv.Atoi(f[1])
+			lines += a + d
+		}
+	}
+	full, _ := e.git(ctx, wt, "diff", "HEAD~1", "HEAD")
+	sha, err = e.git(ctx, wt, "rev-parse", "HEAD")
+	logPath := filepath.Join(filepath.Dir(wt), "regenerate-"+short(sha)+".diff")
+	_ = os.WriteFile(logPath, []byte(full+"\n"), 0o644)
+	return sha, fmt.Sprintf("regenerated %s (%d lines changed; whole diff in %s)", strings.Join(changed, ", "), lines, logPath), err
+}
+
+// regenHead is the replay's HEAD and a note.
+func (e Env) regenHead(ctx context.Context, wt, note string) (string, string, error) {
+	sha, err := e.git(ctx, wt, "rev-parse", "HEAD")
+	return sha, note, err
 }
 
 // pretest runs the repo's pretest on the replay: land.pretest from the
