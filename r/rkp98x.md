@@ -31,3 +31,5 @@ huginn/internal/tui/render.go newTheme makes its own lipgloss renderer, which as
 - [ ] @jhf: the TUI opens clean every time after release
 
 ## Notes
+
+Found (crab 11:57Z), and my first explanation in Details was wrong: the second question is asked in newModelCtx (resize, helpText, sectionText), just before the program starts, not while it reads keys. Reproduced in a pseudo-terminal with the installed v2612.0.31; script /Users/jhf/.jcode/scratch/osc11c.py BIN DIR MODE. MODE normal and typed: clean. focus (a focus event waits in the input), mouse (two mouse moves wait), swapped and late (the cursor report comes before the colour answer): the request line opens with 0000/0000/0000 in it. Cause: termenv reads one answer of at most 25 bytes, and an event in front of it, or another order, makes it give up and leave the answer in the input, where Bubble Tea reads it as keys. Also: EVERY hug command asks, even hug version, because Bubble Tea asks at import (tea_init.go). On a terminal that does not answer, hug version takes 5.0 s.
