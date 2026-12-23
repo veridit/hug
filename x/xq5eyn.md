@@ -1,7 +1,7 @@
 ---
 id: xq5eyn
 title: "hug land lets the Mac sleep in the middle of a land"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzl"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
-doing_since: "2026-12-22T23:45"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["lizard","crab"]
+done_at: "2026-12-23T01:04"
 ---
 
 ## Goal
@@ -71,3 +70,4 @@ landed 9b255a7 on main 2026-12-23: Land xq5eyn on main (xq5eyn)
   APPROVE 2166d8f73635f95f1cb6fd43fce85df77b02842a read whole at 10e14a524, and this is the same change rebased: -i -s -w PID, the mains-only sentence in the message and the help, scripts/release holds itself and lets go at its end (its only EXIT trap).
 - 2026-12-23T00:13 answer 1 delivered to lizard (01a2a100-e49e-7005-8657-56c797b4996b): hug's PiG extension, pid 77914
 - 2026-12-23T00:13 handed to crab: lizard's session went silent (last seen 2026-12-09 18:33)
+- 2026-12-23T01:04 doing/active -> done (done); was doing_since: 2026-12-22T23:45
