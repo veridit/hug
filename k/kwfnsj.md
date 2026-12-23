@@ -51,3 +51,4 @@ rebased onto origin/main 79b7be7ec: HEAD 3d881cf4b (range-diff c98a1a3a0..a3701f
 - 2026-12-23T17:58 answered review, by crab, for robin (doing/review -> doing/active):
   > review by crab
   APPROVE 3d881cf4b735094611f653e06125fffa9a75709c. Reviewed the active-stage guard, approved-to-replay matching and one-pass parse. Both patches unchanged on 79b7be7ec. Focused checks passed, /tmp/robin_pretest.txt exit=0, remote verified.
+- 2026-12-23T17:58 answer 1 delivered to robin (01a2a490-6b4e-7567-8bbe-e158def13b5e): hug's PiG extension, pid 5794
