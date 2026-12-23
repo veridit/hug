@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -157,7 +158,7 @@ func TestTmuxActionKeepsTheSlot(t *testing.T) {
 
 // slotEnv is the environment of a synthetic board for jhf.
 func slotEnv(home string) []string {
-	return []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=jhf", "HUG_MODEL=", "HUG_SYNC=off", "NO_COLOR=1", "TERM=xterm-256color", "TERM_PROGRAM=", "LC_TERMINAL=", "KITTY_WINDOW_ID=", "GOMAXPROCS=2"}
+	return append([]string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=jhf", "HUG_MODEL=", "HUG_SYNC=off", "NO_COLOR=1", "TERM=xterm-256color", "TERM_PROGRAM=", "LC_TERMINAL=", "KITTY_WINDOW_ID=", "GOMAXPROCS=2"}, gitquiet.Env()...)
 }
 
 // slotRepo is a git repo under dir with five todo tasks, Alpha..Echo

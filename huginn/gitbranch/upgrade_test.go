@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 func TestUpgradeFailuresKeepOriginalLayout(t *testing.T) {
@@ -233,7 +235,7 @@ func loseAck(t *testing.T, root, base, from, to string) {
 // maintenance.auto=false).
 func quietRemote(t *testing.T, remote string) {
 	t.Helper()
-	run(t, remote, "config", "maintenance.auto", "false")
+	gitquiet.Remote(t, remote)
 }
 
 // ybbfsa flake 2: a push to a fixture remote starts no git process that

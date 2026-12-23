@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/muninn/internal/ingest"
 )
 
@@ -49,6 +50,7 @@ func TestBranchSyncTwoClonesKeepCodeClean(t *testing.T) {
 		t.Fatal(err)
 	}
 	branchGit(t, remote, "init", "--bare", "--initial-branch=main")
+	gitquiet.Remote(t, remote)
 	a, b := filepath.Join(base, "alice"), filepath.Join(base, "bob")
 	os.MkdirAll(a, 0700)
 	gitInit(t, a)
@@ -264,6 +266,7 @@ func TestForgetDuringSyncPushStaysForgotten(t *testing.T) {
 		t.Fatal(err)
 	}
 	branchGit(t, remote, "init", "--bare", "--initial-branch=main")
+	gitquiet.Remote(t, remote)
 	root := filepath.Join(base, "alice")
 	os.MkdirAll(root, 0700)
 	gitInit(t, root)

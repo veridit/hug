@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // 34r1ft (crab review of e2582a0f): agents run fix: and next: lines as
@@ -49,6 +51,7 @@ func TestLocalRepoOutputNeverSteersToSharing(t *testing.T) {
 		return out
 	}
 	run(base, "git", "init", "-q", "--bare", "-b", "main", bare)
+	gitquiet.Remote(t, bare)
 	run(root, "git", "init", "-q", "-b", "main")
 	run(root, "git", "commit", "-q", "--allow-empty", "-m", "code")
 	run(root, "git", "remote", "add", "origin", bare)

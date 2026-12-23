@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/gitquiet"
 	"net"
 	"os"
 	"os/exec"
@@ -23,6 +24,7 @@ import (
 // No test reaches this machine's real harness configs, sessions or
 // post offices (ynh84t): HOME and JCODE_HOME are temp folders.
 func TestMain(m *testing.M) {
+	gitquiet.Setenv()              // hnax43
 	piginbox.Procs = listFakeProcs // the fake pigs' process table (0971dm)
 	piginbox.ProcOf = func(pid int) (piginbox.Proc, bool) { p, ok := listFakeProcs()[pid]; return p, ok }
 	os.Exit(homeguard.Run(m))
@@ -76,7 +78,6 @@ func newWorld(t *testing.T) *world {
 	if runtime.GOOS == "windows" {
 		t.Skip("hug msg verifies the caller by its jcode daemon's pid; hug cannot read process parents on Windows (refused there)")
 	}
-	quietGit(t)
 	root := t.TempDir()
 	if p, err := filepath.EvalSymlinks(root); err == nil {
 		root = p
@@ -395,13 +396,6 @@ func git(t *testing.T, dir string, args ...string) string {
 		t.Fatalf("git %v in %s: %v\n%s", args, dir, err, out)
 	}
 	return string(out)
-}
-
-// quietGit: no background maintenance from the test's git calls.
-func quietGit(t *testing.T) {
-	t.Setenv("GIT_CONFIG_COUNT", "1")
-	t.Setenv("GIT_CONFIG_KEY_0", "maintenance.auto")
-	t.Setenv("GIT_CONFIG_VALUE_0", "false")
 }
 
 // hasFix reports whether out ends its error with a fix: line naming hug msg.

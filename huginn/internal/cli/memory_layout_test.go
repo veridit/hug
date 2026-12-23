@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/veridit/hug/huginn/gitbranch"
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // sharesMemories makes this test's repositories opt in to sharing project
@@ -193,7 +194,7 @@ func TestMemoryLayoutTwoClonesKeepUnpushedMemory(t *testing.T) {
 	a, old, raw := memoryLayoutApp(t)
 	remote := filepath.Join(t.TempDir(), "remote.git")
 	git(t, a.Cwd, "init", "--bare", "-b", "main", remote)
-	quietRemote(t, remote)
+	gitquiet.Remote(t, remote)
 	git(t, a.Cwd, "remote", "add", "origin", remote)
 	git(t, a.Cwd, "push", "-u", "origin", "main")
 	git(t, old, "push", "-u", "origin", "muninn-notes")
@@ -307,6 +308,7 @@ func TestMemoryLayoutUpgradeLeavesRemoteWhenRepoKeepsMemoriesLocal(t *testing.T)
 	a, old, raw := memoryLayoutApp(t)
 	remote := filepath.Join(t.TempDir(), "remote.git")
 	git(t, a.Cwd, "init", "--bare", "-b", "main", remote)
+	gitquiet.Remote(t, remote)
 	git(t, a.Cwd, "remote", "add", "origin", remote)
 	git(t, a.Cwd, "push", "-u", "origin", "main")
 	git(t, old, "push", "-u", "origin", "muninn-notes")

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // yffd5b: an unborn branch (a checkout made with git worktree add --orphan,
@@ -223,6 +225,7 @@ func TestMemoryLayoutUnbornRefusesUnfetchedRemote(t *testing.T) {
 	a := unbornApp(t, true)
 	remote := filepath.Join(t.TempDir(), "remote.git")
 	git(t, a.Cwd, "init", "--bare", "-b", "main", remote)
+	gitquiet.Remote(t, remote)
 	git(t, a.Cwd, "remote", "add", "origin", remote)
 	git(t, a.Cwd, "push", "origin", "main")
 	git(t, a.Cwd, "push", "origin", "HEAD:refs/heads/muninn-notes")

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/muninn/internal/ingest"
 )
 
@@ -15,6 +16,7 @@ import (
 var localDefault func(string) (bool, error)
 
 func TestMain(m *testing.M) {
+	gitquiet.Setenv() // hnax43
 	localDefault = shareSetting
 	shareSetting = func(string) (bool, error) { return true, nil }
 	os.Exit(m.Run())
@@ -36,6 +38,7 @@ func TestSyncRefusesToPushWhenRepoSaysLocal(t *testing.T) {
 	remote := filepath.Join(base, "remote.git")
 	os.MkdirAll(remote, 0o700)
 	branchGit(t, remote, "init", "--bare", "--initial-branch=main")
+	gitquiet.Remote(t, remote)
 	root := filepath.Join(base, "public")
 	os.MkdirAll(root, 0o700)
 	gitInit(t, root)
@@ -90,6 +93,7 @@ func TestNudgeSpawnsNothingWhenRepoSaysLocal(t *testing.T) {
 	remote := filepath.Join(base, "remote.git")
 	os.MkdirAll(remote, 0o700)
 	branchGit(t, remote, "init", "--bare", "--initial-branch=main")
+	gitquiet.Remote(t, remote)
 	root := filepath.Join(base, "public")
 	os.MkdirAll(root, 0o700)
 	gitInit(t, root)

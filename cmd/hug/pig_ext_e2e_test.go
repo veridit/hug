@@ -14,6 +14,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // 6stht9 check 3, end to end: in a temp HOME, PIG_HOME and HUG_HOME, a
@@ -43,6 +45,7 @@ func TestPigExtensionInstalledByAppsRecalls(t *testing.T) {
 		"HOME=" + home, "USERPROFILE=" + home, "HUG_HOME=" + hugHome, "HUG_NO_EMBED=1", "HUG_SYNC=off",
 		"JCODE_HOME=" + filepath.Join(home, "no-jcode"), "PIG_HOME=" + pigHome, "PIG_OFFLINE=1",
 		"GOMAXPROCS=2", "GOFLAGS=-p=2", "GIT_CONFIG_GLOBAL=" + os.DevNull, "GIT_CONFIG_NOSYSTEM=1"}
+	env = append(env, gitquiet.Env()...)
 	for _, k := range []string{"GOCACHE", "GOMODCACHE", "GOPATH", "TMPDIR"} {
 		if v := os.Getenv(k); v != "" {
 			env = append(env, k+"="+v)
@@ -158,6 +161,7 @@ func TestPigExtensionRefusesBroadKillBeforeItRuns(t *testing.T) {
 		"HOME=" + home, "USERPROFILE=" + home, "HUG_HOME=" + filepath.Join(base, "mem"), "HUG_NO_EMBED=1", "HUG_SYNC=off",
 		"JCODE_HOME=" + filepath.Join(home, "no-jcode"), "PIG_HOME=" + pigHome, "PIG_OFFLINE=1",
 		"GOMAXPROCS=2", "GOFLAGS=-p=2", "GIT_CONFIG_GLOBAL=" + os.DevNull, "GIT_CONFIG_NOSYSTEM=1"}
+	env = append(env, gitquiet.Env()...)
 	for _, k := range []string{"GOCACHE", "GOMODCACHE", "GOPATH", "TMPDIR"} {
 		if v := os.Getenv(k); v != "" {
 			env = append(env, k+"="+v)

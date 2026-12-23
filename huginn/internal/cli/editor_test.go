@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/homeguard"
 )
 
@@ -34,7 +35,7 @@ func TestMain(m *testing.M) {
 		}
 		os.Exit(code)
 	}
-	quietGit()
+	gitquiet.Setenv()
 	// A member's HUG_TEAM_ROLE, HUG_MODEL and HUG_EFFORT (33320s) must not reach
 	// the gate or take through the real git and sh these tests start (3vdxk7).
 	// A test that wants them sets them itself.
@@ -60,41 +61,16 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// quietGit turns off git's auto maintenance for every git this test binary
-// and its children start (0n4rnx): after each commit, fetch and merge git
-// runs `git maintenance run --auto`, which Windows git runs in the
-// foreground (daemonize is ENOSYS there). One catch-up test started 31 of
-// them (trace2, 2026-11-18). The variables reach hug's own git calls and
-// background passes, which inherit the environment; a fixture remote's
-// receive-pack does not read them, so quietRemote sets the remotes' config.
-// Test fixtures only: hug never sets this for a user.
-func quietGit() {
-	n := 0
-	if s, ok := os.LookupEnv("GIT_CONFIG_COUNT"); ok {
-		fmt.Sscan(s, &n)
-	}
-	os.Setenv(fmt.Sprintf("GIT_CONFIG_KEY_%d", n), "maintenance.auto")
-	os.Setenv(fmt.Sprintf("GIT_CONFIG_VALUE_%d", n), "false")
-	os.Setenv("GIT_CONFIG_COUNT", fmt.Sprint(n+1))
-}
-
-// quietRemote sets maintenance.auto=false in a fixture remote: receive-pack
-// starts `git maintenance run --auto` after every push and reads only the
-// remote's own config (not GIT_CONFIG_COUNT from quietGit).
-func quietRemote(t *testing.T, bare string) {
-	t.Helper()
-	git(t, bare, "config", "maintenance.auto", "false")
-}
-
 // 0n4rnx: a fixture commit and a push to a fixture remote start no
-// `git maintenance run --auto`. Without quietGit and quietRemote, git 2.54
+// `git maintenance run --auto`. Without gitquiet.Setenv (the environment
+// for the commits, the template config for the bare remote), git 2.54
 // started one per commit and one per receive-pack.
 func TestFixtureGitStartsNoMaintenance(t *testing.T) {
 	t.Parallel()
 	a := app(t)
 	bare := filepath.Join(t.TempDir(), "remote.git")
 	git(t, a.Cwd, "init", "--bare", "-b", "main", bare)
-	quietRemote(t, bare)
+	gitquiet.Remote(t, bare)
 	git(t, a.Cwd, "remote", "add", "origin", bare)
 	trace := filepath.Join(t.TempDir(), "trace2")
 	for _, args := range [][]string{{"commit", "--allow-empty", "-m", "x"}, {"push", "-q", "origin", "main"}} {

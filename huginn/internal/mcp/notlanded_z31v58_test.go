@@ -11,6 +11,7 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/veridit/hug/huginn/internal/cli"
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // z31v58: through MCP too, task_done and task_update set state done are
@@ -28,6 +29,7 @@ func TestMCPDoneRefusedBeforeLand(t *testing.T) {
 	}
 	origin, dir := filepath.Join(root, "origin.git"), filepath.Join(root, "work")
 	run(root, "init", "-q", "--bare", "-b", "main", origin)
+	gitquiet.Remote(t, origin)
 	if e := os.MkdirAll(dir, 0o755); e != nil {
 		t.Fatal(e)
 	}

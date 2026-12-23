@@ -13,6 +13,7 @@ import (
 
 	huginn "github.com/veridit/hug/huginn/run"
 	"github.com/veridit/hug/internal/flock"
+	"github.com/veridit/hug/internal/gitquiet"
 	muninn "github.com/veridit/hug/muninn/run"
 )
 
@@ -101,6 +102,7 @@ func TestBackgroundSyncTwoClonesRealBinary(t *testing.T) {
 	bare, one, two := filepath.Join(root, "remote.git"), filepath.Join(root, "one"), filepath.Join(root, "two")
 	homeA, homeB := filepath.Join(root, "mem-a"), filepath.Join(root, "mem-b")
 	run(root, homeA, "git", "init", "-q", "--bare", "-b", "main", bare)
+	gitquiet.Remote(t, bare)
 	run(root, homeA, "git", "init", "-q", "-b", "main", one)
 	run(one, homeA, "git", "commit", "-q", "--allow-empty", "-m", "init")
 	run(one, homeA, "git", "remote", "add", "origin", bare)

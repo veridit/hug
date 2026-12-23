@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // 5mmqjk: hug completion bash|zsh|fish prints one script for the command
@@ -33,6 +35,7 @@ func TestCompletionInEachShell(t *testing.T) {
 		"HUG_SYNC=off", "HUG_NO_EMBED=1", "HUG_USER=tester", "HUG_MODEL=test-model", "JCODE_HOME=" + filepath.Join(home, "no-jcode"),
 		"GIT_CONFIG_GLOBAL=" + os.DevNull, "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=T", "GIT_AUTHOR_EMAIL=t@example.invalid",
 		"GIT_COMMITTER_NAME=T", "GIT_COMMITTER_EMAIL=t@example.invalid", "TERM=dumb", "LANG=C"}
+	env = append(env, gitquiet.Env()...)
 	sh := func(dir string, args ...string) string {
 		t.Helper()
 		// exec resolves a bare name on the test's own PATH: hug is the

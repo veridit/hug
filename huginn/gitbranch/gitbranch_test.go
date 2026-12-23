@@ -10,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 func command(t *testing.T, dir string, args ...string) string {
@@ -66,6 +68,7 @@ func fixture(t *testing.T, remote bool) (string, string) {
 	if remote {
 		bare = filepath.Join(base, "remote.git")
 		command(t, base, "init", "--bare", bare)
+		gitquiet.Remote(t, bare)
 		command(t, bare, "config", "maintenance.auto", "false")
 		command(t, root, "remote", "add", "origin", bare)
 		command(t, root, "push", "origin", "main")

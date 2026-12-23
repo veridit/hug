@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/veridit/hug/huginn/gitbranch"
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/muninn/internal/project"
 )
 
@@ -145,6 +146,7 @@ func TestBranchFallsBackToGitWhereFilesCannotTell(t *testing.T) {
 	// A worktree of a bare repository: the common git dir is the bare one.
 	bare := filepath.Join(base, "bare.git")
 	gitAt(t, base, "clone", "-q", "--bare", "file://"+sub, bare)
+	gitquiet.Remote(t, bare)
 	bwt := filepath.Join(base, "bare-wt")
 	gitAt(t, bare, "worktree", "add", "-q", "-b", "feat/y", bwt)
 	declines("a worktree of a bare repository", bwt)

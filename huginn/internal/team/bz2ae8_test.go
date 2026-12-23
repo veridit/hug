@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // bz2ae8 check 1: a built-in text names no scratch folder and no absolute
@@ -102,6 +104,7 @@ func TestWorktreeCommandWorksWhenTheBranchExists(t *testing.T) {
 	dir := t.TempDir()
 	origin, repo := filepath.Join(dir, "origin.git"), filepath.Join(dir, "repo")
 	git(dir, "init", "-q", "--bare", "-b", "main", origin)
+	gitquiet.Remote(t, origin)
 	git(dir, "clone", "-q", origin, repo)
 	git(repo, "checkout", "-q", "-b", "main")
 	git(repo, "commit", "-q", "--allow-empty", "-m", "base")

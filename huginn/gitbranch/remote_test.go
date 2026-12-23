@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/internal/gitquiet"
 )
 
 // TestRemoteMatchesGit: Open reads the remote from the config file instead
@@ -25,6 +27,7 @@ func TestRemoteMatchesGit(t *testing.T) {
 			for _, n := range tc.remotes {
 				bare := filepath.Join(t.TempDir(), n+".git")
 				command(t, root, "init", "--bare", bare)
+				gitquiet.Remote(t, bare)
 				command(t, root, "remote", "add", n, bare)
 			}
 			want := pickRemote(strings.Fields(command(t, root, "remote")))
@@ -42,6 +45,7 @@ func TestRemoteMatchesGit(t *testing.T) {
 	root, _ := fixture(t, false)
 	bare := filepath.Join(t.TempDir(), "inc.git")
 	command(t, root, "init", "--bare", bare)
+	gitquiet.Remote(t, bare)
 	extra := filepath.Join(t.TempDir(), "extra")
 	must(t, os.WriteFile(extra, []byte("[remote \"origin\"]\n\turl = "+filepath.ToSlash(bare)+"\n"), 0644))
 	command(t, root, "config", "include.path", extra)

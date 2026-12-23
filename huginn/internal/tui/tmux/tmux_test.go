@@ -18,6 +18,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/veridit/hug/huginn/internal/tui/testfixture"
 	"github.com/veridit/hug/internal/cpuidle"
+	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/tmuxtest"
 )
 
@@ -263,7 +264,7 @@ func TestTmuxGolden(t *testing.T) {
 				loadGuard(t)
 				target := name + ":0.0"
 				exitFile := filepath.Join(root, name+".exit")
-				env := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=terminal-fixture", "TERM=xterm-256color", "COLORTERM=truecolor", "COLORFGBG=15;0", "CLICOLOR_FORCE=1", "NO_COLOR=", "GOMAXPROCS=2", "GOFLAGS=-p=2"}
+				env := append([]string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=Synthetic", "GIT_AUTHOR_EMAIL=synthetic@example.invalid", "GIT_COMMITTER_NAME=Synthetic", "GIT_COMMITTER_EMAIL=synthetic@example.invalid", "HUG_USER=terminal-fixture", "TERM=xterm-256color", "COLORTERM=truecolor", "COLORFGBG=15;0", "CLICOLOR_FORCE=1", "NO_COLOR=", "GOMAXPROCS=2", "GOFLAGS=-p=2"}, gitquiet.Env()...)
 				if noColor {
 					env = append(env, "NO_COLOR=1")
 				}
