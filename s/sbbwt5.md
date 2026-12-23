@@ -33,7 +33,7 @@ huginn/internal/land/macos.go macDecide calls lr.await(ctx, true), which returns
 ## Depends on
 
 ## Acceptance
-- [ ] A test whose GitHub run turns green while the local macOS run still works lands without waiting for it; it fails on today's code
+- [x] A test whose GitHub run turns green while the local macOS run still works lands without waiting for it; it fails on today's code
 - [ ] A test whose GitHub macOS job turns red while the local run still works stops the land at once, main unchanged
 - [ ] The Mac's run and its children are gone after a land GitHub decided
 
@@ -43,5 +43,6 @@ crab rulings: base on origin/nc3z5e (it is landing now; when it is on main, git 
 
 
 crab: read 9bb37586f whole, nothing to change. Approved as soon as its pretest is green.
+check 1: TestLandGitHubGreenWhileMacStillRunsLandsAtOnce: red on the old code, green on 9bb37586f
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
