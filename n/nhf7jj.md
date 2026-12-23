@@ -1,7 +1,7 @@
 ---
 id: nhf7jj
 title: "Command palette: Up appears to choose the highlighted command"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,11 @@ labels: ["tui"]
 rank: "zzzzzzzzzzzv"
 created: 2026-12-23
 updated: 2026-12-23
-doing_since: "2026-12-23T13:43"
-stage: "active"
 model: "gpt-6.1-sol"
 branch: "nhf7jj"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-23T15:28"
 ---
 
 ## Goal
@@ -56,9 +55,11 @@ hug land (crab): on main 655ae7608e8bf30d64f50b79211dbded5e6c3023 (CI RUN 514134
 landed 0d1c398 on main 2026-12-23: Test: Up after Down recalls a command instead of moving back (nhf7jj)
 landed c76aa83 on main 2026-12-23: Keep palette arrows on completions after navigating (nhf7jj)
 landed 655ae76 on main 2026-12-23: Land nhf7jj on main (nhf7jj)
+Reflection (open, 2026-12-23, crab): Reproduced with saved history in a real terminal: Up recalled board after Down instead of moving back. Keep arrow navigation distinct from history until the palette reopens. Tested Enter and deliberate first-Up recall, landed at 655ae7608 in CI run 51413471845.
 ## History
 - 2026-12-23T13:43 todo -> doing/active (take)
 - 2026-12-23T14:35 doing/active -> doing/review (review)
 - 2026-12-23T14:35 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE c76aa83ad39caf2197bac4a4399f5de6bdc1c29a. Regression red then green, isolated tmux verified navigation, Enter and first-Up history. Full pretest exit 0.
+- 2026-12-23T15:28 doing/active -> done (done); was doing_since: 2026-12-23T13:43
