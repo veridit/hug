@@ -11,11 +11,13 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-22T18:24"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["raven"]
+waiting_since: "2026-12-22T20:42"
+waiting_on: "the next release"
 ---
 
 ## Goal
@@ -79,3 +81,4 @@ hug land (crab): on main 324d54215df2bcd156793cd26387ab14e3aa0c78 (CI RUN 512072
   > review by crab
   APPROVE 00a0d50ed7ba44d85aef39fbceb5768032bf5390: 059d62f06 as reviewed, plus one test-only commit of mine: TestTagVerbGolden took today's date into its golden and went red after midnight UTC (CI 51201600049, windows 2/8). It now sets the day; it also passes in a zone where it is already tomorrow. No product code changed.
 - 2026-12-22T20:07 answer 2 not delivered to raven: no jcode session named raven on this machine
+- 2026-12-22T20:42 doing/active -> doing/waiting (wait)
