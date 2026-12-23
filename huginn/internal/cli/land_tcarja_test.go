@@ -87,7 +87,18 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 		t.Skip("the fake gh, the pretest scripts and the hooks are sh scripts")
 	}
 	a := app(t)
-	root := t.TempDir()
+	// git and hug name paths with links followed, and on a Mac the system's
+	// temp folder has one (/var -> /private/var): the fixture's paths are the
+	// followed ones, so a test compares like with like (sggx9p).
+	real := func(p string) string {
+		r, err := filepath.EvalSymlinks(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	a.Cwd = real(a.Cwd)
+	root := real(t.TempDir())
 	f := &landFix{t: t, a: a, root: root, origin: filepath.Join(root, "origin.git"), other: filepath.Join(root, "other"), fake: filepath.Join(root, "fake")}
 	lgit(t, root, "init", "-q", "--bare", "-b", "main", f.origin)
 	if err := os.MkdirAll(f.fake, 0o755); err != nil {
