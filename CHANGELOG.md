@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.31 - 2026-12-23
+
+- An approved member goes straight on: while the coordinator lands its approved work, that task is no longer its active one, so `hug task take` and `hug task next --mine` go on to the next task at once; an AMEND or a red land brings it back, and with two in hand the older is named first (njk9m4).
+- Every git hug starts is the real git on a Mac, not Apple's `/usr/bin/git` stub (half the time per call), and one command asks git once for the top folder, the common dir and `core.sshCommand`.
+- A memory lookup that fails for another reason than not found or hidden now says so (store busy, unreadable, ambiguous among the memories you can see) with a fix line, and a short id shared with a memory you cannot see resolves to the one you can; hidden still reads as "no visible memory".
+- A land whose local check ends red only because generated files (the TUI screens) are stale runs `[land] regenerate` once in the replay, commits the listed files it changed, and goes one more round, so nobody rebases for a golden.
+- A land no longer breaks other test runs on the same Mac: its script test put a fake git in the folder they take theirs from.
+
 ## v2612.0.30 - 2026-12-23
 
 - `scripts/pretest` and `scripts/ci-local-macos` run git through the real git on a Mac instead of Apple's `/usr/bin/git` stub, half the time per call; `engineer.md` tells a member to run only the tests it touches by hand.

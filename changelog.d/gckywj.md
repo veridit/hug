@@ -1,1 +1,0 @@
-- A land whose local check ends red only because generated files (the TUI screens) are stale runs `[land] regenerate` once in the replay, commits the listed files it changed, and goes one more round, so nobody rebases for a golden.

@@ -1,1 +1,0 @@
-- A memory lookup that fails for another reason than not found or hidden now says so (store busy, unreadable, ambiguous among the memories you can see) with a fix line, and a short id shared with a memory you cannot see resolves to the one you can; hidden still reads as "no visible memory".
