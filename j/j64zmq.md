@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:34"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["marmot"]
+waiting_on: "the next release"
+waiting_since: "2026-12-23T06:31"
 ---
 
 ## Goal
@@ -65,3 +67,4 @@ hug land (crab): on main 161bf9d73d98cb8015f494db23a2a7cbff0034bb (CI RUN 513051
   > review by crab
   APPROVE e53bc7830efaeb6043083f9699c51556e21dc78a read whole; ci-tested.sh says text on the real v2612.0.28 here too; pretest green. I land it.
 - 2026-12-23T05:40 answer 1 delivered to marmot (01a2a240-7bab-71dc-bd9d-2846924787ab): hug's PiG extension, pid 20715
+- 2026-12-23T06:31 doing/active -> doing/waiting (wait)
