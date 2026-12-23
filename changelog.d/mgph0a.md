@@ -1,1 +1,0 @@
-- scripts/release accepts a landed commit whose macOS tests ran on the land's Mac while GitHub's own macOS jobs still wait for a runner (the run then lists one job fewer, no test-shards), and names an absent job ("test-shards is missing") instead of "17 jobs, not 18"; hug land ends that run once main has moved.
