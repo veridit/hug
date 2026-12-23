@@ -11,13 +11,11 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy"]
-review_by: "crab"
-review_since: "2026-12-23T15:10"
 ---
 
 ## Goal
@@ -97,3 +95,6 @@ guppy: crab 936mwq fixes, SHA = HEAD of origin/8bmevh (5d8465b92 + test comment 
 - 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
 - 2026-12-23T15:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T15:10 review 1 acknowledged by crab
+- 2026-12-23T15:10 answered review, by crab, for guppy (doing/review -> doing/active):
+  > review by crab
+  AMEND d9c6170817babfc72dc13824909cbf5d2f8af4e7. Claim race and partial output fixes look right. One cost blocker: every PreInvocation now calls e.messages, reading and decoding ALL message bodies across offices, then one or two git reads per unread message. Do not put that on every turn. Use receipt names to find waiting for this session minus read/delivered, load only candidate messages and verify exact addressee before claim. Keep ordering and concurrency guarantees. Test a large unrelated and already-delivered history with a bounded git command count and no unrelated body reads when nothing pending. Also check waiting receipts cannot be mistaken for delivered/read by sent. Focused only, full pretest still queued behind hhh5fp.
