@@ -34,12 +34,13 @@ Measure first: log every git call of one Execute for take, note, check, done, ne
 
 ## Acceptance
 - [x] Test: no unchanging fact is asked twice within one command, for the commands above
-- [ ] Test: on a Mac the stub is passed over when the real git is there, and used when it is not
+- [x] Test: on a Mac the stub is passed over when the real git is there, and used when it is not
 - [ ] git processes in one full run of the cli tests, before (64,502) and after, are in the note
 
 ## Notes
 
 
 check 1: TestNoUnchangingFactIsAskedTwiceWithinOneCommand (huginn/internal/cli/gitonce_bzyt7r_test.go) red at 8e9acf9f7: 'hug take asked git config --get core.sshCommand twice', 'hug land asked git rev-parse --path-format=absolute --show-toplevel --git-common-dir twice'; green after; mutants: ssh memo off -> take line, Locate memo off -> land line. Plus TestLocateUnderWithPathsKeepsPlacesAndRereadsTheWorktreeList (list is re-read)
+check 2: internal/gitbin: TestPickPassesOverTheStubOnAMacWhenTheRealGitIsThere, TestPickKeepsGitWhenTheRealGitIsMissing, TestPickKeepsGitWhenPathHoldsAnotherGit, TestPickKeepsGitOffAMac, TestPathFollowsAChangedPATH; TestNoProductionCodeStartsALiteralGit (mutant: one literal git back -> fails at net.go:58)
 ## History
 - 2026-12-23T05:34 todo -> doing/active (take)
