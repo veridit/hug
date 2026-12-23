@@ -250,7 +250,13 @@ func TestLandKeepsALocalBranchWithCommitsMainLacks(t *testing.T) {
 func TestLandKeepsAWorktreeOutsideHugWt(t *testing.T) {
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
-	wt := filepath.Join(t.TempDir(), "mine")
+	// The land names the path git gives, with links followed: on a Mac the
+	// system's temp folder is one, /var -> /private/var (sggx9p).
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	wt := filepath.Join(dir, "mine")
 	lgit(t, f.a.Cwd, "worktree", "add", "-q", wt, id)
 	f.a.LandBusy = func(string) string { return "" }
 	code, out := f.land(id)
