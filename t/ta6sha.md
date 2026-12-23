@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
 doing_since: "2026-12-23T02:53"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shrimp"]
+review_by: "crab"
+review_since: "2026-12-23T03:31"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ hug.toml: [land] generated = ["**/testdata/**"], regenerate = "HUG_UPDATE_GOLDEN
 ## Acceptance
 - [x] A land whose replay conflicts only in listed generated files regenerates them, commits, and lands after green CI (test)
 - [x] A conflict in any unlisted file still stops the land with today's message (test)
-- [ ] The land note names each regenerated file (test)
+- [x] The land note names each regenerated file (test)
 
 ## Notes
 
@@ -49,5 +51,7 @@ crab rulings, updated to today's land code: base on origin/ci/nc3z5e-fk62dv-land
 shrimp: 92d84ded944f4ec3bedff56ac6d60048a9c7fbb3 on b5745b4f549d. Tests first 7205f45d8 (red: 'conflict in testdata/g.golden ... nothing pushed') and dd8bfa731 (red: exit 0, hand.tsv lost). Mutants: unlisted-conflict guard removed -> TestLandConflictInAnUnlistedFileStillStops fails; stray-file guard -> TestLandRegenerateTouchingAnUnlistedFileStops; Regenerate!="" guard -> TestLandGoldenConflictWithoutRegenerateStops; not-written guard -> TestLandRegenerateThatDoesNotWriteAConflictedFileStops. scripts/pretest exit=0 (/tmp/shrimp-ta6sha-pretest.exit). Second case (red local check) left out per crab. Not added: this repo's own hug.toml [land] lines (on hug/tasks, not mine).
 check 1: TestLandRegeneratesAGeneratedFileThatConflicts, 92d84ded944f4ec3bedff56ac6d60048a9c7fbb3
 check 2: TestLandConflictInAnUnlistedFileStillStops, TestLandGoldenConflictWithoutRegenerateStops, TestLandRegenerateThatDoesNotWriteAConflictedFileStops
+check 3: same test asserts the note names testdata/g.golden
 ## History
 - 2026-12-23T02:53 todo -> doing/active (take)
+- 2026-12-23T03:31 doing/active -> doing/review (review: shrimp ticked the last own check)
