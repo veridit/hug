@@ -1,15 +1,22 @@
 ---
 id: sggx9p
 title: "The local macOS run uses GitHub's kind of temp folder"
-state: todo
+state: "doing"
 type: "bug"
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzv"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "g681hf"
+doing_since: "2026-12-22T22:30"
+doing_with: "zq6pwa"
+stage: "active"
+model: "claude-opus-5-5"
+branch: "sggx9p"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -38,3 +45,7 @@ check 2: 9bde0a712cae8af034e2ea6f467524f48050d9de: with TMPDIR=/var/folders/...:
 
 hug land (crab): not landed: sggx9p has no APPROVE: the newest review answer must open with APPROVE and a SHA (no review answer)
 fix: hug task review sggx9p --by NAME
+
+
+## History
+- 2026-12-22T22:30 todo -> doing/active (take with zq6pwa)
