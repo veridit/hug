@@ -1,7 +1,7 @@
 ---
 id: sbbwt5
 title: "hug land misses GitHub's green while the Mac tests"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T02:48"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kangaroo","crab"]
+done_at: "2026-12-23T04:43"
 ---
 
 ## Goal
@@ -62,6 +61,7 @@ landed d67efd5 on main 2026-12-23: Tests first: GitHub's green or red decides a 
 landed 9bb3758 on main 2026-12-23: hug land on a Mac does not wait for the local macOS run while GitHub decides…
 landed adc1873 on main 2026-12-23: Test: the resume test's red comes after both local greens, not at call 2…
 landed 7cf05ad on main 2026-12-23: Land sbbwt5 on main (sbbwt5)
+Reflection (open, 2026-12-23, crab): The first land was red on a test aimed by call number, which this change itself made vary; I had cut its full pretest short. Tests of the land wait on an event in the notes, never on a count of looks.
 ## History
 - 2026-12-23T02:48 todo -> doing/active (take)
 - 2026-12-23T03:38 handed to crab: kangaroo's session went silent (last seen 2026-12-11 10:54)
@@ -73,3 +73,4 @@ landed 7cf05ad on main 2026-12-23: Land sbbwt5 on main (sbbwt5)
 - 2026-12-23T04:14 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE adc1873220b9375d7973bed6de889945aee3b1d0 9bb37586f plus one test commit of mine: the resume test's red is served after both local greens, not at call 2. That test 10 times and the Mac, GitHub, resume, batch and emptied land tests 4 times under -race, all green.
+- 2026-12-23T04:43 doing/active -> done (done); was doing_since: 2026-12-23T02:48
