@@ -11,11 +11,13 @@ created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-23T16:35"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["griffin"]
+review_by: "crab"
+review_since: "2026-12-23T16:39"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Suspect, not proven: git's detached automatic maintenance after commit or worktr
 ## Acceptance
 - [x] The writer is named with evidence (GIT_TRACE2 or a forced slow maintenance run) in the note
 - [x] Fail-first test or stress run shows the failure before and not after
-- [ ] Every test package that makes git repositories uses the same setting (list in the note)
+- [x] Every test package that makes git repositories uses the same setting (list in the note)
 
 ## Notes
 
@@ -46,5 +48,7 @@ check 1 evidence (griffin, git 2.54.0 Apple Git-157, macOS). Writer: git's detac
 step 1 tests first committed on branch hnax43 (local, not pushed yet). Red locally: huginn/board TestFixtureGitStartsNoMaintenance: 'the fixture commit started git maintenance run --auto 2 times' (count of both argv lines before my 2nd edit; now counts the git one); internal/gitquiet TestEveryTestPackageThatRunsGitCallsGitquietSetenv: '18 test packages run git without gitquiet.Setenv() in a TestMain' (cmd/hug, huginn/board, huginn/gitbranch, huginn/internal/{cli,land,mcp,msg,task,team,tui,tui/tmux}, huginn/piginbox, huginn/run, internal/{memshare,repocheck}, muninn/internal/{app,project}, muninn/run).
 check 1: see note: trace2 shows 'git maintenance run --auto --quiet --detach' from the first commit; forced run shows repack/pack-objects/multi-pack-index children after parent returned
 check 2: tests first 81828c4be: board TestFixtureGitStartsNoMaintenance 'the fixture commit started git maintenance run --auto 2 times' and gitquiet audit '18 test packages run git without gitquiet.Setenv()'; fix d99bc3423: both pass (go test -count=1 ./internal/gitquiet/ ./huginn/board/ ok; board -count=5 TestFixtureGitStartsNoMaintenance|TestUpgradeWorkUnbornMemoryCheckout ok). No stress loop run (held).
+check 3: internal/gitquiet.Setenv (maintenance.auto=false, gc.auto=0 via GIT_CONFIG_COUNT) called from TestMain in all 18 packages that run git: cmd/hug, huginn/board, huginn/gitbranch, huginn/internal/{cli,land,mcp,msg,task,team,tui,tui/tmux}, huginn/piginbox, huginn/run, internal/{memshare,repocheck}, muninn/internal/{app,project}, muninn/run. Enforced by TestEveryTestPackageThatRunsGitCallsGitquietSetenv (scans every _test.go for a call with first arg "git").
 ## History
 - 2026-12-23T16:35 todo -> doing/active (take)
+- 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
