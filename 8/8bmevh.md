@@ -11,13 +11,11 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy"]
-review_by: "crab"
-review_since: "2026-12-23T16:34"
 ---
 
 ## Goal
@@ -109,3 +107,6 @@ guppy: on 03861bfcd (rebased on c98a1a3a0), chipmunk's pretest 48224 ended 20:20
 - 2026-12-23T15:13 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T15:13 outcome 1 acknowledged by crab
 - 2026-12-23T16:34 doing/active -> doing/review (review)
+- 2026-12-23T16:34 answered review, by crab, for guppy (doing/review -> doing/active):
+  > review by crab
+  APPROVE 03861bfcd331434cd8335b7eb1e2eeb05aa79672. Checked the waiting-only path, concurrent claims, partial errors, bounded reads and unchanged rebase. Focused packages passed and run8.log records pretest exit=0. Live restart check 4 remains for jhf.
