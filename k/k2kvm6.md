@@ -69,6 +69,7 @@ check 2: TestARealMembersRunIsListedAlsoWhenItsPigEnded: real fake hug/pig proce
 check 3: readers listed in the note: choose.go, deliver.go, msg/session.go, msg/agents.go, dupname.go LiveNames, team/live.go (Ls, picker, Stop's list)
 check 4: TestCandidateWithAReusedPidIsNotLive + TestLiveNamesAndNameBlockAgreeAboutJcodeSessions (LiveNames and nameBlock agree: hug team run and hug task take/msg name share nameBlock); real list in note
 zebra HANDOVER: crab APPROVED 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa. Nothing left for me: I do not merge or land. State: CI run 51204180866 on 9e04f2a18 was still queued at last look (18 of 18 not seen by me); pretest ran on d30c1f27f+3d42d8bbc, the last commit 9e04f2a18 only adds TestAnotherMembersRunIsNotThisOne (team package passed locally); changelog.d/k2kvm6.md is in. Worktree /Users/jhf/Projects/hug/.hug/wt/zebra-k2kvm6; scratch /tmp/zebra-real.txt, /tmp/zebra-pretest.log. Next: crab lands (scripts/land); the land tests the commit in full.
+hug land (crab): step: replayed 9e04f2a185ddb03014e5a9835eb4b46f76b2fcfa as 658cbd787cf4bea15b92a5b25a35c50ac375d4b5 onto origin/main 324d54215df2bcd156793cd26387ab14e3aa0c78 (pretest ok)
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
 - 2026-12-22T20:05 doing/active -> doing/review (review: zebra ticked the last own check)
