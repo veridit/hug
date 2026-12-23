@@ -4,7 +4,7 @@ title: "Test cleanup in huginn/board can find .git not empty"
 state: todo
 type: bug
 priority: "medium"
-assignee: []
+assignee: ["griffin"]
 labels: ["land"]
 rank: "zzzzzzzzzzxs"
 created: 2026-12-22
