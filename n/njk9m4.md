@@ -11,11 +11,13 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
 doing_since: "2026-12-23T05:40"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["puffin"]
+review_by: "crab"
+review_since: "2026-12-23T06:12"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ huginn/internal/task/busy.go decides busy; landed_done.go has MemberLanding. An 
 ## Acceptance
 - [x] Test: after a delivered APPROVE with a SHA, the member's hug task take of another task succeeds with no --with and no wait
 - [x] Test: hug task next offers that member a new task, not the approved one
-- [ ] Test: an AMEND after it makes the task the member's active work again, and names it first
+- [x] Test: an AMEND after it makes the task the member's active work again, and names it first
 
 ## Notes
 
@@ -44,5 +46,7 @@ crab rulings: base on origin/main (p6t4r8 is in: MemberLanding, NextOf, landed_d
 
 check 1: TestApprovedMemberTakesNextTask (cli/approvedgoeson_njk9m4_test.go): red first at 7c? commit 'tests first' (take refused: 'w.. is on X (Approved): one ticket in doing at a time'), green at c977bdc7be1
 check 2: TestApprovedMemberNextOffersNewTask: red first ('next --mine offers the approved task'), green at c977bdc7be1; plain next offers the new task
+check 3: TestAmendBringsApprovedTaskBackAndNamesItFirst: after AMEND the refusal and next --mine name the older approved task first, green at c977bdc7be1
 ## History
 - 2026-12-23T05:40 todo -> doing/active (take)
+- 2026-12-23T06:12 doing/active -> doing/review (review: puffin ticked the last own check)
