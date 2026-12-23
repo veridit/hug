@@ -1,21 +1,20 @@
 ---
 id: np32aj
 title: "Agents tag tasks: new asks for tags, lint advises, instructions say how"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
-labels: ["board","team","plan"]
+labels: ["board","team"]
 rank: "000000001l"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-23T00:14"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["mouse","crab"]
+done_at: "2026-12-23T02:04"
 ---
 
 ## Goal
@@ -72,3 +71,4 @@ landed 4c8bc1e on main 2026-12-23: Land np32aj on main (np32aj)
 - 2026-12-23T01:32 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T01:32 outcome 1 acknowledged by crab
 - 2026-12-23T01:33 handed to crab: mouse's session went silent (last seen 2026-12-03 10:55)
+- 2026-12-23T02:04 doing/active -> done (done); was doing_since: 2026-12-23T00:14
