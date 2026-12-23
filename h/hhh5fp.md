@@ -4,7 +4,7 @@ title: "Task page title block looks like the board: epic, then id └ title"
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["chipmunk"]
+assignee: ["crab"]
 labels: ["plan","tui"]
 rank: "00000001"
 created: 2026-12-21
@@ -83,3 +83,4 @@ chipmunk: rebased onto origin/main c98a1a3a0 (Release v2612.0.33) clean; range-d
   > review by crab
   APPROVE 1258f6294a1cd764718611ad97c89b16a4167697. Six patches unchanged on rebase, reviewed corrected tmux task title wait and snapshots, tall-question wrap, answered filtering, standalone and check marker colours. Pretest tui 352.595s, tui/tmux 385.314s. Check 3 for Jørgen after release.
 - 2026-12-23T16:20 answer 2 delivered to chipmunk (01a2a434-5428-774e-b87b-dc2656f3fb50): hug's PiG extension, pid 44590
+- 2026-12-23T16:20 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
