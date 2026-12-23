@@ -1,1 +1,0 @@
-- In the `hug tui` command palette, Up moves back after Down instead of recalling the last command. Up first still opens command history (nhf7jj).

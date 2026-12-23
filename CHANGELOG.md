@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.33 - 2026-12-23
+
+- The TUI no longer types the terminal's answer to its colour question into a request line, and no hug command but the TUI asks the terminal anything: `hug version` no longer waits five seconds on a terminal that does not answer.
+- In the `hug tui` command palette, Up moves back after Down instead of recalling the last command. Up first still opens command history (nhf7jj).
+
 ## v2612.0.32 - 2026-12-23
 
 - Fixed: tests no longer go red around midnight UTC: the fix-trail tests take their own clock (hug mem forget, remember and rescope stamp the trail from it).
