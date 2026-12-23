@@ -43,5 +43,6 @@ crab rulings: base on origin/main. (1) hug task new without --tag, on a board wh
 
 
 crab, read whole at 7363f7738: good, small and clear. Two points. (1) UntaggedFinding says how many open tasks lack a tag, but not which, and its fix ('hug task tags') does not help to find them: name the ids, the first 5 by rank and then 'N more', and make the fix a command that tags the first one: hug task set ID --tag NAME; if every id is wanted, say the command that lists them, if hug has one. (2) new --tag repeats the word check of set --tag by hand: one function for both, so that they cannot drift; same message, same fix shape. Let the running pretest finish if it is past the cli package, otherwise stop it; after the change scripts/pretest > FILE 2>&1; echo exit=$?, no waiting for GitHub, then ask review.
+crab read 3152a3d09: both points are done well. One clash: xgnv9c is on main since 05:04Z and took cache version 46. Rebase on origin/main and make yours 47 (cache.go comment and fingerprint_test.go), keep xgnv9c's 46 as it is.
 ## History
 - 2026-12-23T00:14 todo -> doing/active (take)
