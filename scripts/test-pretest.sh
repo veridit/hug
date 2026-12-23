@@ -279,13 +279,13 @@ printf '#!/bin/sh\necho "$FAKE_UNAME"\n' > "$T/rg/x/uname"
 printf '#!/bin/sh\n[ -z "$FAKE_XCRUN_FAIL" ] || exit 1\necho "$FAKE_XCRUN_OUT"\n' > "$T/rg/x/xcrun"
 chmod +x "$T/rg/stub/git" "$T/rg/real/git" "$T/rg/x/uname" "$T/rg/x/xcrun"
 # rg_git ENV...: the first git on PATH after sourcing the helper, run once, as "stub", "real" or other.
-rg_git() { env REAL_GIT_STUB="$T/rg/stub/git" PATH="$T/rg/stub:$T/rg/x:/usr/bin:/bin" "$@" bash -c ". '$here/real-git.sh'; prefer_real_git; git"; }
-check "15a a Mac whose git is the stub gets the git xcrun names" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)" = real ]'
-check "15b not a Mac: PATH untouched" '[ "$(rg_git FAKE_UNAME=Linux FAKE_XCRUN_OUT=$T/rg/real/git)" = stub ]'
-check "15c xcrun fails: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_FAIL=1)" = stub ]'
-check "15d xcrun names no executable: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/none)" = stub ]'
-check "15e PATH's git is not the stub (a Homebrew git, a fake): PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git REAL_GIT_STUB=/nonexistent/git)" = stub ]'
-check "15f both scripts source the helper and call it" 'grep -q "^prefer_real_git" "$here/pretest" && grep -q "^prefer_real_git" "$here/ci-local-macos" && grep -q "real-git.sh" "$here/pretest" && grep -q "real-git.sh" "$here/ci-local-macos"'
+rg_git() { env REAL_GIT_STUB="$T/rg/stub/git" PATH="$T/rg/stub:$T/rg/x:/usr/bin:/bin" "$@" bash -c ". '$here/real-git.sh'; prefer_real_git; echo \"\${REAL_GIT_DIR:+dir}:\$(git)\""; }
+check "15a a Mac whose git is the stub gets the git xcrun names" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)" = dir:real ]'
+check "15b not a Mac: PATH untouched" '[ "$(rg_git FAKE_UNAME=Linux FAKE_XCRUN_OUT=$T/rg/real/git)" = :stub ]'
+check "15c xcrun fails: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_FAIL=1)" = :stub ]'
+check "15d xcrun names no executable: PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/none)" = :stub ]'
+check "15e PATH's git is not the stub (a Homebrew git, a fake): PATH untouched" '[ "$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git REAL_GIT_STUB=/nonexistent/git)" = :stub ]'
+check "15f both scripts source the helper and call it" 'grep -q "real-git.sh\"; prefer_real_git" "$here/pretest" && grep -q "real-git.sh\"; prefer_real_git" "$here/ci-local-macos"'
 
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]
