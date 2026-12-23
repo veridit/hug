@@ -5,6 +5,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // hthb2n: ': tag+ NAME' and ': tag- NAME' add or remove a tag on the marked
@@ -143,7 +146,12 @@ func TestTagVerbShowsWhatTheCommandSaid(t *testing.T) {
 // check 4: the palette's rows for tag, tag+ and tag-, on a row, on marked
 // rows and on the task page (reviewed golden).
 func TestTagVerbGolden(t *testing.T) {
-	t.Parallel()
+	// Not parallel: the task page shows the day the task was made, so the
+	// golden needs a fixed one (it went red at midnight UTC, 2026-12-23).
+	old, oldTask := now, task.Now
+	at := func() time.Time { return time.Date(2026, 11, 20, 12, 0, 0, 0, time.Local) }
+	now, task.Now = at, at
+	t.Cleanup(func() { now, task.Now = old, oldTask })
 	m, order := tagVerbBoard(t)
 	m.width, m.height = 100, 30
 	m.resize()

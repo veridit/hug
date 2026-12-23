@@ -125,7 +125,7 @@ Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help
 == task page A, : tag
 HUG · list › A_____                                                                                 
 [todo]  [feature]  unassigned                                                                       
-created 2026-12-22 · updated 2026-12-22 · a                                                         
+created 2026-11-20 · updated 2026-11-20 · a                                                         
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)              
   fix: hug task set A_____ --principle "..."                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
