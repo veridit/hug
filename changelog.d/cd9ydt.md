@@ -1,0 +1,1 @@
+- scripts/release: when the Homebrew formula lags the tag, it says which version `hug version` printed and runs `brew update` and `brew upgrade` again, 6 tries 30 s apart (LAND_BREW_TRIES, LAND_BREW_SLEEP), before it fails with the same fix: line.

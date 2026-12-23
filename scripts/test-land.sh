@@ -19,7 +19,7 @@ test (macos-latest 1/2)
 test (macos-latest 2/2)
 test-shards
 z'
-export MODEL=test-model/none LAND_POLL_SLEEP=0 LAND_POLL_TRIES=2 LAND_REPO=x/y RELEASE_DATE=2030-01-02
+export MODEL=test-model/none LAND_POLL_SLEEP=0 LAND_BREW_SLEEP=0 LAND_POLL_TRIES=2 LAND_REPO=x/y RELEASE_DATE=2030-01-02
 export FAKE="$T/fake"; mkdir -p "$FAKE/bin"
 export T
 
@@ -47,7 +47,14 @@ case "$1 $2" in
 esac
 exit 0
 G
-printf '#!/bin/sh\necho brew "$@"\n' > "$FAKE/bin/brew"
+# brew: prints and logs its arguments; an `upgrade` exits with the next line of $FAKE/brew-upgrade-rc (the last stays; default 0) (cd9ydt).
+cat > "$FAKE/bin/brew" <<'B'
+#!/bin/sh
+echo brew "$@"; echo "$*" >> "$FAKE/brew.log"
+[ "$1" = upgrade ] || exit 0
+f="$FAKE/brew-upgrade-rc"; [ -f "$f" ] || exit 0
+if [ "$(wc -l < "$f")" -gt 1 ]; then head -1 "$f"; tail -n +2 "$f" > "$f.t"; mv "$f.t" "$f"; else cat "$f"; fi | { read rc; exit "$rc"; }
+B
 # hug: version prints 3001.0.0; every call is logged; upgrade prints $FAKE/upgrade-out (z5v6fs).
 cat > "$FAKE/bin/hug" <<'H'
 #!/bin/sh
@@ -56,7 +63,10 @@ case "$1" in
   upgrade) cat "$FAKE/upgrade-out" 2>/dev/null; exit 0 ;;
   apps) echo "hug apps: fake"; exit 0 ;;
 esac
-echo "hug $(cat "$FAKE/hug-version" 2>/dev/null || echo 3001.0.0)"
+# version: one line of $FAKE/hug-version per call, the last stays (a formula that lags the tag serves old lines first).
+f="$FAKE/hug-version"; v=3001.0.0
+if [ -f "$f" ]; then v="$(head -1 "$f")"; [ "$(wc -l < "$f")" -gt 1 ] && { tail -n +2 "$f" > "$f.t"; mv "$f.t" "$f"; }; fi
+echo "hug $v"
 H
 # caffeinate: logs its arguments and its pid, then sleeps until killed (xq5eyn).
 cat > "$FAKE/bin/caffeinate" <<'C'
@@ -279,6 +289,8 @@ check "release: main is the mover's commit (not the release)" bash -c "[ \"\$(gi
 rm -f "$T/op/.git/hooks/pre-push"
 # gh run watch drops while the run is going, then the run succeeds (50zfjv):
 # the release goes on to brew. Run as part of the real release below.
+# cd9ydt: the tap lags the tag: brew upgrade fails once, then hug version prints the old version twice, then the new one
+printf '1\n0\n' > "$FAKE/brew-upgrade-rc"; printf '3000.9.9\n3000.9.9\n3001.0.0\n' > "$FAKE/hug-version"
 printf '1\n0\n' > "$FAKE/watch-rc"; printf 'in_progress \ncompleted success\n' > "$FAKE/status-9"
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
@@ -293,8 +305,12 @@ check "release: the new section sits above v0.7.1" bash -c "[ \$(grep -n '^## v3
 check "release: the fragments are deleted on main" bash -c "[ -z \"\$(git -C '$O' ls-tree -r --name-only main -- changelog.d)\" ]"
 check "release: CHANGELOG commit has trailer" bash -c "git -C '$O' log -2 --format=%B main | grep -q '^Model: test-model/none'"
 check "release: a dropped watch is watched again" has "gh run watch stopped while run 9 is 'in_progress '; watching again"
-rm -f "$FAKE/watch-rc" "$FAKE/status-9"
+rm -f "$FAKE/watch-rc" "$FAKE/status-9" "$FAKE/brew-upgrade-rc" "$FAKE/hug-version"
 check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 3001.0.0' '$T/o'"
+check "release: a lagging tap: says which version it printed, twice" bash -c "[ \"\$(grep -c 'prints hug 3000.9.9, not 3001.0.0; trying again' '$T/o')\" = 2 ]"
+check "release: a lagging tap: brew update and upgrade ran on each of the 3 tries" bash -c "[ \"\$(grep -c '^update\$' '$FAKE/brew.log')\" = 3 ] && [ \"\$(grep -c '^upgrade veridit/tap/hug\$' '$FAKE/brew.log')\" = 3 ]"
+check "release: a lagging tap: a failed brew upgrade is a try, not the end" has "brew upgrade exited 1"
+check "release: a lagging tap: ends released" has "hug version prints 3001.0.0: released"
 check "release: hug apps install ran after brew" grep -qx 'apps install' "$FAKE/hug.log"
 check "release: says no stale PiG extension" has "hug upgrade reports no stale PiG extension"
 # xq5eyn: the release holds itself awake: -i -s, tied to its own pid, gone when it ends
@@ -361,6 +377,14 @@ echo "pig: hug's PiG extension is stale (an older hug's extension: x); fix: hug 
 out "$R" --next; nv="$(cat "$T/o")"; echo "${nv#v}" > "$FAKE/hug-version"; out "$R" "$nv"; check "release: a stale PiG extension after brew fails" rc 1
 check "release: names the stale extension, fix line" bash -c "grep -q 'still reports the PiG extension stale' '$T/o' && grep -q '^fix: hug upgrade' '$T/o'"
 rm -f "$FAKE/upgrade-out" "$FAKE/hug-version"
+# cd9ydt: a tap that never catches up: LAND_BREW_TRIES tries, then the same die and fix: line
+"$T/mover" restore; git fetch -q; m7b="$(git rev-parse origin/main)"; green "$m7b"; git checkout -q --detach origin/main
+echo 9 > "$FAKE/release-ids"; echo 0.0.1 > "$FAKE/hug-version"; rm -f "$FAKE/brew.log"
+out "$R" --next; nv="$(cat "$T/o")"; LAND_BREW_TRIES=3 out "$R" "$nv"; check "release: a tap that never catches up: refuses" rc 1
+check "release: never-caught-up: tried exactly LAND_BREW_TRIES times" bash -c "[ \"\$(grep -c '^upgrade veridit/tap/hug\$' '$FAKE/brew.log')\" = 3 ]"
+check "release: never-caught-up: same die as before" has "hug version does not print ${nv#v}"
+check "release: never-caught-up: same fix line" has "fix: brew update; brew upgrade veridit/tap/hug"
+rm -f "$FAKE/hug-version" "$FAKE/brew.log"
 
 # --- awqd2c: a macOS job that passed on this Mac counts (the land recorded it)
 # mkrun RUN SHA SPEC: the run RUN on SHA, jobs as in testdata/judgemac.tsv
