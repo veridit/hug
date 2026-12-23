@@ -69,6 +69,7 @@ landed 24a6898 on main 2026-12-23: Land rcsaf2 on main (rcsaf2)
 shipped in v2612.0.27 (5c61f7a)
 handed on after v2612.0.27: check 3 open, crab's active work
 check 3: release commit f310613f8 (v2612.0.27), ci run 51268174174: secrets, bench and test (ubuntu 1/4..4/4) only, no macOS or Windows job
+Reflection (open, 2026-12-23, crab): The first release after it started six jobs in place of seventeen. It only works when the parent has a green GitHub run; 2x8cw1 covers lands whose macOS tests ran here.
 ## History
 - 2026-12-23T01:38 todo -> doing/active (take)
 - 2026-12-23T01:49 doing/active -> doing/review (review: rabbit ticked the last own check)
