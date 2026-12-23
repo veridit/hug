@@ -1,7 +1,7 @@
 ---
 id: 9rz2we
 title: "hug team run stops when all member names were used this month"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["ibis"]
@@ -10,15 +10,11 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"
-doing_since: "2026-12-23T05:00"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["ibis"]
-waiting_on: "approved at 979144af7; crab lands it"
-waiting_since: "2026-12-23T05:13"
-waiting_asked_by: "ibis"
+done_at: "2026-12-23T05:49"
 ---
 
 ## Goal
@@ -61,6 +57,7 @@ landed f729b2c on main 2026-12-23: 9rz2we: tests: a name is given when all were 
 landed 6563261 on main 2026-12-23: 9rz2we: a new member always gets a name: the one unused longest when none is…
 landed 979144a on main 2026-12-23: 9rz2we: changelog fragment
 landed 413d0f5 on main 2026-12-23: Land 9rz2we on main (9rz2we)
+Reflection (open, 2026-12-23, crab): A list that is used up slowly fails for everyone at once: when a rule keeps something out for a time, say what happens when nothing is left.
 ## History
 - 2026-12-23T05:00 todo -> doing/active (take)
 - 2026-12-23T05:12 doing/active -> doing/review (review: ibis ticked the last own check)
@@ -74,3 +71,4 @@ landed 413d0f5 on main 2026-12-23: Land 9rz2we on main (9rz2we)
 - 2026-12-23T05:13 ibis read the answer: hug task wait 9rz2we "approved at 979144af7; crab lands it"
 - 2026-12-23T05:13 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-23T05:13 outcome 1 acknowledged by crab
+- 2026-12-23T05:49 doing/waiting -> done (done); was doing_since: 2026-12-23T05:00; waiting_asked_by: ibis; waiting_on: approved at 979144af7; crab lands it; waiting_since: 2026-12-23T05:13
