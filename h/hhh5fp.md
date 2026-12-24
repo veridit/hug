@@ -11,16 +11,11 @@ created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
 doing_since: "2026-12-23T14:19"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
-asked_what: "In v2612.0.34, does the header read like the board? On a task with questions for you, does the amber Q count lead you to the matching ? and cycle through the questions?"
-asked_for: "jhf"
-asked_since: "2026-12-23T17:25"
-asked_by: "crab"
-asked_check: "3"
 ---
 
 ## Goal
@@ -50,6 +45,8 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 ## Questions
 - 2026-12-23T17:25 question 1 by crab to jhf (check 3):
   In v2612.0.34, does the header read like the board? On a task with questions for you, does the amber Q count lead you to the matching ? and cycle through the questions?
+  answered 2026-12-24T17:53 by jhf:
+    Yes, but it should be more left aligned, there is no navigation marker every going there? and I notice the "unread by chipmunk" on this task, what does that mean? I wonder if the "crab aswered ..."
 
 ## Notes
 
@@ -110,3 +107,6 @@ shipped in v2612.0.34 (63c0139)
 - 2026-12-23T16:20 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
 - 2026-12-23T17:04 doing/active -> doing/waiting (wait)
 - 2026-12-23T17:25 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T17:04
+- 2026-12-24T17:53 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > In v2612.0.34, does the header read like the board? On a task with questions for you, does the amber Q count lead you to the matching ? and cycle through the questions?
+  Yes, but it should be more left aligned, there is no navigation marker every going there? and I notice the "unread by chipmunk" on this task, what does that mean? I wonder if the "crab aswered ..."
