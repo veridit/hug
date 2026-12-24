@@ -280,27 +280,20 @@ func (m model) detailHeader(t task.Task) []string {
 // pageNote is the board's note line for t under the page's title, hung
 // from the title as the board hangs it: "" for a task with none.
 func (m model) pageNote(t task.Task) string {
-	head, text, stamp := m.note(t)
-	if head == "" {
-		return ""
+	marked := ""
+	if stop, ok := m.markedStop(t); ok && stop.where == stopStage {
+		marked = stop.shown // the id the cursor is on: the one change to the line
 	}
+	return m.noteLine(t, m.width, m.pageNoteLead(t), marked)
+}
+
+// pageNoteLead is what stands before the status line's └ on the page.
+func (m model) pageNoteLead(t task.Task) string {
 	lead := strings.Repeat(" ", idCell)
 	if oneLine(t.Parent) != "" {
 		lead += "  "
 	}
-	if marked, ok := m.markedStop(t); ok && marked.where == stopStage {
-		// The id it waits on, marked where it stands (4bwcgp); fit after
-		// the mark, so the line keeps its width.
-		line := lead + "└ " + head
-		if text != "" {
-			line += " " + text
-		}
-		if s := sinceText(stamp); s != "" {
-			line += " · " + s
-		}
-		return fit(m.markWord(line, marked.shown, func(s string) string { return m.stageLineStyle(t).Render(s) }), m.width)
-	}
-	return m.noteLine(t, m.width, lead)
+	return lead
 }
 
 // tagSuffix is the task's tags on the created line: " · #docs #ui", the

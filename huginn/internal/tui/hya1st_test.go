@@ -150,11 +150,10 @@ func TestTabFollowsGoalPurposePrincipleDetails(t *testing.T) {
 	m, ids := textBoard(t)
 	m = openTask(t, m, ids["Mainta"])
 	tk, _ := m.selected()
-	if got, want := stopsOf(m, tk, ids), "stage:Askedq stage:Checkd text:Goalid text:Purpos text:Princi details:Detail check:Checkd asked:Askedq asked:Checkd request:Reques resolved:Resolv"; got != want {
+	if got, want := stopsOf(m, tk, ids), "text:Goalid text:Purpos text:Princi details:Detail check:Checkd asked:Askedq asked:Checkd request:Reques resolved:Resolv"; got != want {
 		t.Fatalf("stops\n %s\nwant\n %s", got, want)
 	}
 	m.detailPane = focusPage
-	m = press(m, "tab", "tab") // the status line's two ids come first (zpywwm)
 	for k, mark := range []string{"Builds on ▸" + ids["Goalid"], "So ▸" + ids["Purpos"], "As ▸" + ids["Princi"], "▸ DETAILS", "Seen in ▸" + ids["Detail"]} {
 		m = press(m, "tab")
 		if text := detailPlain(m); !strings.Contains(text, mark) || strings.Count(text, "▸") != 1 {

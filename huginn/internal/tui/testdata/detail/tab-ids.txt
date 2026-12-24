@@ -7,7 +7,7 @@ created ########## · updated ########## · main
 ────────────────────────────────────────────────────────────────────────────────
 EPIC__   Epic                                                                   
 MAIN__   └ Main                                                                 
-           └ waiting on after ▸BLOCKE (crab 17:52) · since ##:##                
+           └ waiting on after ▸BLOCKE (crab 17:52)                   since ##:##
 ────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                            
 Builds on task:LINKED and task:zzzzzz.                                          
@@ -48,7 +48,7 @@ created ########## · updated ########## · main
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 EPIC__   Epic                                                                                                                               
 MAIN__   └ Main                                                                                                                             
-           └ waiting on after ▸BLOCKE (crab 17:52) · since ##:##                                                                            
+           └ waiting on after ▸BLOCKE (crab 17:52)                                                                               since ##:##
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                        
 Builds on task:LINKED and task:zzzzzz.                                                                                                      

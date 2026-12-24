@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -150,6 +151,37 @@ func (m model) stageWords(t task.Task) string {
 	return ""
 }
 
+// stageStopText is the words of the status line under the title that carry
+// Tab stops (zpywwm, crab): none when the question is for the viewer (the
+// whole of it, with the same ids, is in the details right below); else only
+// what the line shows whole, so no stop is an id it has cut off.
+func (m model) stageStopText(t task.Task) string {
+	if _, mine := m.askedOf(t); mine {
+		return ""
+	}
+	text := m.stageWords(t)
+	if text == "" {
+		return ""
+	}
+	head, _, stamp := m.note(t)
+	line := strings.TrimRight(ansi.Strip(m.noteLine(t, m.width, m.pageNoteLead(t), "")), " ")
+	line = strings.TrimSpace(strings.TrimSuffix(line, sinceText(stamp)))
+	rest, ok := strings.CutPrefix(strings.TrimSpace(line), "└ "+head)
+	if !ok {
+		return ""
+	}
+	rest = strings.TrimSpace(rest)
+	if cut, isCut := strings.CutSuffix(rest, "…"); isCut {
+		rest = cut
+		if i := strings.LastIndex(rest, " "); i >= 0 {
+			rest = rest[:i] // the word the cut fell in is no stop
+		} else {
+			rest = ""
+		}
+	}
+	return rest
+}
+
 // idStops are the task ids t's detail shows, in reading order: each
 // place the detail draws text, scanned as it is drawn (0ga6m0).
 func (m model) idStops(t task.Task) []idStop {
@@ -180,7 +212,7 @@ func (m model) idStops(t task.Task) []idStop {
 		}
 	}
 	add(stopTitle, 0, oneLine(t.Title), false)
-	add(stopStage, 0, m.stageWords(t), false) // under the title (zpywwm)
+	add(stopStage, 0, m.stageStopText(t), false) // under the title (zpywwm)
 	// The details, top down, as detailText draws them.
 	for k, b := range m.blockQuestions(t) {
 		add(stopQuestion, k, questionText(b), false)
