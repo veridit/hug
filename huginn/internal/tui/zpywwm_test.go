@@ -94,3 +94,34 @@ func TestPageHeaderLineIsTheBoardLine(t *testing.T) {
 		t.Fatalf("an active task has a line under its title: %q", last)
 	}
 }
+
+// zpywwm (crab review): an id the status line cuts off is no Tab stop; one it
+// shows whole is.
+func TestStatusLineStopsOnlyIdsItShows(t *testing.T) {
+	m := stageBoard(t)
+	body := "---\nid: \"wwwwww\"\ntitle: \"Waits on two\"\nstate: \"doing\"\nstage: \"waiting\"\ndoing_since: \"2026-11-17T08:00\"\nwaiting_on: \"after eeeeee, and then a long reason that runs on and on until dddddd comes\"\nwaiting_since: \"2026-11-17T09:41\"\ntype: \"feature\"\npriority: \"high\"\nlabels: []\nassignee: [\"nautilus\"]\ncreated: \"2026-11-01\"\nupdated: \"2026-11-01\"\n---\n\n## Goal\ng\n\n## Purpose\np\n\n## Principle\nq\n\n## Acceptance\n- [ ] a\n"
+	if err := os.WriteFile(filepath.Join(m.store.Root, "0w.wwwwww.t.md"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m.refresh("")
+	stops := func(w int) string {
+		m := m
+		m.width, m.height = w, 30
+		m.resize()
+		m = openTask(t, m, "wwwwww")
+		tk, _ := m.selected()
+		var out []string
+		for _, s := range m.idStops(tk) {
+			if s.where == stopStage {
+				out = append(out, s.target.ID)
+			}
+		}
+		return strings.Join(out, " ")
+	}
+	if got := stops(60); got != "eeeeee" {
+		t.Fatalf("at 60 the stage stops are %q, want only eeeeee (dddddd is cut off)", got)
+	}
+	if got := stops(140); got != "eeeeee dddddd" {
+		t.Fatalf("at 140 the stage stops are %q, want both ids", got)
+	}
+}
