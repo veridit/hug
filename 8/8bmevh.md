@@ -11,16 +11,11 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy","crab"]
-asked_by: "crab"
-asked_check: "4"
-asked_what: "After an AGY restart in Seid, does orangutan’s message arrive on the next turn, and does live push resume after the one-time inbox step?"
-asked_for: "jhf"
-asked_since: "2026-12-23T17:25"
 ---
 
 ## Goal
@@ -48,6 +43,7 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 ## Questions
 - 2026-12-23T17:25 question 1 by crab to jhf (check 4):
   After an AGY restart in Seid, does orangutan’s message arrive on the next turn, and does live push resume after the one-time inbox step?
+  withdrawn 2026-12-24T19:18 (withdrawn by crab: Jørgen 2026-12-24: the agents check this, not him)
 
 ## Requests
 - 2026-12-24T19:12 request 1 by jhf:
@@ -145,3 +141,5 @@ shipped in v2612.0.34 (b3e60d5)
 - 2026-12-24T19:12 request 1 by jhf
 - 2026-12-24T19:12 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T19:12 request 1 acknowledged by crab
+- 2026-12-24T19:18 withdrew question 1 of jhf (doing/asked -> doing/active)
+- 2026-12-24T19:18 request 1 in progress by crab: hug task ask 8bmevh
