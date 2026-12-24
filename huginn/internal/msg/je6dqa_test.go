@@ -1,0 +1,141 @@
+package msg
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/veridit/hug/huginn/agents"
+)
+
+// je6dqa T1 (check 1): an Antigravity conversation and a PiG session with no
+// name each get a distinct list name at their first contact, are told so
+// with the rename fix, and hug holds each with given true.
+func TestUnnamedAgentsGetDistinctNames(t *testing.T) {
+	w := newWorld(t)
+	c := w.agy(w.repoA)
+	p := w.pig(w.repoA)
+	var names []string
+	for label, run := range map[string]func(...string) (map[string]any, int, string){"agy": c.cli, "pig": p.cli} {
+		r, code, out := run("who")
+		name := str(r, "me", "name")
+		if code != 0 || name == "" {
+			t.Fatalf("%s: who gave no name: exit %d\n%s", label, code, out)
+		}
+		if !strings.Contains(out, "hug named you "+name) || !strings.Contains(out, "hug msg name ") {
+			t.Errorf("%s: the reply does not say hug named it, with the rename fix:\n%s", label, out)
+		}
+		names = append(names, name)
+		a, ok := agents.Load(w.agentsDir, name)
+		if !ok || !a.Given {
+			t.Errorf("%s: agents/%s.json = %+v %v, want given", label, name, a, ok)
+		}
+	}
+	if len(names) == 2 && names[0] == names[1] {
+		t.Errorf("both got %q", names[0])
+	}
+}
+
+// je6dqa T2: an unnamed PiG session's first command, a send, goes out under
+// its given name instead of being refused.
+func TestUnnamedAgentSendsAtOnce(t *testing.T) {
+	w := newWorld(t)
+	p := w.pig(w.repoA)
+	r, code, out := p.cli("send", "alice", "hi")
+	if code != 0 {
+		t.Fatalf("an unnamed pig's first send: exit %d, want it sent\n%s", code, out)
+	}
+	if from := str(r, "from", "name"); from == "" || from == "alice" {
+		t.Errorf("the message is from %q, want the given name\n%s", from, out)
+	}
+}
+
+// je6dqa T3: two conversations of one Antigravity get two names, never the
+// app's or a model's.
+func TestTwoConversationsOfOneAgyGetTwoNames(t *testing.T) {
+	w := newWorld(t)
+	a, b := w.agy(w.repoA), w.agy(w.repoA)
+	ra, _, oa := a.cli("who")
+	rb, _, ob := b.cli("who")
+	na, nb := str(ra, "me", "name"), str(rb, "me", "name")
+	if na == "" || nb == "" || na == nb {
+		t.Fatalf("names %q and %q:\n%s\n%s", na, nb, oa, ob)
+	}
+	for _, n := range []string{na, nb} {
+		if k, bad := agents.Reserved(n); bad {
+			t.Errorf("%q is %s's name", n, k)
+		}
+		if want := agents.Pick(map[string]string{na: a.id, nb: b.id}[n], func(string) bool { return true }); want == "" {
+			t.Errorf("no pick for %q", n)
+		}
+	}
+}
+
+// je6dqa T4 (check 2): hug msg name refuses an app's or a model's name for
+// every caller, with a fix naming a free name; pigeon and hugo are names.
+func TestReservedNamesRefused(t *testing.T) {
+	w := newWorld(t)
+	c := w.agy(w.repoA)
+	for _, bad := range []string{"antigravity", "agy", "pig", "pig2", "jcode", "hug", "claude", "claudeopus", "gpt5", "gemini", "kimi"} {
+		r, code, out := c.cli("name", bad)
+		if code == 0 || !strings.HasPrefix(str(r, "fix"), "hug msg name ") || strings.HasSuffix(str(r, "fix"), "NICK") {
+			t.Errorf("hug msg name %s: want refused with a fix naming a free name, got exit %d\n%s", bad, code, out)
+		}
+		if !strings.Contains(str(r, "error"), "shares") && !strings.Contains(str(r, "error"), "every conversation") {
+			t.Errorf("hug msg name %s: the refusal does not say whose name it is: %s", bad, str(r, "error"))
+		}
+	}
+	for _, good := range []string{"pigeon", "hugo", "agent7x"} {
+		r, code, out := w.agy(w.repoA).cli("name", good)
+		isNamed(t, r, code, out, good)
+	}
+}
+
+// je6dqa T10: a given name renamed by the agent is its own, given false;
+// the old name's file is gone and a later contact does not pick again.
+func TestRenameAGivenName(t *testing.T) {
+	w := newWorld(t)
+	c := w.agy(w.repoA)
+	r, _, _ := c.cli("who")
+	given := str(r, "me", "name")
+	r, code, out := c.cli("name", "lark")
+	isNamed(t, r, code, out, "lark")
+	if given == "" {
+		t.Fatal("no name was given at first contact")
+	}
+	if _, ok := agents.Load(w.agentsDir, given); ok {
+		t.Errorf("agents/%s.json is still there after the rename", given)
+	}
+	if a, ok := agents.Load(w.agentsDir, "lark"); !ok || a.Given {
+		t.Errorf("lark = %+v %v, want given false", a, ok)
+	}
+	if r, _, _ = c.cli("who"); str(r, "me", "name") != "lark" {
+		t.Errorf("a later contact names it %q, want lark", str(r, "me", "name"))
+	}
+}
+
+// q5fc65 check 4: hug msg who marks the board's coordinator, live or not:
+// the live session's row says coordinator, and the reply names the
+// coordinator on its own when it is not live.
+func TestWhoMarksTheCoordinator(t *testing.T) {
+	w := newWorld(t)
+	git(t, w.repoA, "checkout", "-q", "-b", "hug/tasks")
+	must(t, os.WriteFile(filepath.Join(w.repoA, "hug.toml"), []byte("[board]\ncoordinator = \"alice\"\n"), 0o644))
+	git(t, w.repoA, "add", "hug.toml")
+	git(t, w.repoA, "commit", "-q", "-m", "coordinator")
+	git(t, w.repoA, "checkout", "-q", "main")
+	r, code, out := w.cli(w.sessions["bob"], "who")
+	if code != 0 {
+		t.Fatalf("who: exit %d\n%s", code, out)
+	}
+	if s := whoHas(r, "alice"); s == nil || s["coordinator"] != true {
+		t.Errorf("alice's row does not say she is the coordinator:\n%s", out)
+	}
+	if str(r, "coordinator") != "alice" {
+		t.Errorf("the reply does not name the coordinator: %q\n%s", str(r, "coordinator"), out)
+	}
+	if !strings.Contains(out, "coordinator") {
+		t.Errorf("the text of who does not mention the coordinator:\n%s", out)
+	}
+}
