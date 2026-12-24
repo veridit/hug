@@ -1,0 +1,279 @@
+package ingest
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/veridit/hug/internal/flock"
+	"github.com/veridit/hug/muninn/internal/store"
+	"github.com/veridit/hug/muninn/internal/trigger"
+)
+
+// synthetic fixtures only: no text of a real memory is ever used here.
+func migFixture(t *testing.T, n int) (native string, mems []NativeMemory) {
+	t.Helper()
+	dir := t.TempDir()
+	native = filepath.Join(dir, "memories.json")
+	base := time.Date(2026, 11, 1, 8, 0, 0, 0, time.UTC)
+	for i := 0; i < n; i++ {
+		m := NativeMemory{ID: fmt.Sprintf("mem_%016x", i+1), Content: fmt.Sprintf("synthetic memory %d\r\nline two --- not a fence\n---\nend", i),
+			Category: "fact", Scope: "global", Active: true, Strength: i % 5,
+			Created: base.Add(time.Duration(i) * time.Minute), Updated: base.Add(time.Duration(i)*time.Minute + time.Second)}
+		switch i % 7 {
+		case 1:
+			m.Origin, m.OriginHash = fmt.Sprintf("engram:s%d", i), "h"
+		case 2:
+			m.Trigger = &trigger.Trigger{When: "editing go"}
+			m.Tags = []string{"x", "y"}
+		case 3:
+			m.Active, m.RetiredInto = false, "mem_0000000000000001"
+		case 4:
+			m.Content = strings.TrimSuffix(m.Content, "end") // no final newline either way
+		}
+		mems = append(mems, m)
+	}
+	if err := SaveNative(native, mems); err != nil {
+		t.Fatal(err)
+	}
+	return native, mems
+}
+
+func filesRoot(native string) string { return filepath.Join(filepath.Dir(native), "memories") }
+
+func asJSON(t *testing.T, m NativeMemory) string {
+	t.Helper()
+	b, err := json.Marshal(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// sameMemories compares by ID and by every field (the JSON of each).
+func sameMemories(t *testing.T, got, want []NativeMemory) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("%d memories, want %d", len(got), len(want))
+	}
+	w := map[string]string{}
+	for _, m := range want {
+		w[m.ID] = asJSON(t, m)
+	}
+	for _, m := range got {
+		if w[m.ID] == "" {
+			t.Fatalf("memory %s is not in the source", m.ID)
+		}
+		if g := asJSON(t, m); g != w[m.ID] {
+			t.Fatalf("memory %s differs:\n got  %s\n want %s", m.ID, g, w[m.ID])
+		}
+	}
+}
+
+func TestMigrateCopiesEveryMemoryAndRetiresTheFile(t *testing.T) {
+	native, _ := migFixture(t, 120)
+	orig, _ := os.ReadFile(native)
+	want, err := LoadNative(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep, err := MigrateToFiles(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := FileStore{Root: filesRoot(native)}.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sameMemories(t, got, want)
+	if rep.Count != 120 {
+		t.Errorf("report count %d, want 120", rep.Count)
+	}
+	if _, err := os.Stat(native); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("memories.json still there after the switch: %v", err)
+	}
+	if b, err := os.ReadFile(rep.Backup); err != nil || !bytes.Equal(b, orig) {
+		t.Errorf("backup %q is not byte-identical to the source (err %v)", rep.Backup, err)
+	}
+	if !strings.HasPrefix(filepath.Base(rep.Backup), "memories.json.bak-") {
+		t.Errorf("backup name %q, want memories.json.bak-DATE", rep.Backup)
+	}
+	if _, err := os.Stat(store.MigratedMarker(filepath.Dir(native))); err != nil {
+		t.Errorf("no .migrated marker: %v", err)
+	}
+	// Running it again is a no-op, not a second backup.
+	rep2, err := MigrateToFiles(native)
+	if err != nil || rep2.Backup != "" {
+		t.Errorf("second run: backup %q err %v, want nothing to do", rep2.Backup, err)
+	}
+}
+
+func TestMigrateKeepsServingMemoriesJSONAndTakesNoLockWhileCopying(t *testing.T) {
+	native, _ := migFixture(t, 60)
+	var seen int
+	migrateHook = func(stage string, n int) error {
+		if stage != "copy" || n != 30 {
+			return nil
+		}
+		seen++
+		if _, err := os.Stat(native); err != nil {
+			t.Errorf("memories.json is gone in the middle of the copy: %v", err)
+		}
+		if _, err := os.Stat(store.MigratedMarker(filepath.Dir(native))); err == nil {
+			t.Error("the switch marker exists in the middle of the copy")
+		}
+		release, ok, err := flock.TryAcquire(native + ".lock")
+		if err != nil || !ok {
+			t.Errorf("memories.json.lock is held while copying (ok=%v err=%v): an older hug's write would wait", ok, err)
+		} else {
+			release()
+		}
+		return nil
+	}
+	defer func() { migrateHook = func(string, int) error { return nil } }()
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	if seen != 1 {
+		t.Fatalf("the copy hook ran %d times, want 1", seen)
+	}
+}
+
+func TestMigrateCopiesWhatChangedWhileItCopied(t *testing.T) {
+	native, mems := migFixture(t, 80)
+	migrateHook = func(stage string, n int) error {
+		if stage != "copy" || n != 40 {
+			return nil
+		}
+		// An older hug, still running, writes the way it always did.
+		return UpdateNative(native, func(ms []NativeMemory) ([]NativeMemory, bool, error) {
+			out := []NativeMemory{}
+			for _, m := range ms {
+				switch m.ID {
+				case mems[5].ID: // forgotten
+					continue
+				case mems[6].ID: // edited
+					m.Content, m.Updated = "edited meanwhile", m.Updated.Add(time.Hour)
+				}
+				out = append(out, m)
+			}
+			out = append(out, NativeMemory{ID: "mem_00000000000000ff", Content: "added meanwhile", Active: true, Created: time.Now().UTC(), Updated: time.Now().UTC()})
+			return out, true, nil
+		})
+	}
+	defer func() { migrateHook = func(string, int) error { return nil } }()
+	rep, err := MigrateToFiles(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := FileStore{Root: filesRoot(native)}
+	got, _ := s.List()
+	if len(got) != 80 {
+		t.Fatalf("%d files, want 80 (80 - 1 forgotten + 1 added)", len(got))
+	}
+	if _, err := s.Read(mems[5].ID); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the forgotten memory is still a file: %v", err)
+	}
+	if m, _ := s.Read(mems[6].ID); m.Content != "edited meanwhile" {
+		t.Errorf("the edit made during the copy is lost: %q", m.Content)
+	}
+	if m, err := s.Read("mem_00000000000000ff"); err != nil || m.Content != "added meanwhile" {
+		t.Errorf("the memory added during the copy is lost: %v", err)
+	}
+	// Under the lock only the three changed ones were touched: not 80.
+	if rep.LockedWrites != 3 || rep.LockedReads > 3 {
+		t.Errorf("under the lock: %d writes %d reads, want 3 writes and at most 3 reads (only what changed)", rep.LockedWrites, rep.LockedReads)
+	}
+}
+
+func TestMigrateResumesAfterAKillAtEveryStage(t *testing.T) {
+	for _, kill := range []struct {
+		stage string
+		n     int
+	}{{"copy", 1}, {"copy", 33}, {"verify", 10}, {"before-lock", 0}, {"before-rename", 0}, {"after-rename", 0}} {
+		t.Run(fmt.Sprintf("%s-%d", kill.stage, kill.n), func(t *testing.T) {
+			native, _ := migFixture(t, 50)
+			want, _ := LoadNative(native)
+			orig, _ := os.ReadFile(native)
+			errKilled := errors.New("killed")
+			migrateHook = func(stage string, n int) error {
+				if stage == kill.stage && n == kill.n {
+					return errKilled
+				}
+				return nil
+			}
+			_, err := MigrateToFiles(native)
+			migrateHook = func(string, int) error { return nil }
+			if !errors.Is(err, errKilled) {
+				t.Fatalf("the kill at %s %d did not stop the run: %v", kill.stage, kill.n, err)
+			}
+			rep, err := MigrateToFiles(native)
+			if err != nil {
+				t.Fatalf("the run after the kill: %v", err)
+			}
+			got, _ := FileStore{Root: filesRoot(native)}.List()
+			sameMemories(t, got, want)
+			if b, err := os.ReadFile(rep.Backup); err != nil || !bytes.Equal(b, orig) {
+				t.Errorf("backup %q is not the source (err %v)", rep.Backup, err)
+			}
+			if _, err := os.Stat(store.MigratedMarker(filepath.Dir(native))); err != nil {
+				t.Errorf("no marker after the resumed run: %v", err)
+			}
+			if _, err := os.Stat(native); err == nil {
+				t.Error("memories.json still there after the resumed run")
+			}
+		})
+	}
+}
+
+func TestMigrateRefusesASecondRunAtTheSameTime(t *testing.T) {
+	native, _ := migFixture(t, 20)
+	var inner error
+	migrateHook = func(stage string, n int) error {
+		if stage == "copy" && n == 10 {
+			_, inner = MigrateToFiles(native)
+		}
+		return nil
+	}
+	defer func() { migrateHook = func(string, int) error { return nil } }()
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	if inner == nil || !strings.Contains(inner.Error(), "\nfix: ") {
+		t.Errorf("a second migration at the same time: %v, want a refusal with a fix: line", inner)
+	}
+}
+
+func TestMigrateStopsOnAnyDifferenceAndChangesNothing(t *testing.T) {
+	native, _ := migFixture(t, 40)
+	orig, _ := os.ReadFile(native)
+	migrateHook = func(stage string, n int) error {
+		if stage != "verify" || n != 5 {
+			return nil
+		}
+		// A file that no longer equals its source row (disk fault, another writer).
+		s := FileStore{Root: filesRoot(native)}
+		m, _ := s.Read("mem_0000000000000003")
+		m.Content += " corrupted"
+		return s.Write(m)
+	}
+	defer func() { migrateHook = func(string, int) error { return nil } }()
+	_, err := MigrateToFiles(native)
+	if err == nil || !strings.Contains(err.Error(), "\nfix: ") {
+		t.Fatalf("a differing file was not refused with a fix: line: %v", err)
+	}
+	if b, rerr := os.ReadFile(native); rerr != nil || !bytes.Equal(b, orig) {
+		t.Errorf("memories.json was changed or removed after a failed verify (%v)", rerr)
+	}
+	if _, err := os.Stat(store.MigratedMarker(filepath.Dir(native))); err == nil {
+		t.Error("the marker was written after a failed verify")
+	}
+}
+
+func tryLockFile(p string) (func(), bool, error) { return flock.TryAcquire(p) }
