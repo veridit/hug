@@ -34,6 +34,12 @@
 //     activity. It alone classifies each doing task (working, live wait,
 //     stalled), pokes a stalled member (xkc80k's text, two per unchanged
 //     state) and tells the coordinator (pg9hn8); this extension sends no poke.
+//   - Who and widget (r7pveh): a team member's terminal tab title, footer and
+//     a two-line widget say "ICON NAME · ROLE" and its task, check dots, first
+//     open check (or wait, with how long) and context used/window. The
+//     coordinator's session also shows the team heading: one row per live
+//     member. Drawn at load and at the start and end of each run, never on a
+//     timer; the hug calls run off the handler's path.
 //   - Guard (y70rra): at tool_call, a bash command that can end processes this
 //     session did not start (pkill, killall, kill -1, kill fed by pgrep) is
 //     blocked before it runs, with the reason and a fix: line, by the check
@@ -60,10 +66,100 @@ import (
 // Extension is the factory pig calls.
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
+	showWho := func(ctx sdk.Context) {
+		if name, ok := piginbox.TeamMember(os.Getenv); ok {
+			who := piginbox.WhoLine(name, piginbox.TeamRole(os.Getenv))
+			ctx.SetTitle(who)
+			ctx.SetStatus("hug", who)
+		}
+	}
+	// The widget and, for the coordinator, the team heading: redrawn at events
+	// only, by one worker. hug runs off the handler's path; a request that comes
+	// while a draw runs is kept (the latest) and drawn when it ends, so the end
+	// of a run is never lost behind a slow start.
+	var (
+		viewMu  sync.Mutex
+		viewIn  piginbox.SelfInfo
+		viewRow []piginbox.Row
+	)
+	// The host calls the renderers at its terminal width, and again after every
+	// width change, so a line is never laid out for another width; one cell is
+	// kept free, since a line wider than the terminal ends pig. Before the host
+	// reports a width (0) the lines are cut at 80.
+	fit := func(w int) int {
+		if w <= 0 {
+			w = 80
+		}
+		return w - 1
+	}
+	type drawReq struct {
+		ctx  sdk.Context
+		in   piginbox.SelfInfo
+		cwd  string
+		mine []byte // this member's doing rows when the caller has them already
+	}
+	name, member := piginbox.TeamMember(os.Getenv)
+	draw := piginbox.NewCoalescer(func(q drawReq) {
+		mine := q.mine
+		if mine == nil {
+			var ok bool
+			if mine, ok = doingRows(q.cwd, name); !ok {
+				return
+			}
+		}
+		in := q.in
+		in.Row = piginbox.BoardRows(mine, time.Local)[name]
+		var rows []piginbox.Row
+		co, _ := hugOut(q.cwd, "task", "coordinator", "--json")
+		if piginbox.CoordinatorName(co) == name {
+			if all, ok := hugOut(q.cwd, "task", "ls", "--state", "doing", "--jsonl"); ok {
+				board := piginbox.BoardRows(all, time.Local)
+				live, _ := hugOut(q.cwd, "team", "ls")
+				for _, n := range piginbox.LiveNames(live) {
+					r := board[n]
+					r.Name = n
+					rows = append(rows, r)
+				}
+			}
+		}
+		viewMu.Lock()
+		viewIn, viewRow = in, rows
+		viewMu.Unlock()
+		q.ctx.SetWidgetRenderer("hug", func(w int) []string {
+			viewMu.Lock()
+			defer viewMu.Unlock()
+			v := viewIn
+			v.Now = time.Now()
+			return piginbox.SelfLines(v, fit(w))
+		})
+		if rows == nil {
+			q.ctx.SetWidgetRenderer("hug-team", nil)
+			return
+		}
+		q.ctx.SetWidgetRenderer("hug-team", func(w int) []string {
+			viewMu.Lock()
+			defer viewMu.Unlock()
+			return piginbox.TeamLines(viewRow, fit(w), time.Now())
+		})
+	})
+	// redraw asks for a draw; mine is this member's doing rows when the
+	// handler read them already (agent_end), nil to read them.
+	redraw := func(ctx sdk.Context, mine []byte) {
+		if !member {
+			return
+		}
+		in := piginbox.SelfInfo{Name: name, Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
+		if u, err := ctx.GetContextUsage(); err == nil && u != nil {
+			in.Tokens, in.Window = u.Tokens, u.ContextWindow
+		}
+		draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), mine: mine})
+	}
 	e.OnEvent("tool_call", func(_ sdk.Context, data map[string]any) (any, error) {
 		return guard.PiG(data), nil
 	})
 	e.OnEvent("before_agent_start", func(ctx sdk.Context, data map[string]any) (any, error) {
+		showWho(ctx)
+		redraw(ctx, nil)
 		piginbox.ClearIdle(os.Getenv(piginbox.IdleEnv)) // a turn starts: the member is not idle
 		bin, err := exec.LookPath("hug")
 		if err != nil {
@@ -77,6 +173,7 @@ func Extension() *sdk.Extension {
 	})
 	compactor := &piginbox.Compactor{}
 	e.OnEvent("agent_end", func(ctx sdk.Context, data map[string]any) (any, error) {
+		showWho(ctx)
 		member, ok := piginbox.TeamMember(os.Getenv)
 		if !ok {
 			return nil, nil
@@ -99,8 +196,15 @@ func Extension() *sdk.Extension {
 		// Idle: nothing follows this end. The marker is left when the task is
 		// active (no wait); hug team run reads it, and alone decides whether the
 		// member is stalled and pokes it (pg9hn8).
-		if rows, ok := doingRows(ctx.Cwd(), member); ok && !busy {
+		// The same read draws the widget, so agent_end asks hug once.
+		rows, rowsOK := doingRows(ctx.Cwd(), member)
+		if rowsOK && !busy {
 			piginbox.MarkIdle(os.Getenv(piginbox.IdleEnv), member, busy, rows, time.Now())
+		}
+		if rowsOK {
+			redraw(ctx, rows)
+		} else {
+			redraw(ctx, nil)
 		}
 		usage, err := ctx.GetContextUsage()
 		if err != nil || usage == nil {
@@ -179,6 +283,8 @@ func Extension() *sdk.Extension {
 		}
 	}
 	e.OnLoaded(func(ctx sdk.Context) {
+		showWho(ctx)
+		redraw(ctx, nil)
 		name := strings.TrimSpace(os.Getenv("HUG_USER"))
 		dir, err := sdk.AgentDir()
 		if err != nil {
@@ -283,13 +389,18 @@ func doingTasks(cwd, member string) string {
 // doingRows is `hug task ls --state doing --mine --jsonl` for member; ok is
 // false when hug cannot say (no hug, not a hug repository, a slow answer).
 func doingRows(cwd, member string) ([]byte, bool) {
+	return hugOut(cwd, "task", "ls", "--state", "doing", "--mine", "--as", member, "--jsonl")
+}
+
+// hugOut is what `hug ARGS` prints in cwd; ok is false when hug cannot say.
+func hugOut(cwd string, args ...string) ([]byte, bool) {
 	bin, err := exec.LookPath("hug")
 	if err != nil {
 		return nil, false
 	}
 	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(c, bin, "task", "ls", "--state", "doing", "--mine", "--as", member, "--jsonl")
+	cmd := exec.CommandContext(c, bin, args...)
 	cmd.Dir = cwd
 	out, err := cmd.Output()
 	return out, err == nil
