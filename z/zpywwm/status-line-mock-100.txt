@@ -1,0 +1,20 @@
+PROPOSED, with 2ps3d8 (titles at the left edge, no "crab answered" lines)
+
+A question for you
+
+HUG · hug · overview › ASKED                                                  Q · 1 question for you
+[doing]  [asked]  [bug]  [high]  assigned:crab · claude-sonnet-5-5 · main
+created 2026-12-17 · updated 2026-12-23 · opening-tui-types-terminal · #tui
+────────────────────────────────────────────────────────────────────────────────────────────────────
+rkp98x  Opening the TUI types the terminal's colour answer into a request
+        └ asked: check 3 · @jhf: the TUI opens clean every time after release · crab    since 23 Dec
+────────────────────────────────────────────────────────────────────────────────────────────────────
+GOAL
+
+A task in an epic, waiting
+
+z4azhr  Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first
+cahk58  └ Hand a doing task to another agent, with its model and branch
+          └ waiting on check 3: Seid's coordinator hands a task over with …     since 21 Dec
+
+A task being worked on has no such line, as on the board.
