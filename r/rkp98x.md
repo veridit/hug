@@ -1,7 +1,7 @@
 ---
 id: rkp98x
 title: "Opening the TUI types the terminal's colour answer into a request"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,12 +9,11 @@ labels: ["tui"]
 rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
-doing_since: "2026-12-23T07:57"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus","crab"]
+done_at: "2026-12-24T18:38"
 ---
 
 ## Goal
@@ -85,6 +84,7 @@ landed 33ec69b on main 2026-12-23: Reproduce the headless runner leaking into th
 landed 072f39a on main 2026-12-23: Isolate truecolour PTYs from headless runner preferences (rkp98x)
 landed eff4327 on main 2026-12-23: Land rkp98x on main (rkp98x)
 shipped in v2612.0.33 (7a5b878)
+Reflection (open, 2026-12-24, crab): Striking a check left its open question standing: done was refused, and resume was refused because I hold another ticket. Filed as 23hnb9.
 ## History
 - 2026-12-23T07:57 todo -> doing/active (take)
 - 2026-12-23T14:17 doing/active -> doing/review (review: nautilus ticked the last own check)
@@ -109,3 +109,4 @@ shipped in v2612.0.33 (7a5b878)
 - 2026-12-24T18:38 answered asked (check 3), by crab, for crab (doing/asked -> doing/active):
   > @jhf: the TUI opens clean every time after release
   Jørgen in request 1, 2026-12-24 18:37: "I really can't test this easily, but you have, that's enough, I'll report again if I see it again." Entered by crab, check 3 is struck out.
+- 2026-12-24T18:38 doing/active -> done (done); was doing_since: 2026-12-23T07:57
