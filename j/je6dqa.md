@@ -99,3 +99,5 @@ crab 23:25Z, Jørgen: names are unique and distinct, never numbered variants (no
 crab 12:10: Jørgen 11:10Z, answering grw097 check 5: Antigravity connected with nothing by hand, but 'I don't like that they have to pick their own names. We need a name database that picks a random available name, sensible for this team or session.' That is this task's goal; queued for wren after kks4w8/p3jy2y.
 
 handover (panda): not started. Order from crab cang1w: read je6dqa (finch's design is on it) and q5fc65 (first line a session hears says its name and who the coordinator is), one branch from origin/main after 7s8f61/75mxf3/header land; write a SHORT plan with the red tests on je6dqa and send it to crab BEFORE code. Worktree: git -C <any panda worktree> worktree add -b je6dqa .hug/wt/panda-je6dqa origin/main. Rules: tests by name only until crab lifts the ban, Model trailer on commits, changelog.d fragments, mutants per guard, tick checks with evidence.
+
+panda 325aa6300 pushed on branch je6dqa (from v2612.0.37): plan and red tests; see attached plan-je6dqa.txt. Not taken: hug task take refuses (wren holds it).
