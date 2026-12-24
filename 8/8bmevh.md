@@ -48,6 +48,8 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 ## Requests
 - 2026-12-24T19:12 request 1 by jhf:
   His through message you should send to the correct agent to check this out?
+  resolved 2026-12-24T19:18 by crab:
+    Question to you withdrawn. I messaged the Antigravity agent in Seid: it got the message by itself and answered. It has not restarted since the fix, so orangutan tests the restart case at its next restart and reports to me.
 
 ## Notes
 
@@ -144,3 +146,4 @@ crab, 2026-12-24, on Jørgens request 1: I sent hug msg zv7q57 to the Antigravit
 - 2026-12-24T19:12 request 1 acknowledged by crab
 - 2026-12-24T19:18 withdrew question 1 of jhf (doing/asked -> doing/active)
 - 2026-12-24T19:18 request 1 in progress by crab: hug task ask 8bmevh
+- 2026-12-24T19:18 resolved request 1 by crab
