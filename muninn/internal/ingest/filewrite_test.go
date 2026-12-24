@@ -2,35 +2,15 @@ package ingest
 
 import (
 	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 
+	"github.com/veridit/hug/muninn/internal/shortid"
 	"github.com/veridit/hug/muninn/internal/trigger"
 )
 
 // fr2205 C2: the write path on a migrated store. Synthetic data only.
-
-func migrated(t *testing.T, n int) (native string, mems []NativeMemory, s FileStore) {
-	t.Helper()
-	native, mems = migFixture(t, n)
-	if _, err := MigrateToFiles(native); err != nil {
-		t.Fatal(err)
-	}
-	return native, mems, FileStore{Root: filesRoot(native)}
-}
-
-func journalIDs(t *testing.T, s FileStore) map[string]bool {
-	t.Helper()
-	_, ids, _, err := s.JournalFrom(0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := map[string]bool{}
-	for _, id := range ids {
-		out[id] = true
-	}
-	return out
-}
 
 func TestRememberOnFilesWritesOneFileAndNoMemoriesJSON(t *testing.T) {
 	native, _, s := migrated(t, 4)
@@ -197,8 +177,8 @@ func TestForgetOnFilesBySidRetiresTheMemoryAndItsTwin(t *testing.T) {
 			t.Errorf("%s is not in the journal", id)
 		}
 	}
-	other, _ := s.Read(mems[4%len(mems)].ID)
-	if !other.Active && mems[4%len(mems)].Active {
+	other, _ := s.Read(mems[2].ID)
+	if !other.Active {
 		t.Errorf("an unrelated memory was retired")
 	}
 }
@@ -234,13 +214,11 @@ func TestForgetOnFilesResolvesThroughTheIndexWithoutAScan(t *testing.T) {
 func TestReplaceTriggerOnFilesEditsOneFileInPlace(t *testing.T) {
 	native, mems, s := migrated(t, 4)
 	tr := &trigger.Trigger{When: "synthetic trigger"}
-	m, found, w, err := ReplaceTriggerWith(native, mems[0].SID+"", tr, nil)
-	if err != nil || found {
-		// mems[0] has no SID in the fixture: a ref by id is what finds it.
-		t.Logf("by empty sid: found=%v err=%v", found, err)
-	}
 	read, _ := s.Read(mems[0].ID)
-	m, found, w, err = ReplaceTriggerWith(native, read.SID, tr, nil)
+	if _, found, _, err := ReplaceTriggerWith(native, "", tr, nil); err != nil || found {
+		t.Fatalf("an empty ref found a memory: %v %v", found, err)
+	}
+	m, found, w, err := ReplaceTriggerWith(native, read.SID, tr, nil)
 	if err != nil || !found || !w.Files || len(w.Changed) != 1 {
 		t.Fatalf("found %v err %v written %+v", found, err, w)
 	}
@@ -278,4 +256,46 @@ func TestRememberNoticesTheMarkerThatAppearedBeforeItTookTheLock(t *testing.T) {
 	if _, err := os.Stat(native); err == nil {
 		t.Errorf("memories.json was written after the switch")
 	}
+}
+
+// The locks are held where the design says: the text lock from the lookup to
+// the write, the id lock around a reinforce's read and write. TryAcquire from
+// another descriptor fails while a lock is held (flock is per open file).
+func TestRememberOnFilesHoldsTheTextLockOverLookupAndWriteAndTheIdLockOverAReinforce(t *testing.T) {
+	native, mems, s := migrated(t, 3)
+	held := func(name string) bool {
+		release, ok, err := tryLockFile(filepath.Join(s.Root, ".locks", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ok {
+			release()
+		}
+		return !ok
+	}
+	stages := map[string]bool{}
+	filesHook = func(stage, id string) {
+		stages[stage] = true
+		switch stage {
+		case "looked":
+			if !held(s.textLockName("global", "fact", "locked text")) {
+				t.Errorf("the text lock is not held after the lookup")
+			}
+		case "reinforcing":
+			if !held("i-" + shortid.Full(id)[:2] + ".lock") {
+				t.Errorf("the id lock of %s is not held while it is reinforced", id)
+			}
+		}
+	}
+	defer func() { filesHook = func(string, string) {} }()
+	if _, _, _, err := RememberWritten(native, Remembering{Content: "locked text", Category: "fact", Scope: "global"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, reinforced, _, err := RememberWritten(native, Remembering{Content: "locked text", Category: "fact", Scope: "global"}); err != nil || !reinforced {
+		t.Fatalf("reinforced %v err %v", reinforced, err)
+	}
+	if !stages["looked"] || !stages["reinforcing"] {
+		t.Errorf("hooks reached: %v", stages)
+	}
+	_ = mems
 }

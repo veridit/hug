@@ -274,6 +274,9 @@ type Remembering struct {
 	// From, when set, is the store as the caller read it (LoadSnapshot): a
 	// file still at its stat is not parsed again for the write (jpt1cq).
 	From *Snapshot
+	// Files, when set, is what the index of a migrated store answers (fr2205);
+	// without it the lookups read the files.
+	Files *FilesIndex
 }
 
 // RememberWith stores r, or reinforces an active memory with the same text,
@@ -285,7 +288,7 @@ func RememberWith(path string, r Remembering) (NativeMemory, bool, error) {
 
 // RememberWritten is RememberWith, reporting what the write changed.
 func RememberWritten(path string, r Remembering) (NativeMemory, bool, Written, error) {
-	content, category, typ, scope, tags, safeReason := r.Content, r.Category, r.Type, r.Scope, r.Tags, r.SafeReason
+	content, category, typ, scope := r.Content, r.Category, r.Type, r.Scope
 	content = strings.TrimSpace(content)
 	if content == "" {
 		return NativeMemory{}, false, Written{}, errors.New("empty memory")
@@ -297,53 +300,79 @@ func RememberWritten(path string, r Remembering) (NativeMemory, bool, Written, e
 	if scope == "" {
 		scope = "global"
 	}
+	for {
+		if FilesMode(path) {
+			return rememberFiles(path, r, content, typ, category, scope, tr)
+		}
+		got, reinforced, w, err := rememberLegacy(path, r, content, typ, category, scope, tr)
+		if errors.Is(err, errNowFiles) {
+			continue // the switch happened while this call waited for the lock
+		}
+		return got, reinforced, w, err
+	}
+}
+
+// reinforce is what remembering the same text again does to m: the same for
+// memories.json and for a memory file. A different trigger is a correction,
+// not the same memory again (jrj1vq, crab): refused, nothing written. None
+// keeps the old; a memory without one (plain, or cleared) takes the new one.
+func reinforce(m *NativeMemory, r Remembering, typ string, tr *trigger.Trigger, now time.Time) error {
+	if tr != nil && !trigger.Empty(m.Trigger) && !trigger.Equal(tr, m.Trigger) {
+		return &TriggerChangeError{ID: m.ID, SID: m.SID, Old: m.Trigger, New: tr}
+	}
+	if tr != nil && trigger.Empty(m.Trigger) {
+		m.Trigger = tr
+	}
+	if r.SafeReason != "" {
+		m.SafeReason = r.SafeReason
+	}
+	if m.Type == "" {
+		m.Type = typ
+	}
+	if m.Branch == "" {
+		m.Branch = r.Branch
+		if m.Repo == "" && m.Branch != "" {
+			m.Repo = r.Repo
+		}
+	}
+	// Reinforcing never changes a memory's condition: one that held
+	// without one keeps holding, one with a condition keeps it.
+	m.Strength++
+	m.Updated = now
+	return nil
+}
+
+// newNative is the memory remember creates when no active one has the text.
+func newNative(r Remembering, content, typ, category, scope string, tr *trigger.Trigger, now time.Time) NativeMemory {
+	m := NativeMemory{ID: newID(), Content: content, Category: category, Type: typ, Tags: r.Tags, Scope: scope,
+		Active: true, Strength: 1, Created: now, Updated: now, SafeReason: strings.TrimSpace(r.SafeReason),
+		NewReason: strings.TrimSpace(r.NewReason), Branch: strings.TrimSpace(r.Branch), Holds: strings.TrimSpace(r.Holds), Trigger: tr}
+	if m.Branch != "" || m.Holds != "" {
+		m.Repo = strings.TrimSpace(r.Repo)
+	}
+	if r.OriginFor != nil {
+		m.Origin = r.OriginFor(m.ID)
+	}
+	return m
+}
+
+func rememberLegacy(path string, r Remembering, content, typ, category, scope string, tr *trigger.Trigger) (NativeMemory, bool, Written, error) {
 	var got NativeMemory
 	reinforced := false
-	w, err := UpdateNativeChangedFrom(path, r.From, func(mems []NativeMemory) ([]NativeMemory, bool, error) {
+	w, err := updateNativeChangedFrom(path, r.From, true, func(mems []NativeMemory) ([]NativeMemory, bool, error) {
 		now := time.Now().UTC()
 		for i := range mems {
 			m := &mems[i]
 			if m.Active && m.Content == content && m.Category == category && m.Scope == scope {
-				// A different trigger is a correction, not the same memory again
-				// (jrj1vq, crab): refused, nothing written. None keeps the old;
-				// a memory without one (plain, or cleared) takes the new one.
-				if tr != nil && !trigger.Empty(m.Trigger) && !trigger.Equal(tr, m.Trigger) {
+				if err := reinforce(m, r, typ, tr, now); err != nil {
 					got = *m
-					return mems, false, &TriggerChangeError{ID: m.ID, SID: m.SID, Old: m.Trigger, New: tr}
+					return mems, false, err
 				}
-				if tr != nil && trigger.Empty(m.Trigger) {
-					m.Trigger = tr
-				}
-				if safeReason != "" {
-					m.SafeReason = safeReason
-				}
-				if m.Type == "" {
-					m.Type = typ
-				}
-				if m.Branch == "" {
-					m.Branch = r.Branch
-					if m.Repo == "" && m.Branch != "" {
-						m.Repo = r.Repo
-					}
-				}
-				// Reinforcing never changes a memory's condition: one that held
-				// without one keeps holding, one with a condition keeps it.
-				m.Strength++
-				m.Updated = now
 				got, reinforced = *m, true
 				return mems, true, nil
 			}
 		}
-		m := NativeMemory{ID: newID(), Content: content, Category: category, Type: typ, Tags: tags, Scope: scope,
-			Active: true, Strength: 1, Created: now, Updated: now, SafeReason: strings.TrimSpace(safeReason),
-			NewReason: strings.TrimSpace(r.NewReason), Branch: strings.TrimSpace(r.Branch), Holds: strings.TrimSpace(r.Holds), Trigger: tr}
-		if m.Branch != "" || m.Holds != "" {
-			m.Repo = strings.TrimSpace(r.Repo)
-		}
-		if r.OriginFor != nil {
-			m.Origin = r.OriginFor(m.ID)
-		}
-		mems = append(mems, m)
+		mems = append(mems, newNative(r, content, typ, category, scope, tr, now))
 		assignNativeSIDs(mems)
 		got = mems[len(mems)-1]
 		return mems, true, nil
@@ -387,6 +416,12 @@ func ReplaceTrigger(path, ref string, tr *trigger.Trigger) (NativeMemory, bool, 
 
 // ReplaceTriggerWritten is ReplaceTrigger, reporting what the write changed.
 func ReplaceTriggerWritten(path, ref string, tr *trigger.Trigger) (NativeMemory, bool, Written, error) {
+	return ReplaceTriggerWith(path, ref, tr, nil)
+}
+
+// ReplaceTriggerWith is ReplaceTriggerWritten for a store that may be files:
+// fi, when set, finds the memory through the index.
+func ReplaceTriggerWith(path, ref string, tr *trigger.Trigger, fi *FilesIndex) (NativeMemory, bool, Written, error) {
 	stored, err := trigger.Stored(tr)
 	if err != nil {
 		return NativeMemory{}, false, Written{}, err
@@ -394,26 +429,34 @@ func ReplaceTriggerWritten(path, ref string, tr *trigger.Trigger) (NativeMemory,
 	if stored == nil {
 		stored = trigger.None()
 	}
-	var got NativeMemory
-	found := false
-	w, err := UpdateNativeChanged(path, func(mems []NativeMemory) ([]NativeMemory, bool, error) {
-		for i := range mems {
-			m := &mems[i]
-			if !m.Active || (m.ID != ref && m.SID != ref) {
-				continue
-			}
-			found = true
-			if trigger.Encode(m.Trigger) == trigger.Encode(stored) && trigger.Cleared(m.Trigger) == trigger.Cleared(stored) {
-				got = *m
-				return mems, false, nil
-			}
-			m.Trigger, m.Updated = stored, time.Now().UTC()
-			got = *m
-			return mems, true, nil
+	for {
+		if FilesMode(path) {
+			return replaceTriggerFiles(path, ref, stored, fi)
 		}
-		return mems, false, nil
-	})
-	return got, found, w, err
+		var got NativeMemory
+		found := false
+		w, err := updateNativeChangedFrom(path, nil, true, func(mems []NativeMemory) ([]NativeMemory, bool, error) {
+			for i := range mems {
+				m := &mems[i]
+				if !m.Active || (m.ID != ref && m.SID != ref) {
+					continue
+				}
+				found = true
+				if trigger.Encode(m.Trigger) == trigger.Encode(stored) && trigger.Cleared(m.Trigger) == trigger.Cleared(stored) {
+					got = *m
+					return mems, false, nil
+				}
+				m.Trigger, m.Updated = stored, time.Now().UTC()
+				got = *m
+				return mems, true, nil
+			}
+			return mems, false, nil
+		})
+		if errors.Is(err, errNowFiles) {
+			continue
+		}
+		return got, found, w, err
+	}
 }
 
 // Forget deactivates a memory by id (kept on disk, excluded from recall).
@@ -451,13 +494,35 @@ type Forgotten struct {
 	// after the save, both under the lock: if an index recorded Before, the
 	// file at After differs from what it indexed by Changed only.
 	Before, After FileStat
+	// Files: the store is memory files; Changed names them and the stats are
+	// zero.
+	Files bool
 }
 
 // ForgetManyChanged is ForgetMany that also reports what it changed (4vd1mz).
 func ForgetManyChanged(path string, ids []string) (Forgotten, error) {
+	return ForgetManyChangedWith(path, ids, nil)
+}
+
+// ForgetManyChangedWith is ForgetManyChanged for a store that may be files:
+// fi, when set, finds the memories through the index.
+func ForgetManyChangedWith(path string, ids []string, fi *FilesIndex) (Forgotten, error) {
+	for {
+		if FilesMode(path) {
+			return forgetFiles(path, ids, fi)
+		}
+		f, err := forgetLegacy(path, ids)
+		if errors.Is(err, errNowFiles) {
+			continue
+		}
+		return f, err
+	}
+}
+
+func forgetLegacy(path string, ids []string) (Forgotten, error) {
 	f := Forgotten{Done: map[string]bool{}}
 	done := f.Done
-	unlock, err := LockNative(path)
+	unlock, err := lockLegacy(path)
 	if err != nil {
 		return f, err
 	}

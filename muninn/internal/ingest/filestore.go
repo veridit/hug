@@ -347,9 +347,12 @@ func (s FileStore) JournalFrom(off int64) (gen string, ids []string, next int64,
 // category and text (12 bits of it: 4096 lock files, so two texts can share
 // one for some ms). Always taken before LockID.
 func (s FileStore) LockText(scope, category, text string) (func(), error) {
+	return flock.Acquire(filepath.Join(s.Root, ".locks", s.textLockName(scope, category, text)))
+}
+
+func (s FileStore) textLockName(scope, category, text string) string {
 	sum := sha256.Sum256([]byte(scope + "\x00" + category + "\x00" + text))
-	name := fmt.Sprintf("t-%02x%x.lock", sum[0], sum[1]>>4)
-	return flock.Acquire(filepath.Join(s.Root, ".locks", name))
+	return fmt.Sprintf("t-%02x%x.lock", sum[0], sum[1]>>4)
 }
 
 // LockID serializes read-modify-write of one memory by folder stripe

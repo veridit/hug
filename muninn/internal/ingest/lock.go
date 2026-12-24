@@ -35,6 +35,30 @@ func LockNative(path string) (func(), error) {
 	}, nil
 }
 
+// errNowFiles: the migration's marker is there (fr2205).
+var errNowFiles = errors.New("hug: the memories are files now")
+
+// legacyBeforeLock runs between a writer's look at the marker and its lock;
+// tests switch the store there.
+var legacyBeforeLock = func() {}
+
+// lockLegacy is LockNative for a writer of memories.json that looked at the
+// marker before it waited: the migration writes the marker holding this same
+// lock, so a marker seen after taking it means the file is not the store any
+// more (item 8, crab: right after LockNative).
+func lockLegacy(path string) (func(), error) {
+	legacyBeforeLock()
+	unlock, err := LockNative(path)
+	if err != nil {
+		return nil, err
+	}
+	if FilesMode(path) {
+		unlock()
+		return nil, errNowFiles
+	}
+	return unlock, nil
+}
+
 // NativeLock is a holdable LockNative for flows that take and drop the lock at
 // several points (apply, then roll back on error) in one goroutine. Hold and
 // Release are idempotent, so a rollback can Hold without knowing whether the
@@ -84,6 +108,8 @@ type Written struct {
 	AfterInfo os.FileInfo
 	Changed   []NativeMemory
 	Removed   []string
+	// Files: the store is memory files; Changed names them, the stats are zero.
+	Files bool
 }
 
 // UpdateNativeChanged is UpdateNative, reporting what the write changed.
@@ -95,8 +121,18 @@ func UpdateNativeChanged(path string, change func(mems []NativeMemory) ([]Native
 // store already (snap, from LoadSnapshot): a file still, under the lock, at
 // the stat it was read at is not parsed again (jpt1cq); change gets a copy.
 func UpdateNativeChangedFrom(path string, snap *Snapshot, change func(mems []NativeMemory) ([]NativeMemory, bool, error)) (Written, error) {
+	return updateNativeChangedFrom(path, snap, false, change)
+}
+
+// updateNativeChangedFrom: with guard, the store may have become files while
+// the call waited for the lock; it then writes nothing and returns errNowFiles.
+func updateNativeChangedFrom(path string, snap *Snapshot, guard bool, change func(mems []NativeMemory) ([]NativeMemory, bool, error)) (Written, error) {
 	var w Written
-	unlock, err := LockNative(path)
+	lock := LockNative
+	if guard {
+		lock = lockLegacy
+	}
+	unlock, err := lock(path)
 	if err != nil {
 		return w, err
 	}
