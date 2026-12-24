@@ -243,6 +243,9 @@ func (s *Store) Ask(ref string, q Question, by string) (Result, error) {
 	if e != nil {
 		return Result{}, e
 	}
+	if e = releaseTicketAsk(d.Task, ts, what, who); e != nil {
+		return Result{}, e
+	}
 	f := d.Task.Fields
 	open := OpenQuestions(d.Task)
 	// The same question again, still open, is no change; the same text to

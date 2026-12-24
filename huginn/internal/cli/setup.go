@@ -431,6 +431,7 @@ on its own (hug task answer ID N "..."). A todo task is asked without taking it.
 hug task ls --asked lists the questions waiting for you.
 Several questions for one person: small, quick ones first, big ones last, and a question another depends on before that one. hug task ask order --to NAME ID#N ID#N sets the order they are shown in (--top: first); never ask a question again to change the order.
 ` + AskRule + `
+` + ReleaseAskRule + `
 ` + DeliveryFlow + `
 Old backlog ids (TASK-123) work as aliases.
 Never edit .hug/tasks/ files by hand while another agent may be writing; use the commands.`
@@ -461,3 +462,7 @@ func mcpServers(path string) (huginn, backlog bool) {
 	}
 	return huginn, backlog
 }
+
+// ReleaseAskRule is what every agent-facing text says about an owner-confirm
+// question on shipped work (75mxf3).
+const ReleaseAskRule = `An owner-confirm question on shipped work is asked on the shipped ticket and answered from the release view (hug task ls --release TAG), never on a release ticket.`
