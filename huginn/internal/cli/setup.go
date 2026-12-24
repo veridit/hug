@@ -461,3 +461,7 @@ func mcpServers(path string) (huginn, backlog bool) {
 	}
 	return huginn, backlog
 }
+
+// ReleaseAskRule is what every agent-facing text says about an owner-confirm
+// question on shipped work (75mxf3).
+const ReleaseAskRule = "unwritten"
