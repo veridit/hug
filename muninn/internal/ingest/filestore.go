@@ -360,3 +360,37 @@ func (s FileStore) LockID(id string) (func(), error) {
 	}
 	return flock.Acquire(filepath.Join(s.Root, ".locks", "i-"+shortid.Full(id)[:2]+".lock"))
 }
+
+// WriteJournaled is the one way a writer changes memory files: it journals the
+// ids, writes the files, and journals the ids again. A kill anywhere leaves at
+// least one line for every file that may differ from what the index read, and
+// a repeat finishes it; a line for an unchanged file costs the indexer one
+// stat. The caller holds the ids' locks. No caller calls Write and
+// AppendJournal itself (crab, fr2205 review 3).
+func (s FileStore) WriteJournaled(mems ...NativeMemory) error {
+	if len(mems) == 0 {
+		return nil
+	}
+	ids := make([]string, len(mems))
+	for i, m := range mems {
+		ids[i] = m.ID
+	}
+	if err := migrateHook("wj-before", 0); err != nil {
+		return err
+	}
+	if err := s.AppendJournal(ids...); err != nil {
+		return err
+	}
+	if err := migrateHook("wj-journaled", 0); err != nil {
+		return err
+	}
+	for _, m := range mems {
+		if err := s.writeIfChanged(m); err != nil {
+			return err
+		}
+	}
+	if err := migrateHook("wj-written", 0); err != nil {
+		return err
+	}
+	return s.AppendJournal(ids...)
+}

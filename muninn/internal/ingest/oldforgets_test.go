@@ -3,6 +3,7 @@ package ingest
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -66,6 +67,7 @@ func TestReplayOldForgetsLeavesWhatIsNotAnOldHugsForget(t *testing.T) {
 		}
 	}
 	_, ids, _, _ := s.JournalFrom(0)
+	ids = slices.Compact(ids) // before and after the file
 	if len(ids) != 1 || ids[0] != id(retire) {
 		t.Errorf("journal %v, want only %s", ids, id(retire))
 	}

@@ -3,6 +3,8 @@ package ingest
 import (
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/veridit/hug/muninn/internal/store"
@@ -22,13 +24,17 @@ import (
 // rare and a background job's cost.
 func replayOldForgets(nativePath string, mk migrationMarker) (int, error) {
 	dir := filepath.Dir(nativePath)
-	rows, err := store.ForgetsSince(filepath.Join(dir, "muninn.db"), mk.At.UnixNano())
+	s := FileStore{Root: filepath.Join(dir, "memories")}
+	since := mk.At.UnixNano()
+	if at := readReplayMark(s); at > since {
+		since = at // rows up to here were replayed and journalled
+	}
+	rows, err := store.ForgetsSince(filepath.Join(dir, "muninn.db"), since)
 	if err != nil || len(rows) == 0 {
 		return 0, err
 	}
-	s := FileStore{Root: filepath.Join(dir, "memories")}
 	var bySID map[string][]string
-	var changed []string
+	n := 0
 	for _, r := range rows {
 		cands := append([]string{}, r.Keys...)
 		if len(cands) == 0 {
@@ -36,7 +42,7 @@ func replayOldForgets(nativePath string, mk migrationMarker) (int, error) {
 				bySID = map[string][]string{}
 				all, _, err := s.Scan()
 				if err != nil {
-					return len(changed), err
+					return n, err
 				}
 				for _, m := range all {
 					bySID[m.SID] = append(bySID[m.SID], m.ID)
@@ -51,7 +57,7 @@ func replayOldForgets(nativePath string, mk migrationMarker) (int, error) {
 			}
 			unlock, err := s.LockID(id)
 			if err != nil {
-				return len(changed), err
+				return n, err
 			}
 			m, err := s.Read(id)
 			if err != nil {
@@ -59,26 +65,46 @@ func replayOldForgets(nativePath string, mk migrationMarker) (int, error) {
 				if os.IsNotExist(err) {
 					continue
 				}
-				return len(changed), err
+				return n, err
 			}
-			if !m.Active || !m.Updated.Before(at) {
+			switch {
+			case m.Active && m.Updated.Before(at):
+				m.Active, m.Updated = false, at
+			case !m.Active && m.Updated.Equal(at):
+				// Retired by this very row in a replay that was killed before
+				// its journal line: journal it again, change nothing.
+			default:
 				unlock()
 				continue
 			}
-			m.Active = false
-			m.Updated = at
-			err = s.Write(m)
+			err = s.WriteJournaled(m)
 			unlock()
 			if err != nil {
-				return len(changed), err
+				return n, err
 			}
-			changed = append(changed, id)
+			n++
 		}
 	}
-	if len(changed) > 0 {
-		if err := s.AppendJournal(changed...); err != nil {
-			return len(changed), err
-		}
+	// Only after every journal line is written.
+	return n, writeReplayMark(s, rows[len(rows)-1].AtNs)
+}
+
+func (s FileStore) replayMark() string { return filepath.Join(s.Root, ".replayed") }
+
+// readReplayMark is the at_ns of the last forget row replayed (0: none).
+func readReplayMark(s FileStore) int64 {
+	b, err := os.ReadFile(s.replayMark())
+	if err != nil {
+		return 0
 	}
-	return len(changed), nil
+	n, _ := strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64)
+	return n
+}
+
+func writeReplayMark(s FileStore, atNs int64) error {
+	tmp := s.replayMark() + ".tmp"
+	if err := os.WriteFile(tmp, []byte(strconv.FormatInt(atNs, 10)+"\n"), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, s.replayMark())
 }

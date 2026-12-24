@@ -3,8 +3,10 @@ package store
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/url"
 	"os"
+	"strings"
 )
 
 // ForgetRow is one forget an older hug recorded in memory_fixes (muninn.db is
@@ -30,7 +32,10 @@ func ForgetsSince(memPath string, atNs int64) ([]ForgetRow, error) {
 	defer db.Close()
 	rows, err := db.Query(`SELECT f.at_ns, f.sid FROM memory_fixes f WHERE f.action='forget' AND f.at_ns>? ORDER BY f.at_ns, f.rowid`, atNs)
 	if err != nil {
-		return nil, nil // no memory_fixes table: nothing was ever forgotten here
+		if strings.Contains(err.Error(), "no such table") {
+			return nil, nil // no memory_fixes table: nothing was ever forgotten here
+		}
+		return nil, fmt.Errorf("reading the forget rows of %s: %w\nfix: hug mem store --check (a busy database is retried by the next run)", memPath, err)
 	}
 	var out []ForgetRow
 	for rows.Next() {

@@ -3,6 +3,7 @@ package ingest
 import (
 	"errors"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -88,6 +89,7 @@ func TestMigrateJournalsWhatChangedAfterTheIndexWasBuilt(t *testing.T) {
 		t.Fatal(err)
 	}
 	sort.Strings(ids)
+	ids = slices.Compact(ids) // WriteJournaled names an id before and after its file
 	want := []string{mems[1].ID, mems[2].ID, "mem_00000000000000fe"}
 	sort.Strings(want)
 	if strings.Join(ids, ",") != strings.Join(want, ",") {

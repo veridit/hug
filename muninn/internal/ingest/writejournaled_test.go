@@ -3,8 +3,11 @@ package ingest
 import (
 	"errors"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/muninn/internal/store"
 )
 
 func journalHas(t *testing.T, s FileStore, id string) bool {
@@ -86,5 +89,87 @@ func TestWriteJournaledJournalsAnUnchangedFile(t *testing.T) {
 	}
 	if !journalHas(t, s, got.ID) {
 		t.Error("an unchanged file was not journalled")
+	}
+}
+
+// Rows up to the mark are not replayed again at every open.
+func TestReplayOldForgetsMovesItsMarkAfterTheJournal(t *testing.T) {
+	native, mems := migFixture(t, 4)
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Dir(native)
+	s := FileStore{Root: filesRoot(native)}
+	m, _ := s.Read(mems[0].ID)
+	db, err := store.Open(filepath.Join(dir, "muninn.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := time.Now().UTC().Add(time.Second)
+	if _, err := db.Exec(`INSERT INTO memory_fixes(at_ns,action,sid) VALUES(?,'forget',?)`, at.UnixNano(), m.SID); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	if _, err := FoldIn(native); err != nil {
+		t.Fatal(err)
+	}
+	if got := readReplayMark(s); got != at.UnixNano() {
+		t.Fatalf("mark %d, want %d", got, at.UnixNano())
+	}
+	if !journalHas(t, s, m.ID) {
+		t.Fatal("not journalled")
+	}
+	os.Remove(s.journal())
+	// A second open must not read the row again: a restored memory would be
+	// retired once more, and the journal would grow with every open.
+	if _, err := FoldIn(native); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(s.journal()); err == nil {
+		t.Error("the second FoldIn replayed a row below the mark")
+	}
+}
+
+// Only a missing table is "nothing": any other query error is an error.
+func TestForgetsSinceReportsAQueryErrorOtherThanAMissingTable(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "muninn.db")
+	if err := os.WriteFile(p, []byte("this is not a database, not even close to one"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.ForgetsSince(p, 0); err == nil {
+		t.Error("a damaged database answered 'nothing'")
+	}
+}
+
+// An index pass that reads the journal after the first line and the file
+// before the rename has seen the old file: the second line is what makes it
+// look again.
+func TestWriteJournaledSecondLineReachesAReaderThatConsumedTheFirst(t *testing.T) {
+	native, mems := migFixture(t, 2)
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	s := FileStore{Root: filesRoot(native)}
+	var next int64
+	old := migrateHook
+	migrateHook = func(st string, n int) error {
+		if st == "wj-journaled" {
+			var err error
+			_, _, next, err = s.JournalFrom(0)
+			return err
+		}
+		return nil
+	}
+	m := mems[0]
+	m.Strength = 77
+	err := s.WriteJournaled(m)
+	migrateHook = old
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, ids, _, _ := s.JournalFrom(next)
+	if len(ids) != 1 || ids[0] != m.ID {
+		t.Errorf("after the reader's offset the journal holds %v, want [%s]", ids, m.ID)
 	}
 }

@@ -385,12 +385,10 @@ func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateRepo
 				changed = append(changed, m)
 			}
 		}
-		for _, m := range changed {
-			if err := s.Write(m); err != nil {
-				return rep, err
-			}
-			rep.LockedWrites++
+		if err := s.WriteJournaled(changed...); err != nil {
+			return rep, err
 		}
+		rep.LockedWrites += len(changed)
 		for id := range snapshot {
 			if !seen[id] {
 				if err := s.quarantine(id, stamp); err != nil {
@@ -408,16 +406,15 @@ func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateRepo
 		}
 		// The index was built from the snapshot: the next pass reads these.
 		var ids []string
-		for _, m := range changed {
-			ids = append(ids, m.ID)
-		}
 		for id := range snapshot {
 			if !seen[id] {
 				ids = append(ids, id)
 			}
 		}
-		if err := s.AppendJournal(ids...); err != nil {
-			return rep, err
+		if len(ids) > 0 {
+			if err := s.AppendJournal(ids...); err != nil {
+				return rep, err
+			}
 		}
 		rows = nowRows
 		syncFilesystem()
@@ -538,7 +535,6 @@ func foldRows(nativePath string) (FoldReport, error) {
 			base[m.ID] = rowJSONNoSID(m)
 		}
 	}
-	var changed []string
 	for _, r := range rows {
 		b, inBase := base[r.ID]
 		if inBase && b == rowJSONNoSID(r) {
@@ -549,15 +545,22 @@ func foldRows(nativePath string) (FoldReport, error) {
 		if err != nil {
 			return rep, err
 		}
-		folded, conflict, err := s.foldRow(r, b, inBase)
+		w, folded, conflict, err := s.foldRow(r, b, inBase)
+		if err == nil {
+			// Every row that differs from its baseline goes to the journal,
+			// also when its file already equals it: a fold killed between
+			// the file and the journal is repeated and the index must still
+			// learn of it. WriteJournaled does both.
+			if w != nil {
+				err = s.WriteJournaled(*w)
+			} else {
+				err = s.AppendJournal(r.ID)
+			}
+		}
 		u()
 		if err != nil {
 			return rep, err
 		}
-		// Every row that differs from its baseline goes to the journal, also
-		// when its file already equals it: a fold killed between the files
-		// and the journal is repeated, and the index must still learn of it.
-		changed = append(changed, r.ID)
 		switch {
 		case folded:
 			rep.Folded++
@@ -566,11 +569,6 @@ func foldRows(nativePath string) (FoldReport, error) {
 		}
 		if conflict {
 			rep.Conflicts++
-		}
-	}
-	if len(changed) > 0 {
-		if err := s.AppendJournal(changed...); err != nil {
-			return rep, err
 		}
 	}
 	if err := migrateHook("fold-before-move", 0); err != nil {
@@ -590,23 +588,23 @@ func foldRows(nativePath string) (FoldReport, error) {
 
 // foldRow folds one row r of the older hug's file; base is its baseline row
 // (inBase). folded: the file now holds r. conflict: a loser was kept.
-func (s FileStore) foldRow(r NativeMemory, base string, inBase bool) (folded, conflict bool, err error) {
+func (s FileStore) foldRow(r NativeMemory, base string, inBase bool) (write *NativeMemory, folded, conflict bool, err error) {
 	f, err := s.Read(r.ID)
 	if errors.Is(err, os.ErrNotExist) {
 		if inBase { // purged here, edited there: the purge stands, the edit is kept
-			return false, true, s.keepConflict(r)
+			return nil, false, true, s.keepConflict(r)
 		}
-		return true, false, s.Write(r)
+		return &r, true, false, nil
 	}
 	if err != nil {
-		return false, false, err
+		return nil, false, false, err
 	}
 	if rowJSONNoSID(f) == rowJSONNoSID(r) {
-		return false, false, nil
+		return nil, false, false, nil
 	}
 	r.SID = f.SID
 	if inBase && rowJSONNoSID(f) == base { // only the older hug changed it
-		return true, false, s.Write(r)
+		return &r, true, false, nil
 	}
 	// Both changed it: a retired memory wins over an edit, else the later
 	// Updated, a tie the store's.
@@ -618,11 +616,11 @@ func (s FileStore) foldRow(r NativeMemory, base string, inBase bool) (folded, co
 	}
 	if winR {
 		if err := s.keepConflict(f); err != nil {
-			return false, false, err
+			return nil, false, false, err
 		}
-		return true, true, s.Write(r)
+		return &r, true, true, nil
 	}
-	return false, true, s.keepConflict(r)
+	return nil, false, true, s.keepConflict(r)
 }
 
 // keepConflict saves the losing side of a conflict as _conflicts/ID.md (ID.2.md
