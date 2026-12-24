@@ -11,11 +11,13 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T18:06"
 doing_with: "2ps3d8"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-24T18:27"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Today detailHeader (huginn/internal/tui/detail.go) draws a "└─" line above t
 - [ ] ~~Verify Copy the status sub-line i.e. asked: into the task header for clarity~~ (not relevant: placeholder from the screen capture, replaced by checks 2-5, crab, 2026-12-24)
 - [x] Golden: a task asked of the viewer shows "└ asked: check N · text · who" under its title with since at the right, at 80 and 100 columns
 - [x] Golden: waiting, review and depends show their line in the same place, and the "└─" line above the title is gone
-- [ ] Test: the board row and the page give the same words for the same task, and an active task has no line
+- [x] Test: the board row and the page give the same words for the same task, and an active task has no line
 - [ ] Jørgen sees at the top of a task what it waits on, after release
 
 ## Notes
@@ -48,8 +50,10 @@ red at af57c366c (branch 2ps3d8, with 2ps3d8): TestPageHeaderShowsTheAskedLine '
 handover: see 2ps3d8 handover note (same branch 2ps3d8 at 6b8be100b)
 check 2: e7ef6d26b: TestPageHeaderShowsTheAskedLine golden testdata/zpywwm/asked.txt at 80 and 100
 check 3: e7ef6d26b: TestPageHeaderShowsTheStageLineUnderTheTitle golden testdata/zpywwm/stages.txt (waiting, review, depends; no └─)
+check 4: e7ef6d26b: TestPageHeaderLineIsTheBoardLine (same words as noteRow; active task no line); mutant pageNote off -> 3 tests fail
 ## History
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:01 new task 1 acknowledged by crab
 - 2026-12-24T18:06 todo -> doing/active (take with 2ps3d8)
+- 2026-12-24T18:27 doing/active -> doing/review (review: panda ticked the last own check)
