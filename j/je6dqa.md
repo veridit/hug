@@ -126,3 +126,4 @@ panda f679a676f pushed: crab's two points done (name line before upgrade+recall 
 - 2026-12-24T19:57 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE f679a676fb1c7d6a9f304092d69b607debb6eefa. Read whole; agents, msg, team, names and muninn/run pass here. My own test: three sessions in a row with HUG_USER=wolf all hear 'You are wolf'. A person on the board cannot be an agent's name (nameBlock). Naming Claude Code and Codex is ykxvxk.
+- 2026-12-24T19:57 answer 1 delivered to panda (01a2aa00-e46c-719a-937e-051be42ace2e): hug's PiG extension, pid 90144
