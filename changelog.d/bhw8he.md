@@ -1,0 +1,1 @@
+- Release scripts: a check of a command's output no longer fails, or passes, at random on a busy Mac.

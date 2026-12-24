@@ -4,6 +4,9 @@
 # and small scratch git repositories. Touches no real repo, board or CI. No sleeps.
 # Usage: scripts/test-ci-tested.sh      (prints PASS/FAIL per case; exit 1 on any FAIL)
 set -uo pipefail
+# matches is grep -q that reads all of its input: grep -q leaves at the first match,
+# and under pipefail the writer's SIGPIPE then fails the check at random (bhw8he).
+matches() { local r=0; grep -q "$@" || r=$?; cat >/dev/null; return $r; }
 here="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
@@ -162,8 +165,8 @@ release_runs() {
   cond="${cond//steps.tested.outputs.tested/\"\$word\"}"
   if eval "[[ $cond ]]"; then echo run; else echo skip; fi
 }
-check "11 release.yml asks scripts/ci-tested.sh in a step before Test" '[ -n "$(stepfield "$rel" "^      - name: Already tested" run)" ] && stepfield "$rel" "^      - name: Already tested" run | grep -q "scripts/ci-tested.sh"'
-check "11b the Test step has an if on the tested word" 'stepfield "$rel" "^      - name: Test\$" if | grep -q "steps.tested.outputs.tested"'
+check "11 release.yml asks scripts/ci-tested.sh in a step before Test" '[ -n "$(stepfield "$rel" "^      - name: Already tested" run)" ] && stepfield "$rel" "^      - name: Already tested" run | matches "scripts/ci-tested.sh"'
+check "11b the Test step has an if on the tested word" 'stepfield "$rel" "^      - name: Test\$" if | matches "steps.tested.outputs.tested"'
 for w in yes text; do
   check "11c the word $w: the Test step is skipped" '[ "$(release_runs $w)" = skip ]'
 done
@@ -172,7 +175,7 @@ for w in no fail empty maybe "yes please" Yes; do
 done
 check "11e the history and permissions the script needs: fetch-depth 50, actions: read, statuses: read, contents: write kept" 'grep -q "fetch-depth: 50" "$rel" && awk "/^permissions:/ {p=1; next} /^[a-z]/ {p=0} p && /actions: read/ {a=1} p && /statuses: read/ {s=1} p && /contents: write/ {w=1} END {exit !(a && s && w)}" "$rel"'
 check "11f the no-secrets gate, the build and the publish have no if (only Test is conditional)" '! awk "/^      - / {on=0} /^      - name: (No-secrets gate|Build all platforms|Publish)/ {on=1} on && /^        if:/ {f=1} END {exit !f}" "$rel"'
-check "11g the tested step hands the script SHA, REPO and GH_TOKEN, and an error means no word, not a failed release" 'stepfield "$rel" "^      - name: Already tested" run | grep -q "ci-tested.sh" && awk "/^      - name: Already tested/ {on=1; next} /^      - / {on=0} on && /SHA:/ {a=1} on && /REPO:/ {b=1} on && /GH_TOKEN:/ {c=1} END {exit !(a&&b&&c)}" "$rel"'
+check "11g the tested step hands the script SHA, REPO and GH_TOKEN, and an error means no word, not a failed release" 'stepfield "$rel" "^      - name: Already tested" run | matches "ci-tested.sh" && awk "/^      - name: Already tested/ {on=1; next} /^      - / {on=0} on && /SHA:/ {a=1} on && /REPO:/ {b=1} on && /GH_TOKEN:/ {c=1} END {exit !(a&&b&&c)}" "$rel"'
 
 # 9: the matrix script (include takes its output)
 m="$here/ci-matrix.sh"
