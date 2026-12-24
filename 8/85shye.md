@@ -26,7 +26,7 @@ Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter
 ## Depends on
 
 ## Acceptance
-- [ ] Verify How to delete a file, such as this that I created to test? I.e. command palette?
+- [ ] ~~Verify How to delete a file, such as this that I created to test? I.e. command palette?~~ (not relevant: placeholder from the screen capture, replaced by checks 2-5, crab, 2026-12-24)
 - [ ] Test: - on a FILES row asks "remove NAME?", Enter removes it and notes it, Esc keeps it, and focus lands on the next file
 - [ ] Golden: the FILES heading and help name - removes, also at 80 columns
 - [ ] Test: typing delete, remove or rm in the palette offers detach, shown with the word typed
