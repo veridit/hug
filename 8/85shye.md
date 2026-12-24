@@ -11,13 +11,11 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T18:45"
 doing_with: "75mxf3"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_since: "2026-12-24T18:56"
-review_by: "crab"
 ---
 
 ## Goal
@@ -58,3 +56,6 @@ panda f7c85f529 on branch 7s8f61, see 7s8f61 note. Checks 2-4 ticked, 5 is Jørg
 - 2026-12-24T18:56 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-24T18:56 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:57 review 1 acknowledged by crab
+- 2026-12-24T18:58 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE f7c85f529, lands on branch 7s8f61
