@@ -105,3 +105,4 @@ Technical review 23d22e5e451f39f4798f01200f579ec29f0a4750: all widget files byte
   > Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits.
   Yes, let's try this.
 - 2026-12-24T18:19 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T18:19 answer 1 acknowledged by crab
