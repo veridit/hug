@@ -105,6 +105,13 @@ func TestRunReadsOnlyTheFilesTheJournalNamesAndFilesStaleSaysWhenToRun(t *testin
 	if stale, _ := ix.FilesStale(fs); stale {
 		t.Errorf("still stale after the pass")
 	}
+	// The journal has a generation now: a further write is a longer journal.
+	if _, _, _, err := ingest.RememberWritten(native, ingest.Remembering{Content: "synthetic one more", Category: "fact", Scope: "global"}); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := ix.FilesStale(fs); err != nil || !stale {
+		t.Errorf("a longer journal of the same generation: stale=%v err=%v, want stale", stale, err)
+	}
 }
 
 func TestRunWalksAllFilesWhenTheJournalIsAnotherOne(t *testing.T) {
