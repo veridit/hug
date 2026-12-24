@@ -317,9 +317,8 @@ func TestDreamWalksTheFilesBeforeItScans(t *testing.T) {
 	if u, _ := a.DB.Resolve("mem_fx_alpha"); strings.Contains(u.Body, "handedited") {
 		t.Fatal("step 0: a pass without a walk saw the hand edit")
 	}
-	// Dream's later steps (holds, tidy) have not moved to files yet and
-	// refuse; the walk is its first step and has run by then. Remove the
-	// allowance with the last of those callers.
+	// Dream's later step tidy has not moved to files yet and refuses; the
+	// walk is its first step and has run by then. Remove the allowance with it.
 	if _, err := a.Dream(ctx, true); err != nil && !errors.Is(err, ingest.ErrMigrated) {
 		t.Fatal(err)
 	}

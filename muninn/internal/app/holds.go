@@ -114,11 +114,48 @@ func (st *repoState) branchGone(name string) (gone bool, why string, known bool)
 	return false, "", true
 }
 
+// endedMemory is what the pass needs of a memory with a condition or a branch.
+type endedMemory struct{ SID, Scope, Holds, Branch, Repo string }
+
+// endedCandidates lists the active memories that hold under a condition or
+// are tied to a branch: from the index on memory files (units hold holds,
+// branch and repo, so no file is read), from memories.json otherwise.
+func (a *App) endedCandidates() ([]endedMemory, error) {
+	var out []endedMemory
+	if filesMode() {
+		rows, err := a.DB.Query(`SELECT u.sid, u.scope, u.holds, u.branch, u.repo FROM units u JOIN sources s ON s.id=u.source_id
+		  WHERE s.kind='native' AND u.kind='memory' AND u.active=1 AND COALESCE(u.sid,'')<>'' AND (u.holds<>'' OR u.branch<>'')
+		  ORDER BY u.id`)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var m endedMemory
+			if err := rows.Scan(&m.SID, &m.Scope, &m.Holds, &m.Branch, &m.Repo); err != nil {
+				return nil, err
+			}
+			out = append(out, m)
+		}
+		return out, rows.Err()
+	}
+	mems, err := ingest.LoadNative(NativePath())
+	if err != nil {
+		return nil, err
+	}
+	for _, m := range mems {
+		if m.Active && m.SID != "" && (m.Holds != "" || m.Branch != "") {
+			out = append(out, endedMemory{m.SID, m.Scope, m.Holds, m.Branch, m.Repo})
+		}
+	}
+	return out, nil
+}
+
 // queueEnded checks every memory's condition and recorded branch, records
 // ended conditions for recall, and queues dream items. With dry it only
 // counts.
 func (a *App) queueEnded(ctx context.Context, dry bool, now time.Time) (int, error) {
-	mems, err := ingest.LoadNative(NativePath())
+	mems, err := a.endedCandidates()
 	if err != nil {
 		return 0, err
 	}
@@ -137,9 +174,6 @@ func (a *App) queueEnded(ctx context.Context, dry bool, now time.Time) (int, err
 	}
 	n := 0
 	for _, m := range mems {
-		if !m.Active || m.SID == "" || (m.Holds == "" && m.Branch == "") {
-			continue
-		}
 		st := state(m.Repo)
 		if m.Holds != "" {
 			c, err := holds.Parse(m.Holds)
