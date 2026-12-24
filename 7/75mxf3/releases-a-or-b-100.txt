@@ -1,0 +1,34 @@
+Two ways to show releases in the overview. Same board, 100 columns.
+Task lines are from the board. A is real output, B is drawn by hand.
+
+
+A. A section of its own, last. Always there: the heading and a line per release shown.
+
+═══ RECENTLY CLOSED · done or dropped  [450] · 1–1 shown
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP
+   354mbd   ├ #tui #land · TUI tests flake under load: git-h… done      ●3         feature high
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None
+═══ RELEASES · shipped, newest first  [115] · 1–9 shown ────────────────────────────────────────────
+   v2612.0.20  1 ticket
+>  hd74ct   └ Overview: rules only around the focused section done      ●4     ⎘6  feature high
+   v2612.0.19  2 tickets
+   p40av1   ├ take refuses a task whose dependency waits onl… done      ●2         bug     medium
+   t9133j   └ hug team run --task ID does not tell the membe… done      ●2         bug     medium
+
+
+B. RECENTLY CLOSED grouped by release, no new section. Not yet released comes first.
+
+═══ RECENTLY CLOSED · done or dropped  [450] · 1–5 shown ───────────────────────────────────────────
+   not released yet  [1]
+   354mbd   └ #tui #land · TUI tests flake under load: git-h… done      ●3         feature high
+   v2612.0.20  [1]
+>  hd74ct   └ Overview: rules only around the focused section done      ●4     ⎘6  feature high
+   v2612.0.19  [2]
+   p40av1   ├ take refuses a task whose dependency waits onl… done      ●2         bug     medium
+   t9133j   └ hug team run --task ID does not tell the membe… done      ●2         bug     medium
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None
+
+In B a release with a question still open to you says so on its line:
+   v2612.0.33  [4] · 1 asked to you
+The question itself stays in ASKED, at the top, where you answer it.
+B drops the epic lines in this section, since rows are grouped by release instead.
