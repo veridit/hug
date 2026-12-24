@@ -1,26 +1,21 @@
 ---
 id: zgvvbz
 title: "A task a person creates reaches the coordinator until it is triaged"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["kraken"]
-labels: ["plan","team"]
+labels: ["team"]
 rank: "000000008"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"
-doing_since: "2026-12-22T10:34"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["kraken"]
-asked_what: "Jørgen makes a task and the coordinator reacts without a request after release"
-asked_for: "jhf"
-asked_since: "2026-12-22T13:39"
-asked_by: "crab"
-asked_check: "3"
+done_at: "2026-12-24T18:15"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -38,11 +33,13 @@ Reuse the request delivery and receipt (pending, delivered, acknowledged), no se
 ## Acceptance
 - [x] Test: hug task new by HUG_USER=jhf delivers one message to the coordinator; an agent's hug task new does not
 - [x] The new task shows a pending receipt until the coordinator acts on it, then acknowledged (test)
-- [ ] Jørgen makes a task and the coordinator reacts without a request after release
+- [x] Jørgen makes a task and the coordinator reacts without a request after release
 
 ## Questions
 - 2026-12-22T13:39 question 1 by crab to jhf (check 3, place 2026-12-22T20:47 hthb2n#1):
   Jørgen makes a task and the coordinator reacts without a request after release
+  answered 2026-12-24T18:15 by jhf:
+    answered by ticking check 3
 
 ## Notes
 
@@ -86,3 +83,7 @@ shipped in v2612.0.21 (e063679)
 - 2026-12-22T13:12 answer 1 not delivered to kraken: no jcode session named kraken on this machine
 - 2026-12-22T13:31 doing/active -> doing/waiting (wait)
 - 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T13:31
+- 2026-12-24T18:15 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen makes a task and the coordinator reacts without a request after release
+  answered by ticking check 3
+- 2026-12-24T18:15 doing/active -> done (done after jhf ticked check 3 (release v2612.0.21)); was doing_since: 2026-12-22T10:34
