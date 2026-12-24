@@ -11,11 +11,13 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-23T18:19"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark","crab"]
+review_by: "crab"
+review_since: "2026-12-24T18:19"
 ---
 
 ## Goal
@@ -108,3 +110,4 @@ check 3: Jørgen 2026-12-24 18:19: "Yes, let's try this." Frame: widget-coordina
 - 2026-12-24T18:19 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:19 answer 1 acknowledged by crab
 - 2026-12-24T18:19 crab read the answer: hug task check r7pveh 3 "Jørgen 2026-12-24 18:19: \"Yes, let's try this.\" Frame: widget-coordinator-80.txt, real PiG 1.9.0 offline render, sample…"
+- 2026-12-24T18:19 doing/active -> doing/review (review)
