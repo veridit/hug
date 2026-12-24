@@ -100,6 +100,7 @@ type Candidate struct {
 	Key, Kind, Title, Body, Category, Scope string
 	Type                                    string // memory type, see store.Unit.Type
 	Holds                                   string // condition, see store.Unit.Holds
+	Branch, Repo                            string // see store.Unit.Branch
 	Trigger                                 string // when-then trigger, see store.Unit.Trigger
 	SID, Origin                             string
 	Tags                                    []string
@@ -143,6 +144,10 @@ func prepare(c Candidate) unitWrite {
 	if c.Holds != "" {
 		// Same rule for the condition (ez50rb): no condition, no change.
 		ident = ContentHash(ident + "\x00holds:" + c.Holds)
+	}
+	if c.Branch != "" || c.Repo != "" {
+		// Same rule for the branch (fr2205): none, no change.
+		ident = ContentHash(ident + "\x00branch:" + c.Branch + "\x00repo:" + c.Repo)
 	}
 	if c.Trigger != "" {
 		// Same rule for the trigger (jrj1vq): no trigger, no change.
@@ -210,7 +215,7 @@ func (ix *Indexer) writeUnit(sourceID int64, w unitWrite, st *Stats) (int64, err
 	}
 	id, err := ix.DB.UpsertUnit(store.Unit{
 		SourceID: sourceID, SID: c.SID, Origin: c.Origin, Key: c.Key, ContentHash: ContentHash(w.text), Ident: w.ident, Kind: c.Kind,
-		Title: c.Title, Body: c.Body, Category: c.Category, Type: c.Type, Holds: c.Holds, Trigger: c.Trigger, Tags: c.Tags, Scope: c.Scope,
+		Title: c.Title, Body: c.Body, Category: c.Category, Type: c.Type, Holds: c.Holds, Branch: c.Branch, Repo: c.Repo, Trigger: c.Trigger, Tags: c.Tags, Scope: c.Scope,
 		Active: c.Active, Updated: c.Updated,
 	})
 	if err != nil {
@@ -323,7 +328,7 @@ func nativeCandidate(m ingest.NativeMemory) Candidate {
 		origin = shortid.Identity(m.ID, m.Origin)
 	}
 	return Candidate{Key: m.ID, SID: m.SID, Origin: origin, Kind: "memory", Title: m.Title, Body: m.Content, Category: m.Category,
-		Type: m.Type, Holds: m.Holds, Trigger: trigger.Encode(m.Trigger), Tags: m.Tags, Scope: m.Scope, Active: m.Active, Updated: m.Updated}
+		Type: m.Type, Holds: m.Holds, Branch: m.Branch, Repo: m.Repo, Trigger: trigger.Encode(m.Trigger), Tags: m.Tags, Scope: m.Scope, Active: m.Active, Updated: m.Updated}
 }
 
 // statOf returns a file's (mtime ns, size).
