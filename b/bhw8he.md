@@ -46,6 +46,7 @@ check 2: matches-stress.sh, 2026-12-24 22:56Z, six at once on this Mac: 'matches
 check 3: At 4588b7a19: test-ci-tested.sh pass=59 fail=0, test-pretest.sh pass=53 fail=0. test-land.sh has the pipe only inside bash -c, which has no pipefail, so it is unchanged; the land runs it
 
 
+hug land (crab): step: replayed e18a5d5007fae48b6a17a00015ef6fb447adc80d as 611d7fa5d539ac2540176cb796d60ab6fadcb4f3 onto origin/main 4092bb89d6599a449ad253e611cba52562729a65
 ## History
 - 2026-12-24T18:59 todo -> doing/active (take with r7pveh)
 - 2026-12-24T18:59 doing/active -> doing/review (review)
