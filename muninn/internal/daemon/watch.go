@@ -17,6 +17,18 @@ import (
 	"github.com/veridit/hug/muninn/internal/project"
 )
 
+// nativeDir is the folder the native store changes in: memories.json's, or in
+// files mode (NativePath empty) the folder of the memory files, where the
+// journal .changes is appended. It is created when missing.
+func nativeDir(o index.Options) string {
+	dir := o.FilesRoot
+	if dir == "" {
+		dir = filepath.Dir(o.NativePath)
+	}
+	os.MkdirAll(dir, 0o700)
+	return dir
+}
+
 // Watch reindexes (debounced) whenever a watched source changes. Directories
 // are watched, not files, because harnesses replace files atomically.
 func Watch(ctx context.Context, a *app.App, mu *sync.Mutex, logf func(string, ...any)) error {
@@ -44,8 +56,7 @@ func Watch(ctx context.Context, a *app.App, mu *sync.Mutex, logf func(string, ..
 		add(j.Dir)
 		add(filepath.Join(j.Dir, "projects"))
 	}
-	os.MkdirAll(filepath.Dir(o.NativePath), 0o700)
-	add(filepath.Dir(o.NativePath))
+	add(nativeDir(o))
 	for _, f := range index.MarkdownFiles(o.NotesRoots) {
 		add(f)
 	}

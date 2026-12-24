@@ -180,7 +180,7 @@ func indexCmd() *cobra.Command {
 				fmt.Printf("rebuilt the index as %s (was %s)\n", name, was)
 				return nil
 			}
-			st, err := a.Reindex(ctx)
+			st, err := a.ReindexWalk(ctx)
 			if err != nil {
 				return err
 			}

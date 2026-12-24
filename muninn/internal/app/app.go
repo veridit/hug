@@ -167,7 +167,21 @@ func (a *App) IndexOptions() index.Options {
 // (WriteTurn). Lock order: index pass lock, write turn, index step mutex,
 // the native store lock.
 func (a *App) Reindex(ctx context.Context) (index.Stats, error) {
-	st, err := a.Indexer.Run(ctx, a.IndexOptions())
+	return a.reindex(ctx, false)
+}
+
+// ReindexWalk is Reindex that also stats every memory file of a migrated
+// store, not only the ones the journal names: the net under a write killed
+// before its journal line and under a file edited by hand (fr2205). hug mem
+// index and dream run it; recall never does.
+func (a *App) ReindexWalk(ctx context.Context) (index.Stats, error) {
+	return a.reindex(ctx, true)
+}
+
+func (a *App) reindex(ctx context.Context, walk bool) (index.Stats, error) {
+	o := a.IndexOptions()
+	o.FilesWalk = walk
+	st, err := a.Indexer.Run(ctx, o)
 	if err != nil {
 		if errors.Is(err, index.ErrBusy) {
 			return st, err

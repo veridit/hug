@@ -4,12 +4,14 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/veridit/hug/muninn/internal/config"
+	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/tidy"
 	"github.com/veridit/hug/muninn/internal/trigger"
 )
@@ -44,6 +46,13 @@ type DreamItem struct {
 // queued for judgement.
 func (a *App) Dream(ctx context.Context, dry bool) (DreamResult, error) {
 	res := DreamResult{DryRun: dry}
+	if filesMode() {
+		// The net under the journal: a file a kill or a person changed
+		// without a journal line is indexed before the scan reads the index.
+		if _, err := a.ReindexWalk(ctx); err != nil && !errors.Is(err, index.ErrBusy) {
+			return res, err
+		}
+	}
 	g, err := tidy.ReadGraph(ctx, config.DBPath())
 	if err != nil {
 		return res, err

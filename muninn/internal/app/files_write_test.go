@@ -292,3 +292,34 @@ func TestForgetOnAMigratedStoreFailsWhenTheMemoryIsPutBack(t *testing.T) {
 		t.Fatalf("forget with the memory put back: %v", err)
 	}
 }
+
+// Dream walks the memory files before it scans: a file changed by hand, with
+// no journal line, is in the index when the scan reads it (crab review 5.4).
+func TestDreamWalksTheFilesBeforeItScans(t *testing.T) {
+	ctx := context.Background()
+	a, _ := migratedApp(t)
+	fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}
+	if err := a.FreshFor(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	m, err := fs.Read("mem_fx_alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.Content += " handedited"
+	if err := fs.Write(m); err != nil { // no journal line
+		t.Fatal(err)
+	}
+	if err := a.FreshFor(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if u, _ := a.DB.Resolve("mem_fx_alpha"); strings.Contains(u.Body, "handedited") {
+		t.Fatal("step 0: a pass without a walk saw the hand edit")
+	}
+	if _, err := a.Dream(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	if u, err := a.DB.Resolve("mem_fx_alpha"); err != nil || !strings.Contains(u.Body, "handedited") {
+		t.Fatalf("after dream the unit holds %q (%v), want the hand edit", u.Body, err)
+	}
+}
