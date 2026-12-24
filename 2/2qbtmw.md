@@ -1,26 +1,21 @@
 ---
 id: 2qbtmw
 title: "Overview: the first ├/└ group in a section has no epic line above it"
-state: "doing"
+state: "done"
 type: "bug"
 priority: "high"
 assignee: ["crab"]
-labels: ["plan","tui"]
+labels: ["tui"]
 rank: "0000000001"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-21T17:21"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["bear","crab"]
-asked_for: "jhf"
-asked_since: "2026-12-22T13:39"
-asked_by: "crab"
-asked_check: "4"
-asked_what: "Jørgen sees every tree mark hang from an epic line after release"
+done_at: "2026-12-24T17:43"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -41,7 +36,7 @@ Capture: .hug/tasks/2/2qbtmw/screen-1258.ans, v2612.0.20, 180 columns. Shown: AS
 - [ ] ~~Verify Missing task to group under below recently closed.~~ (not relevant: placeholder from the screen capture; replaced by checks 2-4, crab, 2026-12-21)
 - [x] Fail-first golden/test reproducing the capture: RECENTLY CLOSED's first group and ASKED's p277bp group each get their epic line
 - [x] Every ├/└ row in any overview section has its epic line above its group, at any scroll position and row budget (test over all sections)
-- [ ] Jørgen sees every tree mark hang from an epic line after release
+- [x] Jørgen sees every tree mark hang from an epic line after release
 - [ ] ~~1. [ ] Verify Missing task to group under below recently closed.=~~ (not relevant: added by mistake (crab tried to remove check 1 with --accept), crab, 2026-12-21)
 
 ## Requests
@@ -53,6 +48,8 @@ Capture: .hug/tasks/2/2qbtmw/screen-1258.ans, v2612.0.20, 180 columns. Shown: AS
 ## Questions
 - 2026-12-22T13:39 question 1 by crab to jhf (check 4, place 2026-12-22T13:39 5w34j6#1):
   Jørgen sees every tree mark hang from an epic line after release
+  answered 2026-12-24T17:43 by jhf:
+    answered by ticking check 4
 
 ## Notes
 
@@ -95,3 +92,7 @@ shipped in v2612.0.21 (c9775c9)
 - 2026-12-21T23:36 handed to crab: bear's session went silent (last seen 2026-12-12 08:25)
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
 - 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T12:50
+- 2026-12-24T17:43 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen sees every tree mark hang from an epic line after release
+  answered by ticking check 4
+- 2026-12-24T17:43 doing/active -> done (done after jhf ticked check 4 (release v2612.0.21)); was doing_since: 2026-12-21T17:21
