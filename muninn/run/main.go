@@ -835,7 +835,7 @@ func runHook(name string, budget time.Duration) error {
 			resp.Block = withStaleMCP(upgradeOnce(ctx, "pig-"+in.SessionID, in.Cwd), resp.Block)
 			// grw097: an unnamed PiG session is told once, at its first
 			// message, how to take a name (after the recall block).
-			resp.Block = withStaleMCP(resp.Block, agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), true))
+			resp.Block = withStaleMCP(resp.Block, agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), in.Cwd, true))
 		}
 		if resp.Block != "" {
 			fmt.Fprintln(os.Stdout, resp.Block)
@@ -1005,7 +1005,7 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 		errs = append(errs, agylive.Seen(base, conv, agy, in.TranscriptPath, in.Cwd))
 	}
 	var steps []string
-	if nameStep := agentNameStep("antigravity", conv, user, in.HookEventName == "SessionStart"); nameStep != "" {
+	if nameStep := agentNameStep("antigravity", conv, user, in.Cwd, in.HookEventName == "SessionStart"); nameStep != "" {
 		steps = append(steps, nameStep)
 	}
 	b, _ := agylive.Load(base, conv)

@@ -34,7 +34,7 @@ func TestFirstLineNamesTheSessionAndTheCoordinator(t *testing.T) {
 		if user != "" && !strings.Contains(first, "You are wolf.") {
 			t.Errorf("the first line does not name wolf: %q", first)
 		}
-		if !strings.Contains(first, "The coordinator of this board is crab: hug msg send crab") {
+		if !strings.Contains(first, "The coordinator (foreman) of this board is crab: hug msg send crab") {
 			t.Errorf("HUG_USER=%q: the first line does not name the coordinator and how to reach it: %q", user, first)
 		}
 		if again := r.hook(user, "SessionStart", conv, ""); len(again) != 0 {

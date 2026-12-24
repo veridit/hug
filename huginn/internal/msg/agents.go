@@ -680,10 +680,20 @@ func (e Env) ensureName(ref agentRef) (string, string, error) {
 	return nick, line, nil
 }
 
+// CoordinatorOf is the coordinator of the board of the repository at folder,
+// "" when it has none (q5fc65).
+func CoordinatorOf(folder string) string {
+	p, err := locate(canonical(folder))
+	if err != nil {
+		return ""
+	}
+	return coordinatorOf(p.GitDir)
+}
+
 // EnsureAgentName is ensureName for the hook of conversation or session id:
 // the name, and the line that tells it ("" when it had one).
-func (e Env) EnsureAgentName(harnessName, id string) (string, string, error) {
-	ref, err := e.agentRefOf(harnessName, id)
+func (e Env) EnsureAgentName(harnessName, id, cwd string) (string, string, error) {
+	ref, err := e.agentRefOf(harnessName, id, cwd)
 	if err != nil {
 		return "", "", err
 	}
@@ -1018,7 +1028,7 @@ const taskAgentFix = "task_take or task_update (hug's MCP tools, which run outsi
 // agentRefOf builds the ref of conversation or session id from what hug
 // recorded of it (the hook's binding, the pig run), as NameAgent and
 // EnsureAgentName need it.
-func (e Env) agentRefOf(harnessName, id string) (agentRef, error) {
+func (e Env) agentRefOf(harnessName, id, folder string) (agentRef, error) {
 	ref := agentRef{Harness: harnessName, ID: id}
 	switch harnessName {
 	case hAgy:
@@ -1027,6 +1037,11 @@ func (e Env) agentRefOf(harnessName, id string) (agentRef, error) {
 	case hPig:
 		r, ok := piginbox.RunOf(e.PigDirs, id)
 		if !ok {
+			if folder != "" {
+				// The hook runs before the extension registers the run: the
+				// session is named by its id and folder alone (je6dqa).
+				return agentRef{Harness: hPig, ID: id, Folder: canonical(folder)}, nil
+			}
 			return agentRef{}, refuse("no live pig run has PiG session "+id, "hug msg who")
 		}
 		ref.run, ref.PID, ref.Folder, ref.Transcript = r, r.PID, r.Cwd, r.SessionFile
@@ -1047,7 +1062,13 @@ func (e Env) agentRefOf(harnessName, id string) (agentRef, error) {
 // name nick, as hug msg name does: for hug task take --as NAME and for a
 // HUG_USER set when the agent starts. A refusal is an *Error.
 func (e Env) NameAgent(harnessName, id, nick string) (Reply, error) {
-	ref, err := e.agentRefOf(harnessName, id)
+	return e.NameAgentIn(harnessName, id, nick, "")
+}
+
+// NameAgentIn is NameAgent for a hook that knows the session's folder before
+// the PiG extension registered the run.
+func (e Env) NameAgentIn(harnessName, id, nick, cwd string) (Reply, error) {
+	ref, err := e.agentRefOf(harnessName, id, cwd)
 	if err != nil {
 		return nil, err
 	}

@@ -129,6 +129,22 @@ func NameAgent(harnessName, id, nick string) error {
 	return err
 }
 
+// EnsureAgentName names the Antigravity conversation or PiG session id at its
+// first contact when it has no name (je6dqa): its name, and the line that
+// tells it ("" when it already had one). cwd is its folder.
+func EnsureAgentName(harnessName, id, cwd string) (name, told string, err error) {
+	return msgEnv().EnsureAgentName(harnessName, id, cwd)
+}
+
+// CoordinatorAt is the coordinator of the board of the repository at cwd.
+func CoordinatorAt(cwd string) string { return msg.CoordinatorOf(cwd) }
+
+// NameAgentIn is NameAgent for a hook that knows the session's folder.
+func NameAgentIn(harnessName, id, nick, cwd string) error {
+	_, err := msgEnv().NameAgentIn(harnessName, id, nick, cwd)
+	return err
+}
+
 // AgentName is the name Antigravity conversation or PiG session id
 // chose, "" for none.
 func AgentName(harnessName, id string) string { return msgEnv().AgentName(harnessName, id) }
