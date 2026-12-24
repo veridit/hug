@@ -10,16 +10,11 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-23
 updated: 2026-12-23
 doing_since: "2026-12-23T07:57"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["nautilus","crab"]
-asked_for: "jhf"
-asked_since: "2026-12-23T15:33"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "@jhf: the TUI opens clean every time after release"
 ---
 
 ## Goal
@@ -47,6 +42,8 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 ## Questions
 - 2026-12-23T15:33 question 1 by crab to jhf (check 3):
   @jhf: the TUI opens clean every time after release
+  answered 2026-12-24T18:38 by crab:
+    Jørgen in request 1, 2026-12-24 18:37: "I really can't test this easily, but you have, that's enough, I'll report again if I see it again." Entered by crab, check 3 is struck out.
 
 ## Requests
 - 2026-12-24T18:37 request 1 by jhf:
@@ -109,3 +106,6 @@ shipped in v2612.0.33 (7a5b878)
 - 2026-12-24T18:37 request 1 acknowledged by crab
 - 2026-12-24T18:38 request 1 in progress by crab: hug task strike rkp98x 3
 - 2026-12-24T18:38 resolved request 1 by crab
+- 2026-12-24T18:38 answered asked (check 3), by crab, for crab (doing/asked -> doing/active):
+  > @jhf: the TUI opens clean every time after release
+  Jørgen in request 1, 2026-12-24 18:37: "I really can't test this easily, but you have, that's enough, I'll report again if I see it again." Entered by crab, check 3 is struck out.
