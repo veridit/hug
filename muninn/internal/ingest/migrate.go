@@ -263,6 +263,7 @@ func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateRepo
 	s := FileStore{Root: root}
 	marker := store.MigratedMarker(dir)
 	if fileExists(marker) {
+		os.Remove(filepath.Join(root, ".migrating")) // a kill after the marker left it
 		fr, err := FoldIn(nativePath)
 		rep.Resumed = fr.Moved != ""
 		return rep, err
@@ -294,10 +295,6 @@ func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateRepo
 		return rep, fmt.Errorf("hug: %s holds %d memory files but no marker and no migration in progress; memories.json is not the store to copy from\nfix: hug mem store --adopt (it checks the files against the newest memories.json.bak-* and writes the marker)", root, len(haveFiles))
 	}
 	stamp := time.Now().UTC().Format("20060102T150405Z")
-	b, _ := json.Marshal(migrating{Started: time.Now().UTC()})
-	if err := os.WriteFile(statePath, append(b, '\n'), 0o600); err != nil {
-		return rep, err
-	}
 
 	// Phase 1, no lock: memories.json keeps serving.
 	src, err := sharefile.ReadFile(nativePath)
@@ -312,6 +309,13 @@ func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateRepo
 	}
 	if len(rows) == 0 && (len(haveFiles) > 0 || len(existingBackups(dir)) > 0) {
 		return rep, fmt.Errorf("hug: memories.json is missing or empty but %d memory files and %d memories.json.bak-* exist; this is not a new store\nfix: restore memories.json (cp memories.json.bak-DATE memories.json), or hug mem store --adopt when the files are the store", len(haveFiles), len(existingBackups(dir)))
+	}
+	// Only now, with rules c and d passed, is this a migration in progress.
+	if !rep.Resumed {
+		b, _ := json.Marshal(migrating{Started: time.Now().UTC()})
+		if err := os.WriteFile(statePath, append(b, '\n'), 0o600); err != nil {
+			return rep, err
+		}
 	}
 	snapshot := map[string]string{}
 	for i, m := range rows {
