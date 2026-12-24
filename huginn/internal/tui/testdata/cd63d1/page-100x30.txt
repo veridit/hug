@@ -50,9 +50,9 @@ REQUESTS
 HUG · overview › WAITING                                                                            
 [depends]  [bug]  [high]  assigned:rooster                                                          
 created 2026-11-22 · updated 2026-11-22 · request-s-wrapped-lines                                   
-└─ depends on w0rap1, when date 2099-01-01  ▱▱ 0/2                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   cd63d1   A request's wrapped lines start at column 0 on a task's page                            
+cd63d1   A request's wrapped lines start at column 0 on a task's page                               
+         └ depends on w0rap1, when date 2099-01-01  ▱▱ 0/2                                          
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
    the other task (w0rap1)?                                                                         
    └ crab: Yes, mostly. Jumping to the things and acting on them where they are is p87ngv's inline  

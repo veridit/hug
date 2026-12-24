@@ -3,7 +3,8 @@ HUG · overview › ASKED                                    Q · 1 question for
 [doing]  [asked]  [feature]  assigned:wyvern · m                                
 created ########## · updated ########## · mainta                                
 ────────────────────────────────────────────────────────────────────────────────
-   MAINTA   Mainta                                                              
+MAINTA   Mainta                                                                 
+         └ asked: check 2 · after the release: open ASKEDQ (or 83m…  since 11:50
 ────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                            
 Builds on GOALID.                                                               
@@ -56,7 +57,6 @@ REQUESTS
                                                                                 
                                                                                 
                                                                                 
-                                                                                
 ─── Task 1 of 1 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Enter open · n/p task · Esc back · : cmd · ? help                  
 == check id marked at 140
@@ -64,7 +64,8 @@ HUG · overview › ASKED                                                       
 [doing]  [asked]  [feature]  assigned:wyvern · m                                                                                            
 created ########## · updated ########## · mainta                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   MAINTA   Mainta                                                                                                                          
+MAINTA   Mainta                                                                                                                             
+         └ asked: check 2 · after the release: open ASKEDQ (or CHECKD): does it read clearly? · wyvern                           since 11:50
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                        
 Builds on GOALID.                                                                                                                           
@@ -97,7 +98,6 @@ REQUESTS
 • ################ doing/active -> doing/asked (ask)                                                                                        
 • ################ request 1 by jhf                                                                                                         
 • ################ resolved request 1 by crab                                                                                               
-                                                                                                                                            
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

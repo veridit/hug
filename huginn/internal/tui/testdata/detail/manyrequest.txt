@@ -5,7 +5,7 @@ created 2026-11-20 · updated 2026-11-20 · docs-page
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set aaaaaa --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-   aaaaaa   Docs page                                                           
+aaaaaa   Docs page                                                              
 ↑───────────────────────────────────────────────────────────────────────────────
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. C                                                                        
@@ -30,7 +30,7 @@ created 2026-11-20 · updated 2026-11-20 · spike-fit
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set bbbbbb --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-   bbbbbb   Spike fit                                                           
+bbbbbb   Spike fit                                                              
 ↑───────────────────────────────────────────────────────────────────────────────
 > ☐ 1. C                                                                        
                                                                                 
@@ -55,7 +55,7 @@ created 2026-11-20 · updated 2026-11-20 · feature-quiet
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set cccccc --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-   cccccc   Feature quiet                                                       
+cccccc   Feature quiet                                                          
 ↑───────────────────────────────────────────────────────────────────────────────
                                                                                 
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out           

@@ -92,7 +92,6 @@ wheel          moves and scrolls as ↑/↓; select text with Option-drag (macOS
                Shift-drag                                                       
 == task:ids at 80
 IN THIS TASK · ######
-Enter            open the task id marked ▸                                      
 j/k              scroll the page                                                
 h / l  Tab       previous / next stop: each task id, the page, checks, links,   
                  files                                                          
@@ -210,24 +209,24 @@ E                its files folder in the editor                        Esc      
                                                                                       (macOS) or Shift-drag                                 
 == task:ids at 140
 IN THIS TASK · ######                                                  EVERYWHERE
-Enter            open the task id marked ▸                             v o            view: overview                                        
-j/k              scroll the page                                       v l            view: list                                            
-h / l  Tab       previous / next stop: each task id, the page,         v b            view: board                                           
-                 checks, links, files                                  v !            view: lint                                            
-J / K            half a page down / up                                 /              find: Enter shows results, Tab keeps it as a filter   
-H / L            previous / next heading; a section taller than the    :              palette: commands with completion                     
-                 page opens as you land on it                          : commands     overview, list, board, todo, doing, done, depends,    
-n / p            next / previous task of the list                                     dropped, state <s>, type <t>, priority <p>, tag <t>,  
-u / Esc          up: back from a followed id, else to the view                        assignee <a>, epic <id>, goto <id>, sort, lint, clear,
-/                find in this task; n / N step the matches                            help                                                  
-t / d / x        take / done / drop it                                 #              jump by id prefix or TASK-number alias                
-N                new task                                              f              filter picker: s t p l a e (state type priority …)    
-e                edit in $VISUAL, else $EDITOR, git core.editor, vi    s              sort picker: c column, p t s u d a n; again flips     
-w                wait: park the doing task on what it waits on         Backspace / F  remove the last chip / clear all filters              
-y                yank: P in the list pastes it                         : sort         order by fields; s r or : sort rank goes back         
-T                type palette                                          S              copy the screen, attach: id, s select, c create       
-: link / unlink  as child of, its dependency, depending on it; unlink  V              paste the clipboard (image, text); in a list: id, s, c
-                 removes one                                           r              request: ask the agents for a change; Enter sends     
+j/k              scroll the page                                       v o            view: overview                                        
+h / l  Tab       previous / next stop: each task id, the page,         v l            view: list                                            
+                 checks, links, files                                  v b            view: board                                           
+J / K            half a page down / up                                 v !            view: lint                                            
+H / L            previous / next heading; a section taller than the    /              find: Enter shows results, Tab keeps it as a filter   
+                 page opens as you land on it                          :              palette: commands with completion                     
+n / p            next / previous task of the list                      : commands     overview, list, board, todo, doing, done, depends,    
+u / Esc          up: back from a followed id, else to the view                        dropped, state <s>, type <t>, priority <p>, tag <t>,  
+/                find in this task; n / N step the matches                            assignee <a>, epic <id>, goto <id>, sort, lint, clear,
+t / d / x        take / done / drop it                                                help                                                  
+N                new task                                              #              jump by id prefix or TASK-number alias                
+e                edit in $VISUAL, else $EDITOR, git core.editor, vi    f              filter picker: s t p l a e (state type priority …)    
+w                wait: park the doing task on what it waits on         s              sort picker: c column, p t s u d a n; again flips     
+y                yank: P in the list pastes it                         Backspace / F  remove the last chip / clear all filters              
+T                type palette                                          : sort         order by fields; s r or : sort rank goes back         
+: link / unlink  as child of, its dependency, depending on it; unlink  S              copy the screen, attach: id, s select, c create       
+                 removes one                                           V              paste the clipboard (image, text); in a list: id, s, c
+                                                                       r              request: ask the agents for a change; Enter sends     
                                                                        Enter / Esc    confirm / cancel every editing action                 
                                                                        e again        after an edit left a finding: edit at once            
                                                                        ? / F1         this help (F1 in a text field); / finds in it         

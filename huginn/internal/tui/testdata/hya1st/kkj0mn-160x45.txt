@@ -2,7 +2,7 @@ HUG · overview › NEXT UP
 [todo]  [feature]  unassigned                                                                                                                                   
 created 2026-11-24 · updated 2026-11-24 · branch-fast-tests-fit                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   kkj0mn   Branch fast-tests fit in their time limit: build images once, not per run                                                                           
+kkj0mn   Branch fast-tests fit in their time limit: build images once, not per run                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                                            
 A fast-tests run started by hand on a branch finishes within its job time limit with room to spare.                                                             

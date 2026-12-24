@@ -5,7 +5,7 @@ created ########## · updated ########## · alpha
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more fi…
   fix: hug task set ALPHA_ --principle "..."                                    
 ────────────────────────────────────────────────────────────────────────────────
-   ALPHA_   Alpha                                                               
+ALPHA_   Alpha                                                                  
 ↑───────────────────────────────────────────────────────────────────────────────
 ▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out           
 > ☐ 1. first check of Alpha                                                     
@@ -55,7 +55,7 @@ created ########## · updated ########## · alpha
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)                                                      
   fix: hug task set ALPHA_ --principle "..."                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   ALPHA_   Alpha                                                                                                                           
+ALPHA_   Alpha                                                                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                        
 Goal of Alpha                                                                                                                               
