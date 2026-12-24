@@ -11,17 +11,11 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-23T18:19"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark","crab"]
-asked_check: "3"
-asked_what: "Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits."
-asked_for: "jhf"
-asked_since: "2026-12-23T19:00"
-asked_by: "crab"
-asked_show: "widget-coordinator-80.txt"
 ---
 
 ## Goal
@@ -47,6 +41,8 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
 ## Questions
 - 2026-12-23T19:00 question 1 by crab to jhf (check 3, show widget-coordinator-80.txt):
   Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits.
+  answered 2026-12-24T18:19 by jhf:
+    Yes, let's try this.
 
 ## Notes
 
@@ -105,3 +101,6 @@ Technical review 23d22e5e451f39f4798f01200f579ec29f0a4750: all widget files byte
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
 - 2026-12-23T19:32 handed to crab: shark's session went silent (last seen 2026-12-15 17:36)
+- 2026-12-24T18:19 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits.
+  Yes, let's try this.
