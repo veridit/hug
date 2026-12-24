@@ -1,26 +1,21 @@
 ---
 id: n6etkg
 title: "Overview: the reason line hangs from its row's tree mark, not under the id"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
-labels: ["tui","paper-cut","plan"]
+labels: ["tui","paper-cut"]
 rank: "00000006"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
-doing_since: "2026-12-22T13:10"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["swan","crab"]
-asked_for: "jhf"
-asked_since: "2026-12-22T17:16"
-asked_by: "crab"
-asked_check: "4"
-asked_what: "Jørgen sees the reason line follow the tree after release"
+done_at: "2026-12-24T17:34"
+done_release: "v2612.0.22"
 ---
 
 ## Goal
@@ -45,11 +40,13 @@ A last child (└) leaves blank below itself: '│   └ waiting on …'. A row 
 - [x] Fail-first golden: a focused waiting row inside epic and #tag shows │ │ └ reason, every │ above and below meeting it
 - [x] Goldens: a last child (└), a row directly under an epic, and a row with no tree mark
 - [x] Test: at 80 and 180 columns the reason line fits one row and 'since' stays at the right edge
-- [ ] Jørgen sees the reason line follow the tree after release
+- [x] Jørgen sees the reason line follow the tree after release
 
 ## Questions
 - 2026-12-22T17:16 question 1 by crab to jhf (check 4, place 2026-12-22T13:39 2qbtmw#1):
   Jørgen sees the reason line follow the tree after release
+  answered 2026-12-24T17:34 by jhf:
+    answered by ticking check 4
 
 ## Notes
 
@@ -89,3 +86,7 @@ shipped in v2612.0.22 (a68d465)
 - 2026-12-22T14:24 handed to crab: swan's session went silent (last seen 2026-12-13 09:47)
 - 2026-12-22T15:17 doing/active -> doing/waiting (wait)
 - 2026-12-22T17:16 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: the next release (on main; then Jørgen's check); waiting_since: 2026-12-22T15:17
+- 2026-12-24T17:34 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen sees the reason line follow the tree after release
+  answered by ticking check 4
+- 2026-12-24T17:34 doing/active -> done (done after jhf ticked check 4 (release v2612.0.22)); was doing_since: 2026-12-22T13:10
