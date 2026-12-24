@@ -22,12 +22,20 @@ import (
 // The row names a short id. The files index says which file it is; without
 // one (before its first pass) the files are read once for their sid, which is
 // rare and a background job's cost.
+const replayLookback = 7 * 24 * time.Hour
+
 func replayOldForgets(nativePath string, mk migrationMarker) (int, error) {
 	dir := filepath.Dir(nativePath)
 	s := FileStore{Root: filepath.Join(dir, "memories")}
 	since := mk.At.UnixNano()
 	if at := readReplayMark(s); at > since {
-		since = at // rows up to here were replayed and journalled
+		// rows up to here were replayed and journalled; a row is stamped
+		// before it commits, so one stamped earlier may commit later: read
+		// from a week before the mark. A row replayed twice changes nothing.
+		since = at - int64(replayLookback)
+		if since < mk.At.UnixNano() {
+			since = mk.At.UnixNano()
+		}
 	}
 	rows, err := store.ForgetsSince(filepath.Join(dir, "muninn.db"), since)
 	if err != nil || len(rows) == 0 {

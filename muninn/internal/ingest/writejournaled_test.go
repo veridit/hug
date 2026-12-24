@@ -119,14 +119,25 @@ func TestReplayOldForgetsMovesItsMarkAfterTheJournal(t *testing.T) {
 	if !journalHas(t, s, m.ID) {
 		t.Fatal("not journalled")
 	}
+	// Within the lookback (7 days) a row is read again: it changes nothing
+	// and costs a journal line.
 	os.Remove(s.journal())
-	// A second open must not read the row again: a restored memory would be
-	// retired once more, and the journal would grow with every open.
+	if _, err := FoldIn(native); err != nil {
+		t.Fatal(err)
+	}
+	if !journalHas(t, s, m.ID) {
+		t.Error("a row inside the lookback was not read again")
+	}
+	// A row older than the lookback before the mark is not read at every open.
+	if err := writeReplayMark(s, at.Add(8*24*time.Hour).UnixNano()); err != nil {
+		t.Fatal(err)
+	}
+	os.Remove(s.journal())
 	if _, err := FoldIn(native); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(s.journal()); err == nil {
-		t.Error("the second FoldIn replayed a row below the mark")
+		t.Error("the FoldIn replayed a row older than the lookback")
 	}
 }
 
