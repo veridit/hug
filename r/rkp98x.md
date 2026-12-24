@@ -51,6 +51,8 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 ## Requests
 - 2026-12-24T18:37 request 1 by jhf:
   I really can't test this easily, but you have, that's enough, I'll report again if I see it again.
+  resolved 2026-12-24T18:38 by crab:
+    Check 3 is struck out with your words, not ticked: nobody has seen it for a time on your own terminal. The tests with the real program stand for it. The task is closed, and if you see it again, a new request on it reopens the case.
 
 ## Notes
 
@@ -106,3 +108,4 @@ shipped in v2612.0.33 (7a5b878)
 - 2026-12-24T18:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:37 request 1 acknowledged by crab
 - 2026-12-24T18:38 request 1 in progress by crab: hug task strike rkp98x 3
+- 2026-12-24T18:38 resolved request 1 by crab
