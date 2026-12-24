@@ -1,14 +1,21 @@
 ---
 id: zpywwm
 title: "Copy the status sub-line i.e. asked: into the task header for clarity"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["tui"]
 rank: "00000000001h"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T18:06"
+doing_with: "2ps3d8"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -41,3 +48,4 @@ file:status-line-mock-100.txt (1471 bytes, sha256:9fd5d91a) Mock drawn by hand, 
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:01 new task 1 acknowledged by crab
+- 2026-12-24T18:06 todo -> doing/active (take with 2ps3d8)
