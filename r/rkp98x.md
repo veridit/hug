@@ -39,7 +39,7 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 ## Acceptance
 - [ ] ~~Test: the theme uses the answer lipgloss already has and asks nothing itself (red before the fix)~~ (not relevant: written from a wrong explanation; replaced by the real-binary test, crab, 2026-12-23)
 - [ ] ~~In a pseudo-terminal that answers as iTerm does, hug tui asks once, before it takes the screen, and no request line opens (run in the note, before and after)~~ (not relevant: asking before the TUI starts is what leaks; replaced by the real-binary test, crab, 2026-12-23)
-- [ ] @jhf: the TUI opens clean every time after release
+- [ ] ~~@jhf: the TUI opens clean every time after release~~ (not relevant: Jørgen 2026-12-24: he can't test this easily, crab's tests with the real program are enough, and he reports it again if he sees it, crab, 2026-12-24)
 - [x] Test with the real binary in a pseudo-terminal: normal, swapped, late, focus, mouse and never-answering terminals open no request line, and R typed at the start reloads (red before the fix)
 - [x] hug version, hug task ls and hug task next write no question to the terminal, tested; on a terminal that never answers, hug version is as fast as elsewhere (5.0 s before)
 - [x] A light terminal still gets the light colours; lone Esc and Alt keys work at once
@@ -105,3 +105,4 @@ shipped in v2612.0.33 (7a5b878)
 - 2026-12-24T18:37 request 1 by jhf
 - 2026-12-24T18:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:37 request 1 acknowledged by crab
+- 2026-12-24T18:38 request 1 in progress by crab: hug task strike rkp98x 3
