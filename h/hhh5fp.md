@@ -35,7 +35,7 @@ Mock (crab 18:22Z): 'HUG · hug · overview › ASKED   ? 8 for you' / '[doing] 
 ## Acceptance
 - [x] Golden: a task in an epic shows the epic row then 'ID └ title' between the rules, ids aligned as on the board; no 'epic' meta line
 - [x] Golden: the breadcrumb ends at the section (overview › ASKED), no task id; a task with no epic shows 'ID title' only
-- [ ] Jørgen finds the task page header reads like the board after release
+- [x] Jørgen finds the task page header reads like the board after release
 - [x] Golden: the task page shows the task's tags as #tag, on the existing 'created … · updated … · slug' line, no extra row
 - [ ] ~~Golden: on a task page the corner reads '? 1 for you on the board', so it is not taken for this task; the overview keeps '? 1 for you'~~ (not relevant: Jørgen 17:20Z: the task corner should count and reach this task’s questions, not relabel the board total., crab, 2026-12-23)
 - [x] Golden: overview keeps ? 15 for you. On qs6xxh the corner reads Q · 1 question for you, with Q underlined; count only open questions to the viewer on this task. Hide at zero. Keep the shortcut visible on narrow screens.
@@ -84,6 +84,7 @@ landed 1ede343 on main 2026-12-23: hhh5fp: tmux waits no longer expect the task 
 landed 1258f62 on main 2026-12-23: hhh5fp: tmux goldens and a wait the first pretest found (d3br33, hahr3c, yp3c09…
 landed f792381 on main 2026-12-23: Land hhh5fp on main (hhh5fp)
 shipped in v2612.0.34 (63c0139)
+check 3: Jørgen 2026-12-24 17:53: "Yes, but it should be more left aligned". The left alignment and the "unread by" lines are 2ps3d8, first in the queue.
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
@@ -112,3 +113,4 @@ shipped in v2612.0.34 (63c0139)
   Yes, but it should be more left aligned, there is no navigation marker every going there? and I notice the "unread by chipmunk" on this task, what does that mean? I wonder if the "crab aswered ..."
 - 2026-12-24T17:53 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T17:53 answer 3 acknowledged by crab
+- 2026-12-24T17:53 crab read the answer: hug task check hhh5fp 3 "Jørgen 2026-12-24 17:53: \"Yes, but it should be more left aligned\". The left alignment and the \"unread by\" lines are 2p…"
