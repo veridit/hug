@@ -170,3 +170,78 @@ func TestOldHugForgetAfterTheSwitchRetiresTheFile(t *testing.T) {
 		t.Errorf("a repeated fold retired %d (%v), want 0", again.Retired, err)
 	}
 }
+
+// crab review 2, fix 4: the tables of the shared muninn.db with data in them
+// (suppressions, injections, inferred types) before and after an older hug's
+// index pass that drops the units of the old index (memories.json is gone, a
+// small one is indexed). Real binary, fixture HUG_HOME, rows added with sqlite3
+// against the units the older hug's own index holds.
+func TestOldHugIndexPassKeepsSuppressionsInjectionsAndInferredTypes(t *testing.T) {
+	old := os.Getenv("HUG_OLD_HUG")
+	if old == "" {
+		t.Skip("HUG_OLD_HUG is not set: the real older binary is not available")
+	}
+	sqlite, err := exec.LookPath("sqlite3")
+	if err != nil {
+		t.Skip("no sqlite3 command to populate the fixture")
+	}
+	home := t.TempDir()
+	run := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command(old, append([]string{"mem"}, args...)...)
+		for _, kv := range os.Environ() {
+			if !strings.HasPrefix(kv, "HUG_OLD_HUG=") {
+				cmd.Env = append(cmd.Env, kv)
+			}
+		}
+		cmd.Env = append(cmd.Env, "HUG_HOME="+home)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s mem %v: %v\n%s", old, args, err, out)
+		}
+		return string(out)
+	}
+	sql := func(db, q string) string {
+		t.Helper()
+		out, err := exec.Command(sqlite, db, q).CombinedOutput()
+		if err != nil {
+			t.Fatalf("sqlite3 %s %q: %v\n%s", db, q, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	data := filepath.Join(home, "data")
+	run("remember", "alpha fixture memory about turnips")
+	run("remember", "beta fixture memory about carrots")
+	run("remember", "gamma fixture memory about leeks")
+	native := filepath.Join(data, "memories.json")
+	if _, err := MigrateToFiles(native); err != nil { // memories.json now only a backup
+		t.Fatal(err)
+	}
+	idx := filepath.Join(data, "index-000001.db")
+	mem := filepath.Join(data, "muninn.db")
+	if n := sql(idx, `SELECT count(*) FROM units`); n != "3" {
+		t.Fatalf("the older index holds %s units, want 3", n)
+	}
+	sql(mem, `INSERT INTO suppressed(sid) SELECT sid FROM memory_ids LIMIT 2`)
+	for _, r := range strings.Split(sql(idx, `SELECT id||'|'||content_hash FROM units`), "\n") {
+		id, h, _ := strings.Cut(r, "|")
+		sql(mem, `INSERT INTO injections(session,unit_id,content_hash,harness,at_ns) VALUES('s1',`+id+`,'`+h+`','test',1)`)
+		sql(mem, `INSERT INTO inferred_types(content_hash,mtype,model,at_ns) VALUES('`+h+`','fact','m',1)`)
+	}
+	dump := func() string {
+		return sql(mem, `SELECT 'S',sid FROM suppressed UNION ALL SELECT 'I',session||unit_id||content_hash FROM injections UNION ALL SELECT 'T',content_hash||mtype FROM inferred_types ORDER BY 1,2`)
+	}
+	before := dump()
+	if strings.Count(before, "\n") != 7 { // 2 suppressed + 3 + 3 = 8 lines
+		t.Fatalf("fixture has %d rows, want 8:\n%s", strings.Count(before, "\n")+1, before)
+	}
+	run("remember", "delta fixture memory about beets") // old index pass: memories.json holds 1 memory, 3 units go
+	n := sql(idx, `SELECT count(*) FROM units`)
+	t.Logf("units in the older index: 3 before the pass, %s after; muninn.db rows %d before and after", n, strings.Count(before, "\n")+1)
+	if n == "4" {
+		t.Fatalf("the older hug's pass did not drop units (%s): the test does not exercise the case", n)
+	}
+	if after := dump(); after != before {
+		t.Errorf("the older hug's pass changed muninn.db rows\nbefore:\n%s\nafter:\n%s", before, after)
+	}
+}
