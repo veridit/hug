@@ -660,7 +660,11 @@ func (m model) overviewText() string {
 			// with the filter that emptied it (ht3cdx).
 			label += " · None" + m.noneWith()
 		} else {
-			label += shownLabel(indices, start, end)
+			if m.releaseLines(p) && end-start < len(indices) {
+				label += shownText(start, end) // release lines, not tasks
+			} else {
+				label += shownLabel(indices, start, end)
+			}
 		}
 		if n := m.marksIn(p); n > 0 {
 			label += fmt.Sprintf(" · %d marked", n) // a mark out of sight is not forgotten (rxr4z8)
@@ -920,6 +924,9 @@ var spareOrder = []int{sectionAsked, sectionDoing, sectionWaiting, sectionNext, 
 
 // scrollOf is the first row section p of the current view showed last.
 func (m model) scrollOf(p int) int {
+	if m.view == "overview" && p == sectionReleases && p != m.pane {
+		return 0 // its release lines are not the rows it was scrolled in (75mxf3)
+	}
 	if v := memoView(m.view); v >= 0 && p >= 0 && p < len(m.memo[v]) {
 		return m.memo[v][p].start
 	}

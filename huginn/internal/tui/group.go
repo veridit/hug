@@ -416,6 +416,9 @@ func (m model) rowCursor(p int) int {
 	if p == m.pane {
 		return m.cursor
 	}
+	if m.view == "overview" && p == sectionReleases {
+		return -1 // its closed lines hold no task
+	}
 	return m.memoCursor(p)
 }
 
@@ -628,4 +631,10 @@ func plural(n int, word string) string {
 // sections and rows as they were. Tab and the pane keys skip it too.
 func (m model) hiddenSection(p int) bool {
 	return m.view == "overview" && p == sectionReleases && len(m.rawPane(p)) == 0
+}
+
+// releaseLines says section sec draws RELEASES as its release lines alone:
+// every row is a heading, so no heading waits for a task under it.
+func (m model) releaseLines(sec int) bool {
+	return m.view == "overview" && sec == sectionReleases && sec != m.pane
 }
