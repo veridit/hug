@@ -69,6 +69,12 @@ func TestReleaseHeadingGroupsItsTickets(t *testing.T) {
 		if strings.Contains(view, "v0.1.1  [") {
 			t.Fatalf("at %d a release with one ticket has a heading:\n%s", w, view)
 		}
+		// The ask order holds inside a heading (aaaaaa before bbbbbb, as in
+		// ASKED without it), and the heading stands where its first row did.
+		head, a, b := strings.Index(view, "v0.1.2  [2]"), strings.Index(view, "aaaaaa"), strings.Index(view, "bbbbbb")
+		if !(head < a && a < b) {
+			t.Fatalf("at %d the heading is at %d, aaaaaa at %d, bbbbbb at %d:\n%s", w, head, a, b, view)
+		}
 		golden = append(golden, "== overview at "+strconv.Itoa(w)+"x40", view)
 	}
 	goldenFile(t, "testdata/75mxf3/release-headings.txt", strings.Join(golden, "\n")+"\n")
@@ -109,7 +115,9 @@ func TestReleaseTagIsNeverWritten(t *testing.T) {
 			t.Fatalf("%s has the release among its written tags: %v", x.ID, x.Labels)
 		}
 	}
-	for _, v := range m.values("tag") {
+	tk, _ := task.Resolve(m.all, "aaaaaa")
+	editor, _ := m.setValues("tag", tk)
+	for _, v := range append(m.values("tag"), editor...) {
 		if strings.HasPrefix(v, "v0.1") {
 			t.Fatalf("the palette offers the release %q as a tag to set", v)
 		}
