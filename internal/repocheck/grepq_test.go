@@ -11,8 +11,10 @@ import (
 // bhw8he: under set -o pipefail, `printf "$OUT" | grep -q WORD` fails at random
 // when WORD is there: grep leaves at the first match, the writer gets SIGPIPE
 // and the pipe's status is 141. On a busy Mac about 1 in 100 (r7pveh's land
-// stopped on it). bash -c '...' starts a shell without pipefail and is safe.
-var pipeIntoEarlyGrep = regexp.MustCompile(`\|\s*grep\s+(-[a-zA-Z]*q|-m)`)
+// stopped on it). bash -c '...' starts a shell without pipefail and is safe;
+// a line that has one is skipped whole, also a pipe outside its quotes.
+// The options may be apart (grep -E -q), long, or have a number (grep -A 2 -q).
+var pipeIntoEarlyGrep = regexp.MustCompile(`\|\s*grep\s+((-[^\s-]\S*|--\S+)\s+(\d+\s+)?)*(-[a-zA-Z]*[qm]|--(quiet|silent|max-count))`)
 
 // earlyGreps are the lines of a script (1-based) that pipe into a grep that
 // leaves early, when the script sets pipefail.
@@ -57,6 +59,14 @@ func TestEarlyGrepsFindsThePipeOnly(t *testing.T) {
 		pf + `printf "%s\n" "$OUT" | grep -q x`:    1,
 		pf + `cmd | grep -qiE x`:                   1,
 		pf + `cmd | grep -m1 x`:                    1,
+		pf + `cmd | grep -E -q x`:                  1,
+		pf + `cmd | grep -i -m1 x`:                 1,
+		pf + `cmd | grep -im 1 x`:                  1,
+		pf + `cmd | grep -A 2 -q x`:                1,
+		pf + `cmd | grep --quiet x`:                1,
+		pf + `cmd | grep --max-count=1 x`:          1,
+		pf + `cmd | grep -c -- -q`:                 0,
+		pf + `cmd | grep -E x-q`:                   0,
 		pf + `grep -q x <<<"$OUT"`:                 0,
 		pf + `cmd | grep x | wc -l`:                0,
 		pf + `# cmd | grep -q x`:                   0,
