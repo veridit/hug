@@ -52,7 +52,8 @@ func TestPigHookPrintsTheRecallBlock(t *testing.T) {
 	if strings.Contains(out, "hookSpecificOutput") || strings.Contains(out, "next:") {
 		t.Fatalf("hook pig wraps or footers the block:\n%s", out)
 	}
-	if out := run("p2", "zebra crossings in Lisbon"); out != "" {
-		t.Fatalf("hook pig with no matching memory printed %q, want nothing", out)
+	// No recall block; the session's first message says who it is (je6dqa).
+	if out := run("p2", "zebra crossings in Lisbon"); strings.Contains(out, recallMarker) || !strings.Contains(out, "You are ") {
+		t.Fatalf("hook pig with no matching memory printed %q, want only who it is", out)
 	}
 }
