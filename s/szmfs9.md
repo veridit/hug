@@ -1,7 +1,7 @@
 ---
 id: szmfs9
 title: "Row file count sits after the title, not before it"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["pegasus"]
@@ -10,17 +10,12 @@ rank: "zzzzzzzzzzwe"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-21T04:57"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["pegasus"]
-asked_for: "jhf"
-asked_since: "2026-12-22T13:39"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "@jhf: the count reads as a column, not part of the title"
+done_at: "2026-12-24T17:43"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -41,7 +36,7 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 ## Acceptance
 - [ ] ~~Golden: rows with and without files start their titles in the same column; ⎘N shows right of the title, before the progress~~ (not relevant: jhf 01:17: files go after the progress, replaced by check 4, crab, 2026-12-20)
 - [x] Golden at 60 columns: the count column is dropped before the title is cut
-- [ ] @jhf: the count reads as a column, not part of the title
+- [x] @jhf: the count reads as a column, not part of the title
 - [x] Golden: rows with and without files start their titles in the same column; ⎘N shows dim right of the progress, before the type
 - [ ] ~~Golden: every sign-and-number cell reads sign, space, number ('◕ 3/4', '⎘ 1'), and the progress, files and type columns sit the same gap apart~~ (not relevant: jhf 01:19: tight cells instead, check 6, crab, 2026-12-20)
 - [x] Golden: progress and files read tight, '◕3/4 ⎘1': no space inside a cell, one space between them, the type column at its usual gap
@@ -49,6 +44,8 @@ render.go:396 puts fileCount(t) before the title (6ephqk check 5); files.go:46 f
 ## Questions
 - 2026-12-22T13:39 question 1 by crab to jhf (check 3, place 2026-12-22T13:39 65kjn8#1):
   @jhf: the count reads as a column, not part of the title
+  answered 2026-12-24T17:43 by jhf:
+    answered by ticking check 3
 
 ## Notes
 
@@ -126,3 +123,7 @@ shipped in v2612.0.21 (fa3621c)
 - 2026-12-22T02:26 answer 3 not delivered to pegasus: no jcode session named pegasus on this machine
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
 - 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T12:50
+- 2026-12-24T17:43 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > @jhf: the count reads as a column, not part of the title
+  answered by ticking check 3
+- 2026-12-24T17:43 doing/active -> done (done after jhf ticked check 3 (release v2612.0.21)); was doing_since: 2026-12-21T04:57
