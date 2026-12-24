@@ -307,6 +307,31 @@ func (s FileStore) AppendJournal(ids ...string) error {
 	return werr
 }
 
+// JournalState is the journal's generation and size (its first line and a
+// stat): what an index compares with what it consumed. A missing journal is
+// generation "" and size 0.
+func (s FileStore) JournalState() (gen string, size int64, err error) {
+	f, err := os.Open(s.journal())
+	if errors.Is(err, os.ErrNotExist) {
+		return "", 0, nil
+	}
+	if err != nil {
+		return "", 0, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return "", 0, err
+	}
+	buf := make([]byte, 64)
+	n, _ := f.Read(buf)
+	line, _, ok := bytes.Cut(buf[:n], []byte("\n"))
+	if !ok || !bytes.HasPrefix(line, []byte("gen ")) {
+		return "", 0, errors.New(s.journal() + " has no generation line\nfix: hug mem index --full")
+	}
+	return string(line[4:]), fi.Size(), nil
+}
+
 // JournalFrom returns the generation and the ids written after byte offset
 // off, and the offset to continue from. A missing journal is generation "".
 // Offset 0 starts after the generation line.

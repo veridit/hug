@@ -274,7 +274,10 @@ type Options struct {
 	NativePath string
 	// FilesRoot is the folder of the memory files (memories/) of a migrated
 	// store: it is indexed instead of NativePath.
-	FilesRoot  string
+	FilesRoot string
+	// FilesWalk: stat every memory file, not only the ones the journal names
+	// (the net under the journal: dream, hug mem index).
+	FilesWalk  bool
 	NotesRoots []string
 }
 
@@ -489,7 +492,7 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 		}
 	}
 	if o.FilesRoot != "" {
-		if _, _, err := ix.IndexFiles(ctx, ingest.FileStore{Root: o.FilesRoot}, st); err != nil {
+		if err := ix.indexFilesPass(ctx, ingest.FileStore{Root: o.FilesRoot}, st, o.FilesWalk); err != nil {
 			return err
 		}
 	} else if o.NativePath != "" {

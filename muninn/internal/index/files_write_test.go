@@ -126,10 +126,19 @@ func TestRunWalksAllFilesWhenTheJournalIsAnotherOne(t *testing.T) {
 	if unitCount(t, db, lost.ID) != 0 {
 		t.Fatalf("a journal pass found a file the journal does not name")
 	}
+	if _, _, _, err := ingest.RememberWritten(native, ingest.Remembering{Content: "synthetic makes a journal", Category: "fact", Scope: "global"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ix.Run(ctx, opts); err != nil { // consumes it: the journal exists now
+		t.Fatal(err)
+	}
+	if unitCount(t, db, lost.ID) != 0 {
+		t.Fatalf("a journal pass found a file the journal does not name")
+	}
 	if err := os.Remove(filepath.Join(root, ".changes")); err != nil { // a new journal: another generation
 		t.Fatal(err)
 	}
-	if _, err := ingest.RememberWritten(native, ingest.Remembering{Content: "synthetic after a new journal", Category: "fact", Scope: "global"}); err != nil {
+	if _, _, _, err := ingest.RememberWritten(native, ingest.Remembering{Content: "synthetic after a new journal", Category: "fact", Scope: "global"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ix.Run(ctx, opts); err != nil {

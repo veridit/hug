@@ -69,7 +69,7 @@ func TestFilesPassSkipsAFileGoneAfterTheWalkAndNamesIt(t *testing.T) {
 	index.SetAfterWalk(func() { os.Remove(gone) })
 	defer index.SetAfterWalk(nil)
 	ix := &index.Indexer{DB: db, Embedder: bowEmbedder{}}
-	st, err := ix.Run(ctx, index.Options{FilesRoot: fs.Root})
+	st, err := ix.Run(ctx, index.Options{FilesRoot: fs.Root, FilesWalk: true})
 	if err != nil {
 		t.Fatalf("pass: %v", err)
 	}

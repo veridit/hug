@@ -50,7 +50,7 @@ func TestCrabDamagedFileDoesNotStopThePass(t *testing.T) {
 		t.Fatal(err)
 	}
 	ix := &index.Indexer{DB: db, Embedder: bowEmbedder{}}
-	_, err = ix.Run(ctx, index.Options{FilesRoot: root})
+	_, err = ix.Run(ctx, index.Options{FilesRoot: root, FilesWalk: true}) // fs.Write names no journal line: the walk is the net
 	t.Logf("pass: err=%v", err)
 	var n int
 	db.QueryRow(`SELECT count(*) FROM units WHERE key=?`, id).Scan(&n)

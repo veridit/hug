@@ -46,7 +46,9 @@ var IndexTables = []string{"sources", "units", "units_fts", "embeddings", "sketc
 // indexMetaKeys are the meta keys that describe the index; they live in
 // its index_meta table, the rest in muninn.db's meta.
 var indexMetaKeys = map[string]bool{"pipeline_hash": true, "pipeline_query_prefix": true, "source_recipe": true,
-	"anchor_recipe": true, "graph_m": true, "graph_moved": true}
+	"anchor_recipe": true, "graph_m": true, "graph_moved": true,
+	// the journal position the index has read: a fact about this index (fr2205)
+	"files_journal_gen": true, "files_journal_off": true}
 
 // layout names a store's index files: muninn.db's are index.current and
 // index-NNNNNN.db beside it; another database file's (tests) carry its name
