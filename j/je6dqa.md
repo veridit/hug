@@ -10,13 +10,11 @@ rank: "000000000008"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-24T19:07"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T19:57"
 ---
 
 ## Goal
@@ -125,3 +123,6 @@ panda f679a676f pushed: crab's two points done (name line before upgrade+recall 
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
 - 2026-12-24T19:57 doing/active -> doing/review (review)
+- 2026-12-24T19:57 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE f679a676fb1c7d6a9f304092d69b607debb6eefa. Read whole; agents, msg, team, names and muninn/run pass here. My own test: three sessions in a row with HUG_USER=wolf all hear 'You are wolf'. A person on the board cannot be an agent's name (nameBlock). Naming Claude Code and Codex is ykxvxk.
