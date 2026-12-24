@@ -90,3 +90,4 @@ shipped in v2612.0.22 (a68d465)
   > Jørgen sees the reason line follow the tree after release
   answered by ticking check 4
 - 2026-12-24T17:34 doing/active -> done (done after jhf ticked check 4 (release v2612.0.22)); was doing_since: 2026-12-22T13:10
+- 2026-12-24T17:34 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
