@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/veridit/hug/huginn/agents"
@@ -140,5 +141,89 @@ func TestWhoMarksTheCoordinator(t *testing.T) {
 	}
 	if !strings.Contains(out, "coordinator") {
 		t.Errorf("the text of who does not mention the coordinator:\n%s", out)
+	}
+}
+
+// je6dqa (crab 6): sessions that make first contact at the same moment get
+// different names.
+func TestSessionsAtTheSameMomentGetDifferentNames(t *testing.T) {
+	w := newWorld(t)
+	e := w.env(w.repoA)
+	const n = 8
+	var runs []*pigRun
+	for i := 0; i < n; i++ {
+		runs = append(runs, w.pig(w.repoA))
+	}
+	got := make([]string, n)
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for i, r := range runs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			name, _, err := e.EnsureAgentName(hPig, r.id, w.repoA)
+			if err != nil {
+				t.Errorf("session %d: %v", i, err)
+			}
+			got[i] = name
+		}()
+	}
+	close(start)
+	wg.Wait()
+	seen := map[string]int{}
+	for i, name := range got {
+		if name == "" {
+			t.Errorf("session %d has no name", i)
+		}
+		if j, dup := seen[name]; dup {
+			t.Errorf("sessions %d and %d are both %q", j, i, name)
+		}
+		seen[name] = i
+	}
+}
+
+// je6dqa (crab 7): a session that has a name keeps it: later contacts do not
+// pick again, also when HUG_USER names another.
+func TestAGivenNameStaysWithTheSession(t *testing.T) {
+	w := newWorld(t)
+	e := w.env(w.repoA)
+	p := w.pig(w.repoA)
+	first, told, err := e.EnsureAgentName(hPig, p.id, w.repoA)
+	if err != nil || first == "" || !strings.Contains(told, "hug named you "+first) {
+		t.Fatalf("first contact: %q %q %v", first, told, err)
+	}
+	for i := 0; i < 3; i++ {
+		if again, told, err := e.EnsureAgentName(hPig, p.id, w.repoA); err != nil || again != first || told != "" {
+			t.Fatalf("contact %d: %q %q %v, want %s and nothing to say", i+2, again, told, err, first)
+		}
+	}
+}
+
+// je6dqa T7: hug task's caller check (AgentCaller) names an unnamed PiG
+// session, and gives the same name the next time.
+func TestAgentCallerNamesAnUnnamedAgent(t *testing.T) {
+	w := newWorld(t)
+	p := w.pig(w.repoA)
+	call := func() (string, bool, error) {
+		hug := w.newPID()
+		w.parents[hug] = p.pid
+		saved := w.getenv
+		w.getenv = p.env(nil)
+		defer func() { w.getenv = saved }()
+		e := w.env(w.repoA)
+		e.PID = hug
+		_, _, name, ok, err := e.AgentCaller("", nil)
+		return name, ok, err
+	}
+	first, ok, err := call()
+	if err != nil || !ok || first == "" {
+		t.Fatalf("AgentCaller of an unnamed pig: %q %v %v, want a name", first, ok, err)
+	}
+	if again, _, _ := call(); again != first {
+		t.Errorf("the second call names it %q, want %q", again, first)
+	}
+	if a, ok := agents.Load(w.agentsDir, first); !ok || !a.Given || a.ID != p.id {
+		t.Errorf("agents/%s.json = %+v %v, want the session, given", first, a, ok)
 	}
 }

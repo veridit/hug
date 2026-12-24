@@ -24,6 +24,8 @@ func TestUnusedHugUserSaysWhy(t *testing.T) {
 		"address word":    {"coordinator", "part of an address"},
 		"bad shape":       {"a", "is not a name"},
 		"recorded holder": {"fox", "live PiG session " + holder.id},
+		"a model's name":  {"claude", "model's name"},
+		"the app's name":  {"pig", "app's name"},
 	} {
 		p := w.pig(w.repoA)
 		w.userRun(p, c.user)
