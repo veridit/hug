@@ -35,7 +35,7 @@ Today detailHeader (huginn/internal/tui/detail.go) draws a "└─" line above t
 ## Acceptance
 - [ ] ~~Verify Copy the status sub-line i.e. asked: into the task header for clarity~~ (not relevant: placeholder from the screen capture, replaced by checks 2-5, crab, 2026-12-24)
 - [x] Golden: a task asked of the viewer shows "└ asked: check N · text · who" under its title with since at the right, at 80 and 100 columns
-- [ ] Golden: waiting, review and depends show their line in the same place, and the "└─" line above the title is gone
+- [x] Golden: waiting, review and depends show their line in the same place, and the "└─" line above the title is gone
 - [ ] Test: the board row and the page give the same words for the same task, and an active task has no line
 - [ ] Jørgen sees at the top of a task what it waits on, after release
 
@@ -47,6 +47,7 @@ file:status-line-mock-100.txt (1471 bytes, sha256:9fd5d91a) Mock drawn by hand, 
 red at af57c366c (branch 2ps3d8, with 2ps3d8): TestPageHeaderShowsTheAskedLine 'the last header line is not the asked line', TestPageHeaderShowsTheStageLineUnderTheTitle, TestPageHeaderLineIsTheBoardLine 'page line ... board line └ asked: check 2 ...'
 handover: see 2ps3d8 handover note (same branch 2ps3d8 at 6b8be100b)
 check 2: e7ef6d26b: TestPageHeaderShowsTheAskedLine golden testdata/zpywwm/asked.txt at 80 and 100
+check 3: e7ef6d26b: TestPageHeaderShowsTheStageLineUnderTheTitle golden testdata/zpywwm/stages.txt (waiting, review, depends; no └─)
 ## History
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
