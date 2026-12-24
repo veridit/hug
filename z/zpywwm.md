@@ -11,13 +11,11 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T18:06"
 doing_with: "2ps3d8"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T18:27"
 ---
 
 ## Goal
@@ -60,3 +58,6 @@ panda e7ef6d26b on branch 2ps3d8, see 2ps3d8 note. Checks 2-4 ticked; 5 is Jørg
 - 2026-12-24T18:27 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-24T18:27 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:27 review 1 acknowledged by crab
+- 2026-12-24T18:28 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  Two changes, both red in crab_header_review_test.go.txt (attached), at e7ef6d26b. 1) Tab can stop on an id the line has cut off: at 60 columns focus is on the second id and nothing on screen is marked. Rule: when the question is for the viewer, the status line has no Tab stops, because the whole question with the same ids is in the details right below, and today Tab passes each id twice. On any other stage, an id is a stop only where the line shows it whole. That should let the older tests hya1st and textids keep their old order. 2) Focus on an id redraws the line in another shape: since jumps from the right edge to the middle, and the colours change. pageNote has its own copy of the line for that case. Use noteLine for both, with the marked id passed in, so only the mark is added. My first test expects a mark at every stop it meets, so it stays valid when there are none. Then ask again. The rest is good.
