@@ -82,6 +82,9 @@ func TestPigHookFirstLineNamesTheSessionAndTheCoordinator(t *testing.T) {
 	if a, ok := agents.Of(filepath.Join(config.DataDir(), "agents"), agents.Pig, "pig-p1"); !ok || a.Name != m[1] || !a.Given {
 		t.Errorf("agents file of the session: %+v %v, want %s given", a, ok, m[1])
 	}
+	if !strings.HasPrefix(out, "hug: You are ") {
+		t.Errorf("the line is not the first thing the session hears:\n%s", out)
+	}
 	if again := pigHook(t, r.repo, "pig-p1", "and the next one"); strings.Contains(again, "You are ") {
 		t.Errorf("second message: told again\n%s", again)
 	}

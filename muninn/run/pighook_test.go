@@ -46,7 +46,8 @@ func TestPigHookPrintsTheRecallBlock(t *testing.T) {
 		return out
 	}
 	out := run("p1", "What do we know about the Oslo office kettle?")
-	if !strings.HasPrefix(out, recallMarker) || !strings.Contains(out, "the Oslo office kettle boils at ninety degrees") {
+	// Who it is comes first (je6dqa), then the recall block.
+	if !strings.HasPrefix(out, "hug: You are ") || !strings.Contains(out, recallMarker) || !strings.Contains(out, "the Oslo office kettle boils at ninety degrees") {
 		t.Fatalf("hook pig with a matching message printed:\n%q\nwant the recall block", out)
 	}
 	if strings.Contains(out, "hookSpecificOutput") || strings.Contains(out, "next:") {

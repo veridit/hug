@@ -1,12 +1,14 @@
 package msg
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/huginn/agents"
 	hugnames "github.com/veridit/hug/internal/names"
@@ -226,4 +228,58 @@ func TestAgentCallerNamesAnUnnamedAgent(t *testing.T) {
 	if a, ok := agents.Load(w.agentsDir, first); !ok || !a.Given || a.ID != p.id {
 		t.Errorf("agents/%s.json = %+v %v, want the session, given", first, a, ok)
 	}
+}
+
+// je6dqa (crab's first look, 2): the PiG hook runs before the extension
+// registers the run, so a name hug gave has no live run yet. It still counts
+// as held for a while: with every name but two held, sessions one after the
+// other, and sessions at the same moment, get the two different names.
+func TestGivenNameIsHeldBeforeItsRunRegisters(t *testing.T) {
+	hold := func(w *world, free ...string) {
+		for _, n := range hugnames.List {
+			if slices.Contains(free, n) {
+				continue
+			}
+			must(t, agents.Save(w.agentsDir, agents.Agent{Name: n, Harness: agents.Pig, ID: "held-" + n, Folder: w.repoA, At: time.Now(), Given: true}))
+		}
+	}
+	free := []string{hugnames.List[3], hugnames.List[7]}
+	t.Run("one after the other", func(t *testing.T) {
+		w := newWorld(t)
+		hold(w, free...)
+		e := w.env(w.repoA)
+		a, _, err1 := e.EnsureAgentName(hPig, "pig-first", w.repoA)
+		b, _, err2 := e.EnsureAgentName(hPig, "pig-second", w.repoA)
+		got := []string{a, b}
+		slices.Sort(got)
+		want := slices.Clone(free)
+		slices.Sort(want)
+		if err1 != nil || err2 != nil || !slices.Equal(got, want) {
+			t.Fatalf("two sessions got %q and %q (%v %v), want %v", a, b, err1, err2, free)
+		}
+	})
+	t.Run("at the same moment", func(t *testing.T) {
+		w := newWorld(t)
+		hold(w, free...)
+		e := w.env(w.repoA)
+		got := make([]string, 2)
+		var wg sync.WaitGroup
+		start := make(chan struct{})
+		for i := range got {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				got[i], _, _ = e.EnsureAgentName(hPig, fmt.Sprintf("pig-now-%d", i), w.repoA)
+			}()
+		}
+		close(start)
+		wg.Wait()
+		slices.Sort(got)
+		want := slices.Clone(free)
+		slices.Sort(want)
+		if !slices.Equal(got, want) {
+			t.Fatalf("two sessions at once got %v, want %v", got, want)
+		}
+	})
 }

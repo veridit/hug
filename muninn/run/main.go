@@ -833,9 +833,10 @@ func runHook(name string, budget time.Duration) error {
 		}
 		if in.SessionID != "" {
 			resp.Block = withStaleMCP(upgradeOnce(ctx, "pig-"+in.SessionID, in.Cwd), resp.Block)
-			// grw097: an unnamed PiG session is told once, at its first
-			// message, how to take a name (after the recall block).
-			resp.Block = withStaleMCP(resp.Block, agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), in.Cwd, true))
+			// je6dqa, q5fc65: the first thing a session hears is who it is
+			// and who the coordinator is, before the upgrade line and the
+			// recall block.
+			resp.Block = withStaleMCP(agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), in.Cwd, true), resp.Block)
 		}
 		if resp.Block != "" {
 			fmt.Fprintln(os.Stdout, resp.Block)

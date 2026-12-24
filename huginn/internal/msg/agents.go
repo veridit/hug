@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -628,7 +629,27 @@ func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 // teamConfig is the board's naming state hug team run reads: its data dir is
 // the parent of the agents dir.
 func (e Env) teamConfig(folder string) team.Config {
-	return team.Config{DataDir: filepath.Dir(e.AgentsDir), Cwd: folder, WhoNames: e.LiveNames, Now: e.Now}
+	return team.Config{DataDir: filepath.Dir(e.AgentsDir), Cwd: folder, WhoNames: e.heldBySessions, Now: e.Now}
+}
+
+// givenHeld is how long a name hug gave stays held with no live run: the PiG
+// hook names a session before its extension registers the run (je6dqa).
+const givenHeld = 15 * time.Minute
+
+// heldBySessions are the names of live sessions, and of those hug gave a
+// moment ago whose run has not registered yet.
+func (e Env) heldBySessions() []string {
+	out := e.LiveNames()
+	now := time.Now()
+	if e.Now != nil {
+		now = e.Now()
+	}
+	for _, a := range agents.All(e.AgentsDir) {
+		if a.Given && now.Sub(a.At) < givenHeld && !slices.Contains(out, a.Name) {
+			out = append(out, a.Name)
+		}
+	}
+	return out
 }
 
 // pickPreview is the name hug would give ref now ("" when none is free).
