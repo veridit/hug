@@ -235,6 +235,28 @@ func (s FileStore) quarantine(id, stamp string) error {
 // No state has neither store. The migration deletes no memory file: leftovers
 // go to memories/_stale-UTC/.
 func MigrateToFiles(nativePath string) (MigrateReport, error) {
+	return MigrateToFilesWith(nativePath, nil)
+}
+
+// IDs lists the ids of the memory files, in no order, without reading them.
+func (s FileStore) IDs() ([]string, error) {
+	m, err := s.ids()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(m))
+	for id := range m {
+		out = append(out, id)
+	}
+	return out, nil
+}
+
+// MigrateToFilesWith is MigrateToFiles that calls buildIndex once the files
+// are copied and verified, with no lock held and before the marker: it builds
+// the index of the files (files.index-NNNNNN.db) so that the first recall
+// after the switch finds what it found before. An error from it stops the
+// migration; memories.json keeps serving and no marker is written.
+func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateReport, error) {
 	var rep MigrateReport
 	dir := filepath.Dir(nativePath)
 	root := filepath.Join(dir, "memories")
@@ -322,6 +344,11 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 		return rep, err
 	}
 	syncFilesystem()
+	if buildIndex != nil {
+		if err := buildIndex(); err != nil {
+			return rep, fmt.Errorf("hug: the index of the memory files was not built, memories.json stays the store: %w\nfix: hug mem index --rebuild, then run the migration again", err)
+		}
+	}
 	if err := migrateHook("before-lock", 0); err != nil {
 		return rep, err
 	}
@@ -373,6 +400,19 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 			if err != nil || rowJSON(got) != rowJSON(m) {
 				return rep, verifyFailed("a file written under the lock differs from its row", 1)
 			}
+		}
+		// The index was built from the snapshot: the next pass reads these.
+		var ids []string
+		for _, m := range changed {
+			ids = append(ids, m.ID)
+		}
+		for id := range snapshot {
+			if !seen[id] {
+				ids = append(ids, id)
+			}
+		}
+		if err := s.AppendJournal(ids...); err != nil {
+			return rep, err
 		}
 		rows = nowRows
 		syncFilesystem()

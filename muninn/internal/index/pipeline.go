@@ -272,6 +272,9 @@ type JcodeSource struct {
 type Options struct {
 	Jcode      []JcodeSource
 	NativePath string
+	// FilesRoot is the folder of the memory files (memories/) of a migrated
+	// store: it is indexed instead of NativePath.
+	FilesRoot  string
 	NotesRoots []string
 }
 
@@ -485,7 +488,11 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 			}
 		}
 	}
-	if o.NativePath != "" {
+	if o.FilesRoot != "" {
+		if _, _, err := ix.IndexFiles(ctx, ingest.FileStore{Root: o.FilesRoot}, st); err != nil {
+			return err
+		}
+	} else if o.NativePath != "" {
 		if _, err := os.Stat(o.NativePath); err == nil {
 			if _, _, err := ix.IndexNative(ctx, o.NativePath, st); err != nil {
 				return err

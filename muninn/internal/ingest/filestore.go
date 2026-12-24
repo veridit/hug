@@ -212,6 +212,20 @@ func (s FileStore) Read(id string) (NativeMemory, error) {
 	return m, nil
 }
 
+// ReadMemoryFile reads one memory file by its path (the index names its
+// sources by path).
+func ReadMemoryFile(path string) (NativeMemory, error) {
+	b, err := sharefile.ReadFile(path)
+	if err != nil {
+		return NativeMemory{}, err
+	}
+	m, _, err := parseFile(b)
+	if err != nil {
+		return NativeMemory{}, fmt.Errorf("%s: %w", path, err)
+	}
+	return m, nil
+}
+
 // List reads every memory file (migration, export and repair only: it is
 // slow). A damaged file is skipped, not an error; Scan names them.
 func (s FileStore) List() ([]NativeMemory, error) {

@@ -140,8 +140,9 @@ func (l layout) badPointer(what string) error {
 // Swap makes name the current generation: index.current is written beside
 // itself and renamed over (the one rename; sharefile.Rename replaces a file
 // others have open, on Windows too).
-func Swap(memPath, name string) error {
-	l := layoutOf(memPath)
+func Swap(memPath, name string) error { return swapIn(layoutOf(memPath), name) }
+
+func swapIn(l layout, name string) error {
 	if l.genNumber(name) == 0 {
 		return fmt.Errorf("swap: %q is not an index generation name", name)
 	}
@@ -916,12 +917,30 @@ type Build struct {
 	*DB
 	memPath, name string
 	release       func()
+	l             layout
 }
 
 // BeginBuild takes index.rebuild.lock (busy: ErrRebuilding, with a fix),
 // deletes any build a killed rebuild left, and creates a fresh one.
-func BeginBuild(memPath string) (*Build, error) {
+func BeginBuild(memPath string) (*Build, error) { return beginBuild(memPath, layoutOf(memPath)) }
+
+// BeginFilesBuild is BeginBuild for the index of a store whose memories are
+// files (files.index-NNNNNN.db), made before the marker exists: the
+// migration builds it, then writes the marker, and recall is never blank.
+// It has its own rebuild lock.
+func BeginFilesBuild(memPath string) (*Build, error) {
+	return beginBuild(memPath, filesLayout(memPath))
+}
+
+func filesLayout(memPath string) layout {
 	l := layoutOf(memPath)
+	if !strings.HasSuffix(l.prefix, "files.") {
+		l.prefix += "files."
+	}
+	return l
+}
+
+func beginBuild(memPath string, l layout) (*Build, error) {
 	release, ok, err := flock.TryAcquire(l.rebuildLock())
 	if err != nil {
 		return nil, err
@@ -944,7 +963,7 @@ func BeginBuild(memPath string) (*Build, error) {
 		return nil, err
 	}
 	db, c := openPool(memPath, name, nil, file)
-	return &Build{DB: &DB{DB: db, Path: memPath, gen: c, build: file}, memPath: memPath, name: name, release: release}, nil
+	return &Build{DB: &DB{DB: db, Path: memPath, gen: c, build: file}, memPath: memPath, name: name, release: release, l: l}, nil
 }
 
 // createIndex writes an empty generation at file.
@@ -1002,6 +1021,65 @@ func (b *Build) Seed(live, pipeline string) error {
 	return nil
 }
 
+// SeedFiles is Seed for the index of memories kept as files: the units keep
+// their ids, but each now belongs to the source row of its own file, named
+// by paths (memory id -> file path), with its stat cleared so the pass reads
+// every file once. The older hug's source rows and the units no file holds
+// are dropped.
+func (b *Build) SeedFiles(live, pipeline string, paths map[string]string) error {
+	if err := b.Seed(live, pipeline); err != nil {
+		return err
+	}
+	ctx := context.Background()
+	conn, err := b.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	steps := []string{
+		`BEGIN IMMEDIATE`,
+		`CREATE TEMP TABLE IF NOT EXISTS file_map(key TEXT PRIMARY KEY, path TEXT NOT NULL) WITHOUT ROWID`,
+		`DELETE FROM temp.file_map`,
+	}
+	for _, q := range steps {
+		if _, err := conn.ExecContext(ctx, q); err != nil {
+			conn.ExecContext(ctx, `ROLLBACK`)
+			return fmt.Errorf("seed the files index: %w", err)
+		}
+	}
+	fail := func(err error) error {
+		conn.ExecContext(ctx, `ROLLBACK`)
+		return fmt.Errorf("seed the files index: %w", err)
+	}
+	ins, err := conn.PrepareContext(ctx, `INSERT INTO temp.file_map(key, path) VALUES(?, ?)`)
+	if err != nil {
+		return fail(err)
+	}
+	for k, p := range paths {
+		if _, err := ins.ExecContext(ctx, k, p); err != nil {
+			ins.Close()
+			return fail(err)
+		}
+	}
+	ins.Close()
+	for _, q := range []string{
+		`CREATE TEMP TABLE old_native AS SELECT id FROM main.sources WHERE kind='native'`,
+		`INSERT INTO main.sources(kind, path, mtime_ns, size, file_hash) SELECT 'native', path, -1, -1, '' FROM temp.file_map`,
+		`UPDATE main.units SET source_id=(SELECT s.id FROM main.sources s JOIN temp.file_map f ON f.path=s.path WHERE f.key=main.units.key)
+		  WHERE source_id IN (SELECT id FROM temp.old_native) AND key IN (SELECT key FROM temp.file_map)`,
+		`DELETE FROM main.units WHERE source_id IN (SELECT id FROM temp.old_native)`,
+		`DELETE FROM main.sources WHERE id IN (SELECT id FROM temp.old_native)`,
+		`DROP TABLE temp.old_native`,
+		`DROP TABLE temp.file_map`,
+		`COMMIT`,
+	} {
+		if _, err := conn.ExecContext(ctx, q); err != nil {
+			return fail(err)
+		}
+	}
+	return nil
+}
+
 // Abort deletes the build and lets the rebuild lock go.
 func (b *Build) Abort() {
 	b.DB.Close()
@@ -1035,7 +1113,7 @@ func (b *Build) Finish(catchUp func() error) (string, error) {
 		removeDB(b.build)
 		return "", err
 	}
-	l := layoutOf(b.memPath)
+	l := b.l
 	final := l.path(b.name)
 	for _, s := range []string{"-wal", "-shm"} {
 		if _, err := os.Stat(b.build + s); err == nil {
@@ -1046,7 +1124,7 @@ func (b *Build) Finish(catchUp func() error) (string, error) {
 		removeDB(b.build)
 		return "", err
 	}
-	if err := Swap(b.memPath, b.name); err != nil {
+	if err := swapIn(l, b.name); err != nil {
 		return "", err
 	}
 	return b.name, nil

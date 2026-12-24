@@ -415,6 +415,39 @@ func (ix *Indexer) IndexNative(ctx context.Context, path string, st *Stats) ([]i
 	return dirty, removed, err
 }
 
+// IndexFiles indexes memories kept as files: one source row per file, the
+// unit keyed by the memory id as for memories.json, so ids, short ids and
+// aliases do not change. A file whose stat is unchanged is skipped; a file
+// that is gone is pruned with its source (prunedSources). A damaged file is
+// skipped, its units stay. fr2205: this walk (stat of every file) is the
+// full pass; the journal narrows it for the callers.
+func (ix *Indexer) IndexFiles(ctx context.Context, fs ingest.FileStore, st *Stats) ([]int64, []int64, error) {
+	ids, err := fs.IDs()
+	if err != nil {
+		return nil, nil, err
+	}
+	sort.Strings(ids)
+	var dirtyAll, removedAll []int64
+	for _, id := range ids {
+		path, err := fs.Path(id)
+		if err != nil {
+			continue // not a name this store writes
+		}
+		d, r, err := ix.indexFile(ctx, path, "native", st, func() ([]Candidate, error) {
+			m, err := fs.Read(id)
+			if err != nil {
+				return nil, err
+			}
+			return []Candidate{nativeCandidate(m)}, nil
+		})
+		if err != nil {
+			return dirtyAll, removedAll, fmt.Errorf("%s: %w", path, err)
+		}
+		dirtyAll, removedAll = append(dirtyAll, d...), append(removedAll, r...)
+	}
+	return dirtyAll, removedAll, nil
+}
+
 // IndexMarkdown indexes markdown files under roots, split by heading.
 func (ix *Indexer) IndexMarkdown(ctx context.Context, files []string, st *Stats) ([]int64, []int64, error) {
 	var dirtyAll, removedAll []int64
