@@ -2,7 +2,7 @@ HUG · repo · list › state:!done · now RECENTLY CLOSED
 [done]  [feature]  [medium]  unassigned
 created 2026-11-01 · updated 2026-11-19 · render-compiler-lang-task · #terminal #compiler
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-▸  000003   Render compiler-lang task detail without storage markers
+000003▸  Render compiler-lang task detail without storage markers
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL
 Provide compiler-lang support with huginn and clear sections.
@@ -14,7 +14,7 @@ Read the guide https://example.invalid/guide.
 
 fmt.Println("rendered code")
 
-no acceptance items yet
+no acceptance items yet: + adds one
 
 no dependencies or dependents
 
