@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -122,6 +123,41 @@ func (c Config) Ls() error {
 	return nil
 }
 
+// heldNames are the names no pick may give: a live member's, a live msg
+// session's (WhoNames), an unfinished task's assignee, and the board's own
+// (coordinator, people), with also; last is each name's newest day of use.
+func (c Config) heldNames(also []string) (held map[string]bool, last map[string]time.Time) {
+	held = map[string]bool{}
+	for _, l := range c.liveMembers() {
+		held[l.Name] = true
+	}
+	if c.WhoNames != nil {
+		for _, n := range c.WhoNames() {
+			held[n] = true
+		}
+	}
+	for _, n := range also {
+		held[n] = true
+	}
+	last, work := boardUse(repoRoot(c.Cwd))
+	for n := range work {
+		held[n] = true
+	}
+	return held, last
+}
+
+// PickForSession is the name hug gives a plain Antigravity or PiG session
+// with none (je6dqa): the pick of register, with its held names, from the
+// shared list, but the random choice is seeded by the session's id (the same
+// session gets the same name) and a name that sounds like a held one is set
+// aside. The caller holds the lock that keeps two sessions from one name.
+func (c Config) PickForSession(id string, also []string) (string, error) {
+	held, last := c.heldNames(also)
+	h := fnv.New64a()
+	h.Write([]byte(id))
+	return names.PickNear(held, last, c.now().Add(-NameWindow).UTC().Truncate(24*time.Hour), rand.New(rand.NewSource(int64(h.Sum64()))))
+}
+
 // register gives the run its name, picking a free one when it has none, and
 // leaves its live file; the returned func removes the file. The lock makes two
 // runs started together pick two names.
@@ -136,19 +172,7 @@ func (c Config) register(role string) (Config, func(), error) {
 	defer unlock()
 	picked := false
 	if c.Name == "" {
-		held := map[string]bool{}
-		for _, l := range c.liveMembers() {
-			held[l.Name] = true
-		}
-		if c.WhoNames != nil {
-			for _, n := range c.WhoNames() {
-				held[n] = true
-			}
-		}
-		last, work := boardUse(repoRoot(c.Cwd))
-		for n := range work {
-			held[n] = true
-		}
+		held, last := c.heldNames(nil)
 		rnd := c.Rand
 		if rnd == nil {
 			rnd = rand.New(rand.NewSource(c.now().UnixNano()))

@@ -81,8 +81,9 @@ func TestReservedNamesRefused(t *testing.T) {
 	c := w.agy(w.repoA)
 	for _, bad := range []string{"antigravity", "agy", "pig", "pig2", "jcode", "hug", "claude", "claudeopus", "gpt5", "gemini", "kimi"} {
 		r, code, out := c.cli("name", bad)
-		if code == 0 || !strings.HasPrefix(str(r, "fix"), "hug msg name ") || strings.HasSuffix(str(r, "fix"), "NICK") {
-			t.Errorf("hug msg name %s: want refused with a fix naming a free name, got exit %d\n%s", bad, code, out)
+		who, _, _ := c.cli("who")
+		if code == 0 || !strings.Contains(str(r, "fix"), "you stay "+str(who, "me", "name")) {
+			t.Errorf("hug msg name %s: want refused with a fix saying the caller stays %s, got exit %d\n%s", bad, str(who, "me", "name"), code, out)
 		}
 		if !strings.Contains(str(r, "error"), "shares") && !strings.Contains(str(r, "error"), "every conversation") {
 			t.Errorf("hug msg name %s: the refusal does not say whose name it is: %s", bad, str(r, "error"))
@@ -123,18 +124,18 @@ func TestRenameAGivenName(t *testing.T) {
 func TestWhoMarksTheCoordinator(t *testing.T) {
 	w := newWorld(t)
 	git(t, w.repoA, "checkout", "-q", "-b", "hug/tasks")
-	must(t, os.WriteFile(filepath.Join(w.repoA, "hug.toml"), []byte("[board]\ncoordinator = \"alice\"\n"), 0o644))
+	must(t, os.WriteFile(filepath.Join(w.repoA, "hug.toml"), []byte("[board]\ncoordinator = \"bob\"\n"), 0o644))
 	git(t, w.repoA, "add", "hug.toml")
 	git(t, w.repoA, "commit", "-q", "-m", "coordinator")
 	git(t, w.repoA, "checkout", "-q", "main")
-	r, code, out := w.cli(w.sessions["bob"], "who")
+	r, code, out := w.cli(w.sessions["alice"], "who")
 	if code != 0 {
 		t.Fatalf("who: exit %d\n%s", code, out)
 	}
-	if s := whoHas(r, "alice"); s == nil || s["coordinator"] != true {
-		t.Errorf("alice's row does not say she is the coordinator:\n%s", out)
+	if s := whoHas(r, "bob"); s == nil || s["coordinator"] != true {
+		t.Errorf("bob's row does not say he is the coordinator:\n%s", out)
 	}
-	if str(r, "coordinator") != "alice" {
+	if str(r, "coordinator") != "bob" {
 		t.Errorf("the reply does not name the coordinator: %q\n%s", str(r, "coordinator"), out)
 	}
 	if !strings.Contains(out, "coordinator") {

@@ -1,6 +1,10 @@
 package agents
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/veridit/hug/internal/names"
+)
 
 // je6dqa R7: an app's name, exact or with digits, and a model family's
 // prefix, are reserved; pigeon and hugo are names.
@@ -16,6 +20,16 @@ func TestReservedNames(t *testing.T) {
 	for _, name := range []string{"pigeon", "hugo", "owl", "agent7x", "heron", "lark"} {
 		if k, ok := Reserved(name); ok {
 			t.Errorf("Reserved(%q) = %s: it is a name", name, k)
+		}
+	}
+}
+
+// je6dqa: no name on hug's list is reserved, so hug never hands out a name
+// that hug msg name would refuse.
+func TestNoListedNameIsReserved(t *testing.T) {
+	for _, n := range names.List {
+		if k, bad := Reserved(n); bad || !ValidName(n) {
+			t.Errorf("%q is on the list but reserved (%s) or not a valid name", n, k)
 		}
 	}
 }

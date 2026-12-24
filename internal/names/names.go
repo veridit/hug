@@ -82,12 +82,46 @@ func Pick(held map[string]bool, last map[string]time.Time, cut time.Time, rnd *r
 	return best[rnd.Intn(len(best))], nil
 }
 
-// Alike says a and b are one edit apart (or the same): too close to say
-// apart by ear (je6dqa). STUB.
-func Alike(a, b string) bool { return false }
+// Alike says a and b are one edit apart (or the same): too close to tell
+// apart by ear (je6dqa, Jørgen). An insertion, a deletion or a changed letter.
+func Alike(a, b string) bool {
+	if a == b {
+		return true
+	}
+	if len(a) > len(b) {
+		a, b = b, a
+	}
+	if len(b)-len(a) > 1 {
+		return false
+	}
+	i := 0
+	for i < len(a) && a[i] == b[i] {
+		i++
+	}
+	if len(a) == len(b) {
+		return a[i+1:] == b[i+1:]
+	}
+	return a[i:] == b[i+1:]
+}
 
-// PickNear is Pick that also sets aside the names Alike to a held one, unless
-// that leaves none. STUB.
+// PickNear is Pick that also sets aside the names Alike to a held one, so a
+// plain session never gets a name that sounds like a live member's; when that
+// leaves none, the pick is Pick's.
 func PickNear(held map[string]bool, last map[string]time.Time, cut time.Time, rnd *rand.Rand) (string, error) {
-	return "", nil
+	near := map[string]bool{}
+	for n := range held {
+		near[n] = true
+	}
+	for _, n := range List {
+		for h := range held {
+			if Alike(n, h) {
+				near[n] = true
+				break
+			}
+		}
+	}
+	if n, err := Pick(near, last, cut, rnd); err == nil {
+		return n, nil
+	}
+	return Pick(held, last, cut, rnd)
 }

@@ -45,15 +45,11 @@ func TestAgyUnnamedRefusedUntilNamed(t *testing.T) {
 	w := newWorld(t)
 	c := w.agy(w.repoA)
 
-	r, code, out := c.cli("send", "alice", "hi")
-	if code == 0 || !strings.Contains(str(r, "error"), "no name") || !strings.HasPrefix(str(r, "fix"), "hug msg name ") {
-		t.Fatalf("unnamed agy send: want refused with fix: hug msg name NICK, got exit %d\n%s", code, out)
+	// First contact names it (je6dqa): who works unnamed, and gives a name.
+	if r, code, out := c.cli("inbox"); code != 0 || str(r, "named") == "" {
+		t.Errorf("first contact of an unnamed agy: exit %d, want it named\n%s", code, out)
 	}
-	noneFiled(t, w)
-	if _, code, out := c.cli("inbox"); code != 0 {
-		t.Errorf("unnamed agy inbox: exit %d, want it to work\n%s", code, out)
-	}
-	r, code, out = c.cli("who")
+	r, code, out := c.cli("who")
 	if code != 0 || str(r, "me", "harness") != "antigravity" || str(r, "me", "session") != c.id {
 		t.Errorf("unnamed agy who: want me = antigravity conversation %s, got exit %d\n%s", c.id, code, out)
 	}
@@ -202,9 +198,9 @@ func TestJcodeToPigAndBack(t *testing.T) {
 	d := w.jcodeDaemon()
 	alice := w.sessions["alice"]
 	p := w.pig(w.repoA)
-	r, code, out := p.cli("send", "alice", "hi")
-	if code == 0 || !strings.HasPrefix(str(r, "fix"), "hug msg name ") {
-		t.Fatalf("unnamed pig send: want refused with fix: hug msg name NICK, exit %d\n%s", code, out)
+	r, code, out := p.cli("who")
+	if code != 0 || str(r, "me", "name") == "" {
+		t.Fatalf("unnamed pig, first contact: want it named by hug, exit %d\n%s", code, out)
 	}
 	r, code, out = p.cli("name", "fox")
 	isNamed(t, r, code, out, "fox")
@@ -309,13 +305,12 @@ func TestLeakedJcodeSessionIDInAgyShell(t *testing.T) {
 	w.call(alice, "bash", map[string]any{"command": `agy -p "run hug msg send bob hi"`})
 	defer w.answerAll(alice)
 	r, code, out := c.cliEnv(map[string]string{"JCODE_SESSION_ID": alice}, "send", "bob", "hi")
-	if code == 0 || str(r, "from", "session") == alice {
+	if str(r, "from", "session") == alice || str(r, "from", "name") == "alice" {
 		t.Fatalf("agy shell with alice's JCODE_SESSION_ID sent as alice: exit %d\n%s", code, out)
 	}
-	if !strings.HasPrefix(str(r, "fix"), "hug msg name ") {
-		t.Errorf("want the unnamed conversation's refusal, got\n%s", out)
+	if code != 0 || str(r, "from", "session") != c.id {
+		t.Errorf("want it sent as the conversation under hug's name for it, exit %d\n%s", code, out)
 	}
-	noneFiled(t, w)
 	r, code, out = c.cliEnv(map[string]string{"JCODE_SESSION_ID": alice}, "name", "owl")
 	isNamed(t, r, code, out, "owl")
 	r, code, out = c.cliEnv(map[string]string{"JCODE_SESSION_ID": alice}, "send", "bob", "hi")
@@ -325,8 +320,8 @@ func TestLeakedJcodeSessionIDInAgyShell(t *testing.T) {
 	// The same in a pig shell.
 	p := w.pig(w.repoA)
 	r, code, out = w.runAsPig(p, map[string]string{"JCODE_SESSION_ID": alice}, "send", "bob", "hi")
-	if code == 0 || str(r, "from", "session") == alice || !strings.HasPrefix(str(r, "fix"), "hug msg name ") {
-		t.Errorf("pig shell with alice's JCODE_SESSION_ID: want the unnamed pig refusal, exit %d\n%s", code, out)
+	if code != 0 || str(r, "from", "session") == alice || str(r, "from", "session") != p.id {
+		t.Errorf("pig shell with alice's JCODE_SESSION_ID: want it sent as the pig session under its given name, exit %d\n%s", code, out)
 	}
 }
 
@@ -368,9 +363,9 @@ func TestMCPNameAndSendFromAgyAndPig(t *testing.T) {
 	w.jcodeDaemon()
 	c := w.agy(w.repoA)
 	m := w.mcpUnder(c.pid)
-	r, isErr, out := c.mcp(m, "msg_send", map[string]any{"cwd": w.repoA, "to": "alice", "text": "x"})
-	if !isErr || !strings.HasPrefix(str(r, "fix"), "msg_name") {
-		t.Errorf("unnamed agy msg_send: want refused with fix msg_name\n%s", out)
+	r, isErr, out := c.mcp(m, "msg_who", map[string]any{"cwd": w.repoA})
+	if isErr || str(r, "me", "name") == "" {
+		t.Errorf("unnamed agy msg_who: want it named by hug\n%s", out)
 	}
 	r, isErr, out = c.mcp(m, "msg_name", map[string]any{"cwd": w.repoA, "name": "owl"})
 	if isErr || str(r, "name") != "owl" {
