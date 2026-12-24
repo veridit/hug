@@ -37,12 +37,16 @@ func releasesOf(doneRelease, notes string) []string {
 	return out
 }
 
-// NewestRelease is the last release that shipped t ("" none).
+// NewestRelease is the highest release tag that shipped t ("" none): not the
+// last one written, since a backfill can note an older tag after a newer one.
 func NewestRelease(t Task) string {
-	if len(t.Releases) == 0 {
-		return ""
+	newest := ""
+	for _, tag := range t.Releases {
+		if newest == "" || tagAfter(tag, newest) {
+			newest = tag
+		}
 	}
-	return t.Releases[len(t.Releases)-1]
+	return newest
 }
 
 // ReleaseGroup is a release and the tasks it shipped.
