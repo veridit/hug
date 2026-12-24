@@ -51,6 +51,7 @@ handover: see 2ps3d8 handover note (same branch 2ps3d8 at 6b8be100b)
 check 2: e7ef6d26b: TestPageHeaderShowsTheAskedLine golden testdata/zpywwm/asked.txt at 80 and 100
 check 3: e7ef6d26b: TestPageHeaderShowsTheStageLineUnderTheTitle golden testdata/zpywwm/stages.txt (waiting, review, depends; no └─)
 check 4: e7ef6d26b: TestPageHeaderLineIsTheBoardLine (same words as noteRow; active task no line); mutant pageNote off -> 3 tests fail
+panda e7ef6d26b on branch 2ps3d8, see 2ps3d8 note. Checks 2-4 ticked; 5 is Jørgen's.
 ## History
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
