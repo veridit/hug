@@ -153,17 +153,29 @@ func (m model) stageLineStyle(t task.Task) lipgloss.Style {
 func (m model) detailTitle(t task.Task) string {
 	title := oneLine(t.Title)
 	w := m.marked(t)(stopTitle, 0)
-	gutter := ""
-	if m.detailPane == focusPage {
-		gutter = m.styles.focus.Render("▸")
-	}
 	tree := ""
 	if oneLine(t.Parent) != "" {
 		tree = "└"
 	}
-	room := m.width - rowHead - idCell - ansi.StringWidth(tree) - 1
+	room := m.width - idCell - ansi.StringWidth(tree) - 1
 	text := m.styleMarked(fit(markPlain(title, w, false), max(0, room)), w, m.styles.normal.Bold(true))
-	return m.idTitleRow(gutter, m.styles.idCell.Render(fit(oneLine(t.ID), idCell-1)), tree, text, m.width)
+	return m.pageTitleRow(oneLine(t.ID), m.styles.idCell, m.detailPane == focusPage, tree, text, m.width)
+}
+
+// pageTitleRow is idTitleRow for the task page (2ps3d8, Jørgen 2026-12-24):
+// the id starts in column 1, no gutter. Focus is a ▸ in the cell after the
+// id, so it reads without colour too.
+func (m model) pageTitleRow(id string, idStyle lipgloss.Style, focus bool, tree, title string, width int) string {
+	row := idStyle.Render(fit(strings.TrimSpace(id), idCell-1))
+	row = strings.TrimRight(row, " ")
+	if focus {
+		row += m.styles.focus.Render("▸")
+	}
+	row += strings.Repeat(" ", max(1, idCell-lipgloss.Width(row)))
+	if tree != "" {
+		row += m.styles.dim.Render(tree + " ")
+	}
+	return fit(row+title, width)
 }
 
 // idTitleRow is the row the board draws for a task or an epic (s7yrr1,
@@ -188,15 +200,15 @@ func (m model) epicRow(t task.Task) string {
 	if p == "" {
 		return ""
 	}
-	id, gutter := m.styles.dim.Render(fit(p, idCell-1)), ""
+	idStyle, focus := m.styles.dim, false
 	if marked, ok := m.markedStop(t); ok && marked.where == stopParent {
-		id, gutter = m.styles.selected.Render(fit(p, idCell-1)), m.styles.selected.Render("▸")
+		idStyle, focus = m.styles.selected, true
 	}
 	title := ""
 	if e, ok := m.taskByID(p); ok {
-		title = m.styles.dim.Render(fit(oneLine(e.Title), max(0, m.width-rowHead-idCell)))
+		title = m.styles.dim.Render(fit(oneLine(e.Title), max(0, m.width-idCell)))
 	}
-	return m.idTitleRow(gutter, id, "", title, m.width)
+	return m.pageTitleRow(p, idStyle, focus, "", title, m.width)
 }
 
 func (m model) detailHeader(t task.Task) []string {
@@ -230,7 +242,6 @@ func (m model) detailHeader(t task.Task) []string {
 		owner += " · " + b
 	}
 	badges = append(badges, m.styles.accent.Render(oneLine(owner)))
-	marked, isMarked := m.markedStop(t)
 	mark := m.marked(t)
 	// context: the badges, the dates, the stage and any finding; then the
 	// subject, right above the rule that opens the details
@@ -238,29 +249,6 @@ func (m model) detailHeader(t task.Task) []string {
 	var lines []string
 	lines = append(lines, strings.Split(wrap(strings.Join(badges, "  "), m.width), "\n")...)
 	lines = append(lines, m.styles.dim.Render("created "+oneLine(t.Created)+" · updated "+oneLine(t.Updated)+" · "+oneLine(t.Slug)+m.tagSuffix(t)))
-	// What it waits on, as its row's second line says it, with the
-	// person's long name here (89y0b7, Jørgen 15:33: rows the short name,
-	// the detail the long one).
-	if _, mine := m.askedOf(t); mine {
-		// Asked of you: the stage is its badge; the question is in the
-		// details, once (0gztsy, crab 01:06).
-	} else if head, text, stamp := m.note(t); head != "" {
-		line := "└─ " + m.withLongName(t, head)
-		if text != "" {
-			line += " " + text
-		}
-		if s := sinceText(stamp); s != "" {
-			line += " · " + s
-		}
-		if isMarked && marked.where == stopStage {
-			// The id it waits on, marked where it stands (4bwcgp); fit
-			// after the mark, so the line keeps its width.
-			line = fit(m.markWord(line, marked.shown, func(s string) string { return m.stageLineStyle(t).Render(s) }), m.width)
-		} else {
-			line = m.stageLineStyle(t).Render(fit(line, m.width))
-		}
-		lines = append(lines, line)
-	}
 	if warning, fix, ok := m.headFinding(t); ok {
 		// Broken is a problem (red); advice only is dim (zhvkmj).
 		style := m.styles.dim
@@ -279,7 +267,33 @@ func (m model) detailHeader(t task.Task) []string {
 	if epic := m.epicRow(t); epic != "" {
 		lines = append(lines, epic)
 	}
-	return append(lines, title)
+	lines = append(lines, title)
+	// What it waits on, the board's second line under the title (zpywwm,
+	// Jørgen 2026-12-24: reverses the question shown once, 0gztsy), with
+	// the words the board uses and since at the right.
+	if line := m.pageNote(t); line != "" {
+		lines = append(lines, line)
+	}
+	return lines
+}
+
+// pageNote is the board's note line for t under the page's title, hung
+// from the title as the board hangs it: "" for a task with none.
+func (m model) pageNote(t task.Task) string {
+	marked := ""
+	if stop, ok := m.markedStop(t); ok && stop.where == stopStage {
+		marked = stop.shown // the id the cursor is on: the one change to the line
+	}
+	return m.noteLine(t, m.width, m.pageNoteLead(t), marked)
+}
+
+// pageNoteLead is what stands before the status line's └ on the page.
+func (m model) pageNoteLead(t task.Task) string {
+	lead := strings.Repeat(" ", idCell)
+	if oneLine(t.Parent) != "" {
+		lead += "  "
+	}
+	return lead
 }
 
 // tagSuffix is the task's tags on the created line: " · #docs #ui", the
@@ -444,7 +458,7 @@ func (m model) stageQuestion(t task.Task) (asked, bool) {
 // read yet. The question itself is in the details, once (0gztsy).
 func (m model) questionLines(t task.Task) []string {
 	var out []string
-	if a := t.Answer; a != nil {
+	if a := t.Answer; a != nil && m.isMe(a.For) {
 		// Every line of the answer, verbatim (41hhgn check 8): the first
 		// after who answered, the rest under it. An id in it is marked
 		// where it stands (0ga6m0).
@@ -840,9 +854,9 @@ func (m model) focusRing(t task.Task) []focusStop {
 	}
 	// The header, then the title (the page stop), the details top down;
 	// an id stands where idStops found it (0ga6m0).
-	ids(stopParent, stopStage, stopFinding, stopAnswer)
+	ids(stopParent, stopFinding, stopAnswer)
 	ring = append(ring, focusStop{focusPage, 0})
-	ids(stopTitle)
+	ids(stopTitle, stopStage)
 	// A section folded by size is a heading stop in place of its items
 	// (qs6xxh); its items are none while folded.
 	folds := m.folds(t)

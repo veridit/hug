@@ -3,7 +3,8 @@ HUG · overview › ASKED                                    Q · 1 question for
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                          
 created 2026-11-01 · updated 2026-11-01 · t                                     
 ────────────────────────────────────────────────────────────────────────────────
-   aaaaaa   Status colors: rows and sections share one subtle scheme            
+aaaaaa   Status colors: rows and sections share one subtle scheme               
+         └ asked: check 2 · look at the state/stage rows on your b…  since 09:50
 ────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                            
 g                                                                               
@@ -26,7 +27,6 @@ no dependencies or dependents
                                                                                 
 • 2026-11-17T09:50 doing/active -> doing/asked (ask)                            
                                                                                 
-                                                                                
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == aaaaaa at 140
@@ -34,7 +34,8 @@ HUG · overview › ASKED                                                       
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                                                                      
 created 2026-11-01 · updated 2026-11-01 · t                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   aaaaaa   Status colors: rows and sections share one subtle scheme                                                                        
+aaaaaa   Status colors: rows and sections share one subtle scheme                                                                           
+         └ asked: check 2 · look at the state/stage rows on your board · nautilus                                                since 09:50
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                                        
 g                                                                                                                                           
@@ -56,7 +57,6 @@ no dependencies or dependents
 ⌄ HISTORY (1)                                                                                                                               
                                                                                                                                             
 • 2026-11-17T09:50 doing/active -> doing/asked (ask)                                                                                        
-                                                                                                                                            
                                                                                                                                             
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              

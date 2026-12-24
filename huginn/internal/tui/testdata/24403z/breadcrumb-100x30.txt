@@ -3,7 +3,8 @@ HUG · overview › ASKED                                                       
 [todo]  [design]  [feature]  [high]  unassigned                                                     
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   bbbbbb   Bravo task                                                                              
+bbbbbb   Bravo task                                                                                 
+         └ question for you: pick one?                                                   since 09:50
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? pick one?                                                                                       
     └ crab · 3 min ago · answer                                                                     
@@ -26,7 +27,6 @@ no dependencies or dependents
 ⌄ HISTORY (1)                                                                                       
                                                                                                     
 • 2026-11-20T09:50 todo -> todo/design (ask)                                                        
-                                                                                                    
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == list 100x30
@@ -34,7 +34,7 @@ HUG · list › state:!done /state:todo
 [todo]  [feature]  [high]  unassigned                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   bbbbbb   Bravo task                                                                              
+bbbbbb   Bravo task                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                
 g                                                                                                   
@@ -65,7 +65,7 @@ HUG · board › TODO
 [todo]  [feature]  [high]  unassigned                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   bbbbbb   Bravo task                                                                              
+bbbbbb   Bravo task                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                
 g                                                                                                   

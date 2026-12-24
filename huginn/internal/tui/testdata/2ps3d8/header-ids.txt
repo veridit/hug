@@ -1,0 +1,33 @@
+== kd7bbb at 60
+[todo]  [feature]  [high]  unassigned
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────
+ep7aaa   Bug run: the open bugs                             
+kd7bbb   └ TUI: add and remove tags on the focused tasks    
+== ffffff at 60
+[todo]  [feature]  [high]  unassigned
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────
+ffffff   Depend on a group or epic                          
+== kd7bbb at 100
+[todo]  [feature]  [high]  unassigned
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ep7aaa   Bug run: the open bugs                                                                     
+kd7bbb   └ TUI: add and remove tags on the focused tasks                                            
+== ffffff at 100
+[todo]  [feature]  [high]  unassigned
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ffffff   Depend on a group or epic                                                                  
+== kd7bbb at 180
+[todo]  [feature]  [high]  unassigned
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ep7aaa   Bug run: the open bugs                                                                                                                                                     
+kd7bbb   └ TUI: add and remove tags on the focused tasks                                                                                                                            
+== ffffff at 180
+[todo]  [feature]  [high]  unassigned
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ffffff   Depend on a group or epic                                                                                                                                                  

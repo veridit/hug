@@ -79,7 +79,7 @@ func headings(text string) []string {
 // count, none of their text on the page. Golden: the screen as it opens
 // and at its end, at 100x30 and 160x45.
 func TestPageReadsShortToLong(t *testing.T) {
-	for _, size := range [][2]int{{100, 30}, {160, 45}} {
+	for _, size := range [][2]int{{100, 28}, {160, 43}} { // 28, not 30: the header lost its answer lines (2ps3d8), so Requests (22 lines) is no longer taller than the page
 		w, h := size[0], size[1]
 		t.Run(fmt.Sprintf("%dx%d", w, h), func(t *testing.T) {
 			m := fileBoard(t, "testdata/8a0ybb/8a0ybb.md", "8a0ybb", w, h)
@@ -134,8 +134,10 @@ func TestPageReadsShortToLong(t *testing.T) {
 // 8a0ybb check 11: Shift-Tab reaches a folded heading, which shows ▸ and
 // what Enter does; Enter opens it, the page shown from its heading, its
 // text on the page; Enter again folds it. Each long section opens alone.
+// The page is 28 high (not 30): the header lost its answer lines (2ps3d8), so
+// the page area grew, and QUESTIONS would no longer be taller than it.
 func TestEnterOpensAFoldedSection(t *testing.T) {
-	m := fileBoard(t, "testdata/8a0ybb/8a0ybb.md", "8a0ybb", 100, 30)
+	m := fileBoard(t, "testdata/8a0ybb/8a0ybb.md", "8a0ybb", 100, 28)
 	// text: a line of the section, folded never on the page; first: its
 	// first line, on screen once opened.
 	for _, c := range []struct{ head, text, first string }{
@@ -165,7 +167,8 @@ func TestEnterOpensAFoldedSection(t *testing.T) {
 		}
 		for _, other := range []string{"crab 01:21Z: reviewed the mock", "handed to crab: bug's session ended", "Headings (Jørgen 2026-11-20 10:26Z on ddpxs8)", "1. crab → "} {
 			if other != c.text && strings.Contains(text, other) {
-				t.Fatalf("opening %s opened %q too", c.head, other)
+				i := strings.Index(text, other)
+				t.Fatalf("opening %s opened %q too:\n%s", c.head, other, text[max(0, i-300):min(len(text), i+200)])
 			}
 		}
 		v = press(v, "enter")

@@ -320,11 +320,19 @@ func treeShown(c rowCols) (int, bool) {
 // board column); "since" sits at the right edge and the reason is cut
 // first (102bc0: each line fits).
 func (m model) noteRow(t task.Task, width int, c rowCols, compact bool) string {
+	if head, _, _ := m.note(t); head == "" {
+		return ""
+	}
+	return m.noteLine(t, width, m.noteLead(c, compact), "")
+}
+
+// noteLine is noteRow's line with its lead given (the task page hangs it
+// from its own title, zpywwm).
+func (m model) noteLine(t task.Task, width int, lead, marked string) string {
 	head, text, stamp := m.note(t)
 	if head == "" {
 		return ""
 	}
-	lead := m.noteLead(c, compact)
 	indent := lipgloss.Width(lead)
 	right := sinceText(stamp)
 	left := lead + "└ " + head
@@ -350,8 +358,16 @@ func (m model) noteRow(t task.Task, width int, c rowCols, compact bool) string {
 		style = m.styles.forYou.Bold(true)
 	}
 	body := strings.TrimPrefix(left, lead+"└ "+head)
-	out := m.styles.dim.Render(lead+"└ ") + style.Render(head) + m.styles.dim.Render(body)
-	gap := width - lipgloss.Width(left) - lipgloss.Width(right)
+	dim := func(s string) string { return m.styles.dim.Render(s) }
+	if marked != "" {
+		// The id the cursor is on (4bwcgp): only its ▸ is added; the line
+		// keeps its shape, since stays at the right edge (zpywwm).
+		body = m.markWord(body, marked, dim)
+	} else {
+		body = dim(body)
+	}
+	out := m.styles.dim.Render(lead+"└ ") + style.Render(head) + body
+	gap := width - lipgloss.Width(ansi.Strip(out)) - lipgloss.Width(right)
 	return out + strings.Repeat(" ", max(0, gap)) + m.styles.dim.Render(right)
 }
 

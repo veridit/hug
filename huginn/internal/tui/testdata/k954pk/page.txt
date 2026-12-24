@@ -2,7 +2,8 @@ HUG · overview › ASKED                                                       
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                              
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   aaaaaa   Status colors: rows and sections share one subtle scheme                                
+aaaaaa   Status colors: rows and sections share one subtle scheme                                   
+         └ asked: check 2 · b · 2 questions · nautilus                                   since 09:50
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                
 g                                                                                                   
@@ -27,7 +28,6 @@ no dependencies or dependents
                                                                                                     
 • 2026-11-17T09:50 doing/active -> doing/asked (ask)                                                
 • 2026-11-17T09:50 asked question 2 of jhf, 2 open (doing/asked -> doing/asked)                     
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     

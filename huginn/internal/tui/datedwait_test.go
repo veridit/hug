@@ -101,8 +101,9 @@ func TestDatedWaitLeadsWithTheDate(t *testing.T) {
 		if id == "dddddd" {
 			since = " · since 12:41"
 		}
-		if !strings.Contains(dv, lines[id]+since) {
-			t.Errorf("%s detail header lacks %q:\n%s", id, lines[id]+since, dv)
+		// Under the title as the board draws it: since at the right (zpywwm).
+		if want := strings.Replace(lines[id], "└─ ", "└ ", 1); !strings.Contains(dv, want) || !strings.Contains(dv, strings.TrimPrefix(since, " · ")) {
+			t.Errorf("%s detail header lacks %q and %q:\n%s", id, want, strings.TrimPrefix(since, " · "), dv)
 		}
 		for _, bad := range []string{"on the date", "· until"} {
 			if strings.Contains(v, bad) || strings.Contains(dv, bad) {
