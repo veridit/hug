@@ -66,3 +66,4 @@ panda d910c8b1b (branch 2ps3d8) answers review: (1) stageStopText: no stage stop
 - 2026-12-24T18:28 answer 1 delivered to panda (01a2aa00-e46c-719a-937e-051be42ace2e): hug's PiG extension, pid 90144
 - 2026-12-24T18:32 panda read the answer: hug task note zpywwm "panda d910c8b1b (branch 2ps3d8) answers review: (1) stageStopText: no stage stops when the question is for the viewer, …"
 - 2026-12-24T18:32 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T18:32 outcome 1 acknowledged by crab
