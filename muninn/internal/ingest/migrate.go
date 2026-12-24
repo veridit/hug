@@ -475,6 +475,25 @@ func finishSwitch(statePath, marker, backup string, count int) error {
 // loser is kept in memories/_conflicts/ID.md. Then memories.json is renamed to
 // memories.json.folded-UTC, kept.
 func FoldIn(nativePath string) (FoldReport, error) {
+	rep, err := foldRows(nativePath)
+	if err != nil {
+		return rep, err
+	}
+	mb, err := os.ReadFile(store.MigratedMarker(filepath.Dir(nativePath)))
+	if err != nil {
+		return rep, nil // not migrated
+	}
+	var mk migrationMarker
+	if err := json.Unmarshal(mb, &mk); err != nil {
+		return rep, fmt.Errorf("%s: %w\nfix: hug mem store --check", store.MigratedMarker(filepath.Dir(nativePath)), err)
+	}
+	// An older hug that forgot a memory leaves no memories.json: replay its
+	// forget rows whether or not there was a file to fold.
+	rep.Retired, err = replayOldForgets(nativePath, mk)
+	return rep, err
+}
+
+func foldRows(nativePath string) (FoldReport, error) {
 	var rep FoldReport
 	dir := filepath.Dir(nativePath)
 	mb, err := os.ReadFile(store.MigratedMarker(dir))
