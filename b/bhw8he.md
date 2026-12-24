@@ -27,9 +27,11 @@ With set -o pipefail, printf "%s\n" "$OUT" | grep -q WORD fails when grep finds 
 
 ## Acceptance
 - [x] No script under scripts/ with pipefail pipes into grep -q or grep -m, checked by a test
-- [ ] Test: the check helper passes 3000 of 3000 with six running at once
+- [x] Test: the check helper passes 3000 of 3000 with six running at once
 - [ ] scripts/test-pretest.sh, test-land.sh and test-ci-tested.sh pass
 
 ## Notes
 
 check 1: TestScriptsDoNotPipeIntoGrepQ in internal/repocheck: 27 places red on origin/main 077d59a4b, green at 4588b7a198f6dcdb0903995804a718b4dc915912; TestEarlyGrepsFindsThePipeOnly covers comments, bash -c and no pipefail
+
+check 2: matches-stress.sh, 2026-12-24 22:56Z, six at once on this Mac: 'matches failures=0 loops=3000' six times. The old form in the same setup: 23, 27 and 30 of 3000
