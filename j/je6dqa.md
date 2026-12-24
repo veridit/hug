@@ -10,11 +10,13 @@ rank: "000000000008"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-24T19:07"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-24T19:57"
 ---
 
 ## Goal
@@ -122,3 +124,4 @@ panda f24edc0f7 pushed: built per crab's rulings. internal/names is the list (Al
 panda f679a676f pushed: crab's two points done (name line before upgrade+recall in the PiG hook, test pins position via TestPigHookPrintsTheRecallBlock; a name hug gave is held 15 min with no live run: TestGivenNameIsHeldBeforeItsRunRegisters, one after the other and goroutines; mutant held-by-given off fails). Also: the hook names a PiG session before the extension registers the run, so no live/NAME presence existed: bindPig binds the name to the run at the first contact that finds both (TestGivenNameBindsToTheRunWhenItRegisters; mutant off fails). pig/hug/extension.go needs no change. First lines for jcode, Claude Code, Codex done (see q5fc65 note). changelog.d/je6dqa.md. Whole packages ok: muninn/run, huginn/internal/msg, agents, names, piginbox, team; cli by name. Not run: pretest, whole cli (10m timeout niced), tui (untouched). Check 4 (live, two agy conversations in seid-lang) is the operator's, after release.
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
+- 2026-12-24T19:57 doing/active -> doing/review (review)
