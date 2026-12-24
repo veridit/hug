@@ -26,7 +26,7 @@ Today detailHeader (huginn/internal/tui/detail.go) draws a "└─" line above t
 ## Depends on
 
 ## Acceptance
-- [ ] Verify Copy the status sub-line i.e. asked: into the task header for clarity
+- [ ] ~~Verify Copy the status sub-line i.e. asked: into the task header for clarity~~ (not relevant: placeholder from the screen capture, replaced by checks 2-5, crab, 2026-12-24)
 - [ ] Golden: a task asked of the viewer shows "└ asked: check N · text · who" under its title with since at the right, at 80 and 100 columns
 - [ ] Golden: waiting, review and depends show their line in the same place, and the "└─" line above the title is gone
 - [ ] Test: the board row and the page give the same words for the same task, and an active task has no line
