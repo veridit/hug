@@ -74,6 +74,46 @@ type groupHead struct {
 	epic string
 	// plan marks the plan's heading (pyb4x1): the list view's first rows.
 	plan bool
+	// releases are the tags of this heading that no one wrote: the release
+	// that shipped its rows (75mxf3), written without the #.
+	releases []string
+}
+
+// groupTags are t's tags for grouping: the ones written, and the newest
+// release that shipped it, derived and never written (75mxf3). The release
+// heads rows like any tag: it takes two tickets, and the ordinary rule
+// (the tag most share first, then a-z) picks the heading.
+func (m model) groupTags(i int) []string {
+	t := m.visible[i]
+	rel := task.NewestRelease(t)
+	if rel == "" || slices.Contains(t.Labels, rel) {
+		return t.Labels
+	}
+	return append(slices.Clone(t.Labels), rel)
+}
+
+// headOfTags is the heading for it, with the release among its tags marked.
+func (m model) headOfTags(it tagItem, first int, count int, mark string) groupHead {
+	h := groupHead{tags: it.tags, count: count, mark: mark}
+	for _, tg := range it.tags {
+		if !slices.Contains(m.visible[first].Labels, tg) {
+			h.releases = append(h.releases, tg)
+		}
+	}
+	return h
+}
+
+// headWords is a heading's tags as it writes them: #tag, a release bare.
+func (h groupHead) headWords() string {
+	words := make([]string, len(h.tags))
+	for i, tg := range h.tags {
+		if slices.Contains(h.releases, tg) {
+			words[i] = tg
+		} else {
+			words[i] = tagWord(tg)
+		}
+	}
+	return strings.Join(words, " ")
 }
 
 func headRow(h int) int   { return -(h + 2) }
@@ -278,7 +318,7 @@ func (m model) buildGroups(raw []int) groupedRows {
 		} else {
 			heading(groupHead{epic: key, count: len(kids)})
 		}
-		items := m.nest(len(kids), func(u int) []string { return m.visible[kids[u]].Labels })
+		items := m.nest(len(kids), func(u int) []string { return m.groupTags(kids[u]) })
 		for n, it := range items {
 			last := mark(n, len(items))
 			if len(it.tags) == 0 {
@@ -286,7 +326,7 @@ func (m model) buildGroups(raw []int) groupedRows {
 				task(kids[it.units[0]])
 				continue
 			}
-			heading(groupHead{tags: it.tags, count: len(it.units), mark: last})
+			heading(m.headOfTags(it, kids[it.units[0]], len(it.units), last))
 			lead := "│ "
 			if last == "└" {
 				lead = "  "
@@ -300,7 +340,7 @@ func (m model) buildGroups(raw []int) groupedRows {
 	}
 	items := m.nest(len(order), func(u int) []string {
 		if i, ok := loose[order[u]]; ok {
-			return m.visible[i].Labels
+			return m.groupTags(i)
 		}
 		return nil // an epic's block: its own row heads it, never a tag
 	})
@@ -313,7 +353,7 @@ func (m model) buildGroups(raw []int) groupedRows {
 			}
 			continue
 		}
-		heading(groupHead{tags: it.tags, count: len(it.units)})
+		heading(m.headOfTags(it, loose[order[it.units[0]]], len(it.units), ""))
 		for k, u := range it.units {
 			i := loose[order[u]]
 			g.tree[i], g.under[i] = mark(k, len(it.units)), it.tags
@@ -379,7 +419,7 @@ func (m model) headText(r, p, width int, _ bool) string {
 		return fit(lead+m.styles.dim.Render("PLAN"+count), width)
 	}
 	room := max(0, width-ansi.StringWidth(lead)-len(count)-1)
-	return fit(lead+m.styles.dim.Render(ansi.Truncate(tagWords(h.tags), room, "…")+count), width)
+	return fit(lead+m.styles.dim.Render(ansi.Truncate(h.headWords(), room, "…")+count), width)
 }
 
 // shownTasks is the "a–b shown" of rows start to end: tasks counted,
