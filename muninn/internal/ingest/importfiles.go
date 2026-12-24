@@ -28,6 +28,21 @@ type importLookup struct {
 	have bool
 }
 
+// readOne reads the file of id. Only a missing file is "not there"; a file
+// that exists and cannot be read stops the import (crab review 7): it would
+// get a twin, and its line would be rewritten over what the file holds.
+func readOne(fs FileStore, id string) (NativeMemory, bool, error) {
+	m, err := fs.Read(id)
+	if err == nil {
+		return m, true, nil
+	}
+	if errors.Is(err, os.ErrNotExist) {
+		return NativeMemory{}, false, nil
+	}
+	p, _ := fs.Path(id)
+	return NativeMemory{}, false, fmt.Errorf("hug: the memory file %s exists but cannot be read, so the import would make a twin of it: %w\nfix: repair the file (it starts with ---), or move it out of %s and run hug mem index", p, err, fs.Root)
+}
+
 func newImportLookup(fs FileStore, fi *FilesIndex) (*importLookup, error) {
 	l := &importLookup{fs: fs, fi: fi}
 	if fi == nil || fi.ByOrigin == nil {
@@ -43,7 +58,11 @@ func newImportLookup(fs FileStore, fi *FilesIndex) (*importLookup, error) {
 		return nil, err
 	}
 	for _, id := range uniqueStrings(ids) {
-		if m, err := fs.Read(id); err == nil {
+		m, ok, err := readOne(fs, id)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
 			l.tail = append(l.tail, m)
 		}
 	}
@@ -69,18 +88,30 @@ func (l *importLookup) find(it Imported) (NativeMemory, bool, error) {
 			return NativeMemory{}, false, err
 		}
 		for _, id := range ids {
-			if m, err := l.fs.Read(id); err == nil && m.Origin == it.Origin {
+			m, ok, err := readOne(l.fs, id)
+			if err != nil {
+				return NativeMemory{}, false, err
+			}
+			if ok && m.Origin == it.Origin {
 				return m, true, nil
 			}
 		}
 	}
 	if it.ID != "" {
 		// Its own memory read back: the same memory, never a twin.
-		if m, err := l.fs.Read(it.ID); err == nil && m.Scope == it.Scope {
+		m, ok, err := readOne(l.fs, it.ID)
+		if err != nil {
+			return NativeMemory{}, false, err
+		}
+		if ok && m.Scope == it.Scope {
 			return m, true, nil
 		}
 	}
-	if m, err := l.fs.Read(importID(it.Origin)); err == nil {
+	m, ok, err := readOne(l.fs, importID(it.Origin))
+	if err != nil {
+		return NativeMemory{}, false, err
+	}
+	if ok {
 		return m, true, nil
 	}
 	return NativeMemory{}, false, nil
@@ -177,14 +208,20 @@ func MergeImportFiles(path string, items []Imported, dry bool, fi *FilesIndex) (
 		if err != nil {
 			return st, nil, err
 		}
-		_, _, kind, err := decideImport(it, cur, found, now)
+		m, write, kind, err := decideImport(it, cur, found, now)
 		if err != nil {
 			return st, nil, err
 		}
 		plan.count(kind)
+		if write {
+			look.remember(m) // a second item of the same origin finds it, as in the real run
+		}
 	}
 	if dry {
 		return plan, nil, nil
+	}
+	if look, err = newImportLookup(fs, fi); err != nil { // the plan pass remembered what it would write
+		return st, nil, err
 	}
 	var written []NativeMemory
 	for _, it := range items {
