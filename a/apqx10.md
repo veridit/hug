@@ -1,27 +1,21 @@
 ---
 id: apqx10
 title: "Progress counts skip struck checks; the task page shows it on ACCEPTANCE"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["hydra"]
-labels: ["plan","tui"]
+labels: ["tui"]
 rank: "0000000008"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-22T02:54"
-doing_with: "5w34j6"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["hydra"]
-asked_check: "4"
-asked_what: "Jørgen sees the row's mark again on the task page heading after release"
-asked_for: "jhf"
-asked_since: "2026-12-22T13:39"
-asked_by: "crab"
+done_at: "2026-12-24T17:48"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -42,11 +36,13 @@ Bug: huginn/internal/tui/progress.go checkCount counts len(t.Acceptance), struck
 - [x] Fail-first test: a task with 4 checks, 1 struck, 2 ticked shows ◑ 2/3 on its row, in hug task ls and in MCP task_list
 - [x] A struck check counts nowhere: audit list of every Acceptance counter in the review, each fixed or explained
 - [x] Task page golden: the ACCEPTANCE heading carries the same progress text and colour as the row; FILES carries ⎘N
-- [ ] Jørgen sees the row's mark again on the task page heading after release
+- [x] Jørgen sees the row's mark again on the task page heading after release
 
 ## Questions
 - 2026-12-22T13:39 question 1 by crab to jhf (check 4, place 2026-12-22T13:39 vhn8rt#1):
   Jørgen sees the row's mark again on the task page heading after release
+  answered 2026-12-24T17:48 by jhf:
+    answered by ticking check 4
 
 ## Notes
 
@@ -82,3 +78,7 @@ shipped in v2612.0.21 (a16e9db)
 - 2026-12-22T05:03 answer 1 delivered to hydra (01a29c68-4f6c-7403-968d-c4c54c9c15ec): hug's PiG extension, pid 8581
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
 - 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T12:50
+- 2026-12-24T17:48 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen sees the row's mark again on the task page heading after release
+  answered by ticking check 4
+- 2026-12-24T17:48 doing/active -> done (done after jhf ticked check 4 (release v2612.0.21)); was doing_since: 2026-12-22T02:54; doing_with: 5w34j6
