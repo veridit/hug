@@ -1,7 +1,7 @@
 ---
 id: vdfa5h
 title: "Overview: the epic line vanishes after \u003e then \u003c"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzxj"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
-doing_since: "2026-12-22T15:18"
-doing_with: "r141ny"
-stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-24T17:51"
 ---
 
 ## Goal
@@ -59,6 +57,7 @@ file:screen-1249.ans (10376 bytes, sha256:1c4014e8) screen capture from hug tui
 
 file:vdfa5h_test.txt (1882 bytes, sha256:0819a4f7)
 check 2: vdfa5h_test.go is on main in 04d821c1b; passes
+Reflection (open, 2026-12-24, crab): Jørgen pressed > then < in the released TUI and still sees the epic line. Fixed in v2612.0.21, pinned by TestTopOfSectionIsTheSameAfterLastFirst.
 ## History
 - 2026-12-22T12:49 request 1 by jhf
 - 2026-12-22T12:49 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -72,3 +71,5 @@ check 2: vdfa5h_test.go is on main in 04d821c1b; passes
   answered by ticking check 3
 - 2026-12-24T17:51 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T17:51 answer 1 acknowledged by crab
+- 2026-12-24T17:51 doing/active -> done (done); was doing_since: 2026-12-22T15:18; doing_with: r141ny
+- 2026-12-24T17:51 crab read the answer: hug task done vdfa5h
