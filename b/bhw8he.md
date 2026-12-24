@@ -1,14 +1,21 @@
 ---
 id: bhw8he
 title: "Script tests fail at random under load: grep -q ends the pipe early"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["crab"]
 labels: ["land"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T18:59"
+doing_with: "r7pveh"
+stage: "active"
+model: "claude-opus-5-6"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -37,3 +44,7 @@ check 1: TestScriptsDoNotPipeIntoGrepQ in internal/repocheck: 27 places red on o
 check 2: matches-stress.sh, 2026-12-24 22:56Z, six at once on this Mac: 'matches failures=0 loops=3000' six times. The old form in the same setup: 23, 27 and 30 of 3000
 
 check 3: At 4588b7a19: test-ci-tested.sh pass=59 fail=0, test-pretest.sh pass=53 fail=0. test-land.sh has the pipe only inside bash -c, which has no pipefail, so it is unchanged; the land runs it
+
+
+## History
+- 2026-12-24T18:59 todo -> doing/active (take with r7pveh)
