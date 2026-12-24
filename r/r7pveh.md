@@ -11,13 +11,11 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-23T18:19"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark","crab"]
-review_by: "crab"
-review_since: "2026-12-24T18:19"
 ---
 
 ## Goal
@@ -111,3 +109,6 @@ check 3: Jørgen 2026-12-24 18:19: "Yes, let's try this." Frame: widget-coordina
 - 2026-12-24T18:19 answer 1 acknowledged by crab
 - 2026-12-24T18:19 crab read the answer: hug task check r7pveh 3 "Jørgen 2026-12-24 18:19: \"Yes, let's try this.\" Frame: widget-coordinator-80.txt, real PiG 1.9.0 offline render, sample…"
 - 2026-12-24T18:19 doing/active -> doing/review (review)
+- 2026-12-24T18:19 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 23d22e5e451f39f4798f01200f579ec29f0a4750. Jørgen approved the team heading (check 3): "Yes, let's try this." Reviewed before, widget files byte-identical since ff21b9080, pretest exit=0, merges cleanly on 077d59a4b. Checks 1 (model in a live session) and 2 (usage graph) stay open.
