@@ -1,0 +1,33 @@
+---
+id: bhw8he
+title: "Script tests fail at random under load: grep -q ends the pipe early"
+state: todo
+type: bug
+priority: "high"
+assignee: []
+labels: ["land"]
+rank: "zzzzzzzzzzzy"
+created: 2026-12-24
+updated: 2026-12-24
+---
+
+## Goal
+A script test fails only when the script is wrong, also on a busy Mac.
+
+## Purpose
+Case 13i of scripts/test-pretest.sh stopped the land of r7pveh on 2026-12-24 after 33 minutes, though the output it checks was right.
+
+## Principle
+Fix the cause in every script that has it. No retry, and no weaker check.
+
+## Details
+With set -o pipefail, printf "%s\n" "$OUT" | grep -q WORD fails when grep finds the word and exits before printf has written the last line: printf gets SIGPIPE, status 141. Measured on this Mac with six loops at once: 23 to 30 of 3000 fail, all [141 0]; alone 0 of 4000. In scripts/test-pretest.sh, test-land.sh, test-ci-tested.sh, and once each in scripts/pretest and scripts/release, where it can stop real work.
+
+## Depends on
+
+## Acceptance
+- [ ] No script under scripts/ with pipefail pipes into grep -q or grep -m, checked by a test
+- [ ] Test: the check helper passes 3000 of 3000 with six running at once
+- [ ] scripts/test-pretest.sh, test-land.sh and test-ci-tested.sh pass
+
+## Notes
