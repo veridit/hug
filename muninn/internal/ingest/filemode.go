@@ -87,11 +87,14 @@ func (fs FileStore) candidates(fi *FilesIndex, fromIndex func() ([]string, error
 	if fi == nil || fromIndex == nil {
 		return fs.IDs()
 	}
-	ids, err := fromIndex()
+	// The journal tail is read before the index is asked: a pass between
+	// the two moves the offset past a memory the answer did not have yet,
+	// and the tail read after it would not name it either (crab review 5).
+	tail, err := fs.journalTail(fi)
 	if err != nil {
 		return nil, err
 	}
-	tail, err := fs.journalTail(fi)
+	ids, err := fromIndex()
 	if err != nil {
 		return nil, err
 	}
@@ -206,11 +209,11 @@ func (fs FileStore) resolveRef(fi *FilesIndex, ref string, scan func() ([]Native
 		return nil, nil
 	}
 	if fi != nil && fi.Resolve != nil {
-		ids, err := fi.Resolve(ref)
+		tail, err := fs.journalTail(fi) // before the index is asked, see candidates
 		if err != nil {
 			return nil, err
 		}
-		tail, err := fs.journalTail(fi)
+		ids, err := fi.Resolve(ref)
 		if err != nil {
 			return nil, err
 		}
@@ -281,6 +284,13 @@ func (fs FileStore) retireWithTwins(id string, fi *FilesIndex, scan func() ([]Na
 	if !first.Active {
 		return nil, nil
 	}
+	var tail []string
+	if fi != nil && fi.Children != nil {
+		var err error
+		if tail, err = fs.journalTail(fi); err != nil { // before the index is asked
+			return nil, err
+		}
+	}
 	set := []string{id}
 	if r := repoOrigin.FindStringSubmatch(first.Origin); r != nil && r[1] != id {
 		set = append(set, r[1])
@@ -291,6 +301,15 @@ func (fs FileStore) retireWithTwins(id string, fi *FilesIndex, scan func() ([]Na
 			return nil, err
 		}
 		set = append(set, kids...)
+		// A twin written after the last pass is in the journal only: each id
+		// there is read and kept when its origin names this memory.
+		for _, tid := range tail {
+			if t, err := fs.Read(tid); err == nil && t.ID != id {
+				if r := repoOrigin.FindStringSubmatch(t.Origin); r != nil && r[1] == id {
+					set = append(set, t.ID)
+				}
+			}
+		}
 	} else {
 		all, err := scan()
 		if err != nil {
