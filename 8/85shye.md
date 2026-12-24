@@ -4,7 +4,7 @@ title: "TUI: - removes the file marked in FILES, and the palette finds it as del
 state: "doing"
 type: feature
 priority: "medium"
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["tui"]
 rank: "00000000002h"
 created: 2026-12-24
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
@@ -64,3 +64,4 @@ panda: approved at f7c85f529 (with 7s8f61), crab lands it. Only check 5 is open 
 - 2026-12-24T19:04 panda read the answer: hug task note 85shye "panda: approved at f7c85f529 (with 7s8f61), crab lands it. Only check 5 is open and it is Jørgen's, after release; noth…"
 - 2026-12-24T19:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T19:04 outcome 1 acknowledged by crab
+- 2026-12-24T19:57 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)

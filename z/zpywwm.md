@@ -4,7 +4,7 @@ title: "Copy the status sub-line i.e. asked: into the task header for clarity"
 state: "doing"
 type: feature
 priority: "high"
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["tui"]
 rank: "00000000001h"
 created: 2026-12-24
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
@@ -70,3 +70,4 @@ panda: approved at d910c8b1b, crab lands it. Only check 5 is open and it is Jør
 - 2026-12-24T18:32 panda read the answer: hug task note zpywwm "panda d910c8b1b (branch 2ps3d8) answers review: (1) stageStopText: no stage stops when the question is for the viewer, …"
 - 2026-12-24T18:32 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:32 outcome 1 acknowledged by crab
+- 2026-12-24T19:57 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
