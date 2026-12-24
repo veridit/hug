@@ -1,26 +1,21 @@
 ---
 id: hthb2n
 title: "TUI: add and remove tags on the focused or marked tasks"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["raven"]
-labels: ["plan","tui"]
+labels: ["tui"]
 rank: "000000001h"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-22T18:24"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["raven"]
-asked_check: "3"
-asked_what: "Jørgen tags a few tasks from the TUI after release"
-asked_for: "jhf"
-asked_since: "2026-12-22T20:47"
-asked_by: "crab"
+done_at: "2026-12-24T17:47"
+done_release: "v2612.0.24"
 ---
 
 ## Goal
@@ -40,12 +35,14 @@ palette.go: tag is a filter field today (line 357). Marks: Space. An unlisted ta
 ## Acceptance
 - [x] Test: with 3 tasks marked, ': tag+ ui' adds ui to all 3 in one board commit; ': tag- ui' removes it
 - [x] Test: with nothing marked it acts on the focused task (row or task page); Tab completes tag names
-- [ ] Jørgen tags a few tasks from the TUI after release
+- [x] Jørgen tags a few tasks from the TUI after release
 - [x] Completion: ': tag' offers tag, tag+ and tag-; after 'tag+ ' Tab offers the board's tags the targets lack (a new name is still accepted); after 'tag- ' only tags the targets have (palette golden)
 
 ## Questions
 - 2026-12-22T20:47 question 1 by crab to jhf (check 3, place 2026-12-22T13:39 apqx10#1):
   Jørgen tags a few tasks from the TUI after release
+  answered 2026-12-24T17:47 by jhf:
+    answered by ticking check 3
 
 ## Notes
 
@@ -102,3 +99,7 @@ crab: how to try check 3 in v2612.0.24: in hug tui mark a few tasks with Space, 
 - 2026-12-22T20:07 answer 2 not delivered to raven: no jcode session named raven on this machine
 - 2026-12-22T20:42 doing/active -> doing/waiting (wait)
 - 2026-12-22T20:47 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-22T20:42
+- 2026-12-24T17:47 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen tags a few tasks from the TUI after release
+  answered by ticking check 3
+- 2026-12-24T17:47 doing/active -> done (done after jhf ticked check 3 (release v2612.0.24)); was doing_since: 2026-12-22T18:24
