@@ -1,0 +1,61 @@
+== 100x60, RECENTLY CLOSED focused, as jhf
+HUG · overview   637/637 tasks · ! 0 broken · ? 1 for you                                           
+view: overview  list  board  !lint          │ todo 165 · doing 16 (1 depends) · depends 6 · done 433
+filter: none · sort: rank                                                                           
+═══ ASKED · for you  [1]                                                                            
+   gem59b   Launch · NEXT UP                                                                        
+   p277bp   └ #memory #docs… · Brand: hug … asked     ◑2/3       docs               crab · main     
+═══ IN PROGRESS · assigned to  [2] · 1–1 shown · all active · all feature                           
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+   n6etkg   └ #tui #paper-cut #plan · Overview: the reason l… ○4         medium     swan · main     
+═══ WAITING  [13] · 1–2 shown                                                                       
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+            ├ #tui  [6]                                                                             
+   5w34j6   │ ├ #plan · Overview: a focuse… waiting   ◑2/3   ⎘1  bug     high       hydra · main    
+   2qbtmw   │ ├ #plan · Overview: the firs… waiting   ◑2/3   ⎘1  bug     high       crab · main     
+═══ NEXT UP · rank order  [160] · 1–2 shown                                                         
+   xv76xh   #board · No drift: work in flight stays tied to … ready     ○1         feature high     
+   qv0wy1   ├ #land #plan · done, land and drop clean up the… ready     ○3         feature high     
+═══ RECENTLY CLOSED · done or dropped  [450] · 1–30 shown ──────────────────────────────────────────
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+>  354mbd   ├ #tui #land · TUI tests flake under load: git-h… done      ●3         feature high     
+            ├ #paper-cut  [3]                                                                       
+   k954pk   │ ├ #tui · Task page: a question that repeats it… done      ●1         feature low      
+   z93kec   │ ├ #tui · Overview: a dropped row shows its dro… done      ●1         feature low      
+   h7c6jz   │ └ #board · An empty tag cannot be removed, and… done      ●2         bug     low      
+   j9y4w2   ├ This will be dropped. · A test task to test dr… dropped              feature          
+            ├ v2612.0.9  [3]                                                                        
+   4qczxw   │ ├ Capture's big test counts its store statemen… done      ●2         chore            
+   8dmgp2   │ ├ Board upgrade was applied silently; long-goa… done      ●2         bug     low      
+   967881   │ └ Finish the wall-clock audit: 10 tests left, … done      ●3         bug     normal   
+   f8gk0k   ├ A task's page and hug task show list the tasks… done      ●3         bug              
+   2xz3cp   ├ TUI: an epic line between rows reads as belong… done      ●3     ⎘1  bug     high     
+            ├ v2612.0.11  [2]                                                                       
+   50zfjv   │ ├ scripts/release calls a running release a fa… done      ●2         bug              
+   zttqf5   │ └ CI installs go.mod's toolchain version, so n… done      ●2         bug              
+            ├ v2612.0.12  [4]                                                                       
+   0515h3   │ ├ n/p back forward systematically - or not - n… done      ●2     ⎘1  bug              
+   hahr3c   │ ├ N opens the task it creates; Esc comes back … done      ●3     ⎘1  bug              
+   yyf4kn   │ ├ Overview: a dropped task does not show as do… done      ●2         bug              
+   cv7nwz   │ └ A newer hug shows once, in the corner, not a… done      ●3     ⎘1  bug              
+   0k09qq   ├ This is a child, let's see where I return · Th… dropped              feature          
+            ├ v2612.0.13  [4]                                                                       
+   w5bgjj   │ ├ N on a task inside an epic makes a task it w… done      ●3         bug              
+   y5hkqc   │ ├ Task page: the epic sits above the title, no… done      ●3     ⎘2  feature          
+   9zmq16   │ ├ tmux tests' load guard skips after a bound i… done      ●2         bug              
+   vm3vm8   │ └ A message sits on the key bar, not as the bo… done      ●3         feature high     
+   4h3kjx   ├ A new task from d3br33 · jhf's test task for d… dropped          ⎘1  feature          
+   sqmry3   ├ hug team run picks a name already live; hug ms… done      ●2         feature          
+   m1e2sp   ├ TestTmuxNFromTheOverviewOpensTheNewTask flakes… done      ●2         bug     medium   
+            ├ v2612.0.1  [4]                                                                        
+   vw1y3s   │ ├ TUI: back from a child task returns to the s… done      ●3         bug              
+   6q4fbb   │ ├ TUI: the mouse wheel scrolls hug, not the te… done      ●4         bug              
+   1w1fd4   │ ├ Flaky under CI load: TestTmuxMarkedRequest, … done      ●2         bug              
+   6841af   │ └ The overview and list name N for a new task   done      ●1     ⎘1  bug     high     
+            ├ v2612.0.5  [2]                                                                        
+   0zey06   │ ├ hug mcp started by an app that ends during i… done      ●2         bug              
+   7n03x9   │ └ hug task resume cannot withdraw a question o… done      ●2         bug              
+↓───────────────────────────────────────────────────────────────────────────────────────────────────
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None                                
+All tasks · : filters and commands · ! lint finding                                                 
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                        
