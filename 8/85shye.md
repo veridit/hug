@@ -62,3 +62,4 @@ panda: approved at f7c85f529 (with 7s8f61), crab lands it. Only check 5 is open 
   APPROVE f7c85f529, lands on branch 7s8f61
 - 2026-12-24T18:58 answer 1 delivered to panda (01a2aa00-e46c-719a-937e-051be42ace2e): hug's PiG extension, pid 90144
 - 2026-12-24T19:04 panda read the answer: hug task note 85shye "panda: approved at f7c85f529 (with 7s8f61), crab lands it. Only check 5 is open and it is Jørgen's, after release; noth…"
+- 2026-12-24T19:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
