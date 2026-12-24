@@ -11,11 +11,16 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-23T18:19"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark","crab"]
+asked_by: "crab"
+asked_check: "1"
+asked_what: "The widget is in v2612.0.37. Attach to the team (tmux -L team attach) or start: hug team run engineer --task ID. Does it show the right name, role, model and current task, and is it easy to read?"
+asked_for: "jhf"
+asked_since: "2026-12-24T19:04"
 ---
 
 ## Goal
@@ -43,6 +48,8 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
   Does this team heading give you the overview you want? PiG rendered it at 80 columns with sample tasks and waits.
   answered 2026-12-24T18:19 by jhf:
     Yes, let's try this.
+- 2026-12-24T19:04 question 2 by crab to jhf (check 1):
+  The widget is in v2612.0.37. Attach to the team (tmux -L team attach) or start: hug team run engineer --task ID. Does it show the right name, role, model and current task, and is it easy to read?
 
 ## Notes
 
@@ -136,3 +143,4 @@ handed on after v2612.0.37: check 1 open, crab's active work
 - 2026-12-24T18:19 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 23d22e5e451f39f4798f01200f579ec29f0a4750. Jørgen approved the team heading (check 3): "Yes, let's try this." Reviewed before, widget files byte-identical since ff21b9080, pretest exit=0, merges cleanly on 077d59a4b. Checks 1 (model in a live session) and 2 (usage graph) stay open.
+- 2026-12-24T19:04 doing/active -> doing/asked (ask)
