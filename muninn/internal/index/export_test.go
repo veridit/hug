@@ -184,3 +184,6 @@ func OldStyleApply(ix *Indexer, path string, before, after ingest.FileStat, chan
 	_, err = ix.DB.Exec(`COMMIT`)
 	return err
 }
+
+// SetAfterWalk sets the hook between IndexFiles' listing and its stats.
+func SetAfterWalk(f func()) { afterWalk = f }

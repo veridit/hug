@@ -31,6 +31,7 @@ type Stats struct {
 	Elapsed                            time.Duration
 	Phases                             []Phase
 	EmbedErr                           error
+	Damaged                            []string // memory files a pass could not read or stat, skipped (fr2205)
 }
 
 // Phase is one timed step of an indexing pass.
@@ -427,6 +428,9 @@ func (ix *Indexer) IndexFiles(ctx context.Context, fs ingest.FileStore, st *Stat
 		return nil, nil, err
 	}
 	sort.Strings(ids)
+	if afterWalk != nil {
+		afterWalk()
+	}
 	var dirtyAll, removedAll []int64
 	for _, id := range ids {
 		path, err := fs.Path(id)
@@ -472,6 +476,9 @@ func (ix *Indexer) IndexMarkdown(ctx context.Context, files []string, st *Stats)
 	}
 	return dirtyAll, removedAll, nil
 }
+
+// afterWalk, when set (tests), runs after IndexFiles listed the ids.
+var afterWalk func()
 
 // afterPlan, when set (tests), runs after a source file's changes are
 // planned and before any is written: another writer's moment.
