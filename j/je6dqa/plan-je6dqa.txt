@@ -1,0 +1,22 @@
+PLAN je6dqa + q5fc65 (panda, one branch je6dqa from v2612.0.37, red tests at 325aa6300)
+
+Build, in finch's order (R1-R8 on je6dqa):
+ 1 huginn/agents/names.go: List (about 60 short bird names, no digits), Pick(id, free) (fnv32(id) mod len, walk to the first free, "" when all held), Reserved(name) (apps exact or + digits; model families as prefix); Agent.Given.
+ 2 msg: ensureName (Of, else HUG_USER if valid/allowed/free, else Pick), saved by the code nameAgent saves with (split nameAgent into locked body + entry, one Lock); called by agentMe and AgentCaller; needsName goes; nameAgent refuses Reserved with a fix naming this session's own pick; rename clears Given.
+ 3 reply and hook say "hug named you NAME: ... rename: hug msg name NICK" once (agents.Told).
+ 4 cli agentTaker/agentCheck: a verified agent writes as its name ahead of HUG_USER, JCODE_SESSION_ID, model (R8).
+ 5 q5fc65: the first hook line for every harness becomes "You are NAME. The coordinator of this board is CRAB: hug msg send CRAB" (agy hook first; pig; jcode/Claude Code/Codex hooks next), msg who marks the coordinator (row "coordinator": true, reply "coordinator": NAME even when not live).
+
+Red tests at 325aa6300 (each fails now for the stated reason; stubs only, no behaviour):
+ huginn/agents: TestReservedNames, TestListIsValidAndNeverReserved, TestPickIsDeterministicAndWalksPastHeldNames
+ huginn/internal/msg (je6dqa_test.go): TestUnnamedAgentsGetDistinctNames (T1), TestUnnamedAgentSendsAtOnce (T2), TestTwoConversationsOfOneAgyGetTwoNames (T3), TestReservedNamesRefused (T4), TestRenameAGivenName (T10), TestWhoMarksTheCoordinator (q5fc65 check 4)
+ muninn/run/q5fc65_test.go: TestFirstLineNamesTheSessionAndTheCoordinator (agy hook, unnamed and HUG_USER=wolf, once)
+ Still to write at build time (need the code to exist): T5 HUG_USER before the pick, T6 held-name cases in msg (live jcode / ended agent file / person), T7 AgentCaller, T8 cli ask/note/answer record the agent's name, T9 pig hook, pig/jcode first-line variants.
+
+Mutants I will run: M1-M10 of finch's list, M2 as M2a/M2b, M11 by reading.
+
+Questions before code:
+ Q1 je6dqa shows "taken by wren" and hug task take refuses me (--from needs a doing task). Please hand it to me (hug task set je6dqa --assignee panda, or tell wren).
+ Q2 Jørgen 23:25Z: never numbered names. finch's R3 falls back to NAME2..NAME99 when the list is full. My test says Pick returns "" then. What should hug do when all ~60 names are held: refuse with a fix (hug msg name NICK), or a bigger list (120)? I propose a list of 100 and a refusal when full.
+ Q3 Jørgen: no look-alike or sound-alike of a live member's name. I propose: free() also rejects a name within edit distance 1 of a live name or a held one (owl/owls, tern/term), checked on the pick only. OK, or a stricter rule?
+ Q4 first line wording for q5fc65 check 3 taken from the ticket verbatim: "You are heron. The coordinator of this board is crab: hug msg send crab". Foreman as well? (people say foreman): I propose adding "(the foreman)" after crab. Say no if not.
