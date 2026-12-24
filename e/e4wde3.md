@@ -1,0 +1,33 @@
+---
+id: e4wde3
+title: "One full context compacts a team session twice"
+state: todo
+type: bug
+priority: "medium"
+assignee: []
+labels: ["pig"]
+rank: "zzzzzzzzzzzz"
+created: 2026-12-24
+updated: 2026-12-24
+---
+
+## Goal
+A team session that passes its threshold is compacted once, and the next decision uses the size measured after it.
+
+## Purpose
+Panda 2026-12-24: compacted at 22:33:33Z from 257916 tokens and again at 22:33:57Z from 262248. The second one summarised a summary, which loses detail and costs a call. Afterwards panda still believed its context was full and stopped work.
+
+## Principle
+Only a model call that started after a compaction says how big the context is now. Until there is one, do not compact again and do not log an after row.
+
+## Details
+cmd/hug/_pigext/hug/extension.go agent_end and piginbox Compactor.AgentEnd and afters.Take. The assistant message of 22:33:36Z carried 262248 tokens, so its call was sent with the old context, and hug read it as the size after the compaction: compactions.jsonl has an after row with tokens_after 262248 in the same second as the second started row. Related: atbme8, 5wpha8, zf0eq4.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: an agent_end whose usage comes from a call sent before the compaction starts no second compaction and logs no after row (red first)
+- [ ] Test: a context that is really over the threshold after a compaction is still compacted
+- [ ] After a compaction the member's next message says the new context size, so it does not stop as full
+
+## Notes
