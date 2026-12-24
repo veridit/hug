@@ -103,3 +103,4 @@ crab: how to try check 3 in v2612.0.24: in hug tui mark a few tasks with Space, 
   > Jørgen tags a few tasks from the TUI after release
   answered by ticking check 3
 - 2026-12-24T17:47 doing/active -> done (done after jhf ticked check 3 (release v2612.0.24)); was doing_since: 2026-12-22T18:24
+- 2026-12-24T17:47 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
