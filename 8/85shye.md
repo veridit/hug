@@ -59,3 +59,4 @@ panda f7c85f529 on branch 7s8f61, see 7s8f61 note. Checks 2-4 ticked, 5 is Jørg
 - 2026-12-24T18:58 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE f7c85f529, lands on branch 7s8f61
+- 2026-12-24T18:58 answer 1 delivered to panda (01a2aa00-e46c-719a-937e-051be42ace2e): hug's PiG extension, pid 90144
