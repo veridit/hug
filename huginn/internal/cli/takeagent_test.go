@@ -71,26 +71,53 @@ func assigneeOf(t *testing.T, a *App, id string) string {
 	return ""
 }
 
-func TestTakeUnnamedAgyAgentRefused(t *testing.T) {
+// je6dqa: hug names every verified agent at first contact, so Caller never
+// returns an agent with no name; take without --as takes as that name.
+func TestTakeAgyAgentTakesAsItsGivenName(t *testing.T) {
 	t.Parallel()
-	ag := &fakeAgents{caller: &Agent{Harness: "antigravity", ID: "2a281348-e49c-428c-95d3-eb47f934860d"}}
+	ag := &fakeAgents{caller: &Agent{Harness: "antigravity", ID: "2a281348-e49c-428c-95d3-eb47f934860d", Name: "heron"}}
 	a, id := agentBoard(t, ag)
-	code, out := runText(a, "take", id, "--model", "gemini-4")
-	if code == 0 || !strings.Contains(out, "no name") || !strings.Contains(out, "fix: hug msg name ") {
-		t.Fatalf("unnamed agy take without --as: want refused with fix: hug msg name NICK, exit %d\n%s", code, out)
+	if code, out := runText(a, "take", id, "--model", "gemini-4"); code != 0 {
+		t.Fatalf("take: %d\n%s", code, out)
 	}
-	if s := assigneeOf(t, a, id); s != "" {
-		t.Fatalf("refused take still assigned %s to %q", id, s)
+	if s := assigneeOf(t, a, id); s != "heron" {
+		t.Errorf("assignee %q, want the given name heron", s)
 	}
 	// --as owl names the conversation owl and takes as owl.
+	a, id = agentBoard(t, &fakeAgents{caller: &Agent{Harness: "antigravity", ID: "x", Name: "heron"}, held: nil})
 	if code, out := runText(a, "take", id, "--as", "owl", "--model", "gemini-4"); code != 0 {
 		t.Fatalf("take --as owl: %d\n%s", code, out)
 	}
-	if len(ag.named) != 1 || ag.named[0] != "owl" {
-		t.Errorf("take --as owl named the conversation %v, want [owl]", ag.named)
-	}
 	if s := assigneeOf(t, a, id); s != "owl" {
 		t.Errorf("assignee %q, want owl", s)
+	}
+}
+
+// je6dqa T8: a verified agent's ask, note and answer are written under its
+// name, ahead of HUG_USER, the jcode session in the environment and the model.
+func TestAskNoteAnswerRecordTheAgentNotTheSessionOrModel(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{caller: &Agent{Harness: "pig", ID: "019b0000-0000-7000-8000-000000000001", Name: "owl"}}
+	a, id := agentBoard(t, ag)
+	a.Env["JCODE_SESSION_ID"] = "session_crab_1796677260000_18ef1472e2527800"
+	a.Env["HUG_USER"] = "someone"
+	if code, out := runText(a, "take", id, "--model", "claude-opus-5-5"); code != 0 {
+		t.Fatalf("take: %d\n%s", code, out)
+	}
+	if code, out := runText(a, "note", id, "a note from the agent", "--model", "claude-opus-5-5"); code != 0 {
+		t.Fatalf("note: %d\n%s", code, out)
+	}
+	if code, out := runText(a, "ask", id, "--to", "jhf", "is this right?", "--model", "claude-opus-5-5"); code != 0 {
+		t.Fatalf("ask: %d\n%s", code, out)
+	}
+	_, out := runText(a, "show", id, "--json")
+	if !strings.Contains(out, `"asked":{"by":"owl"`) {
+		t.Errorf("the question is not asked by owl:\n%s", out)
+	}
+	for _, bad := range []string{`"by":"someone"`, `"by":"crab"`, `"by":"claude-opus-5-5"`} {
+		if strings.Contains(out, bad) {
+			t.Errorf("the task records %s, not the agent's name:\n%s", bad, out)
+		}
 	}
 }
 
