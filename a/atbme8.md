@@ -1,7 +1,7 @@
 ---
 id: atbme8
 title: "Team pig sessions compact at about 150k tokens"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzpv"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-doing_since: "2026-12-23T18:57"
 effort: "medium"
+done_at: "2026-12-24T18:45"
+done_release: "v0.7.146"
 ---
 
 ## Goal
@@ -35,7 +35,7 @@ crab wrote /Users/jhf/Projects/hug/.pig/settings.json: compaction enabled, reser
 
 ## Acceptance
 - [x] Probe: a scratch pig session with a low threshold writes a compaction entry; the exact setting and trust that made it fire, noted
-- [ ] A live team session's log shows a compaction at ~150k
+- [x] A live team session's log shows a compaction at ~150k
 - [x] Thresholds come from hug settings: default 150000, per model, per member/role, 0 never; changed without restart; test per case
 - [x] Each compaction is logged with tokens before/after, model, member and task
 
@@ -108,6 +108,7 @@ crab 11:32: z5v6fs (approved eb23f0827, landing) makes hug team install the curr
 check 3: 0760de0cb: TestThresholdFromSettings and TestSettingsAreReadEachTime passed. Default 256000 per Jørgen (9412d6e replaces 150000), model/role/member, zero disables, reload each agent_end in pig/hug/extension.go:116.
 check 4: 0760de0cb: TestCompactionLog, TestCompactEventLogsProject, TestCompactorDecides and queued-work guard passed. Extension records model, member, task, before and subsequent after by session. This verifies logging, not the live run in check 2.
 Live observations: phoenix 01a2a4ea ended at 131828 tokens, shark 01a2a4fd ended at 181636 (peak 188542). Neither crossed 256000, neither log contains a compaction. Check 2 still needs a qualifying live session.
+check 2: Live 2026-12-24, panda on v2612.0.36, session 01a2aa00: the log has a compaction at 22:33:33Z from 257916 tokens (threshold 256000, Jørgen's value, which replaced 150k) and the context was 49514 at the next call. ~/.pig/agent/hug/compactions.jsonl has started, done and after rows. Side finding: it compacted twice, filed.
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
@@ -122,3 +123,4 @@ Live observations: phoenix 01a2a4ea ended at 131828 tokens, shark 01a2a4fd ended
 - 2026-12-10T15:21 outcome 1 acknowledged by crab
 - 2026-12-19T12:50 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-10T15:08
 - 2026-12-23T18:57 todo/ready -> doing/active (take)
+- 2026-12-24T18:45 doing/active -> done (done after crab ticked check 2 (release v0.7.146)); was doing_since: 2026-12-23T18:57
