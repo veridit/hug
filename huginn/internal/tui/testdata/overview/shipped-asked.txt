@@ -17,8 +17,8 @@ filter: none · sort: rank
    gggggg   Answer a question in place                           deferred  ◑1/2 
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                               
 ═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None            
-═══ RELEASES · shipped, newest first  [1]                                       
-   v0.1.1  1 ticket · 1 asked to you                                            
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -48,8 +48,8 @@ filter: none · sort: rank
    gggggg   Answer a question in place                                                                                       deferred  ◑1/2 
 ═══ RECENTLY CLOSED · done or dropped  [0] · None                                                                                           
 ═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None                                                                        
-═══ RELEASES · shipped, newest first  [1]                                                                                                   
-   v0.1.1  1 ticket · 1 asked to you                                                                                                        
+                                                                                                                                            
+                                                                                                                                            
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

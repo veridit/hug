@@ -430,13 +430,13 @@ func (m model) windowIn(sec int, indices []int, cursor, start, lines, sel int) (
 	// A heading is never the last line drawn while its rows are cut off
 	// (0r39a5): a one-line section shows its first task, not "#tag [15]"
 	// alone. The cursor's row stays in view.
-	for e := end(start); !m.releaseLines(sec) && e < n && isHead(indices[e-1]) && e-1 == start && (p < 0 || start < p); e = end(start) {
+	for e := end(start); e < n && isHead(indices[e-1]) && e-1 == start && (p < 0 || start < p); e = end(start) {
 		start++
 	}
 	// With more rows above the heading it is left off the end: the rows
 	// above keep the heading of their group (2qbtmw), never traded for it.
 	e := end(start)
-	if !m.releaseLines(sec) && e < n && e-1 > start && isHead(indices[e-1]) && (p < 0 || e-1 > p) {
+	if e < n && e-1 > start && isHead(indices[e-1]) && (p < 0 || e-1 > p) {
 		e--
 	}
 	return start, e

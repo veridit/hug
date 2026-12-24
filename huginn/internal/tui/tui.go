@@ -1015,10 +1015,6 @@ var boardStates = []string{"todo", "doing", "depends", "done", "dropped"}
 // others ("a place to live for things that aren't active right now").
 var overviewSections = []string{"ASKED · for you", "IN PROGRESS · assigned to", "WAITING", "NEXT UP · rank order", "RECENTLY CLOSED · done or dropped", "LINT · tasks needing attention"}
 
-// sectionNames is overviewSections and RELEASES (75mxf3), drawn only once a
-// shown task has shipped (hiddenSection); the six above are always drawn.
-var sectionNames = append(slices.Clone(overviewSections), "RELEASES · shipped, newest first")
-
 const (
 	sectionAsked = iota
 	sectionDoing
@@ -1026,7 +1022,6 @@ const (
 	sectionNext
 	sectionRecent
 	sectionLint
-	sectionReleases
 )
 
 // ownerSection says whether overview section p draws the owner cell:
@@ -1040,7 +1035,7 @@ const recentDone = 3
 
 // maxSections is the most sections a view has: 6 overview sections, 5
 // board columns.
-const maxSections = 7
+const maxSections = 6
 
 // sectionMemo is where a section was when the cursor left it: its first
 // row shown and the task selected in it (h9zghj).
@@ -1348,10 +1343,7 @@ func (m *model) changePane(delta int) {
 	switch m.view {
 	case "overview":
 		m.remember()
-		m.pane = (m.pane + delta + len(sectionNames)) % len(sectionNames)
-		if m.hiddenSection(m.pane) {
-			m.pane = (m.pane + delta + len(sectionNames)) % len(sectionNames)
-		}
+		m.pane = (m.pane + delta + len(overviewSections)) % len(overviewSections)
 		if m.memoCursor(m.pane) < 0 {
 			m.pickNotEpic()
 		}

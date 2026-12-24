@@ -634,18 +634,11 @@ func (m model) rowOwner(t task.Task) string {
 }
 
 func (m model) overviewText() string {
-	names := sectionNames
+	names := overviewSections
 	rows := m.overviewRows()
 	var lines []string
 	below := false // the section above has rows hidden below: its ↓ (variant B)
-	shown := len(names)
-	for m.hiddenSection(shown - 1) {
-		shown--
-	}
 	for p, name := range names {
-		if m.hiddenSection(p) {
-			continue
-		}
 		indices := m.paneRows(p)
 		label := fmt.Sprintf("%s  [%d]", name, m.paneTotal(p))
 		if p == sectionLint {
@@ -660,11 +653,7 @@ func (m model) overviewText() string {
 			// with the filter that emptied it (ht3cdx).
 			label += " · None" + m.noneWith()
 		} else {
-			if m.releaseLines(p) && end-start < len(indices) {
-				label += shownText(start, end) // release lines, not tasks
-			} else {
-				label += shownLabel(indices, start, end)
-			}
+			label += shownLabel(indices, start, end)
 		}
 		if n := m.marksIn(p); n > 0 {
 			label += fmt.Sprintf(" · %d marked", n) // a mark out of sight is not forgotten (rxr4z8)
@@ -725,7 +714,7 @@ func (m model) overviewText() string {
 			}
 		}
 		below = len(indices) > 0 && end < len(indices)
-		if len(indices) > 0 && endRuleUnder(p, shown, m.pane) {
+		if len(indices) > 0 && endRuleUnder(p, len(names), m.pane) {
 			// The end rule, ↓ when rows are hidden below. An empty section
 			// is its titled rule alone ("· None"): six sections fit 80x24
 			// (41hhgn).
@@ -748,11 +737,7 @@ func (m model) noneWith() string {
 // sectionChrome is the overview's lines that are not rows: the rules of
 // each section's frame (v68n82, overviewChrome).
 func (m model) sectionChrome() int {
-	n := len(sectionNames)
-	for m.hiddenSection(n - 1) {
-		n-- // RELEASES with no release is not drawn: no title line (75mxf3)
-	}
-	rows := make([]int, n)
+	rows := make([]int, len(overviewSections))
 	for p := range rows {
 		rows[p] = len(m.paneRows(p))
 	}
@@ -787,7 +772,7 @@ func (m model) sectionStyle(p int) lipgloss.Style {
 // When even the minimum does not fit, RECENTLY CLOSED gives way first,
 // then the largest of the others, down to one row each (zaec08).
 func (m model) overviewRows() []int {
-	n := len(sectionNames)
+	n := len(overviewSections)
 	want, got := make([]int, n), make([]int, n)
 	budget := m.bodyHeight() - m.sectionChrome()
 	if m.overviewHeading() {
@@ -920,13 +905,10 @@ func (m model) drawnLines(p, lines int) int {
 }
 
 // spareOrder is who gets the overview's spare rows first (z6kz20).
-var spareOrder = []int{sectionAsked, sectionDoing, sectionWaiting, sectionNext, sectionRecent, sectionLint, sectionReleases}
+var spareOrder = []int{sectionAsked, sectionDoing, sectionWaiting, sectionNext, sectionRecent, sectionLint}
 
 // scrollOf is the first row section p of the current view showed last.
 func (m model) scrollOf(p int) int {
-	if m.view == "overview" && p == sectionReleases && p != m.pane {
-		return 0 // its release lines are not the rows it was scrolled in (75mxf3)
-	}
 	if v := memoView(m.view); v >= 0 && p >= 0 && p < len(m.memo[v]) {
 		return m.memo[v][p].start
 	}
