@@ -5,7 +5,7 @@ state: "doing"
 type: feature
 priority: "medium"
 assignee: ["raven"]
-labels: ["plan","tui"]
+labels: ["plan","tui","test"]
 rank: "000000001h"
 created: 2026-12-21
 updated: 2026-12-21
