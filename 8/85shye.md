@@ -1,23 +1,36 @@
 ---
 id: 85shye
-title: "How to delete a file, such as this that I created to test? I.e. command palette?"
+title: "TUI: - removes the file marked in FILES, and the palette finds it as delete"
 state: todo
 type: feature
-priority: ""
+priority: "medium"
 assignee: []
-labels: []
+labels: ["tui"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
 ---
 
 ## Goal
-How to delete a file, such as this that I created to test? I.e. command palette?
+On the task page, - removes the file marked in FILES after a yes, and typing delete or remove in the palette finds the same command.
+
+## Purpose
+jhf 2026-12-24 18:00 local, on a file he pasted as a test: "How to delete a file, such as this that I created to test? I.e. command palette?"
+
+## Principle
+The same - as on a check: it takes the marked thing away. It runs the CLI detach, asks first and names the file. The file stays in the history of the task branch.
+
+## Details
+Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter picks the file, Enter runs it, Enter says yes. But delete and remove show "no choices", and the FILES heading and help name j/k, Space, Enter, m and E, not a way to remove. detach is git's word, not one people look for.
 
 ## Depends on
 
 ## Acceptance
 - [ ] Verify How to delete a file, such as this that I created to test? I.e. command palette?
+- [ ] Test: - on a FILES row asks "remove NAME?", Enter removes it and notes it, Esc keeps it, and focus lands on the next file
+- [ ] Golden: the FILES heading and help name - removes, also at 80 columns
+- [ ] Test: typing delete, remove or rm in the palette offers detach, shown with the word typed
+- [ ] Jørgen removes a test file without looking up how, after release
 
 ## Notes
 
@@ -26,3 +39,4 @@ file:screen-1759.ans (12126 bytes, sha256:3ba693b8) screen capture from hug tui
 ## History
 - 2026-12-24T18:00 new task 1 by jhf
 - 2026-12-24T18:00 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T18:00 new task 1 acknowledged by crab
