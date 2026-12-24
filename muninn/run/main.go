@@ -23,6 +23,7 @@ import (
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/harness"
 	"github.com/veridit/hug/muninn/internal/index"
+	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/project"
 	"github.com/veridit/hug/muninn/internal/recall"
 	"github.com/veridit/hug/muninn/internal/search"
@@ -92,7 +93,7 @@ func Main(args []string) int {
 			}
 		},
 	}
-	root.AddCommand(versionCmd(), dreamCmd(), typesCmd(), indexCmd(), searchCmd(), recallCmd(), rememberCmd(), forgetCmd(), showCmd(), rescopeCmd(),
+	root.AddCommand(versionCmd(), dreamCmd(), typesCmd(), indexCmd(), storeCmd(), searchCmd(), recallCmd(), rememberCmd(), forgetCmd(), showCmd(), rescopeCmd(),
 		listCmd(), relatedCmd(), statsCmd(), gcCmd(), hookCmd(), serveCmd(), mcpCmd(), tuiCmd(),
 		installCmd(), uninstallCmd(), configCmd(), jcodeCmd(), importCmd(), projectCmd(), syncCmd(), modelCmd(), captureCmd(), tidyCmd(), upgradeCmd())
 	if p := env.Get(env.CPUProfile); p != "" {
@@ -131,7 +132,7 @@ func Main(args []string) int {
 // backgroundCommands run at lowered priority with bounded parallelism.
 var backgroundCommands = map[string]bool{
 	"capture": true, "index": true, "serve": true, "mcp": true,
-	"gc": true, "import": true, "sync": true, "tidy": true, "dream": true,
+	"gc": true, "store": true, "import": true, "sync": true, "tidy": true, "dream": true,
 }
 
 func topLevel(c *cobra.Command) string {
@@ -198,6 +199,71 @@ func indexCmd() *cobra.Command {
 		})
 	}}
 	c.Flags().BoolVar(&rebuild, "rebuild", false, "build the whole index again in a new file beside the live one, then swap it in; memory writes and searches go on meanwhile")
+	return c
+}
+
+// storeCmd is where the move to memory files starts and where the way back is.
+func storeCmd() *cobra.Command {
+	var migrate, check, adopt, export bool
+	c := &cobra.Command{Use: "store", Short: "Move the memories to files (--migrate), check them (--check), adopt a folder (--adopt), or write memories.json back (--export-json)", RunE: func(*cobra.Command, []string) error {
+		n := 0
+		for _, f := range []bool{migrate, check, adopt, export} {
+			if f {
+				n++
+			}
+		}
+		if n != 1 {
+			return errors.New("hug: say one of --migrate, --check, --adopt, --export-json\nfix: hug mem store --check")
+		}
+		return withApp(func(ctx context.Context, a *app.App) error {
+			switch {
+			case migrate:
+				rep, err := a.MigrateToFiles(ctx)
+				if err != nil {
+					return err
+				}
+				if rep.Backup == "" && rep.Count == 0 {
+					fmt.Println("nothing to move: the memories are files already (or there are none)")
+					return nil
+				}
+				fmt.Printf("moved %d memories to files; memories.json is kept as %s\n", rep.Count, filepath.Base(rep.Backup))
+			case adopt:
+				rep, err := a.AdoptFiles(ctx)
+				if err != nil {
+					return err
+				}
+				if rep.Count == 0 {
+					fmt.Println("nothing to adopt: the memories are files already")
+					return nil
+				}
+				fmt.Printf("adopted %d memories as the store (checked against %s)\n", rep.Count, filepath.Base(rep.Backup))
+			case export:
+				n, err := ingest.ExportJSON(app.NativePath())
+				if err != nil {
+					return err
+				}
+				fmt.Printf("wrote %d memories to %s; the memory files are kept\n", n, app.NativePath())
+			default:
+				diffs, err := ingest.CheckFiles(app.NativePath())
+				if err != nil {
+					return err
+				}
+				if len(diffs) == 0 {
+					fmt.Println("no differences")
+					return nil
+				}
+				for _, d := range diffs {
+					fmt.Println(d)
+				}
+				return fmt.Errorf("hug: %d differences\nfix: hug mem store --migrate (it copies again), or restore the files named", len(diffs))
+			}
+			return nil
+		})
+	}}
+	c.Flags().BoolVar(&migrate, "migrate", false, "copy the memories to one file each, verify, build the index, then switch; memories.json is kept as a dated backup")
+	c.Flags().BoolVar(&check, "check", false, "list how the memory files differ from memories.json or the newest backup; exit 1 when they do")
+	c.Flags().BoolVar(&adopt, "adopt", false, "files that are the store but have no marker: check them against the newest backup and write the marker")
+	c.Flags().BoolVar(&export, "export-json", false, "write memories.json from the files (an older hug reads it); the files stay")
 	return c
 }
 
@@ -1412,6 +1478,7 @@ var nextHints = map[string]string{
 	"types":     "hug mem stats",
 	"dream":     "hug mem tui",
 	"index":     "hug mem stats",
+	"store":     "hug mem stats",
 	"gc":        "hug mem stats",
 	"project":   "hug mem list",
 	"config":    "hug mem stats",

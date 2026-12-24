@@ -15,6 +15,7 @@ import (
 	"github.com/veridit/hug/muninn/internal/embed"
 	"github.com/veridit/hug/muninn/internal/harness"
 	"github.com/veridit/hug/muninn/internal/index"
+	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/recall"
 	"github.com/veridit/hug/muninn/internal/search"
 	"github.com/veridit/hug/muninn/internal/store"
@@ -230,4 +231,24 @@ func (a *App) RecallOptions() search.Options {
 // (hug mem index --rebuild, 1qe1xk; index.Rebuild).
 func (a *App) Rebuild(ctx context.Context) (string, index.Stats, error) {
 	return index.Rebuild(ctx, a.DB, &index.Indexer{Embedder: a.Embedder}, a.IndexOptions())
+}
+
+// MigrateToFiles moves the memories to files (hug mem store --migrate): copy,
+// verify, build the files index, then the switch (ingest.MigrateToFilesWith).
+func (a *App) MigrateToFiles(ctx context.Context) (ingest.MigrateReport, error) {
+	return ingest.MigrateToFilesWith(NativePath(), a.buildFilesIndex(ctx))
+}
+
+// AdoptFiles writes the marker for files that are the store (hug mem store
+// --adopt), after the index of the files is built.
+func (a *App) AdoptFiles(ctx context.Context) (ingest.MigrateReport, error) {
+	return ingest.AdoptFiles(NativePath(), a.buildFilesIndex(ctx))
+}
+
+func (a *App) buildFilesIndex(ctx context.Context) func() error {
+	return func() error {
+		fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(NativePath()), "memories")}
+		_, _, err := index.BuildFilesIndex(ctx, a.DB, a.Indexer, fs, a.IndexOptions())
+		return err
+	}
 }
