@@ -11,11 +11,14 @@ created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"
 doing_since: "2026-12-23T15:01"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["guppy","crab"]
+waiting_on: "the next restart of the Antigravity conversation in seid-lang; orangutan reports to crab"
+waiting_since: "2026-12-24T19:18"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -147,3 +150,4 @@ crab, 2026-12-24, on Jørgens request 1: I sent hug msg zv7q57 to the Antigravit
 - 2026-12-24T19:18 withdrew question 1 of jhf (doing/asked -> doing/active)
 - 2026-12-24T19:18 request 1 in progress by crab: hug task ask 8bmevh
 - 2026-12-24T19:18 resolved request 1 by crab
+- 2026-12-24T19:18 doing/active -> doing/waiting (wait)
