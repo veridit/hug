@@ -1,7 +1,7 @@
 ---
 id: vhn8rt
 title: "Overview: ═══ marks every section heading"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,17 +10,12 @@ rank: "zzzzzzzzzzwx"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-21T07:18"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["bear","crab"]
-asked_by: "crab"
-asked_check: "4"
-asked_what: "Jørgen looks at the overview after release and finds the headings easy to land on"
-asked_for: "jhf"
-asked_since: "2026-12-22T13:39"
+done_at: "2026-12-24T17:49"
+done_release: "v2612.0.21"
 ---
 
 ## Goal
@@ -41,11 +36,13 @@ Approved mock (crab 12:16): '═══ ASKED · for you  [9] · all asked ──
 - [x] Every overview section heading begins with ═══; the focused one in the heading colour, others dim (golden + style test)
 - [x] Focused section keeps its rule after the heading text and its full-width rule below; unfocused sections show no rule (golden)
 - [x] No extra rows versus v2612.0.20 at 80x24 (golden row count)
-- [ ] Jørgen looks at the overview after release and finds the headings easy to land on
+- [x] Jørgen looks at the overview after release and finds the headings easy to land on
 
 ## Questions
 - 2026-12-22T13:39 question 1 by crab to jhf (check 4, place 2026-12-22T15:18 vdfa5h#1):
   Jørgen looks at the overview after release and finds the headings easy to land on
+  answered 2026-12-24T17:49 by jhf:
+    answered by ticking check 4
 
 ## Notes
 
@@ -80,3 +77,7 @@ shipped in v2612.0.21 (93dd36f)
   APPROVE fcda55c0d02aab084d6803b46648ecdcd1c694dc. Checked: only heading lines change in 39 goldens (every removed line is an old heading), no golden changes its row count (check 3); text stays at cell 4 per jhf's 13:38 ruling, asserted for every section, 4 key paths, all grid sizes; dim/bright ink asserted; arrows keep the lead ('↓══'). CI 50873988863 16/18, the 2 non-green are an unacquired macOS job and its aggregate: GitHub capacity, accepted; land CI is the gate.
 - 2026-12-22T12:50 doing/active -> doing/waiting (wait)
 - 2026-12-22T13:39 doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: release v2612.0.21 (on main; then Jørgen's check); waiting_since: 2026-12-22T12:50
+- 2026-12-24T17:49 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen looks at the overview after release and finds the headings easy to land on
+  answered by ticking check 4
+- 2026-12-24T17:49 doing/active -> done (done after jhf ticked check 4 (release v2612.0.21)); was doing_since: 2026-12-21T07:18
