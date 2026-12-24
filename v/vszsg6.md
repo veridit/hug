@@ -86,3 +86,4 @@ shipped in v2612.0.32 (b6dd541)
   answered by ticking check 4
 - 2026-12-24T17:52 doing/active -> done (done after jhf ticked check 4 (release v2612.0.32)); was doing_since: 2026-12-23T07:20
 - 2026-12-24T17:52 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T17:52 answer 2 acknowledged by crab
