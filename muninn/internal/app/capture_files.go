@@ -262,8 +262,16 @@ func (c *captureBatch) applyFiles(ctx context.Context, b Binding, a *App, scope 
 	if err := recordReceipt(ctx, a, receipt, id); err != nil {
 		return err
 	}
-	if _, _, _, err := ingest.CreateFile(path, m, receipt, a.filesIndex()); err != nil {
+	got, _, _, err := ingest.CreateFile(path, m, receipt, a.filesIndex())
+	if err != nil {
 		return err
+	}
+	if got.ID != id {
+		// The text was another active memory, which took the event: the row
+		// names the file that holds the receipt.
+		if _, err := a.DB.ExecContext(ctx, `UPDATE capture_receipts SET id=? WHERE receipt=?`, got.ID, receipt); err != nil {
+			return err
+		}
 	}
 	c.receipts[receipt] = true
 	return retireNow()

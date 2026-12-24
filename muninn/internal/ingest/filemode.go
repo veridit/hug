@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"time"
 
@@ -83,13 +84,14 @@ func uniqueStrings(in []string) []string {
 	return out
 }
 
-// candidates: ids to check for a lookup: what the index says plus the journal
-// tail; with no index, every file.
-// Candidates is candidates for a caller outside ingest.
+// Candidates is candidates for a caller outside ingest: the ids to check for a
+// lookup, the index's answer plus the journal tail.
 func (fs FileStore) Candidates(fi *FilesIndex, fromIndex func() ([]string, error)) ([]string, error) {
 	return fs.candidates(fi, fromIndex)
 }
 
+// candidates: ids to check for a lookup: what the index says plus the journal
+// tail; with no index, every file.
 func (fs FileStore) candidates(fi *FilesIndex, fromIndex func() ([]string, error)) ([]string, error) {
 	if fi == nil || fromIndex == nil {
 		return fs.IDs()
@@ -418,6 +420,9 @@ func ReinforceFile(path, id, receipt string, now time.Time) (NativeMemory, bool,
 	if !m.Active {
 		return m, false, w, nil
 	}
+	if receipt != "" && slices.Contains(m.CaptureEvents, receipt) {
+		return m, true, w, nil // this event is applied: done, nothing written
+	}
 	filesHook("reinforcing", id)
 	m.Strength++
 	m.Updated = now
@@ -520,6 +525,9 @@ func reinforceIfSame(fs FileStore, id string, like NativeMemory, receipt string)
 	m, err := fs.Read(id)
 	if err != nil || !(m.Active && m.Content == like.Content && m.Category == like.Category && m.Scope == like.Scope) {
 		return NativeMemory{}, false, w, nil // gone, damaged or not the same text
+	}
+	if receipt != "" && slices.Contains(m.CaptureEvents, receipt) {
+		return m, true, w, nil // this event is applied: done, nothing written
 	}
 	m.Strength++
 	m.Updated = time.Now().UTC()

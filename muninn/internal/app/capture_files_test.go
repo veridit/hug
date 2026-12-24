@@ -372,3 +372,43 @@ func TestRescopeBatchOnFilesWritesNothingWhenAFileIsMissing(t *testing.T) {
 		t.Fatalf("the batch moved %s before it found the missing file", jg.Key)
 	}
 }
+
+// A rescope batch killed halfway reports and records only what it moved; the
+// repeat moves the rest, and no memory is copied.
+func TestRescopeBatchOnFilesStoppedHalfwayReportsWhatItMoved(t *testing.T) {
+	f := scopetest.New(t)
+	f.Migrate(t)
+	global := f.Bind(t, "global")
+	jg, shared := f.Units["JcodeGlobal"], f.Units["Shared"] // moved in id order: jg first
+	target := "project:matrix-project"
+	items := []app.RescopeItem{{Ref: shared.SID, Target: target}, {Ref: jg.SID, Target: target}}
+	t.Cleanup(func() { app.CaptureHook = func(string) error { return nil } })
+	app.CaptureHook = func(stage string) error {
+		if stage == "rescope-moved" {
+			return errors.New("synthetic kill after the first move")
+		}
+		return nil
+	}
+	res, err := global.RescopeBatch(context.Background(), f.App, items, false, false)
+	if err == nil || !strings.Contains(err.Error(), "synthetic kill") {
+		t.Fatalf("batch: %v", err)
+	}
+	if len(res.Moved) != 1 || res.Moved[0].Ref != jg.SID {
+		t.Fatalf("reported moved %+v, want only %s", res.Moved, jg.SID)
+	}
+	if readFile(t, jg.Key).Scope != target || readFile(t, shared.Key).Scope == target {
+		t.Fatal("files after the stop: the first must be moved and the second not")
+	}
+	var n int
+	if err := f.App.DB.QueryRow(`SELECT count(*) FROM memory_fixes WHERE action='rescope'`).Scan(&n); err != nil || n != 1 {
+		t.Fatalf("fix trail rows %d (%v), want 1", n, err)
+	}
+	app.CaptureHook = func(string) error { return nil }
+	before := len(allIDs(t))
+	if _, err := global.RescopeBatch(context.Background(), f.App, items, false, false); err != nil {
+		t.Fatal(err)
+	}
+	if readFile(t, shared.Key).Scope != target || len(allIDs(t)) != before {
+		t.Fatal("the repeat did not finish the move, or copied a memory")
+	}
+}

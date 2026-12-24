@@ -241,8 +241,9 @@ func rescopeBatchFiles(ctx context.Context, a *App, moves []fileMove, dry bool) 
 		if _, err := fs.Read(mv.key); err != nil {
 			return result, fmt.Errorf("nothing moved: %s is not in the store (%v); run hug mem index and retry", mv.sid, err)
 		}
-		result.Moved = append(result.Moved, RescopeItem{mv.sid, mv.target})
-		trail = append(trail, rescopeTarget(mv.unit, mv.target, "batch"))
+		if dry {
+			result.Moved = append(result.Moved, RescopeItem{mv.sid, mv.target})
+		}
 	}
 	if dry {
 		return result, nil
@@ -269,16 +270,27 @@ func rescopeBatchFiles(ctx context.Context, a *App, moves []fileMove, dry bool) 
 		}
 	}
 	now := time.Now().UTC()
+	// A batch that stops halfway reports, and records in the fix trail, only
+	// what it moved; the repeat moves the rest.
+	stop := func(err error) (RescopeBatchResult, error) {
+		recordFixes(ctx, a, "rescope", trail)
+		return result, err
+	}
 	for _, mv := range moves {
 		_, ok, _, err := ingest.UpdateFile(path, mv.key, func(m *ingest.NativeMemory) (bool, error) {
 			m.Scope, m.Updated = mv.target, now
 			return true, nil
 		})
 		if err != nil {
-			return result, err
+			return stop(err)
 		}
 		if !ok {
-			return result, fmt.Errorf("%s vanished while it was moved; run hug mem index and retry", mv.sid)
+			return stop(fmt.Errorf("%s vanished while it was moved; run hug mem index and retry", mv.sid))
+		}
+		result.Moved = append(result.Moved, RescopeItem{mv.sid, mv.target})
+		trail = append(trail, rescopeTarget(mv.unit, mv.target, "batch"))
+		if err := CaptureHook("rescope-moved"); err != nil {
+			return stop(err)
 		}
 	}
 	recordFixes(ctx, a, "rescope", trail)
