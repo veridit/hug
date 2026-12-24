@@ -43,6 +43,7 @@ Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter
 
 
 file:screen-1759.ans (12126 bytes, sha256:3ba693b8) screen capture from hug tui
+see 7s8f61 note: same branch 7s8f61, red tests TestMinusRemovesTheMarkedFile, TestFilesHeadingNamesMinusRemoves, TestPaletteFindsDetachAsDelete at 90bc2e229.
 ## History
 - 2026-12-24T18:00 new task 1 by jhf
 - 2026-12-24T18:00 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
