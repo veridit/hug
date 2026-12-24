@@ -104,3 +104,4 @@ shipped in v2612.0.33 (7a5b878)
 - 2026-12-23T15:33 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T15:27
 - 2026-12-24T18:37 request 1 by jhf
 - 2026-12-24T18:37 request 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T18:37 request 1 acknowledged by crab
