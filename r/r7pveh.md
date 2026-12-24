@@ -35,7 +35,7 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
 ## Acceptance
 - [ ] A PiG session shows the widget with name, role, model and current task, shown by a frame Jørgen approves
 - [ ] A usage graph in the footer from data PiG exposes, shown by a frame Jørgen approves
-- [ ] A team heading (pig SetWidget/SetHeader), like jcode's swarm plan view: one row per live member with its creature icon, name, progress dots for its task's checks, current check text, and a waiting line with how long (from hug team live files and the board), shown by a frame Jørgen approves
+- [x] A team heading (pig SetWidget/SetHeader), like jcode's swarm plan view: one row per live member with its creature icon, name, progress dots for its task's checks, current check text, and a waiting line with how long (from hug team live files and the board), shown by a frame Jørgen approves
 - [x] Every creature name in hug's name list has one Unicode icon (🦊 fox, 🐻 bear, 🐢 turtle …), shown wherever the name is (test: the list has no name without an icon, no two names share one)
 
 ## Questions
@@ -97,6 +97,7 @@ file:widget-coordinator-80.txt (434 bytes, sha256:ef042e61) Real PiG 1.9.0 offli
 file:widget-member-80.txt (113 bytes, sha256:17f2a9b4) Real PiG 1.9.0 offline render at 80 columns, ff21b9080. Simulated board and team. No model or context data in this offline run.
 shark: rebased r7pveh onto origin/main 0760de0cb, now 23d22e5e4 (13 commits, pushed with lease over ff21b9080; only the task branch). range-diff 79b7be7ec..ff21b9080 vs origin/main..HEAD: all 13 '=' (no conflict, no content change). Three 'wip' commits had no Model trailer: reworded with a message and Model: claude-sonnet-5-5/medium, tree identical to the rebased one (git diff --stat empty); every one of the 13 commits has the trailer. Embedded copy: diff -r pig/hug vs cmd/hug/_pigext/pig/hug differs only go.mod/go.mod.embed; piginbox, guard, pigrecall equal; TestPigExtensionCopy ok. Real landing JSON: origin/main has Task.Landing (document.go:344); the board has one row with landing now, z64afg (stage waiting, landing '57a20757'); BoardRows on that real line gives Wait 'waiting on check 3: ...' from waiting.since (2026-12-17 23:20) and no landing text, as the stage gate requires. Focused: go test -race ./huginn/piginbox ./internal/names ok; TestPigExtensionCopy ok; go vet clean. scripts/pretest on the committed tree (GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19), log /tmp/shark-r7pveh/pretest.log, exit=0 (/tmp/shark-r7pveh/pretest.exit), 0 FAIL lines. Checks 1-3 open, no model call, no install. Ready for you to land.
 Technical review 23d22e5e451f39f4798f01200f579ec29f0a4750: all widget files byte-identical to reviewed ff21b9080, full pretest exit=0 with zero FAIL lines. Holding off main for visual acceptance. Check 3 has the actual offline team frame. No model/context in the offline member frame, no provider-window quota data for check 2.
+check 3: Jørgen 2026-12-24 18:19: "Yes, let's try this." Frame: widget-coordinator-80.txt, real PiG 1.9.0 offline render, sample tasks.
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
@@ -106,3 +107,4 @@ Technical review 23d22e5e451f39f4798f01200f579ec29f0a4750: all widget files byte
   Yes, let's try this.
 - 2026-12-24T18:19 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:19 answer 1 acknowledged by crab
+- 2026-12-24T18:19 crab read the answer: hug task check r7pveh 3 "Jørgen 2026-12-24 18:19: \"Yes, let's try this.\" Frame: widget-coordinator-80.txt, real PiG 1.9.0 offline render, sample…"
