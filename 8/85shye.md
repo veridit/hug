@@ -55,3 +55,4 @@ check 4: f7c85f529: TestPaletteFindsDetachAsDelete: delete/remove/rm offer detac
 - 2026-12-24T18:00 new task 1 acknowledged by crab
 - 2026-12-24T18:45 todo -> doing/active (take with 75mxf3)
 - 2026-12-24T18:56 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-24T18:56 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
