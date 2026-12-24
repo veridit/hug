@@ -1013,7 +1013,7 @@ var boardStates = []string{"todo", "doing", "depends", "done", "dropped"}
 // (forYou: asked, a design question or a review naming them), oldest
 // first. WAITING keeps the waits with no person and what is asked of
 // others ("a place to live for things that aren't active right now").
-var overviewSections = []string{"ASKED · for you", "IN PROGRESS · assigned to", "WAITING", "NEXT UP · rank order", "RECENTLY CLOSED · done or dropped", "LINT · tasks needing attention"}
+var overviewSections = []string{"ASKED · for you", "IN PROGRESS · assigned to", "WAITING", "NEXT UP · rank order", "RECENTLY CLOSED · done or dropped", "LINT · tasks needing attention", "RELEASES · shipped, newest first"}
 
 const (
 	sectionAsked = iota
@@ -1022,6 +1022,7 @@ const (
 	sectionNext
 	sectionRecent
 	sectionLint
+	sectionReleases
 )
 
 // ownerSection says whether overview section p draws the owner cell:
@@ -1035,7 +1036,7 @@ const recentDone = 3
 
 // maxSections is the most sections a view has: 6 overview sections, 5
 // board columns.
-const maxSections = 6
+const maxSections = 7
 
 // sectionMemo is where a section was when the cursor left it: its first
 // row shown and the task selected in it (h9zghj).
