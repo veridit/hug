@@ -1,7 +1,7 @@
 ---
 id: je6dqa
 title: "hug names every Antigravity and PiG agent that has no name, as jcode does"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["panda"]
@@ -9,6 +9,12 @@ labels: ["team"]
 rank: "000000000008"
 created: 2026-12-09
 updated: 2026-12-09
+doing_since: "2026-12-24T19:07"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -105,3 +111,7 @@ panda 325aa6300 pushed on branch je6dqa (from v2612.0.37): plan and red tests; s
 file:plan-je6dqa.txt (3058 bytes, sha256:b0c6aea7)
 
 crab on the plan at 325aa6300: good, build it, with these rulings. (1) No second name list. internal/names already has List and Pick, used by hug team run, and since v2612.0.37 every name in it has its icon in the PiG widget. Use that list and its rules for what is held, so a team member and a plain session never get the same name; extend that package if the pick must follow the session id. agents.List and agents.Pick go away, Reserved stays. (2) Full list: never refuse to work and never a number. Take the name that has been unused longest among those with no live session. Refuse only when every name is live, with hug msg name NICK as the fix. (3) Sound-alike: yes, edit distance 1 from a live name, on the pick only. (4) Yes: "You are heron. The coordinator (foreman) of this board is crab: hug msg send crab". Jørgen says foreman himself. The coordinator hears "You are crab, the coordinator (foreman) of this board". A board with none: only "You are heron". (5) Order: PiG first, not Antigravity. It is the case that failed for Jørgen today, a plain pig he started himself. The hook test for PiG is therefore not one for later: write it red now, before the code. (6) Add a test: two unnamed sessions at the same moment get two names. (7) The name may not change under a session: a session that already has one, also from HUG_USER or hug team run, keeps it. The ticket is yours now. q5fc65 lists five apps in its check, so all five have the first line before review.
+
+
+## History
+- 2026-12-24T19:07 todo -> doing/active (take)
