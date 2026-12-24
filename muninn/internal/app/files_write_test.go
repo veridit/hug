@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/ingest"
+	"github.com/veridit/hug/muninn/internal/trigger"
 )
 
 // migratedApp is a store of three memories moved to files, the app reopened on
@@ -105,6 +107,16 @@ func TestRememberReinforceForgetOnAMigratedStore(t *testing.T) {
 	if got, err := a.DB.Resolve(u.SID); err != nil || !got.Active {
 		t.Fatalf("index after remember: %+v %v", got, err)
 	}
+	// The write indexed the memory's own file, not a source named memories.json.
+	wantPath, _ := ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}.Path(u.Key)
+	if o, err := a.Origin(u); err != nil || o.Path != wantPath {
+		t.Fatalf("the unit's source is %q (%v), want the memory file %q", o.Path, err, wantPath)
+	}
+	// ...and ran no pass (t0qap9 check 6): the journal still holds the line
+	// no pass has read.
+	if stale, err := a.Indexer.FilesStale(ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}); err != nil || !stale {
+		t.Fatalf("after a remember: stale=%v err=%v; want true (the write indexed its file only, no pass ran)", stale, err)
+	}
 	u2, re, err := b.Remember(ctx, a, "Synthetic delta quartz fact is new", "fact", "", nil)
 	if err != nil || !re || u2.SID != u.SID {
 		t.Fatalf("second remember: reinforced=%v sid %s want %s err=%v", re, u2.SID, u.SID, err)
@@ -124,5 +136,159 @@ func TestRememberReinforceForgetOnAMigratedStore(t *testing.T) {
 	}
 	if _, err := os.Stat(app.NativePath()); err == nil {
 		t.Fatal("memories.json exists after the writes")
+	}
+}
+
+// A trigger on a migrated store: stated on a reinforce it fills the memory
+// that has none, a different one is refused and writes nothing, and the same
+// text with a new trigger under --supersedes replaces it in place. Each step
+// changes the file (the test says so when it does not).
+func TestTriggersOnAMigratedStore(t *testing.T) {
+	ctx := context.Background()
+	a, cwd := migratedApp(t)
+	b := a.Bound("", cwd)
+	text := "Synthetic epsilon quartz fact with a trigger"
+	u, _, err := b.Remember(ctx, a, text, "fact", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := activeFiles(t, a)[u.Key]; got.Trigger != nil {
+		t.Fatalf("step 0: a plain memory has trigger %+v", got.Trigger)
+	}
+	first := &trigger.Trigger{When: "reviewing synthetic epsilon history"}
+	if _, re, err := b.RememberPlaced(ctx, a, text, "fact", "", nil, "", "", "", app.RememberDecision{Trigger: first}); err != nil || !re {
+		t.Fatalf("step 1 reinforce with a trigger: reinforced=%v err=%v", re, err)
+	}
+	got := activeFiles(t, a)[u.Key]
+	if got.Trigger == nil || got.Trigger.When != first.When || got.Strength != 2 {
+		t.Fatalf("step 1: file has trigger %+v strength %d, want %q and 2", got.Trigger, got.Strength, first.When)
+	}
+	other := &trigger.Trigger{When: "auditing something else"}
+	if _, _, err := b.RememberPlaced(ctx, a, text, "fact", "", nil, "", "", "", app.RememberDecision{Trigger: other}); err == nil {
+		t.Fatal("step 2: a different trigger on the same text was accepted")
+	}
+	if now := activeFiles(t, a)[u.Key]; now.Trigger.When != first.When || now.Strength != 2 {
+		t.Fatalf("step 2: the refused write changed the file: %+v strength %d", now.Trigger, now.Strength)
+	}
+	if _, _, err := b.RememberPlaced(ctx, a, text, "fact", "", nil, "", "", "", app.RememberDecision{Trigger: other, Supersedes: u.SID, NewReason: "a correction"}); err != nil {
+		t.Fatalf("step 3 supersede: %v", err)
+	}
+	if now := activeFiles(t, a)[u.Key]; now.Trigger == nil || now.Trigger.When != other.When {
+		t.Fatalf("step 3: file trigger %+v, want %q", now.Trigger, other.When)
+	}
+	if _, err := os.Stat(app.NativePath()); err == nil {
+		t.Fatal("memories.json exists after the writes")
+	}
+}
+
+// zetaBehindTheIndex writes a memory file the way another process does, with
+// a journal line, after the index last looked, and says it is stale.
+func zetaBehindTheIndex(t *testing.T, a *app.App, b app.Binding) (ingest.FileStore, string) {
+	t.Helper()
+	ctx := context.Background()
+	probe, _, err := b.Remember(ctx, a, "Synthetic probe quartz fact for the scope", "fact", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.FreshFor(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}
+	if stale, err := a.Indexer.FilesStale(fs); err != nil || stale {
+		t.Fatalf("before the other write: stale=%v err=%v, want false", stale, err)
+	}
+	text := "Synthetic zeta quartz fact written by another process"
+	m := ingest.NativeMemory{ID: "mem_fx_zeta", SID: "zetaaa", Content: text, Category: "fact", Scope: probe.Scope, Active: true, Strength: 1, Created: time.Now(), Updated: time.Now()}
+	if err := fs.WriteJournaled(m); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := a.Indexer.FilesStale(fs); err != nil || !stale {
+		t.Fatalf("after another process wrote: stale=%v err=%v, want true", stale, err)
+	}
+	return fs, text
+}
+
+// A remember of a text another process wrote a moment ago, before any index
+// pass read it, reinforces that memory: one file, strength 2.
+func TestRememberSeesAFileTheIndexHasNotRead(t *testing.T) {
+	a, cwd := migratedApp(t)
+	b := a.Bound("", cwd)
+	_, text := zetaBehindTheIndex(t, a, b)
+	if _, re, err := b.Remember(context.Background(), a, text, "fact", "", nil); err != nil || !re {
+		t.Fatalf("remember of the same text: reinforced=%v err=%v, want true", re, err)
+	}
+	files := activeFiles(t, a)
+	n := 0
+	for _, f := range files {
+		if f.Content == text {
+			n++
+		}
+	}
+	if n != 1 || files["mem_fx_zeta"].Strength != 2 {
+		t.Fatalf("%d files with the text, strength %d; want 1 and 2", n, files["mem_fx_zeta"].Strength)
+	}
+}
+
+// FreshFor reads the files another process wrote (the journal says so, two
+// stats' worth) and the file then carries the short id the index holds.
+func TestFreshForReadsFilesWrittenBehindTheIndex(t *testing.T) {
+	ctx := context.Background()
+	a, cwd := migratedApp(t)
+	fs, _ := zetaBehindTheIndex(t, a, a.Bound("", cwd))
+	if _, err := a.DB.Resolve("mem_fx_zeta"); err == nil {
+		t.Fatal("the index knew the file before any pass")
+	}
+	if err := a.FreshFor(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := a.DB.Resolve("mem_fx_zeta")
+	if err != nil {
+		t.Fatalf("after FreshFor the index lacks the file's memory: %v", err)
+	}
+	// The index is the authority for short ids: the file carries its sid.
+	file, err := fs.Read("mem_fx_zeta")
+	if err != nil || file.SID != got.SID || got.SID == "zetaaa" {
+		t.Fatalf("file sid %q (%v), index sid %q: want equal, and not the unallocated zetaaa", file.SID, err, got.SID)
+	}
+	// The write-back of the sid journaled the file again, so one more pass
+	// records its new stat; then nothing is left (the sid is now equal).
+	if err := a.FreshFor(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := a.Indexer.FilesStale(fs); err != nil || stale {
+		t.Fatalf("after the second FreshFor: stale=%v err=%v, want false", stale, err)
+	}
+}
+
+// A forget whose memory is put back between the write and its readback (a
+// stale sync) fails with the fix: line, never reports a success it does not
+// have (tn8bmn), on memory files as on memories.json.
+func TestForgetOnAMigratedStoreFailsWhenTheMemoryIsPutBack(t *testing.T) {
+	ctx := context.Background()
+	a, cwd := migratedApp(t)
+	b := a.Bound("", cwd)
+	u, _, err := b.Remember(ctx, a, "Synthetic eta quartz fact to forget", "fact", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}
+	app.WriteLanded = func() {
+		m, err := fs.Read(u.Key)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		if m.Active {
+			t.Error("the hook ran before the forget wrote the file")
+		}
+		m.Active = true
+		if err := fs.WriteJournaled(m); err != nil {
+			t.Error(err)
+		}
+	}
+	t.Cleanup(func() { app.WriteLanded = func() {} })
+	_, err = b.Forget(ctx, a, u.SID)
+	if err == nil || !strings.Contains(err.Error(), "forget did not hold") || !strings.Contains(err.Error(), "\nfix: hug mem forget "+u.SID) {
+		t.Fatalf("forget with the memory put back: %v", err)
 	}
 }

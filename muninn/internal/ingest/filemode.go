@@ -368,3 +368,39 @@ func replaceTriggerFiles(path, ref string, stored *trigger.Trigger, fi *FilesInd
 	}
 	return NativeMemory{}, false, w, nil
 }
+
+// ReinforceFile is a reinforcement of one memory file by id (a remember that
+// found its memory by meaning, a capture event): under the id lock it reads
+// the file, adds one to its strength, stamps it, keeps the receipt when there
+// is one, and writes it journaled. ok is false, and nothing written, when the
+// memory is gone or no longer active (a forget came first).
+func ReinforceFile(path, id, receipt string, now time.Time) (NativeMemory, bool, Written, error) {
+	fs := filesOf(path)
+	w := Written{Files: true}
+	unlock, err := fs.LockID(id)
+	if err != nil {
+		return NativeMemory{}, false, w, err
+	}
+	defer unlock()
+	m, err := fs.Read(id)
+	if errors.Is(err, os.ErrNotExist) {
+		return NativeMemory{}, false, w, nil
+	}
+	if err != nil {
+		return NativeMemory{}, false, w, err
+	}
+	if !m.Active {
+		return m, false, w, nil
+	}
+	filesHook("reinforcing", id)
+	m.Strength++
+	m.Updated = now
+	if receipt != "" {
+		m.CaptureEvents = append(m.CaptureEvents, receipt)
+	}
+	if err := fs.WriteJournaled(m); err != nil {
+		return m, false, w, err
+	}
+	w.Changed = []NativeMemory{m}
+	return m, true, w, nil
+}

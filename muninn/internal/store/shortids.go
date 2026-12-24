@@ -407,3 +407,10 @@ func (d *DB) Suppress(sid string) error {
 	_, err := d.Exec(`INSERT OR IGNORE INTO suppressed(sid) VALUES(?)`, sid)
 	return err
 }
+
+// AllocateSID reserves the short id of an identity (memory id or origin, as
+// shortid.Identity builds it) and returns it: a writer of a memory file puts
+// the id in the file, so the index finds the same one (fr2205).
+func (d *DB) AllocateSID(identity string) (string, error) {
+	return allocateSID(d.DB, identity, shortid.Full(identity))
+}

@@ -100,14 +100,19 @@ func (ix *Indexer) indexIDs(ctx context.Context, fs ingest.FileStore, ids []stri
 			continue
 		}
 		var readErr error
+		var read ingest.NativeMemory
 		d, r, err := ix.indexFile(ctx, path, "native", st, func() ([]Candidate, error) {
 			m, err := fs.Read(id)
 			if err != nil {
 				readErr = err
 				return nil, err
 			}
+			read = m
 			return []Candidate{nativeCandidate(m)}, nil
 		})
+		if err == nil {
+			err = ix.settleFileSID(fs, path, read)
+		}
 		if err != nil {
 			if (readErr != nil && errors.Is(err, readErr)) || errors.Is(err, os.ErrNotExist) {
 				st.Damaged = append(st.Damaged, path)

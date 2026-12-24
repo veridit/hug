@@ -149,6 +149,9 @@ func (a *App) JcodeInstances() []harness.JcodeInstance {
 // IndexOptions returns the configured sources.
 func (a *App) IndexOptions() index.Options {
 	o := index.Options{NativePath: NativePath(), NotesRoots: a.Cfg.NotesRoots}
+	if filesMode() {
+		o.NativePath, o.FilesRoot = "", filesStore().Root
+	}
 	for _, i := range a.JcodeInstances() {
 		o.Jcode = append(o.Jcode, index.JcodeSource{Dir: filepath.Join(i.Home, "memory"), Prefix: i.Scope()})
 	}

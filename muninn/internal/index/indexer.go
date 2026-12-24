@@ -441,14 +441,19 @@ func (ix *Indexer) IndexFiles(ctx context.Context, fs ingest.FileStore, st *Stat
 			continue // not a name this store writes
 		}
 		var readErr error
+		var read ingest.NativeMemory
 		d, r, err := ix.indexFile(ctx, path, "native", st, func() ([]Candidate, error) {
 			m, err := fs.Read(id)
 			if err != nil {
 				readErr = err
 				return nil, err
 			}
+			read = m
 			return []Candidate{nativeCandidate(m)}, nil
 		})
+		if err == nil {
+			err = ix.settleFileSID(fs, path, read)
+		}
 		if err != nil {
 			// A file that cannot be read or stat'ed is that file's trouble, not
 			// the pass's: name it, keep its units, go on.
@@ -566,4 +571,34 @@ func (ix *Indexer) indexFile(ctx context.Context, path, kind string, st *Stats, 
 		return ix.DB.SetSourceStat(id, mtime, size)
 	})
 	return dirty, removed, err
+}
+
+// settleFileSID is the write-back of IndexNative for a memory file: the
+// database sees every source, so the short id it holds for the unit is the
+// authority (a collision may have extended it); when the file read in this
+// pass carries another one, the file is written again with the database's.
+// The write is journaled, so the next pass records the file's new stat.
+func (ix *Indexer) settleFileSID(fs ingest.FileStore, path string, read ingest.NativeMemory) error {
+	if read.ID == "" {
+		return nil // the file was not read: its stat is unchanged
+	}
+	var sid string
+	err := ix.DB.QueryRow(`SELECT u.sid FROM units u JOIN sources s ON s.id=u.source_id WHERE s.path=? AND u.key=?`, path, read.ID).Scan(&sid)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && sid == read.SID) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	unlock, err := fs.LockID(read.ID)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	cur, err := fs.Read(read.ID) // as it is now: another process may have written
+	if err != nil || cur.SID == sid {
+		return nil
+	}
+	cur.SID = sid
+	return fs.WriteJournaled(cur)
 }
