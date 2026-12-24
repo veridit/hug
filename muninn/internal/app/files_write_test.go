@@ -2,6 +2,7 @@ package app_test
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -316,7 +317,10 @@ func TestDreamWalksTheFilesBeforeItScans(t *testing.T) {
 	if u, _ := a.DB.Resolve("mem_fx_alpha"); strings.Contains(u.Body, "handedited") {
 		t.Fatal("step 0: a pass without a walk saw the hand edit")
 	}
-	if _, err := a.Dream(ctx, true); err != nil {
+	// Dream's later steps (holds, tidy) have not moved to files yet and
+	// refuse; the walk is its first step and has run by then. Remove the
+	// allowance with the last of those callers.
+	if _, err := a.Dream(ctx, true); err != nil && !errors.Is(err, ingest.ErrMigrated) {
 		t.Fatal(err)
 	}
 	if u, err := a.DB.Resolve("mem_fx_alpha"); err != nil || !strings.Contains(u.Body, "handedited") {

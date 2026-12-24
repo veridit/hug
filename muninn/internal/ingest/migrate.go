@@ -359,7 +359,7 @@ func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateRepo
 	}
 
 	// Phase 2, the lock: only what changed since the snapshot.
-	unlock, err := LockNative(nativePath)
+	unlock, err := lockNative(nativePath)
 	if err != nil {
 		return rep, err
 	}
@@ -505,7 +505,7 @@ func foldRows(nativePath string) (FoldReport, error) {
 		return rep, fmt.Errorf("%s: %w\nfix: hug mem store --check", store.MigratedMarker(dir), err)
 	}
 	s := FileStore{Root: filepath.Join(dir, "memories")}
-	unlock, err := LockNative(nativePath)
+	unlock, err := lockNative(nativePath)
 	if err != nil {
 		return rep, err
 	}

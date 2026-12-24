@@ -80,7 +80,7 @@ func TestCrabFoldKilledBeforeJournal(t *testing.T) {
 	if err := SaveNative(native, []NativeMemory{m}); err != nil {
 		t.Fatal(err)
 	}
-	rows, err := LoadNative(native)
+	rows, err := loadNative(native)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -89,6 +89,13 @@ var Loads atomic.Int64
 // LoadNative reads the native store; a missing file is empty. It opens the
 // file so a save may rename over it meanwhile (Windows, zd3x24).
 func LoadNative(path string) ([]NativeMemory, error) {
+	if err := refuseIfFiles(path); err != nil {
+		return nil, err
+	}
+	return loadNative(path)
+}
+
+func loadNative(path string) ([]NativeMemory, error) {
 	Loads.Add(1)
 	b, err := sharefile.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -530,7 +537,7 @@ func forgetLegacy(path string, ids []string) (Forgotten, error) {
 	if f.Before, err = StatFile(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return f, err
 	}
-	mems, err := LoadNative(path)
+	mems, err := loadNative(path)
 	if err != nil {
 		return f, err
 	}
