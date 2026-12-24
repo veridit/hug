@@ -43,6 +43,9 @@ type Phase struct {
 func (s Stats) String() string {
 	out := fmt.Sprintf("sources scanned=%d skipped=%d | units added=%d changed=%d removed=%d unchanged=%d | embedded=%d reused=%d | %s",
 		s.SourcesScanned, s.SourcesSkipped, s.Added, s.Changed, s.Removed, s.Unchanged, s.Embedded, s.EmbedReused, s.Elapsed.Round(time.Millisecond))
+	if len(s.Damaged) > 0 {
+		out += fmt.Sprintf(" | %d memory file(s) unreadable, skipped: %s", len(s.Damaged), strings.Join(s.Damaged, ", "))
+	}
 	if s.AnchorsRecorded > 0 {
 		out += fmt.Sprintf(" | anchors recorded for %d memories (once)", s.AnchorsRecorded)
 	}
@@ -437,14 +440,22 @@ func (ix *Indexer) IndexFiles(ctx context.Context, fs ingest.FileStore, st *Stat
 		if err != nil {
 			continue // not a name this store writes
 		}
+		var readErr error
 		d, r, err := ix.indexFile(ctx, path, "native", st, func() ([]Candidate, error) {
 			m, err := fs.Read(id)
 			if err != nil {
+				readErr = err
 				return nil, err
 			}
 			return []Candidate{nativeCandidate(m)}, nil
 		})
 		if err != nil {
+			// A file that cannot be read or stat'ed is that file's trouble, not
+			// the pass's: name it, keep its units, go on.
+			if (readErr != nil && errors.Is(err, readErr)) || errors.Is(err, os.ErrNotExist) {
+				st.Damaged = append(st.Damaged, path)
+				continue
+			}
 			return dirtyAll, removedAll, fmt.Errorf("%s: %w", path, err)
 		}
 		dirtyAll, removedAll = append(dirtyAll, d...), append(removedAll, r...)
