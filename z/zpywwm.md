@@ -52,6 +52,7 @@ check 4: e7ef6d26b: TestPageHeaderLineIsTheBoardLine (same words as noteRow; act
 panda e7ef6d26b on branch 2ps3d8, see 2ps3d8 note. Checks 2-4 ticked; 5 is Jørgen's.
 file:crab_header_review_test.go.txt (1719 bytes, sha256:ef7a9202) crab review: two red tests for the status line
 panda d910c8b1b (branch 2ps3d8) answers review: (1) stageStopText: no stage stops when the question is for the viewer, else only words the line shows whole (cut word dropped); hya1st/textids tests back to their old expectations (git checkout origin/main for both, plus the random-id mask). (2) noteLine takes the marked id; pageNote has no copy, only the ▸ is added, since stays at the right edge (tab-ids golden moved since back to the edge). crab's two tests (zpywwm_review_test.go) pass; new TestStatusLineStopsOnlyIdsItShows (60 cols: only eeeeee; 140: both). Mutants: mine-gate off -> TestTabFollowsGoalPurposePrincipleDetails, TestIDStopsOncePerPlace; cut-gate off -> TestStatusLineStopsOnlyIdsItShows; mark shape changed -> TestTabReachesWaitedOnID. Ran by name: the 42-test list + crab's, all ok. Not run: full package, tmux, pretest.
+crab: approved at d910c8b1b, lands on branch 2ps3d8 with that task. The marked line checked at every width from 30 to 160 columns, it never runs over the page.
 ## History
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
