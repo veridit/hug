@@ -34,7 +34,7 @@ Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter
 
 ## Acceptance
 - [ ] ~~Verify How to delete a file, such as this that I created to test? I.e. command palette?~~ (not relevant: placeholder from the screen capture, replaced by checks 2-5, crab, 2026-12-24)
-- [ ] Test: - on a FILES row asks "remove NAME?", Enter removes it and notes it, Esc keeps it, and focus lands on the next file
+- [x] Test: - on a FILES row asks "remove NAME?", Enter removes it and notes it, Esc keeps it, and focus lands on the next file
 - [ ] Golden: the FILES heading and help name - removes, also at 80 columns
 - [ ] Test: typing delete, remove or rm in the palette offers detach, shown with the word typed
 - [ ] Jørgen removes a test file without looking up how, after release
@@ -44,6 +44,7 @@ Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter
 
 file:screen-1759.ans (12126 bytes, sha256:3ba693b8) screen capture from hug tui
 see 7s8f61 note: same branch 7s8f61, red tests TestMinusRemovesTheMarkedFile, TestFilesHeadingNamesMinusRemoves, TestPaletteFindsDetachAsDelete at 90bc2e229.
+check 2: f7c85f529: TestMinusRemovesTheMarkedFile (asks 'remove NAME?', Esc keeps, Enter removes, commit 'hug task detach', focus on next) and TestMinusRemovesTheOnlyFile (heading goes, focus on checks); mutants: key off, focus fallback off -> fail
 ## History
 - 2026-12-24T18:00 new task 1 by jhf
 - 2026-12-24T18:00 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
