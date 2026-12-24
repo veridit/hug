@@ -11,11 +11,13 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T18:45"
 doing_with: "75mxf3"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_since: "2026-12-24T18:56"
+review_by: "crab"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter
 - [ ] ~~Verify How to delete a file, such as this that I created to test? I.e. command palette?~~ (not relevant: placeholder from the screen capture, replaced by checks 2-5, crab, 2026-12-24)
 - [x] Test: - on a FILES row asks "remove NAME?", Enter removes it and notes it, Esc keeps it, and focus lands on the next file
 - [x] Golden: the FILES heading and help name - removes, also at 80 columns
-- [ ] Test: typing delete, remove or rm in the palette offers detach, shown with the word typed
+- [x] Test: typing delete, remove or rm in the palette offers detach, shown with the word typed
 - [ ] Jørgen removes a test file without looking up how, after release
 
 ## Notes
@@ -46,8 +48,10 @@ file:screen-1759.ans (12126 bytes, sha256:3ba693b8) screen capture from hug tui
 see 7s8f61 note: same branch 7s8f61, red tests TestMinusRemovesTheMarkedFile, TestFilesHeadingNamesMinusRemoves, TestPaletteFindsDetachAsDelete at 90bc2e229.
 check 2: f7c85f529: TestMinusRemovesTheMarkedFile (asks 'remove NAME?', Esc keeps, Enter removes, commit 'hug task detach', focus on next) and TestMinusRemovesTheOnlyFile (heading goes, focus on checks); mutants: key off, focus fallback off -> fail
 check 3: f7c85f529: TestFilesHeadingNamesMinusRemoves at 80/100; help row added, testdata/help/contexts.txt updated
+check 4: f7c85f529: TestPaletteFindsDetachAsDelete: delete/remove/rm offer detach shown '(word) Remove one of its files'; mutant aka off -> fails
 ## History
 - 2026-12-24T18:00 new task 1 by jhf
 - 2026-12-24T18:00 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:00 new task 1 acknowledged by crab
 - 2026-12-24T18:45 todo -> doing/active (take with 75mxf3)
+- 2026-12-24T18:56 doing/active -> doing/review (review: panda ticked the last own check)
