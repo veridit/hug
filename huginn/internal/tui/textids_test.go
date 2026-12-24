@@ -118,6 +118,7 @@ func TestTabReachesIDInCheckAndQuestion(t *testing.T) {
 		}
 		text := strings.NewReplacer(idsReplacer(ids)...).Replace(g)
 		text = regexp.MustCompile(`\d{4}-\d\d-\d\d(T\d\d:\d\d)?`).ReplaceAllStringFunc(text, func(d string) string { return strings.Repeat("#", len(d)) })
+		text = regexp.MustCompile(`\(or [0-9a-z]{1,5}…`).ReplaceAllString(text, "(or ID…") // an id cut by the status line is random
 		golden = append(golden, "== check id marked at "+strconv.Itoa(w), text)
 	}
 	goldenFile(t, "testdata/detail/check-ids.txt", strings.Join(golden, "\n")+"\n")
@@ -134,7 +135,7 @@ func TestIDsInTextsAreStopsInReadingOrder(t *testing.T) {
 	m, ids := textBoard(t)
 	m = openTask(t, m, ids["Mainta"])
 	tk, _ := m.selected()
-	want := "text:Goalid text:Purpos text:Princi details:Detail check:Checkd asked:Askedq asked:Checkd request:Reques resolved:Resolv"
+	want := "stage:Askedq stage:Checkd text:Goalid text:Purpos text:Princi details:Detail check:Checkd asked:Askedq asked:Checkd request:Reques resolved:Resolv"
 	if got := stopsOf(m, tk, ids); got != want {
 		t.Fatalf("stops\n %s\nwant\n %s", got, want)
 	}
@@ -143,13 +144,14 @@ func TestIDsInTextsAreStopsInReadingOrder(t *testing.T) {
 		ring = append(ring, strconv.Itoa(s.pane))
 	}
 	p, a, i, f := strconv.Itoa(focusPage), strconv.Itoa(focusAcceptance), strconv.Itoa(focusIDs), strconv.Itoa(focusFold)
-	if got, want := strings.Join(ring, " "), strings.Join([]string{p, i, i, i, f, i, a, i, i, i, i, i, f}, " "); got != want {
-		t.Fatalf("ring %s, want %s (page, 3 description ids, DETAILS, the Details id, checks, 3 check ids, 2 request ids, HISTORY folded)", got, want)
+	if got, want := strings.Join(ring, " "), strings.Join([]string{p, i, i, i, i, i, f, i, a, i, i, i, i, i, f}, " "); got != want {
+		t.Fatalf("ring %s, want %s (page, the status line's 2 ids, 3 description ids, DETAILS, the Details id, checks, 3 check ids, 2 request ids, HISTORY folded)", got, want)
 	}
 	// From the page, Tab marks each where it stands.
 	m.detailPane = focusPage
 	marks := []string{"Builds on ▸" + ids["Goalid"], "So ▸" + ids["Purpos"], "As ▸" + ids["Princi"], "▸ DETAILS", "Seen in ▸" + ids["Detail"],
 		"", "opens ▸" + ids["Checkd"], "open ▸" + ids["Askedq"], "(or ▸" + ids["Checkd"], "at ▸" + ids["Reques"], "in ▸" + ids["Resolv"]}
+	m = press(m, "tab", "tab") // the status line's two ids come first (zpywwm)
 	for k, mark := range marks {
 		m = press(m, "tab")
 		text := detailPlain(m)
@@ -199,7 +201,7 @@ func TestIDStopsOncePerPlace(t *testing.T) {
 	tk := mustTask(t, m, ids["Mainta"])
 	// Checkd stands in check 2 and in its question: two stops. The
 	// question names Askedq then Checkd, each once.
-	if got := stopsOf(m, tk, ids); strings.Count(got, ":Checkd") != 2 {
+	if got := stopsOf(m, tk, ids); strings.Count(got, ":Checkd") != 3 { // the status line under the title names it too (zpywwm)
 		t.Fatalf("Checkd is not a stop in both the check and the question: %s", got)
 	}
 	if _, err := m.store.Note(ids["Mainta"], "both "+ids["Goalid"]+" and "+ids["Goalid"]+" again"); err != nil {

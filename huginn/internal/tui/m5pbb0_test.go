@@ -53,7 +53,7 @@ func TestOldAnswerLeavesEveryQuestionAnswerable(t *testing.T) {
 				t.Fatalf("question 2 not answered (message %q):\n%s", m.message, b)
 			}
 			after := ansi.Strip(m.View())
-			if afterPage := ansi.Strip(m.detailText(tk)); answerActions(afterPage) != 2 || !strings.Contains(after, "✓ jhf answered question 2: both may resolve") {
+			if afterPage := ansi.Strip(m.detailText(tk)); answerActions(afterPage) != 2 || strings.Contains(after, "answered question 2") { // the answer is for crab, not in jhf's header (2ps3d8)
 				t.Fatalf("after answering 2 (message %q):\n%s", m.message, afterPage)
 			}
 			golden = append(golden, "== question 2 answered", after)

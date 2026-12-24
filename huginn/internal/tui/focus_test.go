@@ -275,7 +275,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 		m.detailPane = pane
 		text := detailPlain(m)
 		heads := strings.Count(text, "▸ ")
-		trail := strings.Contains(ansi.Strip(strings.Join(m.detailHeader(m.visible[m.cursor]), "\n")), "▸  "+m.visible[m.cursor].ID+"   Main")
+		trail := strings.Contains(ansi.Strip(strings.Join(m.detailHeader(m.visible[m.cursor]), "\n")), m.visible[m.cursor].ID+"▸")
 		switch pane {
 		case focusAcceptance:
 			if heads != 1 || !strings.Contains(text, "▸ ACCEPTANCE") || trail {
@@ -401,7 +401,7 @@ func TestFocusTabBarShowsTrailInTask(t *testing.T) {
 		t.Fatalf("breadcrumb %q", got)
 	}
 	page := press(m, "l", "l")
-	if !strings.Contains(ansi.Strip(page.View()), "▸  "+main.ID+"   Main") || strings.Contains(crumb(page), "▸") {
+	if !strings.Contains(ansi.Strip(page.View()), main.ID+"▸") || strings.Contains(crumb(page), "▸") {
 		t.Fatalf("page focus: ▸ before the subject, not in the breadcrumb:\n%s", ansi.Strip(page.View()))
 	}
 	followed := press(m, "l", "enter")

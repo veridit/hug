@@ -139,7 +139,7 @@ func helpContexts(t *testing.T) map[string]model {
 		out[fmt.Sprintf("task:%d", pane)] = mm
 	}
 	ids, idMap := idBoard(t)
-	out["task:ids"] = press(openID(t, ids, idMap["Main"]), "shift+tab", "shift+tab") // the stage's id
+	out["task:ids"] = press(openID(t, ids, idMap["Main"]), "shift+tab") // the stage's id, under the title (zpywwm)
 	g, _ := glanceModel(t, 140, 40)
 	out["file"] = press(toFiles(t, openTask(t, g, "000001")), " ")
 	out["palette"] = press(m, ":")

@@ -5,7 +5,7 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details                                     
   fix: hug task set p87ngv --goal "one sentence" --details "..."                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                            
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? Should questions and requests both become threads, so the ## Questions and ## Requests sections are replaced (old ones migrated), or do threads sit beside  
     them?                                                                                                                                                       
@@ -51,7 +51,7 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details                                     
   fix: hug task set p87ngv --goal "one sentence" --details "..."                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                            
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 · ? Should questions and requests both become threads, so the ## Questions and ## Requests sections are replaced (old ones migrated), or do threads sit beside  
     them?                                                                                                                                                       
@@ -96,10 +96,9 @@ HUG · overview › ASKED                                                       
 created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s                                                                                                   
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details                                     
   fix: hug task set p87ngv --goal "one sentence" --details "..."                                                                                                
-✓ jhf answered question 2: both may resolve                                                                                                                     
-  unread by crab                                                                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                            
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                               
+         └ question for you: Should questions and requests both become threads, so the ## Questions and ## Requests sections are replaced (old one…  since 09:56
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? Should questions and requests both become threads, so the ## Questions and ## Requests sections are replaced (old ones migrated), or do threads sit beside  
     them?                                                                                                                                                       
@@ -134,5 +133,6 @@ comment, ? question, r request; open marks are highlighted calmly (qh9ep1 check 
                                                                                                                                                                 
 ACCEPTANCE ○4                                                                                                                                                   
 · ☐ 1. Jørgen approves a mock (CLI transcript plus TUI frames at 100x30) of a thread on a quoted sentence, a reply and a resolve                                
+· ☐ 2. An outdated anchor (quoted text edited away) keeps its thread and shows it as outdated (test)                                                            
 ↓── • answered p87ngv ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      

@@ -4,7 +4,7 @@ HUG · overview › ASKED                                    Q · 1 question for
 created ########## · updated ########## · mainta                                
 ────────────────────────────────────────────────────────────────────────────────
 MAINTA   Mainta                                                                 
-         └ asked: check 2 · after the release: open ASKEDQ (or 83m…  since 11:50
+         └ asked: check 2 · after the release: open ASKEDQ (or ID…  since 11:50
 ────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                            
 Builds on GOALID.                                                               

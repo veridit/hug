@@ -83,7 +83,7 @@ func TestSeveralQuestionsEachAnswered(t *testing.T) {
 	if afterPage := ansi.Strip(m.withUnfolded("questions").detailText(tk)); strings.Contains(afterPage, "? Keep folding") || !strings.Contains(afterPage, "└ jhf: yes, keep folding") || !strings.Contains(afterPage, "Is the mark sign right?") || !strings.Contains(afterPage, "Ship it today?") || answerActions(afterPage) != 2 {
 		t.Fatalf("after answering 2:\n%s", afterPage)
 	}
-	if !strings.Contains(after, "> ? Is the mark sign right?") || !strings.Contains(after, "✓ jhf answered question 2: yes, keep folding") {
+	if !strings.Contains(after, "> ? Is the mark sign right?") || strings.Contains(after, "answered question 2") {
 		t.Fatalf("after answering 2, the > is not on question 1 or the header does not say question 2:\n%s", after)
 	}
 	golden = append(golden, "== question 2 answered", after)
