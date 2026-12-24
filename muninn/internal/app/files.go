@@ -67,3 +67,8 @@ func (a *App) indexFiles(ctx context.Context, changed []ingest.NativeMemory, vec
 	}
 	return a.Indexer.ApplyFiles(ctx, filesStore(), ids, vecs)
 }
+
+// CaptureHook runs inside a capture's write at a named stage ("created": the
+// new memory is written and journaled, the original not yet retired); an
+// error stops the write there, as a kill would. Tests only.
+var CaptureHook = func(stage string) error { return nil }
