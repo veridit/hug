@@ -101,6 +101,7 @@ check 3: Jørgen 2026-12-24 18:19: "Yes, let's try this." Frame: widget-coordina
 hug land (crab): step: replayed 23d22e5e451f39f4798f01200f579ec29f0a4750 as 9a6c6607fc29c2631a6e2fdc38de58c19c851bc9 onto origin/main 077d59a4bd35c5acdfa6c5592fa64edde8cef674
 hug land (crab): step: pushed 9a6c6607fc29c2631a6e2fdc38de58c19c851bc9 to ci/r7pveh-land
 hug land (crab): step: CI run 51677219433 on 9a6c6607fc29c2631a6e2fdc38de58c19c851bc9
+hug land (crab): step: local green 9a6c6607fc29c2631a6e2fdc38de58c19c851bc9 extras
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
