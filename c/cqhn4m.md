@@ -63,6 +63,7 @@ shipped in v2612.0.1 (16ab96e)
 handed on after v2612.0.1: check 4 open, crab's active work
 crab 20:45: still open; closes with tykdwy (per the 12-20 plan), which waits behind the bug run.
 crab 2026-12-23: its own code is done; check 4 waits on tykdwy, which nobody has taken yet.
+crab 2026-12-24: unchanged. Its own code is done, check 4 waits on tykdwy, which is todo.
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
 - 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)
