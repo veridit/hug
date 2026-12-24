@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/muninn/internal/shortid"
 )
 
 // migrated gives a store of n memories already migrated; an older hug then
@@ -75,6 +77,8 @@ func TestFoldInTakesAnImportThatKeepsAnOlderTime(t *testing.T) {
 		Created: time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), Updated: time.Date(2020, 1, 2, 0, 0, 0, 0, time.UTC)}
 	edited := mems[4]
 	edited.Content, edited.Updated = "edited by import", time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC) // older than the original
+	wantSID := mems[4].SID
+	edited.SID = shortid.Full(edited.ID)[:len(wantSID)+2] // an older hug may extend a short id; the file's stays
 	if err := SaveNative(native, []NativeMemory{imp, edited}); err != nil {
 		t.Fatal(err)
 	}
@@ -86,6 +90,8 @@ func TestFoldInTakesAnImportThatKeepsAnOlderTime(t *testing.T) {
 	}
 	if m, _ := s.Read(edited.ID); m.Content != "edited by import" {
 		t.Errorf("an edit with an old stamp was dropped: %q", m.Content)
+	} else if m.SID != wantSID {
+		t.Errorf("the edit changed the short id from %q to %q", wantSID, m.SID)
 	}
 }
 
@@ -136,9 +142,9 @@ func TestFoldInWhenBothSidesChangedOneMemory(t *testing.T) {
 		content string
 	}
 	for _, c := range []struct {
-		name      string
+		name       string
 		store, old side
-		winner    string // "store" or "old"
+		winner     string // "store" or "old"
 	}{
 		{"old retires, store edits", side{false, time.Hour, "store edit"}, side{true, 2 * time.Hour, "old retire"}, "old"},
 		{"store retires, old edits later", side{true, time.Hour, "store retire"}, side{false, 5 * time.Hour, "old edit"}, "store"},

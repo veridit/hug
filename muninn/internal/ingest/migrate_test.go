@@ -259,7 +259,7 @@ func TestMigrateStopsOnAnyDifferenceAndChangesNothing(t *testing.T) {
 		}
 		// A file that no longer equals its source row (disk fault, another writer).
 		s := FileStore{Root: filesRoot(native)}
-		m, _ := s.Read("mem_0000000000000003")
+		m, _ := s.Read("mem_0000000000000021")
 		m.Content += " corrupted"
 		return s.Write(m)
 	}
@@ -277,3 +277,58 @@ func TestMigrateStopsOnAnyDifferenceAndChangesNothing(t *testing.T) {
 }
 
 func tryLockFile(p string) (func(), bool, error) { return flock.TryAcquire(p) }
+
+// A killed run copied a memory that an older hug forgets before the next
+// run: the next run does not keep its file.
+func TestMigrateDropsTheCopyOfAMemoryForgottenAfterAKill(t *testing.T) {
+	native, mems := migFixture(t, 30)
+	errKilled := errors.New("killed")
+	migrateHook = func(stage string, n int) error {
+		if stage == "copy" && n == 20 {
+			return errKilled
+		}
+		return nil
+	}
+	_, err := MigrateToFiles(native)
+	migrateHook = func(string, int) error { return nil }
+	if !errors.Is(err, errKilled) {
+		t.Fatal(err)
+	}
+	forgotten := mems[3].ID // copied by the killed run
+	if err := UpdateNative(native, func(ms []NativeMemory) ([]NativeMemory, bool, error) {
+		var out []NativeMemory
+		for _, m := range ms {
+			if m.ID != forgotten {
+				out = append(out, m)
+			}
+		}
+		return out, true, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (FileStore{Root: filesRoot(native)}).Read(forgotten); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the forgotten memory is still a file: %v", err)
+	}
+}
+
+// The lock is held for a fraction of the migration: the copy and verify of
+// 22k memories run without it. Ratio, never an absolute time.
+func TestMigrateBenchLockHeldIsAFractionOfTheRun(t *testing.T) {
+	if os.Getenv("HUG_BENCH") == "" {
+		t.Skip("HUG_BENCH=1 runs the benchmark tests")
+	}
+	native, _ := migFixture(t, 22064)
+	start := time.Now()
+	rep, err := MigrateToFiles(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	total := time.Since(start)
+	t.Logf("22064 memories: run %v, memories.json.lock held %v (%d reads, %d writes under it)", total, rep.LockHeld, rep.LockedReads, rep.LockedWrites)
+	if rep.LockHeld*10 > total {
+		t.Errorf("the lock was held %v of a %v run: more than a tenth", rep.LockHeld, total)
+	}
+}

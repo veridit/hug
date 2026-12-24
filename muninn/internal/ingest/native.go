@@ -101,47 +101,9 @@ func LoadNative(path string) ([]NativeMemory, error) {
 	if err := json.Unmarshal(b, &f); err != nil {
 		return nil, err
 	}
-	assignNativeSIDs(f.Memories)
-	seen := map[string]NativeMemory{}
-	out := make([]NativeMemory, 0, len(f.Memories))
-	duplicates, rekeyed := 0, 0
-	reserved := map[string]bool{}
-	for _, m := range f.Memories {
-		reserved[m.ID] = true
-	}
-	for _, m := range f.Memories {
-		if old, exists := seen[m.ID]; exists {
-			// Retries of the old append path could differ only in write time.
-			// Preserve the first row, but never collapse conflicting memories.
-			compare := old
-			compare.Created, compare.Updated, compare.SID = m.Created, m.Updated, m.SID
-			if reflect.DeepEqual(compare, m) {
-				duplicates++
-				continue
-			}
-			// Legacy capture IDs identified an output position, not its content.
-			// A regenerated response could append a different memory at that ID.
-			// Keep every payload field and retain the first row's public identity.
-			if !strings.HasPrefix(m.ID, "cap_") || !strings.HasPrefix(m.Origin, "capture:") || !strings.HasPrefix(old.Origin, "capture:") {
-				return nil, errors.New("native store has conflicting duplicate ids, refusing data loss")
-			}
-			raw, err := json.Marshal(m)
-			if err != nil {
-				return nil, err
-			}
-			for salt := 0; ; salt++ {
-				sum := sha256.Sum256(append(append([]byte(nil), raw...), []byte(fmt.Sprintf("\x00%d", salt))...))
-				id := "cap_repair_" + hex.EncodeToString(sum[:])
-				if !reserved[id] {
-					m.ID, m.SID = id, ""
-					reserved[id] = true
-					break
-				}
-			}
-			rekeyed++
-		}
-		seen[m.ID] = m
-		out = append(out, m)
+	out, duplicates, rekeyed, err := normalizeNative(f.Memories)
+	if err != nil {
+		return nil, err
 	}
 	if duplicates > 0 || rekeyed > 0 {
 		if err := SaveNative(path, out); err != nil {
@@ -162,6 +124,54 @@ func LoadNative(path string) ([]NativeMemory, error) {
 		}
 	}
 	return out, nil
+}
+
+// normalizeNative is LoadNative's repair of rows read from a store file, without
+// saving: short ids assigned, exact duplicates dropped, a conflicting legacy
+// capture id re-keyed. The migration and the fold-in read memories.json the same way.
+func normalizeNative(rows []NativeMemory) (out []NativeMemory, duplicates, rekeyed int, err error) {
+	assignNativeSIDs(rows)
+	seen := map[string]NativeMemory{}
+	out = make([]NativeMemory, 0, len(rows))
+	reserved := map[string]bool{}
+	for _, m := range rows {
+		reserved[m.ID] = true
+	}
+	for _, m := range rows {
+		if old, exists := seen[m.ID]; exists {
+			// Retries of the old append path could differ only in write time.
+			// Preserve the first row, but never collapse conflicting memories.
+			compare := old
+			compare.Created, compare.Updated, compare.SID = m.Created, m.Updated, m.SID
+			if reflect.DeepEqual(compare, m) {
+				duplicates++
+				continue
+			}
+			// Legacy capture IDs identified an output position, not its content.
+			// A regenerated response could append a different memory at that ID.
+			// Keep every payload field and retain the first row's public identity.
+			if !strings.HasPrefix(m.ID, "cap_") || !strings.HasPrefix(m.Origin, "capture:") || !strings.HasPrefix(old.Origin, "capture:") {
+				return nil, 0, 0, errors.New("native store has conflicting duplicate ids, refusing data loss")
+			}
+			raw, err := json.Marshal(m)
+			if err != nil {
+				return nil, 0, 0, err
+			}
+			for salt := 0; ; salt++ {
+				sum := sha256.Sum256(append(append([]byte(nil), raw...), []byte(fmt.Sprintf("\x00%d", salt))...))
+				id := "cap_repair_" + hex.EncodeToString(sum[:])
+				if !reserved[id] {
+					m.ID, m.SID = id, ""
+					reserved[id] = true
+					break
+				}
+			}
+			rekeyed++
+		}
+		seen[m.ID] = m
+		out = append(out, m)
+	}
+	return out, duplicates, rekeyed, nil
 }
 
 // SaveNative writes the store atomically (temp file + rename).
