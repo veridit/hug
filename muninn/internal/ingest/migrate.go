@@ -458,7 +458,10 @@ func finishSwitch(statePath, marker, backup string, count int) error {
 	if err := sharefile.Rename(tmp, marker); err != nil {
 		return err
 	}
-	return os.Remove(statePath)
+	if err := os.Remove(statePath); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
 }
 
 // FoldIn takes in memories.json after the switch: an older hug that was still

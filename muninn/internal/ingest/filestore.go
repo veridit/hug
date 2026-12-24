@@ -327,7 +327,7 @@ func (s FileStore) JournalState() (gen string, size int64, err error) {
 	n, _ := f.Read(buf)
 	line, _, ok := bytes.Cut(buf[:n], []byte("\n"))
 	if !ok || !bytes.HasPrefix(line, []byte("gen ")) {
-		return "", 0, errors.New(s.journal() + " has no generation line\nfix: hug mem index --full")
+		return "", 0, errors.New(s.journal() + " has no generation line\nfix: hug mem index")
 	}
 	return string(line[4:]), fi.Size(), nil
 }
@@ -345,7 +345,7 @@ func (s FileStore) JournalFrom(off int64) (gen string, ids []string, next int64,
 	}
 	nl := bytes.IndexByte(b, '\n')
 	if nl < 0 || !bytes.HasPrefix(b, []byte("gen ")) {
-		return "", nil, 0, errors.New(s.journal() + " has no generation line\nfix: hug mem index --full")
+		return "", nil, 0, errors.New(s.journal() + " has no generation line\nfix: hug mem index")
 	}
 	gen = string(b[4:nl])
 	if off < int64(nl+1) {

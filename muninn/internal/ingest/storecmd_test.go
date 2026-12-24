@@ -94,7 +94,7 @@ func TestAdoptAcceptsAFileChangedAfterTheBackupAndRefusesOneChangedWithoutAnUpda
 func TestAdoptRefusesAMemoriesJSONThatHoldsMemories(t *testing.T) {
 	native, _ := migFixture(t, 3)
 	_, err := AdoptFiles(native, nil)
-	if err == nil || !strings.Contains(err.Error(), "\nfix: hug mem store --migrate") {
+	if err == nil || !strings.Contains(err.Error(), "memories.json holds 3 memories") || !strings.Contains(err.Error(), "\nfix: hug mem store --migrate") {
 		t.Fatalf("adopt with a memories.json that has rows: %v", err)
 	}
 }
@@ -166,7 +166,7 @@ func TestExportJSONWritesAMemoriesJSONAnOlderHugReadsAndLeavesTheFiles(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	sameMemories(t, rows, want)
+	sameMemoriesNoSID(t, rows, want) // the export gives a memory with no short id one
 	ids, _ := fs.IDs()
 	if len(ids) != len(mems)+1 {
 		t.Fatalf("the files were touched: %d", len(ids))
@@ -177,7 +177,17 @@ func TestExportJSONWritesAMemoriesJSONAnOlderHugReadsAndLeavesTheFiles(t *testin
 		t.Fatalf("fold of the export: %+v %v", fr, err)
 	}
 	after, _ := fs.List()
-	sameMemories(t, after, want)
+	sameMemoriesNoSID(t, after, want)
+}
+
+func sameMemoriesNoSID(t *testing.T, got, want []NativeMemory) {
+	t.Helper()
+	for _, l := range [][]NativeMemory{got, want} {
+		for i := range l {
+			l[i].SID = ""
+		}
+	}
+	sameMemories(t, got, want)
 }
 
 func TestExportJSONStopsOnADamagedFileAndWritesNothing(t *testing.T) {
@@ -205,7 +215,103 @@ func TestExportJSONStopsOnADamagedFileAndWritesNothing(t *testing.T) {
 func TestExportJSONRefusesAStoreThatIsNotFiles(t *testing.T) {
 	native, _ := migFixture(t, 2)
 	_, err := ExportJSON(native)
-	if err == nil || !strings.Contains(err.Error(), "\nfix: ") {
+	if err == nil || !strings.Contains(err.Error(), "nothing to export") || !strings.Contains(err.Error(), "\nfix: ") {
 		t.Fatalf("export of a store that is memories.json: %v", err)
+	}
+}
+
+func TestCheckFilesOfAStoreStillInMemoriesJSONIsStrict(t *testing.T) {
+	native, mems := migFixture(t, 5)
+	fs := FileStore{Root: filesRoot(native)}
+	for _, m := range mems { // the files of a copy that is not the switch yet
+		if err := fs.Write(m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if d, err := CheckFiles(native); err != nil || len(d) != 0 {
+		t.Fatalf("equal copy: %v %v", d, err)
+	}
+	newer := mems[0]
+	newer.Content += " later"
+	newer.Updated = newer.Updated.Add(time.Hour)
+	if err := fs.Write(newer); err != nil { // newer file: a difference while memories.json is the store
+		t.Fatal(err)
+	}
+	extra := mems[1]
+	extra.ID = "mem_00000000000000ee"
+	if err := fs.Write(extra); err != nil {
+		t.Fatal(err)
+	}
+	d, err := CheckFiles(native)
+	joined := strings.Join(d, "\n")
+	if err != nil || len(d) != 2 || !strings.Contains(joined, mems[0].ID+": differs") || !strings.Contains(joined, "mem_00000000000000ee: file with no row") {
+		t.Fatalf("strict check: %v %v", d, err)
+	}
+}
+
+func TestExportJSONTakesInWhatAnOlderHugWroteFirst(t *testing.T) {
+	native, mems := migFixture(t, 4)
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	old := NativeMemory{ID: "mem_00000000000000dd", Content: "written by an older hug", Category: "fact", Scope: "global", Active: true,
+		Created: time.Now().UTC().Add(time.Minute), Updated: time.Now().UTC().Add(time.Minute)}
+	if err := SaveNative(native, []NativeMemory{old}); err != nil {
+		t.Fatal(err)
+	}
+	n, err := ExportJSON(native)
+	if err != nil || n != len(mems)+1 {
+		t.Fatalf("export: %d %v", n, err)
+	}
+	b, _ := os.ReadFile(native)
+	rows, _ := readRows(b)
+	found := false
+	for _, r := range rows {
+		found = found || r.ID == old.ID
+	}
+	if !found {
+		t.Fatal("the memory the older hug wrote is not in the export")
+	}
+}
+
+func TestExportJSONStopsWhenAnOlderHugWritesMemoriesJSONUnderIt(t *testing.T) {
+	native, _ := migFixture(t, 3)
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	exportHook = func(stage, path string) {
+		if stage == "locked" {
+			os.WriteFile(path, []byte(`{"version":1,"memories":[]}`), 0o600)
+		}
+	}
+	defer func() { exportHook = func(string, string) {} }()
+	_, err := ExportJSON(native)
+	if err == nil || !strings.Contains(err.Error(), "\nfix: hug mem store --export-json") {
+		t.Fatalf("export over a file that appeared: %v", err)
+	}
+	b, _ := os.ReadFile(native)
+	if string(b) != `{"version":1,"memories":[]}` {
+		t.Fatalf("the file that appeared was overwritten: %s", b)
+	}
+}
+
+func TestExportJSONRemovesAFileThatDoesNotReadBackEqual(t *testing.T) {
+	native, _ := migFixture(t, 3)
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	exportHook = func(stage, path string) {
+		if stage == "written" {
+			b, _ := os.ReadFile(path)
+			os.WriteFile(path, []byte(strings.Replace(string(b), "synthetic memory 1", "synthetic memory X", 1)), 0o600)
+		}
+	}
+	defer func() { exportHook = func(string, string) {} }()
+	_, err := ExportJSON(native)
+	if err == nil || !strings.Contains(err.Error(), "did not read back equal") {
+		t.Fatalf("export that does not verify: %v", err)
+	}
+	if _, serr := os.Stat(native); !errors.Is(serr, os.ErrNotExist) {
+		t.Fatal("an export that did not verify was left in place")
 	}
 }
