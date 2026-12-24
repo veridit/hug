@@ -213,14 +213,17 @@ func TestMigrateResumesAfterAKillAtEveryStage(t *testing.T) {
 			if !errors.Is(err, errKilled) {
 				t.Fatalf("the kill at %s %d did not stop the run: %v", kill.stage, kill.n, err)
 			}
-			rep, err := MigrateToFiles(native)
-			if err != nil {
+			if _, err := MigrateToFiles(native); err != nil {
 				t.Fatalf("the run after the kill: %v", err)
 			}
 			got, _ := FileStore{Root: filesRoot(native)}.List()
 			sameMemories(t, got, want)
-			if b, err := os.ReadFile(rep.Backup); err != nil || !bytes.Equal(b, orig) {
-				t.Errorf("backup %q is not the source (err %v)", rep.Backup, err)
+			baks, _ := filepath.Glob(filepath.Join(filepath.Dir(native), "memories.json.bak-*"))
+			if len(baks) != 1 {
+				t.Fatalf("%d backups, want 1: %v", len(baks), baks)
+			}
+			if b, err := os.ReadFile(baks[0]); err != nil || !bytes.Equal(b, orig) {
+				t.Errorf("backup %q is not the source (err %v)", baks[0], err)
 			}
 			if _, err := os.Stat(store.MigratedMarker(filepath.Dir(native))); err != nil {
 				t.Errorf("no marker after the resumed run: %v", err)
@@ -312,6 +315,10 @@ func TestMigrateDropsTheCopyOfAMemoryForgottenAfterAKill(t *testing.T) {
 	if _, err := (FileStore{Root: filesRoot(native)}).Read(forgotten); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the forgotten memory is still a file: %v", err)
 	}
+	// The migration deletes no memory file: the copy is kept aside.
+	if kept, _ := filepath.Glob(filepath.Join(filesRoot(native), "_stale-*", forgotten+".md")); len(kept) != 1 {
+		t.Errorf("the forgotten memory's copy is not in memories/_stale-*/ (%v)", kept)
+	}
 }
 
 // The lock is held for a fraction of the migration: the copy and verify of
@@ -331,4 +338,137 @@ func TestMigrateBenchLockHeldIsAFractionOfTheRun(t *testing.T) {
 	if rep.LockHeld*10 > total {
 		t.Errorf("the lock was held %v of a %v run: more than a tenth", rep.LockHeld, total)
 	}
+}
+
+// crab 4/5: an existing backup is never replaced; a taken name makes another.
+func TestMigrateNeverReplacesABackup(t *testing.T) {
+	native, _ := migFixture(t, 10)
+	taken := filepath.Join(filepath.Dir(native), "memories.json.bak-"+time.Now().UTC().Format("20060102"))
+	if err := os.WriteFile(taken, []byte("an earlier backup\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// An existing backup alone does not make it a store with memory files.
+	rep, err := MigrateToFiles(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(taken); string(b) != "an earlier backup\n" {
+		t.Errorf("the earlier backup was replaced: %q", b)
+	}
+	if rep.Backup == taken || rep.Backup == "" {
+		t.Errorf("new backup %q, want another name", rep.Backup)
+	}
+	if b, _ := os.ReadFile(rep.Backup); !strings.Contains(string(b), "synthetic memory 0") {
+		t.Error("the new backup does not hold the source")
+	}
+}
+
+// The state with neither store never exists: at the marker memories.json is
+// still there, and a kill after it leaves one equal to its baseline.
+func TestMigrateNeverLeavesNeitherStore(t *testing.T) {
+	native, _ := migFixture(t, 10)
+	migrateHook = func(stage string, n int) error {
+		if stage == "after-rename" { // the marker is written; memories.json not yet removed
+			if !fileExists(native) || !fileExists(store.MigratedMarker(filepath.Dir(native))) {
+				t.Error("at the marker memories.json or the marker is missing")
+			}
+			if baks, _ := filepath.Glob(native + ".bak-*"); len(baks) != 1 {
+				t.Errorf("backups at the marker: %v, want 1", baks)
+			}
+			return errors.New("killed")
+		}
+		return nil
+	}
+	defer func() { migrateHook = func(string, int) error { return nil } }()
+	if _, err := MigrateToFiles(native); err == nil {
+		t.Fatal("want the kill")
+	}
+	migrateHook = func(string, int) error { return nil }
+	fr, err := FoldIn(native)
+	if err != nil || fr.Folded != 0 || fr.Conflicts != 0 {
+		t.Errorf("a memories.json equal to its baseline folded %+v (%v), want nothing", fr, err)
+	}
+}
+
+// crab 7: one sync of the filesystem before the switch.
+func TestMigrateSyncsBeforeTheMarker(t *testing.T) {
+	native, _ := migFixture(t, 10)
+	ran := false
+	migrateHook = func(stage string, n int) error {
+		if stage == "sync" {
+			ran = true
+			if fileExists(store.MigratedMarker(filepath.Dir(native))) {
+				t.Error("the marker exists before the sync")
+			}
+		}
+		return nil
+	}
+	defer func() { migrateHook = func(string, int) error { return nil } }()
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	if !ran {
+		t.Error("no sync stage before the marker")
+	}
+}
+
+// crab 2 and d: files without a marker or a migration in progress, or a
+// memories.json that is missing while files or backups exist, is not a new
+// store: stop with a fix, delete nothing.
+func TestMigrateStopsWhenTheStateIsNotANewStore(t *testing.T) {
+	t.Run("files without marker", func(t *testing.T) {
+		native, _ := migFixture(t, 12)
+		if _, err := MigrateToFiles(native); err != nil {
+			t.Fatal(err)
+		}
+		os.Remove(store.MigratedMarker(filepath.Dir(native)))
+		_, err := MigrateToFiles(native)
+		if err == nil || !strings.Contains(err.Error(), "\nfix: ") {
+			t.Fatalf("want a refusal with a fix: line, got %v", err)
+		}
+		if got, _ := (FileStore{Root: filesRoot(native)}).List(); len(got) != 12 {
+			t.Errorf("%d files, want 12", len(got))
+		}
+	})
+	t.Run("files and a memories.json, no marker", func(t *testing.T) {
+		native, _ := migFixture(t, 12)
+		rep, err := MigrateToFiles(native)
+		if err != nil {
+			t.Fatal(err)
+		}
+		os.Remove(store.MigratedMarker(filepath.Dir(native)))
+		if err := os.Link(rep.Backup, native); err != nil { // an old memories.json came back
+			t.Fatal(err)
+		}
+		_, err = MigrateToFiles(native)
+		if err == nil || !strings.Contains(err.Error(), "\nfix: ") {
+			t.Fatalf("files without a marker beside a memories.json: %v, want a refusal", err)
+		}
+		if got, _ := (FileStore{Root: filesRoot(native)}).List(); len(got) != 12 {
+			t.Errorf("%d files, want 12", len(got))
+		}
+	})
+	t.Run("memories.json missing, backup exists", func(t *testing.T) {
+		native, _ := migFixture(t, 12)
+		if err := os.Rename(native, native+".bak-20260101"); err != nil {
+			t.Fatal(err)
+		}
+		_, err := MigrateToFiles(native)
+		if err == nil || !strings.Contains(err.Error(), "\nfix: ") {
+			t.Fatalf("a missing memories.json beside a backup is not a new store: %v", err)
+		}
+		if fileExists(store.MigratedMarker(filepath.Dir(native))) {
+			t.Error("a marker was written")
+		}
+	})
+	t.Run("truly new", func(t *testing.T) {
+		dir := t.TempDir()
+		rep, err := MigrateToFiles(filepath.Join(dir, "memories.json"))
+		if err != nil || rep.Count != 0 {
+			t.Fatalf("a new store: %+v %v", rep, err)
+		}
+		if !fileExists(store.MigratedMarker(dir)) {
+			t.Error("no marker for a new store")
+		}
+	})
 }

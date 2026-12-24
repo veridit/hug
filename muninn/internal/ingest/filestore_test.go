@@ -245,3 +245,27 @@ func TestFileStoreTextLockSerializesSameTextOnly(t *testing.T) {
 	rel()
 	<-got
 }
+
+// crab 7: one damaged file is skipped, counted and named; the rest is listed.
+func TestFileStoreScanSkipsADamagedFile(t *testing.T) {
+	s := FileStore{Root: t.TempDir()}
+	for _, id := range []string{"mem_0000000000000001", "mem_0000000000000002", "mem_0000000000000003"} {
+		if err := s.Write(fsMem(id, "text "+id)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p, _ := s.Path("mem_0000000000000002")
+	if err := os.WriteFile(p, []byte("---\n{not json\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, damaged, err := s.Scan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || len(damaged) != 1 || damaged[0] != p {
+		t.Errorf("scan: %d memories, damaged %v, want 2 and [%s]", len(got), damaged, p)
+	}
+	if l, err := s.List(); err != nil || len(l) != 2 {
+		t.Errorf("List with a damaged file: %d, %v, want 2 and no error", len(l), err)
+	}
+}

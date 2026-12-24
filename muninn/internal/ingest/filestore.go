@@ -212,23 +212,30 @@ func (s FileStore) Read(id string) (NativeMemory, error) {
 	return m, nil
 }
 
-// List reads every memory file (migration, export and repair only: it is slow).
+// List reads every memory file (migration, export and repair only: it is
+// slow). A damaged file is skipped, not an error; Scan names them.
 func (s FileStore) List() ([]NativeMemory, error) {
+	mems, _, err := s.Scan()
+	return mems, err
+}
+
+// Scan is List that also returns the paths of the files it could not read or
+// parse: one damaged file does not hide the memories after it.
+func (s FileStore) Scan() (mems []NativeMemory, damaged []string, err error) {
 	dirs, err := os.ReadDir(s.Root)
 	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var out []NativeMemory
 	for _, d := range dirs {
 		if !d.IsDir() || len(d.Name()) != 2 {
-			continue // .locks, _retired, _conflicts
+			continue // .locks, _retired, _conflicts, _stale-*
 		}
 		files, err := os.ReadDir(filepath.Join(s.Root, d.Name()))
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		for _, f := range files {
 			if !strings.HasSuffix(f.Name(), ".md") {
@@ -236,12 +243,13 @@ func (s FileStore) List() ([]NativeMemory, error) {
 			}
 			m, err := s.Read(strings.TrimSuffix(f.Name(), ".md"))
 			if err != nil {
-				return nil, err
+				damaged = append(damaged, filepath.Join(s.Root, d.Name(), f.Name()))
+				continue
 			}
-			out = append(out, m)
+			mems = append(mems, m)
 		}
 	}
-	return out, nil
+	return mems, damaged, nil
 }
 
 func (s FileStore) journal() string { return filepath.Join(s.Root, ".changes") }

@@ -57,7 +57,6 @@ type migrationMarker struct {
 }
 
 type migrating struct {
-	Backup  string    `json:"backup"`
 	Started time.Time `json:"started"`
 }
 
@@ -156,18 +155,85 @@ func (s FileStore) verifyAll(want []NativeMemory, stage string) error {
 	return nil
 }
 
-func backupName(dir string, now time.Time) string {
+// backupName is a name for the baseline copy that no file has yet.
+func backupName(dir string, now time.Time, taken int) string {
 	base := filepath.Join(dir, "memories.json.bak-"+now.UTC().Format("20060102"))
-	if _, err := os.Stat(base); err == nil {
-		base += now.UTC().Format("T150405")
+	if taken > 0 {
+		base += fmt.Sprintf("T%s-%d", now.UTC().Format("150405"), taken)
 	}
 	return base
 }
 
-func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+func fileExists(p string) bool { _, err := os.Lstat(p); return err == nil }
 
-// MigrateToFiles migrates the store next to nativePath. Already migrated is no
-// work: the report has no Backup.
+// linkBackup makes the backup a second name of memories.json (a copy where
+// links fail), never replacing a file: a taken name makes it pick another.
+// The backup is made before the marker and memories.json is removed only after
+// it, so there is never a moment with neither.
+func linkBackup(dir, native string, now time.Time) (string, error) {
+	for taken := 0; taken < 1000; taken++ {
+		name := backupName(dir, now, taken)
+		err := os.Link(native, name)
+		if err == nil {
+			return name, nil
+		}
+		if errors.Is(err, os.ErrExist) {
+			continue
+		}
+		// No hard links here: copy, exclusively.
+		in, rerr := os.ReadFile(native)
+		if rerr != nil {
+			return "", rerr
+		}
+		f, oerr := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if errors.Is(oerr, os.ErrExist) {
+			continue
+		}
+		if oerr != nil {
+			return "", oerr
+		}
+		_, werr := f.Write(in)
+		if cerr := f.Close(); werr == nil {
+			werr = cerr
+		}
+		return name, werr
+	}
+	return "", errors.New("no free name for memories.json.bak-DATE\nfix: remove old memories.json.bak-* files you no longer need")
+}
+
+// existingBackups lists the dated backups of memories.json.
+func existingBackups(dir string) []string {
+	m, _ := filepath.Glob(filepath.Join(dir, "memories.json.bak-*"))
+	return m
+}
+
+// quarantine moves a memory file out of the store, to memories/_stale-STAMP/:
+// the migration deletes no memory file.
+func (s FileStore) quarantine(id, stamp string) error {
+	p, err := s.Path(id)
+	if err != nil {
+		return err
+	}
+	dst := filepath.Join(s.Root, "_stale-"+stamp)
+	if err := os.MkdirAll(dst, 0o700); err != nil {
+		return err
+	}
+	if err := os.Rename(p, filepath.Join(dst, id+".md")); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+// MigrateToFiles migrates the store next to nativePath. Run on a migrated
+// store it folds in a leftover memories.json (FoldIn), so a run repeated after
+// a kill finishes the job.
+//
+// The marker is the one commit point. Under the lock: memories.json is
+// hard-linked to the backup, the marker is written, and only then is
+// memories.json removed. A kill before the marker changes nothing; a kill
+// after it leaves a memories.json equal to its baseline, which FoldIn skips.
+// No state has neither store. The migration deletes no memory file: leftovers
+// go to memories/_stale-UTC/.
 func MigrateToFiles(nativePath string) (MigrateReport, error) {
 	var rep MigrateReport
 	dir := filepath.Dir(nativePath)
@@ -175,7 +241,9 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 	s := FileStore{Root: root}
 	marker := store.MigratedMarker(dir)
 	if fileExists(marker) {
-		return rep, nil
+		fr, err := FoldIn(nativePath)
+		rep.Resumed = fr.Moved != ""
+		return rep, err
 	}
 	if err := os.MkdirAll(root, 0o700); err != nil {
 		return rep, err
@@ -193,30 +261,18 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 	}
 
 	statePath := filepath.Join(root, ".migrating")
-	var state migrating
-	if b, err := os.ReadFile(statePath); err == nil && json.Unmarshal(b, &state) == nil && state.Backup != "" {
+	if b, err := os.ReadFile(statePath); err == nil && json.Unmarshal(b, &migrating{}) == nil {
 		rep.Resumed = true
-	} else {
-		state = migrating{Backup: backupName(dir, time.Now()), Started: time.Now().UTC()}
 	}
-
-	// A kill after the rename: memories.json is the backup now.
-	if rep.Resumed && !fileExists(nativePath) && fileExists(state.Backup) {
-		b, err := os.ReadFile(state.Backup)
-		if err != nil {
-			return rep, err
-		}
-		rows, err := readRows(b)
-		if err != nil {
-			return rep, err
-		}
-		if err := s.verifyAll(rows, "verify"); err != nil {
-			return rep, err
-		}
-		rep.Count, rep.Backup = len(rows), state.Backup
-		return rep, finishSwitch(statePath, marker, state.Backup, len(rows))
+	haveFiles, err := s.ids()
+	if err != nil {
+		return rep, err
 	}
-	b, _ := json.Marshal(state)
+	if !rep.Resumed && len(haveFiles) > 0 {
+		return rep, fmt.Errorf("hug: %s holds %d memory files but no marker and no migration in progress; memories.json is not the store to copy from\nfix: hug mem store --adopt (it checks the files against the newest memories.json.bak-* and writes the marker)", root, len(haveFiles))
+	}
+	stamp := time.Now().UTC().Format("20060102T150405Z")
+	b, _ := json.Marshal(migrating{Started: time.Now().UTC()})
 	if err := os.WriteFile(statePath, append(b, '\n'), 0o600); err != nil {
 		return rep, err
 	}
@@ -231,6 +287,9 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 		if rows, err = readRows(src); err != nil {
 			return rep, err
 		}
+	}
+	if len(rows) == 0 && (len(haveFiles) > 0 || len(existingBackups(dir)) > 0) {
+		return rep, fmt.Errorf("hug: memories.json is missing or empty but %d memory files and %d memories.json.bak-* exist; this is not a new store\nfix: restore memories.json (cp memories.json.bak-DATE memories.json), or hug mem store --adopt when the files are the store", len(haveFiles), len(existingBackups(dir)))
 	}
 	snapshot := map[string]string{}
 	for i, m := range rows {
@@ -248,8 +307,8 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 	}
 	for id := range have {
 		if _, ok := snapshot[id]; !ok {
-			// A copy by an earlier, killed run of a memory forgotten since.
-			if err := s.remove(id); err != nil {
+			// A copy by an earlier, killed run of a memory forgotten since: kept aside.
+			if err := s.quarantine(id, stamp); err != nil {
 				return rep, err
 			}
 		}
@@ -257,6 +316,12 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 	if err := s.verifyAll(rows, "verify"); err != nil {
 		return rep, err
 	}
+	// One sync of the filesystem before the switch: a power cut cannot leave
+	// empty files behind a finished marker.
+	if err := migrateHook("sync", 0); err != nil {
+		return rep, err
+	}
+	syncFilesystem()
 	if err := migrateHook("before-lock", 0); err != nil {
 		return rep, err
 	}
@@ -269,15 +334,16 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 	held := time.Now()
 	defer unlock()
 	now, err := sharefile.ReadFile(nativePath)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return rep, err
+	if errors.Is(err, os.ErrNotExist) && len(src) == 0 {
+		err = nil // a new store has none
+	}
+	if err != nil {
+		return rep, fmt.Errorf("hug: memories.json is gone while the migration copies it: %w\nfix: restore memories.json (cp memories.json.bak-DATE memories.json) and run the migration again", err)
 	}
 	if sha256.Sum256(now) != sha256.Sum256(src) {
-		var nowRows []NativeMemory
-		if len(now) > 0 {
-			if nowRows, err = readRows(now); err != nil {
-				return rep, err
-			}
+		nowRows, err := readRows(now)
+		if err != nil {
+			return rep, err
 		}
 		seen := map[string]bool{}
 		var changed []NativeMemory
@@ -295,7 +361,7 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 		}
 		for id := range snapshot {
 			if !seen[id] {
-				if err := s.remove(id); err != nil {
+				if err := s.quarantine(id, stamp); err != nil {
 					return rep, err
 				}
 				rep.LockedWrites++
@@ -309,23 +375,29 @@ func MigrateToFiles(nativePath string) (MigrateReport, error) {
 			}
 		}
 		rows = nowRows
+		syncFilesystem()
 	}
 	if err := migrateHook("before-rename", 0); err != nil {
 		return rep, err
 	}
+	backup := ""
 	if fileExists(nativePath) {
-		if err := os.Rename(nativePath, state.Backup); err != nil {
+		if backup, err = linkBackup(dir, nativePath, time.Now()); err != nil {
 			return rep, err
 		}
-	} else {
-		state.Backup = "" // a new store: nothing to keep
 	}
+	rep.Count, rep.Backup = len(rows), backup
+	if err := finishSwitch(statePath, marker, backup, len(rows)); err != nil {
+		return rep, err
+	}
+	// The switch is done. A kill here leaves memories.json equal to its baseline.
 	if err := migrateHook("after-rename", 0); err != nil {
 		return rep, err
 	}
-	rep.Count, rep.Backup = len(rows), state.Backup
-	if err := finishSwitch(statePath, marker, state.Backup, len(rows)); err != nil {
-		return rep, err
+	if backup != "" {
+		if err := os.Remove(nativePath); err != nil {
+			return rep, err
+		}
 	}
 	rep.LockHeld = time.Since(held)
 	return rep, nil
@@ -418,10 +490,13 @@ func FoldIn(nativePath string) (FoldReport, error) {
 		if err != nil {
 			return rep, err
 		}
+		// Every row that differs from its baseline goes to the journal, also
+		// when its file already equals it: a fold killed between the files
+		// and the journal is repeated, and the index must still learn of it.
+		changed = append(changed, r.ID)
 		switch {
 		case folded:
 			rep.Folded++
-			changed = append(changed, r.ID)
 		case !conflict:
 			rep.Skipped++
 		}
