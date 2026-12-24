@@ -281,6 +281,7 @@ func (e Env) agentMe(ref agentRef) (me, error) {
 			return me{}, err
 		}
 	}
+	e.bindPig(ref, name)
 	r := ref
 	m := me{named: told, Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}
 	return m, nil
@@ -624,6 +625,15 @@ func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 		msg += "; " + nick + " was the name of " + replaced + ", which has ended"
 	}
 	return Reply{"name": nick, "was": cur.Name, "harness": ref.Harness, "session": ref.ID, "message": msg, "next": "hug msg who"}, nil
+}
+
+// bindPig binds a PiG session's name to its run, so what hug task delivers to
+// the name reaches it: the hook names a session before the extension
+// registers the run (je6dqa), and the first contact that finds both does it.
+func (e Env) bindPig(ref agentRef, name string) {
+	if ref.Harness == hPig && ref.run.PID > 0 && name != "" && !strings.EqualFold(ref.run.Name, name) {
+		piginbox.Name(ref.run, ref.run.Name, name)
+	}
 }
 
 // teamConfig is the board's naming state hug team run reads: its data dir is
@@ -1039,6 +1049,7 @@ func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, nam
 			return "", "", "", false, err
 		}
 	}
+	e.bindPig(ref, name)
 	return ref.Harness, ref.ID, name, true, nil
 }
 

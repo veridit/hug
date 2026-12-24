@@ -80,3 +80,34 @@ func agentNameStep(h, id, user, cwd string, start bool) string {
 	}
 	return out
 }
+
+// sessionFirstLine is the first line for a session that hug does not name:
+// jcode (name is its own session name, it can send) and Claude Code and Codex
+// (name is HUG_USER when a person gave one, else ""; a hug msg from their
+// shell goes out as the person at the terminal, so the line gives the
+// coordinator's name and no command: a message must never look like it is
+// from the person when an agent wrote it). Once per session; "" when there is
+// nothing to say.
+func sessionFirstLine(h, id, name, cwd string, canSend bool) string {
+	if id == "" || !agents.Told(huginn.AgentsDir(), h, id) {
+		return ""
+	}
+	coord := huginn.CoordinatorAt(cwd)
+	switch {
+	case name == "" && coord == "", h == "jcode" && coord == "":
+		return "" // jcode tells its own sessions their names
+	case canSend:
+		return "hug: " + firstLine(name, coord)
+	}
+	head := ""
+	if name != "" {
+		head = "You are " + name + ". "
+	}
+	if coord == "" {
+		return "hug: " + strings.TrimSpace(head)
+	}
+	if strings.EqualFold(coord, name) {
+		return "hug: You are " + name + ", the coordinator (foreman) of this board."
+	}
+	return "hug: " + head + "The coordinator (foreman) of this board is " + coord + "."
+}

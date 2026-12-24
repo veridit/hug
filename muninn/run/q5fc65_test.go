@@ -104,3 +104,47 @@ func TestPigHookFirstLineNamesTheSessionAndTheCoordinator(t *testing.T) {
 		t.Errorf("HUG_USER=crab:\n%s", out)
 	}
 }
+
+// q5fc65 check 3, the other apps. Claude Code and Codex: hug msg from their
+// shell goes out as the person at the terminal, so the first line names the
+// coordinator and gives no command, and says "You are NAME" only when a
+// person gave HUG_USER. Once per session first thing.
+func TestClaudeAndCodexFirstLineNamesTheCoordinatorWithNoCommand(t *testing.T) {
+	r := newAgyHookRig(t) // coordinator crab
+	for _, h := range []string{"claude", "codex"} {
+		t.Setenv("HUG_USER", "")
+		out := promptHook(t, h, h+"-q1", r.repo, "carry on")
+		if !strings.Contains(out, `"additionalContext":"hug: The coordinator (foreman) of this board is crab.`) {
+			t.Errorf("%s: first prompt:\n%s\nwant the coordinator first", h, out)
+		}
+		if strings.Contains(out, "You are ") || strings.Contains(out, "hug msg send") {
+			t.Errorf("%s: names itself or gives a send command although a send goes out as the person:\n%s", h, out)
+		}
+		if again := promptHook(t, h, h+"-q1", r.repo, "and the next"); strings.Contains(again, "coordinator (foreman)") {
+			t.Errorf("%s: told twice:\n%s", h, again)
+		}
+		t.Setenv("HUG_USER", "wolf")
+		if out := promptHook(t, h, h+"-q2", r.repo, "carry on"); !strings.Contains(out, `"additionalContext":"hug: You are wolf. The coordinator (foreman) of this board is crab.`) {
+			t.Errorf("%s with HUG_USER=wolf:\n%s", h, out)
+		}
+	}
+}
+
+// jcode: its own session name and the coordinator, with the command (a jcode
+// session sends as itself), in the first tool result, once.
+func TestJcodeFirstLineNamesTheSessionAndTheCoordinator(t *testing.T) {
+	r := newAgyHookRig(t)
+	home := filepath.Join(t.TempDir(), ".jcode")
+	os.MkdirAll(filepath.Join(home, "sessions"), 0o700)
+	j := &jcodeTurns{t: t, home: home, sid: "session_owl_1", stamp: filepath.Join(home, "stamp")}
+	t.Setenv("JCODE_HOME", home)
+	t.Setenv("JCODE_HOOK_SESSION_ID", j.sid)
+	t.Setenv("JCODE_HOOK_CWD", r.repo)
+	out := staleTurn(t, j, "m1", "carry on")
+	if !strings.Contains(out, "You are owl. The coordinator (foreman) of this board is crab: hug msg send crab") {
+		t.Fatalf("jcode: the first tool result:\n%s", out)
+	}
+	if again := staleTurn(t, j, "m2", "and the next"); strings.Contains(again, "coordinator (foreman)") {
+		t.Errorf("jcode: told twice:\n%s", again)
+	}
+}

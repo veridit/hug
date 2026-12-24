@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/huginn/agents"
+	"github.com/veridit/hug/huginn/piginbox"
 	hugnames "github.com/veridit/hug/internal/names"
 )
 
@@ -282,4 +283,23 @@ func TestGivenNameIsHeldBeforeItsRunRegisters(t *testing.T) {
 			t.Fatalf("two sessions at once got %v, want %v", got, want)
 		}
 	})
+}
+
+// je6dqa (pig extension): the hook names a session before the extension
+// registers its run, so hug binds the name to the run at the first contact
+// that finds both, or what hug task delivers to the name would never arrive.
+func TestGivenNameBindsToTheRunWhenItRegisters(t *testing.T) {
+	w := newWorld(t)
+	p := w.pig(w.repoA)
+	must(t, agents.Save(w.agentsDir, agents.Agent{Name: "finch", Harness: agents.Pig, ID: p.id, Folder: w.repoA, At: time.Now(), Given: true}))
+	if got := piginbox.Named([]string{w.pigDir}, "finch"); len(got) != 0 {
+		t.Fatalf("before any contact finch is already bound: %v", got)
+	}
+	r, code, out := p.cli("who")
+	if code != 0 || str(r, "me", "name") != "finch" {
+		t.Fatalf("who: exit %d\n%s", code, out)
+	}
+	if got := piginbox.Named([]string{w.pigDir}, "finch"); len(got) != 1 || got[0].Session != p.id {
+		t.Fatalf("after its first contact with the run registered, finch is bound to %v, want the run of %s", got, p.id)
+	}
 }
