@@ -105,6 +105,7 @@ hug land (crab): step: local green 9a6c6607fc29c2631a6e2fdc38de58c19c851bc9 extr
 hug land (crab): step: local green 9a6c6607fc29c2631a6e2fdc38de58c19c851bc9 macos
 hug land (crab): not landed: test-shards' checks failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-shards: exit status 1: FAIL 13i a rebase stopped in a linked worktree is refused too; main unchanged
 fix: fix it on the branch of r7pveh, push it, then hug land r7pveh   (the log: /Users/jhf/Projects/hug/.git/hug-land/shards-9a6c6607fc29.log)
+hug land (crab): on main 9a6c6607fc29c2631a6e2fdc38de58c19c851bc9 (CI RUN 51677219433, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
