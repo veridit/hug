@@ -472,3 +472,52 @@ func TestMigrateStopsWhenTheStateIsNotANewStore(t *testing.T) {
 		}
 	})
 }
+
+// crab review 2, fix 3: .migrating is written only after rules c and d have
+// passed, and a leftover one is removed on the migrated path; else a leftover
+// file makes a lost marker look like a resumed run and skips rule c.
+func TestMigrateWritesTheStateFileOnlyAfterTheRulesPassed(t *testing.T) {
+	root := func(native string) string { return filepath.Join(filesRoot(native), ".migrating") }
+	t.Run("refusal c leaves none", func(t *testing.T) {
+		native, _ := migFixture(t, 12)
+		if _, err := MigrateToFiles(native); err != nil {
+			t.Fatal(err)
+		}
+		os.Remove(store.MigratedMarker(filepath.Dir(native)))
+		if _, err := MigrateToFiles(native); err == nil {
+			t.Fatal("want the refusal of rule c")
+		}
+		if fileExists(root(native)) {
+			t.Error("rule c refused but memories/.migrating was written")
+		}
+	})
+	t.Run("refusal d leaves none", func(t *testing.T) {
+		native, _ := migFixture(t, 12)
+		os.Rename(native, native+".bak-20260101")
+		if _, err := MigrateToFiles(native); err == nil {
+			t.Fatal("want the refusal of rule d")
+		}
+		if fileExists(root(native)) {
+			t.Error("rule d refused but memories/.migrating was written")
+		}
+	})
+	t.Run("leftover removed on the migrated path, a lost marker is still refused", func(t *testing.T) {
+		native, _ := migFixture(t, 12)
+		if _, err := MigrateToFiles(native); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(root(native), []byte("{\"started\":\"2026-01-01T00:00:00Z\"}\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := MigrateToFiles(native); err != nil {
+			t.Fatal(err)
+		}
+		if fileExists(root(native)) {
+			t.Error("the migrated path left memories/.migrating")
+		}
+		os.Remove(store.MigratedMarker(filepath.Dir(native)))
+		if _, err := MigrateToFiles(native); err == nil {
+			t.Error("a lost marker was taken for a resumed run")
+		}
+	})
+}
