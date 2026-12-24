@@ -17,6 +17,13 @@ import (
 
 func duplicatePlanFixture(t *testing.T, f *scopetest.Fixture, upstream bool) tidy.Plan {
 	t.Helper()
+	return duplicatePlanFixtureMode(t, f, upstream, false)
+}
+
+// duplicatePlanFixtureMode with files = true moves the store to memory files
+// after the fixture is written (fr2205).
+func duplicatePlanFixtureMode(t *testing.T, f *scopetest.Fixture, upstream, files bool) tidy.Plan {
+	t.Helper()
 	if upstream {
 		path := filepath.Join(f.Root, "alpha", ".jcode", "memory", "global.json")
 		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
@@ -38,6 +45,9 @@ func duplicatePlanFixture(t *testing.T, f *scopetest.Fixture, upstream bool) tid
 	}
 	if _, err := f.App.Reindex(context.Background()); err != nil {
 		t.Fatal(err)
+	}
+	if files {
+		f.Migrate(t)
 	}
 	g, err := tidy.ReadGraph(context.Background(), config.DBPath())
 	if err != nil {

@@ -83,3 +83,7 @@ var CaptureHook = func(stage string) error { return nil }
 // outside this package (project sync, the gate); nil when the store is
 // memories.json.
 func (a *App) FilesIndex() *ingest.FilesIndex { return a.filesIndex() }
+
+// TidyHook runs inside a tidy apply at a named stage; an error stops it there
+// (tests). Stages: "dupes-keeper-written".
+var TidyHook = func(stage string) error { return nil }
