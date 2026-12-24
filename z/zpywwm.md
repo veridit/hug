@@ -59,3 +59,4 @@ panda e7ef6d26b on branch 2ps3d8, see 2ps3d8 note. Checks 2-4 ticked; 5 is Jørg
 - 2026-12-24T18:06 todo -> doing/active (take with 2ps3d8)
 - 2026-12-24T18:27 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-24T18:27 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T18:27 review 1 acknowledged by crab
