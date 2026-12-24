@@ -111,3 +111,4 @@ shipped in v2612.0.34 (63c0139)
   > In v2612.0.34, does the header read like the board? On a task with questions for you, does the amber Q count lead you to the matching ? and cycle through the questions?
   Yes, but it should be more left aligned, there is no navigation marker every going there? and I notice the "unread by chipmunk" on this task, what does that mean? I wonder if the "crab aswered ..."
 - 2026-12-24T17:53 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T17:53 answer 3 acknowledged by crab
