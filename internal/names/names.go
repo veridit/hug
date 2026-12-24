@@ -81,3 +81,13 @@ func Pick(held map[string]bool, last map[string]time.Time, cut time.Time, rnd *r
 	}
 	return best[rnd.Intn(len(best))], nil
 }
+
+// Alike says a and b are one edit apart (or the same): too close to say
+// apart by ear (je6dqa). STUB.
+func Alike(a, b string) bool { return false }
+
+// PickNear is Pick that also sets aside the names Alike to a held one, unless
+// that leaves none. STUB.
+func PickNear(held map[string]bool, last map[string]time.Time, cut time.Time, rnd *rand.Rand) (string, error) {
+	return "", nil
+}

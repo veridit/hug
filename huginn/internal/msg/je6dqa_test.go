@@ -2,11 +2,13 @@ package msg
 
 import (
 	"os"
+	"slices"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/veridit/hug/huginn/agents"
+	hugnames "github.com/veridit/hug/internal/names"
 )
 
 // je6dqa T1 (check 1): an Antigravity conversation and a PiG session with no
@@ -66,8 +68,8 @@ func TestTwoConversationsOfOneAgyGetTwoNames(t *testing.T) {
 		if k, bad := agents.Reserved(n); bad {
 			t.Errorf("%q is %s's name", n, k)
 		}
-		if want := agents.Pick(map[string]string{na: a.id, nb: b.id}[n], func(string) bool { return true }); want == "" {
-			t.Errorf("no pick for %q", n)
+		if !slices.Contains(hugnames.List, n) {
+			t.Errorf("%q is not on hug's list of names", n)
 		}
 	}
 }
