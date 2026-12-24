@@ -41,6 +41,7 @@ type MigrateReport struct {
 // FoldReport is what FoldIn did.
 type FoldReport struct {
 	Folded, Skipped, Conflicts int
+	Retired                    int    // files retired because an older hug forgot the memory (memory_fixes)
 	Moved                      string // where memories.json went
 }
 

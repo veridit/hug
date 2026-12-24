@@ -88,3 +88,85 @@ func TestOldHugAfterTheSwitchLeavesTheNewIndexAndItsWriteIsFolded(t *testing.T) 
 		t.Errorf("%d memory files, want 3 (alpha, beta, gamma)", len(all))
 	}
 }
+
+// crab review 2, fix 2, with the real older binary: after the switch an older
+// hug that forgets a memory prints "forgot X" and exits 0, but it finds no
+// memories.json and the file stays active. It does write a forget row to
+// memory_fixes in the shared muninn.db; FoldIn replays it, also when there is
+// no memories.json.
+func TestOldHugForgetAfterTheSwitchRetiresTheFile(t *testing.T) {
+	old := os.Getenv("HUG_OLD_HUG")
+	if old == "" {
+		t.Skip("HUG_OLD_HUG is not set: the real older binary is not available")
+	}
+	home := t.TempDir()
+	run := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command(old, append([]string{"mem"}, args...)...)
+		for _, kv := range os.Environ() {
+			if !strings.HasPrefix(kv, "HUG_OLD_HUG=") {
+				cmd.Env = append(cmd.Env, kv)
+			}
+		}
+		cmd.Env = append(cmd.Env, "HUG_HOME="+home)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s mem %v: %v\n%s", old, args, err, out)
+		}
+		return string(out)
+	}
+	sidOf := func(out string) string {
+		f := strings.Fields(out) // "remembered f5r00d (place: here)"
+		if len(f) < 2 || f[0] != "remembered" {
+			t.Fatalf("no id in %q", out)
+		}
+		return f[1]
+	}
+	data := filepath.Join(home, "data")
+	keep := sidOf(run("remember", "alpha fixture memory about turnips"))
+	gone := sidOf(run("remember", "beta fixture memory about carrots"))
+	native := filepath.Join(data, "memories.json")
+	if _, err := MigrateToFiles(native); err != nil {
+		t.Fatal(err)
+	}
+	s := FileStore{Root: filesRoot(native)}
+	active := func() (n int) {
+		all, _ := s.List()
+		for _, m := range all {
+			if m.Active {
+				n++
+			}
+		}
+		return n
+	}
+	if active() != 2 {
+		t.Fatalf("%d active files after the switch, want 2 (keep %s, gone %s)", active(), keep, gone)
+	}
+	t.Log(run("forget", gone)) // the older hug: "forgot ..." and exit 0
+	if _, err := os.Stat(native); err == nil {
+		t.Fatal("the older hug wrote a memories.json: the case of 'no memories.json' is not tested")
+	}
+	rep, err := FoldIn(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Retired != 1 || active() != 1 {
+		t.Fatalf("retired %d, %d active files; want 1 and 1", rep.Retired, active())
+	}
+	all, _ := s.List()
+	for _, m := range all {
+		if m.Content == "beta fixture memory about carrots" && m.Active {
+			t.Error("the forgotten memory is still active")
+		}
+		if m.Content == "alpha fixture memory about turnips" && !m.Active {
+			t.Error("the other memory was retired")
+		}
+	}
+	if _, ids, _, _ := s.JournalFrom(0); len(ids) == 0 {
+		t.Error("the retire is not in the journal")
+	}
+	again, err := FoldIn(native)
+	if err != nil || again.Retired != 0 {
+		t.Errorf("a repeated fold retired %d (%v), want 0", again.Retired, err)
+	}
+}
