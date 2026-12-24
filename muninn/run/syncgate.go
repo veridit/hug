@@ -153,7 +153,7 @@ func listHeld(w io.Writer, a *app.App, p project.Project) error {
 	if main, err := gitbranch.MainRoot(p.Root); err == nil {
 		p.Notes = filepath.Join(main, project.NotesDir)
 	}
-	held, err := project.HeldLines(p, app.NativePath(), g)
+	held, err := project.HeldLines(p, app.NativePath(), g, nil)
 	if err != nil {
 		return err
 	}
