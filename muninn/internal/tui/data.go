@@ -344,6 +344,9 @@ func nativeMeta(a *app.App, u store.Unit) (ingest.NativeMemory, error) {
 	if kind != "native" {
 		return ingest.NativeMemory{}, fmt.Errorf("upstream")
 	}
+	if strings.HasSuffix(path, ".md") { // a memory file: one read, by its path
+		return ingest.ReadMemoryFile(path)
+	}
 	// Read raw JSON, never LoadNative: rendering must not trigger legacy repairs.
 	raw, err := os.ReadFile(path)
 	if err != nil {
