@@ -79,14 +79,15 @@ func TestReleasesSectionIsOneLinePerRelease(t *testing.T) {
 		t.Fatalf("an unshipped task is in RELEASES:\n%s", sec)
 	}
 
-	focused := releaseView(t, m, 80, 24, true)
+	tight := releaseView(t, m, 80, 24, true)
+	focused := releaseView(t, m, 80, 30, true)
 	sec = section(focused, "RELEASES")
 	for _, want := range []string{"v0.1.2  2 tickets · 1 asked to you", "├ Status colors", "└ Release, then hug setup", "v0.1.1  1 ticket", "└ Depend on a group"} {
 		if !strings.Contains(sec, want) {
 			t.Fatalf("focused RELEASES lacks %q:\n%s", want, focused)
 		}
 	}
-	goldenFile(t, "testdata/75mxf3/releases-80x24.txt", "== overview at 80x24, RELEASES unfocused\n"+view+"\n== RELEASES focused\n"+focused+"\n")
+	goldenFile(t, "testdata/75mxf3/releases-80x24.txt", "== overview at 80x24, RELEASES unfocused\n"+view+"\n== RELEASES focused at 80x24\n"+tight+"\n== RELEASES focused at 80x30\n"+focused+"\n")
 }
 
 // A release held by no task is no section line, and the view changes no file.

@@ -1013,7 +1013,11 @@ var boardStates = []string{"todo", "doing", "depends", "done", "dropped"}
 // (forYou: asked, a design question or a review naming them), oldest
 // first. WAITING keeps the waits with no person and what is asked of
 // others ("a place to live for things that aren't active right now").
-var overviewSections = []string{"ASKED · for you", "IN PROGRESS · assigned to", "WAITING", "NEXT UP · rank order", "RECENTLY CLOSED · done or dropped", "LINT · tasks needing attention", "RELEASES · shipped, newest first"}
+var overviewSections = []string{"ASKED · for you", "IN PROGRESS · assigned to", "WAITING", "NEXT UP · rank order", "RECENTLY CLOSED · done or dropped", "LINT · tasks needing attention"}
+
+// sectionNames is overviewSections and RELEASES (75mxf3), drawn only once a
+// shown task has shipped (hiddenSection); the six above are always drawn.
+var sectionNames = append(slices.Clone(overviewSections), "RELEASES · shipped, newest first")
 
 const (
 	sectionAsked = iota
@@ -1344,7 +1348,10 @@ func (m *model) changePane(delta int) {
 	switch m.view {
 	case "overview":
 		m.remember()
-		m.pane = (m.pane + delta + len(overviewSections)) % len(overviewSections)
+		m.pane = (m.pane + delta + len(sectionNames)) % len(sectionNames)
+		if m.hiddenSection(m.pane) {
+			m.pane = (m.pane + delta + len(sectionNames)) % len(sectionNames)
+		}
 		if m.memoCursor(m.pane) < 0 {
 			m.pickNotEpic()
 		}

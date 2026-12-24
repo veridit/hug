@@ -156,6 +156,8 @@ func (m model) inSection(t task.Task, p int) bool {
 		return t.State == "done" || t.State == "dropped"
 	case sectionLint:
 		return m.linted[t.Path]
+	case sectionReleases:
+		return task.NewestRelease(t) != "" // 75mxf3: LINT-like, also in its own section
 	}
 	return false
 }
@@ -243,7 +245,7 @@ func (m model) movedOr(plain, extra string) string {
 func (m model) paneCrumb() string {
 	switch m.view {
 	case "overview":
-		title, _, _ := strings.Cut(overviewSections[min(max(m.pane, 0), len(overviewSections)-1)], " · ")
+		title, _, _ := strings.Cut(sectionNames[min(max(m.pane, 0), len(sectionNames)-1)], " · ")
 		return title
 	case "board":
 		return strings.ToUpper(boardStates[min(max(m.pane, 0), len(boardStates)-1)])

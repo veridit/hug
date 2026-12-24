@@ -349,7 +349,7 @@ func (m *model) follow(id string) bool {
 func (m model) paneCount() int {
 	switch m.view {
 	case "overview":
-		return len(overviewSections)
+		return len(sectionNames)
 	case "board":
 		return len(boardStates)
 	}

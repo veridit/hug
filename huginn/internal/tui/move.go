@@ -13,7 +13,7 @@ func (m model) sectionName() string {
 	name := "the list"
 	switch m.view {
 	case "overview":
-		title, _, _ := strings.Cut(overviewSections[min(max(m.pane, 0), len(overviewSections)-1)], " · ")
+		title, _, _ := strings.Cut(sectionNames[min(max(m.pane, 0), len(sectionNames)-1)], " · ")
 		name = title
 	case "board":
 		name = "the " + strings.ToUpper(boardStates[min(max(m.pane, 0), len(boardStates)-1)]) + " column"

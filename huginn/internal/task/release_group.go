@@ -90,6 +90,9 @@ func ReleaseAsked(t Task, tag string) []AskedQuestion {
 	return OpenQuestions(t)
 }
 
+// TagAfter says release tag a is newer than b.
+func TagAfter(a, b string) bool { return tagAfter(a, b) }
+
 // tagAfter says tag a is a newer release than b: numeric parts compared
 // in order (v0.10.0 after v0.9.0), then as text.
 func tagAfter(a, b string) bool {

@@ -74,6 +74,10 @@ type groupHead struct {
 	epic string
 	// plan marks the plan's heading (pyb4x1): the list view's first rows.
 	plan bool
+	// release is a RELEASES heading's tag (75mxf3): count tickets drawn
+	// under it, asked of them asked to the viewer.
+	release string
+	asked   int
 }
 
 func headRow(h int) int   { return -(h + 2) }
@@ -325,7 +329,12 @@ func (m model) buildGroups(raw []int) groupedRows {
 
 // grouped is section p's rows under headings, built once per set of rows.
 func (m model) grouped(p int) groupedRows {
-	build := func(p int) groupedRows { return m.buildGroups(m.rawPane(p)) }
+	build := func(p int) groupedRows {
+		if m.view == "overview" && p == sectionReleases {
+			return m.buildReleaseGroups(m.rawPane(p))
+		}
+		return m.buildGroups(m.rawPane(p))
+	}
 	if m.panes == nil {
 		return build(p)
 	}
@@ -335,7 +344,57 @@ func (m model) grouped(p int) groupedRows {
 // paneRows is what section p draws, top to bottom: its tasks, epics
 // heading their children, and when grouped the headings between them.
 func (m model) paneRows(p int) []int {
+	if m.view == "overview" && p == sectionReleases && p != m.pane {
+		return m.grouped(p).headRows() // one line per release until the cursor opens it (75mxf3)
+	}
 	return slices.Clip(m.grouped(p).rows)
+}
+
+// headRows is the heading rows alone.
+func (g groupedRows) headRows() []int {
+	out := []int{}
+	for _, r := range g.rows {
+		if isHead(r) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// buildReleaseGroups lays out RELEASES (75mxf3): a heading per release,
+// newest first, and the tasks whose newest release it is under it with
+// ├ and └. A task is drawn once, under its newest release; it is a member
+// of the older ones too (hug task ls --release TAG lists them).
+func (m model) buildReleaseGroups(raw []int) groupedRows {
+	g := groupedRows{rows: []int{}, tasks: []int{}, tree: map[int]string{}, under: map[int][]string{}}
+	by := map[string][]int{}
+	var tags []string
+	for _, i := range raw {
+		tag := task.NewestRelease(m.visible[i])
+		if _, ok := by[tag]; !ok {
+			tags = append(tags, tag)
+		}
+		by[tag] = append(by[tag], i)
+	}
+	sort.SliceStable(tags, func(a, b int) bool { return task.TagAfter(tags[a], tags[b]) })
+	for _, tag := range tags {
+		asked := 0
+		for _, i := range by[tag] {
+			if m.forYou(m.visible[i]) {
+				asked++
+			}
+		}
+		g.heads = append(g.heads, groupHead{release: tag, count: len(by[tag]), asked: asked})
+		g.rows = append(g.rows, headRow(len(g.heads)-1))
+		for k, i := range by[tag] {
+			g.tree[i] = "└"
+			if k < len(by[tag])-1 {
+				g.tree[i] = "├"
+			}
+			g.rows, g.tasks = append(g.rows, i), append(g.tasks, i)
+		}
+	}
+	return g
 }
 
 // stop says whether row r of section p is one the cursor stops on: a
@@ -344,7 +403,12 @@ func (m model) paneRows(p int) []int {
 func (m model) stop(_, r int) bool { return !isHead(r) }
 
 // paneTotal is how many tasks section p has.
-func (m model) paneTotal(p int) int { return len(m.rawPane(p)) }
+func (m model) paneTotal(p int) int {
+	if m.view == "overview" && p == sectionReleases {
+		return len(m.grouped(p).heads) // releases, not their tasks
+	}
+	return len(m.rawPane(p))
+}
 
 // rowCursor is the row section p marks: the task under the cursor in the
 // focused section, the remembered task elsewhere.
@@ -371,6 +435,13 @@ func (m model) headText(r, p, width int, _ bool) string {
 		return m.epicLine(h, width)
 	}
 	lead := strings.Repeat(" ", rowHead)
+	if h.release != "" {
+		text := h.release + "  " + plural(h.count, "ticket")
+		if h.asked > 0 {
+			text += fmt.Sprintf(" · %d asked to you", h.asked)
+		}
+		return fit(lead+m.styles.dim.Render(text), width)
+	}
 	if h.mark != "" {
 		lead += strings.Repeat(" ", idCell) + m.styles.dim.Render(h.mark+" ")
 	}
@@ -542,4 +613,19 @@ func (m model) liftedRow(raw []int) (int, int, bool) {
 		return 0, 0, false
 	}
 	return shown[strings.ToLower(t.ID)], max(days, 1), true
+}
+
+// plural is "1 ticket", "2 tickets".
+func plural(n int, word string) string {
+	if n == 1 {
+		return "1 " + word
+	}
+	return fmt.Sprintf("%d %ss", n, word)
+}
+
+// hiddenSection says overview section p is not drawn: RELEASES while no
+// shown task has shipped (75mxf3), so a board with no release keeps its
+// sections and rows as they were. Tab and the pane keys skip it too.
+func (m model) hiddenSection(p int) bool {
+	return m.view == "overview" && p == sectionReleases && len(m.rawPane(p)) == 0
 }
