@@ -1,21 +1,20 @@
 ---
 id: hhh5fp
 title: "Task page title block looks like the board: epic, then id └ title"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
-labels: ["plan","tui"]
+labels: ["tui"]
 rank: "00000001"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "z4azhr"
-doing_since: "2026-12-23T14:19"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["chipmunk","crab"]
+done_at: "2026-12-24T17:53"
 ---
 
 ## Goal
@@ -85,6 +84,7 @@ landed 1258f62 on main 2026-12-23: hhh5fp: tmux goldens and a wait the first pre
 landed f792381 on main 2026-12-23: Land hhh5fp on main (hhh5fp)
 shipped in v2612.0.34 (63c0139)
 check 3: Jørgen 2026-12-24 17:53: "Yes, but it should be more left aligned". The left alignment and the "unread by" lines are 2ps3d8, first in the queue.
+Reflection (open, 2026-12-24, crab): Jørgen: yes, it reads like the board. Copying the board row brought its empty marker gutter along, which only looks like an indent on a page. Reuse the row, not its margins.
 ## History
 - 2026-12-23T14:19 todo -> doing/active (take)
 - 2026-12-23T14:40 handed to crab: chipmunk's session went silent (last seen 2026-12-09 16:48)
@@ -114,3 +114,4 @@ check 3: Jørgen 2026-12-24 17:53: "Yes, but it should be more left aligned". Th
 - 2026-12-24T17:53 answer 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T17:53 answer 3 acknowledged by crab
 - 2026-12-24T17:53 crab read the answer: hug task check hhh5fp 3 "Jørgen 2026-12-24 17:53: \"Yes, but it should be more left aligned\". The left alignment and the \"unread by\" lines are 2p…"
+- 2026-12-24T17:53 doing/active -> done (done); was doing_since: 2026-12-23T14:19
