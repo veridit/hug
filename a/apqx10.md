@@ -82,3 +82,4 @@ shipped in v2612.0.21 (a16e9db)
   > Jørgen sees the row's mark again on the task page heading after release
   answered by ticking check 4
 - 2026-12-24T17:48 doing/active -> done (done after jhf ticked check 4 (release v2612.0.21)); was doing_since: 2026-12-22T02:54; doing_with: 5w34j6
+- 2026-12-24T17:48 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
