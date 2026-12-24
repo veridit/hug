@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.37 - 2026-12-24
+
+- hug's PiG extension shows, for a team member, a widget with its icon, name, role, model, task, check dots, first open check (or wait and how long) and context used/window, and the coordinator also sees a team heading with one row per live member; the member's name and role are in the footer and the tab title. Every member name has its own Unicode icon.
+
 ## v2612.0.36 - 2026-12-23
 
 - hug starts faster: the task package no longer compiles its 64 regular expressions before main (1.1 MB and about 1 ms less at the start of every command, hooks included).
