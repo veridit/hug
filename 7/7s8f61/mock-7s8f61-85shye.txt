@@ -1,0 +1,53 @@
+MOCK, drawn by hand (not real output). Two tasks, one branch 7s8f61.
+
+== 7s8f61: + adds an acceptance check ==========================================
+
+1. Heading, 100 columns (new words: "+ adds"):
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds
+> ☐ 1. first check
+  ☐ 2. second check
+
+   80 columns (the heading is cut by the column, never wraps; the new word goes
+   before "[ ] step", which is the least used):
+▸ ACCEPTANCE ○2 · j/k scroll · Space ticks · - strikes out · + adds
+
+   A task with no checks:
+▸ ACCEPTANCE · + adds
+  no acceptance items yet
+
+2. Press +  (prompt line replaces the status line, as strike and rename do):
+Add check: a third check█
+   Enter adds it as the LAST check, the page redraws and > lands on it:
+  ☐ 2. second check
+> ☐ 3. a third check
+   message: added check 3: a third check
+   Esc, or Enter on an empty line, adds nothing (message: no check added).
+   It runs the CLI path (Store.SetText accept), no second write path.
+
+3. ": set accept a second check"  (today: "no choices: Esc goes up a level")
+:set accept a second check
+  set accept  Enter adds the check "a second check" to ID
+   (the row names what Enter does; the confirm line and the second Enter stay)
+
+== 85shye: - removes the file marked in FILES ==================================
+
+4. Heading (100 and 80 columns; at 80 "Enter edits · E folder" shrinks first):
+FILES ⎘2 · Space shows · Enter edits · E folder · m renames · - removes
+> ⎘ bench/README.md   32 B  3 min
+  ⎘ bench/results.tsv 12 B  5 d
+
+5. Press -  on the marked row (confirm line, same place as the strike one):
+remove bench/README.md?  Enter yes · Esc keeps it
+   Enter: file goes, commit "hug task detach ID bench/README.md" (CLI detach),
+   focus lands on the NEXT file (results.tsv; the previous one if it was last),
+   message: removed bench/README.md (it stays in the task branch history)
+   Esc: nothing changes.
+
+6. Palette: typing delete, remove or rm finds detach, the word shown:
+:delete
+  detach  (delete) Remove one of its files
+:rm
+  detach  (rm) Remove one of its files
+   Only when the task has files (as detach is today).
+
+Not in scope: deleting from the file frame (Space view) - say if you want it.
