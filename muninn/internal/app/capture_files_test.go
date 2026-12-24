@@ -56,18 +56,19 @@ func TestCaptureOnFilesReinforcesAndCreates(t *testing.T) {
 	b := f.Bind(t, "alpha")
 	u := f.Units["Alpha"]
 	model := fakeCapture(t, f, line("fact", "high", u.Body, ""))
+	start := readFile(t, u.Key).Strength
 	r, err := b.Capture(context.Background(), f.App, captureOpts("files-reinforce"))
 	if err != nil || len(r.Actions) != 1 || r.Actions[0].Action != "reinforce" {
 		t.Fatalf("reinforce: %+v %v", r, err)
 	}
-	if m := readFile(t, u.Key); m.Strength != 2 || len(m.CaptureEvents) != 1 {
-		t.Fatalf("file after reinforce: strength %d, receipts %d; want 2 and 1", m.Strength, len(m.CaptureEvents))
+	if m := readFile(t, u.Key); m.Strength != start+1 || len(m.CaptureEvents) != 1 {
+		t.Fatalf("file after reinforce: strength %d, receipts %d; want %d and 1", m.Strength, len(m.CaptureEvents), start+1)
 	}
 	// The same chunk again (a replay): the receipt says it was applied.
 	if r, err = b.Capture(context.Background(), f.App, captureOpts("files-reinforce")); err != nil || r.Processed != 0 {
 		t.Fatalf("replay: %+v %v", r, err)
 	}
-	if m := readFile(t, u.Key); m.Strength != 2 {
+	if m := readFile(t, u.Key); m.Strength != start+1 {
 		t.Fatalf("replay reinforced again: strength %d", m.Strength)
 	}
 	model.reply = line("decision", "high", "Synthetic files capture quartz proposal is new and durable.", "")
@@ -277,4 +278,97 @@ func TestRescopeOnFiles(t *testing.T) {
 		t.Fatal("a refused batch moved a memory")
 	}
 	noMemoriesJSON(t)
+}
+
+// A reinforcement whose checkpoint failed is not applied twice: the receipt
+// row and the file's CaptureEvents say it landed.
+func TestCaptureOnFilesReinforceRetryAddsNoSecondStrength(t *testing.T) {
+	f := scopetest.New(t)
+	f.Migrate(t)
+	b := f.Bind(t, "alpha")
+	u := f.Units["Alpha"]
+	fakeCapture(t, f, line("fact", "high", u.Body, ""))
+	start := readFile(t, u.Key).Strength
+	if _, err := f.App.DB.Exec(`CREATE TRIGGER mem.interrupt_checkpoint BEFORE INSERT ON capture_seen BEGIN SELECT RAISE(FAIL,'synthetic interruption'); END;`); err != nil {
+		t.Fatal(err)
+	}
+	o := captureOpts("files-reinforce-retry")
+	if _, err := b.Capture(context.Background(), f.App, o); err == nil {
+		t.Fatal("the checkpoint was not interrupted")
+	}
+	if got := readFile(t, u.Key).Strength; got != start+1 {
+		t.Fatalf("after the interrupted capture strength %d, want %d", got, start+1)
+	}
+	if _, err := f.App.DB.Exec(`DROP TRIGGER interrupt_checkpoint`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.Capture(context.Background(), f.App, o); err != nil {
+		t.Fatal(err)
+	}
+	if got := readFile(t, u.Key).Strength; got != start+1 {
+		t.Fatalf("the retry reinforced again: strength %d, want %d", got, start+1)
+	}
+}
+
+// Correct writes the correction first: while the originals are not yet
+// retired the correction is already a whole, active, journaled file.
+func TestCorrectOnFilesWritesTheCorrectionBeforeRetiringTheOriginal(t *testing.T) {
+	f := scopetest.New(t)
+	f.Migrate(t)
+	b := f.Bind(t, "alpha")
+	old := f.Units["Alpha"]
+	seen := false
+	t.Cleanup(func() { app.CaptureHook = func(string) error { return nil } })
+	app.CaptureHook = func(stage string) error {
+		if stage != "correction-created" {
+			return nil
+		}
+		seen = true
+		if !readFile(t, old.Key).Active {
+			t.Error("the original was retired before the correction was written")
+		}
+		_, ids, _, _ := filesOfFixture().JournalFrom(0)
+		n := 0
+		for _, m := range allMems(t) {
+			if strings.HasPrefix(m.ID, "cor_") && m.Active && contains(ids, m.ID) {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("%d active journaled correction files at the kill point, want 1", n)
+		}
+		return nil
+	}
+	if _, _, err := b.Correct(context.Background(), f.App, old.SID, "A synthetic corrected quartz policy, order check."); err != nil {
+		t.Fatal(err)
+	}
+	if !seen {
+		t.Fatal("the kill point was not reached")
+	}
+}
+
+// A rescope batch finds every file before it writes one.
+func TestRescopeBatchOnFilesWritesNothingWhenAFileIsMissing(t *testing.T) {
+	f := scopetest.New(t)
+	f.Migrate(t)
+	global := f.Bind(t, "global")
+	shared, jg := f.Units["Shared"], f.Units["JcodeGlobal"]
+	// Moves run in id order: the missing file sorts after the other one, so
+	// a batch without the up-front check would have moved that one first.
+	p, err := filesOfFixture().Path(shared.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	target := "project:matrix-project"
+	before := readFile(t, jg.Key)
+	_, err = global.RescopeBatch(context.Background(), f.App, []app.RescopeItem{{Ref: shared.SID, Target: target}, {Ref: jg.SID, Target: target}}, false, false)
+	if err == nil {
+		t.Fatal("a batch with a missing file was accepted")
+	}
+	if got := readFile(t, jg.Key); got.Scope != before.Scope || !got.Updated.Equal(before.Updated) {
+		t.Fatalf("the batch moved %s before it found the missing file", jg.Key)
+	}
 }

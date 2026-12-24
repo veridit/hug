@@ -67,7 +67,22 @@ func (b Binding) rescope(ctx context.Context, a *App, ref, target string, crossC
 		return "", fmt.Errorf("rescope requires an owned native memory; import the upstream memory first")
 	}
 	found := false
-	if err := ingest.UpdateNative(path, func(mems []ingest.NativeMemory) ([]ingest.NativeMemory, bool, error) {
+	if filesMode() {
+		_, ok, w, err := ingest.UpdateFile(NativePath(), u.Key, func(m *ingest.NativeMemory) (bool, error) {
+			m.Scope, m.Updated = target, time.Now().UTC()
+			return true, nil
+		})
+		if err != nil {
+			return "", err
+		}
+		if !ok {
+			return "", fmt.Errorf("no visible memory")
+		}
+		if err := a.indexWritten(ctx, w); err != nil {
+			return "", err
+		}
+		found = true
+	} else if err := ingest.UpdateNative(path, func(mems []ingest.NativeMemory) ([]ingest.NativeMemory, bool, error) {
 		for i := range mems {
 			if mems[i].ID == u.Key {
 				mems[i].Scope = target

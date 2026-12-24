@@ -45,6 +45,8 @@ type FilesIndex struct {
 	// Children: ids of memories whose origin is repo:PROJECT/<id>: the twins
 	// a sync made of that memory.
 	Children func(id string) ([]string, error)
+	// ByOrigin: ids of memories with this origin.
+	ByOrigin func(origin string) ([]string, error)
 	// Consumed: the journal generation and offset the index has read up to;
 	// what the journal holds after it is not in the index yet.
 	Consumed func() (gen string, off int64)
@@ -83,6 +85,11 @@ func uniqueStrings(in []string) []string {
 
 // candidates: ids to check for a lookup: what the index says plus the journal
 // tail; with no index, every file.
+// Candidates is candidates for a caller outside ingest.
+func (fs FileStore) Candidates(fi *FilesIndex, fromIndex func() ([]string, error)) ([]string, error) {
+	return fs.candidates(fi, fromIndex)
+}
+
 func (fs FileStore) candidates(fi *FilesIndex, fromIndex func() ([]string, error)) ([]string, error) {
 	if fi == nil || fromIndex == nil {
 		return fs.IDs()
@@ -414,6 +421,108 @@ func ReinforceFile(path, id, receipt string, now time.Time) (NativeMemory, bool,
 	filesHook("reinforcing", id)
 	m.Strength++
 	m.Updated = now
+	if receipt != "" {
+		m.CaptureEvents = append(m.CaptureEvents, receipt)
+	}
+	if err := fs.WriteJournaled(m); err != nil {
+		return m, false, w, err
+	}
+	w.Changed = []NativeMemory{m}
+	return m, true, w, nil
+}
+
+// UpdateFile changes one memory file by id under its id lock: change edits
+// the memory it is given and says whether to write it. found is false, and
+// nothing written, when there is no such file.
+func UpdateFile(path, id string, change func(m *NativeMemory) (bool, error)) (NativeMemory, bool, Written, error) {
+	fs := filesOf(path)
+	w := Written{Files: true}
+	unlock, err := fs.LockID(id)
+	if err != nil {
+		return NativeMemory{}, false, w, err
+	}
+	defer unlock()
+	m, err := fs.Read(id)
+	if errors.Is(err, os.ErrNotExist) {
+		return NativeMemory{}, false, w, nil
+	}
+	if err != nil {
+		return NativeMemory{}, false, w, err
+	}
+	write, err := change(&m)
+	if err != nil {
+		return m, true, w, err
+	}
+	if write {
+		if err := fs.WriteJournaled(m); err != nil {
+			return m, true, w, err
+		}
+		w.Changed = []NativeMemory{m}
+	}
+	return m, true, w, nil
+}
+
+// CreateFile writes a new memory file (a capture's memory, with its id) under
+// the text lock of its scope, category and text. When another active memory
+// already has that text it is reinforced instead (receipt kept on it) and
+// created is false: two writers of one text make one memory. The id lock is
+// not taken for the new file: nobody else knows its id.
+func CreateFile(path string, m NativeMemory, receipt string, fi *FilesIndex) (got NativeMemory, created bool, w Written, err error) {
+	fs := filesOf(path)
+	w = Written{Files: true}
+	unlockText, err := fs.LockText(m.Scope, m.Category, m.Content)
+	if err != nil {
+		return m, false, w, err
+	}
+	defer unlockText()
+	var ids []string
+	if fi != nil && fi.SameText != nil {
+		ids, err = fs.candidates(fi, func() ([]string, error) { return fi.SameText(m.Scope, m.Category, m.Content) })
+	} else {
+		ids, err = fs.candidates(nil, nil)
+	}
+	if err != nil {
+		return m, false, w, err
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		if id == m.ID {
+			continue
+		}
+		r, ok, rw, err := reinforceIfSame(fs, id, m, receipt)
+		if err != nil {
+			return m, false, w, err
+		}
+		if ok {
+			return r, false, rw, nil
+		}
+	}
+	if m.SID == "" && fi != nil && fi.AllocSID != nil {
+		if m.SID, err = fi.AllocSID(shortid.Identity(m.ID, m.Origin)); err != nil {
+			return m, false, w, err
+		}
+	}
+	filesHook("creating", m.ID)
+	if err := fs.WriteJournaled(m); err != nil {
+		return m, false, w, err
+	}
+	w.Changed = []NativeMemory{m}
+	return m, true, w, nil
+}
+
+func reinforceIfSame(fs FileStore, id string, like NativeMemory, receipt string) (NativeMemory, bool, Written, error) {
+	w := Written{Files: true}
+	unlock, err := fs.LockID(id)
+	if err != nil {
+		return NativeMemory{}, false, w, err
+	}
+	defer unlock()
+	m, err := fs.Read(id)
+	if err != nil || !(m.Active && m.Content == like.Content && m.Category == like.Category && m.Scope == like.Scope) {
+		return NativeMemory{}, false, w, nil // gone, damaged or not the same text
+	}
+	m.Strength++
+	m.Updated = time.Now().UTC()
 	if receipt != "" {
 		m.CaptureEvents = append(m.CaptureEvents, receipt)
 	}

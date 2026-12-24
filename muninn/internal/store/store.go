@@ -123,6 +123,11 @@ CREATE TABLE IF NOT EXISTS mem.capture_lock (id INTEGER PRIMARY KEY, token TEXT 
 CREATE TABLE IF NOT EXISTS mem.capture_reinforcements (
  event TEXT PRIMARY KEY, sid TEXT NOT NULL, at_ns INTEGER NOT NULL
 );
+-- A capture event applied to a memory file (fr2205): the row is written
+-- before the file, the file's CaptureEvents say whether it landed.
+CREATE TABLE IF NOT EXISTS mem.capture_receipts (
+ receipt TEXT PRIMARY KEY, id TEXT NOT NULL, at_ns INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS mem.meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 -- Judgement items queued by "hug mem dream" for the driving agent (2026-11-12).
 -- kind: dupes (keep which), place (where it belongs), ...; sids are space

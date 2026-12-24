@@ -54,6 +54,9 @@ func (a *App) filesIndex() *ingest.FilesIndex {
 			return keys(`SELECT u.key`+native+`u.origin LIKE 'repo:%' AND substr(u.origin, -length(?)-1)='/'||?`, id, id)
 		},
 		Consumed: func() (string, int64) { return a.Indexer.FilesConsumed() },
+		ByOrigin: func(origin string) ([]string, error) {
+			return keys(`SELECT u.key`+native+`u.origin=?`, origin)
+		},
 		AllocSID: func(identity string) (string, error) { return a.DB.AllocateSID(identity) },
 	}
 }
