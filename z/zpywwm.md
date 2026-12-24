@@ -3,21 +3,34 @@ id: zpywwm
 title: "Copy the status sub-line i.e. asked: into the task header for clarity"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
-labels: []
+labels: ["tui"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
 ---
 
 ## Goal
-Copy the status sub-line i.e. asked: into the task header for clarity
+The task page shows the row's status line under the title, as the board does: asked, waiting, in review or depends.
+
+## Purpose
+jhf 2026-12-24 18:00 local, with the board row of rkp98x marked: "Copy the status sub-line i.e. asked: into the task header for clarity".
+
+## Principle
+One renderer for the board and the page. One line, cut to fit, never the whole question. An active task gets no line.
+
+## Details
+Today detailHeader (huginn/internal/tui/detail.go) draws a "└─" line above the title for other stages, and leaves it out when the question is for the viewer, by an earlier ruling of crab's that a question shows once (0gztsy, repeated on hhh5fp). Jørgen wants it there, so that ruling ends here. The new line replaces the "└─" one, so the header never has both. The board line comes from note in waitrow.go. Build with 2ps3d8, same lines of code. Mock: status-line-mock-100.txt.
 
 ## Depends on
 
 ## Acceptance
 - [ ] Verify Copy the status sub-line i.e. asked: into the task header for clarity
+- [ ] Golden: a task asked of the viewer shows "└ asked: check N · text · who" under its title with since at the right, at 80 and 100 columns
+- [ ] Golden: waiting, review and depends show their line in the same place, and the "└─" line above the title is gone
+- [ ] Test: the board row and the page give the same words for the same task, and an active task has no line
+- [ ] Jørgen sees at the top of a task what it waits on, after release
 
 ## Notes
 
@@ -26,3 +39,4 @@ file:screen-1800.ans (9504 bytes, sha256:f0cb1df5) screen capture from hug tui
 ## History
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T18:01 new task 1 acknowledged by crab
