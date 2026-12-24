@@ -31,3 +31,5 @@ Fork in huginn/internal/team/team.go:330 calls InstallPigExt, which treats any o
 - [ ] Test: a really older extension is still replaced
 
 ## Notes
+
+crab: goes with 7q13bz on one branch, 7q13bz first (it takes tasks from working members). Cause of 1szqpb is in Details. Plan and red tests to crab before code. Base: origin/main after the running land, else v2612.0.37. Preferred way for 1szqpb: hug team run starts each fresh session through the installed hug, and an install never replaces an extension written by a newer hug version.
