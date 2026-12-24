@@ -27,6 +27,9 @@ const runKey = "run"
 // groups, so a typed line names its item by its first word.
 type ctxItem struct {
 	name, verb, desc string
+	// aka are other words people look for it by (delete, remove): they find
+	// the item and the row shows the word typed (85shye).
+	aka              []string
 	check            bool   // in the CHECK group, about the focused check
 	keyList, keyTask string // the direct key in a list, in a task ("" none)
 	// arg says what follows the name ("" nothing); optional: the action
@@ -207,7 +210,7 @@ func contextItemList() []ctxItem {
 				return []string{"resolve", t.ID, n, strings.TrimSpace(what)}
 			}},
 		{name: "attach", verb: "attach", desc: "Attach a file or folder", arg: "path", avail: always, args: text("attach")},
-		{name: "detach", verb: "detach", desc: "Remove one of its files", arg: "name",
+		{name: "detach", verb: "detach", desc: "Remove one of its files", aka: []string{"delete", "remove", "rm"}, arg: "name",
 			avail: func(m model, t task.Task) bool { return len(m.filesOf(t)) > 0 },
 			sub: func(m model, t task.Task, rest string) []completion {
 				return m.valueRows("detach ", rest, m.filesOf(t), nil)
@@ -348,7 +351,21 @@ func (m model) contextCompletions(value string) []completion {
 			if it.check {
 				label = "CHECK"
 			}
+			word := ""
+			if !hasArg && !strings.HasPrefix(it.name, name) {
+				for _, a := range it.aka {
+					if a == name || len(name) >= 3 && strings.HasPrefix(a, name) {
+						word = a
+					}
+				}
+			}
 			switch {
+			case word != "":
+				v := it.name
+				if it.arg != "" && !it.optional {
+					v += " "
+				}
+				out = append(out, completion{value: v, description: "(" + word + ") " + it.desc, branch: it.sub != nil, group: label, key: it.key(m)})
 			case !hasArg && strings.HasPrefix(it.name, name):
 				v := it.name
 				if it.arg != "" && !it.optional {
@@ -388,6 +405,10 @@ func (m *model) runContext(value string) tea.Cmd {
 	it, t, _ := m.contextItem(name)
 	if it.do != nil {
 		return it.do(m, t, rest)
+	}
+	if field, text, _ := strings.Cut(strings.TrimSpace(rest), " "); name == "set" && field == "accept" && strings.TrimSpace(text) != "" {
+		m.addCheck(t, text) // a check harms nothing: no second question (crab)
+		return nil
 	}
 	m.askRun(it.args(*m, t, rest), t.Path)
 	return nil
@@ -541,6 +562,9 @@ func setSub(m model, t task.Task, rest string) []completion {
 			}
 		}
 		return out
+	}
+	if field == "accept" && strings.TrimSpace(typed) != "" {
+		return []completion{{value: "set accept " + strings.TrimSpace(typed), description: "Enter adds the check \"" + oneLine(strings.TrimSpace(typed)) + "\" to " + t.ID}}
 	}
 	vs, desc := m.setValues(field, t)
 	return m.valueRows("set "+field+" ", strings.TrimLeft(typed, " "), vs, desc)

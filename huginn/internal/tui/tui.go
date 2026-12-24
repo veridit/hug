@@ -2009,6 +2009,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				} else {
 					m.message = "no acceptance checks to tick"
 				}
+			case "+":
+				// + adds an acceptance check, from anywhere on the page (7s8f61).
+				return m, m.addCheckKey()
 			case "-":
 				// - strikes the check marked > out as not relevant, asking for
 				// the reason; on a struck check it asks to restore it (sfa8w4).
@@ -2362,6 +2365,15 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		if m.prompt == "new title" && strings.TrimSpace(m.input.Value()) != "" {
 			m.requestAction("n", strings.TrimSpace(m.input.Value()))
+		}
+		if m.prompt == addCheckPrompt {
+			text := m.input.Value()
+			m.prompt = ""
+			m.input.Blur()
+			if t, ok := m.selected(); ok {
+				m.addCheck(t, text)
+			}
+			return m, nil
 		}
 		if m.prompt == strikePrompt {
 			reason := strings.TrimSpace(m.input.Value())

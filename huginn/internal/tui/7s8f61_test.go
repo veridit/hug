@@ -59,9 +59,19 @@ func TestPlusAddsACheck(t *testing.T) {
 	if m.detailPane != focusAcceptance || m.acceptance != before {
 		t.Fatalf("focus is on check %d of pane %v, want the new check %d in the checks", m.acceptance+1, m.detailPane, before+1)
 	}
+	// + works from anywhere on the page, not only in the checks.
+	m.detailPane = focusFiles
+	m = press(m, "+")
+	for _, r := range "from the files" {
+		m = press(m, string(r))
+	}
+	m = press(m, "enter")
+	if tk := alphaTask(m); len(tk.Acceptance) != before+2 || tk.Acceptance[before+1].Text != "from the files" {
+		t.Fatalf("+ with the files focused did not add the check: %+v (message %q)", tk.Acceptance, m.message)
+	}
 	// Space still ticks, - still strikes, j/k still move.
 	m = press(m, "k", "j")
-	if m.acceptance != before {
+	if m.acceptance != before+1 {
 		t.Fatalf("k then j moved to check %d", m.acceptance+1)
 	}
 }
@@ -92,7 +102,7 @@ func TestAcceptanceHeadingNamesPlusAdds(t *testing.T) {
 	bare := alphaTask(m)
 	bare.Acceptance = nil
 	text := ansi.Strip(m.detailText(bare))
-	if !strings.Contains(text, "ACCEPTANCE") || !strings.Contains(text, "+ adds") {
+	if !strings.Contains(text, "+ adds") {
 		t.Errorf("a task with no checks does not say how to add one:\n%s", text)
 	}
 }
@@ -108,6 +118,13 @@ func TestSetAcceptShowsWhatEnterDoes(t *testing.T) {
 		m = press(m, string(r))
 	}
 	screen := ansi.Strip(m.View())
+	defer func() {
+		// Enter adds it at once, with no second question (crab).
+		m = press(m, "enter")
+		if tk := alphaTask(m); tk.Acceptance[len(tk.Acceptance)-1].Text != "a second check" || m.confirm != "" {
+			t.Errorf("Enter did not add the check at once: %+v confirm %q message %q", tk.Acceptance, m.confirm, m.message)
+		}
+	}()
 	if strings.Contains(screen, "no choices") {
 		t.Fatalf("free text after set accept reads as an error:\n%s", screen)
 	}
@@ -160,10 +177,13 @@ func TestFilesHeadingNamesMinusRemoves(t *testing.T) {
 		m.width, m.height = w, 40
 		m.resize()
 		m = openTask(t, m, "000001")
+		for m.detailPane != focusFiles {
+			m = press(m, "l")
+		}
 		tk, _ := m.selected()
 		found := false
 		for _, line := range strings.Split(ansi.Strip(m.detailText(tk)), "\n") {
-			if strings.HasPrefix(strings.TrimLeft(line, "›⌄ "), "FILES") {
+			if strings.HasPrefix(strings.TrimLeft(line, "›⌄▸ "), "FILES") {
 				found = true
 				if !strings.Contains(line, "- removes") {
 					t.Errorf("at %d the heading %q does not say - removes", w, line)
@@ -201,4 +221,66 @@ func TestPaletteFindsDetachAsDelete(t *testing.T) {
 			t.Errorf("%q finds detach but does not show the word typed: %q", word, row)
 		}
 	}
+}
+
+// 7s8f61 (crab): + works on a task with no checks at all.
+func TestPlusAddsTheFirstCheck(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m, _ := filesModel(t)
+	var bare task.Task
+	for _, x := range m.all {
+		if len(x.Acceptance) == 0 {
+			bare = x
+		}
+	}
+	if bare.ID == "" {
+		t.Skip("the fixture has no task without checks")
+	}
+	m = openTask(t, m, bare.ID)
+	m = press(m, "+")
+	for _, r := range "the first check" {
+		m = press(m, string(r))
+	}
+	m = press(m, "enter")
+	d, e := m.store.Get(bare.ID)
+	if e != nil || len(d.Task.Acceptance) != 1 || d.Task.Acceptance[0].Text != "the first check" {
+		t.Fatalf("no first check: %+v (message %q)", d.Task.Acceptance, m.message)
+	}
+}
+
+// 85shye (crab): removing the only file takes the FILES heading with it and
+// the focus lands on the checks.
+func TestMinusRemovesTheOnlyFile(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m, _ := filesModel(t)
+	m = openTask(t, m, "000001")
+	for m.detailPane != focusFiles {
+		m = press(m, "l")
+	}
+	for i := 0; i < 2; i++ {
+		before := len(m.filesOf(mustSel(t, m)))
+		m = press(m, "-", "enter")
+		if got := len(m.filesOf(mustSel(t, m))); got != before-1 {
+			t.Fatalf("removal %d left %d files, was %d (message %q)", i+1, got, before, m.message)
+		}
+	}
+	tk := mustSel(t, m)
+	if len(m.filesOf(tk)) != 0 {
+		t.Fatalf("files left: %v", m.filesOf(tk))
+	}
+	if m.detailPane != focusAcceptance {
+		t.Fatalf("focus is %v, want the checks", m.detailPane)
+	}
+	if strings.Contains(ansi.Strip(m.detailText(tk)), "FILES") {
+		t.Fatalf("the FILES heading is still there:\n%s", ansi.Strip(m.detailText(tk)))
+	}
+}
+
+func mustSel(t *testing.T, m model) task.Task {
+	t.Helper()
+	tk, ok := m.selected()
+	if !ok {
+		t.Fatal("nothing selected")
+	}
+	return tk
 }

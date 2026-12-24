@@ -163,7 +163,7 @@ func (m model) taskHelp() helpSection {
 	case focusAcceptance:
 		rows = append(rows, m.stepRows("checks")...)
 		rows = append(rows, row("[ ]", "previous / next check", "[", "]"),
-			row("Space", "tick the check marked >", " "), row("-", "strike it out as not relevant, with a reason", "-"))
+			row("Space", "tick the check marked >", " "), row("-", "strike it out as not relevant, with a reason", "-"), row("+", "add a check, from anywhere on the page", "+"))
 	case focusDeps:
 		rows = append(rows, m.stepRows("dependencies")[0], row("Enter", "open the dependency marked >", "enter"))
 	case focusLinks:
@@ -174,7 +174,7 @@ func (m model) taskHelp() helpSection {
 			enter = row("Enter", "open the picture in "+viewerName(), "enter")
 		}
 		rows = append(rows, m.stepRows("files")[0], row("Space", "show the file", " "), enter,
-			row("m", "rename the file: every reference to it follows", "m"))
+			row("m", "rename the file: every reference to it follows", "m"), row("-", "remove the file marked >, after a yes", "-"))
 	case focusIDs:
 		if _, ok := m.markedFile(t); ok {
 			// A file link (zbdbtm).

@@ -1290,7 +1290,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 			checks = append(append(checks, m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 		}
 	}
-	section("acceptance", m.sectionHeadingCell("Acceptance", m.progressMark(t), m.stepHeading()+" · Space ticks · - strikes out", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet")
+	section("acceptance", m.sectionHeadingCell("Acceptance", m.progressMark(t), m.stepWords()+" · Space ticks · - strikes out · + adds", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet: + adds one")
 	var dependencies []string
 	deps := task.DependencyDetails(t, m.all)
 	for i, d := range deps {
@@ -1390,7 +1390,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 	}
 	section("links", m.sectionHeading("Links", m.stepHeading()+" · Enter follows", m.detailPane == focusLinks), strings.Join(links, "\n"), "")
 	// Files: the task's folder, each opening in the editor (zgr01t).
-	section("files", m.sectionHeadingCell("Files", m.fileMark(t), m.stepHeading()+" · Space shows · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
+	section("files", m.sectionHeadingCell("Files", m.fileMark(t), m.stepWords()+" · Space shows · - removes · Enter edits · E folder", m.detailPane == focusFiles), strings.Join(m.filesLines(t), "\n"), "")
 	// Any other section, in file order, then Notes and History last.
 	for i, s := range sections {
 		if otherSection(s.name) {
@@ -1970,6 +1970,18 @@ func (m model) stepHeading() string {
 		return "j/k or [ ] step"
 	}
 	return "j/k scroll · [ ] step"
+}
+
+// stepWords is stepHeading, without its "[ ] step" on a page of 80 columns or
+// less, where the room goes to the keys of the section (7s8f61; ? names it).
+func (m model) stepWords() string {
+	if m.width > 80 {
+		return m.stepHeading()
+	}
+	if m.listEntered() {
+		return "j/k step"
+	}
+	return "j/k scroll"
 }
 
 // jumpAt is where an H or L jump left the view: the heading's line and
