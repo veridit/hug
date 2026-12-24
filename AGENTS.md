@@ -105,4 +105,5 @@ hug task ls --asked lists the questions waiting for you.
 Several questions for one person: small, quick ones first, big ones last, and a question another depends on before that one. hug task ask order --to NAME ID#N ID#N sets the order they are shown in (--top: first); never ask a question again to change the order.
 Old backlog ids (TASK-123) work as aliases.
 A question for a person: hug task ask ID --to NAME "the question", never only in chat, where hug tui cannot show it.
+An owner-confirm question on shipped work is asked on the shipped ticket and answered from the release view (hug task ls --release TAG), never on a release ticket.
 Never edit .hug/tasks/ files by hand while another agent may be writing; use the commands.

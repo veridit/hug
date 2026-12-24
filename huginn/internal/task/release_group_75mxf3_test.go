@@ -19,7 +19,7 @@ func releaseDoc(id, state, doneRelease, notes string, asked bool) []byte {
 	fm += "type: \"feature\"\npriority: \"high\"\nlabels: []\nassignee: [\"robin\"]\ncreated: \"2026-12-23\"\nupdated: \"2026-12-23\"\n---\n\n"
 	body := "## Goal\ng\n\n## Purpose\np\n\n## Principle\nq\n\n## Acceptance\n- [ ] Jørgen confirms\n\n## Notes\n" + notes + "\n"
 	if asked {
-		body += "## Questions\n### 1. 2026-12-23T10:00 asked by crab of jhf (check 1)\n  does it work?\n\n"
+		body += "## " + QuestionsSection + "\n" + questionHeadAt("2026-12-23T10:00", 1, "crab", "jhf", 1, "") + "\n  does it work?\n\n"
 	}
 	return []byte(fm + body + "## History\n- 2026-12-23T09:00 todo/ready -> doing/active (take)\n")
 }

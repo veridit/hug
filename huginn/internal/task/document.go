@@ -692,6 +692,7 @@ func Parse(path string, data []byte) *Document {
 	readReceipts(&d.Task, d.historyLines())
 	notes := notesText(data)
 	d.Task.Landed = notesLanded(notes)
+	d.Task.Releases = releasesOf(d.Task.Fields["done_release"], notes)
 	if d.Task.State == "doing" {
 		d.Task.Landing = landingOf(approvedAt, notes)
 	}
