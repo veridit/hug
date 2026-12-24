@@ -1,0 +1,28 @@
+NOW (your capture)
+
+HUG · hug · overview › ASKED                                                  Q · 1 question for you
+[doing]  [asked]  [feature]  [medium]  assigned:raven · claude-sonnet-5-5 · main
+created 2026-12-21 · updated 2026-12-21 · tui-add-remove-tags · #tui #plan
+✓ crab answered review: APPROVE 00a0d50ed7ba44d85aef39fbceb5768032bf5390: 059d62f06 as reviewed, …
+  unread by raven
+────────────────────────────────────────────────────────────────────────────────────────────────────
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first
+   hthb2n   └ TUI: add and remove tags on the focused or marked tasks
+────────────────────────────────────────────────────────────────────────────────────────────────────
+GOAL
+
+
+PROPOSED
+
+HUG · hug · overview › ASKED                                                  Q · 1 question for you
+[doing]  [asked]  [feature]  [medium]  assigned:raven · claude-sonnet-5-5 · main
+created 2026-12-21 · updated 2026-12-21 · tui-add-remove-tags · #tui #plan
+────────────────────────────────────────────────────────────────────────────────────────────────────
+z4azhr  Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first
+hthb2n  └ TUI: add and remove tags on the focused or marked tasks
+────────────────────────────────────────────────────────────────────────────────────────────────────
+GOAL
+
+1. Epic and task start at the left edge, in line with GOAL and the text below.
+2. The "crab answered ..." and "unread by ..." lines leave the header: they are a message to another
+   agent. An answer to something you asked still shows there. Every answer stays in HISTORY.
