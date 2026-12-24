@@ -120,6 +120,8 @@ landed 3015b9f on main 2026-12-23: r7pveh: test landing with no counted checks (
 landed 7924433 on main 2026-12-23: r7pveh: formatting and the code the tests before it ask for
 landed 23d22e5 on main 2026-12-23: r7pveh: no checks and all checks ticked are fallbacks for an empty text, a…
 landed 9a6c660 on main 2026-12-24: Land r7pveh on main (r7pveh)
+shipped in v2612.0.37 (2d7b2b4)
+handed on after v2612.0.37: check 1 open, crab's active work
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
