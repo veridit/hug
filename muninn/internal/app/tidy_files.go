@@ -1,7 +1,9 @@
 package app
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -17,15 +19,92 @@ import (
 	"github.com/veridit/hug/muninn/internal/tidy"
 )
 
-// restoreMemoryFiles puts memory files back after a failed tidy: each file
-// that existed gets its saved bytes (parsed and written through the journal),
-// each memory the apply created is retired, never deleted. A memory that is
-// already inactive stays as it is.
-func restoreMemoryFiles(fs ingest.FileStore, saved []tidyFile, created []string) error {
+// tidyWrote is what an apply left in the files it wrote, by path: a rollback
+// puts a file back only while it still holds that.
+type tidyWrote map[string][]byte
+
+// note reads what is in the file now; call it right after the apply wrote it
+// (also after a write that failed: what is there is then the apply's own).
+func (w tidyWrote) note(path string) {
+	if b, err := os.ReadFile(path); err == nil {
+		w[path] = b
+	}
+}
+
+func (w tidyWrote) noteMems(fs ingest.FileStore, ms []ingest.NativeMemory) {
+	for _, m := range ms {
+		if p, err := fs.Path(m.ID); err == nil {
+			w.note(p)
+		}
+	}
+}
+
+// holdsWhatWasWritten: the index may write a short id into a file after the
+// apply, so the short id does not count as a change.
+func holdsWhatWasWritten(cur, wrote []byte) bool {
+	if bytes.Equal(cur, wrote) {
+		return true
+	}
+	a, e1 := ingest.ParseMemoryBytes(cur)
+	b, e2 := ingest.ParseMemoryBytes(wrote)
+	if e1 != nil || e2 != nil {
+		return false
+	}
+	a.SID, b.SID = "", ""
+	ja, _ := json.Marshal(a)
+	jb, _ := json.Marshal(b)
+	return bytes.Equal(ja, jb)
+}
+
+// restoreMemoryFiles puts memory files back after a failed tidy, under the id
+// locks (the caller holds none of them): a file that still holds what the
+// apply wrote gets its saved bytes (parsed and written through the journal),
+// a memory the apply created is retired, never deleted. A file another session
+// changed since stays as it is, and the error names it.
+func restoreMemoryFiles(fs ingest.FileStore, saved []tidyFile, created []string, wrote tidyWrote) error {
+	var ids []string
+	for _, f := range saved {
+		ids = append(ids, tidyMemoryID(f.Path))
+	}
+	ids = append(ids, created...)
+	release, err := fs.LockIDs(ids...)
+	if err != nil {
+		return err
+	}
+	defer release()
+	_ = TidyHook("rollback-locked") // tests look at the locks here; an error is not a stop
+	return restoreMemoryFilesLocked(fs, saved, created, wrote)
+}
+
+// restoreMemoryFilesLocked is restoreMemoryFiles for a caller that holds the
+// locks. A nil wrote puts every file back (undo checked the files itself).
+func restoreMemoryFilesLocked(fs ingest.FileStore, saved []tidyFile, created []string, wrote tidyWrote) error {
 	var err error
 	var back []ingest.NativeMemory
+	var changed []string
+	mine := func(path string) (ok, written bool) {
+		if wrote == nil {
+			return true, true
+		}
+		w, has := wrote[path]
+		if !has {
+			return false, false // this apply never wrote it: leave it
+		}
+		cur, e := os.ReadFile(path)
+		if e != nil {
+			return false, true
+		}
+		return holdsWhatWasWritten(cur, w), true
+	}
 	for _, f := range saved {
 		if !f.Existed {
+			continue
+		}
+		ok, written := mine(f.Path)
+		if !ok {
+			if written {
+				changed = append(changed, tidyMemoryID(f.Path))
+			}
 			continue
 		}
 		m, e := ingest.ParseMemoryBytes(f.Data)
@@ -36,6 +115,18 @@ func restoreMemoryFiles(fs ingest.FileStore, saved []tidyFile, created []string)
 		back = append(back, m)
 	}
 	for _, id := range created {
+		path, e := fs.Path(id)
+		if e != nil {
+			err = errors.Join(err, e)
+			continue
+		}
+		ok, written := mine(path)
+		if !ok {
+			if written {
+				changed = append(changed, id)
+			}
+			continue
+		}
 		m, e := fs.Read(id)
 		if errors.Is(e, os.ErrNotExist) {
 			continue
@@ -48,6 +139,10 @@ func restoreMemoryFiles(fs ingest.FileStore, saved []tidyFile, created []string)
 			m.Active = false
 			back = append(back, m)
 		}
+	}
+	if len(changed) > 0 {
+		slices.Sort(changed)
+		err = errors.Join(err, fmt.Errorf("hug: %d memories were changed by another session after the tidy wrote them and were left as they are: %s\nfix: hug mem show %s shows each; hug mem forget ID retires a tidy copy you do not want", len(changed), strings.Join(changed, ", "), changed[0]))
 	}
 	if len(back) == 0 {
 		return err
@@ -65,8 +160,10 @@ func tidyMemoryID(path string) string {
 // was made from. The keepers' new strength and the copies of memories that
 // were not files come first (one journaled write); the retirements of the
 // files that were duplicates come after (a second one). A kill between them
-// leaves every memory whole and both copies active; the repeat writes the same
-// absolute strength, so nothing counts twice.
+// leaves every memory whole and both copies active. A repeat of the same plan
+// is refused as stale (the keeper's fingerprint holds its strength) and writes
+// nothing, so nothing counts twice; a new scan after a real kill counts the
+// retired strength again, which is only a ranking number.
 func (a *App) applyDuplicatesFiles(ctx context.Context, p tidy.Plan, dry bool, clusters []tidy.DuplicateCluster, units map[string]store.Unit) (result TidyResult, err error) {
 	fs, fi := filesStore(), a.filesIndex()
 	copyID := func(u store.Unit, prefix string) string { return prefix + rawHash([]byte(u.Origin))[:24] }
@@ -169,6 +266,7 @@ func (a *App) applyDuplicatesFiles(ctx context.Context, p tidy.Plan, dry bool, c
 		originals = append(originals, f)
 	}
 	var created []string
+	wrote := tidyWrote{}
 	for _, mm := range members {
 		if len(mm.keys) == 0 {
 			id := copyID(units[mm.m.SID], mm.prefx)
@@ -202,7 +300,8 @@ func (a *App) applyDuplicatesFiles(ctx context.Context, p tidy.Plan, dry bool, c
 		if err == nil {
 			return
 		}
-		err = errors.Join(err, restoreMemoryFiles(fs, originals, created))
+		unlock() // the rollback takes the locks again, after the apply let go of its own
+		err = errors.Join(err, restoreMemoryFiles(fs, originals, created, wrote))
 		for _, sid := range receipt.Suppressed {
 			_, e := a.DB.Exec(`DELETE FROM suppressed WHERE sid=?`, sid)
 			err = errors.Join(err, e)
@@ -263,19 +362,26 @@ func (a *App) applyDuplicatesFiles(ctx context.Context, p tidy.Plan, dry bool, c
 	if err = savePrivateJSON(filepath.Join(result.Backup, "receipt.json"), receipt); err != nil {
 		return result, err
 	}
-	if err = fs.WriteJournaled(first...); err != nil {
+	err = fs.WriteJournaled(first...)
+	wrote.noteMems(fs, first)
+	if err != nil {
 		return result, err
 	}
 	if err = TidyHook("dupes-keeper-written"); err != nil {
 		return result, err
 	}
-	if err = fs.WriteJournaled(second...); err != nil {
+	err = fs.WriteJournaled(second...)
+	wrote.noteMems(fs, second)
+	if err != nil {
 		return result, err
 	}
 	if err = TidyHook("dupes-retired-written"); err != nil {
 		return result, err
 	}
 	unlock() // the index settles short ids into files: it takes the locks itself
+	if err = TidyHook("dupes-unlocked"); err != nil {
+		return result, err
+	}
 	tx, err := a.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return result, err
@@ -353,7 +459,7 @@ func (a *App) undoDuplicatesFiles(ctx context.Context, backup string, r duplicat
 			created = append(created, tidyMemoryID(f.Path))
 		}
 	}
-	if err = restoreMemoryFiles(fs, r.Files, created); err != nil {
+	if err = restoreMemoryFilesLocked(fs, r.Files, created, nil); err != nil {
 		return err
 	}
 	if err = tx.Commit(); err != nil {

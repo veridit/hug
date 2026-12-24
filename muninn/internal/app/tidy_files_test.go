@@ -1,18 +1,20 @@
 package app_test
 
 import (
+	"errors"
 	"bytes"
 	"context"
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/veridit/hug/internal/flock"
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/scopetest"
+	"github.com/veridit/hug/muninn/internal/shortid"
 )
 
 // memoryBytes is every memory file of the store, by path.
@@ -238,7 +240,7 @@ func TestTidyDuplicatesKilledBetweenKeeperAndRetirement(t *testing.T) {
 	f := scopetest.New(t)
 	p := duplicatePlanFixtureMode(t, f, false, true)
 	keeper, retired := p.Duplicates[0].Keeper, p.Duplicates[0].Retire[0]
-	killed := errors.New("killed")
+	type killed struct{}
 	var stages []string
 	app.TidyHook = func(stage string) error {
 		stages = append(stages, stage)
@@ -253,13 +255,59 @@ func TestTidyDuplicatesKilledBetweenKeeperAndRetirement(t *testing.T) {
 				t.Errorf("the keeper has strength %d at the hook, want %d", m.Strength, keeper.Strength+retired.Strength)
 			}
 		}
-		return killed
+		panic(killed{}) // a kill: no error return, so no rollback runs
 	}
 	t.Cleanup(func() { app.TidyHook = func(string) error { return nil } })
-	if _, err := f.App.ApplyTidy(context.Background(), p, "", false); !errors.Is(err, killed) {
-		t.Fatalf("apply: %v, stages %v", err, stages)
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatalf("the hook did not stop the apply, stages %v", stages)
+			} else if _, ok := r.(killed); !ok {
+				panic(r)
+			}
+		}()
+		f.App.ApplyTidy(context.Background(), p, "", false)
+	}()
+	// Nothing rolled back: both memories are active and whole, the keeper holds the sum.
+	for _, m := range allMems(t) {
+		if m.SID == retired.SID && !m.Active {
+			t.Fatalf("after the kill %s is retired", m.ID)
+		}
+		if m.SID == keeper.SID && (!m.Active || m.Strength != keeper.Strength+retired.Strength) {
+			t.Fatalf("after the kill the keeper is %+v, want active with strength %d", m, keeper.Strength+retired.Strength)
+		}
 	}
-	// The apply rolled back on the error: the originals are whole again.
+	// A repeat of the same plan is refused as stale (the keeper's fingerprint
+	// holds its strength, which the first try changed) and changes nothing: no
+	// strength counts twice. (A new scan after a real kill does count the retired
+	// strength again; that is only a ranking number.)
+	app.TidyHook = func(string) error { return nil }
+	before := memoryBytes(t)
+	if _, err := f.App.ApplyTidy(context.Background(), p, "", false); err == nil || !strings.Contains(err.Error(), "stale or duplicate plan") {
+		t.Fatalf("repeat of the same plan after a kill: %v", err)
+	}
+	if !sameBytes(before, memoryBytes(t)) {
+		t.Fatal("the refused repeat wrote a file")
+	}
+}
+
+// An error while the apply still holds its locks rolls back: the rollback lets
+// go of them first and takes them again (it would wait for itself otherwise).
+func TestTidyDuplicatesErrorWhileLockedRollsBack(t *testing.T) {
+	f := scopetest.New(t)
+	p := duplicatePlanFixtureMode(t, f, false, true)
+	keeper, retired := p.Duplicates[0].Keeper, p.Duplicates[0].Retire[0]
+	stopped := errors.New("stopped while locked")
+	app.TidyHook = func(stage string) error {
+		if stage == "dupes-keeper-written" {
+			return stopped
+		}
+		return nil
+	}
+	t.Cleanup(func() { app.TidyHook = func(string) error { return nil } })
+	if _, err := f.App.ApplyTidy(context.Background(), p, "", false); !errors.Is(err, stopped) {
+		t.Fatalf("apply: %v", err)
+	}
 	for _, m := range allMems(t) {
 		if m.SID == retired.SID && !m.Active {
 			t.Fatalf("after the error %s is retired", m.ID)
@@ -268,9 +316,90 @@ func TestTidyDuplicatesKilledBetweenKeeperAndRetirement(t *testing.T) {
 			t.Fatalf("after the error the keeper has strength %d, want %d", m.Strength, keeper.Strength)
 		}
 	}
-	app.TidyHook = func(string) error { return nil }
-	if _, err := f.App.ApplyTidy(context.Background(), p, "", false); err != nil {
-		t.Fatalf("repeat: %v", err)
+}
+
+// A rollback puts back only what the apply wrote (crab review 8): a memory
+// another session changed after the apply let go of its lock stays changed.
+func TestTidyDuplicatesRollbackKeepsAChangeMadeMeanwhile(t *testing.T) {
+	f := scopetest.New(t)
+	p := duplicatePlanFixtureMode(t, f, false, true)
+	keeper, retired := p.Duplicates[0].Keeper, p.Duplicates[0].Retire[0]
+	var keeperID, retiredID string
+	for _, m := range allMems(t) {
+		switch m.SID {
+		case keeper.SID:
+			keeperID = m.ID
+		case retired.SID:
+			retiredID = m.ID
+		}
+	}
+	lockedDuringRollback := false
+	app.TidyHook = func(stage string) error {
+		if stage == "rollback-locked" { // the rollback holds the id lock of the keeper
+			lock := filepath.Join(filesOfFixture().Root, ".locks", "i-"+shortid.Full(keeperID)[:2]+".lock")
+			if release, ok, err := flock.TryAcquire(lock); err != nil || ok {
+				t.Errorf("the rollback does not hold the id lock of %s (free %v, %v)", keeperID, ok, err)
+				if ok {
+					release()
+				}
+			}
+			lockedDuringRollback = true
+		}
+		if stage == "dupes-unlocked" { // another session reinforces the keeper through the normal path
+			if _, ok, _, err := ingest.ReinforceFile(app.NativePath(), keeperID, "", time.Now()); err != nil || !ok {
+				t.Errorf("reinforce in the hook: %v %v", ok, err)
+			}
+		}
+		return nil
+	}
+	t.Cleanup(func() { app.TidyHook = func(string) error { return nil } })
+	if _, err := f.App.DB.Exec(`CREATE TRIGGER mem.tidy_dupes_failure BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic suppression failure'); END`); err != nil {
+		t.Fatal(err)
+	}
+	_, err := f.App.ApplyTidy(context.Background(), p, "", false)
+	if err == nil || !strings.Contains(err.Error(), "changed by another session") || !strings.Contains(err.Error(), keeperID) || !strings.Contains(err.Error(), "\nfix: ") {
+		t.Fatalf("apply: %v", err)
+	}
+	if !lockedDuringRollback {
+		t.Fatal("the rollback never ran")
+	}
+	if got := readFile(t, keeperID); got.Strength != keeper.Strength+retired.Strength+1 {
+		t.Fatalf("the reinforcement of the keeper was lost: strength %d, want %d", got.Strength, keeper.Strength+retired.Strength+1)
+	}
+	if got := readFile(t, retiredID); !got.Active {
+		t.Fatal("the retired duplicate was not put back (it still held what the apply wrote)")
+	}
+}
+
+// The same for placement, where nothing was locked while the apply ran.
+func TestTidyPlacementRollbackKeepsAChangeMadeMeanwhile(t *testing.T) {
+	f := scopetest.New(t)
+	f.Migrate(t)
+	p := reviewedPlan(f.Units["Shared"], f.Units["OutsideNote"])
+	shared := f.Units["Shared"].Key
+	n := 0
+	app.TidyHook = func(stage string) error {
+		if stage != "placement-moved" {
+			return nil
+		}
+		if n++; n == 1 { // after the first move: another session reinforces the moved memory
+			if _, ok, _, err := ingest.ReinforceFile(app.NativePath(), shared, "", time.Now()); err != nil || !ok {
+				t.Errorf("reinforce in the hook: %v %v", ok, err)
+			}
+		}
+		return nil
+	}
+	t.Cleanup(func() { app.TidyHook = func(string) error { return nil } })
+	before := readFile(t, shared)
+	if _, err := f.App.DB.Exec(`CREATE TRIGGER mem.tidy_files_failure BEFORE INSERT ON suppressed BEGIN SELECT RAISE(FAIL,'synthetic suppression failure'); END`); err != nil {
+		t.Fatal(err)
+	}
+	_, err := f.App.ApplyTidy(context.Background(), p, "", false)
+	if err == nil || !strings.Contains(err.Error(), "changed by another session") || !strings.Contains(err.Error(), shared) {
+		t.Fatalf("apply: %v (hook ran %d times)", err, n)
+	}
+	if got := readFile(t, shared); got.Strength != before.Strength+1 {
+		t.Fatalf("the reinforcement was lost: strength %d, want %d", got.Strength, before.Strength+1)
 	}
 }
 

@@ -226,6 +226,7 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		return result, err
 	}
 	var suppressed, created []string
+	wrote := tidyWrote{}
 	// On a normal error restore the exact bytes and only the new suppressions.
 	// The backup and per-move receipt survive a crash for manual recovery.
 	defer func() {
@@ -233,7 +234,7 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 			return
 		}
 		if files {
-			err = errors.Join(err, restoreMemoryFiles(fs, originals, created))
+			err = errors.Join(err, restoreMemoryFiles(fs, originals, created, wrote))
 		}
 		for _, s := range originals {
 			var e error
@@ -265,10 +266,16 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		upstream := ""
 		if m.kind == "native" {
 			_, err = binding.rescope(ctx, a, m.unit.SID, m.entry.Target, true, false, "")
+			if files {
+				if p, e := fs.Path(m.unit.Key); e == nil {
+					wrote.note(p)
+				}
+			}
 		} else if files {
 			origin := "tidy:" + m.unit.Origin
 			var written []ingest.NativeMemory
 			_, written, err = ingest.MergeImportFiles(NativePath(), []ingest.Imported{{ExactText: true, Origin: origin, Title: m.unit.Title, Content: m.unit.Body, Category: m.unit.Category, Tags: m.unit.Tags, Scope: m.entry.Target, Active: true, Created: m.unit.Updated, Updated: m.unit.Updated}}, false, fi)
+			wrote.noteMems(fs, written)
 			if err == nil {
 				if len(written) == 1 {
 					created = append(created, written[0].ID)
@@ -317,6 +324,9 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		result.Moves = append(result.Moves, TidyMove{ref, m.entry.Source, m.entry.Target, upstream})
 		raw, _ = json.MarshalIndent(result, "", "  ")
 		if err = os.WriteFile(filepath.Join(result.Backup, "receipt.json"), raw, 0600); err != nil {
+			return result, err
+		}
+		if err = TidyHook("placement-moved"); err != nil {
 			return result, err
 		}
 	}
