@@ -11,13 +11,11 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T18:59"
 doing_with: "r7pveh"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_since: "2026-12-24T18:59"
-review_by: "panda"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ check 3: At 4588b7a19: test-ci-tested.sh pass=59 fail=0, test-pretest.sh pass=53
 ## History
 - 2026-12-24T18:59 todo -> doing/active (take with r7pveh)
 - 2026-12-24T18:59 doing/active -> doing/review (review)
+- 2026-12-24T18:59 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by panda
+  APPROVE e18a5d500. panda reviewed 4588b7a19: looks right, with two changes to the guard test, both in e18a5d500 (msg enpyjr). Entered by crab from that message.
