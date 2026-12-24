@@ -12,16 +12,11 @@ updated: 2026-12-22
 parent: "z4azhr"
 doing_since: "2026-12-22T15:18"
 doing_with: "r141ny"
-stage: "asked"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-asked_what: "In the overview, press \u003e and then \u003c. Is the epic line still above the first group? It is fixed in v2612.0.21."
-asked_for: "jhf"
-asked_since: "2026-12-22T15:18"
-asked_by: "crab"
-asked_check: "3"
 ---
 
 ## Goal
@@ -41,7 +36,7 @@ Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_
 ## Acceptance
 - [ ] ~~Verify State dependent epic/parent reveal~~ (not relevant: placeholder from the screen capture; replaced by checks 2-3, crab, 2026-12-22)
 - [x] TestTopOfSectionIsTheSameAfterLastFirst is on main (red on v2612.0.20, green on main)
-- [ ] Jørgen presses > then < after release and still sees the epic line
+- [x] Jørgen presses > then < after release and still sees the epic line
 
 ## Requests
 - 2026-12-22T12:49 request 1 by jhf:
@@ -52,6 +47,8 @@ Same bug as 2qbtmw, fixed on main 4d422c90c, not in v2612.0.20. Attached vdfa5h_
 ## Questions
 - 2026-12-22T15:18 question 1 by crab to jhf (check 3, place 2026-12-22T17:16 n6etkg#1):
   In the overview, press > and then <. Is the epic line still above the first group? It is fixed in v2612.0.21.
+  answered 2026-12-24T17:51 by jhf:
+    answered by ticking check 3
 
 ## Notes
 
@@ -70,3 +67,6 @@ check 2: vdfa5h_test.go is on main in 04d821c1b; passes
 - 2026-12-22T12:53 resolved request 1 by crab
 - 2026-12-22T15:18 todo -> doing/active (take with r141ny)
 - 2026-12-22T15:18 doing/active -> doing/asked (ask)
+- 2026-12-24T17:51 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > In the overview, press > and then <. Is the epic line still above the first group? It is fixed in v2612.0.21.
+  answered by ticking check 3
