@@ -1,0 +1,132 @@
+== 100x40 closed (cursor elsewhere)
+HUG · overview   637/637 tasks · ! 0 broken · ? 1 for you                                           
+view: overview  list  board  !lint          │ todo 165 · doing 16 (1 depends) · depends 6 · done 433
+filter: none · sort: rank                                                                           
+═══ ASKED · for you  [1] ───────────────────────────────────────────────────────────────────────────
+   gem59b   Launch · NEXT UP                                                                        
+>  p277bp   └ #memory #docs… · Brand: hug … asked     ◑2/3       docs               crab · main     
+              └ asked: check 3 · Mascot artwork: the drafts are in your Grok Imagine …  since 20 Nov
+────────────────────────────────────────────────────────────────────────────────────────────────────
+═══ IN PROGRESS · assigned to  [2] · all active · all feature                                       
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+   n6etkg   └ #tui #paper-cut #plan · Overview: the reason l… ○4         medium     swan · main     
+   g681hf   Each agent's plan lives in hug, and hug pokes the agent when work is ready · NEXT UP    
+   p9eehn   └ #team #land · hug task land takes several task… ○5         high       wolf · main     
+═══ WAITING  [13] · 1–8 shown                                                                       
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+            ├ #tui  [6]                                                                             
+   5w34j6   │ ├ #plan · Overview: a focuse… waiting   ◑2/3   ⎘1  bug     high       hydra · main    
+   2qbtmw   │ ├ #plan · Overview: the firs… waiting   ◑2/3   ⎘1  bug     high       crab · main     
+   apqx10   │ ├ #plan · Progress counts sk… waiting   ◕3/4       feature high       hydra · main    
+   2hbc5g   │ ├ #paper-cut … · N prompt sa… waiting   ◑1/2       feature low        crab · main     
+   szmfs9   │ ├ Row file count sits after … waiting   ◕3/4       feature medium     pegasus · main  
+   vhn8rt   │ └ Overview: ═══ marks every … waiting   ◕3/4       feature high       crab · main     
+   cahk58   └ #team · Hand a doing task to… waiting   ◑2/3       bug     high       crab · main     
+   65kjn8   #tui #plan · FILES: each file … waiting   ◕5/6       feature high       yeti · main     
+═══ NEXT UP · rank order  [160] · 1–4 shown                                                         
+   xv76xh   #board · No drift: work in flight stays tied to … ready     ○1         feature high     
+   qv0wy1   ├ #land #plan · done, land and drop clean up the… ready     ○3         feature high     
+            ├ #board  [2]                                                                           
+   w9anr0   │ ├ Lint flags branches and worktrees that belon… ready     ○2         feature high     
+   m1957w   │ └ Stale means untouched with no stated wait; w… ready     ○2         feature high     
+═══ RECENTLY CLOSED · done or dropped  [450] · 1–1 shown                                            
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+   354mbd   ├ #tui #land · TUI tests flake under load: git-h… done      ●3         feature high     
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None                                
+═══ RELEASES · shipped, newest first  [115] · 1–3 shown                                             
+   v2612.0.20  1 ticket                                                                             
+   v2612.0.19  2 tickets                                                                            
+   v2612.0.18  1 ticket                                                                             
+All tasks · : filters and commands · ! lint finding                                                 
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                        
+== 100x40 opened (cursor in RELEASES)
+HUG · overview   637/637 tasks · ! 0 broken · ? 1 for you                                           
+view: overview  list  board  !lint          │ todo 165 · doing 16 (1 depends) · depends 6 · done 433
+filter: none · sort: rank                                                                           
+═══ ASKED · for you  [1]                                                                            
+   gem59b   Launch · NEXT UP                                                                        
+   p277bp   └ #memory #docs… · Brand: hug … asked     ◑2/3       docs               crab · main     
+═══ IN PROGRESS · assigned to  [2] · 1–1 shown · all active · all feature                           
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+   n6etkg   └ #tui #paper-cut #plan · Overview: the reason l… ○4         medium     swan · main     
+═══ WAITING  [13] · 1–2 shown                                                                       
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+            ├ #tui  [6]                                                                             
+   5w34j6   │ ├ #plan · Overview: a focuse… waiting   ◑2/3   ⎘1  bug     high       hydra · main    
+   2qbtmw   │ ├ #plan · Overview: the firs… waiting   ◑2/3   ⎘1  bug     high       crab · main     
+═══ NEXT UP · rank order  [160] · 1–2 shown                                                         
+   xv76xh   #board · No drift: work in flight stays tied to … ready     ○1         feature high     
+   qv0wy1   ├ #land #plan · done, land and drop clean up the… ready     ○3         feature high     
+═══ RECENTLY CLOSED · done or dropped  [450] · 1–1 shown                                            
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEXT UP                 
+   354mbd   ├ #tui #land · TUI tests flake under load: git-h… done      ●3         feature high     
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None                                
+═══ RELEASES · shipped, newest first  [115] · 1–9 shown ────────────────────────────────────────────
+   v2612.0.20  1 ticket                                                                             
+>  hd74ct   └ Overview: rules only around the focused section done      ●4     ⎘6  feature high     
+   v2612.0.19  2 tickets                                                                            
+   p40av1   ├ take refuses a task whose dependency waits onl… done      ●2         bug     medium   
+   t9133j   └ hug team run --task ID does not tell the membe… done      ●2         bug     medium   
+   v2612.0.18  1 ticket                                                                             
+   tcarja   └ hug land ID lands an approved task's commits o… done      ●4         feature high     
+   v2612.0.17  2 tickets                                                                            
+   gwzv4x   ├ scripts/pretest: the local tests a diff needs … done      ●3         feature high     
+   pg9hn8   └ One liveness rule: each doing task is working,… done      ●3         feature high     
+   v2612.0.16  1 ticket                                                                             
+   2xz3cp   └ TUI: an epic line between rows reads as belong… done      ●3     ⎘1  bug     high     
+   v2612.0.15  2 tickets                                                                            
+   sqmry3   ├ hug team run picks a name already live; hug ms… done      ●2         feature          
+   e1mrhw   └ deduce misses commits named 'ID: subject', so … done      ●3         bug     high     
+↓───────────────────────────────────────────────────────────────────────────────────────────────────
+All tasks · : filters and commands · ! lint finding                                                 
+j/k move · Enter open · Space mark · / find · : cmd · ? help                                        
+== 80x24 closed (cursor elsewhere)
+HUG · overview   637/637 tasks · ! 0 broken · ? 1 for you                       
+view: overview  list  board  !lint             │ todo 165 · doing 16 (1 depends)
+filter: none · sort: rank                                                       
+═══ ASKED · for you  [1] ───────────────────────────────────────────────────────
+   gem59b   Launch · NEXT UP                                                    
+>  p277bp   └ Brand: hug as th… asked     ◑2/3   docs               crab · main 
+              └ asked: check 3 · Mascot artwork: the drafts are i…  since 20 Nov
+────────────────────────────────────────────────────────────────────────────────
+═══ IN PROGRESS · assigned to  [2] · 1–1 shown · all active · all feature       
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEX…
+   n6etkg   └ #tui #paper… · Overview: t… ○4         medium     swan · main     
+═══ WAITING  [13] · 1–1 shown                                                   
+   5w34j6   │ ├ Overview: a fo… waiting   ◑2/3   bug     high       hydra · main
+═══ NEXT UP · rank order  [160] · 1–2 shown                                     
+   xv76xh   #board · No drift: work in f… ready     ○1         feature high     
+   qv0wy1   ├ #land #plan · done, land a… ready     ○3         feature high     
+═══ RECENTLY CLOSED · done or dropped  [450] · 1–1 shown                        
+   354mbd   ├ #tui #land · TUI tests fla… done      ●3         feature high     
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None            
+═══ RELEASES · shipped, newest first  [115] · 1–2 shown                         
+   v2612.0.20  1 ticket                                                         
+   v2612.0.19  2 tickets                                                        
+All tasks · : filters and commands · ! lint finding                             
+j/k move · Enter open · Space mark · / find · : cmd · ? help                    
+== 80x24 opened (cursor in RELEASES)
+HUG · overview   637/637 tasks · ! 0 broken · ? 1 for you                       
+view: overview  list  board  !lint             │ todo 165 · doing 16 (1 depends)
+filter: none · sort: rank                                                       
+═══ ASKED · for you  [1] · 1–1 shown                                            
+   p277bp   └ Brand: hug as th… asked     ◑2/3   docs               crab · main 
+═══ IN PROGRESS · assigned to  [2] · 1–1 shown · all active · all feature       
+   z4azhr   Bug run 2026-12-19: the 16 open bugs, TUI and team-flow first · NEX…
+   n6etkg   └ #tui #paper… · Overview: t… ○4         medium     swan · main     
+═══ WAITING  [13] · 1–1 shown                                                   
+   5w34j6   │ ├ Overview: a fo… waiting   ◑2/3   bug     high       hydra · main
+═══ NEXT UP · rank order  [160] · 1–2 shown                                     
+   xv76xh   #board · No drift: work in f… ready     ○1         feature high     
+   qv0wy1   ├ #land #plan · done, land a… ready     ○3         feature high     
+═══ RECENTLY CLOSED · done or dropped  [450] · 1–1 shown                        
+   354mbd   ├ #tui #land · TUI tests fla… done      ●3         feature high     
+═══ LINT · tasks needing attention  [0] · 0 broken · 0 advice · None            
+═══ RELEASES · shipped, newest first  [115] · 1–2 shown ────────────────────────
+   v2612.0.20  1 ticket                                                         
+>  hd74ct   └ Overview: rules only aroun… done      ●4     ⎘6  feature high     
+   v2612.0.19  2 tickets                                                        
+   p40av1   ├ take refuses a task whose … done      ●2         bug     medium   
+↓───────────────────────────────────────────────────────────────────────────────
+All tasks · : filters and commands · ! lint finding                             
+j/k move · Enter open · Space mark · / find · : cmd · ? help                    
