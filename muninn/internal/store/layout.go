@@ -59,6 +59,13 @@ func layoutOf(memPath string) layout {
 	if base != "muninn.db" {
 		prefix = base + "."
 	}
+	// Memories kept as files (fr2205) have an index of their own, named
+	// files.index-NNNNNN.db: an older hug, which still reads memories.json,
+	// writes index.current's generation and removes every unit its small
+	// file does not hold. It never opens this one.
+	if _, err := os.Stat(MigratedMarker(filepath.Dir(memPath))); err == nil {
+		prefix += "files."
+	}
 	return layout{filepath.Dir(memPath), prefix}
 }
 
@@ -1099,3 +1106,7 @@ func buildLeftover(l layout, name string) bool {
 	}
 	return false
 }
+
+// MigratedMarker is the file whose presence says the memories are files
+// (fr2205): dir is the data folder (muninn.db's).
+func MigratedMarker(dir string) string { return filepath.Join(dir, "memories", ".migrated") }
