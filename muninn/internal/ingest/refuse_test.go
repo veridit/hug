@@ -32,7 +32,8 @@ func TestMemoriesJSONRefusesOnAMigratedStore(t *testing.T) {
 		"UpdateNative": func() error {
 			return UpdateNative(native, func(m []NativeMemory) ([]NativeMemory, bool, error) { return m, false, nil })
 		},
-		"MergeImport": func() error { _, err := MergeImport(native, nil, false); return err },
+		// MergeImport and MarkSynced moved to the files (importfiles.go).
+		"MergeSave": func() error { return MergeSave(native, nil, nil) },
 	}
 	for name, call := range calls {
 		err := call()

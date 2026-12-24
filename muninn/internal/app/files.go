@@ -54,6 +54,9 @@ func (a *App) filesIndex() *ingest.FilesIndex {
 			return keys(`SELECT u.key`+native+`u.origin LIKE 'repo:%' AND substr(u.origin, -length(?)-1)='/'||?`, id, id)
 		},
 		Consumed: func() (string, int64) { return a.Indexer.FilesConsumed() },
+		ByScope: func(scope string) ([]string, error) {
+			return keys(`SELECT u.key`+native+`u.scope=?`, scope)
+		},
 		ByOrigin: func(origin string) ([]string, error) {
 			return keys(`SELECT u.key`+native+`u.origin=?`, origin)
 		},
@@ -75,3 +78,8 @@ func (a *App) indexFiles(ctx context.Context, changed []ingest.NativeMemory, vec
 // new memory is written and journaled, the original not yet retired); an
 // error stops the write there, as a kill would. Tests only.
 var CaptureHook = func(stage string) error { return nil }
+
+// FilesIndex is what the index answers a reader or writer of memory files
+// outside this package (project sync, the gate); nil when the store is
+// memories.json.
+func (a *App) FilesIndex() *ingest.FilesIndex { return a.filesIndex() }

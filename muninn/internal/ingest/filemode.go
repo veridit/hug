@@ -46,6 +46,8 @@ type FilesIndex struct {
 	// Children: ids of memories whose origin is repo:PROJECT/<id>: the twins
 	// a sync made of that memory.
 	Children func(id string) ([]string, error)
+	// ByScope: ids of memories (active or not) in this scope.
+	ByScope func(scope string) ([]string, error)
 	// ByOrigin: ids of memories with this origin.
 	ByOrigin func(origin string) ([]string, error)
 	// Consumed: the journal generation and offset the index has read up to;

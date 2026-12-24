@@ -327,3 +327,47 @@ func TestDreamWalksTheFilesBeforeItScans(t *testing.T) {
 		t.Fatalf("after dream the unit holds %q (%v), want the hand edit", u.Body, err)
 	}
 }
+
+// Binding.MergeImportOn on memory files: an item is added once, found again
+// by the index (unchanged), and the memory it made is in the index after a
+// pass; one forgotten here stays forgotten.
+func TestMergeImportOnAMigratedStore(t *testing.T) {
+	ctx := context.Background()
+	a, cwd := migratedApp(t)
+	b := a.Bound("", cwd)
+	items := []ingest.Imported{{Origin: "repo:demo/mem_pulled", Content: "Synthetic imported quartz rule", Category: "fact", Scope: "global", Active: true, Created: time.Now(), Updated: time.Now()}}
+	st, err := b.MergeImportOn(a, app.NativePath(), items, false)
+	if err != nil || st.Added != 1 {
+		t.Fatalf("first import: %+v %v", st, err)
+	}
+	if err := a.FreshFor(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	var sid string
+	if err := a.DB.QueryRow(`SELECT sid FROM units WHERE origin=?`, "repo:demo/mem_pulled").Scan(&sid); err != nil {
+		t.Fatalf("the imported memory is not in the index after a pass: %v", err)
+	}
+	st, err = b.MergeImportOn(a, app.NativePath(), items, false)
+	if err != nil || st.Unchanged != 1 || st.Added != 0 {
+		t.Fatalf("second import: %+v %v, want unchanged", st, err)
+	}
+	if _, err := b.Forget(ctx, a, sid); err != nil {
+		t.Fatal(err)
+	}
+	st, err = b.MergeImportOn(a, app.NativePath(), items, false)
+	if err != nil || st.Added != 0 {
+		t.Fatalf("import after a forget: %+v %v", st, err)
+	}
+	n := 0
+	for _, m := range activeFiles(t, a) {
+		if m.Origin == "repo:demo/mem_pulled" {
+			n++
+			if m.Active {
+				t.Fatal("the forgotten memory is active again")
+			}
+		}
+	}
+	if n != 1 {
+		t.Fatalf("%d memories with the origin, want 1", n)
+	}
+}

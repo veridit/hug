@@ -19,6 +19,9 @@ type BranchOptions struct {
 	// Gate is the placement gate (rnpdnm B); nil writes every line of the
 	// project scope that is not secret-shaped.
 	Gate *Gate
+	// Files answers a store of memory files from the index (fr2205); nil
+	// reads every file once.
+	Files *ingest.FilesIndex
 }
 type BranchStats struct {
 	SyncStats
@@ -86,13 +89,13 @@ func SyncBranch(p Project, nativePath string, o BranchOptions) (BranchStats, err
 	}
 	st.Migrated = o.Migrate && (hasLegacy || tracked)
 	if o.DryRun {
-		st.SyncStats, err = syncFile(p, nativePath, true, false, o.Gate)
+		st.SyncStats, err = syncFile(p, nativePath, true, false, o.Gate, o.Files)
 		if err != nil {
 			return st, err
 		}
 		if hasLegacy {
 			items := legacyItems(p, legacy)
-			st.Imported, err = ingest.MergeImport(nativePath, items, true)
+			st.Imported, err = mergeImport(nativePath, items, true, o.Files)
 		}
 		return st, err
 	}
@@ -100,14 +103,14 @@ func SyncBranch(p Project, nativePath string, o BranchOptions) (BranchStats, err
 		if !hasLegacy {
 			return nil
 		}
-		_, err := ingest.MergeImport(nativePath, legacyItems(p, legacy), false)
+		_, err := mergeImport(nativePath, legacyItems(p, legacy), false, o.Files)
 		return err
 	}
 	if !isGit {
 		if err = mergeLegacy(); err != nil {
 			return st, err
 		}
-		st.SyncStats, err = SyncGated(p, nativePath, false, o.Gate)
+		st.SyncStats, err = syncFile(p, nativePath, false, true, o.Gate, o.Files)
 	} else {
 		repository, e := gitbranch.Open(p.Root, NotesBranch, NotesDir, gitbranch.WithIdentity("muninn", "muninn@users.noreply.github.com"))
 		if e != nil {
@@ -126,7 +129,7 @@ func SyncBranch(p Project, nativePath string, o BranchOptions) (BranchStats, err
 				return err
 			}
 			var err error
-			st.SyncStats, err = syncFile(p, nativePath, false, false, o.Gate)
+			st.SyncStats, err = syncFile(p, nativePath, false, false, o.Gate, o.Files)
 			return err
 		})
 		if err == nil {

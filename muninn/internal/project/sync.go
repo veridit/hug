@@ -156,15 +156,25 @@ func (s SyncStats) HeldTotal() int {
 // the file, sorted. Personal and other scopes are never written. With dry,
 // nothing is written anywhere.
 func Sync(p Project, nativePath string, dry bool) (SyncStats, error) {
-	return syncFile(p, nativePath, dry, true, nil)
+	return syncFile(p, nativePath, dry, true, nil, nil)
 }
 
 // SyncGated is Sync with the placement gate (rnpdnm B).
 func SyncGated(p Project, nativePath string, dry bool, g *Gate) (SyncStats, error) {
-	return syncFile(p, nativePath, dry, true, g)
+	return syncFile(p, nativePath, dry, true, g, nil)
 }
 
-func syncFile(p Project, nativePath string, dry, mark bool, gate *Gate) (SyncStats, error) {
+// mergeImport is ingest.MergeImport, answering a store of memory files from
+// the files index fi (nil: every file is read once).
+func mergeImport(nativePath string, items []ingest.Imported, dry bool, fi *ingest.FilesIndex) (ingest.ImportStats, error) {
+	if ingest.FilesMode(nativePath) {
+		st, _, err := ingest.MergeImportFiles(nativePath, items, dry, fi)
+		return st, err
+	}
+	return ingest.MergeImport(nativePath, items, dry)
+}
+
+func syncFile(p Project, nativePath string, dry, mark bool, gate *Gate, fi *ingest.FilesIndex) (SyncStats, error) {
 	var st SyncStats
 	lines, err := ReadFile(p.File())
 	if err != nil && !os.IsNotExist(err) {
@@ -177,10 +187,10 @@ func syncFile(p Project, nativePath string, dry, mark bool, gate *Gate) (SyncSta
 		items = append(items, ingest.Imported{Origin: originFor(p, l.ID), ID: l.ID, Title: l.Title, Content: l.Content,
 			Category: l.Category, Tags: l.Tags, Scope: p.Scope(), Active: l.Active, Created: l.Created, Updated: l.Updated, Trigger: l.Trigger})
 	}
-	if st.Imported, err = ingest.MergeImport(nativePath, items, dry); err != nil {
+	if st.Imported, err = mergeImport(nativePath, items, dry, fi); err != nil {
 		return st, err
 	}
-	mems, err := ingest.LoadNative(nativePath)
+	mems, err := ingest.ScopeMemories(nativePath, p.Scope(), fi)
 	if err != nil {
 		return st, err
 	}

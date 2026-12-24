@@ -89,6 +89,10 @@ func importID(origin string) string {
 // the last import (then the local edit wins and is counted). Upstream
 // deletions are not propagated: an import is a copy, not a mirror.
 func MergeImport(path string, items []Imported, dry bool) (ImportStats, error) {
+	if FilesMode(path) {
+		st, _, err := MergeImportFiles(path, items, dry, nil)
+		return st, err
+	}
 	var st ImportStats
 	unlock, err := LockNative(path)
 	if err != nil {
@@ -197,6 +201,9 @@ func clientBoundary(scope string) string {
 // reading the stale line back over it (tn8bmn). The next merge of that file
 // is then a no-op, and later edits on either side are detected again.
 func MarkSynced(path, scope string, origin func(id string) string, written []NativeMemory) error {
+	if FilesMode(path) {
+		return MarkSyncedFiles(path, scope, origin, written)
+	}
 	unlock, err := LockNative(path)
 	if err != nil {
 		return err

@@ -162,7 +162,7 @@ type Held struct {
 // HeldLines lists the project memories the gate keeps local, read-only:
 // nothing is written or fetched.
 func HeldLines(p Project, nativePath string, g *Gate, fi *ingest.FilesIndex) ([]Held, error) {
-	mems, err := ingest.LoadNative(nativePath)
+	mems, err := ingest.ScopeMemories(nativePath, p.Scope(), fi)
 	if err != nil {
 		return nil, err
 	}
