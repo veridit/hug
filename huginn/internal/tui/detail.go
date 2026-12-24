@@ -166,8 +166,9 @@ func (m model) detailTitle(t task.Task) string {
 // the id starts in column 1, no gutter. Focus is a ▸ in the cell after the
 // id, so it reads without colour too.
 func (m model) pageTitleRow(id string, idStyle lipgloss.Style, focus bool, tree, title string, width int) string {
-	row := idStyle.Render(fit(strings.TrimSpace(id), idCell-1))
-	row = strings.TrimRight(row, " ")
+	// Trimmed before it is styled: colour codes would hide the padding and
+	// push the ▸ away from the id.
+	row := idStyle.Render(strings.TrimRight(fit(strings.TrimSpace(id), idCell-1), " "))
 	if focus {
 		row += m.styles.focus.Render("▸")
 	}
