@@ -1,26 +1,21 @@
 ---
 id: vszsg6
 title: "Tag headings name every tag their rows share; tags read #tag everywhere"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
-labels: ["tui","plan"]
+labels: ["tui"]
 rank: "00000007"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"
-doing_since: "2026-12-23T07:20"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["dolphin","crab"]
-asked_for: "jhf"
-asked_since: "2026-12-23T13:20"
-asked_by: "crab"
-asked_check: "4"
-asked_what: "Jørgen reads the headings and tags without wondering after release"
+done_at: "2026-12-24T17:52"
+done_release: "v2612.0.32"
 ---
 
 ## Goal
@@ -46,11 +41,13 @@ A tag only some rows share stays on those rows. Rows: tagrow.go tagText writes #
 - [x] Fail-first golden: three rows sharing two tags get '#a #b  [3]' and show neither tag themselves
 - [x] Golden: a tag shared by only some rows stays on those rows; order in the heading is hug.toml's
 - [x] Every place the TUI shows a tag writes #tag (list in the note, golden)
-- [ ] Jørgen reads the headings and tags without wondering after release
+- [x] Jørgen reads the headings and tags without wondering after release
 
 ## Questions
 - 2026-12-23T13:20 question 1 by crab to jhf (check 4):
   Jørgen reads the headings and tags without wondering after release
+  answered 2026-12-24T17:52 by jhf:
+    answered by ticking check 4
 
 ## Notes
 
@@ -84,3 +81,7 @@ shipped in v2612.0.32 (b6dd541)
 - 2026-12-23T07:52 handed to crab: dolphin's session went silent (last seen 2026-12-09 03:29)
 - 2026-12-23T13:16 doing/active -> doing/waiting (wait)
 - 2026-12-23T13:20 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T13:16
+- 2026-12-24T17:52 answered asked (check 4), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen reads the headings and tags without wondering after release
+  answered by ticking check 4
+- 2026-12-24T17:52 doing/active -> done (done after jhf ticked check 4 (release v2612.0.32)); was doing_since: 2026-12-23T07:20
