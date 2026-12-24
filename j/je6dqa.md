@@ -4,7 +4,7 @@ title: "hug names every Antigravity and PiG agent that has no name, as jcode doe
 state: todo
 type: feature
 priority: "high"
-assignee: ["wren"]
+assignee: ["panda"]
 labels: ["team"]
 rank: "000000000008"
 created: 2026-12-09
