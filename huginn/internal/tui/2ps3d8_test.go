@@ -12,8 +12,8 @@ import (
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
-// headerBoard is stageBoard with an epic (epicaa) and a child of it
-// (kidbbb), both open and asked nothing.
+// headerBoard is stageBoard with an epic (ep7aaa) and a child of it
+// (kd7bbb), both open and asked nothing.
 func headerBoard(t *testing.T) model {
 	t.Helper()
 	t.Setenv("NO_COLOR", "1")
@@ -24,8 +24,8 @@ func headerBoard(t *testing.T) model {
 			t.Fatal(e)
 		}
 	}
-	write("epicaa", "Bug run: the open bugs", "")
-	write("kidbbb", "TUI: add and remove tags on the focused tasks", "parent: \"epicaa\"\n")
+	write("ep7aaa", "Bug run: the open bugs", "")
+	write("kd7bbb", "TUI: add and remove tags on the focused tasks", "parent: \"ep7aaa\"\n")
 	m.refresh("")
 	return m
 }
@@ -49,7 +49,7 @@ func TestPageHeaderIdStartsAtColumnOne(t *testing.T) {
 	m := headerBoard(t)
 	var golden []string
 	for _, w := range []int{60, 100, 180} {
-		for _, id := range []string{"kidbbb", "ffffff"} {
+		for _, id := range []string{"kd7bbb", "ffffff"} {
 			lines := openHeader(t, m, id, w)
 			golden = append(golden, "== "+id+" at "+strconv.Itoa(w))
 			golden = append(golden, lines...)
@@ -57,9 +57,9 @@ func TestPageHeaderIdStartsAtColumnOne(t *testing.T) {
 			if !strings.HasPrefix(title, id) {
 				t.Fatalf("%s at %d: the title row does not start with the id: %q", id, w, title)
 			}
-			if id == "kidbbb" {
+			if id == "kd7bbb" {
 				epic := lines[len(lines)-2]
-				if !strings.HasPrefix(epic, "epicaa") {
+				if !strings.HasPrefix(epic, "ep7aaa") {
 					t.Fatalf("%s at %d: the epic row does not start with its id: %q", id, w, epic)
 				}
 			}
@@ -75,7 +75,7 @@ func TestPageHeaderFocusMarkAfterTheId(t *testing.T) {
 	m := headerBoard(t)
 	m.width, m.height = 100, 30
 	m.resize()
-	m = openTask(t, m, "kidbbb")
+	m = openTask(t, m, "kd7bbb")
 	tk, _ := m.selected()
 	lines := func() []string {
 		var out []string
@@ -86,18 +86,18 @@ func TestPageHeaderFocusMarkAfterTheId(t *testing.T) {
 	}
 	m.detailPane = focusPage
 	l := lines()
-	if !strings.HasPrefix(l[len(l)-1], "kidbbb▸") || strings.Contains(l[len(l)-2], "▸") {
+	if !strings.HasPrefix(l[len(l)-1], "kd7bbb▸") || strings.Contains(l[len(l)-2], "▸") {
 		t.Fatalf("page focus: title row %q, epic row %q", l[len(l)-1], l[len(l)-2])
 	}
-	m = press(m, "tab") // the epic's id is the next stop (4bwcgp)
+	m = press(m, "shift+tab") // the epic's id is the next stop (4bwcgp)
 	l = lines()
-	if !strings.HasPrefix(l[len(l)-2], "epicaa▸") || strings.Contains(l[len(l)-1], "▸") {
+	if !strings.HasPrefix(l[len(l)-2], "ep7aaa▸") || strings.Contains(l[len(l)-1], "▸") {
 		t.Fatalf("epic stop: epic row %q, title row %q (pane %d)", l[len(l)-2], l[len(l)-1], m.detailPane)
 	}
 	// The board keeps its gutter: its rows start with the three cells.
 	m.setView("overview")
 	for _, line := range strings.Split(ansi.Strip(m.overviewText()), "\n") {
-		if strings.Contains(line, " kidbbb ") && !strings.HasPrefix(line, "   kidbbb") && !strings.HasPrefix(line, ">  kidbbb") {
+		if strings.Contains(line, " kd7bbb ") && !strings.HasPrefix(line, "   kd7bbb") && !strings.HasPrefix(line, ">  kd7bbb") {
 			t.Fatalf("the board row lost its gutter: %q", line)
 		}
 	}

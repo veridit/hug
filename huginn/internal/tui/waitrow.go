@@ -320,11 +320,19 @@ func treeShown(c rowCols) (int, bool) {
 // board column); "since" sits at the right edge and the reason is cut
 // first (102bc0: each line fits).
 func (m model) noteRow(t task.Task, width int, c rowCols, compact bool) string {
+	if head, _, _ := m.note(t); head == "" {
+		return ""
+	}
+	return m.noteLine(t, width, m.noteLead(c, compact))
+}
+
+// noteLine is noteRow's line with its lead given (the task page hangs it
+// from its own title, zpywwm).
+func (m model) noteLine(t task.Task, width int, lead string) string {
 	head, text, stamp := m.note(t)
 	if head == "" {
 		return ""
 	}
-	lead := m.noteLead(c, compact)
 	indent := lipgloss.Width(lead)
 	right := sinceText(stamp)
 	left := lead + "└ " + head

@@ -77,12 +77,13 @@ func TestPageHeaderLineIsTheBoardLine(t *testing.T) {
 		if !ok {
 			t.Fatalf("no %s", id)
 		}
-		board := strings.TrimSpace(ansi.Strip(m.noteRow(tk, 100, m.rowLayout(100, false, 0, 0), false)))
+		words := func(s string) string { return strings.Join(strings.Fields(ansi.Strip(s)), " ") }
+		board := words(m.noteRow(tk, 100, m.rowLayout(100, false, 0, 0), false))
 		lines := openHeader(t, m, id, 100)
 		if board == "" {
 			t.Fatalf("%s has no board line", id)
 		}
-		if page := strings.TrimSpace(lines[len(lines)-1]); page != board {
+		if page := words(lines[len(lines)-1]); page != board {
 			t.Fatalf("%s: page line %q, board line %q", id, page, board)
 		}
 	}

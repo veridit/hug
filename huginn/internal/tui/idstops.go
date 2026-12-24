@@ -167,15 +167,11 @@ func (m model) idStops(t task.Task) []idStop {
 	// The header: the stage's line (asked of you it is not drawn,
 	// 0gztsy), the finding, an unread answer, the epic line right above
 	// the title (y5hkqc), the title.
-	_, mine := m.askedOf(t)
-	if !mine {
-		add(stopStage, 0, m.stageWords(t), false)
-	}
 	if warning, fix, ok := m.headFinding(t); ok {
 		add(stopFinding, 0, warning, false)
 		add(stopFinding, 1, fix, false)
 	}
-	if a := t.Answer; a != nil {
+	if a := t.Answer; a != nil && m.isMe(a.For) {
 		add(stopAnswer, 0, safe(a.Text), false)
 	}
 	if p := strings.TrimSpace(t.Parent); p != "" {
@@ -184,6 +180,7 @@ func (m model) idStops(t task.Task) []idStop {
 		}
 	}
 	add(stopTitle, 0, oneLine(t.Title), false)
+	add(stopStage, 0, m.stageWords(t), false) // under the title (zpywwm)
 	// The details, top down, as detailText draws them.
 	for k, b := range m.blockQuestions(t) {
 		add(stopQuestion, k, questionText(b), false)
