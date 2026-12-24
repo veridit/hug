@@ -571,3 +571,8 @@ func Stopped(dirs []string, pig int) (Presence, bool) {
 	}
 	return Presence{}, false
 }
+
+// NamedRuns are every live pig run that has a name in dirs, under live/NAME
+// (the name hug gave it or it gave itself), the newest first. A run named
+// after it started has "" in its hug/runs record. (7q13bz: stub)
+func NamedRuns(dirs []string) []Presence { return nil }
