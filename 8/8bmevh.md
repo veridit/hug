@@ -49,6 +49,10 @@ push (huginn/internal/msg/agents.go:597-600) needs agylive's LSAddress+CSRF; j2k
 - 2026-12-23T17:25 question 1 by crab to jhf (check 4):
   After an AGY restart in Seid, does orangutan’s message arrive on the next turn, and does live push resume after the one-time inbox step?
 
+## Requests
+- 2026-12-24T19:12 request 1 by jhf:
+  His through message you should send to the correct agent to check this out?
+
 ## Notes
 
 crocodile 23:15Z, partial cause note (stopped on crab 23:14Z; finch takes it). Evidence: /Users/jhf/.jcode/scratch/8bmevh (proj/probe.sh, runi.sh, runp.sh, bin/mcpwrap.sh + hookwrap.sh, logs/, proj/out-*.txt, live-jhf-agy.txt). Scratch agy 1.5.27 (same as jhf's /Users/jhf/.local/bin/agy), HOME = a copy of j2ks7d's scratch home (deleted after), conversation c28a8fee, run 3 times: new (-i), resumed (-i), resumed (-p). No token value is printed in any of these files.
@@ -138,3 +142,4 @@ shipped in v2612.0.34 (b3e60d5)
 - 2026-12-23T16:35 handed to crab: guppy's session went silent (last seen 2026-12-16 02:34)
 - 2026-12-23T17:05 doing/active -> doing/waiting (wait)
 - 2026-12-23T17:25 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T17:05
+- 2026-12-24T19:12 request 1 by jhf
