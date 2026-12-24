@@ -84,6 +84,9 @@ func (a *App) applyDuplicates(ctx context.Context, p tidy.Plan, dry bool) (resul
 	for _, u := range graph.Units {
 		units[u.SID] = u
 	}
+	if filesMode() {
+		return a.applyDuplicatesFiles(ctx, p, dry, clusters, units)
+	}
 	files := map[string][]ingest.NativeMemory{}
 	var originals []tidyFile
 	locks := nativeLocks{}
@@ -328,6 +331,9 @@ func (a *App) UndoTidy(ctx context.Context, backup string) (err error) {
 	}
 	if r.Kind != "dupes" || !r.Complete || filepath.Clean(r.Database) != filepath.Clean(a.DB.Path) || len(r.Files) == 0 {
 		return fmt.Errorf("not a completed duplicate receipt for this database")
+	}
+	if filesMode() {
+		return a.undoDuplicatesFiles(ctx, backup, r)
 	}
 	var applied []tidyFile
 	for _, f := range r.Files {

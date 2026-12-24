@@ -422,3 +422,9 @@ func (s FileStore) WriteJournaled(mems ...NativeMemory) error {
 	}
 	return s.AppendJournal(ids...)
 }
+
+// ParseMemoryBytes reads the bytes of one memory file (a backup of it).
+func ParseMemoryBytes(b []byte) (NativeMemory, error) {
+	m, _, err := parseFile(b)
+	return m, err
+}

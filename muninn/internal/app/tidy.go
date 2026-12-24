@@ -81,10 +81,19 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		kind, path string
 	}
 	var moves []pending
-	paths := map[string]bool{NativePath(): true}
+	files := filesMode() // the store is memory files: nothing here reads memories.json (fr2205)
+	fs, fi := filesStore(), a.filesIndex()
+	paths := map[string]bool{}
+	if !files {
+		paths[NativePath()] = true
+	}
 	// Check the destination file even for upstream-only batches. MergeImport's
 	// normal loader can repair duplicate IDs, and must not do that during tidy.
-	destination, readErr := sharefile.ReadFile(NativePath()) // a save may replace it meanwhile (zd3x24)
+	var destination []byte
+	readErr := os.ErrNotExist
+	if !files {
+		destination, readErr = sharefile.ReadFile(NativePath()) // a save may replace it meanwhile (zd3x24)
+	}
 	if readErr != nil && !errors.Is(readErr, os.ErrNotExist) {
 		return result, readErr
 	}
@@ -112,7 +121,17 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		if x = a.DB.QueryRow(`SELECT kind,path FROM sources WHERE id=?`, u.SourceID).Scan(&kind, &path); x != nil {
 			return result, x
 		}
-		if kind == "native" {
+		if kind == "native" && files {
+			// One file by id: the index only said which; the file is the truth.
+			m, x := fs.Read(u.Key)
+			if x != nil {
+				return result, fmt.Errorf("native file changed for %s: reindex and rescan (%v)", u.SID, x)
+			}
+			if !(m.Active && m.Content == u.Body && m.Title == u.Title && m.Scope == u.Scope && m.Category == u.Category) {
+				return result, fmt.Errorf("native file changed for %s: reindex and rescan", u.SID)
+			}
+			paths[path] = true
+		} else if kind == "native" {
 			paths[path] = true
 			// Raw JSON reads are intentional: LoadNative can repair duplicates, which
 			// would violate dry-run and preflight guarantees.
@@ -141,6 +160,15 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		} else {
 			// A detached identity is required: Suppress(original SID) otherwise also
 			// hides a normal imported native twin with that same identity.
+			if files {
+				have, x := ingest.OriginScopes(NativePath(), []string{"tidy:" + u.Origin}, fi)
+				if x != nil {
+					return result, x
+				}
+				if _, ok := have["tidy:"+u.Origin]; ok {
+					return result, fmt.Errorf("tidy copy already exists on disk for %s; reindex and inspect it", u.SID)
+				}
+			}
 			if origins["tidy:"+u.Origin] {
 				return result, fmt.Errorf("tidy copy already exists on disk for %s; reindex and inspect it", u.SID)
 			}
@@ -168,11 +196,7 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 	if err != nil {
 		return result, err
 	}
-	type saved struct {
-		Path    string
-		Data    []byte
-		Existed bool
-	}
+	type saved = tidyFile
 	var originals []saved
 	for path := range paths {
 		raw, e := os.ReadFile(path)
@@ -201,15 +225,21 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 	if err = os.WriteFile(filepath.Join(result.Backup, "plan.json"), raw, 0600); err != nil {
 		return result, err
 	}
-	var suppressed []string
+	var suppressed, created []string
 	// On a normal error restore the exact bytes and only the new suppressions.
 	// The backup and per-move receipt survive a crash for manual recovery.
 	defer func() {
 		if err == nil {
 			return
 		}
+		if files {
+			err = errors.Join(err, restoreMemoryFiles(fs, originals, created))
+		}
 		for _, s := range originals {
 			var e error
+			if files {
+				continue // restored above, through the journal
+			}
 			if s.Existed {
 				e = os.WriteFile(s.Path, s.Data, 0600)
 			} else {
@@ -235,6 +265,27 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		upstream := ""
 		if m.kind == "native" {
 			_, err = binding.rescope(ctx, a, m.unit.SID, m.entry.Target, true, false, "")
+		} else if files {
+			origin := "tidy:" + m.unit.Origin
+			var written []ingest.NativeMemory
+			_, written, err = ingest.MergeImportFiles(NativePath(), []ingest.Imported{{ExactText: true, Origin: origin, Title: m.unit.Title, Content: m.unit.Body, Category: m.unit.Category, Tags: m.unit.Tags, Scope: m.entry.Target, Active: true, Created: m.unit.Updated, Updated: m.unit.Updated}}, false, fi)
+			if err == nil {
+				if len(written) == 1 {
+					created = append(created, written[0].ID)
+				}
+				if len(written) != 1 || written[0].Content != m.unit.Body || written[0].Scope != m.entry.Target || !written[0].Active || written[0].Origin != origin {
+					err = fmt.Errorf("import did not preserve reviewed memory")
+				} else {
+					ref = written[0].ID
+				}
+			}
+			if err == nil {
+				err = a.DB.Suppress(m.unit.SID)
+				if err == nil {
+					suppressed = append(suppressed, m.unit.SID)
+					upstream = m.unit.SID
+				}
+			}
 		} else {
 			origin := "tidy:" + m.unit.Origin
 			_, err = ingest.MergeImport(NativePath(), []ingest.Imported{{ExactText: true, Origin: origin, Title: m.unit.Title, Content: m.unit.Body, Category: m.unit.Category, Tags: m.unit.Tags, Scope: m.entry.Target, Active: true, Created: m.unit.Updated, Updated: m.unit.Updated}}, false)

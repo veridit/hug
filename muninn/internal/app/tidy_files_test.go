@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/ingest"
@@ -310,5 +311,24 @@ func TestTidyDuplicatesUndoRefusesAfterALaterWrite(t *testing.T) {
 	}
 	if !sameBytes(before, memoryBytes(t)) {
 		t.Fatal("the refused undo wrote a file")
+	}
+}
+
+// An upstream duplicate whose copy already is a memory file the index has not
+// read is not copied again: the apply stops and writes nothing.
+func TestTidyDuplicatesRefuseAnUnindexedCopyOfAnUpstreamMemory(t *testing.T) {
+	f := scopetest.New(t)
+	p := duplicatePlanFixtureMode(t, f, true, true)
+	keeper := p.Duplicates[0].Keeper
+	now := time.Now()
+	if err := filesOfFixture().WriteJournaled(ingest.NativeMemory{ID: "mem_00000000000000e1", Origin: keeper.Origin, Content: "Synthetic unindexed local copy.", Category: "fact", Scope: "global", Active: true, Strength: 1, Created: now, Updated: now}); err != nil {
+		t.Fatal(err)
+	}
+	before := memoryBytes(t)
+	if _, err := f.App.ApplyTidy(context.Background(), p, "", false); err == nil || !strings.Contains(err.Error(), "unindexed native copy") {
+		t.Fatalf("apply: %v, want the unindexed copy refused", err)
+	}
+	if !sameBytes(before, memoryBytes(t)) {
+		t.Fatal("the refused apply wrote a file")
 	}
 }
