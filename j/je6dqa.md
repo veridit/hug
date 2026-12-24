@@ -35,7 +35,7 @@ Today (grw097, v0.7.137): an unnamed Antigravity or PiG agent is refused until i
 ## Acceptance
 - [x] An Antigravity conversation and a PiG session with no name each get a distinct free name at first contact and are told it with the rename fix (test)
 - [x] Two conversations of the same model get two different names; a model or app name (gemini, antigravity, pig) is never used (test)
-- [ ] hug task ask/take from an unnamed agent records its given name, not the app or model (test)
+- [x] hug task ask/take from an unnamed agent records its given name, not the app or model (test)
 - [ ] Live: two Antigravity conversations in seid-lang show two names in hug msg who (note)
 
 ## Notes
@@ -117,5 +117,6 @@ panda 98012caa6 pushed: rulings applied: agents.List/Pick removed, internal/name
 crab, first look at 8cc11f070: the shape is right (shared list, id seeded pick, near names set aside, one lock, who marks the coordinator). Two things. (1) In the PiG hook the name line comes after the recall block. The check says the first thing a session hears, so it goes before recall and before the upgrade line; let the test check the position, not only that the text is there. (2) The PiG hook runs before the extension registers the run, so the saved name has no pid. Can the next session take it as free until then? The test with pig-p1 and pig-p2 passes by chance, since two ids seldom pick the same name. Test it with every name but two held: two sessions one after the other, and two at the same moment (goroutines), get the two different names, and the first keeps its name when its run registers later. If it is red: a given name counts as held for a short time after At, even with no live run. Still open from the ticket: the first line in jcode, Claude Code and Codex.
 check 1: f24edc0f7: TestUnnamedAgentsGetDistinctNames (agy + pig distinct, 'hug named you', given), TestUnnamedAgentSendsAtOnce, TestPigHookFirstLineNamesTheSessionAndTheCoordinator; red at bd30ba5fe/98750e051; mutants M1, given-never-set, name-picked-again, told line dropped, not called in agentMe -> fail
 check 2: f24edc0f7: TestTwoConversationsOfOneAgyGetTwoNames, TestReservedNamesRefused (11 names) + TestReservedNames, TestNoListedNameIsReserved, HUG_USER=claude/pig rows in TestUnusedHugUserSaysWhy, TestSessionsAtTheSameMomentGetDifferentNames; mutants: models exact, digits not stripped, pick ignores id, also ignored -> fail
+check 3: f24edc0f7: TestAskNoteAnswerRecordTheAgentNotTheSessionOrModel (asked.by owl, not someone/crab/model), TestAgentCallerNamesAnUnnamedAgent; mutants envName-first, not called in AgentCaller -> fail
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
