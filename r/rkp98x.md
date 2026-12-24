@@ -48,6 +48,10 @@ Cause, measurements and rulings are in the notes of 2026-12-23 11:57Z. Code: hug
 - 2026-12-23T15:33 question 1 by crab to jhf (check 3):
   @jhf: the TUI opens clean every time after release
 
+## Requests
+- 2026-12-24T18:37 request 1 by jhf:
+  I really can't test this easily, but you have, that's enough, I'll report again if I see it again.
+
 ## Notes
 
 Found (crab 11:57Z), and my first explanation in Details was wrong: the second question is asked in newModelCtx (resize, helpText, sectionText), just before the program starts, not while it reads keys. Reproduced in a pseudo-terminal with the installed v2612.0.31; script /Users/jhf/.jcode/scratch/osc11c.py BIN DIR MODE. MODE normal and typed: clean. focus (a focus event waits in the input), mouse (two mouse moves wait), swapped and late (the cursor report comes before the colour answer): the request line opens with 0000/0000/0000 in it. Cause: termenv reads one answer of at most 25 bytes, and an event in front of it, or another order, makes it give up and leave the answer in the input, where Bubble Tea reads it as keys. Also: EVERY hug command asks, even hug version, because Bubble Tea asks at import (tea_init.go). On a terminal that does not answer, hug version takes 5.0 s.
@@ -98,3 +102,4 @@ shipped in v2612.0.33 (7a5b878)
   APPROVE 072f39a80f8fa7fa36e9e93e7299a850bf2368b7 Test fixture only since approved 0990a61e2. Reproduced CI=true failure and verified exact light accent plus all six terminal tests. Clean merge with nhf7jj.
 - 2026-12-23T15:27 doing/active -> doing/waiting (wait)
 - 2026-12-23T15:33 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-23T15:27
+- 2026-12-24T18:37 request 1 by jhf
