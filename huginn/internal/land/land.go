@@ -9,6 +9,8 @@ package land
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -60,6 +62,12 @@ func fail(fix, format string, a ...any) *Failure {
 
 // Env is where and how a land runs.
 type Env struct {
+	// CacheDir is the folder the land's replay folder is made under, one
+	// folder per repository (8jrwgc); "": under the git common dir, where an
+	// older hug had it. A file sync reaches the common dir, not the cache.
+	CacheDir string
+	// common is the git common dir of the land in hand, set by LandBatch.
+	common string
 	// Dir is any worktree or clone of the code repository; hug never
 	// checks anything out in it.
 	Dir string
@@ -261,6 +269,7 @@ func LandBatch(ctx context.Context, e Env, rs []Request) ([]Done, error) {
 	if err != nil {
 		return nil, fail("cd the project folder, then hug land "+ids(rs, " "), "%v", err)
 	}
+	e.common = common
 	defer e.holdAwake()()
 	release, err := e.lock(common, ids(rs, "+"))
 	if err != nil {
@@ -396,7 +405,14 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 				"%s/%s edits CHANGELOG.md; only scripts/release writes it, an entry is the file changelog.d/%s.md; nothing pushed", Remote, r.Branch, r.ID))
 		}
 	}
-	wt := filepath.Join(common, "hug-land", "replay")
+	wt := e.replayDir(common)
+	if old := filepath.Join(common, "hug-land", "replay"); old != wt {
+		// 8jrwgc: an older hug had the folder here, where a file sync reaches
+		// it. The land lock is held: nobody works in it.
+		if _, err := os.Lstat(old); err == nil {
+			e.removeWorktree(ctx, common, old)
+		}
+	}
 	e.removeWorktree(ctx, common, wt)
 	if err := os.MkdirAll(filepath.Dir(wt), 0o755); err != nil {
 		return nil, false, fail("ls -ld "+filepath.Dir(wt), "%v", err)
@@ -497,7 +513,7 @@ func (e Env) finishOnce(ctx context.Context, wt string, rs []Request, shas []str
 	// nc3z5e: only the local checks run in the replay folder, and it may be
 	// emptied or rebuilt while they do: every gh call and every read of the
 	// land commit made meanwhile runs from the common folder, which stays.
-	ctl := filepath.Dir(filepath.Dir(wt))
+	ctl := e.ctl(wt)
 	v, err := e.waitCI(ctx, ctl, rs, final, ref, known, lr)
 	if err != nil {
 		return nil, false, err
@@ -1178,4 +1194,23 @@ func (e Env) promote(ctx context.Context, wt string, rs []Request, shas []string
 		}
 		return nil, false, fail("hug land "+all, "push of %s to main was refused: %s", short(sha), oneLine(out))
 	}
+}
+
+// replayDir is the land's replay folder for the repository whose git common
+// dir is common: CacheDir/KEY/hug-land/replay, KEY from the repository's path.
+func (e Env) replayDir(common string) string {
+	if e.CacheDir == "" {
+		return filepath.Join(common, "hug-land", "replay")
+	}
+	sum := sha256.Sum256([]byte(common))
+	return filepath.Join(e.CacheDir, hex.EncodeToString(sum[:8]), "hug-land", "replay")
+}
+
+// ctl is the folder the land's git and gh calls run from while the replay
+// folder may be emptied: the git common dir.
+func (e Env) ctl(wt string) string {
+	if e.common != "" {
+		return e.common
+	}
+	return filepath.Dir(filepath.Dir(wt))
 }

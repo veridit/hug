@@ -153,6 +153,9 @@ type App struct {
 	// LandMacCommand and LandShardsCommand replace the scripts hug land runs
 	// on a Mac for the macOS tests and test-shards' checks (tests); "": scripts.
 	LandMacCommand, LandShardsCommand string
+	// LandCache is the folder hug land makes its replay folder under, one
+	// folder per repository (8jrwgc); "": os.UserCacheDir()/hug.
+	LandCache string
 	// LandIdle reads the idle CPU share in percent before hug land starts the
 	// local checks on a Mac (sjcxpj); nil: internal/cpuidle.Read.
 	LandIdle func() (float64, error)

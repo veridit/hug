@@ -54,7 +54,7 @@ type folder struct {
 }
 
 func (e Env) newFolder(wt, sha string) *folder {
-	return &folder{e: e, wt: wt, common: filepath.Dir(filepath.Dir(wt)), sha: sha,
+	return &folder{e: e, wt: wt, common: e.ctl(wt), sha: sha,
 		log: filepath.Join(filepath.Dir(wt), "folder-"+short(sha)+".log")}
 }
 
