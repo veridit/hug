@@ -82,7 +82,7 @@ reading it).`,
 					if err != nil {
 						return err
 					}
-					st, err := project.SyncBranch(p, app.NativePath(), project.BranchOptions{DryRun: dry, Migrate: migrate, Gate: gate})
+					st, err := project.SyncBranch(p, app.NativePath(), project.BranchOptions{DryRun: dry, Migrate: migrate, Gate: gate, Files: a.FilesIndex()})
 					if errors.Is(err, project.ErrMemoriesLocal) {
 						// The intended state, not a failure (34r1ft): no fix or
 						// next line, so no agent is steered to publish.

@@ -108,7 +108,7 @@ func TestSyncGateWritesOnlyWhatPasses(t *testing.T) {
 	}
 	// The held list is read-only and agrees with the sync.
 	before, _ := os.ReadFile(native)
-	held, err := HeldLines(p, native, g)
+	held, err := HeldLines(p, native, g, nil)
 	if err != nil || len(held) != 4 {
 		t.Fatalf("HeldLines: %v %+v", err, held)
 	}

@@ -31,6 +31,7 @@ type Stats struct {
 	Elapsed                            time.Duration
 	Phases                             []Phase
 	EmbedErr                           error
+	Damaged                            []string // memory files a pass could not read or stat, skipped (fr2205)
 }
 
 // Phase is one timed step of an indexing pass.
@@ -42,6 +43,9 @@ type Phase struct {
 func (s Stats) String() string {
 	out := fmt.Sprintf("sources scanned=%d skipped=%d | units added=%d changed=%d removed=%d unchanged=%d | embedded=%d reused=%d | %s",
 		s.SourcesScanned, s.SourcesSkipped, s.Added, s.Changed, s.Removed, s.Unchanged, s.Embedded, s.EmbedReused, s.Elapsed.Round(time.Millisecond))
+	if len(s.Damaged) > 0 {
+		out += fmt.Sprintf(" | %d memory file(s) unreadable, skipped: %s", len(s.Damaged), strings.Join(s.Damaged, ", "))
+	}
 	if s.AnchorsRecorded > 0 {
 		out += fmt.Sprintf(" | anchors recorded for %d memories (once)", s.AnchorsRecorded)
 	}
@@ -96,6 +100,7 @@ type Candidate struct {
 	Key, Kind, Title, Body, Category, Scope string
 	Type                                    string // memory type, see store.Unit.Type
 	Holds                                   string // condition, see store.Unit.Holds
+	Branch, Repo                            string // see store.Unit.Branch
 	Trigger                                 string // when-then trigger, see store.Unit.Trigger
 	SID, Origin                             string
 	Tags                                    []string
@@ -139,6 +144,10 @@ func prepare(c Candidate) unitWrite {
 	if c.Holds != "" {
 		// Same rule for the condition (ez50rb): no condition, no change.
 		ident = ContentHash(ident + "\x00holds:" + c.Holds)
+	}
+	if c.Branch != "" || c.Repo != "" {
+		// Same rule for the branch (fr2205): none, no change.
+		ident = ContentHash(ident + "\x00branch:" + c.Branch + "\x00repo:" + c.Repo)
 	}
 	if c.Trigger != "" {
 		// Same rule for the trigger (jrj1vq): no trigger, no change.
@@ -206,7 +215,7 @@ func (ix *Indexer) writeUnit(sourceID int64, w unitWrite, st *Stats) (int64, err
 	}
 	id, err := ix.DB.UpsertUnit(store.Unit{
 		SourceID: sourceID, SID: c.SID, Origin: c.Origin, Key: c.Key, ContentHash: ContentHash(w.text), Ident: w.ident, Kind: c.Kind,
-		Title: c.Title, Body: c.Body, Category: c.Category, Type: c.Type, Holds: c.Holds, Trigger: c.Trigger, Tags: c.Tags, Scope: c.Scope,
+		Title: c.Title, Body: c.Body, Category: c.Category, Type: c.Type, Holds: c.Holds, Branch: c.Branch, Repo: c.Repo, Trigger: c.Trigger, Tags: c.Tags, Scope: c.Scope,
 		Active: c.Active, Updated: c.Updated,
 	})
 	if err != nil {
@@ -319,7 +328,7 @@ func nativeCandidate(m ingest.NativeMemory) Candidate {
 		origin = shortid.Identity(m.ID, m.Origin)
 	}
 	return Candidate{Key: m.ID, SID: m.SID, Origin: origin, Kind: "memory", Title: m.Title, Body: m.Content, Category: m.Category,
-		Type: m.Type, Holds: m.Holds, Trigger: trigger.Encode(m.Trigger), Tags: m.Tags, Scope: m.Scope, Active: m.Active, Updated: m.Updated}
+		Type: m.Type, Holds: m.Holds, Branch: m.Branch, Repo: m.Repo, Trigger: trigger.Encode(m.Trigger), Tags: m.Tags, Scope: m.Scope, Active: m.Active, Updated: m.Updated}
 }
 
 // statOf returns a file's (mtime ns, size).
@@ -415,6 +424,55 @@ func (ix *Indexer) IndexNative(ctx context.Context, path string, st *Stats) ([]i
 	return dirty, removed, err
 }
 
+// IndexFiles indexes memories kept as files: one source row per file, the
+// unit keyed by the memory id as for memories.json, so ids, short ids and
+// aliases do not change. A file whose stat is unchanged is skipped; a file
+// that is gone is pruned with its source (prunedSources). A damaged file is
+// skipped, its units stay. fr2205: this walk (stat of every file) is the
+// full pass; the journal narrows it for the callers.
+func (ix *Indexer) IndexFiles(ctx context.Context, fs ingest.FileStore, st *Stats) ([]int64, []int64, error) {
+	ids, err := fs.IDs()
+	if err != nil {
+		return nil, nil, err
+	}
+	sort.Strings(ids)
+	if afterWalk != nil {
+		afterWalk()
+	}
+	var dirtyAll, removedAll []int64
+	for _, id := range ids {
+		path, err := fs.Path(id)
+		if err != nil {
+			continue // not a name this store writes
+		}
+		var readErr error
+		var read ingest.NativeMemory
+		d, r, err := ix.indexFile(ctx, path, "native", st, func() ([]Candidate, error) {
+			m, err := fs.Read(id)
+			if err != nil {
+				readErr = err
+				return nil, err
+			}
+			read = m
+			return []Candidate{nativeCandidate(m)}, nil
+		})
+		if err == nil {
+			err = ix.settleFileSID(fs, path, read)
+		}
+		if err != nil {
+			// A file that cannot be read or stat'ed is that file's trouble, not
+			// the pass's: name it, keep its units, go on.
+			if (readErr != nil && errors.Is(err, readErr)) || errors.Is(err, os.ErrNotExist) {
+				st.Damaged = append(st.Damaged, path)
+				continue
+			}
+			return dirtyAll, removedAll, fmt.Errorf("%s: %w", path, err)
+		}
+		dirtyAll, removedAll = append(dirtyAll, d...), append(removedAll, r...)
+	}
+	return dirtyAll, removedAll, nil
+}
+
 // IndexMarkdown indexes markdown files under roots, split by heading.
 func (ix *Indexer) IndexMarkdown(ctx context.Context, files []string, st *Stats) ([]int64, []int64, error) {
 	var dirtyAll, removedAll []int64
@@ -439,6 +497,9 @@ func (ix *Indexer) IndexMarkdown(ctx context.Context, files []string, st *Stats)
 	}
 	return dirtyAll, removedAll, nil
 }
+
+// afterWalk, when set (tests), runs after IndexFiles listed the ids.
+var afterWalk func()
 
 // afterPlan, when set (tests), runs after a source file's changes are
 // planned and before any is written: another writer's moment.
@@ -515,4 +576,34 @@ func (ix *Indexer) indexFile(ctx context.Context, path, kind string, st *Stats, 
 		return ix.DB.SetSourceStat(id, mtime, size)
 	})
 	return dirty, removed, err
+}
+
+// settleFileSID is the write-back of IndexNative for a memory file: the
+// database sees every source, so the short id it holds for the unit is the
+// authority (a collision may have extended it); when the file read in this
+// pass carries another one, the file is written again with the database's.
+// The write is journaled, so the next pass records the file's new stat.
+func (ix *Indexer) settleFileSID(fs ingest.FileStore, path string, read ingest.NativeMemory) error {
+	if read.ID == "" {
+		return nil // the file was not read: its stat is unchanged
+	}
+	var sid string
+	err := ix.DB.QueryRow(`SELECT u.sid FROM units u JOIN sources s ON s.id=u.source_id WHERE s.path=? AND u.key=?`, path, read.ID).Scan(&sid)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && sid == read.SID) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	unlock, err := fs.LockID(read.ID)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	cur, err := fs.Read(read.ID) // as it is now: another process may have written
+	if err != nil || cur.SID == sid {
+		return nil
+	}
+	cur.SID = sid
+	return fs.WriteJournaled(cur)
 }

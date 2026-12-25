@@ -114,7 +114,13 @@ func git(t *testing.T, dir string, args ...string) {
 // A task or branch condition ends when hug sees the task closed or the
 // branch merged; a recorded branch alone never hides a memory, it only
 // asks (crab, 2026-11-16).
-func TestHoldsBranchAndTask(t *testing.T) {
+func TestHoldsBranchAndTask(t *testing.T) { holdsBranchAndTask(t, false) }
+
+// The same on memory files (fr2205): the dream pass finds the memories to
+// check by the index (holds, branch), a branch-only memory included.
+func TestHoldsBranchAndTaskOnAMigratedStore(t *testing.T) { holdsBranchAndTask(t, true) }
+
+func holdsBranchAndTask(t *testing.T, files bool) {
 	f := scopetest.New(t)
 	ctx := context.Background()
 	repo := filepath.Join(t.TempDir(), "repo")
@@ -157,7 +163,16 @@ func TestHoldsBranchAndTask(t *testing.T) {
 		t.Fatal(err)
 	}
 	sid := map[string]string{}
-	mems, _ = ingest.LoadNative(app.NativePath())
+	if files {
+		f.Migrate(t)
+		fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}
+		mems, err = fs.List()
+	} else {
+		mems, err = ingest.LoadNative(app.NativePath())
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, m := range mems {
 		sid[m.ID] = m.SID
 	}

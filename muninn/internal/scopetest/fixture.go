@@ -86,7 +86,7 @@ func New(t *testing.T) *Fixture {
 		t.Fatal(err)
 	}
 	f.App = a
-	t.Cleanup(func() { a.Close() })
+	t.Cleanup(func() { f.App.Close() })
 	if _, err := a.Reindex(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -271,4 +271,26 @@ func (f *Fixture) Invalidate(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Chdir(f.ClientCwd)
+}
+
+// Migrate moves the fixture's store to memory files (fr2205): the files are
+// written and verified, the files index is built before the marker, and the
+// app is opened again on it. Units keep their ids and short ids.
+func (f *Fixture) Migrate(t *testing.T) {
+	t.Helper()
+	ctx := context.Background()
+	native := app.NativePath()
+	fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(native), "memories")}
+	if _, err := ingest.MigrateToFilesWith(native, func() error {
+		_, _, err := index.BuildFilesIndex(ctx, f.App.DB, f.App.Indexer, fs, f.App.IndexOptions())
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	f.App.Close()
+	a, err := app.Open(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.App = a
 }

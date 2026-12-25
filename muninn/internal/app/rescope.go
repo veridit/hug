@@ -67,7 +67,22 @@ func (b Binding) rescope(ctx context.Context, a *App, ref, target string, crossC
 		return "", fmt.Errorf("rescope requires an owned native memory; import the upstream memory first")
 	}
 	found := false
-	if err := ingest.UpdateNative(path, func(mems []ingest.NativeMemory) ([]ingest.NativeMemory, bool, error) {
+	if filesMode() {
+		_, ok, w, err := ingest.UpdateFile(NativePath(), u.Key, func(m *ingest.NativeMemory) (bool, error) {
+			m.Scope, m.Updated = target, time.Now().UTC()
+			return true, nil
+		})
+		if err != nil {
+			return "", err
+		}
+		if !ok {
+			return "", fmt.Errorf("no visible memory")
+		}
+		if err := a.indexWritten(ctx, w); err != nil {
+			return "", err
+		}
+		found = true
+	} else if err := ingest.UpdateNative(path, func(mems []ingest.NativeMemory) ([]ingest.NativeMemory, bool, error) {
 		for i := range mems {
 			if mems[i].ID == u.Key {
 				mems[i].Scope = target
@@ -95,6 +110,16 @@ func (b Binding) rescope(ctx context.Context, a *App, ref, target string, crossC
 
 // MergeImport prevents imports from becoming a second boundary-crossing path.
 func (b Binding) MergeImport(path string, items []ingest.Imported, dry bool, sourceDirs ...string) (ingest.ImportStats, error) {
+	return b.MergeImportOn(nil, path, items, dry, sourceDirs...)
+}
+
+// MergeImportOn is MergeImport answering a store of memory files from a's
+// index; a may be nil (every file is read once).
+func (b Binding) MergeImportOn(a *App, path string, items []ingest.Imported, dry bool, sourceDirs ...string) (ingest.ImportStats, error) {
+	var fi *ingest.FilesIndex
+	if a != nil {
+		fi = a.filesIndex()
+	}
 	if b.Err != nil {
 		return ingest.ImportStats{}, b.Err
 	}
@@ -114,13 +139,13 @@ func (b Binding) MergeImport(path string, items []ingest.Imported, dry bool, sou
 			return ingest.ImportStats{}, fmt.Errorf("external input has no client provenance; import outside the client then use hug mem rescope --cross-client")
 		}
 	}
-	mems, err := ingest.LoadNative(path)
+	origins := make([]string, 0, len(items))
+	for _, it := range items {
+		origins = append(origins, it.Origin)
+	}
+	existing, err := ingest.OriginScopes(path, origins, fi)
 	if err != nil {
 		return ingest.ImportStats{}, err
-	}
-	existing := map[string]string{}
-	for _, m := range mems {
-		existing[m.Origin] = m.Scope
 	}
 	for _, it := range items {
 		scope := it.Scope
@@ -148,6 +173,10 @@ func (b Binding) MergeImport(path string, items []ingest.Imported, dry bool, sou
 				return ingest.ImportStats{}, err
 			}
 		}
+	}
+	if ingest.FilesMode(path) {
+		st, _, err := ingest.MergeImportFiles(path, items, dry, fi)
+		return st, err
 	}
 	return ingest.MergeImport(path, items, dry)
 }

@@ -82,6 +82,7 @@ var Known = []Var{
 	{TestRoot, Test, "", "the board a TUI pty test drives"},
 	{"HUG_TEST_ASK_WINDOW", Test, "", "how long (a Go duration) the TUI holds a quit for the terminal's colour answer after asking: a pty test sets it long, so that a slow machine cannot end the wait (rkp98x)"},
 	{"HUG_BENCH", Test, "1", "run the benchmark tests"},
+	{"HUG_OLD_HUG", Test, "/path/to/hug", "an older hug binary: the tests that run it beside this version (fr2205); unset skips them"},
 	{"HUG_UPDATE_GOLDEN", Test, "1", "rewrite golden files"},
 	{"HUG_CPU_IDLE", Test, "5", "the idle CPU share in percent that scripts/pretest and the tmux tests' load guard see, to show their waits and skips (r1vgmr)"},
 	{"HUG_REAL_BOARD", Test, "", "a board's tasks folder the ask replay probe reads (q2adr8)"},

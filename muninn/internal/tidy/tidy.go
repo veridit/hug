@@ -257,6 +257,14 @@ func ReadGraph(ctx context.Context, path string) (Graph, error) {
 		if s.kind != "native" {
 			continue
 		}
+		if strings.HasSuffix(s.path, ".md") { // one memory file (fr2205)
+			m, e := ingest.ReadMemoryFile(s.path)
+			if e != nil { // gone or damaged: that memory keeps the default strength
+				continue
+			}
+			native[id] = map[string]ingest.NativeMemory{m.ID: m}
+			continue
+		}
 		// Never use LoadNative here: its legacy repair path can write.
 		raw, e := os.ReadFile(s.path)
 		if os.IsNotExist(e) {

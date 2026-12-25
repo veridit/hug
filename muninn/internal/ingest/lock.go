@@ -3,6 +3,7 @@ package ingest
 import (
 	"errors"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"sync"
@@ -23,6 +24,29 @@ var nativeMu sync.Mutex
 // LockNative holds the native store's write lock until the returned func runs.
 // Do not call a function that locks again while holding it.
 func LockNative(path string) (func(), error) {
+	if err := refuseIfFiles(path); err != nil {
+		return nil, err
+	}
+	return lockNative(path)
+}
+
+// ErrMigrated is what a reader or writer of memories.json gets once the
+// store is memory files: reading the old file would answer with nothing and
+// writing it would be a store nobody reads (fr2205). Only the migration, the
+// fold and the legacy writers that look at the marker themselves pass.
+var ErrMigrated = errors.New("hug: this store is memory files now; memories.json is not the store\nfix: hug upgrade (this command has not moved to the memory files in this version; hug version shows which one runs)")
+
+// refuseIfFiles is ErrMigrated for the store file of a migrated store.
+func refuseIfFiles(path string) error {
+	if filepath.Base(path) == "memories.json" && FilesMode(path) {
+		return ErrMigrated
+	}
+	return nil
+}
+
+// lockNative is LockNative for the migration, the fold and the legacy
+// writers, which look at the marker themselves.
+func lockNative(path string) (func(), error) {
 	nativeMu.Lock()
 	release, err := flock.Acquire(path + ".lock")
 	if err != nil {
@@ -33,6 +57,30 @@ func LockNative(path string) (func(), error) {
 		release()
 		nativeMu.Unlock()
 	}, nil
+}
+
+// errNowFiles: the migration's marker is there (fr2205).
+var errNowFiles = errors.New("hug: the memories are files now")
+
+// legacyBeforeLock runs between a writer's look at the marker and its lock;
+// tests switch the store there.
+var legacyBeforeLock = func() {}
+
+// lockLegacy is LockNative for a writer of memories.json that looked at the
+// marker before it waited: the migration writes the marker holding this same
+// lock, so a marker seen after taking it means the file is not the store any
+// more (item 8, crab: right after LockNative).
+func lockLegacy(path string) (func(), error) {
+	legacyBeforeLock()
+	unlock, err := lockNative(path)
+	if err != nil {
+		return nil, err
+	}
+	if FilesMode(path) {
+		unlock()
+		return nil, errNowFiles
+	}
+	return unlock, nil
 }
 
 // NativeLock is a holdable LockNative for flows that take and drop the lock at
@@ -84,6 +132,8 @@ type Written struct {
 	AfterInfo os.FileInfo
 	Changed   []NativeMemory
 	Removed   []string
+	// Files: the store is memory files; Changed names them, the stats are zero.
+	Files bool
 }
 
 // UpdateNativeChanged is UpdateNative, reporting what the write changed.
@@ -95,8 +145,18 @@ func UpdateNativeChanged(path string, change func(mems []NativeMemory) ([]Native
 // store already (snap, from LoadSnapshot): a file still, under the lock, at
 // the stat it was read at is not parsed again (jpt1cq); change gets a copy.
 func UpdateNativeChangedFrom(path string, snap *Snapshot, change func(mems []NativeMemory) ([]NativeMemory, bool, error)) (Written, error) {
+	return updateNativeChangedFrom(path, snap, false, change)
+}
+
+// updateNativeChangedFrom: with guard, the store may have become files while
+// the call waited for the lock; it then writes nothing and returns errNowFiles.
+func updateNativeChangedFrom(path string, snap *Snapshot, guard bool, change func(mems []NativeMemory) ([]NativeMemory, bool, error)) (Written, error) {
 	var w Written
-	unlock, err := LockNative(path)
+	lock := LockNative
+	if guard {
+		lock = lockLegacy
+	}
+	unlock, err := lock(path)
 	if err != nil {
 		return w, err
 	}
@@ -109,7 +169,7 @@ func UpdateNativeChangedFrom(path string, snap *Snapshot, change func(mems []Nat
 	}
 	mems, fresh := snap.at(path)
 	if !fresh {
-		if mems, err = LoadNative(path); err != nil {
+		if mems, err = loadNative(path); err != nil {
 			return w, err
 		}
 	}
