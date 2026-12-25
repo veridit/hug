@@ -35,3 +35,22 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - [ ] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
 
 ## Notes
+
+Handover from kite (2026-12-25 23:08Z), who wrote it. Finished; vet and tests pass. Second copy: /Users/jhf/.jcode/scratch/kite-usage-pace (read only).
+
+Fix in the move:
+- Paths hard-coded to ~/.pig: PIG_HOME, PIG_CODING_AGENT_DIR and --agent-dir are ignored.
+- fetchMu is per process, so several pigs can fetch at once (check 3).
+- Account.Err keeps pig's raw auth error text in the cache: store a fixed text.
+- At 60 columns the advice is cut off.
+
+Jorgen asked for, keep: pace = share used against share of time passed. Arrows are orders: up = use more, down = slow down (he had the first version inverted). Green use more, orange slow down, on pace plain text (not blue/green/red). Pig only, no jcode logins. Signed out = no row. Needs sign-in = say that, no old numbers.
+Kite's own choices, he said "nice": thresholds 80 and 105 (projected % at reset), red at limit reached, no verdict in the first 5% of a window under 20% used, last numbers with a dim age when there is no answer, footer layout.
+
+Seen live, one account each: anthropic api/oauth/usage and /profile (header anthropic-beta oauth-2025-04-20; five_hour was always null; Fable from limits[] weekly_scoped); openai-codex wham/usage (7d primary only, secondary null); kimi-coding coding/v1/usages (5h, month code, month total, all 0%; month length assumed = reset minus one calendar month); deepseek user/balance.
+Not seen: an active Claude 5h window, Kimi 7d, orange and red on screen, the footer's "Claude sign in", DeepSeek per day (needs 24h of samples), two accounts of one provider.
+Fragile: Anthropic's and OpenAI's endpoints are undocumented. Dead login = 401, 403 with a JSON body, or pig's text matching \b40[013]\b|invalid_grant.
+Did not work: pig's native "openai" login on wham/usage (401 no_matching_rule; needs openai-codex); hard-coded model ids (GetModelAuth "model not found" when the catalog lacks one).
+SDK: pig stages github.com/Pi-in-Go/PiG/extensions/sdk; hug's extension names github.com/MichaelKinsy/PiG/extensions/sdk. Two extensions with /usage become /usage:1 and /usage:2.
+Ask Jorgen before the old folder is removed.
+
