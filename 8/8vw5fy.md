@@ -110,6 +110,7 @@ landed 93cd6fa on main 2026-12-25: done: refused for any task with a row and for
 landed 62bfa89 on main 2026-12-25: tests: the defects tests run in parallel, as hptg9a's guard asks (8vw5fy)
 landed 7f9db20 on main 2026-12-25: tests: the refused done's folder in its long form (Windows), and no chance match…
 landed c3ccb1e on main 2026-12-25: Land 8vw5fy on main (8vw5fy)
+hug land (crab): on main c3ccb1e1af7f3d122dd351c017b0190e018866fc (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2026-12-25T12:43 todo -> doing/active (take)
 - 2026-12-25T12:51 doing/active -> doing/review (review)
