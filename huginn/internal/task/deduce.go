@@ -178,7 +178,12 @@ func PlanApproved(landing []*Document, branch string, onMain func(sha string) (C
 
 // PlanShipped returns what a new release tag says: each ticket named by a
 // commit new in the tag gets "shipped in TAG", once per tag.
-func PlanShipped(tag string, commits []Commit, get func(id string) *Document) []Deduction {
+//
+// 9xmegg: a task is also shipped by the commit its newest approval names, when
+// the tag holds it, whichever branch carried it and whatever the subject names:
+// carried is every doing or done task with an approval SHA. A task a subject
+// named already is not noted twice.
+func PlanShipped(tag string, commits []Commit, get func(id string) *Document, carried []*Document) []Deduction {
 	var out []Deduction
 	seen := map[string]bool{}
 	for _, c := range commits {
@@ -195,6 +200,25 @@ func PlanShipped(tag string, commits []Commit, get func(id string) *Document) []
 				Fix:      "hug task note " + d.Task.ID + ` "not in ` + tag + ` (why)"`,
 				Note:     ShippedNote(tag, c),
 			})
+		}
+	}
+	for _, d := range carried {
+		sha := d.Task.ApprovedSHA
+		if sha == "" || seen[d.Task.ID] || hasNote(d, "shipped in "+tag+" ") {
+			continue
+		}
+		for _, c := range commits {
+			if strings.HasPrefix(c.Hash, sha) || strings.HasPrefix(sha, c.Hash) {
+				seen[d.Task.ID] = true
+				out = append(out, Deduction{
+					ID: d.Task.ID, Owner: strings.Join(d.Task.Assignee, ", "),
+					Observed: "release " + tag + " contains commit " + c.Short() + ", the one " + d.Task.ID + " was approved at",
+					Marked:   "shipped in " + tag,
+					Fix:      "hug task note " + d.Task.ID + ` "not in ` + tag + ` (why)"`,
+					Note:     ShippedNote(tag, c),
+				})
+				break
+			}
 		}
 	}
 	return out

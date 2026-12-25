@@ -815,3 +815,35 @@ func taskState(t *testing.T, a *App, id string) string {
 	}
 	return d.Task.State
 }
+
+// 9xmegg review: a carried task closed before the release gets done_release
+// by the same note, as a task named by a subject does.
+func TestLandCarriedDoneTaskGetsDoneRelease(t *testing.T) {
+	f := newLandFix(t, "")
+	lgit(t, f.a.Cwd, "tag", "v0.1.0")
+	deduced(t, f.a)
+	a, tip := f.task("Carrier", "carried.txt", "x\n")
+	b := newTicket(t, f.a, "Carried")
+	execute(t, f.a, "take", b, "--model", "test-model", "--as", "wb", "--branch", f.prefix+a)
+	execute(t, f.a, "check", b, "1", "--as", "wb")
+	execute(t, f.a, "review", b, "--by", "crab", "--as", "wb")
+	f.answer(b, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	execute(t, f.a, "done", b, "--reflect", "nothing", "--as", "wb")
+	lgit(t, f.a.Cwd, "tag", "v0.1.1", "origin/main")
+	deduced(t, f.a)
+	s, e := f.a.open(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.c.Close()
+	d, e := s.s.Get(b)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if d.Task.State != "done" || d.Task.Fields["done_release"] != "v0.1.1" {
+		t.Fatalf("done %q, done_release %q, want done and v0.1.1\n%s", d.Task.State, d.Task.Fields["done_release"], d.SectionText("Notes"))
+	}
+}

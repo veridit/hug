@@ -113,6 +113,17 @@ func planDeductions(ctx context.Context, dir string, s *task.Store, since string
 		}
 		plan = append(plan, task.PlanLanded(cs, name, get)...)
 	}
+	// 9xmegg: the tasks a release can ship by their approved commit.
+	var carried []*task.Document
+	if ts, e := s.Tasks(); e == nil {
+		for _, t := range ts {
+			if (t.State == "doing" || t.State == "done") && t.ApprovedSHA != "" {
+				if d := get(t.ID); d != nil {
+					carried = append(carried, d)
+				}
+			}
+		}
+	}
 	// 9xmegg: a landing task whose approved commit is on main, whichever
 	// branch carried it there. One git call per landing task.
 	if ts, e := s.Tasks(); e == nil {
@@ -183,7 +194,7 @@ func planDeductions(ctx context.Context, dir string, s *task.Store, since string
 		if e != nil {
 			return none, e
 		}
-		plan = append(plan, task.PlanShipped(tag, cs, get)...)
+		plan = append(plan, task.PlanShipped(tag, cs, get, carried)...)
 	}
 	return deduction{plan: plan, mark: func() error {
 		for _, m := range marks {

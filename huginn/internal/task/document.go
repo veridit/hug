@@ -333,6 +333,9 @@ type Task struct {
 	// before one or after a new review: its next step is ship it. Read
 	// from History, never written.
 	Approval *Approval `json:"approval,omitempty"`
+	// ApprovedSHA is the SHA that answer approves with, "" when it names none
+	// (9xmegg: a release ships the task whose approved commit it holds).
+	ApprovedSHA string `json:"-"`
 	// Amend is the reviewer's answer that asked for changes (8f9j4d: it
 	// starts AMEND or BLOCK), nil before one or after a new review: its
 	// next step is the amend, never done. Read from History, never written.
@@ -684,6 +687,7 @@ func Parse(path string, data []byte) *Document {
 	readWaiting(&d.Task, d.historyLines())
 	var approvedAt string
 	d.Task.Approval, d.Task.Amend, approvedAt = readVerdictSHA(d.historyLines())
+	d.Task.ApprovedSHA = approvedAt
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)
 	d.Task.Requests = parseRequests(d.requestLines())
 	d.Task.Questions = parseQuestions(d.questionLines())
