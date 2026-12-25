@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T07:31"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T07:57"
 ---
 
 ## Goal
@@ -63,3 +61,9 @@ check 3: TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit + TestLandCa
 - 2026-12-25T07:57 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T07:57 outcome 1 acknowledged by crab
 - 2026-12-25T07:57 review 2 acknowledged by crab
+- 2026-12-25T07:58 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND 4cb4835ea. The rule and the two tests are right. Two things:
+  (1) A red test: go test ./huginn/internal/cache/ fails TestSchemaFingerprint, 'SchemaVersion is still 51'. It is a real fault, not a formality: after the upgrade a cached board has no ApprovedSHA for any task whose file did not change, so the first release would skip exactly the tasks this is for. Bump to 52 as its fix line says. And json:"-" loses the field when the cache is read from its rows instead of the blob (cache.go, json.Unmarshal of payload): give it a json name with omitempty like Landing, and look at what hug task show --json prints then; that is fine by me. Test: a task read back through the row path (no blob) still has its ApprovedSHA.
+  (2) Cost: carried is built on every pass, also with no new tag, and get() loads every doing and done task with an approval, each load asking Tasks() again. The board has about 180 such files. Match first, load after: in the tag loop take the tasks from one Tasks() call, compare ApprovedSHA with the tag's commits, and get() only the ones that match. With no unread tag nothing is loaded. One Tasks() call for the whole planDeductions, not two.
+  Then run ./huginn/internal/cache and ./huginn/board whole too: a change to Task touches both.
