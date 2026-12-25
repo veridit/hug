@@ -60,7 +60,7 @@ func rebuild(ctx context.Context, live *store.DB, tmpl *Indexer, o Options, file
 		b.Abort()
 		return "", Stats{}, err
 	}
-	ix := &Indexer{DB: b.DB, Embedder: tmpl.Embedder, graphVisitOrder: tmpl.graphVisitOrder}
+	ix := &Indexer{DB: b.DB, Embedder: tmpl.Embedder, graphVisitOrder: tmpl.graphVisitOrder, carried: b.Carried}
 	var st Stats
 	for pass := 0; pass < 3; pass++ {
 		s, err := ix.Run(ctx, o)

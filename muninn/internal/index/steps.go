@@ -244,6 +244,9 @@ func (ix *Indexer) indexGen(name string) int64 {
 // saves: another writer's moment.
 var afterCompute func(stage string)
 
+// plannedLists, when set (tests), sees how many lists a neighbour step plans.
+var plannedLists func(n int)
+
 // stageBegins, when set (tests), runs when a derived-index stage
 // ("communities") begins, before it reads anything: the write-turn holds
 // after it are that stage's.
@@ -372,6 +375,9 @@ func (ix *Indexer) neighborStep(ctx context.Context) error {
 	lists, err := ix.planNeighbors(dirty, removed)
 	if err != nil {
 		return err
+	}
+	if plannedLists != nil {
+		plannedLists(len(lists))
 	}
 	if afterCompute != nil {
 		afterCompute("neighbors")

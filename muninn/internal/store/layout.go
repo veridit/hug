@@ -921,6 +921,17 @@ type Build struct {
 	memPath, name string
 	release       func()
 	l             layout
+	// Carried is what SeedFiles took over from the live index: unit id ->
+	// its text hash and active flag. The neighbour list of such a unit is
+	// kept (exj7gq); a pass that rewrites it with the same hash and flag
+	// queues nothing for it.
+	Carried map[int64]CarriedUnit
+}
+
+// CarriedUnit is a seeded unit whose neighbour list was copied.
+type CarriedUnit struct {
+	Hash   string
+	Active bool
 }
 
 // BeginBuild takes index.rebuild.lock (busy: ErrRebuilding, with a fix),
@@ -1094,7 +1105,71 @@ func (b *Build) SeedFiles(live, pipeline string, paths map[string]string) error 
 			return fail(err)
 		}
 	}
+	if err := b.carryNeighbors(ctx, conn, live, pipeline); err != nil {
+		return fmt.Errorf("seed the files index: %w", err)
+	}
 	return nil
+}
+
+// carryNeighbors copies the live index's neighbour lists for the units it
+// can vouch for (exj7gq): the live vectors are of this pipeline and the
+// unit has no queued work there. Nothing is carried when the pipeline
+// differs: the switch then computes every list, as before. A list left out
+// is computed by the pass; a unit the pass changes, adds or removes is
+// detached and the lists that named it refilled (planNeighbors), and so is
+// a neighbour the seed dropped or that is inactive (queued as removed).
+func (b *Build) carryNeighbors(ctx context.Context, conn *sql.Conn, live, pipeline string) error {
+	if _, err := conn.ExecContext(ctx, `ATTACH DATABASE ? AS live`, FileURI(layoutOf(b.memPath).path(live))+"?mode=ro"); err != nil {
+		return err
+	}
+	defer conn.ExecContext(ctx, `DETACH DATABASE live`)
+	var got string
+	if err := conn.QueryRowContext(ctx, `SELECT COALESCE((SELECT value FROM live.index_meta WHERE key='pipeline_hash'), '')`).Scan(&got); err != nil {
+		return err
+	}
+	if pipeline == "" || got != pipeline {
+		return nil
+	}
+	for _, q := range []string{
+		`BEGIN IMMEDIATE`,
+		`CREATE TEMP TABLE carry AS SELECT id FROM main.units WHERE id NOT IN (SELECT unit_id FROM live.index_pending)`,
+		// A neighbour that is gone or inactive is detached like a removed unit:
+		// the lists that name it are refilled (planNeighbors).
+		`INSERT INTO main.index_pending(unit_id, removed) SELECT DISTINCT nbr_id, 1 FROM live.neighbors
+		  WHERE unit_id IN (SELECT id FROM temp.carry) AND nbr_id NOT IN (SELECT id FROM main.units WHERE active=1)`,
+		`INSERT INTO main.neighbors(unit_id, nbr_id, sim) SELECT unit_id, nbr_id, sim FROM live.neighbors WHERE unit_id IN (SELECT id FROM temp.carry)`,
+		`INSERT OR REPLACE INTO main.index_meta(key, value) SELECT key, value FROM live.index_meta WHERE key IN ('pipeline_hash','pipeline_query_prefix')`,
+	} {
+		if _, err := conn.ExecContext(ctx, q); err != nil {
+			conn.ExecContext(ctx, `ROLLBACK`)
+			return err
+		}
+	}
+	rows, err := conn.QueryContext(ctx, `SELECT u.id, u.content_hash, u.active FROM main.units u WHERE u.id IN (SELECT id FROM temp.carry)`)
+	if err != nil {
+		conn.ExecContext(ctx, `ROLLBACK`)
+		return err
+	}
+	b.Carried = map[int64]CarriedUnit{}
+	for rows.Next() {
+		var id int64
+		var c CarriedUnit
+		var active int
+		if err := rows.Scan(&id, &c.Hash, &active); err != nil {
+			rows.Close()
+			conn.ExecContext(ctx, `ROLLBACK`)
+			return err
+		}
+		c.Active = active != 0
+		b.Carried[id] = c
+	}
+	rows.Close()
+	if _, err := conn.ExecContext(ctx, `DROP TABLE temp.carry`); err != nil {
+		conn.ExecContext(ctx, `ROLLBACK`)
+		return err
+	}
+	_, err = conn.ExecContext(ctx, `COMMIT`)
+	return err
 }
 
 // Abort deletes the build and lets the rebuild lock go.
