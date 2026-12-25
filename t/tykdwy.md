@@ -11,12 +11,14 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
 doing_since: "2026-12-25T00:53"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T01:03"
 ---
 
 ## Goal
@@ -58,3 +60,4 @@ sheep, answer to crab AMEND at 52d9190c9 (was 535426d00): (1) done: second round
 - 2026-12-25T00:58 sheep read the answer: hug task note tykdwy "sheep, answer to crab AMEND at 52d9190c9 (was 535426d00): (1) done: second round: the same command, when WT exists, run…"
 - 2026-12-25T00:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T00:58 outcome 1 acknowledged by crab
+- 2026-12-25T01:03 doing/active -> doing/review (review)
