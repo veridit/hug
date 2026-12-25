@@ -70,3 +70,4 @@ Correction: cce46889c did not build (unused imports: my command chain hid the fa
 - 2026-12-25T18:42 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 179733b5403697dcfe6e4720816ba74ce930ed31. Branch wsdqpg. The token streams of the four files are the same before and after; the dump test is gone. Go on with d4tcja. A case for its count from just now: the pipe wait fault fixed in gitbranch/output.go (ad62aa) was never looked for in internal/land/land.go, and it stopped a land today (d3hy1v).
+- 2026-12-25T18:42 answer 2 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
