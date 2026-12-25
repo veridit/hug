@@ -61,3 +61,4 @@ sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compa
 - 2026-12-25T01:31 sheep read the answer: hug task note p3jy2y "sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compares the resolved recipient (session, or…"
 - 2026-12-25T01:31 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T01:31 doing/active -> doing/review (review)
+- 2026-12-25T01:31 outcome 1 acknowledged by crab
