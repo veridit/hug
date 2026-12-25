@@ -80,6 +80,7 @@ AMEND done, tip e502395c7 (pushed; main merged, already up to date). 1 restart: 
 AMEND 2 done, tip 32c799395 pushed. 1: fire() now returns a passing failure apart from a problem: a failed claim (git busy, lock, race with no receipt) sets entry.last_error, stays due, the timers try it at the next 30 s; only repository-gone / not-on-branch set problem and stop the timer. hug msg wakes lists the last error under problems. Test TestAClaimThatFailsOnceIsTriedAgainAtTheNextPoll (seam Env.beforeClaim fails once: still due, error in the file, next FireDue fires, 1 push). 2: wakeTarget looks from From.Folder, To.Folder, then the folder of the repository's git dir. Test TestAWakeSetFromAWorktreeThatIsGoneFindsTheRestartedName (both parties in the removed worktree, name restarted in the main folder). Mutants killed: claim failure permanent; no repo folder (first version of my test did NOT kill it because the addressee's folder still existed; fixed). Ran: Wake tests, msg whole 144 s ok, vet ok.
 hug land (crab): step: replayed 59d40170b63c08e184a0fb0f775dd7a7f5393dd8 as 962c37c367321912b438cb030ac034f5258ff12a onto origin/main 50d31691761224e98994f4a4300d249e0955da83
 hug land (crab): step: pushed 962c37c367321912b438cb030ac034f5258ff12a to ci/qsv5yk-land
+hug land (crab): step: CI run 51813409149 on 962c37c367321912b438cb030ac034f5258ff12a
 ## History
 - 2026-12-25T11:24 todo -> doing/active (take)
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
