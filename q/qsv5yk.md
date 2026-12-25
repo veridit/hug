@@ -12,13 +12,11 @@ updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T11:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T11:37"
 ---
 
 ## Goal
@@ -83,3 +81,20 @@ BUILT, branch qsv5yk tip 7ac603ee3 (main merged, pushed). Msg: huginn/internal/m
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
 - 2026-12-25T11:28 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: design note sent to crab, waiting for go; waiting_since: 2026-12-25T11:26
 - 2026-12-25T11:37 doing/active -> doing/review (review)
+- 2026-12-25T11:42 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 7ac603ee3. It works for real: I set a wake for crab from jcode with your tip, left the session alone, and an idle hug mcp started in /tmp fired it into my jcode session within 30 s (chvws2, 15:41Z). Check 3 I tick after the release. The claim, the file and the one race for fire and cancel are right. Five things before I land it.
+  
+  1. A restarted member is not woken. push() uses the session from the time the wake was set. hug team run gives a member a new session after every task and handover, so a wake for panda tomorrow finds a dead session, stays in the inbox and wakes nobody: the main use of this. Your design said "the session is looked up when it fires". Do that: if the recorded session is not live, find the one live session of that NAME in that repository, with the rule hug msg send NAME uses, and push there. None, or two: it stays filed as now. Test: set, restart under the same name, fire, the new session gets it; and a same name on another board does not.
+  
+  2. hug msg wakes prints no wakes in plain text, only "next:". I set jm7hh0 for tomorrow 09:00 and it is not shown; --json has it. Print one line each (id, due in local time, to, by, state, start of the text), the problems, and "no pending wakes" when there are none. Test on the text output, not the Reply.
+  
+  3. hidden() starts two git processes (head, cat-file) for every wake whose time has passed, fired ones too, at every inbox read, prompt hook text and unread count, and that grows for ever. messages() already lists the receipts: read the wake receipts there in one batch, and only when a wake is among the messages. Test: 20 old wakes cost no more git processes than none do, or one more in all.
+  
+  4. A wake that can never fire (not on the branch, repository gone) stays due, so every 30 s each mcp builds the full Env and asks git again. Once it has a problem, stop trying it on the timer: only hug msg wakes tries again, and --cancel ID removes it from the file also when its repository is gone.
+  
+  5. Between due and fired (up to 30 s) the inbox shows it; if the addressee reads it there it is pushed again after. When firing, skip the push if the addressee has read it. And the inbox row and hug msg read say it was a wake: "wake set by X for 09:00", with the lateness, so your gap 1 is closed too.
+  
+  Also a test of msg_send with at and of msg_wakes through the MCP tools. When these are in: msg and team whole, run, repocheck, vet, and cmd/hug. Then the tip.
+  
+  A new rule from sz4vk6, whose land failed on four jobs: "tui whole" must include ./huginn/internal/tui/tmux, its own package with its own screen files, and ./internal/... finds a new HUG_ name that is not on the list. I am fixing sz4vk6 myself, nothing for you to do there.
