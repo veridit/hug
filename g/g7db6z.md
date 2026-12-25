@@ -11,12 +11,14 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T01:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T03:07"
 ---
 
 ## Goal
@@ -69,3 +71,4 @@ sheep, AMEND 2 at 608be0c21: touchIndex puts a touch in byID when it has a sessi
 - 2026-12-25T03:07 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
 - 2026-12-25T03:07 sheep read the answer: hug task note g7db6z "sheep, AMEND 2 at 608be0c21: touchIndex puts a touch in byID when it has a session id, else in byFile, never both; of()…"
 - 2026-12-25T03:07 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T03:07 doing/active -> doing/review (review)
