@@ -4,7 +4,7 @@ title: "Shorten the hug section that setup puts in every project's AGENTS.md"
 state: "doing"
 type: chore
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["cost", "docs"]
 rank: "zzzzzzzzzzy"
 created: 2026-12-25
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
@@ -63,3 +63,4 @@ check 2: crab approved the text with the two wording changes (review by crab), d
   > review by crab
   APPROVE a25c2e626db2bfd28067769b2a02833fbeb2227b
 - 2026-12-25T03:11 answer 2 delivered to panda (01a2abdc-40fa-7725-bd31-e57360c98759): hug's PiG extension, pid 6169
+- 2026-12-25T03:17 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)

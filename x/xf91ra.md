@@ -4,7 +4,7 @@ title: "Picture viewer: the image stays in view while you write a request"
 state: "doing"
 type: bug
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["tui"]
 rank: "zzzzzzzzzxl"
 created: 2026-12-20
@@ -15,7 +15,7 @@ stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 asked_since: "2026-12-25T02:10"
 asked_by: "crab"
 asked_check: "3"
@@ -88,3 +88,4 @@ shipped in v2612.0.44 (878ea2b)
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
 - 2026-12-25T02:10 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
 - 2026-12-25T02:10 doing/landing -> doing/asked (ask)
+- 2026-12-25T03:17 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
