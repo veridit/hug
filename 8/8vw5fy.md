@@ -11,11 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+waiting_on: "amend 3 at 93cd6fa4e with crab; check 4 live after landing"
+waiting_since: "2026-12-25T13:08"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -114,3 +117,4 @@ AMEND 3 done, branch 8vw5fy-next tip 93cd6fa4e (pushed, main merged). 1: done us
 - 2026-12-25T13:05 answer 4 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T13:08 panda read the answer: hug task note 8vw5fy "AMEND 3 done, branch 8vw5fy-next tip 93cd6fa4e (pushed, main merged). 1: done uses defectTasksStrict: any git or file f…"
 - 2026-12-25T13:08 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T13:08 doing/active -> doing/waiting (wait)
