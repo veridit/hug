@@ -171,6 +171,7 @@ func find(dir string, create bool) (Project, error) {
 	if ok && (valid && c.state == state || !valid && c.state == "" && findNow().Sub(c.at) < findFor) {
 		return c.p, nil
 	}
+	findHook()
 	p, err := findUncached(abs, create)
 	if err == nil {
 		f := foundAt{p: p, at: findNow()}
@@ -192,6 +193,9 @@ func find(dir string, create bool) (Project, error) {
 // footprint). Anywhere else, where finding starts no git, it is kept for
 // findFor. Failures are never kept.
 const findFor = 2 * time.Second
+
+// findHook runs where a find starts looking (tests hold one there).
+var findHook = func() {}
 
 // findNow is the memo's clock (tests move it).
 var findNow = time.Now
@@ -403,3 +407,6 @@ func git(dir string, args ...string) (string, error) {
 	out, err := cmd.Output()
 	return strings.TrimSpace(string(out)), err
 }
+
+// findWaits counts finds that waited for another lookup of the same folder.
+var findWaits atomic.Int64
