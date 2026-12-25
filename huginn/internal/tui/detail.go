@@ -553,7 +553,8 @@ func (m model) questionBlock(t task.Task) []string {
 		room.width = max(10, m.width-len(indent)+2) // glamour wraps two short of it
 		rendered := strings.Trim(m.markStyled(room.questionMarkdown(questionText(q)), w, false), "\n")
 		var lines []string
-		for i, l := range squeezeBlank(strings.Split(rendered, "\n")) {
+		for i, l := range strings.Split(rendered, "\n") {
+			l = strings.TrimRight(l, " ")
 			if i == 0 {
 				lines = append(lines, prefix+l)
 			} else {
@@ -565,21 +566,6 @@ func (m model) questionBlock(t task.Task) []string {
 		// the > alone drawn as the cursor (hhh5fp check 8).
 		label = m.styleAsking(label, "", m.styles.normal, focused)
 		out = append(append(append(out, label), m.fileLink(q, indent)...), m.askedBy(q, indent)...)
-	}
-	return out
-}
-
-// squeezeBlank trims each line's trailing spaces and keeps one blank line
-// where the renderer left several: a list or a code block comes with its own
-// margins (3jnpdq).
-func squeezeBlank(in []string) []string {
-	var out []string
-	for _, l := range in {
-		l = strings.TrimRight(l, " ")
-		if l == "" && len(out) > 0 && out[len(out)-1] == "" {
-			continue
-		}
-		out = append(out, l)
 	}
 	return out
 }

@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,11 +14,15 @@ import (
 // 3jnpdq: a question on a task page reads clean, and the records hug keeps
 // for itself (Sessions, Reviews) are folded away like History.
 
-func askedPage(t *testing.T, q string, w int) (model, string) {
+func askedPage(t *testing.T, q string, w int, check ...int) (model, string) {
 	t.Helper()
 	m := stageBoard(t)
 	m.opts.User = "jhf"
-	if _, err := m.store.Ask("aaaaaa", task.Question{What: q, For: "jhf"}, "nautilus"); err != nil {
+	ask := task.Question{What: q, For: "jhf"}
+	if len(check) > 0 {
+		ask.Check = check[0]
+	}
+	if _, err := m.store.Ask("aaaaaa", ask, "nautilus"); err != nil {
 		t.Fatal(err)
 	}
 	m.refresh("")
@@ -40,28 +45,40 @@ func TestHeaderAskedLineHasNoMarks(t *testing.T) {
 	}
 }
 
-// Check 2: one blank line between the pieces of a question, however many the
-// markdown renderer puts around a list or a code block.
+// Check 2: one blank line between the pieces of a question, however many
+// the markdown renderer puts around a list or a code block: asked on a check
+// (drawn in the check's row) and asked without one. A code block keeps the
+// blank lines written in it.
 func TestQuestionPiecesAreOneBlankLineApart(t *testing.T) {
 	t.Setenv("NO_COLOR", "1")
-	q := "Which runner starts the nightly?\n\n```\ncron: 30 21 * * * nightly\n```\n\n- **(a)** the Mac, always on\n- **(b)** yarlung, quiet\n\nI recommend **(b)**."
-	for _, w := range []int{80, 140} {
-		_, body := askedPage(t, q, w)
-		i, j := strings.Index(body, "Which runner"), strings.Index(body, "I recommend")
-		if i < 0 || j < i {
-			t.Fatalf("at %d the question is not on the page:\n%s", w, body)
-		}
-		run, most := 0, 0
-		for _, l := range strings.Split(body[i:j], "\n")[1:strings.Count(body[i:j], "\n")] {
-			if strings.TrimSpace(l) == "" {
-				run++
-				most = max(most, run)
-			} else {
-				run = 0
+	q := "Which runner starts the nightly?\n\n```\ncron: 30 21 * * * nightly\n\n\nrunner: mac\n```\n\n- **(a)** the Mac, always on\n- **(b)** yarlung, quiet\n\nI recommend **(b)**."
+	for _, check := range []int{0, 2} {
+		for _, w := range []int{80, 140} {
+			_, body := askedPage(t, q, w, check)
+			i, j := strings.Index(body, "Which runner"), strings.Index(body, "I recommend")
+			if i < 0 || j < i {
+				t.Fatalf("check %d at %d the question is not on the page:\n%s", check, w, body)
 			}
-		}
-		if most != 1 {
-			t.Errorf("at %d the longest run of blank lines in the question is %d, want 1:\n%s", w, most, body[i:j])
+			var runs []int
+			run := 0
+			for _, l := range strings.Split(body[i:j], "\n")[1:strings.Count(body[i:j], "\n")] {
+				if strings.TrimSpace(l) == "" {
+					run++
+				} else {
+					if run > 0 {
+						runs = append(runs, run)
+					}
+					run = 0
+				}
+			}
+			if run > 0 {
+				runs = append(runs, run)
+			}
+			// pieces: the heading line, code (with 2 blank lines in it), list
+			want := []int{1, 2, 1, 1}
+			if fmt.Sprint(runs) != fmt.Sprint(want) {
+				t.Errorf("check %d at %d: blank runs %v, want %v (one between pieces, the code block's own two kept):\n%s", check, w, runs, want, body[i:j])
+			}
 		}
 	}
 }
@@ -98,15 +115,32 @@ func TestSessionsAndReviewsAreFoldedWithACount(t *testing.T) {
 			t.Errorf("a session id stands open (%q):\n%s", bad, page)
 		}
 	}
-	// Open like HISTORY: the fold's own key opens it, and the lines show.
-	t0, _ := m.selected()
-	for _, key := range []string{"sessions", "reviews"} {
-		m.unfolded[key] = true
-	}
-	open := ansi.Strip(m.detailText(t0))
-	for _, want := range []string{"⌄ SESSIONS (3)", "pig:019b2c", "⌄ REVIEWS (2)", "approve e930a0919"} {
-		if !strings.Contains(open, want) {
-			t.Errorf("opened, the page lacks %q:\n%s", want, open)
+	// Open like HISTORY: move to the heading, Enter opens, Enter shuts.
+	for _, name := range []string{"SESSIONS (3)", "REVIEWS (2)"} {
+		m := recordsPage(t)
+		for n := 0; n < 20 && !strings.Contains(detailPlain(m), "▸ "+name); n++ {
+			m = press(m, "shift+tab")
 		}
+		if !strings.Contains(detailPlain(m), "▸ "+name+" · Enter opens") {
+			t.Fatalf("the focus does not reach %s:\n%s", name, detailPlain(m))
+		}
+		m = press(m, "enter")
+		open := detailPlain(m)
+		if !strings.Contains(open, "▸ "+name+" · Enter folds") || !strings.Contains(open, "pig:019b2c") && !strings.Contains(open, "approve e930a0919") {
+			t.Errorf("Enter did not open %s:\n%s", name, open)
+		}
+		if m = press(m, "enter"); strings.Contains(detailPlain(m), "pig:019b2c") || strings.Contains(detailPlain(m), "approve e930a0919") {
+			t.Errorf("a second Enter did not shut %s:\n%s", name, detailPlain(m))
+		}
+	}
+}
+
+// The margins a renderer puts round a piece may be spaces in colour codes:
+// they come off the ends, and the blank lines inside stay.
+func TestTrimBlankEndsSeesThroughColourCodes(t *testing.T) {
+	blank := "\x1b[38;5;252m   \x1b[0m"
+	got := trimBlankEnds(strings.Join([]string{"", blank, "a", blank, "", blank, "b", blank, ""}, "\n"))
+	if want := strings.Join([]string{"a", blank, "", blank, "b"}, "\n"); got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

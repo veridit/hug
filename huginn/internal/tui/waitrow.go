@@ -550,9 +550,27 @@ func (m model) questionMarkdown(s string) string {
 				}
 			}
 		}
-		if r := strings.Trim(m.markdown(strings.Join(lines, "\n")), "\n"); r != "" {
+		if r := trimBlankEnds(m.markdown(strings.Join(lines, "\n"))); r != "" {
 			out = append(out, r)
 		}
 	}
 	return strings.Join(out, "\n")
 }
+
+// trimBlankEnds takes the blank lines, also those of spaces only, off the
+// ends of a drawn piece: a list or a code block comes with margins of its
+// own, so only the question's own blank lines stand between pieces. Blank
+// lines inside the piece stay as written (3jnpdq).
+func trimBlankEnds(s string) string {
+	lines := strings.Split(s, "\n")
+	for len(lines) > 0 && blankLine(lines[0]) {
+		lines = lines[1:]
+	}
+	for len(lines) > 0 && blankLine(lines[len(lines)-1]) {
+		lines = lines[:len(lines)-1]
+	}
+	return strings.Join(lines, "\n")
+}
+
+// blankLine says l shows nothing: spaces, or spaces in colour codes.
+func blankLine(l string) bool { return strings.TrimSpace(ansi.Strip(l)) == "" }
