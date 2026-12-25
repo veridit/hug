@@ -44,3 +44,4 @@ check 1: TestSyncAsksGitNothingTwiceWithinOnePass at d4d675fb18c5625736324764b49
 ## History
 - 2026-12-25T12:19 todo -> doing/active (take)
 - 2026-12-25T12:22 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-25T12:22 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
