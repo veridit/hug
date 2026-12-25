@@ -80,3 +80,4 @@ detached file:screen-1759.ans (sha256:3ba693b8)
   > Jørgen removes a test file without looking up how, after release
   answered by ticking check 5
 - 2026-12-25T10:05 doing/active -> done (done after jhf ticked check 5 (release v2612.0.38)); was doing_since: 2026-12-24T18:45; doing_with: 75mxf3
+- 2026-12-25T10:05 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
