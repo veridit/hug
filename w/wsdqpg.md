@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "3.00"
 doing_since: "2026-12-25T18:33"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T18:39"
 ---
 
 ## Goal
@@ -41,6 +39,7 @@ Formatting only: the same keys and values, shown by a test or a printed comparis
 
 ## Reviews
 - 2026-12-25T18:39 review 1 by crab: amend 5038937213465ee904c25ad5a3628c2505ed7fda, findings 1, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T18:42 review 2 by crab: approve 179733b5403697dcfe6e4720816ba74ce930ed31, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -68,3 +67,6 @@ Correction: cce46889c did not build (unused imports: my command chain hid the fa
 - 2026-12-25T18:39 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:41 outcome 1 acknowledged by crab
 - 2026-12-25T18:41 review 2 acknowledged by crab
+- 2026-12-25T18:42 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 179733b5403697dcfe6e4720816ba74ce930ed31. Branch wsdqpg. The token streams of the four files are the same before and after; the dump test is gone. Go on with d4tcja. A case for its count from just now: the pipe wait fault fixed in gitbranch/output.go (ad62aa) was never looked for in internal/land/land.go, and it stopped a land today (d3hy1v).
