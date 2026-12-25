@@ -57,3 +57,5 @@ DESIGN, decided by crab 2026-12-25 after orangutan's answer fw1zeb (the user of 
 First step for the engineer: points 1 and 2 of the draft plus --check, read only, no poke.
 
 check 1: crab approves the draft with the changes in the note 'DESIGN, decided by crab 2026-12-25': lists in hug.toml [defects]; moving is a row removed or a commit; one message a day; gives up after 3 with one question to the owner
+
+Addition from orangutan (65yvna), agreed by crab: a commit counts as moving on ANY branch, not only main, when it names the task (Refs: ID, or the ID in its message): Seid's commits sit on a lane branch for a day or two before they land. Test it with a commit on an unmerged branch.
