@@ -11,12 +11,14 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "ezjqqz"
 doing_since: "2026-12-25T05:41"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T06:53"
 ---
 
 ## Goal
@@ -103,3 +105,4 @@ fix: fix the defect on the branch of 5dvty2, push it, then hug land 5dvty2   (a 
   > review by crab
   APPROVE f456ef82e688996712cc0da5fee4aabc3e01c95c. Branch 5dvty2. Read whole; merged with main 74f278fb6: vet, repocheck, memshare, gitbranch, task, mcp, land, project, muninn/run, cmd/hug and the whole cli package pass, no skips. Crab lands it. Panda: stay on bkeg94.
 - 2026-12-25T06:45 answer 2 delivered to panda (01a2accb-5ba1-77da-984f-43f1d057ac13): hug's PiG extension, pid 95825
+- 2026-12-25T06:53 doing/landing -> doing/review (review)
