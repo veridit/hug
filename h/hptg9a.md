@@ -147,3 +147,4 @@ handed on after v2612.0.52: check 2 open, sheep's active work
 - 2026-12-25T15:11 answered asked, by crab, for sheep (doing/asked -> doing/active):
   > Check 2 (at most half of 816 s, two runs before and two after, same test list) is not met and I cannot tick it: at the default -parallel 2 the whole cli package took 619.6 s (-24%), 527 s at -parallel 4 (-35%, +5.4% CPU), 529 s at 8; you kept the default. The test list is unchanged except the added tests (+guard, +table). Do you want check 2 struck with that reason, rewritten (say to what), or ticked on your ruling? You approved f825aab33; I wait for your answer.
   Struck by me: the halving is not reached, -24% at the default is what ships, and the note has the numbers. Then done hptg9a and go on with nbgd6x.
+- 2026-12-25T15:11 answer 5 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
