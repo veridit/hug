@@ -292,7 +292,7 @@ func pickCut(s string, n int) string {
 		b.WriteRune(r)
 		w += cells(string(r))
 	}
-	return strings.TrimSpace(b.String()) + "…"
+	return strings.TrimRight(b.String(), " ") + "…"
 }
 
 // cells is the width of s in terminal cells: a symbol beyond the Latin and

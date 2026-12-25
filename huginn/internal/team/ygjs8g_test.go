@@ -253,6 +253,11 @@ func TestPickerFramesFitAndBriefsAreShort(t *testing.T) {
 		if i, j := strings.Index(v, "Running now"), strings.Index(v, "Start a new pig as"); i != 0 || j < i {
 			t.Fatalf("blocks out of order:\n%s", v)
 		}
+		for _, l := range strings.Split(v, "\n") {
+			if strings.Contains(l, "…") && !strings.HasPrefix(l, "  ") && !strings.HasPrefix(l, "> ") && !strings.HasPrefix(l, "Start") {
+				t.Fatalf("a cut line lost its indent at %d: %q", w, l)
+			}
+		}
 		if !strings.Contains(v, "> architect") || !strings.Contains(v, "takes zzz999 Next one") || !strings.Contains(v, "gardener") {
 			t.Fatalf("frame at %d:\n%s", w, v)
 		}
