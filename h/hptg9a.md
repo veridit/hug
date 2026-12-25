@@ -63,3 +63,4 @@ Review answer at 56ab7edc8c5dd60b8fac31d1236c613b945774e9 (was d2dbf8ab2): (1) d
 - 2026-12-25T06:51 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T06:53 sheep read the answer: hug task note hptg9a "Review answer at 56ab7edc8c5dd60b8fac31d1236c613b945774e9 (was d2dbf8ab2): (1) done: plainClock() (task.Now pointer is …"
 - 2026-12-25T06:53 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T06:53 outcome 1 acknowledged by crab
