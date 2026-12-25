@@ -22,26 +22,6 @@ func TestDefectsConfigReadsTheListsAndIsOffWhenAbsent(t *testing.T) {
 	}
 }
 
-func TestListMatchesGlobsWithDoubleStar(t *testing.T) {
-	for _, c := range []struct {
-		glob, path string
-		want       bool
-	}{
-		{"compiler/test/**/*known-red*.tsv", "compiler/test/a/b/runtest-known-red.tsv", true},
-		{"compiler/test/**/*known-red*.tsv", "compiler/test/runtest-known-red.tsv", true},
-		{"compiler/test/**/*known-red*.tsv", "compiler/other/runtest-known-red.tsv", false},
-		{"parity-known-red.tsv", "parity-known-red.tsv", true},
-		{"parity-known-red.tsv", "sub/parity-known-red.tsv", false},
-		{"*.tsv", "x.tsv", true},
-		{"*.tsv", "sub/x.tsv", false},
-		{"**/*.tsv", "a/b/x.tsv", true},
-	} {
-		if got := GlobMatch(c.glob, c.path); got != c.want {
-			t.Errorf("GlobMatch(%q, %q) = %v, want %v", c.glob, c.path, got, c.want)
-		}
-	}
-}
-
 func TestRowsSkipBlankAndCommentLinesAndFindTheirTask(t *testing.T) {
 	tasks := []Task{
 		{ID: "btbrtc", State: "todo"},
@@ -70,5 +50,34 @@ func TestRowsSkipBlankAndCommentLinesAndFindTheirTask(t *testing.T) {
 	}
 	if len(got) != 5 {
 		t.Errorf("%d rows, want 5 (comments and blank lines are not rows)", len(got))
+	}
+}
+
+// Seid's 206 rows read "... TASK-2057 b6ezs6 ...": TASK-2057 is an alias of
+// another task, b6ezs6 is the task. A board id anywhere on the line goes
+// before any alias.
+func TestABoardIdOnTheLineBeatsAnAliasBeforeIt(t *testing.T) {
+	tasks := []Task{
+		{ID: "n8zmjw", State: "doing", Aliases: []string{"TASK-2057"}},
+		{ID: "b6ezs6", State: "todo"},
+	}
+	rows := []Row{
+		{Text: "linux_memcheck\tTASK-2057 b6ezs6 Linux-only memcheck triage"},
+		{Text: "only an alias\tTASK-2057"},
+		{Text: "alias then an unknown id\tTASK-2057 zz9q8x"},
+		{Text: "unknown alias then unknown id\tTASK-9999 zz9q8x"},
+	}
+	got := LinkRows(rows, tasks)
+	if got[0].Task != "b6ezs6" {
+		t.Errorf("the 206 rows read as task %q, want b6ezs6", got[0].Task)
+	}
+	if got[1].Task != "n8zmjw" {
+		t.Errorf("an alias alone names %q, want n8zmjw", got[1].Task)
+	}
+	if got[2].Task != "n8zmjw" || got[2].Missing != "" {
+		t.Errorf("a known alias beside an unknown id: task %q missing %q", got[2].Task, got[2].Missing)
+	}
+	if got[3].Task != "" || got[3].Missing != "zz9q8x" {
+		t.Errorf("an unknown id before an unknown alias: task %q missing %q, want missing zz9q8x", got[3].Task, got[3].Missing)
 	}
 }

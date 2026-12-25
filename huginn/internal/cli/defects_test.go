@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -152,5 +153,80 @@ func TestDefectsDoesNotReadTheBoardsOwnFolder(t *testing.T) {
 	os.WriteFile(filepath.Join(a.Cwd, ".hug", "tasks", "board.tsv"), []byte("row\t"+id+"\nrow\t"+id+"\n"), 0o644)
 	if _, out := runText(a, "defects"); !strings.Contains(out, id+"  1 row") {
 		t.Errorf("the board's own folder was read:\n%s", out)
+	}
+}
+
+func TestDefectsDoesNotReadIgnoredFolders(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Held")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	defectsBoardFiles(t, a, `["**/*known-red*.tsv"]`, map[string]string{
+		".gitignore":                "lane/\n",
+		"k-known-red.tsv":           "row\t" + id + "\n",
+		"lane/x/k-known-red.tsv":    "row\t" + id + "\n",
+		"lane/y/z/k-known-red.tsv":  "row\t" + id + "\n",
+		"sub/more-known-red.tsv":    "row\t" + id + "\n",
+		"untracked/n-known-red.tsv": "",
+	})
+	// an untracked, not ignored list counts: the row is on disk
+	os.WriteFile(filepath.Join(a.Cwd, "untracked", "n-known-red.tsv"), []byte("row\t"+id+"\n"), 0o644)
+	if _, out := runText(a, "defects"); !strings.Contains(out, id+"  3 rows") {
+		t.Errorf("want 3 rows (k, sub, untracked; not lane/):\n%s", out)
+	}
+}
+
+// The number of git processes does not grow with the tasks on the board:
+// only the listed tasks are asked about, in one git log.
+func TestDefectsGitProcessesDoNotGrowWithTheBoard(t *testing.T) {
+	count := func(extraTasks int) int {
+		a := boardApp(t)
+		id := newTicket(t, a, "Held")
+		execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+		for i := 0; i < extraTasks; i++ {
+			newTicket(t, a, "Other "+strconv.Itoa(i))
+		}
+		defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
+		n := 0
+		defectGitTrace = func([]string) { n++ }
+		defer func() { defectGitTrace = nil }()
+		if _, out := runText(a, "defects"); !strings.Contains(out, id+"  1 row") {
+			t.Fatalf("defects:\n%s", out)
+		}
+		return n
+	}
+	few, many := count(1), count(25)
+	if many != few {
+		t.Errorf("git processes: %d with 2 tasks on the board, %d with 26: it grows with the board", few, many)
+	}
+}
+
+func TestDefectsCommitsByAliasCountAndAnIdInsideAWordDoesNot(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Held")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	f := taskFile(t, a, id)
+	m, _ := globID(filepath.Join(a.Cwd, TaskDir), id)
+	os.WriteFile(m[0], []byte(strings.Replace(f, "\nstate:", "\naliases: [TASK-1939]\nstate:", 1)), 0o644)
+	now := task.Now()
+	day := func(n int) time.Time { return now.AddDate(0, 0, -n) }
+	os.WriteFile(filepath.Join(a.Cwd, "k.tsv"), []byte("row\tTASK-1939\n"), 0o644)
+	os.WriteFile(filepath.Join(a.Cwd, ".hug", "tasks", "hug.toml"), []byte("[defects]\nlists = [\"k.tsv\"]\n"), 0o644)
+	git(t, a.Cwd, "add", "k.tsv")
+	gitAt(t, a.Cwd, day(30), "commit", "-q", "-m", "list it")
+	gitAt(t, a.Cwd, day(12), "commit", "-q", "--allow-empty", "-m", "TASK-1939: first half")
+	// an id inside a longer word, an alias prefix, and a hash-like word: not the task
+	gitAt(t, a.Cwd, day(2), "commit", "-q", "--allow-empty", "-m", "ab"+id+"cd and TASK-19390 and x"+id)
+	if _, out := runText(a, "defects"); !strings.Contains(out, "idle 12d") {
+		t.Errorf("the alias commit 12 days ago counts, the look-alikes do not:\n%s", out)
+	}
+}
+
+func TestDefectsNextNamesTheFirstFix(t *testing.T) {
+	a := boardApp(t)
+	free := newTicket(t, a, "Nobody has it")
+	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + free + "\n"})
+	r := execute(t, a, "defects")
+	if next, _ := r["next"].(string); next != "hug task set "+free+" --assignee NAME" {
+		t.Errorf("next = %q, want the first fix", next)
 	}
 }
