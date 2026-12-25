@@ -4,7 +4,7 @@ title: "Migration to memory files: carry the neighbour lists over instead of rec
 state: "doing"
 type: feature
 priority: ""
-assignee: ["sheep"]
+assignee: ["crab"]
 labels: ["memory-format"]
 rank: "zzzzzzzzzzzp"
 created: 2026-12-24
@@ -14,7 +14,7 @@ stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["sheep"]
+held_by: ["sheep","crab"]
 review_by: "crab"
 review_since: "2026-12-24T23:33"
 ---
@@ -94,3 +94,4 @@ hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 extr
 - 2026-12-24T23:33 sheep read the answer: hug task review exj7gq
 - 2026-12-24T23:33 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T23:33 outcome 3 acknowledged by crab
+- 2026-12-25T00:50 handed to crab: sheep's session went silent (last seen 2026-12-04 21:08)

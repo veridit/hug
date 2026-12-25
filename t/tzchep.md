@@ -4,7 +4,7 @@ title: "57 memories have neighbour lists that miss a closer memory"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["sheep"]
+assignee: ["crab"]
 labels: ["memory"]
 rank: "zzzzzzzzzzzt"
 created: 2026-12-24
@@ -15,7 +15,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["sheep"]
+held_by: ["sheep","crab"]
 ---
 
 ## Goal
@@ -78,3 +78,4 @@ hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 extr
   > review by crab
   APPROVE 0273ff9aada2586a425bd313821a63117b6d145e. One seed, 60 memories, still red on the old bug.
 - 2026-12-25T00:34 answer 2 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
+- 2026-12-25T00:50 handed to crab: sheep's session went silent (last seen 2026-12-04 21:08)

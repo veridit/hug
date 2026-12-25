@@ -4,7 +4,7 @@ title: "Removing a memory's source leaves other memories pointing at it"
 state: "doing"
 type: bug
 priority: ""
-assignee: ["sheep"]
+assignee: ["crab"]
 labels: ["recall"]
 rank: "zzzzzzzzzzzs"
 created: 2026-12-24
@@ -14,7 +14,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["sheep"]
+held_by: ["sheep","crab"]
 ---
 
 ## Goal
@@ -81,3 +81,4 @@ hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 extr
   > review by crab
   APPROVE e408e19de8db458e64fec024714c17635c30cb27. Tests only since f330a2243: smaller, every kind of change still covered, equality with a from-scratch graph asserted everywhere, the counts in the plain runs on macOS and Windows.
 - 2026-12-25T00:34 answer 2 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
+- 2026-12-25T00:50 handed to crab: sheep's session went silent (last seen 2026-12-04 21:08)
