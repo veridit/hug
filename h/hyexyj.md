@@ -28,3 +28,5 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 - [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
 
 ## Notes
+
+Crab: base on origin/main. First show the fault on a real Windows machine: a branch ci/hyexyj with only the test, one CI run, at most two. Design in five lines to crab before the fix. Budget 6.
