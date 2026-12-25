@@ -83,8 +83,12 @@ func carryMigration(t *testing.T, o carryOpts) (*store.DB, int) {
 	// Drift the live index does not know: 3 changed, 3 added, 2 retired, 2 removed.
 	mems[200].Content = carryText(r)
 	mems[201].Content = carryText(r)
-	mems[202].Content = carryText(r)
+	mems[202].Content = mems[203].Content // a text whose vector exists: only the hash tells it changed
 	mems[300].Active, mems[301].Active = false, false
+	// Changed here, restored between the seed and the switch: the list the
+	// pass computes for the first text must not be taken for the carried one.
+	back := mems[800].Content
+	mems[800].Content = carryText(r)
 	mems = append(mems[:400], mems[402:]...)
 	for i := carryN; i < carryN+3; i++ {
 		mems = append(mems, mem(i, carryText(r)))
@@ -105,19 +109,27 @@ func carryMigration(t *testing.T, o carryOpts) (*store.DB, int) {
 				t.Fatal(err)
 			}
 			m.Content = carryText(r)
-			if err := fs.Write(m); err != nil {
+			if err := fs.WriteJournaled(m); err != nil {
 				t.Fatal(err)
 			}
+		}
+		m800, err := fs.Read(fmt.Sprintf("mem_%016x", 800))
+		if err != nil {
+			t.Fatal(err)
+		}
+		m800.Content = back
+		if err := fs.WriteJournaled(m800); err != nil {
+			t.Fatal(err)
 		}
 		for _, i := range []int{600, 601} {
 			m, _ := fs.Read(fmt.Sprintf("mem_%016x", i))
 			m.Active = false
-			if err := fs.Write(m); err != nil {
+			if err := fs.WriteJournaled(m); err != nil {
 				t.Fatal(err)
 			}
 		}
 		for i := carryN + 10; i < carryN+13; i++ {
-			if err := fs.Write(mem(i, carryText(r))); err != nil {
+			if err := fs.WriteJournaled(mem(i, carryText(r))); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -140,6 +152,14 @@ func carryMigration(t *testing.T, o carryOpts) (*store.DB, int) {
 	t.Cleanup(func() { after.Close() })
 	if !strings.HasPrefix(after.Generation(), "files.") {
 		t.Fatalf("the migrated store reads %q", after.Generation())
+	}
+	// Every step changed something: the late edits reached the switched index.
+	var body string
+	var added int
+	after.QueryRow(`SELECT body FROM units WHERE key='mem_0000000000000320'`).Scan(&body)
+	after.QueryRow(`SELECT count(*) FROM units WHERE key IN ('mem_00000000000007da','mem_00000000000007db','mem_00000000000007dc')`).Scan(&added)
+	if !strings.Contains(body, back) || added != 3 {
+		t.Fatalf("the edits between the seed and the switch did not arrive: restored text %v, %d of 3 late memories", strings.Contains(body, back), added)
 	}
 	return after, planned
 }

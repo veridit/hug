@@ -1,0 +1,1 @@
+- The move to memory files (`hug mem store --migrate`) carries the neighbour lists of memories that did not change over from the old index instead of computing them again, which was most of its time on a large store.

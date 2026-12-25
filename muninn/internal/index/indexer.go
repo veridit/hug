@@ -78,6 +78,11 @@ type Indexer struct {
 	// (communities, embedding, neighbour lists) for Finish (t0qap9).
 	owed atomic.Bool
 
+	// carried: units whose neighbour lists a migration's seed copied (exj7gq),
+	// by id. A rewrite with the same text and active flag queues no list
+	// work; the first write of a unit uses its entry up.
+	carried map[int64]store.CarriedUnit
+
 	// Passes counts full index passes (Run) on this Indexer, so tests can
 	// prove a command did none (4vd1mz).
 	Passes int
@@ -235,8 +240,12 @@ func (ix *Indexer) writeUnit(sourceID int64, w unitWrite, st *Stats) (int64, err
 		if err := ix.queueDelta(id, oldConcepts, newConcepts); err != nil {
 			return 0, err
 		}
-		if err := ix.queueList(id, false); err != nil {
-			return 0, err
+		c, kept := ix.carried[id]
+		delete(ix.carried, id)
+		if !(kept && w.had && w.oldID == id && c.Hash == ContentHash(w.text) && c.Active == w.c.Active) {
+			if err := ix.queueList(id, false); err != nil {
+				return 0, err
+			}
 		}
 	}
 	if w.had {
