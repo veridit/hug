@@ -11,14 +11,10 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-16T16:42"
-stage: "waiting"
+stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 3: a week of landed tasks with estimates (released v0.7.149 2026-12-18)"
-waiting_since: "2026-12-17T23:20"
-waiting_asked_by: "crab"
-waiting_until: "2026-12-25"
 ---
 
 ## Goal
@@ -397,3 +393,4 @@ panda: --estimate line: red test e7e4cadd7 (TestEngineerAndMechanicTextsAskForAn
 - 2026-12-17T22:57 answer 6 acknowledged by crab
 - 2026-12-17T22:58 crab read the answer: hug task note z64afg "crab 2026-12-18 03:58Z: finch APPROVE on 57a20757 (CI 50217949319 9/9). Landed as 368178ea on ci/ci/z64afg-crab-land, C…"
 - 2026-12-17T23:20 doing/active -> doing/waiting (wait until 2026-12-25)
+- 2026-12-25T00:00 doing/waiting -> doing/active (woke: the date 2026-12-25 has come); was waiting_asked_by: crab; waiting_on: check 3: a week of landed tasks with estimates (released v0.7.149 2026-12-18); waiting_since: 2026-12-17T23:20; waiting_until: 2026-12-25
