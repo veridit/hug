@@ -1,7 +1,7 @@
 ---
 id: b5xz4c
 title: "A running hug team run takes over the newly installed hug between sessions"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T03:17"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ huginn/internal/team/exec_unix.go execs pig; the supervising loop stays in the o
 - [ ] Test: a missing or broken new binary leaves the member running on the old one, with one line that says so
 
 ## Notes
+
+
+## History
+- 2026-12-25T03:17 todo -> doing/active (take)
