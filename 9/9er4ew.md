@@ -117,3 +117,4 @@ panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since th
 - 2026-12-25T17:53 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE f7583cdcc310ee24490c353fb74b67806caf194f. Branch 9er4ew. 5de926030 read by crab; the merge of main is crab's, read by panda: nothing lost.
+- 2026-12-25T17:53 answer 4 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
