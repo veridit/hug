@@ -1,6 +1,8 @@
 package project
 
 import (
+	"os"
+	"path/filepath"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -102,5 +104,102 @@ func TestTheBindingAndTheNudgeAskingTogetherStartFourGit(t *testing.T) {
 	}
 	if len(calls) != 4 {
 		t.Errorf("the binding and the nudge asking together started %d git processes, want 4: %q", len(calls), calls)
+	}
+}
+
+// A lookup begun under an older state of the checkout must not answer a
+// caller that has seen a newer one (a commit or checkout just made): the memo
+// would have refused it, so the flight does too.
+func TestAFindDoesNotJoinALookupBegunUnderAnOlderCheckoutState(t *testing.T) {
+	dir := t.TempDir()
+	gitInit(t, dir)
+	forgetFinds()
+	old, err := Find(dir, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	forgetFinds()
+	entered, release := make(chan struct{}), make(chan struct{})
+	var first sync.Once
+	realHook := findHook
+	t.Cleanup(func() { findHook = realHook })
+	findHook = func() {
+		held := false
+		first.Do(func() { held = true })
+		if held {
+			close(entered)
+			<-release
+		}
+	}
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() { defer wg.Done(); Find(dir, false) }()
+	<-entered
+	// The repository is replaced by another history: another project.
+	if err := os.RemoveAll(filepath.Join(dir, ".git")); err != nil {
+		t.Fatal(err)
+	}
+	gitInit(t, dir)
+	gitIn(t, dir, "commit", "-q", "--allow-empty", "-m", "another root")
+	var got Project
+	var done atomic.Bool
+	wg.Add(1)
+	go func() { defer wg.Done(); got, _ = Find(dir, false); done.Store(true) }()
+	for findWaits.Load() == 0 && !done.Load() {
+		runtime.Gosched()
+	}
+	waited := findWaits.Load() != 0
+	close(release)
+	wg.Wait()
+	if waited {
+		t.Errorf("a find under a newer checkout state waited for a lookup begun under the old one")
+	}
+	if got.ID == "" || got.ID == old.ID {
+		t.Errorf("the second find answered %q, the old project is %q: want the new one", got.ID, old.ID)
+	}
+}
+
+// A lookup that panics (an MCP handler recovers) must not hand its waiter an
+// empty project and no error.
+func TestAWaiterOfALookupThatPanickedGetsAnError(t *testing.T) {
+	dir := t.TempDir()
+	gitInit(t, dir)
+	forgetFinds()
+	entered, release := make(chan struct{}), make(chan struct{})
+	var first sync.Once
+	realHook := findHook
+	t.Cleanup(func() { findHook = realHook })
+	findHook = func() {
+		held := false
+		first.Do(func() { held = true })
+		if held {
+			close(entered)
+			<-release
+			panic("a lookup that fails")
+		}
+	}
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		defer func() { recover() }()
+		Find(dir, false)
+	}()
+	<-entered
+	var err error
+	var p Project
+	var done atomic.Bool
+	wg.Add(1)
+	go func() { defer wg.Done(); p, err = Find(dir, false); done.Store(true) }()
+	for findWaits.Load() == 0 && !done.Load() {
+		runtime.Gosched()
+	}
+	close(release)
+	wg.Wait()
+	if findWaits.Load() == 0 {
+		t.Fatal("the second find did not wait: the test checks nothing")
+	}
+	if err == nil {
+		t.Errorf("the waiter of a lookup that panicked got project %+v and no error", p)
 	}
 }
