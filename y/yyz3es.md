@@ -32,12 +32,13 @@ The missing branches were 23hnb9, 5cmkj5 and qdxpch, whose work is on e4wde3 and
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a batch where the second branch is missing names the second branch and its task (red first)
+- [x] Test: a batch where the second branch is missing names the second branch and its task (red first)
 - [ ] Test: two tasks approved at the same commit on one branch land together, and both are recorded as landed
 - [ ] Test: a refused batch sends its sender one message
 
 ## Notes
 
 
+check 1: red 6786daff4 TestLandBatchMissingSecondBranchNamesItAndItsTask (named the first branch); green 44fab7457: resolveBranches (land/resilience.go) names the task's own branch, fetch() names the ref git reports; mutant 'no candidate refusal off' -> that test fails
 ## History
 - 2026-12-25T00:04 todo -> doing/active (take)
