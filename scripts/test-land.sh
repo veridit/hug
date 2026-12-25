@@ -482,4 +482,24 @@ while IFS='~' read -r name spec red covered pending names; do
 done < <(tr '\t' '~' < "$tab")   # a tab as IFS would drop the empty columns
 check "table: the file has its cases" test "$cases" -ge 10
 check "table: the real run 51207220095 is a case" bash -c "grep -q '^real run 51207220095' '$tab'"
+
+# vgpbbf: a ref the scripts do not use moves, or is locked, while they fetch (agents push
+# hug/tasks every minute, and hug fetches it into the same .git): the full `git fetch origin` failed
+# with "cannot lock ref". land and release fetch only main, the branch and tags; hug/tasks, which
+# they only read, is tried once and a failure is no refusal.
+cd "$T/work"; git fetch -q; git push -q origin origin/main:refs/heads/unrelated
+cd "$T/op"; git checkout -q --detach origin/main; git fetch -q
+gd="$(git rev-parse --git-dir)"; mkdir -p "$gd/refs/remotes/origin/hug"
+: > "$gd/refs/remotes/origin/unrelated.lock"; : > "$gd/refs/remotes/origin/hug/tasks.lock"
+"$T/mover" plain
+cd "$T/work"; git fetch -q; git push -q -f origin origin/main:refs/heads/unrelated origin/main:refs/heads/hug/tasks; cd "$T/op"   # both moved on the remote: a full fetch must lock both
+out "$R" --next; check "fetch races: release --next with a locked unrelated ref and a locked hug/tasks: exit 0" rc 0
+check "fetch races: release --next prints a version" grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$' "$T/o"
+out "$L" c; check "fetch races: land does not fail at the fetch" bash -c "! grep -q 'git fetch .* failed' '$T/o'"
+check "fetch races: land read the moved main" bash -c "git rev-parse -q --verify origin/main >/dev/null && [ \"\$(git rev-parse origin/main)\" = \"\$(git -C '$O' rev-parse main)\" ]"
+out "$R" --next HEAD; check "fetch names: release --next HEAD: exit 0" rc 0
+out "$R" --next "$(git rev-parse --short origin/main)"; check "fetch names: release --next SHORT-SHA: exit 0" rc 0
+out "$R" --next origin/main; check "fetch names: release --next origin/main: exit 0" rc 0
+out "$R" --next nosuchname; check "fetch names: release --next nosuchname: refuses, not a fetch failure" bash -c "grep -q 'no commit' '$T/o' && ! grep -q 'git fetch .* failed' '$T/o'"
+rm -f "$gd/refs/remotes/origin/unrelated.lock" "$gd/refs/remotes/origin/hug/tasks.lock"
 exit $fail

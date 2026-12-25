@@ -1,0 +1,1 @@
+- `scripts/land` and `scripts/release` fetch only main, the branch (or SHA) they use and the tags; `hug/tasks` is tried once and a failed fetch of it is a warning, so a push or lock on it no longer stops a land or a release ("cannot lock ref").

@@ -21,7 +21,7 @@ set -euo pipefail
 promote() {
   local sha="$1"
   need_clean_detached
-  fetch
+  fetch "$sha"
   sha="$(git rev-parse --verify -q "$sha^{commit}")" || die "no commit $1 here" \
     "git fetch $REMOTE; scripts/land --promote FULL-SHA   (the land SHA scripts/land printed)"
   # A land merge: two parents, the first is origin/main (what scripts/land makes).
@@ -46,7 +46,7 @@ land() {
   local branch="$1" sha unmerged f rc=0 gitout
   need_model "$branch"
   need_clean_detached
-  fetch
+  fetch "$branch"
   git rev-parse --verify -q "$REMOTE/$branch^{commit}" >/dev/null || die "no branch $branch on $REMOTE" \
     "git push $REMOTE $branch   (from the worker's worktree), then scripts/land $branch"
   if [ -n "$(git diff --name-only "$REMOTE/main...$REMOTE/$branch" -- CHANGELOG.md)" ]; then

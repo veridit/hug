@@ -53,8 +53,25 @@ need_clean_detached() {
   fi
 }
 
+# fetch [BRANCH...] brings in only the refs a run uses: main, each BRANCH and the
+# tags (vgpbbf). A full `git fetch origin` also updates refs/remotes/origin/hug/tasks,
+# which agents push every minute and hug itself fetches into the same .git: it failed
+# with "cannot lock ref". hug/tasks is only read here (task ids, the macOS record), so
+# it is tried once and a failure is a warning, the last one fetched is used.
 fetch() {
-  git fetch --quiet "$REMOTE" || die "git fetch $REMOTE failed" "git fetch $REMOTE   (read its error; network or ssh key)"
+  local b
+  git fetch --quiet --tags "$REMOTE" "+refs/heads/main:refs/remotes/$REMOTE/main" || die "git fetch $REMOTE failed" "git fetch $REMOTE main   (read its error; network or ssh key)"
+  # Each name on the command line is tried on its own: a branch on the remote is brought in;
+  # HEAD, a short SHA, origin/main or a SHA that sits on a ci/ branch only are not branches
+  # there, and a miss is no error here (the caller says "no branch"/"no commit" when the name
+  # does not resolve afterwards).
+  for b in "$@"; do
+    [ -n "$b" ] || continue
+    git fetch --quiet "$REMOTE" "+refs/heads/$b:refs/remotes/$REMOTE/$b" 2>/dev/null ||
+      git cat-file -e "$b^{commit}" 2>/dev/null || git fetch --quiet "$REMOTE" "$b" 2>/dev/null || true
+  done
+  git fetch --quiet "$REMOTE" "+refs/heads/hug/tasks:refs/remotes/$REMOTE/hug/tasks" 2>/dev/null ||
+    echo "$ME: $REMOTE/hug/tasks was not refreshed (missing, locked or moving); the one fetched before is used" >&2
 }
 
 # ci_green SHA: succeeds when one ci run on SHA has EXPECT_JOBS jobs, all success.
