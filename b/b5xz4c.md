@@ -55,6 +55,10 @@ hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysc
 hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db5e790
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 extras
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 macos
+landed 038d7eb on main 2026-12-25: A running hug team run takes over the installed hug at a session boundary…
+landed 53b3e03 on main 2026-12-25: hug team tests never take over the hug on the PATH; comment names no HUG_…
+landed bae416b on main 2026-12-25: Takeover: hug version has a 10 s limit; a hug that is no release is never…
+landed 6d67af2 on main 2026-12-25: Land b5xz4c on main (b5xz4c)
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:57 doing/active -> doing/review (review: sheep ticked the last own check)

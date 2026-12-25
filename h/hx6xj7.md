@@ -48,6 +48,10 @@ hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysc
 hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db5e790
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 extras
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 macos
+landed 61598d8 on main 2026-12-25: tmux screen tests: a skip is named, and fails the strict (pretest, macOS shard)…
+landed 9705112 on main 2026-12-25: Screen test skips: pretest exits 2, the land says the count, AGENTS.md names the…
+landed 7d94119 on main 2026-12-25: pretest: a screen-test skip decided on the FAIL package lines, the run goes on…
+landed 4085382 on main 2026-12-25: Land hx6xj7 on main (hx6xj7)
 ## History
 - 2026-12-25T03:46 todo -> doing/active (take)
 - 2026-12-25T03:55 doing/active -> doing/review (review: panda ticked the last own check)

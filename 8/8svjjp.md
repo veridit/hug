@@ -46,6 +46,9 @@ hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysc
 hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db5e790
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 extras
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 macos
+landed 758bf4e on main 2026-12-25: Landing stage: the step is hug land ID for the coordinator, never hug task done…
+landed 047377a on main 2026-12-25: Landing step before the ask step; one cue wording; later landing branch removed…
+landed 86ab26c on main 2026-12-25: Land 8svjjp on main (8svjjp)
 ## History
 - 2026-12-25T03:55 todo -> doing/active (take)
 - 2026-12-25T04:15 doing/active -> doing/review (review: panda ticked the last own check)

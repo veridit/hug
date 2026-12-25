@@ -47,6 +47,8 @@ hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysc
 hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db5e790
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 extras
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 macos
+landed 6e8cacb on main 2026-12-25: Board cue: a delivered review is not an empty step, so no done is offered…
+landed 5741fa3 on main 2026-12-25: Land 69gmye on main (69gmye)
 ## History
 - 2026-12-25T04:21 todo -> doing/active (take)
 - 2026-12-25T04:23 doing/active -> doing/review (review: panda ticked the last own check)

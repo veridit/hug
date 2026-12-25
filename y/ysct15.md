@@ -61,6 +61,9 @@ hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 extras
 hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 macos
 hug land (crab): on main 3e3cc7c096790d9c888c42339902db945df22d5b (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 9b8eff7 on main 2026-12-25: Palette: focused item's actions first, goldens, changelog (ysct15, ggy459)
+landed 07d1d23 on main 2026-12-25: Palette: one help hint, no-choices line uses helpKey, epics found by any part of…
+landed 3e3cc7c on main 2026-12-25: Land ysct15 on main (ysct15)
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
