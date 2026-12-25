@@ -210,6 +210,14 @@ func (a *AfterMarks) Take(sid string, tokens *int) bool {
 	return true
 }
 
+// TurnStart says a model call of session sid starts now. Stub (e4wde3).
+func (a *AfterMarks) TurnStart(sid string) {}
+
+// Usable is the context size tokens when it can be trusted: a size read after a
+// compaction counts only once a call that started after it has measured the
+// new context. Stub (e4wde3).
+func (a *AfterMarks) Usable(sid string, tokens *int) *int { return tokens }
+
 // DoingIDs reads the output of `hug task ls --state doing --jsonl` and returns
 // every id, comma-separated: the log names all the tasks a member holds, not
 // the first row.

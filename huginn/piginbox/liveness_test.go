@@ -346,3 +346,76 @@ func TestRecordWithoutStartsIsLeftToTheOldRule(t *testing.T) {
 		t.Errorf("runs: %+v, want the old record kept beside the new", rs)
 	}
 }
+
+// 5cmkj5: a clean /reload ends the old extension first (its run record and its
+// names go: Unname) and then starts the new one in the same pig and session.
+// The name the session gave itself (hug msg name) belongs to the session, so
+// the new run has it again; a session that is another one in that pig (/new),
+// or a pig that is another one, does not get it.
+func TestCleanReloadKeepsTheSessionsName(t *testing.T) {
+	setup := func(t *testing.T) (dir string, procs map[int]Proc, old Presence, remove func()) {
+		dir = t.TempDir()
+		const pig, oldRunner = 4800001, 4800002
+		procs = map[int]Proc{pig: {PPID: 1, Start: "pig"}, oldRunner: {PPID: pig, Start: "old"}}
+		realProcs := Procs
+		t.Cleanup(func() { Procs = realProcs })
+		Procs = func() map[int]Proc { return procs }
+		old = Presence{PID: oldRunner, PPID: pig, Session: "s1", Cwd: "/repo", PigStart: "pig", RunnerStart: "old", Started: time.Now().Add(-time.Hour), Dir: dir}
+		var err error
+		if remove, err = RegisterRun(dir, old); err != nil {
+			t.Fatal(err)
+		}
+		if err := Name(old, "", "kite"); err != nil {
+			t.Fatal(err)
+		}
+		// The extension's end: its run record goes, then its names.
+		remove()
+		Unname(dir, oldRunner)
+		delete(procs, oldRunner)
+		if ns := Named([]string{dir}, "kite"); len(ns) != 0 {
+			t.Fatalf("setup: a stopped extension still has a name: %+v", ns)
+		}
+		return
+	}
+	reload := func(dir string, procs map[int]Proc, session, pigStart string) {
+		const newRunner = 4800003
+		procs[newRunner] = Proc{PPID: 4800001, Start: "new"}
+		if _, err := RegisterRun(dir, Presence{PID: newRunner, PPID: 4800001, Session: session, Cwd: "/repo", PigStart: pigStart, RunnerStart: "new", Started: time.Now(), Dir: dir}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Run("same pig, same session", func(t *testing.T) {
+		dir, procs, _, _ := setup(t)
+		reload(dir, procs, "s1", "pig")
+		ns := Named([]string{dir}, "kite")
+		if len(ns) != 1 || ns[0].PID != 4800003 || ns[0].Name != "kite" || ns[0].Session != "s1" {
+			t.Fatalf("after a clean /reload Named(kite) = %+v; want the new run (pid 4800003) of session s1", ns)
+		}
+	})
+	t.Run("same pig, another session (/new)", func(t *testing.T) {
+		dir, procs, _, _ := setup(t)
+		reload(dir, procs, "s2", "pig")
+		if ns := Named([]string{dir}, "kite"); len(ns) != 0 {
+			t.Fatalf("a new session of the pig got the old session's name: %+v", ns)
+		}
+	})
+	t.Run("another pig", func(t *testing.T) {
+		dir, procs, _, _ := setup(t)
+		procs[4800001] = Proc{PPID: 1, Start: "another pig"}
+		reload(dir, procs, "s1", "another pig")
+		if ns := Named([]string{dir}, "kite"); len(ns) != 0 {
+			t.Fatalf("another pig process got the name: %+v", ns)
+		}
+	})
+	t.Run("a session unknown at load, known a moment later", func(t *testing.T) {
+		dir, procs, _, _ := setup(t)
+		reload(dir, procs, "", "pig")
+		if ns := Named([]string{dir}, "kite"); len(ns) != 0 {
+			t.Fatalf("named before the session is known: %+v", ns)
+		}
+		reload(dir, procs, "s1", "pig") // the extension registers again once it has the session id
+		if ns := Named([]string{dir}, "kite"); len(ns) != 1 {
+			t.Fatalf("not named once the session is known: %+v", ns)
+		}
+	})
+}

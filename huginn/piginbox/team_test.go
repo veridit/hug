@@ -322,3 +322,51 @@ func TestCompactEventLogsProject(t *testing.T) {
 		t.Fatalf("%v %s", err, b)
 	}
 }
+
+// e4wde3: a call sent before the compaction finished reports the old size
+// (22:33:36Z, 262248 after a compaction from 257916). Its size is not the size
+// after the compaction: no second compaction, no after row.
+func TestUsageFromACallSentBeforeTheCompactionIsUnknown(t *testing.T) {
+	a := &AfterMarks{}
+	c := &Compactor{}
+	a.TurnStart("s1") // the stale call started while the compaction ran
+	a.Mark("s1")      // the compaction completes
+	stale := ptr(262248)
+	tok := a.Usable("s1", stale)
+	if tok != nil {
+		t.Fatalf("a size from a call that started before the compaction counted: %d", *tok)
+	}
+	if a.Take("s1", tok) {
+		t.Fatal("an after row would be logged with the old size")
+	}
+	started := false
+	if c.AgentEnd(tok, 256000, false, func(done func()) { started = true; done() }) {
+		t.Fatal("compacted a second time from the old size")
+	}
+	if started {
+		t.Fatal("start was called")
+	}
+}
+
+// e4wde3 check 2: a call that started after the compaction measures it; a
+// context that is really over the threshold then is compacted, and an after
+// row is logged once.
+func TestContextReallyOverAfterACompactionIsCompactedAgain(t *testing.T) {
+	a := &AfterMarks{}
+	c := &Compactor{}
+	a.Mark("s1")
+	a.TurnStart("s1") // a call sent with the new context
+	tok := a.Usable("s1", ptr(300000))
+	if tok == nil || *tok != 300000 {
+		t.Fatalf("a size from a call after the compaction was dropped: %v", tok)
+	}
+	if !a.Take("s1", tok) {
+		t.Fatal("no after row for a measured size")
+	}
+	if !c.AgentEnd(tok, 256000, false, func(done func()) { done() }) {
+		t.Fatal("a context really over the threshold was not compacted")
+	}
+	if a.Usable("s2", ptr(5)) == nil {
+		t.Fatal("a session that never compacted has a size that counts")
+	}
+}
