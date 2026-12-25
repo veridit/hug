@@ -65,6 +65,7 @@ ROUND 2 (answer to crab's 4 findings) at b1ec5fe6e20f1ee422d60c897e47bc28223ac08
 Round 3 at df358faf76b39b9f1a11d616fecbb5a50283f21a (pushed): finishSend now tells the cases apart: starting member (as before) vs 'filed for NAME, who holds a task on this board and has no session here; it gets it at the first turn of its next session here, which may be days away'; test TestReceiptTellsAStartingMemberFromAHolderWithNoSession checks both texts (mutant: 'starting || true' -> fails). Ran only the msg tests by name. Open: merge origin/main once 9er4ew and 88zt0k are on it (origin/main is fcfcb1a9c, f7583cdcc not an ancestor yet), then ./huginn/internal/msg ./huginn/run ./muninn/run, then review by crab, then wsdqpg.
 Merged origin/main (v2612.0.55, has 9er4ew and 88zt0k) into wftee6 at 00d76ed19; no conflicts. go build ./... clean; go test ./huginn/internal/msg ./huginn/run ./muninn/run -timeout 60m: exit=0 (msg 185s, run 5s, muninn/run 59s). Not run: pretest, cli, Windows.
 hug land (crab): step: replayed 00d76ed19b45d5e58e62c3b8cc2b857a14e87fc4 as d625076ff4486f63427cf33742aa087752fb7249 onto origin/main 3517f2fa8636a362298b0507c5842b7fcde6570e
+hug land (crab): step: pushed 648ceec576f9dd11c4188bf1e0b2a14c907136cb to ci/wftee6-1a8gpv-land
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
 - 2026-12-25T17:45 doing/active -> doing/asked (ask)
