@@ -1,7 +1,7 @@
 ---
 id: p3jy2y
 title: "hug msg send to several names, and to everyone on the board"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["sheep"]
@@ -9,13 +9,12 @@ labels: ["team"]
 rank: "0000000d"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-25T01:09"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T02:10"
 ---
 
 ## Goal
@@ -57,6 +56,7 @@ landed a1273de on main 2026-12-25: hug msg send ROLE; sent once per recipient; r
 landed b82586d on main 2026-12-25: Land p3jy2y on main (p3jy2y)
 hug land (crab): on main b82586dffb73c00b198771244efaeef1ed8ca80a (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.44 (1a1fbad)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:20 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -82,3 +82,4 @@ shipped in v2612.0.44 (1a1fbad)
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
 - 2026-12-25T02:10 answer 3 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T02:10 doing/landing -> done (done); was doing_since: 2026-12-25T01:09
