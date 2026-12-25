@@ -4,7 +4,7 @@ title: "sync repeats two git calls in one pass"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["cli"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
