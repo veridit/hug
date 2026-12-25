@@ -12,13 +12,11 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T13:47"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T16:14"
 revised_budget: true
 ---
 
@@ -112,3 +110,10 @@ STEP B at fdf2abff58df056d0b6a43d2a41b490c742b3976 (branch 33yvtg, pushed, origi
 - 2026-12-25T16:14 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T16:14 doing/active -> doing/review (review)
 - 2026-12-25T16:17 outcome 2 acknowledged by crab
+- 2026-12-25T16:33 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND fdf2abff58df056d0b6a43d2a41b490c742b3976, 3 findings. The poke, its limits and Coverage are right, read in full with their tests.
+  1. "not reviewed" is wrong for nearly every old task. Your binary on a copy of this board: 464 of 550 done tasks get it (November 319 of 324, December 145 of 226), among them tcarja and bzw0e0, which were reviewed and landed. The records did not exist then, so hug cannot know. Say it only of a task that has a Sessions line, that is, work recorded since this change; nothing recorded: say nothing, on the page and in ls. The four markdown-done goldens and bands.txt then go back to what they were. Test both, and give the new count from a copy of the board (it should be 0 today).
+  2. The poke's git diff names origin/ID. The branch often has another name (crab-defects, hptg9c), and work on the main branch has none. Use the commit the row has: git diff origin/main...TIP; with no tip leave the diff out. A test for each.
+  3. The coordinator's own work is never poked: a foreman is not poked about its doing tasks (foremanLive), so the sentence in your LIMITS is not true, and check 4 can never happen. Add it to what waits on the foreman (WaitsOn, waitson.go): its own doing task with every check ticked, stage active and review_cover none or older, with the command that asks another session. Test: named once; silent when covered, waiting or in review.
+  Then push. By name in cli, whole for the other touched packages; the land runs the rest. $8 is reached soon: the limit is $10 for this round.
