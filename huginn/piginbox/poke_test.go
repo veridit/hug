@@ -165,3 +165,21 @@ func TestTaskHeadFollowsTheTaskBranchInAnotherWorktree(t *testing.T) {
 		t.Errorf("no task branch: head %s; want the row's worktree head %s", got, want)
 	}
 }
+
+// ywbp42: a task approved by its reviewer is in the stage landing (task.Stage;
+// the row says it), waiting for the coordinator's land: its engineer has
+// nothing to do, so a stalled member is not poked about it and it is not the
+// member's active task. (Before ywbp42 the row said active and was poked.)
+func TestPokeSkipsATaskThatIsApprovedAndWaitingForTheLand(t *testing.T) {
+	rows := row("landing", "check 1: SHA abc", "ticked|first thing", "ticked|second thing")
+	if got, capped := (&Poker{}).Poke(rows, "h1", ""); got != "" || capped {
+		t.Errorf("an approved task waiting for the land was poked (capped %v):\n%s", capped, got)
+	}
+	if id := ActiveTask(rows); id != "" {
+		t.Errorf("ActiveTask names %s, an approved task waiting for the land", id)
+	}
+	// The same row in the stage active is still poked: the guard is the stage.
+	if got := end(&Poker{}, row("active", "check 1: SHA abc", "ticked|first thing", "ticked|second thing"), "h1"); got == "" {
+		t.Errorf("an active task with a tick lacking its note is not poked")
+	}
+}

@@ -205,7 +205,7 @@ func StepOf(t Task, c StepConfig) Step {
 	// project's way, by the coordinator (else the owner). Once it has
 	// shipped the task closes; a project whose ship closes nothing closes
 	// it by hand.
-	if a := t.Approval; a != nil && (t.Stage == "" || t.Stage == "active") {
+	if a := t.Approval; a != nil && (t.Stage == "" || t.Stage == "active" || t.Stage == "landing") {
 		who := c.Coordinator
 		if who == "" {
 			who = owner

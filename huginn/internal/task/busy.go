@@ -44,7 +44,7 @@ func activeSkipping(name, except string, ts []Task, handed func(Task) bool) (Tas
 		if t.ID == except || t.State != "doing" || !contains(t.Assignee, name) || HeldWith(t, ts) != "" {
 			continue
 		}
-		if Stage(t, ts) != "active" || (handed != nil && handed(t)) {
+		if st := Stage(t, ts); (st != "active" && st != "landing") || (handed != nil && handed(t)) {
 			continue
 		}
 		if !found || t.TakenAt < best.TakenAt {
@@ -89,7 +89,7 @@ func HeldWith(t Task, ts []Task) string {
 		return ""
 	}
 	for _, o := range ts {
-		if o.ID == w && o.State == "doing" && Stage(o, ts) == "active" {
+		if o.ID == w && o.State == "doing" && (Stage(o, ts) == "active" || Stage(o, ts) == "landing") {
 			for _, a := range t.Assignee {
 				if contains(o.Assignee, a) {
 					return w
