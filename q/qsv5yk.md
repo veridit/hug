@@ -139,3 +139,4 @@ landed 962c37c on main 2026-12-25: Land qsv5yk on main (qsv5yk)
 - 2026-12-25T12:06 answer 3 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T12:43 doing/active -> doing/waiting (wait)
 - 2026-12-25T12:43 panda read the answer: hug task wait qsv5yk "landed 962c37c; check 3 (live) is crab's after release"
+- 2026-12-25T12:43 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
