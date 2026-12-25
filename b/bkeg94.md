@@ -118,3 +118,4 @@ DESIGN bkeg94-search part 1: the sketch scan (no code yet; branch bkeg94-search 
 - 2026-12-25T07:07 answer 2 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 38322
 - 2026-12-25T07:09 panda read the answer: hug task note bkeg94 "DESIGN bkeg94-search part 1: the sketch scan (no code yet; branch bkeg94-search exists in .hug/wt/panda-bkeg94-search, …"
 - 2026-12-25T07:09 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T07:09 outcome 2 acknowledged by crab
