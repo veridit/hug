@@ -44,3 +44,12 @@ func Documents(e Embedder, texts []string) []string {
 	}
 	return out
 }
+
+// NetworkBound is implemented by embedders whose Embed only waits for an
+// answer over a socket (Ollama, hug mem serve): safe and useful to start
+// beside other work. The in-process model is not: it computes, and would
+// compete with the pass.
+type NetworkBound interface{ NetworkBound() bool }
+
+func (*Ollama) NetworkBound() bool { return true }
+func (*Remote) NetworkBound() bool { return true }
