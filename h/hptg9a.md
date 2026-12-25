@@ -102,3 +102,4 @@ Review 3 answered at 8470da0b140035b18a61e41da4f8580f98a41119 (was c7963dbf8): (
 - 2026-12-25T12:12 answer 3 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T12:15 sheep read the answer: hug task note hptg9a "Review 3 answered at 8470da0b140035b18a61e41da4f8580f98a41119 (was c7963dbf8): (1) done: TestWriteEndsInterruptedSyncRe…"
 - 2026-12-25T12:15 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T12:15 outcome 3 acknowledged by crab
