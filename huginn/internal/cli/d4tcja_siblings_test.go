@@ -196,7 +196,7 @@ func TestTheTickToReviewIsNeverRefusedAndTheWordSendsTheLine(t *testing.T) {
 	crab := jc.session(t, "crab", 2000, true)
 	a, id := bugBoard(t, jc)
 	// The last own check: the task goes to review, as today.
-	r := execute(t, a, "check", id, "1", "ok", "--as", "wolf")
+	r := execute(t, a, "check", id, "1", "go test names the case and passes", "--as", "wolf")
 	said, _ := r["said"].(string)
 	if !strings.Contains(said, "is in review by crab") || !strings.Contains(said, "siblings not searched: hug task review "+id+" --by crab --siblings WORD") {
 		t.Fatalf("the tick's reply: %q", said)
