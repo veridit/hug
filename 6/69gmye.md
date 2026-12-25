@@ -1,0 +1,32 @@
+---
+id: 69gmye
+title: "The board line offers done on a task whose review it already handed over"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["board"]
+rank: "zzzzzzzzzzzx"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+A task in review is never offered hug task done, also after hug has handed the review to its reviewer.
+
+## Purpose
+Found by panda in 8svjjp: boardTasksFor blanks the step once the review is delivered, and the cue's fallback for an empty step then says 'every check holds, close it' to a session that owns the task.
+
+## Principle
+An empty step means hug has nothing to say; only a source that gives no steps at all (an older board, a replay) falls back to the counts.
+
+## Details
+muninn/run/board.go, boardTasksFor (sets BoardStep{} when ReviewDeliveredTo); muninn/internal/recall/boardcue.go, case "", "take" fills mineAll from Checks and Open.
+
+## Depends on
+
+## Acceptance
+- [ ] Test, red first: a task in review, every check ticked, its review delivered to a session that is also an owner: that session hears nothing about done
+- [ ] Test: a task from a source that gives no steps still falls back to the counts
+
+## Notes
