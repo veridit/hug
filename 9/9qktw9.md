@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:58"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-24T23:04"
 ---
 
 ## Goal
@@ -47,3 +45,6 @@ sheep f330a2243: header sentence added to reindex_golden_test.go per crab's ruli
 - 2026-12-24T23:04 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-24T23:04 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T23:04 review 1 acknowledged by crab
+- 2026-12-24T23:26 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE f330a2243649ea150e8329876431e98bec7a3407. Read whole. Removed sources now detach their lists like any removal; the golden change is right and explained in its header.
