@@ -1,0 +1,1 @@
+- `hug team fork` builds the role base again by itself, and says so in one line, when its record matches but pig's session file for it is gone (deleted, or never kept); when hug cannot tell where pig keeps sessions it forks as before.

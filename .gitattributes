@@ -1,3 +1,6 @@
 # Test data is compared byte for byte: git must not turn its line ends into
 # CRLF on Windows (xgnv9c, CI run 51246861011, windows 8/8).
 **/testdata/** -text
+# The role texts are embedded and measured byte for byte too (s2fzxz, CI run
+# 51716993110, windows 7/8: 1874 bytes became 1885).
+huginn/internal/team/texts/** text eol=lf

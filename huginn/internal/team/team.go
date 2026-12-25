@@ -353,6 +353,14 @@ func (c Config) forkArgs(role string) ([]string, error) {
 	}
 	rec, have := c.loadBase(role, fp)
 	switch {
+	case have && rec.Fingerprint == fp && c.baseSessionGone(rec.Session):
+		// s2fzxz: the record matches but pig's session is gone: build it again.
+		fmt.Fprintf(c.Out, "base session %s is gone from pig's sessions: building it again\n", rec.Session)
+		if err := c.build(role, session, fp); err != nil {
+			release()
+			return nil, err
+		}
+		rec = Base{Session: session}
 	case have && rec.Fingerprint == fp:
 		fmt.Fprintf(c.Out, "base current: %s (built %s)\n", rec.Session, rec.Built.Format("2006-01-02 15:04"))
 	default:
@@ -463,4 +471,69 @@ func repoRoot(dir string) string {
 		}
 		d = up
 	}
+}
+
+func envValue(env []string, key string) string {
+	v := ""
+	for _, e := range env {
+		if x, ok := strings.CutPrefix(e, key+"="); ok {
+			v = x
+		}
+	}
+	return v
+}
+
+// sessionRoot is the folder pig keeps sessions in, in pig's own order: the
+// session dir variable, then the agent dir's sessions folder. ok false: hug
+// cannot tell (the shared-mode PI_ variables, a sessionDir setting, or no such
+// folder), and a base is then never called gone.
+func sessionRoot(env []string) (string, bool) {
+	if envValue(env, "PI_CODING_AGENT_DIR") != "" || envValue(env, "PI_CODING_AGENT_SESSION_DIR") != "" {
+		return "", false
+	}
+	if d := envValue(env, "PIG_CODING_AGENT_SESSION_DIR"); d != "" {
+		return d, true
+	}
+	agent := envValue(env, "PIG_CODING_AGENT_DIR")
+	if agent == "" {
+		home := envValue(env, "HOME")
+		if home == "" {
+			var err error
+			if home, err = os.UserHomeDir(); err != nil {
+				return "", false
+			}
+		}
+		agent = filepath.Join(home, ".pig", "agent")
+	}
+	if b, err := os.ReadFile(filepath.Join(agent, "settings.json")); err == nil {
+		var st struct {
+			SessionDir string `json:"sessionDir"`
+		}
+		if json.Unmarshal(b, &st) != nil || st.SessionDir != "" {
+			return "", false
+		}
+	}
+	return filepath.Join(agent, "sessions"), true
+}
+
+// baseSessionGone: pig's session file of the base is not in any folder of the
+// session root. pig names it TIMESTAMP_ID.jsonl in a folder per project path,
+// and --fork finds it in any, so every folder is looked in.
+func (c Config) baseSessionGone(session string) bool {
+	root, ok := sessionRoot(c.Env)
+	if !ok {
+		return false
+	}
+	if fi, err := os.Stat(root); err != nil || !fi.IsDir() {
+		return false
+	}
+	// Under the default root pig keeps a folder per project path; with a
+	// session dir set (variable or flag) it keeps the files straight in it.
+	// Measured with pig, which finds a base in either place: look in both.
+	for _, pat := range []string{filepath.Join(root, "*", "*_"+session+".jsonl"), filepath.Join(root, "*_"+session+".jsonl")} {
+		if m, err := filepath.Glob(pat); err != nil || len(m) > 0 {
+			return false
+		}
+	}
+	return true
 }
