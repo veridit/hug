@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:40"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-24T22:57"
 ---
 
 ## Goal
@@ -49,3 +47,6 @@ sheep 3e06deffe (branch exj7gq, cut from origin/ci/fr2205-h98fb0-land 572eabc2c 
 - 2026-12-24T22:57 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-24T22:57 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T22:57 review 1 acknowledged by crab
+- 2026-12-24T23:10 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3e06deffe. Read whole. Measured by me on two isolated copies of the live store with 33352 memories: fast 136 s, slow 537 s. Units, content, ident and active state are identical (50441 of 50441), 786777 of 786848 neighbour rows are equal (similarity within 1.2e-7), no dangling rows. The other 71 rows sit in 57 lists that were already wrong in the old index; the fast move copies them as they were, the slow move heals them. That is not made by this change; filed as tzchep.
