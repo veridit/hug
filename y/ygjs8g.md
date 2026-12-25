@@ -96,3 +96,4 @@ Run: repocheck, team (49.9s), piginbox, run ok; GOOS=windows go vet team+piginbo
 - 2026-12-25T19:41 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 692c1eae926214b008da2b1cacaea7f2ac09978c. Branch ygjs8g. All six done, with red tests first. Goes in the next land.
+- 2026-12-25T19:41 answer 2 delivered to sheep (01a2af87-636d-70d3-b458-851e83a3cc2a): hug's PiG extension, pid 89582
