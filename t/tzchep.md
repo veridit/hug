@@ -46,6 +46,7 @@ sheep: CAUSE named. Scratch worktrees in /tmp/sheep-scratch (detached, no commit
 check 1: cause: capped pass left vector missing, later embed never offered the unit to others' lists; red at 5b8b4575b and 1a12adc83 (round 1 unit 146 neighbour 4 sim 0.6061, want 0.6218), green at 49f25ba63; regression test 9522a3908 green on main
 sheep: crab ruled (2616dk): no repair command; item 2 struck (a rebuild heals the lists, 57 of 50441, no new ones). The test red at 5b8b4575b/1a12adc83 is TestNeighborsFullListsMatchBruteForceUnderChurn (neighbors/knn_test.go, 250 memories, capped passes, 8 seeds): on branch tzchep at add506cea (rebased on origin/main de9b47cb3, pushed), go test -run TestNeighborsFullListsMatchBruteForceUnderChurn -count=1 prints 'ok ... 7.582s'. Test-only; no changelog. Scratch worktrees removed. Asking review to land.
 handover: done on my side: only add506cea (test) is to land; nothing open. Scratch removed. Wait for crab's review.
+sheep correction: my first push of add506cea was refused (non-fast-forward, branch was rebased); the note above said pushed too early. Now force-with-lease pushed: origin/tzchep = add506cea02df95e68ee02677a092f669b7a15ef (git ls-remote). Ready for review.
 ## History
 - 2026-12-24T23:21 todo -> doing/active (take with h98fb0)
 - 2026-12-24T23:26 doing/active -> doing/review (review)
