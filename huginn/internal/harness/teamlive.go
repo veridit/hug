@@ -40,12 +40,13 @@ func TeamLive(dataDir, common string) []TeamMember {
 	dir := filepath.Join(dataDir, "team", "live")
 	ents, _ := os.ReadDir(dir)
 	for _, e := range ents {
-		name, ok := strings.CutSuffix(e.Name(), ".json")
+		stem, ok := strings.CutSuffix(e.Name(), ".json")
 		if !ok {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
 		var f struct {
+			Name    string `json:"name"`
 			Pid     int    `json:"pid"`
 			Role    string `json:"role"`
 			Board   string `json:"board"`
@@ -53,6 +54,12 @@ func TeamLive(dataDir, common string) []TeamMember {
 		}
 		if err != nil || json.Unmarshal(b, &f) != nil || f.Pid <= 0 || common == "" || filepath.Clean(f.Board) != filepath.Clean(common) {
 			continue
+		}
+		// The new form is NAME.KEY.json with the name in the file (a4zj2d);
+		// the old one is NAME.json.
+		name := f.Name
+		if name == "" {
+			name, _, _ = strings.Cut(stem, ".")
 		}
 		at, _ := time.Parse(time.RFC3339, f.Started)
 		if !Same(f.Pid, at, PIDRunning, ProcStart) {

@@ -17,7 +17,7 @@ import (
 // MarkerPath is where the extension of member name's pig session leaves the
 // restart marker (HUG_TEAM_RESTART).
 func (c Config) MarkerPath() string {
-	return filepath.Join(c.DataDir, "team", "restart", c.Name+".json")
+	return filepath.Join(c.DataDir, "team", "restart", c.keyed(c.Name))
 }
 
 // Run keeps a member working task after task in one terminal (snn616). It

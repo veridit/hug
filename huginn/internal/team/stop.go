@@ -1,7 +1,6 @@
 package team
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -18,7 +17,12 @@ import (
 // only, never the tmux server or another pane.
 func (c Config) Stop(name string) error {
 	if name == "" {
-		live := c.liveMembers()
+		var live []Live
+		for _, l := range c.liveMembers() {
+			if c.here(l.Board) {
+				live = append(live, l)
+			}
+		}
 		if len(live) == 0 {
 			return refuse("hug team stop needs the NAME of one member and none is running", "hug team ls")
 		}
@@ -32,12 +36,19 @@ func (c Config) Stop(name string) error {
 	if !nameRe.MatchString(name) {
 		return refuse(fmt.Sprintf("%q is not a member name%s", name, none), "hug team ls")
 	}
-	b, err := os.ReadFile(filepath.Join(c.liveDir(), name+".json"))
-	if err != nil {
+	mine, other := c.liveOf(name)
+	if mine == nil && other != nil {
+		repo := other.Board
+		if filepath.Base(repo) == ".git" {
+			repo = filepath.Dir(repo)
+		}
+		return refuse(name+" runs in another repository ("+repo+"), not in this one; hug team stop ends this repository's member", "cd "+repo+" && hug team stop "+name)
+	}
+	if mine == nil {
 		return refuse("no member "+name+" is running under hug team run"+none, "hug team ls")
 	}
-	var l Live
-	if json.Unmarshal(b, &l) != nil || !pidAlive(l.Pid) {
+	l := *mine
+	if !pidAlive(l.Pid) {
 		return refuse(name+"'s hug team run (pid "+strconv.Itoa(l.Pid)+") is not running: its live file is stale"+none, "hug team ls")
 	}
 	pig, err := c.memberPig(name, l.Pid)
@@ -62,7 +73,7 @@ func (c Config) Stop(name string) error {
 	if l.Pane != "" {
 		c.tmux(l.Socket, "kill-pane", "-t", l.Pane)
 	}
-	os.Remove(filepath.Join(c.liveDir(), name+".json"))
+	os.Remove(l.file)
 	note := ""
 	if pig == 0 {
 		note = "; its pig had already ended"
