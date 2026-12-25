@@ -25,6 +25,8 @@ import (
 // lock-free compute and short write steps. The golden file was written by
 // the code before the split (v0.7.118, b5e4450c) and must not be
 // regenerated to make a change pass: a diff here is a changed result.
+// From "source removed" on it was regenerated in 9qktw9, since the old lists
+// differed from a from-scratch build (a removed source left stale lists).
 //
 // The scenario runs every kind of pass the index has: a cold index of three
 // source kinds, edits, additions, deletions, a removed source file, targeted
