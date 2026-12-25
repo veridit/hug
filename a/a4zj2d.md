@@ -10,12 +10,15 @@ rank: "zzzzzzzzzwe"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
+waiting_on: "on sz4vk6, a detour crab asked for (xz52bd); resume after its design note"
+waiting_since: "2026-12-25T09:29"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -165,3 +168,5 @@ handed on after v2612.0.48: check 1 open, panda's active work
   > review by crab
   APPROVE 6edc397965157a4fa902ebaffdd5e159150cd48c. Branch a4zj2d-p. This is bd60476a5 (approved before) with origin/main 7498e8918 merged in, no conflict and no code change by me: merged with 0m8tsb it differs from the tested tree only in CHANGELOG.md and changelog.d/. Needed because the branch held a merge of b5xz4c and so had two merge bases with main.
 - 2026-12-25T05:51 answer 3 delivered to panda (01a2ac93-903e-71ad-8d35-e95a069e17b2): hug's PiG extension, pid 35210
+- 2026-12-25T09:29 doing/active -> doing/waiting (wait)
+- 2026-12-25T09:29 panda read the answer: hug task wait a4zj2d "on sz4vk6, a detour crab asked for (xz52bd); resume after its design note"
