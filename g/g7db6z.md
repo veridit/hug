@@ -11,14 +11,12 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T01:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T03:07"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ sheep, AMEND done at c8df1f3eb. (1) SPEED: a touch-read state is cached like a t
 - 2026-12-25T03:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T03:07 outcome 1 acknowledged by crab
 - 2026-12-25T03:07 doing/active -> doing/review (review)
+- 2026-12-25T03:07 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, one line, then approved. touchIndex puts a PiG touch in both maps (it has an id and a file), so of() returns every touch twice and TchN counts double. It gives the right cost today, but it is a trap for the next reader. Put a touch in byFile only when it has no session id, or drop duplicates; a test that of() returns each touch once. Only piglog's tests are needed. The rest is right: cache continued, 0.34 s after the first read, structured calls kept. After this tip I restart you on the new release with b5xz4c.
