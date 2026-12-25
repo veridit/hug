@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/datadir"
 	"github.com/veridit/hug/internal/gitbin"
 
 	"github.com/veridit/hug/huginn/gitbranch"
@@ -163,6 +164,13 @@ func (s *Snapshot) Owners(jcodeHome, home string, pigDirs []string) func(name st
 		if !read {
 			read = true
 			live = harness.OwnerLiveness(jcodeHome, home, task.RepoRoots(s.Place.Main, s.common), pigDirs, now)
+			// A member's live file in DATA/team/live counts too (7q13bz).
+			live = harness.AddTeamLive(live, datadir.Dir(func(k string) string {
+				if k == "HOME" && home != "" {
+					return home
+				}
+				return os.Getenv(k)
+			}), s.common, now)
 		}
 		return live.Gone(name, now)
 	}

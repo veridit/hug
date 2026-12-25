@@ -141,3 +141,41 @@ func TestBackgroundPassHandsOver(t *testing.T) {
 		t.Fatalf("after the background pass, on the other clone: assignee %v\n%s", tk.Assignee, taskFile(t, b, x))
 	}
 }
+
+// 7q13bz check 3 through the command: orca's only session is closed and
+// old, but a hug team run file DATA/team/live/orca.json of this board has a
+// running pid: hug task sync hands nothing over and next --mine names no
+// gone owner; the same file of another board changes nothing.
+func TestTeamLiveFileKeepsATaskWithItsMember(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	execute(t, a, "coordinator", "crab")
+	session := sessionWriter(t, a)
+	session("session_orca_1794905151412_33a1.json", "Closed", 3*time.Hour)
+	session("session_crab_1795000000001_bbbb.json", "Active", time.Minute)
+	id := newTicket(t, a, "Owned by orca")
+	execute(t, a, "take", id, "--as", "orca", "--model", "claude-opus-5-5")
+	data := t.TempDir()
+	a.Env["HUG_HOME"] = data
+	live := filepath.Join(data, "data", "team", "live")
+	os.MkdirAll(live, 0o755)
+	write := func(board string) {
+		b, _ := json.Marshal(map[string]any{"pid": os.Getpid(), "role": "engineer", "board": board, "started": time.Now().UTC().Format(time.RFC3339)})
+		if err := os.WriteFile(filepath.Join(live, "orca.json"), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("/another/board/.git")
+	if r := execute(t, a, "sync"); len(r["handovers"].([]string)) != 1 {
+		t.Fatalf("a file of another board: handovers %v, want orca's task handed over", r["handovers"])
+	}
+	execute(t, a, "set", id, "--assignee", "orca")
+	write(filepath.Join(a.Cwd, ".git"))
+	if r := execute(t, a, "sync"); r["handovers"] != nil {
+		t.Fatalf("a live member's task handed over: %v", r["handovers"])
+	}
+	if tk := stateOf(t, a, id); strings.Join(tk.Assignee, ",") != "orca" {
+		t.Fatalf("assignee %v", tk.Assignee)
+	}
+}

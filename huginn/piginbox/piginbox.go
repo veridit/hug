@@ -572,7 +572,20 @@ func Stopped(dirs []string, pig int) (Presence, bool) {
 	return Presence{}, false
 }
 
-// NamedRuns are every live pig run that has a name in dirs, under live/NAME
-// (the name hug gave it or it gave itself), the newest first. A run named
-// after it started has "" in its hug/runs record. (7q13bz: stub)
-func NamedRuns(dirs []string) []Presence { return nil }
+// NamedRuns are every live pig run that has a name in dirs, under
+// live/NAME (a name hug gave it or it gave itself), the newest first. Its
+// hug/runs record says "" when it took the name after it started (7q13bz).
+func NamedRuns(dirs []string) []Presence {
+	var out []Presence
+	procs := onceProcs()
+	for _, d := range dirs {
+		ents, _ := os.ReadDir(filepath.Join(d, "hug", "live"))
+		for _, e := range ents {
+			if e.IsDir() {
+				out = append(out, readPresences(d, filepath.Join(d, "hug", "live", e.Name()), procs)...)
+			}
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Started.After(out[j].Started) })
+	return out
+}
