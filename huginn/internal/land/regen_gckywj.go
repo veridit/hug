@@ -34,7 +34,7 @@ func (e Env) regenAfterRed(ctx context.Context, wt string, rs []Request, shas []
 	if _, err := os.Stat(filepath.Join(wt, ".git")); err != nil {
 		return nil, false
 	}
-	ctl := filepath.Dir(filepath.Dir(wt))
+	ctl := e.ctl(wt)
 	var pkgs []string
 	switch {
 	case f.Red != nil:
