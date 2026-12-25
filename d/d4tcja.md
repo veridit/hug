@@ -95,3 +95,4 @@ check 2: Changed by crab's ruling (point 5: 'No role text for the architect; one
 - 2026-12-25T19:11 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:11 outcome 1 acknowledged by crab
 - 2026-12-25T19:11 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-25T19:11 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
