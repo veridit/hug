@@ -59,6 +59,7 @@ landed edb18e1 on main 2026-12-25: Tests: question page clean, Sessions and Revi
 landed d198783 on main 2026-12-25: Task page: plain asked: line, one blank line in a question, Sessions and Reviews…
 landed 3ff251b on main 2026-12-25: Question blank lines trimmed at the source; fold keys tested (3jnpdq review 1)
 landed 43a6447 on main 2026-12-25: Land 3jnpdq on main (3jnpdq)
+hug land (crab): on main 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T18:31 todo -> doing/active (take)
 - 2026-12-25T18:38 doing/active -> doing/review (review: sheep ticked the last own check)
