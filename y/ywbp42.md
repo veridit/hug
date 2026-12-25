@@ -53,6 +53,14 @@ hug land (crab): step: pushed 63cbca3ef686b4a1db912cc615917e8f12e344f1 to ci/yyz
 hug land (crab): step: CI run 51733204806 on 63cbca3ef686b4a1db912cc615917e8f12e344f1
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 extras
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 macos
+landed e64ff7f on main 2026-12-25: ywbp42: failing test, an approved task waiting for the land is not poked
+landed 05f7ee1 on main 2026-12-25: ywbp42: WIP stage landing (TestLintStageOutsideItsState, TestStatesTree still…
+landed a01ae9a on main 2026-12-25: ywbp42: tests name the stage landing in the doing stages
+landed 0b8519f on main 2026-12-25: ywbp42: approved task is not in the reviewer's list; changelog
+landed 0883104 on main 2026-12-25: ywbp42: cache schema 51, the stage of an approved task changed
+landed 68e0f23 on main 2026-12-25: ywbp42: fingerprint for cache schema 51
+landed 4b74019 on main 2026-12-25: The embedded PiG extension copy follows widget.go (ywbp42)
+landed ccea11a on main 2026-12-25: Land ywbp42 on main (ywbp42)
 ## History
 - 2026-12-24T23:34 todo -> doing/active (take)
 - 2026-12-25T00:50 doing/active -> doing/review (review: sheep ticked the last own check)

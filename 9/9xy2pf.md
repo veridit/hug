@@ -50,6 +50,8 @@ hug land (crab): step: pushed 63cbca3ef686b4a1db912cc615917e8f12e344f1 to ci/yyz
 hug land (crab): step: CI run 51733204806 on 63cbca3ef686b4a1db912cc615917e8f12e344f1
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 extras
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 macos
+landed 74f7428 on main 2026-12-25: repocheck holds the embedded PiG extension copy check (9xy2pf)
+landed 63cbca3 on main 2026-12-25: Land 9xy2pf on main (9xy2pf)
 ## History
 - 2026-12-25T01:32 todo -> doing/active (take)
 - 2026-12-25T01:34 doing/active -> doing/review (review: sheep ticked the last own check)

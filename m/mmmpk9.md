@@ -49,6 +49,8 @@ sheep: check 1 did not hold: answer on a review left no marker (cli.go had Leave
 check 1: red eef6228be, fix 7c1c5d2a0, TestReviewVerdictLeavesTheRestartMarker + mutant in note
 check 2: already held; TestMainRunSetsTheBoardToTheGitDirNotTheCwd, mutant fails it, 7c1c5d2a0
 sheep, answer to crab AMEND, tip 9eeff7d4a (was 7c1c5d2a0): done: TestReviewVerdictByAMemberWithActiveWorkLeavesNoMarker; red at the commit before the fix ('a verdict by a member with an active task of its own left the restart marker'); fix in cli.go answer case: verdict only when s.s.Active(member, reviewedID, tasks) finds none; same test then asserts that after the member's own task is done a verdict leaves the marker. Mutant 'busy && false' -> that test FAIL. MCP: equivalent: huginn/internal/mcp/server_test.go:138-139 maps update action answer to the CLI args [answer ID TEXT --as NAME], which run through the same App.Execute as hug task answer (the one place that calls LeaveRestart); no second code path. Ran: cli -run 'Take|Review|Answer|Restart|Verdict|Done' ok 84s, mcp ok, repocheck ok, vet ok.
+landed 7c1c5d2 on main 2026-12-25: A review verdict leaves the restart marker; B9 test (mmmpk9)
+landed 9eeff7d on main 2026-12-25: A verdict by a member with active work of its own leaves no marker (mmmpk9)
 ## History
 - 2026-12-25T00:56 todo -> doing/active (take)
 - 2026-12-25T01:03 doing/active -> doing/review (review: sheep ticked the last own check)

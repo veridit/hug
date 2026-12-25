@@ -53,6 +53,9 @@ hug land (crab): step: pushed 63cbca3ef686b4a1db912cc615917e8f12e344f1 to ci/yyz
 hug land (crab): step: CI run 51733204806 on 63cbca3ef686b4a1db912cc615917e8f12e344f1
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 extras
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 macos
+landed c11bab0 on main 2026-12-25: Red tests: the replay folder is under the cache, one per repository (8jrwgc)
+landed db3dac8 on main 2026-12-25: hug land's replay folder lives in the user cache folder (8jrwgc)
+landed e97d5de on main 2026-12-25: Land 8jrwgc on main (8jrwgc)
 ## History
 - 2026-12-25T00:43 todo -> doing/active (take)
 - 2026-12-25T00:55 doing/active -> doing/review (review: panda ticked the last own check)

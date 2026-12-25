@@ -54,6 +54,9 @@ hug land (crab): step: pushed 63cbca3ef686b4a1db912cc615917e8f12e344f1 to ci/yyz
 hug land (crab): step: CI run 51733204806 on 63cbca3ef686b4a1db912cc615917e8f12e344f1
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 extras
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 macos
+landed 1a1fbad on main 2026-12-25: hug msg send to several names and to board@team (p3jy2y)
+landed a1273de on main 2026-12-25: hug msg send ROLE; sent once per recipient; role named like a live session…
+landed b82586d on main 2026-12-25: Land p3jy2y on main (p3jy2y)
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:20 doing/active -> doing/review (review: sheep ticked the last own check)
