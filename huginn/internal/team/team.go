@@ -69,11 +69,12 @@ func defaultText(role string) string {
 
 // Config is what fork needs from the machine; tests give their own.
 type Config struct {
-	DataDir string // hug's data folder: team/ROLE.md overrides, team/bases/ROLE.json
-	Cwd     string // where pig runs (the member's worktree)
-	Pig     string // the pig binary
-	Version string // this hug's version
-	Name    string // the member's name
+	handoverTask string // the task of the handover this foreman start names (9er4ew)
+	DataDir      string // hug's data folder: team/ROLE.md overrides, team/bases/ROLE.json
+	Cwd          string // where pig runs (the member's worktree)
+	Pig          string // the pig binary
+	Version      string // this hug's version
+	Name         string // the member's name
 	// Procs lists the running processes (k2kvm6): hug team ls and the name
 	// picker keep a member only while its pid is its hug team run. nil: ps.
 	Procs func() ([]Proc, error)
@@ -408,8 +409,13 @@ func (c Config) Fork(arg string) error {
 		// ez1c9h: the member's own session log, its context kept.
 		args = append([]string{"--session", c.Resume, "--name", c.Name}, c.modelFlags()...)
 		args = append(args, "--", c.ResumeMsg)
-	} else if args, err = c.forkArgs(role); err != nil {
-		return err
+	} else {
+		if role == Foreman {
+			c.handoverTask = c.unreadHandover()
+		}
+		if args, err = c.forkArgs(role); err != nil {
+			return err
+		}
 	}
 	env := []string{}
 	for _, e := range c.Env { // a member is only itself (qdxpch): the caller's HUG_USER and HUG_TEAM_* never leak in
@@ -440,6 +446,12 @@ func (c Config) Fork(arg string) error {
 			fmt.Fprintf(c.Out, "hug team: could not install the PiG extension of %s: %v; the member starts with the one pig has\nfix: hug apps install\n", c.Version, err)
 		} else if acted {
 			fmt.Fprintf(c.Out, "hug team: installed the PiG extension of %s\n", c.Version)
+		}
+	}
+	if c.handoverTask != "" && MarkHandoverRead != nil {
+		// 9er4ew: the start message is made and pig is next: the handover counts as shown.
+		if err := MarkHandoverRead(c.Name, c.Cwd, c.handoverTask); err != nil {
+			fmt.Fprintf(c.Out, "hug team: could not write the read line of the handover on %s: %v; the next foreman is shown it again\nfix: hug task note %s --read-handover\n", c.handoverTask, err, c.handoverTask)
 		}
 	}
 	return c.Exec(c.Pig, args, c.Cwd, env)
@@ -492,7 +504,7 @@ func (c Config) forkArgs(role string) ([]string, error) {
 		return args, nil
 	}
 	if role == Foreman {
-		args = append(args, "--", foremanStart)
+		args = append(args, "--", foremanStartFor(c.handoverTask))
 		return args, nil
 	}
 	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.coordinator(), c.Next, c.projectCommon()))
@@ -713,3 +725,27 @@ func (c Config) foremanText() (string, error) {
 // foremanStart is the foreman's first message (3cxk52): no task, no worktree;
 // the board says what waits.
 const foremanStart = "hug task requests; hug msg inbox; hug task plan; then drive the first thing that waits on you."
+
+// foremanStartFor is foremanStart, led by one line that names the task with
+// the last foreman's handover when there is one (9er4ew).
+func foremanStartFor(task string) string {
+	if task == "" {
+		return foremanStart
+	}
+	return "The last foreman left a handover on task " + task + ": hug task show " + task + ", and read its newest handover note first, and the notes after it. Then: " + foremanStart
+}
+
+// unreadHandover is the task of the coordinator's newest handover that no
+// foreman has been shown, "" when there is none or the board cannot be read.
+func (c Config) unreadHandover() string {
+	co := c.coordinator()
+	dir := boardDir(repoRoot(c.Cwd))
+	if co == "" || dir == "" {
+		return ""
+	}
+	id, ok, err := hugtask.UnreadHandover(dir, co)
+	if err != nil || !ok {
+		return ""
+	}
+	return id
+}

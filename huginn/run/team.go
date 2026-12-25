@@ -183,6 +183,14 @@ func init() {
 		}
 		return out, err
 	}
+	// 9er4ew: the start of a foreman writes "handover read by NAME" through hug task.
+	team.MarkHandoverRead = func(name, dir, task string) error {
+		var out bytes.Buffer
+		if code := teamApp(name, dir, &out).Run(context.Background(), []string{"note", task, "--read-handover"}); code != 0 {
+			return fmt.Errorf("hug task note %s --read-handover: exit %d: %s", task, code, strings.TrimSpace(out.String()))
+		}
+		return nil
+	}
 	team.LiveSessions = func(name, dir string) ([]string, error) {
 		return msgEnv().LiveSessionsOf(name, dir), nil
 	}

@@ -129,3 +129,7 @@ func (w *watcher) foremanLive(now time.Time) {
 	}
 	w.foremanStep(now, act)
 }
+
+// MarkHandoverRead writes the History line "handover read by NAME" on task
+// (9er4ew); hug sets it. nil: nothing is written.
+var MarkHandoverRead func(name, dir, task string) error
