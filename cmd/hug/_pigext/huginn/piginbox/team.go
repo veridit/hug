@@ -240,6 +240,22 @@ func (a *AfterMarks) Usable(sid string, tokens *int) *int {
 	return tokens
 }
 
+// CompactNotice is the one line a member is told after a compaction: its
+// context was cut, and is small now (e4wde3 check 3, so it does not stop as
+// full). The size afterwards is unknown until the next call, so it is not
+// said. status is the compaction's outcome: only "done" tells (ok true); a
+// failed or aborted compaction changed nothing.
+func CompactNotice(status string, before *int) (text string, ok bool) {
+	if status != "done" {
+		return "", false
+	}
+	was := ""
+	if before != nil {
+		was = " (it was " + strconv.Itoa(*before) + " tokens)"
+	}
+	return "hug: your context was compacted" + was + " and is small now; go on with your work.", true
+}
+
 // DoingIDs reads the output of `hug task ls --state doing --jsonl` and returns
 // every id, comma-separated: the log names all the tasks a member holds, not
 // the first row.

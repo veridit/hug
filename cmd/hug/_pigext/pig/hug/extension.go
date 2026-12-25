@@ -300,6 +300,11 @@ func Extension() *sdk.Extension {
 					d.Status = "done"
 					log(d)
 					afters.Mark(sid)
+					// Tell the member, with no model call (a message that starts
+					// no turn), so it does not stop believing its context is full.
+					if text, ok := piginbox.CompactNotice(d.Status, d.Before); ok {
+						ctx.SendMessage("hug.compacted", text, true, sdk.SendMessageOptions{TriggerTurn: sdk.Bool(false)})
+					}
 				},
 				OnError: func(err error) {
 					done()
