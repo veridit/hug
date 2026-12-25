@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["crab"]
 labels: ["tui"]
-rank: "zzzzzzzzzzzh"
+rank: "zzzzzzzzzzzf"
 created: 2026-12-23
 updated: 2026-12-23
 model: "gpt-6.1-sol"

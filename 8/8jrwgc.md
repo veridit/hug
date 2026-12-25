@@ -1,0 +1,32 @@
+---
+id: 8jrwgc
+title: "Land and test folders live where no file sync reaches them"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: ["land"]
+rank: "zzzzzzzzzzzy"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+hug land's work folder is in the user's cache folder, so a file sync cannot empty it in the middle of a land.
+
+## Purpose
+2026-12-25 04:10Z: a land lost 1864 files in .git/hug-land/replay and ran the macOS tests again. The files left had names with sync-conflict-20261225-041059-WFF4CNJ: Syncthing syncs the home folder with a server, .git/hug-land included. Very likely the same cause as the emptied folder of 2026-12-23 (nc3z5e).
+
+## Principle
+A folder that hug can make again belongs in os.UserCacheDir()/hug, per repository. Git worktree links keep working. The rebuild of nc3z5e stays as the safety net. hug never edits the user's sync settings.
+
+## Details
+huginn/internal/land/land.go: wt := filepath.Join(common, 'hug-land', 'replay'). Logs may stay in .git/hug-land. An old folder in .git/hug-land/replay is removed at the next land when nobody works in it. Members' worktrees in .hug/wt are synced too: say in the report what would be needed to move them, do not move them in this task.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: the replay folder of a land is under the user cache folder, one per repository, and two repositories do not share it (red first)
+- [ ] Test: a land finds and removes the old .git/hug-land/replay, and git worktree list has no dead entry
+
+## Notes
