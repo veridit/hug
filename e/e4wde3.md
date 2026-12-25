@@ -1,14 +1,21 @@
 ---
 id: e4wde3
 title: "One full context compacts a team session twice"
-state: todo
+state: "doing"
 type: bug
 priority: "medium"
-assignee: []
+assignee: ["panda"]
 labels: ["pig"]
 rank: "zzzzzzzzzzzr"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T22:24"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.50"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ cmd/hug/_pigext/hug/extension.go agent_end and piginbox Compactor.AgentEnd and a
 - [ ] After a compaction the member's next message says the new context size, so it does not stop as full
 
 ## Notes
+
+
+## History
+- 2026-12-24T22:24 todo -> doing/active (take)
