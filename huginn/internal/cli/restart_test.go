@@ -227,3 +227,69 @@ func TestMemberSetStateDoneInCoordinatorReviewIsRefused(t *testing.T) {
 		t.Fatalf("after the coordinator's set: %s", tk.State)
 	}
 }
+
+// mmmpk9: a review verdict (hug task answer on a task in review) by a member
+// under hug team run leaves the restart marker, as done does: the reviewer's
+// session ends and the next starts fresh. Another board, a non-review answer
+// and a refused answer leave none.
+func TestReviewVerdictLeavesTheRestartMarker(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	marker := filepath.Join(t.TempDir(), "restart", "finch.json")
+	execute(t, a, "init")
+	id := newTicket(t, a, "Reviewed")
+	execute(t, a, "take", id, "--as", "tester", "--model", "m")
+	execute(t, a, "review", id, "--by", "finch", "--as", "tester")
+	a.Env[piginbox.RestartEnv] = marker
+	a.Env[piginbox.BoardEnv] = boardOf(t, a)
+	a.Env["HUG_USER"] = "finch"
+
+	// A refused answer (no text) leaves nothing.
+	if _, e := a.Execute(context.Background(), []string{"answer", id, "", "--as", "finch"}); e == nil {
+		t.Fatal("an empty answer went through")
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a refused answer left the restart marker")
+	}
+	execute(t, a, "answer", id, "APPROVE abc123 fine", "--as", "finch")
+	r, ok := piginbox.TakeRestart(marker)
+	if !ok || r.Task != id || r.Member != "finch" || r.Handover {
+		t.Fatalf("marker after a review verdict: %+v %v, want member finch, task %s, no handover", r, ok, id)
+	}
+}
+
+// The verdict on another board than the run's leaves no marker.
+func TestReviewVerdictOnAnotherBoardLeavesNoMarker(t *testing.T) {
+	t.Parallel()
+	a, run := app(t), app(t)
+	marker := filepath.Join(t.TempDir(), "restart", "finch.json")
+	execute(t, a, "init")
+	id := newTicket(t, a, "Reviewed")
+	execute(t, a, "take", id, "--as", "tester", "--model", "m")
+	execute(t, a, "review", id, "--by", "finch", "--as", "tester")
+	a.Env[piginbox.RestartEnv] = marker
+	a.Env[piginbox.BoardEnv] = boardOf(t, run)
+	a.Env["HUG_USER"] = "finch"
+	execute(t, a, "answer", id, "APPROVE abc123 fine", "--as", "finch")
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a verdict on another board left the restart marker")
+	}
+}
+
+// An answer to a question that is not a review (asked stage) is no verdict.
+func TestAnswerToAQuestionLeavesNoMarker(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	marker := filepath.Join(t.TempDir(), "restart", "finch.json")
+	execute(t, a, "init")
+	id := newTicket(t, a, "Asked")
+	execute(t, a, "take", id, "--as", "tester", "--model", "m")
+	execute(t, a, "ask", id, "--to", "finch", "which way?", "--as", "tester")
+	a.Env[piginbox.RestartEnv] = marker
+	a.Env[piginbox.BoardEnv] = boardOf(t, a)
+	a.Env["HUG_USER"] = "finch"
+	execute(t, a, "answer", id, "left", "--as", "finch")
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("an answer to a question left the restart marker")
+	}
+}
