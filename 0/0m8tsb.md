@@ -59,6 +59,7 @@ landed aa5c876 on main 2026-12-25: capture: a jcode session with no saved snapsh
 landed 746eb89 on main 2026-12-25: capture: quote the fix line's home and session; hide paths with spaces; cut on a…
 landed 6e5dac5 on main 2026-12-25: capture tests: the quoted Windows home and any 'not found' wording (0m8tsb)
 landed 74f278f on main 2026-12-25: Land 0m8tsb on main (0m8tsb)
+hug land (crab): on main 74f278fb6aaddeeb7c23b9883d0bc84e139653c8 (CI RUN 51768235567 18/18)
 ## History
 - 2026-12-25T05:11 todo -> doing/active (take)
 - 2026-12-25T05:19 doing/active -> doing/review (review)
