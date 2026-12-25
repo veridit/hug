@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T13:05"
 ---
 
 ## Goal
@@ -109,3 +107,6 @@ POINTS 3+4 built, branch 8vw5fy-next (from 0125f05d7, main merged, pushed), tip 
 - 2026-12-25T13:05 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T13:05 outcome 3 acknowledged by crab
 - 2026-12-25T13:05 doing/landing -> doing/review (review)
+- 2026-12-25T13:05 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND at 303df978b (branch 8vw5fy-next); next, plan and the 30 ms are right. 1. MUST: done is a gate, so there an unreadable list is not 'no rows'. defectTasks may stay best effort for next and plan, but for done it returns git's or the file's error and done is refused with its fix line. Test it. 2. MUST, the same hole one level down: done on the task a row names closes over the row just as an epic does, and then it stands there as 'done, unowned'. Refuse it for any task with a row, not only for one with children. 3. The lists are read from the folder it runs in, which may be an old checkout: say in the refusal which folder and branch the rows were read in, so nobody hunts for rows that are gone on main. Then it goes with the others. Focused tests.
