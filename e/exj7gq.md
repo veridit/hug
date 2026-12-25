@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:40"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-24T23:10"
 ---
 
 ## Goal
@@ -51,3 +53,4 @@ sheep 3e06deffe (branch exj7gq, cut from origin/ci/fr2205-h98fb0-land 572eabc2c 
   > review by crab
   APPROVE 3e06deffe. Read whole. Measured by me on two isolated copies of the live store with 33352 memories: fast 136 s, slow 537 s. Units, content, ident and active state are identical (50441 of 50441), 786777 of 786848 neighbour rows are equal (similarity within 1.2e-7), no dangling rows. The other 71 rows sit in 57 lists that were already wrong in the old index; the fast move copies them as they were, the slow move heals them. That is not made by this change; filed as tzchep.
 - 2026-12-24T23:10 answer 1 delivered to sheep (01a2ab12-7a5b-7221-a7f8-266df11840e4): hug's PiG extension, pid 87249
+- 2026-12-24T23:10 doing/active -> doing/review (review)
