@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"regexp"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -95,7 +96,7 @@ func (e Env) gh(ctx context.Context, dir, what string, args ...string) ([]byte, 
 // fetch brings origin's main and branches into dir's remote-tracking refs,
 // and nothing else: a fetch of every ref raced the board's fetch of
 // hug/tasks ('cannot lock ref').
-func (e Env) fetch(ctx context.Context, dir string, r Request, branches ...string) error {
+func (e Env) fetch(ctx context.Context, dir string, rs []Request, branches ...string) error {
 	args := append([]string{"fetch", "--quiet", Remote, "main"}, branches...)
 	err := e.retry("git fetch "+Remote, func() error {
 		_, err := e.git(ctx, dir, args...)
@@ -104,10 +105,62 @@ func (e Env) fetch(ctx context.Context, dir string, r Request, branches ...strin
 	if err == nil {
 		return nil
 	}
-	if len(branches) > 0 && strings.Contains(err.Error(), "couldn't find remote ref") {
-		return fail(fmt.Sprintf("git push %s %s   (from the worker's worktree), then hug land %s", Remote, branches[0], r.ID), "no branch %s on %s", branches[0], Remote)
+	if m := missingRef.FindStringSubmatch(err.Error()); len(branches) > 0 && m != nil {
+		// yyz3es: name the ref git says is missing and the task it is for,
+		// not the first branch of the batch.
+		name := strings.TrimPrefix(m[1], "refs/heads/")
+		for _, r := range rs {
+			if r.Branch == name {
+				return taskFail(r.ID, fail(fmt.Sprintf("git push %s %s   (from the worker's worktree), then hug land %s", Remote, name, r.ID), "no branch %s on %s", name, Remote))
+			}
+		}
+		return fail(fmt.Sprintf("git push %s %s   (from the worker's worktree), then hug land %s", Remote, name, ids(rs, " ")), "no branch %s on %s", name, Remote)
 	}
-	return e.netFail(err, "hug land "+r.ID+"   (when the network is back)", "git fetch "+Remote+"   (read its error; network or ssh key)", "%v", err)
+	return e.netFail(err, "hug land "+ids(rs, " ")+"   (when the network is back)", "git fetch "+Remote+"   (read its error; network or ssh key)", "%v", err)
+}
+
+var missingRef = regexp.MustCompile(`couldn't find remote ref (\S+)`)
+
+// resolveBranches gives each request the branch its approved commit is the
+// tip of (yyz3es). The branch recorded at take is the task id when the take
+// ran from the project folder, and a task that rides on another's branch has
+// none of its own: when no branch of that name is on origin, the one whose
+// tip is the approved commit stands in (two with the same tip are the same
+// commit: the first by name).
+func (e Env) resolveBranches(ctx context.Context, rs []Request, sha []string) error {
+	var out string
+	err := e.retry("git ls-remote "+Remote, func() error {
+		var err error
+		out, err = e.git(ctx, e.Dir, "ls-remote", "--heads", Remote)
+		return err
+	})
+	if err != nil {
+		return e.netFail(err, "hug land "+ids(rs, " ")+"   (when the network is back)", "git ls-remote "+Remote+"   (read its error; network or ssh key)", "%v", err)
+	}
+	tip := map[string]string{}
+	for _, l := range strings.Split(out, "\n") {
+		if f := strings.Fields(l); len(f) == 2 && strings.HasPrefix(f[1], "refs/heads/") {
+			tip[strings.TrimPrefix(f[1], "refs/heads/")] = f[0]
+		}
+	}
+	for i := range rs {
+		if _, ok := tip[rs[i].Branch]; ok {
+			continue
+		}
+		var names []string
+		for n, t := range tip {
+			if !strings.HasPrefix(n, "ci/") && sha[i] != "" && strings.HasPrefix(t, sha[i]) {
+				names = append(names, n)
+			}
+		}
+		if len(names) == 0 {
+			return taskFail(rs[i].ID, fail(fmt.Sprintf("git push %s %s   (from the worker's worktree), then hug land %s", Remote, rs[i].Branch, rs[i].ID),
+				"no branch %s on %s, and no branch has the approved commit %s as its tip", rs[i].Branch, Remote, sha[i]))
+		}
+		sort.Strings(names)
+		rs[i].Branch = names[0]
+	}
+	return nil
 }
 
 // record writes one step on task id.
@@ -179,6 +232,10 @@ func (e Env) resumable(ctx context.Context, rs []Request, tips []string, base, r
 		shas := make([]string, n)
 		cur, linked := final, true
 		for k := n - 1; k >= 0 && linked; k-- {
+			if indexOf(tips[:k], tips[k]) >= 0 {
+				shas[k] = cur // yyz3es: the same commit as an earlier task's: no link of its own
+				continue
+			}
 			linked = false
 			for _, m := range stepReplay.FindAllStringSubmatch(rs[k].Notes, -1) {
 				if m[1] == tips[k] && m[2] == cur {
@@ -201,6 +258,9 @@ func (e Env) resumable(ctx context.Context, rs []Request, tips []string, base, r
 		}
 		ok := true
 		for k := n - 1; k >= 0; k-- {
+			if indexOf(tips[:k], tips[k]) >= 0 {
+				continue
+			}
 			want := base
 			if k > 0 {
 				want = shas[k-1]
