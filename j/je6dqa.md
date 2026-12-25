@@ -128,6 +128,8 @@ hug land (crab): step: CI run 51694268960 on af725db724b2e324d2024842afe097bb68f
 hug land (crab): step: local green af725db724b2e324d2024842afe097bb68f3f4d7 extras
 hug land (crab): not landed: batch je6dqa, 7q13bz, takvrv: CI run 51694268960 is red: test (windows 4/8)=failure, test (windows 8/8)=failure; main unchanged
 fix: fix the defect on the branch of je6dqa 7q13bz takvrv, push it, then hug land je6dqa 7q13bz takvrv   (a red job is never rerun)
+hug land (crab): not landed: the batch je6dqa 7q13bz takvrv stopped at 7q13bz: the APPROVE on 7q13bz names 6a828bfd396811a86a6d970a67f121fb5b1aa682, but the tip of origin/7q13bz is 258a109e76756821f35d369e07aa4310e6153ba2: the branch changed after the approval
+fix: hug task review 7q13bz --by NAME
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
 - 2026-12-24T19:57 doing/active -> doing/review (review)
