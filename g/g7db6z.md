@@ -11,12 +11,16 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T01:43"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+waiting_since: "2026-12-25T01:56"
+waiting_asked_by: "sheep"
+waiting_until: "2026-12-26"
+waiting_on: "crab's answer to the design questions (msg to crab)"
 ---
 
 ## Goal
@@ -44,3 +48,4 @@ sheep DESIGN (read: piglog.go touches() 275 reads command text; cli.go Execute 8
 sheep: waiting for crab's answer to the three design questions (msg to crab); no code before it.
 ## History
 - 2026-12-25T01:43 todo -> doing/active (take)
+- 2026-12-25T01:56 doing/active -> doing/waiting (wait until 2026-12-26)
