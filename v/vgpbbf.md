@@ -51,3 +51,4 @@ check 1: scripts/test-land.sh 'fetch races' block, 4 PASS, was FAIL on the plain
 ## History
 - 2026-12-25T01:37 todo -> doing/active (take)
 - 2026-12-25T01:43 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-25T01:43 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
