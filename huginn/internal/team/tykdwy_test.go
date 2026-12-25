@@ -11,10 +11,9 @@ import (
 	"github.com/veridit/hug/internal/gitquiet"
 )
 
-// worktreeCommandIn runs the worktree command of a start message (from the first
-// "git -C " after "Your worktree" to its closing "; fi")
-// in sh and returns the new worktree's folder.
-func worktreeCommandIn(t *testing.T, msg, wt string) {
+// reviewCommand is the reviewer's worktree command of a start message: from
+// the first "git -C " after "Your worktree" to the "; work only there" that ends it.
+func reviewCommand(t *testing.T, msg string) string {
 	t.Helper()
 	i := strings.Index(msg, "Your worktree")
 	if i < 0 {
@@ -22,17 +21,25 @@ func worktreeCommandIn(t *testing.T, msg, wt string) {
 	}
 	rest := msg[i:]
 	rest = rest[strings.Index(rest, "git -C "):]
-	j := strings.Index(rest, "; fi;")
+	j := strings.Index(rest, "; work only there")
 	if j < 0 {
-		t.Fatalf("no end of the command (\"; fi;\") in:\n%s", msg)
+		t.Fatalf("no end of the command in:\n%s", msg)
 	}
-	cmd := rest[:j+len("; fi")]
-	if out, err := exec.Command("sh", "-c", cmd).CombinedOutput(); err != nil {
+	return rest[:j]
+}
+
+// worktreeCommandIn runs it in sh, fails unless it succeeds, and returns its output.
+func worktreeCommandIn(t *testing.T, msg, wt string) string {
+	t.Helper()
+	cmd := reviewCommand(t, msg)
+	out, err := exec.Command("sh", "-c", cmd).CombinedOutput()
+	if err != nil {
 		t.Fatalf("the worktree command failed: %v\n%s\ncommand: %s", err, out, cmd)
 	}
 	if _, err := os.Stat(wt); err != nil {
 		t.Fatalf("the command made no %s: %v", wt, err)
 	}
+	return string(out)
 }
 
 // tykdwy: a reviewer (the architect role) started on a task whose branch the
@@ -81,6 +88,36 @@ func TestReviewerWorktreeCommandIsDetachedWhenTheBranchIsCheckedOutElsewhere(t *
 	if !strings.Contains(msg, "detached") {
 		t.Fatalf("the message does not say the worktree is detached:\n%s", msg)
 	}
+	// A branch that exists says nothing about main.
+	if out := worktreeCommandIn(t, msg, filepath.Join(repo, ".hug", "wt", "finch-rv1")); strings.Contains(out, "no branch") {
+		t.Fatalf("said no branch for a task that has one:\n%s", out)
+	}
+	// Second round: the engineer pushes again; the same command moves the
+	// reviewer's worktree to the new tip.
+	git(eng, "commit", "-q", "--allow-empty", "-m", "round 2")
+	git(eng, "push", "-q", "origin", "rv1")
+	tip2 := git(eng, "rev-parse", "HEAD")
+	if tip2 == tip {
+		t.Fatal("the second push did not change the tip")
+	}
+	worktreeCommandIn(t, msg, wt)
+	if got := git(wt, "rev-parse", "HEAD"); got != tip2 {
+		t.Fatalf("second round: worktree at %s, want the new tip %s", got, tip2)
+	}
+	// Uncommitted changes in it: refused, nothing moved, with a fix line.
+	git(eng, "commit", "-q", "--allow-empty", "-m", "round 3")
+	git(eng, "push", "-q", "origin", "rv1")
+	if err := os.WriteFile(filepath.Join(wt, "notes.txt"), []byte("mine\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git(wt, "add", "notes.txt")
+	out, err := exec.Command("sh", "-c", reviewCommand(t, msg)).CombinedOutput()
+	if err == nil || !strings.Contains(string(out), "uncommitted changes") || !strings.Contains(string(out), "fix: ") {
+		t.Fatalf("a dirty reviewer worktree was not refused with a fix: err=%v\n%s", err, out)
+	}
+	if got := git(wt, "rev-parse", "HEAD"); got != tip2 {
+		t.Fatalf("a refused move still moved the worktree to %s", got)
+	}
 	// The engineer's command is unchanged: it checks the branch out, no --detach.
 	if m := startMessage("sheep", "engineer", "rv1", "t", "m", repo, false, false); strings.Contains(m, "--detach") {
 		t.Fatalf("an engineer's command is detached:\n%s", m)
@@ -115,7 +152,10 @@ func TestReviewerWorktreeCommandWithoutABranch(t *testing.T) {
 	git(repo, "commit", "-q", "--allow-empty", "-m", "local only")
 	msg := startMessage("finch", "architect", "nobranch", "t", "m", repo, false, false)
 	wt := filepath.Join(repo, ".hug", "wt", "finch-nobranch")
-	worktreeCommandIn(t, msg, wt)
+	out := worktreeCommandIn(t, msg, wt)
+	if !strings.Contains(out, "no branch nobranch exists, so this worktree is at origin/main") || !strings.Contains(out, "hug task show nobranch") {
+		t.Fatalf("the fallback to origin/main is silent:\n%s", out)
+	}
 	if got, want := git(wt, "rev-parse", "HEAD"), git(repo, "rev-parse", "origin/main"); got != want {
 		t.Fatalf("worktree at %s, want origin/main %s", got, want)
 	}

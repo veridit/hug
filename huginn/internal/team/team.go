@@ -434,9 +434,12 @@ func worktreeCommand(repo, name, role, task string) string {
 	return "Your worktree: " + worktreeShell(repo, name, task) + "; work and commit only there, never in a worktree you did not add"
 }
 
-// reviewWorktreeShell adds a detached worktree at REPO/.hug/wt/NAME-ID: at
-// origin/ID (what the engineer pushed) when it exists, else at the local
-// branch ID, else (no branch yet) at origin/main.
+// reviewWorktreeShell puts the reviewer's detached worktree REPO/.hug/wt/NAME-ID
+// at origin/ID (what the engineer pushed) when it exists, else at the local
+// branch ID, else at origin/main, and then says so in one line: no branch ID
+// does not mean no work (it may be on another task's branch). A second round
+// finds the folder there at the old tip: it moves to the new tip (checkout
+// --detach), or is refused with a fix when it has uncommitted changes.
 func reviewWorktreeShell(repo, name, task string) string {
 	id := task
 	if id == "" {
@@ -444,9 +447,13 @@ func reviewWorktreeShell(repo, name, task string) string {
 	}
 	wt := filepath.Join(repo, ".hug", "wt", name+"-"+id)
 	g := "git -C " + repo
-	add := g + " worktree add --detach " + wt + " "
-	return g + " fetch origin && if " + g + " rev-parse -q --verify refs/remotes/origin/" + id + " >/dev/null; then " + add + "origin/" + id +
-		"; elif " + g + " rev-parse -q --verify refs/heads/" + id + " >/dev/null; then " + add + id + "; else " + add + "origin/main; fi"
+	return g + " fetch origin && if " + g + " rev-parse -q --verify refs/remotes/origin/" + id + " >/dev/null; then T=origin/" + id +
+		"; elif " + g + " rev-parse -q --verify refs/heads/" + id + " >/dev/null; then T=" + id +
+		"; else T=origin/main; echo 'hug: no branch " + id + " exists, so this worktree is at origin/main; look for the task'\\''s branch in its notes: hug task show " + id + "'; fi" +
+		"; if [ -e " + wt + " ]; then if [ -n \"$(git -C " + wt + " status --porcelain)\" ]; then " +
+		"echo 'hug: " + wt + " has uncommitted changes, so it was not moved to the new tip' >&2; " +
+		"echo 'fix: git -C " + wt + " stash, or remove it: " + g + " worktree remove --force " + wt + ", then run this command again' >&2; false; " +
+		"else git -C " + wt + " checkout -q --detach $T; fi; else " + g + " worktree add --detach " + wt + " $T; fi"
 }
 
 // worktreeShell adds the member's worktree at REPO/.hug/wt/NAME-ID (.hug is
