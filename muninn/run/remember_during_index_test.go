@@ -59,6 +59,10 @@ func TestRememberDuringFullReindexIsNotStarved(t *testing.T) {
 	var batchMu sync.Mutex
 	var batchAt []int64 // unix ns each slow batch call began
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/version" { // the probe (bkeg94-split)
+			w.Write([]byte(`{"version":"0.5.1"}`))
+			return
+		}
 		if r.URL.Path == "/api/tags" {
 			w.Write([]byte(`{"models":[]}`))
 			return
