@@ -4,7 +4,7 @@ title: "A board line that relays a person's request is trusted by the agent"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["tui"]
 rank: "zzzzzzzzzzi3"
 created: 2026-11-20
