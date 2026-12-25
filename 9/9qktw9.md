@@ -66,6 +66,7 @@ hug land (crab): step: CI run 51726207595 on 9dd9e44692db12d00f9df4ee4a1d454d1fa
 hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 extras
 hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 macos
 hug land (crab): on main 790f7ce261236d6d45bc239be1480cfa6d77cb24 (CI RUN 51726207595, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 790f7ce on main 2026-12-25: Land 9qktw9 on main (9qktw9)
 ## History
 - 2026-12-24T22:58 todo -> doing/active (take)
 - 2026-12-24T23:04 doing/active -> doing/review (review: sheep ticked the last own check)
