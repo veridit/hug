@@ -127,7 +127,7 @@ func (m model) note(t task.Task) (head, text, stamp string) {
 		if n := f("asked_check"); n != "" && !tickedCheck(t, n) {
 			parts = append(parts, "check "+n)
 		}
-		parts = append(parts, m.attachments(t, f("asked_what")))
+		parts = append(parts, m.attachments(t, oneLine(firstLine(t.Fields["asked_what"]))))
 		// Several open (q2adr8): the row shows the oldest and says how
 		// many; the detail shows each with its own answer.
 		if n := len(task.OpenQuestions(t)); n > 1 {
@@ -512,4 +512,47 @@ func untilCell(v string) string {
 func tickedCheck(t task.Task, n string) bool {
 	i, err := strconv.Atoi(strings.TrimSpace(n))
 	return err == nil && i >= 1 && i <= len(t.Acceptance) && t.Acceptance[i-1].Checked
+}
+
+// firstLine is the first line of s that holds text: a question's one-line
+// form in a header (88zt0k), where all of it run together is unreadable.
+func firstLine(s string) string {
+	for _, l := range strings.Split(s, "\n") {
+		if strings.TrimSpace(l) != "" {
+			return l
+		}
+	}
+	return ""
+}
+
+// questionMarkdown draws a question as Markdown with its own line breaks
+// kept (88zt0k): a person who wrote two lines meant two, and Markdown
+// would run them together. The pieces task.QuestionPieces finds (a code
+// block, a table, a list with its continued lines) are each drawn whole;
+// every other line is drawn on its own; blank lines stay.
+func (m model) questionMarkdown(s string) string {
+	var out []string
+	for _, p := range task.QuestionPieces(s) {
+		if p.Kind == "blank" {
+			out = append(out, "")
+			continue
+		}
+		lines := p.Lines
+		if p.Kind == "list" {
+			// A line indented under an item goes on that item: glamour
+			// would break the line without hanging it under the text.
+			lines = nil
+			for _, l := range p.Lines {
+				if n := len(lines); n > 0 && !task.IsListItem(l) {
+					lines[n-1] += " " + strings.TrimSpace(l)
+				} else {
+					lines = append(lines, l)
+				}
+			}
+		}
+		if r := strings.Trim(m.markdown(strings.Join(lines, "\n")), "\n"); r != "" {
+			out = append(out, r)
+		}
+	}
+	return strings.Join(out, "\n")
 }

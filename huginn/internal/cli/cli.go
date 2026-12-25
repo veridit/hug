@@ -66,13 +66,18 @@ next: hug task next
 
 var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "defects", "lint", "sync", "deduce", "land", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "file", "reflections", "help"}
 
-type UsageError struct{ Problem, Fix string }
+type UsageError struct {
+	Problem, Fix string
+	// Under are lines printed under the problem, one each, as they are
+	// (88zt0k: an example to paste); the problem itself is one line.
+	Under []string
+}
 type OperationError struct{ Problem, Fix string }
 
 func (e *OperationError) Error() string { return e.Problem }
 
 func (e *UsageError) Error() string   { return e.Problem }
-func usage(problem, fix string) error { return &UsageError{problem, fix} }
+func usage(problem, fix string) error { return &UsageError{Problem: problem, Fix: fix} }
 
 // MinEvidence is the fewest characters hug task check ID N "evidence"
 // takes (y8we58): 'x' or 'ok' says nothing about what shows a check holds.
@@ -472,7 +477,7 @@ func filterTag(f flags) string {
 // readsStdin are the commands whose free text may be "-", read from stdin by
 // textArg (a.textArg). Any other command given a "-" as an argument or a flag
 // value refuses it in refuseDash: it would save a bare dash (k9xkvp).
-var readsStdin = []string{"answer", "ask", "check", "note", "request", "resolve", "wait"}
+var readsStdin = []string{"answer", "ask", "check", "design", "note", "request", "resolve", "wait"}
 
 // refuseDash is the one place a "-" meant as stdin is refused for a command
 // that does not read it, whatever its text argument or flag is called.
@@ -618,10 +623,10 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label tag mine jsonl epic release releases as model asked to cost", "search": "state type priority label tag mine epic as model limit", "board": "type priority label tag mine all epic wide as model", "next": "type priority label tag mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label tag mine jsonl epic release releases as model asked to cost", "search": "state type priority label tag mine epic as model limit", "board": "type priority label tag mine all epic wide as model", "next": "type priority label tag mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover read-handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
-var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
+var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "read-handover", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
 
 func parse(args []string, allowed string, optionalValue ...string) (flags, error) {
 	f := flags{values: map[string][]string{}}
@@ -1789,7 +1794,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			break
 		}
 		if len(f.args) == 1 {
-			return nil, usage("ask needs the question", "hug task ask "+f.args[0]+` --to NAME "the question"`)
+			return nil, usage("ask needs the question", "hug task ask "+f.args[0]+` --to NAME - <<'Q'`)
 		}
 		if e = f.count(2); e != nil {
 			return nil, e
@@ -1810,6 +1815,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, err
 		}
 		q.What = text
+		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top")); e != nil {
+			return nil, e
+		}
 		if e = s.readyToHand("ask", f.args[0], q.For, false); e != nil {
 			return nil, e
 		}
@@ -1884,7 +1892,18 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e = f.count(2); e != nil {
 				return nil, e
 			}
+			text, err := a.textArg(f.args[1])
+			if err != nil {
+				return nil, err
+			}
+			if strings.TrimSpace(text) == "" {
+				return nil, usage("design needs the question, and the text read is empty", "hug task design "+f.args[0]+" --for NAME - <<'Q'")
+			}
+			f.args[1] = text
 			if who := strings.TrimSpace(f.get("for")); who != "" {
+				if e = s.denseQuestion("design", f.args[0], "--for", who, text, keptFlags(f, "show")); e != nil {
+					return nil, e
+				}
 				if e = s.readyToHand("design", f.args[0], who, true); e != nil {
 					return nil, e
 				}
@@ -2026,7 +2045,15 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 	case "note":
 		text := ""
-		if f.has("handover") {
+		readHandover := f.has("read-handover") // 9er4ew: History only, no note
+		if readHandover {
+			if e = f.count(1); e != nil {
+				return nil, e
+			}
+			if f.has("handover") {
+				return nil, usage("note takes --handover or --read-handover, not both", "hug task note "+f.args[0]+" --read-handover")
+			}
+		} else if f.has("handover") {
 			// tm86js: the note that ends this session and starts a fresh one.
 			if e = f.count(1); e != nil {
 				return nil, e
@@ -2060,7 +2087,14 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = a.agentCheck(ctx, "note", f.args[0]); e != nil {
 			return nil, e
 		}
-		r, e = s.s.Note(f.args[0], text)
+		switch {
+		case readHandover:
+			r, e = s.s.MarkHandoverRead(f.args[0], a.actor(f))
+		case handoverNow:
+			r, e = s.s.NoteHandover(f.args[0], text, a.actor(f))
+		default:
+			r, e = s.s.Note(f.args[0], text)
+		}
 		noteText = text
 	case "set":
 		if len(f.args) > 1 && f.has("tag") {
@@ -2490,6 +2524,10 @@ func ErrorUpgraded(err error) string {
 // ErrorWaiting are the lines an error lists under its problem, one each:
 // next --mine with nothing to work on, my waits (4tycwd); nil otherwise.
 func ErrorWaiting(err error) []string {
+	var u *UsageError
+	if errors.As(err, &u) && len(u.Under) > 0 {
+		return u.Under
+	}
 	var t *task.Error
 	if errors.As(err, &t) && len(t.Waiting)+len(t.Went) > 0 {
 		// And where requests on my tasks went (anrxa8).
