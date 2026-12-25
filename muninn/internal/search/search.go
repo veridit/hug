@@ -455,44 +455,8 @@ func (s *Searcher) semantic(ctx context.Context, q []float32, o Options, out map
 	}
 	// Candidates: active units in scope with a vector, read from the narrow
 	// sketches table (scope and kind filters apply before any vector work).
-	qs := embed.Sketch(q)
-	type hd struct {
-		id int64
-		d  int
-	}
-	var all []hd
-	where, args := scopeSQL("u.scope", o.Scopes)
-	if o.ScopeFor != nil {
-		where, args = "1", nil
-	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT u.id, u.source_id, u.scope, u.kind, s.sketch FROM units u JOIN sketches s
-	  ON s.content_hash=u.content_hash AND s.pipeline_hash=? WHERE u.active=1 AND (`+where+`)`, append([]any{pipeline}, args...)...)
+	all, err := s.sketchDistances(ctx, pipeline, embed.Sketch(q), o)
 	if err != nil {
-		return err
-	}
-	for rows.Next() {
-		var id int64
-		var sourceID int64
-		var scope, kind string
-		var sk []byte
-		if err := rows.Scan(&id, &sourceID, &scope, &kind, &sk); err != nil {
-			rows.Close()
-			return err
-		}
-		if o.ScopeFor != nil {
-			var ok bool
-			scope, ok = o.ScopeFor(store.Unit{ID: id, SourceID: sourceID, Scope: scope})
-			if !ok {
-				continue
-			}
-		}
-		if !allowed(scope, o.Scopes) || !allowed(kind, o.Kinds) {
-			continue
-		}
-		all = append(all, hd{id, embed.Hamming(qs, sk)})
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return err
 	}
 	// Measured on 5000 random 768-d vectors: keep 256 -> recall@5 0.83,
@@ -530,6 +494,53 @@ func (s *Searcher) semantic(ctx context.Context, q []float32, o Options, out map
 		}
 	}
 	return nil
+}
+
+// hd is a unit and its sketch Hamming distance to the query.
+type hd struct {
+	id int64
+	d  int
+}
+
+// sketchDistances is the Hamming distance of every active unit in scope to the
+// query sketch qs, in the order the units table yields them.
+func (s *Searcher) sketchDistances(ctx context.Context, pipeline string, qs []byte, o Options) ([]hd, error) {
+	var all []hd
+	where, args := scopeSQL("u.scope", o.Scopes)
+	if o.ScopeFor != nil {
+		where, args = "1", nil
+	}
+	rows, err := s.DB.QueryContext(ctx, `SELECT u.id, u.source_id, u.scope, u.kind, s.sketch FROM units u JOIN sketches s
+	  ON s.content_hash=u.content_hash AND s.pipeline_hash=? WHERE u.active=1 AND (`+where+`)`, append([]any{pipeline}, args...)...)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var id int64
+		var sourceID int64
+		var scope, kind string
+		var sk []byte
+		if err := rows.Scan(&id, &sourceID, &scope, &kind, &sk); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		if o.ScopeFor != nil {
+			var ok bool
+			scope, ok = o.ScopeFor(store.Unit{ID: id, SourceID: sourceID, Scope: scope})
+			if !ok {
+				continue
+			}
+		}
+		if !allowed(scope, o.Scopes) || !allowed(kind, o.Kinds) {
+			continue
+		}
+		all = append(all, hd{id, embed.Hamming(qs, sk)})
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return all, nil
 }
 
 // Similarities is the cosine between query and each unit's stored vector,
