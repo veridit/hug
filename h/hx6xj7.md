@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:46"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T04:03"
 ---
 
 ## Goal
@@ -57,3 +55,6 @@ Review AMEND answered at 9705112cc850e88226ec827a91ef651ea275a9f9 (was 61598d814
 - 2026-12-25T04:03 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T04:03 doing/active -> doing/review (review)
 - 2026-12-25T04:05 outcome 1 acknowledged by crab
+- 2026-12-25T04:05 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, one hole in scripts/pretest; the land's note and AGENTS.md are right. With --allow-skip the skip branch exits 0 (a) although another package failed to build or link: go prints 'FAIL pkg [build failed]' and no '--- FAIL' line, so your grep misses it; (b) before the script tests further down have run. Decide on the FAIL package lines: only huginn/internal/tui/tmux failed, and its log has the skip line and no '--- FAIL' or panic. Then let --allow-skip go on to the rest instead of exit 0. Tests: a build failure beside a skip exits 1 with and without --allow-skip; a changed script beside a skip still runs its test.
