@@ -37,8 +37,8 @@ func TestWaitsOnListsAReviewAndAQuestionOldestFirst(t *testing.T) {
 	}
 }
 
-// stamp() writes local time: a review made now, in a zone four hours from UTC,
-// has waited no time, not four hours.
+// stamp() writes local time: in a zone four hours from UTC the time read back
+// is the one written, not four hours off.
 func TestWaitsOnReadsStampsAsLocalTime(t *testing.T) {
 	old := time.Local
 	time.Local = time.FixedZone("T", -4*3600)
@@ -52,7 +52,8 @@ func TestWaitsOnReadsStampsAsLocalTime(t *testing.T) {
 	if err != nil || len(ws) != 1 {
 		t.Fatalf("%v %+v", err, ws)
 	}
-	if d := time.Since(ws[0].Since); d < -2*time.Minute || d > 5*time.Minute {
-		t.Errorf("review waiting since %s, %s ago: want a few seconds (the stamp is local time)", ws[0].Since, d)
+	got := ws[0].Since.In(time.Local).Format("2006-01-02T15:04")
+	if file := taskFile(t, a, rev); !strings.Contains(file, `review_since: "`+got+`"`) {
+		t.Errorf("WaitsOn says %s in local time, the task's own review_since is another:\n%s", got, file)
 	}
 }
