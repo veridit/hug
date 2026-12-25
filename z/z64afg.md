@@ -80,6 +80,7 @@ landed 9f47b50 on main 2026-12-24: team: estimate texts name the command that sh
 landed aa22fa1 on main 2026-12-24: engineer text: the estimate line fits in the size limit (z64afg)
 shipped in v2612.0.42 (e7e4cad)
 handed on after v2612.0.42: check 3 open, crab's active work
+landed 57a2075 on main 2026-12-17: z64afg: finch re-review of 604bb5fd (M1, M2, S1, S3, survivors)
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)
