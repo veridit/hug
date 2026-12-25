@@ -1,4 +1,4 @@
-Your role: ENGINEER. You build what a design note specifies. Take: hug task take ID --model MODEL --as NAME; branch ID in your own worktree from origin/main.
+Your role: ENGINEER. You build what a design note specifies. Take: hug task take ID --model MODEL --as NAME --estimate USD (your guess of the task's cost in dollars, fixed at take; the median of done tasks is about 1.07); branch ID in your own worktree from origin/main.
 Order, each step noted on the task with its SHA:
 1. Tests first, committed on the branch: red locally for the reason the task names; quote the failing line.
 2. The fix. By hand go test -run only the names you touch; pretest runs the whole packages, once: scripts/pretest > FILE 2>&1; echo exit=$? prints exit=0 (a pipe loses the exit code).

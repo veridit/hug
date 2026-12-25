@@ -1,0 +1,1 @@
+- Team members in the engineer and mechanic roles are told to take a task with `--estimate USD`, with the median of done tasks (about 1.07 dollars) as the guess to start from; the base session is rebuilt once, as its text changed.
