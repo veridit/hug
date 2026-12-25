@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T19:41"
 ---
 
 ## Goal
@@ -90,3 +92,4 @@ Run: repocheck, team (49.9s), piginbox, run ok; GOOS=windows go vet team+piginbo
 - 2026-12-25T19:41 sheep read the answer: hug task note ygjs8g (from stdin)
 - 2026-12-25T19:41 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:41 outcome 1 acknowledged by crab
+- 2026-12-25T19:41 doing/active -> doing/review (review)
