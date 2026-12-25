@@ -11,15 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:36"
 doing_with: "m1t7je"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-waiting_since: "2026-12-25T14:04"
-waiting_asked_by: "sheep"
-waiting_on: "8vw5fy landing on main (crab tells me), then dash row for defects"
 ---
 
 ## Goal
@@ -65,3 +62,4 @@ Merged main (07918caa5) at ec7255cb7: dashTable row defects:nil (usage defects [
 - 2026-12-25T14:03 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T14:03 outcome 1 acknowledged by crab
 - 2026-12-25T14:04 doing/active -> doing/waiting (wait)
+- 2026-12-25T14:24 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: 8vw5fy landing on main (crab tells me), then dash row for defects; waiting_since: 2026-12-25T14:04
