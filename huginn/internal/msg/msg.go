@@ -33,7 +33,11 @@ type Env struct {
 	Cwd        string              // the process's folder (CLI)
 	PID        int                 // this process: hug msg's, or hug mcp's
 	ParentPID  func(int) int       // a process's parent, 0 when unknown
-	Now        func() time.Time
+	// ProcName is a process's executable name, without its folder ("claude",
+	// "codex"), "" when unknown: hug msg and the hook tell a Claude Code or
+	// Codex process by it (ykxvxk).
+	ProcName func(int) string
+	Now      func() time.Time
 	// Antigravity and PiG agents (grw097). AgentsDir keeps the names they
 	// chose (<hug data dir>/agents); AgyBase is hug's Antigravity state
 	// (agylive bindings); PigDirs are the PiG agent folders (piginbox).
@@ -1116,8 +1120,19 @@ func (e Env) cliCaller(cmd string, args []string) (me, error) {
 			return me{}, err
 		}
 		return e.agentMe(ref)
+	case hClaude, hCodex:
+		ref, err := e.verifyCC(n)
+		if err != nil {
+			return me{}, err
+		}
+		return e.agentMe(ref)
 	}
 	sid := strings.TrimSpace(e.Getenv("JCODE_SESSION_ID"))
+	// A Claude Code or Codex agent hug does not know is never the person
+	// at the terminal (ykxvxk); nearer than a jcode daemon above it.
+	if h := e.ccUnknown(sid == ""); h != "" {
+		return me{}, refuseCCUnknown(h)
+	}
 	if sid == "" {
 		daemons := daemonPIDs(e.JcodeHomes)
 		for _, p := range anc {

@@ -18,5 +18,8 @@ func PIDRunning(int) bool { return true }
 // ParentPID is unknown here: 0.
 func ParentPID(int) int { return 0 }
 
+// ProcName is unknown here: "".
+func ProcName(int) string { return "" }
+
 // osProcStart is unknown here: Same keeps the old answer.
 func osProcStart(int) (time.Time, bool) { return time.Time{}, false }

@@ -35,7 +35,7 @@ func msgEnv() msg.Env {
 	}
 	cwd, _ := os.Getwd()
 	data := datadir.Dir(nil)
-	return msg.Env{Home: home, JcodeHomes: homes, Getenv: os.Getenv, Cwd: cwd, PID: os.Getpid(), ParentPID: harness.ParentPID, Now: time.Now,
+	return msg.Env{Home: home, JcodeHomes: homes, Getenv: os.Getenv, Cwd: cwd, PID: os.Getpid(), ParentPID: harness.ParentPID, ProcName: harness.ProcName, Now: time.Now,
 		AgentsDir: filepath.Join(data, "agents"), FreshDir: filepath.Join(data, "team", "fresh"), AgyBase: filepath.Join(data, "antigravity"), PigDirs: piginbox.AgentDirs(os.Getenv),
 		Running: harness.PIDRunning, Listener: lsofListener}
 }
@@ -134,6 +134,13 @@ func NameAgent(harnessName, id, nick string) error {
 // tells it ("" when it already had one). cwd is its folder.
 func EnsureAgentName(harnessName, id, cwd string) (name, told string, err error) {
 	return msgEnv().EnsureAgentName(harnessName, id, cwd)
+}
+
+// EnsureAgentSession records the Claude Code or Codex session id (its process
+// pid above this hook; 0: the nearest codex above) and names it when it has no
+// name (ykxvxk): its name and the line that tells it ("" when it had one).
+func EnsureAgentSession(harnessName, id string, pid int, cwd string) (name, told string, err error) {
+	return msgEnv().EnsureAgentSession(harnessName, id, pid, cwd)
 }
 
 // CoordinatorAt is the coordinator of the board of the repository at cwd.

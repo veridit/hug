@@ -20,6 +20,10 @@ import (
 const (
 	Antigravity = "antigravity"
 	Pig         = "pig"
+	// Claude Code and Codex sessions (ykxvxk): named by their hook, found by
+	// the process hug recorded above hug msg.
+	Claude = "claude"
+	Codex  = "codex"
 )
 
 // Agent is one name and who holds it.

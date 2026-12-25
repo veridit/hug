@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -105,28 +106,43 @@ func TestPigHookFirstLineNamesTheSessionAndTheCoordinator(t *testing.T) {
 	}
 }
 
-// q5fc65 check 3, the other apps. Claude Code and Codex: hug msg from their
-// shell goes out as the person at the terminal, so the first line names the
-// coordinator and gives no command, and says "You are NAME" only when a
-// person gave HUG_USER. Once per session first thing.
-func TestClaudeAndCodexFirstLineNamesTheCoordinatorWithNoCommand(t *testing.T) {
+// q5fc65 check 3 and ykxvxk, Claude Code: the hook records the session (its
+// process is CLAUDE_PID, above the hook) and names it, and the first thing it
+// hears is who it is and who the coordinator is, with the command and the line
+// that says hug named it, once. A HUG_USER a person gave is the name.
+func TestClaudeFirstLineNamesTheSessionAndTheCoordinator(t *testing.T) {
 	r := newAgyHookRig(t) // coordinator crab
-	for _, h := range []string{"claude", "codex"} {
-		t.Setenv("HUG_USER", "")
-		out := promptHook(t, h, h+"-q1", r.repo, "carry on")
-		if !strings.Contains(out, `"additionalContext":"hug: The coordinator (foreman) of this board is crab.`) {
-			t.Errorf("%s: first prompt:\n%s\nwant the coordinator first", h, out)
-		}
-		if strings.Contains(out, "You are ") || strings.Contains(out, "hug msg send") {
-			t.Errorf("%s: names itself or gives a send command although a send goes out as the person:\n%s", h, out)
-		}
-		if again := promptHook(t, h, h+"-q1", r.repo, "and the next"); strings.Contains(again, "coordinator (foreman)") {
-			t.Errorf("%s: told twice:\n%s", h, again)
-		}
-		t.Setenv("HUG_USER", "wolf")
-		if out := promptHook(t, h, h+"-q2", r.repo, "carry on"); !strings.Contains(out, `"additionalContext":"hug: You are wolf. The coordinator (foreman) of this board is crab.`) {
-			t.Errorf("%s with HUG_USER=wolf:\n%s", h, out)
-		}
+	t.Setenv("CLAUDE_PID", strconv.Itoa(os.Getppid()))
+	t.Setenv("HUG_USER", "")
+	out := promptHook(t, "claude", "claude-q1", r.repo, "carry on")
+	m := regexp.MustCompile(`"additionalContext":"hug: You are ([a-z]+)\. The coordinator \(foreman\) of this board is crab: hug msg send crab\\nhug named you ([a-z]+): agents reach you with hug msg send [a-z]+\. rename: hug msg name NICK`).FindStringSubmatch(out)
+	if m == nil || m[1] != m[2] {
+		t.Fatalf("first prompt of an unnamed Claude Code session:\n%s\nwant \"You are NAME. The coordinator ... hug msg send crab\" then \"hug named you NAME ... hug msg name NICK\"", out)
+	}
+	if a, ok := agents.Of(filepath.Join(config.DataDir(), "agents"), "claude", "claude-q1"); !ok || a.Name != m[1] || a.PID != os.Getppid() || !a.Given {
+		t.Errorf("agents file %+v %v, want name %s, pid %d, given", a, ok, m[1], os.Getppid())
+	}
+	if again := promptHook(t, "claude", "claude-q1", r.repo, "and the next"); strings.Contains(again, "You are ") || strings.Contains(again, "hug named you") {
+		t.Errorf("told twice:\n%s", again)
+	}
+	t.Setenv("HUG_USER", "wolf")
+	if out := promptHook(t, "claude", "claude-q2", r.repo, "carry on"); !strings.Contains(out, `"additionalContext":"hug: You are wolf. The coordinator (foreman) of this board is crab: hug msg send crab`) || strings.Contains(out, "hug named you") {
+		t.Errorf("with HUG_USER=wolf:\n%s", out)
+	}
+}
+
+// Codex: hug finds no codex process above the hook (this test runs under go
+// test), so it records nothing, and the first line gives the coordinator and
+// no command: a hug msg from a session hug does not know is refused.
+func TestCodexHookThatCannotPlaceTheSessionRecordsNothing(t *testing.T) {
+	r := newAgyHookRig(t)
+	t.Setenv("HUG_USER", "")
+	out := promptHook(t, "codex", "codex-q1", r.repo, "carry on")
+	if !strings.Contains(out, `"additionalContext":"hug: The coordinator (foreman) of this board is crab.`) || strings.Contains(out, "hug msg send") || strings.Contains(out, "You are ") {
+		t.Errorf("first prompt:\n%s\nwant the coordinator, no name and no command", out)
+	}
+	if _, ok := agents.Of(filepath.Join(config.DataDir(), "agents"), "codex", "codex-q1"); ok {
+		t.Error("a session whose process hug cannot place was recorded")
 	}
 }
 
