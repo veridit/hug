@@ -11,13 +11,11 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:44"
 doing_with: "qdxpch"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T00:03"
 ---
 
 ## Goal
@@ -57,3 +55,6 @@ panda a044d8fc3: AMEND answered. red 677f39bdb TestTodoTakeFromWithNoHolderIsRef
 - 2026-12-25T00:03 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T00:03 outcome 1 acknowledged by crab
 - 2026-12-25T00:03 doing/active -> doing/review (review)
+- 2026-12-25T00:04 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE a044d8fc3222b76da070bf558013d5b987f346b6. Right, and the crash is gone. Lands in the next batch.
