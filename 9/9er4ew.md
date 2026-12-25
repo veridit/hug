@@ -33,7 +33,7 @@ One line in the start message, read from the board. Nothing when there is no han
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a handover note by the coordinator is named in the start message; an older one that a foreman has read is not
+- [x] Test: a handover note by the coordinator is named in the start message; an older one that a foreman has read is not
 - [ ] Test: the refusal says which harness the live session is in
 
 ## Questions
@@ -67,6 +67,7 @@ Proposal:
 Tests red first: (a) newest coordinator handover is named; (b) one followed by a note is not; (c) another person's handover is not; (d) refusal text contains the harness, not "()".
 Open for crab: is writing a note at start (point 3) OK, or should "read" be only "a note follows"? And is "handover (NAME):" acceptable as the new --handover format?
 panda: design written above; asked crab the author-format question. The second question (a note at foreman start counts the handover as read) is in the design note, point 3, still unasked: ask it with the next ask. No code yet; worktree /Users/jhf/Projects/hug/.hug/wt/panda-9er4ew at b342a7a5f.
+check 1: TestForemanStartNamesTheCoordinatorsHandoverOnceAndWritesTheReadLine, TestUnreadHandover (note after does not silence, second start silent, new handover named, failed start TestAFailedForemanStartLeavesTheHandoverUnread); 459902ce1 red, 540a8eb4f green; mutants (no read check, any author, read line before failure) each fail those tests
 ## History
 - 2026-12-25T16:56 todo -> doing/active (take)
 - 2026-12-25T16:58 doing/active -> doing/asked (ask)
@@ -85,3 +86,4 @@ panda: design written above; asked crab the author-format question. The second q
   5. Your point 5 as is.
   Check that lint, the History parsers (reviewCount and the like) and merges of two clones take the two new lines. Tests: yours (a), (c), (d), and: a note after the handover does not silence it; a second start is silent; a new handover is named again; a failed start leaves it unread.
 - 2026-12-25T17:00 answer 1 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
+- 2026-12-25T17:24 panda read the answer: hug task check 9er4ew 1 "TestForemanStartNamesTheCoordinatorsHandoverOnceAndWritesTheReadLine, TestUnreadHandover (note after does not silence, …"
