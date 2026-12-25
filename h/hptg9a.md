@@ -1,7 +1,7 @@
 ---
 id: hptg9a
 title: "The cli tests take 14 minutes on this Mac: find what costs the time and halve it"
-state: todo
+state: "doing"
 type: chore
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T04:06"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ Look at: go test -json times per test, how many git processes one test starts an
 - [ ] Two runs before and two after on this Mac in a note, after at most half; the list of tests is the same (go test -list compared)
 
 ## Notes
+
+
+## History
+- 2026-12-25T04:06 todo -> doing/active (take)
