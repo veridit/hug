@@ -4,12 +4,13 @@ title: "Review asks for the family: siblings searched, with the command and coun
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["tui"]
 rank: "zzzzzzzzzxih"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
+budget: "6.00"
 ---
 
 ## Goal
