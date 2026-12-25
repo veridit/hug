@@ -140,3 +140,39 @@ func TestRunStaysWhenTheExecFails(t *testing.T) {
 		t.Fatalf("%d forks; out:\n%s", len(r.exec), r.out.String())
 	}
 }
+
+// The new hug reads what the old one handed over, removes it from its
+// environment (the pig must not see it), and goes on with the same handover
+// count; a handover on a task survives the takeover.
+func TestTakeoverStateSurvivesAndIsRemovedFromTheEnvironment(t *testing.T) {
+	t.Setenv(ContinueEnv, `{"task":"abc123","handover":true,"resume":"S1","resume_msg":"m","hc_task":"abc123","hc_progress":"p","hc_n":2}`)
+	k := TakeContinue()
+	if _, still := os.LookupEnv(ContinueEnv); still || k == nil {
+		t.Fatalf("carry %v, still set %v: it is read once and removed", k, still)
+	}
+	var c Config
+	hc := k.apply(&c)
+	if c.Task != "abc123" || !c.Handover || c.Resume != "S1" || c.ResumeMsg != "m" || hc != (handoverCount{task: "abc123", progress: "p", n: 2}) {
+		t.Fatalf("applied %+v, count %+v", c, hc)
+	}
+}
+
+// Said once: a broken installed hug at the second boundary too is not a
+// second line.
+func TestRunSaysOnceThatItStaysOnTheOldHug(t *testing.T) {
+	r, _, _ := takeoverRig(t, func(p string) { os.Remove(p) })
+	rec := r.c.Exec
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		rec(p, a, d, env)
+		if len(r.exec) == 2 {
+			endsTask(t, env, "def456")
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 3 || strings.Count(r.out.String(), "stays on v1.0.0") != 1 {
+		t.Fatalf("%d forks, out:\n%s", len(r.exec), r.out.String())
+	}
+}

@@ -117,10 +117,13 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		return 2
 	}
 	cwd, _ := os.Getwd()
+	cont := TakeContinue() // before Env is read: the pig never sees it
 	c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Version: version, Name: os.Getenv("HUG_USER"), Env: os.Environ(), Out: out, Exec: execPig}
 	c.Pig, _ = exec.LookPath("pig")
 	if args[0] == "run" {
 		c.Exec = childExec
+		c.Reexec = execSelf
+		c.carried = cont
 		c.Pane = os.Getenv("TMUX_PANE")
 		c.Socket, _, _ = strings.Cut(os.Getenv("TMUX"), ",")
 		c.Name = "" // the starter's HUG_USER is not the member's name: --name or a free pick (2z2kdh)

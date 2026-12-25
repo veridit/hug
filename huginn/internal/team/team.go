@@ -116,6 +116,7 @@ type Config struct {
 	// its version (nil: HUG_PATH version); Reexec replaces this process with
 	// it (nil: no takeover).
 	HugPath string
+	carried *carry // hug team run: the state the previous hug handed over (b5xz4c)
 	Probe   func(path string) (string, error)
 	Reexec  func(path string, args, env []string) error
 	// Notify tells the board's coordinator (hug msg send board@coordinator)
