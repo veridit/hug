@@ -60,6 +60,12 @@ func (r *rig) gitRepo() {
 		}
 	}
 	r.t.Setenv("HUG_HOME", filepath.Join(filepath.Dir(r.c.Cwd), "home"))
+	// Main reads pig's own folder: an empty one, never this machine's.
+	home := r.t.TempDir()
+	r.t.Setenv("HOME", home)
+	r.t.Setenv("USERPROFILE", home)
+	r.t.Setenv("PIG_HOME", "")
+	r.t.Setenv("PIG_CODING_AGENT_DIR", "")
 }
 
 func pigLog(t *testing.T, r *rig) string {
@@ -82,6 +88,8 @@ func TestPickerChoiceStartsTheSameMemberAsTeamRunRole(t *testing.T) {
 		return pigLog(t, r)
 	}
 	flags := []string{"--name", "wren", "--model", "anthropic/m-picker", "--cwd", r.c.Cwd, "--pig", r.c.Pig}
+	// The first start builds the role's base; the two compared both find it.
+	run(append([]string{"mechanic"}, flags...)...)
 	want := run(append([]string{"mechanic"}, flags...)...)
 	if !strings.Contains(want, "m-picker") {
 		t.Fatalf("hug team run mechanic did not pass --model on: %q", want)
