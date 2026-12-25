@@ -1,7 +1,7 @@
 ---
 id: sz4vk6
 title: "TUI: move an acceptance check up and down on the task page"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T09:29"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -35,3 +41,7 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 - [ ] Jørgen moves a check without looking up how, after release
 
 ## Notes
+
+
+## History
+- 2026-12-25T09:29 todo -> doing/active (take)
