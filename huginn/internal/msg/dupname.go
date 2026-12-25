@@ -238,39 +238,67 @@ func (e Env) startingMember(addr, name, gitdir string) (Party, place, bool) {
 
 // holdsHere reports whether name is the assignee of a todo or doing task on
 // the board of the repository at gitdir (wftee6): one git grep of the task
-// branch, the same refs taskHolder reads.
+// branch, the same refs taskHolder reads. Only the front matter counts (the
+// lines between the file's first two --- lines): a note in the body that
+// opens with "state:" or "assignee:" is text, not the task's state.
 func holdsHere(gitdir, name string) bool {
 	if gitdir == "" || name == "" {
 		return false
 	}
 	for _, r := range []string{"refs/heads/hug/tasks", "refs/remotes/origin/hug/tasks"} {
-		out, err := gitDir(gitdir, nil, nil, "grep", "-I", "-i", "-E", "-e", `^(state|assignee):`, r, "--", "*.md")
+		out, err := gitDir(gitdir, nil, nil, "grep", "-n", "-I", "-i", "-E", "-e", `^(---|state:|assignee:)`, r, "--", "*.md")
 		if err != nil && out == "" {
 			continue
 		}
-		state, who := map[string]string{}, map[string]bool{}
+		type hit struct {
+			n    int
+			text string
+		}
+		files := map[string][]hit{}
+		var order []string
 		for _, l := range strings.Split(out, "\n") {
-			// REF:path:state: "doing" or REF:path:assignee: ["panda"]
+			// REF:path:LINENO:text
 			rest, ok := strings.CutPrefix(l, r+":")
 			if !ok {
 				continue
 			}
-			path, line, ok := strings.Cut(rest, ":")
+			path, rest, ok := strings.Cut(rest, ":")
 			if !ok {
 				continue
 			}
-			if v, ok := strings.CutPrefix(line, "state:"); ok {
-				state[path] = strings.ToLower(strings.Trim(strings.TrimSpace(v), `"'`))
-			} else if v, ok := strings.CutPrefix(line, "assignee:"); ok {
-				for _, a := range strings.Split(strings.Trim(strings.TrimSpace(v), "[]"), ",") {
-					if strings.EqualFold(strings.Trim(strings.TrimSpace(a), `"'`), name) {
-						who[path] = true
+			no, text, ok := strings.Cut(rest, ":")
+			n, nerr := strconv.Atoi(no)
+			if !ok || nerr != nil {
+				continue
+			}
+			if _, seen := files[path]; !seen {
+				order = append(order, path)
+			}
+			files[path] = append(files[path], hit{n, strings.TrimRight(text, " \r")})
+		}
+		for _, path := range order {
+			hs := files[path]
+			if len(hs) < 2 || hs[0].n != 1 || hs[0].text != "---" {
+				continue // no front matter
+			}
+			state, mine, closed := "", false, false
+			for _, h := range hs[1:] {
+				if h.text == "---" {
+					closed = true
+					break
+				}
+				if v, ok := strings.CutPrefix(strings.ToLower(h.text), "state:"); ok && state == "" {
+					state = strings.Trim(strings.TrimSpace(v), `"'`)
+				} else if v, ok := strings.CutPrefix(h.text, "assignee:"); ok {
+					for _, a := range strings.Split(strings.Trim(strings.TrimSpace(v), "[]"), ",") {
+						mine = mine || strings.EqualFold(strings.Trim(strings.TrimSpace(a), `"'`), name)
 					}
 				}
 			}
-		}
-		for path := range who {
-			if s := state[path]; s == "todo" || s == "doing" {
+			if !closed {
+				continue
+			}
+			if mine && (state == "todo" || state == "doing") {
 				return true
 			}
 		}
@@ -284,7 +312,7 @@ func holdsHere(gitdir, name string) bool {
 // filed for the board's member, as for a starting one, never for a namesake
 // of another repository. Not for board@coordinator (strict).
 func (e Env) holderHere(addr, name, gitdir string) (Party, place, bool) {
-	if gitdir == "" || e.AgentsDir == "" || !holdsHere(gitdir, name) {
+	if gitdir == "" || e.AgentsDir == "" {
 		return Party{}, place{}, false
 	}
 	if ch := harness.Choose(harness.Candidates(e.JcodeHomes, name), gitdir); len(ch.Live)+len(ch.Unknown) > 0 || ch.Ended != nil {
@@ -298,6 +326,10 @@ func (e Env) holderHere(addr, name, gitdir string) (Party, place, bool) {
 	folder := repoOf(gitdir)
 	tp, err := locate(folder)
 	if err != nil {
+		return Party{}, place{}, false
+	}
+	// The one expensive question, last: git over every task of the board.
+	if !holdsHere(gitdir, name) {
 		return Party{}, place{}, false
 	}
 	return Party{Address: addr, Name: name, Harness: hTeam, Folder: folder, Repo: tp.Repo, Client: tp.Client}, tp, true
@@ -319,6 +351,14 @@ func (e Env) waitingMarker(gitdir, name string) string {
 // is the claim, so a later session of the member never gets them again, and of
 // two hooks at once one gets them. Unread stays unread until hug msg read.
 func (e Env) DeliverTeam(session, user, folder string) ([]string, error) {
+	return e.DeliverHolder(hPig, session, user, folder)
+}
+
+// DeliverHolder is DeliverTeam for the session of any harness hug knows by
+// name (wftee6): jcode (its session's name), Antigravity, Claude Code, Codex
+// and PiG (the name it chose, else user). What a send filed for the board's
+// holder NAME, who had no session here, comes with that session's first turn.
+func (e Env) DeliverHolder(h, session, user, folder string) ([]string, error) {
 	// The ordinary case costs one directory read: no marker, no member is
 	// starting, so no name is looked up and no office is read. A sender left
 	// one when it filed for a starting member (DATA/team/waiting/BOARD-NAME).
@@ -329,9 +369,18 @@ func (e Env) DeliverTeam(session, user, folder string) ([]string, error) {
 	if len(ents) == 0 {
 		return nil, nil
 	}
-	name := strings.ToLower(e.AgentName(hPig, session))
-	if name == "" {
-		name = strings.ToLower(strings.TrimSpace(user))
+	var name string
+	if h == hJcode {
+		s, ok := findSession(e.JcodeHomes, session)
+		if !ok {
+			return nil, nil
+		}
+		name, folder = strings.ToLower(s.Name), s.Folder
+	} else {
+		name = strings.ToLower(e.AgentName(h, session))
+		if name == "" {
+			name = strings.ToLower(strings.TrimSpace(user))
+		}
 	}
 	if name == "" {
 		return nil, nil
@@ -349,7 +398,7 @@ func (e Env) DeliverTeam(session, user, folder string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := me{Party: Party{Name: name, Session: session, Harness: hPig, Folder: canonical(folder), Repo: p.Repo, Client: p.Client}, at: p}
+	c := me{Party: Party{Name: name, Session: session, Harness: h, Folder: canonical(folder), Repo: p.Repo, Client: p.Client}, at: p}
 	// Of this board and name. The marker goes before the offices are read, so
 	// a message filed meanwhile leaves a new one; a lost marker loses no
 	// message: it stays unread in hug msg inbox.

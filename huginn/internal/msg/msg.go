@@ -407,6 +407,12 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 				})
 			}
 			r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
+			// wftee6: a live session of the name in another repository did
+			// not get it, and the sender must not believe it did.
+			if sid, folder := e.liveNamesakeElsewhere(to.Name, tp.GitDir); sid != "" {
+				r["message"] = r["message"].(string) + "; a live " + to.Name + " is in " + folder + " and did not get it: " + commandLine("hug msg send "+sid, []string{a.Text})
+				r["live_elsewhere"] = sid
+			}
 			r["when"] = "at its first turn"
 		}
 		r["next"] = "hug msg sent"
@@ -879,7 +885,7 @@ type stored struct {
 func (e Env) mine(c me, m Message) bool {
 	if m.To.Harness == hTeam {
 		// A reply to hug team run's message: the member's pig session.
-		return c.Harness == hPig && c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo && !e.forEarlierHolder(c, m)
+		return c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo && !e.forEarlierHolder(c, m)
 	}
 	if m.To.Harness == "terminal" {
 		return c.Session == "" && m.To.Name == c.Name
@@ -897,6 +903,22 @@ func (e Env) mine(c me, m Message) bool {
 		return false
 	}
 	return !e.forEarlierHolder(c, m)
+}
+
+// liveNamesakeElsewhere is a live session called name that works outside the
+// repository at gitdir (wftee6): its id and folder, "" when there is none.
+func (e Env) liveNamesakeElsewhere(name, gitdir string) (sid, folder string) {
+	for _, s := range named(e.JcodeHomes, name) {
+		if p, err := locate(s.Folder); s.live() && err == nil && p.GitDir != gitdir {
+			return s.ID, s.Folder
+		}
+	}
+	if ag, ok := e.agentNamed(context.Background(), name); ok && e.agentLive(context.Background(), ag) {
+		if _, tp, err := agentParty(ag, name); err == nil && tp.GitDir != gitdir {
+			return ag.ID, ag.Folder
+		}
+	}
+	return "", ""
 }
 
 // forEarlierHolder reports whether m was sent before hug team run picked

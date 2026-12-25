@@ -1,6 +1,9 @@
 package msg
 
 import (
+	"os"
+
+	"github.com/veridit/hug/huginn/agents"
 	"strings"
 	"testing"
 )
@@ -185,5 +188,150 @@ func TestEndedPigNamesakeElsewhere(t *testing.T) {
 	r, code, out = w.cli(w.sessions["alice"], "send", "wren", "hi")
 	if code != 0 || str(r, "to", "harness") != "team" || str(r, "to", "session") == old.id {
 		t.Fatalf("a holder wren: exit %d to %q/%q\n%s", code, str(r, "to", "harness"), str(r, "to", "session"), out)
+	}
+}
+
+// setTaskRaw commits tasks/ID.md with exactly this content on hug/tasks.
+func setTaskRaw(t *testing.T, repo, id, file string) {
+	t.Helper()
+	blob := strings.TrimSpace(gitIn(t, repo, file, "hash-object", "-w", "--stdin"))
+	dir := strings.TrimSpace(gitIn(t, repo, "100644 blob "+blob+"\t"+id+".md\n", "mktree"))
+	toml := strings.TrimSpace(git(t, repo, "rev-parse", "refs/heads/hug/tasks:hug.toml"))
+	tree := strings.TrimSpace(gitIn(t, repo, "100644 blob "+toml+"\thug.toml\n040000 tree "+dir+"\t"+id[:1]+"\n", "mktree"))
+	commit := strings.TrimSpace(git(t, repo, "commit-tree", tree, "-m", "task "+id))
+	git(t, repo, "update-ref", "refs/heads/hug/tasks", commit)
+}
+
+// wftee6 review 1: what was filed for a holder with no session is handed over
+// at the first turn of a session of that name in every harness hug names:
+// jcode here, and a Claude Code, a Codex and an Antigravity record.
+func TestHolderGetsItAtTheFirstHookOfEveryHarness(t *testing.T) {
+	for _, h := range []string{"jcode", agents.Claude, agents.Codex, agents.Antigravity, agents.Pig} {
+		t.Run(h, func(t *testing.T) {
+			w := newWorld(t)
+			setCoordinator(t, w.repoA, "alice")
+			setTask(t, w.repoA, "abc123", "kestrel")
+			r, code, out := w.cli(w.sessions["alice"], "send", "kestrel", "your task")
+			if code != 0 || str(r, "to", "harness") != "team" {
+				t.Fatalf("send: exit %d\n%s", code, out)
+			}
+			id := str(r, "id")
+			sid := "sess-" + h
+			switch h {
+			case "jcode":
+				sid = w.addSession("kestrel", w.repoA, w.daemon)
+			case agents.Pig:
+				p := w.pig(w.repoA)
+				w.userRun(p, "kestrel")
+				sid = p.id
+			default:
+				must(t, agents.Save(w.agentsDir, agents.Agent{Name: "kestrel", Harness: h, ID: sid, PID: os.Getpid(), Folder: w.repoA, At: w.at()}))
+			}
+			got, err := w.env(w.repoA).DeliverHolder(h, sid, "", w.repoA)
+			if err != nil || len(got) != 1 || !strings.Contains(got[0], "your task") || !strings.Contains(got[0], id) {
+				t.Fatalf("first hook of %s: %q, %v; want the message once", h, got, err)
+			}
+			if got, err := w.env(w.repoA).DeliverHolder(h, sid, "", w.repoA); err != nil || len(got) != 0 {
+				t.Fatalf("second hook: %q, %v; want nothing", got, err)
+			}
+		})
+	}
+}
+
+// wftee6 review 1: a jcode session of that name sees it in its inbox.
+func TestHolderSeesItInItsJcodeInbox(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	setTask(t, w.repoA, "abc123", "kestrel")
+	r, code, out := w.cli(w.sessions["alice"], "send", "kestrel", "your task")
+	if code != 0 {
+		t.Fatalf("send: exit %d\n%s", code, out)
+	}
+	k := w.addSession("kestrel", w.repoA, w.daemon)
+	r2, code, out := w.cli(k, "inbox", "--all")
+	if code != 0 || len(list(r2, "messages")) != 1 || str(list(r2, "messages")[0], "id") != str(r, "id") {
+		t.Fatalf("kestrel's inbox: exit %d\n%s", code, out)
+	}
+}
+
+// wftee6 review 2: a LIVE namesake elsewhere did not get it, and the receipt
+// says so with the command that sends to it.
+func TestReceiptNamesTheLiveNamesakeElsewhere(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	setTask(t, w.repoA, "abc123", "kestrel")
+	live := w.addSession("kestrel", w.repoB, w.daemon)
+	r, code, out := w.cli(w.sessions["alice"], "send", "kestrel", "your task")
+	if code != 0 || str(r, "to", "harness") != "team" || str(r, "to", "session") == live {
+		t.Fatalf("exit %d, to %q/%q\n%s", code, str(r, "to", "harness"), str(r, "to", "session"), out)
+	}
+	msg := str(r, "message")
+	want := "a live kestrel is in " + w.repoB + " and did not get it: " + commandLine("hug msg send "+live, []string{"your task"})
+	if !strings.Contains(msg, want) || str(r, "live_elsewhere") != live {
+		t.Fatalf("message %q lacks %q (live_elsewhere %q)", msg, want, str(r, "live_elsewhere"))
+	}
+}
+
+// wftee6 review 4: only the front matter counts. A body line that opens with
+// state: or assignee: neither makes a holder nor hides one.
+func TestOnlyTheFrontMatterMakesAHolder(t *testing.T) {
+	cases := []struct {
+		name, file string
+		holds      bool
+	}{
+		{"body state over a done task", "---\nid: abc123\nstate: \"done\"\nassignee: [\"panda\"]\n---\nnote\nstate: doing\n", false},
+		{"body assignee on another's task", "---\nid: abc123\nstate: \"doing\"\nassignee: [\"lynx\"]\n---\nassignee: [\"panda\"]\n", false},
+		{"a note 'state: taken by panda' after a doing task", "---\nid: abc123\nstate: \"doing\"\nassignee: [\"panda\"]\n---\nstate: taken by panda\n", true},
+		{"no front matter", "state: doing\nassignee: [\"panda\"]\n", false},
+	}
+	for _, c := range cases {
+		w := newWorld(t)
+		setCoordinator(t, w.repoA, "alice")
+		setTaskRaw(t, w.repoA, "abc123", c.file)
+		if got := holdsHere(git(t, w.repoA, "rev-parse", "--absolute-git-dir")[:len(git(t, w.repoA, "rev-parse", "--absolute-git-dir"))-1], "panda"); got != c.holds {
+			t.Errorf("%s: holdsHere = %v, want %v", c.name, got, c.holds)
+		}
+	}
+}
+
+// wftee6 review: hug team run's poke by name (SendAsMember) to a member that
+// hug team run started on this board, with an ended namesake elsewhere, goes
+// to the board's member and is never refused.
+func TestPokeByNameToAMemberWithAnEndedNamesakeElsewhere(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	ended := w.addSession("panda", w.repoB, w.daemon)
+	w.close(ended)
+	w.teamLiveFile("panda", w.repoA)
+	r, err := w.env(w.repoA).SendAsMember("ci", w.repoA, "panda", "still waiting")
+	if err != nil {
+		t.Fatalf("poke: %v", err)
+	}
+	to, _ := r["to"].(Party)
+	if to.Harness != "team" || to.Session == ended {
+		t.Fatalf("poke went to %q/%q, want the board's member", to.Harness, to.Session)
+	}
+}
+
+// wftee6 review 3: the git grep over every task of the board is the last
+// question holderHere asks: a send to a name that works in this repository
+// runs none.
+func TestSendToANameHereRunsNoTaskGrep(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	setTask(t, w.repoA, "abc123", "alfred")
+	var grep int
+	trace := func(args []string) {
+		if len(args) > 0 && args[0] == "grep" {
+			grep++
+		}
+	}
+	gitTrace.Store(&trace)
+	t.Cleanup(func() { gitTrace.Store(nil) })
+	if _, code, out := w.cli(w.sessions["alice"], "send", "alfred", "hi"); code != 0 {
+		t.Fatalf("send alfred: exit %d\n%s", code, out)
+	}
+	if grep != 0 {
+		t.Fatalf("a send to a live session here ran git grep %d times, want 0", grep)
 	}
 }

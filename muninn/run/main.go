@@ -896,6 +896,14 @@ func runHook(name string, budget time.Duration) error {
 			// and id, at every prompt), names it, and the first thing it
 			// hears is who it is and who the coordinator is.
 			resp.Block = withStaleMCP(ccSessionStep(name, in.SessionID, strings.ToLower(strings.TrimSpace(os.Getenv("HUG_USER"))), in.Cwd), resp.Block)
+			// wftee6: what was filed for this holder while it had no session
+			// here comes with its first turn, once.
+			if msgs, err := deliverMsgHolder(name, in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), in.Cwd); len(msgs) > 0 {
+				resp.Block = strings.Join(msgs, "\n\n") + "\n\n" + resp.Block
+				logHook("%s %s: delivered %d filed holder messages", name, short(in.SessionID), len(msgs))
+			} else if err != nil {
+				logHook("%s %s: holder messages: %v", name, short(in.SessionID), err)
+			}
 		}
 		os.Stdout.Write(harness.PromptHookOutput(resp.Block))
 		return nil
@@ -1009,6 +1017,15 @@ func runHook(name string, budget time.Duration) error {
 		}
 		defer a.Close()
 		resp, inst, err := jcodeRecall(ctx, a, jh, sid, msg)
+		// wftee6: what was filed for this holder while it had no session
+		// here comes with its first turn, once, before what recall found.
+		if hm, herr := deliverMsgHolder("jcode", sid, "", ""); len(hm) > 0 {
+			resp.Block = strings.Join(hm, "\n\n") + "\n\n" + resp.Block
+			logHook("jcode %s: delivered %d filed holder messages (recall: %v)", short(sid), len(hm), err)
+			err = nil // claimed: it must reach the session even when recall failed
+		} else if herr != nil {
+			logHook("jcode %s: holder messages: %v", short(sid), herr)
+		}
 		// Mid-turn recall (x8zzzn): the park is the turn's anchor even with
 		// no block, so the turn's tool calls can find what is typed into it.
 		p := harness.Parked{Turn: turn.ID, Block: resp.Block}
@@ -1117,6 +1134,10 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 	msgs, err := deliverMsgAgy(conv, b.Cwd)
 	steps = append(steps, msgs...) // already delivered, even when a later one failed
 	errs = append(errs, err)
+	// wftee6: filed for the board's holder of this conversation's name.
+	hm, herr := deliverMsgHolder("antigravity", conv, user, b.Cwd)
+	steps = append(steps, hm...)
+	errs = append(errs, herr)
 	if len(msgs) > 0 {
 		logHook("antigravity %s %s: delivered %d filed messages", short(conv), in.HookEventName, len(msgs))
 	}
