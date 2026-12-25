@@ -101,3 +101,4 @@ AMEND done, tip e502395c7 (pushed; main merged, already up to date). 1 restart: 
   A new rule from sz4vk6, whose land failed on four jobs: "tui whole" must include ./huginn/internal/tui/tmux, its own package with its own screen files, and ./internal/... finds a new HUG_ name that is not on the list. I am fixing sz4vk6 myself, nothing for you to do there.
 - 2026-12-25T11:42 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T11:55 panda read the answer: hug task note qsv5yk "AMEND done, tip e502395c7 (pushed; main merged, already up to date). 1 restart: wakeTarget (wake.go) re-resolves the NA…"
+- 2026-12-25T11:55 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
