@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T00:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T00:55"
 ---
 
 ## Goal
@@ -33,11 +35,13 @@ huginn/internal/land/land.go: wt := filepath.Join(common, 'hug-land', 'replay').
 
 ## Acceptance
 - [x] Test: the replay folder of a land is under the user cache folder, one per repository, and two repositories do not share it (red first)
-- [ ] Test: a land finds and removes the old .git/hug-land/replay, and git worktree list has no dead entry
+- [x] Test: a land finds and removes the old .git/hug-land/replay, and git worktree list has no dead entry
 
 ## Notes
 
 
 check 1: red c11bab046 TestReplayFolderIsUnderTheCacheOnePerRepository ('replay folder .../.git/hug-land/replay is not under the cache folder', 'is inside .git'); green 02128afb0: Env.CacheDir (cli: os.UserCacheDir()/hug, App.LandCache for tests), folder CACHE/KEY/hug-land/replay, KEY = sha256 of the common dir; two repositories differ. Mutant: CacheDir ignored = the red run
+check 2: TestLandRemovesTheOldReplayFolderInGit: an old registered worktree in .git/hug-land/replay is removed and git worktree list has no hug-land entry; mutant (old folder not removed) fails it. It passed before the move (same path was removed anyway), so no red; hug-land.lock stays at common/hug-land.lock, tcarja lock tests unchanged and pass
 ## History
 - 2026-12-25T00:43 todo -> doing/active (take)
+- 2026-12-25T00:55 doing/active -> doing/review (review: panda ticked the last own check)
