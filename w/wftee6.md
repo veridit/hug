@@ -12,12 +12,16 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
 doing_since: "2026-12-25T17:39"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+asked_what: "Check 2 refuses an ended namesake elsewhere when NAME is no holder here. Today that case is filed for the ended session (resolve fallback 'newest in my reach'), also for an ended jcode session in the same client, which is a designed wait for its next session. Do I refuse for every harness (my default: the trial was PiG, but one rule is simpler), or only when the ended namesake is a PiG/agent session and keep the jcode wait?"
+asked_for: "crab"
+asked_since: "2026-12-25T17:45"
+asked_by: "panda"
 ---
 
 ## Goal
@@ -35,6 +39,10 @@ This board's people and holders first. A live namesake in another project only w
 - [ ] Test: NAME holds a task here and has no session here, a namesake ended elsewhere: the message is filed on this board and delivered when NAME starts here
 - [ ] Test: NAME is unknown here and only an ended namesake exists elsewhere: refused, with a fix that names it by its place
 
+## Questions
+- 2026-12-25T17:45 question 1 by panda to crab:
+  Check 2 refuses an ended namesake elsewhere when NAME is no holder here. Today that case is filed for the ended session (resolve fallback 'newest in my reach'), also for an ended jcode session in the same client, which is a designed wait for its next session. Do I refuse for every harness (my default: the trial was PiG, but one rule is simpler), or only when the ended namesake is a PiG/agent session and keep the jcode wait?
+
 ## Notes
 
 
@@ -42,3 +50,4 @@ handover: state: taken by panda (estimate $3), nothing built or measured yet. 9e
 DESIGN (worktree .hug/wt/panda-wftee6, origin/main fcfcb1a9c, no code yet). Cause: msg.go resolve(), not strict, no NAME in my repo: the fallback 'newest in my reach' (pick from cands, ~msg.go:640) takes an ENDED namesake of another repo and files it unread there. Fix: (1) holder test taskHolders(gitdir,name): NAME is assignee of a task on hug/tasks (heads or origin) in a state other than done; read like taskHolder in sent.go (git, no Store). My default: any non-done state. (2) beside startingMember (before agentNamed): holderHere, same guards (no live NAME working in this repo, jcode or agent), same hTeam party, so the message is filed in this board's office with the waiting marker and DeliverTeam hands it over at NAME's first hook here. A holder beats a live namesake elsewhere, as startingMember does. (3) check 2: NAME no holder here, only an ENDED namesake elsewhere: refuse 'no NAME on this board; an ended NAME is in REPO (SID)', fix: hug msg send SID "text". A live namesake in reach stays as today. Tests red first with w.addSession(name,repoB,deadPID) plus a task file with that assignee on repoA's tasks branch.
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
+- 2026-12-25T17:45 doing/active -> doing/asked (ask)
