@@ -69,3 +69,23 @@ func TestPokeLeavesTheDiffOutWithoutACommit(t *testing.T) {
 		t.Errorf("poke of work with no commit:\n%s", got)
 	}
 }
+
+func coveredRow(checks string) []byte {
+	return []byte(fmt.Sprintf(`{"id":"abc123","state":"doing","stage":"active","notes":"check 1: SHA abc","review_cover":"covered","review_tip":"0123456789abcdef","acceptance":[%s]}`+"\n", checks))
+}
+
+func TestCoveredPokeAsksThePersonWhoseCheckIsOpenInsteadOfDone(t *testing.T) {
+	t.Parallel()
+	got, _ := (&Poker{}).Poke(coveredRow(`{"text":"one","state":"ticked","checked":true},{"text":"@jhf: confirms on his board","state":"open"}`), "h1", "")
+	if strings.Contains(got, "fix: hug task done") || !strings.Contains(got, "only check 2, jhf's, is open") || !strings.Contains(got, "fix: hug task ask abc123 --to jhf --check 2 -") {
+		t.Errorf("covered poke with a person's check open:\n%s", got)
+	}
+}
+
+func TestCoveredPokeSaysDoneWhenNoCheckIsOpen(t *testing.T) {
+	t.Parallel()
+	got, _ := (&Poker{}).Poke(coveredRow(`{"text":"one","state":"ticked","checked":true}`), "h1", "")
+	if !strings.Contains(got, "fix: hug task done abc123") || strings.Contains(got, "hug task ask") {
+		t.Errorf("covered poke with every check ticked:\n%s", got)
+	}
+}

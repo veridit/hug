@@ -225,6 +225,18 @@ func reviewReason(r pokeRow) string {
 	}
 	switch r.ReviewCover {
 	case "covered":
+		// done refuses an open check, so a check that is another party's
+		// is asked of them instead.
+		for i, a := range r.Acceptance {
+			if a.State != "open" {
+				continue
+			}
+			who := "NAME"
+			if m := otherCheck.FindString(strings.TrimSpace(a.Text)); m != "" {
+				who = strings.TrimSuffix(strings.TrimPrefix(m, "@"), ":")
+			}
+			return fmt.Sprintf("a review by another session covers the last commit%s; only check %d, %s's, is open, and hug task done refuses it.\nfix: hug task ask %s --to %s --check %d - (the question on stdin)", at, i+1, who, r.ID, who, i+1)
+		}
 		return "a review by another session covers the last commit" + at + ".\nfix: hug task done " + r.ID
 	case "older":
 		return "all your checks are ticked and a commit" + at + " is newer than the last review.\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's); it reads hug task show " + r.ID + diffOf(r.ReviewTip)

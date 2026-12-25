@@ -195,3 +195,32 @@ func TestWaitsOnAndLsKnowALandedTaskIsReviewed(t *testing.T) {
 		}
 	}
 }
+
+// The command a covered poke prints (piginbox: hug task ask ID --to NAME
+// --check N -, the question on stdin) works when pasted.
+func TestThePrintedAskCommandOfACoveredPokeWorks(t *testing.T) {
+	t.Parallel()
+	a := reviewBoardPeople(t)
+	id := execute(t, a, "new", "Covered", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one holds", "--accept", "@jhf: confirms on his board")["task"].(Reply)["id"].(string)
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "panda")
+	execute(t, a, "check", id, "1")
+	a.In = strings.NewReader("Does it hold on your board?\n")
+	r := execute(t, a, "ask", id, "--to", "jhf", "--check", "2", "-", "--as", "panda")
+	if r["task"] == nil {
+		t.Fatalf("ask reply: %v", r)
+	}
+	if f := taskFile(t, a, id); !strings.Contains(f, "Does it hold on your board?") {
+		t.Fatalf("the question from stdin is not on the task:\n%s", f)
+	}
+}
+
+func reviewBoardPeople(t *testing.T) *App {
+	t.Helper()
+	a := app(t)
+	a.Env["HUG_USER"] = ""
+	execute(t, a, "init")
+	if code, out := runText(a, "people", "add", "jhf", "jorgen@veridit.no"); code != 0 {
+		t.Fatalf("people add: %d\n%s", code, out)
+	}
+	return a
+}
