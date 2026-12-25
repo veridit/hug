@@ -123,6 +123,7 @@ landed eda468e on main 2026-12-25: Land bkeg94 on main (bkeg94)
 shipped in v2612.0.49 (5c469d0)
 handed on after v2612.0.49: check 2 open, panda's active work
 REVIEW bkeg94-search: branch bkeg94-search, tip e47a6782d6d542189bae0f687c3685662672a477 (origin/main e84b9a379 v2612.0.49 merged, builds, pushed). Worktree .hug/wt/panda-bkeg94-search. Fragment changelog.d/bkeg94-search.md. Contents: sketch scan (two reads, one transaction), overlap (embed prefetch + split nudge), find single flight (state in key). Crab approved the code at b76133480. Check 2 stays open.
+hug land (crab): step: replayed e47a6782d6d542189bae0f687c3685662672a477 as eb1e6ca7091b93116d9efba273b23323bc2a7725 onto origin/main b0701f44fdc74d2537ba5d797ab54265914da264
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
