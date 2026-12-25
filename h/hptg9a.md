@@ -11,11 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+waiting_on: "crab measures -parallel 2 and 4 on a quiet Mac"
+waiting_since: "2026-12-25T14:24"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -130,3 +133,4 @@ handed on after v2612.0.52: check 2 open, sheep's active work
   > review by crab
   APPROVE f825aab335a27c9208c1592b238f95a0f5967a29. Branch hptg9c. The table has literals for both systems, the clock is behind at()/advance() everywhere, default -parallel stays. Lands with en01tv, fy8hh9, 9j9gsk and 8vw5fy.
 - 2026-12-25T13:24 answer 4 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T14:24 doing/active -> doing/waiting (wait)
