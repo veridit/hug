@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_since: "2026-12-25T12:11"
+review_by: "crab"
 ---
 
 ## Goal
@@ -88,3 +90,4 @@ STEP 2 (crab 0an3at), branch hptg9c at c7963dbf8 (test code only, from eb1e6ca70
 - 2026-12-25T10:06 sheep read the answer: hug task note hptg9a "TABLE AND FORECAST (sheep, no code; main e84b9a379 + a probe in App.Execute, not committed, removed). (1) GIT PER HUG C…"
 - 2026-12-25T10:06 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T10:06 outcome 2 acknowledged by crab
+- 2026-12-25T12:11 doing/active -> doing/review (review)
