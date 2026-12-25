@@ -208,6 +208,19 @@ func TestClaudeAndCodexVariableAloneIsNotEnough(t *testing.T) {
 	if _, ok := agents.Of(w.agentsDir, "codex", c.id); ok {
 		t.Error("a codex session of unknown pid was recorded")
 	}
+	// A process above that is not named codex is not it, given or guessed.
+	node := w.newPID()
+	w.procNames[node] = "node"
+	w.running[node] = true
+	for _, pid := range []int{node, 0} {
+		h := w.hookEnv(node)
+		if name, _, err := h.EnsureAgentSession("codex", c.id, pid, c.folder); err == nil || name != "" {
+			t.Errorf("a codex hook below a process named node (pid arg %d): name %q err %v, want refused", pid, name, err)
+		}
+	}
+	if _, ok := agents.Of(w.agentsDir, "codex", c.id); ok {
+		t.Error("a codex session below a process that is not codex was recorded")
+	}
 	noneFiled(t, w)
 }
 
