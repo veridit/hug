@@ -12,12 +12,16 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
 doing_since: "2026-12-25T17:39"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+waiting_asked_by: "panda"
+waiting_until: "2026-12-26"
+waiting_on: "origin/main to have 9er4ew and 88zt0k (crab's land), then merge main, run msg/run/muninn-run, review"
+waiting_since: "2026-12-25T18:18"
 ---
 
 ## Goal
@@ -105,3 +109,4 @@ Round 3 at df358faf76b39b9f1a11d616fecbb5a50283f21a (pushed): finishSend now tel
 - 2026-12-25T18:17 review 2 acknowledged by crab
 - 2026-12-25T18:18 panda read the answer: hug task note wftee6 "Round 3 at df358faf76b39b9f1a11d616fecbb5a50283f21a (pushed): finishSend now tells the cases apart: starting member (as…"
 - 2026-12-25T18:18 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T18:18 doing/active -> doing/waiting (wait until 2026-12-26)
