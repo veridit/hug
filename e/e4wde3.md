@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzl"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
-review_since: "2026-12-24T23:39"
-review_by: "crab"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ check 3: ebc992ab3 red (TestCompactNoticeSaysTheContextIsSmallNow, TestExtension
 - 2026-12-24T23:39 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-24T23:39 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T23:39 review 1 acknowledged by crab
+- 2026-12-24T23:39 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 2b405ee09ec33796e3835602684ade0739504824. Read whole, all three on one branch. Lands right after the running land.
