@@ -39,5 +39,6 @@ Cause: 'landed SHA on main' is noted only for commits whose message names the ta
 ## Notes
 
 
+DESIGN (sheep). Fact: git's. In the deduce pass (cli/deduce.go planDeductions, already a write path, already holding git), after PlanLanded: every task in state doing whose newest review answer approves with SHA X (Task.Landing != '', i.e. still in landing) is asked ONE git call: merge-base --is-ancestor X <main ref>; when true it gets the existing note LandedNote(commit X, branch) = 'landed X7 on main DATE: SUBJECT' (hasNote prefix 'landed X7' keeps it once), which landingOf already reads as landed (prefix of the approved sha), so stage leaves landing in the same Parse; no second rule in the cue. A replayed land commit is covered as today by hug land's own 'on main' note. Not read: git is not run on reads (board commands); only the deduce pass (sync, background, hug land's end) asks, and only for landing tasks (a handful). X not on main -> no note (check 2). Idempotent per task and commit. Tests (red first): cli, land fixture: A and B approved on one tip whose commit names only A; hug land A; both leave landing, B has 'landed <approved7> on main', hug task next/lines do not tell to land B; and B approved on a commit not on main stays landing.
 ## History
 - 2026-12-25T07:31 todo -> doing/active (take)
