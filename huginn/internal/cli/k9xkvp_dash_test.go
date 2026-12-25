@@ -28,7 +28,7 @@ var dashTable = map[string][]string{
 	"requests": nil, "coordinator": nil, "memory": nil, "plan": nil, "next": nil, "rebalance": nil, "types": nil,
 	"states": nil, "people": nil, "tags": nil, "models": nil, "lint": nil, "sync": nil, "deduce": nil, "land": nil,
 	"import": nil, "board": nil, "tui": nil, "mcp": nil, "install": nil, "uninstall": nil, "upgrade": nil,
-	"attach": nil, "detach": nil, "file": nil, "reflections": nil, "help": nil,
+	"attach": nil, "defects": nil, "detach": nil, "file": nil, "reflections": nil, "help": nil,
 }
 
 func TestEveryCommandIsInTheDashTable(t *testing.T) {
