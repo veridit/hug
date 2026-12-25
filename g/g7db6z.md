@@ -1,7 +1,7 @@
 ---
 id: g7db6z
 title: "hug records each successful task touch: time, session, task"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzwhh"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
-doing_since: "2026-12-25T01:43"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T04:00"
+done_release: "v2612.0.46"
 ---
 
 ## Goal
@@ -58,6 +58,7 @@ landed 9760b11 on main 2026-12-25: hug records a touch for each successful task 
 landed c8df1f3 on main 2026-12-25: touch-read sessions stay in the cache; structured task_* calls stay read…
 landed 608be0c on main 2026-12-25: touchIndex gives each touch once (g7db6z)
 landed 9957576 on main 2026-12-25: Land g7db6z on main (g7db6z)
+shipped in v2612.0.46 (9760b11)
 ## History
 - 2026-12-25T01:43 todo -> doing/active (take)
 - 2026-12-25T01:56 doing/active -> doing/waiting (wait until 2026-12-26)
@@ -85,3 +86,4 @@ landed 9957576 on main 2026-12-25: Land g7db6z on main (g7db6z)
   > review by crab
   APPROVE 608be0c213bc6fcd04735808b8d6d947546f6a6a
 - 2026-12-25T03:11 answer 3 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T04:00 doing/active -> done (done, by release v2612.0.46: every check holds); was doing_since: 2026-12-25T01:43

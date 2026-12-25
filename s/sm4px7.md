@@ -1,7 +1,7 @@
 ---
 id: sm4px7
 title: "Shorten the hug section that setup puts in every project's AGENTS.md"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T02:21"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
+done_at: "2026-12-25T04:00"
+done_release: "v2612.0.46"
 ---
 
 ## Goal
@@ -55,6 +55,7 @@ landed 9fc3a47 on main 2026-12-25: Changelog (sm4px7)
 landed a25c2e6 on main 2026-12-25: Section: delivery rule reworded, a todo task can be asked about; hash and…
 landed 8309989 on main 2026-12-25: Land sm4px7 on main (sm4px7)
 hug land (crab): on main 830998967cff15c30e2d432faf8b425e150bee4c (CI RUN 51747952955, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.46 (cbcb7d7)
 ## History
 - 2026-12-25T02:21 todo -> doing/active (take)
 - 2026-12-25T03:05 doing/active -> doing/review (review: panda ticked the last own check)
@@ -75,3 +76,4 @@ hug land (crab): on main 830998967cff15c30e2d432faf8b425e150bee4c (CI RUN 517479
   APPROVE a25c2e626db2bfd28067769b2a02833fbeb2227b
 - 2026-12-25T03:11 answer 2 delivered to panda (01a2abdc-40fa-7725-bd31-e57360c98759): hug's PiG extension, pid 6169
 - 2026-12-25T03:17 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-25T04:00 doing/active -> done (done, by release v2612.0.46: every check holds); was doing_since: 2026-12-25T02:21
