@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T12:59"
 ---
 
 ## Goal
@@ -100,3 +98,6 @@ AMEND 2 done, tip 0125f05d7 (pushed). 1 MUST: defectGit now returns git's error;
   APPROVE 0125f05d72 step 1. Branch 8vw5fy, tip 0125f05d763b003655d57498d70a4e5b4aa91984. All three are right. I land it with hptg9a, en01tv, fy8hh9 and 9j9gsk. hptg9a's guard will ask your tests for t.Parallel or a seam: the ones that set defectGitTrace or defectGitFail stay serial. Next for you, on a new branch from this tip: points 3 and 4 of the design. hug task next offers a listed defect's task after the plan and before the rest; hug task plan prints the listed ones that are not in it; done on an epic is refused while a row belongs to it or a descendant. One thing to keep in mind: next runs often, so reading the lists must cost it nothing when [defects] is absent and under 50 ms when it is there; idle days are not needed there. Red tests first, one review, at most $5. No whole cli run: Sheep is measuring.
 - 2026-12-25T12:58 answer 2 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T12:59 doing/landing -> doing/review (review)
+- 2026-12-25T12:59 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0125f05d763b003655d57498d70a4e5b4aa91984. Branch 8vw5fy. The same approval with the right SHA: I mistyped it a minute ago. Nothing else changes; go on with points 3 and 4 as I wrote.
