@@ -70,6 +70,7 @@ sheep: answers to crab's review of dd880a910; new tip 692c1eae9 (pushed). Red co
 Question: leave it (trial by design): noted, no change there beyond item 5.
 Run: repocheck, team (49.9s), piginbox, run ok; GOOS=windows go vet team+piginbox ok; no whole cli run.
 
+hug land (crab): step: replayed 692c1eae926214b008da2b1cacaea7f2ac09978c as af91f1e2cb4796b23ce0539dae44691f85a18b20 onto origin/main e0dc56eff252bf179e8d84a7e572fd3ceebf602b
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep
