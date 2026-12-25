@@ -148,6 +148,34 @@ func PlanLanded(commits []Commit, branch string, get func(id string) *Document) 
 	return out
 }
 
+// PlanApproved returns the landed note for each landing task (doing, its
+// newest approval not on main by any note) whose approved commit is on main
+// (9xmegg): the commit may have reached main on another task's branch, or in a
+// replay naming other ids, so no subject names this task. onMain answers for
+// an approved SHA: the commit when it is an ancestor of main. Same note, same
+// once-only prefix as PlanLanded; landingOf reads it as the land.
+func PlanApproved(landing []*Document, branch string, onMain func(sha string) (Commit, bool)) []Deduction {
+	var out []Deduction
+	for _, d := range landing {
+		sha := d.Task.Landing
+		if sha == "" || d.Task.State != "doing" {
+			continue
+		}
+		c, ok := onMain(sha)
+		if !ok || hasNote(d, "landed "+c.Short()) {
+			continue
+		}
+		out = append(out, Deduction{
+			ID: d.Task.ID, Owner: strings.Join(d.Task.Assignee, ", "),
+			Observed: "its approved commit " + c.Short() + " is on " + branch,
+			Marked:   "landed " + c.Short(),
+			Fix:      "hug task note " + d.Task.ID + ` "not landed: ` + c.Short() + ` (why)"`,
+			Note:     LandedNote(c, branch),
+		})
+	}
+	return out
+}
+
 // PlanShipped returns what a new release tag says: each ticket named by a
 // commit new in the tag gets "shipped in TAG", once per tag.
 func PlanShipped(tag string, commits []Commit, get func(id string) *Document) []Deduction {
