@@ -1344,3 +1344,11 @@ func pigFix(getenv func(string) string, retry string) string {
 func inPig(getenv func(string) string) bool {
 	return getenv("PI_SESSION_ID") != "" || getenv("PI_SESSION_FILE") != "" || getenv("PI_CODING_AGENT") != ""
 }
+
+// EnsureAgentSession is the hook of a Claude Code or Codex session (ykxvxk):
+// it records that session id of harnessName runs as process pid in folder
+// (a resumed session: the new pid replaces the old) and names the session
+// when it has no name, as EnsureAgentName does. Stub: not built yet.
+func (e Env) EnsureAgentSession(harnessName, id string, pid int, folder string) (name, told string, err error) {
+	return "", "", refuse("EnsureAgentSession is not built", "ykxvxk")
+}
