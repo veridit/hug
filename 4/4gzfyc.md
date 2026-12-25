@@ -11,13 +11,11 @@ created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
 doing_since: "2026-12-25T01:09"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T02:07"
 ---
 
 ## Goal
@@ -58,3 +56,6 @@ check 3: 3bb51fc41: red tests (TestShippedSectionHashesEndWithToday, TestBoardCu
 - 2026-12-25T02:07 panda read the answer: hug task review 4gzfyc
 - 2026-12-25T02:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T02:09 outcome 1 acknowledged by crab
+- 2026-12-25T02:09 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE ea10ee099c526d529a4f4f4c8a451286634eb748
