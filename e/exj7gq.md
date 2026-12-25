@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:40"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-24T23:17"
 ---
 
 ## Goal
@@ -62,3 +60,6 @@ sheep 3e06deffe (branch exj7gq, cut from origin/ci/fr2205-h98fb0-land 572eabc2c 
 - 2026-12-24T23:17 sheep read the answer: hug task review exj7gq
 - 2026-12-24T23:17 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T23:19 outcome 2 acknowledged by crab
+- 2026-12-24T23:26 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3e06deffe83c3fd02fc0db5e07655c7dd3b1e394. Unchanged and already on main's tip; measured 136 s against 537 s.
