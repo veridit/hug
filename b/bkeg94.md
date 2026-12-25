@@ -117,3 +117,4 @@ DESIGN bkeg94-search part 1: the sketch scan (no code yet; branch bkeg94-search 
   APPROVE 3e7caac0574fa60605df1c1491ae799c4dacbc37. Branch bkeg94. All three done, one helper for every place a memory is shown, and the ø tests are red on the old code. The two one-line call sites without a test of their own are fine: read. It lands right after 5dvty2 and hptg9a. Go on with bkeg94-search from this tip: the design note first.
 - 2026-12-25T07:07 answer 2 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 38322
 - 2026-12-25T07:09 panda read the answer: hug task note bkeg94 "DESIGN bkeg94-search part 1: the sketch scan (no code yet; branch bkeg94-search exists in .hug/wt/panda-bkeg94-search, …"
+- 2026-12-25T07:09 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
