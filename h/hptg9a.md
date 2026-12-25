@@ -16,8 +16,8 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-waiting_on: "sz4vk6 and qsv5yk landing on main (crab tells me)"
-waiting_since: "2026-12-25T12:15"
+waiting_on: "crab picks the parallel number"
+waiting_since: "2026-12-25T13:21"
 waiting_asked_by: "sheep"
 ---
 
