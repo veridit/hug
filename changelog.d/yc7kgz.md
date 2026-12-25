@@ -1,0 +1,1 @@
+- hug's pig extension shows usage against time passed: `/usage` and one footer part for every account pig is signed in to, with one read per five minutes shared by all sessions. `"pig": {"usage": false}` in hug's config.json turns it off.

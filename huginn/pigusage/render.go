@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/veridit/hug/huginn/pigusage/pace"
 )
@@ -76,20 +77,23 @@ func Render(c Cache, now time.Time, width int, colour bool, trunc func(string, i
 				out = append(out, fmt.Sprintf("  %-11s", w.Name)+Dim(bar(0, 0, false)+"  "+r.Advice()))
 				continue
 			}
-			out = append(out, fmt.Sprintf("  %-11s%s  %3.0f%% used %3.0f%% time  %s  %s", w.Name,
-				paint(r.Verdict, bar(w.Used, r.Elapsed, true)), w.Used, r.Elapsed,
-				paint(r.Verdict, r.Verdict.Mark()+" "+r.Advice()), Dim("↻ "+pace.Dur(r.Left))))
+			out = append(out, windowRow(w, r, width)...)
 		}
 		if a.Balance != nil {
 			s := fmt.Sprintf("  %.2f %s left", *a.Balance, a.Unit)
+			var rate string
 			if burn, ok := pace.Burn(c.Samples[a.Key]); !ok {
-				s += Dim("   spending rate shows after a day of readings")
+				rate = Dim("spending rate shows after a day of readings")
 			} else if burn > 0 {
-				s += fmt.Sprintf("   %.2f a day, lasts %.0f days", burn, *a.Balance/burn)
+				rate = fmt.Sprintf("%.2f a day, lasts %.0f days", burn, *a.Balance/burn)
 			} else {
-				s += Dim("   nothing spent lately")
+				rate = Dim("nothing spent lately")
 			}
-			out = append(out, s)
+			if utf8.RuneCountInString(plain(s+"   "+rate)) <= width {
+				out = append(out, s+"   "+rate)
+			} else {
+				out = append(out, s, "    "+rate)
+			}
 		}
 		out = append(out, "")
 	}
@@ -148,4 +152,20 @@ func Footer(c Cache, now time.Time) string {
 			paint(pr.Verdict, fmt.Sprintf("%s %.0f%%/%.0f%%t", pr.Verdict.Mark(), w.Used, pr.Elapsed)))
 	}
 	return strings.Join(parts, " · ")
+}
+
+// windowRow is one window: on one line when it fits, else the numbers on the
+// first and the advice, whole, on a second (the terminal would cut it off).
+func windowRow(w pace.Window, r pace.Result, width int) []string {
+	advice := paint(r.Verdict, r.Verdict.Mark()+" "+r.Advice())
+	left := Dim("↻ " + pace.Dur(r.Left))
+	b := paint(r.Verdict, bar(w.Used, r.Elapsed, true))
+	one := fmt.Sprintf("  %-11s%s  %3.0f%% used %3.0f%% time  %s  %s", w.Name, b, w.Used, r.Elapsed, advice, left)
+	if utf8.RuneCountInString(plain(one)) <= width {
+		return []string{one}
+	}
+	return []string{
+		fmt.Sprintf("  %-11s%s  %.0f%%/%.0f%%t  %s", w.Name, b, w.Used, r.Elapsed, left),
+		"    " + advice,
+	}
 }

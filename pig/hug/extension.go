@@ -48,6 +48,13 @@
 //     blocked before it runs, with the reason and a fix: line, by the check
 //     every harness shares (huginn/guard). No model call, no prompt.
 //
+//   - Usage (yc7kgz): /usage and one footer part show, for every account pig is
+//     signed in to, how much of each limit is used against how much of its
+//     time has passed (usage.go; the reading is huginn/pigusage). Sessions
+//     share one read per five minutes through a cache in hug's data folder.
+//     "pig": {"usage": false} in hug's config.json (hug mem config shows where) turns it
+//     off: no request, no footer part.
+//
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
 
@@ -495,6 +502,7 @@ func Extension() *sdk.Extension {
 		end()
 		return nil, nil
 	})
+	addUsage(e) // usage against time passed (yc7kgz): usage.go
 	return e
 }
 

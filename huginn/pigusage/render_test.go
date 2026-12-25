@@ -94,10 +94,11 @@ func TestRowsFitTheWidthWithTheAdviceWhole(t *testing.T) {
 	mk := func(name string, used, elapsed float64, length time.Duration) pace.Window {
 		return pace.Window{Name: name, Used: used, Length: length, Reset: now.Add(time.Duration(float64(length) * (1 - elapsed/100)))}
 	}
+	bal := 12.34
 	c := Cache{Accounts: []Account{{Key: "anthropic", Title: "Claude  someone.long@example.test", Short: "Claude", Windows: []pace.Window{
 		mk("5h", 80, 20, 5*hour), mk("7d", 20, 80, 7*day), mk("7d Fable", 100, 50, 7*day), mk("7d Opus", 50, 50, 7*day),
-	}}}}
-	wantAdvice := []string{"slow down: out in", "use more: 25% at reset", "limit reached", "on pace: 100% at reset"}
+	}}, {Key: "deepseek", Title: "DeepSeek (prepaid)", Short: "DeepSeek", Balance: &bal, Unit: "USD"}}}
+	wantAdvice := []string{"slow down: out in", "use more: 25% at reset", "limit reached", "on pace: 100% at reset", "spending rate shows after a day of readings"}
 	for _, width := range []int{60, 80, 100, 120} {
 		cut := false
 		trunc := func(s string, w int) string {

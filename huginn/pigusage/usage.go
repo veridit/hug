@@ -11,7 +11,11 @@ package pigusage
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
+	"os"
 	"path/filepath"
 	"slices"
 	"time"
@@ -75,16 +79,146 @@ func (r *Reader) clock() time.Time {
 	return time.Now()
 }
 
+// Enabled is the pig.usage setting, read at each call so that turning it off
+// stops the requests of a running session. Missing, unreadable or not false
+// means on.
+func (r *Reader) Enabled() bool {
+	b, err := os.ReadFile(r.SettingsFile)
+	if err != nil {
+		return true
+	}
+	var f struct {
+		Pig struct {
+			Usage *bool `json:"usage"`
+		} `json:"pig"`
+	}
+	if json.Unmarshal(b, &f) != nil || f.Pig.Usage == nil {
+		return true
+	}
+	return *f.Pig.Usage
+}
+
 func (r *Reader) authPath() string { return filepath.Join(r.AgentDir, "auth.json") }
 
-// Stubs: the behaviour comes in the next commit (yc7kgz).
-func (r *Reader) Enabled() bool { return true }
+// logins is the providers pig is signed in to. Only the names are read.
+func (r *Reader) logins() map[string]bool {
+	var m map[string]json.RawMessage
+	b, _ := os.ReadFile(r.authPath())
+	_ = json.Unmarshal(b, &m)
+	out := map[string]bool{}
+	for k := range m {
+		out[k] = true
+	}
+	return out
+}
 
-func (r *Reader) ReadCache() Cache { return Cache{} }
+// ReadCache is the cache as it is, with no network: accounts pig is signed
+// out of are gone.
+func (r *Reader) ReadCache() Cache {
+	var c Cache
+	b, err := os.ReadFile(r.CacheFile)
+	switch {
+	case err == nil:
+		_ = json.Unmarshal(b, &c)
+	case errors.Is(err, os.ErrNotExist) && r.OldCacheFile != "":
+		// Only the samples (a day's spending needs a day of them) move over.
+		var old Cache
+		if b, err := os.ReadFile(r.OldCacheFile); err == nil && json.Unmarshal(b, &old) == nil {
+			c.Samples = old.Samples
+		}
+	}
+	pig := r.logins()
+	c.Accounts = slices.DeleteFunc(c.Accounts, func(a Account) bool { return !pig[a.Key] })
+	return c
+}
 
-func (r *Reader) logins() map[string]bool { return map[string]bool{} }
+func (r *Reader) saveCache(c Cache) {
+	b, err := json.MarshalIndent(c, "", " ")
+	if err != nil {
+		return
+	}
+	if os.MkdirAll(filepath.Dir(r.CacheFile), 0o700) != nil {
+		return
+	}
+	tmp := fmt.Sprintf("%s.%d", r.CacheFile, os.Getpid())
+	if os.WriteFile(tmp, b, 0o600) == nil {
+		if os.Rename(tmp, r.CacheFile) != nil {
+			_ = os.Remove(tmp)
+		}
+	}
+}
 
-func (r *Reader) Load(force bool) (c Cache, busy bool) { return Cache{}, false }
+// fresh: a read newer than MaxAge, and pig's login file not changed since
+// (pig rewrites auth.json when you sign in or out: read again at once).
+func (r *Reader) fresh(c Cache) bool {
+	if st, err := os.Stat(r.authPath()); err == nil && st.ModTime().After(c.At) {
+		return false
+	}
+	return !c.At.IsZero() && r.clock().Sub(c.At) < MaxAge
+}
+
+// lock takes the one-reader lock next to the cache. A lock older than
+// StaleLock is a crashed reader's and is taken over.
+func (r *Reader) lock() (unlock func(), ok bool) {
+	path := r.CacheFile + ".lock"
+	if os.MkdirAll(filepath.Dir(path), 0o700) != nil {
+		return nil, false
+	}
+	for range 2 {
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err == nil {
+			fmt.Fprintf(f, "%d\n", os.Getpid())
+			f.Close()
+			return func() { _ = os.Remove(path) }, true
+		}
+		st, serr := os.Stat(path)
+		if serr != nil || r.clock().Sub(st.ModTime()) < StaleLock {
+			return nil, false
+		}
+		_ = os.Remove(path)
+	}
+	return nil, false
+}
+
+// Load is the cache, read from the providers first when it is older than
+// MaxAge or force asks. Of the sessions that ask together one reads; the rest
+// return the cache they have at once, busy true, and ask again a little
+// later. With pig.usage off nothing is read and the cache is empty.
+func (r *Reader) Load(force bool) (c Cache, busy bool) {
+	if !r.Enabled() {
+		return Cache{}, false
+	}
+	c = r.ReadCache()
+	if !force && r.fresh(c) {
+		return c, false
+	}
+	if r.beforeLock != nil {
+		r.beforeLock()
+	}
+	unlock, ok := r.lock()
+	if !ok {
+		return c, true
+	}
+	defer unlock()
+	if !force {
+		// Whoever held the lock before us has just written it.
+		if c = r.ReadCache(); r.fresh(c) {
+			return c, false
+		}
+	}
+	ctx, cancel := r.deadline()
+	defer cancel()
+	c = merge(c, r.fetchAll(ctx), r.clock())
+	r.saveCache(c)
+	return c, false
+}
+
+func (r *Reader) deadline() (context.Context, context.CancelFunc) {
+	if r.fetchCtx != nil {
+		return r.fetchCtx()
+	}
+	return context.WithTimeout(context.Background(), FetchTimeout)
+}
 
 // merge folds a fresh read into the cache. No answer keeps the last numbers,
 // and no row if there never were any. A dead login shows no numbers, only
