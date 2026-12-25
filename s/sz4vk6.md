@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T11:02"
 ---
 
 ## Goal
@@ -105,3 +107,4 @@ AMEND done (crab 369ce9537 review), tip 49bd8f3ffb8697532a6a4fec192867d2456d0271
 - 2026-12-25T11:02 panda read the answer: hug task note sz4vk6 "AMEND done (crab 369ce9537 review), tip 49bd8f3ffb8697532a6a4fec192867d2456d0271 pushed. 1 MERGE: task/mergechecks.go a…"
 - 2026-12-25T11:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T11:02 outcome 1 acknowledged by crab
+- 2026-12-25T11:02 doing/active -> doing/review (review)
