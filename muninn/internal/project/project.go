@@ -165,28 +165,34 @@ func find(dir string, create bool) (Project, error) {
 	}
 	key := findKey{abs, create}
 	state, valid := gitState(abs)
+	// One lookup per folder and checkout state at a time: the hook's binding
+	// and its nudge ask together, both missed the memo, and both started git.
+	// The second waits for the first and takes its answer. The state is in
+	// the flight's key, as the memo checks it: a caller that has seen a newer
+	// state (a commit just made) never takes an answer begun under the old
+	// one. The memo and the flights are read in one section, and the memo is
+	// written before the flight is deleted, so a lookup that finishes never
+	// leaves neither (bkeg94-search).
+	fk := flightKey{key, state, valid}
 	findMu.Lock()
 	c, ok := findMemo[key]
-	findMu.Unlock()
 	if ok && (valid && c.state == state || !valid && c.state == "" && findNow().Sub(c.at) < findFor) {
+		findMu.Unlock()
 		return c.p, nil
 	}
-	// One lookup per folder at a time: the hook's binding and its nudge ask
-	// together, both missed the memo, and both started git. The second waits
-	// for the first and takes its answer (bkeg94-search).
-	findMu.Lock()
-	if other, ok := findFlights[key]; ok {
+	if other, ok := findFlights[fk]; ok {
 		findMu.Unlock()
 		findWaits.Add(1)
 		<-other.done
 		return other.p, other.err
 	}
-	call := &findCall{done: make(chan struct{})}
-	findFlights[key] = call
+	// If the lookup panics and a caller recovers, its waiters get this.
+	call := &findCall{done: make(chan struct{}), err: errors.New("hug: the project lookup did not finish\nfix: run the command again")}
+	findFlights[fk] = call
 	findMu.Unlock()
 	defer func() {
 		findMu.Lock()
-		delete(findFlights, key)
+		delete(findFlights, fk)
 		findMu.Unlock()
 		close(call.done)
 	}()
@@ -203,6 +209,13 @@ func find(dir string, create bool) (Project, error) {
 		findMu.Unlock()
 	}
 	return p, err
+}
+
+// flightKey is a lookup in flight: a folder at one checkout state.
+type flightKey struct {
+	findKey
+	state string
+	valid bool
 }
 
 // findCall is a lookup in flight.
@@ -297,7 +310,7 @@ var (
 	findMu   sync.Mutex
 	findMemo = map[findKey]foundAt{}
 	// findFlights holds the lookups in flight, by folder.
-	findFlights = map[findKey]*findCall{}
+	findFlights = map[flightKey]*findCall{}
 )
 
 // forgetFinds drops the memo (tests that change a repository in place).

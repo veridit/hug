@@ -13,6 +13,7 @@ import (
 // once (the binding, the nudge). Both missed the memo and both asked git.
 // One lookup per folder at a time: the second waits and takes the answer.
 func TestTwoFindsOfOneFolderAtOnceAskGitOnce(t *testing.T) {
+	w0 := findWaits.Load()
 	dir := t.TempDir()
 	gitInit(t, dir)
 	forgetFinds()
@@ -50,7 +51,7 @@ func TestTwoFindsOfOneFolderAtOnceAskGitOnce(t *testing.T) {
 	go func() { defer wg.Done(); got[1], _ = Find(dir, false); done2.Store(true) }()
 	// The second is either waiting for the first (counted) or, without the
 	// single flight, already through and finished.
-	for findWaits.Load() == 0 && !done2.Load() {
+	for findWaits.Load() == w0 && !done2.Load() {
 		runtime.Gosched()
 	}
 	close(release)
@@ -67,6 +68,7 @@ func TestTwoFindsOfOneFolderAtOnceAskGitOnce(t *testing.T) {
 // questions start together and still start 4 git processes (5dvty2's count),
 // not 6, however the two interleave.
 func TestTheBindingAndTheNudgeAskingTogetherStartFourGit(t *testing.T) {
+	w0 := findWaits.Load()
 	dir := sharingCheckout(t)
 	old := Spawn
 	Spawn = []string{"hug-test-never-run"}
@@ -93,7 +95,7 @@ func TestTheBindingAndTheNudgeAskingTogetherStartFourGit(t *testing.T) {
 		<-entered
 		var done atomic.Bool
 		go func() { defer wg.Done(); n = PrepareNudge(dir); done.Store(true) }()
-		for findWaits.Load() == 0 && !done.Load() {
+		for findWaits.Load() == w0 && !done.Load() {
 			runtime.Gosched()
 		}
 		close(release)
@@ -111,6 +113,7 @@ func TestTheBindingAndTheNudgeAskingTogetherStartFourGit(t *testing.T) {
 // caller that has seen a newer one (a commit or checkout just made): the memo
 // would have refused it, so the flight does too.
 func TestAFindDoesNotJoinALookupBegunUnderAnOlderCheckoutState(t *testing.T) {
+	w0 := findWaits.Load()
 	dir := t.TempDir()
 	gitInit(t, dir)
 	forgetFinds()
@@ -139,16 +142,16 @@ func TestAFindDoesNotJoinALookupBegunUnderAnOlderCheckoutState(t *testing.T) {
 	if err := os.RemoveAll(filepath.Join(dir, ".git")); err != nil {
 		t.Fatal(err)
 	}
-	gitInit(t, dir)
-	gitIn(t, dir, "commit", "-q", "--allow-empty", "-m", "another root")
+	gitIn(t, dir, "init", "-q")
+	gitIn(t, dir, "-c", "user.email=t@example.invalid", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "another root")
 	var got Project
 	var done atomic.Bool
 	wg.Add(1)
 	go func() { defer wg.Done(); got, _ = Find(dir, false); done.Store(true) }()
-	for findWaits.Load() == 0 && !done.Load() {
+	for findWaits.Load() == w0 && !done.Load() {
 		runtime.Gosched()
 	}
-	waited := findWaits.Load() != 0
+	waited := findWaits.Load() != w0
 	close(release)
 	wg.Wait()
 	if waited {
@@ -162,6 +165,7 @@ func TestAFindDoesNotJoinALookupBegunUnderAnOlderCheckoutState(t *testing.T) {
 // A lookup that panics (an MCP handler recovers) must not hand its waiter an
 // empty project and no error.
 func TestAWaiterOfALookupThatPanickedGetsAnError(t *testing.T) {
+	w0 := findWaits.Load()
 	dir := t.TempDir()
 	gitInit(t, dir)
 	forgetFinds()
@@ -191,12 +195,12 @@ func TestAWaiterOfALookupThatPanickedGetsAnError(t *testing.T) {
 	var done atomic.Bool
 	wg.Add(1)
 	go func() { defer wg.Done(); p, err = Find(dir, false); done.Store(true) }()
-	for findWaits.Load() == 0 && !done.Load() {
+	for findWaits.Load() == w0 && !done.Load() {
 		runtime.Gosched()
 	}
 	close(release)
 	wg.Wait()
-	if findWaits.Load() == 0 {
+	if findWaits.Load() == w0 {
 		t.Fatal("the second find did not wait: the test checks nothing")
 	}
 	if err == nil {
