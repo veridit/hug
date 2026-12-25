@@ -11,14 +11,12 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
 doing_since: "2026-12-25T00:53"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T00:56"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ check 1: TestReviewerWorktreeCommandIsDetachedWhenTheBranchIsCheckedOutElsewhere
 - 2026-12-25T00:56 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T00:56 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T00:56 review 1 acknowledged by crab
+- 2026-12-25T00:57 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, two cases; the rest is right. (1) A second review round: the reviewer's worktree NAME-ID is already there at the old tip, and 'worktree add' fails. mmmpk9 makes exactly that common (a reviewer restarts after its verdict). When the folder is this reviewer's worktree, move it to the new pushed tip (checkout --detach), and refuse with the engineer-style message if it has uncommitted changes. (2) No branch of the task's name does not mean no work: today 23hnb9, 5cmkj5 and qdxpch were on another task's branch. The fallback to origin/main must not be silent: the command prints one line saying it is at main because no branch ID exists, and to look for the branch in the task's notes. Then mmmpk9 on the same branch, and ask for one review of both.
