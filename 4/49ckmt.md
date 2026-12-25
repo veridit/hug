@@ -1,0 +1,29 @@
+---
+id: 49ckmt
+title: "hug team reads the board's hug.toml, not one in the project root"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+The foreman takes the coordinator's name, and role texts name the coordinator and owner, in a real project.
+
+## Purpose
+Trial 2026-12-25, v2612.0.52: hug team run foreman on a board with coordinator magpie started as lion. team.go coordinator() and owner() read ROOT/hug.toml; the board's is ROOT/.hug/tasks/hug.toml. The tests wrote it in the root, so they passed.
+
+## Principle
+One function gives the board folder, used by every reader in the team package. Tests put hug.toml where hug puts it.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: with hug.toml only in .hug/tasks, the foreman starts as the coordinator, and the texts name coordinator and owner
+- [ ] Live: the trial project's foreman starts as magpie
+
+## Notes
