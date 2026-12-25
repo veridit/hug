@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["sheep"]
 labels: ["team"]
-rank: "zzzzzzzzzzzz"
+rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
