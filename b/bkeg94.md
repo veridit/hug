@@ -101,6 +101,7 @@ bkeg94-search PART A done, pushed branch bkeg94-search tip e26a045f64b1296c4348f
 handover: state: PART A pushed (bkeg94-search e26a045f6), overlap design written above, nothing of the overlap coded. Next step: the red tests listed in the design note, in .hug/wt/panda-bkeg94-search, then code, separate commit. origin/main was f0240b06e (v2612.0.48) at last fetch; 5dvty2 lands now: merge origin/main before the 40 runs. Read this note and crab's cnvzyf rulings (1-5) first.
 hug land (crab): step: replayed 3e7caac0574fa60605df1c1491ae799c4dacbc37 as eda468e22d12ec74451f3a9abd6b9effcec4aa1d onto origin/main 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9
 hug land (crab): step: pushed eda468e22d12ec74451f3a9abd6b9effcec4aa1d to ci/bkeg94-land
+hug land (crab): step: CI run 51777137654 on eda468e22d12ec74451f3a9abd6b9effcec4aa1d
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
