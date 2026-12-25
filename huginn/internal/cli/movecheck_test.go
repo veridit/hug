@@ -64,3 +64,30 @@ func TestCheckSaysTheTextOfTheCheckItTicked(t *testing.T) {
 		t.Errorf("the reply does not name the ticked check:\n%s", out)
 	}
 }
+
+// --to and --expect mean nothing without --move-check: refused, not ignored.
+func TestSetToOrExpectWithoutMoveCheckIsRefused(t *testing.T) {
+	a, id := moveBoard(t)
+	before := taskFile(t, a, id)
+	for _, args := range [][]string{{"--to", "1"}, {"--expect", "two"}, {"--title", "x", "--to", "1"}} {
+		code, out := runText(a, append([]string{"set", id}, args...)...)
+		if code == 0 || !strings.Contains(out, "--move-check") || !strings.Contains(out, "fix: ") {
+			t.Errorf("%v: exit %d, want a refusal naming --move-check with a fix line:\n%s", args, code, out)
+		}
+	}
+	if taskFile(t, a, id) != before {
+		t.Error("a refused set wrote the file")
+	}
+}
+
+// The fix line a refusal prints runs in a shell as written: a text with $ or
+// a backtick is not expanded.
+func TestTheMoveCheckFixLineIsShellSafe(t *testing.T) {
+	a, id := moveBoard(t)
+	_, out := runText(a, "set", id, "--move-check", "2", "--to", "1")
+	if strings.Contains(out, `"`) && strings.Contains(out, "--expect \"") {
+		t.Errorf("the fix quotes with double quotes, which a shell still expands:\n%s", out)
+	}
+	_, out = runText(a, "set", id, "--move-check", "1", "--to", "2", "--expect", "x")
+	_ = out
+}

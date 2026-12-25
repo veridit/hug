@@ -214,3 +214,29 @@ func TestAcceptanceHeadingNamesMToMove(t *testing.T) {
 		}
 	}
 }
+
+// crab sz4vk6 amend 3: a grabbed check holds back a reload, as a grabbed task
+// does, and a page drawn after the checks went away does not panic.
+func TestACheckGrabHoldsBackAReload(t *testing.T) {
+	m, _, _ := checksModel(t, "third check")
+	m = press(m, "m", "j")
+	if !m.busy() {
+		t.Error("a grabbed check must hold back a reload, as a grabbed task does")
+	}
+	if m.pulsing() {
+		t.Error("the sign pulses during a check grab; it does not during a task grab")
+	}
+}
+
+func TestAGrabbedPageDrawsWhenChecksWentAway(t *testing.T) {
+	m, _, _ := checksModel(t, "third check", "fourth check")
+	m = press(m, "m", "G")
+	tk := alphaTask(m)
+	tk.Acceptance = tk.Acceptance[:2]
+	defer func() {
+		if r := recover(); r != nil {
+			t.Errorf("drawing panics: %v", r)
+		}
+	}()
+	_ = m.grabbedView(tk)
+}
