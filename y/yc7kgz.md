@@ -37,7 +37,7 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - [x] Test: no token in the cache file, an error or a rendered line, and a redirect to another host gets no token
 - [x] Test: ten sessions starting together make one read per account
 - [x] Test: turned off in hug's settings, there is no request, no footer part and no /usage
-- [ ] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
+- [x] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
 - [ ] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
 
 ## Sessions
@@ -86,5 +86,6 @@ check 1: go test ./huginn/pigusage: TestEachProvidersAnswerGivesItsRows, TestFai
 check 2: TestNoTokenInCacheErrorOrLine, TestTokenGoesToItsOwnHostOnly, TestRedirectToAnotherHostGetsNoToken (301/302/307/308); mutants killed
 check 3: TestTenSessionsStartingTogetherMakeOneRead: 10 sessions, 1 request per account path, 9 told busy; mutant without O_EXCL killed; -race -count=5 ok
 check 4: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, no footer; read at each call) + live: footer gone within a minute, cache untouched. /usage not added when off is pig-side code, seen live only for the footer; not unit-tested
+check 5: Live captures in the note: same rows and footer as kite's, side by side in tmux -L panda-yc7kgz, e-mail removed
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
