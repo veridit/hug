@@ -97,6 +97,7 @@ hug land (crab): step: local green 3534e31ae27b96bf880ae539e77b69d8d451f7fa extr
 hug land (crab): not landed: batch nbgd6x, 33yvtg: CI run 51846832290 is red: test (windows 7/8)=failure; main unchanged
 fix: fix the defect on the branch of nbgd6x 33yvtg, push it, then hug land nbgd6x 33yvtg   (a red job is never rerun)
 hug land (crab): step: replayed 73460c8a154d679421c2f7e28bbb63f4eac6a6ba as 2a72e54951513a2b67777d2db7db9310ba2b8881 onto origin/main 9f2dfcd4bffd642a10f6738b378139ee89c78ad8
+hug land (crab): step: pushed 2a72e54951513a2b67777d2db7db9310ba2b8881 to ci/nbgd6x-33yvtg-land
 ## History
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
