@@ -4,7 +4,7 @@ title: "A new foreman is shown the last foreman's handover"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["plan"]
 rank: "000000000006"
 created: 2026-12-25
