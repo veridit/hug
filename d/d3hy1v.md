@@ -54,6 +54,7 @@ landed 63ddbae on main 2026-12-25: Tests: land's git answers when git exits, and
 landed e36c643 on main 2026-12-25: hug land reads git's answer from files, not pipes, and names a silent failure's…
 landed 2ba63d1 on main 2026-12-25: Land d3hy1v on main (d3hy1v)
 shipped in v2612.1.0 (63ddbae)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T18:57 doing/active -> doing/review (review)
@@ -78,3 +79,4 @@ shipped in v2612.1.0 (63ddbae)
 - 2026-12-25T19:01 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:01 answer 1 acknowledged by crab
 - 2026-12-25T19:28 doing/active -> done (done, by release v2612.1.0: every check holds); was doing_since: 2026-12-25T18:42; doing_with: 7s8f61
+- 2026-12-25T19:32 crab read the answer: hug task done d3hy1v
