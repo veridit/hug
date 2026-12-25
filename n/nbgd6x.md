@@ -33,12 +33,13 @@ show: one line 'tags: a, b' near type and priority. ls: the tags after the title
 ## Depends on
 
 ## Acceptance
-- [ ] Test: show prints the tags, and prints nothing new for a task without tags
+- [x] Test: show prints the tags, and prints nothing new for a task without tags
 - [ ] Test: ls prints them for open and done tasks, and ls --tag X equals ls --label X
 - [ ] A note lists the other views (search, next, plan, epic, MCP, tui) and what each shows
 
 ## Notes
 
 
+check 1: TestShowPrintsTheTagsAndNothingNewWithoutThem at e45c21987e442f1318d2be77dee1cfe100508d23; red before (no tags line)
 ## History
 - 2026-12-25T15:14 todo -> doing/active (take)
