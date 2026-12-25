@@ -1,7 +1,7 @@
 ---
 id: 5dvty2
 title: "Cut setup time before prompt recall"
-state: todo
+state: "doing"
 type: feature
 priority: "low"
 assignee: ["panda"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzc"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "ezjqqz"
+doing_since: "2026-12-25T05:41"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -33,3 +40,7 @@ Measure real hook events and Git processes first. No stale scope cache, no skipp
 ## Notes
 
 crab 2026-12-25: fits with Sheep's finding on hptg9a: 660 cli tests start 63,037 git processes, about 95 each. Sheep takes the test fixtures; this task takes hug itself. Start from a count, per real hook event and for the 10 commands agents run most (task show, next, ls, note, check, take, msg read), of the git processes hug starts and their CPU, on a populated board like this repo's. The table comes first, to me, before any change. No cache that can be stale.
+
+
+## History
+- 2026-12-25T05:41 todo -> doing/active (take)
