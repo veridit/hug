@@ -87,3 +87,4 @@ f90c51a4c on branch wftee6 (main fcfcb1a9c merged in: branched from it). Ruling 
   4. holdsHere: a body line that opens with "state:" or "assignee:" overrides the front matter, since the last one wins. The first state line of a file counts, and assignee only from the front matter. Test with a note "state: taken by panda".
   Also the case you name as untested: a poke by name to a member with an ended namesake elsewhere. Test it.
   Touched packages by name, no pretest. A land and a release run now. Then hug task review wftee6 --by crab.
+- 2026-12-25T18:07 answer 2 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
