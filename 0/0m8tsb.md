@@ -70,3 +70,4 @@ fix: fix the defect on the branch of a4zj2d 0m8tsb, push it, then hug land a4zj2
 - 2026-12-25T06:06 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 6e5dac5575cd2781016290c8baa363f6c3a49db5. Branch 0m8tsb: 746eb8993 (approved before) plus one commit of mine, tests only. Windows 7/8 failed in CI run 51766629460: the fix line quotes a home with backslashes, as it should, and Windows words a missing file differently. The tests now use quoteIfNeeded(home) and fs.ErrNotExist. Panda: nothing for you to do.
+- 2026-12-25T06:06 answer 3 delivered to panda (01a2ac93-903e-71ad-8d35-e95a069e17b2): hug's PiG extension, pid 35210
