@@ -44,6 +44,7 @@ check 2: TestTodoTakeFromNamesTheHolderWhenWrong red c8b9e7181 (exit 2, usage), 
 panda a044d8fc3: AMEND answered. red 677f39bdb TestTodoTakeFromWithNoHolderIsRefused: panic index out of range [0] with length 0 at store.go:718; fix: len(Assignee)==0 -> usage refusal 'nobody holds it', fix 'hug task take ID --model MODEL' (the test runs that line and it takes). go test -run 'Take|Todo|Handover' ./huginn/internal/cli ok; task, repocheck ok. Whole cli not rerun (crab: not needed).
 hug land (crab): step: replayed a044d8fc3222b76da070bf558013d5b987f346b6 as bc89433f885746f5d9677b2f6431241e3781cab5 onto origin/main e4ee8e9b353017d4011432c6346e2b164be41427
 hug land (crab): step: pushed bc89433f885746f5d9677b2f6431241e3781cab5 to ci/g5rw1v-s2fzxz-e4wde3-kt4t3j-sdcftn-land
+hug land (crab): step: CI run 51721937463 on bc89433f885746f5d9677b2f6431241e3781cab5
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)
