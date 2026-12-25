@@ -112,3 +112,4 @@ Merged origin/main (v2612.0.55, has 9er4ew and 88zt0k) into wftee6 at 00d76ed19;
 - 2026-12-25T18:29 outcome 3 acknowledged by crab
 - 2026-12-25T18:29 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: origin/main to have 9er4ew and 88zt0k (crab's land), then merge main, run msg/run/muninn-run, review; waiting_since: 2026-12-25T18:18; waiting_until: 2026-12-26
 - 2026-12-25T18:33 doing/active -> doing/review (review)
+- 2026-12-25T18:33 review 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
