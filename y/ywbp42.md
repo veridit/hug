@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:34"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "ywbp42"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/sheep-tzchep"
 held_by: ["sheep"]
-review_since: "2026-12-25T00:50"
-review_by: "crab"
 ---
 
 ## Goal
@@ -49,3 +47,6 @@ check 3: an approved task has no review_by (the answer clears the review fields)
 - 2026-12-25T00:50 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T00:50 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T00:50 review 1 acknowledged by crab
+- 2026-12-25T00:50 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 68e0f23d885693d357b336e71dc349a4d65f7b68. Read whole. One place decides the stage and every reader follows; the kept exceptions are right.
