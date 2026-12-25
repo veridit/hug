@@ -46,6 +46,7 @@ Measured by crab: the 12 shard artifacts take 22.6 s here, over ghrun.Timeout's 
 
 check 1: 7751ed5b3 red: TestRetriedDownloadStartsInAnEmptyFolder 'the retried download failed: openat ran-windows-4.txt: file exists'; 1c83049d6 green. Mutant: folder not emptied -> it fails
 check 2: TestDownloadHasItsOwnLimit (gh query limit 600ms, a 2s download, own limit 20s: not cut; red 7751ed5b3 'was cut: second try'); TestOtherGhCallsKeepTheQueryLimit. Mutant: download uses ghrun.Timeout -> TestDownloadHasItsOwnLimit fails
+panda: branch g5rw1v at 1c83049d6 (from origin/main 8fde9c008). ghrun.OutputWithin(limit); land.DownloadTimeout 5 min; downloadShards empties dl before each try. Ran: go test ./huginn/internal/land ./huginn/internal/ghrun ok; cli -run Land ok (498s). Not run: whole cli, pretest.
 ## History
 - 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:26 doing/active -> doing/review (review: panda ticked the last own check)
