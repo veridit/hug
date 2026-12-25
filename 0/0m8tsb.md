@@ -10,11 +10,13 @@ rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-25T05:11"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T05:21"
 ---
 
 ## Goal
@@ -55,3 +57,4 @@ panda AMEND answered, tip 746eb8993 (branch 0m8tsb, pushed; amend diff = aa5c876
 - 2026-12-25T05:21 panda read the answer: hug task note 0m8tsb "panda AMEND answered, tip 746eb8993 (branch 0m8tsb, pushed; amend diff = aa5c8766d..746eb8993, muninn/run/capture.go an…"
 - 2026-12-25T05:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T05:21 outcome 1 acknowledged by crab
+- 2026-12-25T05:21 doing/active -> doing/review (review)
