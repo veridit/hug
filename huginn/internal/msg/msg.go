@@ -33,7 +33,10 @@ type Env struct {
 	Cwd        string              // the process's folder (CLI)
 	PID        int                 // this process: hug msg's, or hug mcp's
 	ParentPID  func(int) int       // a process's parent, 0 when unknown
-	Now        func() time.Time
+	// ProcName is a process's executable name, without its folder ("claude",
+	// "codex"), "" when unknown (ykxvxk: stub, not read yet).
+	ProcName func(int) string
+	Now      func() time.Time
 	// Antigravity and PiG agents (grw097). AgentsDir keeps the names they
 	// chose (<hug data dir>/agents); AgyBase is hug's Antigravity state
 	// (agylive bindings); PigDirs are the PiG agent folders (piginbox).

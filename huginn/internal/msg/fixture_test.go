@@ -56,6 +56,7 @@ type world struct {
 	// pid's parent (callerPID: the agy or pig run hug msg runs under);
 	// running are the fake pids that run.
 	parents   map[int]int
+	procNames map[int]string // pid -> executable name (ykxvxk)
 	running   map[int]bool
 	agentsDir string
 	agyBase   string
@@ -85,7 +86,7 @@ func newWorld(t *testing.T) *world {
 	w := &world{t: t, root: root, home: filepath.Join(root, "home"), daemon: os.Getpid(),
 		sessions: map[string]string{}, folder: map[string]string{}, name: map[string]string{}, owner: map[string]int{}, getenv: map[string]string{},
 		callerPID: 4000001, mcpPID: 4000002, clock: time.Date(2026, 12, 7, 21, 0, 0, 0, time.UTC),
-		parents: map[int]int{}, running: map[int]bool{}, nextPID: 4100000, listener: map[string]int{}}
+		parents: map[int]int{}, procNames: map[int]string{}, running: map[int]bool{}, nextPID: 4100000, listener: map[string]int{}}
 	w.agentsDir = filepath.Join(root, "data", "agents")
 	w.agyBase = filepath.Join(root, "data", "antigravity")
 	w.pigDir = filepath.Join(root, "home", ".pig", "agent")
@@ -249,8 +250,9 @@ func (w *world) env(cwd string) Env {
 			}
 			return w.getenv[k]
 		},
-		Cwd: cwd,
-		PID: w.callerPID,
+		Cwd:      cwd,
+		PID:      w.callerPID,
+		ProcName: func(pid int) string { return w.procNames[pid] },
 		ParentPID: func(pid int) int {
 			if p, ok := w.parents[pid]; ok {
 				return p
