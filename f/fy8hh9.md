@@ -43,6 +43,7 @@ origin/main 50d316917: huginn/internal/team/texts/common.md lines 1 (twice, and 
 check 1: TestBuiltInTextsNameTheBoardsOwner at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: one person (long, short name), two, none, no hug.toml: no Jørgen/jhf/placeholder, right owner phrase; red before (all cases failed), green after
 check 2: TestShippedTextsNameNoPerson, TestHelpNamesNoRealPerson at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577; mutant: Jørgen put back in architect.md failed the owner test (shipped-text test itself not run as a mutant)
 At 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: {owner}/{owns} in team.go builtIn from hug.toml [people] (long name, else short; 'A, B and C'; none: 'the owner'); texts: common.md 1,6, engineer.md 7, architect 2,9; help.go lines 47,48,70 now Mia/mia. Ran team (ok), repocheck, cli -run Help|Setup|Wait|Ask|Deduce|Review ok. Engineer text size guard (1875) forced '({co}, owner)'. Not run: whole cli package.
+Review answered at 23e305f352503961ae25aa65f8cc6ddc964d6d51: help test loops over Commands; no-people text is 'talks to the owner of the board.' (placeholder {owner} now carries the 'who owns the board' tail, {owns} gone). Ran team (whole), cli -run NamesNoRealPerson.
 ## History
 - 2026-12-25T12:24 todo -> doing/active (take)
 - 2026-12-25T12:32 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -52,3 +53,4 @@ At 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: {owner}/{owns} in team.go builtIn f
   > review by crab
   AMEND at 4a6083ded, two small things, the rest is right (people come in file order, so the composed text is stable; both folders of hug.toml are read). 1. TestHelpNamesNoRealPerson looks at 8 commands; check 2 says any help text. Loop over Commands, so a new command is covered by itself. 2. With nobody in [people] a member reads 'talks to the owner, who owns the board'. Make it 'talks to the owner of the board' for that case, and change the two table rows that expect the old words. Focused tests only, no whole run.
 - 2026-12-25T12:32 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T12:34 sheep read the answer: hug task note fy8hh9 "Review answered at 23e305f352503961ae25aa65f8cc6ddc964d6d51: help test loops over Commands; no-people text is 'talks to…"
