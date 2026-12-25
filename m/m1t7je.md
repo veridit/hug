@@ -57,6 +57,9 @@ hug land (crab): step: CI run 51836956225 on dd03a6505a2ce73035dfc587248dcb3b3ce
 hug land (crab): step: local green dd03a6505a2ce73035dfc587248dcb3b3ced6e4d extras
 hug land (crab): step: local green dd03a6505a2ce73035dfc587248dcb3b3ced6e4d macos
 hug land (crab): on main 09aaf2648544de2ce83534a21ab79f123fb2aceb (CI RUN 51836956225, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed cdb5af4 on main 2026-12-25: note ID - and wait ID - read stdin; hug msg send/reply read '-' and --file; one…
+landed bafad6b on main 2026-12-25: m1t7je, k9xkvp: merge main; --at takes - and --file; a bare - is refused in…
+landed 09aaf26 on main 2026-12-25: Land m1t7je on main (m1t7je)
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
 - 2026-12-25T12:54 doing/active -> doing/review (review)

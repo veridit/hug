@@ -56,6 +56,8 @@ hug land (crab): step: pushed dd03a6505a2ce73035dfc587248dcb3b3ced6e4d to ci/m1t
 hug land (crab): step: CI run 51836956225 on dd03a6505a2ce73035dfc587248dcb3b3ced6e4d
 hug land (crab): step: local green dd03a6505a2ce73035dfc587248dcb3b3ced6e4d extras
 hug land (crab): step: local green dd03a6505a2ce73035dfc587248dcb3b3ced6e4d macos
+landed 574338b on main 2026-12-25: hug team reads the board's own hug.toml, not one in the project's root (49ckmt)
+landed 9842dc4 on main 2026-12-25: Land crab-teamtoml on main (49ckmt)
 ## History
 - 2026-12-25T14:35 todo -> doing/active (take with z64afg)
 - 2026-12-25T14:36 doing/active -> doing/review (review)

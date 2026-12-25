@@ -60,6 +60,10 @@ hug land (crab): step: pushed dd03a6505a2ce73035dfc587248dcb3b3ced6e4d to ci/m1t
 hug land (crab): step: CI run 51836956225 on dd03a6505a2ce73035dfc587248dcb3b3ced6e4d
 hug land (crab): step: local green dd03a6505a2ce73035dfc587248dcb3b3ced6e4d extras
 hug land (crab): step: local green dd03a6505a2ce73035dfc587248dcb3b3ced6e4d macos
+landed cdb5af4 on main 2026-12-25: note ID - and wait ID - read stdin; hug msg send/reply read '-' and --file; one…
+landed bafad6b on main 2026-12-25: m1t7je, k9xkvp: merge main; --at takes - and --file; a bare - is refused in…
+landed 70c1213 on main 2026-12-25: flags of the commands that read stdin refuse -, except note --handover which…
+landed ec7255c on main 2026-12-25: dashTable: defects has no free text (k9xkvp)
 ## History
 - 2026-12-25T12:36 todo -> doing/active (take with m1t7je)
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
