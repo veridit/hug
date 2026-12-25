@@ -32,7 +32,7 @@ Drawing only: the name hug already gave the session is used for the title, statu
 
 ## Acceptance
 - [x] Test: a session without HUG_USER, named by hug, gets title, status and widget; one without a name or a board gets none
-- [ ] Test: that session is not compacted, poked or restarted as a team member
+- [x] Test: that session is not compacted, poked or restarted as a team member
 - [ ] Live: plain pig in this project with usage-pace loaded shows both lines (capture in a note)
 
 ## Sessions
@@ -42,5 +42,6 @@ Drawing only: the name hug already gave the session is used for the title, statu
 
 
 check 1: 1029bd2d3: TestShownNameOfAPlainSession, TestBoardRootIsFoundFromAFolderBelow, TestPlainSessionWidgetIsOneLineWithoutATask (huginn/piginbox/shown_test.go), red first at 8670ee683 (undefined Shown/BoardRoot/Project). Mutants killed: no board guard -> 'named, but no board: Shown = kite'; plain treated as member -> 'Shown = kite, true; want false'; no one-line gate -> 'got [kite, no task taken]'.
+check 2: Gates untouched: compaction, restart, idle, poke (agent_end after showWho, turn_start) still follow piginbox.TeamMember/HUG_USER; a session shown by hand only reaches redraw() at agent_end then returns. TestShownNameOfAPlainSession asserts TeamMember is false for it and Shown's member=false. Not an extension-level test: pig/hug has no test harness (sdk not available here).
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
