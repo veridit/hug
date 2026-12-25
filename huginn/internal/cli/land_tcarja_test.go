@@ -281,14 +281,23 @@ func buildLandTree(t *testing.T, pretest string, a *App, root string) {
 // with content, pushed; taken with that branch; a review answered APPROVE
 // naming the branch tip. It returns the id and the tip.
 func (f *landFix) task(title, file, content string) (id, tip string) {
+	return f.taskWith(title, func() {
+		if err := os.WriteFile(filepath.Join(f.a.Cwd, file), []byte(content), 0o644); err != nil {
+			f.t.Fatal(err)
+		}
+	})
+}
+
+// taskWith is task with the branch's history made by build, run on the new
+// branch (made from main) in the project clone; what build leaves changed is
+// committed as the branch's last commit.
+func (f *landFix) taskWith(title string, build func()) (id, tip string) {
 	t := f.t
 	id = newTicket(t, f.a, title)
 	lgit(t, f.a.Cwd, "checkout", "-q", "-b", f.prefix+id, "main")
-	if err := os.WriteFile(filepath.Join(f.a.Cwd, file), []byte(content), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	build()
 	lgit(t, f.a.Cwd, "add", "-A")
-	lgit(t, f.a.Cwd, "commit", "-q", "-m", title+" ("+id+")")
+	lgit(t, f.a.Cwd, "commit", "-q", "--allow-empty", "-m", title+" ("+id+")")
 	lgit(t, f.a.Cwd, "push", "-q", "origin", f.prefix+id)
 	tip = lgit(t, f.a.Cwd, "rev-parse", "HEAD")
 	lgit(t, f.a.Cwd, "checkout", "-q", "main")
@@ -709,6 +718,115 @@ func TestLandRefusesConflictMarkersInTheMerge(t *testing.T) {
 	id, _ := f.task("Marked", "marked.txt", "a\n<<<<<<< ours\nb\n=======\nc\n>>>>>>> theirs\n")
 	code, out := f.land(id)
 	if code == 0 || !strings.Contains(out, "conflict markers in marked.txt") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" {
+		t.Fatalf("pushed %q", f.ciRefs())
+	}
+}
+
+// e0b12p: a branch that merged a since landed branch has several merge bases
+// with main. Git's diff base...tip picked one of them and counted the release
+// lines of the other side as the branch's own edit of CHANGELOG.md. Either side
+// may be the release.
+func TestLandSeveralMergeBasesAreNotAChangelogEdit(t *testing.T) {
+	for _, releaseOn := range []string{"a1", "b1"} {
+		t.Run("release on "+releaseOn, func(t *testing.T) {
+			f := newLandFix(t, "")
+			o := f.other
+			for _, br := range []string{"a1", "b1"} {
+				lgit(t, o, "checkout", "-q", "-b", br, "main")
+				if br == releaseOn {
+					os.WriteFile(filepath.Join(o, "CHANGELOG.md"), []byte("# Changelog\n\n## v1\n"), 0o644)
+				} else {
+					os.WriteFile(filepath.Join(o, br+".txt"), []byte(br+"\n"), 0o644)
+				}
+				lgit(t, o, "add", "-A")
+				lgit(t, o, "commit", "-q", "-m", br)
+				lgit(t, o, "push", "-q", "origin", br)
+			}
+			// main holds both lines, merged here
+			lgit(t, o, "checkout", "-q", "main")
+			lgit(t, o, "merge", "-q", "--no-ff", "-m", "main takes a1 and b1", "a1", "b1")
+			lgit(t, o, "push", "-q", "origin", "main")
+			lgit(t, f.a.Cwd, "fetch", "-q", "origin")
+			lgit(t, f.a.Cwd, "merge", "-q", "--ff-only", "origin/main")
+			// the task's branch took the same two lines by its own merge
+			id, _ := f.taskWith("Holds both", func() {
+				lgit(t, f.a.Cwd, "reset", "-q", "--hard", "origin/a1")
+				lgit(t, f.a.Cwd, "merge", "-q", "--no-ff", "-m", "the task merges b1", "origin/b1")
+				if got := lgit(t, f.a.Cwd, "merge-base", "--all", "origin/main", "HEAD"); strings.Count(got, "\n") != 1 {
+					t.Fatalf("the fixture must have two merge bases with main, got %q", got)
+				}
+				os.WriteFile(filepath.Join(f.a.Cwd, "mine.txt"), []byte("mine\n"), 0o644)
+			})
+			if code, out := f.land(id); code != 0 {
+				t.Fatalf("a branch that did not edit CHANGELOG.md was refused: exit %d\n%s", code, out)
+			}
+		})
+	}
+}
+
+// e0b12p: an edit of CHANGELOG.md inside a merged side branch is still refused.
+func TestLandRefusesChangelogEditInsideAMerge(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.taskWith("Merges an edit", func() {
+		br := lgit(t, f.a.Cwd, "rev-parse", "--abbrev-ref", "HEAD")
+		lgit(t, f.a.Cwd, "checkout", "-q", "-b", "side")
+		os.WriteFile(filepath.Join(f.a.Cwd, "CHANGELOG.md"), []byte("# Changelog\n\n- mine\n"), 0o644)
+		lgit(t, f.a.Cwd, "commit", "-q", "-am", "side edit")
+		lgit(t, f.a.Cwd, "checkout", "-q", br)
+		os.WriteFile(filepath.Join(f.a.Cwd, "mine.txt"), []byte("mine\n"), 0o644)
+		lgit(t, f.a.Cwd, "add", "-A")
+		lgit(t, f.a.Cwd, "commit", "-q", "-m", "mine")
+		lgit(t, f.a.Cwd, "merge", "-q", "--no-ff", "-m", "merge side", "side")
+	})
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "CHANGELOG.md") || !strings.Contains(out, "changelog.d/"+id+".md") {
+		t.Fatalf("an edit inside a merge was not refused with the fragment fix: exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" {
+		t.Fatalf("pushed %q", f.ciRefs())
+	}
+}
+
+// e0b12p review: the fix line works. A branch that edited CHANGELOG.md is
+// refused, its member runs the line as printed (git checkout origin/main --
+// CHANGELOG.md, commit, push), and it lands.
+func TestLandChangelogFixLineLetsTheBranchLand(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "git checkout origin/main -- CHANGELOG.md") {
+		t.Fatalf("not refused with the fix line: exit %d\n%s", code, out)
+	}
+	lgit(t, f.a.Cwd, "checkout", "-q", f.prefix+id)
+	lgit(t, f.a.Cwd, "checkout", "origin/main", "--", "CHANGELOG.md")
+	if err := os.MkdirAll(filepath.Join(f.a.Cwd, "changelog.d"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "changelog.d", id+".md"), []byte("- mine\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "fragment instead ("+id+")")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", f.prefix+id)
+	tip := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
+	f.answer(id, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	if code, out := f.land(id); code != 0 {
+		t.Fatalf("the branch that followed the fix line did not land: exit %d\n%s", code, out)
+	}
+}
+
+// e0b12p review: a conflict in CHANGELOG.md is the changelog refusal, not the
+// general conflict text, and nothing is pushed.
+func TestLandChangelogConflictIsTheChangelogRefusal(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
+	f.moveMain("CHANGELOG.md", "# Changelog\n\n## v2\n")
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "edits CHANGELOG.md") || !strings.Contains(out, "changelog.d/"+id+".md") || strings.Contains(out, "conflict in") {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
 	if f.ciRefs() != "" {

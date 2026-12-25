@@ -399,12 +399,6 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 	if err != nil {
 		return nil, false, fail("git fetch "+Remote, "no %s/main", Remote)
 	}
-	for i, r := range rs {
-		if out, _ := e.git(ctx, e.Dir, "diff", "--name-only", base+"..."+tips[i], "--", "CHANGELOG.md"); out != "" {
-			return nil, false, taskFail(r.ID, fail(fmt.Sprintf("on %s: git checkout %s/main -- CHANGELOG.md; put the entry line in changelog.d/%s.md; commit, push; then hug land %s", r.Branch, Remote, r.ID, ids(rs, " ")),
-				"%s/%s edits CHANGELOG.md; only scripts/release writes it, an entry is the file changelog.d/%s.md; nothing pushed", Remote, r.Branch, r.ID))
-		}
-	}
 	wt := e.replayDir(common)
 	if old := filepath.Join(common, "hug-land", "replay"); old != wt {
 		// 8jrwgc: an older hug had the folder here, where a file sync reaches
@@ -438,7 +432,7 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 			shas[i], bases[i] = prev, prev
 			continue
 		}
-		sha, regen, err := e.replay(ctx, wt, r, tips[i], prev)
+		sha, regen, err := e.replay(ctx, wt, r, tips[i], prev, ids(rs, " "))
 		if err != nil {
 			if f, ok := err.(*Failure); ok {
 				err = taskFail(r.ID, f)
@@ -549,13 +543,30 @@ var markers = regexp.MustCompile(`(?m)^(<<<<<<<|\|{7}|>>>>>>>)( |$)`)
 // file is generated and a regenerate command is set (ta6sha): then main's
 // version stands in, the land is committed, and regenerate's result is a
 // commit of its own after it; regen says what it changed.
-func (e Env) replay(ctx context.Context, wt string, r Request, tip, base string) (sha, regen string, err error) {
+func (e Env) replay(ctx context.Context, wt string, r Request, tip, base, all string) (sha, regen string, err error) {
 	_, mergeErr := e.git(ctx, wt, "merge", "--no-ff", "--no-commit", tip)
 	if _, err := e.git(ctx, wt, "rev-parse", "-q", "--verify", "MERGE_HEAD"); err != nil {
 		return "", "", fail(fmt.Sprintf("git log %s/main..%s/%s   (empty: it is already in main, nothing to land)", Remote, Remote, r.Branch), "git merge of %s/%s made no merge: %v", Remote, r.Branch, mergeErr)
 	}
 	files, _ := e.git(ctx, wt, "diff", "--name-only", "--diff-filter=U")
 	conflicted := strings.Fields(files)
+	// e0b12p: the question is whether landing changes CHANGELOG.md on main,
+	// asked of the merge itself: a branch that only merged a landed branch or a
+	// release (several merge bases) does not, an edit made anywhere in its
+	// history and still there does, and one taken back (git checkout
+	// origin/main -- CHANGELOG.md, as the fix line says) does not. HEAD is the
+	// state before this task's own merge, so the second task of a batch is not
+	// blamed for the first. A conflict in the file is the same refusal.
+	changelog := indexOf(conflicted, "CHANGELOG.md") >= 0
+	if !changelog {
+		out, _ := e.git(ctx, wt, "diff", "--cached", "--name-only", "HEAD", "--", "CHANGELOG.md")
+		changelog = out != ""
+	}
+	if changelog {
+		_, _ = e.git(ctx, wt, "merge", "--abort")
+		return "", "", fail(fmt.Sprintf("on %s: git checkout %s/main -- CHANGELOG.md; put the entry line in changelog.d/%s.md; commit, push; then hug land %s", r.Branch, Remote, r.ID, all),
+			"%s/%s edits CHANGELOG.md; only scripts/release writes it, an entry is the file changelog.d/%s.md; nothing pushed", Remote, r.Branch, r.ID)
+	}
 	if len(conflicted) > 0 {
 		resolved := e.Regenerate != "" && len(e.Generated) > 0
 		for _, f := range conflicted {
