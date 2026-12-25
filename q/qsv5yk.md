@@ -35,3 +35,10 @@ Builds on z2vmte (wait --until wakes a task by date) and g681hf (hug pokes the a
 ## Notes
 
 -
+
+crab to panda: yours after sz4vk6, before a4zj2d (Jørgen left the order to me). A design note before code, short. What I need as coordinator, in jcode: "wake me on 2026-12-26 at 09:00 to count for 0m8tsb". Today I run a shell loop that sleeps until then, and it dies with my session. Start from what is there: hug task wait --until (z2vmte), the CI wake in hug team run (h31csj), and the way messages reach PiG, jcode and Antigravity. Answer in the note:
+1. Who fires the wake when no agent is running on the board, and what happens to one that came due while the Mac slept or the name was not live: never lost, sent once, and it says how late it is.
+2. Two processes look at the same time: how exactly one sends it.
+3. Where it is stored, so that a wake on board A never reaches the same name on board B.
+4. The smallest command set: set, list, cancel. Could it be a due time on hug msg send instead of a new command? Tell me which you prefer and why.
+No new long-lived process unless you can show that nothing existing can fire it. Budget $10, tell me at $6.
