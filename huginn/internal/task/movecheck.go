@@ -40,7 +40,7 @@ func (d *Document) MoveCheck(n, to int, expect, who string) error {
 	if expect == "" {
 		return &Error{Kind: "no-expect", ID: d.Task.ID, Value: fmt.Sprintf("moving check %d needs the start of its text, as you saw it, so a check that changed is not moved by its number", n), Fix: fmt.Sprintf("hug task set %s --move-check %d --to %d --expect %s", d.Task.ID, n, to, shellQuote(oneLineShort(items[n-1].Text, 30)))}
 	}
-	if !strings.HasPrefix(items[n-1].Text, expect) {
+	if txt := items[n-1].Text; !strings.HasPrefix(txt, expect) && !strings.HasPrefix(promotedInner(txt), expect) {
 		return &Error{Kind: "check-changed", ID: d.Task.ID, Value: fmt.Sprintf("check %d now reads %q, not %q", n, oneLineShort(items[n-1].Text, 60), expect), Fix: show}
 	}
 	if n == to {
@@ -170,3 +170,13 @@ func (d *Document) renumberQuestions(follow func(int) int) error {
 
 // OneLineShort is a text on one line, cut to n characters.
 func OneLineShort(s string, n int) string { return oneLineShort(s, n) }
+
+// promotedInner is the text inside what hug task promote wrote ("done when
+// task:X is done (TEXT)"), so a check promoted since it was shown is still
+// the one that was meant; other text comes back as it is.
+func promotedInner(s string) string {
+	if i := strings.Index(s, " is done ("); i > 0 && strings.HasSuffix(s, ")") {
+		return s[i+len(" is done (") : len(s)-1]
+	}
+	return s
+}
