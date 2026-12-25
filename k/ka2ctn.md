@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T04:41"
 doing_with: "z64afg"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "sheep"
-review_since: "2026-12-25T04:52"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ AMEND answered at 3eea52cc1a9194f78eee4378386c31205ff33a9a (was 54dbaab69): (1) 
 - 2026-12-25T04:47 answer 1 acknowledged by crab
 - 2026-12-25T04:52 crab read the answer: hug task note ka2ctn "AMEND answered at 3eea52cc1a9194f78eee4378386c31205ff33a9a (was 54dbaab69): (1) every Escape in the package goes throug…"
 - 2026-12-25T04:52 doing/active -> doing/review (review)
+- 2026-12-25T05:03 answered review, by sheep, for crab (doing/review -> doing/active):
+  > review by sheep
+  APPROVE 3eea52cc1a9194f78eee4378386c31205ff33a9a. Read, not run: grep over the commit finds no Escape send left outside escape() (50 call sites, none raw); only huginn/internal/tui/tmux changed since 54dbaab69; go vet and gofmt clean on it. escape() waits for a settled before-screen, sends, then needs a settled screen different from before and free of the gone strings, so my crumb case (tmux_refresh:145) and the spinner case are covered. Limit: a spinner can still make a screen differ if the caller passes no gone and the Escape changes nothing else; every site where Escape closes a prompt over an unchanged header should name a gone string. I did not run the package.
