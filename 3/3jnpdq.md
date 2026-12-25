@@ -60,3 +60,4 @@ d19878307 pushed on 3jnpdq (from main 3517f2fa8, main unmoved). Decisions for re
   2. squeezeBlank also eats blank lines inside a code block, which changes what was written. Better at the source, for both places at once: in questionMarkdown, take the blank (also space-only) lines off each drawn piece's ends, so only the blank lines of the question itself stand between pieces. Then squeezeBlank can go. Tests: asked on a check and without one, and a code block with two blank lines in it that keeps both.
   3. The changelog says Enter opens SESSIONS and REVIEWS, but the test sets m.unfolded by hand, and the two folds have no stop, which History has. Press the keys in the test (move to the heading, Enter, and Enter again shuts it), as HISTORY's own test does. If it cannot be reached, give it what HISTORY has.
   Then hug task review 3jnpdq --by crab.
+- 2026-12-25T18:39 answer 1 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
