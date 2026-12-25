@@ -43,6 +43,8 @@ At cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49: new package huginn/internal/textin 
 check 1: TestSendAndReplyReadTheBodyFromStdinOrAFile at cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49
 check 2: The shell has run backticks and $( ) before hug sees the text, so hug cannot detect a quoting error; the help line names the safe form (hug msg send TO - < FILE, TestHelpShowsTheStdinForm) at bafad6bfae43b52cbb7760dde356e96ce8609ac5
 At bafad6bfae43b52cbb7760dde356e96ce8609ac5 (merged main, qsv5yk's wakes): '-' and --file work with --at, TestWakeTextComesFromStdinOrAFileToo (body byte for byte after the wake fires). k9xkvp 3: refuseDash + readsStdin (answer ask check note request resolve wait). Ran: whole cli (exit 0, 824.8 s with -timeout 60m: the default 10m timeout fired once on this loaded Mac, not a test), msg targeted (wake, send, help), repocheck. Not run: whole msg after the merge.
+hug land (crab): not landed: the batch m1t7je k9xkvp a4mcvd 49ckmt 6v5d64 stopped at a4mcvd: the APPROVE on a4mcvd names 1f6bf5a87d304c1a2b80577f298ebe122d34b82a, but the tip of origin/a4mcvd is e606d7d89045cb5c7dc3f12fc228397563006293: the branch changed after the approval
+fix: hug task review a4mcvd --by NAME
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
 - 2026-12-25T12:54 doing/active -> doing/review (review)
