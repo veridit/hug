@@ -43,5 +43,38 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 ## Notes
 
 
+DESIGN sz4vk6 (no code yet). Read at main e84b9a379 + my tree (huginn/internal/tui, task).
+
+WHAT THE KEYS DO TODAY (read, not run)
+- Task page, J and K: scroll half a page (tui.go:2023, "In a task J and K scroll half a page (x1ra0t, Jørgen 14:49)"); the comment there says "Moving by rank is a row action".
+- Lists, J and K: a PAGE down/up (tui.go:2181, e3sevr, Jørgen 23:20: "Moving a task in rank is a grab (m), never a cursor key").
+- m in a list: grabs the task; j/k (count, g/G) move it on screen, Enter drops it with one commit (Store.Move), Esc puts it back (grab.go).
+- m on the task page: only in FILES it renames the marked file (tui.go:1972, 65kjn8); in ACCEPTANCE and elsewhere it does nothing.
+- Checks pane: l/Tab focuses ACCEPTANCE, Enter "opens the checks" (m.entered), then j/k step the > marker, Space ticks, + adds (7s8f61), - strikes (sfa8w4).
+So the task text "J and K move one step" matches neither page: in lists nothing moves by J/K, on the task page J/K scroll. Decision for you (1): I propose NO J/K move. The one move key is m, as in lists (grab, j/k, Enter, Esc). Moving with J/K would overrule x1ra0t and e3sevr, both Jørgen's. If you want J/K anyway, say so: they would move a check only when the checks are entered, and scroll otherwise.
+
+MOCK, 80 columns, checks entered, check 3 grabbed (screen only, nothing written):
+  ACCEPTANCE                                          moving: j/k · Enter · Esc
+    ☐ 1. Test: J and K on a focused check swap it with its neighbour
+    ☐ 2. Test: m grabs a check, j/k move it, Enter saves once, Esc puts it back
+  ⇕ ☐ 3. Test: a command does the same, and refuses with a fix line when the
+         check has changed
+    ☐ 4. Test: an open question about a moved check still points at that check
+    ☐ 5. Golden: the ACCEPTANCE heading names the move key beside + and -
+  status: moving check 3: j/k move it, Enter drops it, Esc cancels
+After j: the grabbed row is between 3 and 4 shown as 4; Enter writes ONE commit and the status says "check 3 is now 4 (was 3)". Heading while the checks are focused: "ACCEPTANCE   + add  - strike  m move" (golden at 80 columns). Ticked and struck checks move too, with their state, reason and date.
+
+COMMAND (agents): hug task set ID --move-check N --to M --expect "TEXT" . TEXT is the start of check N as it reads now (exact start, case kept); refused with a fix line naming the check's current text if N now holds something else ("check 3 is now 'X', not 'Y': hug task show ID; hug task set ID --move-check 4 --to 1 --expect 'X'"), or N/M out of range. --expect is required: two writers, the number alone can point at another check. The TUI passes the text it showed; so a TUI move over a changed file is refused the same way (status line + reload).
+
+WHAT POINTS AT A CHECK BY NUMBER, and what the move does (read in code)
+1. Open questions: asked_check, waiting_ask_check (task/states.go:85,97), AskedQuestion.Check (asks.go:43, OpenQuestions). The move rewrites them in the same commit: the number of the moved check becomes M, checks between shift by one. Closed questions are record, untouched.
+2. Notes "check N: evidence" (store.go:502, from hug task check ID N "evidence") and History "answered by ticking check N" (store.go:508): record, stay as written. Not rewritten.
+3. asked_show / review_show name a FILE, not a check: nothing to do.
+4. Ticking a check answers the question that asks about it (store.go:506): works after the move because 1 is rewritten.
+5. Another task's check cited by a dependency/parent ("confirmed it on parent P check N", stale.go:178): the answer text is record. A LIVE reference to another task's check number: none found in the model (grep "Check" in task/*.go); NOT checked: huginn/internal/mcp's task_update check action takes a number from the caller, so an agent holding a number from before the move would tick the wrong check. Guard: hug task check ID N already takes only a number; I would add the same --expect there? That is a change to check/MCP too; propose it, not built unless you say.
+HOW A READER IS NOT MISLED by old notes: the move writes a History line "checks reordered by NAME: 5 -> 2 (checks 2-4 are now 3-5): 'TEXT'" . An old note "check 5: ..." is read with that line next to it; the TUI does not rewrite it. Alternative I reject: rewriting old notes (loses the record).
+
+TESTS (red first, the six acceptance checks): store unit tests (move up/down, edge, ticked/struck moves with state, concurrent change refused with the fix line, open question follows, ticking answers it); TUI: m grab on a checked pane, j/k, Enter one commit (count commits on hug/tasks), Esc restores; golden of the heading at 80 and 100 columns; CLI test refuses a changed text. Window for mistakes: grab on a struck check allowed; grab with a single check says "nothing to move".
+NOT DECIDED / for you: (1) J/K above. (2) --expect required on the command: yes? (3) --expect also on hug task check and the MCP check action: yes now, or later?
 ## History
 - 2026-12-25T09:29 todo -> doing/active (take)
