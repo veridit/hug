@@ -1,1 +1,0 @@
-- `hug team run` starts a reviewer (the architect role) in a detached worktree at the task branch's pushed tip, so it no longer fails with "already used by worktree" when the engineer has the branch checked out.

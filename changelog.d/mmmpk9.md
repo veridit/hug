@@ -1,1 +1,0 @@
-- A review verdict (`hug task answer` on a task in review) by a member under `hug team run` now ends that session and starts the next one, as `hug task done` does; before, a reviewer never restarted.

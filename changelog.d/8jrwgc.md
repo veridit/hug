@@ -1,1 +1,0 @@
-- hug land makes its replay folder under your cache folder, one per repository, where a file sync of the repository cannot empty it; an old folder in .git/hug-land is removed by the next land.
