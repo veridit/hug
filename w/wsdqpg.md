@@ -4,7 +4,7 @@ title: "One entry per line in the maps every command change touches"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzh"
 created: 2026-12-25
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
@@ -76,3 +76,4 @@ hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 maco
   > review by crab
   APPROVE 179733b5403697dcfe6e4720816ba74ce930ed31. Branch wsdqpg. The token streams of the four files are the same before and after; the dump test is gone. Go on with d4tcja. A case for its count from just now: the pipe wait fault fixed in gitbranch/output.go (ad62aa) was never looked for in internal/land/land.go, and it stopped a land today (d3hy1v).
 - 2026-12-25T18:42 answer 2 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
+- 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)

@@ -4,7 +4,7 @@ title: "Palette: say what › does, ? for help, ids match anywhere"
 state: "doing"
 type: "bug"
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["tui"]
 rank: "zzzzzzzzzxi"
 created: 2026-12-20
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 asked_check: "4"
 asked_what: "@jhf: link dependency 74ct finds hd74ct, and ? shows help"
 asked_for: "jhf"
@@ -91,3 +91,4 @@ shipped in v2612.0.47 (9b8eff7)
 - 2026-12-25T03:45 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
 - 2026-12-25T05:35 doing/active -> doing/waiting (wait)
 - 2026-12-25T05:36 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T05:35
+- 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)

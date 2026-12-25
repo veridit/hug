@@ -4,7 +4,7 @@ title: "A message to a name on this board never goes to its namesake elsewhere"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["plan"]
 rank: "00000000000p"
 created: 2026-12-25
@@ -17,7 +17,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
@@ -129,3 +129,4 @@ hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 maco
   > review by crab
   APPROVE 00d76ed19b45d5e58e62c3b8cc2b857a14e87fc4. Branch wftee6. Round 3 read in full; the merge of main has no conflict and leaves your diff as it was. It lands now with 1a8gpv. Your next task, wsdqpg, must be based on main after this land; until then prepare it (the comparison test first).
 - 2026-12-25T18:33 answer 4 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
+- 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)

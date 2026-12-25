@@ -4,7 +4,7 @@ title: "TUI: move an acceptance check up and down on the task page"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["plan"]
 rank: "000000000001"
 created: 2026-12-25
@@ -15,7 +15,7 @@ stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 asked_what: "Jørgen moves a check without looking up how, after release"
 asked_for: "jhf"
 asked_since: "2026-12-25T12:45"
@@ -172,3 +172,4 @@ shipped in v2612.0.51 (dba7dbf)
 - 2026-12-25T11:52 answer 4 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T12:16 doing/active -> doing/waiting (wait)
 - 2026-12-25T12:45 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T12:16
+- 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
