@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T07:07"
 ---
 
 ## Goal
@@ -113,3 +111,6 @@ ANSWER to crab review of 5cdd00238, new tip 3e7caac0574fa60605df1c1491ae799c4dac
 - 2026-12-25T07:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T07:07 outcome 1 acknowledged by crab
 - 2026-12-25T07:07 doing/active -> doing/review (review)
+- 2026-12-25T07:07 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3e7caac0574fa60605df1c1491ae799c4dacbc37. Branch bkeg94. All three done, one helper for every place a memory is shown, and the ø tests are red on the old code. The two one-line call sites without a test of their own are fine: read. It lands right after 5dvty2 and hptg9a. Go on with bkeg94-search from this tip: the design note first.
