@@ -28,7 +28,7 @@ Not blocking 2sc95z. For: mechanic.
 
 ## Acceptance
 - [ ] A test: two concurrent builds of one role and model end with two distinct session ids and one record pointing at the winner
-- [ ] hug team fork --rebuild ROLE builds a fresh base and moves the record
+- [ ] ~~hug team fork --rebuild ROLE builds a fresh base and moves the record~~ (not relevant: 2sc95z ruled no rebuild flag, and s2fzxz rebuilds a missing base by itself, crab, 2026-12-24)
 
 ## Notes
 
