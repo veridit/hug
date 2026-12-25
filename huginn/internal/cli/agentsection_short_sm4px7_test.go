@@ -28,7 +28,7 @@ func TestAgentSectionIsHalfTheShippedLength(t *testing.T) {
 		"task_update", "task_requests", "hug task requests", "hug task resolve ID N",
 		"hug task ask ID --to NAME", "one question per ask", "hug task answer ID N",
 		"hug task ls --asked", "hug task ask order --to NAME", "hug task coordinator",
-		"hug task requests ID", "TASK-123", "by hand",
+		"hug task requests ID", "by hand",
 	} {
 		if !strings.Contains(agentSection, rule) {
 			t.Errorf("agentSection lost %q", rule)

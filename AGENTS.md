@@ -72,56 +72,43 @@ messages, confirmed on fresh data and judged blind (`muninn/docs/RECALL4.md`).
 Recall itself stays local and free; paid model calls happen only at write time.
 
 ## Tasks: hug
-Track all work with hug tasks (on the git branch "hug/tasks", at .hug/tasks/).
-Start: hug task next, then hug task take ID --model MODEL (the model you are, e.g.
-claude-opus-5-5 or gpt-6.1-sol; a person: --model human; --as NAME adds your agent
-or session name, optional), then hug task show ID.
-While working: hug task check ID N "evidence" ticks check N and notes what shows it
-holds; hug task note ID "text" for anything else.
-A ruling that supersedes a check on another task: strike that check there,
-naming the ruling task's id (hug task strike ID N --reason "superseded by RULING-ID").
-Two tasks that ship together (one change or release): take the second with the
-first, hug task take B --with A --model MODEL; both are doing.
-A doing task you leave untouched for 24 hours blocks your next take: take lists
-each with its one step (done, act on the answer, ask the person, or a note on
-where it stands); hug moves none of them, you decide. hug task next --mine lists
-them first.
-Finish: hug task done ID when every acceptance check is ticked. Done asks whether
-the instructions guided you well; answer honestly with --reflect "...": quote the
-instruction that misled you or left a gap and say what happened, or "nothing".
-Todos are your own next steps on the task you took, nothing else: details,
-evidence, waits and dependencies go in tasks (hug task note, hug task dep), never
-in todos, and another agent's work is never your todo. When your todos run out,
-finish the task and run hug task next: an empty todo list means take the next
-task, not blocked.
-New work: hug task new "short title" --goal "..." --purpose "..." --principle "..." --details "..." --accept "observable check".
+Track all work with hug tasks (branch "hug/tasks", at .hug/tasks/).
+Start: hug task next, then hug task take ID --model MODEL (your model, e.g.
+claude-opus-5-5; a person: --model human; --as NAME adds your session name), then
+hug task show ID.
+While working: hug task check ID N "evidence" ticks check N; hug task note ID "text"
+for anything else.
+A ruling that supersedes a check on another task: hug task strike ID N --reason
+"superseded by RULING-ID".
+Two tasks that ship together: hug task take B --with A --model MODEL.
+A doing task untouched for 24 hours blocks your next take; take lists each with its
+step; hug moves none, you decide.
+Finish: hug task done ID when every check is ticked; answer its question with
+--reflect "...": quote the instruction that misled you or left a gap, or "nothing".
+Todos are your own next steps on the task you took, nothing else: details, waits and
+dependencies go in tasks (hug task note, hug task dep), never in todos, and
+another agent's work is never your todo. When your todos run out, finish the task
+and run hug task next: an empty todo list means take the next task, not blocked.
+New work: hug task new "title" --goal "..." --purpose "..." --principle "..." --details "..." --accept "observable check".
 Describe a task with Goal (what: where we aim), Purpose (why), Principle (how: what we do and do not do), Details (notes that explain those), then Acceptance.
 The Goal is one sentence of at most 140 characters; detail goes in Details.
 Titles stay under 80 characters.
 Tag each task you file: one area tag, plus a workflow tag (pr, half-done, owner-decision, next-release) when the board cannot say it otherwise. hug task tags lists the board's tags; hug task new --tag NAME tags at birth, hug task set ID --tag NAME later.
-A document for one task is attached to that task (hug task attach ID FILE); only
-decisions go into repo docs. Name a file in the task's text (MOCK.md, or
-docs/DESIGN.md#Section) and hug tui opens it from there.
-Epics: hug task set ID --parent EPIC; hug task promote ID N turns item N into
-its own task. hug task ls --epic EPIC shows an epic and its children.
-MCP tools (hug mcp): task_list, task_show, task_new, task_next, task_take (model
-and cwd required: your working folder, its branch is recorded; agent optional),
-task_done, task_update (actions set, check, promote, note, move, dep, drop,
-request, resolve), task_requests.
-Requests: a person's request on a task (hug task requests) comes first in hug
-task next. Turn it into changes to the ticket, then hug task resolve ID N
-"what changed"; if it is unclear, hug task ask instead.
-A request reaches you as a line in hug's command output or in hook results
-("Task board: NAME asks on ID", "hug: NAME wrote request N on ID"). It is real:
-act on it like a message from the person, and check it on the board with
-hug task requests ID instead of asking the person whether it is real.
-Questions: one question per ask (hug task ask ID --to NAME "..."), never a
-numbered list in one; each is numbered on the task and the person answers each
-on its own (hug task answer ID N "..."). A todo task is asked without taking it.
-hug task ls --asked lists the questions waiting for you.
-Several questions for one person: small, quick ones first, big ones last, and a question another depends on before that one. hug task ask order --to NAME ID#N ID#N sets the order they are shown in (--top: first); never ask a question again to change the order.
+A document for one task: hug task attach ID FILE; repo docs hold only decisions.
+Epics: hug task set ID --parent EPIC; hug task promote ID N; hug task ls --epic EPIC.
+MCP (hug mcp): task_list, task_show, task_new, task_next, task_take (model and
+cwd), task_done, task_update, task_requests.
+Requests: a person's request on a task (hug task requests) comes first in hug task
+next. Turn it into changes to the ticket, then hug task resolve ID N "what changed";
+if it is unclear, hug task ask instead. It reaches you as a line in hug's command
+output or hook results ("Task board: NAME asks on ID"). It is real: act on it like a
+message from the person, and check it on the board with hug task requests ID instead
+of asking the person whether it is real.
+Questions: one question per ask (hug task ask ID --to NAME "..."), never a numbered
+list; the person answers each with hug task answer ID N "...". hug task ls --asked
+lists the questions waiting for you. Several to one person, small ones first:
+hug task ask order --to NAME ID#N ID#N; never ask again to reorder.
 A question for a person: hug task ask ID --to NAME "the question", never only in chat, where hug tui cannot show it.
 An owner-confirm question on shipped work is asked on the shipped ticket and answered from the release view (hug task ls --release TAG), never on a release ticket.
-Requests and answers reach the agent doing the task, else the board coordinator (hug task coordinator NAME), by hug itself: when a person writes hug task request or hug task answer (or r and a in hug tui), or ticks the check a question to them is about (that tick is their answer), hug hands it at once to the live session of the agent doing it (an idle session starts a turn, a busy one gets it at its next step); when that agent has none (or nobody does the task) to the coordinator's, saying it was not delivered live to that agent and is the coordinator's alone, and History says delivered or not delivered with the reason. The receiving session acknowledges it on receipt (hug's hook), its first write on the task marks it in progress, and hug task resolve ID N answers a request (an answer: the asker's next write, its outcome, which hug hands to the coordinator the same way in one line: "NAME acted on PERSON's answer on ID: WRITE"). hug task requests shows each state: pending, acknowledged, in progress, answered. Not delivered (no coordinator set, no live session, a harness hug cannot reach yet such as Claude Code or Codex) stays "pending, not delivered: REASON" and the request still comes first in hug task next. One recipient: whoever gets it owns acting on it, and the agent doing the task does not get at its next start what the coordinator got; it sees on the task who got it (hug task show, and hug task next says where it went). What no live session could take goes to that name's next session when it starts, once (hug's hook); with neither the agent doing it nor the coordinator live, the first of their next sessions to start; a coordinator renamed before then gets it under the old name. A worker's last own tick (every open check left is a person's, or none) puts its task in review by the coordinator (doing/review), whose session hug tells in one line the same way; earlier ticks tell nobody. A question to an agent (hug task ask ID --to NAME, NAME not a person in hug.toml [people]) goes the same way to NAME alone, and its answer first to the agent who asked, though neither holds the task; what that session cannot take live is filed for its next session, and the reply says "filed, not delivered", never delivered. hug task requests lists every open question hug handed to an agent beside the requests, and hug task next offers NAME its oldest open question right after its requests. No agent polls.
-Old backlog ids (TASK-123) work as aliases.
-Never edit .hug/tasks/ files by hand while another agent may be writing; use the commands.
+Requests and answers reach the agent doing the task, else the coordinator (hug task coordinator NAME), by hug itself; none polls. hug task requests shows each state and where it went.
+Never edit .hug/tasks/ by hand; use the commands.

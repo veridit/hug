@@ -24,11 +24,15 @@ import (
 // review (5yh7hr): hug hands the item to the live jcode session itself,
 // and records what the daemon said on the task.
 //
-// DeliveryFlow is that flow in words. The instructions hug installs (the
-// AGENTS.md section hug setup writes, the MCP tool descriptions) carry
+// DeliveryFlow is that flow in words. The MCP tool descriptions carry
 // exactly these words, and TestDeliveryInstructionsMatchCode drives the
-// code through each of its claims.
+// code through each of its claims. The AGENTS.md section carries only
+// DeliveryRule (sm4px7): what an agent acts on, not how hug hands it over.
 const DeliveryFlow = `Requests and answers reach the agent doing the task, else the board coordinator (hug task coordinator NAME), by hug itself: when a person writes hug task request or hug task answer (or r and a in hug tui), or ticks the check a question to them is about (that tick is their answer), hug hands it at once to the live session of the agent doing it (an idle session starts a turn, a busy one gets it at its next step); when that agent has none (or nobody does the task) to the coordinator's, saying it was not delivered live to that agent and is the coordinator's alone, and History says delivered or not delivered with the reason. The receiving session acknowledges it on receipt (hug's hook), its first write on the task marks it in progress, and hug task resolve ID N answers a request (an answer: the asker's next write, its outcome, which hug hands to the coordinator the same way in one line: "NAME acted on PERSON's answer on ID: WRITE"). hug task requests shows each state: pending, acknowledged, in progress, answered. Not delivered (no coordinator set, no live session, a harness hug cannot reach yet such as Claude Code or Codex) stays "pending, not delivered: REASON" and the request still comes first in hug task next. One recipient: whoever gets it owns acting on it, and the agent doing the task does not get at its next start what the coordinator got; it sees on the task who got it (hug task show, and hug task next says where it went). What no live session could take goes to that name's next session when it starts, once (hug's hook); with neither the agent doing it nor the coordinator live, the first of their next sessions to start; a coordinator renamed before then gets it under the old name. A worker's last own tick (every open check left is a person's, or none) puts its task in review by the coordinator (doing/review), whose session hug tells in one line the same way; earlier ticks tell nobody. A question to an agent (hug task ask ID --to NAME, NAME not a person in hug.toml [people]) goes the same way to NAME alone, and its answer first to the agent who asked, though neither holds the task; what that session cannot take live is filed for its next session, and the reply says "filed, not delivered", never delivered. hug task requests lists every open question hug handed to an agent beside the requests, and hug task next offers NAME its oldest open question right after its requests. No agent polls.`
+
+// DeliveryRule is the part of DeliveryFlow an agent acts on; the rest is
+// what hug task requests shows it (the receipt states, "not delivered: REASON").
+const DeliveryRule = `Requests and answers reach the agent doing the task, else the coordinator (hug task coordinator NAME), by hug itself; none polls. hug task requests shows each state and where it went.`
 
 // deliverMessage is what the receiving session reads: who, the task, the
 // text verbatim, the asker and the command that closes it. to is who

@@ -11,7 +11,7 @@ import (
 // document written for one task is attached to that task; repo docs hold
 // only decisions. Both the AGENTS.md section hug setup writes and this
 // repository's AGENTS.md say so, in these words.
-const attachRule = "A document for one task is attached to that task (hug task attach ID FILE); only decisions go into repo docs."
+const attachRule = "A document for one task: hug task attach ID FILE; repo docs hold only decisions."
 
 func TestAgentsSayTaskDocumentsAreAttached(t *testing.T) {
 	repo, err := os.ReadFile(filepath.Join("..", "..", "..", "AGENTS.md"))

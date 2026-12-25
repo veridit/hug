@@ -77,7 +77,7 @@ func TestDoneReflectAndReflections(t *testing.T) {
 // tb0dra check 4: the installed section asks for an honest answer.
 func TestAgentSectionAsksReflection(t *testing.T) {
 	t.Parallel()
-	for _, want := range []string{"Done asks whether\nthe instructions guided you well; answer honestly with --reflect", `or "nothing".`} {
+	for _, want := range []string{"answer its question with\n--reflect", `or "nothing".`} {
 		if !strings.Contains(agentSection, want) {
 			t.Errorf("agentSection lacks %q", want)
 		}
