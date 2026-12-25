@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["panda"]
 labels: []
-rank: "zzzzzzzzzzzw"
+rank: "zzzzzzzzzzzh"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "3.00"

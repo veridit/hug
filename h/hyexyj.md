@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["sheep"]
 labels: ["team"]
-rank: "zzzzzzzzzzzq"
+rank: "zzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"

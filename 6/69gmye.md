@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["panda"]
 labels: ["board"]
-rank: "zzzzzzzzzzzj"
+rank: "zzzzzzzzzzya"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
