@@ -31,7 +31,7 @@ One way to run git and read its answer, the one gitbranch has. No longer delay, 
 
 ## Acceptance
 - [x] Test: with a process holding git's output for 30 s after git exits 0, land's git returns the answer without an error
-- [ ] Test: a git that dies with no output gives an error that names its exit or signal
+- [x] Test: a git that dies with no output gives an error that names its exit or signal
 
 ## Sessions
 - 2026-12-25T18:42 session jcode:session_crab_1793783281662_44ffaee927a8a9d5 by crab
@@ -40,5 +40,6 @@ One way to run git and read its answer, the one gitbranch has. No longer delay, 
 
 
 check 1: TestGitThatSucceededIsNoFailureWhileItsOutputIsHeld at e36c643a9ed2c71d46c09be62a5212c8755ba75d; red before the fix: 'a git init that exited 0: git init -q: '
+check 2: TestASilentGitFailureSaysHowItEnded at e36c643a9ed2c71d46c09be62a5212c8755ba75d: exit status 3, signal: killed; red before. Land tests of cli three times ok (820 s), gitbranch, land, repocheck ok, vet for windows ok
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
