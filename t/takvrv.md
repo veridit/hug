@@ -47,6 +47,11 @@ check 2: TestRefreshAfterTool 'old context' rows (30s -> RefreshContext, red 'go
 check 3: TestRefreshAfterTool read-only rows and TestRefreshClockRestartsAtEachDraw (1s after a redraw: RefreshNone); ctx-only draw reads no hug (extension.go ctxOnly); mutants: task case off, context case off, clock not restarted, 'check' dropped from regexp -> tests fail
 panda debfbe4f2 pushed (branch takvrv, from 6a828bfd3 so it carries 7q13bz): piginbox.RefreshPolicy + tool_result handler in pig/hug/extension.go + embedded copy (cmd/hug/_pigext, TestPigExtensionCopy ok). Ran: piginbox and cmd/hug packages whole ok. NOT done: check 4 (a real widget frame mid-turn: needs a live PiG with the new extension, I have none); the extension handler is not run by any test, only the policy is; the extension compiled only against the staged SDK in a scratch build whose output I did not fully read, so CI/pig install --validate-only should confirm. Assumption unverified: tool_result data carries the bash command under input/args/arguments (tool_call has input; I could not find the tool_result payload in the docs). If wrong, bash take does not trigger; MCP tools do by toolName. No pretest.
 check 4: live, own tmux server 'panda-takvrv' (killed after), scratch repo+HUG_HOME+PIG_CODING_AGENT_DIR under /tmp/panda-takvrv-live, extension = embedded copy at debfbe4f2, claude-haiku-5-5, HUG_USER=lark HUG_TEAM_ROLE=engineer; bash ran 'hug task take na3xd0' then 'sleep 45'. Frame 25s in, turn still 'Working' (sleep Elapsed 17s): widget line 'na3xd0 ○ a check · ctx 3k/1.0M' (before the take it would read no task taken); the task read proves RefreshTask fired on tool_result, input.command is where bash's command sits. Frames: /tmp/panda-takvrv-live/frame-early.txt, frame-end.txt
+panda: live frame, mid-turn (Working, sleep 45 running, 33s elapsed):
+• lark · engineer · claude-haiku-5-5
+na3xd0 ○ a check · ctx 3k/1.0M
+── ⠧ Working ──
+Not checked: a control run with the old extension showing 'no task taken'; context-only redraw (ctx stayed 3k in the frames). Scratch: auth.json copy deleted, tmux server ended; /tmp/panda-takvrv-live has the rest.
 ## History
 - 2026-12-24T20:04 todo -> doing/active (take)
 - 2026-12-24T20:16 doing/active -> doing/review (review: panda ticked the last own check)
