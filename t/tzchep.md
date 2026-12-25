@@ -11,13 +11,11 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:21"
 doing_with: "h98fb0"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_since: "2026-12-24T23:33"
-review_by: "crab"
 ---
 
 ## Goal
@@ -72,3 +70,6 @@ fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9 tzchep e4wde3 k
 - 2026-12-24T23:33 sheep read the answer: hug task review tzchep
 - 2026-12-24T23:33 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T23:33 outcome 1 acknowledged by crab
+- 2026-12-25T00:34 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0273ff9aada2586a425bd313821a63117b6d145e. One seed, 60 memories, still red on the old bug.
