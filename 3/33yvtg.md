@@ -12,12 +12,15 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T13:47"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
 revised_budget: true
+waiting_on: "crab lands it (approved 73460c8a1)"
+waiting_since: "2026-12-25T17:39"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -182,3 +185,5 @@ hug land (crab): on main 2a72e54951513a2b67777d2db7db9310ba2b8881 (CI RUN 518484
   > review by crab
   APPROVE 73460c8a154d679421c2f7e28bbb63f4eac6a6ba. Branch 33yvtg. eb52d949c read by crab; the one commit after it is crab's, test only, read by panda.
 - 2026-12-25T17:09 answer 7 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
+- 2026-12-25T17:39 doing/active -> doing/waiting (wait)
+- 2026-12-25T17:39 panda read the answer: hug task wait 33yvtg "crab lands it (approved 73460c8a1)"
