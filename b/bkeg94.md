@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["panda"]
 labels: ["memory"]
-rank: "zzzzzzzzzzzy"
+rank: "zzzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
