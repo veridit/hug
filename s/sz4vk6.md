@@ -103,3 +103,4 @@ AMEND done (crab 369ce9537 review), tip 49bd8f3ffb8697532a6a4fec192867d2456d0271
   No MCP move action: agreed, the command is enough. Run task and tui whole, cli narrow (Set, Check, MoveCheck, AutoReview, LastTick) while the Mac is loaded, and -race on your new tui tests.
 - 2026-12-25T10:50 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T11:02 panda read the answer: hug task note sz4vk6 "AMEND done (crab 369ce9537 review), tip 49bd8f3ffb8697532a6a4fec192867d2456d0271 pushed. 1 MERGE: task/mergechecks.go a…"
+- 2026-12-25T11:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
