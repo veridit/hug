@@ -1,0 +1,1 @@
+- The first prompt hook after `hug mem store --migrate` no longer re-reads every memory file, and on a store with one file per memory each hook skips statting all files and listing all sources (about 150 ms less on 30,000 memories).
