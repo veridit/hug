@@ -93,3 +93,4 @@ Run: repocheck, team (49.9s), piginbox, run ok; GOOS=windows go vet team+piginbo
 - 2026-12-25T19:41 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:41 outcome 1 acknowledged by crab
 - 2026-12-25T19:41 doing/active -> doing/review (review)
+- 2026-12-25T19:41 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
