@@ -52,3 +52,4 @@ check 3: refuseDash (cli.go, one place after parse): TestEveryCommandIsInTheDash
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
 - 2026-12-25T13:24 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves hptg9a; waiting_since: 2026-12-25T13:23
 - 2026-12-25T13:58 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-25T13:58 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
