@@ -40,6 +40,7 @@ func gitAt(t *testing.T, dir string, when time.Time, args ...string) string {
 }
 
 func TestDefectsIsOffWithoutAConfigAndSaysHowToTurnItOn(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	code, out := runText(a, "defects")
 	if code != 0 || !strings.Contains(out, "no [defects] in hug.toml") || !strings.Contains(out, "lists = ") {
@@ -51,6 +52,7 @@ func TestDefectsIsOffWithoutAConfigAndSaysHowToTurnItOn(t *testing.T) {
 }
 
 func TestDefectsGroupsRowsByTaskAndNamesWhoOwnsEachOne(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	owned := newTicket(t, a, "Owned defect")
 	execute(t, a, "take", owned, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -84,6 +86,7 @@ func TestDefectsGroupsRowsByTaskAndNamesWhoOwnsEachOne(t *testing.T) {
 }
 
 func TestDefectsCheckPassesWhenEveryRowHasAnOwner(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -98,6 +101,7 @@ func TestDefectsCheckPassesWhenEveryRowHasAnOwner(t *testing.T) {
 }
 
 func TestDefectsFindsListsByDoubleStarAndSkipsTheBoardAndGit(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -114,6 +118,7 @@ func TestDefectsFindsListsByDoubleStarAndSkipsTheBoardAndGit(t *testing.T) {
 // Moving is a row that left a list or a commit naming the task, on any
 // branch; a note is not moving.
 func TestDefectsIdleDaysCountARemovedRowOrACommitOnAnyBranchNotANote(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -147,6 +152,7 @@ func TestDefectsIdleDaysCountARemovedRowOrACommitOnAnyBranchNotANote(t *testing.
 }
 
 func TestDefectsDoesNotReadTheBoardsOwnFolder(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -158,6 +164,7 @@ func TestDefectsDoesNotReadTheBoardsOwnFolder(t *testing.T) {
 }
 
 func TestDefectsDoesNotReadIgnoredFolders(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -210,6 +217,7 @@ func TestDefectsGitProcessesDoNotGrowWithTheBoard(t *testing.T) {
 }
 
 func TestDefectsCommitsByAliasCountAndAnIdInsideAWordDoesNot(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -231,6 +239,7 @@ func TestDefectsCommitsByAliasCountAndAnIdInsideAWordDoesNot(t *testing.T) {
 }
 
 func TestDefectsNextNamesTheFirstFix(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	free := newTicket(t, a, "Nobody has it")
 	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + free + "\n"})
@@ -278,6 +287,7 @@ func TestDefectsHistoryFailingShowsIdleAsUnknown(t *testing.T) {
 }
 
 func TestDefectsAPatternWithNoFileIsNamedAndFailsCheck(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -292,6 +302,7 @@ func TestDefectsAPatternWithNoFileIsNamedAndFailsCheck(t *testing.T) {
 }
 
 func TestDefectsATrackedListDeletedInTheTreeIsSkippedAsGone(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")

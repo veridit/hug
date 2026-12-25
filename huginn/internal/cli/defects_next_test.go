@@ -13,6 +13,7 @@ import (
 // epic is refused while a row belongs to it or a descendant.
 
 func TestNextOffersAListedDefectAfterThePlanAndBeforeTheRest(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	feature := newTicket(t, a, "A feature, first in rank")
 	planned := newTicket(t, a, "Planned")
@@ -60,6 +61,7 @@ func TestNextWithAFailingListStillAnswers(t *testing.T) {
 }
 
 func TestPlanPrintsTheListedDefectsThatAreNotInIt(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	in := newTicket(t, a, "In the plan")
 	out := newTicket(t, a, "Listed, not planned")
@@ -72,6 +74,7 @@ func TestPlanPrintsTheListedDefectsThatAreNotInIt(t *testing.T) {
 }
 
 func TestDoneOnAnEpicIsRefusedWhileARowBelongsToItOrAChild(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	epic := newTicket(t, a, "Epic")
 	leaf := newTicket(t, a, "Leaf")
@@ -101,6 +104,7 @@ func doingWithCheckTicked(t *testing.T, a *App, id string) {
 }
 
 func TestDoneOnATaskWithARowIsRefusedNamingFolderAndBranch(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newTicket(t, a, "Listed")
 	doingWithCheckTicked(t, a, id)
