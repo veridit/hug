@@ -12,12 +12,14 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
 doing_since: "2026-12-25T17:39"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T18:33"
 ---
 
 ## Goal
@@ -109,3 +111,4 @@ Merged origin/main (v2612.0.55, has 9er4ew and 88zt0k) into wftee6 at 00d76ed19;
 - 2026-12-25T18:18 doing/active -> doing/waiting (wait until 2026-12-26)
 - 2026-12-25T18:29 outcome 3 acknowledged by crab
 - 2026-12-25T18:29 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: origin/main to have 9er4ew and 88zt0k (crab's land), then merge main, run msg/run/muninn-run, review; waiting_since: 2026-12-25T18:18; waiting_until: 2026-12-26
+- 2026-12-25T18:33 doing/active -> doing/review (review)
