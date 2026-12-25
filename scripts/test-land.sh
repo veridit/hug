@@ -50,7 +50,9 @@ G
 # brew: prints and logs its arguments; an `upgrade` exits with the next line of $FAKE/brew-upgrade-rc (the last stays; default 0) (cd9ydt).
 cat > "$FAKE/bin/brew" <<'B'
 #!/bin/sh
+[ "$1" = "--repository" ] && { echo "$FAKE/tap"; exit 0; } # the folder, and only that
 echo brew "$@"; echo "$*" >> "$FAKE/brew.log"
+[ "$1" = upgrade ] && echo "NO_AUTO_UPDATE=${HOMEBREW_NO_AUTO_UPDATE:-unset} $*" >> "$FAKE/brew.env"
 [ "$1" = upgrade ] || exit 0
 f="$FAKE/brew-upgrade-rc"; [ -f "$f" ] || exit 0
 if [ "$(wc -l < "$f")" -gt 1 ]; then head -1 "$f"; tail -n +2 "$f" > "$f.t"; mv "$f.t" "$f"; else cat "$f"; fi | { read rc; exit "$rc"; }
@@ -292,6 +294,10 @@ rm -f "$T/op/.git/hooks/pre-push"
 # cd9ydt: the tap lags the tag: brew upgrade fails once, then hug version prints the old version twice, then the new one
 printf '1\n0\n' > "$FAKE/brew-upgrade-rc"; printf '3000.9.9\n3000.9.9\n3001.0.0\n' > "$FAKE/hug-version"
 printf '1\n0\n' > "$FAKE/watch-rc"; printf 'in_progress \ncompleted success\n' > "$FAKE/status-9"
+# a4mcvd: the tap is a clone; origin gets a formula commit the release must pull
+git init -q --bare -b main "$FAKE/tap-origin"; git clone -q "$FAKE/tap-origin" "$FAKE/tap" 2>/dev/null
+git -C "$FAKE/tap" commit -q --allow-empty -m "formula 0"; git -C "$FAKE/tap" push -q origin HEAD:main 2>/dev/null; git -C "$FAKE/tap" branch -q -u origin/main 2>/dev/null
+git clone -q "$FAKE/tap-origin" "$T/tap2" 2>/dev/null; git -C "$T/tap2" commit -q --allow-empty -m "formula 3001.0.0"; git -C "$T/tap2" push -q origin HEAD:main 2>/dev/null
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
 out "$R"; check "release: 8/8, current, Unreleased and fragments filled: exit 0" rc 0
@@ -308,7 +314,10 @@ check "release: a dropped watch is watched again" has "gh run watch stopped whil
 rm -f "$FAKE/watch-rc" "$FAKE/status-9" "$FAKE/brew-upgrade-rc" "$FAKE/hug-version"
 check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade veridit/tap/hug' '$T/o' && grep -q 'prints 3001.0.0' '$T/o'"
 check "release: a lagging tap: says which version it printed, twice" bash -c "[ \"\$(grep -c 'prints hug 3000.9.9, not 3001.0.0; trying again' '$T/o')\" = 2 ]"
-check "release: a lagging tap: brew update and upgrade ran on each of the 3 tries" bash -c "[ \"\$(grep -c '^update\$' '$FAKE/brew.log')\" = 3 ] && [ \"\$(grep -c '^upgrade veridit/tap/hug\$' '$FAKE/brew.log')\" = 3 ]"
+check "release: a lagging tap: brew upgrade ran on each of the 3 tries" bash -c "[ \"\$(grep -c '^upgrade veridit/tap/hug\$' '$FAKE/brew.log')\" = 3 ]"
+check "release: never runs brew update (a4mcvd)" bash -c "! grep -q '^update' '$FAKE/brew.log'"
+check "release: every brew upgrade runs with HOMEBREW_NO_AUTO_UPDATE=1" bash -c "[ \"\$(grep -c '^NO_AUTO_UPDATE=1 upgrade' '$FAKE/brew.env')\" = 3 ] && ! grep -q 'unset' '$FAKE/brew.env'"
+check "release: the tap was pulled (its head is origin's formula commit)" bash -c "[ \"\$(git -C '$FAKE/tap' rev-parse HEAD)\" = \"\$(git -C '$FAKE/tap-origin' rev-parse main)\" ]"
 check "release: a lagging tap: a failed brew upgrade is a try, not the end" has "brew upgrade exited 1"
 check "release: a lagging tap: ends released" has "hug version prints 3001.0.0: released"
 check "release: hug apps install ran after brew" grep -qx 'apps install' "$FAKE/hug.log"
@@ -383,7 +392,7 @@ echo 9 > "$FAKE/release-ids"; echo 0.0.1 > "$FAKE/hug-version"; rm -f "$FAKE/bre
 out "$R" --next; nv="$(cat "$T/o")"; LAND_BREW_TRIES=3 out "$R" "$nv"; check "release: a tap that never catches up: refuses" rc 1
 check "release: never-caught-up: tried exactly LAND_BREW_TRIES times" bash -c "[ \"\$(grep -c '^upgrade veridit/tap/hug\$' '$FAKE/brew.log')\" = 3 ]"
 check "release: never-caught-up: same die as before" has "hug version does not print ${nv#v}"
-check "release: never-caught-up: same fix line" has "fix: brew update; brew upgrade veridit/tap/hug"
+check "release: never-caught-up: the fix line pulls the tap and upgrades without update" has "fix: git -C \"\$(brew --repository veridit/tap)\" pull --ff-only && HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade veridit/tap/hug"
 rm -f "$FAKE/hug-version" "$FAKE/brew.log"
 
 # --- awqd2c: a macOS job that passed on this Mac counts (the land recorded it)

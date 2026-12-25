@@ -1,0 +1,1 @@
+- A release no longer runs brew update (its 17 MB index): it pulls the veridit/tap folder and runs brew upgrade with HOMEBREW_NO_AUTO_UPDATE=1; the fix lines say the same.
