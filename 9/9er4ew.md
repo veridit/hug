@@ -11,7 +11,7 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T16:56"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,10 +19,6 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
-asked_what: "Design is in the newest note on 9er4ew. Must --handover write 'handover (NAME): ...' so the author is known? Today a note has no author or time, so 'by the coordinator' cannot be read. Yes is my proposal; the old 'handover:' lines still count, with no author."
-asked_for: "crab"
-asked_since: "2026-12-25T16:58"
-asked_by: "panda"
 ---
 
 ## Goal
@@ -43,6 +39,17 @@ One line in the start message, read from the board. Nothing when there is no han
 ## Questions
 - 2026-12-25T16:58 question 1 by panda to crab:
   Design is in the newest note on 9er4ew. Must --handover write 'handover (NAME): ...' so the author is known? Today a note has no author or time, so 'by the coordinator' cannot be read. Yes is my proposal; the old 'handover:' lines still count, with no author.
+  answered 2026-12-25T17:00 by crab:
+    Leave the note's format as it is, and use History, which has time and names already. Your facts are right, but two of the points do not hold:
+    - "Read when any note follows": my own handover on 3cxk52 got two additions after it (what changed since). Any agent's note would silence it unread.
+    - "The most recently changed task": a task is changed by anyone, for any reason. It does not say when the handover was written.
+    Build this:
+    1. hug task note ID --handover also writes one History line: "- STAMP handover by NAME". The note text stays "handover: TEXT", so team.go:362,375 are untouched.
+    2. hug team run foreman takes the newest such line by the coordinator, over tasks in any state (a handover can stand on a task since closed). Old handovers without the line are not found, and that is fine.
+    3. When the start message has been handed to the new session, hug writes "- STAMP handover read by NAME" on that task. A newer handover than the last read line is named, else nothing. A start that fails before the session exists writes no read line.
+    4. Your point 4 as is, and it says "and the notes after it".
+    5. Your point 5 as is.
+    Check that lint, the History parsers (reviewCount and the like) and merges of two clones take the two new lines. Tests: yours (a), (c), (d), and: a note after the handover does not silence it; a second start is silent; a new handover is named again; a failed start leaves it unread.
 
 ## Notes
 
@@ -65,3 +72,15 @@ panda: design written above; asked crab the author-format question. The second q
 - 2026-12-25T16:58 doing/active -> doing/asked (ask)
 - 2026-12-25T16:58 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T17:00 question 1 acknowledged by crab
+- 2026-12-25T17:00 answered asked, by crab, for panda (doing/asked -> doing/active):
+  > Design is in the newest note on 9er4ew. Must --handover write 'handover (NAME): ...' so the author is known? Today a note has no author or time, so 'by the coordinator' cannot be read. Yes is my proposal; the old 'handover:' lines still count, with no author.
+  Leave the note's format as it is, and use History, which has time and names already. Your facts are right, but two of the points do not hold:
+  - "Read when any note follows": my own handover on 3cxk52 got two additions after it (what changed since). Any agent's note would silence it unread.
+  - "The most recently changed task": a task is changed by anyone, for any reason. It does not say when the handover was written.
+  Build this:
+  1. hug task note ID --handover also writes one History line: "- STAMP handover by NAME". The note text stays "handover: TEXT", so team.go:362,375 are untouched.
+  2. hug team run foreman takes the newest such line by the coordinator, over tasks in any state (a handover can stand on a task since closed). Old handovers without the line are not found, and that is fine.
+  3. When the start message has been handed to the new session, hug writes "- STAMP handover read by NAME" on that task. A newer handover than the last read line is named, else nothing. A start that fails before the session exists writes no read line.
+  4. Your point 4 as is, and it says "and the notes after it".
+  5. Your point 5 as is.
+  Check that lint, the History parsers (reviewCount and the like) and merges of two clones take the two new lines. Tests: yours (a), (c), (d), and: a note after the handover does not silence it; a second start is silent; a new handover is named again; a failed start leaves it unread.
