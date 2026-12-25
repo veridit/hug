@@ -81,6 +81,7 @@ AMEND 2 done, tip 32c799395 pushed. 1: fire() now returns a passing failure apar
 hug land (crab): step: replayed 59d40170b63c08e184a0fb0f775dd7a7f5393dd8 as 962c37c367321912b438cb030ac034f5258ff12a onto origin/main 50d31691761224e98994f4a4300d249e0955da83
 hug land (crab): step: pushed 962c37c367321912b438cb030ac034f5258ff12a to ci/qsv5yk-land
 hug land (crab): step: CI run 51813409149 on 962c37c367321912b438cb030ac034f5258ff12a
+hug land (crab): step: local green 962c37c367321912b438cb030ac034f5258ff12a extras
 ## History
 - 2026-12-25T11:24 todo -> doing/active (take)
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
