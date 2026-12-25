@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T14:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
-review_since: "2026-12-25T15:26"
-review_by: "crab"
 ---
 
 ## Goal
@@ -82,3 +80,6 @@ The land of 19:19Z went red on Windows 8/8 (CI run 51835499225): two archive tes
   APPROVE 1f6bf5a87d304c1a2b80577f298ebe122d34b82a. Branch a4mcvd-archive, all three steps. Check 1 is ticked from the first release built with it.
 - 2026-12-25T14:28 answer 3 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T15:26 doing/landing -> doing/review (review)
+- 2026-12-25T15:26 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 501992bca411fd8e04d7b77566f56b8430a4b4d9. Branch a4mcvd. The code is sheep's, read by me; the last commit is mine, a test, read by sheep (f0fe61).
