@@ -1,1 +1,0 @@
-- Acceptance checks can be moved: on the task page, m grabs the check marked >, j/k move it, Enter saves once and Esc puts it back; hug task set ID --move-check N --to M --expect TEXT does the same for agents, and hug task check now says the text of the check it ticked.
