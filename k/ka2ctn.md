@@ -34,11 +34,12 @@ Cause, proven on main: Escape and Enter arrive in one read, the terminal parser 
 
 ## Acceptance
 - [x] Both keys in one send fails TestTmuxActionKeepsTheSlot on main; with the wait the whole tmux package passes
-- [ ] Every place in huginn/internal/tui/tmux that sends a key right after Escape waits first (list in a note)
+- [x] Every place in huginn/internal/tui/tmux that sends a key right after Escape waits first (list in a note)
 
 ## Notes
 
 
 check 1: both keys in one tmux send-keys on main 8230a5bea: overview, list and board fail at slot_tmux_test.go:144 with the land's screen; with escape() the whole tmux package passes, 224 s, only TestTmuxServerChild skipped (a child helper). 54dbaab69a720e9d07e35cc0d0dc59be241fd1a6
+check 2: slot (2), negate, reload, search, zbdbtm, TestTmuxGolden (palette) now wait through escape() in escape_tmux_test.go; every other Escape in the package is followed by a wait or is the last key. 54dbaab69a720e9d07e35cc0d0dc59be241fd1a6
 ## History
 - 2026-12-25T04:41 todo -> doing/active (take with z64afg)
