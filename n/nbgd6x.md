@@ -10,14 +10,12 @@ rank: "000000000006"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T15:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T15:19"
 ---
 
 ## Goal
@@ -48,3 +46,6 @@ At e45c21987e442f1318d2be77dee1cfe100508d23 (branch nbgd6x, from d5381898f). Don
 ## History
 - 2026-12-25T15:14 todo -> doing/active (take)
 - 2026-12-25T15:19 doing/active -> doing/review (review)
+- 2026-12-25T15:19 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE e45c21987e442f1318d2be77dee1cfe100508d23. Read in full. It lands after the batch that runs now.
