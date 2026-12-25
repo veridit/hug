@@ -34,7 +34,8 @@ func newRig(t *testing.T) *rig {
 	log := filepath.Join(dir, "pig.log")
 	pig := filepath.Join(dir, "pig")
 	// A build leaves the session file pig leaves: TS_ID.jsonl in a folder of the session root (s2fzxz).
-	mk := "prev=; for a in \"$@\"; do [ \"$prev\" = --session-id ] && { d=\"$PIG_CODING_AGENT_SESSION_DIR/--build--\"; [ -n \"$FAKE_PIG_FLAT\" ] && d=\"$PIG_CODING_AGENT_SESSION_DIR\"; mkdir -p \"$d\"; : > \"$d/2030-01-02T03-04-00-000Z_$a.jsonl\"; }; prev=$a; done\n"
+	// The tests that set their own Env (PATH only) have no session dir variable and no mkdir on the PATH: the script falls back to its own folder and /bin/mkdir.
+	mk := "S=\"${PIG_CODING_AGENT_SESSION_DIR:-" + filepath.Join(dir, "sessions") + "}\"; prev=; for a in \"$@\"; do [ \"$prev\" = --session-id ] && { d=\"$S/--build--\"; [ -n \"$FAKE_PIG_FLAT\" ] && d=\"$S\"; /bin/mkdir -p \"$d\"; : > \"$d/2030-01-02T03-04-00-000Z_$a.jsonl\"; }; prev=$a; done\n"
 	script := "#!/bin/sh\n" + mk + "echo \"$PWD|$*\" | tr '\\n' ' ' >> '" + log + "'\necho >> '" + log + "'\n[ -n \"$FAKE_PIG_FAIL\" ] && { echo 'no such model' >&2; exit 1; }\nexit 0\n"
 	if err := os.WriteFile(pig, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
