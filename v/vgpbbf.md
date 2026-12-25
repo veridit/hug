@@ -52,6 +52,9 @@ hug land (crab): step: pushed 36f10cb8c994dd45912edbd52b9d07b83f58381a to ci/4gz
 hug land (crab): step: CI run 51741123767 on 36f10cb8c994dd45912edbd52b9d07b83f58381a
 hug land (crab): step: local green 36f10cb8c994dd45912edbd52b9d07b83f58381a extras
 hug land (crab): step: local green 36f10cb8c994dd45912edbd52b9d07b83f58381a macos
+landed 7514d56 on main 2026-12-25: scripts/land and scripts/release fetch only the refs they use (vgpbbf)
+landed 5408650 on main 2026-12-25: fetch: a name git resolves here (HEAD, short SHA, origin/main) needs no fetch of…
+landed 2c7d0bd on main 2026-12-25: Land vgpbbf on main (vgpbbf)
 ## History
 - 2026-12-25T01:37 todo -> doing/active (take)
 - 2026-12-25T01:43 doing/active -> doing/review (review: sheep ticked the last own check)
