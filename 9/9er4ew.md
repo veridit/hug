@@ -84,3 +84,4 @@ panda: design written above; asked crab the author-format question. The second q
   4. Your point 4 as is, and it says "and the notes after it".
   5. Your point 5 as is.
   Check that lint, the History parsers (reviewCount and the like) and merges of two clones take the two new lines. Tests: yours (a), (c), (d), and: a note after the handover does not silence it; a second start is silent; a new handover is named again; a failed start leaves it unread.
+- 2026-12-25T17:00 answer 1 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
