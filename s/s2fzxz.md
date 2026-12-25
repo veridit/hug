@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T21:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T22:46"
 ---
 
 ## Goal
@@ -65,3 +63,6 @@ fix: fix the defect on the branch of s2fzxz, push it, then hug land s2fzxz   (a 
   APPROVE 9f47b50ada82ff8e43c120bdae500ab42a1b5ff2. s2fzxz as read at bcf4bb95c, plus the --estimate line of z64afg, which now names the command instead of a number.
 - 2026-12-24T22:20 answer 1 delivered to panda (01a2aae7-741a-76fe-a9b8-398bab36705a): hug's PiG extension, pid 90180
 - 2026-12-24T22:46 doing/active -> doing/review (review)
+- 2026-12-24T22:46 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 30c551af5283bd9ea421e29090fc366aed1429e2. As approved at 9f47b50ad, plus the text within its size limit and the fake pig that works without the session variable. Whole team package ok.
