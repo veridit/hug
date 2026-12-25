@@ -69,3 +69,19 @@ func TestWhoamiOfASessionThatIsNoMemberSaysSo(t *testing.T) {
 		t.Errorf("does not say it is no member, with the fix: %q", m)
 	}
 }
+
+// The PiG shell calls hug whoami, not hug msg whoami: hug verifies that call as
+// the session's own.
+func TestWhoamiTypedAsHugWhoamiIsVerifiedInPig(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	p := w.pig(w.repoA)
+	r, code, out := p.cli("name", "kite")
+	isNamed(t, r, code, out, "kite")
+	w.teamLiveRole("kite", w.repoA, "mechanic")
+	defer p.call("bash", map[string]any{"command": "hug whoami"})()
+	r, code, out = w.runAs(p.pid, p.folder, p.env(nil), "whoami")
+	if code != 0 || str(r, "name") != "kite" || str(r, "role") != "mechanic" {
+		t.Fatalf("exit %d, name %q, role %q, want kite, mechanic\n%s", code, str(r, "name"), str(r, "role"), out)
+	}
+}
