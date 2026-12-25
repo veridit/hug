@@ -94,3 +94,4 @@ ROUND 2 of step A at 7b76bc5db (pushed, main merged again). 1) tui: tui/actions.
   Touched packages plus the cli tests by name are enough for this round; the whole cli runs in the land. Step B: start it on the same branch when these are pushed, without waiting for me.
 - 2026-12-25T14:28 answer 1 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 14313
 - 2026-12-25T14:39 panda read the answer: hug task note 33yvtg "ROUND 2 of step A at 7b76bc5db (pushed, main merged again). 1) tui: tui/actions.go sets SessionOf person:ME (Person) an…"
+- 2026-12-25T14:39 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
