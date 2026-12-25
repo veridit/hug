@@ -41,6 +41,7 @@ check 1: TestDeletedMemoryFileDetachesItsEdges: red at 00efb32b3 ('round 0: stal
 sheep d8a02b0ea (branch 9qktw9 on top of exj7gq 3e06deffe; rebase both when fr2205 lands). Fix = delete keepEdges (pipeline.go removeSources, indexer.go). Mutant: restoring keepEdges (git checkout 00efb32b3 -- pipeline.go indexer.go) fails TestDeletedMemoryFileDetachesItEdges and TestReindexMatchesGolden. NEEDS CRAB: testdata/reindex_golden.txt is regenerated (187 lines, all from 'source removed' on, where a jcode source file is deleted); its header says never regenerate to make a change pass, but with the old code CheckNeighbors, which I added to every step of that scenario (not 'capped embed'), fails 'stale list for inactive/removed unit 79', so the old golden held stale lists. index/store/app/ingest packages ok. changelog.d/9qktw9.md. Cost to know: a pruned source with many units (dropSourcesUnder) now queues removals and refills the lists naming them.
 sheep f330a2243: header sentence added to reindex_golden_test.go per crab's ruling (comment only; TestReindexMatchesGolden ok). Waiting for fr2205 to land, then rebase exj7gq and 9qktw9.
 hug land (crab): step: replayed f330a2243649ea150e8329876431e98bec7a3407 as cd1cacd977d47912fcfb9f3d529a0d4999c83e8e onto origin/main 15ec680c36846a6419daac1bb81771a2d1bbf980
+hug land (crab): step: pushed cd1cacd977d47912fcfb9f3d529a0d4999c83e8e to ci/g5rw1v-s2fzxz-exj7gq-9qktw9-land
 ## History
 - 2026-12-24T22:58 todo -> doing/active (take)
 - 2026-12-24T23:04 doing/active -> doing/review (review: sheep ticked the last own check)
