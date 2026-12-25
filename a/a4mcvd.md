@@ -64,6 +64,7 @@ landed f66658e on main 2026-12-25: release archives depend on content only (cmd/
 landed 1f6bf5a on main 2026-12-25: release: the local archive is copied beside the cache path and moved in; the…
 landed 501992b on main 2026-12-25: test: the archive's executable bit is checked where the system keeps one…
 landed d3bc5e6 on main 2026-12-25: Land a4mcvd on main (a4mcvd)
+hug land (crab): on main d3bc5e63a504a7b9ec996ddf66af720b142a94b6 (CI RUN 51836956225, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
