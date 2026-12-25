@@ -46,6 +46,7 @@ check 1: TestGitThatSucceededIsNoFailureWhileItsOutputIsHeld at e36c643a9ed2c71d
 check 2: TestASilentGitFailureSaysHowItEnded at e36c643a9ed2c71d46c09be62a5212c8755ba75d: exit status 3, signal: killed; red before. Land tests of cli three times ok (820 s), gitbranch, land, repocheck ok, vet for windows ok
 siblings of WaitDelay: 3 places set it: gitbranch.go (files since ad62aa), land.go (this fix), none other. ghrun and cleanup.go run git with pipes and no WaitDelay: they wait, they do not fail.
 hug land (crab): step: replayed e36c643a9ed2c71d46c09be62a5212c8755ba75d as 2ba63d1926e4f988b13be9db75facd6881fb01f8 onto origin/main 3517f2fa8636a362298b0507c5842b7fcde6570e
+hug land (crab): step: pushed 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 to ci/d3hy1v-wftee6-1a8gpv-wsdqpg-3jnpdq-land
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T18:57 doing/active -> doing/review (review)
