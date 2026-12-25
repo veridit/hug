@@ -262,3 +262,18 @@ func TestChangedTouchesAreReadAgainFromTheStart(t *testing.T) {
 		t.Fatalf("another last touch: %+v, want dddddd 17 (all of it read again)", got)
 	}
 }
+
+// A touch with an id and a file is found once, so a state's touch count is not doubled.
+func TestTheIndexGivesEachTouchOnce(t *testing.T) {
+	f := "/a/2026-12-25T10-00-00-000Z_s1.jsonl"
+	ts := []touch.Touch{
+		{At: at("10:01:00"), Session: "s1", SessionFile: f, Task: "aaaaaa"},
+		{At: at("10:02:00"), Session: "s1", Task: "bbbbbb"},
+		{At: at("10:03:00"), SessionFile: f, Task: "cccccc"},
+		{At: at("10:04:00"), Session: "s2", SessionFile: "/a/other.jsonl", Task: "dddddd"},
+	}
+	got := newTouchIndex(ts).of(f)
+	if len(got) != 3 || got[0].Task != "aaaaaa" || got[1].Task != "bbbbbb" || got[2].Task != "cccccc" {
+		t.Fatalf("of = %+v, want aaaaaa bbbbbb cccccc once each", got)
+	}
+}

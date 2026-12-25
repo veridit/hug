@@ -149,11 +149,11 @@ type touchIndex struct {
 func newTouchIndex(ts []touch.Touch) touchIndex {
 	x := touchIndex{byID: map[string][]touch.Touch{}, byFile: map[string][]touch.Touch{}}
 	for _, t := range ts {
-		if t.SessionFile != "" {
-			x.byFile[t.SessionFile] = append(x.byFile[t.SessionFile], t)
-		}
+		// One map each, never both: a PiG touch has an id and a file.
 		if t.Session != "" {
 			x.byID[t.Session] = append(x.byID[t.Session], t)
+		} else if t.SessionFile != "" {
+			x.byFile[t.SessionFile] = append(x.byFile[t.SessionFile], t)
 		}
 	}
 	return x
@@ -167,15 +167,10 @@ func fileSessionID(f string) string {
 	return id
 }
 
-// of are the touches of file f: by its path, else by its session id.
+// of are the touches of file f, each once, in time order: those with its
+// session id, and those with only its path.
 func (x touchIndex) of(f string) []touch.Touch {
-	out := x.byFile[f]
-	if len(out) == 0 {
-		out = x.byID[fileSessionID(f)]
-	} else if more := x.byID[fileSessionID(f)]; len(more) > 0 {
-		out = append(append([]touch.Touch(nil), out...), more...)
-	}
-	out = append([]touch.Touch(nil), out...)
+	out := append(append([]touch.Touch(nil), x.byID[fileSessionID(f)]...), x.byFile[f]...)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].At.Before(out[j].At) })
 	return out
 }
