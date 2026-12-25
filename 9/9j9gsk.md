@@ -4,7 +4,7 @@ title: "TestTmuxGutterFrame takes any screen change for the scroll and can drift
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
