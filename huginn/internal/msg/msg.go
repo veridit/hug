@@ -824,6 +824,7 @@ type stored struct {
 	Message
 	office Office
 	read   bool
+	wake   string // a fired wake: "wake set by X for 09:00, fired 11:42 (2 h late)"
 }
 
 // mine reports whether message m is for caller c: to c's session, or to
@@ -882,12 +883,23 @@ func (e Env) messages(c me) []stored {
 		for _, p := range o.list("receipt") {
 			receipts[p] = true
 		}
+		var ms []Message
 		for _, b := range files {
 			var m Message
-			if json.Unmarshal(b, &m) != nil || m.ID == "" || e.hidden(o, m) {
+			if json.Unmarshal(b, &m) == nil && m.ID != "" {
+				ms = append(ms, m)
+			}
+		}
+		wr := wakeReceipts(o, ms, receipts)
+		for _, m := range ms {
+			if e.hidden(m, wr[m.ID]) {
 				continue
 			}
-			out = append(out, stored{Message: m, office: o, read: receipts[receiptPath(m.ID, c.key())]})
+			s := stored{Message: m, office: o, read: receipts[receiptPath(m.ID, c.key())]}
+			if r := wr[m.ID]; r != nil {
+				s.wake = wakeNote(m, *r)
+			}
+			out = append(out, s)
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].At < out[j].At || out[i].At == out[j].At && out[i].ID < out[j].ID })
@@ -901,6 +913,9 @@ func (s stored) reply() Reply {
 	r := Reply{}
 	json.Unmarshal(b, &r)
 	r["read"] = s.read
+	if s.wake != "" {
+		r["wake"] = s.wake
+	}
 	return r
 }
 
@@ -967,6 +982,14 @@ func (e Env) read(c me, ident string) (Reply, error) {
 			return nil, refuse("could not mark "+m.ID+" read: "+err.Error(), "hug msg read "+m.ID)
 		}
 		s.read = true
+	}
+	if m.Due != "" {
+		if b, err := o.read(wakePath(m.ID)); err == nil {
+			var r wakeReceipt
+			if json.Unmarshal(b, &r) == nil {
+				s.wake = wakeNote(*m, r)
+			}
+		}
 	}
 	return Reply{"message": s.reply(), "next": "hug msg reply " + m.ID + ` "text"`}, nil
 }
@@ -1396,6 +1419,8 @@ func printText(out io.Writer, r Reply) {
 		for _, m := range ms {
 			printMessage(out, m)
 		}
+	} else if ws, ok := r["wakes"].([]Reply); ok {
+		printWakes(out, ws, r)
 	} else if ss, ok := r["sent"].([]Reply); ok {
 		if len(ss) == 0 {
 			fmt.Fprintln(out, "no messages sent")
@@ -1452,6 +1477,9 @@ func printMessage(out io.Writer, m Reply) {
 	}
 	if a, ok := m["attachments"].([]any); ok && len(a) > 0 {
 		fmt.Fprintf(out, "  attachments: %v\n", a)
+	}
+	if w, _ := m["wake"].(string); w != "" {
+		fmt.Fprintln(out, "  "+w)
 	}
 	for _, l := range strings.Split(fmt.Sprint(m["text"]), "\n") {
 		fmt.Fprintln(out, "  "+l)

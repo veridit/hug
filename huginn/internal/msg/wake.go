@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -122,18 +123,72 @@ func (e Env) noteWake(o Office, m Message) error {
 	})
 }
 
-// hidden reports whether message m of office o stays out of the inbox: a
-// wake not yet due, or one cancelled.
-func (e Env) hidden(o Office, m Message) bool {
+// hidden reports whether message m stays out of the inbox: a wake not yet
+// due, or one cancelled (wr is its wake receipt, nil when it has none).
+func (e Env) hidden(m Message, wr *wakeReceipt) bool {
 	if m.Due == "" {
 		return false
 	}
 	if due, err := time.Parse(time.RFC3339, m.Due); err == nil && due.After(e.Now()) {
 		return true
 	}
-	b, err := o.read(wakePath(m.ID))
-	var r wakeReceipt
-	return err == nil && json.Unmarshal(b, &r) == nil && r.Kind == "cancelled"
+	return wr != nil && wr.Kind == "cancelled"
+}
+
+// wakeReceipts reads, in one git call, the wake receipts of the wakes among
+// ms that have one (have: the receipt paths of the office). No wake with a
+// receipt among them: no call.
+func wakeReceipts(o Office, ms []Message, have map[string]bool) map[string]*wakeReceipt {
+	var paths []string
+	for _, m := range ms {
+		if m.Due != "" && have[wakePath(m.ID)] {
+			paths = append(paths, wakePath(m.ID))
+		}
+	}
+	out := map[string]*wakeReceipt{}
+	for p, b := range o.readPaths(paths) {
+		var r wakeReceipt
+		if json.Unmarshal(b, &r) == nil {
+			out[strings.Split(p, "/")[1]] = &r
+		}
+	}
+	return out
+}
+
+// wakeNote says what a wake was: "wake set by crab for 2026-12-26 09:00,
+// fired 11:42 (2 h 42 min late)". Not late (under two minutes): no word.
+func wakeNote(m Message, r wakeReceipt) string {
+	by := m.From.Name
+	if by == "" {
+		by = m.From.Session
+	}
+	due, _ := time.Parse(time.RFC3339, m.Due)
+	s := "wake set by " + by + " for " + due.Local().Format("2006-01-02 15:04")
+	if at, err := time.Parse(time.RFC3339, r.At); err == nil && r.Kind == "fired" {
+		if l := lateWords(at.Sub(due)); l != "" {
+			s += ", fired " + at.Local().Format("15:04") + " (" + l + ")"
+		}
+	}
+	return s
+}
+
+func printWakes(out io.Writer, ws []Reply, r Reply) {
+	if len(ws) == 0 {
+		fmt.Fprintln(out, "no pending wakes")
+	}
+	for _, w := range ws {
+		due, _ := time.Parse(time.RFC3339, fmt.Sprint(w["due"]))
+		text := strings.Join(strings.Fields(fmt.Sprint(w["text"])), " ")
+		if len([]rune(text)) > 60 {
+			text = string([]rune(text)[:60]) + "…"
+		}
+		fmt.Fprintf(out, "%s  %s  to %s  by %s  %s  %s\n", w["id"], due.Local().Format("2006-01-02 15:04"), w["to"], w["from"], w["state"], text)
+	}
+	if ps, ok := r["problems"].([]string); ok {
+		for _, p := range ps {
+			fmt.Fprintln(out, "problem: "+p)
+		}
+	}
 }
 
 // lateWords is how late a wake is: "" when under two minutes.
@@ -162,7 +217,7 @@ func (e Env) FireDue() int {
 	var due []wakeEntry
 	e.withWakeFile(func(wf *wakeFile) bool {
 		for _, w := range wf.Wakes {
-			if t, err := time.Parse(time.RFC3339, w.Due); err == nil && !t.After(now) {
+			if t, err := time.Parse(time.RFC3339, w.Due); err == nil && !t.After(now) && w.Problem == "" {
 				due = append(due, w)
 			}
 		}
@@ -216,7 +271,6 @@ func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem string)
 	if err != nil || json.Unmarshal(body, &m) != nil {
 		return false, false, "the wake " + w.ID + " is not on the branch hug/messages of " + w.Repo
 	}
-	due, _ := time.Parse(time.RFC3339, m.Due)
 	rb, _ := json.MarshalIndent(wakeReceipt{Kind: "fired", At: now.UTC().Format(time.RFC3339), Due: m.Due}, "", "  ")
 	if err := o.add("hug msg wake "+m.ID+" fired", map[string][]byte{wakePath(m.ID): append(rb, '\n')}); err != nil {
 		if _, rerr := o.read(wakePath(m.ID)); rerr == nil {
@@ -224,20 +278,14 @@ func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem string)
 		}
 		return false, false, "could not claim the wake: " + err.Error()
 	}
+	rec := wakeReceipt{Kind: "fired", At: now.UTC().Format(time.RFC3339), Due: m.Due}
 	pm := m
-	by := m.From.Name
-	if by == "" {
-		by = m.From.Session
-	}
-	pm.Text = "wake set by " + by + " for " + due.Local().Format("2006-01-02 15:04")
-	if l := lateWords(now.Sub(due)); l != "" {
-		pm.Text += ", fired " + now.Local().Format("15:04") + " (" + l + ")"
-	}
-	pm.Text += ": " + m.Text
+	pm.To = e.wakeTarget(o, m)
+	pm.Text = wakeNote(m, rec) + ": " + m.Text
 	sk := &sink{}
-	to := m.To
+	to := pm.To
 	if to.Harness == hTeam {
-		if e.markWaiting(sk, o, m) == nil {
+		if e.markWaiting(sk, o, pm) == nil {
 			if mk := e.waitingMarker(w.Repo, to.Name); mk != "" {
 				os.MkdirAll(filepath.Dir(mk), 0o755)
 				os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
@@ -245,15 +293,42 @@ func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem string)
 		}
 		return true, true, ""
 	}
+	// Read between due and fired (up to one poll): not pushed again.
+	for _, p := range o.list("receipt/" + m.ID) {
+		if strings.Contains(p, "/read-") {
+			return true, true, ""
+		}
+	}
 	if tried, ok, _, reason := e.push(pm); tried {
 		if ok {
 			b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: now.UTC().Format(time.RFC3339), Kind: "delivered", Reader: to}, "", "  ")
 			sk.add(o, "hug msg delivered "+m.ID+" to "+to.Name, map[string][]byte{deliveredPath(m.ID, to): append(b, '\n')})
 		} else if to.Harness == hAgy && strings.HasPrefix(reason, noServerPrefix) {
-			e.markWaiting(sk, o, m)
+			e.markWaiting(sk, o, pm)
 		}
 	}
 	return true, true, ""
+}
+
+// wakeTarget is who a wake goes to when it fires: the session of the name
+// in the wake's repository now, by the rule hug msg send NAME uses, so a
+// member restarted since the wake was set (hug team run gives a new session
+// after every task) is found. None, or two: the party recorded at set time
+// (a push to it fails, and the wake stays filed for the name's next turn).
+func (e Env) wakeTarget(o Office, m Message) Party {
+	folder := m.From.Folder
+	if folder == "" {
+		folder = m.To.Folder
+	}
+	p, err := locate(canonical(folder))
+	if err != nil {
+		return m.To
+	}
+	to, tp, err := e.resolve(me{Party: m.From, at: p}, m.To.Name)
+	if err != nil || tp.GitDir != o.GitDir {
+		return m.To
+	}
+	return to
 }
 
 // WakesDue reports whether the pending file names a wake whose time has
@@ -269,7 +344,7 @@ func WakesDue(file string, now time.Time) bool {
 		return false
 	}
 	for _, w := range wf.Wakes {
-		if t, err := time.Parse(time.RFC3339, w.Due); err == nil && !t.After(now) {
+		if t, err := time.Parse(time.RFC3339, w.Due); err == nil && !t.After(now) && w.Problem == "" {
 			return true
 		}
 	}
@@ -302,6 +377,24 @@ func (e Env) WakeLoop(ctx context.Context, tick <-chan time.Time) {
 func (e Env) cancelWake(c me, id string) (Reply, error) {
 	m, o, err := e.find(c, id)
 	if err != nil {
+		// A wake whose repository is gone cannot be cancelled on its branch:
+		// it leaves the pending file, which is all that fires it.
+		removed := false
+		e.withWakeFile(func(wf *wakeFile) bool {
+			out := wf.Wakes[:0]
+			for _, w := range wf.Wakes {
+				if w.ID == id && w.Problem != "" {
+					removed = true
+					continue
+				}
+				out = append(out, w)
+			}
+			wf.Wakes = out
+			return removed
+		})
+		if removed {
+			return Reply{"id": id, "message": "removed wake " + id + " from the pending file: its post office could not be read, so nothing was recorded there", "next": "hug msg wakes"}, nil
+		}
 		return nil, err
 	}
 	if m.Due == "" {
@@ -336,6 +429,18 @@ func (e Env) cancelWake(c me, id string) (Reply, error) {
 // wakes lists c's wakes of this board that have not fired (all: the fired
 // and cancelled too), and repairs the pending file from the branch.
 func (e Env) wakes(c me, all bool) (Reply, error) {
+	// The one place a wake that could not fire is tried again: the timers
+	// leave it alone once it has a problem.
+	e.withWakeFile(func(wf *wakeFile) bool {
+		changed := false
+		for i := range wf.Wakes {
+			if wf.Wakes[i].Problem != "" {
+				wf.Wakes[i].Problem, changed = "", true
+			}
+		}
+		return changed
+	})
+	e.FireDue()
 	out := []Reply{}
 	type row struct {
 		due string

@@ -208,7 +208,12 @@ func (o Office) read(path string) ([]byte, error) {
 // readAll is every file under dir/ on the branch with its content, in
 // one git call.
 func (o Office) readAll(dir string) map[string][]byte {
-	paths := o.list(dir)
+	return o.readPaths(o.list(dir))
+}
+
+// readPaths is the named files of the branch with their content, in one
+// git call (none: no call).
+func (o Office) readPaths(paths []string) map[string][]byte {
 	if len(paths) == 0 {
 		return nil
 	}

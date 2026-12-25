@@ -105,7 +105,9 @@ func (e Env) sent(c me, unreadOnly bool) (Reply, error) {
 			continue
 		}
 		read, delivered := map[string]bool{}, map[string]bool{}
+		paths := map[string]bool{}
 		for _, p := range o.list("receipt") {
+			paths[p] = true
 			parts := strings.Split(p, "/")
 			if len(parts) != 3 {
 				continue
@@ -117,9 +119,16 @@ func (e Env) sent(c me, unreadOnly bool) (Reply, error) {
 				delivered[parts[1]] = true
 			}
 		}
+		var ms []Message
 		for _, b := range files {
 			var m Message
-			if json.Unmarshal(b, &m) != nil || m.ID == "" || !sentBy(c, m) || e.hidden(o, m) {
+			if json.Unmarshal(b, &m) == nil && m.ID != "" && sentBy(c, m) {
+				ms = append(ms, m)
+			}
+		}
+		wr := wakeReceipts(o, ms, paths)
+		for _, m := range ms {
+			if e.hidden(m, wr[m.ID]) {
 				continue
 			}
 			switch {
