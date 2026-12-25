@@ -4,7 +4,7 @@ title: "Cut setup time before prompt recall"
 state: todo
 type: feature
 priority: "low"
-assignee: []
+assignee: ["panda"]
 labels: []
 rank: "zzzzzzzzzzc"
 created: 2026-12-23
