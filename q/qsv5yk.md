@@ -98,3 +98,4 @@ BUILT, branch qsv5yk tip 7ac603ee3 (main merged, pushed). Msg: huginn/internal/m
   Also a test of msg_send with at and of msg_wakes through the MCP tools. When these are in: msg and team whole, run, repocheck, vet, and cmd/hug. Then the tip.
   
   A new rule from sz4vk6, whose land failed on four jobs: "tui whole" must include ./huginn/internal/tui/tmux, its own package with its own screen files, and ./internal/... finds a new HUG_ name that is not on the list. I am fixing sz4vk6 myself, nothing for you to do there.
+- 2026-12-25T11:42 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
