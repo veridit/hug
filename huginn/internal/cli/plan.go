@@ -127,7 +127,7 @@ func planReply(ts []task.Task, ids []string, changed bool) Reply {
 	rows := []PlanRow{}
 	for i, id := range ids {
 		if t, e := task.Resolve(ts, id); e == nil {
-			rows = append(rows, PlanRow{N: i + 1, ID: t.ID, Title: t.Title, State: t.State, Landing: t.State == "doing" && t.Landing != "" && task.Stage(t, ts) == "active", Assignee: t.Assignee})
+			rows = append(rows, PlanRow{N: i + 1, ID: t.ID, Title: t.Title, State: t.State, Landing: t.State == "doing" && task.Stage(t, ts) == "landing", Assignee: t.Assignee})
 		}
 	}
 	next := "hug task plan A B C"

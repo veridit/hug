@@ -105,7 +105,7 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 				}
 				since = w.Since
 			}
-		case "active":
+		case "active", "landing":
 			// An approved task that no land note names yet shows its SHA in
 			// place of the current check (kwfnsj).
 			if l := []rune(Clean(r.Landing)); len(l) > 0 {

@@ -166,21 +166,20 @@ func TestTaskHeadFollowsTheTaskBranchInAnotherWorktree(t *testing.T) {
 	}
 }
 
-// ywbp42: a task approved by its reviewer (the row says landing: the SHA) is
-// waiting for the coordinator's land; its engineer has nothing to do, so a
-// stalled member is not poked about it, kwfnsj put the word in the TUI and
-// plan only and left stage "active" for every other reader.
+// ywbp42: a task approved by its reviewer is in the stage landing (task.Stage;
+// the row says it), waiting for the coordinator's land: its engineer has
+// nothing to do, so a stalled member is not poked about it and it is not the
+// member's active task. (Before ywbp42 the row said active and was poked.)
 func TestPokeSkipsATaskThatIsApprovedAndWaitingForTheLand(t *testing.T) {
-	r := string(row("active", "check 1: SHA abc", "ticked|first thing", "ticked|second thing"))
-	landing := strings.Replace(r, `"state":"doing"`, `"state":"doing","landing":"add506cea02df95e68ee02677a092f669b7a15ef"`, 1)
-	if got, _ := (&Poker{}).Poke([]byte(strings.TrimSpace(landing)), "h1", ""); !strings.Contains(r, "ticked") || got != "" {
-		t.Errorf("an approved task waiting for the land was poked:\n%s", got)
+	rows := row("landing", "check 1: SHA abc", "ticked|first thing", "ticked|second thing")
+	if got, capped := (&Poker{}).Poke(rows, "h1", ""); got != "" || capped {
+		t.Errorf("an approved task waiting for the land was poked (capped %v):\n%s", capped, got)
 	}
-	if id := ActiveTask([]byte(landing)); id != "" {
+	if id := ActiveTask(rows); id != "" {
 		t.Errorf("ActiveTask names %s, an approved task waiting for the land", id)
 	}
-	// The same row without the approval is still poked: the guard is the landing.
-	if got, _ := (&Poker{}).Poke([]byte(strings.TrimSpace(r)), "h1", ""); !strings.Contains(got, "no review") && got == "" {
-		t.Errorf("an unapproved task with all checks ticked is not poked")
+	// The same row in the stage active is still poked: the guard is the stage.
+	if got := end(&Poker{}, row("active", "check 1: SHA abc", "ticked|first thing", "ticked|second thing"), "h1"); got == "" {
+		t.Errorf("an active task with a tick lacking its note is not poked")
 	}
 }

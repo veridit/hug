@@ -695,6 +695,14 @@ func Parse(path string, data []byte) *Document {
 	d.Task.Releases = releasesOf(d.Task.Fields["done_release"], notes)
 	if d.Task.State == "doing" {
 		d.Task.Landing = landingOf(approvedAt, notes)
+		// The stage line may say active or landing whichever the last write
+		// saw; what the board shows follows the approval as read now (ywbp42).
+		switch {
+		case d.Task.Stage == "active" && d.Task.Landing != "":
+			d.Task.Stage = "landing"
+		case d.Task.Stage == "landing" && d.Task.Landing == "":
+			d.Task.Stage = "active"
+		}
 	}
 	d.Task.Texts = &Texts{Bodies: true, Notes: notes, Description: map[string]string{}, Refs: FileRefs(data, d.Task.ID)}
 	for _, sec := range DescriptionSections {

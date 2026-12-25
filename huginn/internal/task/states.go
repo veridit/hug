@@ -78,6 +78,7 @@ var States = []Node{
 		{Name: "doing_with", SetBy: ByAgent, Means: "the task it was taken with (hug task take ID --with OTHER, byj479): they ship together, so both are doing while the owner works on OTHER"},
 	}, Stages: []Node{
 		{Name: "active", SetBy: ByAgent, Means: "the owner is working on it"},
+		{Name: "landing", SetBy: ByHug, Means: "a reviewer approved it and the coordinator lands it: nothing is left for the owner (ywbp42); a review answer asking for changes, or a new review, makes it active again"},
 		{Name: "asked", SetBy: ByAgent, Means: "the owner asked a named person something and can't go on until they answer (41hhgn: a question to a person is its own stage, not a kind of waiting)", Fields: []NodeField{
 			{Name: "asked_what", Required: true, SetBy: ByAgent, Means: "the question, verbatim (may span lines)"},
 			{Name: "asked_for", Required: true, SetBy: ByAgent, Means: "who must answer, by their short name in hug.toml [people] or an agent's name (--to NAME); they see it in hug tui as asked: you"},
@@ -447,6 +448,9 @@ func Stage(t Task, tasks []Task) string {
 			case g == "depends" && open, g != "depends" && ownHolds(t, g):
 				return g
 			}
+		}
+		if t.Landing != "" {
+			return "landing" // approved, waiting for the land (ywbp42)
 		}
 		return "active"
 	}
