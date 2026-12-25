@@ -11,11 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+waiting_on: "sz4vk6 and qsv5yk landing on main (crab tells me)"
+waiting_since: "2026-12-25T12:15"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -103,3 +106,4 @@ Review 3 answered at 8470da0b140035b18a61e41da4f8580f98a41119 (was c7963dbf8): (
 - 2026-12-25T12:15 sheep read the answer: hug task note hptg9a "Review 3 answered at 8470da0b140035b18a61e41da4f8580f98a41119 (was c7963dbf8): (1) done: TestWriteEndsInterruptedSyncRe…"
 - 2026-12-25T12:15 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T12:15 outcome 3 acknowledged by crab
+- 2026-12-25T12:15 doing/active -> doing/waiting (wait)
