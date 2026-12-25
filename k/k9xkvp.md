@@ -11,15 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:36"
 doing_with: "m1t7je"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-waiting_asked_by: "crab"
-waiting_on: "a moment: crab approves hptg9a"
-waiting_since: "2026-12-25T13:23"
 ---
 
 ## Goal
@@ -50,3 +47,4 @@ check 2: TestNoteDashWithEmptyStdinIsRefusedAndWritesNothing at cdb5af4791ddb0c3
 ## History
 - 2026-12-25T12:36 todo -> doing/active (take with m1t7je)
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
+- 2026-12-25T13:24 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves hptg9a; waiting_since: 2026-12-25T13:23
