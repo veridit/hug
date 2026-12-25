@@ -41,6 +41,7 @@ Seen with a git shim and full args in a scratch repo with a remote (hptg9a note,
 
 
 check 1: TestSyncAsksGitNothingTwiceWithinOnePass at d4d675fb18c5625736324764b49b72955d0c7500: red before (one sync asked 'rev-parse --verify refs/remotes/origin/main' twice, 21 git processes), green after (20)
+At d4d675fb18c5625736324764b49b72955d0c7500: mainLine (cli/deduce.go) returns the tip from its own rev-parse --verify --quiet; planDeductions no longer asks again. The second call was the only repeat in a fixture sync: rev-parse --show-toplevel twice was seen only in my first scratch run, not in the land fixture's first or second sync, so the test covers both syncs and finds none. 21 -> 20 git processes for one sync with a note to push. Ran: TestSyncAsksGitNothingTwiceWithinOnePass, TestNoUnchangingFactIsAskedTwiceWithinOneCommand, TestDeduce*, repocheck. changelog.d/en01tv.md.
 ## History
 - 2026-12-25T12:19 todo -> doing/active (take)
 - 2026-12-25T12:22 doing/active -> doing/review (review: sheep ticked the last own check)
