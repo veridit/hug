@@ -44,6 +44,7 @@ Branch sm4px7 from origin/4gzfyc (ea10ee099), tip 9fc3a47ba13a200b3bdf5951f811db
 check 1: note above: 6764 -> 3368 chars, each dropped sentence and its source listed; cli whole package exit 0
 Review AMEND done at a25c2e626db2bfd28067769b2a02833fbeb2227b (was 9fc3a47ba): (1) DeliveryRule now 'hug hands requests and answers to the agent doing the task, else to the coordinator (hug task coordinator NAME); never poll for them. hug task requests shows each state.' (2) 'A todo task can be asked about without taking it.' added to Questions. To fit the half limit I dropped the example '("Task board: NAME asks on ID")' from Requests (the 4gzfyc pins command output / hook results stay). Section 3372 chars (limit 3382); hash 94838175... replaces bb75f30a...; AGENTS.md regenerated; changelog count 3372. Run: cli -run 'Section|Wording|Rule|Delivery|Instructions|AgentsSay|Todo|Reflect|Tag|Ask|Setup|Request' ok, task, repocheck, muninn/internal/recall, muninn/run ok.
 check 2: crab approved the text with the two wording changes (review by crab), done at a25c2e626db2bfd28067769b2a02833fbeb2227b
+hug land (crab): step: replayed a25c2e626db2bfd28067769b2a02833fbeb2227b as 830998967cff15c30e2d432faf8b425e150bee4c onto origin/main 99575761f32d525e8ea7796504f3f00696262f72
 ## History
 - 2026-12-25T02:21 todo -> doing/active (take)
 - 2026-12-25T03:05 doing/active -> doing/review (review: panda ticked the last own check)
