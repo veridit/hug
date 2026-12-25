@@ -4,7 +4,7 @@ title: "Defects waived as known-red keep pushing until fixed"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["team","plan"]
 rank: "000000000009"
 created: 2026-12-25
@@ -15,7 +15,7 @@ stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 waiting_on: "Orangutan sets [defects] lists in Seid's hug.toml; check 4 from its first poke"
 waiting_since: "2026-12-25T14:33"
 waiting_asked_by: "crab"
