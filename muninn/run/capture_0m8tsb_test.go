@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -84,7 +85,7 @@ func TestBrokenSnapshotNamesWhatFailedAndAFix(t *testing.T) {
 	os.WriteFile(filepath.Join(home, "sessions", "session_cat_1_aa.json"), []byte("{"), 0o600)
 	_, row := hookEnd(t, f, home, "session_cat_1_aa")
 	if row.ErrorClass == "" || strings.Contains(row.Error, "withheld") || !strings.Contains(row.Error, "invalid jcode session snapshot") ||
-		!strings.Contains(row.Error, "\nfix: hug mem capture --harness jcode --jcode-home "+home+" --session session_cat_1_aa") {
+		!strings.Contains(row.Error, "\nfix: hug mem capture --harness jcode --jcode-home "+quoteIfNeeded(home)+" --session session_cat_1_aa") {
 		t.Fatalf("class %q error %q", row.ErrorClass, row.Error)
 	}
 }
@@ -112,7 +113,7 @@ func TestManualCaptureOfAMissingSessionStillFails(t *testing.T) {
 	home := snapshotHome(t)
 	c := captureCmd()
 	c.SetArgs([]string{"--harness", "jcode", "--jcode-home", home, "--session", "session_eel_1_aa"})
-	if err := c.Execute(); err == nil || !strings.Contains(err.Error(), "no such file") {
+	if err := c.Execute(); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("manual capture of a missing session: %v", err)
 	}
 }
