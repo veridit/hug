@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T12:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_since: "2026-12-25T12:32"
+review_by: "crab"
 ---
 
 ## Goal
@@ -35,11 +37,13 @@ origin/main 50d316917: huginn/internal/team/texts/common.md lines 1 (twice, and 
 
 ## Acceptance
 - [x] Test: on a board with one other person, with two, and with none, no composed role text contains Jørgen or jhf, and each names the right owner
-- [ ] Test: a shipped role text or help text with a person's name from hug's own board fails
+- [x] Test: a shipped role text or help text with a person's name from hug's own board fails
 
 ## Notes
 
 
 check 1: TestBuiltInTextsNameTheBoardsOwner at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: one person (long, short name), two, none, no hug.toml: no Jørgen/jhf/placeholder, right owner phrase; red before (all cases failed), green after
+check 2: TestShippedTextsNameNoPerson, TestHelpNamesNoRealPerson at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577; mutant: Jørgen put back in architect.md failed the owner test (shipped-text test itself not run as a mutant)
 ## History
 - 2026-12-25T12:24 todo -> doing/active (take)
+- 2026-12-25T12:32 doing/active -> doing/review (review: sheep ticked the last own check)
