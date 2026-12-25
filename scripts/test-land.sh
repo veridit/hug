@@ -497,5 +497,9 @@ out "$R" --next; check "fetch races: release --next with a locked unrelated ref 
 check "fetch races: release --next prints a version" grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$' "$T/o"
 out "$L" c; check "fetch races: land does not fail at the fetch" bash -c "! grep -q 'git fetch .* failed' '$T/o'"
 check "fetch races: land read the moved main" bash -c "git rev-parse -q --verify origin/main >/dev/null && [ \"\$(git rev-parse origin/main)\" = \"\$(git -C '$O' rev-parse main)\" ]"
+out "$R" --next HEAD; check "fetch names: release --next HEAD: exit 0" rc 0
+out "$R" --next "$(git rev-parse --short origin/main)"; check "fetch names: release --next SHORT-SHA: exit 0" rc 0
+out "$R" --next origin/main; check "fetch names: release --next origin/main: exit 0" rc 0
+out "$R" --next nosuchname; check "fetch names: release --next nosuchname: refuses, not a fetch failure" bash -c "grep -q 'no commit' '$T/o' && ! grep -q 'git fetch .* failed' '$T/o'"
 rm -f "$gd/refs/remotes/origin/unrelated.lock" "$gd/refs/remotes/origin/hug/tasks.lock"
 exit $fail
