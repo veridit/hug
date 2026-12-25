@@ -110,3 +110,4 @@ MEASURE at f825aab33 (branch hptg9c = main 962c37c36 merged + review fixes: shel
 - 2026-12-25T13:23 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE f825aab335a27c9208c1592b238f95a0f5967a29. Branch hptg9c. The table has literals for both systems, the clock is behind at()/advance() everywhere, default -parallel stays. Lands with en01tv, fy8hh9, 9j9gsk and 8vw5fy.
+- 2026-12-25T13:24 answer 4 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
