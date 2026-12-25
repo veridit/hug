@@ -278,3 +278,45 @@ func TestMoveCheckOfTheLastCheckWithNoNewlineAtTheEndOfTheFile(t *testing.T) {
 		t.Errorf("order %s", texts(tk))
 	}
 }
+
+// A check whose text was edited on one side is still the same check beside a
+// move on the other (paired by place when the text no longer matches).
+func TestMergeOfAnEditedCheckAndAMoveKeepsEveryCheck(t *testing.T) {
+	s, id := moveStore(t, "alpha", "bravo", "charlie", "delta")
+	mergeBoth(t, s, id,
+		func() {
+			path, raw := crabFile(t, s, id)
+			os.WriteFile(path, []byte(strings.Replace(raw, "- [ ] charlie", "- [ ] charlie, reworded", 1)), 0o644)
+			s.Invalidate()
+		},
+		func() { s.MoveCheck(id, 4, 1, "delta"); s.Check(id, 4) },
+		func(name string, tk Task, raw string, kept []Kept) {
+			// The tick and the new wording are one value changed on both
+			// sides: the board's wins, the other is kept in a note.
+			if len(tk.Acceptance) != 4 || tk.Acceptance[0].Text != "delta" || len(kept) == 0 {
+				t.Errorf("%s: %s (kept %d)", name, texts(tk), len(kept))
+			}
+		})
+}
+
+// Two promoted checks moved on one side, a tick on the other: the promoted
+// text is matched to its own check, not to the one that stands in its place.
+func TestMergeOfPromotedChecksAndAMoveKeepsEachWordOnce(t *testing.T) {
+	s, id := moveStore(t, "alpha", "bravo", "charlie")
+	mergeBoth(t, s, id,
+		func() {
+			s.Promote(id, 2)
+			s.Promote(id, 3)
+			s.MoveCheck(id, 3, 1, "charlie")
+		},
+		func() { s.Check(id, 2) },
+		func(name string, tk Task, raw string, _ []Kept) {
+			var w []string
+			for _, a := range tk.Acceptance {
+				w = append(w, checkWord(a.Text))
+			}
+			if got := strings.Join(w, "|"); got != "charlie|alpha|bravo" {
+				t.Errorf("%s: %s", name, got)
+			}
+		})
+}
