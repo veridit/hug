@@ -45,9 +45,9 @@ func TestAgentSectionStatesTodoLoop(t *testing.T) {
 	t.Parallel()
 	for _, want := range []string{
 		"Todos are your own next steps on the task you took",
-		"waits and dependencies go in tasks (hug task note, hug task dep), never\nin todos",
+		"dependencies go in tasks (hug task note, hug task dep), never in todos",
 		"another agent's work is never your todo",
-		"run hug task next: an empty todo list means take the next\ntask, not blocked",
+		"hug task next: an empty todo list means take the next task, not blocked",
 	} {
 		if !strings.Contains(agentSection, want) {
 			t.Errorf("agentSection lacks %q", want)

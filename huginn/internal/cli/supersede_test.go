@@ -10,7 +10,7 @@ import (
 // check 4 and neither task named the other): the instructions hug setup
 // installs, and this repo's AGENTS.md, say to strike the superseded check
 // where it is, naming the ruling task's id, so the link shows from it.
-const supersedeLine = "A ruling that supersedes a check on another task: strike that check there,\nnaming the ruling task's id (hug task strike ID N --reason \"superseded by RULING-ID\")."
+const supersedeLine = "A ruling that supersedes a check on another task: hug task strike ID N --reason\n\"superseded by RULING-ID\"."
 
 func TestInstructionsStrikeSupersededChecks(t *testing.T) {
 	t.Parallel()
