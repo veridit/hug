@@ -216,6 +216,8 @@ type Item struct {
 	N    int    `json:"n"`
 	// Receipt is how far it has reached the coordinator.
 	Receipt Receipt `json:"receipt"`
+	// Typed: a review asked by hug task review, not by a tick (33yvtg).
+	Typed bool `json:"-"`
 }
 
 // Name is the item as receipt lines and commands name it: "request 1".

@@ -329,7 +329,7 @@ func readAmend(history []string) *Amend {
 // changes (8f9j4d), or neither; a new review or the task given back ends
 // either.
 func readVerdict(history []string) (*Approval, *Amend) {
-	a, m, _ := readVerdictSHA(history)
+	a, m, _, _ := readVerdictSHA(history)
 	return a, m
 }
 
@@ -337,8 +337,8 @@ func readVerdict(history []string) (*Approval, *Amend) {
 // approves with ("APPROVE SHA", land.ApprovedSHA: the parser hug land
 // reads), "" when that answer names none or is not an approval; it ends
 // where the approval does (kwfnsj).
-func readVerdictSHA(history []string) (*Approval, *Amend, string) {
-	var cur *Approval
+func readVerdictSHA(history []string) (*Approval, *Amend, string, *Approval) {
+	var cur, shaBy *Approval
 	var amend *Amend
 	var sha string
 	for i := 0; i < len(history); i++ {
@@ -356,7 +356,7 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 				text = append(text, l)
 			}
 			if m[2] == "review" {
-				cur, amend, sha = nil, nil, ""
+				cur, amend, sha, shaBy = nil, nil, "", nil
 				t := strings.Join(text, "\n")
 				if Approves(t) {
 					cur = &Approval{By: m[4], At: m[1], Text: t}
@@ -364,12 +364,15 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 					amend = &Amend{By: m[4], At: m[1], Text: t}
 				}
 				sha = approvedSHA(t)
+				if sha != "" {
+					shaBy = &Approval{By: m[4], At: m[1], Text: t}
+				}
 			}
 			continue
 		}
 		if m := answeredLine().FindStringSubmatch(line); m != nil {
 			if m[2] == "review" {
-				cur, amend, sha = nil, nil, ""
+				cur, amend, sha, shaBy = nil, nil, "", nil
 				a, e := strconv.Unquote(m[4])
 				if e == nil && Approves(a) {
 					cur = &Approval{By: m[5], At: m[1], Text: a}
@@ -378,13 +381,19 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 				}
 				if e == nil {
 					sha = approvedSHA(a)
+					if sha != "" {
+						shaBy = &Approval{By: m[5], At: m[1], Text: a}
+					}
 				}
 			}
 			continue
 		}
+		if strings.HasSuffix(line, ParkedReviewLine) {
+			cur, sha, shaBy, amend = nil, "", nil, nil
+		}
 		// A new review, or the task given back, ends the approval.
 		if m := moveLine().FindStringSubmatch(line); m != nil && (m[2] == "review" || m[1] == "todo") {
-			cur, sha = nil, ""
+			cur, sha, shaBy = nil, "", nil
 			// A give-back does not end an amend (crab's AMEND 2026-12-19):
 			// the next mechanic still owes it. Only a new review request or
 			// a later review answer does.
@@ -393,7 +402,7 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string) {
 			}
 		}
 	}
-	return cur, amend, sha
+	return cur, amend, sha, shaBy
 }
 
 // approvedSHA is the SHA text approves with, "" when it is no approval or

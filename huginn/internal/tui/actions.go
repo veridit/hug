@@ -516,6 +516,16 @@ func (m *model) answer(text string) {
 	defer m.hold()()
 	n := m.answerN
 	m.answerN = 0
+	// hug tui is run by a person: a review answered here is a person's, in a
+	// context apart from the work (33yvtg).
+	me := m.me()
+	m.store.SessionOf = func() (task.RunSession, bool) {
+		if me == "" {
+			return task.RunSession{}, false
+		}
+		return task.RunSession{ID: "person:" + me, Person: true}, true
+	}
+	m.store.Model = "human"
 	r, err := m.store.AnswerQuestion(t.ID, n, text, m.me())
 	m.finish(r, err, "answer")
 	m.deliver(r, err, "answer", m.me())

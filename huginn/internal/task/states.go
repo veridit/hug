@@ -210,6 +210,12 @@ func heldStages(t Task) []string {
 			out = append(out, g)
 		}
 	}
+	// A parked task can be under review (33yvtg): waiting and review held
+	// together are one stage, waiting; an asked task keeps a pending review
+	// behind its question (a timed ask that came due).
+	if t.State == "doing" && len(out) == 2 && (out[0] == "waiting" || out[0] == "asked") && out[1] == "review" {
+		out = out[:1]
+	}
 	return out
 }
 

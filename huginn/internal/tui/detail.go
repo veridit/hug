@@ -243,6 +243,11 @@ func (m model) detailHeader(t task.Task) []string {
 		owner += " · " + b
 	}
 	badges = append(badges, m.styles.accent.Render(oneLine(owner)))
+	// A finished task no separate review counted (33yvtg), said here and in
+	// hug task ls; done was not refused for it.
+	if task.NotReviewed(t) {
+		badges = append(badges, m.styles.dim.Render("not reviewed"))
+	}
 	mark := m.marked(t)
 	// context: the badges, the dates, the stage and any finding; then the
 	// subject, right above the rule that opens the details

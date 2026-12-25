@@ -749,6 +749,11 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 		acceptance = append(acceptance, a)
 	}
 	out["acceptance"] = acceptance
+	// A finished task no separate review counted (33yvtg): hug says it, and
+	// refuses nothing.
+	if task.NotReviewed(t) {
+		out["not_reviewed"] = true
+	}
 	// ticked/total, struck checks not counted (apqx10): ls, show and MCP say it.
 	if done, total := t.Progress(); total > 0 {
 		out["progress"] = fmt.Sprintf("%d/%d", done, total)
@@ -1061,6 +1066,10 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	// Who writes: the asker's own write marks an answer read (3jtfw9).
 	s.s.Actor = a.actor(f)
+	s.s.SessionOf = a.runSession(ctx, s, f)
+	s.s.AncestorsOf = a.pigAncestors(s)
+	s.s.NoSession = !slices.Contains([]string{"take", "check", "done", "review"}, cmd)
+	s.s.Model = a.takerModel(f)
 	if cmd == "take" || cmd == "set" {
 		if err := parseAmounts(f); err != nil {
 			return nil, err
@@ -1306,11 +1315,20 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			spends = piglog.Merge(spends)
 		}
 		out := []Reply{}
+		var people []task.Person
+		if f.has("jsonl") {
+			people, _ = task.People(s.r.Dir)
+		}
 		for _, t := range ts {
 			if !matchesFilter(t, filter, ts) {
 				continue
 			}
 			tj := taskJSON(t, s.r.Dir, ts)
+			// What the reviews cover costs git; only the machine reading
+			// (hug team run's poke) asks for it.
+			if f.has("jsonl") {
+				coverFields(tj, s.r.Dir, t, people)
+			}
 			if f.has("cost") {
 				tj["cost"] = costReply(piglog.Of(spends, t.ID))
 			}
@@ -2328,6 +2346,14 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			reply["review_receipt"] = rv
 		}
 	}
+	// A review asked by command reaches its reviewer as a tick's does, by the
+	// same Deliver and receipt (33yvtg); Deliver sends nothing to the typer.
+	if e == nil && cmd == "review" && r.Changed {
+		var rv string
+		if rv, e = a.Deliver(s.s, s.r.Dir, s.r.Root, r.Task.ID, "review", a.actor(f), s.commit); e == nil && rv != "" {
+			reply["review_receipt"] = rv
+		}
+	}
 	// The asker's first write after an answer is its outcome (41hhgn check
 	// 11): it goes to the coordinator the same way, once.
 	if e == nil && r.Changed && r.Outcome {
@@ -2736,6 +2762,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			by := ""
 			if who := takenBy(t, main); who != "" && t["state"] == "doing" {
 				by = "  [" + who + "]"
+			}
+			if t["not_reviewed"] == true {
+				by += "  (not reviewed)"
 			}
 			// Acceptance progress, ticked/total (d8yx7y); "-" without checks.
 			// After type, so the id stays field 1.

@@ -169,7 +169,7 @@ func MergeTask(path string, base, ours, theirs []byte, side MergeSide) ([]byte, 
 		ts, tok := t.sections[h]
 		var lines []string
 		switch h {
-		case "Notes", "History", "Depends on":
+		case "Notes", "History", "Depends on", ReviewsSection, SessionsSection:
 			lines = mergeAppend(h, bs, os_, ts, bok, ook, tok, keep)
 		case "Acceptance":
 			lines = mergeItems(bs, os_, ts, bok, ook, tok, keep)

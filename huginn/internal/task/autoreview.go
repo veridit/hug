@@ -150,11 +150,35 @@ func (s *Store) StartReview(id, who string) (string, error) {
 	return by, nil
 }
 
+// ParkedReviewLine ends the History line of a review asked of a waiting
+// task (33yvtg): its stage stays waiting, so it is no move into review.
+const ParkedReviewLine = "doing/waiting -> doing/waiting (review, parked)"
+
+// ReviewTyped says whether the newest review of d was asked by a command
+// (hug task review), not by the tick of the last own check.
+func (d *Document) ReviewTyped() bool {
+	h := d.historyLines()
+	for i := len(h) - 1; i >= 0; i-- {
+		l := strings.TrimRight(h[i], "\r\n")
+		if strings.HasSuffix(l, ParkedReviewLine) {
+			return true
+		}
+		if m := moveLine().FindStringSubmatch(l); m != nil && m[1] == "doing" && m[2] == "review" {
+			return !strings.Contains(l, "ticked the last own check")
+		}
+	}
+	return false
+}
+
 // reviewCount is how many moves into doing/review History holds: review N
 // is the Nth, the item hug hands to its reviewer (Deliver, kind review).
 func reviewCount(history []string) int {
 	n := 0
 	for _, l := range history {
+		if strings.HasSuffix(strings.TrimRight(l, "\r\n"), ParkedReviewLine) {
+			n++
+			continue
+		}
 		if m := moveLine().FindStringSubmatch(strings.TrimRight(l, "\r\n")); m != nil && m[1] == "doing" && m[2] == "review" {
 			n++
 		}
@@ -167,7 +191,7 @@ func reviewCount(history []string) int {
 func (d *Document) NewestItem(kind string) (Item, bool) {
 	if kind == "review" {
 		if n := reviewCount(d.historyLines()); n > 0 && ownHolds(d.Task, "review") {
-			return Item{Kind: "review", N: n}, true
+			return Item{Kind: "review", N: n, Typed: d.ReviewTyped()}, true
 		}
 		return Item{}, false
 	}
