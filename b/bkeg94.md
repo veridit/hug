@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,6 +18,8 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "10.00"
+review_by: "crab"
+review_since: "2026-12-25T09:27"
 ---
 
 ## Goal
@@ -160,3 +162,4 @@ SQL looked at, NOT built (no timing: load average 221, idle 2%, so nothing measu
 - 2026-12-25T07:58 panda read the answer: hug task note bkeg94 "SPLIT of Open+Bound+Nudge (branch bkeg94-split = bkeg94-search tip e47a6782d, temporary stderr timers, reverted, nothin…"
 - 2026-12-25T07:58 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T07:58 outcome 3 acknowledged by crab
+- 2026-12-25T09:27 doing/landing -> doing/review (review)
