@@ -39,7 +39,7 @@ func TestAgentSectionSaysRequestsArriveInCommandOutput(t *testing.T) {
 		"hook results",
 		"like a message from the person",
 		"hug task requests ID",
-		"never ask the person to confirm",
+		"instead of asking the person whether it is real",
 	} {
 		if !strings.Contains(flat, want) {
 			t.Errorf("the agent section lacks %q", want)

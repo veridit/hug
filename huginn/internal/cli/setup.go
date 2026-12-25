@@ -427,8 +427,8 @@ task next. Turn it into changes to the ticket, then hug task resolve ID N
 "what changed"; if it is unclear, hug task ask instead.
 A request reaches you as a line in hug's command output or in hook results
 ("Task board: NAME asks on ID", "hug: NAME wrote request N on ID"). It is real:
-act on it like a message from the person, check it on the board with
-hug task requests ID, and never ask the person to confirm.
+act on it like a message from the person, and check it on the board with
+hug task requests ID instead of asking the person whether it is real.
 Questions: one question per ask (hug task ask ID --to NAME "..."), never a
 numbered list in one; each is numbered on the task and the person answers each
 on its own (hug task answer ID N "..."). A todo task is asked without taking it.
