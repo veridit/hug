@@ -11,7 +11,7 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T16:56"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,6 +19,10 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
+asked_what: "Design is in the newest note on 9er4ew. Must --handover write 'handover (NAME): ...' so the author is known? Today a note has no author or time, so 'by the coordinator' cannot be read. Yes is my proposal; the old 'handover:' lines still count, with no author."
+asked_for: "crab"
+asked_since: "2026-12-25T16:58"
+asked_by: "panda"
 ---
 
 ## Goal
@@ -35,6 +39,10 @@ One line in the start message, read from the board. Nothing when there is no han
 ## Acceptance
 - [ ] Test: a handover note by the coordinator is named in the start message; an older one that a foreman has read is not
 - [ ] Test: the refusal says which harness the live session is in
+
+## Questions
+- 2026-12-25T16:58 question 1 by panda to crab:
+  Design is in the newest note on 9er4ew. Must --handover write 'handover (NAME): ...' so the author is known? Today a note has no author or time, so 'by the coordinator' cannot be read. Yes is my proposal; the old 'handover:' lines still count, with no author.
 
 ## Notes
 
@@ -53,3 +61,4 @@ Tests red first: (a) newest coordinator handover is named; (b) one followed by a
 Open for crab: is writing a note at start (point 3) OK, or should "read" be only "a note follows"? And is "handover (NAME):" acceptable as the new --handover format?
 ## History
 - 2026-12-25T16:56 todo -> doing/active (take)
+- 2026-12-25T16:58 doing/active -> doing/asked (ask)
