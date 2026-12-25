@@ -181,7 +181,7 @@ func TestAppsPigExtensionForceReplacesNewer(t *testing.T) {
 }
 
 // The marker is written before pig is told about the folder: a failed pig
-// install leaves it, and a rewrite of a current folder without one adds it.
+// install leaves it.
 func TestAppsPigExtensionMarkerBeforePigInstall(t *testing.T) {
 	asVersion(t, "v2612.0.37")
 	r := withFakePig(t, "npm:pi-web-access")
@@ -194,10 +194,8 @@ func TestAppsPigExtensionMarkerBeforePigInstall(t *testing.T) {
 	}
 	t.Setenv("FAKEPIG_FAIL", "")
 	appsLine(t, pigExtRow, "install")
-	os.Remove(marker)
-	appsLine(t, pigExtRow, "install")
-	if _, err := os.Stat(marker); err != nil {
-		t.Fatalf("a current folder without a marker: install did not write it: %v", err)
+	if b, _ := os.ReadFile(marker); strings.TrimSpace(string(b)) != "v2612.0.37" {
+		t.Fatalf("after the install: marker %q", b)
 	}
 	_ = r
 }

@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const appsHelp = `hug apps [install] [--dry-run]: desktop and CLI apps that should start hug mcp.
+const appsHelp = `hug apps [install [--force]] [--dry-run]: desktop and CLI apps that should start hug mcp.
 
 Checks Claude Desktop, Claude Code (~/.claude.json), ChatGPT/Codex
 (~/.codex/config.toml), PiG (~/.pig/agent/mcp.json, or where
@@ -22,7 +22,8 @@ each has a "hug" MCP server and whether it points at this hug. "hug apps
 install" adds or updates the entry, keeping a timestamped backup and every
 other server; --dry-run shows what would change.
 Where pig is on PATH it also checks hug's PiG extension (recall and
-delivery in pig runs): ok, missing, or stale (another hug's version). Install
+delivery in pig runs): ok, missing, stale (an older hug's version) or newer (a newer hug's, left
+as it is: ok; "install --force" replaces it). Install
 writes this hug's copy to <hug data dir>/pig-extension/<version>/ and runs
 "pig install -na <that>/pig/hug", then "pig remove -na" for an older hug's
 copy; pig's other packages stay. Without pig it touches nothing.
@@ -242,7 +243,7 @@ func runApps(args []string) int {
 	for _, a := range args {
 		switch a {
 		case "--force":
-			force = true // 1szqpb: stub, not read yet
+			force = true
 		case "install":
 			install = true
 		case "--dry-run":
@@ -257,7 +258,6 @@ func runApps(args []string) int {
 			return 2
 		}
 	}
-	_ = force
 	home, e := os.UserHomeDir()
 	if e != nil {
 		fmt.Fprintln(os.Stderr, "hug apps:", e)
@@ -293,8 +293,8 @@ func runApps(args []string) int {
 	if px.fix != "" {
 		r["fix"] = px.fix
 	}
-	if install && (px.row.Status == "missing" || px.row.Status == "stale") {
-		msg, err, fix := installPigExt(px, dry)
+	if install && (px.row.Status == "missing" || px.row.Status == "stale" || force && px.row.Status == "newer") {
+		msg, err, fix := installPigExt(px, dry, force)
 		if err != nil {
 			r["error"], r["fix"] = err.Error(), fix
 		} else {
