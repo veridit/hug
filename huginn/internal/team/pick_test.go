@@ -378,3 +378,32 @@ func TestRunGivesANameUnusedFor30DaysBeforeAnyUsedLater(t *testing.T) {
 		t.Fatalf("60 picks gave %v; among the names unused for 30 days the choice is random", picked)
 	}
 }
+
+// je6dqa: the pick for a plain session follows its id (the same session, the
+// same name), differs between sessions, and never gives a name held by a live
+// msg session or one asked for in also, nor one that sounds like a held one.
+func TestPickForSessionFollowsTheIDAndSkipsHeldNames(t *testing.T) {
+	c := Config{DataDir: t.TempDir(), Cwd: t.TempDir(), Now: func() time.Time { return time.Date(2026, 12, 25, 9, 0, 0, 0, time.UTC) }}
+	seen := map[string]bool{}
+	for i := 0; i < 40; i++ {
+		id := fmt.Sprintf("session-%d", i)
+		a, err := c.PickForSession(id, nil)
+		b, _ := c.PickForSession(id, nil)
+		if err != nil || a == "" || a != b {
+			t.Fatalf("%s: %q then %q (%v), want the same name", id, a, b, err)
+		}
+		seen[a] = true
+	}
+	if len(seen) < 15 {
+		t.Errorf("40 sessions got %d different names: the pick ignores the id", len(seen))
+	}
+	first, _ := c.PickForSession("session-1", nil)
+	c.WhoNames = func() []string { return []string{first} }
+	if got, err := c.PickForSession("session-1", nil); err != nil || got == first || names.Alike(got, first) {
+		t.Errorf("with %s held by a live session the pick is %q (%v)", first, got, err)
+	}
+	c.WhoNames = nil
+	if got, err := c.PickForSession("session-1", []string{first}); err != nil || got == first {
+		t.Errorf("with %s asked for the pick is %q (%v)", first, got, err)
+	}
+}

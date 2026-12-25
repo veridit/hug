@@ -342,6 +342,10 @@ type Task struct {
 	// (kwfnsj): the member is done with it and the coordinator lands it.
 	// Read from History and Notes alone, never written.
 	Landing string `json:"landing,omitempty"`
+	// Releases is every release tag that shipped the task (75mxf3), oldest
+	// first: its done_release, then each "shipped in" note's tag. Read from
+	// the file alone, never written.
+	Releases []string `json:"releases,omitempty"`
 }
 
 // Texts of one task file, see Task.Texts.
@@ -688,6 +692,7 @@ func Parse(path string, data []byte) *Document {
 	readReceipts(&d.Task, d.historyLines())
 	notes := notesText(data)
 	d.Task.Landed = notesLanded(notes)
+	d.Task.Releases = releasesOf(d.Task.Fields["done_release"], notes)
 	if d.Task.State == "doing" {
 		d.Task.Landing = landingOf(approvedAt, notes)
 	}

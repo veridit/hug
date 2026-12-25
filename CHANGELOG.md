@@ -4,6 +4,22 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.39 - 2026-12-25
+
+- hug names every Antigravity conversation and PiG session that has no name, at its first contact, from its list of names (a name never changes under a session; hug msg name renames it), refuses an app's or a model's name (antigravity, pig, claude, gpt5, kimi ...), and records the agent, not the model or the jcode session in its environment, on what it asks, notes and answers. The first thing a session hears now says who it is and who the board's coordinator (foreman) is: "You are heron. The coordinator (foreman) of this board is crab: hug msg send crab" (jcode, PiG, Antigravity; Claude Code and Codex name the coordinator without a command, and "You are NAME" only when HUG_USER is set), and hug msg who marks the coordinator, live or not.
+- A task stays with a member who is working: a live PiG run that took its name after it started, and a hug team run with a live file in DATA/team/live, now count as live sessions, so an older gone session of the same name no longer gets its task handed to the coordinator or flagged stale-owner.
+- hug never puts an older PiG extension over a newer one: hug apps install and hug team run leave an extension written by a newer hug (hug apps shows it as "newer", not open), and a running hug team run no longer replaces it at its next fresh session. "hug apps install --force" replaces it. The version of the hug that wrote an extension is in <hug data dir>/pig-extension/<folder>/.hug-version; an older hug's extension, or one with no such file, is still replaced.
+- The PiG widget of a team member follows its task and context use inside a long turn: a finished hug task write redraws it at once, and an old context use (30 seconds) is redrawn without asking hug.
+
+## v2612.0.38 - 2026-12-25
+
+- The task page header starts at the left edge: ids have no leading space, focus is a ▸ after the id, and an answer shows there only when it is for you (History keeps every answer).
+- The task page shows the board's status line under the title (asked, waiting, in review, depends), with since at the right; it replaces the line above the title.
+- On a task page, + adds an acceptance check from anywhere (a line, Enter), and ": set accept TEXT" adds it at once; the ACCEPTANCE heading says so.
+- On a task page, - removes the file marked in FILES after a yes, and typing delete, remove or rm in the palette finds detach; the FILES heading says so.
+- A release is one more tag: the tickets it shipped sit under a heading with its tag and count, in RECENTLY CLOSED and in ASKED, as tickets sharing a tag do (a release with one ticket makes no heading). `hug task ls --release TAG` lists a release's tickets (an open shipped ticket too) and `hug task ls --releases` lists the releases with tickets and open questions. The release is derived, never written to a task, and the tag editor does not offer it; a question counts under a ticket's newest release only. Owner-confirm questions stay on the shipped ticket; an ask on a "Release vX" ticket that names another ticket is refused with the ask for that ticket.
+- Release scripts: a check of a command's output no longer fails, or passes, at random on a busy Mac.
+
 ## v2612.0.37 - 2026-12-24
 
 - hug's PiG extension shows, for a team member, a widget with its icon, name, role, model, task, check dots, first open check (or wait and how long) and context used/window, and the coordinator also sees a team heading with one row per live member; the member's name and role are in the footer and the tab title. Every member name has its own Unicode icon.

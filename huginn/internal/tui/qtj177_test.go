@@ -27,7 +27,7 @@ func TestDetailDrawsNoColumnHint(t *testing.T) {
 			t.Fatalf("at %d the rows lack the column hint:\n%s", w, rows)
 		}
 		one := press(m, "enter")
-		two := press(one, "shift+tab", "shift+tab", "enter") // the stage's id: a second task on the stack
+		two := press(one, "shift+tab", "enter") // the stage's id, under the title: a second task on the stack
 		if len(two.detailStack) == 0 {
 			t.Fatalf("at %d no second task stacked", w)
 		}

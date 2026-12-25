@@ -3,14 +3,14 @@ HUG · list › state:!done                                  Q · 1 question for
 [todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────
-   eeeeee   Tags listed per board
+eeeeee   Tags listed per board
+         └ question for you: drop type from the rows, keep it, or …  since 09:45
 ────────────────────────────────────────────────────────────────────────────────
 > ? design: drop type from the rows, keep it, or show it only when not feature?
     └ crab · 8 min ago
     answer:
 
 GOAL
-g
 cursor on:  "  \x1b[1;38;2;0;191;255manswer:\x1b[0m \x1b[0m\x1b[38;2;0;191;255;4m \x1b[0m                                                                    "
 cursor off: "  \x1b[1;38;2;0;191;255manswer:\x1b[0m                                                                      "
 == answer box at 140
@@ -18,13 +18,13 @@ HUG · list › state:!done                                                     
 [todo]  [design]  [feature]  [high]  unassigned
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   eeeeee   Tags listed per board
+eeeeee   Tags listed per board
+         └ question for you: drop type from the rows, keep it, or show it only when not feature?                                 since 09:45
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? design: drop type from the rows, keep it, or show it only when not feature?
     └ crab · 8 min ago
     answer:
 
 GOAL
-g
 cursor on:  "  \x1b[1;38;2;0;191;255manswer:\x1b[0m \x1b[0m\x1b[38;2;0;191;255;4m \x1b[0m                                                                                                                                "
 cursor off: "  \x1b[1;38;2;0;191;255manswer:\x1b[0m                                                                                                                                  "

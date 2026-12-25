@@ -118,6 +118,9 @@ type me struct {
 	// hugUserWhy: why a pig run's HUG_USER was not taken as its name, "" when
 	// it had none (b0d3n7).
 	hugUserWhy string
+	// named is the line telling the agent hug gave it this name now (je6dqa):
+	// the reply of the command that caused it carries it once.
+	named string
 }
 
 // key names the caller in receipt files: its session id, or terminal-USER.
@@ -211,9 +214,6 @@ type sendArgs struct {
 func (e Env) send(c me, a sendArgs) (Reply, error) {
 	if strings.TrimSpace(a.Text) == "" {
 		return nil, usage("the text is empty: a message says something", `hug msg send TO "text"`)
-	}
-	if err := c.needsName(); err != nil {
-		return nil, err
 	}
 	var to Party
 	var tp place
@@ -906,7 +906,18 @@ func (e Env) who(c me) (Reply, error) {
 	if out == nil {
 		out = []Reply{}
 	}
-	return Reply{"me": c.Party, "sessions": out, "next": `hug msg send NAME "text"`}, nil
+	r := Reply{"me": c.Party, "sessions": out, "next": `hug msg send NAME "text"`}
+	// The board's coordinator, live or not (q5fc65): its row is marked, and
+	// the reply names it even when no session of it runs.
+	if coord := coordinatorOf(c.at.GitDir); coord != "" {
+		r["coordinator"] = coord
+		for _, s := range out {
+			if n, _ := s["name"].(string); strings.EqualFold(n, coord) {
+				s["coordinator"] = true
+			}
+		}
+	}
+	return r, nil
 }
 
 // Main runs hug msg ARGS.
@@ -1045,8 +1056,17 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 	return e.run(c, cmd, pos, sendArgs{Thread: one("thread"), Task: one("task"), Attach: vals["attach"], Base: e.Cwd, Unread: one("unread") == "true"}, one("all") == "true")
 }
 
-// run is one command for verified caller c.
+// run is one command for verified caller c; when hug named c at this contact
+// the reply says so, once.
 func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, error) {
+	r, err := e.run1(c, cmd, pos, a, all)
+	if err == nil && r != nil && c.named != "" && cmd != "name" {
+		r["named"] = c.named
+	}
+	return r, err
+}
+
+func (e Env) run1(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, error) {
 	switch cmd {
 	case "send":
 		a.To, a.Text = pos[0], pos[1]
@@ -1229,6 +1249,9 @@ MCP: msg_send, msg_inbox, msg_read, msg_reply, msg_who and msg_name in hug mcp.
 `
 
 func printText(out io.Writer, r Reply) {
+	if n, ok := r["named"].(string); ok {
+		fmt.Fprintln(out, n)
+	}
 	if ms, ok := r["messages"].([]Reply); ok {
 		if len(ms) == 0 {
 			fmt.Fprintln(out, "no messages")
@@ -1251,7 +1274,14 @@ func printText(out io.Writer, r Reply) {
 			fmt.Fprintln(out, "no live session you can reach")
 		}
 		for _, s := range ss {
-			fmt.Fprintf(out, "%-12s %-11s %-7s %s  %s\n", s["name"], s["harness"], s["office"], s["session"], s["folder"])
+			mark := ""
+			if b, _ := s["coordinator"].(bool); b {
+				mark = "  (coordinator)"
+			}
+			fmt.Fprintf(out, "%-12s %-11s %-7s %s  %s%s\n", s["name"], s["harness"], s["office"], s["session"], s["folder"], mark)
+		}
+		if c, _ := r["coordinator"].(string); c != "" {
+			fmt.Fprintf(out, "the coordinator of this board is %s: hug msg send %s\n", c, c)
 		}
 	} else if m, ok := r["message"].(Reply); ok {
 		printMessage(out, m)

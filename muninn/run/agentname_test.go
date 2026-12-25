@@ -25,8 +25,8 @@ const nameFix = "fix: hug msg name NICK"
 func TestAgyHookTellsUnnamedConversation(t *testing.T) {
 	r := newAgyHookRig(t)
 	got := r.hook("", "SessionStart", hookConv, "")
-	if len(got) != 1 || !strings.Contains(got[0], "no name") || !strings.Contains(got[0], nameFix) {
-		t.Fatalf("SessionStart, no name: %q, want one step saying it has no name with %s", got, nameFix)
+	if len(got) == 0 || !strings.Contains(got[0], "hug named you") || !strings.Contains(got[0], "rename: hug msg name NICK") {
+		t.Fatalf("SessionStart, no name: %q, want hug to name it and say how to rename (je6dqa)", got)
 	}
 	b, _ := agylive.Load(agyBase(), hookConv)
 	if b.AgyPID != os.Getppid() || b.Transcript != r.transcriptOf(hookConv) || b.Cwd != r.repo {
@@ -67,10 +67,10 @@ func TestPigHookTellsUnnamedSession(t *testing.T) {
 		return out
 	}
 	out := run("pig-s1", "zebra crossings in Lisbon")
-	if !strings.Contains(out, "no name") || !strings.Contains(out, nameFix) {
-		t.Fatalf("first message of an unnamed pig session:\n%q\nwant the name hint with %s", out, nameFix)
+	if !strings.Contains(out, "hug named you") || !strings.Contains(out, "rename: hug msg name NICK") {
+		t.Fatalf("first message of an unnamed pig session:\n%q\nwant hug to name it and say how to rename", out)
 	}
-	if out := run("pig-s1", "and the next one"); strings.Contains(out, nameFix) {
+	if out := run("pig-s1", "and the next one"); strings.Contains(out, "hug named you") {
 		t.Errorf("second message: told again\n%s", out)
 	}
 	// A named session is not told.
@@ -80,7 +80,7 @@ func TestPigHookTellsUnnamedSession(t *testing.T) {
 		}
 	}
 	must(agents.Save(filepath.Join(config.DataDir(), "agents"), agents.Agent{Name: "fox", Harness: agents.Pig, ID: "pig-s2"}))
-	if out := run("pig-s2", "zebra crossings in Lisbon"); strings.Contains(out, nameFix) {
+	if out := run("pig-s2", "zebra crossings in Lisbon"); strings.Contains(out, "hug named you") {
 		t.Errorf("named pig session told to pick a name:\n%s", out)
 	}
 }

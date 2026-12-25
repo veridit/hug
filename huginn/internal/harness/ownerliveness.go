@@ -25,7 +25,7 @@ func OwnerLiveness(jcodeHome, home string, roots, pigDirs []string, now time.Tim
 		}
 	}
 	l := task.JcodeLivenessAt(jcodeHome, roots, more...)
-	runs := piginbox.Runs(pigDirs)
+	runs := append(piginbox.Runs(pigDirs), piginbox.NamedRuns(pigDirs)...)
 	if l == nil && len(runs) > 0 {
 		l = &task.Liveness{Names: map[string]task.Session{}, Aliases: map[string]string{}}
 	}

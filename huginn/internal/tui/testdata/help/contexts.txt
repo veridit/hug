@@ -47,6 +47,7 @@ j/k              scroll the page; l, h or Enter steps through the checks
 [ ]              previous / next check                                          
 Space            tick the check marked >                                        
 -                strike it out as not relevant, with a reason                   
++                add a check, from anywhere on the page                         
 h / l  Tab       previous / next stop: each task id, the page, checks, links,   
                  files                                                          
 J / K            half a page down / up                                          
@@ -188,24 +189,24 @@ j/k              scroll the page; l, h or Enter steps through the      v o      
 [ ]              previous / next check                                 v b            view: board                                           
 Space            tick the check marked >                               v !            view: lint                                            
 -                strike it out as not relevant, with a reason          /              find: Enter shows results, Tab keeps it as a filter   
-h / l  Tab       previous / next stop: each task id, the page,         :              palette: commands with completion                     
-                 checks, links, files                                  : commands     overview, list, board, todo, doing, done, depends,    
-J / K            half a page down / up                                                dropped, state <s>, type <t>, priority <p>, tag <t>,  
-H / L            previous / next heading; a section taller than the                   assignee <a>, epic <id>, goto <id>, sort, lint, clear,
-                 page opens as you land on it                                         help                                                  
-n / p            next / previous task of the list                      #              jump by id prefix or TASK-number alias                
-u / Esc          up: back from a followed id, else to the view         f              filter picker: s t p l a e (state type priority …)    
-/                find in this task; n / N step the matches             s              sort picker: c column, p t s u d a n; again flips     
-t / d / x        take / done / drop it                                 Backspace / F  remove the last chip / clear all filters              
-N                new task                                              : sort         order by fields; s r or : sort rank goes back         
-e                edit in $VISUAL, else $EDITOR, git core.editor, vi    S              copy the screen, attach: id, s select, c create       
-w                wait: park the doing task on what it waits on         V              paste the clipboard (image, text); in a list: id, s, c
-y                yank: P in the list pastes it                         r              request: ask the agents for a change; Enter sends     
-T                type palette                                          Enter / Esc    confirm / cancel every editing action                 
-: link / unlink  as child of, its dependency, depending on it; unlink  e again        after an edit left a finding: edit at once            
-                 removes one                                           ? / F1         this help (F1 in a text field); / finds in it         
-E                its files folder in the editor                        Esc            back one level, never quits                           
-                                                                       q / ctrl-c     quit (q only outside inputs)                          
++                add a check, from anywhere on the page                :              palette: commands with completion                     
+h / l  Tab       previous / next stop: each task id, the page,         : commands     overview, list, board, todo, doing, done, depends,    
+                 checks, links, files                                                 dropped, state <s>, type <t>, priority <p>, tag <t>,  
+J / K            half a page down / up                                                assignee <a>, epic <id>, goto <id>, sort, lint, clear,
+H / L            previous / next heading; a section taller than the                   help                                                  
+                 page opens as you land on it                          #              jump by id prefix or TASK-number alias                
+n / p            next / previous task of the list                      f              filter picker: s t p l a e (state type priority …)    
+u / Esc          up: back from a followed id, else to the view         s              sort picker: c column, p t s u d a n; again flips     
+/                find in this task; n / N step the matches             Backspace / F  remove the last chip / clear all filters              
+t / d / x        take / done / drop it                                 : sort         order by fields; s r or : sort rank goes back         
+N                new task                                              S              copy the screen, attach: id, s select, c create       
+e                edit in $VISUAL, else $EDITOR, git core.editor, vi    V              paste the clipboard (image, text); in a list: id, s, c
+w                wait: park the doing task on what it waits on         r              request: ask the agents for a change; Enter sends     
+y                yank: P in the list pastes it                         Enter / Esc    confirm / cancel every editing action                 
+T                type palette                                          e again        after an edit left a finding: edit at once            
+: link / unlink  as child of, its dependency, depending on it; unlink  ? / F1         this help (F1 in a text field); / finds in it         
+                 removes one                                           Esc            back one level, never quits                           
+E                its files folder in the editor                        q / ctrl-c     quit (q only outside inputs)                          
                                                                        wheel          moves and scrolls as ↑/↓; select text with Option-drag
                                                                                       (macOS) or Shift-drag                                 
 == task:ids at 140

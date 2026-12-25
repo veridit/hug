@@ -62,6 +62,8 @@ type Filter struct {
 	State                       string
 	// Epic, when set, is an epic id: keep that epic and its children.
 	Epic string
+	// Release, when set, keeps the tasks that release shipped (75mxf3).
+	Release string
 	// Me is who asks for next, and Coordinator the board's (hbgybn): an
 	// open request that routes to Me comes first, until it is resolved.
 	Me, Coordinator string
@@ -99,7 +101,8 @@ func (f Filter) Keeps(t Task, ts []Task) bool {
 	eq := func(field string) func(string) bool { return func(v string) bool { return field == v } }
 	return matchValue(f.State, eq(t.State)) && matchValue(f.Type, eq(t.Type)) && matchValue(f.Priority, eq(t.Priority)) &&
 		matchValue(f.Label, func(v string) bool { return contains(t.Labels, v) }) &&
-		(f.Mine == "" || contains(t.Assignee, f.Mine)) && InEpic(t, ts, f.Epic)
+		(f.Mine == "" || contains(t.Assignee, f.Mine)) && InEpic(t, ts, f.Epic) &&
+		(f.Release == "" || contains(t.Releases, f.Release))
 }
 
 // InEpic reports whether t is the epic with id epic or one of its children.

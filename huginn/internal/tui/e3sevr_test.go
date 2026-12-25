@@ -191,11 +191,17 @@ func TestDetailBandsInOrder(t *testing.T) {
 			// The title block (hhh5fp), from each fixture's own epic: Main is in
 			// Epic, so its two rows are the epic's and "ID └ Main"; the followed
 			// Dep is in no epic, so its one row is "ID Dep".
-			rows := []string{"   " + ids["Dep"] + "   Dep"}
+			rows := []string{ids["Dep"] + "   Dep"}
 			if !stacked {
-				rows = []string{"   " + ids["Epic"] + "   Epic", "   " + ids["Main"] + "   └ Main"}
+				rows = []string{ids["Epic"] + "   Epic", ids["Main"] + "   └ Main"}
 			}
-			if len(rules) < 2 || rules[1] != rules[0]+1+len(rows) || !slices.Equal(trimmed(lines[rules[0]+1:rules[1]]), rows) {
+			// Main waits: its stage line hangs under its title (zpywwm).
+			extra := 0
+			if !stacked {
+				extra = 1
+			}
+			if len(rules) < 2 || rules[1] != rules[0]+1+len(rows)+extra || !slices.Equal(trimmed(lines[rules[0]+1:rules[0]+1+len(rows)]), rows) ||
+				extra == 1 && !strings.HasPrefix(strings.TrimSpace(lines[rules[0]+1+len(rows)]), "└ waiting on") {
 				t.Fatalf("at %d: no rule, subject %q, rule:\n%s", w, title, strings.Join(lines, "\n"))
 			}
 			if !strings.Contains(strings.Join(lines[1:rules[0]], "\n"), "created ") {

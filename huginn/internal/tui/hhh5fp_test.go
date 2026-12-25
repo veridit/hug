@@ -43,14 +43,14 @@ func TestTitleBlockReadsLikeTheBoard(t *testing.T) {
 	whole := func(lines []string, r int) string { return strings.Join(lines[:r+4], "\n") }
 
 	lines, r := page(ids["Main"])
-	if want := "   " + ids["Epic"] + "   Epic"; lines[r+1] != want {
+	if want := ids["Epic"] + "   Epic"; lines[r+1] != want {
 		t.Fatalf("epic row = %q, want %q:\n%s", lines[r+1], want, whole(lines, r))
 	}
-	if want := "   " + ids["Main"] + "   └ Main"; lines[r+2] != want {
+	if want := ids["Main"] + "   └ Main"; lines[r+2] != want {
 		t.Fatalf("task row = %q, want %q:\n%s", lines[r+2], want, whole(lines, r))
 	}
-	if !rule.MatchString(lines[r+3]) {
-		t.Fatalf("no rule under the task row:\n%s", whole(lines, r))
+	if !strings.Contains(lines[r+3], "└ waiting on") || !rule.MatchString(lines[r+4]) { // its stage line hangs under the title (zpywwm)
+		t.Fatalf("no stage line and rule under the task row:\n%s", whole(lines, r))
 	}
 	for _, l := range lines[:r] {
 		if strings.HasPrefix(l, "epic ") || strings.Contains(l, "epic:") {
@@ -71,7 +71,7 @@ func TestTitleBlockReadsLikeTheBoard(t *testing.T) {
 	}
 
 	lines, r = page(ids["Linked"])
-	if want := "   " + ids["Linked"] + "   Linked"; lines[r+1] != want {
+	if want := ids["Linked"] + "   Linked"; lines[r+1] != want {
 		t.Fatalf("task row without an epic = %q, want %q:\n%s", lines[r+1], want, whole(lines, r))
 	}
 	if !rule.MatchString(lines[r+2]) {

@@ -5,9 +5,9 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details
   fix: hug task set p87ngv --goal "one sentence" --details "..."
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file
+         └ question for you: Should questions and requests both become threads, so the ## Questions and ## Requests sections are replaced (old on…  since 19 Nov
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-· ☒ 3. Several questions in one call become separate threads, each answered on its own (test) (not relevant: threads in the ticket rejected by Jørgen 09:05Z;
        replaced by inline-mark checks, crab, 2026-11-19)
 · ☒ 4. Jørgen marks a sentence in hug tui and the assignee answers in that thread without a DM (not relevant: threads in the ticket rejected by Jørgen 09:05Z;
        replaced by inline-mark checks, crab, 2026-11-19)
@@ -23,7 +23,7 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 
 no dependencies or dependents
 
-▸ FILES ⎘3 · j/k or [ ] step · Space shows · Enter edits · E folder
+▸ FILES ⎘3 · j/k or [ ] step · Space shows · - removes · Enter edits · E folder
 > ⎘ before.md  1.8 KiB  3 d
 · ⎘ long.txt  1.1 KiB  3 d
 · ⎘ shot.png  67 B  3 d

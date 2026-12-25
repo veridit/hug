@@ -31,9 +31,9 @@ j/k move · Enter open · Space mark · / find · : cmd · ? help
 HUG · list › state:!done                                                                                                
 [doing]  [feature]  [high]  assigned:crab                                                                               
 created 2026-11-01 · updated 2026-11-01 · t                                                                             
-└─ waiting until 2026-11-24 · then ask jhf · since 18 Nov                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   cccccc   The board keeps itself true                                                                                 
+cccccc   The board keeps itself true                                                                                    
+         └ waiting until 2026-11-24 · then ask jhf                                                          since 18 Nov
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOAL                                                                                                                    
 g                                                                                                                       
@@ -44,7 +44,7 @@ p
 PRINCIPLE                                                                                                               
 q                                                                                                                       
                                                                                                                         
-▸ ACCEPTANCE ◑1/2 · j/k scroll · [ ] step · Space ticks · - strikes out                                                 
+▸ ACCEPTANCE ◑1/2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                                        
 > ☑ 1. a                                                                                                                
 · ☐ 2. b                                                                                                                
                                                                                                                         

@@ -24,12 +24,14 @@ func TestUnusedHugUserSaysWhy(t *testing.T) {
 		"address word":    {"coordinator", "part of an address"},
 		"bad shape":       {"a", "is not a name"},
 		"recorded holder": {"fox", "live PiG session " + holder.id},
+		"a model's name":  {"claude", "model's name"},
+		"the app's name":  {"pig", "app's name"},
 	} {
 		p := w.pig(w.repoA)
 		w.userRun(p, c.user)
-		_, code, out := p.cli("send", "bob", "hello")
-		if code == 0 || !strings.Contains(out, "HUG_USER="+c.user) || !strings.Contains(out, c.want) {
-			t.Errorf("%s: want a refusal naming HUG_USER=%s and %q, exit %d:\n%s", name, c.user, c.want, code, out)
+		r, code, out := p.cli("send", "bob", "hello")
+		if code != 0 || str(r, "from", "name") == c.user || !strings.Contains(out, "HUG_USER="+c.user) || !strings.Contains(out, c.want) {
+			t.Errorf("%s: want it named by hug, the reply saying why HUG_USER=%s was not used (%q), exit %d:\n%s", name, c.user, c.want, code, out)
 		}
 	}
 }
@@ -47,8 +49,8 @@ func TestHugUserOfAPersonIsToldSo(t *testing.T) {
 	p := w.pig(w.repoA)
 	w.userRun(p, "jhf")
 	r, code, out := p.cli("send", "bob", "from a person's name")
-	if code == 0 || str(r, "from", "name") == "jhf" || !strings.Contains(out, "a person on this board") {
-		t.Errorf("HUG_USER=jhf (a person): want a refusal that says so, exit %d:\n%s", code, out)
+	if code != 0 || str(r, "from", "name") == "jhf" || !strings.Contains(out, "a person on this board") {
+		t.Errorf("HUG_USER=jhf (a person): want it named by hug and told why, exit %d:\n%s", code, out)
 	}
 }
 
@@ -110,7 +112,7 @@ func TestMCPCallerOfAHugUserRun(t *testing.T) {
 	if str(r, "from", "name") == "alice" {
 		t.Errorf("msg_send of the HUG_USER=alice run sent as alice, a live jcode session:\n%s", out)
 	}
-	if !isErr || !strings.Contains(out, "HUG_USER=alice") {
-		t.Errorf("msg_send of the unnamed run: want a refusal naming HUG_USER=alice, error %v:\n%s", isErr, out)
+	if isErr || !strings.Contains(out, "HUG_USER=alice") {
+		t.Errorf("msg_send of the unnamed run: want it sent under hug's name, the reply naming HUG_USER=alice, error %v:\n%s", isErr, out)
 	}
 }

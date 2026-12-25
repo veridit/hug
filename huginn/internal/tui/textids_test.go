@@ -118,6 +118,7 @@ func TestTabReachesIDInCheckAndQuestion(t *testing.T) {
 		}
 		text := strings.NewReplacer(idsReplacer(ids)...).Replace(g)
 		text = regexp.MustCompile(`\d{4}-\d\d-\d\d(T\d\d:\d\d)?`).ReplaceAllStringFunc(text, func(d string) string { return strings.Repeat("#", len(d)) })
+		text = regexp.MustCompile(`\(or [0-9a-z]{1,5}…`).ReplaceAllString(text, "(or ID…") // an id cut by the status line is random
 		golden = append(golden, "== check id marked at "+strconv.Itoa(w), text)
 	}
 	goldenFile(t, "testdata/detail/check-ids.txt", strings.Join(golden, "\n")+"\n")

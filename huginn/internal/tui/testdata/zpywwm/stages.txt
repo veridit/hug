@@ -1,0 +1,18 @@
+== cccccc at 100
+[doing]  [feature]  [high]  assigned:nautilus
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────
+cccccc   Warm cache under 50 ms                                                                     
+         └ waiting on CI run 44063552584                                                 since 09:41
+== bbbbbb at 100
+[doing]  [feature]  [high]  assigned:nautilus
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────
+bbbbbb   Release, then hug setup in seid-lang                                                       
+         └ in review by Jørgen                                                           since 09:48
+== dddddd at 100
+[depends]  [feature]  [high]  assigned:nautilus
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────
+dddddd   One set of variable names                                                                  
+         └ depends on cccccc, eeeeee  ▱▱ 0/2                                                        

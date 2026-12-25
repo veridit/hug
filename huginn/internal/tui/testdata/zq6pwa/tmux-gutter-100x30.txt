@@ -2,8 +2,10 @@ HUG · repo · overview › ASKED                                               
 [doing]  [asked]  [feature]  assigned:crab · claude-opus-5-5 · main
 created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file
+         └ asked: check 5 · With the questions now on the task, do you approve the mo…  since 19 Nov
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
+         └ question 11 · crab · N ago · answer
 > ☐ 6. Resolving a mark rewrites or keeps the marked text, removes the mark, and appends mark,
        replies, who and when to the history file; the ticket holds no dialogue afterwards (test)
 · ☐ 7. Several questions in one call become separate inline marks, each answered on its own (test)
@@ -24,7 +26,5 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
         reads past the first non-dot token and never panics
 · ☐ 14. After an edit from hug tui (task file or an attachment), a commit that adds lines is
         delivered to the assignee or coordinator with task, file and commit; a no-change edit
-        delivers nothing (test with an injected deliverer)
-· ☐ 15. A new open mark written outside hug (any editor) is delivered on the next hug sync, once
-↓── Task 1 of 1 · 74% · next · previous · Esc back ─────────────────────────────────────────────────
+↓── Task 1 of 1 · 72% · next · previous · Esc back ─────────────────────────────────────────────────
 j/k check · Space tick · n/p task · Esc back · : cmd · ? help                                hug dev

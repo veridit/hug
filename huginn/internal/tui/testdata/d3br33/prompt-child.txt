@@ -4,7 +4,7 @@ created 2026-11-01 · updated 2026-11-19 · feature-item-01-make · #terminal #c
 ⚠ line 1: Goal is 247 characters in 4 sentences: the Goal is one sentence of at…
   fix: hug task set 000001 --goal "one sentence" --details "..."
 ────────────────────────────────────────────────────────────────────────────────
-   000001   Feature task 01: make the terminal workflow observable with a deli…
+000001   Feature task 01: make the terminal workflow observable with a deliber…
 ↑───────────────────────────────────────────────────────────────────────────────
 fmt.Println("synthetic acceptance")
 
@@ -17,7 +17,7 @@ Show what the task is about before its checks.
 ⌄ DETAILS (1)
 Synthetic fixture: 60 tasks, two files on 000001.
 
-▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out
+▸ ACCEPTANCE ○2 · j/k scroll · Space ticks · - strikes out · + adds
 > ☐ 1. First acceptance check
 new child of 000001:                                                           …
 ↓── Task 1 of 15 · 27% · next · previous · Esc back ────────────────────────────

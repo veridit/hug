@@ -106,7 +106,7 @@ func TestTmuxActionKeepsTheSlot(t *testing.T) {
 				// title row. A page left behind by n or p shows another id, so
 				// poll until this one's row is drawn.
 				screen := wait("Esc back")
-				row := regexp.MustCompile("(?m)^ {3}" + id + " {3}")
+				row := regexp.MustCompile("(?m)^" + id + " {3}")
 				for deadline := time.Now().Add(15 * time.Second); !row.MatchString(screen) && time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
 					screen = capture()
 				}

@@ -5,6 +5,9 @@
 # sleeps: PRETEST_SLEEP is a fake that records.
 # Usage: scripts/test-pretest.sh      (prints PASS/FAIL per case; exit 1 on any FAIL)
 set -uo pipefail
+# matches is grep -q that reads all of its input: grep -q leaves at the first match,
+# and under pipefail the writer's SIGPIPE then fails the check at random (bhw8he).
+matches() { local r=0; grep -q "$@" || r=$?; cat >/dev/null; return $r; }
 here="$(cd "$(dirname "$0")" && pwd)"
 CALLER_TMP="${TMPDIR:-/tmp}"
 # what the caller's shared real-git folder links to now; case 16 reads it again (amq7p7)
@@ -85,7 +88,7 @@ fails=0; n=0
 check() { # check NAME 'shell test'
   n=$((n+1)); if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fails=$((fails+1)); [ -n "${OUT:-}" ] && printf '%s\n' "$OUT" | sed 's/^/    | /'; fi
 }
-has() { printf '%s\n' "$FAKEARGS" | grep -qw -- "$M$1"; }       # the go test line names package $1
+has() { printf '%s\n' "$FAKEARGS" | matches -w -- "$M$1"; }       # the go test line names package $1
 hasnt() { ! has "$1"; }
 # run [ENV=...]: a fresh branch of main with the change in $CHANGE, then scripts/pretest.
 branch() { git checkout -q -B "t$n" origin/main; }
@@ -145,7 +148,7 @@ check "6d go test gets -timeout 30m (go's default 10m read a slow niced run as F
 
 # 6e: pretest run under an inherited nice 19 (hug land runs it so) still runs go test niced
 run nice -n 19 "$here/pretest"
-check "6e pretest started niced still runs go test at nice 19 or more, exit 0" '[ $RC = 0 ] && nice_of | grep -q "^[0-9]" && [ "$(nice_of)" -ge 19 ]'
+check "6e pretest started niced still runs go test at nice 19 or more, exit 0" '[ $RC = 0 ] && nice_of | matches "^[0-9]" && [ "$(nice_of)" -ge 19 ]'
 
 # 7: a conflict with the moved base refuses, with a fix line
 git fetch -q origin; git checkout -q -B c-conflict origin/main
@@ -153,28 +156,28 @@ echo 'package c // branch' > c/c.go; git add -A; git commit -qm c-branch
 git checkout -q -B mv origin/main; echo 'package c // main' > c/c.go; git add -A; git commit -qm c-main; git push -q origin mv:main
 git checkout -q c-conflict
 run "$here/pretest"
-check "7 a merge conflict exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: "'
+check "7 a merge conflict exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | matches "^fix: "'
 git fetch -q origin
 
 # 8: a FAIL from go test exits non-zero and shows it
 branch; echo '// x' >> a/a.go; commit
 FAKE_GO_FAIL=1 run "$here/pretest"
-check "8 FAIL: exit 1 and the FAIL line printed" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^FAIL"'
+check "8 FAIL: exit 1 and the FAIL line printed" '[ $RC = 1 ] && printf "%s\n" "$OUT" | matches "^FAIL"'
 
 # 9: the CPU busy (idle under 20%), faked: waits 6 x 30 s (fake sleeps), skips, exit 2
 branch; echo '// x' >> a/a.go; commit
 FAKE_IDLE=5 run "$here/pretest"
-check "9 idle 5%: exit 2, each package named skipped, go test never ran" '[ $RC = 2 ] && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/a$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/b$" && printf "%s\n" "$OUT" | grep -q "skipped: '$M'/internal/env$" && [ ! -f "$FAKE/go.log" ]'
+check "9 idle 5%: exit 2, each package named skipped, go test never ran" '[ $RC = 2 ] && printf "%s\n" "$OUT" | matches "skipped: '$M'/a$" && printf "%s\n" "$OUT" | matches "skipped: '$M'/b$" && printf "%s\n" "$OUT" | matches "skipped: '$M'/internal/env$" && [ ! -f "$FAKE/go.log" ]'
 check "9b it waited 6 times 30 s first (3 minutes), by the fake sleep" '[ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ]'
-check "9c the refusal ends with a fix: line and names the idle share" 'printf "%s\n" "$OUT" | grep -q "^fix: " && printf "%s\n" "$OUT" | grep -q "CPU 5[.0]*% idle"'
+check "9c the refusal ends with a fix: line and names the idle share" 'printf "%s\n" "$OUT" | matches "^fix: " && printf "%s\n" "$OUT" | matches "CPU 5[.0]*% idle"'
 FAKE_IDLE=5 run "$here/pretest" --allow-skip
-check "9d --allow-skip: exit 0, still says skipped, go test not run" '[ $RC = 0 ] && printf "%s\n" "$OUT" | grep -q "skipped: " && [ ! -f "$FAKE/go.log" ]'
+check "9d --allow-skip: exit 0, still says skipped, go test not run" '[ $RC = 0 ] && printf "%s\n" "$OUT" | matches "skipped: " && [ ! -f "$FAKE/go.log" ]'
 FAKE_IDLE=20 run "$here/pretest"
 check "9e idle exactly 20% runs (the bound is idle >= 20)" '[ $RC = 0 ] && has /a && [ ! -f "$FAKE/sleeps" ]'
 FAKE_IDLE=19.9 run "$here/pretest"
 check "9g idle 19.9% waits and exits 2" '[ $RC = 2 ] && [ -f "$FAKE/sleeps" ]'
 FAKE_IDLE=5 run "$here/pretest" --nope
-check "9f an unknown flag exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: "'
+check "9f an unknown flag exits 1 with a fix: line" '[ $RC = 1 ] && printf "%s\n" "$OUT" | matches "^fix: "'
 
 # 10: fetch only the base branch; network errors and ref locks are waited out, one line each; others stop.
 failfetch() { echo "$1" > "$FAKE/failfetch"; printf '%s\n' "$2" > "$FAKE/fetchmsg"; rm -f "$FAKE/fetches"; }
@@ -186,9 +189,9 @@ check "10b two connect errors then success: exit 0, one retry line each, waited 
 failfetch 1 "error: cannot lock ref 'refs/remotes/origin/hug/tasks': is at 1 but expected 2"; FAKE_FETCH_LOG=1 run "$here/pretest"
 check "10c cannot lock ref is retried" '[ $RC = 0 ] && [ "$(printf "%s\n" "$OUT" | grep -c "network error, retry ")" = 1 ]'
 failfetch 1 "git@github.com: Permission denied (publickey)."; FAKE_FETCH_LOG=1 run "$here/pretest"
-check "10d an auth error stops at once: exit 1, says git fetch failed, a fix: line, no wait, no test" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "git fetch failed" && printf "%s\n" "$OUT" | grep -q "^fix: " && [ ! -f "$FAKE/sleeps" ] && [ ! -f "$FAKE/go.log" ] && ! printf "%s\n" "$OUT" | grep -q "FAIL"'
+check "10d an auth error stops at once: exit 1, says git fetch failed, a fix: line, no wait, no test" '[ $RC = 1 ] && printf "%s\n" "$OUT" | matches "git fetch failed" && printf "%s\n" "$OUT" | matches "^fix: " && [ ! -f "$FAKE/sleeps" ] && [ ! -f "$FAKE/go.log" ] && ! printf "%s\n" "$OUT" | matches "FAIL"'
 failfetch 100000 "ssh: connect to host github.com port 22: Operation timed out"; FAKE_FETCH_LOG=1 run "$here/pretest"
-check "10e a network that never comes back: 60 waits of 30 s (30m), then exit 1, git fetch failed and a fix: line" '[ $RC = 1 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 60 ] && printf "%s\n" "$OUT" | grep -q "git fetch failed" && printf "%s\n" "$OUT" | grep -q "30m" && printf "%s\n" "$OUT" | grep -q "^fix: "'
+check "10e a network that never comes back: 60 waits of 30 s (30m), then exit 1, git fetch failed and a fix: line" '[ $RC = 1 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 60 ] && printf "%s\n" "$OUT" | matches "git fetch failed" && printf "%s\n" "$OUT" | matches "30m" && printf "%s\n" "$OUT" | matches "^fix: "'
 failfetch 0 ""
 
 # 11 (r1vgmr): the load average is not read; the idle share decides
@@ -198,7 +201,7 @@ FAKE_IDLE=5 run env PRETEST_LOAD5=1 "$here/pretest"
 check "11b load 1 but CPU 5% idle: waits 6 times, exit 2" '[ $RC = 2 ] && [ "$(wc -l < "$FAKE/sleeps" | tr -d " ")" = 6 ] && [ ! -f "$FAKE/go.log" ]'
 check "11c pretest read the idle share through the shared helper (go run ./internal/cpuidle/cmd/cpuidle)" 'grep -q "^run: run ./internal/cpuidle/cmd/cpuidle" "$FAKE/idle.log"'
 FAKE_IDLE_FAIL=1 run "$here/pretest"
-check "11d a helper that cannot read: exit 1 with a fix: line, never a silent run" '[ $RC = 1 ] && printf "%s\n" "$OUT" | grep -q "^fix: " && [ ! -f "$FAKE/go.log" ]'
+check "11d a helper that cannot read: exit 1 with a fix: line, never a silent run" '[ $RC = 1 ] && printf "%s\n" "$OUT" | matches "^fix: " && [ ! -f "$FAKE/go.log" ]'
 
 # 12 (sjcxpj): --extras runs only the script tests: no Go package, no CPU wait
 branch; echo '# x' >> scripts/other.sh; echo '// x' >> a/a.go; commit
@@ -227,38 +230,38 @@ rm -f "$FAKE/fetches"
 conflict 2; git rebase side >/dev/null 2>&1
 FAKE_FETCH_LOG=1 run "$here/pretest"
 check "13 a stopped rebase with conflicts: exit 1, no fetch, no go test, no wait" 'refused'
-check "13a it says rebase and names both files" 'printf "%s\n" "$OUT" | grep -q "rebase" && printf "%s\n" "$OUT" | grep -q "x/f1.txt" && printf "%s\n" "$OUT" | grep -q "x/f2.txt"'
-check "13b one fix: line for a rebase: git rebase --continue, or --abort" '[ "$(printf "%s\n" "$OUT" | grep -c "^fix: ")" = 1 ] && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git rebase --continue" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git rebase --abort"'
+check "13a it says rebase and names both files" 'printf "%s\n" "$OUT" | matches "rebase" && printf "%s\n" "$OUT" | matches "x/f1.txt" && printf "%s\n" "$OUT" | matches "x/f2.txt"'
+check "13b one fix: line for a rebase: git rebase --continue, or --abort" '[ "$(printf "%s\n" "$OUT" | grep -c "^fix: ")" = 1 ] && printf "%s\n" "$OUT" | grep "^fix: " | matches "git rebase --continue" && printf "%s\n" "$OUT" | grep "^fix: " | matches "git rebase --abort"'
 finish rebase
 conflict 2; git merge side >/dev/null 2>&1
 FAKE_FETCH_LOG=1 run "$here/pretest"
-check "13c a merge in progress: refused, says merge, fix: git merge --abort" 'refused && printf "%s\n" "$OUT" | grep -q "merge" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git merge --abort"'
+check "13c a merge in progress: refused, says merge, fix: git merge --abort" 'refused && printf "%s\n" "$OUT" | matches "merge" && printf "%s\n" "$OUT" | grep "^fix: " | matches "git merge --abort"'
 finish merge
 conflict 2; git cherry-pick side >/dev/null 2>&1
 FAKE_FETCH_LOG=1 run "$here/pretest"
-check "13d a cherry-pick in progress: refused, says cherry-pick, fix: git cherry-pick --abort" 'refused && printf "%s\n" "$OUT" | grep -q "cherry-pick" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git cherry-pick --abort"'
+check "13d a cherry-pick in progress: refused, says cherry-pick, fix: git cherry-pick --abort" 'refused && printf "%s\n" "$OUT" | matches "cherry-pick" && printf "%s\n" "$OUT" | grep "^fix: " | matches "git cherry-pick --abort"'
 finish cherry-pick
 git checkout -q -B rv origin/main; mkdir -p x; echo a > x/f1.txt; git add -A; git commit -qm a; A="$(git rev-parse HEAD)"; echo b > x/f1.txt; git add -A; git commit -qm b
 git revert --no-edit "$A" >/dev/null 2>&1
 FAKE_FETCH_LOG=1 run "$here/pretest"
-check "13e a revert in progress: refused, says revert, fix: git revert --abort" 'refused && printf "%s\n" "$OUT" | grep -q "revert" && printf "%s\n" "$OUT" | grep "^fix: " | grep -q "git revert --abort"'
+check "13e a revert in progress: refused, says revert, fix: git revert --abort" 'refused && printf "%s\n" "$OUT" | matches "revert" && printf "%s\n" "$OUT" | grep "^fix: " | matches "git revert --abort"'
 finish revert
 # a stopped rebase with no conflict left (an edit stop) is still an operation in progress
 conflict 1; git rebase side >/dev/null 2>&1; echo resolved > x/f1.txt; git add -A
 FAKE_FETCH_LOG=1 run "$here/pretest"
-check "13f a rebase stopped with every conflict resolved but not continued: still refused" 'refused && printf "%s\n" "$OUT" | grep -q "rebase"'
+check "13f a rebase stopped with every conflict resolved but not continued: still refused" 'refused && printf "%s\n" "$OUT" | matches "rebase"'
 finish rebase
 # unmerged files with no operation (a stash pop that conflicts)
 git checkout -q -B sp origin/main; echo base > c/c.go; git add -A; git commit -qm sp-base
 echo stashed > c/c.go; git stash -q; echo other > c/c.go; git add -A; git commit -qm sp-other
 git stash pop >/dev/null 2>&1
 FAKE_FETCH_LOG=1 run "$here/pretest"
-check "13g unmerged files without any operation: refused, names the file, fix: line" 'refused && printf "%s\n" "$OUT" | grep -q "c/c.go" && [ "$(printf "%s\n" "$OUT" | grep -c "^fix: ")" = 1 ]'
+check "13g unmerged files without any operation: refused, names the file, fix: line" 'refused && printf "%s\n" "$OUT" | matches "c/c.go" && [ "$(printf "%s\n" "$OUT" | grep -c "^fix: ")" = 1 ]'
 git reset -q --hard; git stash drop -q 2>/dev/null; git checkout -q -f main
 # twelve unmerged files: ten named, then a count
 conflict 12; git merge side >/dev/null 2>&1
 FAKE_FETCH_LOG=1 run "$here/pretest"
-check "13h twelve unmerged files: ten named, then a count of the other two" 'refused && [ "$(printf "%s\n" "$OUT" | grep -c "x/f[0-9]*.txt")" = 10 ] && printf "%s\n" "$OUT" | grep -q "2 more"'
+check "13h twelve unmerged files: ten named, then a count of the other two" 'refused && [ "$(printf "%s\n" "$OUT" | grep -c "x/f[0-9]*.txt")" = 10 ] && printf "%s\n" "$OUT" | matches "2 more"'
 finish merge
 # a linked worktree has its own rebase state: ask git where it is
 git checkout -q -B wtb origin/main; git worktree add -q "$T/wt" -b wtb2 origin/main
@@ -267,14 +270,14 @@ git -C "$T/work" checkout -q -B side2 origin/main; mkdir -p x; echo side > x/f1.
 ( cd "$T/wt" && git rebase side2 >/dev/null 2>&1 )
 rm -f "$FAKE/fetches"
 FAKE_FETCH_LOG=1 run bash -c 'cd "$1" && exec "$2"' _ "$T/wt" "$here/pretest"
-check "13i a rebase stopped in a linked worktree is refused too" 'refused && printf "%s\n" "$OUT" | grep -q "rebase"'
+check "13i a rebase stopped in a linked worktree is refused too" 'refused && printf "%s\n" "$OUT" | matches "rebase"'
 ( cd "$T/wt" && git rebase --abort >/dev/null 2>&1 )
 git worktree remove --force "$T/wt"; git checkout -q -f main
 # uncommitted work alone: runs as today
 branch; echo '// x' >> a/a.go; commit
 echo '// dirty' >> c/c.go; echo scratch > untracked.txt
 run "$here/pretest"
-check "14 a dirty tree and an untracked file, no operation: runs, exit 0, go test saw package a" '[ $RC = 0 ] && has /a && printf "%s\n" "$OUT" | grep -q "uncommitted changes are not tested"'
+check "14 a dirty tree and an untracked file, no operation: runs, exit 0, go test saw package a" '[ $RC = 0 ] && has /a && printf "%s\n" "$OUT" | matches "uncommitted changes are not tested"'
 git checkout -q -- c/c.go; rm -f untracked.txt
 
 # 15 (jtjv0k): scripts/real-git.sh puts the git xcrun names first, only on a Mac, only
@@ -294,7 +297,7 @@ check "15e PATH's git is not the stub (a Homebrew git, a fake): PATH untouched" 
 check "15f both scripts source the helper and call it" 'grep -q "real-git.sh\"; prefer_real_git" "$here/pretest" && grep -q "real-git.sh\"; prefer_real_git" "$here/ci-local-macos"'
 check "15g two runs leave one folder, and a changed xcrun answer gives the new git" 'a="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; b="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; mkdir -p "$T/rg/real2"; printf "#!/bin/sh\necho real2\n" > "$T/rg/real2/git"; chmod +x "$T/rg/real2/git"; c="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real2/git)"; [ "$a" = dir:real ] && [ "$b" = dir:real ] && [ "$c" = dir:real2 ] && [ "$(ls -d "$TMPDIR"/hug-real-git-* | wc -l | tr -d " ")" = 1 ] && [ "$(ls "$TMPDIR"/hug-real-git-*/ | wc -l | tr -d " ")" = 1 ]'
 # 16 (amq7p7): every other test run on this Mac takes its git from that folder.
-check "16 the caller's shared real-git folder does not link into this test's folder" 'l="$(real_git_link)"; echo "$l" | grep -vqF "$T" || { echo "it was $LINK_BEFORE, now $l"; false; }'
+check "16 the caller's shared real-git folder does not link into this test's folder" 'l="$(real_git_link)"; echo "$l" | matches -vF "$T" || { echo "it was $LINK_BEFORE, now $l"; false; }'
 
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]

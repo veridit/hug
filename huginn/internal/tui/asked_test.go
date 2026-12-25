@@ -51,15 +51,16 @@ func TestAskedCheckIsFocusedOnOpen(t *testing.T) {
 			t.Fatalf("at %d: focus pane %d check %d, want the checks, check 2", w, m.detailPane, m.acceptance+1)
 		}
 		screen := ansi.Strip(m.View())
-		if n := strings.Count(screen, "look at the state/stage rows"); n != 1 {
-			t.Fatalf("at %d the question shows %d times:\n%s", w, n, screen)
+		// In the status line under the title (zpywwm, crab 2026-12-24) and once in the details.
+		if body := ansi.Strip(m.viewport.View()); strings.Count(body, "look at the state/stage rows") != 1 || !strings.Contains(screen, "└ asked: check 2 · ") {
+			t.Fatalf("at %d the question is not once in the details and in the status line:\n%s", w, screen)
 		}
 		if !strings.Contains(screen, "> ? ☐ 2. b") || !strings.Contains(screen, "· ☑ 1. a") {
 			t.Fatalf("at %d check 2 does not carry ? and the focus:\n%s", w, screen)
 		}
 		head := ansi.Strip(strings.Join(m.detailHeader(mustSelected(t, m)), "\n"))
-		if !strings.Contains(head, "[asked]") || strings.Contains(head, "look at") || strings.Contains(head, "└─") {
-			t.Fatalf("at %d the header holds more than the stage word:\n%s", w, head)
+		if !strings.Contains(head, "[asked]") || !strings.Contains(head, "└ asked: check 2") || strings.Contains(head, "└─") {
+			t.Fatalf("at %d the header lacks the stage word or the status line:\n%s", w, head)
 		}
 		// Space ticks it; a answers it.
 		if after := press(m, " "); after.confirm != " " {
@@ -95,7 +96,7 @@ func TestAskedWithoutCheckIsOneBlock(t *testing.T) {
 				t.Fatalf("at %d the block lacks %q:\n%s", w, want, top)
 			}
 		}
-		if strings.Contains(top, "…") {
+		if strings.Contains(ansi.Strip(m.viewport.View()), "…") { // the status line is cut to fit, the block never
 			t.Fatalf("at %d the question is cut:\n%s", w, top)
 		}
 		if strings.Contains(ansi.Strip(m.View()), "? ☐") {

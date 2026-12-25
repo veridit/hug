@@ -1,0 +1,12 @@
+== aaaaaa asked of jhf at 80
+[doing]  [asked]  [feature]  [high]  assigned:nautilus
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────
+aaaaaa   Status colors: rows and sections share one subtle scheme               
+         └ asked: check 2 · Jørgen confirms the header after relea…  since 09:50
+== aaaaaa asked of jhf at 100
+[doing]  [asked]  [feature]  [high]  assigned:nautilus
+created 2026-11-01 · updated 2026-11-01 · t
+────────────────────────────────────────────────────────────────────────────────────────────────────
+aaaaaa   Status colors: rows and sections share one subtle scheme                                   
+         └ asked: check 2 · Jørgen confirms the header after release · crab              since 09:50

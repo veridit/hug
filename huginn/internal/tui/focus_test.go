@@ -275,7 +275,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 		m.detailPane = pane
 		text := detailPlain(m)
 		heads := strings.Count(text, "▸ ")
-		trail := strings.Contains(ansi.Strip(strings.Join(m.detailHeader(m.visible[m.cursor]), "\n")), "▸  "+m.visible[m.cursor].ID+"   Main")
+		trail := strings.Contains(ansi.Strip(strings.Join(m.detailHeader(m.visible[m.cursor]), "\n")), m.visible[m.cursor].ID+"▸")
 		switch pane {
 		case focusAcceptance:
 			if heads != 1 || !strings.Contains(text, "▸ ACCEPTANCE") || trail {
@@ -296,7 +296,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 	m.detailPane = focusAcceptance
 	tk, _ := m.selected()
 	coloured := m.detailText(tk)
-	if !strings.Contains(coloured, m.sectionHeadingCell("Acceptance", m.progressMark(tk), "j/k or [ ] step · Space ticks · - strikes out", true)) || strings.Contains(coloured, m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", true)) {
+	if !strings.Contains(coloured, m.sectionHeadingCell("Acceptance", m.progressMark(tk), "j/k or [ ] step · Space ticks · - strikes out · + adds", true)) || strings.Contains(coloured, m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", true)) {
 		t.Fatal("focus style is not on the acceptance heading alone")
 	}
 	if m.sectionHeading("Acceptance", "", true) == m.sectionHeading("Acceptance", "", false) {
@@ -401,7 +401,7 @@ func TestFocusTabBarShowsTrailInTask(t *testing.T) {
 		t.Fatalf("breadcrumb %q", got)
 	}
 	page := press(m, "l", "l")
-	if !strings.Contains(ansi.Strip(page.View()), "▸  "+main.ID+"   Main") || strings.Contains(crumb(page), "▸") {
+	if !strings.Contains(ansi.Strip(page.View()), main.ID+"▸") || strings.Contains(crumb(page), "▸") {
 		t.Fatalf("page focus: ▸ before the subject, not in the breadcrumb:\n%s", ansi.Strip(page.View()))
 	}
 	followed := press(m, "l", "enter")

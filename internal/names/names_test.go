@@ -108,3 +108,53 @@ func TestPickWhenAllHeldRefusesWithFix(t *testing.T) {
 		t.Errorf("error %q has no fix: line or does not say every name is held", err)
 	}
 }
+
+// je6dqa (crab): a plain session's name is not within one edit of a live name.
+func TestAlike(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{{"owl", "owls", true}, {"tern", "term", true}, {"kite", "kit", true}, {"fox", "fox", true}, {"owl", "wolf", false}, {"heron", "robin", false}, {"cat", "bat", true}} {
+		if got := Alike(c.a, c.b); got != c.want {
+			t.Errorf("Alike(%q, %q) = %v, want %v", c.a, c.b, got, c.want)
+		}
+	}
+}
+
+func TestPickNearSetsAsideSoundAlikes(t *testing.T) {
+	rnd := rand.New(rand.NewSource(1))
+	// Every name but "kite" and "kit"-like ones is held: kite's neighbours are none on the list, so only
+	// a name one edit from a held name is set aside.
+	held := map[string]bool{"kite": true}
+	for i := 0; i < 200; i++ {
+		got, err := PickNear(held, nil, time.Time{}, rnd)
+		if err != nil || got == "" || got == "kite" || Alike(got, "kite") {
+			t.Fatalf("PickNear with kite held = %q, %v", got, err)
+		}
+	}
+	// When setting them aside leaves none, the pick still works: only the
+	// names alike to a held one remain.
+	all := map[string]bool{}
+	for _, n := range List {
+		all[n] = true
+	}
+	delete(all, "tern")
+	all["term"] = true // not on the list: no effect
+	if got, err := PickNear(all, nil, time.Time{}, rnd); err != nil || got != "tern" {
+		t.Fatalf("the last free name is %q, %v, want tern", got, err)
+	}
+	// Refuses only when every name is held.
+	all["tern"] = true
+	if _, err := PickNear(all, nil, time.Time{}, rnd); err == nil {
+		t.Fatal("every name held: want a refusal")
+	}
+}
+
+// The same seed picks the same name: a session's id gives its name back.
+func TestPickNearIsDeterministicPerSeed(t *testing.T) {
+	a, _ := PickNear(map[string]bool{}, nil, time.Time{}, rand.New(rand.NewSource(42)))
+	b, _ := PickNear(map[string]bool{}, nil, time.Time{}, rand.New(rand.NewSource(42)))
+	if a == "" || a != b {
+		t.Fatalf("seed 42 picked %q then %q", a, b)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -278,4 +279,52 @@ func (m *model) focusFile(t task.Task, name string) {
 			return
 		}
 	}
+}
+
+// removeFileKey is the confirm that removes the file marked in Files (85shye).
+const removeFileKey = "rmfile"
+
+// removeKey is - on a file row: it asks "remove NAME?" and Enter detaches it
+// (the CLI's detach, the same store write), Esc keeps it.
+func (m *model) removeKey() tea.Cmd {
+	t, name, ok := m.markedFileName()
+	if !ok {
+		m.message = "no file to remove here: hug task attach ID FILE"
+		return nil
+	}
+	m.confirm, m.bulk = removeFileKey, nil
+	m.confirmPath, m.pendingValue = t.Path, name
+	return nil
+}
+
+// detachFile removes the file name of the task at path, notes it in the
+// task's history, and puts the focus on the next file; with none left the
+// Files section is gone and the focus goes to the checks.
+func (m *model) detachFile(path, name string) {
+	t, ok := m.taskAt(path)
+	if !ok {
+		m.message = "task disappeared; refresh and try again"
+		return
+	}
+	at := slices.Index(m.filesOf(t), name)
+	defer m.hold()()
+	r, err := m.store.Detach(t.ID, name)
+	if err != nil {
+		m.message = "not removed: " + err.Error()
+		return
+	}
+	if m.opts.Commit != nil {
+		if e := m.opts.Commit("hug task detach " + t.ID + " " + name); e != nil {
+			m.message = e.Error()
+			return
+		}
+	}
+	m.refresh(r.Task.Path)
+	if files := m.filesOf(r.Task); len(files) > 0 {
+		m.detailPane, m.file = focusFiles, max(0, min(at, len(files)-1))
+	} else {
+		m.detailPane, m.acceptance = focusAcceptance, 0
+	}
+	m.syncDetail()
+	m.message = "removed " + oneLine(name) + " (it stays in the task branch history)"
 }
