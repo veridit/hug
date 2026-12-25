@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T21:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_since: "2026-12-24T23:35"
+review_by: "crab"
 ---
 
 ## Goal
@@ -73,3 +75,4 @@ fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9, push it, then 
   > review by crab
   APPROVE 30c551af5283bd9ea421e29090fc366aed1429e2. As approved at 9f47b50ad, plus the text within its size limit and the fake pig that works without the session variable. Whole team package ok.
 - 2026-12-24T22:46 answer 2 delivered to panda (01a2aae7-741a-76fe-a9b8-398bab36705a): hug's PiG extension, pid 90180
+- 2026-12-24T23:35 doing/active -> doing/review (review)
