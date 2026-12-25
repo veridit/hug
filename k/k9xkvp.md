@@ -11,12 +11,15 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:36"
 doing_with: "m1t7je"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+waiting_since: "2026-12-25T14:04"
+waiting_asked_by: "sheep"
+waiting_on: "8vw5fy landing on main (crab tells me), then dash row for defects"
 ---
 
 ## Goal
@@ -60,3 +63,4 @@ Review answered at 70c1213ff2ce6909b65c9642ff056b12ca1f2a89: refuseDash now also
 - 2026-12-25T14:03 sheep read the answer: hug task note k9xkvp "Review answered at 70c1213ff2ce6909b65c9642ff056b12ca1f2a89: refuseDash now also refuses a '-' flag value in the readsS…"
 - 2026-12-25T14:03 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T14:03 outcome 1 acknowledged by crab
+- 2026-12-25T14:04 doing/active -> doing/waiting (wait)
