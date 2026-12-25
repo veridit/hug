@@ -4,11 +4,12 @@ title: "One entry per line in the maps every command change touches"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "3.00"
 ---
 
 ## Goal
