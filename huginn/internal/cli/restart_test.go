@@ -320,8 +320,8 @@ func TestReviewVerdictByAMemberWithActiveWorkLeavesNoMarker(t *testing.T) {
 	execute(t, a, "done", mine)
 	_ = os.Remove(marker) // the done left its own marker
 	again := newTicket(t, a, "Reviewed by panda, later")
-	execute(t, a, "take", again, "--as", "tester", "--model", "m")
-	execute(t, a, "review", again, "--by", "panda", "--as", "tester")
+	execute(t, a, "take", again, "--as", "tester2", "--model", "m")
+	execute(t, a, "review", again, "--by", "panda", "--as", "tester2")
 	execute(t, a, "answer", again, "APPROVE abc123 fine", "--as", "panda")
 	if r, ok := piginbox.TakeRestart(marker); !ok || r.Task != again {
 		t.Fatalf("a verdict by a member with no active task: %+v %v, want a marker for %s", r, ok, again)

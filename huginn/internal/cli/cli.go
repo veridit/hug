@@ -1768,6 +1768,15 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		// comes, so hug leaves the restart marker as done does.
 		if d, ge := s.s.Get(f.args[0]); ge == nil {
 			verdict = d.Task.Stage == "review"
+			// An engineer who answers a review while its own task is active
+			// keeps its session: the marker would cut that work off.
+			if member, ok := piginbox.TeamMember(a.getenv); verdict && ok {
+				if ts, te := s.s.Tasks(); te == nil {
+					if _, busy := s.s.Active(member, d.Task.ID, ts); busy {
+						verdict = false
+					}
+				}
+			}
 		}
 		r, e = s.s.AnswerQuestion(f.args[0], qn, text, a.actor(f))
 		verdict = verdict && e == nil
