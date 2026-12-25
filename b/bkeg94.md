@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,8 +18,6 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "10.00"
-review_by: "crab"
-review_since: "2026-12-25T09:27"
 ---
 
 ## Goal
@@ -163,3 +161,6 @@ SQL looked at, NOT built (no timing: load average 221, idle 2%, so nothing measu
 - 2026-12-25T07:58 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T07:58 outcome 3 acknowledged by crab
 - 2026-12-25T09:27 doing/landing -> doing/review (review)
+- 2026-12-25T09:27 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE ad6bb9a3807f97a82a126bc0f56484d64c1f2884. Branch bkeg94-split. Read whole; it sits on bkeg94-search, which is landing now.
