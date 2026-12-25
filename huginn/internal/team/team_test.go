@@ -102,7 +102,7 @@ func TestForkBuildsMissingBaseThenForks(t *testing.T) {
 	if len(b) != 1 || !strings.HasPrefix(b[0], r.c.BuildDir()+"|-p --no-extensions --no-mcp --session-id hug-base-engineer-") {
 		t.Fatalf("builds: %q", b)
 	}
-	if !strings.Contains(b[0], "Your role: ENGINEER") || !strings.Contains(b[0], "crab is the foreman") {
+	if !strings.Contains(b[0], "Your role: ENGINEER") || !strings.Contains(b[0], "The coordinator is the foreman") {
 		t.Fatalf("the build did not carry the common and role texts: %q", b[0])
 	}
 	if len(r.exec) != 1 || forkSession(r) == "" || !strings.HasPrefix(forkSession(r), "hug-base-engineer-") {
@@ -447,7 +447,7 @@ func TestPlainForkHasNoRestartMarker(t *testing.T) {
 // S2 (finch): a member that ran done and went on in the same run is ended inside its
 // next task; the fresh session must take that doing task up, not only a queued one.
 func TestRestartMessageContinuesADoingTask(t *testing.T) {
-	m := startMessage("wren", "engineer", "", "", "", "", true, false)
+	m := startMessage("wren", "engineer", "", "", "", "", "", true, false)
 	if !strings.Contains(m, "If you already hold a doing task") || !strings.Contains(m, "go on with it") {
 		t.Fatalf("restart message: %s", m)
 	}

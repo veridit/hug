@@ -11,7 +11,7 @@ import (
 // IdleMarkerPath is where the extension of member name's pig session leaves
 // the idle marker (HUG_TEAM_IDLE).
 func (c Config) IdleMarkerPath() string {
-	return filepath.Join(c.DataDir, "team", "idle", c.Name+".json")
+	return filepath.Join(c.DataDir, "team", "idle", c.keyed(c.Name))
 }
 
 // watcher is hug team run's own work beside the child pig (h31csj): once a

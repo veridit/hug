@@ -1,0 +1,2 @@
+- hug team: two projects can run a member of the same name at once (live files, restart and idle markers are keyed by the repository); hug team stop ends this repository's member and names the other project when only that one runs it; hug team ls lists the project's members and which run here; hug's own role texts and first message name the board's coordinator instead of crab, and promise no message when there is none.
+- hug task ls --cost also says what each member cost over every call in the project's PiG sessions (calls, tokens, dollars; --json: members).

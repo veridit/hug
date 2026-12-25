@@ -139,7 +139,7 @@ func TestRunSkipsLiveSessionNamesButNotDeadOnes(t *testing.T) {
 	r.board(map[string]string{"aaaaaa": taskFile("aaaaaa", "doing", "2029-12-30", allBut("otter"), "")})
 	os.MkdirAll(r.c.liveDir(), 0o755)
 	write := func(name string, pid int) {
-		b, _ := json.Marshal(map[string]any{"pid": pid, "role": "mechanic", "board": "b", "started": "2030-01-02T00:00:00Z"})
+		b, _ := json.Marshal(map[string]any{"pid": pid, "role": "mechanic", "board": r.c.Board, "started": "2030-01-02T00:00:00Z"})
 		os.WriteFile(filepath.Join(r.c.liveDir(), name+".json"), b, 0o644)
 	}
 	write("otter", os.Getpid())
@@ -158,14 +158,14 @@ func TestRunSkipsLiveSessionNamesButNotDeadOnes(t *testing.T) {
 }
 
 // Q1/Q3: while the member runs there is DATA/team/live/NAME.json with pid,
-// role, board and start; when Run ends it is gone.
+// role, board and start (NAME.KEY.json since a4zj2d); when Run ends it is gone.
 func TestRunKeepsALiveFileWhileTheMemberRuns(t *testing.T) {
 	r := newRig(t)
 	r.c.Name = "wren"
 	var during Live
 	rec := r.c.Exec
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		b, err := os.ReadFile(filepath.Join(r.c.liveDir(), "wren.json"))
+		b, err := os.ReadFile(r.c.livePath("wren"))
 		if err != nil {
 			t.Errorf("no live file while the member runs: %v", err)
 		} else if err := json.Unmarshal(b, &during); err != nil {
@@ -179,7 +179,7 @@ func TestRunKeepsALiveFileWhileTheMemberRuns(t *testing.T) {
 	if during.Pid != os.Getpid() || during.Role != "mechanic" || during.Board != r.c.Board || during.Started == "" {
 		t.Fatalf("live file = %+v; want pid %d, role mechanic, board %s, a start time", during, os.Getpid(), r.c.Board)
 	}
-	if _, err := os.Stat(filepath.Join(r.c.liveDir(), "wren.json")); !os.IsNotExist(err) {
+	if _, err := os.Stat(r.c.livePath("wren")); !os.IsNotExist(err) {
 		t.Fatalf("live file stays after the run ended: %v", err)
 	}
 }
@@ -195,7 +195,7 @@ func TestLsShowsEveryRoleWithItsLiveCount(t *testing.T) {
 			cmd.Run()
 			pid = cmd.Process.Pid
 		}
-		b, _ := json.Marshal(map[string]any{"pid": pid, "role": m.role, "board": "b", "started": "2030-01-02T00:00:00Z"})
+		b, _ := json.Marshal(map[string]any{"pid": pid, "role": m.role, "board": r.c.Board, "started": "2030-01-02T00:00:00Z"})
 		os.WriteFile(filepath.Join(r.c.liveDir(), m.name+".json"), b, 0o644)
 	}
 	if err := r.c.Ls(); err != nil {
@@ -331,7 +331,7 @@ func TestRunNeverGivesALiveNameOrOneHoldingUnfinishedWork(t *testing.T) {
 		"bear00": taskFile("bear00", "doing", "2029-12-04", []string{"bear"}, ""),
 	})
 	os.MkdirAll(r.c.liveDir(), 0o755)
-	b, _ := json.Marshal(map[string]any{"pid": os.Getpid(), "role": "mechanic", "board": "b", "started": "2030-01-02T00:00:00Z"})
+	b, _ := json.Marshal(map[string]any{"pid": os.Getpid(), "role": "mechanic", "board": r.c.Board, "started": "2030-01-02T00:00:00Z"})
 	os.WriteFile(filepath.Join(r.c.liveDir(), "otter.json"), b, 0o644)
 	for seed := int64(0); seed < 40; seed++ {
 		r.c.Rand = rand.New(rand.NewSource(seed))
