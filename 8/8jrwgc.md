@@ -32,11 +32,12 @@ huginn/internal/land/land.go: wt := filepath.Join(common, 'hug-land', 'replay').
 ## Depends on
 
 ## Acceptance
-- [ ] Test: the replay folder of a land is under the user cache folder, one per repository, and two repositories do not share it (red first)
+- [x] Test: the replay folder of a land is under the user cache folder, one per repository, and two repositories do not share it (red first)
 - [ ] Test: a land finds and removes the old .git/hug-land/replay, and git worktree list has no dead entry
 
 ## Notes
 
 
+check 1: red c11bab046 TestReplayFolderIsUnderTheCacheOnePerRepository ('replay folder .../.git/hug-land/replay is not under the cache folder', 'is inside .git'); green 02128afb0: Env.CacheDir (cli: os.UserCacheDir()/hug, App.LandCache for tests), folder CACHE/KEY/hug-land/replay, KEY = sha256 of the common dir; two repositories differ. Mutant: CacheDir ignored = the red run
 ## History
 - 2026-12-25T00:43 todo -> doing/active (take)
