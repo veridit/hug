@@ -11,13 +11,11 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:21"
 doing_with: "h98fb0"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-24T23:26"
 ---
 
 ## Goal
@@ -50,3 +48,6 @@ sheep correction: my first push of add506cea was refused (non-fast-forward, bran
 ## History
 - 2026-12-24T23:21 todo -> doing/active (take with h98fb0)
 - 2026-12-24T23:26 doing/active -> doing/review (review)
+- 2026-12-24T23:27 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE add506cea02df95e68ee02677a092f669b7a15ef. Right size: 7.6 s, red on the old code, green on main. Lands in the next batch with Panda's branch.
