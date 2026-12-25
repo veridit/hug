@@ -412,7 +412,10 @@ func TestStaleClaudePidChangesNothing(t *testing.T) {
 	w := newWorld(t)
 	p := w.pig(w.repoB)
 	gone := w.newPID() // a claude that is not above hug
-	r, code, out := w.runAsPig(p, map[string]string{"USER": "jhf", "CLAUDE_PID": strconv.Itoa(gone)}, "send", "alice", "x")
+	sh := w.newPID() // the tool's shell, between hug and pig
+	w.parents[sh] = p.pid
+	defer p.call("bash", map[string]any{"command": "hug msg send alice x"})()
+	r, code, out := w.runAs(sh, p.folder, p.env(map[string]string{"USER": "jhf", "CLAUDE_PID": strconv.Itoa(gone)}), "send", "alice", "x")
 	if code != 0 || str(r, "from", "harness") != "pig" {
 		t.Errorf("pig with a leftover CLAUDE_PID: want sent as the pig session, exit %d\n%s", code, out)
 	}
