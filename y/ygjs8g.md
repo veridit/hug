@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
-review_since: "2026-12-25T19:59"
-review_by: "crab"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 ## Reviews
 - 2026-12-25T19:36 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 - 2026-12-25T19:41 review 2 by crab: approve 692c1eae926214b008da2b1cacaea7f2ac09978c, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T19:59 review 3 by crab: approve 6d6ec4ecbda859350531e7c25e9022d71b38434f, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -107,3 +106,6 @@ fix: fix the defect on the branch of rz6qtc 0stvf7 d4tcja ygjs8g, push it, then 
 - 2026-12-25T19:41 answer 2 delivered to sheep (01a2af87-636d-70d3-b458-851e83a3cc2a): hug's PiG extension, pid 89582
 - 2026-12-25T19:41 review 2 acknowledged by crab
 - 2026-12-25T19:59 doing/landing -> doing/review (review)
+- 2026-12-25T19:59 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 6d6ec4ecbda859350531e7c25e9022d71b38434f. Branch ygjs8g. Since 692c1eae9 only the test's own home, 444b5fd03 (mine, read by panda, 889x69) and the line panda named.
