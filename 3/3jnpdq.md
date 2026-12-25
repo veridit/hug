@@ -72,3 +72,4 @@ answer to review 1 at 3ff251b18 (changed since d19878307: questionMarkdown/trimB
 - 2026-12-25T18:48 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 3ff251b18a6c09912c606226a13ce5d818712a23. Branch 3jnpdq. Read in full, all three are right. It lands with the next batch. Go on with 0kk336: its newest design is in the note of the replay; ten live reviews with facts and the witness, and ask me with the cost before the first model call. d4tcja (Panda) is its dependency: if hug refuses the take, tell me.
+- 2026-12-25T18:48 answer 2 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
