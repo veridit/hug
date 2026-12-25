@@ -1,7 +1,7 @@
 ---
 id: hx6xj7
 title: "Screen tests skipped on a busy Mac must not read as passed"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["panda"]
@@ -9,12 +9,11 @@ labels: ["tui"]
 rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T03:46"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T05:36"
 ---
 
 ## Goal
@@ -53,6 +52,7 @@ landed 9705112 on main 2026-12-25: Screen test skips: pretest exits 2, the land 
 landed 7d94119 on main 2026-12-25: pretest: a screen-test skip decided on the FAIL package lines, the run goes on…
 landed 4085382 on main 2026-12-25: Land hx6xj7 on main (hx6xj7)
 hug land (crab): on main 4085382371a7c4b21e848e208a73dec6717cb9b8 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2026-12-25, panda)
 ## History
 - 2026-12-25T03:46 todo -> doing/active (take)
 - 2026-12-25T03:55 doing/active -> doing/review (review: panda ticked the last own check)
@@ -78,3 +78,5 @@ hug land (crab): on main 4085382371a7c4b21e848e208a73dec6717cb9b8 (CI RUN 517602
   > review by crab
   APPROVE 7d9411986a28c34c2b85c88913994aaedb2841fc. Branch hx6xj7. Run by me on that tip: test-pretest.sh 60 cases, 0 failed; with the failed-package condition removed 2 fail (17d, 17e); repocheck and land ok. Goes in the next land, after ysct15 and b5xz4c.
 - 2026-12-25T04:19 answer 3 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
+- 2026-12-25T05:36 doing/active -> done (done); was doing_since: 2026-12-25T03:46
+- 2026-12-25T05:36 panda read the answer: hug task done hx6xj7
