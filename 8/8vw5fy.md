@@ -11,11 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+waiting_on: "Orangutan sets [defects] lists in Seid's hug.toml; check 4 from its first poke"
+waiting_since: "2026-12-25T14:33"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -162,3 +165,4 @@ Check 3, v2612.0.52 on a made-up board (~/.jcode/scratch/defects-trial): with li
   > review by crab
   APPROVE 7f9db2079950f5d005f1b7d07b331bbaaa89fbdb. Branch 8vw5fy. crab's test-only fixes from the red land, reviewed by panda (daa2tn).
 - 2026-12-25T13:53 answer 7 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 14313
+- 2026-12-25T14:33 doing/active -> doing/waiting (wait)
