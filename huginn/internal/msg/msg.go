@@ -43,6 +43,9 @@ type Env struct {
 	// (agylive bindings); PigDirs are the PiG agent folders (piginbox).
 	AgentsDir string
 	AgyBase   string
+	// WakeFile is the machine-local list of pending wakes (qsv5yk):
+	// <hug data dir>/wakes.json.
+	WakeFile string
 	// FreshDir is <hug data dir>/team/fresh: when hug team run picked a
 	// member's name (az7zxy), so that the name's earlier messages stay out.
 	FreshDir string
@@ -58,9 +61,10 @@ type Env struct {
 	// Test seams (8bmevh): afterFile runs between a send filing its message
 	// and pushing it; addReceipt replaces the post office's add for the
 	// delivered receipt of DeliverAgy.
-	afterFile  func()
-	onList     func() // test seam (h98fb0): DeliverTeam reads an office
-	addReceipt func(o Office, subject string, files map[string][]byte) error
+	afterFile   func()
+	beforeClaim func() error // test seam (qsv5yk): a wake's claim that fails for a passing reason
+	onList      func()       // test seam (h98fb0): DeliverTeam reads an office
+	addReceipt  func(o Office, subject string, files map[string][]byte) error
 }
 
 // Party is one end of a message, as hug verified it: a jcode session (its
@@ -88,6 +92,7 @@ type Message struct {
 	ReplyTo     string   `json:"reply_to,omitempty"`
 	Task        string   `json:"task,omitempty"`
 	Text        string   `json:"text"`
+	Due         string   `json:"due,omitempty"` // a wake (qsv5yk): not shown, not pushed before this time
 	Attachments []string `json:"attachments,omitempty"`
 }
 
@@ -213,6 +218,7 @@ type sendArgs struct {
 	Base                            string // relative attachments are read from here
 	Party                           *Party // already resolved: the addressee, not found by To (1qy8cq)
 	role                            string // the role To named, when it did (y363q4)
+	At                              string // --at: the time a wake is due (qsv5yk)
 }
 
 // send files one message in the narrowest office it and its addressee
@@ -224,6 +230,9 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	}
 	if err := o.office.add(o.subject, o.files); err != nil {
 		return nil, refuse("could not file the message: "+err.Error(), "hug msg send again; hug msg who shows who you can reach")
+	}
+	if o.m.Due != "" {
+		return e.filedWake(o), nil
 	}
 	return e.finishSend(o, &sink{}), nil
 }
@@ -297,6 +306,16 @@ func (e Env) prepareSend(c me, a sendArgs) (*outgoing, error) {
 		return nil, err
 	}
 	m := Message{ID: ident, At: e.Now().UTC().Format(time.RFC3339), From: c.Party, To: to, Office: office.Level, Thread: a.Thread, Task: a.Task, Text: a.Text}
+	if a.At != "" {
+		due, err := parseAt(a.At, e.Now())
+		if err != nil {
+			return nil, err
+		}
+		if office.Level != Repo {
+			return nil, refuse("a wake is kept in the repository's own post office, and "+to.Name+" is not on your board", "hug msg send NAME \"text\" --at TIME, with NAME a member of this repository (hug msg who)")
+		}
+		m.Due = due.Format(time.RFC3339)
+	}
 	if orig != nil {
 		m.ReplyTo = orig.ID
 		if m.Thread == "" {
@@ -806,6 +825,7 @@ type stored struct {
 	Message
 	office Office
 	read   bool
+	wake   string // a fired wake: "wake set by X for 09:00, fired 11:42 (2 h late)"
 }
 
 // mine reports whether message m is for caller c: to c's session, or to
@@ -864,12 +884,23 @@ func (e Env) messages(c me) []stored {
 		for _, p := range o.list("receipt") {
 			receipts[p] = true
 		}
+		var ms []Message
 		for _, b := range files {
 			var m Message
-			if json.Unmarshal(b, &m) != nil || m.ID == "" {
+			if json.Unmarshal(b, &m) == nil && m.ID != "" {
+				ms = append(ms, m)
+			}
+		}
+		wr := wakeReceipts(o, ms, receipts)
+		for _, m := range ms {
+			if e.hidden(m, wr[m.ID]) {
 				continue
 			}
-			out = append(out, stored{Message: m, office: o, read: receipts[receiptPath(m.ID, c.key())]})
+			s := stored{Message: m, office: o, read: receipts[receiptPath(m.ID, c.key())]}
+			if r := wr[m.ID]; r != nil {
+				s.wake = wakeNote(m, *r)
+			}
+			out = append(out, s)
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].At < out[j].At || out[i].At == out[j].At && out[i].ID < out[j].ID })
@@ -883,6 +914,9 @@ func (s stored) reply() Reply {
 	r := Reply{}
 	json.Unmarshal(b, &r)
 	r["read"] = s.read
+	if s.wake != "" {
+		r["wake"] = s.wake
+	}
 	return r
 }
 
@@ -949,6 +983,14 @@ func (e Env) read(c me, ident string) (Reply, error) {
 			return nil, refuse("could not mark "+m.ID+" read: "+err.Error(), "hug msg read "+m.ID)
 		}
 		s.read = true
+	}
+	if m.Due != "" {
+		if b, err := o.read(wakePath(m.ID)); err == nil {
+			var r wakeReceipt
+			if json.Unmarshal(b, &r) == nil {
+				s.wake = wakeNote(*m, r)
+			}
+		}
 	}
 	return Reply{"message": s.reply(), "next": "hug msg reply " + m.ID + ` "text"`}, nil
 }
@@ -1066,7 +1108,7 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		return nil, nil
 	}
 	cmd, args := args[0], args[1:]
-	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil, "whoami": nil}
+	allowed := map[string][]string{"send": {"thread", "task", "attach", "at"}, "wakes": {"all", "cancel"}, "reply": {"task", "attach"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil, "whoami": nil}
 	flags, ok := allowed[cmd]
 	if !ok {
 		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, sent, read, reply, who, whoami and name", "hug msg help")
@@ -1114,10 +1156,10 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		}
 		return ""
 	}
-	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "sent": 0, "who": 0, "name": 1}[cmd]
+	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "sent": 0, "who": 0, "name": 1, "wakes": 0}[cmd]
 	if len(pos) != want {
-		shape := map[string]string{"send": `hug msg send TO "text"`, "reply": `hug msg reply ID "text"`, "read": "hug msg read ID", "inbox": "hug msg inbox [--all]", "sent": "hug msg sent [--unread]", "who": "hug msg who", "name": "hug msg name NICK"}[cmd]
-		what := map[string]string{"send": "TO and the text", "reply": "the message ID and the text", "read": "the message ID", "inbox": "nothing", "sent": "nothing", "who": "nothing", "name": "the name you choose"}[cmd]
+		shape := map[string]string{"send": `hug msg send TO "text"`, "reply": `hug msg reply ID "text"`, "read": "hug msg read ID", "inbox": "hug msg inbox [--all]", "sent": "hug msg sent [--unread]", "who": "hug msg who", "name": "hug msg name NICK", "wakes": "hug msg wakes [--all] [--cancel ID]"}[cmd]
+		what := map[string]string{"send": "TO and the text", "reply": "the message ID and the text", "read": "the message ID", "inbox": "nothing", "sent": "nothing", "who": "nothing", "name": "the name you choose", "wakes": "nothing"}[cmd]
 		return nil, usage("hug msg "+cmd+" takes "+what+", got "+strconv.Itoa(len(pos))+" arguments", shape)
 	}
 	// The address is checked before who sends it: a #channel is refused
@@ -1132,24 +1174,32 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 	if err != nil {
 		return nil, err
 	}
-	return e.run(c, cmd, pos, sendArgs{Thread: one("thread"), Task: one("task"), Attach: vals["attach"], Base: e.Cwd, Unread: one("unread") == "true"}, one("all") == "true")
+	return e.run(c, cmd, pos, sendArgs{Thread: one("thread"), Task: one("task"), Attach: vals["attach"], Base: e.Cwd, Unread: one("unread") == "true", At: one("at")}, one("all") == "true", one("cancel"))
 }
 
 // run is one command for verified caller c; when hug named c at this contact
 // the reply says so, once.
-func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, error) {
-	r, err := e.run1(c, cmd, pos, a, all)
+func (e Env) run(c me, cmd string, pos []string, a sendArgs, all bool, cancel ...string) (Reply, error) {
+	r, err := e.run1(c, cmd, pos, a, all, cancel...)
 	if err == nil && r != nil && c.named != "" && cmd != "name" {
 		r["named"] = c.named
 	}
 	return r, err
 }
 
-func (e Env) run1(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, error) {
+func (e Env) run1(c me, cmd string, pos []string, a sendArgs, all bool, cancel ...string) (Reply, error) {
 	switch cmd {
+	case "wakes":
+		if len(cancel) > 0 && cancel[0] != "" {
+			return e.cancelWake(c, cancel[0])
+		}
+		return e.wakes(c, all)
 	case "send":
 		a.To, a.Text = pos[0], pos[1]
 		if multiAddress(a.To) {
+			if a.At != "" {
+				return nil, usage("--at takes one addressee: a wake is set for one name", `hug msg send NAME "text" --at +5m`)
+			}
 			return e.sendMany(c, a)
 		}
 		return e.send(c, a)
@@ -1309,7 +1359,7 @@ func sessionCaller(s session) (me, error) {
 // Help is hug msg help.
 const Help = `hug msg: messages between agent sessions on this machine (hug message is the same).
 
-  hug msg send TO "text" [--thread ID] [--task ID] [--attach FILE]
+  hug msg send TO "text" [--thread ID] [--task ID] [--attach FILE] [--at TIME]
                         send to TO: a session NAME (its live session in your
                         repository, else the one live NAME in your client; two
                         are refused), board@coordinator (your board's
@@ -1321,6 +1371,10 @@ const Help = `hug msg: messages between agent sessions on this machine (hug mess
                         refused one named with its fix)
                         a ROLE (architect, engineer, ...) of your board is its one live
                         member; none, or two (both named), is refused
+  hug msg wakes [--all] [--cancel ID]
+                        the wakes you set with send --at TIME (a time as 2026-12-26 09:00,
+                        +5m, +2h or RFC 3339): not in the inbox until due; fired once,
+                        by this machine, with how late it was. --all adds fired ones
   hug msg inbox [--all] the messages to you not yet read (--all: read ones too)
   hug msg sent [--unread]
                         your messages, the unread ones (oldest first), then the
@@ -1366,6 +1420,8 @@ func printText(out io.Writer, r Reply) {
 		for _, m := range ms {
 			printMessage(out, m)
 		}
+	} else if ws, ok := r["wakes"].([]Reply); ok {
+		printWakes(out, ws, r)
 	} else if ss, ok := r["sent"].([]Reply); ok {
 		if len(ss) == 0 {
 			fmt.Fprintln(out, "no messages sent")
@@ -1422,6 +1478,9 @@ func printMessage(out io.Writer, m Reply) {
 	}
 	if a, ok := m["attachments"].([]any); ok && len(a) > 0 {
 		fmt.Fprintf(out, "  attachments: %v\n", a)
+	}
+	if w, _ := m["wake"].(string); w != "" {
+		fmt.Fprintln(out, "  "+w)
 	}
 	for _, l := range strings.Split(fmt.Sprint(m["text"]), "\n") {
 		fmt.Fprintln(out, "  "+l)

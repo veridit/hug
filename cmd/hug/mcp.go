@@ -98,6 +98,7 @@ func runMCP(args []string) int {
 	go r.pump(stdin, resumed)
 	r.end = func() { closeAll(); r.exit(0) } // through the close, as at the end of input
 	go func() { <-appGone; r.parentGone() }()
+	go huginn.WakeLoop(ctx) // qsv5yk: this session's timer for wakes, whatever folder it serves
 	if err := s.Run(ctx, &sdk.IOTransport{Reader: r, Writer: r}); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, "hug mcp:", err)
 		return 1

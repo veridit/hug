@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -36,6 +37,7 @@ func TestMain(m *testing.M) {
 // owned by daemon (this test process: a running pid), as jcode records it
 // in active_pids; a dead session's daemon is a pid that does not run.
 type world struct {
+	clockMu             sync.Mutex
 	t                   *testing.T
 	root, home, jhome   string
 	acme, repoA, repoB  string
@@ -262,8 +264,14 @@ func (w *world) env(cwd string) Env {
 			}
 			return 0
 		},
-		Now:       func() time.Time { w.clock = w.clock.Add(time.Second); return w.clock },
+		Now: func() time.Time { // several Envs may ask at once (qsv5yk)
+			w.clockMu.Lock()
+			defer w.clockMu.Unlock()
+			w.clock = w.clock.Add(time.Second)
+			return w.clock
+		},
 		AgentsDir: w.agentsDir,
+		WakeFile:  filepath.Join(w.root, "data", "wakes.json"),
 		FreshDir:  filepath.Join(w.home, "fresh"),
 		AgyBase:   w.agyBase,
 		PigDirs:   []string{w.pigDir},

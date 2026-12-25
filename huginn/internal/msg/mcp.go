@@ -43,10 +43,13 @@ var cwdProp = strProp("Your working directory (absolute path, pwd). Required: on
 
 var tools = []tool{
 	{"send", "Send a message to an agent session in your client: to is a role of your board (architect, engineer, ...: its one live member; none or two are refused), several names a,b,c or board@team (every live member of your board, one message each, a refusal for one never stops the others; the reply lists sent and refused), or a session NAME (its live session in your repository, else the one live NAME in your client; two are refused), board@coordinator (your board's coordinator) or REPO@coordinator, always its session in that repository. Filed in the narrowest post office you both share (your repository, your client, or global outside any client), one commit, never pushed. The sender is your session as hug verifies it.",
-		map[string]any{"cwd": cwdProp, "to": strProp("NAME, a,b,c (several names), board@team (every live member of your board), board@coordinator or REPO@coordinator (msg_who lists who you can reach)"), "text": strProp("The message"), "thread": strProp("A thread id to file it under (default: its own id)"), "task": strProp("A hug task id it is about"), "attach": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Files to attach (paths; relative ones from cwd), up to 10 MB each"}},
+		map[string]any{"cwd": cwdProp, "to": strProp("NAME, a,b,c (several names), board@team (every live member of your board), board@coordinator or REPO@coordinator (msg_who lists who you can reach)"), "text": strProp("The message"), "thread": strProp("A thread id to file it under (default: its own id)"), "task": strProp("A hug task id it is about"), "at": strProp("A wake: deliver at this time, not now (2026-12-26 09:00 local, +5m, +2h or RFC 3339); one name on your board; not in the inbox until due; msg_wakes lists and cancels"), "attach": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Files to attach (paths; relative ones from cwd), up to 10 MB each"}},
 		[]string{"cwd", "to", "text"}},
 	{"inbox", "The messages to you not yet read, oldest first; all true lists read ones too.",
 		map[string]any{"cwd": cwdProp, "all": map[string]any{"type": "boolean", "description": "Read messages too"}},
+		[]string{"cwd"}},
+	{"wakes", "The wakes you set with msg_send at (not in the inbox until due): pending ones, all true adds fired and cancelled; cancel with a wake id cancels it unless it already fired. Fired once, by this machine, saying how late it was.",
+		map[string]any{"cwd": cwdProp, "all": map[string]any{"type": "boolean", "description": "Fired and cancelled wakes too"}, "cancel": strProp("A wake id to cancel")},
 		[]string{"cwd"}},
 	{"read", "Show message id and mark it read (a receipt file in its post office; the message never changes).",
 		map[string]any{"cwd": cwdProp, "id": strProp("The message id (msg_inbox lists them)")},
@@ -197,7 +200,7 @@ func (e Env) callTool(t tool, args map[string]any) (Reply, error) {
 		return nil, refuse("cwd "+dir+" is in another client ("+clientLabel(p.Client)+") than your session "+c.Session+" ("+clientLabel(c.Client)+", in "+c.Folder+"): clients are sealed in this phase of hug msg",
 			name+" with cwd set to your session's folder "+c.Folder)
 	}
-	a := sendArgs{Thread: get("thread"), Task: get("task"), Base: dir}
+	a := sendArgs{Thread: get("thread"), Task: get("task"), Base: dir, At: get("at")}
 	if xs, ok := args["attach"].([]any); ok {
 		for _, x := range xs {
 			a.Attach = append(a.Attach, fmt.Sprint(x))
@@ -219,7 +222,7 @@ func (e Env) callTool(t tool, args map[string]any) (Reply, error) {
 	case "name":
 		pos = []string{get("name")}
 	}
-	return e.run(c, t.name, pos, a, all)
+	return e.run(c, t.name, pos, a, all, get("cancel"))
 }
 
 // mcpCaller is the session making this call: of the sessions jcode says
