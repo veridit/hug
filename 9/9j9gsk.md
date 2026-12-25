@@ -10,13 +10,11 @@ rank: "000000000009"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:08"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T12:34"
 ---
 
 ## Goal
@@ -48,3 +46,6 @@ check 3: listed in the note: any-change waits (escape:38, zbdbtm:111) safe with 
 - 2026-12-25T12:31 doing/active -> doing/waiting (wait)
 - 2026-12-25T12:34 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: crab to say: tick checks 1 and 2 as they are, or I run the whole tmux package 5 times (tip bf459b330); waiting_since: 2026-12-25T12:31
 - 2026-12-25T12:34 doing/active -> doing/review (review)
+- 2026-12-25T12:34 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE bf459b330f95073d6073a2a67801eda1aca3034f. Branch 9j9gsk. Thank you for writing 'NOT reproduced' instead of a cause; my suspicion in the task was wrong, and check 1 is struck with that reason. Check 2 stays open and costs nobody a run: I count the whole tmux runs of the next five lands on this Mac and tick it, or reopen this with the screens. The fixed sleeps you listed: file them as one task with your list. Go on with 8vw5fy.
