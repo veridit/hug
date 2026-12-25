@@ -1,7 +1,7 @@
 ---
 id: hx6xj7
 title: "Screen tests skipped on a busy Mac must not read as passed"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["panda"]
@@ -9,6 +9,12 @@ labels: ["tui"]
 rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T03:46"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ huginn/internal/tui/tmux/tmux_test.go loadGate (r1vgmr, 9zmq16). Idea: an env va
 - [ ] Note: whether the land's macOS shards can skip screen tests unseen; if so, the land says it
 
 ## Notes
+
+
+## History
+- 2026-12-25T03:46 todo -> doing/active (take)
