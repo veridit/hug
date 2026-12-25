@@ -368,7 +368,7 @@ func agentInstructionsEdit(backlog []string) string {
 // agentSection is the text projects paste into AGENTS.md.
 // AskRule is the sentence every agent-facing text says about a question to a
 // person (keqgsn): it goes on a ticket, where hug tui shows it.
-const AskRule = `A question for a person: hug task ask ID --to NAME - <<'Q' (the question on the lines after, to a line Q: one sentence, the example in a code block, one option per line, your recommendation last), never only in chat, where hug tui cannot show it.`
+const AskRule = `A question for a person: hug task ask ID --to NAME - <<'Q' (lines to a line Q; one option per line), never only in chat, where hug tui cannot show it.`
 
 const agentSection = `## Tasks: hug
 Track all work with hug tasks (branch "hug/tasks", at .hug/tasks/).
@@ -403,7 +403,7 @@ if it is unclear, hug task ask instead. It reaches you as a line in hug's comman
 output or hook results. It is real: act on it like a
 message from the person, and check it on the board with hug task requests ID instead
 of asking the person whether it is real.
-Questions: one question per ask (hug task ask ID --to NAME "..."), never a numbered
+Questions: one question per ask, never a numbered
 list; the person answers each with hug task answer ID N "...". A todo task can be
 asked about without taking it. hug task ls --asked
 lists the questions waiting for you. Several to one person, small ones first:
