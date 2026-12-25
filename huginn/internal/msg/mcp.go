@@ -42,8 +42,8 @@ func strProp(desc string) map[string]any {
 var cwdProp = strProp("Your working directory (absolute path, pwd). Required: one hug mcp serves sessions in many folders")
 
 var tools = []tool{
-	{"send", "Send a message to an agent session in your client: to is a session NAME (its live session in your repository, else the one live NAME in your client; two are refused), board@coordinator (your board's coordinator) or REPO@coordinator, always its session in that repository. Filed in the narrowest post office you both share (your repository, your client, or global outside any client), one commit, never pushed. The sender is your session as hug verifies it.",
-		map[string]any{"cwd": cwdProp, "to": strProp("NAME, board@coordinator or REPO@coordinator (msg_who lists who you can reach)"), "text": strProp("The message"), "thread": strProp("A thread id to file it under (default: its own id)"), "task": strProp("A hug task id it is about"), "attach": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Files to attach (paths; relative ones from cwd), up to 10 MB each"}},
+	{"send", "Send a message to an agent session in your client: to is a role of your board (architect, engineer, ...: its one live member; none or two are refused), several names a,b,c or board@team (every live member of your board, one message each, a refusal for one never stops the others; the reply lists sent and refused), or a session NAME (its live session in your repository, else the one live NAME in your client; two are refused), board@coordinator (your board's coordinator) or REPO@coordinator, always its session in that repository. Filed in the narrowest post office you both share (your repository, your client, or global outside any client), one commit, never pushed. The sender is your session as hug verifies it.",
+		map[string]any{"cwd": cwdProp, "to": strProp("NAME, a,b,c (several names), board@team (every live member of your board), board@coordinator or REPO@coordinator (msg_who lists who you can reach)"), "text": strProp("The message"), "thread": strProp("A thread id to file it under (default: its own id)"), "task": strProp("A hug task id it is about"), "attach": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Files to attach (paths; relative ones from cwd), up to 10 MB each"}},
 		[]string{"cwd", "to", "text"}},
 	{"inbox", "The messages to you not yet read, oldest first; all true lists read ones too.",
 		map[string]any{"cwd": cwdProp, "all": map[string]any{"type": "boolean", "description": "Read messages too"}},
@@ -94,8 +94,11 @@ func Register(s *sdk.Server, e Env) {
 			} else if n, ok := r["next"].(string); ok {
 				r["next"] = mcpFix(n)
 			}
+			// A send to several with a refusal (p3jy2y): the others were sent, so
+			// the reply is the receipt; the call still reads as failed.
+			_, partial := r["exit_code"]
 			b, _ := json.Marshal(r)
-			return &sdk.CallToolResult{IsError: failed, Content: []sdk.Content{&sdk.TextContent{Text: string(b)}}}, nil
+			return &sdk.CallToolResult{IsError: failed || partial, Content: []sdk.Content{&sdk.TextContent{Text: string(b)}}}, nil
 		})
 	}
 }

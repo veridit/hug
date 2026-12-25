@@ -849,9 +849,9 @@ func waitingPath(id string, to Party) string {
 }
 
 // markWaiting files the waiting receipt of m, after its push failed.
-func (e Env) markWaiting(o Office, m Message) error {
+func (e Env) markWaiting(sk *sink, o Office, m Message) error {
 	b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "waiting", Reader: m.To}, "", "  ")
-	return o.add("hug msg waiting "+m.ID+" for "+m.To.Name+"'s next turn", map[string][]byte{waitingPath(m.ID, m.To): append(b, '\n')})
+	return sk.add(o, "hug msg waiting "+m.ID+" for "+m.To.Name+"'s next turn", map[string][]byte{waitingPath(m.ID, m.To): append(b, '\n')})
 }
 
 // DeliverAgy hands Antigravity conversation conv (folder: where hug's hook

@@ -212,11 +212,37 @@ type sendArgs struct {
 	Unread                          bool   // sent: only what nobody read
 	Base                            string // relative attachments are read from here
 	Party                           *Party // already resolved: the addressee, not found by To (1qy8cq)
+	role                            string // the role To named, when it did (y363q4)
 }
 
 // send files one message in the narrowest office it and its addressee
 // share, in one commit.
 func (e Env) send(c me, a sendArgs) (Reply, error) {
+	o, err := e.prepareSend(c, a)
+	if err != nil {
+		return nil, err
+	}
+	if err := o.office.add(o.subject, o.files); err != nil {
+		return nil, refuse("could not file the message: "+err.Error(), "hug msg send again; hug msg who shows who you can reach")
+	}
+	return e.finishSend(o, &sink{}), nil
+}
+
+// outgoing is a message resolved and built, not yet filed (p3jy2y: a send to
+// several files what resolved together).
+type outgoing struct {
+	m       Message
+	to      Party
+	tp      place
+	office  Office
+	files   map[string][]byte
+	subject string
+	a       sendArgs
+	c       me
+}
+
+// prepareSend resolves the addressee and builds the message and its files.
+func (e Env) prepareSend(c me, a sendArgs) (*outgoing, error) {
 	if strings.TrimSpace(a.Text) == "" {
 		return nil, usage("the text is empty: a message says something", `hug msg send TO "text"`)
 	}
@@ -247,9 +273,19 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 		}
 	} else {
 		var err error
-		if to, tp, err = e.resolve(c, a.To); err != nil {
+		// y363q4: a role of this board names the member that holds it.
+		to0 := a.To
+		role, holder, err := e.roleHolder(c, a.To)
+		if err != nil {
 			return nil, err
 		}
+		if role != "" {
+			to0 = holder
+		}
+		if to, tp, err = e.resolve(c, to0); err != nil {
+			return nil, err
+		}
+		a.role = role
 	}
 	office, ok := e.officeFor(c.at, tp)
 	if !ok {
@@ -292,9 +328,15 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	body, _ := json.MarshalIndent(m, "", "  ")
 	files["msg/"+ident+".json"] = append(body, '\n')
 	subject := "hug msg " + ident + ": " + c.Name + " to " + to.Name
-	if err := office.add(subject, files); err != nil {
-		return nil, refuse("could not file the message: "+err.Error(), "hug msg send again; hug msg who shows who you can reach")
-	}
+	return &outgoing{m: m, to: to, tp: tp, office: office, files: files, subject: subject, a: a, c: c}, nil
+}
+
+// finishSend is what follows a message being filed: the receipt, and the push
+// to the addressee's live session. The commits it adds after the message (a
+// delivered or waiting receipt) go through sk.
+func (e Env) finishSend(o *outgoing, sk *sink) Reply {
+	m, to, tp, office, a, c := o.m, o.to, o.tp, o.office, o.a, o.c
+	ident := m.ID
 	r := Reply{"id": ident, "office": string(office.Level), "post_office": office.GitDir, "from": c.Party, "to": to, "thread": m.Thread, "reply_to": m.ReplyTo,
 		"message": "sent " + ident + " to " + describe(to) + " in the " + string(office.Level) + " post office",
 		"next":    "hug msg inbox"}
@@ -306,16 +348,18 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	if to.Harness == hTeam && a.ReplyTo == "" && a.Party == nil {
 		// h98fb0: a member that is starting has no session to push to: the
 		// message waits for its first turn, which hug's hook hands it (DeliverTeam).
-		if e.markWaiting(office, m) == nil {
+		if e.markWaiting(sk, office, m) == nil {
 			if mk := e.waitingMarker(tp.GitDir, to.Name); mk != "" {
-				os.MkdirAll(filepath.Dir(mk), 0o755)
-				os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
+				sk.after(func() {
+					os.MkdirAll(filepath.Dir(mk), 0o755)
+					os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
+				})
 			}
 			r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
 			r["when"] = "at its first turn"
 		}
 		r["next"] = "hug msg sent"
-		return r, nil
+		return withRole(a.role, to, r)
 	}
 	if tried, ok, via, reason := e.push(m); tried {
 		r["pushed"] = ok
@@ -323,8 +367,8 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 			r["via"] = via
 			r["message"] = r["message"].(string) + ", and pushed to its session (" + via + ")"
 			b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: to}, "", "  ")
-			office.add("hug msg delivered "+m.ID+" to "+to.Name, map[string][]byte{deliveredPath(m.ID, to): append(b, '\n')})
-		} else if to.Harness == hAgy && strings.HasPrefix(reason, noServerPrefix) && e.markWaiting(office, m) == nil {
+			sk.add(office, "hug msg delivered "+m.ID+" to "+to.Name, map[string][]byte{deliveredPath(m.ID, to): append(b, '\n')})
+		} else if to.Harness == hAgy && strings.HasPrefix(reason, noServerPrefix) && e.markWaiting(sk, office, m) == nil {
 			// Its server cannot be learned by hug (8bmevh): the conversation's
 			// next turn carries it, through hug's hook. Only a message marked
 			// waiting here is handed over there: one whose push is still being
@@ -338,7 +382,7 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 			r["next"] = "hug msg sent" // whether it was ever read
 		}
 	}
-	return r, nil
+	return withRole(a.role, to, r)
 }
 
 // SendAsMember files text to the address to (board@coordinator, a name) as
@@ -988,9 +1032,15 @@ func Main(e Env, args []string, out, errw io.Writer) int {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")
 		enc.Encode(r)
+		if code, ok := r["exit_code"].(int); ok {
+			return code
+		}
 		return 0
 	}
 	printText(out, r)
+	if code, ok := r["exit_code"].(int); ok {
+		return code
+	}
 	return 0
 }
 
@@ -1099,6 +1149,9 @@ func (e Env) run1(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, 
 	switch cmd {
 	case "send":
 		a.To, a.Text = pos[0], pos[1]
+		if multiAddress(a.To) {
+			return e.sendMany(c, a)
+		}
 		return e.send(c, a)
 	case "reply":
 		a.ReplyTo, a.Text = pos[0], pos[1]
@@ -1260,6 +1313,12 @@ const Help = `hug msg: messages between agent sessions on this machine (hug mess
                         are refused), board@coordinator (your board's
                         coordinator) or REPO@coordinator (repository REPO's, in
                         your client), always its session in that repository
+                        several: a,b,c (names, no spaces) or board@team (every live
+                        member of your board, REPO@team another's): one message each,
+                        a refusal for one never stops the others (exit 1, each
+                        refused one named with its fix)
+                        a ROLE (architect, engineer, ...) of your board is its one live
+                        member; none, or two (both named), is refused
   hug msg inbox [--all] the messages to you not yet read (--all: read ones too)
   hug msg sent [--unread]
                         your messages, the unread ones (oldest first), then the
@@ -1291,6 +1350,10 @@ MCP: msg_send, msg_inbox, msg_read, msg_reply, msg_who and msg_name in hug mcp.
 func printText(out io.Writer, r Reply) {
 	if n, ok := r["named"].(string); ok {
 		fmt.Fprintln(out, n)
+	}
+	if multi, _ := r["multi"].(bool); multi {
+		printMulti(out, r)
+		return
 	}
 	if ms, ok := r["messages"].([]Reply); ok {
 		if len(ms) == 0 {
@@ -1380,4 +1443,13 @@ func pigFix(getenv func(string) string, retry string) string {
 // inPig: hug runs in a PiG session (its shell, or the hug mcp pig started).
 func inPig(getenv func(string) string) bool {
 	return getenv("PI_SESSION_ID") != "" || getenv("PI_SESSION_FILE") != "" || getenv("PI_CODING_AGENT") != ""
+}
+
+// withRole says in the receipt which role the address named and who holds it (y363q4).
+func withRole(role string, to Party, r Reply) Reply {
+	if role != "" {
+		r["role"] = role
+		r["message"] = role + " is " + to.Name + ": " + fmt.Sprint(r["message"])
+	}
+	return r
 }

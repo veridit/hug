@@ -17,6 +17,26 @@ import (
 // whether or not its PiG run has registered yet. A file of another board,
 // or of a pid that is gone, counts for nothing. Returns l, made when nil.
 func AddTeamLive(l *task.Liveness, dataDir, common string, now time.Time) *task.Liveness {
+	for _, m := range TeamLive(dataDir, common) {
+		if l == nil {
+			l = &task.Liveness{Names: map[string]task.Session{}, Aliases: map[string]string{}}
+		}
+		if l.Names == nil {
+			l.Names = map[string]task.Session{}
+		}
+		l.Names[m.Name] = task.Session{Seen: now}
+	}
+	return l
+}
+
+// TeamMember is a live hug team run of a board: the member's name and the
+// role it was started in.
+type TeamMember struct{ Name, Role string }
+
+// TeamLive lists the live hug team runs of the board at common (the same
+// files and tests as AddTeamLive), by file name; names and roles lower case.
+func TeamLive(dataDir, common string) []TeamMember {
+	var out []TeamMember
 	dir := filepath.Join(dataDir, "team", "live")
 	ents, _ := os.ReadDir(dir)
 	for _, e := range ents {
@@ -27,6 +47,7 @@ func AddTeamLive(l *task.Liveness, dataDir, common string, now time.Time) *task.
 		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
 		var f struct {
 			Pid     int    `json:"pid"`
+			Role    string `json:"role"`
 			Board   string `json:"board"`
 			Started string `json:"started"`
 		}
@@ -37,13 +58,7 @@ func AddTeamLive(l *task.Liveness, dataDir, common string, now time.Time) *task.
 		if !Same(f.Pid, at, PIDRunning, ProcStart) {
 			continue
 		}
-		if l == nil {
-			l = &task.Liveness{Names: map[string]task.Session{}, Aliases: map[string]string{}}
-		}
-		if l.Names == nil {
-			l.Names = map[string]task.Session{}
-		}
-		l.Names[strings.ToLower(name)] = task.Session{Seen: now}
+		out = append(out, TeamMember{Name: strings.ToLower(name), Role: strings.ToLower(f.Role)})
 	}
-	return l
+	return out
 }
