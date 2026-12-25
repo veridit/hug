@@ -1,1 +1,0 @@
-- The PiG widget of a team member follows its task and context use inside a long turn: a finished hug task write redraws it at once, and an old context use (30 seconds) is redrawn without asking hug.
