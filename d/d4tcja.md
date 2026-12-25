@@ -10,7 +10,7 @@ rank: "zzzzzzzzzxih"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
-budget: "6.00"
+budget: "7.00"
 doing_since: "2026-12-25T18:42"
 stage: "active"
 model: "claude-sonnet-5-5"
@@ -18,6 +18,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+revised_budget: true
 ---
 
 ## Goal
