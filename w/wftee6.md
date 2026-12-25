@@ -68,6 +68,7 @@ hug land (crab): step: replayed 00d76ed19b45d5e58e62c3b8cc2b857a14e87fc4 as d625
 hug land (crab): step: pushed 648ceec576f9dd11c4188bf1e0b2a14c907136cb to ci/wftee6-1a8gpv-land
 hug land (crab): step: CI run 51858117931 on 648ceec576f9dd11c4188bf1e0b2a14c907136cb
 hug land (crab): step: local green 648ceec576f9dd11c4188bf1e0b2a14c907136cb extras
+hug land (crab): step: cancelled CI run 51858117931 on 648ceec576f9dd11c4188bf1e0b2a14c907136cb (a local check red)
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
 - 2026-12-25T17:45 doing/active -> doing/asked (ask)
