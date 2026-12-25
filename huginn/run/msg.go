@@ -35,7 +35,7 @@ func msgEnv() msg.Env {
 	}
 	cwd, _ := os.Getwd()
 	data := datadir.Dir(nil)
-	return msg.Env{Home: home, JcodeHomes: homes, Getenv: os.Getenv, Cwd: cwd, PID: os.Getpid(), ParentPID: harness.ParentPID, ProcName: harness.ProcName, Now: time.Now,
+	return msg.Env{Home: home, JcodeHomes: homes, Getenv: os.Getenv, Cwd: cwd, PID: os.Getpid(), ParentPID: harness.ParentPID, ProcName: harness.ProcName, Now: time.Now, In: os.Stdin,
 		AgentsDir: filepath.Join(data, "agents"), WakeFile: wakeFile(), FreshDir: filepath.Join(data, "team", "fresh"), AgyBase: filepath.Join(data, "antigravity"), PigDirs: piginbox.AgentDirs(os.Getenv),
 		Running: harness.PIDRunning, Listener: lsofListener}
 }

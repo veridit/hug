@@ -144,15 +144,57 @@ for _ in $(seq "$POLL_TRIES"); do
   echo "release: gh run watch stopped while run $run is '$st'; watching again"
   sleep "$POLL_SLEEP"
 done
-[ "$st" = "completed success" ] || die "release.yml run $run has not finished after $POLL_TRIES watches (last: $st)" "gh run watch $run --repo $REPO --exit-status && brew update && brew upgrade veridit/tap/hug && hug version"
+[ "$st" = "completed success" ] || die "release.yml run $run has not finished after $POLL_TRIES watches (last: $st)" "gh run watch $run --repo $REPO --exit-status && git -C \"\$(brew --repository veridit/tap)\" pull --ff-only && HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade veridit/tap/hug && hug version"
 # The tap can lag the tag (v2612.0.17): try brew again, BREW_TRIES times with
 # BREW_SLEEP between, while hug version does not print the new version. A brew
 # upgrade that fails meanwhile is a try, not the end.
 BREW_TRIES="${LAND_BREW_TRIES:-6}"; BREW_SLEEP="${LAND_BREW_SLEEP:-30}"
+# a4mcvd: this Mac has the source, so it builds the archive CI published and
+# puts it where brew keeps its downloads, if and only if its sha256 is the one
+# in the formula. Anything else (no match, no formula yet, a failed build) says
+# so and leaves brew to download as before. Never fatal.
+sha_of() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+install_local_archive() {
+  local formula="$1" os arch name want cache tmp got
+  os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+  case "$(uname -m)" in arm64|aarch64) arch=arm64 ;; x86_64|amd64) arch=amd64 ;; *) echo "release: no local archive for $(uname -m): brew downloads"; return 0 ;; esac
+  name="hug_${ver#v}_${os}_${arch}.tar.gz"
+  [ -f "$formula" ] || { echo "release: no formula at ${formula:-?}: brew downloads"; return 0; }
+  want="$(grep -A1 "url \".*/${ver}/${name}\"" "$formula" | sed -n 's/.*sha256 "\([0-9a-f]*\)".*/\1/p' | head -1 || true)"
+  [ -n "$want" ] || { echo "release: the formula does not list $name for $ver yet: brew downloads"; return 0; }
+  cache="$(HOMEBREW_NO_AUTO_UPDATE=1 brew --cache veridit/tap/hug 2>/dev/null || true)"
+  [ -n "$cache" ] || { echo "release: brew --cache veridit/tap/hug printed nothing: brew downloads"; return 0; }
+  if [ -f "$cache" ] && [ "$(sha_of "$cache")" = "$want" ]; then echo "release: brew already holds $name ($want)"; return 0; fi
+  tmp="$(mktemp -d)"
+  echo "release: building $name here to compare it with the formula's (a Go build: minutes with a cold cache; nice, 2 cores)"
+  # A shallow clone of the tag, built with the toolchain go.mod names: a worktree
+  # or another Go stamps another binary (measured on v2612.0.51).
+  if ! git clone -q --depth 1 --branch "$ver" "file://$(git rev-parse --show-toplevel)" "$tmp/src" 2>/dev/null ||
+     ! (cd "$tmp/src" && GOTOOLCHAIN="$(sed -n 's/^toolchain //p' go.mod 2>/dev/null)" GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 ${LOCAL_BUILD:-scripts/build-release.sh} "$ver" "$os/$arch" >"$tmp/build.log" 2>&1); then
+    echo "release: the local build of $ver failed (see $tmp/build.log): brew downloads"; return 0
+  fi
+  got="$(sha_of "$tmp/src/dist/$name")"
+  if [ "$got" != "$want" ]; then
+    echo "release: the local $name is $got, the formula says $want: not the published archive, brew downloads"
+    rm -rf "$tmp"; return 0
+  fi
+  # Copied beside the cache path and moved in: a release cut off in the middle
+  # never leaves half a file under the right name.
+  mkdir -p "$(dirname "$cache")" && cp "$tmp/src/dist/$name" "$cache.part.$$" && mv -f "$cache.part.$$" "$cache" && echo "release: $name built here matches the formula ($want): placed at $cache, brew will not download it"
+  rm -rf "$tmp"
+}
 out=""
 for i in $(seq "$BREW_TRIES"); do
-  brew update || echo "release: brew update exited $?"
-  brew upgrade veridit/tap/hug || echo "release: brew upgrade exited $?"
+  # Never brew update (a4mcvd): it fetches brew's own 17 MB index. The formula
+  # is in the tap alone, so pull the tap and upgrade without the auto update.
+  tap="$(brew --repository veridit/tap 2>/dev/null || true)"
+  if [ -n "$tap" ] && [ -d "$tap/.git" ]; then
+    git -C "$tap" pull -q --ff-only || echo "release: the tap pull exited $?"
+  else
+    echo "release: the tap veridit/tap is not at ${tap:-brew --repository veridit/tap}; brew upgrade may find an old formula"
+  fi
+  install_local_archive "${tap:+$tap/Formula/hug.rb}" || true
+  HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade veridit/tap/hug || echo "release: brew upgrade exited $?"
   out="$(hug version || true)"; echo "$out"
   case "$out" in *"${ver#v}"*) break ;; esac
   if [ "$i" -lt "$BREW_TRIES" ]; then
@@ -161,7 +203,7 @@ for i in $(seq "$BREW_TRIES"); do
   fi
 done
 case "$out" in *"${ver#v}"*) echo "hug version prints ${ver#v}: released" ;;
-  *) die "hug version does not print ${ver#v}" "brew update; brew upgrade veridit/tap/hug   (the formula may lag the tag; wait, then run it again)" ;; esac
+  *) die "hug version does not print ${ver#v}" "git -C \"\$(brew --repository veridit/tap)\" pull --ff-only && HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade veridit/tap/hug   (the formula may lag the tag; wait, then run it again)" ;; esac
 # A release is live when what users run has it (z5v6fs): brew ships only the
 # binary, so pig keeps the old extension until hug apps install replaces it.
 hug apps install || die "hug apps install failed after the upgrade" "hug apps install   (read what it prints, then run it again)"
