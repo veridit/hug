@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/muninn/internal/index"
+	"github.com/veridit/hug/muninn/internal/index/indextest"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/store"
 	"github.com/veridit/hug/muninn/internal/testutil"
@@ -24,6 +25,8 @@ import (
 // lock-free compute and short write steps. The golden file was written by
 // the code before the split (v0.7.118, b5e4450c) and must not be
 // regenerated to make a change pass: a diff here is a changed result.
+// From "source removed" on it was regenerated in 9qktw9, since the old lists
+// differed from a from-scratch build (a removed source left stale lists).
 //
 // The scenario runs every kind of pass the index has: a cold index of three
 // source kinds, edits, additions, deletions, a removed source file, targeted
@@ -159,6 +162,11 @@ func reindexGoldenScenario(t *testing.T) string {
 		t.Helper()
 		if _, err := ix.Run(ctx, o); err != nil {
 			t.Fatalf("%s: %v", name, err)
+		}
+		// 9qktw9: after every step the lists equal a from-scratch graph (the
+		// golden once held the stale lists a removed source left).
+		if name != "capped embed" {
+			indextest.CheckNeighbors(t, db, 0)
 		}
 		fmt.Fprintf(&out, "=== %s\n%s", name, dumpIndex(t, db, dir))
 	}

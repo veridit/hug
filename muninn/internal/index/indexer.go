@@ -119,11 +119,6 @@ type unitWrite struct {
 	c      Candidate
 	key    string
 	remove bool
-	// keepEdges: a removed unit's neighbour edges are not detached and the
-	// lists that named it are not refilled. A pruned source's units went
-	// that way before t0qap9 (its removals never reached the neighbour
-	// update), and t0qap9 keeps the results.
-	keepEdges bool
 	// noQueue: write the unit only, queue no index work (SyncSource).
 	noQueue  bool
 	had      bool   // the unit existed when the plan read the source's units
@@ -272,7 +267,7 @@ func (ix *Indexer) removeUnit(id int64, w unitWrite, st *Stats) error {
 		return err
 	}
 	st.Removed++
-	if w.keepEdges || w.noQueue {
+	if w.noQueue {
 		return nil
 	}
 	return ix.queueList(id, true)
