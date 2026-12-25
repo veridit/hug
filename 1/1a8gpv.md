@@ -56,3 +56,4 @@ design (sheep), huginn/internal/cli/budget.go. Today: budgetReport sets stop for
 ## History
 - 2026-12-25T17:49 todo -> doing/active (take)
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)
+- 2026-12-25T17:50 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
