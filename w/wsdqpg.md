@@ -64,6 +64,7 @@ landed 5038937 on main 2026-12-25: Changelog fragment (wsdqpg)
 landed cce4688 on main 2026-12-25: Test: drop the dump, its job is done (wsdqpg)
 landed 179733b on main 2026-12-25: Test: remove the imports the dump left unused (wsdqpg)
 landed cd16e57 on main 2026-12-25: Land wsdqpg on main (wsdqpg)
+hug land (crab): on main cd16e57c56dba9661cdca580c5face7850eb69ea (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T18:33 todo -> doing/active (take)
 - 2026-12-25T18:39 doing/active -> doing/review (review: panda ticked the last own check)
