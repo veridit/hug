@@ -1,14 +1,20 @@
 ---
 id: s2fzxz
 title: "hug team fork builds a new base when the recorded base's session is gone"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T21:43"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -33,3 +39,7 @@ Fixture: fake pig and scratch data dir as huginn/internal/team/team_test.go. How
 ## Notes
 
 panda: filed, not started. Waits for 2sc95z's close; red test first (huginn/internal/team/team_test.go fixture).
+
+
+## History
+- 2026-12-24T21:43 todo -> doing/active (take)
