@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T03:17"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T04:01"
 ---
 
 ## Goal
@@ -55,3 +57,4 @@ Review answers at bae416bcf: 1 done (TestRunStaysWhenTheInstalledHugHangs: scrip
 - 2026-12-25T04:00 answer 1 delivered to sheep (01a2ac0f-e08d-7584-869b-37c6e6d2fd55): hug's PiG extension, pid 65366
 - 2026-12-25T04:01 sheep read the answer: hug task note b5xz4c "Review answers at bae416bcf: 1 done (TestRunStaysWhenTheInstalledHugHangs: script 'exec sleep 30', ProbeLimit 200ms, on…"
 - 2026-12-25T04:01 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T04:01 doing/active -> doing/review (review)
