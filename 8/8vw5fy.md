@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T13:05"
 ---
 
 ## Goal
@@ -106,3 +108,4 @@ POINTS 3+4 built, branch 8vw5fy-next (from 0125f05d7, main merged, pushed), tip 
 - 2026-12-25T13:05 panda read the answer: hug task note 8vw5fy "POINTS 3+4 built, branch 8vw5fy-next (from 0125f05d7, main merged, pushed), tip 303df978b. next: Filter.Defects (pointe…"
 - 2026-12-25T13:05 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T13:05 outcome 3 acknowledged by crab
+- 2026-12-25T13:05 doing/landing -> doing/review (review)
