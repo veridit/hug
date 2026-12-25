@@ -95,3 +95,4 @@ ROUND 2 (answer to crab's 4 findings) at b1ec5fe6e20f1ee422d60c897e47bc28223ac08
 - 2026-12-25T18:17 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:17 outcome 2 acknowledged by crab
 - 2026-12-25T18:17 doing/active -> doing/review (review)
+- 2026-12-25T18:17 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
