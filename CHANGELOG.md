@@ -4,6 +4,16 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.52 - 2026-12-25
+
+- The cli tests run in parallel where nothing process-wide is touched (206 more tests), a test keeps it so, and a copied board with tasks replaces repeated hug commands in the cost tests: 816 s to 583-701 s wall and 838 to 707-760 CPU s on this Mac (two runs, the load differed) (test code only).
+- hug task sync asks git once for the tip of origin's main line, not twice: one git process fewer per pass.
+- The role texts hug gives team members name the owner of the board from hug.toml [people] (the owner when there is none), not a person built into hug; help examples name an invented person.
+- (test only) The tmux J-scroll tests wait for the page to scroll and the frame to settle, not for any change of the screen.
+- With `[defects]` in hug.toml: `hug task next` offers the task of a listed known defect after the plan and before the rest; `hug task plan` prints the listed defects that are not in it; `hug task done` on an epic is refused while a row belongs to it or one of its tasks, with the rows and `hug task defects` as the fix. No `[defects]`: no git call. With it: one rev-parse and one `ls-files` over tracked lists, no history (8vw5fy, points 3 and 4).
+- `hug task defects [--check]`: reads the project's lists of known defects (hug.toml `[defects] lists = ["path/**/*known-red*.tsv"]`; a row is a line naming its task id or alias) and prints, per task, its rows, state, assignee and days idle (the last commit naming it on any branch, or a row leaving a list; a note does not count). A missing, dropped, done or unassigned task is unowned, with a fix line; `--check` exits 1 on one. Read only: nothing is poked (8vw5fy, first step).
+- `hug team run foreman` starts a pig as the board's foreman (3cxk52), under the coordinator's name: it is the whole command. Its text is hug's own foreman text alone (no `common.md`), then the project's `.hug/team/foreman.md` after it; no task; `hug task done` restarts nothing; it is poked only after 10 minutes of silence while a review, question or request to it waits (once per state, naming the oldest and the command). It is refused only when a live session in this repository has the coordinator's name; `--name OTHER` is a trial: it starts, and `hug task coordinator OTHER` moves the role. `scripts/release` run detached (`RELEASE_LOG=LOG nohup scripts/release > LOG 2>&1 &`) messages `HUG_USER` at its end, on success and on every failure, with the last line and the log path; a message that cannot be sent is said in the log (`could not message NAME`).
+
 ## v2612.0.51 - 2026-12-25
 
 - Acceptance checks can be moved: on the task page, m grabs the check marked >, j/k move it, Enter saves once and Esc puts it back; hug task set ID --move-check N --to M --expect TEXT does the same for agents, and hug task check now says the text of the check it ticked.

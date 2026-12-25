@@ -1,1 +1,0 @@
-- hug task sync asks git once for the tip of origin's main line, not twice: one git process fewer per pass.
