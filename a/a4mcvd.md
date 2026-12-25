@@ -54,6 +54,7 @@ hug land (crab): step: local green 0c78fb1c704cd270ba74d9378c9a46be7b60d342 extr
 hug land (crab): not landed: batch m1t7je, k9xkvp, a4mcvd, 49ckmt, 6v5d64: CI run 51835499225 is red: test (windows 8/8)=failure; main unchanged
 fix: fix the defect on the branch of m1t7je k9xkvp a4mcvd 49ckmt 6v5d64, push it, then hug land m1t7je k9xkvp a4mcvd 49ckmt 6v5d64   (a red job is never rerun)
 The land of 19:19Z went red on Windows 8/8 (CI run 51835499225): two archive tests expect an executable bit, which Windows does not keep. Test fix by crab at 501992bca411fd8e04d7b77566f56b8430a4b4d9, branch a4mcvd; reviewed by sheep: APPROVE, message f0fe61.
+hug land (crab): step: replayed 501992bca411fd8e04d7b77566f56b8430a4b4d9 as d3bc5e63a504a7b9ec996ddf66af720b142a94b6 onto origin/main 09aaf2648544de2ce83534a21ab79f123fb2aceb
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
