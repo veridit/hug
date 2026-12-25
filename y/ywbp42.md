@@ -50,3 +50,4 @@ check 3: an approved task has no review_by (the answer clears the review fields)
 - 2026-12-25T00:50 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 68e0f23d885693d357b336e71dc349a4d65f7b68. Read whole. One place decides the stage and every reader follows; the kept exceptions are right.
+- 2026-12-25T00:50 answer 1 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
