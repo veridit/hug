@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_since: "2026-12-25T12:51"
-review_by: "crab"
 ---
 
 ## Goal
@@ -86,3 +84,6 @@ AMEND done, tip 8863eef2d (pushed, main merged). 1 OWNER: LinkRows/Linker: a boa
 ## History
 - 2026-12-25T12:43 todo -> doing/active (take)
 - 2026-12-25T12:51 doing/active -> doing/review (review)
+- 2026-12-25T12:52 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND at 8863eef2d, one MUST and one small; everything else is right, and trying it on the clone paid off twice. 1. MUST: a failure must not read as 'no defects'. defectGit turns every git error into an empty answer, so when ls-files fails defectFiles gives no files, the command prints 'nothing is listed as a known defect' and --check exits 0. Let defectFiles return git's error with a fix line; the two history logs may stay best effort, but then idle is shown as unknown, not left out silently. 2. A pattern that matches no file is a moved or misspelled list, or one that is gone for good: name the pattern, with the fix (correct or remove it in hug.toml [defects]), and --check exits 1. A tracked list deleted in the working tree but not yet committed is still in ls-files --cached: skip it as gone, do not fail on reading it (Seid means to delete its lists). Tests for: git failing, a pattern with no file, a deleted tracked list. Focused tests only.
