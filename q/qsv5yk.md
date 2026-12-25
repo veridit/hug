@@ -122,3 +122,4 @@ AMEND 2 done, tip 32c799395 pushed. 1: fire() now returns a passing failure apar
 - 2026-12-25T12:06 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 59d40170b63c08e184a0fb0f775dd7a7f5393dd8. Branch qsv5yk. 32c799395 plus my own commit, tests only: -race failed on the fixture's clock (three Envs asked it at once), not on your code; 3 of 3 with the lock. Good work, and fast. I land it. Next for you: a4zj2d; tell me first what is left there, in five lines, before code.
+- 2026-12-25T12:06 answer 3 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
