@@ -370,3 +370,45 @@ func TestContextReallyOverAfterACompactionIsCompactedAgain(t *testing.T) {
 		t.Fatal("a session that never compacted has a size that counts")
 	}
 }
+
+// e4wde3 check 3: after a completed compaction the member is told, in one
+// line and with no model call, that its context was cut and is small now.
+func TestCompactNoticeSaysTheContextIsSmallNow(t *testing.T) {
+	text, ok := CompactNotice("done", ptr(257916))
+	if !ok || text != "hug: your context was compacted (it was 257916 tokens) and is small now; go on with your work." {
+		t.Fatalf("notice after a completed compaction = %q, %v", text, ok)
+	}
+	// The size before may be unknown: the line does not guess it.
+	text, ok = CompactNotice("done", nil)
+	if !ok || text != "hug: your context was compacted and is small now; go on with your work." {
+		t.Fatalf("notice with an unknown size = %q, %v", text, ok)
+	}
+	for _, status := range []string{"failed", "started", ""} {
+		if text, ok := CompactNotice(status, ptr(257916)); ok || text != "" {
+			t.Errorf("status %q told the member: %q", status, text)
+		}
+	}
+}
+
+// The extension sends it from the completed branch only (OnComplete), as a
+// message that does not start a turn (no model call), and once there. The SDK
+// cannot be built in this package, so the handler is read as text.
+func TestExtensionSendsTheNoticeOnlyWhenACompactionCompleted(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "..", "pig", "hug", "extension.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := string(b)
+	if n := strings.Count(src, "ctx.SendMessage("); n != 1 {
+		t.Fatalf("ctx.SendMessage appears %d times, want 1 (the compaction notice)", n)
+	}
+	at := strings.Index(src, "ctx.SendMessage(")
+	complete, failed := strings.Index(src, "OnComplete:"), strings.Index(src, "OnError:")
+	if complete < 0 || failed < 0 || !(complete < at && at < failed) {
+		t.Fatalf("the notice is not sent inside OnComplete (OnComplete at %d, SendMessage at %d, OnError at %d)", complete, at, failed)
+	}
+	call := src[at : at+strings.Index(src[at:], "\n")]
+	if !strings.Contains(call, "TriggerTurn: sdk.Bool(false)") || !strings.Contains(call, "CompactNotice") && !strings.Contains(src[complete:at], "CompactNotice") {
+		t.Fatalf("the notice must not start a turn and must come from CompactNotice: %q", call)
+	}
+}
