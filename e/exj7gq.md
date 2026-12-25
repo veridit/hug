@@ -64,6 +64,7 @@ hug land (crab): step: CI run 51719958291 on 0db978753bd9fb1afe8c6e62809a26837bf
 hug land (crab): step: local green 0db978753bd9fb1afe8c6e62809a26837bf23ff7 extras
 hug land (crab): not landed: batch g5rw1v, s2fzxz, exj7gq, 9qktw9, tzchep, e4wde3, kt4t3j: CI run 51719958291 is red: test (ubuntu 3/4)=failure; main unchanged
 fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9 tzchep e4wde3 kt4t3j, push it, then hug land g5rw1v s2fzxz exj7gq 9qktw9 tzchep e4wde3 kt4t3j   (a red job is never rerun)
+hug land (crab): step: replayed 3e06deffe83c3fd02fc0db5e07655c7dd3b1e394 as c657d8baa023baf7b600a7be4064a877ee54ddde onto origin/main 5479c934d54251d887ee663b50082cef1821dce1
 ## History
 - 2026-12-24T22:40 todo -> doing/active (take)
 - 2026-12-24T22:57 doing/active -> doing/review (review: sheep ticked the last own check)
