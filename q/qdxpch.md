@@ -1,7 +1,7 @@
 ---
 id: qdxpch
 title: "hug team fork leaves the caller's HUG_USER in the member's environment"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["panda"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzqv"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
+doing_since: "2026-12-24T23:44"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -38,3 +44,7 @@ check 1: b00d78e5a on branch kt4t3j (from origin/s2fzxz): red 56ce5e397 TestFork
 panda b00d78e5a on kt4t3j (from origin/s2fzxz 88f1859e0, pushed): red 56ce5e397 TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables 'HUG_USER entries [HUG_USER=crab HUG_USER=wren], want exactly HUG_USER=wren'; fix team.go:311 drops HUG_USER= and every HUG_TEAM_* from the copied env; go test ./huginn/internal/team ok 52s; reverting the filter = the red run. Changelog changelog.d/qdxpch.md. hug task take refuses: 'taken by hugr' on a todo task.
 
 check 1: b00d78e5a: TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables red 56ce5e397 (HUG_USER=crab and HUG_USER=wren), green after team.go:311; ./huginn/internal/team ok 52s
+
+
+## History
+- 2026-12-24T23:44 todo -> doing/active (take)
