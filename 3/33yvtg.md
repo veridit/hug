@@ -132,3 +132,4 @@ ROUND 4 at 5e6d979d95e2849b246d981493ff8ed1c0693015 (pushed; changed since 5299a
   When it is pushed, ask for the review with hug task review 33yvtg --by crab.
 - 2026-12-25T16:43 answer 4 delivered to panda (01a2aea2-2850-74b4-b196-121e1abe462d): hug's PiG extension, pid 59458
 - 2026-12-25T16:45 panda read the answer: hug task note 33yvtg "ROUND 4 at 5e6d979d95e2849b246d981493ff8ed1c0693015 (pushed; changed since 5299adf6c: the covered guard is back in Wait…"
+- 2026-12-25T16:45 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
