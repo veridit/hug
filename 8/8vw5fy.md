@@ -35,7 +35,7 @@ Measured read-only in Seid's checkout 2026-12-25: 8 rows left in the parity, run
 ## Acceptance
 - [x] A design note answers: how a project names its lists, what counts as moving, when the poke fires and when it gives up; approved by the coordinator
 - [x] On a test board, a listed defect whose task is dropped, done, missing or unassigned is reported with a fix line
-- [ ] On a test board, hug task next offers a listed defect's task before a new feature, and done on its epic is refused while the row stands
+- [x] On a test board, hug task next offers a listed defect's task before a new feature, and done on its epic is refused while the row stands
 - [ ] Live in one project: an idle agent is poked with one listed defect, and the log shows what followed
 
 ## Notes
