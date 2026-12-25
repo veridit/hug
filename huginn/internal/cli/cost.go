@@ -90,6 +90,45 @@ func writeCost(w io.Writer, rows []Reply) {
 	}
 }
 
+// byMember is spends summed per member over every task and model, the
+// dearest first (a4zj2d): what each member of the team cost in these sessions.
+func byMember(spends []piglog.Spend) []piglog.Spend {
+	sums := map[string]*piglog.Spend{}
+	var out []*piglog.Spend
+	for _, s := range spends {
+		m := sums[s.Member]
+		if m == nil {
+			m = &piglog.Spend{Member: s.Member}
+			sums[s.Member] = m
+			out = append(out, m)
+		}
+		m.Calls += s.Calls
+		m.Tokens.Add(s.Tokens)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].Cost != out[j].Cost {
+			return out[i].Cost > out[j].Cost
+		}
+		return out[i].Member < out[j].Member
+	})
+	res := make([]piglog.Spend, 0, len(out))
+	for _, m := range out {
+		res = append(res, *m)
+	}
+	return res
+}
+
+// writeMembers prints one line per member: calls, tokens, dollars.
+func writeMembers(w io.Writer, spends []piglog.Spend) {
+	mw := 0
+	for _, s := range spends {
+		mw = max(mw, len(s.Member))
+	}
+	for _, s := range spends {
+		fmt.Fprintf(w, "  %-*s  %5d calls  %7s tokens  %8s\n", mw, s.Member, s.Calls, tokens(s.Total()), money(s.Cost))
+	}
+}
+
 // spendsOf reads costReply's rows back.
 func spendsOf(rows []Reply) []piglog.Spend {
 	var out []piglog.Spend

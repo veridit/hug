@@ -2,6 +2,8 @@ package team
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"hash/fnv"
@@ -27,13 +29,89 @@ const NameWindow = 30 * 24 * time.Hour
 // (2z2kdh): pid is the run's; a dead pid is a stale file and counts for
 // nothing.
 type Live struct {
-	Name    string `json:"-"`
+	Name    string `json:"name,omitempty"`
+	file    string // the file it was read from
 	Pid     int    `json:"pid"`
 	Role    string `json:"role"`
 	Board   string `json:"board"`
 	Started string `json:"started"`
 	Pane    string `json:"pane,omitempty"`   // the tmux pane the run lives in (bzw0e0), for hug team stop
 	Socket  string `json:"socket,omitempty"` // that pane's tmux server socket
+}
+
+// boardKey tells repositories apart in a file name (a4zj2d): eight hex digits
+// of the canonical path of the board (the git common dir), so two checkouts
+// that share a basename do not share a file. "" for a run with no board.
+func (c Config) boardKey() string {
+	if c.Board == "" {
+		return ""
+	}
+	h := sha256.Sum256([]byte(canonicalPath(c.Board)))
+	return hex.EncodeToString(h[:4])
+}
+
+// keyed is NAME.json, or NAME.KEY.json once the run has a board.
+func (c Config) keyed(name string) string {
+	if k := c.boardKey(); k != "" {
+		name += "." + k
+	}
+	return name + ".json"
+}
+
+// livePath is this member's live file. Runs of v2612.0.46 and before wrote
+// NAME.json; readers take both forms, the name from the file's own JSON.
+func (c Config) livePath(name string) string { return filepath.Join(c.liveDir(), c.keyed(name)) }
+
+// here says whether a run of board is one of this repository's (a Config with
+// no board, outside a repository, sees every board).
+func (c Config) here(board string) bool {
+	return c.Board == "" || canonicalPath(board) == canonicalPath(c.Board)
+}
+
+// liveFiles reads every live file, of any board, with no judgment of the pid.
+func (c Config) liveFiles() []Live {
+	ents, _ := os.ReadDir(c.liveDir())
+	var out []Live
+	for _, e := range ents {
+		n, ok := strings.CutSuffix(e.Name(), ".json")
+		if !ok {
+			continue
+		}
+		file := filepath.Join(c.liveDir(), e.Name())
+		b, err := os.ReadFile(file)
+		var l Live
+		if err != nil || json.Unmarshal(b, &l) != nil {
+			continue
+		}
+		if l.Name == "" {
+			l.Name, _, _ = strings.Cut(n, ".")
+		}
+		l.file = file
+		out = append(out, l)
+	}
+	return out
+}
+
+// liveOf is the run of member name in this repository, and failing that a
+// living run of another repository's (a4zj2d). A pid is judged as Stop
+// judges it: a living run is preferred over a dead file of this repository,
+// and a dead file elsewhere is no run at all.
+func (c Config) liveOf(name string) (mine, other *Live) {
+	for _, l := range c.liveFiles() {
+		l := l
+		if l.Name != name {
+			continue
+		}
+		alive := pidAlive(l.Pid)
+		if c.here(l.Board) {
+			if mine == nil || (alive && !pidAlive(mine.Pid)) {
+				mine = &l
+			}
+		} else if alive && other == nil {
+			other = &l
+		}
+	}
+	return
 }
 
 func (c Config) liveDir() string { return filepath.Join(c.DataDir, "team", "live") }
@@ -63,21 +141,13 @@ func (c Config) liveMembers() []Live {
 		file string
 		raw  []byte
 	}
-	ents, _ := os.ReadDir(c.liveDir())
 	var recs []rec
-	for _, e := range ents {
-		n, ok := strings.CutSuffix(e.Name(), ".json")
-		if !ok {
+	for _, l := range c.liveFiles() {
+		b, err := os.ReadFile(l.file)
+		if err != nil {
 			continue
 		}
-		file := filepath.Join(c.liveDir(), e.Name())
-		b, err := os.ReadFile(file)
-		var l Live
-		if err != nil || json.Unmarshal(b, &l) != nil {
-			continue
-		}
-		l.Name = n
-		recs = append(recs, rec{l, file, b})
+		recs = append(recs, rec{l, l.file, b})
 	}
 	procs, perr := c.procs()
 	var out []Live
@@ -111,6 +181,9 @@ func (c Config) sameProcess(l Live) bool {
 func (c Config) Ls() error {
 	by := map[string][]string{}
 	for _, l := range c.liveMembers() {
+		if !c.here(l.Board) {
+			continue
+		}
 		by[l.Role] = append(by[l.Role], l.Name)
 	}
 	for _, r := range c.roleNames() {
@@ -119,6 +192,32 @@ func (c Config) Ls() error {
 			fmt.Fprintf(c.Out, ": %s", strings.Join(by[r], ", "))
 		}
 		fmt.Fprintln(c.Out)
+	}
+	// The project's own members (a4zj2d), and which run here.
+	if ms, err := c.members(); err == nil && len(ms) > 0 {
+		here := map[string]bool{}
+		for _, n := range by {
+			for _, m := range n {
+				here[m] = true
+			}
+		}
+		var ns []string
+		for n := range ms {
+			ns = append(ns, n)
+		}
+		sort.Strings(ns)
+		fmt.Fprintln(c.Out, "members in .hug/team/members.json:")
+		for _, n := range ns {
+			m := ms[n]
+			fmt.Fprintf(c.Out, "%s  %s", n, m.Role)
+			switch {
+			case m.Harness != "" && !strings.EqualFold(m.Harness, "pig"):
+				fmt.Fprintf(c.Out, "  runs in %s", m.Harness)
+			case here[n]:
+				fmt.Fprint(c.Out, "  live")
+			}
+			fmt.Fprintln(c.Out)
+		}
 	}
 	return nil
 }
@@ -192,8 +291,18 @@ func (c Config) register(role string) (Config, func(), error) {
 	} else {
 		fresh.Clear(c.freshDir(), c.Name, repo)
 	}
-	b, _ := json.Marshal(Live{Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Started: c.now().UTC().Format(time.RFC3339)})
-	p := filepath.Join(c.liveDir(), c.Name+".json")
+	b, _ := json.Marshal(Live{Name: c.Name, Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Started: c.now().UTC().Format(time.RFC3339)})
+	// A run that replaced itself with the installed hug (b5xz4c) keeps its
+	// pid, and the hug before wrote NAME.json: that file is this run's own,
+	// so it goes, and the member is listed once.
+	old := filepath.Join(c.liveDir(), c.Name+".json")
+	if ob, err := os.ReadFile(old); err == nil && c.boardKey() != "" {
+		var ol Live
+		if json.Unmarshal(ob, &ol) == nil && ol.Pid == os.Getpid() && c.here(ol.Board) {
+			os.Remove(old)
+		}
+	}
+	p := c.livePath(c.Name)
 	if err := os.WriteFile(p, append(b, '\n'), 0o644); err != nil {
 		return c, nil, refuse("cannot write "+p+": "+err.Error(), "chmod u+w "+c.liveDir())
 	}
