@@ -56,3 +56,4 @@ check 3: 3bb51fc41: red tests (TestShippedSectionHashesEndWithToday, TestBoardCu
 - 2026-12-25T02:05 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
 - 2026-12-25T02:07 doing/active -> doing/review (review)
 - 2026-12-25T02:07 panda read the answer: hug task review 4gzfyc
+- 2026-12-25T02:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
