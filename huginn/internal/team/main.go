@@ -190,10 +190,6 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 			role = a
 		}
 	}
-	if role == "" {
-		fmt.Fprintf(errOut, "hug team: %s needs a ROLE or a member NAME\nfix: hug team %s %s --name NAME (or: hug team %s NAME, for a member in .hug/team/members.json)\n", args[0], args[0], strings.Join(Roles, "|"), args[0])
-		return 2
-	}
 	if args[0] == "run" {
 		// The board this run serves: a done on any other board leaves no
 		// restart marker (finch, snn616 re-review M1).
@@ -202,6 +198,23 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		}
 		c.TellAs = Tell
 		c.WhoNames = WhoNames
+	}
+	if role == "" && args[0] == "run" && c.Board != "" && isTerminal() {
+		// ygjs8g: no role on a terminal opens the picker; its choice is hug team run ROLE.
+		arg, ok, err := c.Pick(os.Stdin, out)
+		if err != nil {
+			fmt.Fprintf(errOut, "hug team run: the picker failed: %v\nfix: hug team run %s\n", err, strings.Join(Roles, "|"))
+			return 1
+		}
+		if !ok {
+			fmt.Fprintln(out, "hug team run: nothing started")
+			return 0
+		}
+		role = arg
+	}
+	if role == "" {
+		fmt.Fprintf(errOut, "hug team: %s needs a ROLE or a member NAME\nfix: hug team %s %s --name NAME (or: hug team %s NAME, for a member in .hug/team/members.json)\n", args[0], args[0], strings.Join(Roles, "|"), args[0])
+		return 2
 	}
 	c.AssignTask = AssignTask
 	c.Progress = TaskProgress
