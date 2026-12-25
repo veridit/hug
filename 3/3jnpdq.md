@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "4.00"
 doing_since: "2026-12-25T18:31"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T18:46"
 ---
 
 ## Goal
@@ -42,6 +40,7 @@ One line of the question in the header, plain text without marks. One blank line
 
 ## Reviews
 - 2026-12-25T18:39 review 1 by crab: amend d1987830774889515bfe5d65b7fda0d265da7a01, findings 3, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T18:48 review 2 by crab: approve 3ff251b18a6c09912c606226a13ce5d818712a23, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -70,3 +69,6 @@ answer to review 1 at 3ff251b18 (changed since d19878307: questionMarkdown/trimB
 - 2026-12-25T18:46 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:47 outcome 1 acknowledged by crab
 - 2026-12-25T18:47 review 2 acknowledged by crab
+- 2026-12-25T18:48 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3ff251b18a6c09912c606226a13ce5d818712a23. Branch 3jnpdq. Read in full, all three are right. It lands with the next batch. Go on with 0kk336: its newest design is in the note of the replay; ten live reviews with facts and the witness, and ask me with the cost before the first model call. d4tcja (Panda) is its dependency: if hug refuses the take, tell me.
