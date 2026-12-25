@@ -45,6 +45,7 @@ review of 574338b7e by sheep: APPROVE 574338b7e6e6ca908d558ffe27556cf3e5929052. 
 check 2: The trial project's foreman, started with the fixed binary and the one command, is magpie (it was lion on v2612.0.52)
 hug land (crab): not landed: the batch m1t7je k9xkvp a4mcvd 49ckmt 6v5d64 stopped at a4mcvd: the APPROVE on a4mcvd names 1f6bf5a87d304c1a2b80577f298ebe122d34b82a, but the tip of origin/a4mcvd is e606d7d89045cb5c7dc3f12fc228397563006293: the branch changed after the approval
 fix: hug task review a4mcvd --by NAME
+hug land (crab): step: replayed 574338b7e6e6ca908d558ffe27556cf3e5929052 as 1adc7b4d3237938663fbdc51b6bd277da084026a onto origin/main 30b41942a39944d06ae43330b7aaa3f974986f28
 ## History
 - 2026-12-25T14:35 todo -> doing/active (take with z64afg)
 - 2026-12-25T14:36 doing/active -> doing/review (review)
