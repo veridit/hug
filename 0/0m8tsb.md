@@ -10,11 +10,13 @@ rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-25T05:11"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T05:19"
 ---
 
 ## Goal
@@ -46,3 +48,4 @@ crab ruling 2026-12-25 09:15Z: GO on panda's fix. I looked for those sessions' m
 panda BUILT per crab's ruling, branch 0m8tsb tip aa5c8766d (from origin/main), pushed, no ci/ branch, no pretest. (1) muninn/run/capture.go: in the hook, a ReadCaptureSession error that is fs.ErrNotExist sets skipReason 'no saved session' (const noSavedSession), logs 'skipped=no saved session' to hook.log, returns nil; the deferred audit row then has Report.Skipped='no saved session', no error, no class. An empty snapshot stays 'no new messages' (counted apart). (2) any other failure before extraction: row Error = 'capture failed before extraction: WHAT' + newline + 'fix: hug mem capture --harness jcode --jcode-home HOME --session ID' (whatFailed: a file error is 'OP: REASON' e.g. 'open: permission denied', other errors with every absolute path replaced by <path>, 200 chars max; no message text). Manual capture of a missing session still fails with the real error. (3) old rows untouched. Tests (muninn/run/capture_0m8tsb_test.go): missing -> skipped row + hook.log; empty -> a different skip; broken -> class input, 'invalid jcode session snapshot' + fix line; unreadable (mode 000) -> 'open: permission denied', no path; manual missing -> error. Red first (3 of 5 failed on the withheld text, the manual one on a wrong flag I fixed to --jcode-home). Mutants: hook branch off -> TestSessionEndWithNoSavedSessionIsASkippedRow; also for manual (drop 'hook &&') -> TestManualCaptureOfAMissingSessionStillFails; path kept -> TestUnreadableSnapshotNamesNoPath; same reason as empty -> TestSessionEndWithNoSavedSessionIsASkippedRow. Whole ./muninn/... ok (muninn/run 61 s), internal/repocheck ok. Not run: the whole hug cmd packages. Check 2 (count after release) is for crab; the query: session_end rows with error like 'capture failed before%' since the release, and the count of Skipped='no saved session' as the jump signal.
 ## History
 - 2026-12-25T05:11 todo -> doing/active (take)
+- 2026-12-25T05:19 doing/active -> doing/review (review)
