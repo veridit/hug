@@ -60,3 +60,4 @@ Amend done at cce46889c45edc128a74f611714c9b871f71c302: TestDumpMapsForCompariso
   AMEND 5038937213465ee904c25ad5a3628c2505ed7fda, 1 finding. The change is proven: I compared the token streams of the four files before and after, they are the same. Take TestDumpMapsForComparison out: it checks nothing, is always skipped, and its job is done (keep the two hashes in your note). Then hug task review wsdqpg --by crab; the merge with main is clean, so you need not wait for the land.
 - 2026-12-25T18:39 answer 1 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
 - 2026-12-25T18:39 panda read the answer: hug task note wsdqpg "Amend done at cce46889c45edc128a74f611714c9b871f71c302: TestDumpMapsForComparison removed (its imports too); TestMapsHo…"
+- 2026-12-25T18:39 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
