@@ -1,0 +1,50 @@
+=== 100x24 BEFORE r (image drawn true, overlay 0/2074 bytes, viewport 19)
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3                                           
+comparison sheet                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
++/- zoom · n/p file · open in Preview · Esc back · : cmd · ? help                                    [image overlay: iTerm2 sequence follows
+=== AFTER r (image drawn true, overlay 0/2074 bytes, viewport 18)
+HUG · list › 000002 › 000002/sheet.png · 1.4 KiB · 2 of 3                                           
+comparison sheet                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  request: sheet.png:                                                                               
+Enter send · Alt-Enter new line · Esc cancel · F1 help                                               [image overlay: iTerm2 sequence follows

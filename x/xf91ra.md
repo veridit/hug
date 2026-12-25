@@ -40,5 +40,7 @@ huginn/internal/tui/picview.go (picCrop, glancePicture), picture.go (terminal gr
 ## Notes
 
 
+file:panda-xf91ra-before-after-100x24.txt (5890 bytes, sha256:2a690d77) real frames of a 400x200 picture in an iTerm2 terminal: BEFORE r (picture height=19 rows) and AFTER r with the fix tried (box under the file, picture height=18); today AFTER r draws no picture at all
+file:panda-xf91ra-before-after-80x24.txt (4809 bytes, sha256:25cf272a) real frames of a 400x200 picture in an iTerm2 terminal: BEFORE r (picture height=19 rows) and AFTER r with the fix tried (box under the file, picture height=18); today AFTER r draws no picture at all
 ## History
 - 2026-12-25T00:55 todo -> doing/active (take)
