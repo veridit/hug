@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -43,8 +44,42 @@ const loadWait = 3 * time.Minute
 // timeout. The load average is not read: on macOS it counts threads waiting on
 // I/O and stays high on an idle CPU (r1vgmr).
 type loadGate struct {
-	mu     sync.Mutex
-	waited time.Duration
+	mu      sync.Mutex
+	waited  time.Duration
+	skipped []string // top-level tests the gate skipped (hx6xj7)
+}
+
+// skippedTests are the tests the gate skipped, once each.
+func (g *loadGate) skippedTests() []string {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return append([]string(nil), g.skipped...)
+}
+
+// skipReport says what a busy CPU skipped and how to run just those: go test
+// shows a skip only with -v, so "ok" alone does not mean the screens were
+// checked (hx6xj7).
+func skipReport(names []string) string {
+	if len(names) == 0 {
+		return ""
+	}
+	noun := "tests"
+	if len(names) == 1 {
+		noun = "test"
+	}
+	return fmt.Sprintf("hug: %d screen %s skipped: CPU busy: %s\nfix: go test ./huginn/internal/tui/tmux/ -run '^(%s)$' -v   (when the CPU is freer; HUG_TMUX_STRICT=1 makes a skip exit 1)",
+		len(names), noun, strings.Join(names, ", "), strings.Join(names, "|"))
+}
+
+// strictExit is the exit code of the test binary: a run that skipped screen
+// tests exits 1 when strict (HUG_TMUX_STRICT=1, which scripts/pretest and
+// scripts/ci-local-macos set), so a skip is never read as a pass. An ordinary
+// run keeps its code: a test fails for a defect, never for a busy machine.
+func strictExit(code int, skipped []string, strict bool) int {
+	if code == 0 && strict && len(skipped) > 0 {
+		return 1
+	}
+	return code
 }
 
 var theLoadGate = &loadGate{}
@@ -62,6 +97,10 @@ func (g *loadGate) guard(t testing.TB, read func() (float64, error), sleep func(
 			return
 		}
 		if g.waited >= loadWait {
+			top, _, _ := strings.Cut(t.Name(), "/")
+			if !slices.Contains(g.skipped, top) {
+				g.skipped = append(g.skipped, top)
+			}
 			t.Skipf("load guard: skipped, CPU %.1f%% idle (< %.0f%%) after waiting %s (tests fail only for defects; rerun when the machine is quieter)", idle, cpuidle.MinIdle, g.waited)
 		}
 		t.Logf("load guard: paused before heavy work, CPU %.1f%% idle (< %.0f%%)", idle, cpuidle.MinIdle)
