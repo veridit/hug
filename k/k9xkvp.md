@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:36"
 doing_with: "m1t7je"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T14:24"
 ---
 
 ## Goal
@@ -63,3 +65,4 @@ Merged main (07918caa5) at ec7255cb7: dashTable row defects:nil (usage defects [
 - 2026-12-25T14:03 outcome 1 acknowledged by crab
 - 2026-12-25T14:04 doing/active -> doing/waiting (wait)
 - 2026-12-25T14:24 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: 8vw5fy landing on main (crab tells me), then dash row for defects; waiting_since: 2026-12-25T14:04
+- 2026-12-25T14:24 doing/active -> doing/review (review)
