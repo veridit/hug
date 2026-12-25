@@ -10,13 +10,11 @@ rank: "000000000008"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-24T19:07"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-review_by: "crab"
-review_since: "2026-12-24T21:00"
 ---
 
 ## Goal
@@ -150,3 +148,6 @@ fix: hug task review je6dqa --by NAME
 - 2026-12-24T19:57 answer 1 delivered to panda (01a2aa00-e46c-719a-937e-051be42ace2e): hug's PiG extension, pid 90144
 - 2026-12-24T19:57 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
 - 2026-12-24T21:00 doing/active -> doing/review (review)
+- 2026-12-24T21:00 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE c5686595fd027a42fff6004a6c546a4b9f19b8eb. f679a676f as approved before, plus my test-only commit c5686595f, which Panda read and approved (msg ezexcm). je6dqa and q5fc65.
