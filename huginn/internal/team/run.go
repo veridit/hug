@@ -34,6 +34,14 @@ func (c Config) Run(arg string) error {
 	if c.Board == "" {
 		return &Error{Problem: "hug team run serves one task board and " + c.Cwd + " is not in a git checkout", Fix: "hug team run " + role + c.nameFlag() + " --cwd /path/to/your/git/repo"}
 	}
+	trial := ""
+	if role == Foreman {
+		var name string
+		if name, trial, err = c.foremanName(); err != nil {
+			return err
+		}
+		c.Name, c.foreman = name, true
+	}
 	// With no name hug picks a free one (2z2kdh); a name given wins.
 	c, unregister, err := c.register(role)
 	if err != nil {
@@ -45,6 +53,9 @@ func (c Config) Run(arg string) error {
 		c.Notify = func(text string) error { return tell(name, dir, text) }
 	}
 	fmt.Fprintf(c.Out, "hug team run: %s starts as %s\n", role, c.Name)
+	if trial != "" {
+		fmt.Fprintln(c.Out, "hug team run: "+trial)
+	}
 	c.rs = &restartBox{}
 	c.Restart = c.MarkerPath()
 	os.Remove(c.Restart) // a marker from an earlier run is not this run's
@@ -76,6 +87,9 @@ func (c Config) Run(arg string) error {
 			continue
 		}
 		r, ok := piginbox.TakeRestart(c.Restart)
+		if ok && c.foreman {
+			ok = false // a foreman's done or handover restarts nothing: the board is its state (3cxk52)
+		}
 		if !ok {
 			c.tellEnded()
 			return nil

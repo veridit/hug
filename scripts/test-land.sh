@@ -5,6 +5,7 @@
 # ||||||| lines, as on the operator's machine).
 # Usage: scripts/test-land.sh      (prints PASS/FAIL per case; exit 1 on any FAIL)
 set -uo pipefail
+unset HUG_USER RELEASE_LOG
 here="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
@@ -62,6 +63,7 @@ echo "$*" >> "$FAKE/hug.log"
 case "$1" in
   upgrade) cat "$FAKE/upgrade-out" 2>/dev/null; exit 0 ;;
   apps) echo "hug apps: fake"; exit 0 ;;
+  msg) if [ -f "$FAKE/msg-fail" ]; then echo "hug: no live session cx" >&2; exit 1; fi; exit 0 ;;
 esac
 # version: one line of $FAKE/hug-version per call, the last stays (a formula that lags the tag serves old lines first).
 f="$FAKE/hug-version"; v=3001.0.0
@@ -257,6 +259,11 @@ green "$m1"
 out "$R" "$main0"; check "release: main moved (given SHA stale) refuses" rc 1
 check "release: says main moved" has "main moved"
 out "$R" 0.7.143; check "release: bad version refuses" rc 1
+# 3cxk52: a release started detached tells HUG_USER at its end, on a die too: the last line and the log's path
+check "release: no HUG_USER, no message" bash -c "! grep -q '^msg send' '$FAKE/hug.log'"
+: > "$FAKE/hug.log"
+HUG_USER=cx RELEASE_LOG="$T/rel.log" out "$R" 0.7.143; check "release: a die with HUG_USER still refuses" rc 1
+check "release: a die sends one message to HUG_USER with the reason, the fix and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 1 ] && grep -q 'is not vX.Y.Z' '$FAKE/hug.log' && grep -q '^fix: ' '$FAKE/hug.log' && grep -qF 'log: $T/rel.log' '$FAKE/hug.log'"
 check "release: bad version says vX.Y.Z" has "is not vX.Y.Z"
 # Unreleased empty on main
 "$T/mover" empty; git fetch -q; m2="$(git rev-parse origin/main)"; green "$m2"
@@ -294,7 +301,8 @@ printf '1\n0\n' > "$FAKE/brew-upgrade-rc"; printf '3000.9.9\n3000.9.9\n3001.0.0\
 printf '1\n0\n' > "$FAKE/watch-rc"; printf 'in_progress \ncompleted success\n' > "$FAKE/status-9"
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
-out "$R"; check "release: 8/8, current, Unreleased and fragments filled: exit 0" rc 0
+HUG_USER=cx RELEASE_LOG="$T/rel2.log" out "$R"; check "release: 8/8, current, Unreleased and fragments filled: exit 0" rc 0
+check "release: success sends one message to HUG_USER with the last line and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 2 ] && tail -3 '$FAKE/hug.log' | grep -q '^msg send cx scripts/release: released v3001.0.0: hug upgrade reports no stale' && tail -1 '$FAKE/hug.log' | grep -qF 'log: $T/rel2.log'"
 check "release: tag pushed" remote_has refs/tags/v3001.0.0
 check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main | grep -q 'Release v3001.0.0'"
 git -C "$O" show main:CHANGELOG.md > "$T/cl2"
@@ -502,4 +510,9 @@ out "$R" --next "$(git rev-parse --short origin/main)"; check "fetch names: rele
 out "$R" --next origin/main; check "fetch names: release --next origin/main: exit 0" rc 0
 out "$R" --next nosuchname; check "fetch names: release --next nosuchname: refuses, not a fetch failure" bash -c "grep -q 'no commit' '$T/o' && ! grep -q 'git fetch .* failed' '$T/o'"
 rm -f "$gd/refs/remotes/origin/unrelated.lock" "$gd/refs/remotes/origin/hug/tasks.lock"
+# 3cxk52: a message that cannot be sent is said in the log, or the foreman sleeps for ever
+touch "$FAKE/msg-fail"
+HUG_USER=cx RELEASE_LOG="$T/rel3.log" out "$R" 0.7.143; check "release: a failed message does not change the exit code" rc 1
+check "release: a failed message is one line in the output: could not message cx: ..." bash -c "grep -q '^release: could not message cx: .*no live session cx' '$T/o'"
+rm -f "$FAKE/msg-fail"
 exit $fail

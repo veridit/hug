@@ -109,7 +109,7 @@ type liveRow struct {
 
 func (w *watcher) liveStep() {
 	c := w.c
-	if DoingRows == nil {
+	if DoingRows == nil && !c.foreman {
 		return
 	}
 	now := c.now()
@@ -118,6 +118,10 @@ func (w *watcher) liveStep() {
 		return
 	}
 	st.last = now
+	if c.foreman {
+		w.foremanLive(now)
+		return
+	}
 	rows, err := DoingRows(c.Name, c.Cwd)
 	if err != nil {
 		return

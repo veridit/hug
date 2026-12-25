@@ -44,8 +44,14 @@ var defaultEngineer string
 //go:embed texts/mechanic.md
 var defaultMechanic string
 
+//go:embed texts/foreman.md
+var defaultForeman string
+
 // Roles are the roles a member can be started in, with their built-in texts.
-var Roles = []string{"architect", "engineer", "mechanic"}
+var Roles = []string{"architect", "engineer", "mechanic", "foreman"}
+
+// Foreman is the role that runs the board (3cxk52): no single task, no common.md.
+const Foreman = "foreman"
 
 func defaultText(role string) string {
 	switch role {
@@ -55,6 +61,8 @@ func defaultText(role string) string {
 		return defaultEngineer
 	case "mechanic":
 		return defaultMechanic
+	case Foreman:
+		return defaultForeman
 	}
 	return ""
 }
@@ -91,6 +99,7 @@ type Config struct {
 	Resume    string               // ez1c9h: start pig on this session log (--session) instead of forking the base
 	ResumeMsg string               // the message the resumed member starts with
 	rs        *restartBox          // hug team run: what the watcher asks of Run
+	foreman   bool                 // the run is a foreman (3cxk52): no task, pokes only for what waits on it
 	Next      bool                 // a restart under hug team run: the member takes the next task queued for it
 	Restart   string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
 	IdleTick  <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
@@ -139,6 +148,10 @@ func refuse(problem, fix string) error { return &Error{problem, fix} }
 // role's front matter still in), from the project's .hug/team, else DATA/team,
 // else hug's built-in text.
 func (c Config) rawTexts(role string) (common, roleText string, project bool, err error) {
+	if role == Foreman {
+		roleText, err = c.foremanText()
+		return "", roleText, false, err
+	}
 	read := func(name, def string) (string, error) {
 		for _, d := range c.teamDirs() {
 			b, e := os.ReadFile(filepath.Join(d, name))
@@ -278,6 +291,10 @@ func (c Config) loadBase(role, fp string) (Base, bool) {
 // buildPrompt is the one message that makes a base: the texts, nothing of
 // today's board. The fork's first message starts the work.
 func buildPrompt(common, roleText string) string {
+	if strings.TrimSpace(common) == "" {
+		return strings.TrimSpace(roleText) +
+			"\n\nThis is the base session every member of your role starts from: nothing is asked of you yet. Reply with the single word: ready."
+	}
 	return strings.TrimSpace(common) + "\n\n" + strings.TrimSpace(roleText) +
 		"\n\nThis is the base session every member of your role starts from: nothing is asked of you yet. Reply with the single word: ready."
 }
@@ -404,7 +421,10 @@ func (c Config) Fork(arg string) error {
 		env = append(env, "HUG_TEAM_PROJECT="+p)
 	}
 	if c.Restart != "" {
-		env = append(env, "HUG_TEAM_RESTART="+c.Restart, "HUG_TEAM_BOARD="+c.Board, piginbox.IdleEnv+"="+c.IdleMarkerPath())
+		if role != Foreman { // a foreman's done ends nothing: no marker to leave (3cxk52)
+			env = append(env, "HUG_TEAM_RESTART="+c.Restart)
+		}
+		env = append(env, "HUG_TEAM_BOARD="+c.Board, piginbox.IdleEnv+"="+c.IdleMarkerPath())
 	}
 	if c.InstallPigExt != nil {
 		if acted, err := c.InstallPigExt(); err != nil {
@@ -460,6 +480,10 @@ func (c Config) forkArgs(role string) ([]string, error) {
 	}
 	if c.Handover && c.Task != "" {
 		args = append(args, "--", handoverMessage(c.Name, role, c.Task, title, repoRoot(c.Cwd), c.projectCommon()))
+		return args, nil
+	}
+	if role == Foreman {
+		args = append(args, "--", foremanStart)
 		return args, nil
 	}
 	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.coordinator(), c.Next, c.projectCommon()))
@@ -644,3 +668,39 @@ func (c Config) baseSessionGone(session string) bool {
 	}
 	return true
 }
+
+// foremanText is the foreman's whole text (3cxk52): hug's own, with the
+// board's owner in it, then the project's .hug/team/foreman.md after it (a
+// project adds its release command and habits; unlike the other roles it does
+// not replace the built-in text). common.md is not part of it: it speaks to a
+// member about its foreman. The project file's front matter (model, thinking)
+// stays the text's front matter.
+func (c Config) foremanText() (string, error) {
+	text := c.builtIn(defaultForeman)
+	for _, d := range c.teamDirs() {
+		b, e := os.ReadFile(filepath.Join(d, Foreman+".md"))
+		if os.IsNotExist(e) {
+			continue
+		}
+		if e != nil {
+			return "", refuse("cannot read "+filepath.Join(d, Foreman+".md")+": "+e.Error(), "chmod u+r "+filepath.Join(d, Foreman+".md"))
+		}
+		model, thinking, body := frontMatter(string(b))
+		head := ""
+		if model != "" {
+			head += "model: " + model + "\n"
+		}
+		if thinking != "" {
+			head += "thinking: " + thinking + "\n"
+		}
+		if head != "" {
+			head = "---\n" + head + "---\n"
+		}
+		return head + strings.TrimSpace(text) + "\n\n" + strings.TrimSpace(body) + "\n", nil
+	}
+	return text, nil
+}
+
+// foremanStart is the foreman's first message (3cxk52): no task, no worktree;
+// the board says what waits.
+const foremanStart = "hug task requests; hug msg inbox; hug task plan; then drive the first thing that waits on you."
