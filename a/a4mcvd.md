@@ -47,6 +47,7 @@ STEPS 1-2 at f66658ea55ba5ab70c6eae08945a8d560365efa6 (branch a4mcvd-archive, fr
 Review answered at 1f6bf5a87d304c1a2b80577f298ebe122d34b82a: (1) cp to <cache>.part.PID then mv -f into place (test: no .part left, bytes equal); (2) the local build runs GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 and prints 'building NAME here ... (a Go build: minutes with a cold cache; nice, 2 cores)'; test-land checks the build saw those settings (fake build records them; ps ni is 19, or 20 when already niced). Bytes: build-release.sh v9.9.9 darwin/arm64 linux/amd64 plain and with GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 give identical SHA256SUMS (33bb91ac..., bac081b9...), the same as the two earlier runs. test-land.sh 220 PASS both niced and plain. Check 1 per your acceptance (first live match on darwin/arm64 plus a six-platform build against the published SHA256SUMS) is NOT done yet: it needs the first release carrying these archives, the published sums of v2612.0.51 were made by the old tar/zip so they cannot match. Not run: pretest.
 hug land (crab): not landed: the APPROVE on a4mcvd names 1f6bf5a87d304c1a2b80577f298ebe122d34b82a, but the tip of origin/a4mcvd is e606d7d89045cb5c7dc3f12fc228397563006293: the branch changed after the approval
 fix: hug task review a4mcvd --by NAME
+hug land (crab): step: replayed 1f6bf5a87d304c1a2b80577f298ebe122d34b82a as 30b41942a39944d06ae43330b7aaa3f974986f28 onto origin/main d979a2f2325bf5896953a4cf20bcf2f1f722f32f
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
