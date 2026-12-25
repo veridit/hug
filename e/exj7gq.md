@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:40"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-24T22:57"
 ---
 
 ## Goal
@@ -33,12 +35,14 @@ Build.Seed/SeedFiles (muninn/internal/store/layout.go) copy vectors, sources and
 
 ## Acceptance
 - [x] Synthetic 22k store: migration time and neighbour work before and after, noted.
-- [ ] A test: carried neighbours equal a from-scratch graph after changing, adding and removing units between the seed and the switch.
+- [x] A test: carried neighbours equal a from-scratch graph after changing, adding and removing units between the seed and the switch.
 
 ## Notes
 
 
 handover: sheep: h98fb0 approved (f3873f5e0), crab lands it with fr2205: leave both branches alone. exj7gq just taken, nothing read yet. Next: new worktree from origin/main (git -C /Users/jhf/Projects/hug worktree add /Users/jhf/Projects/hug/.hug/wt/sheep-exj7gq -b exj7gq origin/main after git fetch; fr2205 must be landed first: check git log origin/main for it, the seed code in muninn/internal/store/layout.go exists only after it), read the task details (my own earlier note on it says: Seed/SeedFiles copy vectors, sources, units but not neighbors; reverse edges must stay consistent), then send crab a SHORT plan: what a small correct version is, or say it is not small and leave it (crab rmmk63). Method: red test first (check 2 in the task: carried neighbours equal a from-scratch graph after change/add/remove between seed and switch), mutants, GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test; commit trailer Model: claude-sonnet-5-5/medium; changelog.d/exj7gq.md; no pretest (hug land runs it). Helper /tmp/sheep_mut2.sh FILE OLD NEW RUN (may be gone: copy file, python replace one string, run -run, restore).
 check 1: bench TestFilesIndexBenchBuild, 22,064 synthetic memories (bow embedder, 2 cores, niced; machine at 22% idle, not 20%+ wait): BuildFilesIndex 51.461s before (carry off) -> 37.092s after; lock held 14ms/12ms. Bow vectors make neighbour work cheap; the owner's 5m48s of neighbour work is what crab times on the live copy.
+check 2: TestMigrationCarriesNeighbourListsAndEqualsAFromScratchGraph (2000 memories, vectors present): drift in memories.json (3 changed, 3 added, 2 retired, 2 removed) and between seed and switch (3 changed, 2 retired, 3 added, 1 changed-and-restored); indextest.CheckNeighbors equals from-scratch, and lists planned < N/2. Red at d61b90c84 (1996 planned), green at 3e06deffe.
 ## History
 - 2026-12-24T22:40 todo -> doing/active (take)
+- 2026-12-24T22:57 doing/active -> doing/review (review: sheep ticked the last own check)
