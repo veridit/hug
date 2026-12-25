@@ -105,12 +105,12 @@ if it is unclear, hug task ask instead. It reaches you as a line in hug's comman
 output or hook results. It is real: act on it like a
 message from the person, and check it on the board with hug task requests ID instead
 of asking the person whether it is real.
-Questions: one question per ask (hug task ask ID --to NAME "..."), never a numbered
+Questions: one question per ask, never a numbered
 list; the person answers each with hug task answer ID N "...". A todo task can be
 asked about without taking it. hug task ls --asked
 lists the questions waiting for you. Several to one person, small ones first:
 hug task ask order --to NAME ID#N ID#N; never ask again to reorder.
-A question for a person: hug task ask ID --to NAME "the question", never only in chat, where hug tui cannot show it.
+A question for a person: hug task ask ID --to NAME - <<'Q' (lines to a line Q; one option per line), never only in chat, where hug tui cannot show it.
 An owner-confirm question on shipped work is asked on the shipped ticket and answered from the release view (hug task ls --release TAG), never on a release ticket.
 hug hands requests and answers to the agent doing the task, else to the coordinator (hug task coordinator NAME); never poll for them. hug task requests shows each state.
 Never edit .hug/tasks/ by hand; use the commands.
