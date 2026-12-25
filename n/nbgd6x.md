@@ -47,6 +47,7 @@ merge 445b5d991 read by panda: right. cli.go: git diff e45c21987 445b5d991 holds
 check 3: the list of views is in Sheep's note at e45c21987: ls, show, next show tags; plan, board, search, TUI rows do not; --jsonl and MCP carry labels
 hug land (crab): step: replayed 445b5d9916a7756ca3ca1d5f35fd65a6950a1791 as 283c9414810fa5659c51c18c8373d2f3e7d171e0 onto origin/main b342a7a5f3284295abc25871f38100fa113c2fe1
 hug land (crab): step: pushed 3534e31ae27b96bf880ae539e77b69d8d451f7fa to ci/nbgd6x-33yvtg-land
+hug land (crab): step: CI run 51846832290 on 3534e31ae27b96bf880ae539e77b69d8d451f7fa
 ## History
 - 2026-12-25T15:14 todo -> doing/active (take)
 - 2026-12-25T15:19 doing/active -> doing/review (review)
