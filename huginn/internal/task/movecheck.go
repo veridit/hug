@@ -38,7 +38,7 @@ func (d *Document) MoveCheck(n, to int, expect, who string) error {
 	}
 	expect = strings.TrimSpace(expect)
 	if expect == "" {
-		return &Error{Kind: "no-expect", ID: d.Task.ID, Value: fmt.Sprintf("moving check %d needs the start of its text, as you saw it, so a check that changed is not moved by its number", n), Fix: fmt.Sprintf("hug task set %s --move-check %d --to %d --expect %q", d.Task.ID, n, to, oneLineShort(items[n-1].Text, 30))}
+		return &Error{Kind: "no-expect", ID: d.Task.ID, Value: fmt.Sprintf("moving check %d needs the start of its text, as you saw it, so a check that changed is not moved by its number", n), Fix: fmt.Sprintf("hug task set %s --move-check %d --to %d --expect %s", d.Task.ID, n, to, shellQuote(oneLineShort(items[n-1].Text, 30)))}
 	}
 	if !strings.HasPrefix(items[n-1].Text, expect) {
 		return &Error{Kind: "check-changed", ID: d.Task.ID, Value: fmt.Sprintf("check %d now reads %q, not %q", n, oneLineShort(items[n-1].Text, 60), expect), Fix: show}

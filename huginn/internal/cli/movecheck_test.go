@@ -84,10 +84,8 @@ func TestSetToOrExpectWithoutMoveCheckIsRefused(t *testing.T) {
 // a backtick is not expanded.
 func TestTheMoveCheckFixLineIsShellSafe(t *testing.T) {
 	a, id := moveBoard(t)
-	_, out := runText(a, "set", id, "--move-check", "2", "--to", "1")
-	if strings.Contains(out, `"`) && strings.Contains(out, "--expect \"") {
-		t.Errorf("the fix quotes with double quotes, which a shell still expands:\n%s", out)
+	code, out := runText(a, "set", id, "--move-check", "1", "--to", "2", "--expect", "$HOME `x`", "--title", "t")
+	if code == 0 || !strings.Contains(out, "--expect '$HOME `x`'") {
+		t.Errorf("exit %d, want a fix line with the text in single quotes:\n%s", code, out)
 	}
-	_, out = runText(a, "set", id, "--move-check", "1", "--to", "2", "--expect", "x")
-	_ = out
 }

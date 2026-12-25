@@ -41,7 +41,10 @@ func grabbedPlace(from, cur, old int) int {
 // it, so a question stays under its own check.
 func (m model) grabbedView(t task.Task) task.Task {
 	g := m.cgrab
-	if !g.active || t.Path != g.path || len(t.Acceptance) == 0 {
+	n := len(t.Acceptance)
+	// After a reload with fewer checks the grab may point past the list:
+	// the page is then drawn as it is.
+	if !g.active || t.Path != g.path || n == 0 || g.from < 0 || g.from >= n || g.cur < 0 || g.cur >= n {
 		return t
 	}
 	view := t
@@ -150,16 +153,17 @@ func (m *model) dropCheckGrab(t task.Task) {
 		m.message = "check not moved: " + err.Error()
 		return
 	}
+	commitFailed := false
 	if r.Changed && m.opts.Commit != nil {
 		if e := m.opts.Commit("hug task set " + g.id + " --move-check " + strconv.Itoa(g.from+1) + " --to " + strconv.Itoa(g.cur+1)); e != nil {
-			m.message = e.Error()
+			m.message, commitFailed = e.Error(), true
 		}
 	}
 	m.refresh(r.Task.Path)
 	m.detailPane, m.acceptance = focusAcceptance, g.cur
 	m.syncDetail()
 	m.showMarked()
-	if !strings.Contains(m.message, "commit") {
+	if !commitFailed {
 		m.message = fmt.Sprintf("check %d is now %d: %s", g.from+1, g.cur+1, oneLine(g.text))
 	}
 }

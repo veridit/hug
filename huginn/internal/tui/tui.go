@@ -393,7 +393,7 @@ type model struct {
 // refresh replaces it even under an open prompt (a # jump typed before it
 // landed must find the tasks; vnyz8z), but not under the editor or a grab.
 func (m model) firstLoad() bool {
-	return m.opts.Initial != nil && !m.refreshed && !m.editing && !m.grab.active
+	return m.opts.Initial != nil && !m.refreshed && !m.editing && !m.grab.active && !m.cgrab.active
 }
 
 // firstPane prefers an occupied overview pane, keeping the pane order.
@@ -488,7 +488,7 @@ func (m model) helpKey() string {
 // busy is true while a reload would interrupt the reader: a prompt or the
 // palette, a confirm question, or the editor.
 func (m model) busy() bool {
-	return m.prompt != "" || m.confirm != "" || m.editing || m.grab.active
+	return m.prompt != "" || m.confirm != "" || m.editing || m.grab.active || m.cgrab.active
 }
 
 // reload starts a background load unless one is running or the reader is busy.

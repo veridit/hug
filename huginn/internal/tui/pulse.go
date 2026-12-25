@@ -63,7 +63,7 @@ func (m model) wantsPulse() bool {
 // blink), and a sign is on screen.
 func (m model) pulsing() bool {
 	switch {
-	case m.prompt != "" || m.pendingV || m.help || m.editing || m.grab.active:
+	case m.prompt != "" || m.pendingV || m.help || m.editing || m.grab.active || m.cgrab.active:
 		return false
 	case m.detail:
 		if m.glance || m.detailPane == focusPage {

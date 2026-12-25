@@ -1988,6 +1988,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, usage("set needs a field: --budget, --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept, --move-check", "hug task show "+f.args[0])
 		}
 		var moveN, moveTo int
+		if !f.has("move-check") && (f.has("to") || f.has("expect")) {
+			return nil, usage("--to and --expect belong to --move-check: without it they change nothing", "hug task set "+f.args[0]+" --move-check N --to M --expect "+shellQuote("the start of check N"))
+		}
 		if f.has("move-check") {
 			// sz4vk6: --move-check N --to M --expect TEXT, one move in one write.
 			var e1, e2 error
@@ -1997,7 +2000,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				return nil, usage("--move-check N needs --to M (both numbers) and --expect TEXT, the start of check N as you saw it", "hug task show "+f.args[0])
 			}
 			if count > 1 {
-				return nil, usage("--move-check is a write of its own: give no other field with it", "hug task set "+f.args[0]+" --move-check "+strconv.Itoa(moveN)+" --to "+strconv.Itoa(moveTo)+" --expect "+strconv.Quote(f.get("expect")))
+				return nil, usage("--move-check is a write of its own: give no other field with it", "hug task set "+f.args[0]+" --move-check "+strconv.Itoa(moveN)+" --to "+strconv.Itoa(moveTo)+" --expect "+shellQuote(f.get("expect")))
 			}
 		}
 		if f.has("title") && strings.TrimSpace(f.get("title")) == "" {
