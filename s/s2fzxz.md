@@ -33,7 +33,7 @@ Fixture: fake pig and scratch data dir as huginn/internal/team/team_test.go. How
 
 ## Acceptance
 - [x] Test first, red: a current record, its session file deleted: fork builds a new base (one build call), forks it; one line says the old base was gone
-- [ ] Test: a record whose session file exists: no build (unchanged)
+- [x] Test: a record whose session file exists: no build (unchanged)
 - [ ] Mutant: the existence check removed or always true: the first test fails
 
 ## Notes
@@ -43,5 +43,6 @@ panda: filed, not started. Waits for 2sc95z's close; red test first (huginn/inte
 
 panda: red tests 2930ef576 (stub sessionRoot; TestGoneBaseSessionIsBuiltAgain red: 'builds after the session file was deleted: [...], want 2'; TestSessionRootFollowsPigsEnvironment red: 'agent dir: "" false'). Fix d28161659a14cdf07347c0b5cc950a8fa8ef6421. How hug knows: pig stores TS_ID.jsonl in ~/.pig/agent/sessions/--cwd-path--/ (seen: --Users-jhf-Library-Application Support-muninn-team-bases--/2026-12-11T13-58-35-805Z_hug-base-mechanic-4c69e036.jsonl); fork finds it in any folder, so hug globs root/*/*_ID.jsonl. Root per pig docs: PIG_CODING_AGENT_SESSION_DIR, else PIG_CODING_AGENT_DIR/sessions, else ~/.pig/agent/sessions; cannot tell (never gone) when PI_CODING_AGENT_* set, settings.json has sessionDir, or the root folder is missing (TestBaseIsNotGoneWhenHugCannotTell, 2 cases). Not checked: a project-level sessionDir (the build folder is hug's own), Windows. Local: go test ./huginn/internal/team -run 'TestGoneBase|TestBaseIsNotGone|TestSessionRoot|TestForkUsesCurrentBase' -count=5 ok; the fake pig now leaves the session file like pig, so TestForkUsesCurrentBase is check 2 (present: no build). Mutants: existence check always false -> TestGoneBaseSessionIsBuiltAgain fails; always true (gone) -> TestForkUsesCurrentBase + TestGoneBase fail; sessionDir setting ignored -> TestBaseIsNotGoneWhenHugCannotTell/sessionDir_in_settings fails. Equivalent: ignoring ok from sessionRoot (root '' fails the Stat). Whole-package pretest not run (waiting for crab's GO). Fragment changelog.d/s2fzxz.md.
 check 1: 2930ef576 red, d28161659a14cdf07347c0b5cc950a8fa8ef6421 green: TestGoneBaseSessionIsBuiltAgain
+check 2: TestForkUsesCurrentBase (fake pig now leaves pig's session file), -count=5 ok
 ## History
 - 2026-12-24T21:43 todo -> doing/active (take)
