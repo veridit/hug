@@ -118,6 +118,8 @@ landed 513c084 on main 2026-12-25: The binding lists only non-native sources; na
 landed d74ea42 on main 2026-12-25: test: a capped pass does not count reused vectors (bkeg94)
 landed a0f692f on main 2026-12-25: A capped (hook) pass skips COUNT(DISTINCT content_hash) over every unit (bkeg94)
 landed eda468e on main 2026-12-25: Land bkeg94 on main (bkeg94)
+shipped in v2612.0.49 (5c469d0)
+handed on after v2612.0.49: check 2 open, panda's active work
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)

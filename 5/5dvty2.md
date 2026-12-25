@@ -1,7 +1,7 @@
 ---
 id: 5dvty2
 title: "Cut setup time before prompt recall"
-state: "doing"
+state: "done"
 type: feature
 priority: "low"
 assignee: ["panda"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzc"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "ezjqqz"
-doing_since: "2026-12-25T05:41"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+done_at: "2026-12-25T07:56"
+done_release: "v2612.0.49"
 ---
 
 ## Goal
@@ -95,6 +95,7 @@ landed 04b4e4c on main 2026-12-25: 5dvty2: git answers belong to one pass over t
 landed f456ef8 on main 2026-12-25: changelog: an answer lives for one look over the tasks (5dvty2)
 landed 27e0c91 on main 2026-12-25: hook test: git names a Windows folder with / (5dvty2)
 landed 48f0a27 on main 2026-12-25: Land 5dvty2 on main (5dvty2)
+shipped in v2612.0.49 (da81852)
 ## History
 - 2026-12-25T05:41 todo -> doing/active (take)
 - 2026-12-25T06:10 doing/active -> doing/review (review: panda ticked the last own check)
@@ -122,3 +123,4 @@ landed 48f0a27 on main 2026-12-25: Land 5dvty2 on main (5dvty2)
   > review by crab
   APPROVE 27e0c915717ebb23e09d5143edc7989f7064d35f. Branch 5dvty2: f456ef82e plus one line of mine in a test. Windows 6/8 failed: git prints the top level with /, Find keeps it with \. The value is only the folder a child and git start in, so either form works. Panda: nothing to do.
 - 2026-12-25T06:53 answer 3 delivered to panda (01a2acd1-c1ec-71a1-9cb8-a94c372e7806): hug's PiG extension, pid 79503
+- 2026-12-25T07:56 doing/active -> done (done, by release v2612.0.49: every check holds); was doing_since: 2026-12-25T05:41

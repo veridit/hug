@@ -62,6 +62,7 @@ landed 5b7d23c on main 2026-12-25: cli tests: app() copies a template repository
 landed dc3d0d1 on main 2026-12-25: cli tests: newLandFix copies a template of origin, clone, board and second clone…
 landed 56ab7ed on main 2026-12-25: cli tests: no template under a set clock; a failed template build is not 'done'…
 landed 7a61738 on main 2026-12-25: Land hptg9a on main (hptg9a)
+shipped in v2612.0.49 (5b7d23c)
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
 - 2026-12-25T06:50 doing/active -> doing/review (review)
