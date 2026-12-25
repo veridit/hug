@@ -131,6 +131,12 @@ func TestSiblingsOfAMissingBranchSaysSoWithAFix(t *testing.T) {
 // one more hit of "pipeWait" in land.go.
 func bugBoard(t *testing.T, jc *fakeJcode) (*App, string) {
 	t.Helper()
+	return typedBoard(t, jc, "bug")
+}
+
+// typedBoard is bugBoard for a task of the given type.
+func typedBoard(t *testing.T, jc *fakeJcode, typ string) (*App, string) {
+	t.Helper()
 	a := app(t)
 	a.JcodeHomes = []string{t.TempDir()}
 	if jc != nil {
@@ -143,7 +149,7 @@ func bugBoard(t *testing.T, jc *fakeJcode) (*App, string) {
 	}
 	siblingRepo(t, a.Cwd, "fixb", map[string]string{"out.go": "pipeWait()\n", "land.go": "pipeWait()\n"},
 		map[string][2]string{"out.go": {"pipeWait()", "pipeWait(1)"}})
-	id := execute(t, a, "new", "Pipe wait", "--type", "bug", "--goal", "g", "--purpose", "p", "--principle", "q",
+	id := execute(t, a, "new", "Pipe wait", "--type", typ, "--goal", "g", "--purpose", "p", "--principle", "q",
 		"--accept", "one holds", "--accept", "jhf confirms on his board after the release")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "wolf", "--model", "m", "--branch", "fixb")
 	return a, id
@@ -223,5 +229,75 @@ func TestTheTickToReviewIsNeverRefusedAndTheWordSendsTheLine(t *testing.T) {
 	sid, msg, _ := strings.Cut(msgs[1], "\x00")
 	if sid != crab || !strings.Contains(msg, "siblings of pipeWait at ") || !strings.Contains(msg, "not changed: land.go:1") || strings.Contains(msg, "not searched") {
 		t.Fatalf("message to %s:\n%s", sid, msg)
+	}
+}
+
+// Review of d4tcja, 1: a line that was given reaches the reviewer whatever the
+// type; "not searched" is said of bugs only.
+func TestAGivenLineReachesTheReviewerOfAFeatureToo(t *testing.T) {
+	t.Parallel()
+	jc := newFakeJcode(t)
+	jc.session(t, "crab", 2000, true)
+	a, id := typedBoard(t, jc, "feature")
+	execute(t, a, "check", id, "1", "go test names the case and passes", "--as", "wolf")
+	if msgs := jc.messages(); len(msgs) != 1 || strings.Contains(msgs[0], "siblings") {
+		t.Fatalf("a feature's review says nothing of siblings: %q", msgs)
+	}
+	execute(t, a, "review", id, "--by", "crab", "--as", "wolf", "--siblings", "pipeWait")
+	msgs := jc.messages()
+	if len(msgs) != 2 || !strings.Contains(msgs[1], "siblings of pipeWait at ") {
+		t.Fatalf("the given line did not reach the reviewer of a feature: %q", msgs)
+	}
+}
+
+// 2: when hug could not read what the branch changed it says so, and does not
+// claim that nothing changed.
+func TestSiblingsSayWhenTheBranchChangesAreUnknown(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	siblingRepo(t, a.Cwd, "fixb", map[string]string{"a.go": "w\nw\n"}, map[string][2]string{"a.go": {"w\nw\n", "w\nx\n"}})
+	git(t, a.Cwd, "branch", "onmain", "main") // the tip is already on main: no changes to read
+	line, err := a.siblingsLine(context.Background(), a.Cwd, "onmain", []string{"w"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(line, "hug could not read what the branch changed") || strings.Contains(line, "of the files changed here") || !strings.Contains(line, "a.go:1") {
+		t.Fatalf("got %s", line)
+	}
+}
+
+// 3: a line break in WORD is refused, in --why folded to a space.
+func TestALineBreakInAWordIsRefusedAndInAWhyFolded(t *testing.T) {
+	t.Parallel()
+	a, id := bugBoard(t, nil)
+	code, out := runText(a, "review", id, "--by", "lion", "--as", "wolf", "--siblings", "pipe\nWait")
+	if code != 2 || !strings.Contains(out, "line break") || !strings.Contains(out, "fix: hug task review "+id+" --by lion --siblings WORD") {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if strings.Contains(taskFile(t, a, id), " siblings of ") {
+		t.Fatal("a refused word was recorded")
+	}
+	if code, out = runText(a, "review", id, "--by", "lion", "--as", "wolf", "--siblings", "none", "--why", "one\ngenerated\r\nfile"); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if f := taskFile(t, a, id); !strings.Contains(f, " siblings: none, one generated file\n") {
+		t.Fatalf("the why was not folded to one line:\n%s", f)
+	}
+}
+
+// 4: five names go to code files first, then tests, then text files.
+func TestSiblingsNameCodeBeforeTestsBeforeText(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	siblingRepo(t, a.Cwd, "fixo", map[string]string{
+		"CHANGELOG.md": "w\n", "docs/a.md": "w\n", "a_test.go": "w\n", "b_test.go": "w\n",
+		"z/code.go": "w\n", "y/more.go": "w\n", "m.go": "w\nx\n",
+	}, map[string][2]string{"m.go": {"x\n", "y\n"}})
+	line, err := a.siblingsLine(context.Background(), a.Cwd, "fixo", []string{"w"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(line, "not changed: m.go:1, y/more.go:1, z/code.go:1, a_test.go:1, b_test.go:1 (+2 more)") {
+		t.Fatalf("got %s", line)
 	}
 }
