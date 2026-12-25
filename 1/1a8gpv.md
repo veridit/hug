@@ -73,6 +73,10 @@ hug land (crab): step: pushed 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 to ci/d3h
 hug land (crab): step: CI run 51861220183 on 43a6447448025c2708afd4b82d8f1bb8dc2e60a4
 hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 extras
 hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 macos
+landed 6dce246 on main 2026-12-25: Tests: a budget stop refuses new work, never the record of work done (1a8gpv)
+landed bd3dd4f on main 2026-12-25: A budget stop refuses new work, never the record of work done (1a8gpv)
+landed e930a09 on main 2026-12-25: A spending alert goes to the board's coordinator (1a8gpv)
+landed acf3a6e on main 2026-12-25: Land 1a8gpv on main (1a8gpv)
 ## History
 - 2026-12-25T17:49 todo -> doing/active (take)
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)

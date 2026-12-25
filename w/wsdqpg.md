@@ -57,6 +57,13 @@ hug land (crab): step: pushed 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 to ci/d3h
 hug land (crab): step: CI run 51861220183 on 43a6447448025c2708afd4b82d8f1bb8dc2e60a4
 hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 extras
 hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 macos
+landed 6bf862f on main 2026-12-25: Test: the command maps hold one entry per line (red), and a dump to compare them…
+landed eff6b60 on main 2026-12-25: Test: also refCommands and the msg flag map (wsdqpg)
+landed 071ac21 on main 2026-12-25: One entry per line in the maps every command change touches (wsdqpg)
+landed 5038937 on main 2026-12-25: Changelog fragment (wsdqpg)
+landed cce4688 on main 2026-12-25: Test: drop the dump, its job is done (wsdqpg)
+landed 179733b on main 2026-12-25: Test: remove the imports the dump left unused (wsdqpg)
+landed cd16e57 on main 2026-12-25: Land wsdqpg on main (wsdqpg)
 ## History
 - 2026-12-25T18:33 todo -> doing/active (take)
 - 2026-12-25T18:39 doing/active -> doing/review (review: panda ticked the last own check)

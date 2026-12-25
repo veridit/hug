@@ -51,6 +51,9 @@ hug land (crab): step: CI run 51861220183 on 43a6447448025c2708afd4b82d8f1bb8dc2
 hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 extras
 hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 macos
 hug land (crab): on main 2ba63d1926e4f988b13be9db75facd6881fb01f8 (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 63ddbae on main 2026-12-25: Tests: land's git answers when git exits, and a silent failure says how it ended…
+landed e36c643 on main 2026-12-25: hug land reads git's answer from files, not pipes, and names a silent failure's…
+landed 2ba63d1 on main 2026-12-25: Land d3hy1v on main (d3hy1v)
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T18:57 doing/active -> doing/review (review)
