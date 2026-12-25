@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzql"
 created: 2026-12-11
 updated: 2026-12-11
 doing_since: "2026-12-25T01:37"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T01:43"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ For: mechanic. Fetch with explicit refspecs: +refs/heads/main, the land branch, 
 ## Depends on
 
 ## Acceptance
-- [ ] A test: hug/tasks moves on the remote during the fetch; release and land still pass
+- [x] A test: hug/tasks moves on the remote during the fetch; release and land still pass
 
 ## Notes
 
@@ -45,5 +47,7 @@ Pattern seen 3 times on 2026-12-11 (cdna1t, snn616, b0d3n7): every approved bran
 
 
 sheep: 7514d561f (branch vgpbbf). FIRST: hug land (Go) already fetches only what it uses: huginn/internal/land/resilience.go:99 'fetch --quiet origin main BRANCHES...' and cleanup.go:138 ('fetch --quiet origin main'): holds, nothing to change there. What was left: scripts/lib-land.sh fetch() ran plain 'git fetch origin' for scripts/land (2 places) and scripts/release (3), which also locks refs/remotes/origin/hug/tasks. RED (run before the fix, not committed apart; test and fix are one commit): scripts/test-land.sh new block 'fetch races' (an unrelated ref and hug/tasks both moved on the remote while their .lock files exist locally) printed 'FAIL fetch races: release --next with a locked unrelated ref and a locked hug/tasks: exit 0', '...prints a version', '...land does not fail at the fetch'; after the fix all 4 PASS. FIX: fetch [BRANCH|FULLSHA...] fetches '+refs/heads/main', each branch and --tags only; a full SHA argument (a land merge to promote, a commit to release) is fetched by itself when not here (it may sit on ci/ only; the first narrow version broke 3 existing cases for this reason: promote not-a-land-merge, release --next SHA x2); hug/tasks, which the scripts only read (task ids, macOS record), is tried once and a failure is one stderr warning, the last fetched is used. scripts/land: fetch BRANCH / fetch SHA (promote); release: fetch SHA / fetch. Ran: scripts/test-land.sh no FAIL line (45 s; all PASS incl. 4 new), internal/repocheck ok. The note's second item (scripts/land exits 1 silently with no '## Unreleased', merge left staged) no longer applies: scripts/land has no Unreleased logic (rg 'Unreleased' scripts/land: no hit), entries are changelog.d fragments. Third item (land merging main's CHANGELOG) obsolete for the same reason. Changelog: changelog.d/vgpbbf.md.
+check 1: scripts/test-land.sh 'fetch races' block, 4 PASS, was FAIL on the plain fetch; 7514d561f
 ## History
 - 2026-12-25T01:37 todo -> doing/active (take)
+- 2026-12-25T01:43 doing/active -> doing/review (review: sheep ticked the last own check)
