@@ -307,8 +307,8 @@ func (c Config) Fork(arg string) error {
 		return err
 	}
 	env := []string{}
-	for _, e := range c.Env { // Fork decides the project: the caller's never leaks in
-		if !strings.HasPrefix(e, "HUG_TEAM_PROJECT=") && !strings.HasPrefix(e, envpkg.Model+"=") && !strings.HasPrefix(e, envpkg.Effort+"=") {
+	for _, e := range c.Env { // a member is only itself (qdxpch): the caller's HUG_USER and HUG_TEAM_* never leak in
+		if !strings.HasPrefix(e, "HUG_TEAM_") && !strings.HasPrefix(e, "HUG_USER=") && !strings.HasPrefix(e, envpkg.Model+"=") && !strings.HasPrefix(e, envpkg.Effort+"=") {
 			env = append(env, e)
 		}
 	}
