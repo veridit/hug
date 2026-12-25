@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T02:21"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T03:09"
 ---
 
 ## Goal
@@ -61,3 +59,6 @@ check 2: crab approved the text with the two wording changes (review by crab), d
 - 2026-12-25T03:09 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T03:11 outcome 1 acknowledged by crab
 - 2026-12-25T03:11 review 2 acknowledged by crab
+- 2026-12-25T03:11 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE a25c2e626db2bfd28067769b2a02833fbeb2227b
