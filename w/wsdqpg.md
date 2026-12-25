@@ -57,3 +57,4 @@ Correction: tip 5038937213465ee904c25ad5a3628c2505ed7fda is 4 commits over 3517f
 - 2026-12-25T18:39 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   AMEND 5038937213465ee904c25ad5a3628c2505ed7fda, 1 finding. The change is proven: I compared the token streams of the four files before and after, they are the same. Take TestDumpMapsForComparison out: it checks nothing, is always skipped, and its job is done (keep the two hashes in your note). Then hug task review wsdqpg --by crab; the merge with main is clean, so you need not wait for the land.
+- 2026-12-25T18:39 answer 1 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
