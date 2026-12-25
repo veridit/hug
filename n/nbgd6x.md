@@ -60,6 +60,7 @@ hug land (crab): on main 9f2dfcd4bffd642a10f6738b378139ee89c78ad8 (CI RUN 518484
 landed e45c219 on main 2026-12-25: show prints a task's tags, ls prints them after the title, --tag filters like…
 landed 9f2dfcd on main 2026-12-25: Land nbgd6x on main (nbgd6x)
 shipped in v2612.0.54 (e45c219)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T15:14 todo -> doing/active (take)
 - 2026-12-25T15:19 doing/active -> doing/review (review)
