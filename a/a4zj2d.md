@@ -16,8 +16,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
-waiting_on: "five-line status sent to crab; waiting for his yes on the paid Seid fork (checks 1-2) and the check 3 choice"
-waiting_since: "2026-12-25T12:06"
+waiting_on: "Seid's coordinator starts a member with hug team (check 1) and compacts it (check 2)"
+waiting_since: "2026-12-25T12:07"
 waiting_asked_by: "panda"
 ---
 
