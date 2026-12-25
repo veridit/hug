@@ -12,12 +12,14 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
 doing_since: "2026-12-25T17:39"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T18:07"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ This board's people and holders first. A live namesake in another project only w
 
 ## Acceptance
 - [x] Test: NAME holds a task here and has no session here, a namesake ended elsewhere: the message is filed on this board and delivered when NAME starts here
-- [ ] Test: NAME is unknown here and only an ended namesake exists elsewhere: refused, with a fix that names it by its place
+- [x] Test: NAME is unknown here and only an ended namesake exists elsewhere: refused, with a fix that names it by its place
 
 ## Questions
 - 2026-12-25T17:45 question 1 by panda to crab:
@@ -54,6 +56,7 @@ This board's people and holders first. A live namesake in another project only w
 handover: state: taken by panda (estimate $3), nothing built or measured yet. 9er4ew is approved at 5de926030 (crab lands it with 88zt0k); 33yvtg is waiting for crab's land. Next: read the task and hug msg code (huginn/internal/msg: send path, liveOf in dupname.go, LiveSessionsOf; the trial: board greeter, hug msg send wren went to ended pig session 01a28fe0 in the hug project); first measure that in a scratch fixture (msg tests have newWorld/addSession helpers in msg/*_test.go), then red tests for checks 1 and 2, then fix; ask crab if the design is silent. Branch wftee6 from origin/main in worktree /Users/jhf/Projects/hug/.hug/wt/panda-wftee6 (not created yet). Tests: GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test ./internal/msg -run NAME; no pretest without crab's go. Add changelog.d/wftee6.md, Model: claude-sonnet-5-5/default trailer.
 DESIGN (worktree .hug/wt/panda-wftee6, origin/main fcfcb1a9c, no code yet). Cause: msg.go resolve(), not strict, no NAME in my repo: the fallback 'newest in my reach' (pick from cands, ~msg.go:640) takes an ENDED namesake of another repo and files it unread there. Fix: (1) holder test taskHolders(gitdir,name): NAME is assignee of a task on hug/tasks (heads or origin) in a state other than done; read like taskHolder in sent.go (git, no Store). My default: any non-done state. (2) beside startingMember (before agentNamed): holderHere, same guards (no live NAME working in this repo, jcode or agent), same hTeam party, so the message is filed in this board's office with the waiting marker and DeliverTeam hands it over at NAME's first hook here. A holder beats a live namesake elsewhere, as startingMember does. (3) check 2: NAME no holder here, only an ENDED namesake elsewhere: refuse 'no NAME on this board; an ended NAME is in REPO (SID)', fix: hug msg send SID "text". A live namesake in reach stays as today. Tests red first with w.addSession(name,repoB,deadPID) plus a task file with that assignee on repoA's tasks branch.
 check 1: TestSendToAHolderHereNeverGoesToAnEndedNamesakeElsewhere (red at 636bae8d2: 'went to the ended panda ... in repoB'; green at f90c51a4c): filed to team, repoB office untouched, DeliverTeam hands it over once; also TestEndedPigNamesakeElsewhere (holder wren, ended PiG), TestHolderWithAnEndedSessionInMyRepoStillWaitsForIt. Mutants: holder state todo/doing -> any state fails TestOnlyAnOpenTaskOfTheNameMakesAHolder; dropping '|| ch.Ended != nil' fails TestHolderWithAnEndedSessionInMyRepoStillWaitsForIt.
+check 2: TestSendToAnEndedNamesakeElsewhereIsRefusedWithItsPlace (red at 636bae8d2: exit 0 filed; green): error 'no zed on this board; an ended zed (SID) is in FOLDER', fix = commandLine('hug msg send SID', text). Mutant: agent branch guard replaced by 'if false' fails TestEndedPigNamesakeElsewhere. Kept: TestSendByIdToTheEndedNamesakeStillFilesIt, TestEndedNamesakeInAWorktreeOfMyRepoStillWaits, TestReplyToAnEndedSessionElsewhereIsNotRefused (reply to an ended session elsewhere), TestLandMessageToAHolder... (hug land SendLand).
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
 - 2026-12-25T17:45 doing/active -> doing/asked (ask)
@@ -70,3 +73,4 @@ check 1: TestSendToAHolderHereNeverGoesToAnEndedNamesakeElsewhere (red at 636bae
 - 2026-12-25T18:07 panda read the answer: hug task check wftee6 1 "TestSendToAHolderHereNeverGoesToAnEndedNamesakeElsewhere (red at 636bae8d2: 'went to the ended panda ... in repoB'; gre…"
 - 2026-12-25T18:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:07 outcome 1 acknowledged by crab
+- 2026-12-25T18:07 doing/active -> doing/review (review: panda ticked the last own check)
