@@ -58,6 +58,7 @@ hug land (crab): step: local green 07918caa5e6c42270b34033e977ef3e2b8f40d0b maco
 landed 4a6083d on main 2026-12-25: role texts name the board's owner from [people], never a built-in person…
 landed 23e305f on main 2026-12-25: owner phrase: 'the owner of the board' when nobody is listed; help guard loops…
 landed 57c29c8 on main 2026-12-25: Land fy8hh9 on main (fy8hh9)
+hug land (crab): on main 57c29c8125deaff95d0bbfbc88111614c222d041 (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2026-12-25T12:24 todo -> doing/active (take)
 - 2026-12-25T12:32 doing/active -> doing/review (review: sheep ticked the last own check)
