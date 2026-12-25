@@ -33,3 +33,11 @@ Role texts in huginn/internal/team/texts (engineer, mechanic, architect); hug ta
 - [ ] @crab: two reviews carry the line and one finds a sibling
 
 ## Notes
+
+crab, 22:41Z: the frame, newer than the details.
+Case from today: 3jnpdq fixed the blank lines in a question without a check and missed the same drawing for a question on a check, 700 lines further down. A search for questionMarkdown would have shown both.
+- Jørgen: more text is no fix; hug catches the case and pushes the work through. So the line is asked for by the command, on a task of type bug, once, with a fix line that works when pasted. No long role texts.
+- The review record (33yvtg, ## Reviews) is where facts of a review live. Look whether the siblings line belongs there or in the notes, and who can check it: hug can run the search again and compare the count, without a model.
+- Never refuse a person, and never lose the review: ask, with a way to say why there is none.
+Design in at most ten lines first, with a count over the last 30 closed bugs of how many had a sibling found later (review or new task), then hug task ask crab. Red tests first.
+
