@@ -338,7 +338,7 @@ func boardUse(root string) (last map[string]time.Time, held map[string]bool) {
 			last[n] = d
 		}
 	}
-	dir := filepath.Join(root, ".hug", "tasks")
+	dir := boardDir(root)
 	if b, err := os.ReadFile(filepath.Join(dir, "hug.toml")); err == nil {
 		for _, m := range reservedRe.FindAllStringSubmatch(string(b), -1) {
 			addName(held, m[1]+m[2])

@@ -174,12 +174,21 @@ func (c Config) rawTexts(role string) (common, roleText string, project bool, er
 // coordinator is the board's coordinator (hug.toml [board] coordinator), "" when
 // there is none or the folder has no board.
 func (c Config) coordinator() string {
-	root := repoRoot(c.Cwd)
+	dir := boardDir(repoRoot(c.Cwd))
+	if dir == "" {
+		return ""
+	}
+	n, _ := hugtask.Coordinator(dir)
+	return n
+}
+
+// boardDir is the folder of the board of the repository at root, the task
+// branch's checkout, where hug.toml is (49ckmt); "" for no repository.
+func boardDir(root string) string {
 	if root == "" {
 		return ""
 	}
-	n, _ := hugtask.Coordinator(root)
-	return n
+	return filepath.Join(root, ".hug", "tasks")
 }
 
 // builtIn fills hug's own texts in for this board (a4zj2d): they name its
@@ -199,11 +208,11 @@ func (c Config) builtIn(text string) string {
 // With none it is "the owner of the board" (fy8hh9). No person is built in.
 func (c Config) owner() string {
 	const none = "the owner of the board"
-	root := repoRoot(c.Cwd)
-	if root == "" {
+	dir := boardDir(repoRoot(c.Cwd))
+	if dir == "" {
 		return none
 	}
-	people, _ := hugtask.People(root)
+	people, _ := hugtask.People(dir)
 	var ns []string
 	for _, p := range people {
 		if p.Name != "" {

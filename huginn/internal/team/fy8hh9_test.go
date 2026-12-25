@@ -13,7 +13,7 @@ func repoWithPeople(t *testing.T, r *rig, toml string) {
 	t.Helper()
 	repo := t.TempDir()
 	os.MkdirAll(filepath.Join(repo, ".git"), 0o755)
-	os.WriteFile(filepath.Join(repo, "hug.toml"), []byte(toml), 0o644)
+	writeBoardToml(t, repo, toml)
 	r.c.Cwd = repo
 }
 
