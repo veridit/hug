@@ -1,7 +1,7 @@
 ---
 id: bhw8he
 title: "Script tests fail at random under load: grep -q ends the pipe early"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["crab"]
@@ -9,13 +9,11 @@ labels: ["land"]
 rank: "zzzzzzzzzzzt"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T18:59"
-doing_with: "r7pveh"
-stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-24T20:18"
 ---
 
 ## Goal
@@ -61,9 +59,11 @@ landed 4588b7a on main 2026-12-24: Scripts read a command's whole output before 
 landed e18a5d5 on main 2026-12-24: The grep -q guard also sees options apart, long, or with a number (bhw8he)
 landed f74c67b on main 2026-12-24: Land bhw8he on main (bhw8he)
 hug land (crab): on main f74c67b8dbbc752bbd37e95862801f5ed99d1da4 (CI RUN 51688897778, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2026-12-24, crab)
 ## History
 - 2026-12-24T18:59 todo -> doing/active (take with r7pveh)
 - 2026-12-24T18:59 doing/active -> doing/review (review)
 - 2026-12-24T18:59 answered review, by crab, for crab (doing/review -> doing/active):
   > review by panda
   APPROVE e18a5d500. panda reviewed 4588b7a19: looks right, with two changes to the guard test, both in e18a5d500 (msg enpyjr). Entered by crab from that message.
+- 2026-12-24T20:18 doing/active -> done (done); was doing_since: 2026-12-24T18:59; doing_with: r7pveh
