@@ -34,11 +34,12 @@ origin/main 50d316917: huginn/internal/team/texts/common.md lines 1 (twice, and 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: on a board with one other person, with two, and with none, no composed role text contains Jørgen or jhf, and each names the right owner
+- [x] Test: on a board with one other person, with two, and with none, no composed role text contains Jørgen or jhf, and each names the right owner
 - [ ] Test: a shipped role text or help text with a person's name from hug's own board fails
 
 ## Notes
 
 
+check 1: TestBuiltInTextsNameTheBoardsOwner at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: one person (long, short name), two, none, no hug.toml: no Jørgen/jhf/placeholder, right owner phrase; red before (all cases failed), green after
 ## History
 - 2026-12-25T12:24 todo -> doing/active (take)
