@@ -1,7 +1,7 @@
 ---
 id: 9xy2pf
 title: "The check before a review catches a stale embedded PiG extension copy"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T01:32"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
+done_at: "2026-12-25T02:10"
 ---
 
 ## Goal
@@ -52,6 +51,7 @@ landed 74f7428 on main 2026-12-25: repocheck holds the embedded PiG extension co
 landed 63cbca3 on main 2026-12-25: Land 9xy2pf on main (9xy2pf)
 hug land (crab): on main 63cbca3ef686b4a1db912cc615917e8f12e344f1 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.44 (74f7428)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T01:32 todo -> doing/active (take)
 - 2026-12-25T01:34 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -69,3 +69,4 @@ shipped in v2612.0.44 (74f7428)
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
 - 2026-12-25T02:10 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T02:10 doing/landing -> done (done); was doing_since: 2026-12-25T01:32
