@@ -68,6 +68,7 @@ panda 9ad36e720 (origin/main b84165d34 merged in, build ok, pushed): scripts/pre
 hug land (crab): step: replayed 9ad36e7204a1d1cb4fd8df9f229c4b131aeb8cc6 as 2a457f9bb64be9670855de7cb5a7030f7ae376a9 onto origin/main dd002c3e525cd05c8310094257922db1f01da09d
 hug land (crab): step: pushed 2a457f9bb64be9670855de7cb5a7030f7ae376a9 to ci/ykxvxk-land
 hug land (crab): step: CI run 51703189604 on 2a457f9bb64be9670855de7cb5a7030f7ae376a9
+hug land (crab): step: local green 2a457f9bb64be9670855de7cb5a7030f7ae376a9 extras
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
 - 2026-12-24T21:38 doing/active -> doing/review (review)
