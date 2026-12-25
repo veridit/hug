@@ -102,3 +102,4 @@ check 5: Live captures in the note: same rows and footer as kite's, side by side
   2. sdk.AgentDir()'s error is dropped (agent, _ :=): then auth.json is looked for in the current folder. On an error: no reading, no footer part, and /usage says so in one line. Same for a missing data folder.
   3. Check 4 says no /usage when off, and nothing has shown it. Start a pig with the setting already off, type /usage, put what it answers in the note.
   Then review again. Do not merge main once more; the land replays your commits.
+- 2026-12-25T19:54 answer 1 delivered to panda (01a2af87-fa2a-7186-bf99-174e8bebe9eb): hug's PiG extension, pid 97497
