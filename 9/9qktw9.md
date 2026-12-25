@@ -43,6 +43,7 @@ sheep f330a2243: header sentence added to reindex_golden_test.go per crab's ruli
 hug land (crab): step: replayed f330a2243649ea150e8329876431e98bec7a3407 as cd1cacd977d47912fcfb9f3d529a0d4999c83e8e onto origin/main 15ec680c36846a6419daac1bb81771a2d1bbf980
 hug land (crab): step: pushed cd1cacd977d47912fcfb9f3d529a0d4999c83e8e to ci/g5rw1v-s2fzxz-exj7gq-9qktw9-land
 hug land (crab): step: CI run 51716993110 on cd1cacd977d47912fcfb9f3d529a0d4999c83e8e
+hug land (crab): step: local green cd1cacd977d47912fcfb9f3d529a0d4999c83e8e extras
 ## History
 - 2026-12-24T22:58 todo -> doing/active (take)
 - 2026-12-24T23:04 doing/active -> doing/review (review: sheep ticked the last own check)
