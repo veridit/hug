@@ -35,7 +35,7 @@ cliCaller in huginn/internal/msg finds no jcode id and no Antigravity or PiG mar
 - [ ] Note: what a Claude Code shell and a Codex shell carry that names the session, seen on this Mac
 - [x] Test: a send from each app's shell has the session's own name as sender, never the OS user
 - [x] Test: hug task note and ask from each app record that name
-- [ ] Test: the first line in both apps gives the name and the command to reach the coordinator
+- [x] Test: the first line in both apps gives the name and the command to reach the coordinator
 
 ## Notes
 
@@ -61,5 +61,6 @@ handover: state: ykxvxk red tests for step 2 pushed at 77abf20e8 on branch ykxvx
 panda 39fe801ff pushed on ykxvxk (based on je6dqa f679a676f; not rebased: crab lands je6dqa first). Step 2+hook built: msg.EnsureAgentSession, near kinds claude/codex (recorded pid above hug, newer record wins), verifyCC (env id must equal record), ccUnknown refusal 'hug does not know this Claude Code session yet' fix 'hug mem install claude|codex' (proc name exact, or CLAUDECODE/CLAUDE_CODE_SESSION_ID/CODEX_THREAD_ID with no jcode session), AgentCaller same, HUG_USER names claude/codex when free, harness.ProcName (darwin/linux), hook ccSessionStep (claude pid=CLAUDE_PID; codex nearest ancestor named codex; else nothing recorded, coordinator-only line). Ran whole packages ok (niced): huginn/internal/msg 111s, agents, huginn/run, harness, muninn/run; cli by name Agent|AskNoteAnswer ok; whole cli, pretest NOT run. Mutants killed: env id alone (SendUnderTheirOwnName), wrong id (VariableAlone), dead pid (VariableAlone), name prefix (NoClaudeOrCodexAboveIsThePerson), resume no pid (ResumeTakesTheNewPid), farthest wins (NearestAgentWins), codex name check removed = codex guessed (VariableAlone, new rows), markers unread (VariableAlone), proc scan removed (NeverThePerson). Not proven: live Claude/Codex (probe is crab's); codex hook test only the cannot-place case (no seam for a fake codex process in muninn/run, msg fixture covers placed). je6dqa/changelog.d/je6dqa.md still says Claude/Codex give coordinator without command: now outdated once this lands. Fix lines say 'hug mem install' per crab ruling 2.
 check 2: 39fe801ff: TestClaudeAndCodexSendUnderTheirOwnName (sender is session's own name, harness claude/codex), TestClaudeAndCodexAreNeverThePerson, VariableAloneIsNotEnough; mutants above killed
 check 3: 39fe801ff: TestAskNoteAnswerRecordTheAgentNotTheSessionOrModel/{pig,claude,codex}, TestAgentCallerKnowsClaudeAndCodexSessions
+check 4: 39fe801ff: TestClaudeFirstLineNamesTheSessionAndTheCoordinator (name, 'hug msg send crab', once), TestCodexHookThatCannotPlace...
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
