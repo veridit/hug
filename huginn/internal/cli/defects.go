@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -17,16 +18,17 @@ import (
 
 // Defect is one task's rows in a project's known-defect lists (8vw5fy).
 type Defect struct {
-	Task     string   `json:"task,omitempty"`
-	Missing  string   `json:"missing,omitempty"`
-	Title    string   `json:"title,omitempty"`
-	State    string   `json:"state,omitempty"`
-	Assignee []string `json:"assignee,omitempty"`
-	Rows     int      `json:"rows"`
-	Where    []string `json:"where"`
-	Unowned  string   `json:"unowned,omitempty"` // why nobody owns it: "", or the reason
-	Fix      string   `json:"fix,omitempty"`
-	IdleDays *int     `json:"idle_days,omitempty"`
+	Task        string   `json:"task,omitempty"`
+	Missing     string   `json:"missing,omitempty"`
+	Title       string   `json:"title,omitempty"`
+	State       string   `json:"state,omitempty"`
+	Assignee    []string `json:"assignee,omitempty"`
+	Rows        int      `json:"rows"`
+	Where       []string `json:"where"`
+	Unowned     string   `json:"unowned,omitempty"` // why nobody owns it: "", or the reason
+	Fix         string   `json:"fix,omitempty"`
+	IdleDays    *int     `json:"idle_days,omitempty"`
+	IdleUnknown bool     `json:"idle_unknown,omitempty"`
 }
 
 // runDefects is hug task defects [--check]: the rows of the project's
@@ -54,7 +56,7 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 		return nil, &OperationError{Problem: "hug task defects reads the project's list files from a Git checkout", Fix: "cd /path/to/your/git/repo && hug task defects"}
 	}
 	top := filepath.Clean(strings.TrimSpace(out))
-	files, e := defectFiles(ctx, top, globs)
+	files, noFile, e := defectFiles(ctx, top, globs)
 	if e != nil {
 		return nil, e
 	}
@@ -103,7 +105,7 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 			listed[d.Task] = true
 		}
 	}
-	moved := a.defectMoves(ctx, top, files, tasks, listed)
+	moved, historyOK := a.defectMoves(ctx, top, files, tasks, listed)
 	now := task.Now()
 	for _, k := range order {
 		d := group[k]
@@ -124,6 +126,8 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 				n = 0
 			}
 			d.IdleDays = &n
+		} else if d.Task != "" && !historyOK {
+			d.IdleUnknown = true
 		}
 		defects = append(defects, *d)
 	}
@@ -153,7 +157,14 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 	if len(defects) == 0 {
 		text.WriteString("no rows in " + strings.Join(globs, ", ") + ": nothing is listed as a known defect\n")
 	}
-	r := Reply{"defects": defects, "rows": total, "unowned": unowned, "defects_text": text.String(), "next": "hug task next"}
+	for _, g := range noFile {
+		fix := "correct or remove it in hug.toml [defects] (lists = [...]); a list that is gone for good is removed there"
+		text.WriteString("pattern " + strconv.Quote(g) + " matches no file\n  fix: " + fix + "\n")
+	}
+	r := Reply{"defects": defects, "patterns_without_file": noFile, "rows": total, "unowned": unowned, "defects_text": text.String(), "next": "hug task next"}
+	if len(noFile) > 0 && unowned == 0 {
+		r["next"] = "correct or remove the pattern " + strconv.Quote(noFile[0]) + " in hug.toml [defects]"
+	}
 	if unowned > 0 {
 		for _, d := range defects {
 			if d.Unowned != "" {
@@ -161,10 +172,10 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 				break
 			}
 		}
-		if f.has("check") {
-			r["fix"] = r["next"]
-			r["exit_code"] = 1
-		}
+	}
+	if f.has("check") && (unowned > 0 || len(noFile) > 0) {
+		r["fix"] = r["next"]
+		r["exit_code"] = 1
 	}
 	return r, nil
 }
@@ -199,6 +210,9 @@ func defectLine(d Defect) string {
 	if d.IdleDays != nil {
 		line += "  idle " + strconv.Itoa(*d.IdleDays) + "d"
 	}
+	if d.IdleUnknown {
+		line += "  idle unknown"
+	}
 	if d.Title != "" {
 		line += "  " + d.Title
 	}
@@ -213,37 +227,59 @@ func defectLine(d Defect) string {
 // starts (a test counts them).
 var defectGitTrace func(args []string)
 
-func defectGit(ctx context.Context, top string, args ...string) string {
+func defectGit(ctx context.Context, top string, args ...string) (string, error) {
 	if defectGitTrace != nil {
 		defectGitTrace(args)
 	}
-	b, e := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", top}, args...)...).Output()
-	if e != nil {
-		return ""
+	if defectGitFail != nil {
+		if e := defectGitFail(args); e != nil {
+			return "", e
+		}
 	}
-	return string(b)
+	c := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", top}, args...)...)
+	var stderr strings.Builder
+	c.Stderr = &stderr
+	b, e := c.Output()
+	if e != nil {
+		return "", fmt.Errorf("git %s: %s", args[0], strings.TrimSpace(stderr.String()+" "+e.Error()))
+	}
+	return string(b), nil
 }
+
+// defectGitFail is a test seam: a git command it returns an error for fails.
+var defectGitFail func(args []string) error
 
 // defectFiles are the list files: the tracked and the untracked-but-not-
 // ignored files git knows that a pattern matches, one git call; git's own
 // glob (** for any folders) does the matching. Ignored folders (other
 // checkouts, build output) and the board's .hug are not looked into.
-func defectFiles(ctx context.Context, top string, globs []string) ([]string, error) {
-	args := []string{"ls-files", "-z", "--cached", "--others", "--exclude-standard", "--"}
-	for _, g := range globs {
-		args = append(args, ":(glob)"+g)
-	}
-	args = append(args, ":(exclude).hug", ":(exclude).git")
-	var out []string
+func defectFiles(ctx context.Context, top string, globs []string) (files, noFile []string, err error) {
 	seen := map[string]bool{}
-	for _, f := range strings.Split(defectGit(ctx, top, args...), "\x00") {
-		if f != "" && !seen[f] {
-			seen[f] = true
-			out = append(out, f)
+	for _, g := range globs {
+		out, e := defectGit(ctx, top, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ":(glob)"+g, ":(exclude).hug", ":(exclude).git")
+		if e != nil {
+			return nil, nil, &OperationError{Problem: "hug task defects could not list the files of pattern " + strconv.Quote(g) + ": " + e.Error(),
+				Fix: "run  git -C " + top + " ls-files -- ':(glob)" + g + "'  and fix what it says, or correct the pattern in hug.toml [defects]"}
+		}
+		found := false
+		for _, f := range strings.Split(out, "\x00") {
+			// A tracked list deleted in the tree but not yet committed is still
+			// in the index: gone, not a failure.
+			if _, e := os.Stat(filepath.Join(top, f)); f == "" || e != nil {
+				continue
+			}
+			found = true
+			if !seen[f] {
+				seen[f] = true
+				files = append(files, f)
+			}
+		}
+		if !found {
+			noFile = append(noFile, g)
 		}
 	}
-	sort.Strings(out)
-	return out, nil
+	sort.Strings(files)
+	return files, noFile, nil
 }
 
 // defectMoves is, per listed task, when its defect last moved: the later of
@@ -251,10 +287,11 @@ func defectFiles(ctx context.Context, top string, globs []string) ([]string, err
 // the board's: its commits name every task a note touched) and a commit in
 // which a row of it left a list file; before any, the first commit that
 // listed it. A note is not moving. Two git logs for all the tasks.
-func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks []task.Task, listed map[string]bool) map[string]time.Time {
-	out := map[string]time.Time{}
+func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks []task.Task, listed map[string]bool) (out map[string]time.Time, ok bool) {
+	out = map[string]time.Time{}
+	ok = true
 	if len(listed) == 0 {
-		return out
+		return out, ok
 	}
 	refs := []string{"--exclude=hug/*", "--branches", "--exclude=*/hug/*", "--remotes"}
 	// Row history: one git call for all the lists.
@@ -279,7 +316,9 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 			}
 			minus, plus = map[string]int{}, map[string]int{}
 		}
-		for _, l := range strings.Split(defectGit(ctx, top, args...), "\n") {
+		hist, he := defectGit(ctx, top, args...)
+		ok = ok && he == nil
+		for _, l := range strings.Split(hist, "\n") {
 			switch {
 			case strings.HasPrefix(l, "HUGTS "):
 				flush()
@@ -325,7 +364,9 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 	args = append(args, "--format=HUGTS %ct%n%B%nHUGEND")
 	re := regexp.MustCompile("(?i)" + word)
 	var ts time.Time
-	for _, l := range strings.Split(defectGit(ctx, top, args...), "\n") {
+	named, ne := defectGit(ctx, top, args...)
+	ok = ok && ne == nil
+	for _, l := range strings.Split(named, "\n") {
 		switch {
 		case strings.HasPrefix(l, "HUGTS "):
 			n, _ := strconv.ParseInt(l[len("HUGTS "):], 10, 64)
@@ -344,5 +385,5 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 			out[id] = at
 		}
 	}
-	return out
+	return out, ok
 }
