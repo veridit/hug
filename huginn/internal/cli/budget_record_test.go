@@ -77,7 +77,7 @@ func TestBudgetDonePassesUnderBothStops(t *testing.T) {
 func TestBudgetOneTickIsNoProjection(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t)
-	fourChecks(t, a, one, "--estimate", "50")
+	fourChecks(t, a, one, "--estimate", "70")
 	allowed(t, a, "check", one, "1", "evidence here")
 	allowed(t, a, "next")
 	allowed(t, a, "note", one, "still going")
@@ -104,5 +104,17 @@ func TestBudgetStopFixNamesTheAmountThatLifts(t *testing.T) {
 		execute(t, a, "set", one, "--budget", m[1])
 		a.Env["HUG_USER"] = "tester"
 		allowed(t, a, "next")
+	}
+}
+
+// A projection from one tick is no reason to ask for more money: over budget
+// at one tick, the amount lifts the spent money only.
+func TestBudgetStopFixIgnoresAOneTickProjection(t *testing.T) {
+	t.Parallel()
+	a, one, _ := costBoard(t)
+	fourChecks(t, a, one, "--budget", "90")
+	execute(t, a, "check", one, "1", "evidence here")
+	if _, out := runText(a, "next"); !strings.Contains(out, "hug task set "+one+" --budget 95\"") {
+		t.Fatalf("want 95 (spent 94 + 1), not the projection of one tick:\n%s", out)
 	}
 }

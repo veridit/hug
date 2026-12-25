@@ -53,9 +53,13 @@ func budgetReport(t task.Task, rows []piglog.Spend) Reply {
 	projected := 0.0
 	projection := "pending"
 	if done > 0 && len(rows) > 0 {
-		projected = total.Cost * float64(count) / float64(done)
-		projection = money(projected)
-		r["projection"] = projected
+		projection = money(total.Cost * float64(count) / float64(done))
+		r["projection"] = total.Cost * float64(count) / float64(done)
+		// One tick is no evidence of the pace: the projection informs and
+		// stops nothing before the second (1a8gpv). Spent still floors it.
+		if done >= 2 {
+			projected = total.Cost * float64(count) / float64(done)
+		}
 	}
 	spent := "no PiG calls recorded"
 	if len(rows) > 0 {
@@ -72,6 +76,7 @@ func budgetReport(t task.Task, rows []piglog.Spend) Reply {
 	}
 	if reason != "" {
 		r["stop"] = true
+		r["lift"] = math.Max(projected, total.Cost)
 		summary = reason + ": stop and ask: " + summary
 	}
 	r["summary"] = summary
@@ -149,10 +154,11 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 }
 
 // stoppedMay says what a stopped holder may still do (finch's call 2,
-// Jørgen 2026-12-17): read anything but next, ask, wait, answer on any task,
-// a handover note on a stopped task, and give a stopped task back (set
-// --state todo, no other field). Ticks, strikes, done, take, edit, next and
-// other writes wait for the answer. onStopped: the command names a stopped
+// Jørgen 2026-12-17; 1a8gpv, crab): read anything but next, ask, wait, answer
+// and file a new task on any task, and on the stopped task the record of work
+// done: note, tick, strike, review, done, and give it back (set --state todo,
+// no other field). A stop refuses new work only: take, next, edit and other
+// writes wait for the answer. onStopped: the command names a stopped
 // task. people add is not here: an agent's word does not make it a person;
 // a bare people lists the names to ask.
 func stoppedMay(cmd string, f flags, onStopped bool) bool {
@@ -160,11 +166,11 @@ func stoppedMay(cmd string, f flags, onStopped bool) bool {
 		return true
 	}
 	switch cmd {
-	case "ask", "wait", "answer", "sync", "resume":
+	case "ask", "wait", "answer", "sync", "resume", "new":
 		return true
 	case "people":
 		return len(f.args) == 0
-	case "note":
+	case "note", "check", "strike", "review", "done":
 		return onStopped
 	case "set":
 		if !onStopped || f.get("state") != "todo" {
@@ -242,19 +248,39 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 		return nil
 	}
 	report := budgetReport(*target, piglog.Of(a.spends(s), target.ID))
-	return &OperationError{Problem: fmt.Sprintf("%s: %s", target.ID, report["summary"]), Fix: askFix(s, target.ID, actor)}
+	return &OperationError{Problem: fmt.Sprintf("%s: %s", target.ID, report["summary"]), Fix: stopFix(s, *target, report, actor)}
+}
+
+// stopFix is askFix with the amount that lifts the stop (1a8gpv): the next
+// whole dollar above both the spent money and the projection, so the budget
+// someone else sets clears budgetReport's stop. No dollar sign: the line is
+// pasted into a shell.
+func stopFix(s *session, t task.Task, report Reply, actor string) string {
+	spent, _ := report["spent"].(float64)
+	projected, _ := report["projection"].(float64)
+	lift, _ := report["lift"].(float64) // spent, or the projection when two ticks make it one
+	amount := int64(math.Floor(lift)) + 1
+	budget := "not set"
+	if t.Budget != "" {
+		budget = t.Budget
+	}
+	return fmt.Sprintf(`hug task ask %s --to %s "Spending alert: spent %.2f USD of budget %s, projection %.2f USD. To continue: hug task set %s --budget %d"`, t.ID, askTo(s, actor), spent, budget, projected, t.ID, amount)
 }
 
 // askFix names the one person to ask when the board has one besides actor
 // (a stopped agent must not be told to ask itself), else NAME.
 func askFix(s *session, id, actor string) string {
+	return fmt.Sprintf(`hug task ask %s --to %s "Spending alert. Should I stop or continue with a revised budget?"`, id, askTo(s, actor))
+}
+
+func askTo(s *session, actor string) string {
 	to := "NAME"
 	people, _ := task.People(s.r.Dir)
 	people = slices.DeleteFunc(slices.Clone(people), func(p task.Person) bool { return p.Short == actor })
 	if len(people) == 1 {
 		to = people[0].Short
 	}
-	return fmt.Sprintf(`hug task ask %s --to %s "Spending alert. Should I stop or continue with a revised budget?"`, id, to)
+	return to
 }
 
 // budgetSetGuard refuses a budget change by a name that holds or held the
