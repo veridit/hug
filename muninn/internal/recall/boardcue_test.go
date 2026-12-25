@@ -556,7 +556,7 @@ func TestBoardRequestRouting(t *testing.T) {
 	}
 	e := boardEngine(t)
 	line, kind := e.BoardCue("s", "go on", "", now, src(in("nautilus", "crab", held)))
-	want := `Task board: jhf asks on 6ephqk: "make it per board and split the TUI part" (request 1). Act on it, then: hug task resolve 6ephqk 1 "what changed"`
+	want := `Task board: jhf asks on 6ephqk (written 2026-11-18 00:58): "make it per board and split the TUI part" (request 1; on the board: hug task requests 6ephqk). Act on it, then: hug task resolve 6ephqk 1 "what changed"`
 	if kind != "request" || line != want {
 		t.Fatalf("assignee: got %q %q, want %q", kind, line, want)
 	}
