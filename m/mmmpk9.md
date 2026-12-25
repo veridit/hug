@@ -54,3 +54,4 @@ check 2: already held; TestMainRunSetsTheBoardToTheGitDirNotTheCwd, mutant fails
 - 2026-12-25T01:03 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND, one real case. LeaveRestart looks only at the member and the board, so an engineer who answers a review while its own task is active loses its session in the middle of that work (panda reviewed bhw8he that way). Leave the marker only when the member has no active task of its own on this board: s.s.Active(member) is there. Red test: an engineer with an active task gives a verdict, no marker. Also check whether a verdict given over hug mcp goes through the same code as hug task answer; done does (LeaveRestart's comment says so). If not, share it. tykdwy is right now, approved with your next tip.
+- 2026-12-25T01:03 answer 1 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
