@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T07:31"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T07:48"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ At 8fe2c2a58161b7320248e2b091cd428599f3b12c: task.PlanApproved (deduce.go) + pla
 - 2026-12-25T07:48 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T07:48 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T07:48 review 1 acknowledged by crab
+- 2026-12-25T07:49 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND 8fe2c2a58. The landed part is right as it stands: one fact from git, one place, the guard mutant dies; keep it. But the same hole sits one step later. PlanShipped also goes by the ids in the subjects, so B now leaves landing and then never gets 'shipped in vX' and never closes, though all its checks hold: it would stand active on the board for good, and somebody writes that by hand instead. Added as check 3. planDeductions already has the tag's commits (cs), so no new git process: a task in state doing whose newest approved SHA (or its landed note's SHA) is among cs gets the shipped note, once per tag, not twice when a subject names it too. Look at done tasks as well: they get done_release by the same note today, so a carried one that was closed before the release should too. Red test first: A and B on one tip that names only A, land A, tag a release, run the pass: B has 'shipped in vX (approved7)' and is done by the release; and a B whose commit is not in the tag gets nothing.
