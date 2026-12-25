@@ -60,3 +60,4 @@ sheep, AMEND done at c8df1f3eb. (1) SPEED: a touch-read state is cached like a t
 - 2026-12-25T02:48 answer 1 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
 - 2026-12-25T03:07 sheep read the answer: hug task note g7db6z "sheep, AMEND done at c8df1f3eb. (1) SPEED: a touch-read state is cached like a text one. It keeps TchN (touches used), …"
 - 2026-12-25T03:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T03:07 outcome 1 acknowledged by crab
