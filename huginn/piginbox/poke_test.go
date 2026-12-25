@@ -165,3 +165,22 @@ func TestTaskHeadFollowsTheTaskBranchInAnotherWorktree(t *testing.T) {
 		t.Errorf("no task branch: head %s; want the row's worktree head %s", got, want)
 	}
 }
+
+// ywbp42: a task approved by its reviewer (the row says landing: the SHA) is
+// waiting for the coordinator's land; its engineer has nothing to do, so a
+// stalled member is not poked about it, kwfnsj put the word in the TUI and
+// plan only and left stage "active" for every other reader.
+func TestPokeSkipsATaskThatIsApprovedAndWaitingForTheLand(t *testing.T) {
+	r := string(row("active", "check 1: SHA abc", "ticked|first thing", "ticked|second thing"))
+	landing := strings.Replace(r, `"state":"doing"`, `"state":"doing","landing":"add506cea02df95e68ee02677a092f669b7a15ef"`, 1)
+	if got, _ := (&Poker{}).Poke([]byte(strings.TrimSpace(landing)), "h1", ""); !strings.Contains(r, "ticked") || got != "" {
+		t.Errorf("an approved task waiting for the land was poked:\n%s", got)
+	}
+	if id := ActiveTask([]byte(landing)); id != "" {
+		t.Errorf("ActiveTask names %s, an approved task waiting for the land", id)
+	}
+	// The same row without the approval is still poked: the guard is the landing.
+	if got, _ := (&Poker{}).Poke([]byte(strings.TrimSpace(r)), "h1", ""); !strings.Contains(got, "no review") && got == "" {
+		t.Errorf("an unapproved task with all checks ticked is not poked")
+	}
+}
