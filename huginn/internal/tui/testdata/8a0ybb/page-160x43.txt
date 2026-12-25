@@ -37,7 +37,7 @@ Goal stays as long as today or is cut to 1-2 sentences with the rest in Details.
 before build. Order (Jørgen 11:31Z): the DESCRIPTION heading goes; the sections are FOR YOU, Purpose, Principle, Goal, Acceptance, then the short sections      
 (Files, Depends on, Parent and children, open requests), then the long ones: Relevant details, Notes, History.                                                  
                                                                                                                                                                 
-▸ ACCEPTANCE ○3 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                                                                                  
+▸ ACCEPTANCE ○3 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                                        
 > ☒ 1. Jørgen approves a mock of p87ngv's detail with FOR YOU first, the link, and the short-to-long order (frames attached) (not relevant: the FOR YOU mock is 
        replaced: Jørgen chose scroll-to-question, no FOR YOU block (request 1, 2026-11-20); new mock is check 10, crab, 2026-11-20)                             
 ↓── Task 1 of 1 · 8% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
