@@ -1,0 +1,1 @@
+- The cli tests run in parallel where nothing process-wide is touched (206 more tests), a test keeps it so, and a copied board with tasks replaces repeated hug commands in the cost tests: 816 s to about 583 s wall and 838 to 707 CPU s on this Mac (test code only).
