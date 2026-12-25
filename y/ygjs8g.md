@@ -76,3 +76,4 @@ sheep: ready for review at dd880a910 (branch ygjs8g, pushed). Gap 1 (team ls cou
   6. Enter, live: your own tmux server, --pig a small script that writes its arguments to a file and ends. Show the file in the note.
   Your question: leave it. hug team run foreman --name OTHER is a trial by design and is not refused.
   A red test first for 1, 2 and 5 this time.
+- 2026-12-25T19:36 answer 1 delivered to sheep (01a2af87-636d-70d3-b458-851e83a3cc2a): hug's PiG extension, pid 89582
