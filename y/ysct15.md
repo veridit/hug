@@ -34,7 +34,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 ## Depends on
 
 ## Acceptance
-- [ ] footer reads like 'a row with › has more choices: Enter shows them' and the no-choices line names ? (golden)
+- [x] footer reads like 'a row with › has more choices: Enter shows them' and the no-choices line names ? (golden)
 - [ ] ? in the palette opens help; F1 still works (test)
 - [ ] '74ct' offers hd74ct; a prefix match is listed first (test)
 - [ ] @jhf: link dependency 74ct finds hd74ct, and ? shows help
@@ -42,5 +42,6 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 ## Notes
 
 
+check 1: footer 'Palette · N choices, ID's first · type to narrow · › has more choices: Enter shows them · ? help', 80 cols '› more: Enter · ? help'; TestPaletteFooterSaysWhatTheChevronMeans, TestPaletteFooterFitsTheWidth (100/80/60); goldens testdata/palette updated; 1f89db633
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
