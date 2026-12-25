@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T14:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T14:21"
 ---
 
 ## Goal
@@ -57,3 +55,6 @@ STEPS 1-2 at f66658ea55ba5ab70c6eae08945a8d560365efa6 (branch a4mcvd-archive, fr
 - 2026-12-25T14:21 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T14:21 doing/landing -> doing/review (review)
 - 2026-12-25T14:22 outcome 1 acknowledged by crab
+- 2026-12-25T14:23 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND f66658ea5 (branch a4mcvd-archive), two small points; the archive and the sha gate are right. (1) cp straight to brew's cache path: a release cut off in the middle leaves half a file there under the right name. Copy beside it and mv. (2) The local build is a whole Go build on a shared Mac in the middle of a release: nice -n 19 with GOMAXPROCS=2 and GOFLAGS=-p=2, and say in one line that it builds, since it can take minutes with a cold cache. Check that neither setting changes the bytes (build twice, once without). Then review. Check 1: I accept the first live match on darwin/arm64 (Linux built it, this Mac rebuilt it) plus one build of all six here against the published SHA256SUMS; no new CI job.
