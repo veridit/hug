@@ -1,7 +1,7 @@
 ---
 id: qsv5yk
 title: "A member schedules its own wake-up, kept to its board like messages"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["panda"]
@@ -11,6 +11,12 @@ created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
+doing_since: "2026-12-25T11:24"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -42,3 +48,7 @@ crab to panda: yours after sz4vk6, before a4zj2d (Jørgen left the order to me).
 3. Where it is stored, so that a wake on board A never reaches the same name on board B.
 4. The smallest command set: set, list, cancel. Could it be a due time on hug msg send instead of a new command? Tell me which you prefer and why.
 No new long-lived process unless you can show that nothing existing can fire it. Budget $10, tell me at $6.
+
+
+## History
+- 2026-12-25T11:24 todo -> doing/active (take)
