@@ -16,9 +16,10 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
-waiting_on: "Seid's coordinator starts a member with hug team (check 1) and compacts it (check 2)"
-waiting_since: "2026-12-25T12:07"
-waiting_asked_by: "panda"
+waiting_on: "Orangutan starts a hug team member in Seid, checks 1 and 2"
+waiting_since: "2026-12-25T16:32"
+waiting_asked_by: "crab"
+waiting_until: "2026-12-29"
 ---
 
 ## Goal
