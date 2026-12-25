@@ -2,9 +2,15 @@ package msg
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/internal/harness"
@@ -174,4 +180,161 @@ func (e Env) LiveNames() []string {
 		}
 	}
 	return out
+}
+
+// startingMember is the member of the board at gitdir that hug team run
+// started under name when no live session of that name works in the board
+// yet (h98fb0): DATA/team/live/NAME.json of this board names a running hug
+// team run. Its PiG run has not registered, or its next session has not
+// started (the gap between two sessions of a running member). Any session of
+// the name that works in the board wins, as before: the member's own run is
+// then found by the ordinary path.
+func (e Env) startingMember(addr, name, gitdir string) (Party, place, bool) {
+	if gitdir == "" || e.AgentsDir == "" {
+		return Party{}, place{}, false
+	}
+	now := time.Now()
+	if e.Now != nil {
+		now = e.Now()
+	}
+	l := harness.AddTeamLive(nil, filepath.Dir(e.AgentsDir), gitdir, now)
+	if l == nil {
+		return Party{}, place{}, false
+	}
+	if _, ok := l.Names[name]; !ok {
+		return Party{}, place{}, false
+	}
+	if e.liveJcodeIn(name, gitdir) > 0 {
+		return Party{}, place{}, false
+	}
+	if ag, ok := e.agentNamed(context.Background(), name); ok && e.agentLive(context.Background(), ag) {
+		if _, tp, err := agentParty(ag, addr); err == nil && tp.GitDir == gitdir {
+			return Party{}, place{}, false
+		}
+	}
+	folder := repoOf(gitdir)
+	tp, err := locate(folder)
+	if err != nil {
+		return Party{}, place{}, false
+	}
+	return Party{Address: addr, Name: name, Harness: hTeam, Folder: folder, Repo: tp.Repo, Client: tp.Client}, tp, true
+}
+
+// waitingMarker is the file a send leaves in DATA/team/waiting when it files
+// a message for starting member name of the board at gitdir ("" for none).
+func (e Env) waitingMarker(gitdir, name string) string {
+	if gitdir == "" || e.AgentsDir == "" || name == "" {
+		return ""
+	}
+	h := sha256.Sum256([]byte(filepath.Clean(gitdir)))
+	return filepath.Join(filepath.Dir(e.AgentsDir), "team", "waiting", hex.EncodeToString(h[:6])+"-"+safe(name))
+}
+
+// DeliverTeam is hug's hook at a PiG session's turn (h98fb0): the messages
+// filed for member NAME of this board while it was starting, each once. The
+// session is NAME by its record or its HUG_USER (user). The delivered receipt
+// is the claim, so a later session of the member never gets them again, and of
+// two hooks at once one gets them. Unread stays unread until hug msg read.
+func (e Env) DeliverTeam(session, user, folder string) ([]string, error) {
+	// The ordinary case costs one directory read: no marker, no member is
+	// starting, so no name is looked up and no office is read. A sender left
+	// one when it filed for a starting member (DATA/team/waiting/BOARD-NAME).
+	if e.AgentsDir == "" || session == "" {
+		return nil, nil
+	}
+	ents, _ := os.ReadDir(filepath.Join(filepath.Dir(e.AgentsDir), "team", "waiting"))
+	if len(ents) == 0 {
+		return nil, nil
+	}
+	name := strings.ToLower(e.AgentName(hPig, session))
+	if name == "" {
+		name = strings.ToLower(strings.TrimSpace(user))
+	}
+	if name == "" {
+		return nil, nil
+	}
+	var any bool
+	for _, en := range ents {
+		if strings.HasSuffix(en.Name(), "-"+safe(name)) {
+			any = true
+		}
+	}
+	if !any {
+		return nil, nil
+	}
+	p, err := locate(canonical(folder))
+	if err != nil {
+		return nil, err
+	}
+	c := me{Party: Party{Name: name, Session: session, Harness: hPig, Folder: canonical(folder), Repo: p.Repo, Client: p.Client}, at: p}
+	// Of this board and name. The marker goes before the offices are read, so
+	// a message filed meanwhile leaves a new one; a lost marker loses no
+	// message: it stays unread in hug msg inbox.
+	marker := e.waitingMarker(p.GitDir, name)
+	if marker == "" {
+		return nil, nil
+	}
+	if _, err := os.Stat(marker); err != nil {
+		return nil, nil
+	}
+	os.Remove(marker)
+	wait, done := "waiting-team-"+safe(name)+".json", "delivered-team-"+safe(name)+".json"
+	type cand struct {
+		m Message
+		o Office
+	}
+	var cands []cand
+	for _, o := range e.offices(c.at) {
+		if e.onList != nil {
+			e.onList()
+		}
+		waiting, closed := map[string]bool{}, map[string]bool{}
+		for _, rp := range o.list("receipt") {
+			parts := strings.Split(rp, "/")
+			if len(parts) != 3 {
+				continue
+			}
+			switch parts[2] {
+			case wait:
+				waiting[parts[1]] = true
+			case done:
+				closed[parts[1]] = true
+			}
+		}
+		for id := range waiting {
+			if closed[id] {
+				continue
+			}
+			body, err := o.read("msg/" + id + ".json")
+			if err != nil {
+				continue
+			}
+			var m Message
+			if json.Unmarshal(body, &m) != nil || m.ID != id || m.To.Harness != hTeam || m.To.Name != name || m.To.Repo != c.Repo || e.forEarlierHolder(c, m) {
+				continue
+			}
+			cands = append(cands, cand{m, o})
+		}
+	}
+	sort.SliceStable(cands, func(i, j int) bool {
+		a, b := cands[i].m, cands[j].m
+		return a.At < b.At || a.At == b.At && a.ID < b.ID
+	})
+	var out []string
+	for _, cd := range cands {
+		m, o := cd.m, cd.o
+		b, _ := json.MarshalIndent(Receipt{ID: m.ID, At: e.Now().UTC().Format(time.RFC3339), Kind: "delivered", Reader: c.Party}, "", "  ")
+		add := Office.add
+		if e.addReceipt != nil {
+			add = e.addReceipt
+		}
+		if err := add(o, "hug msg delivered "+m.ID+" to "+name+" at its first turn", map[string][]byte{deliveredPath(m.ID, m.To): append(b, '\n')}); err != nil {
+			if _, taken := o.read(deliveredPath(m.ID, m.To)); taken == nil {
+				continue
+			}
+			return out, err
+		}
+		out = append(out, pushText(m))
+	}
+	return out, nil
 }
