@@ -63,3 +63,4 @@ sheep 3e06deffe (branch exj7gq, cut from origin/ci/fr2205-h98fb0-land 572eabc2c 
 - 2026-12-24T23:26 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 3e06deffe83c3fd02fc0db5e07655c7dd3b1e394. Unchanged and already on main's tip; measured 136 s against 537 s.
+- 2026-12-24T23:26 answer 3 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
