@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["panda"]
 labels: ["board"]
-rank: "zzzzzzzzzzzw"
+rank: "zzzzzzzzzzzv"
 created: 2026-12-24
 updated: 2026-12-24
 model: "claude-sonnet-5-5"

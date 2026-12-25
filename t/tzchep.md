@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["crab"]
 labels: ["memory"]
-rank: "zzzzzzzzzzzt"
+rank: "zzzzzzzzzzzs"
 created: 2026-12-24
 updated: 2026-12-24
 model: "claude-sonnet-5-5"
