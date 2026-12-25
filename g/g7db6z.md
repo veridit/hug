@@ -4,7 +4,7 @@ title: "hug records each successful task touch: time, session, task"
 state: todo
 type: feature
 priority: ""
-assignee: ["wren"]
+assignee: ["sheep"]
 labels: ["cost"]
 rank: "zzzzzzzzzzqj"
 created: 2026-12-11
