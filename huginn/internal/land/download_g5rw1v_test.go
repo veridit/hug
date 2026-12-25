@@ -53,7 +53,7 @@ func TestRetriedDownloadStartsInAnEmptyFolder(t *testing.T) {
 	var said []string
 	e := Env{GH: gh, Wait: func() {}, Out: func(l string) { said = append(said, l) }}
 	dl := t.TempDir()
-	if err := e.downloadShards(context.Background(), dl, "701", dl); err != nil {
+	if err := e.downloadShards(context.Background(), t.TempDir(), "701", dl); err != nil {
 		t.Fatalf("the retried download failed: %v (said %q)", err, said)
 	}
 	if b, err := os.ReadFile(filepath.Join(dl, "ran-windows-4.txt")); err != nil || !strings.Contains(string(b), "shard") {
@@ -71,7 +71,7 @@ func TestDownloadHasItsOwnLimit(t *testing.T) {
 	shrink(t, 600*time.Millisecond, 20*time.Second)
 	dl := t.TempDir()
 	e := Env{GH: gh, Wait: func() {}}
-	if err := e.downloadShards(context.Background(), dl, "701", dl); err != nil {
+	if err := e.downloadShards(context.Background(), t.TempDir(), "701", dl); err != nil {
 		t.Fatalf("a download of 2 s under a 20 s limit was cut: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(dl, "ran-windows-4.txt")); err != nil {

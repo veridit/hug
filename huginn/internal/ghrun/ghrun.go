@@ -48,8 +48,14 @@ func bin(gh string) string {
 
 // Output runs gh ARGS in dir and returns stdout; an error is what gh said.
 func Output(ctx context.Context, gh, dir string, args ...string) ([]byte, error) {
+	return OutputWithin(ctx, gh, dir, Timeout, args...)
+}
+
+// OutputWithin is Output with its own limit: a call that moves files (gh run
+// download) needs longer than a query (g5rw1v).
+func OutputWithin(ctx context.Context, gh, dir string, limit time.Duration, args ...string) ([]byte, error) {
 	parent := ctx
-	ctx, cancel := context.WithTimeout(ctx, Timeout)
+	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin(gh), args...)
 	cmd.Dir = dir
@@ -59,7 +65,7 @@ func Output(ctx context.Context, gh, dir string, args ...string) ([]byte, error)
 		if parent.Err() == nil && ctx.Err() == context.DeadlineExceeded {
 			// gh was killed at the deadline: a timed-out call, which is a
 			// network error to retry (6rb08b), not a bare 'signal: killed'.
-			what = "gh " + strings.Join(args, " ") + ": timed out after " + Timeout.String()
+			what = "gh " + strings.Join(args, " ") + ": timed out after " + limit.String()
 		}
 		if ee, ok := err.(*exec.ExitError); ok && strings.TrimSpace(string(ee.Stderr)) != "" {
 			what = strings.TrimSpace(string(ee.Stderr))

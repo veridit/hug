@@ -247,8 +247,16 @@ var DownloadTimeout = 5 * time.Minute
 
 // downloadShards downloads the shard artifacts of CI run into dl.
 func (e Env) downloadShards(ctx context.Context, wt, run, dl string) error {
-	_, err := e.gh(ctx, wt, "gh run download "+run, "run", "download", run, "-D", dl, "-p", "shard-ubuntu-*", "-p", "shard-windows-*")
-	return err
+	// Each try starts with an empty folder: gh refuses a file that is there
+	// ('file exists'), so a try cut short would fail every retry.
+	return e.retry("gh run download "+run, func() error {
+		ents, _ := os.ReadDir(dl)
+		for _, x := range ents {
+			os.RemoveAll(filepath.Join(dl, x.Name()))
+		}
+		_, err := ghrun.OutputWithin(ctx, e.GH, wt, DownloadTimeout, "run", "download", run, "-D", dl, "-p", "shard-ubuntu-*", "-p", "shard-windows-*")
+		return err
+	})
 }
 
 func copyFile(from, to string) error {
