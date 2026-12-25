@@ -31,7 +31,7 @@ Tests only. Each is shown to fail under the mutant it is for.
 ## Depends on
 
 ## Acceptance
-- [ ] The page test also runs in colour and fails when trimBlankEnds does not strip colour codes
+- [x] The page test also runs in colour and fails when trimBlankEnds does not strip colour codes
 - [ ] The fold test names the text of its own fold and fails when the other one shows
 
 ## Sessions
@@ -42,5 +42,6 @@ Tests only. Each is shown to fail under the mutant it is for.
 crab: base it on origin/main after 3jnpdq is there (landing since 23:01Z). Both hints are in ~/.jcode/scratch/sheep-0kk336/hints/3jnpdq/hints.md. Then hyexyj: first show it on a Windows CI runner (push a branch ci/hyexyj with only the test; one run, at most two).
 
 
+check 1: 0f9e9ec96: TestQuestionPiecesAreOneBlankLineApart now runs plain and TrueColor (asserts colour codes were drawn). Mutant blankLine without ansi.Strip: new test FAILS 'colour true check 0 at 80: blank runs [2 2 2 1], want [1 2 1 1]'; same mutant on the old test: ok.
 ## History
 - 2026-12-25T19:03 todo -> doing/active (take)
