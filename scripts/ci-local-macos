@@ -12,7 +12,6 @@ shards=3
 mkdir -p "$dir"
 . "$(dirname "$0")/real-git.sh"; prefer_real_git   # jtjv0k
 export CGO_ENABLED=1
-export HUG_TMUX_STRICT=1   # a screen test the load guard skipped is not a pass (hx6xj7)
 # GitHub's Macs have TMPDIR in /var/folders, and /var is a symlink: a test that
 # compares paths can fail there and pass where the caller's TMPDIR is a plain
 # folder (sggx9p, run 51218935815). Take the system's own, as they do.

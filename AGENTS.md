@@ -28,6 +28,7 @@ compatibility links only. Never tell a user to type them.
   adds huginn/internal/tui/tmux. Exit 0 ok, 1 a FAIL, 2 skipped: under 20% of
   the CPU was idle for 3 minutes (`--allow-skip` to land anyway). Judge a busy
   machine by idle CPU, never by the load average. Its own tests: `scripts/test-pretest.sh`.
+- Before a review that touches the TUI, run the screens as `HUG_TMUX_STRICT=1 go test ./huginn/internal/tui/tmux/`: plain `go test` hides the output of a passing package, so a screen test the busy-CPU guard skipped reads as `ok`; strict exits 1 and names the skipped tests.
 - TUI goldens: `HUG_UPDATE_GOLDEN=1 go test -run TestTmuxGolden ./huginn/internal/tui/tmux/`,
   then review the diff before committing.
   Under load, take the GOT screens from a failed CI run: `scripts/ci-goldens.sh RUNID`.

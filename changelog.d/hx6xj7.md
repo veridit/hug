@@ -1,1 +1,1 @@
-- A tmux screen test that the CPU load guard skipped is now said at the end of the run, and scripts/pretest and the local macOS shards fail on it (HUG_TMUX_STRICT=1) instead of reading as a pass.
+- A tmux screen test that the CPU load guard skipped is now named at the end of its run; scripts/pretest exits 2 for it as for any busy CPU (HUG_TMUX_STRICT=1 does the same by hand), and the land says in its result line how many screen tests the macOS shards skipped.

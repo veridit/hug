@@ -191,6 +191,15 @@ if [ -n "$pkgs" ]; then
   # shellcheck disable=SC2086
   HUG_TMUX_STRICT=1 GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m $(printf '%s\n' "$pkgs" | tr '\n' ' ') >"$log" 2>&1 || rc=1
   grep -E '^(ok|FAIL|\?|--- FAIL|panic)' "$log"
+  # Screen tests the CPU guard skipped (HUG_TMUX_STRICT, hx6xj7) are the busy
+  # rule, not a defect: with no other failure, exit 2 and name them.
+  if [ "$rc" = 1 ] && grep -qE '^hug: [0-9]+ screen tests? skipped: CPU busy' "$log" && ! grep -qE '^(--- FAIL|panic)' "$log"; then
+    echo "$ME: the CPU was busy; skipped:"
+    grep -E '^(hug: [0-9]+ screen tests? skipped|fix: go test .*-run)' "$log" | sed 's/^/  skipped: /'
+    if [ "$allow_skip" = 1 ]; then echo "$ME: --allow-skip: exit 0 with the tests above NOT run"; exit 0; fi
+    echo "fix: scripts/pretest $BASE   (when the CPU is freer; or --allow-skip to land without them)" >&2
+    exit 2
+  fi
   if [ "$rc" = 1 ]; then echo "$ME: go test failed; its full output:"; cat "$log"; fi
 fi
 if [ "$scripts" = 1 ]; then

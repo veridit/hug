@@ -28,6 +28,12 @@ if [ "$1" = list ]; then exec "$REAL_GO" "$@"; fi
 if [ "$1" = test ]; then
   shift
   { echo "args: $*"; echo "cwd: $(pwd -P)"; echo "env: GOMAXPROCS=$GOMAXPROCS GOFLAGS=$GOFLAGS nice=$(ps -o ni= -p $$ | tr -d ' ')"; [ -e moved.txt ] && echo "moved.txt: present"; [ -e branch.txt ] && echo "branch.txt: present"; } > "$FAKE/go.log"
+  if [ -n "${FAKE_GO_SKIP:-}" ]; then # a strict tmux run that skipped screen tests (hx6xj7)
+    echo "hug: 2 screen tests skipped: CPU busy: TestTmuxGolden, TestTmuxReload"
+    echo "fix: go test ./huginn/internal/tui/tmux/ -run '^(TestTmuxGolden|TestTmuxReload)\$' -v"
+    [ -z "${FAKE_GO_FAIL:-}" ] || echo "--- FAIL: TestDefect (0.00s)"
+    echo "FAIL	$1	0.01s"; exit 1
+  fi
   for p in "$@"; do
     if [ -n "${FAKE_GO_FAIL:-}" ]; then echo "FAIL	$p	0.01s"; else echo "ok  	$p	0.01s"; fi
   done
@@ -298,6 +304,15 @@ check "15f both scripts source the helper and call it" 'grep -q "real-git.sh\"; 
 check "15g two runs leave one folder, and a changed xcrun answer gives the new git" 'a="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; b="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real/git)"; mkdir -p "$T/rg/real2"; printf "#!/bin/sh\necho real2\n" > "$T/rg/real2/git"; chmod +x "$T/rg/real2/git"; c="$(rg_git FAKE_UNAME=Darwin FAKE_XCRUN_OUT=$T/rg/real2/git)"; [ "$a" = dir:real ] && [ "$b" = dir:real ] && [ "$c" = dir:real2 ] && [ "$(ls -d "$TMPDIR"/hug-real-git-* | wc -l | tr -d " ")" = 1 ] && [ "$(ls "$TMPDIR"/hug-real-git-*/ | wc -l | tr -d " ")" = 1 ]'
 # 16 (amq7p7): every other test run on this Mac takes its git from that folder.
 check "16 the caller's shared real-git folder does not link into this test's folder" 'l="$(real_git_link)"; echo "$l" | matches -vF "$T" || { echo "it was $LINK_BEFORE, now $l"; false; }'
+
+# 17 (hx6xj7): a strict tmux run that skipped screen tests follows the busy rule.
+branch; echo '// x' >> huginn/internal/tui/tmux/tmux_test.go; commit
+run env FAKE_GO_SKIP=1 "$here/pretest"
+check "17a screen tests skipped: exit 2, names them, not 'go test failed'" '[ $RC = 2 ] && printf "%s\n" "$OUT" | matches "skipped: .*TestTmuxGolden, TestTmuxReload" && ! printf "%s\n" "$OUT" | matches "go test failed"'
+run env FAKE_GO_SKIP=1 "$here/pretest" --allow-skip
+check "17b --allow-skip: exit 0, says the tests were not run" '[ $RC = 0 ] && printf "%s\n" "$OUT" | matches "NOT run"'
+run env FAKE_GO_SKIP=1 FAKE_GO_FAIL=1 "$here/pretest"
+check "17c a defect and a skip together: exit 1, the defect shown" '[ $RC = 1 ] && printf "%s\n" "$OUT" | matches "FAIL: TestDefect"'
 
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]
