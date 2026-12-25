@@ -1,11 +1,8 @@
 package task
 
 import (
-	"os/exec"
 	"regexp"
 	"strings"
-
-	"github.com/veridit/hug/internal/gitbin"
 
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/land"
@@ -46,23 +43,28 @@ func unlandedApproval(d *Document, repo string) (sha, branch string) {
 		return "", ""
 	}
 	ref := "refs/remotes/origin/" + branch
-	git := func(args ...string) *exec.Cmd {
-		return exec.Command(gitbin.Path(), append([]string{"-C", repo}, args...)...)
+	// One command asks this for each task it looks at; git answers the same
+	// until the process itself moves a ref (gitbranch.Memo).
+	asks := func(args ...string) bool {
+		return gitbranch.Memo(repo, strings.Join(args, "\x00"), func() bool {
+			_, e := gitbranch.Ask(repo, args...)
+			return e == nil
+		})
 	}
-	if git("rev-parse", "--verify", "--quiet", ref).Run() != nil {
+	if !asks("rev-parse", "--verify", "--quiet", ref) {
 		return "", ""
 	}
-	if git("merge-base", "--is-ancestor", sha, ref).Run() == nil {
+	if asks("merge-base", "--is-ancestor", sha, ref) {
 		return "", ""
 	}
 	notes := d.SectionText("Notes")
 	for _, re := range landedNotes {
 		for _, m := range re().FindAllStringSubmatch(notes, -1) {
-			if git("merge-base", "--is-ancestor", m[1], ref).Run() != nil {
+			if !asks("merge-base", "--is-ancestor", m[1], ref) {
 				continue // unknown to git, or not on origin/main
 			}
-			out, e := git("show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M", m[1]).Output()
-			if e == nil && minute(string(out)) >= minute(a.At) {
+			out, e := gitbranch.Ask(repo, "show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M", m[1])
+			if e == nil && minute(out) >= minute(a.At) {
 				return "", ""
 			}
 		}

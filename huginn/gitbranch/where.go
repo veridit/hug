@@ -1,6 +1,7 @@
 package gitbranch
 
 import (
+	"context"
 	"path/filepath"
 	"strings"
 )
@@ -13,6 +14,23 @@ type Place struct {
 	Worktree string // top level of dir's worktree
 	Main     string // top level of the main worktree
 	Linked   bool   // dir is in a linked worktree (git worktree add), not the main one
+}
+
+// WhereContext is Where for a command that already located dir (WithPaths,
+// LocateContext): the top level and the worktree list come from that answer,
+// leaving the branch the one question for git.
+func WhereContext(ctx context.Context, dir string) (Place, error) {
+	l, err := LocateContext(ctx, dir)
+	if err != nil {
+		return Place{}, err
+	}
+	r := &Repository{Dir: dir}
+	p := Place{Worktree: filepath.Clean(l.Root), Main: l.Main}
+	if b, err := r.runAt(dir, "symbolic-ref", "--quiet", "--short", "HEAD"); err == nil {
+		p.Branch = strings.TrimSpace(b)
+	}
+	p.Linked = !samePath(p.Main, p.Worktree)
+	return p, nil
 }
 
 // Where reports the Place of dir. Outside a git repository it returns an error.
@@ -38,6 +56,10 @@ func Where(dir string) (Place, error) {
 // DefaultBranch is the repository's main line at dir: what origin/HEAD
 // points to, else a local main or master. Empty when none is known.
 func DefaultBranch(dir string) string {
+	return Memo(dir, "default-branch", func() string { return defaultBranch(dir) })
+}
+
+func defaultBranch(dir string) string {
 	r := &Repository{Dir: dir}
 	if ref, err := r.runAt(dir, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"); err == nil {
 		if _, b, ok := strings.Cut(strings.TrimSpace(ref), "/"); ok && b != "" {

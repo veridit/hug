@@ -199,6 +199,8 @@ func (r *Repository) runAt(dir string, args ...string) (string, error) {
 	if r.noMaintenance {
 		args = append([]string{"-c", "maintenance.auto=false"}, args...)
 	}
+	NoteGit(args)
+	defer NoteGit(args) // again when it is over: an answer read meanwhile is from before it
 	net := isNet(args)
 	full := args
 	if net {

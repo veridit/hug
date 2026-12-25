@@ -437,8 +437,8 @@ func (a *App) whoTakes(f flags) taker {
 
 // takePlace is where a take happens: the working directory's branch and
 // worktree, or --branch/--worktree.
-func (a *App) takePlace(f flags) task.Place {
-	at := placeOf(a.Cwd)
+func (a *App) takePlace(ctx context.Context, f flags) task.Place {
+	at := placeOf(ctx, a.Cwd)
 	if b := strings.TrimSpace(f.get("branch")); b != "" {
 		at.Branch = b
 	}
@@ -1557,7 +1557,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		// Where the take happens (x1t1t1): asked of git for take only, not
 		// for every command that needs a name (three git processes: 0sbvnq).
-		who.At = a.takePlace(f)
+		who.At = a.takePlace(ctx, f)
 		who.With = f.get("with")
 		if f.has("from") {
 			who.At.From, who.At.Reason = strings.TrimSpace(f.get("from")), strings.TrimSpace(f.get("reason"))
