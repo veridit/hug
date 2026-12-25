@@ -11,12 +11,14 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:15"
 doing_with: "e4wde3"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "0.60"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-24T23:26"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ huginn/internal/land/macos.go localShards makes one temp folder and e.gh (resili
 
 ## Acceptance
 - [x] Test: the first download writes a file and times out, the second succeeds, and the land goes on (red first)
-- [ ] Test: a download that takes over 20s but under its own limit is not cut
+- [x] Test: a download that takes over 20s but under its own limit is not cut
 
 ## Notes
 
@@ -43,5 +45,7 @@ Measured by crab: the 12 shard artifacts take 22.6 s here, over ghrun.Timeout's 
 
 
 check 1: 7751ed5b3 red: TestRetriedDownloadStartsInAnEmptyFolder 'the retried download failed: openat ran-windows-4.txt: file exists'; 1c83049d6 green. Mutant: folder not emptied -> it fails
+check 2: TestDownloadHasItsOwnLimit (gh query limit 600ms, a 2s download, own limit 20s: not cut; red 7751ed5b3 'was cut: second try'); TestOtherGhCallsKeepTheQueryLimit. Mutant: download uses ghrun.Timeout -> TestDownloadHasItsOwnLimit fails
 ## History
 - 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
+- 2026-12-24T23:26 doing/active -> doing/review (review: panda ticked the last own check)
