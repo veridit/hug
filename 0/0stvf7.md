@@ -67,3 +67,4 @@ Review CHANGES answered at 39da51b9e4d62877c6e888f847735a68a961e69a: red test Te
 - 2026-12-25T19:24 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:24 outcome 1 acknowledged by crab
 - 2026-12-25T19:24 doing/active -> doing/review (review)
+- 2026-12-25T19:24 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
