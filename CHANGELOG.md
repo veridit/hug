@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.48 - 2026-12-25
+
+- hug team: two projects can run a member of the same name at once (live files, restart and idle markers are keyed by the repository); hug team stop ends this repository's member and names the other project when only that one runs it; hug team ls lists the project's members and which run here; hug's own role texts and first message name the board's coordinator instead of crab, and promise no message when there is none.
+- hug task ls --cost also says what each member cost over every call in the project's PiG sessions (calls, tokens, dollars; --json: members).
+- hug mem: a jcode session that ended before anything was saved is a skipped capture ("no saved session"), not a failure; any other capture failure before extraction says what failed and ends in a fix: line instead of "details withheld".
+
 ## v2612.0.47 - 2026-12-25
 
 - The `:` palette says what `›` does ("› has more choices: Enter shows them"), `?` opens help while it picks from choices (F1 still works; in a row that takes text, `?` is typed), any part of a task id finds the task in goto, link, unlink and dep with prefix matches first, and a focused dependency, parent, dependent or file has its own unlink, detach or rename offered first.

@@ -1,1 +1,0 @@
-- hug mem: a jcode session that ended before anything was saved is a skipped capture ("no saved session"), not a failure; any other capture failure before extraction says what failed and ends in a fix: line instead of "details withheld".
