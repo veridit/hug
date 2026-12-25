@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:40"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep","crab"]
-review_by: "crab"
-review_since: "2026-12-24T23:33"
 ---
 
 ## Goal
@@ -99,3 +97,6 @@ shipped in v2612.0.43 (c657d8b)
 - 2026-12-24T23:33 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T23:33 outcome 3 acknowledged by crab
 - 2026-12-25T00:50 handed to crab: sheep's session went silent (last seen 2026-12-04 21:08)
+- 2026-12-25T01:16 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE c657d8baa. Landed and released in v2612.0.43.
