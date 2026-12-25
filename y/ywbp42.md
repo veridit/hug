@@ -61,6 +61,7 @@ landed 0883104 on main 2026-12-25: ywbp42: cache schema 51, the stage of an appr
 landed 68e0f23 on main 2026-12-25: ywbp42: fingerprint for cache schema 51
 landed 4b74019 on main 2026-12-25: The embedded PiG extension copy follows widget.go (ywbp42)
 landed ccea11a on main 2026-12-25: Land ywbp42 on main (ywbp42)
+hug land (crab): on main ccea11a23c25cedde80f92beb60f964da4c02e93 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-24T23:34 todo -> doing/active (take)
 - 2026-12-25T00:50 doing/active -> doing/review (review: sheep ticked the last own check)
