@@ -145,3 +145,4 @@ ROUND 5 at eb52d949c506edb68a6a0ea7da9fe7b92a9aaabe (pushed; changed since 5e6d9
 - 2026-12-25T16:45 answer 5 delivered to panda (01a2aea2-2850-74b4-b196-121e1abe462d): hug's PiG extension, pid 59458
 - 2026-12-25T16:46 panda read the answer: hug task note 33yvtg "ROUND 5 at eb52d949c506edb68a6a0ea7da9fe7b92a9aaabe (pushed; changed since 5e6d979d9: piginbox/poke.go reviewReason, co…"
 - 2026-12-25T16:46 outcome 5 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T16:46 outcome 5 acknowledged by crab
