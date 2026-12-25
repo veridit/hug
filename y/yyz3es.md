@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T00:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T00:43"
 ---
 
 ## Goal
@@ -58,3 +56,6 @@ panda 3cb797fad: AMEND answered. (1) TestLandRefusedBatchMessageSaysReasonAndFix
 - 2026-12-25T00:43 panda read the answer: hug task review yyz3es
 - 2026-12-25T00:43 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T00:43 outcome 1 acknowledged by crab
+- 2026-12-25T00:43 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3cb797fadc0cef7c6a401c73d035d5392626d8fc. Read whole. The resume of a shared tip and the single message are right. Lands in the next batch.
