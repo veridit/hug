@@ -72,6 +72,10 @@ type Filter struct {
 	// reads, the zero time meaning Now().
 	Aging *Aging
 	Now   time.Time
+	// Defects are the ids (lower case) of tasks a project lists as known
+	// defects (8vw5fy): next offers them after the plan, before the rest.
+	// A pointer keeps Filter comparable (the TUI compares filters).
+	Defects *map[string]bool
 }
 
 // Not splits a filter value into the value and whether it is negated: a
@@ -949,7 +953,16 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 	Sort(ts)
 	// The plan (pyb4x1): tasks tagged plan come first, in rank order. Only
 	// the order changes; every filter below applies to them as to the rest.
-	sort.SliceStable(ts, func(i, j int) bool { return Planned(ts[i]) && !Planned(ts[j]) })
+	rank := func(t Task) int {
+		switch {
+		case Planned(t):
+			return 0
+		case f.Defects != nil && (*f.Defects)[strings.ToLower(t.ID)]:
+			return 1
+		}
+		return 2
+	}
+	sort.SliceStable(ts, func(i, j int) bool { return rank(ts[i]) < rank(ts[j]) })
 	epics := ChildIndex(tasks)
 	// An open request for me comes before everything (hbgybn, crab 00:58):
 	// the cue is not its only path. Oldest first.
