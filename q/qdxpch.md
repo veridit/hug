@@ -48,6 +48,8 @@ check 1: b00d78e5a: TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables red 56ce5
 
 hug land (crab): not landed: no branch g5rw1v on origin
 fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
+landed 56ce5e3 on main 2026-12-24: Red test: a fork's env holds one HUG_USER and no caller HUG_TEAM_* (qdxpch)
+landed b00d78e on main 2026-12-24: hug team fork drops the caller's HUG_USER and HUG_TEAM_* from the member's env…
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take)
 - 2026-12-24T23:44 doing/active -> doing/review (review)

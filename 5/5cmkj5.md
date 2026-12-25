@@ -46,6 +46,9 @@ check 1: 4dca44331 red: TestCleanReloadKeepsTheSessionsName ('after a clean /rel
 panda: b94adc352 on e4wde3: restoreNames drops the parked name when another live run (other session, or other pig) holds it (heldByAnother). Red first: subtest 'another live session holds the name' failed 'two sessions would get kite's messages: Named(kite) = [s1 run, s9 run]'; green after. Ran: huginn/piginbox, cmd/hug whole ok (cmd/hug 297s).
 hug land (crab): not landed: no branch g5rw1v on origin
 fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
+landed 4dca443 on main 2026-12-24: Red tests: stale size after a compaction, strike withdraws its question, clean…
+landed 9ae1f0c on main 2026-12-24: Fix: stale size after a compaction, strike withdraws its question, clean reload…
+landed b94adc3 on main 2026-12-24: 5cmkj5: a parked name is not given back when another live session holds it
 ## History
 - 2026-12-24T22:25 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:13 doing/active -> doing/review (review: panda ticked the last own check)

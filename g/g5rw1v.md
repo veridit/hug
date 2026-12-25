@@ -70,6 +70,10 @@ hug land (crab): step: pushed bc89433f885746f5d9677b2f6431241e3781cab5 to ci/g5r
 hug land (crab): step: CI run 51721937463 on bc89433f885746f5d9677b2f6431241e3781cab5
 hug land (crab): step: local green bc89433f885746f5d9677b2f6431241e3781cab5 extras
 hug land (crab): on main c6a1289bac5a715c005839b38fa4c3186fce2688 (CI RUN 51721937463 18/18)
+landed 7751ed5 on main 2026-12-24: Red tests: a retried shard download starts in an empty folder, a download has…
+landed 1c83049 on main 2026-12-24: hug land: a retried shard download starts empty and has its own limit (g5rw1v)
+landed 09235d7 on main 2026-12-24: The query limit test reads gh's own message instead of the clock (g5rw1v)
+landed c6a1289 on main 2026-12-25: Land g5rw1v on main (g5rw1v)
 ## History
 - 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:26 doing/active -> doing/review (review: panda ticked the last own check)

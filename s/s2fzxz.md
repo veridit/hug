@@ -78,6 +78,12 @@ hug land (crab): step: pushed bc89433f885746f5d9677b2f6431241e3781cab5 to ci/g5r
 hug land (crab): step: CI run 51721937463 on bc89433f885746f5d9677b2f6431241e3781cab5
 hug land (crab): step: local green bc89433f885746f5d9677b2f6431241e3781cab5 extras
 hug land (crab): on main c367434791f5ba60da28bb3e172f2dfe5d598ca1 (CI RUN 51721937463 18/18)
+landed 2930ef5 on main 2026-12-24: team: red tests for a base whose pig session file is gone (s2fzxz)
+landed d281616 on main 2026-12-24: team: a recorded base whose pig session file is gone is built again (s2fzxz)
+landed bcf4bb9 on main 2026-12-24: team: look for the base session straight in the session dir too (s2fzxz)
+landed 30c551a on main 2026-12-24: team tests: the fake pig finds its own session folder and mkdir when a test sets…
+landed 88f1859 on main 2026-12-24: Role texts keep LF on Windows: CRLF made engineer.md longer than its limit…
+landed c367434 on main 2026-12-25: Land s2fzxz on main (s2fzxz)
 ## History
 - 2026-12-24T21:43 todo -> doing/active (take)
 - 2026-12-24T21:45 doing/active -> doing/review (review: panda ticked the last own check)

@@ -46,6 +46,12 @@ hug land (crab): step: replayed a044d8fc3222b76da070bf558013d5b987f346b6 as bc89
 hug land (crab): step: pushed bc89433f885746f5d9677b2f6431241e3781cab5 to ci/g5rw1v-s2fzxz-e4wde3-kt4t3j-sdcftn-land
 hug land (crab): step: CI run 51721937463 on bc89433f885746f5d9677b2f6431241e3781cab5
 hug land (crab): step: local green bc89433f885746f5d9677b2f6431241e3781cab5 extras
+landed c8b9e71 on main 2026-12-24: Red tests: take --from on a todo task held by another (sdcftn)
+landed 047af5f on main 2026-12-24: take --from works on a todo task held by another (sdcftn)
+landed 8a23e25 on main 2026-12-25: Changelog fragment (sdcftn)
+landed 677f39b on main 2026-12-25: Red test: take --from on a todo nobody holds panics (sdcftn)
+landed a044d8f on main 2026-12-25: take --from on a todo nobody holds is refused, not a panic (sdcftn)
+landed bc89433 on main 2026-12-25: Land sdcftn on main (sdcftn)
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)

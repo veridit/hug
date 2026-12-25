@@ -81,6 +81,7 @@ landed 3d42d8b on main 2026-12-22: k2kvm6: liveMembers reads every file, then th
 landed 9e04f2a on main 2026-12-22: k2kvm6: test that another member's run is not this member's
 landed 658cbd7 on main 2026-12-22: Land k2kvm6 on main (k2kvm6)
 shipped in v2612.0.24 (721505f)
+landed dc64fd3 on main 2026-12-24: team test: a miss in TestARealMembersRunIsListedAlsoWhenItsPigEnded names the…
 ## History
 - 2026-12-22T19:36 todo -> doing/active (take)
 - 2026-12-22T20:05 doing/active -> doing/review (review: zebra ticked the last own check)

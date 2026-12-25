@@ -57,6 +57,11 @@ hug land (crab): step: replayed 2b405ee09ec33796e3835602684ade0739504824 as aaf6
 hug land (crab): step: pushed bc89433f885746f5d9677b2f6431241e3781cab5 to ci/g5rw1v-s2fzxz-e4wde3-kt4t3j-sdcftn-land
 hug land (crab): step: CI run 51721937463 on bc89433f885746f5d9677b2f6431241e3781cab5
 hug land (crab): step: local green bc89433f885746f5d9677b2f6431241e3781cab5 extras
+landed 4dca443 on main 2026-12-24: Red tests: stale size after a compaction, strike withdraws its question, clean…
+landed 9ae1f0c on main 2026-12-24: Fix: stale size after a compaction, strike withdraws its question, clean reload…
+landed ebc992a on main 2026-12-24: Red tests: the member is told after a completed compaction (e4wde3 check 3)
+landed 2b405ee on main 2026-12-24: e4wde3: a member is told after a completed compaction that its context is small…
+landed aaf6ccf on main 2026-12-25: Land e4wde3 on main (e4wde3)
 ## History
 - 2026-12-24T22:24 todo -> doing/active (take)
 - 2026-12-24T23:39 doing/active -> doing/review (review: panda ticked the last own check)
