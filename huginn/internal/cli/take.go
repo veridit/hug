@@ -122,11 +122,11 @@ func (a *App) take(ctx context.Context, s *session, ref string, who taker) (task
 
 // placeOf is the branch and worktree folder of dir (x1t1t1). Outside git, or
 // with a detached HEAD, it is empty and nothing is recorded.
-func placeOf(dir string) task.Place {
+func placeOf(ctx context.Context, dir string) task.Place {
 	if dir == "" {
 		return task.Place{}
 	}
-	p, err := gitbranch.Where(dir)
+	p, err := gitbranch.WhereContext(ctx, dir)
 	if err != nil || p.Branch == "" {
 		return task.Place{}
 	}

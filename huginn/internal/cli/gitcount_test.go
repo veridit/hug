@@ -32,7 +32,7 @@ func TestGitProcessesPerCommand(t *testing.T) {
 		{[]string{"board"}, 2},
 		{[]string{"note", id, "counted"}, 4},
 		{[]string{"check", id, "1"}, 4},
-		{[]string{"take", id, "--model", "test-model"}, 9},
+		{[]string{"take", id, "--model", "test-model"}, 7},
 		// wait asks who (waiting_asked_by), never where: no place lookup.
 		{[]string{"wait", id, "CI"}, 4},
 		{[]string{"resume", id}, 4},
