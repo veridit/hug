@@ -61,3 +61,4 @@ DESIGN (worktree .hug/wt/panda-wftee6, origin/main fcfcb1a9c, no code yet). Caus
   - Elsewhere the fix gives the whole command that files it there anyway: the session's id or its folder. So the jcode wait costs one more command and is never a guess.
   - A reply (hug msg reply ID) goes to the session that wrote, wherever it is and also when it has ended: no refusal there. Test that.
   - hug's own deliveries (answers, reviews, lands) name the session, not only the name: check that none of them meets the refusal.
+- 2026-12-25T17:45 answer 1 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
