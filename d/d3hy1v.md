@@ -30,7 +30,7 @@ One way to run git and read its answer, the one gitbranch has. No longer delay, 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with a process holding git's output for 30 s after git exits 0, land's git returns the answer without an error
+- [x] Test: with a process holding git's output for 30 s after git exits 0, land's git returns the answer without an error
 - [ ] Test: a git that dies with no output gives an error that names its exit or signal
 
 ## Sessions
@@ -39,5 +39,6 @@ One way to run git and read its answer, the one gitbranch has. No longer delay, 
 ## Notes
 
 
+check 1: TestGitThatSucceededIsNoFailureWhileItsOutputIsHeld at e36c643a9ed2c71d46c09be62a5212c8755ba75d; red before the fix: 'a git init that exited 0: git init -q: '
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
