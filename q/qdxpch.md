@@ -11,11 +11,13 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-24T23:44"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-24T23:44"
 ---
 
 ## Goal
@@ -48,3 +50,4 @@ check 1: b00d78e5a: TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables red 56ce5
 
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take)
+- 2026-12-24T23:44 doing/active -> doing/review (review)
