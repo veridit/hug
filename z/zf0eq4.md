@@ -32,3 +32,5 @@ Steps: (1) clear old tool results, keep a pointer; (2) after any compaction hug 
 - [ ] Blind comparison result noted; the default chosen by it
 
 ## Notes
+
+panda: crab ruling z3jk54: the threshold stays 256k (atbme8 note 'COMPACTION THRESHOLD TABLE'). Re-read evidence there is n=2 compactions, so the blind comparison here is still what decides loss of state.
