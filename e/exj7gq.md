@@ -1,0 +1,32 @@
+---
+id: exj7gq
+title: "Migration to memory files: carry the neighbour lists over instead of recomputing"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: ["memory-format"]
+rank: "zzzzzzzzzzzz"
+created: 2026-12-24
+updated: 2026-12-24
+---
+
+## Goal
+hug mem store --migrate seeds the files index from the live index without recomputing neighbour lists for units whose text did not change.
+
+## Purpose
+On the owner's copy of 33,352 memories the move took 7 min 43 s, 5 min 48 s of it neighbour work for text the live index already has neighbours for (crab final review of fr2205). memories.json serves meanwhile, so it is not a blocker, but it is waste.
+
+## Principle
+Do not trade correctness for time: a unit whose text changed, a unit that is new and a neighbour list that points at a removed unit are recomputed; the rest is copied. Measure on a synthetic store before and after.
+
+## Details
+Build.Seed/SeedFiles (muninn/internal/store/layout.go) copy vectors, sources and units but not the neighbors table; every unit is rewritten with ident cleared and so queued in index_pending (index/steps.go neighborStep), and the pipeline switch also queues all. Carrying over means: copy live.neighbors for unit ids that are kept with an equal content_hash, drop index_pending rows of those units, drop neighbor rows naming a unit that is gone, and keep new or changed units pending. I judged it not a small change because reverse edges (neighbors of a changed unit) must stay consistent: the test is a rebuilt-from-scratch graph equal to the carried one on a store with changed, new and removed units.
+
+## Depends on
+
+## Acceptance
+- [ ] Synthetic 22k store: migration time and neighbour work before and after, noted.
+- [ ] A test: carried neighbours equal a from-scratch graph after changing, adding and removing units between the seed and the switch.
+
+## Notes
