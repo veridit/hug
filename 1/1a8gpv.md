@@ -4,11 +4,12 @@ title: "The estimate's projection never locks a task out of its own checks"
 state: todo
 type: feature
 priority: ""
-assignee: []
-labels: []
+assignee: ["sheep"]
+labels: ["cost"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "5.00"
 ---
 
 ## Goal
