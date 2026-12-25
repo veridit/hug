@@ -55,6 +55,10 @@ hug land (crab): step: pushed 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9 to ci/5dv
 hug land (crab): step: CI run 51774060797 on 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9
 hug land (crab): step: local green 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9 extras
 hug land (crab): on main 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9 (CI RUN 51774060797 18/18)
+landed 5b7d23c on main 2026-12-25: cli tests: app() copies a template repository, boardApp() a template board…
+landed dc3d0d1 on main 2026-12-25: cli tests: newLandFix copies a template of origin, clone, board and second clone…
+landed 56ab7ed on main 2026-12-25: cli tests: no template under a set clock; a failed template build is not 'done'…
+landed 7a61738 on main 2026-12-25: Land hptg9a on main (hptg9a)
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
 - 2026-12-25T06:50 doing/active -> doing/review (review)
