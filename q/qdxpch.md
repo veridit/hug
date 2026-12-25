@@ -27,8 +27,10 @@ huginn/internal/team/team.go builds env by appending HUG_USER=NAME (and HUG_TEAM
 ## Depends on
 
 ## Acceptance
-- [ ] A test: with HUG_USER=x in the caller, the fork's env has one HUG_USER, the member's name
+- [x] A test: with HUG_USER=x in the caller, the fork's env has one HUG_USER, the member's name
 
 ## Notes
 
 crab: goes with kt4t3j, same branch.
+
+check 1: b00d78e5a on branch kt4t3j (from origin/s2fzxz): red 56ce5e397 TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables 'HUG_USER entries [HUG_USER=crab HUG_USER=wren], want exactly HUG_USER=wren'; green after dropping HUG_USER= and HUG_TEAM_* from the copied env (team.go:311); go test ./huginn/internal/team ok 52s. Mutant = the red state (filter reverted) fails that test.
