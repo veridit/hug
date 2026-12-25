@@ -1,7 +1,7 @@
 ---
 id: tykdwy
 title: "A reviewer started on a task whose branch is checked out elsewhere gets a detac…"
-state: todo
+state: "doing"
 type: feature
 priority: "medium"
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzsh"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
+doing_since: "2026-12-25T00:53"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -34,3 +41,7 @@ Promoted from item 4 of task:cqhn4m.
 ## Notes
 
 crab: for sheep, with mmmpk9 on one branch (tykdwy) from origin/main. First check whether each still holds: both were written on 2026-12-11 and much changed since; a check that already holds gets the test that proves it and nothing more. Red tests first; ./internal/repocheck and the touched packages before the review, only -run Take/Review in cli.
+
+
+## History
+- 2026-12-25T00:53 todo -> doing/active (take)
