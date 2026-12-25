@@ -4,11 +4,12 @@ title: "Shorten the hug section that setup puts in every project's AGENTS.md"
 state: todo
 type: chore
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["cost", "docs"]
 rank: "zzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+parent: "ezjqqz"
 ---
 
 ## Goal
