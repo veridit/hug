@@ -59,3 +59,4 @@ panda 3cb797fad: AMEND answered. (1) TestLandRefusedBatchMessageSaysReasonAndFix
 - 2026-12-25T00:43 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 3cb797fadc0cef7c6a401c73d035d5392626d8fc. Read whole. The resume of a shared tip and the single message are right. Lands in the next batch.
+- 2026-12-25T00:43 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
