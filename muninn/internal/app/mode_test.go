@@ -2,9 +2,9 @@ package app_test
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -15,6 +15,7 @@ import (
 	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/search"
+	"github.com/veridit/hug/muninn/internal/store"
 )
 
 // legacyApp is a store of three memories in memories.json, indexed, app open.
@@ -82,11 +83,35 @@ func filesIndexPaths(t *testing.T) []string {
 	}
 	var out []string
 	for _, f := range files {
-		b, err := exec.Command("sqlite3", f, "SELECT path FROM sources").CombinedOutput()
-		if err != nil {
-			t.Fatalf("sqlite3 %s: %v %s", f, err, b)
+		out = append(out, readIndex(t, f, "SELECT path FROM sources")...)
+	}
+	return out
+}
+
+// readIndex is the one column q gives, read from the index file itself and not
+// through the app, whose pool may be on another generation.
+func readIndex(t *testing.T, file, q string) []string {
+	t.Helper()
+	db, err := sql.Open("sqlite", store.FileURI(file)+"?mode=ro&_pragma=busy_timeout(5000)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	rows, err := db.Query(q)
+	if err != nil {
+		t.Fatalf("read %s: %v", file, err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var v string
+		if err := rows.Scan(&v); err != nil {
+			t.Fatal(err)
 		}
-		out = append(out, strings.Fields(string(b))...)
+		out = append(out, v)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
 	}
 	return out
 }
@@ -232,9 +257,9 @@ func TestMigrationSeedsAnIndexThatHoldsMemoryFileSources(t *testing.T) {
 	if len(files) != 1 {
 		t.Fatalf("files indexes: %v", files)
 	}
-	out, err := exec.Command("sqlite3", files[0], "SELECT COUNT(*) FROM units WHERE key LIKE 'mem_fx_%' OR key LIKE 'planted_%'").CombinedOutput()
-	if err != nil || strings.TrimSpace(string(out)) != "3" {
-		t.Fatalf("units of the three memories in the files index: %q %v", out, err)
+	out := readIndex(t, files[0], "SELECT COUNT(*) FROM units WHERE key LIKE 'mem_fx_%' OR key LIKE 'planted_%'")
+	if len(out) != 1 || out[0] != "3" {
+		t.Fatalf("units of the three memories in the files index: %q", out)
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(app.NativePath()), "memories", ".migrated")); err != nil {
 		t.Fatal(err)
@@ -242,17 +267,13 @@ func TestMigrationSeedsAnIndexThatHoldsMemoryFileSources(t *testing.T) {
 }
 
 // indexPathsOf are the source paths of the index files named pattern, read
-// with sqlite3 (see filesIndexPaths).
+// from disk (see filesIndexPaths).
 func indexPathsOf(t *testing.T, pattern string) []string {
 	t.Helper()
 	files, _ := filepath.Glob(filepath.Join(filepath.Dir(app.NativePath()), pattern))
 	var out []string
 	for _, f := range files {
-		b, err := exec.Command("sqlite3", f, "SELECT path FROM sources").CombinedOutput()
-		if err != nil {
-			t.Fatalf("sqlite3 %s: %v %s", f, err, b)
-		}
-		out = append(out, strings.Fields(string(b))...)
+		out = append(out, readIndex(t, f, "SELECT path FROM sources")...)
 	}
 	return out
 }
