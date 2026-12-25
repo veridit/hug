@@ -406,7 +406,12 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 					os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
 				})
 			}
-			r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
+			if _, _, starting := e.startingMember(to.Address, to.Name, tp.GitDir); starting {
+				r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
+			} else {
+				// wftee6: nobody is starting; the name holds a task here.
+				r["message"] = "filed for " + to.Name + ", who holds a task on this board and has no session here; it gets it at the first turn of its next session here, which may be days away (hug's hook hands it over; it also sees it with hug msg inbox)"
+			}
 			// wftee6: a live session of the name in another repository did
 			// not get it, and the sender must not believe it did.
 			if sid, folder := e.liveNamesakeElsewhere(to.Name, tp.GitDir); sid != "" {

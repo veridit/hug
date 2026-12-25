@@ -335,3 +335,26 @@ func TestSendToANameHereRunsNoTaskGrep(t *testing.T) {
 		t.Fatalf("a send to a live session here ran git grep %d times, want 0", grep)
 	}
 }
+
+// wftee6 review: the receipt tells a starting member from a holder with no
+// session: the second must not promise a turn that may not come soon.
+func TestReceiptTellsAStartingMemberFromAHolderWithNoSession(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	setTask(t, w.repoA, "abc123", "kestrel")
+	r, code, out := w.cli(w.sessions["alice"], "send", "kestrel", "hi")
+	if code != 0 {
+		t.Fatalf("send kestrel: exit %d\n%s", code, out)
+	}
+	if m := str(r, "message"); strings.Contains(m, "is starting") || !strings.HasPrefix(m, "filed for kestrel, who holds a task on this board and has no session here; it gets it at the first turn of its next session here") {
+		t.Errorf("holder: message %q", m)
+	}
+	w.teamLiveFile("panda", w.repoA)
+	r, code, out = w.cli(w.sessions["alice"], "send", "panda", "hi")
+	if code != 0 {
+		t.Fatalf("send panda: exit %d\n%s", code, out)
+	}
+	if m := str(r, "message"); !strings.HasPrefix(m, "filed for panda, a team member that is starting; it gets it at its first turn") {
+		t.Errorf("starting member: message %q", m)
+	}
+}
