@@ -1,1 +1,0 @@
-- On a task page the header's asked: line shows a question without backticks or stars, a question's pieces are one blank line apart, and Sessions and Reviews stand folded with their count (Enter opens them, like History).

@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.0 - 2026-12-25
+
+- `hug land` no longer stops with an empty `not landed: git commit ... :` on a loaded machine when git had succeeded and something still held its output open; a git that fails without a word is reported with its exit status or signal.
+- Breaking: `hug msg send NAME` no longer files a message for an ended session of NAME in another repository. A NAME that holds a todo or doing task on this board and has no session here gets the message on this board, handed over at the first turn of its session here (jcode, Antigravity, Claude Code, Codex or PiG), and the receipt names a live NAME elsewhere that did not get it; any other NAME whose only session ended elsewhere is refused, and the fix is the whole command that sends it to that session by its id.
+- A budget stop refuses new work (take, next, edit) and never the record of work done: check, strike, note, review and done pass; a projection needs two ticked checks; the stop's fix line names the `hug task set ID --budget` amount that lifts it.
+- Internal: the command maps (allowed flags, bool flags, usage, msg flags) hold one entry per line, so branches that change different commands no longer conflict.
+- On a task page the header's asked: line shows a question without backticks or stars, a question's pieces are one blank line apart, and Sessions and Reviews stand folded with their count (Enter opens them, like History).
+
 ## v2612.0.55 - 2026-12-25
 
 - hug task note ID --handover also writes the History line "handover by NAME"; hug team run foreman names the task with the coordinator's newest handover that no foreman has been shown (it writes "handover read by NAME" when pig starts; hug task note ID --read-handover writes it by hand), and the refusal while the coordinator is live names the session's harness instead of an empty ().
