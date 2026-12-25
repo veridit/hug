@@ -83,9 +83,8 @@ func TestDownloadHasItsOwnLimit(t *testing.T) {
 func TestOtherGhCallsKeepTheQueryLimit(t *testing.T) {
 	gh := fakeDownloadGH(t, "exec sleep 30", "exit 0")
 	shrink(t, 600*time.Millisecond, 20*time.Second)
-	start := time.Now()
 	_, err := ghrun.Output(context.Background(), gh, t.TempDir(), "run", "view", "1")
-	if err == nil || !strings.Contains(err.Error(), "timed out") || time.Since(start) > 10*time.Second {
-		t.Fatalf("a query was not cut at its limit: %v after %v", err, time.Since(start))
+	if err == nil || !strings.Contains(err.Error(), "timed out after 600ms") {
+		t.Fatalf("a query was not cut at its own limit: %v", err)
 	}
 }
