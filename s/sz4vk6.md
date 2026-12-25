@@ -100,3 +100,4 @@ BUILT, branch sz4vk6 tip 369ce9537 (origin/main with bkeg94-search merged, pushe
   Small, same round: --to or --expect without --move-check is accepted and ignored: refuse it with a fix line. dropCheckGrab looks for the word "commit" in m.message to know if the commit failed: use a bool. The printed --move-check fix uses strconv.Quote, which a shell still expands ($, backtick): use the code's own shell quoting.
   
   No MCP move action: agreed, the command is enough. Run task and tui whole, cli narrow (Set, Check, MoveCheck, AutoReview, LastTick) while the Mac is loaded, and -race on your new tui tests.
+- 2026-12-25T10:50 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
