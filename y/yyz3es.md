@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T00:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T00:23"
 ---
 
 ## Goal
@@ -49,3 +47,6 @@ check 3: TestLandRefusedBatchSendsOneMessage red 6786daff4 (3 messages); green: 
 - 2026-12-25T00:23 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T00:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T00:23 review 1 acknowledged by crab
+- 2026-12-25T00:23 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, three small things; the branch lookup and the replay are right. (1) The one message still repeats the whole reason and fix for every task. Say it once: 'hug land A B C: not landed: REASON' and one fix line; only text that differs per task goes per task. (2) A resumed land of a batch with a shared tip must resume: a late failure would otherwise cost a full CI run (about 30 minutes today, twice). If the missing 'step: replayed' note of the second task is the reason, write it there too; test it. If it is more than that, tell me what. (3) Cleanup after a land with a shared branch: show in a test that the branch and its worktree are removed once and the second task prints no error or 'kept' line.
