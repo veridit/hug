@@ -17,8 +17,7 @@ import (
 // the cache file comes from an older schema (crab's conditions, 2026-11-16).
 func TestHandEditedNotesSeenByLsAndShow(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	r := execute(t, a, "new", "Hand edit", "--goal", "Notes are read", "--purpose", "P", "--principle", "Q", "--accept", "seen")
 	id := r["task"].(Reply)["id"].(string)
 	execute(t, a, "note", id, "first note AAAA")
@@ -93,8 +92,7 @@ func TestHandEditedNotesSeenByLsAndShow(t *testing.T) {
 // added by hand is still reported, and forbid_cite still reads the text.
 func TestLintSeesHandAddedFileRef(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	r := execute(t, a, "new", "Refs", "--goal", "Lint reads refs", "--purpose", "P", "--principle", "Q", "--accept", "seen")
 	path := filepath.Join(a.Cwd, ".hug", "tasks", r["task"].(Reply)["path"].(string))
 	execute(t, a, "lint")
@@ -121,13 +119,11 @@ func TestLintSeesHandAddedFileRef(t *testing.T) {
 // or remote-tracking, still is. Outside git the error stays the same.
 func TestOpenOldLayoutAndOutsideGit(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	git(t, a.Cwd, "branch", "huginn/x")
 	execute(t, a, "ls")
 	for _, ref := range []string{"refs/heads/huginn", "refs/remotes/origin/huginn"} {
-		b := app(t)
-		execute(t, b, "init")
+		b := boardApp(t)
 		git(t, b.Cwd, "update-ref", ref, "HEAD")
 		_, e := b.Execute(context.Background(), []string{"ls"})
 		if _, p, fix := ErrorDetails(e); e == nil || !strings.Contains(p, "old layout") || fix != "hug upgrade" {

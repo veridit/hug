@@ -204,8 +204,7 @@ func TestMemberDoneInCoordinatorReviewIsRefused(t *testing.T) {
 // same refusal; the coordinator's set --state done goes through.
 func TestMemberSetStateDoneInCoordinatorReviewIsRefused(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	a.Env["HUG_USER"] = "nautilus"
 	id := newTicket(t, a, "Reviewed")

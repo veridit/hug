@@ -13,8 +13,7 @@ import (
 // closes it with the account and who; an unknown N is refused with a fix.
 func TestRequestCommands(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	other := execute(t, a, "new", "Rows", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	text := "make it per board: \"tags\"\nand split the TUI part"
@@ -60,8 +59,7 @@ func TestRequestCommands(t *testing.T) {
 // set, everyone. hug task coordinator writes and reads the name.
 func TestRequestRoutesThroughNext(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	first := execute(t, a, "new", "First", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	id := execute(t, a, "new", "Later", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	next := func(who string) Reply {
@@ -128,8 +126,7 @@ func TestRequestRoutesThroughNext(t *testing.T) {
 // read line, and show --json gives it as "outcome".
 func TestAnswerOutcomeRecorded(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Look", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "2", "which rows?", "--as", "nautilus")

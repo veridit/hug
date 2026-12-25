@@ -15,8 +15,7 @@ func TestWaitsThroughCLI(t *testing.T) {
 	old := cond.LoadAverage
 	cond.LoadAverage = func() (float64, bool) { return load, true }
 	t.Cleanup(func() { cond.LoadAverage = old })
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	heavy := execute(t, a, "new", "Heavy run", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	light := execute(t, a, "new", "Light run", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	execute(t, a, "dep", heavy, "--add", "when load below 120 wakes kestrel")
@@ -61,8 +60,7 @@ func TestWaitsThroughCLI(t *testing.T) {
 // A branch condition records the branch tip, so it holds after the branch
 // is merged and deleted.
 func TestBranchWaitRecordsTip(t *testing.T) {
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	git(t, a.Cwd, "checkout", "-q", "-b", "feat/w")
 	git(t, a.Cwd, "commit", "-q", "--allow-empty", "-m", "w")
 	git(t, a.Cwd, "checkout", "-q", "main")

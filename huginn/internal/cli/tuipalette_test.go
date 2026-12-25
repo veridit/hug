@@ -16,8 +16,7 @@ import (
 // and the TUI quits clean.
 func TestTUIPaletteNoteCommits(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Alpha", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	in, w := io.Pipe()
 	done := make(chan error, 1)

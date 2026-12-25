@@ -11,8 +11,7 @@ import (
 // prints the dependency as met but open, never hidden.
 func TestTakeDependencyWaitingOnlyOnPerson(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	dep := execute(t, a, "new", "Landed work", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "own check", "--accept", "@jhf: confirm after release")["task"].(Reply)["id"].(string)
 	other := &App{Cwd: a.Cwd, In: a.In, Out: a.Out, Err: a.Err, Env: map[string]string{}, Sync: a.Sync}
 	for k, v := range a.Env {

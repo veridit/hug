@@ -23,8 +23,7 @@ func TestEightWritersMixedCommandsAllLand(t *testing.T) {
 	// With the board turn removed this fails 10 of 10 runs at 1, 2, 3, 6 and
 	// 20 rounds alike (0sbvnq, 2026-11-17); 20 rounds cost ~90 s on Windows.
 	const writers, rounds = 8, 3
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	ids := make([]string, writers)
 	for i := range ids {
 		args := []string{"new", "Writer " + strconv.Itoa(i), "--goal", "G", "--purpose", "P", "--principle", "Q"}
@@ -104,8 +103,7 @@ func TestEightWritersMixedCommandsAllLand(t *testing.T) {
 // (a writer mid-command), ls and show still answer at once.
 func TestReadersDoNotWaitOnHeldTurn(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Read me", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	s, e := a.openBoard(context.Background(), false)
 	if e != nil {
@@ -142,8 +140,7 @@ func TestTUIWriteAndCLINoteAtOnce(t *testing.T) {
 	// 10 of each: with the TUI's board turn removed this fails 10 of 10 runs
 	// at 5, 10 and 30 alike (0sbvnq, 2026-11-18); 30 cost 36-46 s on Windows.
 	const toggles, notes = 10, 10
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Shared", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	board := a.Cwd + "/" + TaskDir
 	in, keys := io.Pipe()

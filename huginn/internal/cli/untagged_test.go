@@ -16,8 +16,7 @@ const tenTags = `tags = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "
 // two open tasks with no tag at all.
 func untaggedBoard(t *testing.T) (*App, []string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	toml := filepath.Join(a.Cwd, TaskDir, task.ConfigName)
 	b, _ := os.ReadFile(toml)
 	if e := os.WriteFile(toml, append(b, tenTags...), 0o644); e != nil {
@@ -84,8 +83,7 @@ func TestNewTakesTagAtBirth(t *testing.T) {
 // np32aj ruling 1: a board with no list says nothing about tags.
 func TestNewOnBoardWithoutTagListSaysNothing(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	r := execute(t, a, "new", "Plain", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")
 	if next := r["next"].(string); !strings.HasPrefix(next, "hug task take ") {
 		t.Fatalf("next: %q", next)

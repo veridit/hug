@@ -16,8 +16,7 @@ import (
 // upgrade would.
 func newerBoardFixture(t *testing.T) (*App, string, string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Look", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	dir := filepath.Join(a.Cwd, TaskDir)
 	if e := os.WriteFile(filepath.Join(dir, "hug.toml"), []byte(fmt.Sprintf("layout = %d\n", newerLayout)), 0o644); e != nil {
@@ -125,8 +124,7 @@ func TestUpgradeMarksStateBoardLayoutTwo(t *testing.T) {
 	}
 	execute(t, a, "note", id, "this hug writes")
 
-	b := app(t)
-	execute(t, b, "init")
+	b := boardApp(t)
 	if toml, _ := os.ReadFile(filepath.Join(b.Cwd, TaskDir, "hug.toml")); string(toml) != formatLine+layoutLine {
 		t.Fatalf("init's hug.toml:\n%s", toml)
 	}
@@ -140,8 +138,7 @@ func TestUpgradeMarksStateBoardLayoutTwo(t *testing.T) {
 // writes as before.
 func TestUpgradeRecordsBoardLayout(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Look", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no")
 	execute(t, a, "note", id, "a board at this hug's layout takes writes")

@@ -85,8 +85,7 @@ func TestRequestForSeveralTasksCLI(t *testing.T) {
 // exit 2, with the request on the known ones as the fix.
 func TestRequestForUnknownCLI(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	x := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	before := git(t, filepath.Join(a.Cwd, TaskDir), "rev-parse", "HEAD")
 	code, out := runText(a, "request", x+",zzzzzz", "fix it", "--as", "jhf")

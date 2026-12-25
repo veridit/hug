@@ -14,8 +14,7 @@ import (
 // the bare id, so the next command runs when pasted into a shell.
 func TestEveryRefCommandAcceptsTaskColon(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	newID := func(args ...string) string {
 		r := execute(t, a, append([]string{"new"}, append(args, "--purpose", "P", "--principle", "Q")...)...)
 		return r["task"].(Reply)["id"].(string)

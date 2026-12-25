@@ -10,8 +10,7 @@ import (
 // checks and a fix.
 func TestAskSetsStageAsked(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Ask", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
 	_, out := runText(a, "states")
 	for _, want := range []string{"asked", "asked_what", "asked_for", "asked_check", "asked_since", "asked_by", "asked_show", `hug task ask ID --to NAME [--check N] "question"`} {
@@ -49,8 +48,7 @@ func TestAskSetsStageAsked(t *testing.T) {
 // still works.
 func TestWaitOnRefusesWithAsk(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Wait", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	code, out := runText(a, "wait", id, "--on", "jhf", "approve it", "--as", "nautilus")
@@ -71,8 +69,7 @@ func TestWaitOnRefusesWithAsk(t *testing.T) {
 // and show prints every line.
 func TestMultiLineAnswerKeepsItsLines(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Lines", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "which rows?\nand in what order?", "--as", "nautilus")
@@ -112,8 +109,7 @@ func TestMultiLineAnswerKeepsItsLines(t *testing.T) {
 // repeats them.
 func TestShowJSONStageObject(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Ask", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "2", "which rows?\nin what order?", "--as", "nautilus")
@@ -152,8 +148,7 @@ func TestShowJSONStageObject(t *testing.T) {
 // refused with exit 2 and a fix: line, and writes nothing.
 func TestAskOnTickedCheckRefused(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Ask", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "check", id, "1")

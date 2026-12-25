@@ -225,8 +225,7 @@ func TestLintFlagsGroupAsOldLayout(t *testing.T) {
 // hug task mv, are refused (exit 2) with a fix: naming the tag flag.
 func TestGroupFlagRefusedWithTagFix(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Lex", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	for _, c := range []struct {
 		args []string

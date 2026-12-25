@@ -14,8 +14,7 @@ import (
 // fix; answer clears all three and the owner is active again.
 func TestReviewMove(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Look", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	board := filepath.Join(a.Cwd, TaskDir)
 

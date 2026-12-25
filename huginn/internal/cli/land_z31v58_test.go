@@ -249,8 +249,7 @@ func TestDoneRefusedForUnlandedSecondRound(t *testing.T) {
 
 // No origin/main to judge by: done closes as today.
 func TestDoneWithoutOriginMainCloses(t *testing.T) {
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	id := newTicket(t, a, "No remote")
 	execute(t, a, "take", id, "--model", "m", "--as", "w")

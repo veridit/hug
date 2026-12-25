@@ -24,8 +24,7 @@ func nextID(t *testing.T, a *App, args ...string) string {
 // after done A it returns B.
 func TestPlanDrivesNext(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	x := planTask(t, a, "First by rank")
 	pa := planTask(t, a, "Planned A")
 	pb := planTask(t, a, "Planned B")
@@ -51,8 +50,7 @@ func TestPlanDrivesNext(t *testing.T) {
 // pyb4x1 check 5: each member's next is its first fit from the same plan.
 func TestPlanFirstFitPerMember(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	k1 := planTask(t, a, "Kestrel one")
 	o1 := planTask(t, a, "Osprey one")
 	k2 := planTask(t, a, "Kestrel two")
@@ -77,8 +75,7 @@ func TestPlanFirstFitPerMember(t *testing.T) {
 // pyb4x1 check 6: plan prints the plan numbered; ls shows it on top.
 func TestPlanPrintsAndLsShowsItOnTop(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	x := planTask(t, a, "Unplanned")
 	p1 := planTask(t, a, "Planned one")
 	p2 := planTask(t, a, "Planned two")
@@ -109,8 +106,7 @@ func TestPlanPrintsAndLsShowsItOnTop(t *testing.T) {
 // pyb4x1 check 7: a new task never re-ranks the plan; 25 items work.
 func TestPlanHasNoCapAndNewTasksDoNotReorderIt(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	var ids []string
 	for i := 0; i < 25; i++ {
 		ids = append(ids, planTask(t, a, fmt.Sprintf("Item %d", i)))
@@ -136,8 +132,7 @@ func TestPlanHasNoCapAndNewTasksDoNotReorderIt(t *testing.T) {
 // call, with the same command minus those ids.
 func TestPlanRefusesBadIDs(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	p1 := planTask(t, a, "One")
 	p2 := planTask(t, a, "Two")
 	d := planTask(t, a, "Closed")
@@ -157,8 +152,7 @@ func TestPlanRefusesBadIDs(t *testing.T) {
 
 func TestPlanAddAfterDrop(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	p1, p2, p3 := planTask(t, a, "One"), planTask(t, a, "Two"), planTask(t, a, "Three")
 	execute(t, a, "plan", p1, p3)
 	execute(t, a, "plan", "--add", p2, "--after", p1)
@@ -185,8 +179,7 @@ func TestPlanAddAfterDrop(t *testing.T) {
 // tag on every close path, in the same write.
 func TestPlanTagLeavesOnEveryClosePath(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	keep := planTask(t, a, "Stays")
 	cases := map[string][]string{
 		"done":     {"done"},
@@ -215,8 +208,7 @@ func TestPlanTagLeavesOnEveryClosePath(t *testing.T) {
 // the refused call leaves the tag, and the task, as they were.
 func TestPlanSetStateDroppedRefusedKeepsTag(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := planTask(t, a, "Stays planned")
 	execute(t, a, "plan", id)
 	if code, _ := runText(a, "set", id, "--state", "dropped"); code == 0 {
@@ -231,8 +223,7 @@ func TestPlanSetStateDroppedRefusedKeepsTag(t *testing.T) {
 // same plan, and lint never calls the tag unlisted.
 func TestPlanTagIsThePlanAndLintAllowsIt(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	x := planTask(t, a, "One")
 	y := planTask(t, a, "Two")
 	execute(t, a, "set", y, "--tag", "plan")
@@ -258,8 +249,7 @@ func TestPlanTagIsThePlanAndLintAllowsIt(t *testing.T) {
 // task_next runs this command); hug.toml [next] sets the span.
 func TestNextSaysAgeLiftedIt(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	first := planTask(t, a, "First by rank")
 	old := planTask(t, a, "Waited a long time")
 	if got := nextID(t, a); got != first {

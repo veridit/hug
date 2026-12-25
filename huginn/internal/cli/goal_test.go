@@ -14,8 +14,7 @@ import (
 // sentence or over 140 characters, exit 2, with a fix: line that runs.
 func TestNewAndSetRefuseLongGoal(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	code, out := runText(a, "new", "T", "--goal", "It works. Then it ships.", "--purpose", "P", "--principle", "Q", "--accept", "C")
 	want := "incomplete-task: Goal is 2 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details\n" +
 		`fix: hug task new "T" --goal "one sentence" --purpose "P" --principle "Q" --details "..." --accept "C"` + "\n"
@@ -35,8 +34,7 @@ func TestNewAndSetRefuseLongGoal(t *testing.T) {
 // Goal is already on disk, with the same fix, and changes nothing.
 func TestLintGoalTooLongCLI(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "T", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	long := "It works. Then it ships. " + strings.Repeat("More words here ", 10)
 	useEditor(t, a, "## Goal\nG\n", "## Goal\n"+long+"\n")
@@ -87,8 +85,7 @@ func TestGoalRuleWording(t *testing.T) {
 // of them); one written or updated on or after it still is.
 func TestLintGoalTooLongSkipsTasksOlderThanTheRule(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "T", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	useEditor(t, a, "## Goal\nG\n", "## Goal\nIt works. Then it ships. "+strings.Repeat("More words here ", 10)+"\n")
 	execute(t, a, "edit", id)

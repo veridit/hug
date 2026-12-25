@@ -16,8 +16,7 @@ import (
 // A change that adds a git call fails here. A saving updates the table.
 // Serial: the counter sets process-wide trace variables.
 func TestGitProcessesPerCommand(t *testing.T) {
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Counted", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	count := gitCounter(t)
 	// Each command is counted on a cache that has caught up with the last

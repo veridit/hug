@@ -14,8 +14,7 @@ import (
 // it lint is clean. hug task tags lists the board's tags.
 func TestLintUnlistedTag(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--label", "perf")["task"].(Reply)["id"].(string)
 	// No list yet: nothing judged.
 	if _, out := runText(a, "lint"); !strings.HasPrefix(out, "no findings") {

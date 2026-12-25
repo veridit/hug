@@ -49,8 +49,7 @@ func TestStatesCommandPrintsTree(t *testing.T) {
 // each refusal ends with a fix: line that runs without an editor.
 func TestMoveCommands(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Moves", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	for _, c := range []struct {
 		args []string
@@ -96,8 +95,7 @@ func TestMoveCommands(t *testing.T) {
 // asker sees it first in show and next --mine until it writes on the task.
 func TestAnswerCommand(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	if code, out := runText(a, "answer", id, "drop it"); code != 2 || !strings.Contains(out, "asks nobody") || !strings.Contains(out, "fix: hug task show "+id+"\n") {
 		t.Fatalf("nothing asked: %d\n%s", code, out)

@@ -11,8 +11,7 @@ import (
 // A bad value after the ! is refused with a fix: line that keeps the !.
 func TestNegatedFilters(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	ids := map[string]string{}
 	for _, tk := range []struct{ title, typ string }{{"Open quartz", "feature"}, {"Bug quartz", "bug"}, {"Done quartz", "feature"}, {"Done bug quartz", "bug"}} {
 		ids[tk.title] = execute(t, a, "new", tk.title, "--goal", "g", "--purpose", "P", "--principle", "Q", "--accept", "a", "--type", tk.typ)["task"].(Reply)["id"].(string)

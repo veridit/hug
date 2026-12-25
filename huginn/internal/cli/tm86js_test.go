@@ -129,8 +129,7 @@ func TestHandoverNoteWithoutRunIsAPlainNote(t *testing.T) {
 // marker, the note is kept, one line says why the session stays.
 func TestHandoverNoteInReviewLeavesNoMarker(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	marker := filepath.Join(t.TempDir(), "restart", "tester.json")
 	a.Env[piginbox.RestartEnv] = marker

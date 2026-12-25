@@ -6,8 +6,7 @@ import "testing"
 // by hug task next --mine for that member, and for no other.
 func TestNextMineListsATaskSetToTheMember(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Mine", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	if code, out := runText(a, "next", "--mine", "--as", "raccoon"); code == 0 {
 		t.Fatalf("next --mine listed an unassigned task for raccoon:\n%s", out)

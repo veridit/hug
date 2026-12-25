@@ -12,8 +12,7 @@ import (
 // twice, from the attach and the detach notes).
 func TestDetachLeavesNoLintFinding(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Files", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	file := filepath.Join(t.TempDir(), "ev.txt")
 	if err := os.WriteFile(file, []byte("x\n"), 0o644); err != nil {
@@ -31,8 +30,7 @@ func TestDetachLeavesNoLintFinding(t *testing.T) {
 // is, and its fix line runs as given, without an editor, and clears it.
 func TestQuotedOtherBoardPathAndTaskLinkFix(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Layout", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "note", id, "Proposal (crab, pending his yes): one folder per task holding everything: .hug/tasks/37bryg/README.md is the task, its files sit beside it")
 	if _, out := runText(a, "lint", id); strings.Contains(out, "missing-task-ref") || strings.Contains(out, "37bryg") {
