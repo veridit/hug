@@ -70,7 +70,7 @@ func (e Env) LiveSessionsOf(name, dir string) []string {
 		if herr != nil || here.GitDir == "" || s.at.GitDir != here.GitDir {
 			continue // another repository's session of that name is not this board's
 		}
-		out = append(out, "session "+name+" in "+s.at.Folder+" ("+s.at.Client+")")
+		out = append(out, "session "+name+" in "+s.at.Folder+" ("+s.to.Harness+")")
 	}
 	return out
 }
