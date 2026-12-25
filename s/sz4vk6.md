@@ -33,7 +33,7 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: J and K on a focused check swap it with its neighbour, focus follows it, and it is saved as one commit
+- [ ] ~~Test: J and K on a focused check swap it with its neighbour, focus follows it, and it is saved as one commit~~ (not relevant: J and K scroll in hug tui and move nothing in the lists (x1ra0t, e3sevr); m is the one move key, check 2, crab, 2026-12-25)
 - [ ] Test: m grabs a check, j/k move it, Enter saves once, Esc puts it back
 - [ ] Test: an open question about a moved check still points at that check, and ticking it answers the question
 - [ ] Test: a command does the same, and refuses with a fix line when the check has changed
