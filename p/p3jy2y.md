@@ -10,14 +10,12 @@ rank: "0000000d"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T01:09"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T01:20"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ check 2: TestSendToTheBoardReachesEachLiveMemberOnce + ...IncludesTheCoordinator
 - 2026-12-25T01:20 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T01:20 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T01:24 review 1 acknowledged by crab
+- 2026-12-25T01:24 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, two small ones; do them with y363q4. 1) 'Sent once' compares addresses, not recipients: 'crab,board@coordinator' reaches the same session twice. Compare the resolved recipient (session, or team name for a starting member) after prepareSend. Test it. 2) sink.flushed returns its argument unchanged: remove it. The rest is right: resolve first, one commit per office, per-name refusals.
