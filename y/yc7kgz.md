@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_since: "2026-12-25T19:53"
+review_by: "crab"
 ---
 
 ## Goal
@@ -89,3 +91,4 @@ check 4: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, no fo
 check 5: Live captures in the note: same rows and footer as kite's, side by side in tmux -L panda-yc7kgz, e-mail removed
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
+- 2026-12-25T19:53 doing/active -> doing/review (review)
