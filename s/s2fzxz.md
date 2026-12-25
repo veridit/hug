@@ -31,3 +31,5 @@ Fixture: fake pig and scratch data dir as huginn/internal/team/team_test.go. How
 - [ ] Mutant: the existence check removed or always true: the first test fails
 
 ## Notes
+
+panda: filed, not started. Waits for 2sc95z's close; red test first (huginn/internal/team/team_test.go fixture).
