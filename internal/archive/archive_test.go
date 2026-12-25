@@ -113,13 +113,19 @@ func TestTarHoldsWhatBrewNeeds(t *testing.T) {
 		order = append(order, h.Name)
 	}
 	top := "hug_1_x_y/"
+	// Windows keeps no executable bit, so an archive made there has none; a
+	// release is built on Linux and macOS.
+	exe := int64(0o755)
+	if runtime.GOOS == "windows" {
+		exe = 0o644
+	}
 	want := map[string]row{
 		top:               {tar.TypeDir, "", 0o755},
 		top + "LICENSE":   {tar.TypeReg, "", 0o644},
 		top + "README.md": {tar.TypeReg, "", 0o644},
-		top + "hug":       {tar.TypeReg, "", 0o755},
-		top + "huginn":    {tar.TypeLink, top + "hug", 0o755},
-		top + "muninn":    {tar.TypeLink, top + "hug", 0o755},
+		top + "hug":       {tar.TypeReg, "", exe},
+		top + "huginn":    {tar.TypeLink, top + "hug", exe},
+		top + "muninn":    {tar.TypeLink, top + "hug", exe},
 	}
 	for n, w := range want {
 		if got[n] != w {
@@ -155,11 +161,14 @@ func TestTarHoldsWhatBrewNeeds(t *testing.T) {
 	}
 }
 
-// The tar stream itself (before gzip) is the same on every system and Go
-// version: archive/tar writes it. Pinned here; the gzip of it is the Go
+// The tar stream itself (before gzip) is the same on every system that keeps
+// an executable bit, and for every Go version: archive/tar writes it. Pinned here; the gzip of it is the Go
 // version's and is compared by the release script's checksum instead.
 func TestTheTarStreamIsPinned(t *testing.T) {
 	t.Parallel()
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows keeps no executable bit; a release is built on Linux and macOS")
+	}
 	dir := release(t, time.Now(), "binary one")
 	out := filepath.Join(t.TempDir(), "x.tar.gz")
 	if err := Write(out, "hug_1_x_y", dir); err != nil {
