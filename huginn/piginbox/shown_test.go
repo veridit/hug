@@ -127,3 +127,18 @@ func TestShownNameComesFromTheAgentsRecordOfTheSession(t *testing.T) {
 		t.Errorf("after a rename: Shown %q, want finch", got)
 	}
 }
+
+// Two records for one session (a rename that left the old file): the newest.
+func TestAgentNameTakesTheNewestRecord(t *testing.T) {
+	data := t.TempDir()
+	os.MkdirAll(filepath.Join(data, "agents"), 0o755)
+	for name, at := range map[string]string{"kite": "2026-12-25T10:00:00Z", "finch": "2026-12-25T11:00:00Z", "wren": "2026-12-25T09:00:00Z"} {
+		b := `{"name":"` + name + `","harness":"pig","id":"s1","at":"` + at + `"}`
+		if err := os.WriteFile(filepath.Join(data, "agents", name+".json"), []byte(b), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := AgentName(data, "s1"); got != "finch" {
+		t.Errorf("AgentName = %q, want finch (the newest)", got)
+	}
+}
