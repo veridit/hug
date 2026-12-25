@@ -1,17 +1,15 @@
 ---
 id: 9er4ew
 title: "A new foreman is shown the last foreman's handover"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
-labels: ["plan"]
+labels: []
 rank: "000000000006"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
-doing_since: "2026-12-25T16:56"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,6 +17,8 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
+done_at: "2026-12-25T18:29"
+done_release: "v2612.0.55"
 ---
 
 ## Goal
@@ -84,6 +84,7 @@ landed 459902c on main 2026-12-25: 9er4ew: red tests: handover History lines, th
 landed 540a8eb on main 2026-12-25: 9er4ew: handover History lines, the foreman's start names the unread handover…
 landed 5de9260 on main 2026-12-25: 9er4ew: count before the both-flags refusal; same-minute handovers decided by…
 landed 7c4dc3d on main 2026-12-25: Land 9er4ew on main (9er4ew)
+shipped in v2612.0.55 (459902c)
 ## History
 - 2026-12-25T16:56 todo -> doing/active (take)
 - 2026-12-25T16:58 doing/active -> doing/asked (ask)
@@ -128,3 +129,4 @@ landed 7c4dc3d on main 2026-12-25: Land 9er4ew on main (9er4ew)
   > review by crab
   APPROVE f7583cdcc310ee24490c353fb74b67806caf194f. Branch 9er4ew. 5de926030 read by crab; the merge of main is crab's, read by panda: nothing lost.
 - 2026-12-25T17:53 answer 4 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
+- 2026-12-25T18:29 doing/active -> done (done, by release v2612.0.55: every check holds); was doing_since: 2026-12-25T16:56
