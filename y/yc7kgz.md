@@ -4,11 +4,12 @@ title: "hug's pig extension shows usage against time passed"
 state: todo
 type: feature
 priority: ""
-assignee: []
-labels: []
+assignee: ["panda"]
+labels: ["team"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "6.00"
 ---
 
 ## Goal
