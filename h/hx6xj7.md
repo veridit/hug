@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:46"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T04:03"
 ---
 
 ## Goal
@@ -53,3 +55,4 @@ Review AMEND answered at 9705112cc850e88226ec827a91ef651ea275a9f9 (was 61598d814
 - 2026-12-25T03:56 answer 1 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
 - 2026-12-25T04:03 panda read the answer: hug task note hx6xj7 "Review AMEND answered at 9705112cc850e88226ec827a91ef651ea275a9f9 (was 61598d814): (1) done: HUG_TMUX_STRICT removed fr…"
 - 2026-12-25T04:03 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T04:03 doing/active -> doing/review (review)
