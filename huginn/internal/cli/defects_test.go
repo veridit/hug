@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -236,5 +237,68 @@ func TestDefectsNextNamesTheFirstFix(t *testing.T) {
 	r := execute(t, a, "defects")
 	if next, _ := r["next"].(string); next != "hug task set "+free+" --assignee NAME" {
 		t.Errorf("next = %q, want the first fix", next)
+	}
+}
+
+// A failure must not read as "no defects".
+func TestDefectsGitFailingIsAnErrorNotAnEmptyList(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Held")
+	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
+	defectGitFail = func(args []string) error {
+		if len(args) > 0 && args[0] == "ls-files" {
+			return errors.New("fatal: simulated")
+		}
+		return nil
+	}
+	defer func() { defectGitFail = nil }()
+	for _, args := range [][]string{{"defects"}, {"defects", "--check"}} {
+		code, out := runText(a, args...)
+		if code == 0 || strings.Contains(out, "nothing is listed") || !strings.Contains(out, "fix:") || !strings.Contains(out, "simulated") {
+			t.Errorf("%v: exit %d, want an error with git's words and a fix:\n%s", args, code, out)
+		}
+	}
+}
+
+func TestDefectsHistoryFailingShowsIdleAsUnknown(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Held")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
+	defectGitFail = func(args []string) error {
+		if len(args) > 0 && args[0] == "log" {
+			return errors.New("fatal: simulated")
+		}
+		return nil
+	}
+	defer func() { defectGitFail = nil }()
+	if code, out := runText(a, "defects"); code != 0 || !strings.Contains(out, id+"  1 row") || !strings.Contains(out, "idle unknown") {
+		t.Errorf("exit %d, want the row with 'idle unknown':\n%s", code, out)
+	}
+}
+
+func TestDefectsAPatternWithNoFileIsNamedAndFailsCheck(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Held")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	defectsBoardFiles(t, a, `["k.tsv", "moved/*.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
+	code, out := runText(a, "defects")
+	if code != 0 || !strings.Contains(out, `"moved/*.tsv"`) || !strings.Contains(out, "fix: correct or remove it in hug.toml [defects]") {
+		t.Errorf("exit %d, want the pattern named with the fix:\n%s", code, out)
+	}
+	if code, _ := runText(a, "defects", "--check"); code != 1 {
+		t.Errorf("--check exit %d, want 1", code)
+	}
+}
+
+func TestDefectsATrackedListDeletedInTheTreeIsSkippedAsGone(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Held")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	defectsBoardFiles(t, a, `["k.tsv", "gone.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n", "gone.tsv": "row\t" + id + "\n"})
+	os.Remove(filepath.Join(a.Cwd, "gone.tsv"))
+	code, out := runText(a, "defects")
+	if code != 0 || !strings.Contains(out, id+"  1 row") || !strings.Contains(out, `"gone.tsv"`) {
+		t.Errorf("exit %d, want 1 row from k.tsv and gone.tsv named as a pattern with no file:\n%s", code, out)
 	}
 }
