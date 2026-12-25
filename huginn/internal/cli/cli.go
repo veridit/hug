@@ -839,6 +839,14 @@ func resultJSON(r task.Result, s *session) (Reply, error) {
 
 // Execute performs exactly the same operation for shell and MCP callers.
 func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err error) {
+	reply, err = a.execute(ctx, args)
+	if err == nil {
+		a.recordTouch(args, reply)
+	}
+	return reply, err
+}
+
+func (a *App) execute(ctx context.Context, args []string) (reply Reply, err error) {
 	ctx = gitbranch.WithPaths(ctx) // one command: where git says the checkout is, asked once (bzyt7r)
 	cmd := "help"
 	if len(args) > 0 {

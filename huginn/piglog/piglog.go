@@ -27,6 +27,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/huginn/touch"
 )
 
 // Tokens is pig's usage of one or more calls: the fields pig's session
@@ -109,7 +111,7 @@ func CacheFile(agentDir string) string {
 }
 
 // cacheVersion changes when what a state holds or means changes.
-const cacheVersion = 2
+const cacheVersion = 3
 
 type cache struct {
 	Version int               `json:"version"`
@@ -119,15 +121,73 @@ type cache struct {
 // Folders reads the sessions of folders under agentDirs: the spends of
 // every file, merged. Each file is read on from where the last read
 // stopped (CacheFile); a file that cannot be read is skipped.
-func Folders(agentDirs, folders []string) []Spend {
+func Folders(agentDirs, folders []string) []Spend { return FoldersWith(agentDirs, folders, nil) }
+
+// FoldersWith is Folders where a session that has touches (g7db6z: what hug
+// recorded, found by the session id or the session file) is read from them
+// and not from command text. load gives the touches from a time on; it is
+// called once, and only when a file has to be read (a new or a grown one).
+func FoldersWith(agentDirs, folders []string, load func(from time.Time) []touch.Touch) []Spend {
 	var all []Spend
 	for _, a := range agentDirs {
-		all = append(all, folder(a, folders)...)
+		all = append(all, folder(a, folders, load)...)
 	}
 	return Merge(all)
 }
 
-func folder(agentDir string, folders []string) []Spend {
+// Static is a load func over touches already in hand.
+func Static(ts []touch.Touch) func(time.Time) []touch.Touch {
+	return func(time.Time) []touch.Touch { return ts }
+}
+
+// touchIndex finds a session file's touches by its id or its path, one map
+// lookup each, in time order.
+type touchIndex struct {
+	byID, byFile map[string][]touch.Touch
+}
+
+func newTouchIndex(ts []touch.Touch) touchIndex {
+	x := touchIndex{byID: map[string][]touch.Touch{}, byFile: map[string][]touch.Touch{}}
+	for _, t := range ts {
+		// One map each, never both: a PiG touch has an id and a file.
+		if t.Session != "" {
+			x.byID[t.Session] = append(x.byID[t.Session], t)
+		} else if t.SessionFile != "" {
+			x.byFile[t.SessionFile] = append(x.byFile[t.SessionFile], t)
+		}
+	}
+	return x
+}
+
+func fileSessionID(f string) string {
+	id := strings.TrimSuffix(filepath.Base(f), ".jsonl")
+	if i := strings.LastIndex(id, "_"); i >= 0 {
+		id = id[i+1:]
+	}
+	return id
+}
+
+// of are the touches of file f, each once, in time order: those with its
+// session id, and those with only its path.
+func (x touchIndex) of(f string) []touch.Touch {
+	out := append(append([]touch.Touch(nil), x.byID[fileSessionID(f)]...), x.byFile[f]...)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].At.Before(out[j].At) })
+	return out
+}
+
+// startOf is when the session in file f began: the stamp pig puts in its
+// name (2026-12-25T04-53-30-142Z_ID.jsonl), else the file's own time.
+func startOf(f string, fi os.FileInfo) time.Time {
+	name := filepath.Base(f)
+	if len(name) >= 19 {
+		if t, err := time.Parse("2006-01-02T15-04-05", name[:19]); err == nil {
+			return t
+		}
+	}
+	return fi.ModTime()
+}
+
+func folder(agentDir string, folders []string, load func(time.Time) []touch.Touch) []Spend {
 	fs := files(agentDir, folders)
 	if len(fs) == 0 {
 		return nil
@@ -139,10 +199,31 @@ func folder(agentDir string, folders []string) []Spend {
 	if c.Version != cacheVersion || c.Files == nil {
 		c = cache{Version: cacheVersion, Files: map[string]*state{}}
 	}
+	// Only a file that has to be read needs touches, and only from when its
+	// session began: an unchanged cached file is not opened, nor are the
+	// touch months before it read.
+	var from time.Time
+	need := false
+	for _, f := range fs {
+		fi, err := os.Stat(f)
+		if err != nil {
+			continue
+		}
+		if st := c.Files[f]; st == nil || fi.Size() != st.Offset {
+			if t := startOf(f, fi); !need || t.Before(from) {
+				from = t
+			}
+			need = true
+		}
+	}
+	var idx touchIndex
+	if need && load != nil {
+		idx = newTouchIndex(load(from.Add(-time.Hour)))
+	}
 	changed := false
 	var all []Spend
 	for _, f := range fs {
-		st, rest, moved, err := readOn(f, c.Files[f])
+		st, rest, moved, err := readOn(f, c.Files[f], idx.of(f))
 		if err != nil {
 			continue
 		}
@@ -161,12 +242,16 @@ func folder(agentDir string, folders []string) []Spend {
 
 // readOn reads file f on from st (nil: from the start). A file shorter
 // than st's offset was not appended to, so it is read again whole.
-func readOn(f string, st *state) (next *state, rest []byte, moved bool, err error) {
+func readOn(f string, st *state, mine []touch.Touch) (next *state, rest []byte, moved bool, err error) {
 	fi, err := os.Stat(f)
 	if err != nil {
 		return nil, nil, false, err
 	}
-	if st == nil || fi.Size() < st.Offset {
+	if st != nil && fi.Size() == st.Offset {
+		return st, nil, false, nil // unchanged: not opened
+	}
+	// A state read with other touches than these is read again from the start.
+	if st == nil || fi.Size() < st.Offset || !st.usable(mine) {
 		st = &state{}
 	}
 	if fi.Size() == st.Offset {
@@ -181,6 +266,10 @@ func readOn(f string, st *state) (next *state, rest []byte, moved bool, err erro
 		return nil, nil, false, err
 	}
 	n := st.clone()
+	n.tch, n.TchN, n.TchAt = mine, len(mine), time.Time{}
+	if len(mine) > 0 {
+		n.TchAt = mine[len(mine)-1].At
+	}
 	rest, err = n.feed(h)
 	if err != nil {
 		return nil, nil, false, err
@@ -319,6 +408,35 @@ func touches(b block) []string {
 		sort.SliceStable(found, func(i, j int) bool { return found[i].i < found[j].i })
 		for _, f := range found {
 			ids = append(ids, f.ids...)
+		}
+	}
+	return ids
+}
+
+// structuredTouches are the touches of a call that is a tool name and
+// arguments, not text: a task_* tool called directly, or from codemode. The
+// MCP server is another process and records no session on its touches
+// (g7db6z), so these stay read from the log after a session's first touch.
+func structuredTouches(b block) []string {
+	var args map[string]any
+	_ = json.Unmarshal(b.Arguments, &args)
+	var ids []string
+	name := b.Name
+	if i := strings.LastIndex(name, "task_"); i >= 0 {
+		name = name[i:]
+	}
+	if id, _ := args["id"].(string); id != "" {
+		action, _ := args["action"].(string)
+		if name == "task_take" || name == "task_done" || name == "task_update" && (action == "note" || action == "check" || action == "review") {
+			ids = append(ids, id)
+		}
+	}
+	if code, _ := args["code"].(string); code != "" {
+		for _, m := range codeTouch.FindAllStringSubmatchIndex(code, -1) {
+			obj := code[m[4]:m[5]]
+			if id := codeID.FindStringSubmatch(obj); id != nil && (code[m[2]:m[3]] != "update" || codeNote.MatchString(obj)) {
+				ids = append(ids, id[1])
+			}
 		}
 	}
 	return ids
@@ -552,8 +670,14 @@ func resultText(raw json.RawMessage) string {
 }
 
 // Read reads one pig session's entries, in file order.
-func Read(r io.Reader) ([]Spend, error) {
-	var st state
+func Read(r io.Reader) ([]Spend, error) { return ReadWith(r, nil) }
+
+// ReadWith is Read for a session with touches (g7db6z), in time order: a
+// call is the task of the last touch at or before it. A command's text is
+// read as a touch only before the first touch (a log from before hug
+// recorded them reads as it did).
+func ReadWith(r io.Reader, ts []touch.Touch) ([]Spend, error) {
+	st := state{tch: ts, filter: true}
 	rest, err := st.feed(r)
 	if err != nil {
 		return nil, err
@@ -572,13 +696,70 @@ type state struct {
 	Model    string              `json:"model"`
 	Session  string              `json:"session"`
 	Fallback string              `json:"fallback"`
-	Pending  map[string][]string `json:"pending,omitempty"` // tool call id -> its touches
-	Sums     []Spend             `json:"sums"`              // Member "" until spends
+	Pending  map[string][]string `json:"pending,omitempty"`   // tool call id -> its touches
+	Sums     []Spend             `json:"sums"`                // Member "" until spends
+	PendingS map[string][]string `json:"pending_s,omitempty"` // the structured ones of Pending
+
+	// Touches (g7db6z) are append-only. A cached state keeps how many it
+	// used and the last one's time, and how far in time it read: it goes on
+	// while the touches it used are still the first TchN and every new one
+	// is later than what was read (usable).
+	Ti     int       `json:"ti,omitempty"`     // tch[:Ti] have taken effect
+	TchN   int       `json:"tch_n,omitempty"`  // touches used
+	TchAt  time.Time `json:"tch_at,omitzero"`  // the time of the last one used
+	ReadTo time.Time `json:"read_to,omitzero"` // the latest call time read
+
+	tch    []touch.Touch // the session's touches, in time order; not cached
+	filter bool          // tch holds other sessions' touches too (ReadWith)
+}
+
+// usable says whether a state read with touches before can go on with mine.
+func (st *state) usable(mine []touch.Touch) bool {
+	if st.TchN == 0 || len(mine) == 0 {
+		return st.TchN == 0 && len(mine) == 0
+	}
+	if len(mine) < st.TchN || !mine[st.TchN-1].At.Equal(st.TchAt) {
+		return false
+	}
+	for _, t := range mine[st.TchN:] {
+		if t.At.Before(st.ReadTo) {
+			return false
+		}
+	}
+	return true
+}
+
+// follow takes the touches at or before stamp into effect.
+func (st *state) follow(stamp string) {
+	if len(st.tch) == 0 {
+		return
+	}
+	at, err := time.Parse(time.RFC3339Nano, stamp)
+	if err != nil {
+		return
+	}
+	for st.Ti < len(st.tch) && !st.tch[st.Ti].At.After(at) {
+		st.Task = st.tch[st.Ti].Task
+		st.Ti++
+	}
+}
+
+// touched says whether a touch precedes stamp: the text is read no more.
+func (st *state) touched(stamp string) bool {
+	if len(st.tch) == 0 {
+		return false
+	}
+	at, err := time.Parse(time.RFC3339Nano, stamp)
+	return err == nil && !st.tch[0].At.After(at)
 }
 
 // Replay copied history for attribution, but bill only calls from this fork.
 // Missing timestamps are not evidence of a copy.
 func (st *state) add(stamp, model string, u *usage) {
+	st.follow(stamp)
+	if at, err := time.Parse(time.RFC3339Nano, stamp); err == nil && at.After(st.ReadTo) {
+		st.ReadTo = at
+	}
 	if !st.ForkedAt.IsZero() {
 		if at, err := time.Parse(time.RFC3339Nano, stamp); err == nil && at.Before(st.ForkedAt) {
 			return
@@ -606,6 +787,16 @@ func (st *state) entry(line []byte) {
 	switch e.Type {
 	case "session":
 		st.Session = e.ID
+		// Touches of another session (ReadWith is given them all) are none of this one's.
+		if st.filter {
+			kept := st.tch[:0:0]
+			for _, t := range st.tch {
+				if t.Session == e.ID || t.SessionFile != "" {
+					kept = append(kept, t)
+				}
+			}
+			st.tch = kept
+		}
 		if e.ParentSession != "" {
 			st.ForkedAt, _ = time.Parse(time.RFC3339Nano, e.Timestamp)
 		}
@@ -637,6 +828,12 @@ func (st *state) entry(line []byte) {
 						st.Pending = map[string][]string{}
 					}
 					st.Pending[b.ID] = ids
+					if sids := structuredTouches(b); len(sids) > 0 {
+						if st.PendingS == nil {
+							st.PendingS = map[string][]string{}
+						}
+						st.PendingS[b.ID] = sids
+					}
 				}
 				if st.Fallback == "" {
 					st.Fallback = who(b)
@@ -646,7 +843,14 @@ func (st *state) entry(line []byte) {
 			// A touch takes effect when hug's answer is in: the call
 			// that runs it is still the old task's.
 			if ids, ok := st.Pending[m.ToolCallID]; ok {
+				st.follow(e.Timestamp) // the touches before this result come first
 				delete(st.Pending, m.ToolCallID)
+				// Once the session has touches, a command's text is read no more;
+				// a tool name and arguments still are (structuredTouches).
+				if st.touched(e.Timestamp) {
+					ids = st.PendingS[m.ToolCallID]
+				}
+				delete(st.PendingS, m.ToolCallID)
 				text := resultText(m.Content)
 				if !refused(text) {
 					no := refusedIDs(text)
@@ -693,6 +897,10 @@ func (st *state) clone() *state {
 	c.Pending = make(map[string][]string, len(st.Pending))
 	for k, v := range st.Pending {
 		c.Pending[k] = v
+	}
+	c.PendingS = make(map[string][]string, len(st.PendingS))
+	for k, v := range st.PendingS {
+		c.PendingS[k] = v
 	}
 	return &c
 }
