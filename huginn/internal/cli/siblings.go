@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -36,7 +37,7 @@ func (a *App) siblingsLine(ctx context.Context, repo, branch string, words []str
 	if tip == "" {
 		return "", fmt.Errorf("branch %s is not in this repository, so its siblings cannot be searched", branch)
 	}
-	changed, err := a.changedLines(ctx, repo, tip)
+	changed, known, err := a.changedLines(ctx, repo, tip)
 	if err != nil {
 		return "", err
 	}
@@ -50,7 +51,7 @@ func (a *App) siblingsLine(ctx context.Context, repo, branch string, words []str
 		if err != nil {
 			return "", err
 		}
-		parts = append(parts, siblingsPart(w, tip[:7], hits, changed))
+		parts = append(parts, siblingsPart(w, tip[:7], hits, changed, known))
 	}
 	return strings.Join(parts, " | "), nil
 }
@@ -95,20 +96,22 @@ var hunkHead = regexp.MustCompile(`^@@ -\S+ \+(\d+)(?:,(\d+))? @@`)
 
 // changedLines maps each file the branch changed (against the merge base
 // with the main line) to the lines it added or changed; a file with only
-// deleted lines is in the map with no range.
-func (a *App) changedLines(ctx context.Context, repo, tip string) (map[string][]lineRange, error) {
+// deleted lines is in the map with no range. known is false when hug could not
+// read the changes: no main line, no merge base, or the tip is already on main
+// (the merge base is the tip, so there is nothing to compare).
+func (a *App) changedLines(ctx context.Context, repo, tip string) (changed map[string][]lineRange, known bool, err error) {
+	changed = map[string][]lineRange{}
 	ref, _, _ := mainLine(ctx, repo)
-	base := ""
-	if ref != "" {
-		base, _ = codeGit(ctx, repo, "merge-base", ref, tip)
+	if ref == "" {
+		return changed, false, nil
 	}
-	changed := map[string][]lineRange{}
-	if base == "" {
-		return changed, nil
+	base, e := codeGit(ctx, repo, "merge-base", ref, tip)
+	if e != nil || base == "" || base == tip {
+		return changed, false, nil
 	}
 	out, err := codeGit(ctx, repo, "diff", "-U0", "--no-color", "--no-renames", "--no-ext-diff", base, tip)
 	if err != nil {
-		return nil, fmt.Errorf("git diff of the branch failed: %v", err)
+		return nil, false, fmt.Errorf("git diff of the branch failed: %v", err)
 	}
 	file := ""
 	for _, l := range strings.Split(out, "\n") {
@@ -133,10 +136,23 @@ func (a *App) changedLines(ctx context.Context, repo, tip string) (map[string][]
 			}
 		}
 	}
-	return changed, nil
+	return changed, true, nil
 }
 
-func siblingsPart(word, tip string, hits []grepHit, changed map[string][]lineRange) string {
+// hitClass orders the named hits: code files, then tests, then text files.
+func hitClass(file string) int {
+	switch {
+	case strings.HasSuffix(file, "_test.go") || strings.Contains(file, "/testdata/") || strings.Contains(file, "_test."):
+		return 1
+	}
+	switch strings.ToLower(filepath.Ext(file)) {
+	case ".md", ".txt", ".rst", ".adoc", ".html", ".csv", ".tsv", "":
+		return 2
+	}
+	return 0
+}
+
+func siblingsPart(word, tip string, hits []grepHit, changed map[string][]lineRange, known bool) string {
 	shown := word
 	if strings.ContainsAny(word, " \t\"") {
 		shown = strconv.Quote(word)
@@ -171,12 +187,21 @@ func siblingsPart(word, tip string, hits []grepHit, changed map[string][]lineRan
 			inDiff++
 		}
 	}
-	line := head + strconv.Itoa(len(hits)) + " hits in " + strconv.Itoa(len(files)) + " files, " + strconv.Itoa(inDiff) + " of the files changed here"
-	if len(untouched) == 0 {
-		return line + "; every hit is on a line the branch changed"
+	line := head + strconv.Itoa(len(hits)) + " hits in " + strconv.Itoa(len(files)) + " files, "
+	label := "not changed: "
+	if known {
+		line += strconv.Itoa(inDiff) + " of the files changed here"
+		if len(untouched) == 0 {
+			return line + "; every hit is on a line the branch changed"
+		}
+	} else {
+		// Never "0 changed": hug did not read the changes.
+		line += "hug could not read what the branch changed"
+		label = "hits: "
 	}
-	// Name one hit per file first, then the rest in git's order, so five
-	// names reach five files before a sixth hit of the first file (d4tcja).
+	// Name one hit per file first, then the rest; code files before tests
+	// before text files, each in git's order (d4tcja), so five names reach
+	// five files and a changelog does not take them all.
 	seen := map[string]bool{}
 	var firsts, rest []grepHit
 	for _, h := range untouched {
@@ -187,6 +212,11 @@ func siblingsPart(word, tip string, hits []grepHit, changed map[string][]lineRan
 		seen[h.File] = true
 		firsts = append(firsts, h)
 	}
+	byClass := func(hs []grepHit) {
+		sort.SliceStable(hs, func(i, j int) bool { return hitClass(hs[i].File) < hitClass(hs[j].File) })
+	}
+	byClass(firsts)
+	byClass(rest)
 	untouched = append(firsts, rest...)
 	var named []string
 	for i, h := range untouched {
@@ -195,7 +225,7 @@ func siblingsPart(word, tip string, hits []grepHit, changed map[string][]lineRan
 		}
 		named = append(named, h.File+":"+strconv.Itoa(h.Line))
 	}
-	line += "; not changed: " + strings.Join(named, ", ")
+	line += "; " + label + strings.Join(named, ", ")
 	if more := len(untouched) - siblingsNamed; more > 0 {
 		line += " (+" + strconv.Itoa(more) + " more)"
 	}
@@ -232,9 +262,14 @@ func (a *App) reviewSiblings(ctx context.Context, s *session, f flags) (bool, er
 		return false, usage("hug task review "+id+": a bug is fixed as a family: name a word of the fault and hug searches the branch for it, to show the reviewer where its siblings are; asked once: the same command again goes through without",
 			"hug task review "+id+" --by "+by+" --siblings WORD")
 	}
+	for _, w := range words {
+		if strings.ContainsAny(w, "\r\n") {
+			return false, usage("hug task review "+id+": a siblings word has a line break: git grep reads that as two words; give one word per --siblings", "hug task review "+id+" --by "+by+" --siblings WORD")
+		}
+	}
 	var line string
 	if len(words) == 1 && strings.EqualFold(strings.TrimSpace(words[0]), "none") {
-		why := strings.TrimSpace(f.get("why"))
+		why := strings.Join(strings.Fields(f.get("why")), " ") // one line in History
 		if why == "" {
 			return false, usage("--siblings none needs the reason there are none: --why TEXT", "hug task review "+id+" --by "+by+` --siblings none --why "TEXT"`)
 		}
@@ -256,13 +291,14 @@ func (a *App) reviewSiblings(ctx context.Context, s *session, f flags) (bool, er
 }
 
 // siblingsSentence is what a bug's review message says about its siblings,
-// ending in a space; "" for any other type.
+// ending in a space: the line when one was given, "not searched" for a bug
+// without one, nothing for another type.
 func siblingsSentence(d *task.Document) string {
+	if line, _ := d.Siblings(); line != "" {
+		return line + ". " // given, whatever the type
+	}
 	if d.Task.Type != "bug" {
 		return ""
-	}
-	if line, _ := d.Siblings(); line != "" {
-		return line + ". "
 	}
 	return "siblings: not searched. "
 }
