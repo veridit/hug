@@ -26,6 +26,8 @@ func TestBudgetHolderCannotRaiseItsOwn(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
+	execute(t, a, "set", one, "--accept", "third item")
+	execute(t, a, "set", one, "--accept", "fourth item")
 	execute(t, a, "take", one, "--estimate", "100", "--budget", "100")
 	code, out := runText(a, "set", one, "--budget", "100000")
 	if code == 0 || !strings.Contains(out, "cannot change its own budget") || !strings.Contains(out, "fix: hug task ask "+one) {
@@ -35,6 +37,7 @@ func TestBudgetHolderCannotRaiseItsOwn(t *testing.T) {
 		t.Fatalf("budget changed:\n%s", out)
 	}
 	execute(t, a, "check", one, "1", "evidence here")
+	execute(t, a, "check", one, "2", "evidence here")
 	stopped(t, a, "next")
 	// A verified PiG holder that claims another name is still the holder.
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
@@ -58,7 +61,7 @@ func TestBudgetStoppedHolderMayHandOver(t *testing.T) {
 	allowed(t, a, "show", two)
 	allowed(t, a, "ls")
 	allowed(t, a, "note", one, "handover: where it stands")
-	stopped(t, a, "check", one, "1", "evidence for it")
+	stopped(t, a, "set", one, "--priority", "high")
 	stopped(t, a, "next")
 	stopped(t, a, "note", two, "elsewhere")
 	stopped(t, a, "set", one, "--priority", "low")
@@ -116,11 +119,14 @@ func TestBudgetRevisedStillStopsOverIt(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
+	execute(t, a, "set", one, "--accept", "third item")
+	execute(t, a, "set", one, "--accept", "fourth item")
 	execute(t, a, "take", one, "--estimate", "100")
 	a.Env["HUG_USER"] = "other"
 	allowed(t, a, "set", one, "--budget", "150")
 	a.Env["HUG_USER"] = "tester"
 	execute(t, a, "check", one, "1", "evidence here")
+	execute(t, a, "check", one, "2", "evidence here")
 	stopped(t, a, "next") // projection $188 over the revised $150
 }
 
@@ -148,8 +154,11 @@ func TestBudgetProjectionLineIsOneAndAHalf(t *testing.T) {
 	}{{"120", true}, {"126", false}} { // projection $188: over $180, under $189
 		a, one, _ := costBoard(t)
 		execute(t, a, "set", one, "--accept", "second item")
+		execute(t, a, "set", one, "--accept", "third item")
+		execute(t, a, "set", one, "--accept", "fourth item")
 		execute(t, a, "take", one, "--estimate", c.estimate)
 		execute(t, a, "check", one, "1", "evidence here")
+		execute(t, a, "check", one, "2", "evidence here")
 		if c.stop {
 			stopped(t, a, "next")
 		} else {
@@ -163,9 +172,12 @@ func TestBudgetSetBeforeTakeIsNoRevision(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
+	execute(t, a, "set", one, "--accept", "third item")
+	execute(t, a, "set", one, "--accept", "fourth item")
 	execute(t, a, "set", one, "--budget", "1000")
 	execute(t, a, "take", one, "--estimate", "100")
 	execute(t, a, "check", one, "1", "evidence here")
+	execute(t, a, "check", one, "2", "evidence here")
 	stopped(t, a, "next") // $188 over 1.5x $100, though under $1000
 }
 
