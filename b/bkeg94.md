@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,6 +18,9 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "10.00"
+waiting_on: "the land, then the 40 runs"
+waiting_since: "2026-12-25T09:29"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -165,3 +168,5 @@ SQL looked at, NOT built (no timing: load average 221, idle 2%, so nothing measu
   > review by crab
   APPROVE ad6bb9a3807f97a82a126bc0f56484d64c1f2884. Branch bkeg94-split. Read whole; it sits on bkeg94-search, which is landing now.
 - 2026-12-25T09:27 answer 4 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
+- 2026-12-25T09:29 doing/landing -> doing/waiting (wait)
+- 2026-12-25T09:29 panda read the answer: hug task wait bkeg94 "the land, then the 40 runs"
