@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -24,6 +26,7 @@ func captureCmd() *cobra.Command {
 	var dry, asJSON, hook, backfill bool
 	c := &cobra.Command{Use: "capture", Short: "Extract durable memories from stdin or a jcode session (remote LLM by default)", RunE: func(cmd *cobra.Command, _ []string) (commandErr error) {
 		audited := false
+		skipReason := "" // why a hook had nothing to capture (0m8tsb)
 		defer func() {
 			if !audited {
 				if a, err := app.OpenAudit(); err == nil {
@@ -33,7 +36,9 @@ func captureCmd() *cobra.Command {
 					}
 					if commandErr != nil {
 						r.ErrorClass = extract.FailureClass(commandErr)
-						r.Error = "capture failed before extraction (details withheld)"
+						r.Error = "capture failed before extraction: " + whatFailed(commandErr, home) + "\nfix: " + captureFix(harnessName, home, session)
+					} else if skipReason != "" {
+						r.Report.Skipped = skipReason
 					} else {
 						r.Report.Skipped = "capture skipped before extraction"
 					}
@@ -87,6 +92,13 @@ func captureCmd() *cobra.Command {
 				}
 				t, err := harness.ReadCaptureSession(home, session)
 				if err != nil {
+					// A session that ended before anything was saved has no
+					// snapshot: nothing to capture, said apart from an empty
+					// one so a wrong home or moved files still show (0m8tsb).
+					if hook && errors.Is(err, fs.ErrNotExist) {
+						skipReason = noSavedSession
+						return captureLog("skipped=" + noSavedSession)
+					}
 					return err
 				}
 				messages = t.Messages
@@ -203,4 +215,52 @@ func captureLog(message string) error {
 	defer f.Close()
 	_, err = fmt.Fprintf(f, "%s capture %s\n", time.Now().UTC().Format(time.RFC3339), message)
 	return err
+}
+
+// noSavedSession is the skip reason of a jcode hook whose session has no
+// snapshot file (0m8tsb).
+const noSavedSession = "no saved session"
+
+var absPath = regexp.MustCompile(`(?:[A-Za-z]:)?[/\\][^\s:"']+`)
+
+// whatFailed says what failed in err for the audit row: the operation and the
+// reason of a file error, else its text with every path left out; never a
+// message's text, and never a path below the session home.
+func whatFailed(err error, home string) string {
+	var pe *fs.PathError
+	if errors.As(err, &pe) {
+		return pe.Op + ": " + pe.Err.Error()
+	}
+	// The known folders first, whole (a path may hold spaces); then any
+	// other absolute path.
+	msg := err.Error()
+	for _, k := range []struct{ dir, as string }{{home, "<home>"}, {config.DataDir(), "<data>"}} {
+		if k.dir != "" && k.dir != "/" {
+			msg = strings.ReplaceAll(msg, k.dir, k.as)
+		}
+	}
+	s := strings.Join(strings.Fields(absPath.ReplaceAllString(msg, "<path>")), " ")
+	if r := []rune(s); len(r) > 200 {
+		s = string(r[:200])
+	}
+	return s
+}
+
+// captureFix is the command that shows the full error of a capture by hand.
+func captureFix(harnessName, home, session string) string {
+	if harnessName == "jcode" && session != "" {
+		return "hug mem capture --harness jcode --jcode-home " + quoteIfNeeded(home) + " --session " + quoteIfNeeded(session)
+	}
+	return "hug mem capture --help"
+}
+
+var plainArg = regexp.MustCompile(`^[A-Za-z0-9_./:@%+=,-]+$`)
+
+// quoteIfNeeded quotes s for a shell only when it holds a space, a quote or
+// another character the shell would read.
+func quoteIfNeeded(s string) string {
+	if plainArg.MatchString(s) {
+		return s
+	}
+	return shellQuote(s)
 }
