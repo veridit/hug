@@ -1,7 +1,7 @@
 ---
 id: k9xkvp
 title: "hug task note ID - reads the note from stdin, as answer ID - does"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -9,6 +9,14 @@ labels: ["plan"]
 rank: "00000000000f"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T12:36"
+doing_with: "m1t7je"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +39,7 @@ Look for other commands that take free text and save a bare '-': ask, drop, wait
 - [ ] A note lists each command that takes free text and what it does with -, and those that save a bare dash are fixed
 
 ## Notes
+
+
+## History
+- 2026-12-25T12:36 todo -> doing/active (take with m1t7je)
