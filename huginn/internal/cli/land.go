@@ -78,8 +78,9 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 			time.Sleep(landWait)
 		}}
 	dones, lerr := land.LandBatch(ctx, env, reqs)
-	var lines []string
+	var lines, refused []string
 	var firstErr error
+	refusedID := ""
 	releases := a.repoReleases(ctx)
 	for i, r := range reqs {
 		id := r.ID
@@ -123,12 +124,23 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 				text += "\n" + strings.Join(cl, "\n")
 			}
 		}
-		if a.Msg != nil && caller != "" {
+		if lerr != nil {
+			// yyz3es: a refused batch tells its sender once, below.
+			if refusedID == "" || isTask(lerr, id) {
+				refusedID = id
+			}
+			refused = append(refused, "hug land "+id+": "+text)
+		} else if a.Msg != nil && caller != "" {
 			if e := a.Msg(caller, id, "hug land "+id+": "+text); e != nil {
 				fmt.Fprintf(a.Err, "hug land: could not message %s: %v\nfix: hug msg who\n", caller, e)
 			}
 		}
 		lines = append(lines, id+": "+text)
+	}
+	if len(refused) > 0 && a.Msg != nil && caller != "" {
+		if e := a.Msg(caller, refusedID, strings.Join(refused, "\n")); e != nil {
+			fmt.Fprintf(a.Err, "hug land: could not message %s: %v\nfix: hug msg who\n", caller, e)
+		}
 	}
 	if firstErr != nil {
 		return nil, firstErr
