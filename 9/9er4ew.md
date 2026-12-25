@@ -11,7 +11,7 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T16:56"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,6 +19,8 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
+review_by: "crab"
+review_since: "2026-12-25T17:53"
 ---
 
 ## Goal
@@ -110,3 +112,4 @@ panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since th
   > review by crab
   APPROVE 5de926030732eb022082d504ae51ee86572bc771. Branch 9er4ew. Read in full. It lands with 88zt0k. Go on with wftee6.
 - 2026-12-25T17:39 answer 3 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
+- 2026-12-25T17:53 doing/landing -> doing/review (review)
