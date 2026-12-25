@@ -1,9 +1,11 @@
 package msg
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -133,6 +135,8 @@ func (e Env) sendMany(c me, a sendArgs) (Reply, error) {
 	// Resolve every address first, then file what resolved together: one commit
 	// per post office for the messages, one for their receipts (crab, 6a3thy).
 	var outs []*outgoing
+	dup := map[string]bool{}
+	dupResolved := 0
 	var labels []string
 	for _, t := range targets {
 		one := a
@@ -142,6 +146,18 @@ func (e Env) sendMany(c me, a sendArgs) (Reply, error) {
 			refuseOne(t.label, err)
 			continue
 		}
+		// "Once" is per recipient, not per address (crab): the same session or
+		// starting member reached by two addresses gets one message.
+		rk := o.to.Session
+		if rk == "" {
+			rk = "team:" + o.to.Name
+		}
+		if dup[rk] {
+			twice = append(twice, t.label)
+			dupResolved++
+			continue
+		}
+		dup[rk] = true
 		outs, labels = append(outs, o), append(labels, t.label)
 	}
 	groups := map[string][]int{}
@@ -188,7 +204,7 @@ func (e Env) sendMany(c me, a sendArgs) (Reply, error) {
 	if err := sk.flush(); err != nil {
 		refused = append(refused, Reply{"to": "receipts", "error": "could not file the delivery receipts: " + err.Error(), "fix": "hug msg sent (shows what was read)"})
 	}
-	total := len(targets) + unplaced
+	total := len(targets) + unplaced - dupResolved
 	msg := "sent " + strconv.Itoa(len(sent)) + " of " + strconv.Itoa(total)
 	if len(twice) > 0 {
 		msg += " (" + strings.Join(twice, ", ") + " twice: sent once)"
@@ -249,6 +265,27 @@ func (e Env) roleHolder(c me, addr string) (role, holder string, err error) {
 		}
 	}
 	sort.Strings(holders)
+	// A live session that does not hold the role but is called like it: two
+	// recipients, so refused and both named, never picked silently (crab).
+	var other, ids []string
+	if !slices.Contains(holders, addr) {
+		if s, ok := e.liveJcode(addr); ok {
+			other, ids = append(other, "jcode session "+s.ID+inFolder(s.Folder)), append(ids, s.ID)
+		}
+		if ag, ok := e.agentNamed(context.Background(), addr); ok && e.agentLive(context.Background(), ag) {
+			other, ids = append(other, harnessLabel(ag.Harness)+" "+ag.ID+inFolder(ag.Folder)), append(ids, ag.ID)
+		}
+	}
+	if len(other) > 0 {
+		who := "no live holder"
+		fix := ""
+		if len(holders) > 0 {
+			who = "held by " + strings.Join(holders, " and ")
+			fix = `hug msg send ` + holders[0] + ` "text" (the role's holder), or `
+		}
+		return "", "", refuse(addr+" is a role of this board ("+who+") and also the name of "+strings.Join(other, " and ")+"; nothing was sent",
+			fix+`hug msg send `+ids[0]+` "text" (that session, by its id)`)
+	}
 	switch len(holders) {
 	case 0:
 		return "", "", refuse("no live "+addr+" on this board (no hug team run as "+addr+" is running, you are not counted); nothing was sent", "hug team ls")

@@ -71,6 +71,3 @@ func (s *sink) flush() error {
 	s.afters = nil
 	return first
 }
-
-// flushed returns r; a single send has nothing kept.
-func (s *sink) flushed(r Reply) Reply { return r }

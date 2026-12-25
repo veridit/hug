@@ -359,7 +359,7 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 			r["when"] = "at its first turn"
 		}
 		r["next"] = "hug msg sent"
-		return withRole(a.role, to, sk.flushed(r))
+		return withRole(a.role, to, r)
 	}
 	if tried, ok, via, reason := e.push(m); tried {
 		r["pushed"] = ok
@@ -382,7 +382,7 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 			r["next"] = "hug msg sent" // whether it was ever read
 		}
 	}
-	return withRole(a.role, to, sk.flushed(r))
+	return withRole(a.role, to, r)
 }
 
 // SendAsMember files text to the address to (board@coordinator, a name) as

@@ -97,3 +97,15 @@ func TestSendToARoleThatIsAlsoASessionNameIsRefusedNamingBoth(t *testing.T) {
 		t.Fatalf("no holder, one session named architect: exit %d, want 1 naming %s\n%s", code, other, out)
 	}
 }
+
+// A member that is itself called like its role is the holder, not a second recipient.
+func TestSendToARoleHeldByAMemberOfThatNameIsNotAConflict(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	holder := w.addSession("architect", w.repoA, w.daemon)
+	w.teamLiveRole("architect", w.repoA, "architect")
+	r, code, out := w.cli(w.sessions["alice"], "send", "architect", "hi")
+	if code != 0 || str(r, "to", "session") != holder {
+		t.Fatalf("exit %d, to %q, want the member's session %s\n%s", code, str(r, "to", "session"), holder, out)
+	}
+}
