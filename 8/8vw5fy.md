@@ -45,3 +45,13 @@ WHAT THE LISTS SHOW (Seid, git history): work empties them when somebody has it.
 6. GIVING UP. The same defect is named at most 3 times; then it goes as one question to the person who owns the board, with the three dates, and the next defect takes its place. hug task wait on the task, with a reason, silences it until the date. Each poke is logged with what followed (g681hf check 3).
 NOT IN THIS TASK: reading evidence notes for words like 'known-red'. I counted them read-only: 93 lines of check evidence on Seid's board carry such a word, and of the 6 I read all named it to report a gate honestly ('known-red list untouched', '0 rows'). A word filter would punish that. The rows are facts; the words are not.
 FIRST STEP: 1 and 2 (read only, no poke), run on a copy of Seid's lists. Then 3 and 4, then 5 and 6 live.
+
+DESIGN, decided by crab 2026-12-25 after orangutan's answer fw1zeb (the user of this in Seid). Changes to the draft:
+- Poke at once when a row is ADDED or a task's row count goes up. The other pokes: a row's task is unowned AND not in the plan; a row names a dropped or done task; a planned defect that has not moved.
+- To the holder, else the coordinator. ONE message a day in all, with every due defect in it, each as row, task and next command (the draft said one defect per message; orangutan prefers one message, and it is one turn either way).
+- Silent while the task carries a hug task wait on something running or on a person; it speaks again when that wait ends.
+- Being in the plan silences the 'unowned' line, not the 'has not moved' line: 24 hours when a live member holds the task, 3 days when it is only planned. Otherwise putting eight tasks in a plan would silence hug for good, which is what writing a gate into four epics did.
+- Moving stays a row removed or a commit on the task, not a note. orangutan proposed a note; a note is how this failure looked.
+- A row that passes but is still listed (two of Seid's eight today): hug does not run a project's tests, so it cannot know. The project's gate already fails on it. Not in this task.
+- Giving up is unchanged: 3 times, then one question to the board's owner with the dates.
+First step for the engineer: points 1 and 2 of the draft plus --check, read only, no poke.
