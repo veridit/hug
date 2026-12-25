@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"regexp"
 	"strings"
 	"testing"
@@ -26,5 +27,28 @@ func TestNoteHandoverLeavesItsHistoryLineAndReadHandoverLeavesItsOwn(t *testing.
 	}
 	if got := notesOf(t, a, id); got != notes {
 		t.Errorf("--read-handover changed the notes:\n%s\nwas:\n%s", got, notes)
+	}
+}
+
+// crab's review: both flags with no task panicked (f.args[0] before the count).
+func TestNoteHandoverFlagsRefuseBadArgumentsWithoutPanicking(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	id := newTicket(t, a, "Args")
+	before := taskFile(t, a, id)
+	for _, args := range [][]string{
+		{"note", "--handover", "x", "--read-handover"},
+		{"note", id, "--handover", "x", "--read-handover"},
+		{"note", "--read-handover"},
+		{"note", id, "extra", "--read-handover"},
+		{"note", "zzzzzz", "--read-handover"},
+		{"note", "--handover", "x"},
+	} {
+		if _, e := a.Execute(context.Background(), args); e == nil {
+			t.Errorf("%v: no error", args)
+		}
+	}
+	if got := taskFile(t, a, id); got != before {
+		t.Errorf("a refused note changed the task:\n%s", got)
 	}
 }

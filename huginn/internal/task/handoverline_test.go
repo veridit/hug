@@ -152,3 +152,43 @@ func TestHandoverLinesLintClean(t *testing.T) {
 		t.Errorf("the two lines add findings: before %v after %v", before, after)
 	}
 }
+
+// crab's review: stamps have minutes.
+func TestUnreadHandoverInTheSameMinute(t *testing.T) {
+	s := &Store{Root: t.TempDir(), DepsMode: "warn"}
+	a, b := newTask(t, s, "a"), newTask(t, s, "b")
+	unread := func() string {
+		t.Helper()
+		id, _, err := UnreadHandover(s.Root, "crab")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	atTime(t, "2026-12-25T10:00")
+	// Same task: handover, read, handover again, all at 10:00: the last line decides.
+	s.NoteHandover(a, "handover: one", "crab")
+	s.MarkHandoverRead(a, "wren")
+	if got := unread(); got != "" {
+		t.Fatalf("read after the handover: %q", got)
+	}
+	s.NoteHandover(a, "handover: two", "crab")
+	if got := unread(); got != a {
+		t.Errorf("a handover after the read line with an equal stamp is unread: %q", got)
+	}
+	s.MarkHandoverRead(a, "wren")
+	if got := unread(); got != "" {
+		t.Errorf("read again: %q", got)
+	}
+	// Across tasks: an equal stamp counts as unread, a later one as read.
+	s.NoteHandover(b, "handover: three", "crab")
+	s.MarkHandoverRead(a, "wren")
+	if got := unread(); got != b {
+		t.Errorf("a read on another task at the same minute: %q, want %q", got, b)
+	}
+	atTime(t, "2026-12-25T10:01")
+	s.MarkHandoverRead(a, "wren")
+	if got := unread(); got != "" {
+		t.Errorf("a read on another task one minute later: %q", got)
+	}
+}

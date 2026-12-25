@@ -35,11 +35,21 @@ func (s *Store) MarkHandoverRead(ref, by string) (Result, error) {
 var handoverMark = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) handover (read )?by (\S+)\s*$`)
 
 // UnreadHandover is the task holding the newest "handover by" line of
-// coordinator, over the tasks of root in any state, when no "handover read by"
-// line (anyone's, on any task) is stamped at or after it. A handover without
-// the line (written before 9er4ew) is not found.
+// coordinator, over the tasks of root in any state, when nothing has shown it.
+// Stamps have minutes, so the order of lines decides where it can: on the
+// handover's own task a read line after it shows it, one before it (even with
+// an equal stamp) does not; a read line on another task shows it only when
+// stamped later. An equal stamp counts as unread: shown twice is harmless,
+// never shown is not. A handover without the line (written before 9er4ew) is
+// not found.
 func UnreadHandover(root, coordinator string) (id string, ok bool, err error) {
-	var handed, read string // newest stamps; they compare as text
+	type seen struct {
+		id       string
+		handed   string // stamp of the file's last handover line, "" none
+		readLate bool   // a read line follows that line in the file
+		read     string // newest read stamp in the file
+	}
+	var files []seen
 	err = filepath.WalkDir(root, func(path string, d os.DirEntry, e error) error {
 		if e != nil {
 			return e
@@ -58,22 +68,48 @@ func UnreadHandover(root, coordinator string) (id string, ok bool, err error) {
 			return e
 		}
 		doc := Parse(path, b)
+		f := seen{id: doc.Task.ID}
 		for _, l := range doc.historyLines() {
 			m := handoverMark().FindStringSubmatch(strings.TrimRight(l, "\r\n"))
 			switch {
 			case m == nil:
 			case m[2] != "":
-				if m[1] > read {
-					read = m[1]
+				f.readLate = true
+				if m[1] > f.read {
+					f.read = m[1]
 				}
-			case strings.EqualFold(m[3], coordinator) && m[1] >= handed:
-				handed, id = m[1], doc.Task.ID
+			case strings.EqualFold(m[3], coordinator):
+				f.handed, f.readLate = m[1], false
 			}
 		}
+		files = append(files, f)
 		return nil
 	})
-	if err != nil || handed == "" || read >= handed {
+	if err != nil {
 		return "", false, err
 	}
-	return id, true, nil
+	newest := ""
+	for _, f := range files {
+		if f.handed > newest {
+			newest = f.handed
+		}
+	}
+	if newest == "" {
+		return "", false, nil
+	}
+	for _, f := range files {
+		if f.handed != newest || f.readLate {
+			continue
+		}
+		shown := false
+		for _, o := range files {
+			if o.id != f.id && o.read > newest {
+				shown = true
+			}
+		}
+		if !shown {
+			return f.id, true, nil
+		}
+	}
+	return "", false, nil
 }

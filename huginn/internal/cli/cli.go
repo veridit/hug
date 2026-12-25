@@ -2001,11 +2001,11 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		text := ""
 		readHandover := f.has("read-handover") // 9er4ew: History only, no note
 		if readHandover {
-			if f.has("handover") {
-				return nil, usage("note takes --handover or --read-handover, not both", "hug task note "+f.args[0]+" --read-handover")
-			}
 			if e = f.count(1); e != nil {
 				return nil, e
+			}
+			if f.has("handover") {
+				return nil, usage("note takes --handover or --read-handover, not both", "hug task note "+f.args[0]+" --read-handover")
 			}
 		} else if f.has("handover") {
 			// tm86js: the note that ends this session and starts a fresh one.
