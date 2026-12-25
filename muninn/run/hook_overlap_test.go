@@ -27,7 +27,14 @@ type fakeOllama struct {
 	*httptest.Server
 	mu    sync.Mutex
 	texts []string
+	paths []string
 	fail  atomic.Bool
+}
+
+func (f *fakeOllama) askedPaths() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.paths...)
 }
 
 func (f *fakeOllama) embedTexts() []string {
@@ -38,7 +45,7 @@ func (f *fakeOllama) embedTexts() []string {
 
 func (f *fakeOllama) reset() {
 	f.mu.Lock()
-	f.texts = nil
+	f.texts, f.paths = nil, nil
 	f.mu.Unlock()
 }
 
@@ -60,7 +67,12 @@ func newFakeOllama(t *testing.T, embedder string) *fakeOllama {
 	t.Helper()
 	f := &fakeOllama{}
 	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		f.paths = append(f.paths, r.URL.Path)
+		f.mu.Unlock()
 		switch r.URL.Path {
+		case "/api/version":
+			w.Write([]byte(`{"version":"0.5.1"}`))
 		case "/api/tags":
 			w.Write([]byte(`{"models":[]}`))
 		case "/api/embed":
@@ -284,5 +296,25 @@ func TestAHookThatEndsEarlyStopsThePrefetchAndSendsNothing(t *testing.T) {
 	}
 	if got := f.embedTexts(); len(got) != 0 {
 		t.Errorf("a prompt that recall skips was sent to the embedder: %q", got)
+	}
+}
+
+// bkeg94-split: the hook's open probed /api/tags, which makes Ollama list its
+// models (38-40 ms here); /api/version is Ollama's own and answers at once.
+func TestTheHooksOpenAsksOllamasVersionAndNotItsModelList(t *testing.T) {
+	f := overlapHome(t)
+	f.reset()
+	hookBlock(t, "probe")
+	var tags, version int
+	for _, p := range f.askedPaths() {
+		switch p {
+		case "/api/tags":
+			tags++
+		case "/api/version":
+			version++
+		}
+	}
+	if tags != 0 || version != 1 {
+		t.Errorf("a hook asked /api/tags %d times and /api/version %d times, want 0 and 1: %q", tags, version, f.askedPaths())
 	}
 }
