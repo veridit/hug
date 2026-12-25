@@ -505,24 +505,59 @@ type hd struct {
 // sketchDistances is the Hamming distance of every active unit in scope to the
 // query sketch qs, in the order the units table yields them.
 func (s *Searcher) sketchDistances(ctx context.Context, pipeline string, qs []byte, o Options) ([]hd, error) {
+	// Two plain scans joined here by content hash: the join in SQL was one
+	// primary-key lookup per unit (113-137 ms on 30,000 units, 70 as two scans).
+	// The units query keeps the old WHERE and no ORDER BY, so its rows reach
+	// the unstable sort in the order they did (ties at the cut-off). Both reads
+	// share one read snapshot (a plain BEGIN: the pool's BeginTx is immediate,
+	// a writer), so a write between them cannot pair a unit with other sketches.
+	conn, err := s.DB.Conn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+	if _, err := conn.ExecContext(ctx, `BEGIN`); err != nil {
+		return nil, err
+	}
+	defer conn.ExecContext(context.WithoutCancel(ctx), `ROLLBACK`)
+	sketches := map[string][]byte{}
+	srows, err := conn.QueryContext(ctx, `SELECT content_hash, sketch FROM sketches WHERE pipeline_hash=?`, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	for srows.Next() {
+		var h string
+		var sk []byte
+		if err := srows.Scan(&h, &sk); err != nil {
+			srows.Close()
+			return nil, err
+		}
+		sketches[h] = sk
+	}
+	srows.Close()
+	if err := srows.Err(); err != nil {
+		return nil, err
+	}
 	var all []hd
 	where, args := scopeSQL("u.scope", o.Scopes)
 	if o.ScopeFor != nil {
 		where, args = "1", nil
 	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT u.id, u.source_id, u.scope, u.kind, s.sketch FROM units u JOIN sketches s
-	  ON s.content_hash=u.content_hash AND s.pipeline_hash=? WHERE u.active=1 AND (`+where+`)`, append([]any{pipeline}, args...)...)
+	rows, err := conn.QueryContext(ctx, `SELECT u.id, u.source_id, u.scope, u.kind, u.content_hash FROM units u WHERE u.active=1 AND (`+where+`)`, args...)
 	if err != nil {
 		return nil, err
 	}
 	for rows.Next() {
 		var id int64
 		var sourceID int64
-		var scope, kind string
-		var sk []byte
-		if err := rows.Scan(&id, &sourceID, &scope, &kind, &sk); err != nil {
+		var scope, kind, hash string
+		if err := rows.Scan(&id, &sourceID, &scope, &kind, &hash); err != nil {
 			rows.Close()
 			return nil, err
+		}
+		sk, ok := sketches[hash]
+		if !ok {
+			continue // the join left out a unit with no sketch too
 		}
 		if o.ScopeFor != nil {
 			var ok bool
