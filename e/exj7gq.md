@@ -1,14 +1,20 @@
 ---
 id: exj7gq
 title: "Migration to memory files: carry the neighbour lists over instead of recomputing"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["memory-format"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T22:40"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ Build.Seed/SeedFiles (muninn/internal/store/layout.go) copy vectors, sources and
 - [ ] A test: carried neighbours equal a from-scratch graph after changing, adding and removing units between the seed and the switch.
 
 ## Notes
+
+
+## History
+- 2026-12-24T22:40 todo -> doing/active (take)
