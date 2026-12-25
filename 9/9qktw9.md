@@ -43,3 +43,4 @@ check 1: TestDeletedMemoryFileDetachesItsEdges: red at 00efb32b3 ('round 0: stal
 ## History
 - 2026-12-24T22:58 todo -> doing/active (take)
 - 2026-12-24T23:04 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-24T23:04 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
