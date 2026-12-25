@@ -4,7 +4,7 @@ title: "show and ls print a task's tags, and --tag works in ls as in set"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
