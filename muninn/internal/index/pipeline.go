@@ -736,9 +736,6 @@ func (ix *Indexer) removeSources(ctx context.Context, gone []prunedSource, st *S
 			return err
 		}
 		ws := plan(existing, nil, st)
-		for i := range ws {
-			ws[i].keepEdges = true
-		}
 		raced := false
 		if err := ix.batches(ctx, len(ws), func(i int) error {
 			_, r, err := ix.writePlanned(s.id, ws[i], st)

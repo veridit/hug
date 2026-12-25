@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/veridit/hug/muninn/internal/index"
+	"github.com/veridit/hug/muninn/internal/index/indextest"
 	"github.com/veridit/hug/muninn/internal/ingest"
 	"github.com/veridit/hug/muninn/internal/store"
 	"github.com/veridit/hug/muninn/internal/testutil"
@@ -159,6 +160,11 @@ func reindexGoldenScenario(t *testing.T) string {
 		t.Helper()
 		if _, err := ix.Run(ctx, o); err != nil {
 			t.Fatalf("%s: %v", name, err)
+		}
+		// 9qktw9: after every step the lists equal a from-scratch graph (the
+		// golden once held the stale lists a removed source left).
+		if name != "capped embed" {
+			indextest.CheckNeighbors(t, db, 0)
 		}
 		fmt.Fprintf(&out, "=== %s\n%s", name, dumpIndex(t, db, dir))
 	}
