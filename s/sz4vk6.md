@@ -141,3 +141,4 @@ fix: fix the defect on the branch of sz4vk6, push it, then hug land sz4vk6   (a 
 - 2026-12-25T11:52 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE f94c8f585e6a4552b36d676f4a76b2d4245bea2e. Branch sz4vk6. eacbe9a79 plus my own commit, tests only: the tmux screen files say m moves, HUG_FUZZ_SEEDS is gone, the quoted fix line is tested with this system's quoting.
+- 2026-12-25T11:52 answer 4 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
