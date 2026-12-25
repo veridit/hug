@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T12:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_since: "2026-12-25T12:32"
-review_by: "crab"
 ---
 
 ## Goal
@@ -50,3 +48,6 @@ At 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: {owner}/{owns} in team.go builtIn f
 - 2026-12-25T12:32 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T12:32 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T12:32 review 1 acknowledged by crab
+- 2026-12-25T12:32 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND at 4a6083ded, two small things, the rest is right (people come in file order, so the composed text is stable; both folders of hug.toml are read). 1. TestHelpNamesNoRealPerson looks at 8 commands; check 2 says any help text. Loop over Commands, so a new command is covered by itself. 2. With nobody in [people] a member reads 'talks to the owner, who owns the board'. Make it 'talks to the owner of the board' for that case, and change the two table rows that expect the old words. Focused tests only, no whole run.
