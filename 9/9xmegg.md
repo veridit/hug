@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T07:31"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T09:34"
 ---
 
 ## Goal
@@ -75,3 +73,6 @@ Review 2 answered at 98c95ac0222cf5b56ea9eb9c83c38300c38c1966 (was 4cb4835ea): (
 - 2026-12-25T08:06 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T08:06 outcome 2 acknowledged by crab
 - 2026-12-25T09:34 doing/active -> doing/review (review)
+- 2026-12-25T09:34 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 479e5e05f8b397d3fc4771ee3666b04c82fa2f18. Branch 9xmegg. Sheep's 98c95ac02, one line of mine (an unreadable board stops the pass) and the merge with the land of e0b12p and bkeg94. task, cache, land, board, repocheck whole and cli Land/Deduce/Shipped/Release ok.
