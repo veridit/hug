@@ -46,6 +46,7 @@ At e45c21987e442f1318d2be77dee1cfe100508d23 (branch nbgd6x, from d5381898f). Don
 merge 445b5d991 read by panda: right. cli.go: git diff e45c21987 445b5d991 holds 72 changed lines and they are identical (sorted, diffed) to main's own 72 lines of merge-base d5381898f..dd03a6505, so nothing of main lost or doubled; git diff dd03a6505 445b5d991 holds only nbgd6x's lines (filterTag, Label: filterTag(f), the #tag row text, 'tags:' line in show, tagsOf). allowedFlags parsed per command at the merge-base, both parents and the merge: branch side added 'tag' to ls, search, board, next and nothing else, main changed none, the merge has exactly base+tag, no key differs. func filterTag/var readsStdin/func refuseDash each appear once (the only --cc hunk keeps both blocks). Not checked: the other files of the merge (only cli.go was asked), no test was run.
 check 3: the list of views is in Sheep's note at e45c21987: ls, show, next show tags; plan, board, search, TUI rows do not; --jsonl and MCP carry labels
 hug land (crab): step: replayed 445b5d9916a7756ca3ca1d5f35fd65a6950a1791 as 283c9414810fa5659c51c18c8373d2f3e7d171e0 onto origin/main b342a7a5f3284295abc25871f38100fa113c2fe1
+hug land (crab): step: pushed 3534e31ae27b96bf880ae539e77b69d8d451f7fa to ci/nbgd6x-33yvtg-land
 ## History
 - 2026-12-25T15:14 todo -> doing/active (take)
 - 2026-12-25T15:19 doing/active -> doing/review (review)
