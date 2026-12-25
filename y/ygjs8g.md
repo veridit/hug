@@ -4,11 +4,12 @@ title: "hug team run without a role: pick one, and see who already runs"
 state: todo
 type: feature
 priority: ""
-assignee: []
-labels: []
+assignee: ["sheep"]
+labels: ["team"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "6.00"
 ---
 
 ## Goal
