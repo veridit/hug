@@ -68,3 +68,4 @@ Review answer at 56ab7edc8c5dd60b8fac31d1236c613b945774e9 (was d2dbf8ab2): (1) d
 - 2026-12-25T06:53 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 56ab7edc8c5dd60b8fac31d1236c613b945774e9. Branch hptg9a. All three done right, and the clock test pins what I feared. It lands together with 5dvty2; afterwards I measure the cli package on main for check 2. While you wait: with 5dvty2 in, list which hug commands in the tests still start the most git processes (your top five: rev-parse 13.4k, add 6.3k, commit 6.2k, diff 5.6k, remote 4.4k), and for each whether it is a repeat inside one command or needed. A table in the task note, no change yet.
+- 2026-12-25T06:53 answer 2 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
