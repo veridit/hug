@@ -227,6 +227,7 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 	}
 	var suppressed, created []string
 	wrote := tidyWrote{}
+	var moveSaved []tidyFile // files mode: each moved memory as it was when its own move began
 	// On a normal error restore the exact bytes and only the new suppressions.
 	// The backup and per-move receipt survive a crash for manual recovery.
 	defer func() {
@@ -234,7 +235,7 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 			return
 		}
 		if files {
-			err = errors.Join(err, restoreMemoryFiles(fs, originals, created, wrote))
+			err = errors.Join(err, restoreMemoryFiles(fs, moveSaved, created, wrote))
 		}
 		for _, s := range originals {
 			var e error
@@ -265,10 +266,28 @@ func (a *App) ApplyTidy(ctx context.Context, p tidy.Plan, only string, dry bool)
 		ref := m.unit.SID
 		upstream := ""
 		if m.kind == "native" {
-			_, err = binding.rescope(ctx, a, m.unit.SID, m.entry.Target, true, false, "")
-			if files {
-				if p, e := fs.Path(m.unit.Key); e == nil {
-					wrote.note(p)
+			var path string
+			var before []byte
+			if files { // this memory's bytes as they are now, not as the apply started
+				if path, err = fs.Path(m.unit.Key); err == nil {
+					before, err = os.ReadFile(path)
+				}
+			}
+			if err == nil {
+				err = TidyHook("placement-moving")
+			}
+			if err == nil {
+				_, err = binding.rescope(ctx, a, m.unit.SID, m.entry.Target, true, false, "")
+			}
+			if files && before != nil {
+				// Only a file that is the move of the bytes read above is the apply's own;
+				// anything else was changed by another session and stays as it is.
+				after, e := os.ReadFile(path)
+				if e == nil && movedFrom(before, after, m.entry.Target) {
+					wrote[path] = after
+					moveSaved = append(moveSaved, tidyFile{path, before, true})
+				} else if err == nil {
+					err = fmt.Errorf("hug: %s changed while the tidy moved it; the change is kept\nfix: hug mem show %s, then hug mem tidy scan", m.unit.Key, m.unit.Key)
 				}
 			}
 		} else if files {

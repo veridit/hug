@@ -39,6 +39,21 @@ func (w tidyWrote) noteMems(fs ingest.FileStore, ms []ingest.NativeMemory) {
 	}
 }
 
+// movedFrom: after is before with the scope moved to target and a new Updated
+// (the short id may differ): the move was the only change.
+func movedFrom(before, after []byte, target string) bool {
+	b, e1 := ingest.ParseMemoryBytes(before)
+	a, e2 := ingest.ParseMemoryBytes(after)
+	if e1 != nil || e2 != nil {
+		return false
+	}
+	b.Scope, b.Updated = target, a.Updated
+	a.SID, b.SID = "", ""
+	ja, _ := json.Marshal(a)
+	jb, _ := json.Marshal(b)
+	return bytes.Equal(ja, jb)
+}
+
 // holdsWhatWasWritten: the index may write a short id into a file after the
 // apply, so the short id does not count as a change.
 func holdsWhatWasWritten(cur, wrote []byte) bool {
