@@ -226,7 +226,11 @@ func (a *App) applyNative(ctx context.Context, path string, f ingest.Forgotten) 
 	if f.Files {
 		return a.indexFiles(ctx, f.Changed, nil)
 	}
-	return a.Indexer.ApplyNative(ctx, path, f.Before, f.After, f.Changed)
+	err = a.Indexer.ApplyNative(ctx, path, f.Before, f.After, f.Changed)
+	if errors.Is(err, index.ErrModeChanged) {
+		return nil // the store switched meanwhile: the next pass of the new mode does it
+	}
+	return err
 }
 
 // FreshFor makes the index current enough to resolve and forget refs, with

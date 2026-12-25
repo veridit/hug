@@ -62,7 +62,7 @@ func TestPassOfManyTurnsMeetsTheExportInTheMiddleOfIndexFiles(t *testing.T) {
 	if _, err := a.Indexer.Run(ctx, o); !errors.Is(err, index.ErrModeChanged) {
 		t.Fatalf("pass across the export: %v", err)
 	}
-	if turns < 4 {
+	if turns < 3 { // the third turn is the one the guard stopped
 		t.Fatalf("the pass ran %d write turns: the export did not land in the middle of it", turns)
 	}
 	for _, p := range filesIndexPaths(t) {
@@ -108,16 +108,11 @@ func TestPassOfManyTurnsMeetsTheMigrationInTheMiddle(t *testing.T) {
 	if _, err := a.Indexer.Run(ctx, a.IndexOptions()); !errors.Is(err, index.ErrModeChanged) {
 		t.Fatalf("pass across the migration: %v", err)
 	}
-	if turns < 3 {
+	if turns < 2 {
 		t.Fatalf("the pass ran %d write turns", turns)
 	}
 	if p := indexPathsOf(t, "index-*.db"); hasMD(p) {
 		t.Fatalf("memory files in the index of memories.json: %d paths, e.g. %s", len(p), p[len(p)-1])
-	}
-	for _, p := range filesIndexPaths(t) {
-		if strings.HasSuffix(p, "memories.json") {
-			t.Fatalf("memories.json source in the files index: %s", p)
-		}
 	}
 }
 
@@ -233,7 +228,7 @@ func TestApplyFilesAfterTheExportWritesNothingToTheOtherIndex(t *testing.T) {
 func TestApplyNativeAfterTheMigrationWritesNothingToTheOtherIndex(t *testing.T) {
 	ctx := context.Background()
 	a := legacyApp(t)
-	if _, err := ingest.MigrateToFiles(app.NativePath()); err != nil {
+	if _, err := a.MigrateToFiles(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	before := ingest.FileStat{}

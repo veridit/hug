@@ -2,8 +2,10 @@ package app
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 
+	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/ingest"
 )
 
@@ -71,7 +73,11 @@ func (a *App) indexFiles(ctx context.Context, changed []ingest.NativeMemory, vec
 	for _, m := range changed {
 		ids = append(ids, m.ID)
 	}
-	return a.Indexer.ApplyFiles(ctx, filesStore(), ids, vecs)
+	err := a.Indexer.ApplyFiles(ctx, filesStore(), ids, vecs)
+	if errors.Is(err, index.ErrModeChanged) {
+		return nil // the store switched meanwhile: the next pass of the new mode does it
+	}
+	return err
 }
 
 // CaptureHook runs inside a capture's write at a named stage ("created": the

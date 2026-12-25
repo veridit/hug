@@ -257,7 +257,15 @@ func (a *App) Rebuild(ctx context.Context) (string, index.Stats, error) {
 // MigrateToFiles moves the memories to files (hug mem store --migrate): copy,
 // verify, build the files index, then the switch (ingest.MigrateToFilesWith).
 func (a *App) MigrateToFiles(ctx context.Context) (ingest.MigrateReport, error) {
-	return ingest.MigrateToFilesWith(NativePath(), a.buildFilesIndex(ctx))
+	rep, err := ingest.MigrateToFilesWith(NativePath(), a.buildFilesIndex(ctx))
+	if err != nil {
+		return rep, err
+	}
+	// Search must know every memory when the move says done: one normal pass.
+	if _, err := a.ReindexWalk(ctx); err != nil {
+		return rep, fmt.Errorf("hug: the memories are files now, but the index pass after the move failed: %w\nfix: hug mem index", err)
+	}
+	return rep, nil
 }
 
 // AdoptFiles writes the marker for files that are the store (hug mem store
@@ -281,6 +289,9 @@ func (a *App) ExportJSON(ctx context.Context) (int, error) {
 	n, err := ingest.ExportJSON(NativePath())
 	if err != nil {
 		return n, err
+	}
+	if _, err := a.Reindex(ctx); err != nil {
+		return n, fmt.Errorf("hug: memories.json is written, but the index pass after it failed: %w\nfix: hug mem index", err)
 	}
 	return n, nil
 }

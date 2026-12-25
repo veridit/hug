@@ -134,6 +134,7 @@ func (ix *Indexer) ApplyFiles(ctx context.Context, fs ingest.FileStore, ids []st
 	if len(ids) == 0 {
 		return nil
 	}
+	ctx = withMode(ctx, ix.generationIs(true))
 	var st Stats
 	dirty, _, err := ix.indexIDs(ctx, fs, ids, &st)
 	if err != nil {

@@ -91,6 +91,14 @@ func (ix *Indexer) step(ctx context.Context, f func() error) error {
 		}
 		defer release()
 	}
+	// The turn is ours and the pool has been refreshed to the generation the
+	// store names now: a flow made for the other mode writes nothing (fr2205
+	// review 12.1).
+	if g, _ := ctx.Value(modeKey{}).(func() error); g != nil {
+		if err := g(); err != nil {
+			return err
+		}
+	}
 	ix.mu.Lock()
 	defer ix.mu.Unlock()
 	if ix.NoWait {

@@ -121,6 +121,7 @@ func (ix *Indexer) ApplyWritten(ctx context.Context, path string, w ingest.Writt
 }
 
 func (ix *Indexer) applyWritten(ctx context.Context, path string, w ingest.Written, vecs map[string][]float32, known bool) error {
+	ctx = withMode(ctx, ix.generationIs(false))
 	// While a pass runs, the write indexes its own memories and leaves the
 	// rest of the file to that pass's successor (applyNative), instead of
 	// waiting for the pass to end; with no pass running, an unrecorded
@@ -293,6 +294,28 @@ func (o Options) modeStill() error {
 	return nil
 }
 
+type modeKey struct{}
+
+// withMode makes every write step under ctx ask f after it took the turn.
+func withMode(ctx context.Context, f func() error) context.Context {
+	if f == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, modeKey{}, f)
+}
+
+// generationIs is the guard of a write made for memory files (true) or for
+// memories.json (false): the pool, as the turn refreshed it, must be on that
+// mode's generation.
+func (ix *Indexer) generationIs(files bool) func() error {
+	return func() error {
+		if strings.HasPrefix(ix.DB.Generation(), "files.") != files {
+			return ErrModeChanged
+		}
+		return nil
+	}
+}
+
 // ErrModeChanged: the store moved between memories.json and memory files
 // while this process ran (hug mem store --migrate or --export-json); a pass
 // would write one mode's sources into the other mode's index.
@@ -322,6 +345,7 @@ var ErrBusy = errors.New("index busy: another muninn process is writing")
 // index then comes out as one whole pass would make it: the same work, in
 // the same order.
 func (ix *Indexer) Run(ctx context.Context, o Options) (Stats, error) {
+	ctx = withMode(ctx, o.Mode)
 	ix.mu.Lock()
 	ix.Passes++
 	ix.mu.Unlock()

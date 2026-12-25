@@ -292,6 +292,9 @@ func (a *App) indexWritten(ctx context.Context, w ingest.Written) error {
 	if errors.Is(err, index.ErrNotCurrent) {
 		_, err = a.Reindex(ctx)
 	}
+	if errors.Is(err, index.ErrModeChanged) {
+		return nil // the store switched meanwhile: the next pass of the new mode does it
+	}
 	if err != nil && !errors.Is(err, index.ErrBusy) {
 		return fmt.Errorf("index: %w", err)
 	}
