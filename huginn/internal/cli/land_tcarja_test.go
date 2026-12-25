@@ -2,11 +2,13 @@ package cli
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/veridit/hug/internal/gitquiet"
@@ -115,11 +117,6 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	a.Cwd = real(a.Cwd)
 	root := real(t.TempDir())
 	f := &landFix{t: t, a: a, root: root, origin: filepath.Join(root, "origin.git"), other: filepath.Join(root, "other"), fake: filepath.Join(root, "fake")}
-	lgit(t, root, "init", "-q", "--bare", "-b", "main", f.origin)
-	gitquiet.Remote(t, f.origin)
-	if err := os.MkdirAll(f.fake, 0o755); err != nil {
-		t.Fatal(err)
-	}
 	write := func(p, s string, mode os.FileMode) {
 		t.Helper()
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -129,6 +126,8 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 			t.Fatal(err)
 		}
 	}
+	landTreeFor(t, pretest, a.Cwd, root)
+	write(filepath.Join(f.fake, "main-start"), lgit(t, f.origin, "rev-parse", "main"), 0o644)
 	gh := filepath.Join(root, "bin", "gh")
 	write(gh, strings.NewReplacer("FAKE", f.fake, "ORIGIN", f.origin, "BOARD", filepath.Join(a.Cwd, ".hug", "tasks")).Replace(fakeGH), 0o755)
 	write(filepath.Join(f.fake, "view.json"), viewGreen, 0o644)
@@ -145,6 +144,110 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 		f.msgs = append(f.msgs, to+"|"+id+"|"+text)
 		return nil
 	}
+	return f
+}
+
+// landTrees: the repositories every landFix starts from, built once per test
+// binary for each pretest script and copied (hptg9a): bare origin, project
+// clone with its board, a second clone. About 40 git processes a test
+// otherwise. Paths in the copy (remote urls, worktree links) name the
+// template's folders; copyLandTree rewrites them to the test's own.
+var landTrees struct {
+	sync.Mutex
+	m map[string]*landTree
+}
+
+type landTree struct {
+	once       sync.Once
+	proj, root string
+	err        error
+}
+
+func landTreeFor(t *testing.T, pretest, proj, root string) {
+	t.Helper()
+	landTrees.Lock()
+	if landTrees.m == nil {
+		landTrees.m = map[string]*landTree{}
+	}
+	lt := landTrees.m[pretest]
+	if lt == nil {
+		lt = &landTree{}
+		landTrees.m[pretest] = lt
+	}
+	landTrees.Unlock()
+	lt.once.Do(func() {
+		repoTemplateOnce.Do(buildRepoTemplate)
+		if repoTemplateErr != nil {
+			lt.err = repoTemplateErr
+			return
+		}
+		base, err := os.MkdirTemp(repoTemplateDir, "land")
+		if err != nil {
+			lt.err = err
+			return
+		}
+		base = resolvedPath(base)
+		lt.proj, lt.root = filepath.Join(base, "proj"), filepath.Join(base, "root")
+		for _, d := range []string{lt.proj, lt.root} {
+			if lt.err = os.Mkdir(d, 0o755); lt.err != nil {
+				return
+			}
+		}
+		copyTree(filepath.Join(repoTemplateDir, "repo"), lt.proj, nil)
+		buildLandTree(t, pretest, appIn(lt.proj), lt.root)
+	})
+	if lt.err != nil {
+		t.Fatal(lt.err)
+	}
+	from := []string{lt.proj, proj, lt.root, root}
+	copyTreeRewriting(t, lt.proj, proj, strings.NewReplacer(from...))
+	copyTreeRewriting(t, lt.root, root, strings.NewReplacer(from...))
+}
+
+// copyTreeRewriting copies src into dst; a small file outside objects/ that
+// names the template's folders is written with the test's.
+func copyTreeRewriting(t *testing.T, src, dst string, r *strings.Replacer) {
+	t.Helper()
+	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		to := filepath.Join(dst, rel)
+		if d.IsDir() {
+			return os.MkdirAll(to, 0o755)
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		info, _ := d.Info()
+		if len(b) < 1<<16 && !strings.Contains(rel, "objects") && !strings.HasSuffix(rel, ".db") && !strings.HasSuffix(rel, "index") {
+			b = []byte(r.Replace(string(b)))
+		}
+		return os.WriteFile(to, b, info.Mode().Perm())
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// buildLandTree: origin with main (base.txt, CHANGELOG.md, and scripts/pretest
+// when pretest is not ""), the project clone with a board, a second clone.
+func buildLandTree(t *testing.T, pretest string, a *App, root string) {
+	t.Helper()
+	origin, other := filepath.Join(root, "origin.git"), filepath.Join(root, "other")
+	lgit(t, root, "init", "-q", "--bare", "-b", "main", origin)
+	gitquiet.Remote(t, origin)
+	write := func(p, s string, mode os.FileMode) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), mode); err != nil {
+			t.Fatal(err)
+		}
+	}
 	write(filepath.Join(a.Cwd, "base.txt"), "one\n", 0o644)
 	write(filepath.Join(a.Cwd, "CHANGELOG.md"), "# Changelog\n", 0o644)
 	// The real workflow's needs graph in miniature (10485m): test-shards
@@ -155,16 +258,14 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 	}
 	lgit(t, a.Cwd, "add", "-A")
 	lgit(t, a.Cwd, "commit", "-q", "-m", "base")
-	lgit(t, a.Cwd, "remote", "add", "origin", f.origin)
+	lgit(t, a.Cwd, "remote", "add", "origin", origin)
 	lgit(t, a.Cwd, "push", "-q", "origin", "main")
 	lgit(t, a.Cwd, "fetch", "-q", "origin")
-	write(filepath.Join(f.fake, "main-start"), lgit(t, f.origin, "rev-parse", "main"), 0o644)
 	lgit(t, a.Cwd, "branch", "-q", "--set-upstream-to=origin/main", "main")
-	lgit(t, root, "clone", "-q", f.origin, f.other)
-	lgit(t, f.other, "config", "user.name", "Other")
-	lgit(t, f.other, "config", "user.email", "other@example.invalid")
+	lgit(t, root, "clone", "-q", origin, other)
+	lgit(t, other, "config", "user.name", "Other")
+	lgit(t, other, "config", "user.email", "other@example.invalid")
 	execute(t, a, "init")
-	return f
 }
 
 // task makes an approved task: its branch ID, one commit writing file
