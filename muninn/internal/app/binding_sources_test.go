@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/scopetest"
 	"github.com/veridit/hug/muninn/internal/store"
 )
@@ -60,7 +61,22 @@ func TestBindingSourceAddedBetweenBoundAndRefresh(t *testing.T) {
 			t.Errorf("%s source added after Bound was shown before Refresh", name)
 		}
 	}
+	// The SQL form of the same policy agrees.
+	inSQL := func(b app.Binding, u store.Unit) bool {
+		where, args := b.SQL("scope", "source_id")
+		var n int
+		if err := f.App.DB.QueryRow("SELECT COUNT(*) FROM units WHERE id=? AND "+where, append([]any{u.ID}, args...)...).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n > 0
+	}
+	if inSQL(b, native) || inSQL(b, other) {
+		t.Error("SQL shows a source added after Bound")
+	}
 	b = b.Refresh(f.App)
+	if !inSQL(b, native) {
+		t.Error("SQL hides a native source after Refresh")
+	}
 	if _, ok := b.Present(native); !ok {
 		t.Error("native source is not shown after Refresh")
 	}
