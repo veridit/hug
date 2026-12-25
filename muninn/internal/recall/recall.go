@@ -321,3 +321,6 @@ func ref(h Hit) string {
 	}
 	return h.Source + ":" + h.Key
 }
+
+// Prefetch is a stub.
+func (e *Engine) Prefetch(ctx context.Context, r Request) (stop func()) { return func() {} }

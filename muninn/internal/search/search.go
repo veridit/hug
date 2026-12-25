@@ -807,3 +807,8 @@ func DropGone(db *store.DB, res []Result) []Result {
 	}
 	return kept
 }
+
+// PrefetchQuery is a stub.
+func (s *Searcher) PrefetchQuery(ctx context.Context, query string, o Options) (stop func()) {
+	return func() {}
+}
