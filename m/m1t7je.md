@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["panda"]
 labels: ["team","plan"]
-rank: "00000000000b"
+rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
 ---
