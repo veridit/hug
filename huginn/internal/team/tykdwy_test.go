@@ -76,7 +76,7 @@ func TestReviewerWorktreeCommandIsDetachedWhenTheBranchIsCheckedOutElsewhere(t *
 	// A later local commit the engineer has not pushed: the reviewer reads what was pushed.
 	git(eng, "commit", "-q", "--allow-empty", "-m", "not pushed yet")
 
-	msg := startMessage("finch", "architect", "rv1", "t", "m", repo, false, false)
+	msg := startMessage("finch", "architect", "rv1", "t", "m", repo, "", false, false)
 	wt := filepath.Join(repo, ".hug", "wt", "finch-rv1")
 	worktreeCommandIn(t, msg, wt)
 	if got := git(wt, "rev-parse", "HEAD"); got != tip {
@@ -119,7 +119,7 @@ func TestReviewerWorktreeCommandIsDetachedWhenTheBranchIsCheckedOutElsewhere(t *
 		t.Fatalf("a refused move still moved the worktree to %s", got)
 	}
 	// The engineer's command is unchanged: it checks the branch out, no --detach.
-	if m := startMessage("sheep", "engineer", "rv1", "t", "m", repo, false, false); strings.Contains(m, "--detach") {
+	if m := startMessage("sheep", "engineer", "rv1", "t", "m", repo, "", false, false); strings.Contains(m, "--detach") {
 		t.Fatalf("an engineer's command is detached:\n%s", m)
 	}
 }
@@ -150,7 +150,7 @@ func TestReviewerWorktreeCommandWithoutABranch(t *testing.T) {
 	git(repo, "push", "-q", "origin", "main")
 	// The project folder's own HEAD is ahead of origin/main: the fallback is origin/main.
 	git(repo, "commit", "-q", "--allow-empty", "-m", "local only")
-	msg := startMessage("finch", "architect", "nobranch", "t", "m", repo, false, false)
+	msg := startMessage("finch", "architect", "nobranch", "t", "m", repo, "", false, false)
 	wt := filepath.Join(repo, ".hug", "wt", "finch-nobranch")
 	out := worktreeCommandIn(t, msg, wt)
 	if !strings.Contains(out, "no branch nobranch exists, so this worktree is at origin/main") || !strings.Contains(out, "hug task show nobranch") {

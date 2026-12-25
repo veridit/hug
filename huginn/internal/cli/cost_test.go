@@ -160,3 +160,40 @@ func TestCostUnknownTaskNotLostOrConfusedWithFilteredTask(t *testing.T) {
 		t.Fatalf("%d %s", code, out)
 	}
 }
+
+// a4zj2d check 3: ls --cost says what each member cost in this project's
+// sessions, every call (tasks listed or not, and the unattributed), in the
+// text and in --json. Another repository's sessions never count.
+func TestLsCostSaysWhatEachMemberCost(t *testing.T) {
+	t.Parallel()
+	a, _, _ := costBoard(t)
+	code, out := runText(a, "ls", "--cost")
+	if code != 0 {
+		t.Fatalf("ls --cost: %d\n%s", code, out)
+	}
+	for _, want := range []string{
+		"by member (every call in this project's sessions):\n",
+		"  finch      2 calls     2.2k tokens    $64.25\n",
+		"  wren       7 calls     7.8k tokens    $63.50\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("ls --cost lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Index(out, "finch") > strings.Index(out, "  wren") || strings.Contains(out, "crab") {
+		t.Errorf("the dearest member comes first and another repository's crab is not counted:\n%s", out)
+	}
+	// A filter hides tasks, not what members spent.
+	_, out = runText(a, "ls", "--state", "done", "--cost")
+	if !strings.Contains(out, "$63.50\n") || !strings.Contains(out, "$64.25\n") {
+		t.Errorf("ls --state done --cost lost the member totals:\n%s", out)
+	}
+	rows, _ := execute(t, a, "ls", "--cost")["members"].([]Reply)
+	if len(rows) != 2 || rows[0]["member"] != "finch" || rows[0]["calls"] != 2 || rows[0]["cost"] != 64.25 || rows[1]["member"] != "wren" || rows[1]["calls"] != 7 || rows[1]["tokens"] != int64(7777) {
+		t.Errorf("--json members = %v", rows)
+	}
+	// Without --cost nothing is added.
+	if _, out := runText(a, "ls"); strings.Contains(out, "by member") {
+		t.Errorf("plain ls shows members:\n%s", out)
+	}
+}

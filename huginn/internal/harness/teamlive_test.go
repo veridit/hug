@@ -125,3 +125,18 @@ func TestTeamLiveFileCountsAsLive(t *testing.T) {
 		}
 	}
 }
+
+// a4zj2d: a live file of the new form (NAME.HASH.json, the name in the JSON)
+// counts as the member's, beside the old NAME.json.
+func TestTeamLiveReadsTheNewFileName(t *testing.T) {
+	dir := t.TempDir()
+	board := "/board/.git"
+	ld := filepath.Join(dir, "team", "live")
+	os.MkdirAll(ld, 0o755)
+	b, _ := json.Marshal(map[string]any{"name": "fox", "pid": os.Getpid(), "role": "engineer", "board": board})
+	os.WriteFile(filepath.Join(ld, "fox.1a2b3c4d.json"), b, 0o644)
+	got := TeamLive(dir, board)
+	if len(got) != 1 || got[0].Name != "fox" {
+		t.Fatalf("TeamLive = %+v; want fox", got)
+	}
+}

@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/veridit/hug/huginn/internal/harness"
+	hugtask "github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/piginbox"
 	envpkg "github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/flock"
@@ -150,11 +151,32 @@ func (c Config) rawTexts(role string) (common, roleText string, project bool, er
 		}
 		return def, nil
 	}
-	if common, err = read("common.md", defaultCommon); err != nil {
+	if common, err = read("common.md", c.builtIn(defaultCommon)); err != nil {
 		return
 	}
-	roleText, err = read(role+".md", defaultText(role))
+	roleText, err = read(role+".md", c.builtIn(defaultText(role)))
 	return common, roleText, c.projectCommon(), err
+}
+
+// coordinator is the board's coordinator (hug.toml [board] coordinator), "" when
+// there is none or the folder has no board.
+func (c Config) coordinator() string {
+	root := repoRoot(c.Cwd)
+	if root == "" {
+		return ""
+	}
+	n, _ := hugtask.Coordinator(root)
+	return n
+}
+
+// builtIn fills hug's own texts in for this board (a4zj2d): they name its
+// coordinator, never the one of hug's own repository. With none set they say
+// "the coordinator", and promise nobody's message.
+func (c Config) builtIn(text string) string {
+	if n := c.coordinator(); n != "" {
+		return strings.NewReplacer("{Co}", n, "{co}", n).Replace(text)
+	}
+	return strings.NewReplacer("@{co}", "@NAME", "{Co}", "The coordinator", "{co}", "the coordinator").Replace(text)
 }
 
 // texts are what the base holds: the common text and the role's text without
@@ -231,9 +253,18 @@ func buildPrompt(common, roleText string) string {
 		"\n\nThis is the base session every member of your role starts from: nothing is asked of you yet. Reply with the single word: ready."
 }
 
+// coordinatorWrites ends the "nothing queued" line: who will message the
+// member, or nothing when the board has no coordinator.
+func coordinatorWrites(coordinator string) string {
+	if coordinator == "" {
+		return ""
+	}
+	return "; " + coordinator + " will message you"
+}
+
 // startMessage is the fork's first message: what every session does first
 // (it runs now, in the fork, never frozen into the base), then the task.
-func startMessage(name, role, task, title, model, repo string, next, project bool) string {
+func startMessage(name, role, task, title, model, repo, coordinator string, next, project bool) string {
 	if project {
 		// The project's common.md says what a session does first; hug does not
 		// assume the project tracks its work in hug tasks.
@@ -263,7 +294,7 @@ func startMessage(name, role, task, title, model, repo string, next, project boo
 	}
 	s += " Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
 	if next && task == "" {
-		s += " The task you finished is over and its handover is in its notes. If you already hold a doing task (hug task next --mine lists it first), read its notes and go on with it; else take the next one queued for you (hug task next --mine). Nothing queued: say so in one line and stop; crab will message you."
+		s += " The task you finished is over and its handover is in its notes. If you already hold a doing task (hug task next --mine lists it first), read its notes and go on with it; else take the next one queued for you (hug task next --mine). Nothing queued: say so in one line and stop" + coordinatorWrites(coordinator) + "."
 	}
 	return s
 }
@@ -402,7 +433,7 @@ func (c Config) forkArgs(role string) ([]string, error) {
 		args = append(args, "--", handoverMessage(c.Name, role, c.Task, title, repoRoot(c.Cwd), c.projectCommon()))
 		return args, nil
 	}
-	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.Next, c.projectCommon()))
+	args = append(args, "--", startMessage(c.Name, role, c.Task, title, c.Model[strings.LastIndex(c.Model, "/")+1:], repoRoot(c.Cwd), c.coordinator(), c.Next, c.projectCommon()))
 	return args, nil
 }
 

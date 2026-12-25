@@ -73,7 +73,7 @@ func TestRepoBeatsDataBeatsBuiltIn(t *testing.T) {
 	if err := r.c.Fork("engineer"); err != nil {
 		t.Fatal(err)
 	}
-	if b := r.builds(); !strings.Contains(b[0], "DATA ENGINEER TEXT") || !strings.Contains(b[0], "crab is the foreman") {
+	if b := r.builds(); !strings.Contains(b[0], "DATA ENGINEER TEXT") || !strings.Contains(b[0], "The coordinator is the foreman") {
 		t.Fatalf("DATA text and built-in common expected: %q", b[0])
 	}
 	proj := filepath.Join(r.c.Cwd, ".hug", "team")

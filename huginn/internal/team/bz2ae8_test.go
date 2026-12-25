@@ -49,11 +49,11 @@ func TestFirstMessageShowsTheWorktreeCommand(t *testing.T) {
 		t.Fatalf("first message lacks %q:\n%s", want, msg)
 	}
 	// Without a task the command says ID.
-	if m := startMessage("wren", "engineer", "", "", "", repo, false, false); !strings.Contains(m, ".hug/wt/wren-ID -b ID origin/main") {
+	if m := startMessage("wren", "engineer", "", "", "", repo, "", false, false); !strings.Contains(m, ".hug/wt/wren-ID -b ID origin/main") {
 		t.Fatalf("no task: %s", m)
 	}
 	// No repository: no command to run.
-	if m := startMessage("wren", "engineer", "", "", "", "", false, false); strings.Contains(m, "worktree add") {
+	if m := startMessage("wren", "engineer", "", "", "", "", "", false, false); strings.Contains(m, "worktree add") {
 		t.Fatalf("no repo, yet a worktree command: %s", m)
 	}
 }

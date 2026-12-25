@@ -20,17 +20,18 @@ stops when pig ends without a finished task (you quit). Load the extension
 hug team run ROLE with no --name picks a free name itself (never HUG_USER, which is the
 starter's): a name from hug's list of creatures that no task on the board has as
 assignee or note author in the last 30 days and no running hug team run holds;
-never a digit suffix. While it runs, DATA/team/live/NAME.json holds its pid,
-role, board and start; a file whose pid is dead counts for nothing.
+never a digit suffix. While it runs, DATA/team/live/NAME.KEY.json (KEY: this repository)
+holds its pid, role, board and start; a file whose pid is dead counts for nothing.
 
-hug team stop NAME ends that one member: the run whose pid DATA/team/live/NAME.json
+hug team stop NAME ends that one member of this repository: the run whose pid its live file
 holds (checked to be a hug team run with a pig --name NAME), its pig and its tmux
 pane (the pane the run records from TMUX_PANE), never the tmux server or another
 pane, never found by a name pattern. It prints "ended NAME (pid N, session S)".
 With no NAME it lists who is running and refuses. A pig resumed by hand has no
 live file and is refused.
 
-hug team ls prints each role with how many members are running and their names.
+hug team ls prints each role with how many of this repository's members are running and their
+names, then the project's members from .hug/team/members.json, those running marked live.
 
 hug team fork ROLE [--name NAME] [--task ID] [--cwd DIR] [--model M] [--thinking L] [--pig PATH]
 

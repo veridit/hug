@@ -1279,6 +1279,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		reply, e := empty()
 		if f.has("cost") {
 			reply["unattributed"] = costReply(piglog.Of(spends, ""))
+			reply["members"] = costReply(byMember(spends))
 		}
 		if len(out) > 0 {
 			reply["next"] = "hug task show " + out[0]["id"].(string)
@@ -2648,6 +2649,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				listed = append(listed, spendsOf(rows)...)
 			}
 			lsCost(a.Out, listed, spendsOf(un))
+			if ms, _ := reply["members"].([]Reply); len(ms) > 0 {
+				fmt.Fprintln(a.Out, "by member (every call in this project's sessions):")
+				writeMembers(a.Out, spendsOf(ms))
+			}
 		}
 	}
 	if t, ok := reply["task"].(Reply); ok {
