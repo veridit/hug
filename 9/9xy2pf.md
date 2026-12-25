@@ -52,6 +52,7 @@ hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 extr
 hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 macos
 landed 74f7428 on main 2026-12-25: repocheck holds the embedded PiG extension copy check (9xy2pf)
 landed 63cbca3 on main 2026-12-25: Land 9xy2pf on main (9xy2pf)
+hug land (crab): on main 63cbca3ef686b4a1db912cc615917e8f12e344f1 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T01:32 todo -> doing/active (take)
 - 2026-12-25T01:34 doing/active -> doing/review (review: sheep ticked the last own check)
