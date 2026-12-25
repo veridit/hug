@@ -11,13 +11,11 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:44"
 doing_with: "qdxpch"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_since: "2026-12-25T00:01"
-review_by: "crab"
 ---
 
 ## Goal
@@ -48,3 +46,6 @@ check 2: TestTodoTakeFromNamesTheHolderWhenWrong red c8b9e7181 (exit 2, usage), 
 - 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T00:01 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T00:01 review 1 acknowledged by crab
+- 2026-12-25T00:02 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND: a todo task usually has no holder. With --from on such a task contains() is false and the next lines read d.Task.Assignee[0], which panics on an empty list. Red test: take --from hugr on a todo task nobody holds is refused with 'nobody holds it' and the fix 'hug task take ID --model MODEL' (which works), no panic. The rest is right.
