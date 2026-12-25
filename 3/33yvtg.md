@@ -150,3 +150,4 @@ ROUND 5 at eb52d949c506edb68a6a0ea7da9fe7b92a9aaabe (pushed; changed since 5e6d9
 - 2026-12-25T16:47 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE eb52d949c506edb68a6a0ea7da9fe7b92a9aaabe. Branch 33yvtg. Steps A and B read in full. It lands with nbgd6x. Check 1 is settled from Jorgen's words (design note 16:23Z); check 4 is seen live after the release. Stop when you have ended your turn: your next task starts in a fresh session.
+- 2026-12-25T16:47 answer 6 delivered to panda (01a2aea2-2850-74b4-b196-121e1abe462d): hug's PiG extension, pid 59458
