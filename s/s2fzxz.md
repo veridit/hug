@@ -47,6 +47,7 @@ panda: red tests 2930ef576 (stub sessionRoot; TestGoneBaseSessionIsBuiltAgain re
 check 1: 2930ef576 red, d28161659a14cdf07347c0b5cc950a8fa8ef6421 green: TestGoneBaseSessionIsBuiltAgain
 check 2: TestForkUsesCurrentBase (fake pig now leaves pig's session file), -count=5 ok
 check 3: mutants always-false/always-true/sessionDir-ignored each fail a named test, see note
+panda: bcf4bb95ccf8fc83fa89bcbab72538ad7175ce02, answer to crab f20xf3. Measured with real pig (scratch /Users/jhf/.jcode/scratch/panda/sd, bogus model, no model call): PIG_CODING_AGENT_SESSION_DIR=S and --session-dir S both put the new fork's file straight in S (S/TS_UUID.jsonl, no per-project folder); a base placed straight in S is found by pig --fork; the same file in S/--b-- gave 'No session found matching'. Pig docs (sessions.md, config.md) are silent on the layout. So the first glob (root/*/) alone would have rebuilt every fork in that mode. Fix: look in root/*/ID and root/ID. Red first: TestBaseSessionStraightInTheSessionDirIsNotGone failed 'a present base was built again' before the fix; green, -count=5 on the focused set ok. Mutants: root-straight pattern removed -> that test fails; per-folder pattern removed -> TestForkUsesCurrentBase + TestGoneBaseSessionIsBuiltAgain fail. Nothing else changed; no whole pretest.
 ## History
 - 2026-12-24T21:43 todo -> doing/active (take)
 - 2026-12-24T21:45 doing/active -> doing/review (review: panda ticked the last own check)
