@@ -40,6 +40,7 @@ muninn/internal/recall/boardcue.go, the line 'every check of ID holds'. Stage la
 
 
 check 1: TestLandingStepNeverOffersDone (huginn/internal/task/step_test.go) red first: 'APPROVE SHA' owner got 'Hand it to crab for review', coordinator-owner got 'Close it: hug task done'; now Kind ship For coordinator, Next 'hug land ID --model MODEL', owner's NextFor 'hug task next'; TestLandingStepIsSaidToTheCoordinatorOnly (recall): crab hears it once, owner nothing. 758bf4e8c8ccc0ea7e13b0ed399405c8450400d8
+Tip 758bf4e8c8ccc0ea7e13b0ed399405c8450400d8, branch 8svjjp from origin/main 398333a3c. Cause: StepOf (task/step.go) ignored Landing/Stage landing; an 'APPROVE SHA' answer is no Approval (approvalWords lacks the SHA), so it fell to the done/hand-to-review steps. Fix is in StepOf before the approval branch, one decision, the hook reads the step. Run whole: task, board, muninn/internal/recall, muninn/run, mcp, repocheck ok; cli -run 'Step|Land|Done|Next|Review|Approv|Ship' ok (501s). No pretest. Mutant not run. Not fixed, same symptom other cause: muninn/run/board.go:112 blanks the step of a task whose review was delivered, and recall's fallback (boardcue.go case "", "take") then offers done on any task with all checks ticked.
 ## History
 - 2026-12-25T03:55 todo -> doing/active (take)
 - 2026-12-25T04:15 doing/active -> doing/review (review: panda ticked the last own check)
