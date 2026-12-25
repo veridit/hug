@@ -1157,6 +1157,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	var r task.Result
 	var doneNow bool     // hug task done changed this task to done just now
 	var handoverNow bool // hug task note --handover wrote its note (tm86js)
+	var verdict bool     // hug task answer just answered a review (mmmpk9)
 	var noteText string  // what a note wrote
 	// requested is the selection a request named (ec6z6j), for its commit.
 	var requested string
@@ -1766,7 +1767,22 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		if err != nil {
 			return nil, err
 		}
+		// A review verdict (mmmpk9): the task is in review when the answer
+		// comes, so hug leaves the restart marker as done does.
+		if d, ge := s.s.Get(f.args[0]); ge == nil {
+			verdict = d.Task.Stage == "review"
+			// An engineer who answers a review while its own task is active
+			// keeps its session: the marker would cut that work off.
+			if member, ok := piginbox.TeamMember(a.getenv); verdict && ok {
+				if ts, te := s.s.Tasks(); te == nil {
+					if _, busy := s.s.Active(member, d.Task.ID, ts); busy {
+						verdict = false
+					}
+				}
+			}
+		}
 		r, e = s.s.AnswerQuestion(f.args[0], qn, text, a.actor(f))
+		verdict = verdict && e == nil
 	case "design":
 		if f.has("clear") {
 			if e = f.count(1); e != nil {
@@ -2260,6 +2276,12 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 	// Under hug team run, the member's pig is ended when its task is done
 	// (snn616): hug says so by leaving the marker, once hug has done it.
 	if e == nil && doneNow {
+		if _, merr := piginbox.LeaveRestart(a.getenv, s.r.Common, r.Task.ID, time.Now()); merr != nil {
+			g, _ := reply["guide"].([]string)
+			reply["guide"] = append(g, "hug team run: cannot leave the restart marker ("+merr.Error()+"): this session is not restarted; start the next one with hug team run")
+		}
+	}
+	if e == nil && verdict {
 		if _, merr := piginbox.LeaveRestart(a.getenv, s.r.Common, r.Task.ID, time.Now()); merr != nil {
 			g, _ := reply["guide"].([]string)
 			reply["guide"] = append(g, "hug team run: cannot leave the restart marker ("+merr.Error()+"): this session is not restarted; start the next one with hug team run")

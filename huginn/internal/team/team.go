@@ -240,7 +240,7 @@ func startMessage(name, role, task, title, model, repo string, next, project boo
 		s += ". Take it now: hug task take " + task + " --model " + model + " --as " + name + "."
 	}
 	if repo != "" {
-		s += " The project folder is " + repo + "; hug task and hug msg run from there. " + worktreeCommand(repo, name, task) + "."
+		s += " The project folder is " + repo + "; hug task and hug msg run from there. " + worktreeCommand(repo, name, role, task) + "."
 	}
 	s += " Start: read AGENTS.md in your worktree; run hug task next --mine and hug msg inbox (HUG_USER=" + name + "); then hug task show ID and read ALL of it."
 	if next && task == "" {
@@ -423,9 +423,37 @@ func (c Config) build(role, session, fp string) error {
 }
 
 // worktreeCommand is the sentence that gives the member its own worktree:
-// the command, and that work and commits happen only there.
-func worktreeCommand(repo, name, task string) string {
+// the command, and that work happens only there. A reviewer (the architect
+// role) gets a detached one: the engineer has the task branch checked out in
+// its own worktree, and git refuses a second checkout of it (tykdwy).
+func worktreeCommand(repo, name, role, task string) string {
+	if role == "architect" {
+		return "Your worktree, detached at the task's branch tip, because the engineer has the branch checked out and git allows one checkout of it (commit nothing on the branch): " +
+			reviewWorktreeShell(repo, name, task) + "; work only there, never in a worktree you did not add"
+	}
 	return "Your worktree: " + worktreeShell(repo, name, task) + "; work and commit only there, never in a worktree you did not add"
+}
+
+// reviewWorktreeShell puts the reviewer's detached worktree REPO/.hug/wt/NAME-ID
+// at origin/ID (what the engineer pushed) when it exists, else at the local
+// branch ID, else at origin/main, and then says so in one line: no branch ID
+// does not mean no work (it may be on another task's branch). A second round
+// finds the folder there at the old tip: it moves to the new tip (checkout
+// --detach), or is refused with a fix when it has uncommitted changes.
+func reviewWorktreeShell(repo, name, task string) string {
+	id := task
+	if id == "" {
+		id = "ID"
+	}
+	wt := filepath.Join(repo, ".hug", "wt", name+"-"+id)
+	g := "git -C " + repo
+	return g + " fetch origin && if " + g + " rev-parse -q --verify refs/remotes/origin/" + id + " >/dev/null; then T=origin/" + id +
+		"; elif " + g + " rev-parse -q --verify refs/heads/" + id + " >/dev/null; then T=" + id +
+		"; else T=origin/main; echo 'hug: no branch " + id + " exists, so this worktree is at origin/main; look for the task'\\''s branch in its notes: hug task show " + id + "'; fi" +
+		"; if [ -e " + wt + " ]; then if [ -n \"$(git -C " + wt + " status --porcelain)\" ]; then " +
+		"echo 'hug: " + wt + " has uncommitted changes, so it was not moved to the new tip' >&2; " +
+		"echo 'fix: git -C " + wt + " stash, or remove it: " + g + " worktree remove --force " + wt + ", then run this command again' >&2; false; " +
+		"else git -C " + wt + " checkout -q --detach $T; fi; else " + g + " worktree add --detach " + wt + " $T; fi"
 }
 
 // worktreeShell adds the member's worktree at REPO/.hug/wt/NAME-ID (.hug is
