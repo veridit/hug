@@ -79,6 +79,11 @@ var WhoNames func() []string
 // and says whether it acted (z5v6fs); hug sets it. nil: no check.
 var InstallPigExt func() (bool, error)
 
+// selfExec replaces this process with the installed hug (b5xz4c). The tests
+// of this package set it to nil: a Main in a test must never start the hug
+// on the developer's PATH.
+var selfExec = execSelf
+
 // Main is hug team's entry: args are those after "team".
 func Main(args []string, version string, out, errOut io.Writer) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
@@ -122,7 +127,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	c.Pig, _ = exec.LookPath("pig")
 	if args[0] == "run" {
 		c.Exec = childExec
-		c.Reexec = execSelf
+		c.Reexec = selfExec
 		c.carried = cont
 		c.Pane = os.Getenv("TMUX_PANE")
 		c.Socket, _, _ = strings.Cut(os.Getenv("TMUX"), ",")

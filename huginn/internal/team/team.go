@@ -113,7 +113,7 @@ type Config struct {
 	InstallPigExt func() (acted bool, err error)
 	// HugPath is the installed hug a running hug team run takes over at a
 	// session boundary (b5xz4c); "" is hug on PATH. Probe runs it and returns
-	// its version (nil: HUG_PATH version); Reexec replaces this process with
+	// its version (nil: run PATH version); Reexec replaces this process with
 	// it (nil: no takeover).
 	HugPath string
 	carried *carry // hug team run: the state the previous hug handed over (b5xz4c)
