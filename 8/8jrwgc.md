@@ -1,14 +1,20 @@
 ---
 id: 8jrwgc
 title: "Land and test folders live where no file sync reaches them"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["land"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T00:43"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ huginn/internal/land/land.go: wt := filepath.Join(common, 'hug-land', 'replay').
 - [ ] Test: a land finds and removes the old .git/hug-land/replay, and git worktree list has no dead entry
 
 ## Notes
+
+
+## History
+- 2026-12-25T00:43 todo -> doing/active (take)
