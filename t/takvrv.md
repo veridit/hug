@@ -34,7 +34,7 @@ The extension redraws at load, before_agent_start and agent_end only (r7pveh not
 ## Acceptance
 - [x] Test: after a hug task take inside a running turn the widget shows that task before the turn ends (red first)
 - [x] Test: context use is not older than one finished tool call or 30 seconds
-- [ ] Test: no redraw and no hug call when nothing changed
+- [x] Test: no redraw and no hug call when nothing changed
 - [ ] Frame: a real member's widget in the middle of its first turn
 
 ## Notes
@@ -42,5 +42,6 @@ The extension redraws at load, before_agent_start and agent_end only (r7pveh not
 
 check 1: policy level: 1ea1c3e86 red 'take: got 0, want 2'; debfbe4f2 TestRefreshAfterTool green (bash hug task take/check/set/done, MCP task_take/task_update -> RefreshTask); wiring: pig/hug/extension.go tool_result handler
 check 2: TestRefreshAfterTool 'old context' rows (30s -> RefreshContext, red 'got 0, want 1'), TestRefreshClockRestartsAtEachDraw green at debfbe4f2
+check 3: TestRefreshAfterTool read-only rows and TestRefreshClockRestartsAtEachDraw (1s after a redraw: RefreshNone); ctx-only draw reads no hug (extension.go ctxOnly); mutants: task case off, context case off, clock not restarted, 'check' dropped from regexp -> tests fail
 ## History
 - 2026-12-24T20:04 todo -> doing/active (take)
