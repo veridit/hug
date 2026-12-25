@@ -83,6 +83,8 @@ landed a8b893c on main 2026-12-25: cli tests: boardWithTasks copies a template b
 landed 8470da0 on main 2026-12-25: cli tests: the guard finds seams itself; BeforeRebase test back to serial…
 landed f825aab on main 2026-12-25: tests: shellQuote table with literals; msg world clock behind at()/advance()…
 landed c3f23a1 on main 2026-12-25: Land hptg9c on main (hptg9a)
+shipped in v2612.0.52 (7c2dcdb)
+handed on after v2612.0.52: check 2 open, sheep's active work
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
 - 2026-12-25T06:50 doing/active -> doing/review (review)

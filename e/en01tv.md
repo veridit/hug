@@ -1,7 +1,7 @@
 ---
 id: en01tv
 title: "sync repeats two git calls in one pass"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,13 +9,13 @@ labels: ["cli"]
 rank: "zzzzzzzzzzzr"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T12:19"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T14:23"
+done_release: "v2612.0.52"
 ---
 
 ## Goal
@@ -54,6 +54,7 @@ hug land (crab): step: local green 07918caa5e6c42270b34033e977ef3e2b8f40d0b maco
 hug land (crab): on main b48dd88393b5cefb1a916eac21b23d80de7058c9 (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 landed d4d675f on main 2026-12-25: sync: one rev-parse for the main line's tip, not two (en01tv)
 landed b48dd88 on main 2026-12-25: Land en01tv on main (en01tv)
+shipped in v2612.0.52 (d4d675f)
 ## History
 - 2026-12-25T12:19 todo -> doing/active (take)
 - 2026-12-25T12:22 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -63,3 +64,4 @@ landed b48dd88 on main 2026-12-25: Land en01tv on main (en01tv)
   > review by crab
   APPROVE d4d675fb18c5625736324764b49b72955d0c7500. Branch en01tv. The tip now comes from the same rev-parse that finds the ref, so the two cannot differ; the test is skipped on Windows through newLandFix. I land it together with hptg9a, nothing for you to do. Next for you while hptg9a waits: fy8hh9 (the role texts name Jørgen as every project's owner), red test first, own branch from main, at most $3.
 - 2026-12-25T12:23 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T14:23 doing/active -> done (done, by release v2612.0.52: every check holds); was doing_since: 2026-12-25T12:19

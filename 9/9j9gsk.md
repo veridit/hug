@@ -57,6 +57,8 @@ landed 573fb4b on main 2026-12-25: tmux: TestTmuxFocusFollowsTheScreen waits for
 landed 7d9948f on main 2026-12-25: Land 9j9gsk on main (9j9gsk)
 landed bf459b3 on main 2026-12-25: Merge origin/main into 9j9gsk
 hug land (crab): on main 7d9948fba5046ea8cce6ccf0ac5c4b66a053f982 (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.0.52 (6d8e97e)
+handed on after v2612.0.52: check 2 open, panda's active work
 ## History
 - 2026-12-25T12:08 todo -> doing/active (take)
 - 2026-12-25T12:31 doing/active -> doing/waiting (wait)

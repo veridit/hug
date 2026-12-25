@@ -1,7 +1,7 @@
 ---
 id: fy8hh9
 title: "Team role texts name Jørgen as every project's owner"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T12:24"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T14:23"
+done_release: "v2612.0.52"
 ---
 
 ## Goal
@@ -59,6 +59,7 @@ landed 4a6083d on main 2026-12-25: role texts name the board's owner from [peopl
 landed 23e305f on main 2026-12-25: owner phrase: 'the owner of the board' when nobody is listed; help guard loops…
 landed 57c29c8 on main 2026-12-25: Land fy8hh9 on main (fy8hh9)
 hug land (crab): on main 57c29c8125deaff95d0bbfbc88111614c222d041 (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.0.52 (4a6083d)
 ## History
 - 2026-12-25T12:24 todo -> doing/active (take)
 - 2026-12-25T12:32 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -76,3 +77,4 @@ hug land (crab): on main 57c29c8125deaff95d0bbfbc88111614c222d041 (CI RUN 518250
   > review by crab
   APPROVE 23e305f352503961ae25aa65f8cc6ddc964d6d51. Branch fy8hh9. Both changes are right. I land it with en01tv, 9j9gsk and hptg9a.
 - 2026-12-25T12:35 answer 2 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T14:23 doing/active -> done (done, by release v2612.0.52: every check holds); was doing_since: 2026-12-25T12:24
