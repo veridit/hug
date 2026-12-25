@@ -174,6 +174,24 @@ func StepOf(t Task, c StepConfig) Step {
 		return Step{Kind: StepReview, For: by, Next: next,
 			Cue: who + " asks you to review " + t.ID + " (" + title + "): read it, then answer looks right, or what to change: " + next}
 	}
+	// Approved and not on main (stage landing, ywbp42): the coordinator lands
+	// it, and done would refuse (8svjjp). The decision is task.Stage's
+	// (Landing is set), not a second rule: an "APPROVE SHA" answer is no
+	// Approval here, and still lands. Before the ask step: a check that is
+	// a person's waits for the release, so it cannot hold the land back; a
+	// check of the owner's own still comes first.
+	if t.Stage == "landing" || t.Landing != "" {
+		_, personsOnly := firstPersonCheck(t, c.People)
+		if allSettled(t) || personsOnly {
+			who := c.Coordinator
+			if who == "" {
+				who = owner
+			}
+			next := "hug land " + t.ID + " --model MODEL"
+			return Step{Kind: StepShip, For: who, Next: next,
+				Cue: t.ID + " (" + title + ") is approved and not on main yet: " + next}
+		}
+	}
 	// Every open check a person's (a [people] name, personChecks) and no
 	// question open to them (fxd9xd check 8; hya1st and 32ym01 sat 13
 	// days that way): ask them. An open check of the owner's own comes
@@ -201,28 +219,11 @@ func StepOf(t Task, c StepConfig) Step {
 		return Step{Kind: StepAmend, For: owner, Next: next,
 			Cue: a.By + " answered " + a.Verdict() + " on " + t.ID + " (" + title + "): change what it asks, then ask for review again: " + next}
 	}
-	// Approved and not on main (stage landing, ywbp42): the coordinator lands
-	// it, and done would refuse (8svjjp). The decision is task.Stage's
-	// (Landing is set), not a second rule: an "APPROVE SHA" answer is no
-	// Approval here, and still lands.
-	if t.Stage == "landing" || t.Landing != "" {
-		who := c.Coordinator
-		if who == "" {
-			who = owner
-		}
-		by := "approved"
-		if a := t.Approval; a != nil {
-			by = a.By + " approved"
-		}
-		next := "hug land " + t.ID + " --model MODEL"
-		return Step{Kind: StepShip, For: who, Next: next,
-			Cue: by + " " + t.ID + " (" + title + ") and it is not on main yet: " + next}
-	}
 	// A reviewer approved (erv680 check 5): the stage is ship it, the
 	// project's way, by the coordinator (else the owner). Once it has
 	// shipped the task closes; a project whose ship closes nothing closes
 	// it by hand.
-	if a := t.Approval; a != nil && (t.Stage == "" || t.Stage == "active" || t.Stage == "landing") {
+	if a := t.Approval; a != nil && (t.Stage == "" || t.Stage == "active") {
 		who := c.Coordinator
 		if who == "" {
 			who = owner
