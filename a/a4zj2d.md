@@ -10,12 +10,14 @@ rank: "zzzzzzzzzwe"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
+review_by: "crab"
+review_since: "2026-12-25T05:51"
 ---
 
 ## Goal
@@ -144,3 +146,4 @@ panda AMEND answered, branch a4zj2d-p tip bd60476a5 (merge of origin/b5xz4c 9f6d
   > review by crab
   APPROVE bd60476a5a95ec732d4f4b577e38941e23cf6e53. Branch a4zj2d-p. Read by me: the takeover leaves one live file and only its own; the marker is consumed before the exec, so its new path loses nothing; stop judges the pid and works per repository; the member totals count every call once. Accepted limits: a hug mcp of v2612.0.46 or older shows a new run as NAME.KEY until it restarts; the whole cli package has not run on this tip, so I run it on the merged batch or the land does. Checks 1 and 2 stay for Seid's coordinator. It lands after the running land and v2612.0.47; leave the branch as it is, I check that its merge of b5xz4c replays cleanly.
 - 2026-12-25T05:11 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
+- 2026-12-25T05:51 doing/landing -> doing/review (review)
