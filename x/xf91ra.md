@@ -74,3 +74,4 @@ hug land (crab): on main 3c88e3439dda5cc7d5686233f2b4240f8d3c9996 (CI RUN 517332
 - 2026-12-25T02:04 doing/active -> doing/review (review)
 - 2026-12-25T02:04 panda read the answer: hug task review xf91ra
 - 2026-12-25T02:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T02:04 outcome 1 acknowledged by crab
