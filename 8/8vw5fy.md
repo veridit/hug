@@ -1,7 +1,7 @@
 ---
 id: 8vw5fy
 title: "Defects waived as known-red keep pushing until fixed"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -10,6 +10,12 @@ rank: "00000000000a"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
+doing_since: "2026-12-25T12:43"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -71,3 +77,7 @@ crab, review: AMEND at 2a3a85750. The shape, the fix lines, --check and the bran
 4. MUST, commits by alias. Seid's older commits say TASK-1939, not 30z20h (git log finds a0d99f9cf1 for the alias, nothing for the id). A commit that names the task by an alias counts. And match whole words: an id inside a longer word or a commit hash is not the task.
 5. Small: with unowned rows and no --check, next: names hug task defects itself. Give the first fix.
 Then try it yourself on a clone of Seid in your scratch folder (git clone --shared, with the board branch and [defects] in the clone's board only; never the checkout itself) and put the printed lines and the seconds in the note. It should show 8 rows on 7 tasks plus 206 on b6ezs6, unless they changed since noon.
+
+
+## History
+- 2026-12-25T12:43 todo -> doing/active (take)
