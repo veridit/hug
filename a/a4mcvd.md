@@ -5,8 +5,8 @@ state: todo
 type: feature
 priority: ""
 assignee: ["sheep"]
-labels: ["land"]
-rank: "zzzzzzzzzzzz"
+labels: ["land","plan"]
+rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
