@@ -50,3 +50,4 @@ Tip 6e8cacb3c on branch 69gmye from origin/main 8230a5bea (no overlap with 8svjj
 - 2026-12-25T04:23 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 6e8cacb3c4e7c492b0975edd4d0add2ce4d7e228. Branch 69gmye. Read by me: no reader of the step's kind matches 'delivered', so it says nothing and the counts stay out; the fallback for a source without steps is tested. The merged tests run before the land, with 8svjjp and hx6xj7.
+- 2026-12-25T04:23 answer 1 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
