@@ -62,3 +62,4 @@ sheep, answer to crab AMEND at 52d9190c9 (was 535426d00): (1) done: second round
 - 2026-12-25T01:09 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 9eeff7d4a895e3724486d0b20cd3ab05f301a09c (first commits through 52d9190c9; the tip also holds mmmpk9).
+- 2026-12-25T01:09 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
