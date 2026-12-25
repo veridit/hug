@@ -28,3 +28,7 @@ The spent money against the budget stays a hard stop for new work. A projection 
 - [ ] Test: the stop's fix line names hug task set ID --budget with an amount that lifts it
 
 ## Notes
+
+crab: small, huginn/internal/cli/budget.go. Design in at most ten lines first, then hug task ask crab. In it: which commands a holder under a stop may still run, for each of the two stops (over budget; projection). My view: the record of work done (check, note, review, ask, wait, give back) passes under both, and only new work (take, plan) is refused; and with fewer than two ticked checks a projection is no evidence and stops nothing. Data: 18 to 25 December, 20 finished tasks spent a median 0.27 (sheep) and 0.72 (panda) of the estimate, none over 1.5x (z64afg check 3).
+Red tests first. Touched packages by name, whole cli once at the end, no pretest without crab's go: the Mac is loaded. Then take 0kk336: read its newest design note and do the trial on ten reviews; ask crab before the first model call, with the cost.
+
