@@ -47,6 +47,7 @@ check 3: ebc992ab3 red (TestCompactNoticeSaysTheContextIsSmallNow, TestExtension
 handover: panda: e4wde3, 23hnb9, 5cmkj5 approved at 2b405ee09 (branch e4wde3), crab lands after the running land. g5rw1v approved at 1c83049d6, s2fzxz at 88f1859e0. Open fact: TestARealMembersRunIsListedAlsoWhenItsPigEnded was red once, not reproduced in 120+ runs; the test now prints the process rows on a miss (dc64fd3cd). Not run: whole tui, pretest, a live compaction notice. Scratch: /tmp/panda-tab (replay.py, idle.py, mut*.py), worktrees .hug/wt/panda-e4wde3, panda-g5rw1v, panda-s2fzxz. Nothing queued.
 hug land (crab): not landed: no branch g5rw1v on origin
 fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
+hug land (crab): step: replayed 2b405ee09ec33796e3835602684ade0739504824 as 227c875ce93b7e908ebcf2f2f363149c144419e2 onto origin/main 827be6cf83d476cbdf4bc0a992961221027a064d
 ## History
 - 2026-12-24T22:24 todo -> doing/active (take)
 - 2026-12-24T23:39 doing/active -> doing/review (review: panda ticked the last own check)
