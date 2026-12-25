@@ -1066,10 +1066,10 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		return nil, nil
 	}
 	cmd, args := args[0], args[1:]
-	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil}
+	allowed := map[string][]string{"send": {"thread", "task", "attach"}, "reply": {"task", "attach"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil, "whoami": nil}
 	flags, ok := allowed[cmd]
 	if !ok {
-		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, sent, read, reply, who and name", "hug msg help")
+		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, sent, read, reply, who, whoami and name", "hug msg help")
 	}
 	var pos []string
 	vals := map[string][]string{}
@@ -1164,6 +1164,8 @@ func (e Env) run1(c me, cmd string, pos []string, a sendArgs, all bool) (Reply, 
 		return e.read(c, pos[0])
 	case "who":
 		return e.who(c)
+	case "whoami":
+		return e.whoami(c)
 	case "name":
 		return e.name(c, pos[0])
 	}
@@ -1330,6 +1332,8 @@ const Help = `hug msg: messages between agent sessions on this machine (hug mess
                         answer message ID's sender, in its thread
   hug msg who           the live agents you can reach (jcode, Antigravity, PiG), and the
                         post office each uses
+  hug msg whoami        you as hug verifies you: name, harness, role, board, coordinator,
+                        your role's brief and the first steps (also: hug whoami)
   hug msg name NICK     name yourself, in an Antigravity conversation or a PiG session:
                         agents reach you by NICK; until you have one you cannot send
 
@@ -1386,6 +1390,8 @@ func printText(out io.Writer, r Reply) {
 		if c, _ := r["coordinator"].(string); c != "" {
 			fmt.Fprintf(out, "the coordinator of this board is %s: hug msg send %s\n", c, c)
 		}
+	} else if _, ok := r["whoami"]; ok {
+		printWhoami(out, r)
 	} else if m, ok := r["message"].(Reply); ok {
 		printMessage(out, m)
 	} else if s, ok := r["message"].(string); ok {
