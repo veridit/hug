@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.43 - 2026-12-25
+
+- The move to memory files (`hug mem store --migrate`) carries the neighbour lists of memories that did not change over from the old index instead of computing them again, which was most of its time on a large store.
+- A memory file or notes file deleted from the index no longer leaves stale neighbour lists: the lists that named it are refilled in the same pass.
+
 ## v2612.0.42 - 2026-12-25
 
 - `hug land` no longer loses a green land when the download of the shard artifacts times out: each retry starts with an empty folder, and the download has a limit of 5 minutes instead of 20 seconds.
