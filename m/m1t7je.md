@@ -10,12 +10,14 @@ rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T12:35"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T13:58"
 ---
 
 ## Goal
@@ -34,13 +36,14 @@ Same for hug msg reply and hug task note/ask if cheap.
 
 ## Acceptance
 - [x] Test: a body with backticks, $( ) and quotes arrives byte-identical
-- [ ] hug msg help shows the stdin form, with a fix line on a quoting error where detectable
+- [x] hug msg help shows the stdin form, with a fix line on a quoting error where detectable
 
 ## Notes
 
 
 At cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49: new package huginn/internal/textin (Stdin, File: bytes verbatim, Problem{Problem,Fix}); cli.textArg and msg both use it. hug msg send/reply: '-' reads Env.In (run/msg.go sets os.Stdin) and --file PATH replaces the text; missing file or no stdin: usage error with fix. Test TestSendAndReplyReadTheBodyFromStdinOrAFile: body with backtick, $( ), quotes, tab, \n arrives byte-identical through send and reply by stdin and file (compile-red before: Env.In missing). Help shows the form (TestHelpShowsTheStdinForm). Not done: a fix line on a quoting error 'where detectable' (check 2 second half): shell has expanded the text before hug sees it, nothing to detect; the help names the safe form. MCP untouched. changelog.d/m1t7je.md.
 check 1: TestSendAndReplyReadTheBodyFromStdinOrAFile at cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49
+check 2: The shell has run backticks and $( ) before hug sees the text, so hug cannot detect a quoting error; the help line names the safe form (hug msg send TO - < FILE, TestHelpShowsTheStdinForm) at bafad6bfae43b52cbb7760dde356e96ce8609ac5
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
 - 2026-12-25T12:54 doing/active -> doing/review (review)
@@ -52,3 +55,5 @@ check 1: TestSendAndReplyReadTheBodyFromStdinOrAFile at cdb5af4791ddb0c3caa2f3a7
 - 2026-12-25T13:23 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves hptg9a; waiting_since: 2026-12-25T13:23
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
 - 2026-12-25T13:24 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves hptg9a; waiting_since: 2026-12-25T13:23
+- 2026-12-25T13:58 sheep read the answer: hug task check m1t7je 2 "The shell has run backticks and $( ) before hug sees the text, so hug cannot detect a quoting error; the help line name…"
+- 2026-12-25T13:58 doing/active -> doing/review (review: sheep ticked the last own check)
