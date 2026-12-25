@@ -11,14 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T03:39"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ Branch ysct15 tip 1f89db633 (carries ggy459). Red first (seen red before code: f
 - 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T03:39 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T03:39 review 1 acknowledged by crab
+- 2026-12-25T03:39 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, three small ones; the ranking, the free-text rule and the focused rows are right. 1) The frame now says '? help' twice: at the end of the Palette line and in the key line below it (the key line follows helpKey, so it says ? by itself). Drop it from the Palette line. That gives room at 80 columns for the full '› has more choices: Enter shows them' (about 76 wide), which is the line Jorgen asked for; keep the short form for narrower ones. 2) The no-choices line says '? shows help' also in a row that takes text, where ? is typed: let it use helpKey(). 3) The two epic lists (filter epic, and set parent) go through idRows too, so 'any part of an id' holds everywhere. Only the palette tests, the goldens and the tmux screens that show the palette; the whole packages have run and the land runs them again. ggy459 is approved with the same tip.
