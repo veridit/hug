@@ -108,3 +108,4 @@ check 2: Changed by crab's ruling (point 5: 'No role text for the architect; one
   3. A line break in WORD or --why: the text goes raw into one History line, and git grep -e reads a line break as two words. Refuse it in WORD with a fix line; fold it to a space in --why.
   4. The five names are alphabetical, so CHANGELOG.md, docs and tests can take them all in a big repository. Code files first, then tests, then text files.
   Keep the rest as it is. Tests: the cli names you touch, then the whole cli package once.
+- 2026-12-25T19:13 answer 2 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
