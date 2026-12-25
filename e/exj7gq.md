@@ -1,7 +1,7 @@
 ---
 id: exj7gq
 title: "Migration to memory files: carry the neighbour lists over instead of recomputing"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,11 @@ labels: ["memory-format"]
 rank: "zzzzzzzzzzzp"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T22:40"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep","crab"]
+done_at: "2026-12-25T01:16"
 ---
 
 ## Goal
@@ -70,6 +69,7 @@ hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 maco
 hug land (crab): on main c657d8baa023baf7b600a7be4064a877ee54ddde (CI RUN 51726207595, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 landed c657d8b on main 2026-12-25: Land exj7gq on main (exj7gq)
 shipped in v2612.0.43 (c657d8b)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-24T22:40 todo -> doing/active (take)
 - 2026-12-24T22:57 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -100,3 +100,4 @@ shipped in v2612.0.43 (c657d8b)
 - 2026-12-25T01:16 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE c657d8baa. Landed and released in v2612.0.43.
+- 2026-12-25T01:16 doing/active -> done (done); was doing_since: 2026-12-24T22:40
