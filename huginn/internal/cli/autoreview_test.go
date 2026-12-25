@@ -77,7 +77,7 @@ func TestLastTickStartsReview(t *testing.T) {
 	if r["next"] != "hug task next" {
 		t.Fatalf("wolf's next after handing it to review: %v", r["next"])
 	}
-	if m, _ := r["message"].(string); m != "every own check holds: "+id+" is in review by crab (doing/review); crab answers it" {
+	if m, _ := r["message"].(string); m != "ticked check 2: two holds; every own check holds: "+id+" is in review by crab (doing/review); crab answers it" { // the tick names its check (sz4vk6)
 		t.Fatalf("message %q", m)
 	}
 	msgs := jc.messages()
