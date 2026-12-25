@@ -62,3 +62,4 @@ check 2: crab approved the text with the two wording changes (review by crab), d
 - 2026-12-25T03:11 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE a25c2e626db2bfd28067769b2a02833fbeb2227b
+- 2026-12-25T03:11 answer 2 delivered to panda (01a2abdc-40fa-7725-bd31-e57360c98759): hug's PiG extension, pid 6169
