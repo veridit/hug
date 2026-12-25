@@ -106,3 +106,4 @@ STEP B at fdf2abff58df056d0b6a43d2a41b490c742b3976 (branch 33yvtg, pushed, origi
   AMEND 75c85cfe32545ae643511eaf3e9d34686e7dbf45: step A is right (round 2 read in full), step B is still to do: the poke, 'not reviewed' on the page and in ls, the limits, Counting wired to git. A fresh session takes it from the handover note, on the same branch 33yvtg.
 - 2026-12-25T15:16 answer 2 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 13743
 - 2026-12-25T16:14 panda read the answer: hug task note 33yvtg "STEP B at fdf2abff58df056d0b6a43d2a41b490c742b3976 (branch 33yvtg, pushed, origin/main had nothing new). Built: (3) POK…"
+- 2026-12-25T16:14 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
