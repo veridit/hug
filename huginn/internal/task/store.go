@@ -159,6 +159,13 @@ type Store struct {
 	// is the model it runs as. A review answer records both; a holder's
 	// write records the session once.
 	SessionOf func() (RunSession, bool)
+	// AncestorsOf reads the sessions id was forked from; it is asked only
+	// when a session is recorded, never when it already is (it lists files).
+	AncestorsOf func(id string) []string
+	// NoSession keeps a holder's write from recording its session: finding
+	// the session costs a walk up the process tree (about 0.17 s), so the
+	// CLI asks it only of take, check, done and review (33yvtg).
+	NoSession bool
 	Model     string
 	// waking is set while Wake writes: the wake is hug's, not the
 	// reader's, so it marks nothing read or back (z2vmte).
@@ -307,9 +314,10 @@ func (s *Store) finish(d *Document, changed bool) (Result, error) {
 				markTriaged(d, s.Actor, coord)
 			}
 		}
-		if !s.waking && !s.quiet && s.SessionOf != nil && d.Task.State == "doing" && IsAssignee(d.Task, s.Actor) {
-			sess, ok := s.SessionOf()
-			markSession(d, s.Actor, sess, ok)
+		if !s.waking && !s.quiet && !s.NoSession && s.SessionOf != nil && d.Task.State == "doing" && IsAssignee(d.Task, s.Actor) {
+			if sess, ok := s.SessionOf(); ok && !sessionRecorded(d.Task, sess.ID) {
+				markSession(d, s.Actor, s.withAncestors(sess), ok)
+			}
 		}
 		path, e := s.diskPath(d.Task.Path)
 		if e != nil {

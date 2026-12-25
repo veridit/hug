@@ -29,17 +29,7 @@ func (a *App) runSession(ctx context.Context, s *session, f flags) func() (task.
 func (a *App) readRunSession(ctx context.Context, s *session, f flags) (task.RunSession, bool) {
 	if a.Agents != nil {
 		if ag, found, err := a.Agents.Caller(ctx); err == nil && found && ag.ID != "" {
-			r := task.RunSession{ID: ag.Harness + ":" + ag.ID}
-			if ag.Harness == "pig" {
-				folders := s.r.Checkouts()
-				if len(folders) == 0 {
-					folders = []string{s.r.Root}
-				}
-				for _, id := range piglog.Ancestors(piglog.Files(a.pigDirs(), folders), ag.ID) {
-					r.Ancestors = append(r.Ancestors, "pig:"+id)
-				}
-			}
-			return r, true
+			return task.RunSession{ID: ag.Harness + ":" + ag.ID}, true
 		}
 	}
 	if id := strings.TrimSpace(a.getenv("JCODE_SESSION_ID")); id != "" {
@@ -52,4 +42,24 @@ func (a *App) readRunSession(ctx context.Context, s *session, f flags) (task.Run
 		return task.RunSession{ID: "person:" + who, Person: true}, true
 	}
 	return task.RunSession{}, false
+}
+
+// pigAncestors are the sessions the pig session pig:ID was forked from,
+// read from the session files; asked only when a session is recorded.
+func (a *App) pigAncestors(s *session) func(id string) []string {
+	return func(id string) []string {
+		pid, ok := strings.CutPrefix(id, "pig:")
+		if !ok {
+			return nil
+		}
+		folders := s.r.Checkouts()
+		if len(folders) == 0 {
+			folders = []string{s.r.Root}
+		}
+		var out []string
+		for _, anc := range piglog.Ancestors(piglog.Files(a.pigDirs(), folders), pid) {
+			out = append(out, "pig:"+anc)
+		}
+		return out
+	}
 }

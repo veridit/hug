@@ -84,3 +84,26 @@ func TestAReviewWithNoSessionSaysItDoesNotCountAndHowToFixIt(t *testing.T) {
 		t.Fatalf("record:\n%s", f)
 	}
 }
+
+// Finding the session walks the process tree (about 0.17 s): a note by a
+// holder does not look for it, a tick does and records it.
+func TestANoteByAHolderDoesNotRecordTheSessionATickDoes(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{caller: &Agent{Harness: "pig", ID: "w1", Name: "panda"}}
+	a := app(t)
+	a.Env["HUG_USER"] = ""
+	a.Agents = ag
+	execute(t, a, "init")
+	id := execute(t, a, "new", "Two", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one holds", "--accept", "two holds")["task"].(Reply)["id"].(string)
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "panda")
+	execute(t, a, "check", id, "1")
+	ag.caller = &Agent{Harness: "pig", ID: "w2", Name: "panda"}
+	execute(t, a, "note", id, "a note", "--as", "panda")
+	if f := taskFile(t, a, id); strings.Contains(f, "pig:w2") {
+		t.Fatalf("a note looked for and recorded the session:\n%s", f)
+	}
+	execute(t, a, "check", id, "2", "--as", "panda")
+	if f := taskFile(t, a, id); !strings.Contains(f, " session pig:w2 by panda\n") {
+		t.Fatalf("a tick did not record the session:\n%s", f)
+	}
+}

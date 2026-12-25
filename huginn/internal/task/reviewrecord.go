@@ -188,6 +188,25 @@ func recordReview(d *Document, text, by, model string, sess RunSession, ok bool)
 	return ctx
 }
 
+// sessionRecorded says whether session id already wrote as a holder of t.
+func sessionRecorded(t Task, id string) bool {
+	for _, w := range t.Sessions {
+		if w.Session == id {
+			return true
+		}
+	}
+	return false
+}
+
+// withAncestors is sess with the sessions it was forked from, when the
+// Store can read them and sess has none yet.
+func (s *Store) withAncestors(sess RunSession) RunSession {
+	if s.AncestorsOf != nil && len(sess.Ancestors) == 0 && sess.ID != "" {
+		sess.Ancestors = s.AncestorsOf(sess.ID)
+	}
+	return sess
+}
+
 // markSession records the session that writes as a holder of the task,
 // once per session. It writes nothing for anyone else, for a task that is
 // not doing, or when hug finds no session.
@@ -222,14 +241,19 @@ func Counting(t Task, tip string, contains func(ancestor, descendant string) boo
 		}
 		return sha != "" && sha != "none" && (sha == tip || strings.HasPrefix(tip, sha) || strings.HasPrefix(sha, tip) || contains != nil && contains(tip, sha))
 	}
-	held := func(by string) bool {
+	// With a record the context decides who may review: only the name that
+	// holds the task now is refused, a name that held it once comes back in
+	// a fresh session (a member restarted, a coordinator who held most
+	// tasks). An old APPROVE has no context, so every name that ever held
+	// the task is refused.
+	holds := func(by string, old bool) bool {
 		for _, a := range t.Assignee {
 			if SameName(a, by) {
 				return true
 			}
 		}
 		for _, h := range t.HeldBy {
-			if SameName(h, by) {
+			if old && SameName(h, by) {
 				return true
 			}
 		}
@@ -241,14 +265,14 @@ func Counting(t Task, tip string, contains func(ancestor, descendant string) boo
 	}
 	if n := len(t.Reviews); n > 0 {
 		r := t.Reviews[n-1]
-		if r.Verdict == "approve" && r.Context == ContextSeparate && !held(r.By) && covers(r.SHA) && (tip != "" || r.At >= since) {
+		if r.Verdict == "approve" && r.Context == ContextSeparate && !holds(r.By, false) && covers(r.SHA) && (tip != "" || r.At >= since) {
 			return r, true
 		}
 		if r.At >= at {
 			return ReviewRecord{}, false // the newest answer is the record's
 		}
 	}
-	if by == "" || held(by) || !covers(sha) || (tip == "" && at < since) {
+	if by == "" || holds(by, true) || !covers(sha) || (tip == "" && at < since) {
 		return ReviewRecord{}, false
 	}
 	if sha == "" {

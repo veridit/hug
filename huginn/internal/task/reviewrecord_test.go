@@ -224,8 +224,14 @@ func TestCounting(t *testing.T) {
 		{"the author's own approval", with(func(t *Task) {
 			t.Reviews = []ReviewRecord{rec("panda", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")}
 		}), "c1c1c1c", "", false},
-		{"a name that once held the task", with(func(t *Task) {
+		{"a name that once held the task, in a separate context (a fresh session)", with(func(t *Task) {
 			t.Reviews = []ReviewRecord{rec("snake", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", true},
+		{"a name that once held the task, in the same context", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("snake", "approve", "c1c1c1c", "same", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", false},
+		{"an old APPROVE by a name that once held the task", with(func(t *Task) {
+			t.ApprovedSHA, t.ApprovedBy, t.ApprovedAt = "c1c1c1c", "snake", "2026-12-25T10:00"
 		}), "c1c1c1c", "", false},
 		{"the same context", with(func(t *Task) {
 			t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "same", "2026-12-25T10:00")}
@@ -280,5 +286,121 @@ func TestReviewsAndSessionsMergeLikeHistory(t *testing.T) {
 	}
 	if !strings.Contains(string(got), line("1", "sheep")) || !strings.Contains(string(got), line("2", "crab")) {
 		t.Fatalf("a review line was lost:\n%s", got)
+	}
+}
+
+// The ancestors of a session are looked up (they list session files) only
+// when the session is recorded, not on every write of a recorded one.
+func TestAncestorsAreReadOnlyWhenASessionIsRecorded(t *testing.T) {
+	s, id := answerStore(t)
+	cur := &who{s: RunSession{ID: "pig:w1"}, ok: true}
+	s.SessionOf, s.Actor = cur.of, "nautilus"
+	var asked []string
+	s.AncestorsOf = func(id string) []string { asked = append(asked, id); return []string{"pig:base"} }
+	if _, e := s.TakeAs(id, "nautilus", "claude-opus-5-5"); e != nil {
+		t.Fatal(e)
+	}
+	for i := 0; i < 3; i++ {
+		if _, e := s.Note(id, "x"); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if len(asked) != 1 || asked[0] != "pig:w1" {
+		t.Fatalf("ancestors asked %v, want once for pig:w1", asked)
+	}
+	tk, _ := readTask(t, s, id)
+	if len(tk.Sessions) != 1 || strings.Join(tk.Sessions[0].Ancestors, ",") != "pig:base" {
+		t.Fatalf("sessions %+v", tk.Sessions)
+	}
+	// A reviewer forked from the worker's session reads as the same context.
+	s.Actor, cur.s = "sheep", RunSession{ID: "pig:r"}
+	s.AncestorsOf = func(string) []string { return []string{"pig:w1"} }
+	if _, e := s.Review(id, "sheep", ""); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := s.Answer(id, "APPROVE abc1234", "sheep"); e != nil {
+		t.Fatal(e)
+	}
+	if tk, _ = readTask(t, s, id); len(tk.Reviews) != 1 || tk.Reviews[0].Context != "same" {
+		t.Fatalf("a fork of the worker's session: %+v", tk.Reviews)
+	}
+}
+
+// A parked task under review keeps the review through everything that ends
+// its wait, until the reviewer answers (33yvtg, crab's finding 4).
+func parkedUnderReview(t *testing.T, plain bool) (*Store, string) {
+	t.Helper()
+	setClock(t, 2026, 11, 18)
+	s := &Store{Root: t.TempDir()}
+	id := doingTask(t, s, "zzzzzz", "kestrel")
+	if plain {
+		if _, e := s.WaitUntil(id, "look again", "2026-11-20", "kestrel"); e != nil {
+			t.Fatal(e)
+		}
+	} else if _, e := s.AskAfter(id, Question{What: "still wanted?", For: "crab"}, "2026-11-20", "kestrel"); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := s.Review(id, "sheep", ""); e != nil {
+		t.Fatal(e)
+	}
+	return s, id
+}
+
+func stillUnderReview(t *testing.T, s *Store, id, what string) {
+	t.Helper()
+	tk, raw := load(t, s, id)
+	if tk.Fields["review_by"] != "sheep" || tk.Fields["review_since"] == "" {
+		t.Fatalf("%s lost the review: %v\n%s", what, tk.Fields, raw)
+	}
+	d, _ := s.Get(id)
+	if f := derivedFindings([]Task{d.Task}); len(f) != 0 || len(d.Findings) != 0 {
+		t.Fatalf("%s: lint findings %+v %+v", what, f, d.Findings)
+	}
+}
+
+func TestResumeKeepsAPendingReview(t *testing.T) {
+	s, id := parkedUnderReview(t, true)
+	if _, e := s.Resume(id); e != nil {
+		t.Fatal(e)
+	}
+	stillUnderReview(t, s, id, "resume")
+	if tk, _ := load(t, s, id); tk.Stage != "review" {
+		t.Fatalf("after resume the stage is %q, want review", tk.Stage)
+	}
+	if _, e := s.Answer(id, "APPROVE abc1234", "sheep"); e != nil {
+		t.Fatalf("the reviewer cannot answer after the resume: %v", e)
+	}
+}
+
+func TestAWakeKeepsAPendingReview(t *testing.T) {
+	s, id := parkedUnderReview(t, true)
+	setClock(t, 2026, 11, 21)
+	if r, e := s.Wake(id); e != nil || !r.Changed {
+		t.Fatalf("wake: changed %v, %v", r.Changed, e)
+	}
+	stillUnderReview(t, s, id, "a wake")
+	if tk, _ := load(t, s, id); tk.Stage != "review" || tk.Fields["waiting_on"] != "" {
+		t.Fatalf("after the wake: stage %q, fields %v", tk.Stage, tk.Fields)
+	}
+}
+
+func TestAWakeIntoAQuestionKeepsAPendingReview(t *testing.T) {
+	s, id := parkedUnderReview(t, false)
+	setClock(t, 2026, 11, 21)
+	if r, e := s.Wake(id); e != nil || !r.Changed {
+		t.Fatalf("wake: changed %v, %v", r.Changed, e)
+	}
+	stillUnderReview(t, s, id, "a wake into a question")
+	tk, _ := load(t, s, id)
+	if tk.Stage != "asked" || tk.Fields["waiting_on"] != "" {
+		t.Fatalf("after the wake: stage %q, fields %v (the question is asked, the wait is over)", tk.Stage, tk.Fields)
+	}
+	// Answering the question leaves the review for its reviewer.
+	if _, e := s.Answer(id, "yes, still wanted", "crab"); e != nil {
+		t.Fatal(e)
+	}
+	stillUnderReview(t, s, id, "the answer to the question")
+	if tk, _ = load(t, s, id); tk.Stage != "review" {
+		t.Fatalf("after the answer: stage %q, want review", tk.Stage)
 	}
 }

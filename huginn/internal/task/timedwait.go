@@ -237,6 +237,10 @@ func (s *Store) Wake(ref string) (Result, error) {
 			set["asked_by"] = v
 		}
 		m = move{state: "doing", stage: "asked", set: set, why: why + ", asked " + f["waiting_ask_for"]}
+		if ownHolds(d.Task, "review") {
+			// A review is pending (33yvtg): it stays, behind the question.
+			m = move{state: "doing", set: set, clear: append(stageFields("doing", "waiting"), askFields0()...), why: m.why}
+		}
 	}
 	if e = applyMove(d, ts, m); e != nil {
 		return Result{}, e
@@ -291,4 +295,14 @@ func untilFindings(t Task) []Finding {
 	}
 	return []Finding{{Path: t.Path, Line: 1, Problem: fmt.Sprintf("invalid waiting_until %q: a date YYYY-MM-DD, or the wait never ends on its own", v),
 		Fix: "hug task wait " + t.ID + " --until " + today().AddDate(0, 0, 1).Format(dayLayout) + " " + strconv.Quote(oneLineFix(t.Fields["waiting_on"]))}}
+}
+
+// askFields0 are the waiting_ask_* fields a timed question holds until it
+// is asked.
+func askFields0() []string {
+	var out []string
+	for _, k := range askFields {
+		out = append(out, k[0])
+	}
+	return out
 }

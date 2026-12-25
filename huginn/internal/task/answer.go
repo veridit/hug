@@ -293,6 +293,9 @@ func (s *Store) AnswerQuestion(ref string, n int, text, by string) (Result, erro
 		if s.SessionOf != nil {
 			sess, ok = s.SessionOf()
 		}
+		if ok {
+			sess = s.withAncestors(sess)
+		}
 		if recordReview(d, text, by, s.Model, sess, ok) == ContextUnknown {
 			said = "this review does not count: hug found no session for " + by + " (the record says context unknown)\nfix: answer from the reviewer's own session (pig, jcode, Claude Code or Codex that hug can see), or as a person named in hug.toml [people]"
 		}
