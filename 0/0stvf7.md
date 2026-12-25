@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T19:11"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T19:24"
 ---
 
 ## Goal
@@ -42,6 +40,7 @@ Drawing only: the name hug already gave the session is used for the title, statu
 
 ## Reviews
 - 2026-12-25T19:22 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T19:24 review 2 by crab: approve 39da51b9e4d62877c6e888f847735a68a961e69a, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -68,3 +67,6 @@ Review CHANGES answered at 39da51b9e4d62877c6e888f847735a68a961e69a: red test Te
 - 2026-12-25T19:24 outcome 1 acknowledged by crab
 - 2026-12-25T19:24 doing/active -> doing/review (review)
 - 2026-12-25T19:24 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T19:24 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 39da51b9e4d62877c6e888f847735a68a961e69a. Branch 0stvf7. Only the unnamed line since 2829e1939; an unnamed session never takes the context-only path, since it has no rows. Goes in the next land, after v2612.0.56.
