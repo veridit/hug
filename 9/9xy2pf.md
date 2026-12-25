@@ -44,6 +44,7 @@ sheep: 74f742839 (branch 9xy2pf). MOVED TestPigExtensionCopy from cmd/hug/apps_p
 check 1: TestPigExtensionCopy in internal/repocheck; failing output + fix line in the note; 74f742839
 check 2: inventory in the note: one copy (guarded, moved), generated files uncommitted or guarded; no unguarded copy found
 hug land (crab): step: replayed 74f7428392d18557486d7ecebaf84080539e073e as 63cbca3ef686b4a1db912cc615917e8f12e344f1 onto origin/main b82586dffb73c00b198771244efaeef1ed8ca80a
+hug land (crab): step: pushed 63cbca3ef686b4a1db912cc615917e8f12e344f1 to ci/yyz3es-8jrwgc-ywbp42-tykdwy-xf91ra-p3jy2y-9xy2pf-land
 ## History
 - 2026-12-25T01:32 todo -> doing/active (take)
 - 2026-12-25T01:34 doing/active -> doing/review (review: sheep ticked the last own check)
