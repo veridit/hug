@@ -80,12 +80,12 @@ func TestSetToOrExpectWithoutMoveCheckIsRefused(t *testing.T) {
 	}
 }
 
-// The fix line a refusal prints runs in a shell as written: a text with $ or
-// a backtick is not expanded.
+// The fix line a refusal prints runs in a shell as written: the text is
+// quoted for this system's shell, as every other fix line is.
 func TestTheMoveCheckFixLineIsShellSafe(t *testing.T) {
 	a, id := moveBoard(t)
 	code, out := runText(a, "set", id, "--move-check", "1", "--to", "2", "--expect", "$HOME `x`", "--title", "t")
-	if code == 0 || !strings.Contains(out, "--expect '$HOME `x`'") {
-		t.Errorf("exit %d, want a fix line with the text in single quotes:\n%s", code, out)
+	if code == 0 || !strings.Contains(out, "--expect "+shellQuote("$HOME `x`")) {
+		t.Errorf("exit %d, want a fix line with the text quoted for the shell:\n%s", code, out)
 	}
 }

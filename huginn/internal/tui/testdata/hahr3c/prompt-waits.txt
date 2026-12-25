@@ -17,7 +17,7 @@ Synthetic.
 PRINCIPLE
 Synthetic.
 
-▸ ACCEPTANCE ◑1/2 · j/k scroll · Space ticks · - strikes out · + adds
+▸ ACCEPTANCE ◑1/2 · j/k scroll · Space ticks · - strikes out · + adds · m moves
 > ☑ 1. First acceptance check
 new task 000002 waits for, in the same epic (000001 Feat…):                    …
 ↓── Task 1 of 14 · 40% · next · previous · Esc back ────────────────────────────

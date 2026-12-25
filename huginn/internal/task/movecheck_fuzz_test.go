@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -19,18 +18,10 @@ func checkWord(text string) string {
 
 // Random moves, ticks, strikes, promotes, additions and questions on two sides: after the merge every check is there
 // once, each tick and strike sits on its own check, and each question asks about the check it was asked about.
-// fuzzSeeds is 250; HUG_FUZZ_SEEDS=5000 runs more, once, locally.
-func fuzzSeeds() int64 {
-	if n, e := strconv.Atoi(os.Getenv("HUG_FUZZ_SEEDS")); e == nil && n > 0 {
-		return int64(n)
-	}
-	return 250
-}
-
 func fuzzChecks(t *testing.T, promote bool) {
 	words := []string{"alpha", "bravo", "charlie", "delta", "echo"}
 	fails := 0
-	for seed := int64(0); seed < fuzzSeeds() && fails < 6; seed++ {
+	for seed := int64(0); seed < 250 && fails < 6; seed++ {
 		r := rand.New(rand.NewSource(seed))
 		s, id := moveStore(t, words...)
 		path, base := crabFile(t, s, id)
