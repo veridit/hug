@@ -18,7 +18,8 @@ import (
 // oneEntryPerLine names, per file, the map and list literals that must be
 // laid out that way (a package var or a variable inside commandHelp).
 var oneEntryPerLine = map[string][]string{
-	"cli.go":              {"Commands", "readsStdin", "allowedFlags", "boolFlags"},
+	"cli.go":              {"Commands", "readsStdin", "allowedFlags", "boolFlags", "refCommands"},
+	"../msg/msg.go":       {"allowed"},
 	"help.go":             {"usage", "details"},
 	"k9xkvp_dash_test.go": {"dashTable"},
 }
