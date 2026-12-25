@@ -10,11 +10,8 @@ import (
 // coverFields adds to a doing task's row, whose checks are all done, what
 // its reviews cover (33yvtg): review_cover (covered, older or none) and
 // review_tip, the commit asked about. hug team run's poke reads them.
-func coverFields(row Reply, dir string, t task.Task) {
-	if t.State != "doing" {
-		return
-	}
-	if done, total := t.Progress(); total == 0 || done < total {
+func coverFields(row Reply, dir string, t task.Task, people []task.Person) {
+	if t.State != "doing" || len(t.Assignee) == 0 || !task.AllOwnTicked(t, people, t.Assignee[0]) {
 		return
 	}
 	cover, tip := coverOf(dir, t)

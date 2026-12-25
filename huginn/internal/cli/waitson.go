@@ -52,8 +52,9 @@ func (a *App) WaitsOn(ctx context.Context, who string) ([]WaitOn, error) {
 		// its doing tasks, so the foreman's poke lists the ones no separate
 		// review covers, with the command that asks another session.
 		if t.State == "doing" && (t.Stage == "" || t.Stage == "active") && task.Holds(t, who) && !task.HasOpenQuestion(t) && task.AllOwnTicked(t, people, who) {
-			// A covered task is in landing, review or waiting, never active.
-			if cover, tip := coverOf(s.r.Dir, t); cover != "" {
+			// A covered task is not listed: one approved and landed is active
+			// again while a person's check is open.
+			if cover, tip := coverOf(s.r.Dir, t); cover == task.CoverNone || cover == task.CoverOlder {
 				why := "no review covers it"
 				if cover == task.CoverOlder {
 					why = "a commit is newer than the last review"

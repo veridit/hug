@@ -145,3 +145,53 @@ func TestWaitsOnIsSilentForAnOwnTaskASeparateReviewCovers(t *testing.T) {
 		t.Fatalf("a task a separate review covers is listed: %d", n)
 	}
 }
+
+// An approved and landed task is active again, often while a person's check
+// is open: its review is not missing (crab, 33yvtg round 4).
+func TestWaitsOnAndLsKnowALandedTaskIsReviewed(t *testing.T) {
+	t.Parallel()
+	for _, personCheck := range []bool{false, true} {
+		ag := &fakeAgents{caller: &Agent{Harness: "pig", ID: "w1", Name: "panda"}}
+		a := app(t)
+		a.Env["HUG_USER"] = ""
+		a.Agents = ag
+		execute(t, a, "init")
+		args := []string{"new", "Landed", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one holds"}
+		if personCheck {
+			args = append(args, "--accept", "@jhf: confirms on his board")
+		}
+		id := execute(t, a, args...)["task"].(Reply)["id"].(string)
+		git(t, a.Cwd, "branch", "work")
+		tip := git(t, a.Cwd, "rev-parse", "work")
+		execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "panda", "--branch", "work")
+		execute(t, a, "check", id, "1")
+		own := func() int {
+			ws, err := a.WaitsOn(context.Background(), "panda")
+			if err != nil {
+				t.Fatal(err)
+			}
+			n := 0
+			for _, w := range ws {
+				if w.Kind == "own review" {
+					n++
+				}
+			}
+			return n
+		}
+		if own() != 1 || lsRow(t, a, id)["review_cover"] != "none" {
+			t.Fatalf("person check %v: an unreviewed task is not listed once, or its row is not none", personCheck)
+		}
+		ag.caller = &Agent{Harness: "pig", ID: "r2", Name: "sheep"}
+		execute(t, a, "review", id, "--by", "sheep")
+		execute(t, a, "answer", id, "APPROVE "+tip, "--as", "sheep")
+		ag.caller = &Agent{Harness: "pig", ID: "w1", Name: "panda"}
+		execute(t, a, "note", id, "landed "+tip+" on main 2026-12-25: Land it")
+		git(t, a.Cwd, "branch", "-D", "work")
+		if n := own(); n != 0 {
+			t.Fatalf("person check %v: a landed, reviewed task is listed %d times", personCheck, n)
+		}
+		if c := lsRow(t, a, id)["review_cover"]; c != "covered" {
+			t.Fatalf("person check %v: the member's row says review_cover %v, want covered (its poke then says hug task done)", personCheck, c)
+		}
+	}
+}

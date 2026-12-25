@@ -1276,6 +1276,10 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			spends = piglog.Merge(spends)
 		}
 		out := []Reply{}
+		var people []task.Person
+		if f.has("jsonl") {
+			people, _ = task.People(s.r.Dir)
+		}
 		for _, t := range ts {
 			if !matchesFilter(t, filter, ts) {
 				continue
@@ -1284,7 +1288,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			// What the reviews cover costs git; only the machine reading
 			// (hug team run's poke) asks for it.
 			if f.has("jsonl") {
-				coverFields(tj, s.r.Dir, t)
+				coverFields(tj, s.r.Dir, t, people)
 			}
 			if f.has("cost") {
 				tj["cost"] = costReply(piglog.Of(spends, t.ID))
