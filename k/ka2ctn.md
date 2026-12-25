@@ -45,6 +45,7 @@ AMEND answered at 3eea52cc1a9194f78eee4378386c31205ff33a9a (was 54dbaab69): (1) 
 hug land (crab): step: replayed 3eea52cc1a9194f78eee4378386c31205ff33a9a as 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 onto origin/main 5741fa3eeb23f35791608ce5cb1556674a137ad3
 hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysct15-b5xz4c-hx6xj7-8svjjp-69gmye-ka2ctn-land
 hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db5e790
+hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 extras
 ## History
 - 2026-12-25T04:41 todo -> doing/active (take with z64afg)
 - 2026-12-25T04:45 doing/active -> doing/review (review)
