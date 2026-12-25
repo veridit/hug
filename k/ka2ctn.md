@@ -1,14 +1,21 @@
 ---
 id: ka2ctn
 title: "Screen tests send Escape and a key at once, read as Alt+key on a busy Mac"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: ["land"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T04:41"
+doing_with: "z64afg"
+stage: "active"
+model: "claude-opus-5-6"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -30,3 +37,7 @@ Cause, proven on main: Escape and Enter arrive in one read, the terminal parser 
 - [ ] Every place in huginn/internal/tui/tmux that sends a key right after Escape waits first (list in a note)
 
 ## Notes
+
+
+## History
+- 2026-12-25T04:41 todo -> doing/active (take with z64afg)
