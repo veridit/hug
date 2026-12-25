@@ -12,6 +12,7 @@ import (
 // nothing; the real run renames status: to state: and commits; a second run
 // says nothing to do for every part.
 func TestUpgradeMigratesStateKey(t *testing.T) {
+	t.Parallel()
 	a := app(t)
 	a.Env["HOME"] = t.TempDir()
 	execute(t, a, "init")

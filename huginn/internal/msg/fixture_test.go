@@ -74,6 +74,22 @@ type world struct {
 	dialAgy func(ctx context.Context, network, addr string) (net.Conn, error)
 }
 
+// at is the fixture's clock now; advance moves it and returns the new time.
+// Every read and write goes through clockMu: several Envs may ask at once
+// (qsv5yk), and a wake goroutine can run beside the test's own goroutine.
+func (w *world) at() time.Time {
+	w.clockMu.Lock()
+	defer w.clockMu.Unlock()
+	return w.clock
+}
+
+func (w *world) advance(d time.Duration) time.Time {
+	w.clockMu.Lock()
+	defer w.clockMu.Unlock()
+	w.clock = w.clock.Add(d)
+	return w.clock
+}
+
 const deadPID = 99999999
 
 func newWorld(t *testing.T) *world {
@@ -133,12 +149,12 @@ func (w *world) initRepo(dir string) {
 // addSession makes a jcode session called name working in folder, owned by
 // daemon pid (active_pids), newer than every session made before it.
 func (w *world) addSession(name, folder string, pid int) string {
-	w.clock = w.clock.Add(time.Minute)
-	sid := fmt.Sprintf("session_%s_%d_%016x", name, w.clock.UnixMilli(), w.clock.UnixNano())
+	now := w.advance(time.Minute)
+	sid := fmt.Sprintf("session_%s_%d_%016x", name, now.UnixMilli(), now.UnixNano())
 	snap := fmt.Sprintf(`{"id":%q,"title":"t","created_at":"x","messages":[],"working_dir":%q,"short_name":%q,"status":"Active","last_pid":%d,"last_active_at":"x"}`, sid, folder, name, pid)
 	must(w.t, os.WriteFile(filepath.Join(w.jhome, "sessions", sid+".json"), []byte(snap), 0o644))
 	must(w.t, os.WriteFile(filepath.Join(w.jhome, "active_pids", sid), []byte(strconv.Itoa(pid)), 0o644))
-	mt := w.clock
+	mt := now
 	os.Chtimes(filepath.Join(w.jhome, "sessions", sid+".json"), mt, mt)
 	w.sessions[name] = sid
 	w.folder[sid] = folder
@@ -264,12 +280,7 @@ func (w *world) env(cwd string) Env {
 			}
 			return 0
 		},
-		Now: func() time.Time { // several Envs may ask at once (qsv5yk)
-			w.clockMu.Lock()
-			defer w.clockMu.Unlock()
-			w.clock = w.clock.Add(time.Second)
-			return w.clock
-		},
+		Now:       func() time.Time { return w.advance(time.Second) },
 		AgentsDir: w.agentsDir,
 		WakeFile:  filepath.Join(w.root, "data", "wakes.json"),
 		FreshDir:  filepath.Join(w.home, "fresh"),

@@ -187,6 +187,7 @@ func TestLandAuthErrorsAreNeverRetried(t *testing.T) {
 // A push to main that keeps hitting network errors is retried for the same
 // 30 minutes, not 3 tries (it replaces the old 3-tries test).
 func TestLandPushRetriesNetworkErrorsForThirtyMinutes(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.clock()
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
@@ -234,6 +235,7 @@ func (f *landFix) failViews(n int, msg string) {
 }
 
 func TestLandRetriesGhNetworkErrors(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.clock()
 	f.ghWrapper()
@@ -249,6 +251,7 @@ func TestLandRetriesGhNetworkErrors(t *testing.T) {
 }
 
 func TestLandGhErrorThatIsNotTheNetworkStopsAfterThree(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.clock()
 	f.ghWrapper()
@@ -318,6 +321,7 @@ func (f *landFix) landDiesReadingCI(id string) {
 }
 
 func TestLandResumesTheRecordedRun(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, `echo ran >> "$(git rev-parse --path-format=absolute --git-common-dir)/pretest-ran"`)
 	f.clock()
 	f.ghWrapper()
@@ -350,6 +354,7 @@ func TestLandResumesTheRecordedRun(t *testing.T) {
 // ... but not when main moved: then the recorded replay is not what would
 // land, and the land starts over.
 func TestLandDoesNotResumeWhenMainMoved(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.clock()
 	f.ghWrapper()
@@ -373,6 +378,7 @@ func TestLandDoesNotResumeWhenMainMoved(t *testing.T) {
 
 // ... nor when the recorded run is red: a red run still stops.
 func TestLandResumedRedRunStops(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.clock()
 	f.ghWrapper()
@@ -444,6 +450,7 @@ func TestLandHoldsNothingAwakeElsewhere(t *testing.T) {
 // ... nor when the branch moved after the recorded replay (a new tip, a new
 // approval): the recorded run tested another tip.
 func TestLandDoesNotResumeWhenTheTipChanged(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.clock()
 	f.ghWrapper()
@@ -474,6 +481,7 @@ func TestLandDoesNotResumeWhenTheTipChanged(t *testing.T) {
 
 // xq5eyn: hug task land --help says what is held and that battery differs.
 func TestLandHelpSaysMainsPowerOnly(t *testing.T) {
+	t.Parallel()
 	h := commandHelp("land")
 	for _, w := range []string{"caffeinate -i -s -w PID", "mains power", "battery", "closed Mac still sleeps"} {
 		if !strings.Contains(h, w) {

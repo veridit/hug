@@ -11,6 +11,7 @@ import (
 // p6t4r8: the one decision, from the task and the board, read three ways:
 // MemberLanding (the delivered text), done's refusal and the next: line.
 func TestMemberApprovalSaysWhoLands(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	execute(t, f.a, "coordinator", "crab")
 	x, _ := f.task("Approved", "x.txt", "x\n")
@@ -46,6 +47,7 @@ func TestMemberApprovalSaysWhoLands(t *testing.T) {
 // The coordinator, a board without one, and an approval already on main
 // keep today's text.
 func TestCoordinatorApprovalStillSaysHugLand(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	execute(t, f.a, "coordinator", "crab")
 	x, _ := f.task("Approved", "x.txt", "x\n")

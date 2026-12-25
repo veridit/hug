@@ -128,6 +128,7 @@ func TestStaleCheckSkippedWarnsWhenGitCannotRead(t *testing.T) {
 // workTouched is nil (not an empty history, which would make every doing
 // task stale), and nothing is stale.
 func TestStaleNothingWhenGitCannotRead(t *testing.T) {
+	t.Parallel()
 	gone := filepath.Join(t.TempDir(), "no-such-board")
 	ts := []task.Task{{ID: "abc123", Title: "Old", State: "doing", Assignee: []string{"crab"}, Fields: map[string]string{"doing_since": "2026-11-01T09:00"}, Acceptance: []task.Acceptance{{Text: "c"}}}}
 	last, why := workTouched(context.Background(), gone, gone, "crab", ts)

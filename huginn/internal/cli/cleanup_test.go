@@ -232,6 +232,7 @@ func TestImportCleanupRefusedByHookChangesNothing(t *testing.T) {
 }
 
 func TestRemoveMCPServerKeepsOtherBytes(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ in, want string }{
 		{`{"mcpServers":{"backlog":{"command":"backlog"},"hug":{"command":"hug"}}}`, `{"mcpServers":{"hug":{"command":"hug"}}}`},
 		{`{"mcpServers":{"hug":{"command":"hug"},"backlog":{"command":"backlog"}}}`, `{"mcpServers":{"hug":{"command":"hug"}}}`},

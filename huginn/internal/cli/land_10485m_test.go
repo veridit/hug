@@ -35,6 +35,7 @@ const viewGreen2 = `{"status":"completed","conclusion":"success","headSha":"@SHA
 // ci/ID are cancelled, one line each; a finished run, and runs of other
 // branches, are not touched.
 func TestLandCancelsSupersededCIRunsOfTheTask(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.write("runs-ci_"+id+".json", `[{"databaseId":555,"status":"in_progress"},{"databaseId":556,"status":"queued"},{"databaseId":557,"status":"completed"}]`)
@@ -67,6 +68,7 @@ func TestLandCancelsSupersededCIRunsOfTheTask(t *testing.T) {
 
 // With nothing queued on ci/ID, the land says nothing about cancelling.
 func TestLandWithoutSupersededRunsCancelsNothing(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	code, out := f.land(id)
@@ -82,6 +84,7 @@ func TestLandWithoutSupersededRunsCancelsNothing(t *testing.T) {
 // acquired by Runner' and no steps run is said so and the failed jobs rerun;
 // the rerun's look is the verdict.
 func TestLandRerunsOnceWhenGitHubGaveNoRunner(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewNoRunner)
@@ -105,6 +108,7 @@ func TestLandRerunsOnceWhenGitHubGaveNoRunner(t *testing.T) {
 // crab 11:45: up to 3 reruns, one line each. Three runner-less looks then a
 // green one lands.
 func TestLandRerunsUpToThreeTimes(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewNoRunner)
@@ -128,6 +132,7 @@ func TestLandRerunsUpToThreeTimes(t *testing.T) {
 
 // A fourth runner-less look stops, naming GitHub capacity; three reruns only.
 func TestLandNoRunnerAfterThreeRerunsStopsNamingCapacity(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	before := f.mainSHA()
@@ -152,6 +157,7 @@ func TestLandNoRunnerAfterThreeRerunsStopsNamingCapacity(t *testing.T) {
 // Only that cause is retried: a cancelled job that ran steps, a cancelled
 // job with another annotation, and a mix with a failed job are all red, no rerun.
 func TestLandOtherRedRunsAreNeverRerun(t *testing.T) {
+	t.Parallel()
 	cases := map[string]struct{ view, ann string }{
 		"steps ran":         {strings.Replace(viewNoRunner, `"conclusion":"cancelled","steps":[]`, `"conclusion":"cancelled","steps":[{"name":"Run tests","status":"completed","conclusion":"cancelled","number":1}]`, 1), notAcquired},
 		"other annotation":  {viewNoRunner, `[{"annotation_level":"failure","message":"The operation was canceled."}]`},
@@ -201,6 +207,7 @@ func (f *landFix) realAnnotations() {
 // AMEND: the real red has test-shards=failure downstream of the lost shards;
 // the needs graph of the workflow explains it, so the land reruns.
 func TestLandRerunsWhenOnlyDownstreamOfLostJobsFailed(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewReal)
@@ -221,6 +228,7 @@ func TestLandRerunsWhenOnlyDownstreamOfLostJobsFailed(t *testing.T) {
 // A failure that is not downstream of a lost job is a defect: bench needs
 // only secrets, so its failure beside the lost shards is red, no rerun.
 func TestLandFailureOutsideTheNeedsGraphOfLostJobsIsRed(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	before := f.mainSHA()
@@ -241,6 +249,7 @@ func TestLandFailureOutsideTheNeedsGraphOfLostJobsIsRed(t *testing.T) {
 
 // The same graph with no lost job at all (test-shards red alone) is a defect.
 func TestLandDownstreamFailureWithoutLostJobIsRed(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(strings.NewReplacer(

@@ -8,6 +8,7 @@ import (
 // yyz3es check 1: a batch whose second branch is missing names that branch and
 // its task, not the first branch of the batch.
 func TestLandBatchMissingSecondBranchNamesItAndItsTask(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Second", "y.txt", "y\n")
@@ -41,6 +42,7 @@ func (f *landFix) sharedBranchTask(title, onBranchOf, tip string) string {
 // yyz3es check 2: two tasks approved at the same commit of one branch land
 // together; the shared commit is replayed once and both are recorded as landed.
 func TestLandBatchTasksSharingOneBranchLandTogether(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, tip := f.task("Owner of the branch", "x.txt", "x\n")
 	y := f.sharedBranchTask("Rides on it", x, tip)
@@ -65,6 +67,7 @@ func TestLandBatchTasksSharingOneBranchLandTogether(t *testing.T) {
 
 // yyz3es check 3: a refused batch sends its sender one message, not one per task.
 func TestLandRefusedBatchSendsOneMessage(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Second", "y.txt", "y\n")
@@ -85,6 +88,7 @@ func TestLandRefusedBatchSendsOneMessage(t *testing.T) {
 
 // yyz3es amend 1: the one message says the reason and the fix once.
 func TestLandRefusedBatchMessageSaysReasonAndFixOnce(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Second", "y.txt", "y\n")
@@ -109,6 +113,7 @@ func TestLandRefusedBatchMessageSaysReasonAndFixOnce(t *testing.T) {
 // yyz3es amend 2: a batch with a shared tip that stopped while CI ran is
 // resumed from its notes, not replayed and run again.
 func TestLandBatchWithASharedTipResumes(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, tip := f.task("Owner of the branch", "x.txt", "x\n")
 	y := f.sharedBranchTask("Rides on it", x, tip)
@@ -133,6 +138,7 @@ func TestLandBatchWithASharedTipResumes(t *testing.T) {
 // yyz3es amend 3: after a land of two tasks on one branch the branch and its
 // worktree are gone, and no task prints an error or a 'kept' line.
 func TestLandSharedBranchCleanupRemovesItOnceAndQuietly(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, tip := f.task("Owner of the branch", "x.txt", "x\n")
 	wt := f.worktree(x)
