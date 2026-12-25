@@ -362,3 +362,27 @@ func TestTeamHelpDescribesTheForemanAsBuilt(t *testing.T) {
 		t.Errorf("hug team help still describes round one (--name NAME is needed)")
 	}
 }
+
+// ygjs8g: hug team ls counts the board's coordinator when it runs in another
+// harness (crab in jcode has no live file): 'foreman 0 live' beside a running
+// crab was wrong, and the picker reads the same lookup.
+func TestLsCountsTheCoordinatorRunningInAnotherHarness(t *testing.T) {
+	r := newRig(t)
+	foremanRepo(t, r, foremanToml)
+	liveCrab(t, nil)
+	if err := r.c.Ls(); err != nil {
+		t.Fatal(err)
+	}
+	if want := "foreman  1 live: crab (jcode session fox on /Users/x/hug)\n"; !strings.Contains(r.out.String(), want) {
+		t.Errorf("want the line %q in:\n%s", want, r.out.String())
+	}
+	// Nobody live under the coordinator's name: the row says 0.
+	LiveSessions = func(string, string) ([]string, error) { return nil, nil }
+	r.out.Reset()
+	if err := r.c.Ls(); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(r.out.String(), "foreman  0 live\n") {
+		t.Errorf("no live coordinator, want 'foreman  0 live':\n%s", r.out.String())
+	}
+}
