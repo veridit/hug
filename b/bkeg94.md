@@ -1,14 +1,21 @@
 ---
 id: bkeg94
 title: "The prompt hook takes half a second on a filled store"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["memory"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T06:14"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
 - [ ] The same prompts recall the same memories in the same order before and after
 
 ## Notes
+
+
+## History
+- 2026-12-25T06:14 todo -> doing/active (take)
