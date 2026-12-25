@@ -43,18 +43,19 @@ func codeGit(ctx context.Context, dir string, args ...string) (string, error) {
 }
 
 // mainLine is the ref the main line is read from: the remote's default
-// branch when there is one (what landed), else the local branch.
-func mainLine(ctx context.Context, dir string) (ref, name string) {
+// branch when there is one (what landed), else the local branch, and the
+// commit it names: the one rev-parse that finds the ref gives the tip (en01tv).
+func mainLine(ctx context.Context, dir string) (ref, name, tip string) {
 	name = gitbranch.DefaultBranch(dir)
 	if name == "" {
-		return "", ""
+		return "", "", ""
 	}
 	for _, r := range []string{"refs/remotes/origin/" + name, "refs/heads/" + name} {
-		if _, e := codeGit(ctx, dir, "rev-parse", "--verify", "--quiet", r); e == nil {
-			return r, name
+		if sha, e := codeGit(ctx, dir, "rev-parse", "--verify", "--quiet", r); e == nil {
+			return r, name, sha
 		}
 	}
-	return "", ""
+	return "", "", ""
 }
 
 // commitsIn lists the commits in rng (git log syntax), oldest first.
@@ -85,13 +86,9 @@ type deduction struct {
 // last pass (or since, when given) and plans the notes they imply.
 func planDeductions(ctx context.Context, dir string, s *task.Store, since string) (deduction, error) {
 	var none deduction
-	ref, name := mainLine(ctx, dir)
+	ref, name, tip := mainLine(ctx, dir)
 	if ref == "" {
 		return none, nil
-	}
-	tip, e := codeGit(ctx, dir, "rev-parse", "--verify", ref)
-	if e != nil {
-		return none, e
 	}
 	get := func(id string) *task.Document {
 		d, e := s.Get(id)
