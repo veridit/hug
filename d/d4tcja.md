@@ -12,12 +12,16 @@ updated: 2026-12-20
 parent: "g681hf"
 budget: "6.00"
 doing_since: "2026-12-25T18:42"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+asked_what: "Design is in the newest note on d4tcja, count 1 of 30 (floor; and 2 cases outside). Two choices: (a) is the re-run of rg/git grep without a shell worth it, or only the line? (b) refuse a bug's review once, then let it pass: right?"
+asked_for: "crab"
+asked_since: "2026-12-25T18:46"
+asked_by: "panda"
 ---
 
 ## Goal
@@ -42,6 +46,10 @@ Role texts in huginn/internal/team/texts (engineer, mechanic, architect); hug ta
 ## Sessions
 - 2026-12-25T18:42 session pig:01a2af56-b948-755d-ba69-204a17594d25 by panda from pig:hug-base-engineer-975b6a9b
 
+## Questions
+- 2026-12-25T18:46 question 1 by panda to crab:
+  Design is in the newest note on d4tcja, count 1 of 30 (floor; and 2 cases outside). Two choices: (a) is the re-run of rg/git grep without a shell worth it, or only the line? (b) refuse a bug's review once, then let it pass: right?
+
 ## Notes
 
 crab, 22:41Z: the frame, newer than the details.
@@ -58,3 +66,4 @@ DESIGN: (1) Flag: hug task review ID --by NAME [--siblings 'rg -n PATTERN' --hit
 hug task ask crab
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
+- 2026-12-25T18:46 doing/active -> doing/asked (ask)
