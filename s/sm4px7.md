@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T02:21"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T03:05"
 ---
 
 ## Goal
@@ -34,12 +36,14 @@ agentSection in huginn/internal/cli/setup.go; its tests pin some wordings. After
 ## Depends on
 
 ## Acceptance
-- [ ] Characters and tokens before and after in a note, with each dropped sentence and where the agent learns it instead
+- [x] Characters and tokens before and after in a note, with each dropped sentence and where the agent learns it instead
 - [ ] Crab reads the new text before it lands
 
 ## Notes
 
 
 Branch sm4px7 from origin/4gzfyc (ea10ee099), tip 9fc3a47ba13a200b3bdf5951f811dbb683d4ef30. Tests first at cbcb7d714: TestAgentSectionIsHalfTheShippedLength red 'agentSection is 6764 characters, want at most 3382'. Result: agentSection 6764 -> 3368 chars (words 1151 -> about 560; tokens not measured with a tokenizer, about chars/4: 1700 -> 840). Dropped, and where the agent learns it instead: (1) DeliveryFlow paragraph (about 3.4 KB, still verbatim in the MCP descriptions, TestDeliveryFlowInMCP) replaced by new DeliveryRule (deliver.go): who gets requests and answers, hug task coordinator, no polling, hug task requests shows each state. Dropped from it: idle/busy session timing, acknowledge-on-receipt, in-progress mark, outcome line, 'not delivered: REASON' cases, one-recipient rule, next-session filing, review-by-last-tick line, questions to agents filed/not delivered, renamed coordinator -> all printed by hug task requests / the receipt / the message itself. (2) 'Old backlog ids (TASK-123) work as aliases' -> aliases just resolve. (3) Todos/finish/take prose tightened, same rules; MCP line lost the action list of task_update (the tool schema lists it). (4) Reflect: 'Done asks whether the instructions guided you well' -> hug task done prints the question. Pinned wordings changed in tests: attachRule (zbdbtm), supersedeLine, reflect, todos (same rules, new line breaks); delivery test now checks DeliveryRule in the section. Kept verbatim: TagAdvice, AskRule, ReleaseAskRule, SectionsRule, 4gzfyc Requests wording, 'detail goes in Details', ls --asked phrase. Hash: appended bb75f30a... as the last ShippedSectionHashes entry after the 4gzfyc text (list = old texts + 4gzfyc + this). Repo AGENTS.md section regenerated from agentSection. Mutants: DeliveryRule->DeliveryFlow in the section: size test 'agentSection is 5616 characters'; '24 hours' rule removed: 'agentSection lost "24 hours"'. Run: go test ./huginn/internal/cli whole (exit 0, 863s), ./huginn/internal/task and ./internal/repocheck ok; no pretest. Not checked: mcp/team packages (DeliveryFlow and TagAdvice unchanged there).
+check 1: note above: 6764 -> 3368 chars, each dropped sentence and its source listed; cli whole package exit 0
 ## History
 - 2026-12-25T02:21 todo -> doing/active (take)
+- 2026-12-25T03:05 doing/active -> doing/review (review: panda ticked the last own check)
