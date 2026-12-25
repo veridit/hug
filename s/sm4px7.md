@@ -54,6 +54,7 @@ landed a594f5d on main 2026-12-25: Shorten the hug section setup puts in AGENTS.
 landed 9fc3a47 on main 2026-12-25: Changelog (sm4px7)
 landed a25c2e6 on main 2026-12-25: Section: delivery rule reworded, a todo task can be asked about; hash and…
 landed 8309989 on main 2026-12-25: Land sm4px7 on main (sm4px7)
+hug land (crab): on main 830998967cff15c30e2d432faf8b425e150bee4c (CI RUN 51747952955, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T02:21 todo -> doing/active (take)
 - 2026-12-25T03:05 doing/active -> doing/review (review: panda ticked the last own check)
