@@ -70,6 +70,7 @@ func (ix *Indexer) passRunning() bool {
 // the step mutex, one BEGIN IMMEDIATE, f, COMMIT. With NoWait a held turn
 // or write lock is ErrBusy at once.
 func (ix *Indexer) step(ctx context.Context, f func() error) error {
+	PassHook("step")
 	if !ix.DB.HasTurn(ctx) {
 		var release func()
 		if ix.NoWait {

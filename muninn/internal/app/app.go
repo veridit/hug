@@ -273,3 +273,14 @@ func (a *App) buildFilesIndex(ctx context.Context) func() error {
 		return err
 	}
 }
+
+// ExportJSON writes memories.json back from the files (hug mem store
+// --export-json) and ends with one normal index pass, so that search knows
+// every memory when it says done (crab review 12.2).
+func (a *App) ExportJSON(ctx context.Context) (int, error) {
+	n, err := ingest.ExportJSON(NativePath())
+	if err != nil {
+		return n, err
+	}
+	return n, nil
+}

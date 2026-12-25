@@ -243,7 +243,7 @@ func storeCmd() *cobra.Command {
 				}
 				fmt.Printf("adopted %d memories as the store (checked against %s)\n", rep.Count, filepath.Base(rep.Backup))
 			case export:
-				n, err := ingest.ExportJSON(app.NativePath())
+				n, err := a.ExportJSON(ctx)
 				if err != nil {
 					return err
 				}
