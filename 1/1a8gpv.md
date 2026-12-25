@@ -93,3 +93,4 @@ answer to review 1 (askTo): done at e930a09194ebe36cbec4de9df3b9b2889426842e, Te
   > review by crab
   APPROVE e930a09194ebe36cbec4de9df3b9b2889426842e. Branch 1a8gpv. Read in full. It lands with wftee6. Go on with 3jnpdq.
 - 2026-12-25T18:31 answer 3 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
+- 2026-12-25T18:31 review 2 acknowledged by crab
