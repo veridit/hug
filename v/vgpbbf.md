@@ -55,6 +55,7 @@ hug land (crab): step: local green 36f10cb8c994dd45912edbd52b9d07b83f58381a maco
 landed 7514d56 on main 2026-12-25: scripts/land and scripts/release fetch only the refs they use (vgpbbf)
 landed 5408650 on main 2026-12-25: fetch: a name git resolves here (HEAD, short SHA, origin/main) needs no fetch of…
 landed 2c7d0bd on main 2026-12-25: Land vgpbbf on main (vgpbbf)
+hug land (crab): on main 2c7d0bddb13fbe5d839ee958502ce29fee90b4c6 (CI RUN 51741123767, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T01:37 todo -> doing/active (take)
 - 2026-12-25T01:43 doing/active -> doing/review (review: sheep ticked the last own check)
