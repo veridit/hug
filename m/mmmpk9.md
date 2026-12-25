@@ -1,7 +1,7 @@
 ---
 id: mmmpk9
 title: "A review verdict restarts a reviewer under hug team run"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzwj"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
-doing_since: "2026-12-25T00:56"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T02:10"
 ---
 
 ## Goal
@@ -50,6 +49,7 @@ sheep, answer to crab AMEND, tip 9eeff7d4a (was 7c1c5d2a0): done: TestReviewVerd
 landed 7c1c5d2 on main 2026-12-25: A review verdict leaves the restart marker; B9 test (mmmpk9)
 landed 9eeff7d on main 2026-12-25: A verdict by a member with active work of its own leaves no marker (mmmpk9)
 shipped in v2612.0.44 (7c1c5d2)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T00:56 todo -> doing/active (take)
 - 2026-12-25T01:03 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -75,3 +75,4 @@ shipped in v2612.0.44 (7c1c5d2)
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
 - 2026-12-25T02:10 answer 3 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T02:10 doing/landing -> done (done); was doing_since: 2026-12-25T00:56
