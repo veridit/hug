@@ -101,7 +101,8 @@ func TestLaidOutQuestionIsSavedAsWrittenAndAgentsAreNotRefused(t *testing.T) {
 // stdin, and its refusal ends in the design command.
 func TestDenseDesignQuestionToAPersonIsRefused(t *testing.T) {
 	t.Parallel()
-	a, id := personBoard(t)
+	a, _ := personBoard(t)
+	id := execute(t, a, "new", "Design me", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	code, out := runText(a, "design", id, denseQuestion, "--for", "jhf", "--as", "rabbit")
 	want := "fix: lay it out as above and ask with: hug task design " + id + " --for jhf - <<'Q'\n"
 	if code != 2 || !strings.HasSuffix(out, want) {
