@@ -72,17 +72,18 @@ func Extension() *sdk.Extension {
 	e := sdk.New("hug")
 	// shown is the name this session's title, status and widget carry
 	// (0stvf7): HUG_USER for a team member; for a pig started by hand the name
-	// hug gave its run, inside a folder with a hug board. The board folder is
-	// looked for once; the name is looked for (one small file) at load, at the
-	// start and end of a run, and no more once found. Showing is drawing only:
-	// compaction, pokes and restart keep following HUG_USER.
+	// hug gave its session (the agents record of its id), inside a folder with
+	// a hug board. The board folder is looked for once; the name is read again
+	// at load and at the start and end of a run (hug msg name may rename a
+	// session), never at a tool result and never on a timer. Showing is
+	// drawing only: compaction, pokes and restart keep following HUG_USER.
 	var (
 		idMu     sync.Mutex
 		idName   string
 		idBoard  string
 		idLooked bool
 	)
-	shown := func(ctx sdk.Context) string {
+	shownName := func(ctx sdk.Context, look bool) string {
 		idMu.Lock()
 		defer idMu.Unlock()
 		if n, ok := piginbox.TeamMember(os.Getenv); ok {
@@ -91,13 +92,15 @@ func Extension() *sdk.Extension {
 		if !idLooked {
 			idLooked, idBoard = true, piginbox.BoardRoot(ctx.Cwd())
 		}
-		if idName == "" && idBoard != "" {
+		if look && idBoard != "" {
 			if dir, err := sdk.AgentDir(); err == nil {
-				idName, _ = piginbox.Shown(os.Getenv, dir, os.Getpid(), idBoard)
+				sid, _ := ctx.GetSessionID()
+				idName, _ = piginbox.Shown(os.Getenv, dir, piginbox.DataDir(os.Getenv, os.UserHomeDir), os.Getpid(), sid, idBoard)
 			}
 		}
 		return idName
 	}
+	shown := func(ctx sdk.Context) string { return shownName(ctx, false) }
 	project := func() string {
 		idMu.Lock()
 		defer idMu.Unlock()
@@ -106,8 +109,9 @@ func Extension() *sdk.Extension {
 		}
 		return filepath.Base(idBoard)
 	}
+	// showWho reads the name again (a run's start, its end, the load).
 	showWho := func(ctx sdk.Context) {
-		if name := shown(ctx); name != "" {
+		if name := shownName(ctx, true); name != "" {
 			who := piginbox.WhoLine(name, piginbox.TeamRole(os.Getenv))
 			ctx.SetTitle(who)
 			ctx.SetStatus("hug", who)
@@ -441,6 +445,10 @@ func Extension() *sdk.Extension {
 				if id, err := ctx.GetSessionID(); err == nil && id != "" {
 					sid = id
 					register()
+					// The id is known only now at a load: a resumed session's
+					// name is found by it (no new timer: the watch's tick).
+					showWho(ctx)
+					redraw(ctx, nil)
 				}
 			}
 			return sid
