@@ -140,7 +140,7 @@ func TestTmuxActionKeepsTheSlot(t *testing.T) {
 			send("p")
 			open("aaaaaa") // the task before Bravo
 			act("aaaaaa")
-			send("Escape")
+			escape(t, capture, func() { send("Escape") })
 			send("Enter")
 			open("dddddd") // Esc landed on the neighbour after Alpha
 			send("n")
@@ -149,7 +149,7 @@ func TestTmuxActionKeepsTheSlot(t *testing.T) {
 			send("n")
 			wait("eeeeee was the last in " + p.where + "; nothing after it")
 			open("eeeeee") // n stayed
-			send("Escape")
+			escape(t, capture, func() { send("Escape") })
 			send("Enter")
 			open("dddddd") // Esc landed on the neighbour before Echo
 		})

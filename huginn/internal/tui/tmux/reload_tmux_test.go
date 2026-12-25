@@ -169,8 +169,8 @@ func TestTmuxReload(t *testing.T) {
 	if s := screen(); strings.Contains(s, "· reloaded") {
 		t.Fatalf("reloaded with the palette open:\n%s", s)
 	}
-	send("Escape") // the typed R goes (05r3pg: Esc goes up a level)
-	send("Escape") // the palette closes
+	escape(t, screen, func() { send("Escape") }) // the typed R goes (05r3pg: Esc goes up a level)
+	send("Escape")                               // the palette closes
 	wait("hug v0.0.1 → v0.0.2 · R reloads", 5*time.Second)
 	send("-l", "R")
 	after := waitFor("the reloaded hug, its first load done", reloadShown, 15*time.Second)

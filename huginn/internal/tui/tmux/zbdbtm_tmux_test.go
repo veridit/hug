@@ -192,7 +192,7 @@ func TestTmuxPlainFileNameInQuestionOpens(t *testing.T) {
 	a.tabTo("▸tui-100x30.txt")
 	a.send("Space")
 	a.wait("tui-100x30.txt Space shows it in line", []string{"▸tui-100x30.txt", "┌ tui-100x30.txt · 19.4 KiB", "│ FRAME 1 · detail of w7tq3k"})
-	a.send("Escape")
+	escape(t, a.screen, func() { a.send("Escape") })
 	a.send("Enter")
 	a.wait("tui-100x30.txt Enter opens it in the file frame", []string{"tui-100x30.txt · 19.4 KiB · 6 of 6", "FRAME 1 · detail of w7tq3k"})
 	a.send("Escape")

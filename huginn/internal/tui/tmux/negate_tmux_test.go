@@ -144,7 +144,8 @@ func TestTmuxListOpensOnNotDone(t *testing.T) {
 	if !strings.Contains(s, "FILTER · state · not") {
 		t.Fatalf("the picker does not say not:\n%s", s)
 	}
-	send("Escape", "Escape")
+	escape(t, capture, func() { send("Escape") })
+	send("Escape")
 	wait("HUG · repo · list")
 	// F clears it to 'filter: none', and the list stays cleared.
 	send("F")

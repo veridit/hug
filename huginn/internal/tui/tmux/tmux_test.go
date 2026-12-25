@@ -383,8 +383,8 @@ func TestTmuxGolden(t *testing.T) {
 				wait("HUG · repo · list")
 				send(":type ")
 				snapshot("palette", "GLOBAL")
-				special("Escape") // up a level (05r3pg)
-				special("Escape") // closed
+				escape(t, func() string { return tmux(t, "capture-pane", "-p", "-t", target) }, func() { special("Escape") }) // up a level (05r3pg)
+				special("Escape")                                                                                             // closed
 				wait("HUG · repo · list")
 				send("#178")
 				snapshot("jump", "JUMP TO ID")
