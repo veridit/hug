@@ -33,7 +33,7 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
 ## Depends on
 
 ## Acceptance
-- [ ] A note splits the hook's time by step on 30,000 synthetic memories, for memories.json and for one file per memory
+- [x] A note splits the hook's time by step on 30,000 synthetic memories, for memories.json and for one file per memory
 - [ ] 40 interleaved runs before and after: median at most half
 - [ ] The same prompts recall the same memories in the same order before and after
 
@@ -59,5 +59,6 @@ Search: rescore 1024 + final rank + load   13+43          16+51
 
 Reading: inside hug the Search is ~330 of ~600 (json), and its three big parts are the sketch scan (98), the direct/community SQL (75) and the FTS/bm25 (45). The git-bearing steps (Bound + Nudge) are 110 and were measured as 6 git processes / ~40 ms CPU in 5dvty2; the rest of their time is hug. One file per memory costs MORE, not less: ensureFresh 43 -> 171 (stats 30k files), Refresh 0.3 -> 20, +28 ms before Search; total 964 vs 600 in the same session, so any fix of ensureFresh helps that layout most.
 Candidates for the half (not built, no design yet): (1) sketch scan: it reads all 30k sketch blobs from SQLite each prompt; (2) direct+community SQL; (3) ensureFresh/Refresh on files; (4) Bound+Nudge overlap. To reach half of 490 ms we need about 245 ms off; (1)+(2) together are ~170, so (3)+(4) or the FTS also have to move. Not checked: how much of app.Open is SQLite open vs config; whether query embedding is cached by Ollama. Also: the embed step called Jørgen's local Ollama (about 40 short prompts, query embeddings only; nothing written).
+check 1: split by step in the note above, both layouts, medians of 9 runs (scripts /tmp/panda-bkeg94-med.sh)
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
