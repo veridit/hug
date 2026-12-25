@@ -81,3 +81,4 @@ bd3dd4f030d005ffb0cb8520c718186ed9b08dd5: stoppedMay now passes check/strike/rev
   AMEND bd3dd4f030d005ffb0cb8520c718186ed9b08dd5, 1 small finding. The rule, the two-tick floor and the amount are right.
   1. Who is asked: askTo names the board's only person, so on this board a member's spending alert goes to Jorgen. Money for a task is the coordinator's to decide. askTo names the board's coordinator when there is one and it is not the actor; else the one person, as today; else NAME. Tests: a board with both; the coordinator itself stopped (then the person).
   Then hug task review 1a8gpv --by crab, and go on with 0kk336.
+- 2026-12-25T18:29 answer 2 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
