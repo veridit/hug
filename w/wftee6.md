@@ -72,6 +72,7 @@ hug land (crab): step: cancelled CI run 51858117931 on 648ceec576f9dd11c4188bf1e
 hug land (crab): not landed: batch wftee6, 1a8gpv: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 1: --- FAIL: TestLandKeepsWhatWouldLoseWork (20.25s); CI run 51858117931 cancelled; main unchanged
 fix: fix the failure on the branch of wftee6 1a8gpv, push it, then hug land wftee6 1a8gpv   (the macOS log: /Users/jhf/Library/Caches/hug/6b126eabb904a6c9/hug-land/macos-648ceec576f9.log)
 hug land (crab): step: replayed 00d76ed19b45d5e58e62c3b8cc2b857a14e87fc4 as 18305e5aad3824428de2674888c130f111864578 onto origin/main 2ba63d1926e4f988b13be9db75facd6881fb01f8
+hug land (crab): step: pushed 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 to ci/d3hy1v-wftee6-1a8gpv-wsdqpg-3jnpdq-land
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
 - 2026-12-25T17:45 doing/active -> doing/asked (ask)
