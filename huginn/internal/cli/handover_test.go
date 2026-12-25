@@ -171,7 +171,9 @@ func TestTeamLiveFileKeepsATaskWithItsMember(t *testing.T) {
 		t.Fatalf("a file of another board: handovers %v, want orca's task handed over", r["handovers"])
 	}
 	execute(t, a, "set", id, "--assignee", "orca")
-	write(filepath.Join(a.Cwd, ".git"))
+	// The path as git says it, which is what hug team run writes: on Windows
+	// the temp folder has two spellings.
+	write(git(t, a.Cwd, "rev-parse", "--path-format=absolute", "--git-common-dir"))
 	if r := execute(t, a, "sync"); r["handovers"] != nil {
 		t.Fatalf("a live member's task handed over: %v", r["handovers"])
 	}

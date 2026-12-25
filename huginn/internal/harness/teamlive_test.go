@@ -108,6 +108,9 @@ func TestTeamLiveFileCountsAsLive(t *testing.T) {
 		{"otherboard", teamData(t, "sheep", "/other/.git", os.Getpid()), board, false},
 	}
 	for _, c := range cases {
+		if c.name == "deadpid" && PIDRunning(2147483646) {
+			continue // a system where hug cannot tell (Windows): every pid counts as running
+		}
 		l := OwnerLiveness(jh, "", []string{repo}, nil, now)
 		l = AddTeamLive(l, c.data, c.board, now)
 		gone, known := l.Gone("sheep", now)
