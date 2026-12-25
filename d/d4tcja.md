@@ -84,3 +84,4 @@ hug task ask crab
   4. The line in History, as you say, and only on type bug. A person is never refused.
   5. No role text for the architect; one line in the engineer's and the mechanic's.
   Test with the two real cases: questionMarkdown at d19878307 must name detailPage's file and line... it was one file, detail.go, changed at one place only. So count hits in changed files whose own line is not in the diff's hunks as not changed. ad62aa with the word WaitDelay must name land.go.
+- 2026-12-25T18:48 answer 1 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
