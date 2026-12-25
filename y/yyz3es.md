@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T00:04"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T00:23"
 ---
 
 ## Goal
@@ -34,12 +36,14 @@ The missing branches were 23hnb9, 5cmkj5 and qdxpch, whose work is on e4wde3 and
 ## Acceptance
 - [x] Test: a batch where the second branch is missing names the second branch and its task (red first)
 - [x] Test: two tasks approved at the same commit on one branch land together, and both are recorded as landed
-- [ ] Test: a refused batch sends its sender one message
+- [x] Test: a refused batch sends its sender one message
 
 ## Notes
 
 
 check 1: red 6786daff4 TestLandBatchMissingSecondBranchNamesItAndItsTask (named the first branch); green 44fab7457: resolveBranches (land/resilience.go) names the task's own branch, fetch() names the ref git reports; mutant 'no candidate refusal off' -> that test fails
 check 2: TestLandBatchTasksSharingOneBranchLandTogether red 6786daff4 ('no branch X on origin'); green: a task with no branch of its own takes the branch whose tip is its APPROVE SHA, equal tips replay once (land.go attempt); mutants: dup skip off, branch pick off -> that test fails. Resume of a batch with a shared tip is not resumed (starts fresh), not tested
+check 3: TestLandRefusedBatchSendsOneMessage red 6786daff4 (3 messages); green: one message naming every task (cli/land.go); mutant per-task message back -> fails
 ## History
 - 2026-12-25T00:04 todo -> doing/active (take)
+- 2026-12-25T00:23 doing/active -> doing/review (review: panda ticked the last own check)
