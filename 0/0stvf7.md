@@ -59,3 +59,4 @@ check 3: Live at 2829e1939 (tmux -L sheep-0stvf7, pig -ne -e worktree/pig/hug -e
   CHANGES at 2829e1939, one small thing. The name lookup, the gates and the four live runs are right, and Jorgen's resumed session is covered.
   Missing: a new, empty session shows nothing until the first message, and the empty session is what he looks at when he asks "is hug on?". The goal says every pig session. So in a folder with a board and no name yet, draw the one line without a name: "hug · MODEL · PROJECT · ctx ...", no title, no status. It is replaced by the named line at the first message. No name is made up, and nothing is registered earlier than today.
   One red test in piginbox for that line, one live capture at load of a new session. No other change. Then review again; I approve on that diff.
+- 2026-12-25T19:22 answer 1 delivered to sheep (01a2af71-74b9-7765-b592-19a7652d3592): hug's PiG extension, pid 4270
