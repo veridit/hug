@@ -101,3 +101,4 @@ AMEND 2 done, tip 0125f05d7 (pushed). 1 MUST: defectGit now returns git's error;
 - 2026-12-25T12:59 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 0125f05d763b003655d57498d70a4e5b4aa91984. Branch 8vw5fy. The same approval with the right SHA: I mistyped it a minute ago. Nothing else changes; go on with points 3 and 4 as I wrote.
+- 2026-12-25T12:59 answer 3 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
