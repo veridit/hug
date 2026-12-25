@@ -81,6 +81,10 @@ func Extension() *sdk.Extension {
 		viewMu  sync.Mutex
 		viewIn  piginbox.SelfInfo
 		viewRow []piginbox.Row
+		// viewMine is the doing rows the last full draw read, so a draw that
+		// only brings the context use up to date asks hug nothing (takvrv).
+		viewMine []byte
+		refresh  piginbox.RefreshPolicy
 	)
 	// The host calls the renderers at its terminal width, and again after every
 	// width change, so a line is never laid out for another width; one cell is
@@ -97,9 +101,26 @@ func Extension() *sdk.Extension {
 		in   piginbox.SelfInfo
 		cwd  string
 		mine []byte // this member's doing rows when the caller has them already
+		// ctxOnly: only the context use is old; the rows and the team lines
+		// stay as the last full draw read them.
+		ctxOnly bool
+	}
+	selfWidget := func(w int) []string {
+		viewMu.Lock()
+		defer viewMu.Unlock()
+		v := viewIn
+		v.Now = time.Now()
+		return piginbox.SelfLines(v, fit(w))
 	}
 	name, member := piginbox.TeamMember(os.Getenv)
 	draw := piginbox.NewCoalescer(func(q drawReq) {
+		if q.ctxOnly {
+			viewMu.Lock()
+			viewIn.Tokens, viewIn.Window, viewIn.Model = q.in.Tokens, q.in.Window, q.in.Model
+			viewMu.Unlock()
+			q.ctx.SetWidgetRenderer("hug", selfWidget) // sets the renderer again: pig draws it
+			return
+		}
 		mine := q.mine
 		if mine == nil {
 			var ok bool
@@ -123,15 +144,9 @@ func Extension() *sdk.Extension {
 			}
 		}
 		viewMu.Lock()
-		viewIn, viewRow = in, rows
+		viewIn, viewRow, viewMine = in, rows, mine
 		viewMu.Unlock()
-		q.ctx.SetWidgetRenderer("hug", func(w int) []string {
-			viewMu.Lock()
-			defer viewMu.Unlock()
-			v := viewIn
-			v.Now = time.Now()
-			return piginbox.SelfLines(v, fit(w))
-		})
+		q.ctx.SetWidgetRenderer("hug", selfWidget)
 		if rows == nil {
 			q.ctx.SetWidgetRenderer("hug-team", nil)
 			return
@@ -148,12 +163,40 @@ func Extension() *sdk.Extension {
 		if !member {
 			return
 		}
+		refresh.Drawn(time.Now())
 		in := piginbox.SelfInfo{Name: name, Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
 		if u, err := ctx.GetContextUsage(); err == nil && u != nil {
 			in.Tokens, in.Window = u.Tokens, u.ContextWindow
 		}
 		draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), mine: mine})
 	}
+	// A finished tool call is the moment the task or the context use changed
+	// inside a long turn (takvrv): a hug task write reads the rows again, an old
+	// context use is redrawn with the rows already read, anything else does
+	// nothing.
+	e.OnEvent("tool_result", func(ctx sdk.Context, data map[string]any) (any, error) {
+		if !member {
+			return nil, nil
+		}
+		switch refresh.AfterTool(data, time.Now()) {
+		case piginbox.RefreshTask:
+			redraw(ctx, nil)
+		case piginbox.RefreshContext:
+			in := piginbox.SelfInfo{Model: ctx.ModelQualified()}
+			if u, err := ctx.GetContextUsage(); err == nil && u != nil {
+				in.Tokens, in.Window = u.Tokens, u.ContextWindow
+			}
+			viewMu.Lock()
+			have := viewMine != nil
+			viewMu.Unlock()
+			if have {
+				draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), ctxOnly: true})
+			} else {
+				redraw(ctx, nil)
+			}
+		}
+		return nil, nil
+	})
 	e.OnEvent("tool_call", func(_ sdk.Context, data map[string]any) (any, error) {
 		return guard.PiG(data), nil
 	})
