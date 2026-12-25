@@ -162,7 +162,8 @@ func TestAncestorsReadTheParentSessionChain(t *testing.T) {
 		return p
 	}
 	base := write("2026-12-01T00-00-00Z_base1.jsonl", `{"type":"session","id":"base1"}`)
-	mid := write("2026-12-02T00-00-00Z_mid2.jsonl", `{"type":"session","id":"mid2","parentSession":"`+base+`"}`)
+	parent, _ := json.Marshal(base) // a Windows path has backslashes
+	mid := write("2026-12-02T00-00-00Z_mid2.jsonl", `{"type":"session","id":"mid2","parentSession":`+string(parent)+`}`)
 	leaf := write("2026-12-03T00-00-00Z_leaf3.jsonl", `{"type":"session","id":"leaf3","parentSession":"/elsewhere/2026-12-02T00-00-00Z_mid2.jsonl"}`)
 	files := []string{base, mid, leaf}
 	if got := strings.Join(Ancestors(files, "leaf3"), ","); got != "mid2,base1" {
