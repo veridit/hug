@@ -10,14 +10,12 @@ rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T12:35"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T13:58"
 ---
 
 ## Goal
@@ -62,3 +60,6 @@ At bafad6bfae43b52cbb7760dde356e96ce8609ac5 (merged main, qsv5yk's wakes): '-' a
 - 2026-12-25T13:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T13:58 outcome 1 acknowledged by crab
 - 2026-12-25T13:58 review 2 acknowledged by crab
+- 2026-12-25T14:24 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE ec7255cb7222e857b8dc60171d7a8fdad78e0377. Branch m1t7je, with k9xkvp.
