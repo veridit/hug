@@ -37,7 +37,7 @@ Exists: ticking the last own check moves a member's task to review by the coordi
 ## Acceptance
 - [x] A design note settles what the marker is, who reviews the coordinator's own work, and whether done refuses or only pokes; approved by the board's owner
 - [x] Test: last check ticked with no marker, one poke to the reviewer with task, commit and command; with a marker covering the last commit, none
-- [ ] Test: a commit after the approval makes the marker too old, and the poke says so; the author's own approval does not count
+- [x] Test: a commit after the approval makes the marker too old, and the poke says so; the author's own approval does not count
 - [ ] Live: a coordinator's own finished task got a review by another session through the poke
 
 ## Notes
@@ -89,6 +89,7 @@ ROUND 4 at 5e6d979d95e2849b246d981493ff8ed1c0693015 (pushed; changed since 5299a
 ROUND 5 at eb52d949c506edb68a6a0ea7da9fe7b92a9aaabe (pushed; changed since 5e6d979d9: piginbox/poke.go reviewReason, covered case). A covered row with an open check now says 'a review by another session covers the last commit (last commit TIP12); only check N, NAME's, is open, and hug task done refuses it.' with 'fix: hug task ask ID --to NAME --check N - (the question on stdin)'; with no open check it still says 'fix: hug task done ID'. Tests TestCoveredPokeAsksThePersonWhoseCheckIsOpenInsteadOfDone, TestCoveredPokeSaysDoneWhenNoCheckIsOpen (piginbox); TestThePrintedAskCommandOfACoveredPokeWorks (cli): runs the printed form 'ask ID --to jhf --check 2 -' with the question on stdin against the cli, the question lands on the task file. Flags checked against hug task ask --help (--to NAME, --check N, text '-' from stdin). Mutant (open-check branch always skipped = always done) fails TestCoveredPoke*. RUN: piginbox, repocheck (pigext copy regenerated) ok; cli ThePrintedAsk ok. Also answered crab's merge question on nbgd6x (note there).
 check 1: design note in Notes, from Jorgen's words 16:22Z and 16:23Z: structured record, separate context, hug only pokes, done is not refused
 check 2: eb52d949c: TestReviewPokesAreThreeThenTheCoordinatorIsTold, TestPokeDiffIsAgainstMainFromTheRowsCommit, TestPokeIsOnlyForTheReviewWhenTheReviewCoversTheCommit
+check 3: eb52d949c: TestNotReviewed (own approval, same context), review_cover older and its poke
 ## History
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
