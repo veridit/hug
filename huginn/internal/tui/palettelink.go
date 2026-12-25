@@ -79,7 +79,7 @@ func linkSub(m model, t task.Task, rest string) []completion {
 		}
 		return out
 	}
-	return m.valueRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), m.taskTitle)
+	return m.idRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), nil, m.taskTitle)
 }
 
 func linkArgs(m model, t task.Task, rest string) []string {
@@ -118,10 +118,8 @@ func (m model) unlinkTargets(t task.Task) []string {
 }
 
 func unlinkSub(m model, t task.Task, rest string) []completion {
-	return m.valueRows("unlink ", rest, m.unlinkTargets(t), func(v string) string {
-		_, id, _ := strings.Cut(v, " ")
-		return m.taskTitle(id)
-	})
+	idOf := func(v string) string { _, id, _ := strings.Cut(v, " "); return id }
+	return m.idRows("unlink ", rest, m.unlinkTargets(t), idOf, func(v string) string { return m.taskTitle(idOf(v)) })
 }
 
 func unlinkArgs(m model, t task.Task, rest string) []string {

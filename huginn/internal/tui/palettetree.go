@@ -484,6 +484,37 @@ func (m model) valueRows(prefix, typed string, values []string, desc func(string
 	return out
 }
 
+// idRows lists the rows whose id has typed in it, wherever the palette
+// lists tasks (ysct15): ids that start with typed first, then the ones that
+// only contain it, each in the order values has. idOf names the id inside
+// a value ("dependency ID"); nil means the value is the id. A value that
+// starts with typed matches whole, as valueRows does.
+func (m model) idRows(prefix, typed string, values []string, idOf func(string) string, desc func(string) string) []completion {
+	typed = strings.ToLower(typed)
+	var first, then []completion
+	for _, v := range values {
+		id := v
+		if idOf != nil {
+			id = idOf(v)
+		}
+		lv, lid := strings.ToLower(v), strings.ToLower(id)
+		starts := strings.HasPrefix(lv, typed) || strings.HasPrefix(lid, typed)
+		if !starts && !strings.Contains(lid, typed) {
+			continue
+		}
+		c := completion{value: prefix + v}
+		if desc != nil {
+			c.description = desc(v)
+		}
+		if starts {
+			first = append(first, c)
+		} else {
+			then = append(then, c)
+		}
+	}
+	return append(first, then...)
+}
+
 // peopleNames are who a question can go to: hug.toml [people], then
 // every assignee on the board.
 func (m model) peopleNames() []string {
@@ -691,7 +722,7 @@ func depSub(m model, t task.Task, rest string) []completion {
 			}
 		}
 	}
-	return m.valueRows("dep "+how+" ", typed, ids, title)
+	return m.idRows("dep "+how+" ", typed, ids, nil, title)
 }
 
 func depArgs(_ model, t task.Task, rest string) []string {

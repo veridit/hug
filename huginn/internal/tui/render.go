@@ -1049,7 +1049,7 @@ func (m model) paletteLines(n int) []string {
 	lines := []string{rule, m.input.View()}
 	cs := m.completions()
 	if len(cs) == 0 {
-		lines = append(lines, m.styles.dim.Render("  no choices: Esc goes up a level; F1 shows help"))
+		lines = append(lines, m.styles.dim.Render("  no choices: Esc goes up a level; ? shows help"))
 	}
 	subject, _ := m.subject()
 	heading := func(group string) string {
@@ -1138,12 +1138,26 @@ func (m model) paletteLines(n int) []string {
 func (m model) paletteFooter() string {
 	cs := m.completions()
 	subject, ok := m.subject()
+	lead := fmt.Sprintf("Palette · %d choices", len(cs))
+	whose := ""
 	for _, c := range cs {
 		if c.group != "" && ok {
-			return fmt.Sprintf("Palette · %d choices, %s's first · type to narrow · › opens a level", len(cs), oneLine(subject.ID))
+			whose = fmt.Sprintf(", %s's first", oneLine(subject.ID))
+			break
 		}
 	}
-	return fmt.Sprintf("Palette · %d choices · type to narrow · › opens a level", len(cs))
+	// The longest line that fits the width, never a cut one (ysct15).
+	for _, line := range []string{
+		lead + whose + " · type to narrow · › has more choices: Enter shows them · ? help",
+		lead + whose + " · › has more choices: Enter shows them · ? help",
+		lead + whose + " · › more: Enter · ? help",
+		lead + " · › more: Enter · ? help",
+	} {
+		if ansi.StringWidth(line) <= m.width {
+			return line
+		}
+	}
+	return lead + " · ? help"
 }
 
 // View is the frame, with the shown image drawn over its rows where the
