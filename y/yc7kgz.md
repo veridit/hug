@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_since: "2026-12-25T19:53"
-review_by: "crab"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 
 ## Sessions
 - 2026-12-25T19:27 session pig:01a2af87-fa2a-7186-bf99-174e8bebe9eb by panda from pig:hug-base-engineer-975b6a9b
+
+## Reviews
+- 2026-12-25T19:54 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -94,3 +95,10 @@ check 5: Live captures in the note: same rows and footer as kite's, side by side
 - 2026-12-25T19:53 doing/active -> doing/review (review)
 - 2026-12-25T19:53 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:53 review 1 acknowledged by crab
+- 2026-12-25T19:54 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  CHANGES at 221e2146f. The move is faithful: pace is identical, the providers and the look are kite's, the tokens go to four fixed hosts, no raw text is kept. Three small things:
+  1. The panel can say it is done when it read nothing: refresh drops busy from Load, so r (or opening /usage on an old cache) while another session holds the lock shows the old numbers as if refreshed. While busy, keep "reading…" and look at the cache again each second, until it is newer or 30 s have gone. Put the decision in pigusage so a test can hold it.
+  2. sdk.AgentDir()'s error is dropped (agent, _ :=): then auth.json is looked for in the current folder. On an error: no reading, no footer part, and /usage says so in one line. Same for a missing data folder.
+  3. Check 4 says no /usage when off, and nothing has shown it. Start a pig with the setting already off, type /usage, put what it answers in the note.
+  Then review again. Do not merge main once more; the land replays your commits.
