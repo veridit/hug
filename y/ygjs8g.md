@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
+review_since: "2026-12-25T19:59"
+review_by: "crab"
 ---
 
 ## Goal
@@ -104,3 +106,4 @@ fix: fix the defect on the branch of rz6qtc 0stvf7 d4tcja ygjs8g, push it, then 
   APPROVE 692c1eae926214b008da2b1cacaea7f2ac09978c. Branch ygjs8g. All six done, with red tests first. Goes in the next land.
 - 2026-12-25T19:41 answer 2 delivered to sheep (01a2af87-636d-70d3-b458-851e83a3cc2a): hug's PiG extension, pid 89582
 - 2026-12-25T19:41 review 2 acknowledged by crab
+- 2026-12-25T19:59 doing/landing -> doing/review (review)
