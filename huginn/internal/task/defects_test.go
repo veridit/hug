@@ -47,14 +47,11 @@ func TestRowsSkipBlankAndCommentLinesAndFindTheirTask(t *testing.T) {
 		{ID: "btbrtc", State: "todo"},
 		{ID: "30z20h", State: "todo", Aliases: []string{"TASK-1939"}},
 	}
-	rows := []Row{
-		{File: "a.tsv", Line: 1, Text: "# comment"},
-		{File: "a.tsv", Line: 2, Text: ""},
-		{File: "a.tsv", Line: 3, Text: "case one\tfails\tbtbrtc"},
-		{File: "a.tsv", Line: 4, Text: "case two\tTASK-1939 parity"},
-		{File: "a.tsv", Line: 5, Text: "case three\tzz9q8x leak"},
-		{File: "a.tsv", Line: 6, Text: "case four\tno task named"},
-		{File: "a.tsv", Line: 7, Text: "case five\tbtbrtc also pkys6b"},
+	top := t.TempDir()
+	os.WriteFile(filepath.Join(top, "a.tsv"), []byte("# comment\n\ncase one\tfails\tbtbrtc\ncase two\tTASK-1939 parity\ncase three\tzz9q8x leak\ncase four\tno task named\ncase five\tbtbrtc also pkys6b\n"), 0o644)
+	rows, err := ReadRows(top, []string{"a.tsv"})
+	if err != nil {
+		t.Fatal(err)
 	}
 	got := LinkRows(rows, tasks)
 	ids := map[int]string{}

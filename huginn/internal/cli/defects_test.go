@@ -67,7 +67,7 @@ func TestDefectsGroupsRowsByTaskAndNamesWhoOwnsEachOne(t *testing.T) {
 		"fix: hug task set " + free + " --assignee NAME",
 		gone + "  1 row  dropped",
 		"zz9q8x  1 row  missing",
-		"known-red.tsv:6  names no task",
+		"known-red.tsv:8  names no task",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)
