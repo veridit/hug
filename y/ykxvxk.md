@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["panda"]
 labels: ["msg"]
-rank: "zzzzzzzzzzzx"
+rank: "zzzzzzzzzzzw"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T20:30"
