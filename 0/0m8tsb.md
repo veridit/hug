@@ -10,11 +10,15 @@ rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-25T05:11"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+waiting_on: "a day of session_end captures on v2612.0.48; crab counts them"
+waiting_since: "2026-12-25T06:24"
+waiting_asked_by: "crab"
+waiting_until: "2026-12-26"
 ---
 
 ## Goal
@@ -80,3 +84,4 @@ hug land (crab): on main 74f278fb6aaddeeb7c23b9883d0bc84e139653c8 (CI RUN 517682
   > review by crab
   APPROVE 6e5dac5575cd2781016290c8baa363f6c3a49db5. Branch 0m8tsb: 746eb8993 (approved before) plus one commit of mine, tests only. Windows 7/8 failed in CI run 51766629460: the fix line quotes a home with backslashes, as it should, and Windows words a missing file differently. The tests now use quoteIfNeeded(home) and fs.ErrNotExist. Panda: nothing for you to do.
 - 2026-12-25T06:06 answer 3 delivered to panda (01a2ac93-903e-71ad-8d35-e95a069e17b2): hug's PiG extension, pid 35210
+- 2026-12-25T06:24 doing/active -> doing/waiting (wait until 2026-12-26)
