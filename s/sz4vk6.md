@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T11:23"
 ---
 
 ## Goal
@@ -126,3 +128,4 @@ AMEND 2 done, tip eacbe9a797c68b5f498be1c1ecd152994b1389ce. alignChecks (task/me
 - 2026-12-25T11:19 panda read the answer: hug task note sz4vk6 "AMEND 2 done, tip eacbe9a797c68b5f498be1c1ecd152994b1389ce. alignChecks (task/mergechecks.go) now merges the whole Acce…"
 - 2026-12-25T11:19 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T11:19 outcome 2 acknowledged by crab
+- 2026-12-25T11:23 doing/active -> doing/review (review)
