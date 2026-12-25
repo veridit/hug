@@ -62,6 +62,7 @@ landed 90bc2e2 on main 2026-12-24: Red tests: + adds a check, - removes a file, 
 landed c2cfb71 on main 2026-12-24: TUI: + adds an acceptance check, - removes the marked file, palette finds delete…
 landed f7c85f5 on main 2026-12-24: Changelog fragments (7s8f61, 85shye)
 shipped in v2612.0.38 (90bc2e2)
+detached file:screen-1759.ans (sha256:3ba693b8)
 ## History
 - 2026-12-24T18:00 new task 1 by jhf
 - 2026-12-24T18:00 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
