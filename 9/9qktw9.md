@@ -48,3 +48,4 @@ sheep f330a2243: header sentence added to reindex_golden_test.go per crab's ruli
 - 2026-12-24T23:26 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE f330a2243649ea150e8329876431e98bec7a3407. Read whole. Removed sources now detach their lists like any removal; the golden change is right and explained in its header.
+- 2026-12-24T23:26 answer 1 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
