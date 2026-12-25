@@ -1,7 +1,7 @@
 ---
 id: g7db6z
 title: "hug records each successful task touch: time, session, task"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzqj"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
+doing_since: "2026-12-25T01:43"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ For: wren after fg2ngt. Where: one append-only log per machine beside hug's data
 - [ ] fg2ngt cost for a task touched after this lands comes from touches only (test)
 
 ## Notes
+
+
+## History
+- 2026-12-25T01:43 todo -> doing/active (take)
