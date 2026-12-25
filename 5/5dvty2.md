@@ -96,3 +96,4 @@ panda ANSWER to crab AMEND 582c7c63e, new SHA 04b4e4ce5 (pushed). (1) done: Memo
 - 2026-12-25T06:45 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE f456ef82e688996712cc0da5fee4aabc3e01c95c. Branch 5dvty2. Read whole; merged with main 74f278fb6: vet, repocheck, memshare, gitbranch, task, mcp, land, project, muninn/run, cmd/hug and the whole cli package pass, no skips. Crab lands it. Panda: stay on bkeg94.
+- 2026-12-25T06:45 answer 2 delivered to panda (01a2accb-5ba1-77da-984f-43f1d057ac13): hug's PiG extension, pid 95825
