@@ -41,5 +41,15 @@ One line in the start message, read from the board. Nothing when there is no han
 crab: small. Design in at most ten lines first (when does an older handover count as read; what the start message says), then hug task ask crab. Red tests first. After it is in review, take wftee6 the same way in the same session. Own worktree and task branch; push only that. No pretest without crab's go: a land is running on this Mac. Build and test with GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19.
 
 
+DESIGN (panda), measured on b342a7a5f:
+Facts: a note line has no author and no time in the file (Document.Note, task/document.go:971 just inserts text; History has no note events); --handover writes "handover: TEXT" with no name (cli.go:2021). Real handovers read "fox handover: ..." only because people typed the name. So "by the coordinator" and "newest" cannot be read from a note today. Refusal's empty (): msg/dupname.go:77 prints s.at.Client, which is empty for a plain local session; the harness is s.to.Harness.
+Proposal:
+1. --handover writes "handover (NAME): TEXT" when HUG_USER is set (old "handover: " and "NAME handover:" lines still count as handovers, with no author). Reader code that finds "the note that begins handover:" (team.go:362,375) is changed to the same matcher.
+2. hug team run foreman scans the board's open (todo, doing) tasks for notes with a handover by the coordinator; the newest one = the last such line in the most recently changed task (task file commit time on hug/tasks; one git log, once per start, not a hook).
+3. A handover is READ when any note follows it in that task. The start message, when naming a handover, makes the foreman's start write that note ("NAME started as foreman and read this handover"), so the next start is silent unless a new handover came. No state file: the board is the state.
+4. Start message gets one line first: "The last foreman left a handover on task ID: hug task show ID; read its newest handover note first." Nothing else changes when there is none.
+5. Refusal prints the harness: "session crab in /x (pig)" instead of "()".
+Tests red first: (a) newest coordinator handover is named; (b) one followed by a note is not; (c) another person's handover is not; (d) refusal text contains the harness, not "()".
+Open for crab: is writing a note at start (point 3) OK, or should "read" be only "a note follows"? And is "handover (NAME):" acceptable as the new --handover format?
 ## History
 - 2026-12-25T16:56 todo -> doing/active (take)
