@@ -51,3 +51,4 @@ check 3: TestLinkAndGotoFindAnyPartOfAnId, TestValueRowsListPrefixBeforeInfix; o
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T03:39 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T03:39 review 1 acknowledged by crab
