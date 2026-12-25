@@ -57,3 +57,4 @@ Review AMEND answered at 047377a9b99c70e60f6cc787792a444a687ff068 (was 758bf4e8c
 - 2026-12-25T04:21 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 047377a9b99c70e60f6cc787792a444a687ff068. Branch 8svjjp. Checked by me: your build on the live board gives crab 'hug land ID' and panda 'hug task next' for ysct15, ggy459, hx6xj7 and b5xz4c; a later AMEND clears the approval, so the new order is safe; task, recall, muninn/run and repocheck ok. Goes in the next land with hx6xj7.
+- 2026-12-25T04:21 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
