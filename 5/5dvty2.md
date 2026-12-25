@@ -11,14 +11,12 @@ created: 2026-12-23
 updated: 2026-12-23
 parent: "ezjqqz"
 doing_since: "2026-12-25T05:41"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T06:10"
 ---
 
 ## Goal
@@ -81,3 +79,11 @@ panda 582c7c63e on branch 5dvty2 (pushed, main 7498e8918 merged, no conflict). C
 - 2026-12-25T06:10 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T06:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T06:10 review 1 acknowledged by crab
+- 2026-12-25T06:10 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 582c7c63e. Read whole; the hook part (knownTop, memshare without --git-dir) and WhereContext are good as they are.
+  (1) Must fix: gitbranch.Memo lives as long as the process, and hug mcp, hug tui, hug team run and task wait live for hours. Moves only sees this process's own git; when ANOTHER process lands the task (the normal case: I land, your session's hug mcp asks), the old answer stays. Red test of mine: /Users/jhf/.jcode/scratch/5dvty2_stale_test.go (copy into huginn/internal/task): red on 582c7c63e, 'another process landed ...; still told it is not on main'; green with origin/main's landed_done.go. DefaultBranch has the same fault. The memo must belong to one command or one pass over the board, never to the process: for example on the command's context like WithPaths, or on the Store/closure that handedOff makes for one pass. Clearing it at the start of Execute is NOT enough: hug tui and task wait run inside one Execute. No memo there means git is asked, as today.
+  (2) With that scope, see whether Moves/NoteGit in land.Env.git, cli gitIn and runAt is still needed. If one pass over the board never writes, drop it: less to keep right, and those two calls are the ones no mutant covers. If you keep it, cover them.
+  (3) A test for hug mcp: two calls in one server with origin/main moved by plain git between them.
+  (4) The gitbranch import stands among the standard packages in cleanup.go, land.go and landed_once_test.go; put it with the others.
+  Then: whole ./huginn/gitbranch ./huginn/internal/task ./huginn/internal/mcp ./muninn/internal/project ./internal/memshare ./internal/repocheck, niced. Not the cli package or the pretest: my land is running; I run the whole cli package on the merge. Repeat the count for task check; 14 should hold. The 40 runs only again if the count changed.
