@@ -77,6 +77,7 @@ landed 6dce246 on main 2026-12-25: Tests: a budget stop refuses new work, never 
 landed bd3dd4f on main 2026-12-25: A budget stop refuses new work, never the record of work done (1a8gpv)
 landed e930a09 on main 2026-12-25: A spending alert goes to the board's coordinator (1a8gpv)
 landed acf3a6e on main 2026-12-25: Land 1a8gpv on main (1a8gpv)
+hug land (crab): on main acf3a6ee93ba3e315247e764d9c2355d12c5294c (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T17:49 todo -> doing/active (take)
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)
