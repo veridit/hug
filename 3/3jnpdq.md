@@ -54,6 +54,7 @@ hug land (crab): step: replayed 3ff251b18a6c09912c606226a13ce5d818712a23 as 43a6
 hug land (crab): step: pushed 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 to ci/d3hy1v-wftee6-1a8gpv-wsdqpg-3jnpdq-land
 hug land (crab): step: CI run 51861220183 on 43a6447448025c2708afd4b82d8f1bb8dc2e60a4
 hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 extras
+hug land (crab): step: local green 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 macos
 ## History
 - 2026-12-25T18:31 todo -> doing/active (take)
 - 2026-12-25T18:38 doing/active -> doing/review (review: sheep ticked the last own check)
