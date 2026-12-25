@@ -61,6 +61,7 @@ landed bae416b on main 2026-12-25: Takeover: hug version has a 10 s limit; a hug
 landed 6d67af2 on main 2026-12-25: Land b5xz4c on main (b5xz4c)
 hug land (crab): on main 6d67af2ada8b276f61af7730beeb29ddda7f9cd4 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.47 (038d7eb)
+crab 2026-12-25 10:42Z, first real takeover: panda's hug team run (pid 34413, started on v2612.0.47 at 05:41 local) runs v2612.0.48 since its session change, same pid, name and model; the new session read the handover and went on with bkeg94. Released 10:29Z, nobody restarted it.
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:57 doing/active -> doing/review (review: sheep ticked the last own check)
