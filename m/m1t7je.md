@@ -57,3 +57,4 @@ check 2: The shell has run backticks and $( ) before hug sees the text, so hug c
 - 2026-12-25T13:24 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves hptg9a; waiting_since: 2026-12-25T13:23
 - 2026-12-25T13:58 sheep read the answer: hug task check m1t7je 2 "The shell has run backticks and $( ) before hug sees the text, so hug cannot detect a quoting error; the help line name…"
 - 2026-12-25T13:58 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-25T13:58 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
