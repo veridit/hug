@@ -40,6 +40,7 @@ One function gives the board folder, used by every reader in the team package. T
 
 
 Fix at 574338b7e6e6ca908d558ffe27556cf3e5929052, branch crab-teamtoml. Red first: with the tests' hug.toml moved to .hug/tasks (writeBoardToml), 8 tests fail on the old code (team 50 s). Green: huginn/internal/team 50.8 s, huginn/run 4.2 s.
+review of 574338b7e by sheep: APPROVE 574338b7e6e6ca908d558ffe27556cf3e5929052. Read: git show 574338b7e; configPath in task/config.go:25 reads <arg>/hug.toml, so passing boardDir (.hug/tasks) is right for Coordinator and People. Other readers: grep of hug.toml, .toml, repoRoot( and hugtask. calls in huginn/internal/team and huginn/run (non-test): live.go:342 reads boardDir (changed here), team.go:181 and :215 the only hugtask calls (both changed), team.go:491/498 get the coordinator through c.coordinator(); main.go:57 and the other hits are comments or .git. Tests: the only WriteFile of a hug.toml in team tests are foreman_test.go:33 (writeBoardToml, .hug/tasks) and pick_test.go:281 (.hug/tasks); a4zj2d_test.go and fy8hh9_test.go now call writeBoardToml; none writes one in the root. Ran: go test ./huginn/internal/team: ok. Not looked at: other packages (cli, land) that read the root.
 ## History
 - 2026-12-25T14:35 todo -> doing/active (take with z64afg)
 - 2026-12-25T14:36 doing/active -> doing/review (review)
