@@ -75,6 +75,7 @@ shipped in v0.7.149 (b325a18)
 handed on after v0.7.149: check 3 open, crab's active work
 crab 2026-12-18 04:20Z: released in v0.7.149 (main 368178ea, CI 50221072934 9/9; brew 0.7.148 -> 0.7.149, hug version v0.7.149; PiG extension refreshed by hug apps install). Check 3 (a week of landed tasks: estimate vs actual) open until 2026-12-25. Follow-ups vnn2f6.
 crab 20:45: still mine; waits behind the bug run's landing queue (load 220+ from other projects today).
+panda, check 3 NOT ticked: no data. Method: hug task ls --cost --jsonl (683 tasks); grep -rE '^(estimate|budget):' .hug/tasks -> 0 files, and the jsonl has no estimate field on any task: no task has been taken with --estimate since v0.7.149 (2026-12-18), so there is no estimate to set against an actual. What exists: 144 tasks done since 2026-12-18, actual cost per member from the PiG logs: the 'members' are session names, ~100 of them (otter 6 tasks median $1.22, wren 6 $1.11, bear 4 $0.75, panda 4 $0.88, the rest 1-3 each, e.g. kraken 1 task $6.93), so a per-member table has 1-2 tasks per row and means little; per task median across them about $1. Fix for the check: the engineer/architect take texts do not say --estimate; until roles pass it (role text in huginn/internal/team/texts), the week stays empty. Not checked: whether tasks taken through the MCP task_take record an estimate (the field is not in the jsonl either way).
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)
