@@ -57,6 +57,7 @@ hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 maco
 landed 1a1fbad on main 2026-12-25: hug msg send to several names and to board@team (p3jy2y)
 landed a1273de on main 2026-12-25: hug msg send ROLE; sent once per recipient; role named like a live session…
 landed b82586d on main 2026-12-25: Land p3jy2y on main (p3jy2y)
+hug land (crab): on main b82586dffb73c00b198771244efaeef1ed8ca80a (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:20 doing/active -> doing/review (review: sheep ticked the last own check)
