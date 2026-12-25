@@ -78,6 +78,8 @@ landed e7e4cad on main 2026-12-24: team: red test, the engineer and mechanic tex
 landed 055e58f on main 2026-12-24: team: engineer and mechanic texts say to take with --estimate (z64afg)
 landed 9f47b50 on main 2026-12-24: team: estimate texts name the command that shows done tasks' cost, no dollar…
 landed aa22fa1 on main 2026-12-24: engineer text: the estimate line fits in the size limit (z64afg)
+shipped in v2612.0.42 (e7e4cad)
+handed on after v2612.0.42: check 3 open, crab's active work
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)

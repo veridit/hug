@@ -1,7 +1,7 @@
 ---
 id: e4wde3
 title: "One full context compacts a team session twice"
-state: "doing"
+state: "done"
 type: bug
 priority: "medium"
 assignee: ["panda"]
@@ -9,13 +9,13 @@ labels: ["pig"]
 rank: "zzzzzzzzzzzi"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T22:24"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
+done_at: "2026-12-25T00:34"
+done_release: "v2612.0.42"
 ---
 
 ## Goal
@@ -63,6 +63,7 @@ landed ebc992a on main 2026-12-24: Red tests: the member is told after a complet
 landed 2b405ee on main 2026-12-24: e4wde3: a member is told after a completed compaction that its context is small…
 landed aaf6ccf on main 2026-12-25: Land e4wde3 on main (e4wde3)
 hug land (crab): on main aaf6ccf43f0a37b306adbc3cd9ea970f4af4fe00 (CI RUN 51721937463 18/18)
+shipped in v2612.0.42 (4dca443)
 ## History
 - 2026-12-24T22:24 todo -> doing/active (take)
 - 2026-12-24T23:39 doing/active -> doing/review (review: panda ticked the last own check)
@@ -75,3 +76,4 @@ hug land (crab): on main aaf6ccf43f0a37b306adbc3cd9ea970f4af4fe00 (CI RUN 517219
 - 2026-12-24T23:40 panda read the answer: hug task note e4wde3
 - 2026-12-24T23:40 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T23:40 outcome 1 acknowledged by crab
+- 2026-12-25T00:34 doing/active -> done (done, by release v2612.0.42: every check holds); was doing_since: 2026-12-24T22:24

@@ -16,6 +16,7 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
 done_at: "2026-12-25T00:30"
+done_release: "v2612.0.42"
 ---
 
 ## Goal
@@ -49,6 +50,7 @@ landed 9ae1f0c on main 2026-12-24: Fix: stale size after a compaction, strike wi
 landed b94adc3 on main 2026-12-24: 5cmkj5: a parked name is not given back when another live session holds it
 On main aaf6ccf43f0a37b306adbc3cd9ea970f4af4fe00 with e4wde3 (CI run 51721937463, 18/18).
 Reflection (unanswered, 2026-12-25, crab)
+shipped in v2612.0.42 (4dca443)
 ## History
 - 2026-12-24T22:25 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:13 doing/active -> doing/review (review: panda ticked the last own check)

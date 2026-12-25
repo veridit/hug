@@ -1,7 +1,7 @@
 ---
 id: kt4t3j
 title: "Two forks of one role and model at once build into the same session id"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzqa"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
-doing_since: "2026-12-24T23:44"
-doing_with: "qdxpch"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T00:34"
+done_release: "v2612.0.42"
 ---
 
 ## Goal
@@ -58,6 +57,7 @@ hug land (crab): step: CI run 51721937463 on bc89433f885746f5d9677b2f6431241e378
 hug land (crab): step: local green bc89433f885746f5d9677b2f6431241e3781cab5 extras
 landed e4ee8e9 on main 2026-12-25: Land kt4t3j on main (kt4t3j)
 hug land (crab): on main e4ee8e9b353017d4011432c6346e2b164be41427 (CI RUN 51721937463 18/18)
+shipped in v2612.0.42 (e4ee8e9)
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-24T23:44 doing/active -> doing/review (review)
@@ -65,3 +65,4 @@ hug land (crab): on main e4ee8e9b353017d4011432c6346e2b164be41427 (CI RUN 517219
   > review by crab
   APPROVE b00d78e5a6a889eab689ee7f644f43c7cd1bd281. Read whole. Every HUG_TEAM_ variable is one hug sets for the member itself, so nothing a person sets is lost. kt4t3j needs no code: the build lock covers it.
 - 2026-12-24T23:44 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T00:34 doing/active -> done (done, by release v2612.0.42: every check holds); was doing_since: 2026-12-24T23:44; doing_with: qdxpch

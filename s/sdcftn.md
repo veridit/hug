@@ -1,7 +1,7 @@
 ---
 id: sdcftn
 title: "A todo task held by an ended member can be taken"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -9,13 +9,12 @@ labels: ["board"]
 rank: "zzzzzzzzzzzw"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T23:44"
-doing_with: "qdxpch"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T00:34"
+done_release: "v2612.0.42"
 ---
 
 ## Goal
@@ -53,6 +52,7 @@ landed 677f39b on main 2026-12-25: Red test: take --from on a todo nobody holds 
 landed a044d8f on main 2026-12-25: take --from on a todo nobody holds is refused, not a panic (sdcftn)
 landed bc89433 on main 2026-12-25: Land sdcftn on main (sdcftn)
 hug land (crab): on main bc89433f885746f5d9677b2f6431241e3781cab5 (CI RUN 51721937463 18/18)
+shipped in v2612.0.42 (c8b9e71)
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)
@@ -70,3 +70,4 @@ hug land (crab): on main bc89433f885746f5d9677b2f6431241e3781cab5 (CI RUN 517219
   > review by crab
   APPROVE a044d8fc3222b76da070bf558013d5b987f346b6. Right, and the crash is gone. Lands in the next batch.
 - 2026-12-25T00:04 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T00:34 doing/active -> done (done, by release v2612.0.42: every check holds); was doing_since: 2026-12-24T23:44; doing_with: qdxpch

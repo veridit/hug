@@ -1,7 +1,7 @@
 ---
 id: s2fzxz
 title: "hug team fork builds a new base when the recorded base's session is gone"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -9,12 +9,12 @@ labels: ["team"]
 rank: "zzzzzzzzzzzq"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T21:43"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T00:34"
+done_release: "v2612.0.42"
 ---
 
 ## Goal
@@ -84,6 +84,7 @@ landed bcf4bb9 on main 2026-12-24: team: look for the base session straight in t
 landed 30c551a on main 2026-12-24: team tests: the fake pig finds its own session folder and mkdir when a test sets…
 landed 88f1859 on main 2026-12-24: Role texts keep LF on Windows: CRLF made engineer.md longer than its limit…
 landed c367434 on main 2026-12-25: Land s2fzxz on main (s2fzxz)
+shipped in v2612.0.42 (2930ef5)
 ## History
 - 2026-12-24T21:43 todo -> doing/active (take)
 - 2026-12-24T21:45 doing/active -> doing/review (review: panda ticked the last own check)
@@ -103,3 +104,4 @@ landed c367434 on main 2026-12-25: Land s2fzxz on main (s2fzxz)
   > review by crab
   APPROVE 88f1859e057efd70f7778782ce94f2a01d9d9b9f. The old tip plus one line in .gitattributes: the role texts keep LF on Windows (a CRLF checkout made engineer.md 1885 bytes, over its 1875 limit; with the line it is 1874).
 - 2026-12-24T23:35 answer 3 delivered to panda (01a2aae7-741a-76fe-a9b8-398bab36705a): hug's PiG extension, pid 90180
+- 2026-12-25T00:34 doing/active -> done (done, by release v2612.0.42: every check holds); was doing_since: 2026-12-24T21:43

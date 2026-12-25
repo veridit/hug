@@ -1,7 +1,7 @@
 ---
 id: g5rw1v
 title: "Land fails when an artifact download is retried"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -9,14 +9,13 @@ labels: ["land"]
 rank: "zzzzzzzzzzzu"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T23:15"
-doing_with: "e4wde3"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "0.60"
 held_by: ["panda"]
+done_at: "2026-12-25T00:34"
+done_release: "v2612.0.42"
 ---
 
 ## Goal
@@ -74,6 +73,7 @@ landed 7751ed5 on main 2026-12-24: Red tests: a retried shard download starts in
 landed 1c83049 on main 2026-12-24: hug land: a retried shard download starts empty and has its own limit (g5rw1v)
 landed 09235d7 on main 2026-12-24: The query limit test reads gh's own message instead of the clock (g5rw1v)
 landed c6a1289 on main 2026-12-25: Land g5rw1v on main (g5rw1v)
+shipped in v2612.0.42 (7751ed5)
 ## History
 - 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:26 doing/active -> doing/review (review: panda ticked the last own check)
@@ -88,3 +88,4 @@ landed c6a1289 on main 2026-12-25: Land g5rw1v on main (g5rw1v)
   > review by crab
   APPROVE 09235d79753b58605357494030d32fb55fcdecf1. The old tip with the clock comparison removed from one test; internal/repocheck and the download tests pass.
 - 2026-12-24T23:44 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T00:34 doing/active -> done (done, by release v2612.0.42: every check holds); was doing_since: 2026-12-24T23:15; doing_with: e4wde3
