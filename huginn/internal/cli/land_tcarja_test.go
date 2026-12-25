@@ -789,3 +789,47 @@ func TestLandRefusesChangelogEditInsideAMerge(t *testing.T) {
 		t.Fatalf("pushed %q", f.ciRefs())
 	}
 }
+
+// e0b12p review: the fix line works. A branch that edited CHANGELOG.md is
+// refused, its member runs the line as printed (git checkout origin/main --
+// CHANGELOG.md, commit, push), and it lands.
+func TestLandChangelogFixLineLetsTheBranchLand(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
+	if code, out := f.land(id); code == 0 || !strings.Contains(out, "git checkout origin/main -- CHANGELOG.md") {
+		t.Fatalf("not refused with the fix line: exit %d\n%s", code, out)
+	}
+	lgit(t, f.a.Cwd, "checkout", "-q", f.prefix+id)
+	lgit(t, f.a.Cwd, "checkout", "origin/main", "--", "CHANGELOG.md")
+	if err := os.MkdirAll(filepath.Join(f.a.Cwd, "changelog.d"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(f.a.Cwd, "changelog.d", id+".md"), []byte("- mine\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lgit(t, f.a.Cwd, "add", "-A")
+	lgit(t, f.a.Cwd, "commit", "-q", "-m", "fragment instead ("+id+")")
+	lgit(t, f.a.Cwd, "push", "-q", "origin", f.prefix+id)
+	tip := lgit(t, f.a.Cwd, "rev-parse", "HEAD")
+	lgit(t, f.a.Cwd, "checkout", "-q", "main")
+	execute(t, f.a, "review", id, "--by", "crab", "--as", "w"+id)
+	f.answer(id, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	if code, out := f.land(id); code != 0 {
+		t.Fatalf("the branch that followed the fix line did not land: exit %d\n%s", code, out)
+	}
+}
+
+// e0b12p review: a conflict in CHANGELOG.md is the changelog refusal, not the
+// general conflict text, and nothing is pushed.
+func TestLandChangelogConflictIsTheChangelogRefusal(t *testing.T) {
+	f := newLandFix(t, "")
+	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
+	f.moveMain("CHANGELOG.md", "# Changelog\n\n## v2\n")
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "edits CHANGELOG.md") || !strings.Contains(out, "changelog.d/"+id+".md") || strings.Contains(out, "conflict in") {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if f.ciRefs() != "" {
+		t.Fatalf("pushed %q", f.ciRefs())
+	}
+}
