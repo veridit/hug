@@ -8,6 +8,7 @@ import (
 	"github.com/veridit/hug/internal/env"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -150,8 +151,19 @@ func (a *App) JcodeInstances() []harness.JcodeInstance {
 // IndexOptions returns the configured sources.
 func (a *App) IndexOptions() index.Options {
 	o := index.Options{NativePath: NativePath(), NotesRoots: a.Cfg.NotesRoots}
-	if filesMode() {
+	files := filesMode() // the one reading of the mode: sources, and the check below
+	if files {
 		o.NativePath, o.FilesRoot = "", filesStore().Root
+	}
+	// The index this process reads was chosen when it opened; a pass whose mode
+	// is not that one, or changes while it runs, would write the other mode's
+	// sources into it.
+	dbFiles := strings.HasPrefix(a.DB.Generation(), "files.")
+	o.Mode = func() error {
+		if dbFiles != files || filesMode() != files {
+			return index.ErrModeChanged
+		}
+		return nil
 	}
 	for _, i := range a.JcodeInstances() {
 		o.Jcode = append(o.Jcode, index.JcodeSource{Dir: filepath.Join(i.Home, "memory"), Prefix: i.Scope()})

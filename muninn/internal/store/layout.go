@@ -1066,8 +1066,11 @@ func (b *Build) SeedFiles(live, pipeline string, paths map[string]string) error 
 	}
 	ins.Close()
 	for _, q := range []string{
-		`CREATE TEMP TABLE old_native AS SELECT id FROM main.sources WHERE kind='native'`,
-		`INSERT INTO main.sources(kind, path, mtime_ns, size, file_hash) SELECT 'native', path, -1, -1, '' FROM temp.file_map`,
+		// A live index that already holds some of the files as sources (a hug of the
+		// other mode wrote them there) keeps those rows: inserting them again fails.
+		`CREATE TEMP TABLE old_native AS SELECT id FROM main.sources WHERE kind='native' AND path NOT IN (SELECT path FROM temp.file_map)`,
+		`UPDATE main.sources SET mtime_ns=-1, size=-1, file_hash='' WHERE path IN (SELECT path FROM temp.file_map)`,
+		`INSERT INTO main.sources(kind, path, mtime_ns, size, file_hash) SELECT 'native', path, -1, -1, '' FROM temp.file_map WHERE path NOT IN (SELECT path FROM main.sources)`,
 		`UPDATE main.units SET source_id=(SELECT s.id FROM main.sources s JOIN temp.file_map f ON f.path=s.path WHERE f.key=main.units.key)
 		  WHERE source_id IN (SELECT id FROM temp.old_native) AND key IN (SELECT key FROM temp.file_map)`,
 		`DELETE FROM main.units WHERE source_id IN (SELECT id FROM temp.old_native)`,

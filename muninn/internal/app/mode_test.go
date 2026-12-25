@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -69,6 +70,26 @@ func sourcePaths(t *testing.T, a *app.App) []string {
 	return out
 }
 
+// filesIndexPaths are the source paths in the files index(es) on disk, read
+// with sqlite3 (a process that is still open reads whichever index the marker
+// names now; this looks at the file itself).
+func filesIndexPaths(t *testing.T) []string {
+	t.Helper()
+	files, _ := filepath.Glob(filepath.Join(filepath.Dir(app.NativePath()), "files.index-*.db"))
+	if len(files) == 0 {
+		t.Fatal("no files index on disk")
+	}
+	var out []string
+	for _, f := range files {
+		b, err := exec.Command("sqlite3", f, "SELECT path FROM sources").CombinedOutput()
+		if err != nil {
+			t.Fatalf("sqlite3 %s: %v %s", f, err, b)
+		}
+		out = append(out, strings.Fields(string(b))...)
+	}
+	return out
+}
+
 func hasMD(paths []string) bool {
 	for _, p := range paths {
 		if strings.HasSuffix(p, ".md") {
@@ -83,6 +104,11 @@ func hasMD(paths []string) bool {
 // memories.json's sources into the index of the files (and the other way).
 func TestIndexPassStopsWhenFilesModeEndsBeforeItStarts(t *testing.T) {
 	a, _ := migratedApp(t)
+	for _, p := range filesIndexPaths(t) {
+		if strings.HasSuffix(p, "memories.json") {
+			t.Fatalf("setup: the files index already holds %s", p)
+		}
+	}
 	if _, err := ingest.ExportJSON(app.NativePath()); err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +116,7 @@ func TestIndexPassStopsWhenFilesModeEndsBeforeItStarts(t *testing.T) {
 	if !errors.Is(err, index.ErrModeChanged) || !strings.Contains(err.Error(), "\nfix: ") {
 		t.Fatalf("pass after the export: %v", err)
 	}
-	for _, p := range sourcePaths(t, a) {
+	for _, p := range filesIndexPaths(t) {
 		if strings.HasSuffix(p, "memories.json") {
 			t.Fatalf("the index of the files got a source of memories.json: %s", p)
 		}
@@ -114,7 +140,7 @@ func TestIndexPassStopsWhenFilesModeEndsInTheMiddleOfIt(t *testing.T) {
 	if !ran || !errors.Is(err, index.ErrModeChanged) {
 		t.Fatalf("pass held across the export: hook ran %v, err %v", ran, err)
 	}
-	for _, p := range sourcePaths(t, a) {
+	for _, p := range filesIndexPaths(t) {
 		if strings.HasSuffix(p, "memories.json") {
 			t.Fatalf("source of memories.json in the files index: %s", p)
 		}

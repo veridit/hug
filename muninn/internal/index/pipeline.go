@@ -279,6 +279,18 @@ type Options struct {
 	// (the net under the journal: dream, hug mem index).
 	FilesWalk  bool
 	NotesRoots []string
+	// Mode, when set, is asked before every source group of the pass: an error
+	// (ErrModeChanged) stops the pass. The app sets it from the one reading of
+	// the store's mode that chose this pass's sources and database.
+	Mode func() error
+}
+
+func (o Options) modeStill() error {
+	PassHook("source")
+	if o.Mode != nil {
+		return o.Mode()
+	}
+	return nil
 }
 
 // ErrModeChanged: the store moved between memories.json and memory files
@@ -470,6 +482,9 @@ const SourceRecipe = "2"
 // sources writes every source's changes, pruned sources and the anchor
 // backfill, in short write steps, and queues the index work they make.
 func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func(string)) error {
+	if err := o.modeStill(); err != nil {
+		return err
+	}
 	// A store whose graph is still the gob moves to the tables in the first
 	// pass, even one with nothing else to do (4vd1mz, crab 04:44).
 	if ix.GraphNeedsMove() || ix.DB.GetMeta("source_recipe") != SourceRecipe {
@@ -493,12 +508,18 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 		ix.publishGraphMove(moved)
 	}
 	ctx = context.WithValue(ctx, passKey{}, true)
+	if err := o.modeStill(); err != nil {
+		return err
+	}
 	for _, j := range o.Jcode {
 		if _, err := os.Stat(j.Dir); err == nil {
 			if _, _, err := ix.IndexJcode(ctx, j.Dir, j.Prefix, st); err != nil {
 				return err
 			}
 		}
+	}
+	if err := o.modeStill(); err != nil {
+		return err
 	}
 	if o.FilesRoot != "" {
 		if err := ix.indexFilesPass(ctx, ingest.FileStore{Root: o.FilesRoot}, st, o.FilesWalk); err != nil {
@@ -510,6 +531,16 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 				return err
 			}
 		}
+	}
+	if o.FilesRoot == "" && o.NativePath != "" {
+		// An index of memories.json holds no memory files; a hug that wrote them
+		// here (crab final review) leaves them, and the next pass takes them out.
+		if err := ix.dropSourcesUnder(ctx, filepath.Join(filepath.Dir(o.NativePath), "memories")+string(filepath.Separator), st); err != nil {
+			return err
+		}
+	}
+	if err := o.modeStill(); err != nil {
+		return err
 	}
 	if len(o.NotesRoots) > 0 {
 		if _, _, err := ix.IndexMarkdown(ctx, MarkdownFiles(o.NotesRoots), st); err != nil {
@@ -635,13 +666,9 @@ func (ix *Indexer) prunedSources(ctx context.Context, st *Stats) error {
 	if err != nil {
 		return err
 	}
-	type src struct {
-		id   int64
-		path string
-	}
-	var gone []src
+	var gone []prunedSource
 	for rows.Next() {
-		var s src
+		var s prunedSource
 		if err := rows.Scan(&s.id, &s.path); err != nil {
 			rows.Close()
 			return err
@@ -651,6 +678,34 @@ func (ix *Indexer) prunedSources(ctx context.Context, st *Stats) error {
 		}
 	}
 	rows.Close()
+	return ix.removeSources(ctx, gone, st)
+}
+
+// dropSourcesUnder removes every source whose path is under prefix, with its units.
+func (ix *Indexer) dropSourcesUnder(ctx context.Context, prefix string, st *Stats) error {
+	rows, err := ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, ?)=?`, len(prefix), prefix)
+	if err != nil {
+		return err
+	}
+	var drop []prunedSource
+	for rows.Next() {
+		var s prunedSource
+		if err := rows.Scan(&s.id, &s.path); err != nil {
+			rows.Close()
+			return err
+		}
+		drop = append(drop, s)
+	}
+	rows.Close()
+	return ix.removeSources(ctx, drop, st)
+}
+
+type prunedSource struct {
+	id   int64
+	path string
+}
+
+func (ix *Indexer) removeSources(ctx context.Context, gone []prunedSource, st *Stats) error {
 	for _, s := range gone {
 		existing, err := ix.DB.UnitHashes(s.id)
 		if err != nil {
