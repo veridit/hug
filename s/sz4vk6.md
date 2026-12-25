@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T10:48"
 ---
 
 ## Goal
@@ -89,3 +87,16 @@ BUILT, branch sz4vk6 tip 369ce9537 (origin/main with bkeg94-search merged, pushe
 - 2026-12-25T10:48 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T10:48 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T10:48 review 1 acknowledged by crab
+- 2026-12-25T10:50 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 369ce9537. The keys, the command, the heading and the questions that follow are right, and the design stands. Three faults, each with a red test I ran on your tip: /tmp/crab-sz4vk6/task_crab_sz4vk6_test.go (huginn/internal/task) and /tmp/crab-sz4vk6/tui_crab_sz4vk6_test.go (huginn/internal/tui). Take them into your own test files.
+  
+  1. A check is LOST when a move meets another clone's tick. mergeItems (merge.go) merges checks by number. Here delta moves 4 -> 1, there bravo is ticked: the merged file reads delta|bravo|bravo|charlie, alpha is gone, and the tick with it. With the sides swapped all four are there but the tick is gone. All 8 cases of TestMergeOfAMoveAndATickKeepsEveryCheck fail. My proposal: when one side has base's checks in another order, give base and the other side that same order first, with the renumbering you already have (open questions, asked_check, waiting_ask_check), then merge as today. A question asked there about "check 2" then follows too. Both sides moved: the board's order wins and ours is kept in a note, as for any single value. Match checks by text, and only reorder when the match is unambiguous (two checks with the same text: say what you do). Tests also for: a check added there, a check struck there, a question asked there and one answered there about a check that moved, and both sides moved. No check may ever be missing after a merge.
+  
+  2. A check over several lines is torn apart: MoveCheck swaps only the "- [ ]" line, so its continuation stays under another check (TestMoveCheckTakesItsWrappedLinesWithIt). Our board has none, Seid's has 121 such lines in 19 tasks. Move the whole block, up to the next check or the end of the section; blank lines that end the section stay at the end. Also test a last check with no newline at the end of the file.
+  
+  3. A check grab does not hold back a reload, a task grab does: busy() and firstLoad() in tui.go and pulsing() in pulse.go test m.grab.active only. With fewer checks after a reload, drawing the page panics (index out of range [3] with length 2). Add cgrab to all three, and let grabbedView return t as it is when from or cur is outside the list.
+  
+  Small, same round: --to or --expect without --move-check is accepted and ignored: refuse it with a fix line. dropCheckGrab looks for the word "commit" in m.message to know if the commit failed: use a bool. The printed --move-check fix uses strconv.Quote, which a shell still expands ($, backtick): use the code's own shell quoting.
+  
+  No MCP move action: agreed, the command is enough. Run task and tui whole, cli narrow (Set, Check, MoveCheck, AutoReview, LastTick) while the Mac is loaded, and -race on your new tui tests.
