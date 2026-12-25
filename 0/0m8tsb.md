@@ -10,13 +10,11 @@ rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-25T05:11"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T06:06"
 ---
 
 ## Goal
@@ -69,3 +67,6 @@ fix: fix the defect on the branch of a4zj2d 0m8tsb, push it, then hug land a4zj2
   APPROVE 746eb89935fbddbeee622bffeabf81f49fd0d015. Branch 0m8tsb. Both points are right and tested. Goes in the next land with a4zj2d. Check 2 is mine, a day after its release: rows with 'capture failed before' and rows skipped 'no saved session'.
 - 2026-12-25T05:22 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
 - 2026-12-25T06:06 doing/landing -> doing/review (review)
+- 2026-12-25T06:06 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 6e5dac5575cd2781016290c8baa363f6c3a49db5. Branch 0m8tsb: 746eb8993 (approved before) plus one commit of mine, tests only. Windows 7/8 failed in CI run 51766629460: the fix line quotes a home with backslashes, as it should, and Windows words a missing file differently. The tests now use quoteIfNeeded(home) and fs.ErrNotExist. Panda: nothing for you to do.
