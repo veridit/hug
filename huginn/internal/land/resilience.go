@@ -232,6 +232,10 @@ func (e Env) resumable(ctx context.Context, rs []Request, tips []string, base, r
 		shas := make([]string, n)
 		cur, linked := final, true
 		for k := n - 1; k >= 0 && linked; k-- {
+			if indexOf(tips[:k], tips[k]) >= 0 {
+				shas[k] = cur // yyz3es: the same commit as an earlier task's: no link of its own
+				continue
+			}
 			linked = false
 			for _, m := range stepReplay.FindAllStringSubmatch(rs[k].Notes, -1) {
 				if m[1] == tips[k] && m[2] == cur {
@@ -254,6 +258,9 @@ func (e Env) resumable(ctx context.Context, rs []Request, tips []string, base, r
 		}
 		ok := true
 		for k := n - 1; k >= 0; k-- {
+			if indexOf(tips[:k], tips[k]) >= 0 {
+				continue
+			}
 			want := base
 			if k > 0 {
 				want = shas[k-1]
