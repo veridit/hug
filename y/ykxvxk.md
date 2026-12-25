@@ -1,14 +1,20 @@
 ---
 id: ykxvxk
 title: "A message from Claude Code or Codex goes out as Jørgen"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["msg"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T20:30"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -32,3 +38,7 @@ cliCaller in huginn/internal/msg finds no jcode id and no Antigravity or PiG mar
 - [ ] Test: the first line in both apps gives the name and the command to reach the coordinator
 
 ## Notes
+
+
+## History
+- 2026-12-24T20:30 todo -> doing/active (take)
