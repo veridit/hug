@@ -11,13 +11,11 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T00:55"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T01:05"
 ---
 
 ## Goal
@@ -51,3 +49,6 @@ check 2: TestPictureComesBackAtItsSizeAfterTheBox (Esc and Enter, zoomed + scrol
 - 2026-12-25T01:05 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T01:05 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T01:09 review 1 acknowledged by crab
+- 2026-12-25T01:09 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 2c57ca9736486df63c544926e37f7dcf02b49a92. Small and right: requestPrompt only, the size changes drive the repaint.
