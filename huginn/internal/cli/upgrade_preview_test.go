@@ -13,6 +13,7 @@ import (
 // the work and exits 0; with nothing left, a plain run exits 0. hug task
 // upgrade is the same command.
 func TestUpgradePreviewsThenApplies(t *testing.T) {
+	t.Parallel()
 	a := app(t)
 	a.Env["HOME"] = t.TempDir()
 	execute(t, a, "init")

@@ -6,6 +6,7 @@ import (
 )
 
 func TestBudgetStopAndRecovery(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t) // $94 on one
 	execute(t, a, "take", one, "--estimate", "$80", "--budget", "90.00")
 	if code, out := runText(a, "check", one, "1", "this must not land"); code == 0 || !strings.Contains(out, "over budget: stop and ask") || !strings.Contains(out, "fix: hug task ask "+one) {
@@ -28,6 +29,7 @@ func TestBudgetStopAndRecovery(t *testing.T) {
 }
 
 func TestBudgetProjection(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
 	execute(t, a, "take", one, "--estimate", "100")
@@ -45,6 +47,7 @@ func TestBudgetProjection(t *testing.T) {
 }
 
 func TestBudgetVerifiedAgent(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--budget", "93.99")
 	a.Env["HUG_USER"] = ""
@@ -55,6 +58,7 @@ func TestBudgetVerifiedAgent(t *testing.T) {
 }
 
 func TestBudgetRejectsInvalidAmounts(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	for _, v := range []string{"0", "NaN", "-1", "1e9", ".001", "1.234", "$$5", "Inf"} {
 		if code, out := runText(a, "take", one, "--estimate", v); code == 0 || !strings.Contains(out, "fix:") {

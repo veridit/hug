@@ -185,6 +185,7 @@ func TestPeopleOffersSkipNonPersons(t *testing.T) {
 // "NAME: what" with NAME a listed person, and a wait with waiting_for, to
 // stage asked, and says so; "CI run: 9" stays a wait.
 func TestUpgradeMovesWaitingFor(t *testing.T) {
+	t.Parallel()
 	a := app(t)
 	a.Env["HOME"] = t.TempDir()
 	execute(t, a, "init")

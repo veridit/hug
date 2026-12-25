@@ -29,6 +29,7 @@ import (
 // ci.yml bench job: ubuntu, no -race). The developer target stays 400 ms
 // per command (Jørgen, 2026-11-16); the log prints both numbers.
 func TestScaleBench10K(t *testing.T) {
+	t.Parallel()
 	if os.Getenv("HUG_BENCH") != "1" {
 		t.Skip("benchmark: HUG_BENCH=1 go test -run TestScaleBench10K ./huginn/internal/cli/")
 	}

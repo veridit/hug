@@ -17,6 +17,7 @@ func f6(t *testing.T, a *App, args ...string) int {
 
 // A stopped agent is told "ask --to NAME"; can it list the people?
 func TestFinch6StoppedListsPeople(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	f6(t, a, "people", "add", "jhf", "jhf@example.org")
 	f6(t, a, "people", "add", "ann", "ann@example.org")
@@ -43,6 +44,7 @@ func TestFinch6StoppedListsPeople(t *testing.T) {
 
 // A verified agent whose name is on the board is stopped all the same.
 func TestFinch6VerifiedAgentOnBoardStopped(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	f6(t, a, "people", "add", "tester", "tester@example.org")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
@@ -57,6 +59,7 @@ func TestFinch6VerifiedAgentOnBoardStopped(t *testing.T) {
 
 // S2: the fix line must not tell a stopped agent to ask itself.
 func TestFinch6AskFixSkipsActor(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	f6(t, a, "people", "add", "tester", "tester@example.org")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
@@ -77,6 +80,7 @@ func TestFinch6AskFixSkipsActor(t *testing.T) {
 // N3: a person on the board is never stopped, also on a task given back
 // (todo) that they held with a model that is not human.
 func TestBudgetBoardPersonNotStoppedWhenTodo(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	f6(t, a, "people", "add", "jhf", "jhf@example.org")
 	a.Env["HUG_USER"] = "jhf"

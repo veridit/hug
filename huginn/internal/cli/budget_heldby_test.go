@@ -13,6 +13,7 @@ import (
 // zknz8h: every take records the taker in held_by, budgeted or not, so a
 // budget set later while the task is todo cannot be raised by a past holder.
 func TestBudgetUnbudgetedTakeRecordsHolder(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one)
 	allowed(t, a, "set", one, "--state", "todo")
@@ -31,6 +32,7 @@ func TestBudgetUnbudgetedTakeRecordsHolder(t *testing.T) {
 // zknz8h: held_by is not 'is budgeted': a task with held_by and no budget or
 // estimate stops nobody.
 func TestBudgetHeldByWithoutBudgetNeverStops(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one)
 	if _, out := runText(a, "show", one); strings.Contains(out, "budget") {
@@ -81,6 +83,7 @@ func heldByLines(s, sub string) (o []string) {
 
 // holder by set --assignee + set --state doing, never by take.
 func TestBudgetHolderViaSetAssigneeAndState(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	allowed(t, a, "set", one, "--assignee", "tester")
 	allowed(t, a, "set", one, "--state", "doing")
@@ -91,6 +94,7 @@ func TestBudgetHolderViaSetAssigneeAndState(t *testing.T) {
 
 // other takes, assignee is then set to tester (hand to).
 func TestBudgetHolderViaReassign(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "other"
 	allowed(t, a, "take", one)
@@ -101,6 +105,7 @@ func TestBudgetHolderViaReassign(t *testing.T) {
 
 // store.HandOver to tester.
 func TestBudgetHolderViaHandOver(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "other"
 	allowed(t, a, "take", one)
@@ -118,6 +123,7 @@ func TestBudgetHolderViaHandOver(t *testing.T) {
 
 // take --with.
 func TestBudgetHolderViaTakeWith(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	allowed(t, a, "take", two)
 	allowed(t, a, "take", one, "--with", two)
@@ -131,6 +137,7 @@ func TestBudgetHolderViaTakeWith(t *testing.T) {
 // zknz8h: every holder is recorded, not only the first (kills "only when
 // held_by is empty").
 func TestBudgetSecondHolderRecorded(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "other"
 	allowed(t, a, "take", one)
@@ -142,6 +149,7 @@ func TestBudgetSecondHolderRecorded(t *testing.T) {
 
 // zknz8h: a take of a task that is in review is recorded too.
 func TestBudgetHolderTakenInReview(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "other"
 	allowed(t, a, "take", one)
@@ -179,6 +187,7 @@ func refusedAfterBy(t *testing.T, a *App, one, setter, who string) {
 // A holder who leaves by finishing the task, never by giving it back, is
 // recorded too: taken, or made assignee and doing by hand.
 func TestBudgetHolderTakenThenDone(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	allowed(t, a, "take", one)
 	allowed(t, a, "check", one, "1", "TestX passes here")
@@ -187,6 +196,7 @@ func TestBudgetHolderTakenThenDone(t *testing.T) {
 }
 
 func TestBudgetHolderByHandThenDone(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	allowed(t, a, "set", one, "--assignee", "tester")
 	allowed(t, a, "set", one, "--state", "doing")
@@ -197,6 +207,7 @@ func TestBudgetHolderByHandThenDone(t *testing.T) {
 
 // A name handed to while doing is recorded though the task ends done.
 func TestBudgetHolderReassignedThenDone(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "other"
 	allowed(t, a, "take", one)
@@ -209,6 +220,7 @@ func TestBudgetHolderReassignedThenDone(t *testing.T) {
 // The one who leaves is recorded when the assignee changes under it, though
 // it never takes again: set --assignee, and the HandOver of a gone session.
 func TestBudgetLeaverViaSetAssignee(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	allowed(t, a, "set", one, "--assignee", "leaver")
 	allowed(t, a, "set", one, "--state", "doing")
@@ -219,6 +231,7 @@ func TestBudgetLeaverViaSetAssignee(t *testing.T) {
 }
 
 func TestBudgetLeaverViaHandOver(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "leaver"
 	allowed(t, a, "take", one)
@@ -237,6 +250,7 @@ func TestBudgetLeaverViaHandOver(t *testing.T) {
 
 // The name handed to by HandOver is recorded though the task ends done.
 func TestBudgetHandedToViaHandOverThenDone(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "leaver"
 	allowed(t, a, "take", one)
@@ -290,6 +304,7 @@ var (
 // zknz8h round 3 (finch E1): hug task edit makes a holder: state doing and an
 // assignee by hand, then another edit takes both away.
 func TestBudgetHolderViaEditThenEditAway(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	editAs(t, a, one, editDoingTester...)
 	editAs(t, a, one, editTodoNobody...)
@@ -301,6 +316,7 @@ func TestBudgetHolderViaEditThenEditAway(t *testing.T) {
 
 // E1c: made a holder by edit, the task ends done.
 func TestBudgetHolderViaEditThenDone(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	editAs(t, a, one, editDoingTester...)
 	allowed(t, a, "check", one, "1", "TestX passes here")
@@ -311,6 +327,7 @@ func TestBudgetHolderViaEditThenDone(t *testing.T) {
 // The assignee a doing task has before an edit is recorded too: a task file
 // written with no held_by, edited back to todo, still has its holder.
 func TestBudgetHolderLeavesByEdit(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	rawEdit(t, a, one, "state: todo", "state: doing")
 	rawEdit(t, a, one, "assignee: []", "assignee: [\"tester\"]")
@@ -321,6 +338,7 @@ func TestBudgetHolderLeavesByEdit(t *testing.T) {
 // finch SHOULD 1 kill C: the give-back records the assignee it clears, for a
 // doing task written with no held_by.
 func TestBudgetGiveBackRecordsAssignee(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	rawEdit(t, a, one, "state: todo", "state: doing")
 	rawEdit(t, a, one, "assignee: []", "assignee: [\"tester\"]")
@@ -330,6 +348,7 @@ func TestBudgetGiveBackRecordsAssignee(t *testing.T) {
 
 // kill B: HandOver records the name it takes the task from.
 func TestBudgetHandOverRecordsFrom(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	rawEdit(t, a, one, "state: todo", "state: doing")
 	rawEdit(t, a, one, "assignee: []", "assignee: [\"leaver\"]")
@@ -348,6 +367,7 @@ func TestBudgetHandOverRecordsFrom(t *testing.T) {
 
 // kill F: set --assignee records the names it replaces.
 func TestBudgetSetAssigneeRecordsOld(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	rawEdit(t, a, one, "state: todo", "state: doing")
 	rawEdit(t, a, one, "assignee: []", "assignee: [\"leaver\"]")
@@ -360,6 +380,7 @@ func TestBudgetSetAssigneeRecordsOld(t *testing.T) {
 // kill L: a name only assigned while the task is todo never held it, and may
 // still set the budget.
 func TestBudgetTodoAssigneeMaySetBudget(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	allowed(t, a, "set", one, "--assignee", "tester")
 	a.Env["HUG_USER"] = "third"
@@ -371,6 +392,7 @@ func TestBudgetTodoAssigneeMaySetBudget(t *testing.T) {
 // An edit records an assignee only on a doing task: a name assigned while
 // the task is todo, then edited, never held it (kills "no state test").
 func TestBudgetTodoAssigneeEditedMaySetBudget(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	allowed(t, a, "set", one, "--assignee", "tester")
 	editAs(t, a, one, `title: "First"`, `title: "Edited"`)
@@ -383,6 +405,7 @@ func TestBudgetTodoAssigneeEditedMaySetBudget(t *testing.T) {
 // finch's X1 (zknz8h round 3, kills N1): hug task edit records the holder in
 // the edit's own commit: held_by is in HEAD's file and nothing is left over.
 func TestBudgetEditHolderIsInTheEditsCommit(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	editAs(t, a, one, editDoingTester...)
 	var p string

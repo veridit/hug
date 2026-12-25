@@ -64,6 +64,7 @@ const personCheck = "@jhf: confirms on his board after release"
 // the release, not active; an own open check keeps it active and the reply
 // names it; no open check leaves it active for done.
 func TestLandWaitsOnReleaseForPersonChecks(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.peopleBoard()
 	f.released()
@@ -96,6 +97,7 @@ func TestLandWaitsOnReleaseForPersonChecks(t *testing.T) {
 
 // Check 2: the release's shipped note ends the wait and asks the person.
 func TestReleaseEndsLandWaitAndAsksPerson(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.peopleBoard()
 	f.released()
@@ -118,6 +120,7 @@ func TestReleaseEndsLandWaitAndAsksPerson(t *testing.T) {
 // A repo with no v* tag never releases: the person is asked at once, not
 // left waiting for ever.
 func TestLandAsksPersonAtOnceWhenRepoDoesNotRelease(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.peopleBoard()
 	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
@@ -135,6 +138,7 @@ func TestLandAsksPersonAtOnceWhenRepoDoesNotRelease(t *testing.T) {
 // with no approval closes as before; a squashed land, whose note says
 // 'on main', counts.
 func TestDoneRefusedBeforeLand(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("Unlanded", "x.txt", "x\n")
 	code, out := runText(f.a, "done", x, "--as", "crab")
@@ -194,6 +198,7 @@ func TestDoneRefusedBeforeLand(t *testing.T) {
 
 // A deduce 'landed SHA on main' note (a land by hand) counts the same way.
 func TestDoneAfterDeduceLandedNoteCloses(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	h, _ := f.task("By hand", "h.txt", "h\n")
 	f.moveMain("hand.txt", "hand\n")
@@ -249,6 +254,7 @@ func TestDoneRefusedForUnlandedSecondRound(t *testing.T) {
 
 // No origin/main to judge by: done closes as today.
 func TestDoneWithoutOriginMainCloses(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	id := newTicket(t, a, "No remote")

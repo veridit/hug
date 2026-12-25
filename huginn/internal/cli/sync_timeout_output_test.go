@@ -20,6 +20,7 @@ const timeoutReportPhase = "retained-phase-fixture: waiting for run lock"
 // This test fails only in the subprocess selected by the parent below.
 // It calls settled's actual failure path directly, without sleeping 30 s.
 func TestSyncTimeoutFailureHelper(t *testing.T) {
+	t.Parallel()
 	receipt := os.Getenv(timeoutReportFixture)
 	if receipt == "" {
 		return
@@ -97,6 +98,7 @@ func TestSettleWaitsOnProgressNotAClock(t *testing.T) {
 // and prove the source directory is already gone when the parent reads it.
 // This is a deterministic failure-output check, not a timing assertion.
 func TestSyncTimeoutFailureRetainsPhases(t *testing.T) {
+	t.Parallel()
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -137,6 +139,7 @@ const earlyReturnHead = "hug task new early-return-fixture"
 // The same assertion helper called by TestSettledWaitsForSlowChild, forced
 // without a six-second child delay or a probabilistic background failure.
 func TestSyncEarlyReturnFailureHelper(t *testing.T) {
+	t.Parallel()
 	receipt := os.Getenv(timeoutReportFixture)
 	if receipt == "" {
 		return
@@ -159,6 +162,7 @@ func TestSyncEarlyReturnFailureHelper(t *testing.T) {
 }
 
 func TestSyncEarlyReturnFailureRetainsPhases(t *testing.T) {
+	t.Parallel()
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)

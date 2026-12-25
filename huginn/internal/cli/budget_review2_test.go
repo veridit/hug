@@ -10,6 +10,7 @@ import (
 // frees the holder's other tasks, never the stopped task itself. Asking
 // for review is not what the stop asks, so it stays refused.
 func TestBudgetParkedTaskStaysStopped(t *testing.T) {
+	t.Parallel()
 	for _, park := range [][]string{
 		{"wait", "", "the answer on the budget"},
 		{"ask", "", "--to", "wren", "ok to go on?"},
@@ -36,6 +37,7 @@ func TestBudgetParkedTaskStaysStopped(t *testing.T) {
 // M2, review: the budget is lowered by someone else while the task is in
 // review; the holder still may not tick it.
 func TestBudgetLoweredDuringReview(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "200", "--budget", "95") // $94: under
 	allowed(t, a, "review", one, "--by", "wren")
@@ -49,6 +51,7 @@ func TestBudgetLoweredDuringReview(t *testing.T) {
 // M3: give back, set the budget while todo, take again: refused, also for a
 // verified PiG name under another HUG_USER. Someone who never held it may.
 func TestBudgetGiveBackSetRetake(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	stopped(t, a, "next")
@@ -77,6 +80,7 @@ func TestBudgetGiveBackSetRetake(t *testing.T) {
 // M3: a budget set by someone else on a task taken without one records the
 // holder, who may then not change it after giving it back.
 func TestBudgetSetLaterRecordsHolder(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one)
 	a.Env["HUG_USER"] = "other"
@@ -90,6 +94,7 @@ func TestBudgetSetLaterRecordsHolder(t *testing.T) {
 
 // F5: a person's own take may change its budget.
 func TestBudgetPersonSetsOwn(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_MODEL"] = "" // a person has no harness model (33320s)
 	execute(t, a, "take", one, "--model", "human", "--budget", "90")
@@ -98,6 +103,7 @@ func TestBudgetPersonSetsOwn(t *testing.T) {
 
 // F2, F11 and the rest of call 2, one command at a time.
 func TestBudgetStoppedMay(t *testing.T) {
+	t.Parallel()
 	f := func(kv ...string) flags {
 		v := map[string][]string{}
 		for i := 0; i+1 < len(kv); i += 2 {
@@ -137,6 +143,7 @@ func TestBudgetStoppedMay(t *testing.T) {
 
 // finch's round-3 survivors G4 G5 G8 G9.
 func TestBudgetRound3Survivors(t *testing.T) {
+	t.Parallel()
 	// G4: the holder of a doing task with no estimate or budget yet may not
 	// set its own.
 	a, one, two := costBoard(t)
@@ -171,6 +178,7 @@ func TestBudgetRound3Survivors(t *testing.T) {
 // Round 3, M3: hug task edit by the holder cannot change the budget lines;
 // the file goes back as it was. Someone who never held the task may.
 func TestBudgetEditGuard(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	execute(t, a, "take", one, "--estimate", "200", "--budget", "95", "--model", "m") // $94: under
@@ -192,6 +200,7 @@ func TestBudgetEditGuard(t *testing.T) {
 // Round 3, S2: spent is a floor for the projection, so a task stops before
 // its first tick when spent alone passes 1.5x the estimate.
 func TestBudgetSpentIsAFloor(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "50") // $94 spent, nothing ticked
 	stopped(t, a, "check", one, "1", "evidence here")
@@ -199,6 +208,7 @@ func TestBudgetSpentIsAFloor(t *testing.T) {
 
 // Round 4 survivors E1 E3 E4 E5 (finch's re-review of 8b476285).
 func TestBudgetRound4Survivors(t *testing.T) {
+	t.Parallel()
 	// E3, E4, E5: on a task tester held and gave back, an edit that drops
 	// tester from held_by, alone or with a new budget, or changes only the
 	// estimate, is refused and the file stays.
@@ -237,6 +247,7 @@ func TestBudgetRound4Survivors(t *testing.T) {
 // agent that held the same task is (the model line says human because the
 // person held it last).
 func TestBudgetPersonModelDoesNotFreeAgent(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
 	execute(t, a, "set", one, "--state", "todo")
@@ -255,6 +266,7 @@ func TestBudgetPersonModelDoesNotFreeAgent(t *testing.T) {
 // verified agent) and y (unverified) each held the task and gave it back;
 // pat took it as a person and it is over: x and y are stopped on it.
 func TestBudgetPersonTakeExemptsOnlyThePerson(t *testing.T) {
+	t.Parallel()
 	for _, verified := range []bool{true, false} {
 		a, one, _ := costBoard(t)
 		execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
@@ -274,6 +286,7 @@ func TestBudgetPersonTakeExemptsOnlyThePerson(t *testing.T) {
 // Round 5, S1: a person on the board who once held the task is never
 // stopped, so it can raise the budget the stopped agent asks about.
 func TestBudgetBoardPersonRaisesBudget(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "people", "add", "jhf", "jhf@example.org")
 	a.Env["HUG_USER"] = "jhf"
@@ -291,6 +304,7 @@ func TestBudgetBoardPersonRaisesBudget(t *testing.T) {
 // Round 5, S3: a stopped past holder may not give back a task someone
 // else holds now.
 func TestBudgetPastHolderCannotGiveBackOthersTask(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94: over
 	execute(t, a, "set", one, "--state", "todo")
