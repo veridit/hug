@@ -2,6 +2,7 @@ package msg
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -120,7 +121,7 @@ func TestACancelledWakeIsNotFiredAndAFiredOneCannotBeCancelled(t *testing.T) {
 	w2.pastDue(3 * time.Hour)
 	w2.env(w2.repoA).FireDue()
 	_, code, out = w2.cli(w2.sessions["alice"], "wakes", "--cancel", id2)
-	if code == 0 || !strings.Contains(out, "already fired") || !hasFix(out) {
+	if code == 0 || !strings.Contains(out, "already fired") || !strings.Contains(out, `"fix":"hug msg`) {
 		t.Errorf("cancelling a fired wake: exit %d, want a refusal 'already fired' with a fix\n%s", code, out)
 	}
 }
@@ -171,16 +172,22 @@ func TestWakesRepairsAMissingFileAndReportsAGoneRepositoryOnce(t *testing.T) {
 	if _, err := os.Stat(f); err != nil {
 		t.Errorf("hug msg wakes did not repair the file: %v", err)
 	}
-	// A second entry for a repository that is gone does not block the first.
-	b, _ := os.ReadFile(f)
-	gone := filepath.Join(w.root, "gone", ".git")
-	bad := strings.Replace(string(b), w.repoOffice(w.repoA), gone, 1)
-	must(t, os.WriteFile(f, []byte(strings.TrimSuffix(string(b), "}\n")+`,"gone":`+"1}\n"), 0o644))
-	_ = bad
+	// An entry for a repository that is gone does not block the other one,
+	// and hug msg wakes tells of it once.
+	var wf wakeFile
+	raw, _ := os.ReadFile(f)
+	must(t, json.Unmarshal(raw, &wf))
+	wf.Wakes = append([]wakeEntry{{ID: "zzzzzz", Repo: filepath.Join(w.root, "gone", ".git"), Name: "ghost", Due: "2026-12-07T21:30:00Z"}}, wf.Wakes...)
+	raw, _ = json.Marshal(wf)
+	must(t, os.WriteFile(f, raw, 0o644))
 	w.pastDue(3 * time.Hour)
 	w.env(w.repoA).FireDue()
 	if got := d.to(w.sessions["alfred"]); len(got) != 1 {
 		t.Errorf("pushed %d times, want 1", len(got))
+	}
+	r, _, out = w.cli(w.sessions["alice"], "wakes")
+	if p, _ := r["problems"].([]any); len(p) != 1 || !strings.Contains(out, "zzzzzz") {
+		t.Errorf("hug msg wakes: want the gone repository reported once\n%s", out)
 	}
 }
 
@@ -189,7 +196,7 @@ func TestAtNeedsAFutureTimeAndOneAddressee(t *testing.T) {
 	alice := w.sessions["alice"]
 	for _, at := range []string{"yesterday", "2020-01-01 09:00", "+0m"} {
 		_, code, out := w.cli(alice, "send", "alfred", "x", "--at", at)
-		if code == 0 || !hasFix(out) {
+		if code == 0 || !strings.Contains(out, `"fix":"hug msg`) {
 			t.Errorf("--at %q: exit %d, want a refusal with a fix\n%s", at, code, out)
 		}
 	}

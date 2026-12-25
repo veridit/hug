@@ -119,7 +119,7 @@ func (e Env) sent(c me, unreadOnly bool) (Reply, error) {
 		}
 		for _, b := range files {
 			var m Message
-			if json.Unmarshal(b, &m) != nil || m.ID == "" || !sentBy(c, m) {
+			if json.Unmarshal(b, &m) != nil || m.ID == "" || !sentBy(c, m) || e.hidden(o, m) {
 				continue
 			}
 			switch {

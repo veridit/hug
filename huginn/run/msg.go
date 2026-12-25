@@ -36,7 +36,7 @@ func msgEnv() msg.Env {
 	cwd, _ := os.Getwd()
 	data := datadir.Dir(nil)
 	return msg.Env{Home: home, JcodeHomes: homes, Getenv: os.Getenv, Cwd: cwd, PID: os.Getpid(), ParentPID: harness.ParentPID, ProcName: harness.ProcName, Now: time.Now,
-		AgentsDir: filepath.Join(data, "agents"), FreshDir: filepath.Join(data, "team", "fresh"), AgyBase: filepath.Join(data, "antigravity"), PigDirs: piginbox.AgentDirs(os.Getenv),
+		AgentsDir: filepath.Join(data, "agents"), WakeFile: wakeFile(), FreshDir: filepath.Join(data, "team", "fresh"), AgyBase: filepath.Join(data, "antigravity"), PigDirs: piginbox.AgentDirs(os.Getenv),
 		Running: harness.PIDRunning, Listener: lsofListener}
 }
 
@@ -79,7 +79,10 @@ func DeliverMsgTeam(session, user, folder string) ([]string, error) {
 }
 
 // MsgMain runs hug msg ARGS (hug message is the same).
-func MsgMain(args []string) int { return msg.Main(msgEnv(), args, os.Stdout, os.Stderr) }
+func MsgMain(args []string) int {
+	FireDueWakes()
+	return msg.Main(msgEnv(), args, os.Stdout, os.Stderr)
+}
 
 // SendMsg is hug land's message to its caller about task taskID, sent as
 // "hug land" (1tym83): the caller's session need not be running hug msg.
@@ -164,3 +167,24 @@ func AgentName(harnessName, id string) string { return msgEnv().AgentName(harnes
 
 // AgentsDir is where hug keeps agent names.
 func AgentsDir() string { return filepath.Join(datadir.Dir(nil), "agents") }
+
+// wakeFile is the machine-local list of pending wakes (qsv5yk).
+func wakeFile() string { return filepath.Join(datadir.Dir(nil), "wakes.json") }
+
+// FireDueWakes fires the wakes that have come due, if any: a stat and a
+// small read when nothing is pending; git and the full environment only
+// when something is due. The mcp, the team run and hug msg/task calls use it.
+func FireDueWakes() {
+	if msg.WakesDue(wakeFile(), time.Now()) {
+		msgEnv().FireDue()
+	}
+}
+
+// WakeLoop is the mcp's timer (qsv5yk): every 30 s it fires what is due
+// for any repository on this machine, however idle the session is.
+func WakeLoop(ctx context.Context) {
+	FireDueWakes()
+	t := time.NewTicker(30 * time.Second)
+	defer t.Stop()
+	msg.RunWakes(ctx, t.C, msg.Env{WakeFile: wakeFile(), Now: time.Now}, msgEnv)
+}

@@ -62,6 +62,7 @@ func Main(args []string) int {
 		}
 		return 0
 	}
+	FireDueWakes() // qsv5yk: a stat when nothing is pending
 	return a.Run(ctx, args)
 }
 
