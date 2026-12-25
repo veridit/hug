@@ -54,6 +54,10 @@ hug land (crab): step: CI run 51747952955 on 830998967cff15c30e2d432faf8b425e150
 hug land (crab): step: local green 830998967cff15c30e2d432faf8b425e150bee4c extras
 hug land (crab): step: local green 830998967cff15c30e2d432faf8b425e150bee4c macos
 hug land (crab): on main 99575761f32d525e8ea7796504f3f00696262f72 (CI RUN 51747952955, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 9760b11 on main 2026-12-25: hug records a touch for each successful task command; cost reads them (g7db6z)
+landed c8df1f3 on main 2026-12-25: touch-read sessions stay in the cache; structured task_* calls stay read…
+landed 608be0c on main 2026-12-25: touchIndex gives each touch once (g7db6z)
+landed 9957576 on main 2026-12-25: Land g7db6z on main (g7db6z)
 ## History
 - 2026-12-25T01:43 todo -> doing/active (take)
 - 2026-12-25T01:56 doing/active -> doing/waiting (wait until 2026-12-26)

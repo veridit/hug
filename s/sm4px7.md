@@ -49,6 +49,11 @@ hug land (crab): step: pushed 830998967cff15c30e2d432faf8b425e150bee4c to ci/g7d
 hug land (crab): step: CI run 51747952955 on 830998967cff15c30e2d432faf8b425e150bee4c
 hug land (crab): step: local green 830998967cff15c30e2d432faf8b425e150bee4c extras
 hug land (crab): step: local green 830998967cff15c30e2d432faf8b425e150bee4c macos
+landed cbcb7d7 on main 2026-12-25: Test: the agent section is at most half its shipped length and keeps every…
+landed a594f5d on main 2026-12-25: Shorten the hug section setup puts in AGENTS.md to half its length (sm4px7)
+landed 9fc3a47 on main 2026-12-25: Changelog (sm4px7)
+landed a25c2e6 on main 2026-12-25: Section: delivery rule reworded, a todo task can be asked about; hash and…
+landed 8309989 on main 2026-12-25: Land sm4px7 on main (sm4px7)
 ## History
 - 2026-12-25T02:21 todo -> doing/active (take)
 - 2026-12-25T03:05 doing/active -> doing/review (review: panda ticked the last own check)
