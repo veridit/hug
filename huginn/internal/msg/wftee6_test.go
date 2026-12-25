@@ -160,3 +160,30 @@ func TestHolderWithAnEndedSessionInMyRepoStillWaitsForIt(t *testing.T) {
 		t.Fatalf("to %q exit %d, want the ended panda %s in repoA's worktree\n%s", str(r, "to", "session"), code, ended, out)
 	}
 }
+
+// wftee6, the trial's case: the ended namesake is a PiG session of another
+// repository. A holder here still gets it on this board; a name that holds
+// nothing is refused with the pig's id.
+func TestEndedPigNamesakeElsewhere(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	old := w.pig(w.repoB)
+	if _, code, out := old.cli("name", "wren"); code != 0 {
+		t.Fatalf("name wren: exit %d\n%s", code, out)
+	}
+	old.stopExtension()
+	fakeProcsMu.Lock()
+	delete(fakeProcs, old.pid) // pig itself is gone too: the session has ended
+	fakeProcsMu.Unlock()
+	r, code, out := w.cli(w.sessions["alice"], "send", "wren", "hi")
+	refused(t, w, r, code, out, "no wren on this board")
+	if want := commandLine("hug msg send "+old.id, []string{"hi"}); str(r, "fix") != want {
+		t.Errorf("fix %q, want %q", str(r, "fix"), want)
+	}
+	noneFiled(t, w)
+	setTask(t, w.repoA, "abc123", "wren")
+	r, code, out = w.cli(w.sessions["alice"], "send", "wren", "hi")
+	if code != 0 || str(r, "to", "harness") != "team" || str(r, "to", "session") == old.id {
+		t.Fatalf("a holder wren: exit %d to %q/%q\n%s", code, str(r, "to", "harness"), str(r, "to", "session"), out)
+	}
+}
