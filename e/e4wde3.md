@@ -55,3 +55,4 @@ handover: panda: e4wde3, 23hnb9, 5cmkj5 approved at 2b405ee09 (branch e4wde3), c
   APPROVE 2b405ee09ec33796e3835602684ade0739504824. Read whole, all three on one branch. Lands right after the running land.
 - 2026-12-24T23:39 answer 1 delivered to panda (01a2aae7-741a-76fe-a9b8-398bab36705a): hug's PiG extension, pid 90180
 - 2026-12-24T23:40 panda read the answer: hug task note e4wde3
+- 2026-12-24T23:40 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
