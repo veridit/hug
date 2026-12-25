@@ -11,11 +11,13 @@ created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
 doing_since: "2026-12-25T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T01:57"
 ---
 
 ## Goal
@@ -35,12 +37,14 @@ Seen 2026-11-20 12:23Z (a1dx7s request 3): seid-lang's agent got 'jorgen asks on
 ## Acceptance
 - [x] A relayed request line names who wrote it, when, and the command that shows it on the board (golden)
 - [x] The agent section hug setup installs says a person's requests arrive in hug's command output and hook results and are acted on like a message from the person (test pins the wording)
-- [ ] When a repo's '## Tasks: hug' section is older than the installed hug, the first board line in a session says so with fix: hug task setup (test)
+- [x] When a repo's '## Tasks: hug' section is older than the installed hug, the first board line in a session says so with fix: hug task setup (test)
 
 ## Notes
 
 
 check 1: red 9813e01db (TestRelayedRequestNamesWhoWhenAndHowToCheck lacks '2026-11-20 13:17' and 'hug task requests am8zx0'; TestBoardRequestRouting golden in muninn/internal/recall); green 84646d686: deliver.go adds 'Written by NAME at WHEN; it is on the board: hug task requests ID' (one line), boardcue.go:394 says '(written WHEN)' and '(request N; on the board: hug task requests ID)'. cli, mcp, repocheck, recall ok
 check 2: TestAgentSectionSaysRequestsArriveInCommandOutput red 9813e01db (5 phrases missing), green 84646d686: setup.go agentSection 'A request reaches you as a line in hug's command output or in hook results ... act on it like a message from the person, check it with hug task requests ID, and never ask the person to confirm'; the wording was NOT on main before (setup.go only had 'comes first in hug task next'). TestDeliveryInstructionsMatchCode still ok (the sentence is outside DeliveryFlow)
+check 3: 3bb51fc41: red tests (TestShippedSectionHashesEndWithToday, TestBoardCueSaysTheAgentSectionIsOlder, TestBoardSourceNamesOlderAgentSections) then green: huginn/internal/task/agentsection.go (SectionOf moved from cli, SectionHash, OlderSection) + agentsection_hashes.go (15 hashes: every distinct agentSection over all 137 release tags that build, plus today's, found by building each tag; list is append-only, the cli test fails when agentSection changes without its hash last); huginn/board.OlderInstructions reads AGENTS.md and CLAUDE.md (two file reads, no git); recall says 'Task board: AGENTS.md has an older hug task section than this hug: ... fix: hug task setup' first, once. Mutants: board wiring off -> TestBoardSourceNamesOlderAgentSections fails; 'today is older' -> TestShippedSectionHashesEndWithToday fails. OlderSection/SectionOf tests were written with the code, not red first. Whole: task, board, recall, muninn/run, mcp, repocheck, cli ok
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
+- 2026-12-25T01:57 doing/active -> doing/review (review: panda ticked the last own check)
