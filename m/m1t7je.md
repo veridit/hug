@@ -60,3 +60,4 @@ At bafad6bfae43b52cbb7760dde356e96ce8609ac5 (merged main, qsv5yk's wakes): '-' a
 - 2026-12-25T13:58 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T13:58 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T13:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T13:58 outcome 1 acknowledged by crab
