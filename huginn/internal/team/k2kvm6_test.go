@@ -3,6 +3,7 @@
 package team
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -81,7 +82,16 @@ func TestARealMembersRunIsListedAlsoWhenItsPigEnded(t *testing.T) {
 		names = append(names, l.Name)
 	}
 	if got := strings.Join(names, ","); got != "ant,bee" {
-		t.Fatalf("liveMembers = %q, want ant,bee", got)
+		// What hug read, so a miss shows its cause: the rows of both runs and
+		// their children in the process list now.
+		ps, _ := r.c.procs()
+		var rows []string
+		for _, pr := range ps {
+			if pr.Pid == a.run || pr.Pid == b.run || pr.Ppid == a.run || pr.Ppid == b.run {
+				rows = append(rows, fmt.Sprintf("%d<%d %q", pr.Pid, pr.Ppid, pr.Args))
+			}
+		}
+		t.Fatalf("liveMembers = %q, want ant,bee; ant run %d, bee run %d, rows: %s", got, a.run, b.run, strings.Join(rows, "; "))
 	}
 	if !r.liveFile("ant") || !r.liveFile("bee") {
 		t.Fatalf("a real member's live file was removed")
