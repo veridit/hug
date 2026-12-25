@@ -37,6 +37,7 @@ Cause: 'landed SHA on main' is noted only for commits whose message names the ta
 ## Acceptance
 - [x] Test, red first: tasks A and B approved on one tip that only names A; after hug land A both leave landing, B gets the landed note with the approved SHA, and nobody is told to land B
 - [x] Test: B approved on a commit that is not on main stays in landing
+- [ ] Test: after a release tag holds the approved commit of a task no commit subject names, the task gets its shipped note and closes when every check holds
 
 ## Notes
 
