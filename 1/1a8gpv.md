@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T17:49"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T18:23"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ The spent money against the budget stays a hard stop for new work. A projection 
 
 ## Acceptance
 - [x] Test: with the projection over 1.5x the estimate and spent under the budget, check, note and review by the holder are accepted
-- [ ] Test: the stop's fix line names hug task set ID --budget with an amount that lifts it
+- [x] Test: the stop's fix line names hug task set ID --budget with an amount that lifts it
 
 ## Sessions
 - 2026-12-25T17:49 session pig:01a2af2e-3f36-77a9-aaba-c540b9086a1e by sheep from pig:hug-base-engineer-44b4ed43
@@ -54,6 +56,7 @@ Red tests first. Touched packages by name, whole cli once at the end, no pretest
 
 design (sheep), huginn/internal/cli/budget.go. Today: budgetReport sets stop for 'over budget' (spent>budget) and 'projection exceeds 1.5x estimate' (max(projection,spent)>1.5*estimate, unless revised budget covers it); stoppedMay lets a stopped holder only read/ask/wait/answer/sync/resume, note on the stopped task, give back; check/review/done are refused. Proposal: (1) projection needs >=2 ticked checks (budgetReport: done>=2) or it is no stop. (2) Under BOTH stops a holder may still run the record of work: check (tick, strike), note, review, ask, wait, answer, give back, resume, sync, reads. Refused under both: take, next, new/plan, edit, set (other than give back), people add. done stays refused under over-budget (closing is the owner's approval) and passes under projection. (3) The stop's fix line becomes: hug task ask ID --to NAME "Spending alert: spent $S of budget $B, projection $P. To continue: hug task set ID --budget AMOUNT" with AMOUNT = max(spent,projection) rounded up to the next whole dollar, always strictly above both so budgetReport no longer stops (rule wants budget >= projection). (4) Tests red first: stoppedMay table for each stop x command; the 88zt0k case (1 of 4 ticked, spent 3.28, budget 7: check/note/review accepted); fix line contains 'hug task set 1a8gpv --budget 14'-style amount and that amount applied clears the stop. Existing tests that assert check refused under a stop get updated, listed in the review.
 check 1: TestBudgetProjectionStopRefusesOnlyNewWork, TestBudgetOverBudgetStopRefusesOnlyNewWork, TestBudgetDonePassesUnderBothStops, TestBudgetOneTickIsNoProjection (budget_record_test.go) at bd3dd4f030d005ffb0cb8520c718186ed9b08dd5; red first at 6dce2469d (check/strike/done/review refused). Mutants killed: done>=2 -> >=1 fails OneTick+ProjectionStop+FixIgnores; dropping check/strike/review/done from stoppedMay fails 5; dropping new fails OverBudgetStop. Whole cli: ok 779.8s, exit=0 (go test -timeout 30m: load average 54-73 on this Mac, default 10m limit hit once at 600s with no failure shown). repocheck ok.
+check 2: TestBudgetStopFixNamesTheAmountThatLifts: fix line has 'hug task set ID --budget 189' (= floor(max(spent 94, projection 188))+1), applied by another user it clears next; TestBudgetStopFixIgnoresAOneTickProjection: 95 not the one-tick projection. Mutant amount+0 fails both.
 ## History
 - 2026-12-25T17:49 todo -> doing/active (take)
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)
@@ -67,3 +70,4 @@ check 1: TestBudgetProjectionStopRefusesOnlyNewWork, TestBudgetOverBudgetStopRef
 - 2026-12-25T17:52 answer 1 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
 - 2026-12-25T18:22 sheep read the answer: hug task check 1a8gpv 1 "TestBudgetProjectionStopRefusesOnlyNewWork, TestBudgetOverBudgetStopRefusesOnlyNewWork, TestBudgetDonePassesUnderBothSt…"
 - 2026-12-25T18:23 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T18:23 doing/active -> doing/review (review: sheep ticked the last own check)
