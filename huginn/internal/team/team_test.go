@@ -642,3 +642,33 @@ func TestBaseSessionStraightInTheSessionDirIsNotGone(t *testing.T) {
 		t.Fatalf("a gone base was not built again: %q", r.builds())
 	}
 }
+
+// qdxpch: a forked member is only itself. The caller's HUG_USER and HUG_TEAM_*
+// (here a foreman's) never reach the member; its own are the only ones.
+func TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables(t *testing.T) {
+	r := newRig(t)
+	r.c.Env = append(r.c.Env, "HUG_USER=crab", "HUG_TEAM_ROLE=foreman", "HUG_TEAM_RESTART=/caller/marker", "HUG_TEAM_BOARD=/caller/board")
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	var users, roles, leaked []string
+	for _, e := range r.envs[len(r.envs)-1] {
+		switch {
+		case strings.HasPrefix(e, "HUG_USER="):
+			users = append(users, e)
+		case strings.HasPrefix(e, "HUG_TEAM_ROLE="):
+			roles = append(roles, e)
+		case strings.HasPrefix(e, "HUG_TEAM_RESTART=") || strings.HasPrefix(e, "HUG_TEAM_BOARD="):
+			leaked = append(leaked, e)
+		}
+	}
+	if len(users) != 1 || users[0] != "HUG_USER=wren" {
+		t.Fatalf("HUG_USER entries %q, want exactly HUG_USER=wren", users)
+	}
+	if len(roles) != 1 || roles[0] != "HUG_TEAM_ROLE=engineer" {
+		t.Fatalf("HUG_TEAM_ROLE entries %q, want exactly HUG_TEAM_ROLE=engineer", roles)
+	}
+	if len(leaked) != 0 {
+		t.Fatalf("the caller's team variables reached the member: %q", leaked)
+	}
+}
