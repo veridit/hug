@@ -62,6 +62,7 @@ landed 9ae1f0c on main 2026-12-24: Fix: stale size after a compaction, strike wi
 landed ebc992a on main 2026-12-24: Red tests: the member is told after a completed compaction (e4wde3 check 3)
 landed 2b405ee on main 2026-12-24: e4wde3: a member is told after a completed compaction that its context is small…
 landed aaf6ccf on main 2026-12-25: Land e4wde3 on main (e4wde3)
+hug land (crab): on main aaf6ccf43f0a37b306adbc3cd9ea970f4af4fe00 (CI RUN 51721937463 18/18)
 ## History
 - 2026-12-24T22:24 todo -> doing/active (take)
 - 2026-12-24T23:39 doing/active -> doing/review (review: panda ticked the last own check)
