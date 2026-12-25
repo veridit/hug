@@ -52,7 +52,14 @@ func (c Config) Run(arg string) error {
 	stop := c.watch()
 	defer stop()
 	var hc handoverCount
-	for {
+	if c.carried != nil {
+		hc = c.carried.apply(&c)
+	}
+	told := map[string]bool{}
+	for first := true; ; first = false {
+		if !first && c.takeOver(role, &hc, told) {
+			return nil // this process is now the installed hug (b5xz4c)
+		}
 		os.Remove(c.IdleMarkerPath()) // the next pig's idleness is its own
 		c.rs.started(c.now())
 		err := c.Fork(role)
