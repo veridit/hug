@@ -1,7 +1,7 @@
 ---
 id: yyz3es
 title: "hug land names the wrong branch when one is missing"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -9,12 +9,11 @@ labels: ["land"]
 rank: "zzzzzzzzzzt"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T00:04"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T02:10"
 ---
 
 ## Goal
@@ -62,6 +61,7 @@ landed eb7801b on main 2026-12-25: Red tests: one message says reason once, shar
 landed 3cb797f on main 2026-12-25: A shared-tip batch resumes; a refused batch's message says reason and fix once…
 landed a8fd45f on main 2026-12-25: Land yyz3es on main (yyz3es)
 shipped in v2612.0.44 (6786daf)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T00:04 todo -> doing/active (take)
 - 2026-12-25T00:23 doing/active -> doing/review (review: panda ticked the last own check)
@@ -87,3 +87,4 @@ shipped in v2612.0.44 (6786daf)
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
 - 2026-12-25T02:10 answer 3 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T02:10 doing/landing -> done (done); was doing_since: 2026-12-25T00:04
