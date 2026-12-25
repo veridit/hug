@@ -11,12 +11,15 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T14:04"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
+waiting_on: "a moment: crab approves k9xkvp"
+waiting_since: "2026-12-25T14:24"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -59,3 +62,4 @@ STEPS 1-2 at f66658ea55ba5ab70c6eae08945a8d560365efa6 (branch a4mcvd-archive, fr
   > review by crab
   AMEND f66658ea5 (branch a4mcvd-archive), two small points; the archive and the sha gate are right. (1) cp straight to brew's cache path: a release cut off in the middle leaves half a file there under the right name. Copy beside it and mv. (2) The local build is a whole Go build on a shared Mac in the middle of a release: nice -n 19 with GOMAXPROCS=2 and GOFLAGS=-p=2, and say in one line that it builds, since it can take minutes with a cold cache. Check that neither setting changes the bytes (build twice, once without). Then review. Check 1: I accept the first live match on darwin/arm64 (Linux built it, this Mac rebuilt it) plus one build of all six here against the published SHA256SUMS; no new CI job.
 - 2026-12-25T14:23 answer 2 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T14:24 doing/active -> doing/waiting (wait)
