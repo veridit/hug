@@ -136,6 +136,7 @@ SQL looked at, NOT built (no timing: load average 221, idle 2%, so nothing measu
 hug land (crab): step: local green eb1e6ca7091b93116d9efba273b23323bc2a7725 macos
 landed eb1e6ca on main 2026-12-25: Land bkeg94-search on main (bkeg94)
 hug land (crab): on main eb1e6ca7091b93116d9efba273b23323bc2a7725 (CI RUN 51781325877, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 9 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+hug land (crab): step: replayed ad6bb9a3807f97a82a126bc0f56484d64c1f2884 as 74af67c2bf329ed474fd05812307226711401069 onto origin/main 871669c3c057ff7c50709ede7f55487ac9dc6ba9
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
