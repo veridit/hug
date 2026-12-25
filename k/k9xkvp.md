@@ -1,0 +1,33 @@
+---
+id: k9xkvp
+title: "hug task note ID - reads the note from stdin, as answer ID - does"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+hug task note ID - keeps the text from stdin, so a long note is not saved as a bare dash.
+
+## Purpose
+crab 2026-12-25: hug task note qsv5yk - < file said nothing and saved '-'. answer, check, request and resolve read - as stdin, so note is expected to.
+
+## Principle
+Same rule and same code as hug task answer ID -. Empty stdin is refused with a fix line and writes nothing.
+
+## Details
+Look for other commands that take free text and save a bare '-': ask, drop, wait, strike --reason.
+
+## Depends on
+
+## Acceptance
+- [ ] Test, red first: note ID - with text on stdin keeps the text verbatim over several lines
+- [ ] Test: empty stdin is refused with a fix line, and nothing is written
+- [ ] A note lists each command that takes free text and what it does with -, and those that save a bare dash are fixed
+
+## Notes
