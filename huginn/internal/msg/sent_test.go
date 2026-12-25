@@ -61,7 +61,7 @@ func TestSentShowsReadDeliveredAndUnreadWithTheirState(t *testing.T) {
 		t.Fatalf("alice -> fox: want pushed, exit %d\n%s", code, out)
 	}
 	idDel := str(rDel, "id")
-	rUn, code, out := w.cli(alice, "send", "bob", "bob is away")
+	rUn, code, out := w.cli(alice, "send", bob, "bob is away")
 	if code != 0 || rUn["pushed"] == true {
 		t.Fatalf("alice -> closed bob: want filed, not pushed, exit %d\n%s", code, out)
 	}
@@ -188,7 +188,7 @@ func TestSentUnreadAndTheDefaultLimit(t *testing.T) {
 	}
 	w.close(bob)
 	for i := 0; i < 21; i++ {
-		if _, code, out := w.cli(alice, "send", "bob", "waiting"); code != 0 {
+		if _, code, out := w.cli(alice, "send", bob, "waiting"); code != 0 {
 			t.Fatalf("alice -> bob: exit %d\n%s", code, out)
 		}
 	}
@@ -204,7 +204,7 @@ func TestSendToAMemberNotLiveEndsWithNextSent(t *testing.T) {
 	w.jcodeDaemon()
 	alice, bob := w.sessions["alice"], w.sessions["bob"]
 	w.close(bob)
-	r, code, out := w.cli(alice, "send", "bob", "hello")
+	r, code, out := w.cli(alice, "send", bob, "hello")
 	if code != 0 || str(r, "next") != "hug msg sent" {
 		t.Errorf("send to a closed session: next = %q, want hug msg sent (exit %d)\n%s", str(r, "next"), code, out)
 	}

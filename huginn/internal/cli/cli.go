@@ -64,7 +64,61 @@ Exit: 0 success, 1 error, 2 usage, 3 blocked, 4 no next task, 5 upgrade has chan
 next: hug task next
 `
 
-var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "defects", "lint", "sync", "deduce", "land", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "file", "reflections", "help"}
+var Commands = []string{
+	"setup",
+	"init",
+	"new",
+	"ls",
+	"search",
+	"show",
+	"edit",
+	"move",
+	"take",
+	"done",
+	"check",
+	"strike",
+	"promote",
+	"note",
+	"dep",
+	"set",
+	"drop",
+	"wait",
+	"ask",
+	"resume",
+	"review",
+	"design",
+	"answer",
+	"request",
+	"resolve",
+	"requests",
+	"coordinator",
+	"memory",
+	"plan",
+	"next",
+	"rebalance",
+	"types",
+	"states",
+	"people",
+	"tags",
+	"models",
+	"defects",
+	"lint",
+	"sync",
+	"deduce",
+	"land",
+	"import",
+	"board",
+	"tui",
+	"mcp",
+	"install",
+	"uninstall",
+	"upgrade",
+	"attach",
+	"detach",
+	"file",
+	"reflections",
+	"help",
+}
 
 type UsageError struct {
 	Problem, Fix string
@@ -477,7 +531,16 @@ func filterTag(f flags) string {
 // readsStdin are the commands whose free text may be "-", read from stdin by
 // textArg (a.textArg). Any other command given a "-" as an argument or a flag
 // value refuses it in refuseDash: it would save a bare dash (k9xkvp).
-var readsStdin = []string{"answer", "ask", "check", "design", "note", "request", "resolve", "wait"}
+var readsStdin = []string{
+	"answer",
+	"ask",
+	"check",
+	"design",
+	"note",
+	"request",
+	"resolve",
+	"wait",
+}
 
 // refuseDash is the one place a "-" meant as stdin is refused for a command
 // that does not read it, whatever its text argument or flag is called.
@@ -623,10 +686,77 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label tag mine jsonl epic release releases as model asked to cost", "search": "state type priority label tag mine epic as model limit", "board": "type priority label tag mine all epic wide as model", "next": "type priority label tag mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover read-handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{
+	"install":     "all-instances jcode-home dry-run",
+	"uninstall":   "all-instances jcode-home dry-run",
+	"new":         "type priority goal purpose principle details accept dep label tag top after as model",
+	"ls":          "state type priority label tag mine jsonl epic release releases as model asked to cost",
+	"search":      "state type priority label tag mine epic as model limit",
+	"board":       "type priority label tag mine all epic wide as model",
+	"next":        "type priority label tag mine epic as model",
+	"take":        "as model branch worktree with estimate budget from reason",
+	"strike":      "reason undo as model",
+	"design":      "clear as model for show",
+	"wait":        "as model on show until ci",
+	"ask":         "as model to check show after top withdraw reason",
+	"note":        "as model handover read-handover",
+	"check":       "as model",
+	"review":      "as model by show",
+	"answer":      "as model",
+	"request":     "as model task",
+	"resolve":     "as model",
+	"requests":    "all as model",
+	"coordinator": "clear",
+	"memory":      "",
+	"done":        "reflect as model",
+	"reflections": "all by-instruction",
+	"tui":         "as model",
+	"move":        "before after top",
+	"plan":        "add drop after",
+	"dep":         "add remove",
+	"set":         "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect",
+	"import":      "dry-run cite cleanup model",
+	"show":        "file",
+	"lint":        "code summary",
+	"sync":        "background-pass",
+	"deduce":      "since",
+	"land":        "as model allow-skip",
+	"attach":      "name note replace safe-reason content",
+	"people":      "name",
+	"tags":        "",
+	"models":      "",
+	"defects":     "check",
+	"upgrade":     "apply machine tags min",
+	"file":        "",
+}
 
 // boolFlags take no value.
-var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "read-handover", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
+var boolFlags = []string{
+	"json",
+	"jsonl",
+	"wide",
+	"help",
+	"mine",
+	"asked",
+	"releases",
+	"cost",
+	"top",
+	"dry-run",
+	"apply",
+	"machine",
+	"tags",
+	"cleanup",
+	"all-instances",
+	"all",
+	"replace",
+	"summary",
+	"undo",
+	"read-handover",
+	"clear",
+	"by-instruction",
+	"allow-skip",
+	strings.TrimPrefix(SyncChildArg, "--"),
+}
 
 func parse(args []string, allowed string, optionalValue ...string) (flags, error) {
 	f := flags{values: map[string][]string{}}
@@ -683,7 +813,30 @@ func (f flags) has(k string) bool { _, ok := f.values[k]; return ok }
 // as their value. Both accept task:ID, the form running text uses, and are
 // turned into the bare id here so every reply and printed command shows
 // the bare id and runs when pasted into a shell (xxvm6t).
-var refCommands = []string{"show", "edit", "move", "take", "done", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "check", "strike", "promote", "note", "dep", "set", "attach", "detach"}
+var refCommands = []string{
+	"show",
+	"edit",
+	"move",
+	"take",
+	"done",
+	"drop",
+	"wait",
+	"ask",
+	"resume",
+	"review",
+	"design",
+	"answer",
+	"request",
+	"resolve",
+	"check",
+	"strike",
+	"promote",
+	"note",
+	"dep",
+	"set",
+	"attach",
+	"detach",
+}
 var refFlags = []string{"before", "after", "dep", "add", "remove", "parent", "epic"}
 
 func bareRefs(cmd string, f *flags) {

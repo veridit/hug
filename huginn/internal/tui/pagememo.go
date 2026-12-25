@@ -106,6 +106,9 @@ type pageFacts struct {
 	// paragraphs or entries each holds.
 	details, notes, history                         string
 	detailsParagraphs, notesEntries, historyEntries int
+	// The records hug keeps for itself (3jnpdq): Sessions and Reviews.
+	sessions, reviews               string
+	sessionsEntries, reviewsEntries int
 }
 
 type mdKey struct {
@@ -173,6 +176,8 @@ func (m model) workFacts(t task.Task, d *task.Document) *pageFacts {
 	f.details, f.notes, f.history = text("details"), text("notes"), text("history")
 	worked("facts", len(f.details)+len(f.notes)+len(f.history))
 	f.detailsParagraphs, f.notesEntries, f.historyEntries = paragraphs(f.details), entries(f.notes), entries(f.history)
+	f.sessions, f.reviews = text("sessions"), text("reviews")
+	f.sessionsEntries, f.reviewsEntries = entries(f.sessions), entries(f.reviews)
 	return f
 }
 

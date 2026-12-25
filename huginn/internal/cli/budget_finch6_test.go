@@ -49,7 +49,7 @@ func TestFinch6VerifiedAgentOnBoardStopped(t *testing.T) {
 	f6(t, a, "people", "add", "tester", "tester@example.org")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f6(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "m")
-	if c := f6(t, a, "check", one, "1", "evidence here"); c == 0 {
+	if c := f6(t, a, "set", one, "--priority", "high"); c == 0 {
 		t.Errorf("verified agent on the board ticked an over-budget task")
 	}
 	if c := f6(t, a, "set", one, "--budget", "500"); c == 0 {
@@ -64,14 +64,14 @@ func TestFinch6AskFixSkipsActor(t *testing.T) {
 	f6(t, a, "people", "add", "tester", "tester@example.org")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f6(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "m")
-	code, out := runText(a, "check", one, "1", "evidence here")
+	code, out := runText(a, "next")
 	if code == 0 || !strings.Contains(out, "--to NAME") || strings.Contains(out, "--to tester") {
 		t.Errorf("code %d, want a refusal whose fix says --to NAME, not --to tester:\n%s", code, out)
 	}
 	a.Agents = nil
 	f6(t, a, "people", "add", "jhf", "jhf@example.org")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
-	_, out = runText(a, "check", one, "1", "evidence here")
+	_, out = runText(a, "next")
 	if !strings.Contains(out, "--to jhf") {
 		t.Errorf("with jhf the only person besides the actor, fix should say --to jhf:\n%s", out)
 	}

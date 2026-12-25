@@ -111,6 +111,19 @@ type Receipt struct {
 type Error struct {
 	Problem, Fix string
 	Usage        bool // a mistake in the call (exit 2), not in the world (exit 1)
+	// Elsewhere is the id of an ended session of the name in another
+	// repository (wftee6): send's fix becomes the whole command to it.
+	Elsewhere string
+}
+
+// endedElsewhere refuses a message to name when only an ended session of it,
+// in another repository, is left (wftee6): hug never files for it there on
+// a guess. The fix is the command that does, by the session's id.
+func endedElsewhere(name, sid, folder string) error {
+	e := refuse("no "+name+" on this board; an ended "+name+" ("+sid+") is in "+folder+"; nothing was sent",
+		`hug msg send `+sid+` "text" (files it for that session, which gets it when it starts again)`).(*Error)
+	e.Elsewhere = sid
+	return e
 }
 
 func (e *Error) Error() string { return e.Problem + "\nfix: " + e.Fix }
@@ -303,6 +316,14 @@ func (e Env) prepareSend(c me, a sendArgs) (*outgoing, error) {
 			to0 = holder
 		}
 		if to, tp, err = e.resolve(c, to0); err != nil {
+			var ee *Error
+			if errors.As(err, &ee) && ee.Elsewhere != "" {
+				args := []string{a.Text}
+				if a.Task != "" {
+					args = append(args, "--task", a.Task)
+				}
+				ee.Fix = commandLine("hug msg send "+ee.Elsewhere, args)
+			}
 			return nil, err
 		}
 		a.role = role
@@ -385,7 +406,18 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 					os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
 				})
 			}
-			r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
+			if _, _, starting := e.startingMember(to.Address, to.Name, tp.GitDir); starting {
+				r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
+			} else {
+				// wftee6: nobody is starting; the name holds a task here.
+				r["message"] = "filed for " + to.Name + ", who holds a task on this board and has no session here; it gets it at the first turn of its next session here, which may be days away (hug's hook hands it over; it also sees it with hug msg inbox)"
+			}
+			// wftee6: a live session of the name in another repository did
+			// not get it, and the sender must not believe it did.
+			if sid, folder := e.liveNamesakeElsewhere(to.Name, tp.GitDir); sid != "" {
+				r["message"] = r["message"].(string) + "; a live " + to.Name + " is in " + folder + " and did not get it: " + commandLine("hug msg send "+sid, []string{a.Text})
+				r["live_elsewhere"] = sid
+			}
 			r["when"] = "at its first turn"
 		}
 		r["next"] = "hug msg sent"
@@ -532,7 +564,9 @@ func describe(p Party) string {
 // in that board's repository, never one in another. Every session of the
 // name counts, however many are newer: a dead one never shadows a live
 // one, and two live ones are refused, never guessed. With none live, it
-// waits for the newest session of the name there (filed, not pushed).
+// waits for the newest session of the name there (filed, not pushed). An
+// ended one in another repository is refused unless NAME holds a task here
+// (wftee6).
 // #channels and people come in later phases.
 func (e Env) resolve(c me, addr string) (Party, place, error) {
 	addr = strings.TrimSpace(addr)
@@ -580,6 +614,11 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	// elsewhere. It waits in the board's office for the member's first hook.
 	if to, tp, ok := e.startingMember(addr, name, gitdir); ok {
 		return to, tp, nil
+	}
+	if !strict {
+		if to, tp, ok := e.holderHere(addr, name, gitdir); ok {
+			return to, tp, nil
+		}
 	}
 	// An Antigravity or PiG agent that named itself name (grw097): while
 	// a live jcode session is called name too, the address is two
@@ -691,6 +730,9 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		// waits in its inbox.
 		for i := range cands {
 			if p, err := locate(cands[i].Folder); err == nil && cands[i].Folder != "" && p.ClientRoot == c.at.ClientRoot {
+				if gitdir != "" {
+					return Party{}, place{}, endedElsewhere(name, cands[i].ID, cands[i].Folder)
+				}
 				pick = &cands[i]
 				break
 			}
@@ -703,6 +745,9 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		// (crab 03:44, as for an ended jcode coordinator there).
 		if agOK {
 			if to, tp, err := agentParty(ag, addr); err == nil && (!strict || (gitdir != "" && tp.GitDir == gitdir)) {
+				if !strict && gitdir != "" && tp.GitDir != gitdir && tp.ClientRoot == c.at.ClientRoot {
+					return Party{}, place{}, endedElsewhere(name, ag.ID, ag.Folder)
+				}
 				if tp.ClientRoot != c.at.ClientRoot {
 					return Party{}, place{}, crossing(to, tp.Client, c)
 				}
@@ -845,7 +890,7 @@ type stored struct {
 func (e Env) mine(c me, m Message) bool {
 	if m.To.Harness == hTeam {
 		// A reply to hug team run's message: the member's pig session.
-		return c.Harness == hPig && c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo && !e.forEarlierHolder(c, m)
+		return c.Session != "" && m.To.Name != "" && m.To.Name == c.Name && m.To.Repo != "" && m.To.Repo == c.Repo && !e.forEarlierHolder(c, m)
 	}
 	if m.To.Harness == "terminal" {
 		return c.Session == "" && m.To.Name == c.Name
@@ -863,6 +908,22 @@ func (e Env) mine(c me, m Message) bool {
 		return false
 	}
 	return !e.forEarlierHolder(c, m)
+}
+
+// liveNamesakeElsewhere is a live session called name that works outside the
+// repository at gitdir (wftee6): its id and folder, "" when there is none.
+func (e Env) liveNamesakeElsewhere(name, gitdir string) (sid, folder string) {
+	for _, s := range named(e.JcodeHomes, name) {
+		if p, err := locate(s.Folder); s.live() && err == nil && p.GitDir != gitdir {
+			return s.ID, s.Folder
+		}
+	}
+	if ag, ok := e.agentNamed(context.Background(), name); ok && e.agentLive(context.Background(), ag) {
+		if _, tp, err := agentParty(ag, name); err == nil && tp.GitDir != gitdir {
+			return ag.ID, ag.Folder
+		}
+	}
+	return "", ""
 }
 
 // forEarlierHolder reports whether m was sent before hug team run picked
@@ -1119,7 +1180,17 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		return nil, nil
 	}
 	cmd, args := args[0], args[1:]
-	allowed := map[string][]string{"send": {"thread", "task", "attach", "at", "file"}, "wakes": {"all", "cancel"}, "reply": {"task", "attach", "file"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil, "whoami": nil}
+	allowed := map[string][]string{
+		"send":   {"thread", "task", "attach", "at", "file"},
+		"wakes":  {"all", "cancel"},
+		"reply":  {"task", "attach", "file"},
+		"inbox":  {"all"},
+		"sent":   {"unread"},
+		"read":   nil,
+		"who":    nil,
+		"name":   nil,
+		"whoami": nil,
+	}
 	flags, ok := allowed[cmd]
 	if !ok {
 		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, sent, read, reply, who, whoami and name", "hug msg help")

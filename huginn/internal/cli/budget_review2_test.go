@@ -20,11 +20,8 @@ func TestBudgetParkedTaskStaysStopped(t *testing.T) {
 		execute(t, a, "take", one, "--estimate", "80", "--budget", "90") // $94 spent
 		park[1] = one
 		allowed(t, a, park...)
-		stopped(t, a, "check", one, "1", "evidence here")
-		stopped(t, a, "strike", one, "2", "--reason", "not needed")
-		stopped(t, a, "done", one, "--reflect", "nothing")
+		stopped(t, a, "set", one, "--priority", "high")
 		stopped(t, a, "set", one, "--title", "Renamed")
-		stopped(t, a, "review", one, "--by", "wren")
 		allowed(t, a, "note", one, "handover")
 		allowed(t, a, "note", two, "other work goes on")
 		allowed(t, a, "show", one)
@@ -44,7 +41,7 @@ func TestBudgetLoweredDuringReview(t *testing.T) {
 	a.Env["HUG_USER"] = "other"
 	allowed(t, a, "set", one, "--budget", "50")
 	a.Env["HUG_USER"] = "tester"
-	stopped(t, a, "check", one, "1", "evidence here")
+	stopped(t, a, "set", one, "--priority", "high")
 	allowed(t, a, "note", two, "x")
 }
 
@@ -124,9 +121,13 @@ func TestBudgetStoppedMay(t *testing.T) {
 		{"wait", f(), true, true},
 		{"show", f(), true, true},
 		{"next", f(), false, false},
-		{"strike", f(), true, false},
-		{"check", f(), true, false},
-		{"done", f(), true, false},
+		{"strike", f(), true, true},
+		{"check", f(), true, true},
+		{"done", f(), true, true},
+		{"review", f(), true, true},
+		{"check", f(), false, false},
+		{"done", f(), false, false},
+		{"new", f(), false, true},
 		{"take", f(), false, false},
 		{"note", f(), true, true},
 		{"note", f(), false, false},
@@ -203,7 +204,7 @@ func TestBudgetSpentIsAFloor(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "50") // $94 spent, nothing ticked
-	stopped(t, a, "check", one, "1", "evidence here")
+	stopped(t, a, "set", one, "--priority", "high")
 }
 
 // Round 4 survivors E1 E3 E4 E5 (finch's re-review of 8b476285).
@@ -259,7 +260,7 @@ func TestBudgetPersonModelDoesNotFreeAgent(t *testing.T) {
 	allowed(t, a, "check", one, "1", "a person is never stopped")
 	a.Env["HUG_USER"] = "tester"
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
-	stopped(t, a, "check", one, "1", "evidence here")
+	stopped(t, a, "set", one, "--priority", "high")
 }
 
 // Round 5, C1 and C2: a person's take exempts that person only. x (a
@@ -279,7 +280,7 @@ func TestBudgetPersonTakeExemptsOnlyThePerson(t *testing.T) {
 		if verified {
 			a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 		}
-		stopped(t, a, "check", one, "1", "evidence here")
+		stopped(t, a, "set", one, "--priority", "high")
 	}
 }
 
@@ -295,7 +296,7 @@ func TestBudgetBoardPersonRaisesBudget(t *testing.T) {
 	a.Env["HUG_USER"] = "tester"
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	execute(t, a, "take", one, "--model", "m")
-	stopped(t, a, "check", one, "1", "evidence here")
+	stopped(t, a, "set", one, "--priority", "high")
 	a.Agents = nil
 	a.Env["HUG_USER"] = "jhf"
 	allowed(t, a, "set", one, "--budget", "200")

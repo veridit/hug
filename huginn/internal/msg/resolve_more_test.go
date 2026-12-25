@@ -85,9 +85,9 @@ func TestBoardCoordinatorRefusalNamesOtherRepo(t *testing.T) {
 }
 
 // send NAME with no session of the name in the sender's repository and
-// none live in reach: it waits for the newest session of the name in
-// reach, filed in the office both share; a newer one in another client is
-// never it (k17).
+// none live in reach: refused (wftee6, was: filed for the newest in reach,
+// k17); the fix names the newest in reach by its id, never one in another
+// client.
 func TestNameNewestInReachWhenNoneLive(t *testing.T) {
 	w := newWorld(t)
 	inReach := w.addSession("orangutan", w.repoE, w.daemon)
@@ -95,9 +95,15 @@ func TestNameNewestInReachWhenNoneLive(t *testing.T) {
 	otherClient := w.addSession("orangutan", w.repoC, w.daemon)
 	w.close(otherClient)
 	r, code, out := w.cli(w.sessions["dave"], "send", "orangutan", "status?")
+	refused(t, w, r, code, out, "no orangutan on this board")
+	if want := commandLine("hug msg send "+inReach, []string{"status?"}); str(r, "fix") != want {
+		t.Errorf("fix %q, want %q (the newest in reach, not %s in client other)", str(r, "fix"), want, otherClient)
+	}
+	noneFiled(t, w)
+	r, code, out = w.cli(w.sessions["dave"], "send", inReach, "status?")
 	if code != 0 || str(r, "to", "session") != inReach || str(r, "office") != "global" || str(r, "pushed") != "false" {
-		t.Fatalf("send orangutan: to %q office %q pushed %q, want filed for %s in repoE (not %s in client other), global office, not pushed (exit %d)\n%s",
-			str(r, "to", "session"), str(r, "office"), str(r, "pushed"), inReach, otherClient, code, out)
+		t.Fatalf("send by id: to %q office %q pushed %q, want filed for %s, global office, not pushed (exit %d)\n%s",
+			str(r, "to", "session"), str(r, "office"), str(r, "pushed"), inReach, code, out)
 	}
 }
 
@@ -111,9 +117,12 @@ func TestBoardCoordinatorNeverASelfNamedAgent(t *testing.T) {
 	r, code, out := w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
 	refused(t, w, r, code, out, "wolf has no jcode session in "+w.repoD)
 	noneFiled(t, w)
+	// wftee6: not a session of this repository, so send NAME refuses and
+	// names the ended PiG agent; the command in the fix files it.
 	r, code, out = w.cli(w.sessions["dave"], "send", "wolf", "status?")
-	if code != 0 || str(r, "to", "session") != "pig-wolf-gone" {
-		t.Errorf("send wolf: to %q, want the PiG agent wolf (pig-wolf-gone), filed (exit %d)\n%s", str(r, "to", "session"), code, out)
+	refused(t, w, r, code, out, "no wolf on this board")
+	if want := commandLine("hug msg send pig-wolf-gone", []string{"status?"}); str(r, "fix") != want {
+		t.Errorf("send wolf: fix %q, want %q", str(r, "fix"), want)
 	}
 }
 
