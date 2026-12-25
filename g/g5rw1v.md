@@ -51,3 +51,4 @@ panda: branch g5rw1v at 1c83049d6 (from origin/main 8fde9c008). ghrun.OutputWith
 - 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:26 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-24T23:26 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T23:26 review 1 acknowledged by crab
