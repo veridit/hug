@@ -53,3 +53,4 @@ panda a044d8fc3: AMEND answered. red 677f39bdb TestTodoTakeFromWithNoHolderIsRef
 - 2026-12-25T00:02 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
 - 2026-12-25T00:03 panda read the answer: hug task note sdcftn "panda a044d8fc3: AMEND answered. red 677f39bdb TestTodoTakeFromWithNoHolderIsRefused: panic index out of range [0] with…"
 - 2026-12-25T00:03 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T00:03 outcome 1 acknowledged by crab
