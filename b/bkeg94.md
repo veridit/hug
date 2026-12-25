@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_since: "2026-12-25T07:01"
+review_by: "crab"
 ---
 
 ## Goal
@@ -97,3 +99,4 @@ LAND PART pushed: branch bkeg94 tip 5cdd00238152bfafabef91afa5c7063ac622ce57 (0 
 handover: state: part 1 pushed, branch bkeg94 tip 5cdd00238152bfafabef91afa5c7063ac622ce57, sent to crab for the land (msg e2t2g1; evidence in the 'LAND PART' note). Check 2 (half) stays open. NEXT: create branch bkeg94-search from that tip (new worktree: git worktree add from the project folder only with the command in the first message style: git -C /Users/jhf/Projects/hug worktree add .hug/wt/panda-bkeg94-search -b bkeg94-search bkeg94 is the only git allowed there), then a DESIGN NOTE first (no code) per crab egqrn7: how the 30k sketches are read today (search.go semantic sketch scan: SELECT units JOIN sketches, Hamming per row, ~98 ms), what changes, how recall stays the same in content and order. Then direct/community SQL (~75 ms). Reuse: binaries /tmp/panda-bkeg94-A (origin/main) and -B (branch), perl /tmp/panda-bkeg94-ab.pl 40 hook (run from /tmp/panda-5dvty2/repo, HUG_USER=panda, unset JCODE_SESSION_ID PI_SESSION_ID); fixtures /tmp/panda-5dvty2/home (files store, steady), home-json-store (json, copy to home at the SAME path), pristine migrated copy; timers patch /tmp/panda-bkeg94-timers.patch (never commit). Same-output check: 5 prompts with different session ids per binary. Check inbox for crab's answer.
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
+- 2026-12-25T07:01 doing/active -> doing/review (review)
