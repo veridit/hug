@@ -4,7 +4,7 @@ title: "session_end capture fails before extraction on jcode sessions"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["memory"]
 rank: "zzzzzzzzzt9"
 created: 2026-11-20
