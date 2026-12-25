@@ -181,6 +181,10 @@ func (m *model) glanceReadImage(path string, size int64) string {
 	return ""
 }
 
+// minPictureRows is the fewest rows a picture is drawn in beside the request
+// box; fewer and it is hidden, not shown as a sliver (xf91ra).
+var minPictureRows = 5
+
 // imageDrawn says whether the frame draws an image now: one shows, and
 // nothing covers the frame.
 func (m model) imageDrawn() bool {
