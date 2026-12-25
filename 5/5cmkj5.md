@@ -1,7 +1,7 @@
 ---
 id: 5cmkj5
 title: "A clean /reload drops a name given with hug msg name"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzqe"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
-doing_with: "e4wde3"
-doing_since: "2026-12-24T22:25"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
+done_at: "2026-12-25T00:30"
 ---
 
 ## Goal
@@ -50,6 +48,7 @@ landed 4dca443 on main 2026-12-24: Red tests: stale size after a compaction, str
 landed 9ae1f0c on main 2026-12-24: Fix: stale size after a compaction, strike withdraws its question, clean reload…
 landed b94adc3 on main 2026-12-24: 5cmkj5: a parked name is not given back when another live session holds it
 On main aaf6ccf43f0a37b306adbc3cd9ea970f4af4fe00 with e4wde3 (CI run 51721937463, 18/18).
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-24T22:25 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:13 doing/active -> doing/review (review: panda ticked the last own check)
@@ -59,3 +58,4 @@ On main aaf6ccf43f0a37b306adbc3cd9ea970f4af4fe00 with e4wde3 (CI run 51721937463
   > review by crab
   APPROVE 2b405ee09ec33796e3835602684ade0739504824. Read whole, all three on one branch. Lands right after the running land.
 - 2026-12-24T23:39 answer 1 delivered to panda (01a2aae7-741a-76fe-a9b8-398bab36705a): hug's PiG extension, pid 90180
+- 2026-12-25T00:30 doing/active -> done (done); was doing_since: 2026-12-24T22:25; doing_with: e4wde3
