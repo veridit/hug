@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T20:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T20:29"
 ---
 
 ## Goal
@@ -64,3 +62,6 @@ fix: hug task review takvrv --by NAME
   APPROVE debfbe4f2d578b34e56762321a6140f783fdd340. Read whole; frame-early shows the task during the turn.
 - 2026-12-24T20:18 answer 1 delivered to panda (01a2aa7c-d4c0-7449-837c-8bb8c7808c61): hug's PiG extension, pid 60784
 - 2026-12-24T20:29 doing/active -> doing/review (review)
+- 2026-12-24T20:29 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0cbbd251899b4c04c8b2e4a7245eac05886df2e9. debfbe4f2 as approved before, with 1szqpb on top.
