@@ -32,3 +32,11 @@ Exists: ticking the last own check moves a member's task to review by the coordi
 - [ ] Live: a coordinator's own finished task got a review by another session through the poke
 
 ## Notes
+
+Jørgen 2026-12-25 16:23Z: 'And possibly some strucured way of recording that it happened? And the review must probably not use the same context.' Then: 'And should probably be driven by the agent or foreman, but poked by hug.'
+DESIGN from that (crab, draft; replaces points 1 to 4 of the details where they differ):
+(1) RECORD. Today a review is free text in History that hug parses (APPROVE or AMEND, a SHA); reviewer's session, model and context are not in it. New: one line per review in a Reviews section, written by hug from the review and answer commands: number, reviewer, model, session, commit reviewed, verdict (approve or amend), number of findings, time, context (separate or same). hug fills in session, model and context; nobody types them. Append only, so two clones merge. Old APPROVE lines keep counting.
+(2) SEPARATE CONTEXT. A review counts only when the reviewing session is neither a session that worked on the task nor a fork of one. The same agent name in a fresh session counts, the same session under another name does not. A same-context review is recorded as 'same' and does not satisfy the marker. A person's own review always counts. Session unknown: recorded as unknown, does not count, with a fix line.
+(3) WHO DRIVES. hug never starts a reviewer and makes no model call. It pokes the holder when the last own check is ticked and no counting review covers the last commit; where the board has a coordinator, the coordinator. That one starts or asks a reviewer. The poke names the task, the commit and the command that prints the review packet: goal, checks, diff, evidence, without the author's reasoning.
+(4) ONLY A POKE. done is not refused. A task closed without a counting review shows 'not reviewed' on its page and in hug task ls, so it can be counted.
+(5) Limits as in 8vw5fy: at most 3 pokes, silent while the task waits on something, then the coordinator.
