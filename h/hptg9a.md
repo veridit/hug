@@ -144,3 +144,4 @@ handed on after v2612.0.52: check 2 open, sheep's active work
 - 2026-12-25T14:35 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T14:35 outcome 4 acknowledged by crab
 - 2026-12-25T15:09 doing/active -> doing/asked (ask)
+- 2026-12-25T15:09 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
