@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.40 - 2026-12-25
+
+- Messages from Claude Code and Codex no longer go out as you. A hug msg, hug task note or ask written by an agent there is sent and recorded under that session's own name, never the person's name at the terminal. The hook (`hug mem install claude` or `codex`, which `hug setup` runs) records the session and its process at each prompt and hug names it from its list; a session hug does not know yet, or an app that runs below or above another agent, is refused with that fix instead of being sent as you or as the other agent.
+
 ## v2612.0.39 - 2026-12-25
 
 - hug names every Antigravity conversation and PiG session that has no name, at its first contact, from its list of names (a name never changes under a session; hug msg name renames it), refuses an app's or a model's name (antigravity, pig, claude, gpt5, kimi ...), and records the agent, not the model or the jcode session in its environment, on what it asks, notes and answers. The first thing a session hears now says who it is and who the board's coordinator (foreman) is: "You are heron. The coordinator (foreman) of this board is crab: hug msg send crab" (jcode, PiG, Antigravity; Claude Code and Codex name the coordinator without a command, and "You are NAME" only when HUG_USER is set), and hug msg who marks the coordinator, live or not.
