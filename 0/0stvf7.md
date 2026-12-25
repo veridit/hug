@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T19:11"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T19:24"
 ---
 
 ## Goal
@@ -64,3 +66,4 @@ Review CHANGES answered at 39da51b9e4d62877c6e888f847735a68a961e69a: red test Te
 - 2026-12-25T19:24 sheep read the answer: hug task note 0stvf7 "Review CHANGES answered at 39da51b9e4d62877c6e888f847735a68a961e69a: red test TestUnnamedSessionInABoardDrawsTheLineWit…"
 - 2026-12-25T19:24 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:24 outcome 1 acknowledged by crab
+- 2026-12-25T19:24 doing/active -> doing/review (review)
