@@ -179,6 +179,10 @@ func TestNoTokenInCacheErrorOrLine(t *testing.T) {
 			t.Errorf("%s: pig's error is not kept, a fixed text is: %q", a.Key, a.Err)
 		}
 	}
+	// An error of any other kind from Token is not kept either.
+	e.r.Token = func(string) (string, error) { return "", fmt.Errorf("boom tok-x-%s", secret) }
+	c, _ = e.r.Load(true)
+	check("any other error of Token", e, c)
 	raw := []byte(`{"ok":false,"error":"nope tok-` + secret + `"}`)
 	if _, err := TokenFromAuth(raw, nil); err == nil || strings.Contains(err.Error(), secret) {
 		t.Errorf("an error carries no text of pig's: %v", err)
