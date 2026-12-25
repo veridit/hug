@@ -23,6 +23,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/veridit/hug/muninn/internal/embed"
 	"github.com/veridit/hug/muninn/internal/index"
@@ -84,6 +85,9 @@ func (r Result) Explain() string {
 type Searcher struct {
 	DB       *store.DB
 	Embedder embed.Embedder // nil = keyword-only
+
+	pmu     sync.Mutex
+	pending *prefetch // the prompt's embedding started by PrefetchQuery
 }
 
 type acc struct {
@@ -290,14 +294,11 @@ func (s *Searcher) Search(ctx context.Context, query string, o Options) ([]Resul
 		(!o.DocumentQuery || s.DB.GetMeta("pipeline_hash") == index.PipelineHash(s.Embedder.Model())) {
 		// Embed the query the way the active pipeline's documents were
 		// embedded (mid-migration that may be the previous prompt recipe).
-		qtext := embed.Query(s.Embedder, query)
-		if o.DocumentQuery {
-			qtext = embed.Documents(s.Embedder, []string{index.EmbeddingText("", query)})[0]
+		qtext := s.queryText(query, o)
+		vecs, err := s.takePrefetch(qtext)
+		if vecs == nil && err == nil {
+			vecs, err = s.Embedder.Embed(ctx, []string{qtext})
 		}
-		if !o.DocumentQuery && s.DB.GetMeta("pipeline_hash") != index.PipelineHash(s.Embedder.Model()) {
-			qtext = s.DB.GetMeta("pipeline_query_prefix") + query
-		}
-		vecs, err := s.Embedder.Embed(ctx, []string{qtext})
 		if err == nil && len(vecs) == 1 {
 			semOn = true
 			if err := s.semantic(ctx, vecs[0], o, sem); err != nil {
@@ -808,7 +809,79 @@ func DropGone(db *store.DB, res []Result) []Result {
 	return kept
 }
 
-// PrefetchQuery is a stub.
+// queryText is the text Search sends to the embedder for query: the way the
+// active pipeline's documents were embedded (mid-migration that may be the
+// previous prompt recipe).
+func (s *Searcher) queryText(query string, o Options) string {
+	qtext := embed.Query(s.Embedder, query)
+	if o.DocumentQuery {
+		qtext = embed.Documents(s.Embedder, []string{index.EmbeddingText("", query)})[0]
+	}
+	if !o.DocumentQuery && s.DB.GetMeta("pipeline_hash") != index.PipelineHash(s.Embedder.Model()) {
+		qtext = s.DB.GetMeta("pipeline_query_prefix") + query
+	}
+	return qtext
+}
+
+// prefetch is one embedding of a query text, started beside other work.
+type prefetch struct {
+	qtext  string
+	done   chan struct{}
+	vecs   [][]float32
+	err    error
+	cancel context.CancelFunc
+}
+
+// PrefetchQuery starts embedding query now, for the Search that follows with
+// the same query and options, when the embedder only waits for an answer
+// over a socket (embed.NetworkBound) and Search would embed at all. Search
+// uses the answer when the text it would send is the same (the pipeline may
+// have changed meanwhile), and embeds as before when not; a failure is the
+// same failure Search's own call would have had. The goroutine only calls
+// Embed: it never reads or writes the store. stop cancels it and waits for
+// it, and is safe to call twice.
 func (s *Searcher) PrefetchQuery(ctx context.Context, query string, o Options) (stop func()) {
-	return func() {}
+	nb, ok := s.Embedder.(embed.NetworkBound)
+	if !ok || !nb.NetworkBound() || o.Embedded || o.DocumentQuery || strings.TrimSpace(query) == "" {
+		return func() {}
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	p := &prefetch{qtext: s.queryText(query, o), done: make(chan struct{}), cancel: cancel}
+	s.pmu.Lock()
+	s.pending = p
+	s.pmu.Unlock()
+	go func() {
+		defer close(p.done)
+		p.vecs, p.err = s.Embedder.Embed(ctx, []string{p.qtext})
+	}()
+	return func() {
+		cancel()
+		<-p.done
+		s.pmu.Lock()
+		if s.pending == p {
+			s.pending = nil
+		}
+		s.pmu.Unlock()
+	}
+}
+
+// takePrefetch is the prefetched answer for qtext, waiting for it, or
+// (nil, nil) when none was started for exactly this text. It is used once.
+func (s *Searcher) takePrefetch(qtext string) ([][]float32, error) {
+	s.pmu.Lock()
+	p := s.pending
+	if p != nil && p.qtext == qtext {
+		s.pending = nil
+	} else {
+		p = nil
+	}
+	s.pmu.Unlock()
+	if p == nil {
+		return nil, nil
+	}
+	<-p.done
+	if p.err != nil {
+		return nil, p.err
+	}
+	return p.vecs, nil
 }
