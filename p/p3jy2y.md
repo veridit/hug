@@ -47,6 +47,7 @@ sheep: built at 1a1fbad0a (branch p3jy2y), per crab 6a3thy. Red: 07bb325ab (send
 check 1: TestSendToSeveralNamesFilesOneMessageEach, red 07bb325ab, green 1a1fbad0a
 check 2: TestSendToTheBoardReachesEachLiveMemberOnce + ...IncludesTheCoordinator, 1a1fbad0a
 sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compares the resolved recipient (session, or team:NAME for a starting member) after prepareSend: TestSendToTheSameSessionByTwoAddressesSendsOnce ('wren,board@coordinator' -> 1 receipt, 1 push; red before: 2 receipts, 2 pushes); mutant dedupe off -> FAIL. (2) done: sink.flushed removed (msg.go returns r through withRole).
+hug land (crab): step: replayed a1273def72ae81492fe4e0c5e6525642c4f7256a as b82586dffb73c00b198771244efaeef1ed8ca80a onto origin/main 3c88e3439dda5cc7d5686233f2b4240f8d3c9996
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:20 doing/active -> doing/review (review: sheep ticked the last own check)
