@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:21"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_since: "2026-12-25T04:23"
+review_by: "crab"
 ---
 
 ## Goal
@@ -34,11 +36,13 @@ muninn/run/board.go, boardTasksFor (sets BoardStep{} when ReviewDeliveredTo); mu
 
 ## Acceptance
 - [x] Test, red first: a task in review, every check ticked, its review delivered to a session that is also an owner: that session hears nothing about done
-- [ ] Test: a task from a source that gives no steps still falls back to the counts
+- [x] Test: a task from a source that gives no steps still falls back to the counts
 
 ## Notes
 
 
 check 1: TestBoardCueNoDoneAfterTheReviewWasDelivered (muninn/run/board_test.go) red first: 'Task board: every check of abc123 holds (Tags). Close it: hug task done abc123' for owner=reviewer crab after review 1 delivered; green with BoardStep{Kind: "delivered"} at muninn/run/board.go:112; mutant (back to BoardStep{}) fails it. 6e8cacb3c
+check 2: same test, second half: a BoardTask with no step (Kind "", Checks 1, Open 0) still gets 'hug task done abc123'
 ## History
 - 2026-12-25T04:21 todo -> doing/active (take)
+- 2026-12-25T04:23 doing/active -> doing/review (review: panda ticked the last own check)
