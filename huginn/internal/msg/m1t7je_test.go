@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // m1t7je: the body of hug msg send / reply is read from stdin ("-") or a file
@@ -73,6 +74,35 @@ func TestHelpShowsTheStdinForm(t *testing.T) {
 	for _, want := range []string{"hug msg send TO - < FILE", "--file PATH", "hug msg reply ID -"} {
 		if !strings.Contains(Help, want) {
 			t.Errorf("hug msg help lacks %q", want)
+		}
+	}
+}
+
+// A wake's text is free text too: '-' and --file work with --at, and the
+// text arrives byte for byte when the wake fires.
+func TestWakeTextComesFromStdinOrAFileToo(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "wake.txt")
+	if err := os.WriteFile(file, []byte(m1t7jeBody), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for name, send := range map[string]func(w *world) (map[string]any, int, string){
+		"stdin": func(w *world) (map[string]any, int, string) {
+			return w.cliIn(w.sessions["alice"], m1t7jeBody, "send", "alfred", "-", "--at", "+2h")
+		},
+		"file": func(w *world) (map[string]any, int, string) {
+			return w.cliIn(w.sessions["alice"], "", "send", "alfred", "--file", file, "--at", "+2h")
+		},
+	} {
+		w := newWorld(t)
+		w.jcodeDaemon()
+		if _, code, out := send(w); code != 0 {
+			t.Fatalf("%s: exit %d\n%s", name, code, out)
+		}
+		w.pastDue(2*time.Hour + time.Minute)
+		w.env(w.repoA).FireDue()
+		r, _, out := w.cli(w.sessions["alfred"], "inbox")
+		if ms := list(r, "messages"); len(ms) != 1 || str(ms[0], "text") != m1t7jeBody {
+			t.Errorf("%s: the fired wake lacks the body byte for byte:\n%s", name, out)
 		}
 	}
 }

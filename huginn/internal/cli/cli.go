@@ -460,6 +460,28 @@ func (a *App) envName() string {
 	return harnessName(a.getenv("JCODE_SESSION_ID"))
 }
 
+// readsStdin are the commands whose free text may be "-", read from stdin by
+// textArg (a.textArg). Any other command given a "-" as an argument or a flag
+// value refuses it in refuseDash: it would save a bare dash (k9xkvp).
+var readsStdin = []string{"answer", "ask", "check", "note", "request", "resolve", "wait"}
+
+// refuseDash is the one place a "-" meant as stdin is refused for a command
+// that does not read it, whatever its text argument or flag is called.
+func refuseDash(cmd string, f flags) error {
+	if slices.Contains(readsStdin, cmd) || cmd == "help" {
+		return nil
+	}
+	dash := slices.Contains(f.args, "-")
+	for _, vs := range f.values {
+		dash = dash || slices.Contains(vs, "-")
+	}
+	if !dash {
+		return nil
+	}
+	return usage("hug task "+cmd+" does not read - from stdin: it would save a bare dash, so nothing was done and nothing was saved",
+		"hug task "+cmd+" --help (write the text as the argument; hug task note ID - < FILE keeps a long text on the task)")
+}
+
 // textArg is a text argument as given, or, when it is "-", the text read
 // from stdin (41hhgn: an answer or a question spanning lines, pasted or
 // piped, kept verbatim).
@@ -891,6 +913,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	if slices.Contains(noArgs, cmd) && len(f.args) == 1 && f.args[0] == "help" {
 		f.args = nil
 		f.values["help"] = []string{"true"}
+	}
+	if e = refuseDash(cmd, f); e != nil {
+		return nil, e
 	}
 	bareRefs(cmd, &f)
 	// In an agy shell, any command binds its conversation to its server

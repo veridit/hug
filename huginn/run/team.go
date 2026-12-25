@@ -72,6 +72,10 @@ func init() {
 }
 
 func init() {
+	team.WakesFire = FireDueWakes // qsv5yk
+}
+
+func init() {
 	// tm86js: what a task has gained, for the cap on handover restarts: the
 	// number of its ticked checks and the head of its branch (named by the
 	// task id, as the worktree command makes it). A new tick or a new commit

@@ -143,3 +143,24 @@ func TestRunTellsTheCoordinatorOnceOfAWakeThatFailed(t *testing.T) {
 		t.Fatalf("told %q; want one message naming wren, run 777, the error and a fix: line", r.sent)
 	}
 }
+
+// qsv5yk: the team run's 30 s step fires the wakes that came due, once per
+// CIPoll like the CI check, whatever member's run it is.
+func TestRunFiresDueWakesInItsCIStepOncePerPoll(t *testing.T) {
+	r := newCIRig(t)
+	n := 0
+	old := WakesFire
+	WakesFire = func() { n++ }
+	t.Cleanup(func() { WakesFire = old })
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.step()
+		r.step() // within CIPoll: not again
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if n != 1 {
+		t.Errorf("the step fired wakes %d times in one poll, want 1", n)
+	}
+}

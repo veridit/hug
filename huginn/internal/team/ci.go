@@ -58,6 +58,11 @@ func (c Config) ci(run string) (finished bool, seen string, known bool, at time.
 	return true, "completed: " + r.Conclusion + " on " + sha, true, r.UpdatedAt
 }
 
+// WakesFire fires the wakes that have come due (qsv5yk): hug sets it
+// (huginn/run/team.go); nil: the team run fires none. It is a stat and a small
+// read when nothing is pending.
+var WakesFire func()
+
 func (w *watcher) ciStep() {
 	c := w.c
 	now := c.now()
@@ -65,6 +70,9 @@ func (w *watcher) ciStep() {
 		return
 	}
 	w.lastCI = now
+	if WakesFire != nil {
+		WakesFire()
+	}
 	if CIWaits == nil {
 		return
 	}
