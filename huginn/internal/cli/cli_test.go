@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -121,11 +122,14 @@ func appIn(dir string) *App {
 // test binary like the repository and copied. A board names its own folder in
 // two files (the tasks worktree's .git file and .git/worktrees/tasks/gitdir):
 // the copy gets them rewritten to its folder.
-var (
-	boardTemplateOnce sync.Once
-	boardTemplateDir  string
-	boardTemplateErr  error
-)
+type boardTpl struct {
+	once sync.Once
+	dir  string
+	ids  []string
+	err  error
+}
+
+var boardTpls sync.Map // key -> *boardTpl
 
 func resolvedPath(p string) string {
 	if r, err := filepath.EvalSymlinks(p); err == nil {
@@ -136,34 +140,65 @@ func resolvedPath(p string) string {
 
 func boardApp(t *testing.T) *App {
 	t.Helper()
+	a, _ := boardWithTasks(t)
+	return a
+}
+
+// boardWithTasks is boardApp and then one "new" for each of news (the args
+// after "new": title and flags), returning the ids in order. For a test that
+// needs tasks to exist and does not test their creation (hptg9a): each
+// distinct list is made once by the commands, in a template that is copied,
+// never shared or written; the copies have the same ids.
+func boardWithTasks(t *testing.T, news ...[]string) (*App, []string) {
+	t.Helper()
 	a := app(t)
-	if runtime.GOOS == "windows" || !plainClock() { // windows: paths in those files differ in form; a set clock: the commit carries it
-		execute(t, a, "init")
-		return a
+	build := func(b *App, ids *[]string) error {
+		if _, e := b.Execute(context.Background(), []string{"init"}); e != nil {
+			return e
+		}
+		for _, n := range news {
+			r, e := b.Execute(context.Background(), append([]string{"new"}, n...))
+			if e != nil {
+				return e
+			}
+			*ids = append(*ids, r["task"].(Reply)["id"].(string))
+		}
+		return nil
 	}
-	boardTemplateOnce.Do(func() {
+	if runtime.GOOS == "windows" || !plainClock() { // windows: paths in those files differ in form; a set clock: the commit carries it
+		var ids []string
+		if e := build(a, &ids); e != nil {
+			t.Fatal(e)
+		}
+		return a, ids
+	}
+	key := fmt.Sprint(news)
+	v, _ := boardTpls.LoadOrStore(key, &boardTpl{})
+	tpl := v.(*boardTpl)
+	tpl.once.Do(func() {
 		repoTemplateOnce.Do(buildRepoTemplate)
 		if repoTemplateErr != nil {
-			boardTemplateErr = repoTemplateErr
+			tpl.err = repoTemplateErr
 			return
 		}
-		boardTemplateDir = filepath.Join(repoTemplateDir, "board")
-		if boardTemplateErr = os.Mkdir(boardTemplateDir, 0o755); boardTemplateErr != nil {
+		dir, err := os.MkdirTemp(repoTemplateDir, "board")
+		if err != nil {
+			tpl.err = err
 			return
 		}
-		copyTree(filepath.Join(repoTemplateDir, "repo"), boardTemplateDir, nil)
-		b := appIn(boardTemplateDir)
-		if _, e := b.Execute(context.Background(), []string{"init"}); e != nil {
-			boardTemplateErr = e
-		}
+		// A panic inside (copyTree) ends this goroutine and Once counts it done:
+		// the error stays set until the work has finished.
+		tpl.dir, tpl.err = dir, errors.New("the board template was not finished by the test that began it")
+		copyTree(filepath.Join(repoTemplateDir, "repo"), tpl.dir, nil)
+		tpl.err = build(appIn(tpl.dir), &tpl.ids)
 	})
-	if boardTemplateErr != nil {
-		t.Fatal(boardTemplateErr)
+	if tpl.err != nil {
+		t.Fatal(tpl.err)
 	}
-	from, to := resolvedPath(boardTemplateDir), resolvedPath(a.Cwd)
+	from, to := resolvedPath(tpl.dir), resolvedPath(a.Cwd)
 	rewrite := func(b []byte) []byte { return []byte(strings.ReplaceAll(string(b), from, to)) }
-	copyTree(boardTemplateDir, a.Cwd, rewrite)
-	return a
+	copyTree(tpl.dir, a.Cwd, rewrite)
+	return a, append([]string(nil), tpl.ids...)
 }
 
 // copyTree copies the files of src into dst (made as needed); rewrite, when
