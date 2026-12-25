@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.55 - 2026-12-25
+
+- hug task note ID --handover also writes the History line "handover by NAME"; hug team run foreman names the task with the coordinator's newest handover that no foreman has been shown (it writes "handover read by NAME" when pig starts; hug task note ID --read-handover writes it by hand), and the refusal while the coordinator is live names the session's harness instead of an empty ().
+- `hug task ask` and `hug task design` to a person refuse a dense question (a line over 400 characters outside a code block, or options (a) (b) inside a sentence) and print the layout and `hug task ask ID --to NAME - <<'Q'` as the last line; usage and help show the heredoc form first; `hug tui` draws a question as Markdown and the header shows its first line only.
+
 ## v2612.0.54 - 2026-12-25
 
 - hug task show prints a task's tags (`tags: a, b`) and ls prints them after the title (`#a #b`), open or done; `--tag` filters in ls, search, next and board as `--label` always did, and in the MCP list, search and next tools.
