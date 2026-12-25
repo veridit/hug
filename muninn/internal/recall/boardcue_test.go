@@ -710,3 +710,29 @@ func TestBoardCueSaysTheAgentSectionIsOlder(t *testing.T) {
 		t.Fatalf("said with nothing older: %q", line)
 	}
 }
+
+// 4gzfyc (crab's amendment): the older-section line goes to the live
+// coordinator alone; with none live, to whoever starts.
+func TestBoardCueOlderSectionGoesToTheLiveCoordinator(t *testing.T) {
+	now := time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC)
+	in := recall.BoardInput{Coordinator: "crab", OlderInstructions: []string{"AGENTS.md"}}
+	cue := func(who string, in recall.BoardInput) string {
+		in.Self = recall.BoardSelf{Name: who}
+		_, kind := boardEngine(t).BoardCue("s", "go on", "", now, src(in))
+		return kind
+	}
+	if k := cue("crab", in); k != "instructions" {
+		t.Errorf("the live coordinator hears %q, want instructions", k)
+	}
+	if k := cue("finch", in); k == "instructions" {
+		t.Error("a worker hears it while the coordinator is live")
+	}
+	in.Gone = func(name string, _ time.Time) (bool, bool) { return name == "crab", true }
+	if k := cue("finch", in); k != "instructions" {
+		t.Errorf("with the coordinator gone a worker hears %q, want instructions", k)
+	}
+	in.Coordinator, in.Gone = "", nil
+	if k := cue("finch", in); k != "instructions" {
+		t.Errorf("with no coordinator a worker hears %q, want instructions", k)
+	}
+}

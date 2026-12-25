@@ -290,6 +290,20 @@ var (
 	ReflectEvery = 24 * time.Hour
 )
 
+// coordinatorLive reports whether the board has a coordinator whose session
+// has not gone (Gone nil or not knowing the name: it counts as live).
+func coordinatorLive(in *BoardInput) bool {
+	c := strings.ToLower(strings.TrimSpace(in.Coordinator))
+	if c == "" {
+		return false
+	}
+	if in.Gone == nil {
+		return true
+	}
+	gone, known := in.Gone(c, time.Now())
+	return !known || !gone
+}
+
 // isCoordinator reports whether the session is the board's coordinator.
 func isCoordinator(in *BoardInput) bool {
 	self := strings.TrimSpace(in.Self.Name)
@@ -535,7 +549,12 @@ func (e *Engine) detect(session, msg string, in *BoardInput) detection {
 		}
 	}
 	d.self = self.Name
-	d.older = in.OlderInstructions
+	// Many sessions share the repository, each in its own worktree, all editing
+	// AGENTS.md: with a live coordinator only it hears of an older section;
+	// with none, whoever starts.
+	if len(in.OlderInstructions) > 0 && (isCoordinator(in) || !coordinatorLive(in)) {
+		d.older = in.OlderInstructions
+	}
 	// A step due for another role than the owner's (erv680): the review
 	// for its reviewer, ship it for the coordinator. Said to that session
 	// only, by its name.
