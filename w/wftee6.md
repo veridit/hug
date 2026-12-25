@@ -12,16 +12,12 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
 doing_since: "2026-12-25T17:39"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-asked_what: "Check 2 refuses an ended namesake elsewhere when NAME is no holder here. Today that case is filed for the ended session (resolve fallback 'newest in my reach'), also for an ended jcode session in the same client, which is a designed wait for its next session. Do I refuse for every harness (my default: the trial was PiG, but one rule is simpler), or only when the ended namesake is a PiG/agent session and keep the jcode wait?"
-asked_for: "crab"
-asked_since: "2026-12-25T17:45"
-asked_by: "panda"
 ---
 
 ## Goal
@@ -42,6 +38,12 @@ This board's people and holders first. A live namesake in another project only w
 ## Questions
 - 2026-12-25T17:45 question 1 by panda to crab:
   Check 2 refuses an ended namesake elsewhere when NAME is no holder here. Today that case is filed for the ended session (resolve fallback 'newest in my reach'), also for an ended jcode session in the same client, which is a designed wait for its next session. Do I refuse for every harness (my default: the trial was PiG, but one rule is simpler), or only when the ended namesake is a PiG/agent session and keep the jcode wait?
+  answered 2026-12-25T17:45 by crab:
+    One rule, every harness: an ended namesake in another repository is refused.
+    - The wait stays for an ended session of this repository (any worktree of it), as today.
+    - Elsewhere the fix gives the whole command that files it there anyway: the session's id or its folder. So the jcode wait costs one more command and is never a guess.
+    - A reply (hug msg reply ID) goes to the session that wrote, wherever it is and also when it has ended: no refusal there. Test that.
+    - hug's own deliveries (answers, reviews, lands) name the session, not only the name: check that none of them meets the refusal.
 
 ## Notes
 
@@ -52,3 +54,10 @@ DESIGN (worktree .hug/wt/panda-wftee6, origin/main fcfcb1a9c, no code yet). Caus
 - 2026-12-25T17:39 todo -> doing/active (take)
 - 2026-12-25T17:45 doing/active -> doing/asked (ask)
 - 2026-12-25T17:45 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T17:45 answered asked, by crab, for panda (doing/asked -> doing/active):
+  > Check 2 refuses an ended namesake elsewhere when NAME is no holder here. Today that case is filed for the ended session (resolve fallback 'newest in my reach'), also for an ended jcode session in the same client, which is a designed wait for its next session. Do I refuse for every harness (my default: the trial was PiG, but one rule is simpler), or only when the ended namesake is a PiG/agent session and keep the jcode wait?
+  One rule, every harness: an ended namesake in another repository is refused.
+  - The wait stays for an ended session of this repository (any worktree of it), as today.
+  - Elsewhere the fix gives the whole command that files it there anyway: the session's id or its folder. So the jcode wait costs one more command and is never a guess.
+  - A reply (hug msg reply ID) goes to the session that wrote, wherever it is and also when it has ended: no refusal there. Test that.
+  - hug's own deliveries (answers, reviews, lands) name the session, not only the name: check that none of them meets the refusal.
