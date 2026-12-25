@@ -1,14 +1,21 @@
 ---
 id: sdcftn
 title: "A todo task held by an ended member can be taken"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["board"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T23:44"
+doing_with: "qdxpch"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -30,3 +37,7 @@ huginn/internal/task/store.go, the at.From block. Way around until then: hug tas
 - [ ] Test: take --from with a name that is not the holder is refused and names the holder
 
 ## Notes
+
+
+## History
+- 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
