@@ -34,7 +34,7 @@ Measured 2026-12-25 on an isolated copy with 33352 memories: old index vs lists 
 
 ## Acceptance
 - [x] The path that leaves a list without a closer memory is named, with a red test
-- [ ] Wrong lists in an existing index are found and refilled without a full rebuild, and indextest.CheckNeighbors passes afterwards
+- [ ] ~~Wrong lists in an existing index are found and refilled without a full rebuild, and indextest.CheckNeighbors passes afterwards~~ (not relevant: An index rebuild already heals the lists at the same cost, and no new wrong lists appear since 49f25ba63, crab, 2026-12-24)
 
 ## Notes
 
