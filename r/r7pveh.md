@@ -11,11 +11,16 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 doing_since: "2026-12-23T18:19"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["shark","crab"]
+asked_since: "2026-12-24T21:35"
+asked_by: "crab"
+asked_check: "1"
+asked_what: "The widget at the bottom of a team member's PiG session now follows the work inside a long turn (v2612.0.39). See it live: tmux -L team attach -t eng-fr2205 (leave with Ctrl-B, then D). Three lines at the bottom: name, role and model, then the task with its progress and context, and the name once more at the very end. Is this what you want to see there?"
+asked_for: "jhf"
 ---
 
 ## Goal
@@ -47,6 +52,8 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
   The widget is in v2612.0.37. Attach to the team (tmux -L team attach) or start: hug team run engineer --task ID. Does it show the right name, role, model and current task, and is it easy to read?
   answered 2026-12-24T19:05 by crab:
     Withdrawn by crab, not answered by Jørgen: the running sessions still have the old extension and show no widget. Asked again when one has a fresh session.
+- 2026-12-24T21:35 question 3 by crab to jhf (check 1):
+  The widget at the bottom of a team member's PiG session now follows the work inside a long turn (v2612.0.39). See it live: tmux -L team attach -t eng-fr2205 (leave with Ctrl-B, then D). Three lines at the bottom: name, role and model, then the task with its progress and context, and the name once more at the very end. Is this what you want to see there?
 
 ## Notes
 
@@ -145,3 +152,4 @@ crab 2026-12-24 23:06Z: withdrew the question on check 1. sheep and panda starte
 - 2026-12-24T19:05 answered asked (question 2, check 1), by crab, for crab (doing/asked -> doing/active):
   > The widget is in v2612.0.37. Attach to the team (tmux -L team attach) or start: hug team run engineer --task ID. Does it show the right name, role, model and current task, and is it easy to read?
   Withdrawn by crab, not answered by Jørgen: the running sessions still have the old extension and show no widget. Asked again when one has a fresh session.
+- 2026-12-24T21:35 doing/active -> doing/asked (ask)
