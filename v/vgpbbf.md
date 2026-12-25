@@ -49,6 +49,7 @@ check 1: scripts/test-land.sh 'fetch races' block, 4 PASS, was FAIL on the plain
 sheep: AMEND done at 540865035. fetch() now fetches main+tags (dies on failure), then each name on its own, best effort (as a remote branch, else fetched by itself when git does not resolve it); a miss is no error, the caller's own 'no branch'/'no commit' refusal speaks. RED on the old lib (test-land.sh new 'fetch names' block, old lib-land.sh restored): FAIL release --next HEAD, --next SHORT-SHA, --next origin/main, --next nosuchname (refuses with 'no commit', not a fetch failure). GREEN with the fix: all 4 PASS, no FAIL line in scripts/test-land.sh; the earlier 4 fetch-races cases still PASS. pretest not run (hug land does).
 hug land (crab): step: replayed 5408650359a176644183c79c77e5cc67bef3fa8c as 2c7d0bddb13fbe5d839ee958502ce29fee90b4c6 onto origin/main 57c7091cb4cfce7fa5c128c6ad40f4ce5058d4d4
 hug land (crab): step: pushed 36f10cb8c994dd45912edbd52b9d07b83f58381a to ci/4gzfyc-vgpbbf-q5fc65-land
+hug land (crab): step: CI run 51741123767 on 36f10cb8c994dd45912edbd52b9d07b83f58381a
 ## History
 - 2026-12-25T01:37 todo -> doing/active (take)
 - 2026-12-25T01:43 doing/active -> doing/review (review: sheep ticked the last own check)
