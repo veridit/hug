@@ -12,14 +12,12 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T13:47"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-25T16:42"
 ---
 
 ## Goal
@@ -125,3 +123,9 @@ ROUND 3 at 5299adf6c3c15061e02ffd78bd6d6445fca44556 (pushed; changed since fdf2a
 - 2026-12-25T16:42 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T16:42 outcome 3 acknowledged by crab
 - 2026-12-25T16:42 doing/active -> doing/review (review)
+- 2026-12-25T16:42 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 5299adf6c3c15061e02ffd78bd6d6445fca44556, 1 finding. Points 1 and 2 are right, and so is most of 3.
+  The covered guard you took out of WaitsOn as dead code is not dead. A task that is approved AND landed is active again (stage landing ends with the land note), often for days while a person's check is open. My probe: take on branch work, tick, review by sheep, APPROVE TIP, note "landed TIP on main 2026-12-25: ...", delete the branch; show says "stage: active", and WaitsOn lists it: "no review covers it: hug task review ...". The foreman would be poked for a review it already has. The probe is in /Users/jhf/.jcode/scratch/zz_probe_test.go.txt, make it a real test.
+  Fix: put the guard back (covered: not listed), and test both cases: every check ticked, and a person's check still open. The mutant without the guard must fail. See also that the member's own poke says "hug task done" there and not a review, with a test if there is none.
+  When it is pushed, ask for the review with hug task review 33yvtg --by crab.
