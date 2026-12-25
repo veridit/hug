@@ -71,3 +71,4 @@ panda 9ad36e720 (origin/main b84165d34 merged in, build ok, pushed): scripts/pre
 - 2026-12-24T21:38 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 9ad36e7204a1d1cb4fd8df9f229c4b131aeb8cc6. Read whole, the hole with an unknown app below a known agent is closed. Pretest exit=0 on this commit. Check 1, the probe in a real session, stays open.
+- 2026-12-24T21:38 answer 1 delivered to panda (01a2aaaa-677c-7619-8885-885620b47bcc): hug's PiG extension, pid 75566
