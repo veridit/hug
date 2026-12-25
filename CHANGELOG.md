@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.41 - 2026-12-25
+
+- Memories are stored one file per memory, in id subfolders (memories/ab/ID.md), instead of one memories.json: a write touches one small file, two memories never wait for each other, and nothing rewrites 30 MB for one remember. Nothing starts the move by itself: `hug mem store --migrate` copies, verifies, builds the index of the files and only then switches; memories.json is kept as a dated backup, `hug mem store --check` lists differences, `hug mem store --adopt` takes files that lost their marker, and `hug mem store --export-json` writes memories.json back for an older hug. An older hug still running after the switch is folded in (its writes and forgets reach the files).
+- A message to a team member that `hug team run` has just started, or is between two sessions, now waits for that member (its first turn hands it over, once) instead of going to an older session of the same name in another folder.
+
 ## v2612.0.40 - 2026-12-25
 
 - Messages from Claude Code and Codex no longer go out as you. A hug msg, hug task note or ask written by an agent there is sent and recorded under that session's own name, never the person's name at the terminal. The hook (`hug mem install claude` or `codex`, which `hug setup` runs) records the session and its process at each prompt and hug names it from its list; a session hug does not know yet, or an app that runs below or above another agent, is refused with that fix instead of being sent as you or as the other agent.
