@@ -10,12 +10,14 @@ rank: "0000000d"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T01:31"
 ---
 
 ## Goal
@@ -58,3 +60,4 @@ sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compa
 - 2026-12-25T01:24 answer 1 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
 - 2026-12-25T01:31 sheep read the answer: hug task note p3jy2y "sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compares the resolved recipient (session, or…"
 - 2026-12-25T01:31 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T01:31 doing/active -> doing/review (review)
