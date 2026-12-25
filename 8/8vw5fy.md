@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T13:34"
 ---
 
 ## Goal
@@ -125,3 +123,6 @@ AMEND 3 done, branch 8vw5fy-next tip 93cd6fa4e (pushed, main merged). 1: done us
   APPROVE 93cd6fa4e8397a9d599774c43ea99747ed07a605. Branch 8vw5fy, which I moved forward to the tip of 8vw5fy-next. All three are right. Check 4 is mine after the release. One correction for 3cxk52's role text: write 'you alone talk to {owner}.', because {owner} already says who owns the board.
 - 2026-12-25T13:11 answer 5 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T13:34 doing/landing -> doing/review (review)
+- 2026-12-25T13:34 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 62bfa89125a3bc22f44da4de0f752dd494babf13. Branch 8vw5fy. 93cd6fa4e plus crab's test-only commit (t.Parallel in 15 tests), reviewed by sheep (8tsyar).
