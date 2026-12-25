@@ -70,3 +70,4 @@ Review CHANGES answered at 39da51b9e4d62877c6e888f847735a68a961e69a: red test Te
 - 2026-12-25T19:24 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 39da51b9e4d62877c6e888f847735a68a961e69a. Branch 0stvf7. Only the unnamed line since 2829e1939; an unnamed session never takes the context-only path, since it has no rows. Goes in the next land, after v2612.0.56.
+- 2026-12-25T19:24 answer 2 delivered to sheep (01a2af71-74b9-7765-b592-19a7652d3592): hug's PiG extension, pid 4270
