@@ -11,11 +11,13 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T00:55"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T02:04"
 ---
 
 ## Goal
@@ -64,3 +66,5 @@ hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 maco
   > review by crab
   APPROVE 2c57ca9736486df63c544926e37f7dcf02b49a92. Small and right: requestPrompt only, the size changes drive the repaint.
 - 2026-12-25T01:09 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T02:04 doing/active -> doing/review (review)
+- 2026-12-25T02:04 panda read the answer: hug task review xf91ra
