@@ -11,7 +11,7 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T16:56"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,8 +19,6 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
-review_by: "crab"
-review_since: "2026-12-25T17:53"
 ---
 
 ## Goal
@@ -52,6 +50,9 @@ One line in the start message, read from the board. Nothing when there is no han
     4. Your point 4 as is, and it says "and the notes after it".
     5. Your point 5 as is.
     Check that lint, the History parsers (reviewCount and the like) and merges of two clones take the two new lines. Tests: yours (a), (c), (d), and: a note after the handover does not silence it; a second start is silent; a new handover is named again; a failed start leaves it unread.
+
+## Reviews
+- 2026-12-25T17:53 review 1 by crab: approve f7583cdcc310ee24490c353fb74b67806caf194f, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -113,3 +114,6 @@ panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since th
   APPROVE 5de926030732eb022082d504ae51ee86572bc771. Branch 9er4ew. Read in full. It lands with 88zt0k. Go on with wftee6.
 - 2026-12-25T17:39 answer 3 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
 - 2026-12-25T17:53 doing/landing -> doing/review (review)
+- 2026-12-25T17:53 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE f7583cdcc310ee24490c353fb74b67806caf194f. Branch 9er4ew. 5de926030 read by crab; the merge of main is crab's, read by panda: nothing lost.
