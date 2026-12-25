@@ -1,14 +1,20 @@
 ---
 id: 9qktw9
 title: "Removing a memory's source leaves other memories pointing at it"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["recall"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T22:58"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -29,3 +35,7 @@ muninn/internal/index/pipeline.go removeSources (keepEdges=true): prunedSources 
 - [ ] Test: remove one memory file (and one markdown source), run a pass: no list names the gone unit, and the lists equal a from-scratch build
 
 ## Notes
+
+
+## History
+- 2026-12-24T22:58 todo -> doing/active (take)
