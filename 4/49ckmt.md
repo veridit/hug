@@ -1,15 +1,22 @@
 ---
 id: 49ckmt
 title: "hug team reads the board's hug.toml, not one in the project root"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
+doing_since: "2026-12-25T14:35"
+doing_with: "z64afg"
+stage: "active"
+model: "claude-opus-5-6"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -28,3 +35,7 @@ One function gives the board folder, used by every reader in the team package. T
 - [ ] Live: the trial project's foreman starts as magpie
 
 ## Notes
+
+
+## History
+- 2026-12-25T14:35 todo -> doing/active (take with z64afg)
