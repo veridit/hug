@@ -12,13 +12,15 @@ updated: 2026-12-20
 parent: "g681hf"
 budget: "7.00"
 doing_since: "2026-12-25T18:42"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
+review_by: "crab"
+review_since: "2026-12-25T19:11"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ Role texts in huginn/internal/team/texts (engineer, mechanic, architect); hug ta
 
 ## Acceptance
 - [x] hug task review without a siblings line on a bug says what to add, with a fix: line (test)
-- [ ] the reviewer role text asks for the sibling search before APPROVE (golden)
+- [x] the reviewer role text asks for the sibling search before APPROVE (golden)
 - [ ] @crab: two reviews carry the line and one finds a sibling
 
 ## Sessions
@@ -72,6 +74,7 @@ DESIGN: (1) Flag: hug task review ID --by NAME [--siblings 'rg -n PATTERN' --hit
 hug task ask crab
 Built to crab's ruling (word, hug searches, no command from a note). Tip 4e1e89a7fabff1d748e5f63d6ad4403dd4a09f7d on origin/d4tcja, based on origin/wsdqpg (approved, not yet on main: 10 commits ahead of main are wsdqpg's 7 + mine 3 + ..., merge main when it lands; cli.go maps are one entry per line so my allowedFlags change is one line). RED 58d503197: 8 tests failed ('not built', 'first review: exit 0'). GREEN: go test -timeout 60m ./huginn/internal/cli ./task ./team ./msg all ok, exit=0 (cli 729 s). Behaviour: --siblings WORD (repeat flag) -> 'siblings of WORD at SHA7: N hits in M files, K of the files changed here; not changed: f:l, ... (+X more)', one per file first then the rest; hits on a line the branch changed are not named; --siblings none --why TEXT; on a bug without a line the first typed review asks (exit 2, fix: hug task review ID --by NAME --siblings WORD), writes 'siblings asked' to History, the second call goes through; a person and a feature never asked; a tick of the last check is never refused, its reply says 'siblings not searched: ...' and the reviewer's message 'siblings: not searched.'; giving the word afterwards re-sends the review with the line. Real cases on the real repo (throwaway test, removed): questionMarkdown on d19878307 names tui/detail.go:554 and :1318 (the missed one) and waitrow.go; WaitDelay on origin/main names huginn/internal/land/land.go:193 among five. NOTE for crab: at the fix commit of ad62aa (c25065c09) land.go did not contain WaitDelay at all, so the word cannot name it there; it names it on main today. A synthetic test (TestSiblingsOfTheWaitDelayFixNameLandGo) pins that five names reach land.go. MUTANTS: joining the asked guard (line != "" || asked -> asked ignored): TestAReviewOfABugIsAskedForSiblingsOnceThenPasses fails; person check removed: TestAFeatureAndAPersonAreNeverAskedForSiblings; -F removed: TestSiblingsNoHitsAndAFixedStringNotAPattern (it survived first, the assertion was too loose; tightened at 4e1e89a7fabff1d748e5f63d6ad4403dd4a09f7d); line ranges ignored (a changed file counts all changed): TestSiblingsNameTheHitsTheBranchDidNotChange; one-per-file ordering removed: TestSiblingsOfTheWaitDelayFixNameLandGo; reviewer sentence removed: TestTheTickToReviewIsNeverRefusedAndTheWordSendsTheLine. Role texts: engineer.md 1865 bytes (cap 1875, I shortened 3 phrases to fit), mechanic.md one sentence; TestEngineerAndMechanicTextsNameTheSiblingsFlag. Changelog changelog.d/d4tcja.md. Not done: the 'not reviewed'/limits are task 33yvtg's, not here; ./internal/... not run.
 check 1: TestAReviewOfABugIsAskedForSiblingsOnceThenPasses at 4e1e89a7fabff1d748e5f63d6ad4403dd4a09f7d: first typed review of a bug exits 2 with 'fix: hug task review ID --by lion --siblings WORD', second passes; red at 58d503197
+check 2: Changed by crab's ruling (point 5: 'No role text for the architect; one line in the engineer's and the mechanic's'; qvxknh lifts the stop): the reviewer is told by the review message: TestTheTickToReviewIsNeverRefusedAndTheWordSendsTheLine pins 'siblings: not searched.' and 'siblings of pipeWait at ...: not changed: land.go:1' in the message to the reviewer; TestEngineerAndMechanicTextsNameTheSiblingsFlag pins the two texts. No architect text was added.
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)
@@ -91,3 +94,4 @@ check 1: TestAReviewOfABugIsAskedForSiblingsOnceThenPasses at 4e1e89a7fabff1d748
 - 2026-12-25T19:11 panda read the answer: hug task note d4tcja "Built to crab's ruling (word, hug searches, no command from a note). Tip 4e1e89a7fabff1d748e5f63d6ad4403dd4a09f7d on or…"
 - 2026-12-25T19:11 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:11 outcome 1 acknowledged by crab
+- 2026-12-25T19:11 doing/active -> doing/review (review: panda ticked the last own check)
