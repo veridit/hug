@@ -1,0 +1,32 @@
+---
+id: fy8hh9
+title: "Team role texts name Jørgen as every project's owner"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["team"]
+rank: "zzzzzzzzzzzz"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+The texts hug gives team members name the owner of the board they work on, never a person built into hug.
+
+## Purpose
+Jørgen 2026-12-25 16:21Z on the poke text: 'Yes, except "Jørgen" can not be a hard coded general rule...' The role texts hug ships already do that: a member in any other project is told that Jørgen is its owner.
+
+## Principle
+The same way the coordinator's name works: a placeholder filled from the board. No name of a person, agent or project in a shipped text or prompt. Examples in help may name an invented person.
+
+## Details
+origin/main 50d316917: huginn/internal/team/texts/common.md lines 1 (twice, and 'never to him') and 6, engineer.md line 7, architect.md lines 2 and 9. The coordinator goes through strings.NewReplacer in team.go:177-179 with a fallback when none is set: add {owner} beside it, from hug.toml [people]; choose what happens with several people (all names) and with none ('the owner'). Help examples with his name: huginn/internal/cli/help.go lines 47, 48 and 70. Comments and tests may keep it: they quote what was said. A project's own role texts are not touched.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: on a board with one other person, with two, and with none, no composed role text contains Jørgen or jhf, and each names the right owner
+- [ ] Test: a shipped role text or help text with a person's name from hug's own board fails
+
+## Notes
