@@ -1,7 +1,7 @@
 ---
 id: cqhn4m
 title: "The TUI's editor and hug task edit share one after-edit guard"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
@@ -10,16 +10,12 @@ rank: "zzzzzzzzzwy"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
-doing_since: "2026-12-19T12:50"
-stage: "waiting"
 model: "anthropic"
 effort: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["otter","crab"]
-waiting_asked_by: "crab"
-waiting_on: "check 4: done when tykdwy is done (detached worktree command for reviewers)"
-waiting_since: "2026-12-21T18:22"
+done_at: "2026-12-25T02:10"
 ---
 
 ## Goal
@@ -64,7 +60,9 @@ handed on after v2612.0.1: check 4 open, crab's active work
 crab 20:45: still open; closes with tykdwy (per the 12-20 plan), which waits behind the bug run.
 crab 2026-12-23: its own code is done; check 4 waits on tykdwy, which nobody has taken yet.
 crab 2026-12-24: unchanged. Its own code is done, check 4 waits on tykdwy, which is todo.
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-19T12:50 todo -> doing/active (take)
 - 2026-12-19T15:54 handed to crab: otter's session went silent (last seen 2026-12-12 15:13)
 - 2026-12-21T18:22 doing/active -> doing/waiting (wait)
+- 2026-12-25T02:10 doing/waiting -> done (done); was doing_since: 2026-12-19T12:50; waiting_asked_by: crab; waiting_on: check 4: done when tykdwy is done (detached worktree command for reviewers); waiting_since: 2026-12-21T18:22
