@@ -357,3 +357,63 @@ func TestClaudeHugUserIsTheNameWhenFree(t *testing.T) {
 	}
 	w.getenv = saved
 }
+
+// The first process above hug that is any agent decides, known or not
+// (crab, p11ydp): an app hug does not know, nearer than an agent it does,
+// is refused as unknown, never sent as the farther agent. Claude Code is
+// recognised by its exact name or by CLAUDE_PID naming that ancestor, whatever
+// the process is called ("2.1.323"); Codex by its exact name.
+func TestUnknownAppNearerThanAKnownAgentIsRefused(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	p := w.pig(w.repoB)
+	a := w.agy(w.repoB)
+	type row struct {
+		what   string
+		parent int
+		env    map[string]string
+	}
+	rows := []row{
+		{"pig", p.pid, p.env(map[string]string{"USER": "jhf"})},
+		{"agy", a.pid, a.env(map[string]string{"USER": "jhf"})},
+		{"jcode", w.daemon, map[string]string{"USER": "jhf", "JCODE_SESSION_ID": "session_crab_1796677260000_18ef1472e2527800"}},
+	}
+	for _, rw := range rows {
+		for _, ap := range []struct{ app, proc, pidVar string }{
+			{"claude", "claude", ""},
+			{"claude", "2.1.323", "CLAUDE_PID"}, // named by version: only CLAUDE_PID tells
+			{"codex", "codex", ""},
+		} {
+			x := w.newPID()
+			w.procNames[x] = ap.proc
+			w.parents[x] = rw.parent
+			sh := w.newPID()
+			w.parents[sh] = x
+			env := map[string]string{}
+			for k, v := range rw.env {
+				env[k] = v
+			}
+			if ap.pidVar != "" {
+				env[ap.pidVar] = strconv.Itoa(x)
+			}
+			r, code, out := w.runAs(sh, w.repoB, env, "send", "alice", "x")
+			refusedFix(t, r, code, out, "does not know")
+			if f := str(r, "fix"); !strings.Contains(f, "hug mem install "+ap.app) {
+				t.Errorf("%s (%s) below %s: fix %q, want hug mem install %s", ap.app, ap.proc, rw.what, f, ap.app)
+			}
+		}
+	}
+	noneFiled(t, w)
+}
+
+// CLAUDE_PID left over from a claude that is not above hug changes nothing: a
+// pig session below no claude sends as itself.
+func TestStaleClaudePidChangesNothing(t *testing.T) {
+	w := newWorld(t)
+	p := w.pig(w.repoB)
+	gone := w.newPID() // a claude that is not above hug
+	r, code, out := w.runAsPig(p, map[string]string{"USER": "jhf", "CLAUDE_PID": strconv.Itoa(gone)}, "send", "alice", "x")
+	if code != 0 || str(r, "from", "harness") != "pig" {
+		t.Errorf("pig with a leftover CLAUDE_PID: want sent as the pig session, exit %d\n%s", code, out)
+	}
+}

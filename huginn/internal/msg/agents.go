@@ -97,7 +97,7 @@ type near struct {
 	kind string // hAgy, hPig, hClaude, hCodex, hJcode or "" (none)
 	pid  int
 	run  piginbox.Presence
-	cc   agents.Agent // a Claude Code or Codex session: hug's record of it
+	cc   agents.Agent // a Claude Code or Codex session: hug's record of it (ID "": hug does not know it)
 }
 
 // nearest is the first of anc that runs a harness: a jcode daemon (jcode's
@@ -128,6 +128,7 @@ func (e Env) nearest(anc []int, claimLS string, claimConv string) near {
 		}
 	}
 	cc := e.ccRunning()
+	claudePID, _ := strconv.Atoi(strings.TrimSpace(e.Getenv("CLAUDE_PID")))
 	jc := daemonPIDs(e.JcodeHomes)
 	for _, p := range anc {
 		// jcode's record is current; an agy pid a binding remembers may
@@ -141,6 +142,13 @@ func (e Env) nearest(anc []int, claimLS string, claimConv string) near {
 			return near{kind: hAgy, pid: p}
 		case cc[p].ID != "":
 			return near{kind: cc[p].Harness, pid: p, cc: cc[p]}
+		default:
+			// An app hug does not know is an agent all the same, and the
+			// first process that is any agent decides (ykxvxk): by its
+			// exact name, or by CLAUDE_PID naming it, whatever it is called.
+			if h := e.ccApp(p, claudePID); h != "" {
+				return near{kind: h, pid: p}
+			}
 		}
 	}
 	return near{}
@@ -1083,7 +1091,7 @@ func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, nam
 		case hJcode:
 			return "", "", "", false, nil
 		default:
-			if h := e.ccUnknown(anc, strings.TrimSpace(e.Getenv("JCODE_SESSION_ID")) == ""); h != "" {
+			if h := e.ccUnknown(strings.TrimSpace(e.Getenv("JCODE_SESSION_ID")) == ""); h != "" {
 				return "", "", "", false, refuseCCUnknown(h)
 			}
 			if v := agentMarker(e.Getenv); v != "" {

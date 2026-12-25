@@ -30,6 +30,9 @@ var ccMarkers = map[string][]string{hClaude: {"CLAUDECODE", "CLAUDE_CODE_SESSION
 // refused when the shell's own session id is another one.
 func (e Env) verifyCC(n near) (agentRef, error) {
 	a := n.cc
+	if a.ID == "" {
+		return agentRef{}, refuseCCUnknown(n.kind)
+	}
 	if v := strings.TrimSpace(e.Getenv(ccEnvID[a.Harness])); v != "" && v != a.ID {
 		return agentRef{}, refuse(ccEnvID[a.Harness]+" names "+v+", but the "+ccApps[a.Harness]+" session whose process runs this command (pid "+strconv.Itoa(n.pid)+") is "+a.ID+"; hug does not know session "+v,
 			"hug mem install "+a.Harness+" (its hook registers a session at its next prompt), then the same command again")
@@ -41,22 +44,24 @@ func (e Env) verifyCC(n near) (agentRef, error) {
 	return agentRef{Harness: a.Harness, ID: a.ID, Folder: folder, PID: a.PID}, nil
 }
 
-// ccUnknown is the app ("claude" or "codex") whose agent runs hug when hug
-// does not know the session: a process above hug named exactly like the app
-// (before any jcode daemon: the nearest agent wins), else, with no jcode
-// session claimed, the app's variables. "" for a person's terminal.
-func (e Env) ccUnknown(anc []int, viaEnv bool) string {
+// ccApp is the app whose process p is, by its exact executable name or, for
+// Claude Code, because CLAUDE_PID names it; "" for any other process.
+func (e Env) ccApp(p, claudePID int) string {
+	if claudePID > 0 && p == claudePID {
+		return hClaude
+	}
 	if e.ProcName != nil {
-		jc := daemonPIDs(e.JcodeHomes)
-		for _, p := range anc {
-			if jc[p] {
-				break
-			}
-			if n := e.ProcName(p); n == hClaude || n == hCodex {
-				return n
-			}
+		if n := e.ProcName(p); n == hClaude || n == hCodex {
+			return n
 		}
 	}
+	return ""
+}
+
+// ccUnknown is the app ("claude" or "codex") whose variables hug runs with
+// when no process above it is an agent (nearest decides those) and no jcode
+// session is claimed. "" for a person's terminal.
+func (e Env) ccUnknown(viaEnv bool) string {
 	if viaEnv {
 		for _, h := range []string{hClaude, hCodex} {
 			for _, k := range ccMarkers[h] {
