@@ -39,7 +39,7 @@ Builds on z2vmte (wait --until wakes a task by date) and g681hf (hug pokes the a
 ## Acceptance
 - [x] Test: a wake for NAME at T on board A is delivered to A's NAME at T and never to a same-named session on board B
 - [x] hug msg wakes lists and cancels a member's pending wake-ups
-- [ ] Live: crab (or a pig foreman) sets a wake on the hug board and is woken by it, noted
+- [x] Live: crab (or a pig foreman) sets a wake on the hug board and is woken by it, noted
 
 ## Notes
 
@@ -93,6 +93,7 @@ landed 8900724 on main 2026-12-25: wake: a failed claim stays due; the name is l
 landed 59d4017 on main 2026-12-25: wake tests: the fixture's clock is safe for several Envs at once (qsv5yk)
 landed 962c37c on main 2026-12-25: Land qsv5yk on main (qsv5yk)
 shipped in v2612.0.51 (6f2ae2b)
+check 3: Live 2026-12-25 on v2612.0.51: hug msg send crab --at +3m set wake yew0d7 at 13:07 for 13:10; it reached crab's jcode session at 13:10:43 with the text 'wake set by crab for 2026-12-25 13:10'
 ## History
 - 2026-12-25T11:24 todo -> doing/active (take)
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
