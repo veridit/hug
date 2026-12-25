@@ -83,3 +83,4 @@ The land of 19:19Z went red on Windows 8/8 (CI run 51835499225): two archive tes
 - 2026-12-25T15:26 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 501992bca411fd8e04d7b77566f56b8430a4b4d9. Branch a4mcvd. The code is sheep's, read by me; the last commit is mine, a test, read by sheep (f0fe61).
+- 2026-12-25T15:26 answer 4 delivered to sheep (01a2aea5-6afe-7068-a719-dfe2fa05735d): hug's PiG extension, pid 84742
