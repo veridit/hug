@@ -63,3 +63,4 @@ sheep: AMEND done at 540865035. fetch() now fetches main+tags (dies on failure),
 - 2026-12-25T02:09 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 5408650359a176644183c79c77e5cc67bef3fa8c
+- 2026-12-25T02:09 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
