@@ -770,3 +770,48 @@ func stageOf(t *testing.T, a *App, id string) string {
 	}
 	return d.Task.Stage
 }
+
+// 9xmegg review: the same hole one step later. B, approved at a tip whose
+// commit names only A, got its landed note; the release that carries the tip
+// must give B 'shipped in TAG (approved7)' and close it, and a task approved
+// at a commit that is not in the tag gets nothing.
+func TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit(t *testing.T) {
+	f := newLandFix(t, "")
+	lgit(t, f.a.Cwd, "tag", "v0.1.0")
+	deduced(t, f.a) // the first pass records where the tags are
+	a, tip := f.task("Carrier", "carried.txt", "x\n")
+	b := newTicket(t, f.a, "Carried")
+	execute(t, f.a, "take", b, "--model", "test-model", "--as", "wb", "--branch", f.prefix+a)
+	execute(t, f.a, "check", b, "1", "--as", "wb")
+	execute(t, f.a, "review", b, "--by", "crab", "--as", "wb")
+	f.answer(b, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	c, _ := f.task("Not in the tag", "later.txt", "y\n")
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	lgit(t, f.a.Cwd, "tag", "v0.1.1", "origin/main")
+	deduced(t, f.a)
+	if n := notesOf(t, f.a, b); !strings.Contains(n, "shipped in v0.1.1 ("+tip[:7]+")") {
+		t.Fatalf("B has no shipped note naming the approved commit %s:\n%s", tip[:7], n)
+	}
+	if st := taskState(t, f.a, b); st != "done" {
+		t.Fatalf("B is %q after the release that holds its commit, want done", st)
+	}
+	if n := notesOf(t, f.a, c); strings.Contains(n, "shipped in") {
+		t.Fatalf("a task approved at a commit not in the tag got a shipped note:\n%s", n)
+	}
+}
+
+func taskState(t *testing.T, a *App, id string) string {
+	t.Helper()
+	s, e := a.open(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.c.Close()
+	d, e := s.s.Get(id)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return d.Task.State
+}
