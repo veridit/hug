@@ -47,3 +47,58 @@ func TestQuestionIsDrawnAsMarkdownAndTheHeaderShowsItsFirstLine(t *testing.T) {
 		}
 	}
 }
+
+// 88zt0k review 2, 3, 4: a table, a list item's continued line, a numbered
+// list and a ~~~ block are each one piece; angle brackets and plain text
+// stay as typed.
+func TestQuestionPiecesAreDrawnWhole(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	for _, c := range []struct {
+		name, q string
+		want    []string
+		not     []string
+	}{
+		{"table", "Which keys?\n\n| key | now | then |\n|---|---|---|\n| j | row | line |\n| m | grab | move |", []string{"key", "grab", "move"}, []string{"|---", "| m |"}},
+		{"continued", "Which one?\n\n- **(a)** the first option,\n  goes on here\n- **(b)** the second", []string{"• (a) the first option, goes on here", "• (b) the second"}, []string{"**"}},
+		{"numbered", "Which one?\n\n1. the first\n2. the second\n3. the third", []string{"1. the first", "2. the second", "3. the third"}, nil},
+		{"nested", "Which one?\n\n- keys\n  - j and k\n  - h and l\n- end", []string{"• keys", "j and k", "h and l", "• end"}, nil},
+		{"tilde", "Look:\n\n~~~\ncode **x**\n~~~\n", []string{"code **x**"}, []string{"~~~"}},
+		{"angle", "Is `hug task show ID` right, or hug task show <ID>? And List<String> or a<b>c?", []string{"hug task show <ID>", "List<String>", "a<b>c"}, nil},
+	} {
+		m := stageBoard(t)
+		m.opts.User = "jhf"
+		if _, err := m.store.Ask("aaaaaa", task.Question{What: c.q, For: "jhf"}, "nautilus"); err != nil {
+			t.Fatal(err)
+		}
+		m.refresh("")
+		m.width, m.height = 80, 40
+		m.resize()
+		m = openTask(t, m, "aaaaaa")
+		var lines []string
+		for _, l := range strings.Split(ansi.Strip(m.viewport.View()), "\n") {
+			lines = append(lines, strings.TrimRight(l, " "))
+		}
+		body := strings.Join(lines, "\n")
+		if i := strings.Index(body, " ? "); i >= 0 {
+			body = body[i:]
+		}
+		if i := strings.Index(body, "└"); i >= 0 {
+			body = body[:i]
+		}
+		for _, w := range c.want {
+			// On one line: a continued item is one paragraph, not two.
+			found := false
+			for _, l := range strings.Split(body, "\n") {
+				found = found || strings.Contains(strings.Join(strings.Fields(l), " "), strings.Join(strings.Fields(w), " "))
+			}
+			if !found {
+				t.Errorf("%s: the question lacks %q:\n%s", c.name, w, body)
+			}
+		}
+		for _, n := range c.not {
+			if strings.Contains(body, n) {
+				t.Errorf("%s: the question shows %q as typed:\n%s", c.name, n, body)
+			}
+		}
+	}
+}

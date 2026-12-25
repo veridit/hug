@@ -113,3 +113,50 @@ func TestDenseDesignQuestionToAPersonIsRefused(t *testing.T) {
 		t.Fatalf("design --for jhf - on stdin: exit %d\n%s", code, out)
 	}
 }
+
+// 88zt0k review 1: the fix's opening command keeps what the asker gave
+// (--check, --show, --after, --top for ask; --show for design), in the
+// refusal's last line and in the example above it.
+func TestDenseRefusalKeepsTheFlagsTheAskerGave(t *testing.T) {
+	t.Parallel()
+	a, id := personBoard(t)
+	code, out := runText(a, "ask", id, "--to", "jhf", "--check", "3", "--show", "pic.png", "--after", "2099-01-01", "--top", denseQuestion, "--as", "rabbit")
+	opens := "hug task ask " + id + " --to jhf --check 3 --show pic.png --after 2099-01-01 --top - <<'Q'"
+	if code != 2 || !strings.HasSuffix(out, "fix: lay it out as above and ask with: "+opens+"\n") || strings.Count(out, opens) != 2 {
+		t.Fatalf("exit %d, want 2 with %q in the example and the fix:\n%s", code, opens, out)
+	}
+	d := execute(t, a, "new", "Design me", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
+	_, out = runText(a, "design", d, denseQuestion, "--for", "jhf", "--show", "my pic.png", "--as", "rabbit")
+	if want := "hug task design " + d + " --for jhf --show 'my pic.png' - <<'Q'"; strings.Count(out, want) != 2 {
+		t.Fatalf("design: want %q twice:\n%s", want, out)
+	}
+}
+
+// 88zt0k review 4: ~~~ is a fence too: a long line in it is code.
+func TestTildeFenceIsCodeToo(t *testing.T) {
+	t.Parallel()
+	if n, _ := denseLine("What?\n\n~~~\n" + strings.Repeat("x", 500) + "\n~~~\n"); n != 0 {
+		t.Fatalf("a long line inside ~~~ is dense (%d)", n)
+	}
+	if n, _ := denseLine("What?\n\n~~~\ncode\n~~~\n" + strings.Repeat("x", 500)); n == 0 {
+		t.Fatal("a long line after the ~~~ block is not dense")
+	}
+}
+
+// 88zt0k review (last item): design ID - without --for never saves a bare
+// dash: it reads stdin, and an empty stdin is refused.
+func TestDesignDashWithoutForReadsStdin(t *testing.T) {
+	t.Parallel()
+	a, _ := personBoard(t)
+	d := execute(t, a, "new", "Design me", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
+	a.In = strings.NewReader("")
+	code, out := runText(a, "design", d, "-", "--as", "rabbit")
+	if f := taskFile(t, a, d); code == 0 || strings.Contains(f, "design_question: \"-\"") {
+		t.Fatalf("empty stdin: exit %d\n%s\n%s", code, out, f)
+	}
+	a.In = strings.NewReader("Which layout?\n")
+	runText(a, "design", d, "-", "--as", "rabbit")
+	if f := taskFile(t, a, d); strings.Contains(f, "design_question: \"-\"") {
+		t.Fatalf("a bare dash was saved:\n%s", f)
+	}
+}

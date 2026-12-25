@@ -1788,7 +1788,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, err
 		}
 		q.What = text
-		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text); e != nil {
+		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top")); e != nil {
 			return nil, e
 		}
 		if e = s.readyToHand("ask", f.args[0], q.For, false); e != nil {
@@ -1865,13 +1865,16 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e = f.count(2); e != nil {
 				return nil, e
 			}
+			text, err := a.textArg(f.args[1])
+			if err != nil {
+				return nil, err
+			}
+			if strings.TrimSpace(text) == "" {
+				return nil, usage("design needs the question, and the text read is empty", "hug task design "+f.args[0]+" --for NAME - <<'Q'")
+			}
+			f.args[1] = text
 			if who := strings.TrimSpace(f.get("for")); who != "" {
-				text, err := a.textArg(f.args[1])
-				if err != nil {
-					return nil, err
-				}
-				f.args[1] = text
-				if e = s.denseQuestion("design", f.args[0], "--for", who, text); e != nil {
+				if e = s.denseQuestion("design", f.args[0], "--for", who, text, keptFlags(f, "show")); e != nil {
 					return nil, e
 				}
 				if e = s.readyToHand("design", f.args[0], who, true); e != nil {
