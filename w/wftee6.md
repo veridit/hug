@@ -86,6 +86,7 @@ landed 18305e5 on main 2026-12-25: Land wftee6 on main (wftee6)
 landed 00d76ed on main 2026-12-25: Merge main into wftee6
 hug land (crab): on main 18305e5aad3824428de2674888c130f111864578 (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.0 (636bae8)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
 - 2026-12-25T17:45 doing/active -> doing/asked (ask)
