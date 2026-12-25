@@ -12,13 +12,11 @@ updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T14:35"
 doing_with: "z64afg"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "sheep"
-review_since: "2026-12-25T14:36"
 ---
 
 ## Goal
@@ -44,3 +42,6 @@ review of 574338b7e by sheep: APPROVE 574338b7e6e6ca908d558ffe27556cf3e5929052. 
 ## History
 - 2026-12-25T14:35 todo -> doing/active (take with z64afg)
 - 2026-12-25T14:36 doing/active -> doing/review (review)
+- 2026-12-25T14:42 answered review, by sheep, for crab (doing/review -> doing/active):
+  > review by sheep
+  APPROVE 574338b7e6e6ca908d558ffe27556cf3e5929052
