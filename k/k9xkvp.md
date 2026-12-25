@@ -49,6 +49,7 @@ check 1: TestNoteDashKeepsStdinVerbatim at cdb5af4791ddb0c3caa2f3a71f344f03ae94c
 check 2: TestNoteDashWithEmptyStdinIsRefusedAndWritesNothing at cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49
 check 3: refuseDash (cli.go, one place after parse): TestEveryCommandIsInTheDashTable fails for a command missing from dashTable, TestDashInACommandThatDoesNotReadStdinIsRefusedAndSavesNothing: new, done, strike, review, design, set, take, search, dep refuse with a fix and the task file is unchanged; mutant (call disabled) failed 9 rows; at bafad6bfae43b52cbb7760dde356e96ce8609ac5
 Review answered at 70c1213ff2ce6909b65c9642ff056b12ca1f2a89: refuseDash now also refuses a '-' flag value in the readsStdin commands, except note --handover, which reads stdin (empty refused before anything is written or the session ends). Red first (30 failure lines on the old code): TestDashAsAFlagValueOfAStdinCommandIsRefused (built from allowedFlags minus bool flags, so a new flag is covered by itself), TestHandoverDashReadsStdinAndRefusesEmpty. drop: usage is drop ID "reason" (help.go:20), so its dashTable row is now {drop, id, -}, refused; was wrongly nil. Ran by name: Note|Handover|Ask|Withdraw|Wait|Check|Request|Resolve|Answer|Dash|Help: ok. Whole cli not run, as asked.
+Merged main (07918caa5) at ec7255cb7: dashTable row defects:nil (usage defects [--check], no free text). Ran by name: Dash|Handover|Help|Note|TestEveryTestIsParallel ok. Not run: whole cli.
 ## History
 - 2026-12-25T12:36 todo -> doing/active (take with m1t7je)
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
