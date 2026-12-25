@@ -126,6 +126,10 @@ func bowEmbedder(t *testing.T, calls *atomic.Int64, slow time.Duration) string {
 func bowEmbedderWith(t *testing.T, calls *atomic.Int64, batch func()) string {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/version" { // the probe (bkeg94-split)
+			w.Write([]byte(`{"version":"0.5.1"}`))
+			return
+		}
 		if r.URL.Path == "/api/tags" {
 			w.Write([]byte(`{"models":[]}`))
 			return

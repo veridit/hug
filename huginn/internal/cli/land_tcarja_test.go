@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -722,6 +723,137 @@ func TestLandRefusesConflictMarkersInTheMerge(t *testing.T) {
 	}
 	if f.ciRefs() != "" {
 		t.Fatalf("pushed %q", f.ciRefs())
+	}
+}
+
+// 9xmegg: a task whose approved commit reaches main on another task's branch
+// leaves landing by itself. A and B are approved at one tip whose commit names
+// only A; hug land A puts the tip on main, B gets the landed note with the
+// approved SHA and nobody is told to land it.
+func TestLandCarriesAnotherTaskApprovedAtTheSameTip(t *testing.T) {
+	f := newLandFix(t, "")
+	a, tip := f.task("Carrier", "carried.txt", "x\n")
+	b := newTicket(t, f.a, "Carried")
+	execute(t, f.a, "take", b, "--model", "test-model", "--as", "wb", "--branch", f.prefix+a)
+	execute(t, f.a, "check", b, "1", "--as", "wb")
+	execute(t, f.a, "review", b, "--by", "crab", "--as", "wb")
+	f.answer(b, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	if st := stageOf(t, f.a, b); st != "landing" {
+		t.Fatalf("B before the land: stage %q, want landing", st)
+	}
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	if st := stageOf(t, f.a, b); st == "landing" {
+		t.Fatalf("B still in landing after its approved commit %s reached main\nnotes: %s", tip[:7], notesOf(t, f.a, b))
+	}
+	if n := notesOf(t, f.a, b); !strings.Contains(n, "landed "+tip[:7]+" on main") {
+		t.Fatalf("B has no landed note with the approved SHA %s:\n%s", tip[:7], n)
+	}
+}
+
+// 9xmegg: approved on a commit that is not on main, a task stays in landing.
+func TestLandedNoteNeedsTheApprovedCommitOnMain(t *testing.T) {
+	f := newLandFix(t, "")
+	a, _ := f.task("Carrier", "carried.txt", "x\n")
+	other, otherTip := f.task("Other", "other.txt", "y\n")
+	_ = other
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	if st := stageOf(t, f.a, other); st != "landing" {
+		t.Fatalf("a task approved at %s, not on main: stage %q, want landing\n%s", otherTip[:7], st, notesOf(t, f.a, other))
+	}
+}
+
+func stageOf(t *testing.T, a *App, id string) string {
+	t.Helper()
+	s, e := a.open(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.c.Close()
+	d, e := s.s.Get(id)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return d.Task.Stage
+}
+
+// 9xmegg review: the same hole one step later. B, approved at a tip whose
+// commit names only A, got its landed note; the release that carries the tip
+// must give B 'shipped in TAG (approved7)' and close it, and a task approved
+// at a commit that is not in the tag gets nothing.
+func TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit(t *testing.T) {
+	f := newLandFix(t, "")
+	lgit(t, f.a.Cwd, "tag", "v0.1.0")
+	deduced(t, f.a) // the first pass records where the tags are
+	a, tip := f.task("Carrier", "carried.txt", "x\n")
+	b := newTicket(t, f.a, "Carried")
+	execute(t, f.a, "take", b, "--model", "test-model", "--as", "wb", "--branch", f.prefix+a)
+	execute(t, f.a, "check", b, "1", "--as", "wb")
+	execute(t, f.a, "review", b, "--by", "crab", "--as", "wb")
+	f.answer(b, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	c, _ := f.task("Not in the tag", "later.txt", "y\n")
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	lgit(t, f.a.Cwd, "tag", "v0.1.1", "origin/main")
+	deduced(t, f.a)
+	if n := notesOf(t, f.a, b); !strings.Contains(n, "shipped in v0.1.1 ("+tip[:7]+")") {
+		t.Fatalf("B has no shipped note naming the approved commit %s:\n%s", tip[:7], n)
+	}
+	if st := taskState(t, f.a, b); st != "done" {
+		t.Fatalf("B is %q after the release that holds its commit, want done", st)
+	}
+	if n := notesOf(t, f.a, c); strings.Contains(n, "shipped in") {
+		t.Fatalf("a task approved at a commit not in the tag got a shipped note:\n%s", n)
+	}
+}
+
+func taskState(t *testing.T, a *App, id string) string {
+	t.Helper()
+	s, e := a.open(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.c.Close()
+	d, e := s.s.Get(id)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return d.Task.State
+}
+
+// 9xmegg review: a carried task closed before the release gets done_release
+// by the same note, as a task named by a subject does.
+func TestLandCarriedDoneTaskGetsDoneRelease(t *testing.T) {
+	f := newLandFix(t, "")
+	lgit(t, f.a.Cwd, "tag", "v0.1.0")
+	deduced(t, f.a)
+	a, tip := f.task("Carrier", "carried.txt", "x\n")
+	b := newTicket(t, f.a, "Carried")
+	execute(t, f.a, "take", b, "--model", "test-model", "--as", "wb", "--branch", f.prefix+a)
+	execute(t, f.a, "check", b, "1", "--as", "wb")
+	execute(t, f.a, "review", b, "--by", "crab", "--as", "wb")
+	f.answer(b, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	execute(t, f.a, "done", b, "--reflect", "nothing", "--as", "wb")
+	lgit(t, f.a.Cwd, "tag", "v0.1.1", "origin/main")
+	deduced(t, f.a)
+	s, e := f.a.open(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.c.Close()
+	d, e := s.s.Get(b)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if d.Task.State != "done" || d.Task.Fields["done_release"] != "v0.1.1" {
+		t.Fatalf("done %q, done_release %q, want done and v0.1.1\n%s", d.Task.State, d.Task.Fields["done_release"], d.SectionText("Notes"))
 	}
 }
 
