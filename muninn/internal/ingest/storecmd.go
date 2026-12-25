@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/internal/flock"
 	"github.com/veridit/hug/internal/sharefile"
@@ -245,5 +246,38 @@ func ExportJSON(nativePath string) (int, error) {
 		os.Remove(nativePath) // our own file, just written; the files are untouched
 		return 0, fmt.Errorf("hug: memories.json did not read back equal to the memory files (%v); it was removed, the files are untouched\nfix: hug mem store --export-json", err)
 	}
+	// The store is memories.json again: end files mode, keep the files. Without
+	// this the next command of this hug folds the export in and renames it.
+	if err := os.Rename(store.MigratedMarker(filepath.Dir(nativePath)), exportedMarker(nativePath)); err != nil {
+		return 0, fmt.Errorf("hug: memories.json is written but the marker could not be moved: %w\nfix: hug mem store --export-json", err)
+	}
 	return len(back), nil
+}
+
+// exportedMarker is what is left of the marker after --export-json: the files
+// are kept, and a later --migrate may start from a folder that has them.
+func exportedMarker(nativePath string) string {
+	return filepath.Join(filepath.Dir(nativePath), "memories", ".exported")
+}
+
+// PlanMigration says what hug mem store --migrate would do: how many memories
+// it would move and where memories.json would be kept. moved is false when the
+// store is files already or has nothing to move.
+func PlanMigration(nativePath string) (count int, backup string, moved bool, err error) {
+	if FilesMode(nativePath) {
+		return 0, "", false, nil
+	}
+	b, rerr := sharefile.ReadFile(nativePath)
+	if rerr != nil && !errors.Is(rerr, os.ErrNotExist) {
+		return 0, "", false, rerr
+	}
+	if len(b) == 0 {
+		return 0, "", false, nil
+	}
+	rows, err := readRows(b)
+	if err != nil {
+		return 0, "", false, fmt.Errorf("%s: %w\nfix: restore it from the newest memories.json.bak-DATE", nativePath, err)
+	}
+	dir := filepath.Dir(nativePath)
+	return len(rows), backupName(dir, time.Now(), 0), len(rows) > 0, nil
 }

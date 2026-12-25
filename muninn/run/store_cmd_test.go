@@ -52,7 +52,9 @@ func TestStoreCommandMigratesChecksExportsAndAdopts(t *testing.T) {
 	}
 
 	// a lost marker: adopt checks against the newest backup and writes it again.
-	runCLI(t, "", "list") // the open folds the export back into the files
+	if _, errOut, code := runCLI(t, "", "store", "--migrate", "--yes"); code != 0 { // forward again
+		t.Fatal(errOut)
+	}
 	if err := os.Remove(store.MigratedMarker(dir)); err != nil {
 		t.Fatal(err)
 	}
@@ -183,6 +185,9 @@ func TestExportJSONEndsFilesModeSoTheNextCommandDoesNotUndoIt(t *testing.T) {
 	if out, errOut, code := runCLI(t, "", "store", "--migrate", "--yes"); code != 0 || !strings.Contains(out, "5 memories") {
 		t.Fatalf("migrate again: %d %q %q", code, out, errOut)
 	}
+	if _, err := os.Stat(filepath.Join(dir, "memories", ".exported")); err == nil {
+		t.Fatal("memories/.exported is still there after the files are the store again")
+	}
 	if out, _, _ := runCLI(t, "", "search", "going back"); !strings.Contains(out, "five written") {
 		t.Fatalf("search after moving forward again: %q", out)
 	}
@@ -204,14 +209,20 @@ func TestExportJSONAnOlderHugReadsWhatItGot(t *testing.T) {
 	if _, errOut, code := runCLI(t, "", "store", "--export-json"); code != 0 {
 		t.Fatal(errOut)
 	}
-	cmd := exec.Command(old, "mem", "list")
-	for _, kv := range os.Environ() {
-		if !strings.HasPrefix(kv, "HUG_OLD_HUG=") {
-			cmd.Env = append(cmd.Env, kv)
+	oldHug := func(args ...string) ([]byte, error) {
+		cmd := exec.Command(old, append([]string{"mem"}, args...)...)
+		for _, kv := range os.Environ() {
+			if !strings.HasPrefix(kv, "HUG_OLD_HUG=") {
+				cmd.Env = append(cmd.Env, kv)
+			}
 		}
+		cmd.Env = append(cmd.Env, "HUG_HOME="+home)
+		return cmd.CombinedOutput()
 	}
-	cmd.Env = append(cmd.Env, "HUG_HOME="+home)
-	b, err := cmd.CombinedOutput()
+	if b, err := oldHug("index"); err != nil {
+		t.Fatalf("the older hug index after the export: %v\n%s", err, b)
+	}
+	b, err := oldHug("list")
 	if err != nil || strings.Count(string(b), "memory number")+strings.Count(string(b), "leeks") < 3 {
 		t.Fatalf("the older hug after the export: %v\n%s", err, b)
 	}

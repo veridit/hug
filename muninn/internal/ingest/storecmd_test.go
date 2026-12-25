@@ -171,10 +171,19 @@ func TestExportJSONWritesAMemoriesJSONAnOlderHugReadsAndLeavesTheFiles(t *testin
 	if len(ids) != len(mems)+1 {
 		t.Fatalf("the files were touched: %d", len(ids))
 	}
-	// the new version meeting its own export changes nothing.
+	// the export ends files mode (the files stay): nothing folds memories.json back.
+	if FilesMode(native) {
+		t.Fatal("the marker is still there after the export")
+	}
+	if _, err := os.Stat(filepath.Join(filesRoot(native), ".exported")); err != nil {
+		t.Fatalf("no .exported left where the marker was: %v", err)
+	}
 	fr, err := FoldIn(native)
-	if err != nil || fr.Folded != 0 || fr.Conflicts != 0 {
-		t.Fatalf("fold of the export: %+v %v", fr, err)
+	if err != nil || fr.Folded != 0 || fr.Moved != "" {
+		t.Fatalf("fold after the export: %+v %v", fr, err)
+	}
+	if _, err := os.Stat(native); err != nil {
+		t.Fatalf("memories.json is gone after the next open: %v", err)
 	}
 	after, _ := fs.List()
 	sameMemoriesNoSID(t, after, want)

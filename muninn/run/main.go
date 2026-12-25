@@ -204,7 +204,7 @@ func indexCmd() *cobra.Command {
 
 // storeCmd is where the move to memory files starts and where the way back is.
 func storeCmd() *cobra.Command {
-	var migrate, check, adopt, export bool
+	var migrate, check, adopt, export, yes bool
 	c := &cobra.Command{Use: "store", Short: "Move the memories to files (--migrate), check them (--check), adopt a folder (--adopt), or write memories.json back (--export-json)", RunE: func(*cobra.Command, []string) error {
 		n := 0
 		for _, f := range []bool{migrate, check, adopt, export} {
@@ -218,6 +218,11 @@ func storeCmd() *cobra.Command {
 		return withApp(func(ctx context.Context, a *app.App) error {
 			switch {
 			case migrate:
+				if n, bak, moved, err := ingest.PlanMigration(app.NativePath()); err != nil {
+					return err
+				} else if moved && !yes {
+					return fmt.Errorf("hug: this would move %d memories to one file each under %s and keep memories.json as %s; nothing was changed\nfix: ask the person whose memories these are, then hug mem store --migrate --yes", n, filepath.Join(filepath.Dir(app.NativePath()), "memories"), bak)
+				}
 				rep, err := a.MigrateToFiles(ctx)
 				if err != nil {
 					return err
@@ -242,7 +247,7 @@ func storeCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				fmt.Printf("wrote %d memories to %s; the memory files are kept\n", n, app.NativePath())
+				fmt.Printf("wrote %d memories to %s; the memory files are kept in %s but are not the store now: this hug and an older one both use memories.json\nnext: hug mem store --migrate --yes moves to files again, when the person whose memories these are agrees\n", n, app.NativePath(), filepath.Join(filepath.Dir(app.NativePath()), "memories"))
 			default:
 				diffs, err := ingest.CheckFiles(app.NativePath())
 				if err != nil {
@@ -255,12 +260,16 @@ func storeCmd() *cobra.Command {
 				for _, d := range diffs {
 					fmt.Println(d)
 				}
+				if ingest.FilesMode(app.NativePath()) {
+					return fmt.Errorf("hug: %d differences\nfix: put each file named back from the newest memories.json.bak-DATE next to the store, or hug mem forget ID if you removed that memory on purpose", len(diffs))
+				}
 				return fmt.Errorf("hug: %d differences\nfix: hug mem store --migrate (it copies again), or restore the files named", len(diffs))
 			}
 			return nil
 		})
 	}}
 	c.Flags().BoolVar(&migrate, "migrate", false, "copy the memories to one file each, verify, build the index, then switch; memories.json is kept as a dated backup")
+	c.Flags().BoolVar(&yes, "yes", false, "with --migrate: the person whose memories these are has said yes; without it nothing changes and the command says what it would do")
 	c.Flags().BoolVar(&check, "check", false, "list how the memory files differ from memories.json or the newest backup; exit 1 when they do")
 	c.Flags().BoolVar(&adopt, "adopt", false, "files that are the store but have no marker: check them against the newest backup and write the marker")
 	c.Flags().BoolVar(&export, "export-json", false, "write memories.json from the files (an older hug reads it); the files stay")

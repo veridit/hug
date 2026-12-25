@@ -292,7 +292,7 @@ func MigrateToFilesWith(nativePath string, buildIndex func() error) (MigrateRepo
 	if err != nil {
 		return rep, err
 	}
-	if !rep.Resumed && len(haveFiles) > 0 {
+	if !rep.Resumed && len(haveFiles) > 0 && !fileExists(exportedMarker(nativePath)) {
 		return rep, fmt.Errorf("hug: %s holds %d memory files but no marker and no migration in progress; memories.json is not the store to copy from\nfix: hug mem store --adopt (it checks the files against the newest memories.json.bak-* and writes the marker)", root, len(haveFiles))
 	}
 	stamp := time.Now().UTC().Format("20060102T150405Z")
@@ -458,6 +458,7 @@ func finishSwitch(statePath, marker, backup string, count int) error {
 	if err := sharefile.Rename(tmp, marker); err != nil {
 		return err
 	}
+	os.Remove(filepath.Join(filepath.Dir(marker), ".exported")) // a way back is over once the files are the store again
 	if err := os.Remove(statePath); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
