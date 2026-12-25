@@ -1,7 +1,7 @@
 ---
 id: nbgd6x
 title: "show and ls print a task's tags, and --tag works in ls as in set"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,6 +9,13 @@ labels: ["plan"]
 rank: "000000000006"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T15:14"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "4.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ show: one line 'tags: a, b' near type and priority. ls: the tags after the title
 - [ ] A note lists the other views (search, next, plan, epic, MCP, tui) and what each shows
 
 ## Notes
+
+
+## History
+- 2026-12-25T15:14 todo -> doing/active (take)
