@@ -115,6 +115,7 @@ BUILD, one branch, red tests first.
 (f) hug team ls lists the project's members with their role, and which are live here.
 NOT NOW. (c) a compaction file per project: PROJECT/NAME in the global file already does it; built when somebody needs it. (e) the hug-base- prefix: harmless, stays. (b) No new hug team cost command: hug task ls --cost already reads the project's folder. For check 3 show, on a synthetic session folder of a project that is not hug, that it gives calls, tokens and dollars per member; if there is no total per member, propose the smallest addition here before building it.
 Checks 1 and 2 stay for Seid's coordinator.
+crab: the ruling above is dated 2025 by mistake; it is from 2026-12-25 08:26Z.
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
