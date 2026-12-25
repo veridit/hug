@@ -113,6 +113,32 @@ func planDeductions(ctx context.Context, dir string, s *task.Store, since string
 		}
 		plan = append(plan, task.PlanLanded(cs, name, get)...)
 	}
+	// 9xmegg: one read of the board's tasks for the whole pass; a task is
+	// loaded only when its approved commit is on main or in a new tag.
+	ts, e := s.Tasks()
+	if e != nil {
+		return none, e // the marks below would hide the carried tasks for good
+	}
+	// 9xmegg: a landing task whose approved commit is on main, whichever
+	// branch carried it there. One git call per landing task.
+	var landing []*task.Document
+	for _, t := range ts {
+		if t.State == "doing" && t.Landing != "" {
+			if d := get(t.ID); d != nil {
+				landing = append(landing, d)
+			}
+		}
+	}
+	plan = append(plan, task.PlanApproved(landing, name, func(sha string) (task.Commit, bool) {
+		if _, e := codeGit(ctx, dir, "merge-base", "--is-ancestor", sha, ref); e != nil {
+			return task.Commit{}, false
+		}
+		cs, e := commitsIn(ctx, dir, "-1", sha)
+		if e != nil || len(cs) != 1 {
+			return task.Commit{}, false
+		}
+		return cs[0], true
+	})...)
 	marks = append(marks, func() error { _, e := codeGit(ctx, dir, "update-ref", seenMain, tip); return e })
 	// Tags: each release tag not read yet, against the release before it.
 	out, e := codeGit(ctx, dir, "for-each-ref", "--format=%(refname:short)", "refs/tags/v*")
@@ -161,7 +187,23 @@ func planDeductions(ctx context.Context, dir string, s *task.Store, since string
 		if e != nil {
 			return none, e
 		}
-		plan = append(plan, task.PlanShipped(tag, cs, get)...)
+		// 9xmegg: match the approved SHAs against the tag's commits first,
+		// load only the tasks that match.
+		var carried []*task.Document
+		for _, t := range ts {
+			if (t.State != "doing" && t.State != "done") || t.ApprovedSHA == "" {
+				continue
+			}
+			for _, c := range cs {
+				if strings.HasPrefix(c.Hash, t.ApprovedSHA) || strings.HasPrefix(t.ApprovedSHA, c.Hash) {
+					if d := get(t.ID); d != nil {
+						carried = append(carried, d)
+					}
+					break
+				}
+			}
+		}
+		plan = append(plan, task.PlanShipped(tag, cs, get, carried)...)
 	}
 	return deduction{plan: plan, mark: func() error {
 		for _, m := range marks {

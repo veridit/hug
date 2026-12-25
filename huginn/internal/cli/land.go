@@ -139,6 +139,9 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 		}
 		lines = append(lines, id+": "+text)
 	}
+	if lerr == nil {
+		a.landCarried(ctx)
+	}
 	if refusedText != "" && a.Msg != nil && caller != "" {
 		// The batch's reason and fix, once; a stop at one task is that task's.
 		if e := a.Msg(caller, refusedID, "hug land "+label+": "+refusedBatchText(lerr)); e != nil {
@@ -218,6 +221,22 @@ func (a *App) landRecord(ctx context.Context, id, caller, text string) error {
 		return err
 	}
 	return s.commit("hug land: " + id)
+}
+
+// landCarried is one deduce pass after a land (9xmegg): a task approved at a
+// commit the land put on main, whichever branch it names, leaves landing now,
+// not at the next background pass. It never fails the land.
+func (a *App) landCarried(ctx context.Context) {
+	s, err := a.open(ctx)
+	if err != nil {
+		return
+	}
+	defer s.c.Close()
+	release := s.turn()
+	defer release()
+	if _, err := s.deduce(ctx, s.r.Root, ""); err != nil {
+		fmt.Fprintf(a.Err, "hug land: deduce after the land: %v\nfix: hug task deduce\n", err)
+	}
 }
 
 // modelOr is the caller's own model, or MODEL when hug does not know it.
