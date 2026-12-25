@@ -334,3 +334,24 @@ func TestTheBuiltInForemanTextNamesNoProjectsReleaseScript(t *testing.T) {
 		t.Errorf("the release sentence is missing:\n%s", text)
 	}
 }
+
+// The help and the changelog say what the code does (crab, review two).
+func TestTeamHelpAndChangelogDescribeTheForemanAsBuilt(t *testing.T) {
+	changelog, err := os.ReadFile("../../../changelog.d/3cxk52.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, text := range map[string]string{"hug team help": help, "changelog.d/3cxk52.md": string(changelog)} {
+		for _, want := range []string{"hug team run foreman", "coordinator's name", "--name OTHER", "trial"} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s lacks %q", name, want)
+			}
+		}
+		if strings.Contains(text, "foreman --name NAME") {
+			t.Errorf("%s still describes round one (--name NAME is needed)", name)
+		}
+	}
+	if !strings.Contains(string(changelog), "could not message") {
+		t.Errorf("the changelog does not say a failed message is said in the log")
+	}
+}

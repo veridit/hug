@@ -53,15 +53,18 @@ member (a flag wins, then the member, then the role's front matter). A member
 whose harness is not pig is refused: start it in its own harness. With a
 project common.md the member's first message points at its Start of every
 session instead of hug tasks.
-The foreman (3cxk52): hug team run foreman --name NAME starts a pig that runs the
-board, with no task: its text is hug's foreman text alone (no common.md), then the
-project's .hug/team/foreman.md after it when there is one (it adds to the built-in
-text; unlike the other roles it does not replace it). hug does not restart it on
-hug task done, pokes it only after 10 minutes of silence while a review, a question
-or a request to it waits (once per state, naming the oldest and the command), and
-still wakes it by messages, CI ends and timed wakes. It is refused while another live
-session answers to the board's coordinator name: end that session, or start this one
-under another name (a trial); hug task coordinator NAME moves the role.
+The foreman (3cxk52): hug team run foreman is the whole command. It starts a pig that
+runs the board, with no task, under the coordinator's name (hug.toml [board]
+coordinator). Its text is hug's foreman text alone (no common.md), then the project's
+.hug/team/foreman.md after it when there is one (it adds to the built-in text; unlike
+the other roles it does not replace it). hug does not restart it on hug task done,
+pokes it only after 10 minutes of silence while a review, a question or a request to
+it waits (once per state, naming the oldest and the command), and still wakes it by
+messages, CI ends and timed wakes. It is refused only when a live session in this
+repository already has the coordinator's name: end that session, or start under another
+name. hug team run foreman --name OTHER is a trial: it starts, says that OTHER is not the
+coordinator (reviews and requests still go to the coordinator), and hug task coordinator
+OTHER moves the role.
 Before pig starts, a stale PiG extension (an older hug's) is replaced by this
 hug's, as hug apps install does, and one line says so; a current one says nothing.
 `
