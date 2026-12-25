@@ -1,7 +1,7 @@
 ---
 id: 4gzfyc
 title: "A board line that relays a person's request is trusted by the agent"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["panda"]
@@ -10,12 +10,12 @@ rank: "zzzzzzzzzts"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
-doing_since: "2026-12-25T01:09"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T03:11"
+done_release: "v2612.0.45"
 ---
 
 ## Goal
@@ -57,6 +57,7 @@ landed e6b21fd on main 2026-12-25: The hook tells a session once that its agent 
 landed 3bb51fc on main 2026-12-25: Test: today's agent section is never called older; instruction cue is not a…
 landed ea10ee0 on main 2026-12-25: The older-section line goes to the live coordinator alone, else to whoever…
 landed 57c7091 on main 2026-12-25: Land 4gzfyc on main (4gzfyc)
+shipped in v2612.0.45 (9813e01)
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:57 doing/active -> doing/review (review: panda ticked the last own check)
@@ -74,3 +75,4 @@ landed 57c7091 on main 2026-12-25: Land 4gzfyc on main (4gzfyc)
   > review by crab
   APPROVE ea10ee099c526d529a4f4f4c8a451286634eb748
 - 2026-12-25T02:09 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T03:11 doing/active -> done (done, by release v2612.0.45: every check holds); was doing_since: 2026-12-25T01:09

@@ -1,7 +1,7 @@
 ---
 id: vgpbbf
 title: "scripts/release and land fetch every ref and fail when hug/tasks moves meanwhile"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,13 +9,13 @@ labels: ["land"]
 rank: "zzzzzzzzzwi"
 created: 2026-12-11
 updated: 2026-12-11
-doing_since: "2026-12-25T01:37"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T03:11"
+done_release: "v2612.0.45"
 ---
 
 ## Goal
@@ -56,6 +56,7 @@ landed 7514d56 on main 2026-12-25: scripts/land and scripts/release fetch only t
 landed 5408650 on main 2026-12-25: fetch: a name git resolves here (HEAD, short SHA, origin/main) needs no fetch of…
 landed 2c7d0bd on main 2026-12-25: Land vgpbbf on main (vgpbbf)
 hug land (crab): on main 2c7d0bddb13fbe5d839ee958502ce29fee90b4c6 (CI RUN 51741123767, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.45 (7514d56)
 ## History
 - 2026-12-25T01:37 todo -> doing/active (take)
 - 2026-12-25T01:43 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -73,3 +74,4 @@ hug land (crab): on main 2c7d0bddb13fbe5d839ee958502ce29fee90b4c6 (CI RUN 517411
   > review by crab
   APPROVE 5408650359a176644183c79c77e5cc67bef3fa8c
 - 2026-12-25T02:09 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T03:11 doing/active -> done (done, by release v2612.0.45: every check holds); was doing_since: 2026-12-25T01:37
