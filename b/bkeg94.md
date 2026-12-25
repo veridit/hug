@@ -135,6 +135,7 @@ P done on branch bkeg94-split, tip ad6bb9a3807f97a82a126bc0f56484d64c1f2884 (pus
 SQL looked at, NOT built (no timing: load average 221, idle 2%, so nothing measured). EXPLAIN QUERY PLAN on the fixture copy (/tmp/panda-bkeg94-scan/ix.db): direct hits = SEARCH unit_concepts USING INDEX unit_concepts_c + temp b-tree GROUP BY; communities = SEARCH unit_communities USING PRIMARY KEY, list subquery on communities rowid. Both already index driven; the cost is the rows a query's concepts match, not the plan: concept 24 is in all 30,001 units, the next four in 9,6xx each (synthetic text), and each row costs a Scan plus get(u) in Go. A rewrite cannot read fewer rows without changing the score, so I forecast under 30 ms and drop it per crab's rule. Not checked: real-store word frequencies. P (ad6bb9a38) stands alone on bkeg94-split, on top of bkeg94-search e47a6782d (not yet on main; origin/main e84b9a379 is already merged in).
 hug land (crab): step: local green eb1e6ca7091b93116d9efba273b23323bc2a7725 macos
 landed eb1e6ca on main 2026-12-25: Land bkeg94-search on main (bkeg94)
+hug land (crab): on main eb1e6ca7091b93116d9efba273b23323bc2a7725 (CI RUN 51781325877, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 9 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
