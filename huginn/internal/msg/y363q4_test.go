@@ -72,3 +72,28 @@ func TestSendToARoleInAListAndTheTwoHolderRefusalIsPerRecipient(t *testing.T) {
 		t.Fatalf("exit %d: want wren sent and architect refused\n%s", code, out)
 	}
 }
+
+// crab (xmyc5m): a live session that does not hold the role but is called like
+// it: refused, both named with their ids, never picked silently.
+func TestSendToARoleThatIsAlsoASessionNameIsRefusedNamingBoth(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	w.teamLiveRole("finch", w.repoA, "architect")
+	other := w.addSession("architect", w.repoB, w.daemon)
+	before := w.commits(w.clientOffice()) + w.commits(w.repoOffice(w.repoA))
+	_, code, out := w.cli(w.sessions["alice"], "send", "architect", "which one?")
+	if code != 1 || !strings.Contains(out, other) || !strings.Contains(out, "finch") || !strings.Contains(out, "hug msg send "+other) {
+		t.Fatalf("exit %d, want 1 naming session %s and finch, with both fixes\n%s", code, other, out)
+	}
+	if after := w.commits(w.clientOffice()) + w.commits(w.repoOffice(w.repoA)); after != before {
+		t.Fatalf("a message was filed")
+	}
+	// With no holder the live session of that name is still not picked silently.
+	w2 := newWorld(t)
+	w2.jcodeDaemon()
+	other = w2.addSession("architect", w2.repoB, w2.daemon)
+	_, code, out = w2.cli(w2.sessions["alice"], "send", "architect", "hi")
+	if code != 1 || !strings.Contains(out, other) {
+		t.Fatalf("no holder, one session named architect: exit %d, want 1 naming %s\n%s", code, other, out)
+	}
+}

@@ -220,3 +220,41 @@ func printMulti(out io.Writer, r Reply) {
 		fmt.Fprintln(out, "next: "+n)
 	}
 }
+
+// roleHolder is, when addr is a role of the sender's board (a built-in role or
+// one of the project's ROLE.md), that role and the one live member of the
+// board running as it, never the sender (y363q4). "" for an address that is
+// not a role. No holder, or two, is refused: a session that is really called
+// like a role is reached by its session id.
+func (e Env) roleHolder(c me, addr string) (role, holder string, err error) {
+	addr = strings.ToLower(strings.TrimSpace(addr))
+	if addr == "" || strings.ContainsAny(addr, "@,#") || c.at.GitDir == "" || e.AgentsDir == "" {
+		return "", "", nil
+	}
+	live := harness.TeamLive(filepath.Dir(e.AgentsDir), c.at.GitDir)
+	known := false
+	for _, r := range e.teamConfig(repoOf(c.at.GitDir)).RoleNames() {
+		known = known || r == addr
+	}
+	for _, m := range live {
+		known = known || m.Role == addr
+	}
+	if !known {
+		return "", "", nil
+	}
+	var holders []string
+	for _, m := range live {
+		if m.Role == addr && !strings.EqualFold(m.Name, c.Name) {
+			holders = append(holders, m.Name)
+		}
+	}
+	sort.Strings(holders)
+	switch len(holders) {
+	case 0:
+		return "", "", refuse("no live "+addr+" on this board (no hug team run as "+addr+" is running, you are not counted); nothing was sent", "hug team ls")
+	case 1:
+		return addr, holders[0], nil
+	}
+	return "", "", refuse(addr+" has "+strconv.Itoa(len(holders))+" live holders on this board: "+strings.Join(holders, " and ")+"; nothing was sent",
+		`hug msg send `+holders[0]+` "text" (or to one of the others by its name)`)
+}

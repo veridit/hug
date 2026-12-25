@@ -248,3 +248,19 @@ func TestSendToTheBoardIncludesTheCoordinator(t *testing.T) {
 		t.Fatalf("coordinator's send: exit %d, reached %v, want [panda]\n%s", code, names, out)
 	}
 }
+
+// crab (review of p3jy2y): "sent once" compares recipients, not addresses:
+// wren and board@coordinator (wren) are one session.
+func TestSendToTheSameSessionByTwoAddressesSendsOnce(t *testing.T) {
+	w := newWorld(t)
+	d := w.jcodeDaemon()
+	w.addSession("wren", w.repoA, w.daemon)
+	setCoordinator(t, w.repoA, "wren")
+	r, code, out := w.cli(w.sessions["alice"], "send", "wren,board@coordinator", "once")
+	if code != 0 || len(receipts(r, "sent")) != 1 || len(d.to(w.sessions["wren"])) != 1 {
+		t.Fatalf("exit %d, %d receipts, %d pushes, want 0, 1, 1\n%s", code, len(receipts(r, "sent")), len(d.to(w.sessions["wren"])), out)
+	}
+	if !strings.Contains(str(r, "message"), "twice") {
+		t.Errorf("the receipt does not say one recipient was named twice: %q", str(r, "message"))
+	}
+}

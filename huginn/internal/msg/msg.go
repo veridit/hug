@@ -212,6 +212,7 @@ type sendArgs struct {
 	Unread                          bool   // sent: only what nobody read
 	Base                            string // relative attachments are read from here
 	Party                           *Party // already resolved: the addressee, not found by To (1qy8cq)
+	role                            string // the role To named, when it did (y363q4)
 }
 
 // send files one message in the narrowest office it and its addressee
@@ -272,9 +273,19 @@ func (e Env) prepareSend(c me, a sendArgs) (*outgoing, error) {
 		}
 	} else {
 		var err error
-		if to, tp, err = e.resolve(c, a.To); err != nil {
+		// y363q4: a role of this board names the member that holds it.
+		to0 := a.To
+		role, holder, err := e.roleHolder(c, a.To)
+		if err != nil {
 			return nil, err
 		}
+		if role != "" {
+			to0 = holder
+		}
+		if to, tp, err = e.resolve(c, to0); err != nil {
+			return nil, err
+		}
+		a.role = role
 	}
 	office, ok := e.officeFor(c.at, tp)
 	if !ok {
@@ -348,7 +359,7 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 			r["when"] = "at its first turn"
 		}
 		r["next"] = "hug msg sent"
-		return sk.flushed(r)
+		return withRole(a.role, to, sk.flushed(r))
 	}
 	if tried, ok, via, reason := e.push(m); tried {
 		r["pushed"] = ok
@@ -371,7 +382,7 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 			r["next"] = "hug msg sent" // whether it was ever read
 		}
 	}
-	return sk.flushed(r)
+	return withRole(a.role, to, sk.flushed(r))
 }
 
 // SendAsMember files text to the address to (board@coordinator, a name) as
@@ -1306,6 +1317,8 @@ const Help = `hug msg: messages between agent sessions on this machine (hug mess
                         member of your board, REPO@team another's): one message each,
                         a refusal for one never stops the others (exit 1, each
                         refused one named with its fix)
+                        a ROLE (architect, engineer, ...) of your board is its one live
+                        member; none, or two (both named), is refused
   hug msg inbox [--all] the messages to you not yet read (--all: read ones too)
   hug msg sent [--unread]
                         your messages, the unread ones (oldest first), then the
@@ -1430,4 +1443,13 @@ func pigFix(getenv func(string) string, retry string) string {
 // inPig: hug runs in a PiG session (its shell, or the hug mcp pig started).
 func inPig(getenv func(string) string) bool {
 	return getenv("PI_SESSION_ID") != "" || getenv("PI_SESSION_FILE") != "" || getenv("PI_CODING_AGENT") != ""
+}
+
+// withRole says in the receipt which role the address named and who holds it (y363q4).
+func withRole(role string, to Party, r Reply) Reply {
+	if role != "" {
+		r["role"] = role
+		r["message"] = role + " is " + to.Name + ": " + fmt.Sprint(r["message"])
+	}
+	return r
 }

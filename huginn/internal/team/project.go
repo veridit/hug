@@ -122,6 +122,10 @@ func isKey(k string) bool {
 
 // roleNames are the roles a project can start: hug's built-in ones and every
 // ROLE.md in the project's and DATA's team folders.
+// RoleNames are the roles of the board: the built-in ones and one for each
+// ROLE.md of the project's team folders.
+func (c Config) RoleNames() []string { return c.roleNames() }
+
 func (c Config) roleNames() []string {
 	seen := map[string]bool{}
 	var out []string
