@@ -1,1 +1,0 @@
-- A task that is approved and waits for its land is no longer offered "hug task done": its owner is sent to other work and the coordinator is told to run `hug land ID`.

@@ -1,1 +1,0 @@
-- A running `hug team run` now moves to the newly installed hug between two sessions (same name, role, model and arguments; never in the middle of a turn); if the installed hug is missing, broken or cannot be started it says so once and the member stays on the old one. On Windows it says to restart the run.

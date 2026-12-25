@@ -1,1 +1,0 @@
-- The `:` palette says what `›` does ("› has more choices: Enter shows them"), `?` opens help while it picks from choices (F1 still works; in a row that takes text, `?` is typed), any part of a task id finds the task in goto, link, unlink and dep with prefix matches first, and a focused dependency, parent, dependent or file has its own unlink, detach or rename offered first.

@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.47 - 2026-12-25
+
+- The `:` palette says what `›` does ("› has more choices: Enter shows them"), `?` opens help while it picks from choices (F1 still works; in a row that takes text, `?` is typed), any part of a task id finds the task in goto, link, unlink and dep with prefix matches first, and a focused dependency, parent, dependent or file has its own unlink, detach or rename offered first.
+- A running `hug team run` now moves to the newly installed hug between two sessions (same name, role, model and arguments; never in the middle of a turn); if the installed hug is missing, broken or cannot be started it says so once and the member stays on the old one. On Windows it says to restart the run.
+- A tmux screen test that the CPU load guard skipped is now named at the end of its run; scripts/pretest exits 2 for it as for any busy CPU (HUG_TMUX_STRICT=1 does the same by hand), and the land says in its result line how many screen tests the macOS shards skipped.
+- A task that is approved and waits for its land is no longer offered "hug task done": its owner is sent to other work and the coordinator is told to run `hug land ID`.
+- A task in review is no longer offered "hug task done" to a session that is both its owner and its reviewer, once hug has handed the review over.
+
 ## v2612.0.46 - 2026-12-25
 
 - hug records each successful `hug task` command that changed a task as a touch (time, member, PiG session id and file, task, command) in one file per month under hug's data folder (one append, no lock, 13 months kept); `hug task ls --cost` reads a PiG session that has touches from them, not from command text. Older sessions read as before.

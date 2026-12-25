@@ -1,1 +1,0 @@
-- A task in review is no longer offered "hug task done" to a session that is both its owner and its reviewer, once hug has handed the review over.
