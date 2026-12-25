@@ -387,3 +387,74 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 	}
 	return out, ok
 }
+
+// defectTasks is, per task a listed row names, where its rows are
+// ("file:line"), for next, plan and done: no [defects] is no work at all, and
+// with one it is one rev-parse and one ls-files, no history. Best effort: a
+// list that cannot be read is no list here (hug task defects says why).
+func (a *App) defectTasks(ctx context.Context, s *session, tasks []task.Task) map[string][]string {
+	globs, e := task.DefectListGlobs(s.r.Dir)
+	if e != nil || len(globs) == 0 {
+		return nil
+	}
+	cwd := a.Cwd
+	if cwd == "" {
+		cwd = "."
+	}
+	out, e := gitIn(ctx, cwd, "rev-parse", "--show-toplevel")
+	if e != nil {
+		return nil
+	}
+	top := filepath.Clean(strings.TrimSpace(out))
+	files, _, e := defectFiles(ctx, top, globs)
+	if e != nil {
+		return nil
+	}
+	rows, e := task.ReadRows(top, files)
+	if e != nil {
+		return nil
+	}
+	found := map[string][]string{}
+	for _, l := range task.LinkRows(rows, tasks) {
+		if l.Task != "" {
+			found[l.Task] = append(found[l.Task], l.Row.File+":"+strconv.Itoa(l.Row.Line))
+		}
+	}
+	return found
+}
+
+// refuseDoneWhileRowsStand refuses done on an epic while a row of a project
+// list belongs to it or to one of its children (8vw5fy): the epic would
+// close over a known defect.
+func (a *App) refuseDoneWhileRowsStand(ctx context.Context, s *session, ref string) error {
+	ts, e := s.s.Tasks()
+	if e != nil {
+		return nil
+	}
+	t, e := task.Resolve(ts, ref)
+	if e != nil {
+		return nil
+	}
+	kids := task.Children(t, ts)
+	if len(kids) == 0 {
+		return nil
+	}
+	listed := a.defectTasks(ctx, s, ts)
+	var where []string
+	for _, id := range append([]string{t.ID}, func() []string {
+		var ids []string
+		for _, k := range kids {
+			ids = append(ids, k.ID)
+		}
+		return ids
+	}()...) {
+		for _, w := range listed[id] {
+			where = append(where, w+" ("+id+")")
+		}
+	}
+	if len(where) == 0 {
+		return nil
+	}
+	return &OperationError{Problem: t.ID + " is an epic and " + strconv.Itoa(len(where)) + " row(s) of the known-defect lists belong to it or its tasks: " + strings.Join(where, ", "),
+		Fix: "hug task defects  (fix the defects and remove their rows, then hug task done " + t.ID + ")"}
+}

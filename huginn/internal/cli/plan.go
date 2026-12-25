@@ -1,9 +1,11 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/veridit/hug/huginn/internal/task"
@@ -38,7 +40,7 @@ func (a *App) runPlan(s *session, f flags) (Reply, error) {
 	case f.has("after") && !f.has("add"):
 		return nil, usage("--after places an id added with --add", "hug task plan --add ID --after "+f.get("after"))
 	case len(f.args) == 0 && !f.has("add") && !f.has("drop"):
-		return planReply(ts, ids, false), nil
+		return a.planWithDefects(s, planReply(ts, ids, false), ts, ids), nil
 	}
 	var next []string
 	msg := "hug task plan " + strings.Join(f.args, " ")
@@ -120,7 +122,7 @@ func (a *App) runPlan(s *session, f flags) (Reply, error) {
 	if e != nil {
 		return nil, e
 	}
-	return planReply(after, task.PlanIDsOf(after), true), nil
+	return a.planWithDefects(s, planReply(after, task.PlanIDsOf(after), true), after, task.PlanIDsOf(after)), nil
 }
 
 func planReply(ts []task.Task, ids []string, changed bool) Reply {
@@ -173,4 +175,38 @@ func planFirst(rows []Reply, plan []string) []Reply {
 	}
 	slices.SortStableFunc(first, func(x, y Reply) int { return x["plan"].(int) - y["plan"].(int) })
 	return append(first, rest...)
+}
+
+// planWithDefects adds the known defects of the project's lists that are
+// not in the plan (8vw5fy): open tasks only, one line each, as hug task
+// next would offer them after the plan.
+func (a *App) planWithDefects(s *session, r Reply, ts []task.Task, plan []string) Reply {
+	listed := a.defectTasks(context.Background(), s, ts)
+	if len(listed) == 0 {
+		return r
+	}
+	var ids []string
+	for id := range listed {
+		if t, e := task.Resolve(ts, id); e == nil && (t.State == "todo" || t.State == "doing") && !slices.ContainsFunc(plan, func(p string) bool { return strings.EqualFold(p, t.ID) }) {
+			ids = append(ids, t.ID)
+		}
+	}
+	if len(ids) == 0 {
+		return r
+	}
+	slices.Sort(ids)
+	var b strings.Builder
+	b.WriteString("known defects not in the plan (hug task next offers them after it):\n")
+	for _, id := range ids {
+		t, _ := task.Resolve(ts, id)
+		n := len(listed[id])
+		rows := strconv.Itoa(n) + " rows"
+		if n == 1 {
+			rows = "1 row"
+		}
+		fmt.Fprintf(&b, "  %s  %s  %s\n", id, rows, t.Title)
+	}
+	r["defects_text"] = b.String()
+	r["defects_not_in_plan"] = ids
+	return r
 }

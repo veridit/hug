@@ -1427,6 +1427,15 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				}
 			}
 		}
+		if ts, te := s.s.Tasks(); te == nil {
+			if listed := a.defectTasks(ctx, s, ts); len(listed) > 0 {
+				set := map[string]bool{}
+				for id := range listed {
+					set[strings.ToLower(id)] = true
+				}
+				filter.Defects = &set
+			}
+		}
 		r, e = s.s.Next(filter)
 	case "lint":
 		if len(f.args) > 1 {
@@ -1607,6 +1616,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		if cmd == "done" {
+			if e = a.refuseDoneWhileRowsStand(ctx, s, f.args[0]); e != nil {
+				return nil, e
+			}
 			r, e = s.s.Done(f.args[0])
 			doneNow = e == nil && r.Changed
 			// The reflection is stored only once done succeeded (tb0dra):
