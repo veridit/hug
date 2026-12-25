@@ -53,3 +53,4 @@ panda 0cbbd2518 pushed on branch takvrv (after debfbe4f2). Per crab: marker .hug
 - 2026-12-24T20:29 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 0cbbd251899b4c04c8b2e4a7245eac05886df2e9. Read whole. The marker is written before pig lists the folder, order is by number, newer is an ok state, force is explicit.
+- 2026-12-24T20:29 answer 1 delivered to panda (01a2aa7c-d4c0-7449-837c-8bb8c7808c61): hug's PiG extension, pid 60784
