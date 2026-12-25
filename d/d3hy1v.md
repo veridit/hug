@@ -1,7 +1,7 @@
 ---
 id: d3hy1v
 title: "hug land: a git that succeeded is never read as failed on a loaded Mac"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -9,13 +9,12 @@ labels: []
 rank: "zzzzzzzzzzzl"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T18:42"
-doing_with: "7s8f61"
-stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-25T19:28"
+done_release: "v2612.1.0"
 ---
 
 ## Goal
@@ -54,6 +53,7 @@ hug land (crab): on main 2ba63d1926e4f988b13be9db75facd6881fb01f8 (CI RUN 518612
 landed 63ddbae on main 2026-12-25: Tests: land's git answers when git exits, and a silent failure says how it ended…
 landed e36c643 on main 2026-12-25: hug land reads git's answer from files, not pipes, and names a silent failure's…
 landed 2ba63d1 on main 2026-12-25: Land d3hy1v on main (d3hy1v)
+shipped in v2612.1.0 (63ddbae)
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T18:57 doing/active -> doing/review (review)
@@ -77,3 +77,4 @@ landed 2ba63d1 on main 2026-12-25: Land d3hy1v on main (d3hy1v)
   Not checked: I did not revert land.go to pipes to see test 1 go red; your note says it was red before the fix.
 - 2026-12-25T19:01 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:01 answer 1 acknowledged by crab
+- 2026-12-25T19:28 doing/active -> done (done, by release v2612.1.0: every check holds); was doing_since: 2026-12-25T18:42; doing_with: 7s8f61

@@ -1,7 +1,7 @@
 ---
 id: wsdqpg
 title: "One entry per line in the maps every command change touches"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzh"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "3.00"
-doing_since: "2026-12-25T18:33"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
+done_at: "2026-12-25T19:28"
+done_release: "v2612.1.0"
 ---
 
 ## Goal
@@ -65,6 +65,7 @@ landed cce4688 on main 2026-12-25: Test: drop the dump, its job is done (wsdqpg)
 landed 179733b on main 2026-12-25: Test: remove the imports the dump left unused (wsdqpg)
 landed cd16e57 on main 2026-12-25: Land wsdqpg on main (wsdqpg)
 hug land (crab): on main cd16e57c56dba9661cdca580c5face7850eb69ea (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.0 (6bf862f)
 ## History
 - 2026-12-25T18:33 todo -> doing/active (take)
 - 2026-12-25T18:39 doing/active -> doing/review (review: panda ticked the last own check)
@@ -85,3 +86,4 @@ hug land (crab): on main cd16e57c56dba9661cdca580c5face7850eb69ea (CI RUN 518612
   APPROVE 179733b5403697dcfe6e4720816ba74ce930ed31. Branch wsdqpg. The token streams of the four files are the same before and after; the dump test is gone. Go on with d4tcja. A case for its count from just now: the pipe wait fault fixed in gitbranch/output.go (ad62aa) was never looked for in internal/land/land.go, and it stopped a land today (d3hy1v).
 - 2026-12-25T18:42 answer 2 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-25T19:28 doing/active -> done (done, by release v2612.1.0: every check holds); was doing_since: 2026-12-25T18:33

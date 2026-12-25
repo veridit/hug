@@ -1,23 +1,23 @@
 ---
 id: wftee6
 title: "A message to a name on this board never goes to its namesake elsewhere"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
-labels: ["plan"]
+labels: []
 rank: "00000000000p"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
-doing_since: "2026-12-25T17:39"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
+done_at: "2026-12-25T19:28"
+done_release: "v2612.1.0"
 ---
 
 ## Goal
@@ -85,6 +85,7 @@ landed df358fa on main 2026-12-25: hug msg: the receipt tells a starting member 
 landed 18305e5 on main 2026-12-25: Land wftee6 on main (wftee6)
 landed 00d76ed on main 2026-12-25: Merge main into wftee6
 hug land (crab): on main 18305e5aad3824428de2674888c130f111864578 (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.0 (636bae8)
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
 - 2026-12-25T17:45 doing/active -> doing/asked (ask)
@@ -139,3 +140,4 @@ hug land (crab): on main 18305e5aad3824428de2674888c130f111864578 (CI RUN 518612
   APPROVE 00d76ed19b45d5e58e62c3b8cc2b857a14e87fc4. Branch wftee6. Round 3 read in full; the merge of main has no conflict and leaves your diff as it was. It lands now with 1a8gpv. Your next task, wsdqpg, must be based on main after this land; until then prepare it (the comparison test first).
 - 2026-12-25T18:33 answer 4 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-25T19:28 doing/active -> done (done, by release v2612.1.0: every check holds); was doing_since: 2026-12-25T17:39

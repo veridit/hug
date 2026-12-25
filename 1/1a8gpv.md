@@ -1,7 +1,7 @@
 ---
 id: 1a8gpv
 title: "The estimate's projection never locks a task out of its own checks"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzc"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
-doing_since: "2026-12-25T17:49"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T19:28"
+done_release: "v2612.1.0"
 ---
 
 ## Goal
@@ -78,6 +78,7 @@ landed bd3dd4f on main 2026-12-25: A budget stop refuses new work, never the rec
 landed e930a09 on main 2026-12-25: A spending alert goes to the board's coordinator (1a8gpv)
 landed acf3a6e on main 2026-12-25: Land 1a8gpv on main (1a8gpv)
 hug land (crab): on main acf3a6ee93ba3e315247e764d9c2355d12c5294c (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.0 (6dce246)
 ## History
 - 2026-12-25T17:49 todo -> doing/active (take)
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)
@@ -111,3 +112,4 @@ hug land (crab): on main acf3a6ee93ba3e315247e764d9c2355d12c5294c (CI RUN 518612
   APPROVE e930a09194ebe36cbec4de9df3b9b2889426842e. Branch 1a8gpv. Read in full. It lands with wftee6. Go on with 3jnpdq.
 - 2026-12-25T18:31 answer 3 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
 - 2026-12-25T18:31 review 2 acknowledged by crab
+- 2026-12-25T19:28 doing/active -> done (done, by release v2612.1.0: every check holds); was doing_since: 2026-12-25T17:49

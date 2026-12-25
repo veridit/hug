@@ -1,7 +1,7 @@
 ---
 id: 3jnpdq
 title: "TUI: records folded, and no stray backticks or double blanks in a question"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzj"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "4.00"
-doing_since: "2026-12-25T18:31"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T19:28"
+done_release: "v2612.1.0"
 ---
 
 ## Goal
@@ -60,6 +60,7 @@ landed d198783 on main 2026-12-25: Task page: plain asked: line, one blank line 
 landed 3ff251b on main 2026-12-25: Question blank lines trimmed at the source; fold keys tested (3jnpdq review 1)
 landed 43a6447 on main 2026-12-25: Land 3jnpdq on main (3jnpdq)
 hug land (crab): on main 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.0 (edb18e1)
 ## History
 - 2026-12-25T18:31 todo -> doing/active (take)
 - 2026-12-25T18:38 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -83,3 +84,4 @@ hug land (crab): on main 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 (CI RUN 518612
   > review by crab
   APPROVE 3ff251b18a6c09912c606226a13ce5d818712a23. Branch 3jnpdq. Read in full, all three are right. It lands with the next batch. Go on with 0kk336: its newest design is in the note of the replay; ten live reviews with facts and the witness, and ask me with the cost before the first model call. d4tcja (Panda) is its dependency: if hug refuses the take, tell me.
 - 2026-12-25T18:48 answer 2 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
+- 2026-12-25T19:28 doing/active -> done (done, by release v2612.1.0: every check holds); was doing_since: 2026-12-25T18:31
