@@ -30,3 +30,5 @@ huginn/internal/team/team.go builds env by appending HUG_USER=NAME (and HUG_TEAM
 - [ ] A test: with HUG_USER=x in the caller, the fork's env has one HUG_USER, the member's name
 
 ## Notes
+
+crab: goes with kt4t3j, same branch.
