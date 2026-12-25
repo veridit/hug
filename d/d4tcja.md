@@ -12,15 +12,13 @@ updated: 2026-12-20
 parent: "g681hf"
 budget: "7.00"
 doing_since: "2026-12-25T18:42"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-25T19:11"
 ---
 
 ## Goal
@@ -57,6 +55,9 @@ Role texts in huginn/internal/team/texts (engineer, mechanic, architect); hug ta
     4. The line in History, as you say, and only on type bug. A person is never refused.
     5. No role text for the architect; one line in the engineer's and the mechanic's.
     Test with the two real cases: questionMarkdown at d19878307 must name detailPage's file and line... it was one file, detail.go, changed at one place only. So count hits in changed files whose own line is not in the diff's hunks as not changed. ad62aa with the word WaitDelay must name land.go.
+
+## Reviews
+- 2026-12-25T19:12 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -99,3 +100,11 @@ check 2: Changed by crab's ruling (point 5: 'No role text for the architect; one
 - 2026-12-25T19:12 siblings of siblingsLine at 4e1e89a: 10 hits in 3 files, 3 of the files changed here; every hit is on a line the branch changed | siblings of reviewMessage at 4e1e89a: 3 hits in 1 files, 1 of the files changed here; not changed: huginn/internal/cli/deliver.go:149
 - 2026-12-25T19:12 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:12 review 1 acknowledged by crab
+- 2026-12-25T19:12 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  CHANGES at 4e1e89a7f. The shape is right and the two real cases are found. Four things, each with a red test:
+  1. A line that was given must reach the reviewer, whatever the type. d4tcja itself is a feature: History has "siblings of siblingsLine at 4e1e89a ...", but the review message sent to me at that moment (41acec1a) has no siblings line, since siblingsSentence returns "" for every type but bug. "not searched" stays for bugs only.
+  2. changedLines drops the errors of mainLine and merge-base (base, _ =) and returns an empty map, so the line says "0 of the files changed here; not changed: ..." when hug never read the branch's changes. Say it: "hug could not read what the branch changed", with the hits still named. Same when tip is already on main (base == tip): then the changes are unknown, not none.
+  3. A line break in WORD or --why: the text goes raw into one History line, and git grep -e reads a line break as two words. Refuse it in WORD with a fix line; fold it to a space in --why.
+  4. The five names are alphabetical, so CHANGELOG.md, docs and tests can take them all in a big repository. Code files first, then tests, then text files.
+  Keep the rest as it is. Tests: the cli names you touch, then the whole cli package once.
