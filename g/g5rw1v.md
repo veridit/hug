@@ -49,6 +49,8 @@ hug land (crab): step: replayed 1c83049d63b5a647c24bc10dc0c0d45c681b7fb8 as 7b99
 hug land (crab): step: pushed cd1cacd977d47912fcfb9f3d529a0d4999c83e8e to ci/g5rw1v-s2fzxz-exj7gq-9qktw9-land
 hug land (crab): step: CI run 51716993110 on cd1cacd977d47912fcfb9f3d529a0d4999c83e8e
 hug land (crab): step: local green cd1cacd977d47912fcfb9f3d529a0d4999c83e8e extras
+hug land (crab): not landed: batch g5rw1v, s2fzxz, exj7gq, 9qktw9: CI run 51716993110 is red: test (windows 7/8)=failure; main unchanged
+fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9, push it, then hug land g5rw1v s2fzxz exj7gq 9qktw9   (a red job is never rerun)
 ## History
 - 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:26 doing/active -> doing/review (review: panda ticked the last own check)
