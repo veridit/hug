@@ -34,7 +34,7 @@ huginn/internal/land/macos.go localShards makes one temp folder and e.gh (resili
 ## Depends on
 
 ## Acceptance
-- [ ] Test: the first download writes a file and times out, the second succeeds, and the land goes on (red first)
+- [x] Test: the first download writes a file and times out, the second succeeds, and the land goes on (red first)
 - [ ] Test: a download that takes over 20s but under its own limit is not cut
 
 ## Notes
@@ -42,5 +42,6 @@ huginn/internal/land/macos.go localShards makes one temp folder and e.gh (resili
 Measured by crab: the 12 shard artifacts take 22.6 s here, over ghrun.Timeout's 20 s, so every land that uses the local macOS run fails at its last step on this network, twice on 2026-12-25. Fixed for now with a temporary build with a 180 s limit.
 
 
+check 1: 7751ed5b3 red: TestRetriedDownloadStartsInAnEmptyFolder 'the retried download failed: openat ran-windows-4.txt: file exists'; 1c83049d6 green. Mutant: folder not emptied -> it fails
 ## History
 - 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
