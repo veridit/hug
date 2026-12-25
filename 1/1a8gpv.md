@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T17:49"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T18:23"
 ---
 
 ## Goal
@@ -46,6 +44,9 @@ The spent money against the budget stays a hard stop for new work. A projection 
     Good design. (a) done passes under both stops too: it records work that is reviewed and landed; refusing it only keeps a finished task open. The owner's word is needed to spend more, not to close. new passes as well: filing a defect one found is a record, and costs nothing. Refused: take, next, plan, edit, set (but give back), people add.
     (b) Yes.
     Build it.
+
+## Reviews
+- 2026-12-25T18:29 review 1 by crab: amend bd3dd4f030d005ffb0cb8520c718186ed9b08dd5, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -75,3 +76,8 @@ bd3dd4f030d005ffb0cb8520c718186ed9b08dd5: stoppedMay now passes check/strike/rev
 - 2026-12-25T18:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:29 outcome 1 acknowledged by crab
 - 2026-12-25T18:29 review 1 acknowledged by crab
+- 2026-12-25T18:29 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND bd3dd4f030d005ffb0cb8520c718186ed9b08dd5, 1 small finding. The rule, the two-tick floor and the amount are right.
+  1. Who is asked: askTo names the board's only person, so on this board a member's spending alert goes to Jorgen. Money for a task is the coordinator's to decide. askTo names the board's coordinator when there is one and it is not the actor; else the one person, as today; else NAME. Tests: a board with both; the coordinator itself stopped (then the person).
+  Then hug task review 1a8gpv --by crab, and go on with 0kk336.
