@@ -55,6 +55,7 @@ hug land (crab): not landed: batch g5rw1v, s2fzxz, exj7gq, 9qktw9, tzchep: CI ru
 fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9 tzchep, push it, then hug land g5rw1v s2fzxz exj7gq 9qktw9 tzchep   (a red job is never rerun)
 hug land (crab): not landed: no branch g5rw1v on origin
 fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
+hug land (crab): step: replayed add506cea02df95e68ee02677a092f669b7a15ef as 827be6cf83d476cbdf4bc0a992961221027a064d onto origin/main d0e0526ba08abdf7fcab17698cb9eadc1ec557a6
 ## History
 - 2026-12-24T23:21 todo -> doing/active (take with h98fb0)
 - 2026-12-24T23:26 doing/active -> doing/review (review)
