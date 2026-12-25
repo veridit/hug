@@ -4,7 +4,7 @@ title: "A member schedules its own wake-up, kept to its board like messages"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["team"]
 rank: "zzzzzzzzzwlh"
 created: 2026-12-17
