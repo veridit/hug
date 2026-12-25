@@ -47,6 +47,7 @@ check 2: TestPictureComesBackAtItsSizeAfterTheBox (Esc and Enter, zoomed + scrol
 hug land (crab): step: replayed 2c57ca9736486df63c544926e37f7dcf02b49a92 as c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e onto origin/main 2b6ff9639de60585bb086c8b03cd9bdf4ba08885
 hug land (crab): step: pushed c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e to ci/yyz3es-8jrwgc-ywbp42-tykdwy-xf91ra-land
 hug land (crab): step: CI run 51731709463 on c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e
+hug land (crab): step: local green c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e extras
 ## History
 - 2026-12-25T00:55 todo -> doing/active (take)
 - 2026-12-25T01:05 doing/active -> doing/review (review: panda ticked the last own check)
