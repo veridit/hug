@@ -322,3 +322,48 @@ func AppendCompactEvent(agentDir string, e CompactEvent) error {
 	_, err = f.Write(append(b, '\n'))
 	return err
 }
+
+// BoardRoot is the folder at or above cwd that holds a hug board
+// (.hug/tasks), "" when there is none.
+func BoardRoot(cwd string) string {
+	for d := cwd; d != ""; {
+		if fi, err := os.Stat(filepath.Join(d, ".hug", "tasks")); err == nil && fi.IsDir() {
+			return d
+		}
+		up := filepath.Dir(d)
+		if up == d {
+			break
+		}
+		d = up
+	}
+	return ""
+}
+
+// Shown is the name a pig session's hug widget, title and status carry, and
+// whether it is a team member. A member (HUG_USER) shows its own name; a
+// session started by hand shows the name hug gave its run (hug/runs/PID.json),
+// only inside a hug board (board is BoardRoot's answer). Showing is drawing
+// only: the rules that belong to members follow TeamMember, not this.
+func Shown(getenv func(string) string, agentDir string, pid int, board string) (name string, member bool) {
+	if n, ok := TeamMember(getenv); ok {
+		return n, true
+	}
+	if board == "" {
+		return "", false
+	}
+	return RunName(agentDir, pid), false
+}
+
+// RunName is the name in the presence of the pig run pid under agentDir,
+// "" when it has none or none is registered. One small file read.
+func RunName(agentDir string, pid int) string {
+	b, err := os.ReadFile(filepath.Join(runsDir(agentDir), strconv.Itoa(pid)+".json"))
+	if err != nil {
+		return ""
+	}
+	var p Presence
+	if json.Unmarshal(b, &p) != nil {
+		return ""
+	}
+	return strings.TrimSpace(p.Name)
+}

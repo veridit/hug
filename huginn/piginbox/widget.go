@@ -351,10 +351,13 @@ func tokenCount(n int) string {
 // SelfInfo is what a member's own widget says.
 type SelfInfo struct {
 	Name, Role, Model string
-	Row               Row
-	Now               time.Time
-	Tokens            *int // context tokens in use, nil when pig cannot say
-	Window            int  // the model's context window, 0 when unknown
+	// Project is set for a session that is not a team member: with no task
+	// its widget is the one line name and project.
+	Project string
+	Row     Row
+	Now     time.Time
+	Tokens  *int // context tokens in use, nil when pig cannot say
+	Window  int  // the model's context window, 0 when unknown
 }
 
 // SelfLines is the member's own widget: who it is, then its task, dots, the
@@ -381,6 +384,9 @@ func SelfLines(in SelfInfo, width int) []string {
 		ctx = " · ctx " + tokenCount(*in.Tokens) + "/" + tokenCount(in.Window)
 	}
 	r := in.Row
+	if r.Task == "" && in.Project != "" {
+		return []string{Truncate(head+" · "+Clean(in.Project)+ctx, width)}
+	}
 	if r.Task == "" {
 		return []string{Truncate(head, width), Truncate("no task taken"+ctx, width)}
 	}
