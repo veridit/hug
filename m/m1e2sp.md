@@ -6,7 +6,7 @@ type: bug
 priority: "medium"
 assignee: ["crab"]
 labels: []
-rank: "zzzzzzzzzzwj"
+rank: "zzzzzzzzzxw"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"

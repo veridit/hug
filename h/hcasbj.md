@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: []
 labels: ["memory"]
-rank: "zzzzzzzzzzp3"
+rank: "zzzzzzzzzw5"
 created: 2026-12-10
 updated: 2026-12-10
 stage: "ready"

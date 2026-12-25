@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["panda"]
 labels: ["cost","team"]
-rank: "zzzzzzzzzzqa"
+rank: "zzzzzzzzzwf"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"

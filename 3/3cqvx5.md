@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: []
 labels: ["team"]
-rank: "zzzzzzzzzzhj"
+rank: "zzzzzzzzztj"
 created: 2026-11-20
 updated: 2026-11-20
 stage: "ready"

@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["vole"]
 labels: []
-rank: "zzzzzzzzzz08"
+rank: "zzzzzzzzzq1h"
 created: 2026-11-16
 updated: 2026-11-16
 model: "claude-opus-5-5"

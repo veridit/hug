@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["hatchling"]
 labels: []
-rank: "zzzzzzzzzz3"
+rank: "zzzzzzzzzq7"
 created: 2026-11-17
 updated: 2026-11-17
 model: "claude-opus-5-5"

@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["crab"]
 labels: ["team"]
-rank: "zzzzzzzzzznv"
+rank: "zzzzzzzzzvwh"
 created: 2026-12-09
 updated: 2026-12-09
 parent: "z4azhr"

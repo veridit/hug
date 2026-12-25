@@ -6,7 +6,7 @@ type: chore
 priority: "medium"
 assignee: []
 labels: ["team","memory"]
-rank: "zzzzzzzzzzi5"
+rank: "zzzzzzzzztt"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "9taa9d"

@@ -6,7 +6,7 @@ type: spike
 priority: ""
 assignee: []
 labels: ["memory","tui"]
-rank: "zzzzzzzzzzdq"
+rank: "zzzzzzzzzsi"
 created: 2026-11-19
 updated: 2026-11-19
 parent: "d634kr"

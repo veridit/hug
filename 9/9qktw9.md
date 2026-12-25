@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["crab"]
 labels: ["recall"]
-rank: "zzzzzzzzzzzr"
+rank: "zzzzzzzzzzn"
 created: 2026-12-24
 updated: 2026-12-24
 model: "claude-sonnet-5-5"

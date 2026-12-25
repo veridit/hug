@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["bonehound"]
 labels: []
-rank: "zzzzzzzzzz9j"
+rank: "zzzzzzzzzrmh"
 created: 2026-11-18
 updated: 2026-11-18
 parent: "d634kr"

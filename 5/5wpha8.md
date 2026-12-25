@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["hugr"]
 labels: ["cost","land"]
-rank: "zzzzzzzzzzq1"
+rank: "zzzzzzzzzwd"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"

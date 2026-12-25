@@ -6,7 +6,7 @@ type: chore
 priority: "high"
 assignee: ["walrus"]
 labels: []
-rank: "zzzzzzzzzzz7"
+rank: "zzzzzzzzzz2"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"

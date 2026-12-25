@@ -6,7 +6,7 @@ type: bug
 priority: "medium"
 assignee: ["panda"]
 labels: ["pig"]
-rank: "zzzzzzzzzzzi"
+rank: "zzzzzzzzzze"
 created: 2026-12-24
 updated: 2026-12-24
 model: "claude-sonnet-5-5"

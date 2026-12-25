@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["camel"]
 labels: []
-rank: "zzzzzzzzzzj5"
+rank: "zzzzzzzzzu8"
 created: 2026-11-21
 updated: 2026-11-21
 model: "claude-opus-5-5"

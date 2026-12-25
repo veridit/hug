@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["bird"]
 labels: []
-rank: "zzzzzzzzzzg3"
+rank: "zzzzzzzzzt0i"
 created: 2026-11-19
 updated: 2026-11-19
 model: "claude-opus-5-5"

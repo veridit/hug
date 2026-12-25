@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["sheep"]
 labels: ["cost","tui"]
-rank: "zzzzzzzzzzqq"
+rank: "zzzzzzzzzwj"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"

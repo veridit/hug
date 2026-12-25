@@ -6,7 +6,7 @@ type: bug
 priority: "medium"
 assignee: []
 labels: ["memory"]
-rank: "zzzzzzzzzzn1"
+rank: "zzzzzzzzzvp"
 created: 2026-12-08
 updated: 2026-12-08
 parent: "z4azhr"

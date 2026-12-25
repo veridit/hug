@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["crab"]
 labels: ["tui"]
-rank: "zzzzzzzzzzxj"
+rank: "zzzzzzzzzy8h"
 created: 2026-12-22
 updated: 2026-12-22
 parent: "z4azhr"

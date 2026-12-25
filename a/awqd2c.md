@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: ["lizard2"]
 labels: []
-rank: "zzzzzzzzzzxx"
+rank: "zzzzzzzzzye"
 created: 2026-12-22
 updated: 2026-12-22
 model: "claude-sonnet-5-5"

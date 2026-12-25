@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: []
 labels: ["tui"]
-rank: "zzzzzzzzzzs3"
+rank: "zzzzzzzzzwvh"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "g681hf"

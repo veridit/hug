@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["duckling"]
 labels: []
-rank: "zzzzzzzzzz9s"
+rank: "zzzzzzzzzrp"
 created: 2026-11-18
 updated: 2026-11-18
 model: "claude-opus-5-5"

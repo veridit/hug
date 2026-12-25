@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: ["pegasus"]
 labels: ["tui"]
-rank: "zzzzzzzzzzwe"
+rank: "zzzzzzzzzxv"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"

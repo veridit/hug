@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["panda"]
 labels: ["tui"]
-rank: "zzzzzzzzzzi3"
+rank: "zzzzzzzzzts"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"

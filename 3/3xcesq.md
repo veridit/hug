@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["poodle"]
 labels: []
-rank: "zzzzzzzzzz"
+rank: "zzzzzzzzzq0r"
 created: 2026-11-16
 updated: 2026-11-16
 model: "claude-opus-5-5"

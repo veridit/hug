@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: []
 labels: ["tui"]
-rank: "zzzzzzzzzzss"
+rank: "zzzzzzzzzx0r"
 created: 2026-12-19
 updated: 2026-12-19
 ---

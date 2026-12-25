@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["kestrel"]
 labels: []
-rank: "zzzzzzzzzz0r"
+rank: "zzzzzzzzzq38"
 created: 2026-11-16
 updated: 2026-11-16
 model: "claude-opus-5-5"

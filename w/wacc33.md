@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["bat"]
 labels: []
-rank: "zzzzzzzzzzg"
+rank: "zzzzzzzzzt"
 created: 2026-11-19
 updated: 2026-11-19
 model: "claude-opus-5-5"
