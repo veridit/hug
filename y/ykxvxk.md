@@ -72,6 +72,11 @@ hug land (crab): step: local green 2a457f9bb64be9670855de7cb5a7030f7ae376a9 extr
 panda: approved by crab at 9ad36e720, crab lands it; nothing left on this task for me. (pretest exit=0 there.)
 .
 hug land (crab): on main 2a457f9bb64be9670855de7cb5a7030f7ae376a9 (CI RUN 51703189604 18/18)
+landed 5fb5dbc on main 2026-12-24: Claude Code and Codex sessions are recorded by their hook, named, and sent as…
+landed 39fe801 on main 2026-12-24: Test: a codex hook below a process that is not codex records nothing (ykxvxk)
+landed c0c32e6 on main 2026-12-24: An app hug does not know, nearer than a known agent, decides: refused as unknown…
+landed ed62d91 on main 2026-12-24: Changelog: say it in the user's words first (ykxvxk)
+landed 2a457f9 on main 2026-12-24: Land ykxvxk on main (ykxvxk)
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
 - 2026-12-24T21:38 doing/active -> doing/review (review)
