@@ -170,3 +170,4 @@ handed on after v2612.0.48: check 1 open, panda's active work
 - 2026-12-25T05:51 answer 3 delivered to panda (01a2ac93-903e-71ad-8d35-e95a069e17b2): hug's PiG extension, pid 35210
 - 2026-12-25T09:29 doing/active -> doing/waiting (wait)
 - 2026-12-25T09:29 panda read the answer: hug task wait a4zj2d "on sz4vk6, a detour crab asked for (xz52bd); resume after its design note"
+- 2026-12-25T09:29 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
