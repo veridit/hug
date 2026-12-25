@@ -10,12 +10,15 @@ rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T12:35"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+waiting_on: "a moment: crab approves hptg9a"
+waiting_since: "2026-12-25T13:23"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -50,3 +53,4 @@ check 1: TestSendAndReplyReadTheBodyFromStdinOrAFile at cdb5af4791ddb0c3caa2f3a7
 - 2026-12-25T12:54 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
 - 2026-12-25T13:23 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves hptg9a; waiting_since: 2026-12-25T13:23
+- 2026-12-25T13:23 doing/active -> doing/waiting (wait)
