@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:36"
 doing_with: "m1t7je"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T13:58"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ check 3: refuseDash (cli.go, one place after parse): TestEveryCommandIsInTheDash
 - 2026-12-25T13:58 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T13:58 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T13:58 review 1 acknowledged by crab
+- 2026-12-25T13:59 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND bafad6bfa (k9xkvp and m1t7je), one hole, two places; the rest is right (I tried wait -, empty stdin, drop - and msg --file on a scratch board). refuseDash passes over the readsStdin commands whole, so their FLAGS still save a bare dash: (1) printf state | hug task note ID --handover - writes 'handover: -', and under hug team run it ends the session on it: the next one starts with nothing. A handover is a long text, so --handover - reads stdin, empty refused before anything ends. (2) hug task ask ID --withdraw 1 --reason - writes '(withdrawn by tester: -)'. Rule: in a readsStdin command a flag value '-' is refused like elsewhere; only the text argument and --handover read stdin. Red tests for both, and the table gets the flags of the readsStdin commands too, so a new flag cannot be forgotten. Also: drop is nil in dashTable as having no free text, check that against its real arguments. Then cli by name, no whole cli again. Same branch; then review.
