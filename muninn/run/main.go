@@ -1148,7 +1148,7 @@ func jcodeRecall(ctx context.Context, a *app.App, jh, sid, msg string) (recall.R
 		act, _ := harness.JcodeActivity(sessions, sid, since)
 		return act
 	})
-	resp, err := hookRecallWith(ctx, a, "jcode", sid, msg, binding, bs)
+	resp, err := hookRecallWith(ctx, a, "jcode", sid, msg, binding, bs, nil)
 	if resp.BoardKind != "" {
 		logHook("jcode[%s] %s: board=%s", inst.Name, short(sid), resp.BoardKind)
 	}
@@ -1381,6 +1381,13 @@ var toolSimilar = func(a *app.App) func(context.Context, string, []int64) (map[i
 }
 
 func hookRecall(ctx context.Context, harnessName, session, msg, cwd string) (recall.Response, error) {
+	// Each prompt (and so each session start) brings in other clones'
+	// project memories when the last pass is stale; never waits (0hkaa5).
+	// It needs only cwd and touches no store, so it runs beside the open, the
+	// binding and the index pass; the hook joins it before it reads
+	// (jpt1cq: no child starts once recall reads), and however it ends.
+	joinNudge := startNudge(cwd)
+	defer joinNudge()
 	a, err := app.Open(ctx)
 	if err != nil {
 		return recall.Response{}, err
@@ -1390,15 +1397,14 @@ func hookRecall(ctx context.Context, harnessName, session, msg, cwd string) (rec
 	if b.Err != nil {
 		return recall.Response{}, b.Err
 	}
-	// Each prompt (and so each session start) brings in other clones'
-	// project memories when the last pass is stale; never waits (0hkaa5).
-	project.NudgeIfStale(cwd)
-	return hookRecallWith(ctx, a, harnessName, session, msg, b, nil)
+	return hookRecallWith(ctx, a, harnessName, session, msg, b, nil, joinNudge)
 }
 
 // hookRecallBoard is hookRecall for a Claude Code / Codex payload, with the
 // board nudge reading tool calls from the payload's transcript (qawmnb).
 func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptHookInput) (recall.Response, error) {
+	joinNudge := startNudge(in.Cwd) // as hookRecall (0hkaa5)
+	defer joinNudge()
 	a, err := app.Open(ctx)
 	if err != nil {
 		return recall.Response{}, err
@@ -1415,19 +1421,50 @@ func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptH
 			return act
 		})
 	}
-	project.NudgeIfStale(in.Cwd) // as hookRecall (0hkaa5)
-	resp, err := hookRecallWith(ctx, a, harnessName, in.SessionID, in.Prompt, b, bs)
+	resp, err := hookRecallWith(ctx, a, harnessName, in.SessionID, in.Prompt, b, bs, joinNudge)
 	if resp.BoardKind != "" {
 		logHook("%s %s: board=%s", harnessName, short(in.SessionID), resp.BoardKind)
 	}
 	return resp, err
 }
 
-func hookRecallWith(ctx context.Context, a *app.App, harnessName, session, msg string, b app.Binding, board recall.BoardSource) (recall.Response, error) {
+// nudgeIfStale and hookOverlap are what a test swaps: the nudge, and whether
+// the hook overlaps its waits at all (so a test can compare the output).
+var (
+	nudgeIfStale = project.NudgeIfStale
+	hookOverlap  = false
+)
+
+// startNudge runs the nudge beside the rest of the hook; the returned join
+// waits for it, any number of times.
+func startNudge(cwd string) (join func()) {
+	if !hookOverlap {
+		nudgeIfStale(cwd)
+		return func() {}
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		nudgeIfStale(cwd)
+	}()
+	return func() { <-done }
+}
+
+// hookRecallWith runs the index pass and then recall. joinNudge (nil: none)
+// is called after the pass and before recall reads the store, and the prompt's
+// embedding, when the embedder only waits for an answer, starts before the
+// pass and is stopped when the hook ends (bkeg94-search).
+func hookRecallWith(ctx context.Context, a *app.App, harnessName, session, msg string, b app.Binding, board recall.BoardSource, joinNudge func()) (recall.Response, error) {
+	if hookOverlap {
+		defer a.Recall.Prefetch(ctx, recall.Request{Message: msg})()
+	}
 	if _, err := ensureFresh(ctx, a); err != nil {
 		logHook("reindex: %v", err)
 	}
 	b = b.Refresh(a)
+	if joinNudge != nil {
+		joinNudge()
+	}
 	return a.Recall.Recall(ctx, recall.Request{Session: harnessName + ":" + session, Harness: harnessName, Message: msg, Scopes: b.Scopes, ScopeFor: b.ScopeFor, DreamOpen: func() int { return b.OpenDreamCount(a) }, Board: board})
 }
 
