@@ -1,7 +1,7 @@
 ---
 id: th8b2j
 title: "Plain pig asks which role, then joins the hug team"
-state: todo
+state: "dropped"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,8 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "8.00"
+dropped_reason: "Jorgen 23:10Z: hug team run is nice, with a picker that shows what already runs. Replaced by the picker in hug team run."
+dropped_at: "2026-12-25T19:10"
 ---
 
 ## Goal
@@ -35,3 +37,7 @@ SDK (Go, sdk-2d94ddd32ac02ee6): Context.Select, SetModel, SetThinkingLevel, SetS
 - [ ] Jørgen: plain pig gets me into the role I pick
 
 ## Notes
+
+
+## History
+- 2026-12-25T19:10 todo -> dropped (drop)
