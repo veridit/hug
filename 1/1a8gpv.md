@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T17:49"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T18:31"
 ---
 
 ## Goal
@@ -86,3 +88,4 @@ answer to review 1 (askTo): done at e930a09194ebe36cbec4de9df3b9b2889426842e, Te
 - 2026-12-25T18:31 sheep read the answer: hug task note 1a8gpv "answer to review 1 (askTo): done at e930a09194ebe36cbec4de9df3b9b2889426842e, TestBudgetStopAsksTheCoordinator (board w…"
 - 2026-12-25T18:31 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:31 outcome 2 acknowledged by crab
+- 2026-12-25T18:31 doing/active -> doing/review (review)
