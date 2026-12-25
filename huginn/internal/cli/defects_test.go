@@ -115,6 +115,40 @@ func TestDefectsFindsListsByDoubleStarAndSkipsTheBoardAndGit(t *testing.T) {
 	}
 }
 
+// A list in a folder with a long name (6v5d64): git
+// compares an exclude pathspec only after the folders all patterns share, so
+// ":(exclude).hug" beside "compiler/test/known-red/*.tsv" excluded every file.
+// The report, next and done read the lists alike.
+func TestDefectsFindsAListInAFolderLongerThanTheExcludes(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	first := newTicket(t, a, "First on the board")
+	id := newTicket(t, a, "Listed")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	defectsBoardFiles(t, a, `["compiler/test/known-red/*.tsv"]`, map[string]string{"compiler/test/known-red/unit.tsv": "row\t" + id + "\n"})
+	if code, out := runText(a, "defects", "--check"); code != 0 || !strings.Contains(out, id+"  1 row") {
+		t.Errorf("exit %d, want the row found:\n%s", code, out)
+	}
+	execute(t, a, "check", id, "1")
+	if code, out := runText(a, "done", id); code == 0 || !strings.Contains(out, "compiler/test/known-red/unit.tsv:1") {
+		t.Errorf("done over a listed row: exit %d\n%s", code, out)
+	}
+	execute(t, a, "set", id, "--state", "todo")
+	if _, out := runText(a, "next"); !strings.Contains(out, id) || strings.Contains(out, first) {
+		t.Errorf("next, want the listed %s before %s:\n%s", id, first, out)
+	}
+}
+
+// With no list found, nothing says that there are no defects.
+func TestDefectsWithNoListFoundDoesNotSayNothingIsListed(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	defectsBoardFiles(t, a, `["moved/*.tsv"]`, map[string]string{"other.txt": "x\n"})
+	if _, out := runText(a, "defects"); strings.Contains(out, "nothing is listed") || !strings.Contains(out, `"moved/*.tsv" matches no file`) {
+		t.Errorf("a missing list reads as no defects:\n%s", out)
+	}
+}
+
 // Moving is a row that left a list or a commit naming the task, on any
 // branch; a note is not moving.
 func TestDefectsIdleDaysCountARemovedRowOrACommitOnAnyBranchNotANote(t *testing.T) {
@@ -160,6 +194,29 @@ func TestDefectsDoesNotReadTheBoardsOwnFolder(t *testing.T) {
 	os.WriteFile(filepath.Join(a.Cwd, ".hug", "tasks", "board.tsv"), []byte("row\t"+id+"\nrow\t"+id+"\n"), 0o644)
 	if _, out := runText(a, "defects"); !strings.Contains(out, id+"  1 row") {
 		t.Errorf("the board's own folder was read:\n%s", out)
+	}
+}
+
+// Files in .hug that git itself would list, one untracked and one tracked:
+// neither the report nor done reads them (6v5d64, from the review).
+func TestDefectsLeavesOutHugsFolderAlsoWhenGitListsIt(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	id, other := newTicket(t, a, "Held"), newTicket(t, a, "Only in .hug")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	execute(t, a, "take", other, "--model", "claude-sonnet-5-5", "--as", "finch")
+	execute(t, a, "check", other, "1")
+	defectsBoardFiles(t, a, `["**/*.tsv"]`, map[string]string{"x.tsv": "row\t" + id + "\n"})
+	os.WriteFile(filepath.Join(a.Cwd, ".git", "info", "exclude"), nil, 0o644) // nothing is ignored
+	os.MkdirAll(filepath.Join(a.Cwd, ".hug", "cache"), 0o755)
+	os.WriteFile(filepath.Join(a.Cwd, ".hug", "cache", "tracked.tsv"), []byte("row\t"+other+"\n"), 0o644)
+	git(t, a.Cwd, "add", "-f", ".hug/cache/tracked.tsv")
+	os.WriteFile(filepath.Join(a.Cwd, ".hug", "cache", "untracked.tsv"), []byte("row\t"+other+"\n"), 0o644)
+	if _, out := runText(a, "defects"); strings.Contains(out, other) || !strings.Contains(out, id+"  1 row") {
+		t.Errorf("the report read hug's own folder:\n%s", out)
+	}
+	if code, out := runText(a, "done", other); code != 0 {
+		t.Errorf("done read hug's own folder: exit %d\n%s", code, out)
 	}
 }
 

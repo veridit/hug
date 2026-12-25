@@ -154,7 +154,7 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 		}
 		text.WriteString(defectLine(d))
 	}
-	if len(defects) == 0 {
+	if len(defects) == 0 && len(noFile) < len(globs) {
 		text.WriteString("no rows in " + strings.Join(globs, ", ") + ": nothing is listed as a known defect\n")
 	}
 	for _, g := range noFile {
@@ -256,7 +256,7 @@ var defectGitFail func(args []string) error
 func defectFiles(ctx context.Context, top string, globs []string) (files, noFile []string, err error) {
 	seen := map[string]bool{}
 	for _, g := range globs {
-		out, e := defectGit(ctx, top, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ":(glob)"+g, ":(exclude).hug", ":(exclude).git")
+		out, e := defectGit(ctx, top, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ":(glob)"+g)
 		if e != nil {
 			return nil, nil, &OperationError{Problem: "hug task defects could not list the files of pattern " + strconv.Quote(g) + ": " + e.Error(),
 				Fix: "run  git -C " + top + " ls-files -- ':(glob)" + g + "'  and fix what it says, or correct the pattern in hug.toml [defects]"}
@@ -265,7 +265,10 @@ func defectFiles(ctx context.Context, top string, globs []string) (files, noFile
 		for _, f := range strings.Split(out, "\x00") {
 			// A tracked list deleted in the tree but not yet committed is still
 			// in the index: gone, not a failure.
-			if _, e := os.Stat(filepath.Join(top, f)); f == "" || e != nil {
+			if f == "" || ownFolder(f) {
+				continue
+			}
+			if _, e := os.Stat(filepath.Join(top, f)); e != nil {
 				continue
 			}
 			found = true
@@ -281,6 +284,12 @@ func defectFiles(ctx context.Context, top string, globs []string) (files, noFile
 	sort.Strings(files)
 	return files, noFile, nil
 }
+
+// ownFolder says whether the listed file f is hug's own (.hug, the board).
+// hug leaves it out itself: git compares an exclude pathspec only after the
+// folders all patterns share, so ":(exclude).hug" beside
+// "compiler/test/known-red/*.tsv" left out every file (6v5d64).
+func ownFolder(f string) bool { return strings.HasPrefix(f, ".hug/") }
 
 // defectMoves is, per listed task, when its defect last moved: the later of
 // a commit naming it (by id or by alias, as a whole word) on any branch (not
@@ -427,7 +436,6 @@ func (a *App) defectTasksStrict(ctx context.Context, s *session, tasks []task.Ta
 	for _, g := range globs {
 		args = append(args, ":(glob)"+g)
 	}
-	args = append(args, ":(exclude).hug", ":(exclude).git")
 	listing, e := defectGit(ctx, top, args...)
 	if e != nil {
 		return fail(e)
@@ -435,7 +443,10 @@ func (a *App) defectTasksStrict(ctx context.Context, s *session, tasks []task.Ta
 	var files []string
 	for _, f := range strings.Split(listing, "\x00") {
 		// Deleted in the tree but not yet committed: gone, not a failure.
-		if _, e := os.Stat(filepath.Join(top, f)); f != "" && e == nil {
+		if f == "" || ownFolder(f) {
+			continue
+		}
+		if _, e := os.Stat(filepath.Join(top, f)); e == nil {
 			files = append(files, f)
 		}
 	}
