@@ -59,6 +59,7 @@ landed 038d7eb on main 2026-12-25: A running hug team run takes over the install
 landed 53b3e03 on main 2026-12-25: hug team tests never take over the hug on the PATH; comment names no HUG_…
 landed bae416b on main 2026-12-25: Takeover: hug version has a 10 s limit; a hug that is no release is never…
 landed 6d67af2 on main 2026-12-25: Land b5xz4c on main (b5xz4c)
+hug land (crab): on main 6d67af2ada8b276f61af7730beeb29ddda7f9cd4 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:57 doing/active -> doing/review (review: sheep ticked the last own check)
