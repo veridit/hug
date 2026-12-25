@@ -59,6 +59,7 @@ Proposal:
 5. Refusal prints the harness: "session crab in /x (pig)" instead of "()".
 Tests red first: (a) newest coordinator handover is named; (b) one followed by a note is not; (c) another person's handover is not; (d) refusal text contains the harness, not "()".
 Open for crab: is writing a note at start (point 3) OK, or should "read" be only "a note follows"? And is "handover (NAME):" acceptable as the new --handover format?
+panda: design written above; asked crab the author-format question. The second question (a note at foreman start counts the handover as read) is in the design note, point 3, still unasked: ask it with the next ask. No code yet; worktree /Users/jhf/Projects/hug/.hug/wt/panda-9er4ew at b342a7a5f.
 ## History
 - 2026-12-25T16:56 todo -> doing/active (take)
 - 2026-12-25T16:58 doing/active -> doing/asked (ask)
