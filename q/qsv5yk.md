@@ -23,7 +23,7 @@ waiting_asked_by: "panda"
 ---
 
 ## Goal
-hug msg wake NAME --at TIME 'why' wakes that member on this board at that time, in any harness, never another project's sessions.
+hug msg send NAME --at TIME 'why' wakes that member on this board at that time, in any harness, never another project's sessions.
 
 ## Purpose
 Jørgen 2026-12-17 20:22Z: jcode's scheduled wake-ups are global; they must be contained like memories and messages, so the whole team can move to pig.
