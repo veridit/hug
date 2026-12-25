@@ -111,6 +111,13 @@ type Config struct {
 	// stale and says whether it did (z5v6fs); Fork calls it before pig
 	// starts. nil: nothing is checked.
 	InstallPigExt func() (acted bool, err error)
+	// HugPath is the installed hug a running hug team run takes over at a
+	// session boundary (b5xz4c); "" is hug on PATH. Probe runs it and returns
+	// its version (nil: HUG_PATH version); Reexec replaces this process with
+	// it (nil: no takeover).
+	HugPath string
+	Probe   func(path string) (string, error)
+	Reexec  func(path string, args, env []string) error
 	// Notify tells the board's coordinator (hug msg send board@coordinator)
 	// that a hug team run could not start. nil: nobody is told.
 	Notify func(text string) error
