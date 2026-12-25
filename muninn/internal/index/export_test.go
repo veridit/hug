@@ -187,3 +187,11 @@ func OldStyleApply(ix *Indexer, path string, before, after ingest.FileStat, chan
 
 // SetAfterWalk sets the hook between IndexFiles' listing and its stats.
 func SetAfterWalk(f func()) { afterWalk = f }
+
+// SetBeforeFinish sets the hook that runs after a build's passes and before
+// its switch (exj7gq tests change files there).
+func SetBeforeFinish(f func()) { beforeFinish = f }
+
+// SetPlannedLists sets the hook that sees how many neighbour lists each
+// neighbour step plans (the work the carried lists save).
+func SetPlannedLists(f func(n int)) { plannedLists = f }
