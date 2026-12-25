@@ -51,6 +51,7 @@ landed 6e8cacb on main 2026-12-25: Board cue: a delivered review is not an empty
 landed 5741fa3 on main 2026-12-25: Land 69gmye on main (69gmye)
 hug land (crab): on main 5741fa3eeb23f35791608ce5cb1556674a137ad3 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.47 (6e8cacb)
+Reflection (unanswered, 2026-12-25, panda)
 ## History
 - 2026-12-25T04:21 todo -> doing/active (take)
 - 2026-12-25T04:23 doing/active -> doing/review (review: panda ticked the last own check)
@@ -61,3 +62,4 @@ shipped in v2612.0.47 (6e8cacb)
   APPROVE 6e8cacb3c4e7c492b0975edd4d0add2ce4d7e228. Branch 69gmye. Read by me: no reader of the step's kind matches 'delivered', so it says nothing and the counts stay out; the fallback for a source without steps is tested. The merged tests run before the land, with 8svjjp and hx6xj7.
 - 2026-12-25T04:23 answer 1 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
 - 2026-12-25T05:36 doing/active -> done (done, by release v2612.0.47: every check holds); was doing_since: 2026-12-25T04:21
+- 2026-12-25T05:36 panda read the answer: hug task done 69gmye
