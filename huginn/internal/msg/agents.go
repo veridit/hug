@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"github.com/veridit/hug/huginn/agylive"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/internal/team"
 	"github.com/veridit/hug/huginn/piginbox"
 )
 
@@ -270,11 +272,18 @@ func (e Env) agentMe(ref agentRef) (me, error) {
 		return me{}, refuse("cannot place "+ref.Folder+": "+err.Error(), "hug msg from a folder whose .muninn/client is readable")
 	}
 	name := e.nameOf(context.Background(), ref.Harness, ref.ID)
-	r := ref
-	m := me{Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}
-	if name == "" && ref.Harness == hPig {
-		m.hugUserWhy = e.hugUserWhy(ref)
+	told := ""
+	if name == "" {
+		// Every verified agent has a name from its first contact (je6dqa).
+		if n, line, err := e.ensureName(ref); err == nil {
+			name, told = n, line
+		} else {
+			return me{}, err
+		}
 	}
+	e.bindPig(ref, name)
+	r := ref
+	m := me{named: told, Party: Party{Name: name, Session: ref.ID, Harness: ref.Harness, Folder: ref.Folder, Repo: p.Repo, Client: p.Client}, at: p, agent: &r}
 	return m, nil
 }
 
@@ -304,20 +313,6 @@ func (e Env) hugUserWhy(ref agentRef) string {
 		return pre + nick + " is the name of a live " + harnessLabel(h.Harness) + " " + h.ID + inFolder(h.Folder)
 	}
 	return pre + "another session holds " + nick
-}
-
-// needsName refuses a send from an agent with no name: nobody could
-// answer it.
-func (c me) needsName() error {
-	if c.agent == nil || c.Name != "" {
-		return nil
-	}
-	why := ""
-	if c.hugUserWhy != "" {
-		why = " (" + c.hugUserWhy + ")"
-	}
-	return refuse("this "+harnessLabel(c.Harness)+" ("+c.Session+") has no name"+why+", so nobody could answer you; nothing was sent",
-		"hug msg name NICK (a short name you choose, a-z and 0-9, e.g. owl), then send again")
 }
 
 // agyOpenCalls are the calls of the newest model step in an Antigravity
@@ -569,6 +564,8 @@ func (e Env) nameBlock(folder, nick string) (kind int, why string, s session) {
 	switch {
 	case !agents.ValidName(nick):
 		return blockUsage, strconv.Quote(nick) + " is not a name: 2 to 24 of a-z and 0-9", session{}
+	case agents.ReservedWhy(nick) != "":
+		return blockUsage, agents.ReservedWhy(nick), session{}
 	case nick == "board" || nick == "coordinator":
 		return blockUsage, nick + " is part of an address (board@coordinator), not a name", session{}
 	}
@@ -585,6 +582,15 @@ func (e Env) nameBlock(folder, nick string) (kind int, why string, s session) {
 // agent or a live jcode session holds it.
 func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 	shape := "hug msg name NICK (2 to 24 of a-z and 0-9, e.g. owl)"
+	if why := agents.ReservedWhy(nick); why != "" {
+		// An app's or a model's name is every session's: the fix names the
+		// one hug would give this session (je6dqa R7).
+		fix := freeFix(e.pickPreview(ref))
+		if cur, had := agents.Of(e.AgentsDir, ref.Harness, ref.ID); had {
+			fix = "hug msg who (you stay " + cur.Name + ")"
+		}
+		return nil, refuse(why+"; nothing changed", fix)
+	}
 	switch kind, why, _ := e.nameBlock(ref.Folder, nick); kind {
 	case blockUsage:
 		return nil, usage(why, shape)
@@ -608,24 +614,8 @@ func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 		}
 		replaced = harnessLabel(h.Harness) + " " + h.ID
 	}
-	if had {
-		agents.Remove(e.AgentsDir, cur.Name)
-	}
-	now := time.Now().UTC()
-	if e.Now != nil {
-		now = e.Now().UTC()
-	}
-	if err := agents.Save(e.AgentsDir, agents.Agent{Name: nick, Harness: ref.Harness, ID: ref.ID, Folder: ref.Folder, PID: ref.PID, Transcript: ref.Transcript, At: now}); err != nil {
-		return nil, refuse("cannot write hug's agent names: "+err.Error(), "hug msg name "+nick)
-	}
-	// So what hug task delivers to nick reaches it too (sqrsna, 1n8qd7).
-	switch ref.Harness {
-	case hAgy:
-		agylive.Rename(e.AgyBase, ref.ID, cur.Name, nick)
-	case hPig:
-		if ref.run.PID > 0 {
-			piginbox.Name(ref.run, cur.Name, nick)
-		}
+	if err := e.saveName(ref, cur, had, nick, false); err != nil {
+		return nil, err
 	}
 	msg := "you are " + nick + " now: agents reach you with hug msg send " + nick + ` "text"`
 	if had {
@@ -635,6 +625,135 @@ func (e Env) nameAgent(ref agentRef, nick string) (Reply, error) {
 		msg += "; " + nick + " was the name of " + replaced + ", which has ended"
 	}
 	return Reply{"name": nick, "was": cur.Name, "harness": ref.Harness, "session": ref.ID, "message": msg, "next": "hug msg who"}, nil
+}
+
+// bindPig binds a PiG session's name to its run, so what hug task delivers to
+// the name reaches it: the hook names a session before the extension
+// registers the run (je6dqa), and the first contact that finds both does it.
+func (e Env) bindPig(ref agentRef, name string) {
+	if ref.Harness == hPig && ref.run.PID > 0 && name != "" && !strings.EqualFold(ref.run.Name, name) {
+		piginbox.Name(ref.run, ref.run.Name, name)
+	}
+}
+
+// teamConfig is the board's naming state hug team run reads: its data dir is
+// the parent of the agents dir.
+func (e Env) teamConfig(folder string) team.Config {
+	return team.Config{DataDir: filepath.Dir(e.AgentsDir), Cwd: folder, WhoNames: e.heldBySessions, Now: e.Now}
+}
+
+// givenHeld is how long a name hug gave stays held with no live run: the PiG
+// hook names a session before its extension registers the run (je6dqa).
+const givenHeld = 15 * time.Minute
+
+// heldBySessions are the names of live sessions, and of those hug gave a
+// moment ago whose run has not registered yet.
+func (e Env) heldBySessions() []string {
+	out := e.LiveNames()
+	now := time.Now()
+	if e.Now != nil {
+		now = e.Now()
+	}
+	for _, a := range agents.All(e.AgentsDir) {
+		if a.Given && now.Sub(a.At) < givenHeld && !slices.Contains(out, a.Name) {
+			out = append(out, a.Name)
+		}
+	}
+	return out
+}
+
+// pickPreview is the name hug would give ref now ("" when none is free).
+func (e Env) pickPreview(ref agentRef) string {
+	n, _ := e.teamConfig(ref.Folder).PickForSession(ref.ID, nil)
+	return n
+}
+
+// ensureName gives agent ref a name at its first contact (je6dqa): its
+// HUG_USER when that is a name it may have, else the pick from hug's list
+// (the shared one hug team run uses), saved under the agents lock so two
+// sessions never get one name. The second result is the line that tells it,
+// with the rename fix; "" when it already had one.
+func (e Env) ensureName(ref agentRef) (string, string, error) {
+	release, err := agents.Lock(e.AgentsDir)
+	if err != nil {
+		return "", "", refuse("cannot lock hug's agent names: "+err.Error(), "hug msg who")
+	}
+	defer release()
+	if cur, had := agents.Of(e.AgentsDir, ref.Harness, ref.ID); had {
+		return cur.Name, "", nil // a name never changes under a session
+	}
+	why := ""
+	if ref.Harness == hPig {
+		if r, ok := piginbox.RunOf(e.PigDirs, ref.ID); ok && strings.TrimSpace(r.Name) != "" {
+			nick := strings.ToLower(strings.TrimSpace(r.Name))
+			if why = e.hugUserWhy(ref); why == "" {
+				if kind, _, _ := e.nameBlock(ref.Folder, nick); kind == blockNone {
+					if err := e.saveName(ref, agents.Agent{}, false, nick, false); err != nil {
+						return "", "", err
+					}
+					return nick, "", nil
+				}
+				why = "HUG_USER=" + nick + " is not a name this session may have"
+			}
+		}
+	}
+	nick, err := e.teamConfig(ref.Folder).PickForSession(ref.ID, nil)
+	if err != nil {
+		return "", "", refuse("every name hug has is held by a live session: "+err.Error(), "hug msg name NICK")
+	}
+	if err := e.saveName(ref, agents.Agent{}, false, nick, true); err != nil {
+		return "", "", err
+	}
+	line := "hug named you " + nick + ": agents reach you with hug msg send " + nick + `. rename: hug msg name NICK`
+	if why != "" {
+		line += " (" + why + ")"
+	}
+	return nick, line, nil
+}
+
+// CoordinatorOf is the coordinator of the board of the repository at folder,
+// "" when it has none (q5fc65).
+func CoordinatorOf(folder string) string {
+	p, err := locate(canonical(folder))
+	if err != nil {
+		return ""
+	}
+	return coordinatorOf(p.GitDir)
+}
+
+// EnsureAgentName is ensureName for the hook of conversation or session id:
+// the name, and the line that tells it ("" when it had one).
+func (e Env) EnsureAgentName(harnessName, id, cwd string) (string, string, error) {
+	ref, err := e.agentRefOf(harnessName, id, cwd)
+	if err != nil {
+		return "", "", err
+	}
+	return e.ensureName(ref)
+}
+
+// saveName writes nick as ref's name, in place of cur's when it had one, and
+// binds it where hug task deliveries find the agent (sqrsna, 1n8qd7). The
+// caller holds the agents lock. given is true when hug picked the name.
+func (e Env) saveName(ref agentRef, cur agents.Agent, had bool, nick string, given bool) error {
+	if had {
+		agents.Remove(e.AgentsDir, cur.Name)
+	}
+	now := time.Now().UTC()
+	if e.Now != nil {
+		now = e.Now().UTC()
+	}
+	if err := agents.Save(e.AgentsDir, agents.Agent{Name: nick, Harness: ref.Harness, ID: ref.ID, Folder: ref.Folder, PID: ref.PID, Transcript: ref.Transcript, At: now, Given: given}); err != nil {
+		return refuse("cannot write hug's agent names: "+err.Error(), "hug msg name "+nick)
+	}
+	switch ref.Harness {
+	case hAgy:
+		agylive.Rename(e.AgyBase, ref.ID, cur.Name, nick)
+	case hPig:
+		if ref.run.PID > 0 {
+			piginbox.Name(ref.run, cur.Name, nick)
+		}
+	}
+	return nil
 }
 
 // agentParty is the agent called name as an addressee.
@@ -925,6 +1044,12 @@ func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, nam
 		}
 	}
 	name = e.nameOf(context.Background(), ref.Harness, ref.ID)
+	if name == "" {
+		if name, _, err = e.ensureName(ref); err != nil {
+			return "", "", "", false, err
+		}
+	}
+	e.bindPig(ref, name)
 	return ref.Harness, ref.ID, name, true, nil
 }
 
@@ -932,10 +1057,10 @@ func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, nam
 // it: hug's MCP tools, which run outside agy's sandbox, first.
 const taskAgentFix = "task_take or task_update (hug's MCP tools, which run outside agy's sandbox); or the same hug task command again from your conversation's own shell (in agy's sandbox with BypassSandbox: true)"
 
-// NameAgent gives the Antigravity conversation or PiG session id the
-// name nick, as hug msg name does: for hug task take --as NAME and for a
-// HUG_USER set when the agent starts. A refusal is an *Error.
-func (e Env) NameAgent(harnessName, id, nick string) (Reply, error) {
+// agentRefOf builds the ref of conversation or session id from what hug
+// recorded of it (the hook's binding, the pig run), as NameAgent and
+// EnsureAgentName need it.
+func (e Env) agentRefOf(harnessName, id, folder string) (agentRef, error) {
 	ref := agentRef{Harness: harnessName, ID: id}
 	switch harnessName {
 	case hAgy:
@@ -944,19 +1069,41 @@ func (e Env) NameAgent(harnessName, id, nick string) (Reply, error) {
 	case hPig:
 		r, ok := piginbox.RunOf(e.PigDirs, id)
 		if !ok {
-			return nil, refuse("no live pig run has PiG session "+id, "hug msg who")
+			if folder != "" {
+				// The hook runs before the extension registers the run: the
+				// session is named by its id and folder alone (je6dqa).
+				return agentRef{Harness: hPig, ID: id, Folder: canonical(folder)}, nil
+			}
+			return agentRef{}, refuse("no live pig run has PiG session "+id, "hug msg who")
 		}
 		ref.run, ref.PID, ref.Folder, ref.Transcript = r, r.PID, r.Cwd, r.SessionFile
 		if _, cwd := pigHeader(r.SessionFile); cwd != "" {
 			ref.Folder = cwd
 		}
 	default:
-		return nil, refuse("hug names Antigravity and PiG agents, not "+harnessName, "hug msg who")
+		return agentRef{}, refuse("hug names Antigravity and PiG agents, not "+harnessName, "hug msg who")
 	}
 	if ref.Folder == "" {
 		ref.Folder = e.Cwd
 	}
 	ref.Folder = canonical(ref.Folder)
+	return ref, nil
+}
+
+// NameAgent gives the Antigravity conversation or PiG session id the
+// name nick, as hug msg name does: for hug task take --as NAME and for a
+// HUG_USER set when the agent starts. A refusal is an *Error.
+func (e Env) NameAgent(harnessName, id, nick string) (Reply, error) {
+	return e.NameAgentIn(harnessName, id, nick, "")
+}
+
+// NameAgentIn is NameAgent for a hook that knows the session's folder before
+// the PiG extension registered the run.
+func (e Env) NameAgentIn(harnessName, id, nick, cwd string) (Reply, error) {
+	ref, err := e.agentRefOf(harnessName, id, cwd)
+	if err != nil {
+		return nil, err
+	}
 	return e.nameAgent(ref, strings.ToLower(strings.TrimSpace(nick)))
 }
 

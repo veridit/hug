@@ -87,9 +87,12 @@ func (a *App) BoardCwd() string {
 }
 
 type App struct {
-	Cwd      string
-	In       io.Reader
-	Out, Err io.Writer
+	// agentName is the name of the verified agent running this command, set
+	// by agentCheck (je6dqa R8).
+	agentName string
+	Cwd       string
+	In        io.Reader
+	Out, Err  io.Writer
 	// Version is what hug version prints; hug tui shows it in the key bar.
 	Version string
 	// Env overrides the process environment for this App's commands (who
@@ -444,6 +447,9 @@ func (a *App) takePlace(f flags) task.Place {
 
 // envName is the name without --as: HUG_USER, else the harness session.
 func (a *App) envName() string {
+	if a.agentName != "" {
+		return a.agentName
+	}
 	if n := strings.TrimSpace(a.getenv(env.User)); n != "" {
 		return n
 	}

@@ -815,6 +815,10 @@ func runHook(name string, budget time.Duration) error {
 			resp.Block = withStaleMCP(staleMCPOnce(ctx, name+"-"+in.SessionID, ""), resp.Block)
 			// A board behind this hug (19z3db), once per session per board.
 			resp.Block = withStaleMCP(upgradeOnce(ctx, name+"-"+in.SessionID, in.Cwd), resp.Block)
+			// q5fc65: the first thing the session hears is the board's
+			// coordinator, and who it is when a person gave HUG_USER. No
+			// command: hug msg from this shell is sent as the person.
+			resp.Block = withStaleMCP(sessionFirstLine(name, in.SessionID, strings.ToLower(strings.TrimSpace(os.Getenv("HUG_USER"))), in.Cwd, false), resp.Block)
 		}
 		os.Stdout.Write(harness.PromptHookOutput(resp.Block))
 		return nil
@@ -833,9 +837,10 @@ func runHook(name string, budget time.Duration) error {
 		}
 		if in.SessionID != "" {
 			resp.Block = withStaleMCP(upgradeOnce(ctx, "pig-"+in.SessionID, in.Cwd), resp.Block)
-			// grw097: an unnamed PiG session is told once, at its first
-			// message, how to take a name (after the recall block).
-			resp.Block = withStaleMCP(resp.Block, agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), true))
+			// je6dqa, q5fc65: the first thing a session hears is who it is
+			// and who the coordinator is, before the upgrade line and the
+			// recall block.
+			resp.Block = withStaleMCP(agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), in.Cwd, true), resp.Block)
 		}
 		if resp.Block != "" {
 			fmt.Fprintln(os.Stdout, resp.Block)
@@ -1005,7 +1010,7 @@ func antigravityDelivery(ctx context.Context, in harness.AntigravityHookInput) (
 		errs = append(errs, agylive.Seen(base, conv, agy, in.TranscriptPath, in.Cwd))
 	}
 	var steps []string
-	if nameStep := agentNameStep("antigravity", conv, user, in.HookEventName == "SessionStart"); nameStep != "" {
+	if nameStep := agentNameStep("antigravity", conv, user, in.Cwd, in.HookEventName == "SessionStart"); nameStep != "" {
 		steps = append(steps, nameStep)
 	}
 	b, _ := agylive.Load(base, conv)
@@ -1069,6 +1074,9 @@ func jcodeRecall(ctx context.Context, a *app.App, jh, sid, msg string) (recall.R
 	if err == nil {
 		resp.Block = withStaleMCP(upgradeOnce(ctx, sid, cwd), resp.Block)
 		resp.Block = withStaleMCP(staleMCPOnce(ctx, sid, jh), resp.Block)
+		// q5fc65: its own name and the coordinator, first of all; a jcode
+		// session sends as itself.
+		resp.Block = withStaleMCP(sessionFirstLine("jcode", sid, sessionName(sid), cwd, true), resp.Block)
 	}
 	return resp, inst, err
 }

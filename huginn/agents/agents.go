@@ -36,6 +36,8 @@ type Agent struct {
 	// where its open tool calls are.
 	Transcript string    `json:"transcript,omitempty"`
 	At         time.Time `json:"at"`
+	// Given is true when hug picked the name (je6dqa): a rename clears it.
+	Given bool `json:"given,omitempty"`
 }
 
 // ValidName reports whether n can be a name: 2 to 24 of a-z and 0-9, as

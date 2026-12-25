@@ -85,17 +85,7 @@ func (a *App) agentTaker(ctx context.Context, f flags, who taker, ref string) (t
 		who.Name = as
 		return who, nil
 	}
-	if ag.Name == "" {
-		model := who.Model
-		if model == "" {
-			model = "MODEL"
-		}
-		return who, &OperationError{
-			Problem: "this " + what + " (" + ag.ID + ") has no name, so hug cannot say who takes " + ref + " (the model, " + model + ", is every such conversation's name); nothing was taken",
-			Fix:     "hug msg name NICK (a short name you choose, e.g. owl), then hug task take " + ref + " --model " + model + "; or hug task take " + ref + " --as NICK --model " + model,
-		}
-	}
-	who.Name = ag.Name
+	who.Name = ag.Name // hug names every verified agent at first contact (je6dqa)
 	return who, nil
 }
 
@@ -107,8 +97,13 @@ func (a *App) agentCheck(ctx context.Context, cmd, ref string) error {
 	if a.Agents == nil {
 		return nil
 	}
-	if _, _, err := a.Agents.Caller(ctx); err != nil {
+	a.agentName = ""
+	ag, ok, err := a.Agents.Caller(ctx)
+	if err != nil {
 		return agentRefusal(ctx, cmd, ref, err)
+	}
+	if ok {
+		a.agentName = ag.Name // the writer is the agent, ahead of HUG_USER and the model (je6dqa R8)
 	}
 	return nil
 }

@@ -25,33 +25,89 @@ func agentSeen(base, conv string, agy int) bool {
 	return ok && b.AgyPID == agy
 }
 
+// firstLine is the first thing a session hears from hug (q5fc65): who it is
+// and who the board's coordinator is, with how to reach it. The coordinator
+// hears who it is; a board with none says only the name.
+func firstLine(name, coord string) string {
+	switch {
+	case coord == "":
+		return "You are " + name + "."
+	case strings.EqualFold(coord, name):
+		return "You are " + name + ", the coordinator (foreman) of this board."
+	}
+	return "You are " + name + ". The coordinator (foreman) of this board is " + coord + ": hug msg send " + coord
+}
+
 // agentNameStep is what hug says, once, at the start of an Antigravity
-// conversation or PiG session (h, id) that has no name (grw097): nobody
-// can message it, and it cannot send, until it picks one. A HUG_USER set
-// when it started is a name a person chose: it names it, when free. ""
-// when there is nothing to say (named, or handled before). A named
-// session costs one small directory read.
-func agentNameStep(h, id, user string, start bool) string {
+// conversation or PiG session (h, id) in folder cwd: its name, which hug gives
+// it from its list when it has none (je6dqa), and the board's coordinator
+// (q5fc65). A HUG_USER set when it started is a name a person chose: it
+// names it, when free. "" when there is nothing to say (told before).
+func agentNameStep(h, id, user, cwd string, start bool) string {
 	dir := huginn.AgentsDir()
 	if !start || id == "" {
-		return ""
-	}
-	if _, named := agents.Of(dir, h, id); named {
 		return ""
 	}
 	// Once per session, whatever the outcome.
 	if !agents.Told(dir, h, id) {
 		return ""
 	}
-	what := map[string]string{agents.Antigravity: "Antigravity conversation", agents.Pig: "PiG session"}[h]
-	if user = strings.ToLower(user); user != "" {
-		err := huginn.NameAgent(h, id, user)
-		if err == nil {
+	name, told, why := "", "", ""
+	if cur, named := agents.Of(dir, h, id); named {
+		name = cur.Name
+	} else if user = strings.ToLower(user); user != "" {
+		if err := huginn.NameAgentIn(h, id, user, cwd); err == nil {
 			logHook("%s %s: named %s from HUG_USER", h, short(id), user)
-			return ""
+			name = user
+		} else {
+			why = "HUG_USER=" + user + " is not used: " + strings.ReplaceAll(err.Error(), "\n", "; ")
 		}
-		return "hug: this " + what + " could not take the name " + user + " from HUG_USER: " + strings.ReplaceAll(err.Error(), "\n", "; ")
 	}
-	return "hug: this " + what + " has no name yet, so no agent can message you and hug msg send is refused.\n" +
-		"fix: hug msg name NICK (in your shell, a short name you choose, a-z and 0-9, e.g. owl; hug msg who shows the names in use)"
+	if name == "" {
+		n, line, err := huginn.EnsureAgentName(h, id, cwd)
+		if err != nil {
+			return "hug: could not name this session: " + strings.ReplaceAll(err.Error(), "\n", "; ")
+		}
+		name, told = n, line
+		if why != "" {
+			told += " (" + why + ")"
+		}
+		logHook("%s %s: hug named it %s", h, short(id), name)
+	}
+	out := "hug: " + firstLine(name, huginn.CoordinatorAt(cwd))
+	if told != "" {
+		out += "\n" + told
+	}
+	return out
+}
+
+// sessionFirstLine is the first line for a session that hug does not name:
+// jcode (name is its own session name, it can send) and Claude Code and Codex
+// (name is HUG_USER when a person gave one, else ""; a hug msg from their
+// shell goes out as the person at the terminal, so the line gives the
+// coordinator's name and no command: a message must never look like it is
+// from the person when an agent wrote it). Once per session; "" when there is
+// nothing to say.
+func sessionFirstLine(h, id, name, cwd string, canSend bool) string {
+	if id == "" || !agents.Told(huginn.AgentsDir(), h, id) {
+		return ""
+	}
+	coord := huginn.CoordinatorAt(cwd)
+	switch {
+	case name == "" && coord == "", h == "jcode" && coord == "":
+		return "" // jcode tells its own sessions their names
+	case canSend:
+		return "hug: " + firstLine(name, coord)
+	}
+	head := ""
+	if name != "" {
+		head = "You are " + name + ". "
+	}
+	if coord == "" {
+		return "hug: " + strings.TrimSpace(head)
+	}
+	if strings.EqualFold(coord, name) {
+		return "hug: You are " + name + ", the coordinator (foreman) of this board."
+	}
+	return "hug: " + head + "The coordinator (foreman) of this board is " + coord + "."
 }
