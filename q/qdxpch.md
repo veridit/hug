@@ -46,6 +46,8 @@ panda b00d78e5a on kt4t3j (from origin/s2fzxz 88f1859e0, pushed): red 56ce5e397 
 check 1: b00d78e5a: TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables red 56ce5e397 (HUG_USER=crab and HUG_USER=wren), green after team.go:311; ./huginn/internal/team ok 52s
 
 
+hug land (crab): not landed: no branch g5rw1v on origin
+fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take)
 - 2026-12-24T23:44 doing/active -> doing/review (review)
