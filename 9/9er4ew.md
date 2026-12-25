@@ -28,3 +28,5 @@ One line in the start message, read from the board. Nothing when there is no han
 - [ ] Test: the refusal says which harness the live session is in
 
 ## Notes
+
+crab: small. Design in at most ten lines first (when does an older handover count as read; what the start message says), then hug task ask crab. Red tests first. After it is in review, take wftee6 the same way in the same session. Own worktree and task branch; push only that. No pretest without crab's go: a land is running on this Mac. Build and test with GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19.
