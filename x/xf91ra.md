@@ -77,3 +77,4 @@ shipped in v2612.0.44 (878ea2b)
 - 2026-12-25T02:10 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
+- 2026-12-25T02:10 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
