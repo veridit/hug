@@ -171,6 +171,10 @@ func TestIndexPassStopsWhenTheMigrationEndsInTheMiddleOfIt(t *testing.T) {
 // A store already in that state repairs itself: the pass over memories.json
 // drops the memory files its index holds, and the move to files seeds fine.
 func plantFileSource(t *testing.T, a *app.App, id string) string {
+	return plantFileSourceKey(t, a, id, "planted_"+id)
+}
+
+func plantFileSourceKey(t *testing.T, a *app.App, id, key string) string {
 	t.Helper()
 	p, err := (ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}).Path(id)
 	if err != nil {
@@ -179,7 +183,7 @@ func plantFileSource(t *testing.T, a *app.App, id string) string {
 	if _, err := a.DB.Exec(`INSERT INTO sources(kind, path, mtime_ns, size, file_hash) VALUES('native', ?, 1, 1, 'x')`, p); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.DB.Exec(`INSERT INTO units(source_id, key, content_hash, kind, body, active) SELECT id, 'planted_'||?, 'h', 'memory', 'planted body', 1 FROM sources WHERE path=?`, id, p); err != nil {
+	if _, err := a.DB.Exec(`INSERT INTO units(source_id, key, content_hash, kind, body, active) SELECT id, ?, 'h', 'memory', 'planted body', 1 FROM sources WHERE path=?`, key, p); err != nil {
 		t.Fatal(err)
 	}
 	return p
@@ -210,15 +214,27 @@ func TestPassOverMemoriesJSONDropsMemoryFilesLeftInItsIndex(t *testing.T) {
 
 func TestMigrationSeedsAnIndexThatHoldsMemoryFileSources(t *testing.T) {
 	a := legacyApp(t)
-	// the planted row has the path a real file will have: the seed inserted it again (UNIQUE sources.path)
-	p := plantFileSource(t, a, "mem_fx_alpha")
-	_ = p
+	// The state crab's copy had: the index of memories.json holds a memory file
+	// as a source (the path a real file will have) AND memories.json's own unit
+	// for the same memory, same key. The seed once failed on UNIQUE sources.path,
+	// then on UNIQUE units.source_id, units.key.
+	plantFileSourceKey(t, a, "mem_fx_alpha", "mem_fx_alpha")
+	plantFileSource(t, a, "mem_fx_beta") // and one with a unit of its own key
 	rep, err := a.MigrateToFiles(context.Background())
 	if err != nil {
 		t.Fatalf("migrate with memory-file sources in the live index: %v", err)
 	}
 	if rep.Count != 3 {
 		t.Fatalf("moved %d", rep.Count)
+	}
+	// the planted rows are gone, each memory is one unit on its own file
+	files, _ := filepath.Glob(filepath.Join(filepath.Dir(app.NativePath()), "files.index-*.db"))
+	if len(files) != 1 {
+		t.Fatalf("files indexes: %v", files)
+	}
+	out, err := exec.Command("sqlite3", files[0], "SELECT COUNT(*) FROM units WHERE key LIKE 'mem_fx_%' OR key LIKE 'planted_%'").CombinedOutput()
+	if err != nil || strings.TrimSpace(string(out)) != "3" {
+		t.Fatalf("units of the three memories in the files index: %q %v", out, err)
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(app.NativePath()), "memories", ".migrated")); err != nil {
 		t.Fatal(err)

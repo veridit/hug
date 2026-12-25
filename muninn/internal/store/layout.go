@@ -1039,11 +1039,25 @@ func (b *Build) SeedFiles(live, pipeline string, paths map[string]string) error 
 		return err
 	}
 	defer conn.Close()
+	// A live index that already holds memory files as sources (a hug of the other
+	// mode wrote them there, crab final review) is cleaned first, in this copy:
+	// its units and sources go, then the seed goes on as for a clean index.
+	prefix := ""
+	for _, p := range paths {
+		prefix = filepath.Dir(filepath.Dir(p)) + string(filepath.Separator)
+		break
+	}
 	steps := []string{
 		`BEGIN IMMEDIATE`,
-		`CREATE TEMP TABLE IF NOT EXISTS file_map(key TEXT PRIMARY KEY, path TEXT NOT NULL) WITHOUT ROWID`,
-		`DELETE FROM temp.file_map`,
 	}
+	if prefix != "" {
+		steps = append(steps,
+			`DELETE FROM main.units WHERE source_id IN (SELECT id FROM main.sources WHERE kind='native' AND substr(path, 1, `+strconv.Itoa(len(prefix))+`)=`+sqlQuote(prefix)+`)`,
+			`DELETE FROM main.sources WHERE kind='native' AND substr(path, 1, `+strconv.Itoa(len(prefix))+`)=`+sqlQuote(prefix))
+	}
+	steps = append(steps,
+		`CREATE TEMP TABLE IF NOT EXISTS file_map(key TEXT PRIMARY KEY, path TEXT NOT NULL) WITHOUT ROWID`,
+		`DELETE FROM temp.file_map`)
 	for _, q := range steps {
 		if _, err := conn.ExecContext(ctx, q); err != nil {
 			conn.ExecContext(ctx, `ROLLBACK`)
@@ -1066,11 +1080,8 @@ func (b *Build) SeedFiles(live, pipeline string, paths map[string]string) error 
 	}
 	ins.Close()
 	for _, q := range []string{
-		// A live index that already holds some of the files as sources (a hug of the
-		// other mode wrote them there) keeps those rows: inserting them again fails.
-		`CREATE TEMP TABLE old_native AS SELECT id FROM main.sources WHERE kind='native' AND path NOT IN (SELECT path FROM temp.file_map)`,
-		`UPDATE main.sources SET mtime_ns=-1, size=-1, file_hash='' WHERE path IN (SELECT path FROM temp.file_map)`,
-		`INSERT INTO main.sources(kind, path, mtime_ns, size, file_hash) SELECT 'native', path, -1, -1, '' FROM temp.file_map WHERE path NOT IN (SELECT path FROM main.sources)`,
+		`CREATE TEMP TABLE old_native AS SELECT id FROM main.sources WHERE kind='native'`,
+		`INSERT INTO main.sources(kind, path, mtime_ns, size, file_hash) SELECT 'native', path, -1, -1, '' FROM temp.file_map`,
 		`UPDATE main.units SET source_id=(SELECT s.id FROM main.sources s JOIN temp.file_map f ON f.path=s.path WHERE f.key=main.units.key)
 		  WHERE source_id IN (SELECT id FROM temp.old_native) AND key IN (SELECT key FROM temp.file_map)`,
 		`DELETE FROM main.units WHERE source_id IN (SELECT id FROM temp.old_native)`,
@@ -1194,3 +1205,6 @@ func buildLeftover(l layout, name string) bool {
 // MigratedMarker is the file whose presence says the memories are files
 // (fr2205): dir is the data folder (muninn.db's).
 func MigratedMarker(dir string) string { return filepath.Join(dir, "memories", ".migrated") }
+
+// sqlQuote is s as an SQL string literal (a path that came from this process).
+func sqlQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
