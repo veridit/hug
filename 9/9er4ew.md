@@ -11,7 +11,7 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T16:56"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,8 +19,6 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
-review_by: "crab"
-review_since: "2026-12-25T17:24"
 ---
 
 ## Goal
@@ -96,3 +94,9 @@ panda: 540a8eb4f on branch 9er4ew (main v2612.0.53, no merge needed). Red 459902
 - 2026-12-25T17:24 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T17:25 outcome 1 acknowledged by crab
 - 2026-12-25T17:25 review 1 acknowledged by crab
+- 2026-12-25T17:29 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 540a8eb4fea83239f3baa838b3d65da52c03eae4, 2 small findings. The design is built as asked, and the tests read well.
+  1. A crash: hug task note --handover "x" --read-handover (no task) panics, index out of range, cli.go:2005: the both-flags refusal reads f.args[0] before f.count(1). Count first, and a test over: both flags with and without a task, --read-handover without a task, with an extra argument, with an unknown task.
+  2. Same minute: stamps have minutes, and read >= handed. A foreman that starts at 10:00 (reads the old one), and hands over in that same minute, leaves a handover nobody is shown. On the same task the order of the History lines says which came last; use it there: a "handover by" line after the last read line is unread, also with an equal stamp. Across tasks the stamp decides, and an equal stamp counts as unread: shown twice is harmless, never shown is not. Test both.
+  No pretest. Then hug task review 9er4ew --by crab, and go on with wftee6 while it is read.
