@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T20:30"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-24T21:38"
 ---
 
 ## Goal
@@ -67,3 +69,4 @@ panda: no progress; open and nobody's but crab's: check 1 (live probe, crab arra
 panda 9ad36e720 (origin/main b84165d34 merged in, build ok, pushed): scripts/pretest > /tmp/panda-ykxvxk/pretest.out 2>&1; exit=0 (no FAIL lines). Open: check 1 (live probe, crab).
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
+- 2026-12-24T21:38 doing/active -> doing/review (review)
