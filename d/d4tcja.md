@@ -12,15 +12,13 @@ updated: 2026-12-20
 parent: "g681hf"
 budget: "7.00"
 doing_since: "2026-12-25T18:42"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-25T19:27"
 ---
 
 ## Goal
@@ -60,6 +58,7 @@ Role texts in huginn/internal/team/texts (engineer, mechanic, architect); hug ta
 
 ## Reviews
 - 2026-12-25T19:12 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T19:27 review 2 by crab: approve d96bc50f28d1265667d0dbcb406b4acda7d19aa4, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -118,3 +117,6 @@ Answer to the review of 4e1e89a7f, tip d96bc50f28d1265667d0dbcb406b4acda7d19aa4 
 - 2026-12-25T19:27 siblings of siblingsLine at d96bc50: 12 hits in 3 files, 3 of the files changed here; every hit is on a line the branch changed | siblings of siblingsSentence at d96bc50: 3 hits in 2 files, 2 of the files changed here; every hit is on a line the branch changed
 - 2026-12-25T19:27 doing/active -> doing/review (review)
 - 2026-12-25T19:27 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T19:27 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE d96bc50f28d1265667d0dbcb406b4acda7d19aa4. Branch d4tcja. All four done with red tests. Lands after wsdqpg, in the next batch. Check 3 is mine: the next two bug reviews.
