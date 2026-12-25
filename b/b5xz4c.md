@@ -34,12 +34,13 @@ huginn/internal/team/exec_unix.go execs pig; the supervising loop stays in the o
 ## Depends on
 
 ## Acceptance
-- [ ] Test: the binary at the hug path changes while a session runs; the next session is started by the new one with the same name, role, model and arguments
+- [x] Test: the binary at the hug path changes while a session runs; the next session is started by the new one with the same name, role, model and arguments
 - [ ] Test: a missing or broken new binary leaves the member running on the old one, with one line that says so
 
 ## Notes
 
 
 Design (sheep): at the top of Run's loop from the 2nd session on, probe the installed hug (Config.HugPath, else hug on PATH) with 'PATH version'; if its version differs from this run's, Reexec (syscall.Exec, same pid so the live file stays valid) 'hug team run ROLE --name N --cwd C --model M --thinking T --pig P' with env HUG_TEAM_CONTINUE=JSON {task,next,handover,resume,resume_msg,handover count}; the new hug applies and unsets it. Never mid-turn: only between pigs. Missing/broken/exec failure: one line '... stays on VERSION' + fix:, said once per cause; run goes on. Windows: Reexec returns an error -> same line telling to restart the run. Tests committed red at 126750816: TestRunTakesOverTheInstalledHugAtASessionBoundary, TestRunStaysWhenTheInstalledHugIsMissingOrBroken, TestRunStaysWhenTheExecFails fail with '2 pig forks; want 1' / '0 lines say wren stays on v1.0.0'.
+check 1: 53b3e038c: TestRunTakesOverTheInstalledHugAtASessionBoundary (fake hug v1.0.0 replaced by v2.0.0 during session 1; Reexec gets 'team run mechanic --name wren --cwd C --model M --thinking T --pig P' and HUG_TEAM_CONTINUE with next:true; the old run forks no second pig). Real binaries (v1/v2 built with -X main.Version, fake pig, scratch HUG_HOME in /tmp/sheep-b5xz4c): pig 2 ran with the same ppid 96607 (exec keeps the pid) and parent argv of the new hug with the same flags, cont=none in the pig env, next-task message. Mutants: same-version check removed -> TestRunKeepsGoingWhenTheInstalledHugIsTheSame fails; HUG_TEAM_CONTINUE not unset -> TestTakeoverStateSurvivesAndIsRemovedFromTheEnvironment fails. Windows: execSelf returns an error, run says it stays and the fix (GOOS=windows go vet ok). pretest exit=0 at 53b3e038c.
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
