@@ -296,7 +296,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 	m.detailPane = focusAcceptance
 	tk, _ := m.selected()
 	coloured := m.detailText(tk)
-	if !strings.Contains(coloured, m.sectionHeadingCell("Acceptance", m.progressMark(tk), "j/k or [ ] step · Space ticks · - strikes out · + adds", true)) || strings.Contains(coloured, m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", true)) {
+	if !strings.Contains(coloured, m.sectionHeadingCell("Acceptance", m.progressMark(tk), "j/k or [ ] step · Space ticks · - strikes out · + adds · m moves", true)) || strings.Contains(coloured, m.sectionHeading("Dependencies", "j/k or [ ] step · Enter follows", true)) {
 		t.Fatal("focus style is not on the acceptance heading alone")
 	}
 	if m.sectionHeading("Acceptance", "", true) == m.sectionHeading("Acceptance", "", false) {

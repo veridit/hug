@@ -23,7 +23,7 @@ timed test budget. .github/workflows/fast-tests.yaml lines 146-151 (concurrency,
 30) and 239-252 (Start services). Seen 2026-11-24: Start services 15:30:28-15:42:05 on the branch   
 vs 15:11:39-15:12:09 on master.                                                                     
                                                                                                     
-▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                      
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves            
 > ☐ 1. A dispatched fast-tests run on a branch with migrations finishes with conclusion success, its
        Start services step under 3 minutes or its build step outside the test time limit            
 ↓── Task 1 of 1 · 50% · next · previous · Esc back ─────────────────────────────────────────────────

@@ -15,7 +15,7 @@ p
 PRINCIPLE                                                                       
 q                                                                               
                                                                                 
-▸ ACCEPTANCE ◑1/2 · j/k scroll · Space ticks · - strikes out · + adds           
+▸ ACCEPTANCE ◑1/2 · j/k scroll · Space ticks · - strikes out · + adds · m moves 
 · ☑ 1. a                                                                        
 > ? ☐ 2. b                                                                      
          look at the state/stage rows on your board                             
@@ -46,7 +46,7 @@ p
 PRINCIPLE                                                                                                                                   
 q                                                                                                                                           
                                                                                                                                             
-▸ ACCEPTANCE ◑1/2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                                                            
+▸ ACCEPTANCE ◑1/2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                  
 · ☑ 1. a                                                                                                                                    
 > ? ☐ 2. b                                                                                                                                  
          look at the state/stage rows on your board                                                                                         
