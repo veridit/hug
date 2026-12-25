@@ -52,6 +52,7 @@ landed 8a23e25 on main 2026-12-25: Changelog fragment (sdcftn)
 landed 677f39b on main 2026-12-25: Red test: take --from on a todo nobody holds panics (sdcftn)
 landed a044d8f on main 2026-12-25: take --from on a todo nobody holds is refused, not a panic (sdcftn)
 landed bc89433 on main 2026-12-25: Land sdcftn on main (sdcftn)
+hug land (crab): on main bc89433f885746f5d9677b2f6431241e3781cab5 (CI RUN 51721937463 18/18)
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)
