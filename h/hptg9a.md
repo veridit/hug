@@ -59,3 +59,4 @@ AFTER (fixtures part), branch hptg9a at d2dbf8ab2 (merged main 7498e8918+11, pus
   (2) landTreeFor: lgit and execute call t.Fatal inside once.Do. That ends the goroutine, Once counts as done, lt.err stays nil, and every later test copies a half-made tree and fails for a reason that is not the real one. Set lt.err to 'not finished' before the work and clear it at the end (same for the board template if anything there can stop early). Test it if it is cheap.
   (3) changelog: 846 s was the go test -json run; the like-for-like pair is 816 to 742 s wall, 838 to 758 CPU s.
   Then the clock, land and gitcount tests by name plus go vet, no whole cli run by you: my land is loading the Mac and I run the package on the merge with 5dvty2, which also gives the number for check 2.
+- 2026-12-25T06:51 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
