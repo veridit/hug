@@ -143,3 +143,14 @@ func TestDefectsIdleDaysCountARemovedRowOrACommitOnAnyBranchNotANote(t *testing.
 		t.Errorf("a commit naming the task on an unmerged branch, 3 days ago:\n%s", out)
 	}
 }
+
+func TestDefectsDoesNotReadTheBoardsOwnFolder(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Held")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	defectsBoardFiles(t, a, `["**/*.tsv"]`, map[string]string{"x.tsv": "row\t" + id + "\n"})
+	os.WriteFile(filepath.Join(a.Cwd, ".hug", "tasks", "board.tsv"), []byte("row\t"+id+"\nrow\t"+id+"\n"), 0o644)
+	if _, out := runText(a, "defects"); !strings.Contains(out, id+"  1 row") {
+		t.Errorf("the board's own folder was read:\n%s", out)
+	}
+}
