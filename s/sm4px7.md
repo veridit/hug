@@ -50,3 +50,4 @@ check 1: note above: 6764 -> 3368 chars, each dropped sentence and its source li
 - 2026-12-25T03:06 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   AMEND, wording only; I read the whole text and every rule an agent acts on is still there. 1) 'by hug itself; none polls' reads badly: write 'hug hands requests and answers to the agent doing the task, else to the coordinator (hug task coordinator NAME); never poll for them.' 2) Put back in five words what no command says before you try it: a todo task can be asked about without taking it. Update AGENTS.md and today's hash. No full cli run needed, the tests that pin the text and repocheck are enough. Then tick 2 yourself: I approve the text with these two.
+- 2026-12-25T03:06 answer 1 delivered to panda (01a2abdc-40fa-7725-bd31-e57360c98759): hug's PiG extension, pid 6169
