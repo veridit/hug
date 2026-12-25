@@ -135,3 +135,6 @@ func (d *Document) renumberQuestions(follow func(int) int) error {
 	d.replace(lines)
 	return nil
 }
+
+// OneLineShort is a text on one line, cut to n characters.
+func OneLineShort(s string, n int) string { return oneLineShort(s, n) }

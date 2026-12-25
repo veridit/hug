@@ -582,7 +582,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic release releases as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic release releases as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1883,6 +1883,13 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			}
 		}
 		r, e = s.s.CheckWith(f.args[0], n, evidence)
+		// The reply names the check it ticked by its text, so a number
+		// taken from before a move is seen at once (sz4vk6).
+		ticked := ""
+		if e == nil && n >= 1 && n <= len(r.Task.Acceptance) {
+			ticked = fmt.Sprintf("ticked check %d: %s", n, task.OneLineShort(r.Task.Acceptance[n-1].Text, 80))
+			r.Said = ticked
+		}
 		// A shipped task's answer by tick, or the owner's tick of the check
 		// the release handed on, asks the next person check or closes it
 		// (yf39ya checks 3 and 8): one helper for CLI, MCP and the TUI.
@@ -1902,7 +1909,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 					r.Task = d.Task
 				}
 				r.Next = task.NextAt(r.Task, s.r.Dir, s.s.Actor)
-				r.Said = "every own check holds: " + r.Task.ID + " is in review by " + by + " (doing/review); " + by + " answers it"
+				r.Said = ticked + "; every own check holds: " + r.Task.ID + " is in review by " + by + " (doing/review); " + by + " answers it"
 				reviewStarted = true
 			}
 		}
@@ -1971,14 +1978,27 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		fields := []string{"state", "type", "priority", "label", "title", "assignee", "parent", "budget"}
 		count := 0
-		for _, field := range append(append([]string{}, fields...), "goal", "purpose", "principle", "details", "accept", "tag") {
+		for _, field := range append(append([]string{}, fields...), "goal", "purpose", "principle", "details", "accept", "tag", "move-check") {
 			if f.has(field) {
 				count++
 			}
 		}
 		tagOnly = count == 1 && f.has("tag")
 		if count == 0 {
-			return nil, usage("set needs a field: --budget, --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept", "hug task show "+f.args[0])
+			return nil, usage("set needs a field: --budget, --priority, --type, --label, --tag, --state, --title, --assignee, --parent, --goal, --purpose, --principle, --details, --accept, --move-check", "hug task show "+f.args[0])
+		}
+		var moveN, moveTo int
+		if f.has("move-check") {
+			// sz4vk6: --move-check N --to M --expect TEXT, one move in one write.
+			var e1, e2 error
+			moveN, e1 = strconv.Atoi(strings.TrimSpace(f.get("move-check")))
+			moveTo, e2 = strconv.Atoi(strings.TrimSpace(f.get("to")))
+			if e1 != nil || e2 != nil || strings.TrimSpace(f.get("expect")) == "" {
+				return nil, usage("--move-check N needs --to M (both numbers) and --expect TEXT, the start of check N as you saw it", "hug task show "+f.args[0])
+			}
+			if count > 1 {
+				return nil, usage("--move-check is a write of its own: give no other field with it", "hug task set "+f.args[0]+" --move-check "+strconv.Itoa(moveN)+" --to "+strconv.Itoa(moveTo)+" --expect "+strconv.Quote(f.get("expect")))
+			}
 		}
 		if f.has("title") && strings.TrimSpace(f.get("title")) == "" {
 			return nil, usage("title must not be empty", "hug task show "+f.args[0])
@@ -2032,6 +2052,12 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			}
 			if len(sections) > 0 || len(f.values["accept"]) > 0 {
 				r, e = s.s.SetText(f.args[0], sections, f.values["accept"])
+			}
+		}
+		if e == nil && f.has("move-check") {
+			r, e = s.s.MoveCheck(f.args[0], moveN, moveTo, f.get("expect"))
+			if e == nil && r.Changed {
+				r.Said = fmt.Sprintf("moved check %d to %d: %s", moveN, moveTo, task.OneLineShort(r.Task.Acceptance[moveTo-1].Text, 60))
 			}
 		}
 		// --tag NAME adds one tag, OLD=NEW replaces one, OLD= removes one
@@ -2241,7 +2267,8 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		who := a.whoTakes(f)
 		ts, _ := s.s.Tasks()
 		if fix := s.s.TakeHint(r.Task, task.Taker{Name: who.assignee(), Model: who.Model}, ts); fix != "" {
-			reply["message"] = r.Task.ID + " is not taken: a check ticked on it is work in hand, so take it (with the task you are on when they ship together)"
+			msg, _ := reply["message"].(string) // what the tick said stays (sz4vk6)
+			reply["message"] = strings.TrimPrefix(msg+"\n"+r.Task.ID+" is not taken: a check ticked on it is work in hand, so take it (with the task you are on when they ship together)", "\n")
 			reply["fix"] = fix
 		}
 	}
