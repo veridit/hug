@@ -52,6 +52,7 @@ landed 61598d8 on main 2026-12-25: tmux screen tests: a skip is named, and fails
 landed 9705112 on main 2026-12-25: Screen test skips: pretest exits 2, the land says the count, AGENTS.md names the…
 landed 7d94119 on main 2026-12-25: pretest: a screen-test skip decided on the FAIL package lines, the run goes on…
 landed 4085382 on main 2026-12-25: Land hx6xj7 on main (hx6xj7)
+hug land (crab): on main 4085382371a7c4b21e848e208a73dec6717cb9b8 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T03:46 todo -> doing/active (take)
 - 2026-12-25T03:55 doing/active -> doing/review (review: panda ticked the last own check)
