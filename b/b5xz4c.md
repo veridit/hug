@@ -47,6 +47,7 @@ Review answers at bae416bcf: 1 done (TestRunStaysWhenTheInstalledHugHangs: scrip
 hug land (crab): step: replayed bae416bcf0a380836f1c60ee810c0836bc8c5660 as a073ac73765a6280981c1dcf0410b81475378507 onto origin/main 9efb5589dd812b3a3644b98ed645738729137bae
 hug land (crab): step: pushed a073ac73765a6280981c1dcf0410b81475378507 to ci/ysct15-b5xz4c-land
 hug land (crab): step: CI run 51753692671 on a073ac73765a6280981c1dcf0410b81475378507
+hug land (crab): step: local green a073ac73765a6280981c1dcf0410b81475378507 extras
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:57 doing/active -> doing/review (review: sheep ticked the last own check)
