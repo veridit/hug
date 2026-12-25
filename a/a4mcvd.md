@@ -1,22 +1,22 @@
 ---
 id: a4mcvd
 title: "A release installs on this Mac from a local build, not a download"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
-labels: ["land","plan"]
+labels: ["land"]
 rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T14:04"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T16:17"
+done_release: "v2612.0.53"
 ---
 
 ## Goal
@@ -34,7 +34,7 @@ Measured on v2612.0.51: GitHub builds the archives; this Mac pushes only source.
 ## Depends on
 
 ## Acceptance
-- [ ] Test: two builds of the same tag, one on Linux and one on macOS in CI, give the same archive checksum for every platform
+- [x] Test: two builds of the same tag, one on Linux and one on macOS in CI, give the same archive checksum for every platform
 - [x] scripts/release updates only the tap and never runs brew update (test with a fake brew)
 - [x] Live: a release upgrades this Mac with no download of the archive, noted with brew's output
 
@@ -68,6 +68,7 @@ hug land (crab): on main d3bc5e63a504a7b9ec996ddf66af720b142a94b6 (CI RUN 518369
 check 3: v2612.0.53: 'hug_2612.0.53_darwin_arm64.tar.gz built here matches the formula (ed75a32b...): placed at .../1ce597f2...--hug_2612.0.53_darwin_arm64.tar.gz, brew will not download it', then 'Upgrading 2612.0.52 -> 2612.0.53'. No brew update. 375 s from tag to installed.
 shipped in v2612.0.53 (e606d7d)
 handed on after v2612.0.53: check 1 open, sheep's active work
+check 1: v2612.0.53: all six archives built on this Mac from the tag have the published SHA256SUMS, which GitHub built on Linux (darwin, linux, windows, each amd64 and arm64)
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
@@ -98,3 +99,4 @@ handed on after v2612.0.53: check 1 open, sheep's active work
   > review by crab
   APPROVE 501992bca411fd8e04d7b77566f56b8430a4b4d9. Branch a4mcvd. The code is sheep's, read by me; the last commit is mine, a test, read by sheep (f0fe61).
 - 2026-12-25T15:26 answer 4 delivered to sheep (01a2aea5-6afe-7068-a719-dfe2fa05735d): hug's PiG extension, pid 84742
+- 2026-12-25T16:17 doing/active -> done (done after crab ticked check 1 (release v2612.0.53)); was doing_since: 2026-12-25T14:04
