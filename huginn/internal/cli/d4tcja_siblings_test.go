@@ -64,19 +64,24 @@ func TestSiblingsNameTheHitsTheBranchDidNotChange(t *testing.T) {
 	}
 }
 
+// The shape of ad62aa: the fix is in gitbranch/output.go, and land.go has the
+// same fault. Five names must reach five files, not stay in the first ones.
 func TestSiblingsOfTheWaitDelayFixNameLandGo(t *testing.T) {
 	t.Parallel()
 	a := app(t)
 	siblingRepo(t, a.Cwd, "fixw", map[string]string{
-		"gitbranch/output.go": "cmd.WaitDelay = 0\n",
-		"land/land.go":        "x\ncmd.WaitDelay = 0\n",
-	}, map[string][2]string{"gitbranch/output.go": {"WaitDelay = 0", "WaitDelay = time.Second"}})
+		"CHANGELOG.md":             "WaitDelay\n",
+		"gitbranch/gitbranch.go":   "WaitDelay\n",
+		"gitbranch/output.go":      "WaitDelay\nWaitDelay\nWaitDelay\nx\n",
+		"gitbranch/output_test.go": "WaitDelay\n",
+		"land/land.go":             "x\nWaitDelay\n",
+	}, map[string][2]string{"gitbranch/output.go": {"x\n", "y\n"}})
 	line, err := a.siblingsLine(context.Background(), a.Cwd, "fixw", []string{"WaitDelay"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(line, "2 hits in 2 files, 1 of the files changed here; not changed: land/land.go:2") {
-		t.Fatalf("land.go not named: %s", line)
+	if !strings.Contains(line, "land/land.go:2") || !strings.Contains(line, "(+2 more)") {
+		t.Fatalf("land.go not named among five: %s", line)
 	}
 }
 
@@ -102,7 +107,7 @@ func TestSiblingsNoHitsAndAFixedStringNotAPattern(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"siblings of nothing at ", ": 0 hits | siblings of f(x) at ", ": 1 hits in 1 files, 0 of the files changed here; not changed: a.go:1 | siblings of .* at ", ": 0 hits"} {
+	for _, want := range []string{"siblings of nothing at ", ": 0 hits | siblings of f(x) at ", ": 1 hits in 1 files, 1 of the files changed here; not changed: a.go:1 | siblings of .* at ", ": 0 hits"} {
 		if !strings.Contains(line, want) {
 			t.Fatalf("%q missing from %s", want, line)
 		}
@@ -154,7 +159,7 @@ func TestAReviewOfABugIsAskedForSiblingsOnceThenPasses(t *testing.T) {
 	if code, out = runText(a, "review", id, "--by", "lion", "--as", "wolf"); code != 0 {
 		t.Fatalf("second review is not refused again: exit %d\n%s", code, out)
 	}
-	if f = taskFile(t, a, id); !strings.Contains(f, "review_by: lion") {
+	if f = taskFile(t, a, id); !strings.Contains(f, `review_by: "lion"`) {
 		t.Fatalf("not in review after the second call:\n%s", f)
 	}
 }
@@ -197,7 +202,7 @@ func TestTheTickToReviewIsNeverRefusedAndTheWordSendsTheLine(t *testing.T) {
 	a, id := bugBoard(t, jc)
 	// The last own check: the task goes to review, as today.
 	r := execute(t, a, "check", id, "1", "go test names the case and passes", "--as", "wolf")
-	said, _ := r["said"].(string)
+	said, _ := r["message"].(string)
 	if !strings.Contains(said, "is in review by crab") || !strings.Contains(said, "siblings not searched: hug task review "+id+" --by crab --siblings WORD") {
 		t.Fatalf("the tick's reply: %q", said)
 	}
