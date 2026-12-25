@@ -1,0 +1,1 @@
+- A budget stop refuses new work (take, next, edit) and never the record of work done: check, strike, note, review and done pass; a projection needs two ticked checks; the stop's fix line names the `hug task set ID --budget` amount that lifts it.

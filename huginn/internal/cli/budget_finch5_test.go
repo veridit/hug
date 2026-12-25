@@ -45,8 +45,8 @@ func TestFinch5EditUnparsable(t *testing.T) {
 		more5(t, a, one, "s-more")
 		_, out := runText(a, "show", one)
 		t.Logf("to=%q edit %d; show: %.200s", to, e, out)
-		c := f3(t, a, "check", one, "1", "evidence here")
-		d := f3(t, a, "done", one, "--reflect", "nothing")
+		c := f3(t, a, "set", one, "--priority", "high")
+		d := f3(t, a, "next")
 		_, ls := runText(a, "ls", "--all")
 		t.Logf("ls: %.300s", ls)
 		if e == 0 && (c == 0 || d == 0) {
