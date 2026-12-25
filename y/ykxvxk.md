@@ -70,6 +70,7 @@ hug land (crab): step: pushed 2a457f9bb64be9670855de7cb5a7030f7ae376a9 to ci/ykx
 hug land (crab): step: CI run 51703189604 on 2a457f9bb64be9670855de7cb5a7030f7ae376a9
 hug land (crab): step: local green 2a457f9bb64be9670855de7cb5a7030f7ae376a9 extras
 panda: approved by crab at 9ad36e720, crab lands it; nothing left on this task for me. (pretest exit=0 there.)
+.
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
 - 2026-12-24T21:38 doing/active -> doing/review (review)
