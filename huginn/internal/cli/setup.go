@@ -249,7 +249,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 		if strings.Contains(text, "BACKLOG.MD") || strings.Contains(strings.ToLower(text), "backlog.md mcp") {
 			backlogMentions = append(backlogMentions, name)
 		}
-		if sec, ok := taskSection(text); ok && sec != strings.TrimSpace(agentSection) {
+		if sec, ok := task.SectionOf(text); ok && sec != strings.TrimSpace(agentSection) {
 			stale = append(stale, name)
 			if strings.Contains(strings.Join(strings.Fields(sec), " "), task.OldSectionsRule) {
 				oldRule = append(oldRule, name)
@@ -363,21 +363,6 @@ func agentInstructionsEdit(backlog []string) string {
 		do = "in " + strings.Join(backlog, " and ") + ", replace the BACKLOG.MD MCP GUIDELINES block with this section:\n" + agentSection
 	}
 	return do
-}
-
-// taskSection is the "## Tasks: hug" section of text, heading included, up
-// to the next "## " heading, trimmed. ok is false when there is none.
-func taskSection(text string) (string, bool) {
-	text = strings.ReplaceAll(text, "\r\n", "\n")
-	i := strings.Index(text, "## Tasks: hug")
-	if i < 0 || (i > 0 && text[i-1] != '\n') {
-		return "", false
-	}
-	rest := text[i:]
-	if j := strings.Index(rest, "\n## "); j >= 0 {
-		rest = rest[:j]
-	}
-	return strings.TrimSpace(rest), true
 }
 
 // agentSection is the text projects paste into AGENTS.md.

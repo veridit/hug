@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/veridit/hug/huginn/internal/harness"
+	"github.com/veridit/hug/muninn/internal/harness"
 )
 
 // 4gzfyc check 3: the hook reads AGENTS.md and CLAUDE.md of the repository

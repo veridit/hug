@@ -35,6 +35,7 @@ func boardSource(ctx context.Context, on bool, cwd, name, jcodeHome string, acti
 		in := &recall.BoardInput{Self: recall.BoardSelf{Name: name, Model: act.Model, Branch: snap.Place.Branch, Worktree: snap.Place.Worktree, Linked: snap.Place.Linked}}
 		in.Tasks = boardTasksFor(snap.Tasks, name)
 		in.Coordinator = snap.Coordinator
+		in.OlderInstructions = board.OlderInstructions(snap.Place.Worktree)
 		in.Actions = boardActions(act.Actions, snap.Place.Worktree)
 		if jcodeHome != "" {
 			// Read only when asked: at a break, for the coordinator, on a

@@ -519,7 +519,7 @@ func removeBacklogBlock(text string) (string, string) {
 		end++
 	}
 	rest := text[:i] + text[end:]
-	if _, ok := taskSection(rest); ok {
+	if _, ok := task.SectionOf(rest); ok {
 		out := strings.TrimRight(text[:i], "\n") + "\n"
 		if strings.TrimSpace(text[:i]) == "" {
 			out = ""

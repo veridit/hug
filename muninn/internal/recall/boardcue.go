@@ -139,6 +139,10 @@ type BoardInput struct {
 	// the coordinator's cue on old ones (rk5q7r). Read only at a break, for
 	// the coordinator; nil: none.
 	Reflections func() []string
+	// OlderInstructions are the instruction files of the repository (AGENTS.md,
+	// CLAUDE.md) whose '## Tasks: hug' section is a text an earlier hug shipped
+	// (4gzfyc): said once, first, with hug task setup as the fix.
+	OlderInstructions []string
 }
 
 // BoardSource yields the input for actions after since. It returns nil when
@@ -333,6 +337,7 @@ type detection struct {
 	steps   []BoardTask // a review or ship step due for the session (erv680)
 	owned   []BoardTask // doing, worked by the session, assigned to another name (v3k6cp)
 	self    string      // the session's name, from the harness
+	older   []string    // instruction files with an older hug section (4gzfyc)
 	working []BoardTask // todo tasks the session checked or noted
 	named   []BoardTask // todo tasks named by the message, commands or commits
 	matched *BoardTask  // todo task whose title matches the work
@@ -357,7 +362,7 @@ func (c candidate) key() string { return c.kind + ":" + c.id }
 // once are the kinds said once per RepeatEvery, never held back by the
 // hourly rate: someone waits on them (an answer, a request, an outcome),
 // or another role's step is due (erv680: a review, ship it).
-var once = map[string]bool{"answer": true, "request": true, "answered": true, "review": true, "ship": true}
+var once = map[string]bool{"instructions": true, "answer": true, "request": true, "answered": true, "review": true, "ship": true}
 
 // RepeatEvery limits the same line about the same task per session: an
 // ignored line said again every hour is noise (held-out replay: one seid
@@ -369,6 +374,12 @@ func (d detection) candidates(editTurns int64, model string) []candidate {
 		model = "MODEL"
 	}
 	var out []candidate
+	// The instructions themselves are older than this hug (4gzfyc): the first
+	// line, once. A session that does not know how requests reach it cannot be
+	// told the rest.
+	if len(d.older) > 0 {
+		out = append(out, candidate{"instructions", strings.Join(d.older, "+"), "Task board: " + strings.Join(d.older, " and ") + " has an older hug task section than this hug: its instructions lack rules added since (how requests reach you, among them). fix: hug task setup"})
+	}
 	// A person's answer to this session's question comes first: it is the
 	// newest thing anyone said to it (3jtfw9). The id carries the answer's
 	// time, so a later answer on the same task is not held back.
@@ -524,6 +535,7 @@ func (e *Engine) detect(session, msg string, in *BoardInput) detection {
 		}
 	}
 	d.self = self.Name
+	d.older = in.OlderInstructions
 	// A step due for another role than the owner's (erv680): the review
 	// for its reviewer, ship it for the coordinator. Said to that session
 	// only, by its name.
