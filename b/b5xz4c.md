@@ -45,6 +45,7 @@ check 1: 53b3e038c: TestRunTakesOverTheInstalledHugAtASessionBoundary (fake hug 
 check 2: TestRunStaysWhenTheInstalledHugIsMissingOrBroken (missing, broken subtests) and TestRunStaysWhenTheExecFails: no takeover, second pig forked by the old run, exactly one line 'wren stays on v1.0.0: ...' plus fix:. TestRunSaysOnceThatItStaysOnTheOldHug: not repeated at the 2nd boundary. Mutants: probe error ignored -> Missing/Broken fails; exec error ignored -> ExecFails fails; told-once removed -> SaysOnce fails.
 Review answers at bae416bcf: 1 done (TestRunStaysWhenTheInstalledHugHangs: script 'exec sleep 30', ProbeLimit 200ms, one 'stays on v1.0.0 ... did not answer' line; default limit 10 s; mutant limit removed -> it fails). 2 done (TestRunKeepsALocalBuild: dev, v1.0.0-dirty, 1.0.0, '' never take over, no line; takeOver requires ^v\d+\.\d+\.\d+$; mutant removed -> fails). go test ./huginn/internal/team ./internal/repocheck ./internal/env ok; go vet incl. GOOS=windows ok. Pretest not rerun (you asked team + repocheck only).
 hug land (crab): step: replayed bae416bcf0a380836f1c60ee810c0836bc8c5660 as a073ac73765a6280981c1dcf0410b81475378507 onto origin/main 9efb5589dd812b3a3644b98ed645738729137bae
+hug land (crab): step: pushed a073ac73765a6280981c1dcf0410b81475378507 to ci/ysct15-b5xz4c-land
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:57 doing/active -> doing/review (review: sheep ticked the last own check)
