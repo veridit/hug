@@ -45,6 +45,7 @@ sheep 3e06deffe (branch exj7gq, cut from origin/ci/fr2205-h98fb0-land 572eabc2c 
 hug land (crab): step: replayed 3e06deffe83c3fd02fc0db5e07655c7dd3b1e394 as 15ec680c36846a6419daac1bb81771a2d1bbf980 onto origin/main d4a7562f6f6383ec7d42eca561acfa90752e40f5
 hug land (crab): step: pushed cd1cacd977d47912fcfb9f3d529a0d4999c83e8e to ci/g5rw1v-s2fzxz-exj7gq-9qktw9-land
 hug land (crab): step: CI run 51716993110 on cd1cacd977d47912fcfb9f3d529a0d4999c83e8e
+hug land (crab): step: local green cd1cacd977d47912fcfb9f3d529a0d4999c83e8e extras
 ## History
 - 2026-12-24T22:40 todo -> doing/active (take)
 - 2026-12-24T22:57 doing/active -> doing/review (review: sheep ticked the last own check)
