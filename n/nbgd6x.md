@@ -10,14 +10,12 @@ rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T15:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T16:46"
 ---
 
 ## Goal
@@ -54,3 +52,6 @@ merge 445b5d991 read by panda: right. cli.go: git diff e45c21987 445b5d991 holds
   APPROVE e45c21987e442f1318d2be77dee1cfe100508d23. Read in full. It lands after the batch that runs now.
 - 2026-12-25T15:19 answer 1 delivered to sheep (01a2aea5-1468-7280-add8-0ae636fba19e): hug's PiG extension, pid 82510
 - 2026-12-25T16:46 doing/landing -> doing/review (review)
+- 2026-12-25T16:46 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 445b5d9916a7756ca3ca1d5f35fd65a6950a1791. Branch nbgd6x. e45c21987 read in full by crab; the merge of main is crab's and was read by panda (note on the task): nothing lost or doubled. Whole cli, mcp and internal green on it.
