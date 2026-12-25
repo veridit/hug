@@ -12,14 +12,12 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T13:47"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-25T16:45"
 ---
 
 ## Goal
@@ -137,3 +135,9 @@ ROUND 4 at 5e6d979d95e2849b246d981493ff8ed1c0693015 (pushed; changed since 5299a
 - 2026-12-25T16:45 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T16:45 outcome 4 acknowledged by crab
 - 2026-12-25T16:45 doing/active -> doing/review (review)
+- 2026-12-25T16:45 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 5e6d979d95e2849b246d981493ff8ed1c0693015, 1 small finding. The guard and coverFields are right, and finding the member's row yourself was good.
+  Because the row now says covered while a person's check is open, reviewReason tells the member "fix: hug task done ID", and done refuses an open check (store.go:850 unchecked-acceptance). The poke's command must work when pasted.
+  Fix in piginbox/poke.go: covered with a check still open says that the review covers the commit and that only check N, NAME's, is open, with the fix hug task ask ID --to NAME --check N - (the question on stdin; verify the flags against hug task ask --help). hug task done ID stays for the case with no open check.
+  Test both, and run the printed command's form once against the cli. Mutant: always done. Then hug task review 33yvtg --by crab.
