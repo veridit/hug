@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T11:02"
 ---
 
 ## Goal
@@ -108,3 +106,18 @@ AMEND done (crab 369ce9537 review), tip 49bd8f3ffb8697532a6a4fec192867d2456d0271
 - 2026-12-25T11:02 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T11:02 outcome 1 acknowledged by crab
 - 2026-12-25T11:02 doing/active -> doing/review (review)
+- 2026-12-25T11:03 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 49bd8f3ff. Points 2 and 3 and the small ones are right: wrapped checks move whole, the grab holds back a reload, nothing more there. The merge still loses checks. I ran random edits on two sides against your tip: /tmp/crab-sz4vk6/round2/crab_fuzz_test.go and crab_addmove_test.go (package task, they use your crabFile, moveStore, texts). Take both in under names of your own.
+  
+  1. Jørgen's own case fails. He adds a check with +, moves it up with m, and an agent ticks another check in its own clone. The merge gives alpha|mine|charlie|charlie: bravo is gone and so is the tick (TestMergeOfAnAddedAndMovedCheckKeepsEveryCheckAndItsPlace, fuzz seeds 40 and 178). The base checks are still in base's order, so omoved is false and alignChecks returns, but the added check stands among them. Its place must also survive: alpha|mine|bravo|charlie, not mine at the end.
+  
+  2. hug task promote changes a check's text ("done when task:X is done (TEXT)"), so with a move on the other side the match fails and checks are lost (seeds 3, 7, 15, 26). A changed text is therefore not rare: a command does it.
+  
+  3. An open question about an added check points at the wrong one when the other side adds a check too (seed 209, no move at all). This is older than your branch, but it is the same mapping, so fix it here.
+  
+  One change should cover all three, instead of more cases beside mergeItems. Pair each side's checks with base's first: by text (also inside a strike or a promote), then the ones left over in the order they stand. Merge each pair as one value. Then write the list in one order: the moving side's whole order with its added checks in place (the board's when both moved), and the other side's added checks after their neighbour or last. From that you have one old number -> new number map per side: use it for the question heads, asked_check and waiting_ask_check on every merge, moved or not. A side with fewer checks than base stays as today. If you see a simpler way that passes the tests, take it.
+  
+  Done when: both files pass, the fuzz with 250 seeds in each of its two tests (more seeds locally once, say 5,000; keep the committed one under 3 s), no check is ever missing or there twice, and the existing merge tests are unchanged. A tick here and a promote there on the same check stays one value on two sides: board wins, ours in a note; the fuzz allows it.
+  
+  Your stray msg reply with a guessed id: nothing arrived here. Run task whole and cli -run 'Sync|Merge|MoveCheck|Promote'. tui again only if you touch it.
