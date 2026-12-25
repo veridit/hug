@@ -4,7 +4,7 @@ title: "Screen tests skipped on a busy Mac must not read as passed"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["tui"]
 rank: "zzzzzzzzzzzq"
 created: 2026-12-25
