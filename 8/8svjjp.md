@@ -4,7 +4,7 @@ title: "The board line offers done on an approved task that has not landed"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["team"]
 rank: "zzzzzzzzzzzh"
 created: 2026-12-25
