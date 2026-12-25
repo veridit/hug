@@ -42,6 +42,7 @@ muninn/run/board.go, boardTasksFor (sets BoardStep{} when ReviewDeliveredTo); mu
 check 1: TestBoardCueNoDoneAfterTheReviewWasDelivered (muninn/run/board_test.go) red first: 'Task board: every check of abc123 holds (Tags). Close it: hug task done abc123' for owner=reviewer crab after review 1 delivered; green with BoardStep{Kind: "delivered"} at muninn/run/board.go:112; mutant (back to BoardStep{}) fails it. 6e8cacb3c
 check 2: same test, second half: a BoardTask with no step (Kind "", Checks 1, Open 0) still gets 'hug task done abc123'
 Tip 6e8cacb3c on branch 69gmye from origin/main 8230a5bea (no overlap with 8svjjp's files). Whole muninn/run, muninn/internal/recall, internal/repocheck ok. No pretest.
+hug land (crab): step: replayed 6e8cacb3c4e7c492b0975edd4d0add2ce4d7e228 as 5741fa3eeb23f35791608ce5cb1556674a137ad3 onto origin/main 86ab26c4f6e3bbea2cf2eb04766c03be8be9456f
 ## History
 - 2026-12-25T04:21 todo -> doing/active (take)
 - 2026-12-25T04:23 doing/active -> doing/review (review: panda ticked the last own check)
