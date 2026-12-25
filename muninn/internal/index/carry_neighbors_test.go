@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -191,4 +192,33 @@ func TestMigrationCarriesNothingWhenThePipelineDiffers(t *testing.T) {
 	if planned < carryN-20 {
 		t.Errorf("%d lists planned, want at least %d (all)", planned, carryN-20)
 	}
+}
+
+// 9qktw9: a memory file deleted after the switch is pruned with its unit;
+// its own list goes and the lists that named it are refilled, so the graph
+// equals one built from scratch.
+func TestDeletedMemoryFileDetachesItsEdges(t *testing.T) {
+	ctx := context.Background()
+	db, _ := carryMigration(t, carryOpts{})
+	fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(db.Path), "memories")}
+	var named int
+	if err := db.QueryRow(`SELECT count(*) FROM neighbors WHERE nbr_id=(SELECT id FROM units WHERE key=?)`, "mem_0000000000000100").Scan(&named); err != nil || named == 0 {
+		t.Fatalf("no list names the memory to delete (%d, %v): the test changes nothing", named, err)
+	}
+	p, err := fs.Path("mem_0000000000000100")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	ix := &index.Indexer{DB: db, Embedder: bowEmbedder{}}
+	st, err := ix.Run(ctx, index.Options{FilesRoot: fs.Root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Removed != 1 {
+		t.Fatalf("the pass removed %d units, want 1", st.Removed)
+	}
+	indextest.CheckNeighbors(t, db, 0)
 }
