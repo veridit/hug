@@ -55,3 +55,4 @@ merge 445b5d991 read by panda: right. cli.go: git diff e45c21987 445b5d991 holds
 - 2026-12-25T16:46 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 445b5d9916a7756ca3ca1d5f35fd65a6950a1791. Branch nbgd6x. e45c21987 read in full by crab; the merge of main is crab's and was read by panda (note on the task): nothing lost or doubled. Whole cli, mcp and internal green on it.
+- 2026-12-25T16:46 answer 2 delivered to sheep (01a2aea5-6afe-7068-a719-dfe2fa05735d): hug's PiG extension, pid 84742
