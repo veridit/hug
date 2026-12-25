@@ -1,7 +1,7 @@
 ---
 id: tykdwy
 title: "A reviewer started on a task whose branch is checked out elsewhere gets a detac…"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzwz"
 created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
-doing_since: "2026-12-25T00:53"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T02:10"
 ---
 
 ## Goal
@@ -63,6 +62,7 @@ landed 52d9190 on main 2026-12-25: Reviewer worktree: second round moves to the 
 landed 83b89a0 on main 2026-12-25: Land tykdwy on main (tykdwy)
 hug land (crab): on main 83b89a0f762c3b8903bb71adb1ddbbb6a646b27b (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.44 (87247ed)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T00:53 todo -> doing/active (take)
 - 2026-12-25T00:56 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -88,3 +88,4 @@ shipped in v2612.0.44 (87247ed)
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
 - 2026-12-25T02:10 answer 3 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T02:10 doing/landing -> done (done); was doing_since: 2026-12-25T00:53

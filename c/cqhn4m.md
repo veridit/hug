@@ -41,7 +41,7 @@ finch files: /Users/jhf/.jcode/scratch/finch-zknz8h/r3/ (finch_r3_test.go.txt ha
 - [x] Test: TUI e on a task, the editor makes the reader a doing assignee and back: held_by records it, committed (fails before)
 - [x] Test: TUI e changing a budget line as a holder is refused and the file restored
 - [x] TestFinchX1SameCommit added; mutant N1 fails it
-- [ ] done when task:tykdwy is done (A reviewer started on a task whose branch is checked out elsewhere gets a detached worktree command)
+- [x] done when task:tykdwy is done (A reviewer started on a task whose branch is checked out elsewhere gets a detached worktree command)
 
 ## Notes
 
