@@ -126,6 +126,7 @@ REVIEW bkeg94-search: branch bkeg94-search, tip e47a6782d6d542189bae0f687c368566
 hug land (crab): step: replayed e47a6782d6d542189bae0f687c3685662672a477 as eb1e6ca7091b93116d9efba273b23323bc2a7725 onto origin/main b0701f44fdc74d2537ba5d797ab54265914da264
 hug land (crab): step: pushed eb1e6ca7091b93116d9efba273b23323bc2a7725 to ci/e0b12p-bkeg94-land
 hug land (crab): step: CI run 51781325877 on eb1e6ca7091b93116d9efba273b23323bc2a7725
+hug land (crab): step: local green eb1e6ca7091b93116d9efba273b23323bc2a7725 extras
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
