@@ -34,7 +34,7 @@ func newRig(t *testing.T) *rig {
 	log := filepath.Join(dir, "pig.log")
 	pig := filepath.Join(dir, "pig")
 	// A build leaves the session file pig leaves: TS_ID.jsonl in a folder of the session root (s2fzxz).
-	mk := "prev=; for a in \"$@\"; do [ \"$prev\" = --session-id ] && { d=\"$PIG_CODING_AGENT_SESSION_DIR/--build--\"; mkdir -p \"$d\"; : > \"$d/2030-01-02T03-04-00-000Z_$a.jsonl\"; }; prev=$a; done\n"
+	mk := "prev=; for a in \"$@\"; do [ \"$prev\" = --session-id ] && { d=\"$PIG_CODING_AGENT_SESSION_DIR/--build--\"; [ -n \"$FAKE_PIG_FLAT\" ] && d=\"$PIG_CODING_AGENT_SESSION_DIR\"; mkdir -p \"$d\"; : > \"$d/2030-01-02T03-04-00-000Z_$a.jsonl\"; }; prev=$a; done\n"
 	script := "#!/bin/sh\n" + mk + "echo \"$PWD|$*\" | tr '\\n' ' ' >> '" + log + "'\necho >> '" + log + "'\n[ -n \"$FAKE_PIG_FAIL\" ] && { echo 'no such model' >&2; exit 1; }\nexit 0\n"
 	if err := os.WriteFile(pig, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
@@ -515,6 +515,8 @@ func TestForkWithAFailedPigExtensionInstallStillStartsWithAFix(t *testing.T) {
 func sessionFile(t *testing.T, r *rig, session string) string {
 	t.Helper()
 	m, _ := filepath.Glob(filepath.Join(r.sessions(), "*", "*_"+session+".jsonl"))
+	flat, _ := filepath.Glob(filepath.Join(r.sessions(), "*_"+session+".jsonl"))
+	m = append(m, flat...)
 	if len(m) != 1 {
 		t.Fatalf("session files of %s: %q", session, m)
 	}
@@ -604,5 +606,38 @@ func TestSessionRootFollowsPigsEnvironment(t *testing.T) {
 	}
 	if got, ok := sessionRoot([]string{"PIG_CODING_AGENT_DIR=" + agent, "PIG_CODING_AGENT_SESSION_DIR=/s"}); !ok || got != "/s" {
 		t.Fatalf("session dir: %q %v", got, ok)
+	}
+}
+
+// With a session dir set (variable or --session-dir) pig puts the files
+// straight in it, not in a folder per project; measured with pig: a fork of
+// a base in that folder is found, one in a folder below it is not. A glob
+// that looks one level down only would call every base gone.
+func TestBaseSessionStraightInTheSessionDirIsNotGone(t *testing.T) {
+	r := newRig(t)
+	r.c.Env = append(r.c.Env, "FAKE_PIG_FLAT=1")
+	if err := r.c.Fork("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	session := forkSession(r)
+	flat, _ := filepath.Glob(filepath.Join(r.sessions(), "*_"+session+".jsonl"))
+	if len(flat) != 1 {
+		t.Fatalf("the fake pig did not put the file straight in the session dir: %q", flat)
+	}
+	r.out.Reset()
+	if err := r.c.Fork("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.builds()) != 1 || strings.Contains(r.out.String(), "is gone") {
+		t.Fatalf("a present base was built again: %q, said %q", r.builds(), r.out.String())
+	}
+	if err := os.Remove(flat[0]); err != nil { // the step that changes something
+		t.Fatal(err)
+	}
+	if err := r.c.Fork("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.builds()) != 2 {
+		t.Fatalf("a gone base was not built again: %q", r.builds())
 	}
 }

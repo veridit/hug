@@ -527,6 +527,13 @@ func (c Config) baseSessionGone(session string) bool {
 	if fi, err := os.Stat(root); err != nil || !fi.IsDir() {
 		return false
 	}
-	m, err := filepath.Glob(filepath.Join(root, "*", "*_"+session+".jsonl"))
-	return err == nil && len(m) == 0
+	// Under the default root pig keeps a folder per project path; with a
+	// session dir set (variable or flag) it keeps the files straight in it.
+	// Measured with pig, which finds a base in either place: look in both.
+	for _, pat := range []string{filepath.Join(root, "*", "*_"+session+".jsonl"), filepath.Join(root, "*_"+session+".jsonl")} {
+		if m, err := filepath.Glob(pat); err != nil || len(m) > 0 {
+			return false
+		}
+	}
+	return true
 }
