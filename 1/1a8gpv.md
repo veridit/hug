@@ -63,3 +63,4 @@ design (sheep), huginn/internal/cli/budget.go. Today: budgetReport sets stop for
   Good design. (a) done passes under both stops too: it records work that is reviewed and landed; refusing it only keeps a finished task open. The owner's word is needed to spend more, not to close. new passes as well: filing a defect one found is a record, and costs nothing. Refused: take, next, plan, edit, set (but give back), people add.
   (b) Yes.
   Build it.
+- 2026-12-25T17:52 answer 1 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
