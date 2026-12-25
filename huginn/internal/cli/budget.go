@@ -273,7 +273,13 @@ func askFix(s *session, id, actor string) string {
 	return fmt.Sprintf(`hug task ask %s --to %s "Spending alert. Should I stop or continue with a revised budget?"`, id, askTo(s, actor))
 }
 
+// askTo is who decides money for a task (1a8gpv, crab): the board's
+// coordinator when there is one and it is not the actor, else the board's one
+// other person, else NAME.
 func askTo(s *session, actor string) string {
+	if c, _ := task.Coordinator(s.r.Dir); c != "" && !strings.EqualFold(c, actor) {
+		return c
+	}
 	to := "NAME"
 	people, _ := task.People(s.r.Dir)
 	people = slices.DeleteFunc(slices.Clone(people), func(p task.Person) bool { return p.Short == actor })

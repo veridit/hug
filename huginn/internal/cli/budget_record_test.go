@@ -118,3 +118,18 @@ func TestBudgetStopFixIgnoresAOneTickProjection(t *testing.T) {
 		t.Fatalf("want 95 (spent 94 + 1), not the projection of one tick:\n%s", out)
 	}
 }
+
+// Money for a task is the coordinator's to decide: the alert goes to it, and
+// to the one person only when the coordinator is the one stopped.
+func TestBudgetStopAsksTheCoordinator(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct{ coordinator, to string }{{"crab", "crab"}, {"tester", "jhf"}} { // tester is the stopped actor
+		a, one, _ := costBoard(t)
+		execute(t, a, "people", "add", "jhf", "jhf@example.org")
+		execute(t, a, "coordinator", c.coordinator)
+		execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
+		if _, out := runText(a, "next"); !strings.Contains(out, "fix: hug task ask "+one+" --to "+c.to+" ") {
+			t.Fatalf("coordinator %s: the alert should go to %s:\n%s", c.coordinator, c.to, out)
+		}
+	}
+}
