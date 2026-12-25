@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T04:41"
 doing_with: "z64afg"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+review_by: "sheep"
+review_since: "2026-12-25T04:45"
 ---
 
 ## Goal
@@ -43,3 +45,4 @@ check 1: both keys in one tmux send-keys on main 8230a5bea: overview, list and b
 check 2: slot (2), negate, reload, search, zbdbtm, TestTmuxGolden (palette) now wait through escape() in escape_tmux_test.go; every other Escape in the package is followed by a wait or is the last key. 54dbaab69a720e9d07e35cc0d0dc59be241fd1a6
 ## History
 - 2026-12-25T04:41 todo -> doing/active (take with z64afg)
+- 2026-12-25T04:45 doing/active -> doing/review (review)
