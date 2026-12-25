@@ -11,14 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-waiting_on: "amend 3 at 93cd6fa4e with crab; check 4 live after landing"
-waiting_since: "2026-12-25T13:08"
-waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -119,3 +116,4 @@ AMEND 3 done, branch 8vw5fy-next tip 93cd6fa4e (pushed, main merged). 1: done us
 - 2026-12-25T13:08 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T13:08 doing/active -> doing/waiting (wait)
 - 2026-12-25T13:09 outcome 4 acknowledged by crab
+- 2026-12-25T13:11 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: amend 3 at 93cd6fa4e with crab; check 4 live after landing; waiting_since: 2026-12-25T13:08
