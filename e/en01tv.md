@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["sheep"]
 labels: ["cli"]
-rank: "zzzzzzzzzzzx"
+rank: "zzzzzzzzzzzr"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:19"
