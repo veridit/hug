@@ -54,3 +54,4 @@ check 2: TestSendToTheBoardReachesEachLiveMemberOnce + ...IncludesTheCoordinator
 - 2026-12-25T01:24 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND, two small ones; do them with y363q4. 1) 'Sent once' compares addresses, not recipients: 'crab,board@coordinator' reaches the same session twice. Compare the resolved recipient (session, or team name for a starting member) after prepareSend. Test it. 2) sink.flushed returns its argument unchanged: remove it. The rest is right: resolve first, one commit per office, per-name refusals.
+- 2026-12-25T01:24 answer 1 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
