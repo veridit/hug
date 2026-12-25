@@ -12,14 +12,11 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "8.00"
 doing_since: "2026-12-25T13:47"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-waiting_asked_by: "crab"
-waiting_on: "a moment: crab approves 3cxk52"
-waiting_since: "2026-12-25T13:53"
 ---
 
 ## Goal
@@ -83,3 +80,4 @@ Fields: STAMP (local, as stamp()); N = count of lines + 1; NAME = the answering 
 ## History
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
+- 2026-12-25T13:53 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves 3cxk52; waiting_since: 2026-12-25T13:53
