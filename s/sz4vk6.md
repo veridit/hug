@@ -25,7 +25,7 @@ Jørgen moves an acceptance check with the same keys that move a task in the lis
 Jørgen 2026-12-25 on 7s8f61: 'I added 5. Test - but how do I move it up and down?' There is no way, not in hug tui and not on the command line.
 
 ## Principle
-The keys he already uses in the lists: J and K move one step, m grabs and Enter drops. No new key. Checks are known by number, so a move must carry what points at one.
+One move key, the one the lists have: m grabs, j/k move, Enter saves once, Esc puts it back. J and K keep scrolling (x1ra0t, e3sevr). Checks are known by number, so a move must carry what points at one.
 
 ## Details
 What names a check by number: asked_check and the questions, asked_show, 'check N: ...' notes, 'answered by ticking check N' in History, review texts. Old notes and History are the record and stay as written, so the design must say how a reader is not misled (for example a History line '5 -> 2'). First check what J, K and m do on the task page today. Two people may write at once: the move names the check's text, not only its number, and refuses when it has changed. Needs a command too (hug task set or check), so agents can. Design note and a mock to crab before code.
