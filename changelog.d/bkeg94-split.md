@@ -1,1 +1,0 @@
-- The prompt hook is about 40 ms faster: it checks that Ollama is running with its own version call instead of asking it to list every model.
