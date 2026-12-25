@@ -150,6 +150,12 @@ type Store struct {
 	// ID "..."): an asker's first write after an answer records it as the
 	// answer's outcome (41hhgn check 11).
 	Action string
+	// SessionOf is the session this Store's command runs in, read from the
+	// process when a write asks (33yvtg): nil or ok false, none found. Model
+	// is the model it runs as. A review answer records both; a holder's
+	// write records the session once.
+	SessionOf func() (RunSession, bool)
+	Model     string
 	// waking is set while Wake writes: the wake is hug's, not the
 	// reader's, so it marks nothing read or back (z2vmte).
 	waking bool
