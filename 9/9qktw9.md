@@ -76,3 +76,4 @@ fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9 tzchep e4wde3 k
 - 2026-12-25T00:34 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE e408e19de8db458e64fec024714c17635c30cb27. Tests only since f330a2243: smaller, every kind of change still covered, equality with a from-scratch graph asserted everywhere, the counts in the plain runs on macOS and Windows.
+- 2026-12-25T00:34 answer 2 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
