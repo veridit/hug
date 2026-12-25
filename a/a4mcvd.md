@@ -4,11 +4,12 @@ title: "A release installs on this Mac from a local build, not a download"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["land"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+parent: "ezjqqz"
 ---
 
 ## Goal
