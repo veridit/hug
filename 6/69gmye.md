@@ -4,7 +4,7 @@ title: "The board line offers done on a task whose review it already handed over
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["board"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-25
