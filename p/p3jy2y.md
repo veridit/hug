@@ -10,12 +10,14 @@ rank: "0000000d"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T01:20"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Pairs with 2rmfsm and the team roster (01z2j0: board members).
 
 ## Acceptance
 - [x] Test: send a,b,c gives three receipts, one per recipient
-- [ ] Test: send to the board reaches each live member once
+- [x] Test: send to the board reaches each live member once
 
 ## Notes
 
@@ -45,5 +47,7 @@ sheep DESIGN (read: msg.go resolve/send, dupname.go startingMember, harness/team
 sheep: red tests 07bb325ab on branch p3jy2y (msg/p3jy2y_test.go, world fixture): send bob,alfred -> 'exit 2' (not an address); 6 of 7 red, TestSendToSeveralWithAnEmptyElementIs... already holds (exit 2 today). Not yet run: the implementation. Building per the design note above (loop e.send per element; board@team = live team files of the board minus the sender; sent/refused lists; exit 1 on any refusal).
 sheep: built at 1a1fbad0a (branch p3jy2y), per crab 6a3thy. Red: 07bb325ab (send bob,alfred -> exit 2); commit-count test red before batching: 'a send to three made 4 commits, a send to one makes 2'; coordinator test red: 'reached [panda], want [panda wren]'. Fix: msg.go send split into prepareSend / file / finishSend; a send to several resolves every address first (prepareSend per element), files the messages in ONE commit per post office, then pushes each message to its session (a push is per session, cannot be one) and files all delivered/waiting receipts in ONE more commit (sink.go): same two commits as a send to one, not two per recipient (TestSendToThreeFilesOneCommitForTheMessages: three recipients in one office = 2 commits, same as one recipient; mutant 'group by message instead of office' -> FAIL 4 vs 2). Recipients in different offices (repo vs client) get one commit each office, by the narrowest-office rule. board@team = live team files of the board + its coordinator, minus the sender (TestSendToTheBoardIncludesTheCoordinator; mutant drop coordinator -> FAIL). Other mutants killed: sender not excluded, no dedupe, exit_code unset, abort on first refusal, no-member check off. Tests (msg/p3jy2y_test.go, 10): several names, one refused still sends others (exit 1), twice named, empty element (exit 2), board@team, no live member refused with fix hug team ls, name+board dedupe, text receipt one line per recipient, MCP isError with sent+refused. Ran: internal/repocheck, huginn/internal/msg (129s), huginn/internal/team ok; go vet ok. Changelog changelog.d/p3jy2y.md. Not run: scripts/pretest.
 check 1: TestSendToSeveralNamesFilesOneMessageEach, red 07bb325ab, green 1a1fbad0a
+check 2: TestSendToTheBoardReachesEachLiveMemberOnce + ...IncludesTheCoordinator, 1a1fbad0a
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
+- 2026-12-25T01:20 doing/active -> doing/review (review: sheep ticked the last own check)
