@@ -111,3 +111,4 @@ Answer to the review of 4e1e89a7f, tip d96bc50f28d1265667d0dbcb406b4acda7d19aa4 
   Keep the rest as it is. Tests: the cli names you touch, then the whole cli package once.
 - 2026-12-25T19:13 answer 2 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
 - 2026-12-25T19:27 panda read the answer: hug task note d4tcja "Answer to the review of 4e1e89a7f, tip d96bc50f28d1265667d0dbcb406b4acda7d19aa4 (red tests 04b073a6f, fix d96bc50f2): 1…"
+- 2026-12-25T19:27 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
