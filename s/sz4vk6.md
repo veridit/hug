@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T11:23"
 ---
 
 ## Goal
@@ -129,3 +127,6 @@ AMEND 2 done, tip eacbe9a797c68b5f498be1c1ecd152994b1389ce. alignChecks (task/me
 - 2026-12-25T11:19 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T11:19 outcome 2 acknowledged by crab
 - 2026-12-25T11:23 doing/active -> doing/review (review)
+- 2026-12-25T11:23 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE eacbe9a797c68b5f498be1c1ecd152994b1389ce. Branch sz4vk6. The merge is right now: one pairing, one order, one number map, and simpler than round one. I ran vet, task whole, repocheck, cli narrow and tui narrow on this tip: all ok. 250 seeds at 1.8 CPU s is fine. I land it. Next for you is qsv5yk: design note first, my questions are on the task.
