@@ -296,7 +296,7 @@ func (o Options) modeStill() error {
 // ErrModeChanged: the store moved between memories.json and memory files
 // while this process ran (hug mem store --migrate or --export-json); a pass
 // would write one mode's sources into the other mode's index.
-var ErrModeChanged = errors.New("hug: the store changed between memories.json and memory files while this process ran; its index pass was stopped so it does not write the wrong index\nfix: restart this hug process (hug mcp: restart the agent's MCP server)")
+var ErrModeChanged = errors.New("hug: the store changed between memories.json and memory files while this process ran; its index pass was stopped twice so it does not write the wrong index\nfix: run the command again; a hug mcp that keeps failing needs a restart of the agent's MCP server")
 
 // PassHook runs inside an index pass at named stages ("source": before each
 // source group); a test changes the world there.

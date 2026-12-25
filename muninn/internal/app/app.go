@@ -151,16 +151,18 @@ func (a *App) JcodeInstances() []harness.JcodeInstance {
 // IndexOptions returns the configured sources.
 func (a *App) IndexOptions() index.Options {
 	o := index.Options{NativePath: NativePath(), NotesRoots: a.Cfg.NotesRoots}
+	// A process that stays open follows the store across a switch: the pool moves
+	// to the generation the marker now names, then the mode is read once.
+	_ = a.DB.Refresh()
 	files := filesMode() // the one reading of the mode: sources, and the check below
 	if files {
 		o.NativePath, o.FilesRoot = "", filesStore().Root
 	}
-	// The index this process reads was chosen when it opened; a pass whose mode
-	// is not that one, or changes while it runs, would write the other mode's
-	// sources into it.
-	dbFiles := strings.HasPrefix(a.DB.Generation(), "files.")
+	// The pool's generation now, not a copy: the pass stops (ErrModeChanged, and
+	// reindex runs it once more with new options) if the marker or the pool leaves
+	// the mode these options were made for.
 	o.Mode = func() error {
-		if dbFiles != files || filesMode() != files {
+		if filesMode() != files || strings.HasPrefix(a.DB.Generation(), "files.") != files {
 			return index.ErrModeChanged
 		}
 		return nil
@@ -192,9 +194,16 @@ func (a *App) ReindexWalk(ctx context.Context) (index.Stats, error) {
 }
 
 func (a *App) reindex(ctx context.Context, walk bool) (index.Stats, error) {
-	o := a.IndexOptions()
-	o.FilesWalk = walk
-	st, err := a.Indexer.Run(ctx, o)
+	var st index.Stats
+	var err error
+	for try := 0; try < 2; try++ { // a switch in the middle of a pass: once more, new options
+		o := a.IndexOptions()
+		o.FilesWalk = walk
+		st, err = a.Indexer.Run(ctx, o)
+		if !errors.Is(err, index.ErrModeChanged) {
+			break
+		}
+	}
 	if err != nil {
 		if errors.Is(err, index.ErrBusy) {
 			return st, err

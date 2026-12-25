@@ -14,6 +14,7 @@ import (
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/ingest"
+	"github.com/veridit/hug/muninn/internal/search"
 )
 
 // legacyApp is a store of three memories in memories.json, indexed, app open.
@@ -100,9 +101,10 @@ func hasMD(paths []string) bool {
 }
 
 // crab final review: a process that opened the store as files keeps running
-// across hug mem store --export-json. Its index pass must stop, not write
-// memories.json's sources into the index of the files (and the other way).
-func TestIndexPassStopsWhenFilesModeEndsBeforeItStarts(t *testing.T) {
+// across hug mem store --export-json. Its pass must not write memories.json's
+// sources into the index of the files (and the other way); it follows the
+// store instead (below: one open App across both switches).
+func TestIndexPassAfterTheExportFollowsTheStoreAndWritesNothingToTheFilesIndex(t *testing.T) {
 	a, _ := migratedApp(t)
 	for _, p := range filesIndexPaths(t) {
 		if strings.HasSuffix(p, "memories.json") {
@@ -112,8 +114,7 @@ func TestIndexPassStopsWhenFilesModeEndsBeforeItStarts(t *testing.T) {
 	if _, err := ingest.ExportJSON(app.NativePath()); err != nil {
 		t.Fatal(err)
 	}
-	_, err := a.Reindex(context.Background())
-	if !errors.Is(err, index.ErrModeChanged) || !strings.Contains(err.Error(), "\nfix: ") {
+	if _, err := a.Reindex(context.Background()); err != nil { // the open process follows the store
 		t.Fatalf("pass after the export: %v", err)
 	}
 	for _, p := range filesIndexPaths(t) {
@@ -123,7 +124,7 @@ func TestIndexPassStopsWhenFilesModeEndsBeforeItStarts(t *testing.T) {
 	}
 }
 
-func TestIndexPassStopsWhenFilesModeEndsInTheMiddleOfIt(t *testing.T) {
+func TestIndexPassHeldAcrossTheExportWritesNothingToTheFilesIndex(t *testing.T) {
 	a, _ := migratedApp(t)
 	ran := false // the hook runs inside the pass, between its sources
 	index.PassHook = func(stage string) {
@@ -137,7 +138,7 @@ func TestIndexPassStopsWhenFilesModeEndsInTheMiddleOfIt(t *testing.T) {
 	}
 	t.Cleanup(func() { index.PassHook = func(string) {} })
 	_, err := a.Reindex(context.Background())
-	if !ran || !errors.Is(err, index.ErrModeChanged) {
+	if !ran || err != nil {
 		t.Fatalf("pass held across the export: hook ran %v, err %v", ran, err)
 	}
 	for _, p := range filesIndexPaths(t) {
@@ -221,5 +222,130 @@ func TestMigrationSeedsAnIndexThatHoldsMemoryFileSources(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(app.NativePath()), "memories", ".migrated")); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// indexPathsOf are the source paths of the index files named pattern, read
+// with sqlite3 (see filesIndexPaths).
+func indexPathsOf(t *testing.T, pattern string) []string {
+	t.Helper()
+	files, _ := filepath.Glob(filepath.Join(filepath.Dir(app.NativePath()), pattern))
+	var out []string
+	for _, f := range files {
+		b, err := exec.Command("sqlite3", f, "SELECT path FROM sources").CombinedOutput()
+		if err != nil {
+			t.Fatalf("sqlite3 %s: %v %s", f, err, b)
+		}
+		out = append(out, strings.Fields(string(b))...)
+	}
+	return out
+}
+
+// One App kept open, as hug mcp is, across the switches in both directions:
+// after each it remembers a memory, finds it at once, its passes run, and
+// neither index holds a source of the other mode (crab, review of 3903f6048).
+func TestOneOpenAppFollowsTheStoreAcrossExportAndMigrate(t *testing.T) {
+	ctx := context.Background()
+	a, cwd := migratedApp(t)
+	b := a.Bound("", cwd)
+	step := func(name, text, word string) {
+		t.Helper()
+		if name != "files" { // the first thing a long-running process does after a switch
+			if _, err := a.Reindex(ctx); err != nil {
+				t.Fatalf("%s: the first pass after the switch: %v", name, err)
+			}
+		}
+		u, _, err := b.Remember(ctx, a, text, "fact", "", nil)
+		if err != nil {
+			t.Fatalf("%s: remember: %v", name, err)
+		}
+		if _, err := a.Reindex(ctx); err != nil {
+			t.Fatalf("%s: a pass of the same open app: %v", name, err)
+		}
+		if got, err := a.DB.Resolve(u.SID); err != nil || !got.Active || got.Key != u.Key {
+			t.Fatalf("%s: the index does not hold what was remembered: %+v %v", name, got, err)
+		}
+		res, err := a.Searcher.Search(ctx, word, search.Options{})
+		found := false
+		for _, r := range res {
+			found = found || r.Unit.Key == u.Key
+		}
+		if err != nil || !found {
+			t.Fatalf("%s: search %q does not find %s: %v (%d results)", name, word, u.Key, err, len(res))
+		}
+		for _, p := range indexPathsOf(t, "files.index-*.db") {
+			if strings.HasSuffix(p, "memories.json") {
+				t.Fatalf("%s: the files index holds %s", name, p)
+			}
+		}
+		for _, p := range indexPathsOf(t, "index-*.db") {
+			if strings.HasSuffix(p, ".md") {
+				t.Fatalf("%s: the index of memories.json holds %s", name, p)
+			}
+		}
+	}
+	step("files", "Synthetic zebrafiles marker is first", "zebrafiles")
+	if _, err := ingest.ExportJSON(app.NativePath()); err != nil {
+		t.Fatal(err)
+	}
+	step("after export", "Synthetic zebraexport marker is second", "zebraexport")
+	if _, err := a.MigrateToFiles(ctx); err != nil {
+		t.Fatal(err)
+	}
+	step("after migrate", "Synthetic zebramigrate marker is third", "zebramigrate")
+	if _, err := ingest.ExportJSON(app.NativePath()); err != nil {
+		t.Fatal(err)
+	}
+	step("after the second export", "Synthetic zebraback marker is fourth", "zebraback")
+}
+
+// A switch in the middle of a pass heals: the pass runs once more with the
+// options of the new mode, and the caller sees no error.
+func TestAPassThatMeetsASwitchRunsAgainInTheNewMode(t *testing.T) {
+	a, _ := migratedApp(t)
+	n := 0
+	index.PassHook = func(stage string) {
+		if stage == "source" && n == 0 {
+			n++
+			if _, err := ingest.ExportJSON(app.NativePath()); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+	t.Cleanup(func() { index.PassHook = func(string) {} })
+	if _, err := a.Reindex(context.Background()); err != nil {
+		t.Fatalf("pass across the export: %v", err)
+	}
+	if n != 1 {
+		t.Fatalf("the hook ran %d times", n)
+	}
+	if hasMD(sourcePaths(t, a)) {
+		t.Fatalf("the index of memories.json holds memory files: %v", sourcePaths(t, a))
+	}
+}
+
+// Only a second switch in a row reaches the caller.
+func TestASecondSwitchInARowReachesTheCaller(t *testing.T) {
+	a, _ := migratedApp(t)
+	flips := 0
+	index.PassHook = func(stage string) {
+		if stage != "source" || flips >= 2 {
+			return
+		}
+		flips++
+		var err error
+		if flips == 1 {
+			_, err = ingest.ExportJSON(app.NativePath())
+		} else {
+			_, err = ingest.MigrateToFiles(app.NativePath())
+		}
+		if err != nil {
+			t.Error(err)
+		}
+	}
+	t.Cleanup(func() { index.PassHook = func(string) {} })
+	_, err := a.Reindex(context.Background())
+	if !errors.Is(err, index.ErrModeChanged) {
+		t.Fatalf("two switches in a row: %v", err)
 	}
 }
