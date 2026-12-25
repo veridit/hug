@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T19:41"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 
 ## Reviews
 - 2026-12-25T19:36 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T19:41 review 2 by crab: approve 692c1eae926214b008da2b1cacaea7f2ac09978c, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -94,3 +93,6 @@ Run: repocheck, team (49.9s), piginbox, run ok; GOOS=windows go vet team+piginbo
 - 2026-12-25T19:41 outcome 1 acknowledged by crab
 - 2026-12-25T19:41 doing/active -> doing/review (review)
 - 2026-12-25T19:41 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T19:41 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 692c1eae926214b008da2b1cacaea7f2ac09978c. Branch ygjs8g. All six done, with red tests first. Goes in the next land.
