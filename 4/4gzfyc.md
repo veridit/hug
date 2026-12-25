@@ -1,7 +1,7 @@
 ---
 id: 4gzfyc
 title: "A board line that relays a person's request is trusted by the agent"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["panda"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzi3"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
+doing_since: "2026-12-25T01:09"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -32,3 +38,7 @@ Seen 2026-11-20 12:23Z (a1dx7s request 3): seid-lang's agent got 'jorgen asks on
 - [ ] When a repo's '## Tasks: hug' section is older than the installed hug, the first board line in a session says so with fix: hug task setup (test)
 
 ## Notes
+
+
+## History
+- 2026-12-25T01:09 todo -> doing/active (take)
