@@ -62,6 +62,7 @@ echo "$*" >> "$FAKE/hug.log"
 case "$1" in
   upgrade) cat "$FAKE/upgrade-out" 2>/dev/null; exit 0 ;;
   apps) echo "hug apps: fake"; exit 0 ;;
+  msg) exit 0 ;;
 esac
 # version: one line of $FAKE/hug-version per call, the last stays (a formula that lags the tag serves old lines first).
 f="$FAKE/hug-version"; v=3001.0.0
@@ -257,6 +258,11 @@ green "$m1"
 out "$R" "$main0"; check "release: main moved (given SHA stale) refuses" rc 1
 check "release: says main moved" has "main moved"
 out "$R" 0.7.143; check "release: bad version refuses" rc 1
+# 3cxk52: a release started detached tells HUG_USER at its end, on a die too: the last line and the log's path
+check "release: no HUG_USER, no message" bash -c "! grep -q '^msg send' '$FAKE/hug.log'"
+: > "$FAKE/hug.log"
+HUG_USER=cx RELEASE_LOG="$T/rel.log" out "$R" 0.7.143; check "release: a die with HUG_USER still refuses" rc 1
+check "release: a die sends one message to HUG_USER with the reason, the fix and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 1 ] && grep '^msg send cx ' '$FAKE/hug.log' | grep -q 'is not vX.Y.Z' && grep '^msg send cx ' '$FAKE/hug.log' | grep -q 'fix: ' && grep '^msg send cx ' '$FAKE/hug.log' | grep -qF '$T/rel.log'"
 check "release: bad version says vX.Y.Z" has "is not vX.Y.Z"
 # Unreleased empty on main
 "$T/mover" empty; git fetch -q; m2="$(git rev-parse origin/main)"; green "$m2"
@@ -294,7 +300,8 @@ printf '1\n0\n' > "$FAKE/brew-upgrade-rc"; printf '3000.9.9\n3000.9.9\n3001.0.0\
 printf '1\n0\n' > "$FAKE/watch-rc"; printf 'in_progress \ncompleted success\n' > "$FAKE/status-9"
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
-out "$R"; check "release: 8/8, current, Unreleased and fragments filled: exit 0" rc 0
+HUG_USER=cx RELEASE_LOG="$T/rel2.log" out "$R"; check "release: 8/8, current, Unreleased and fragments filled: exit 0" rc 0
+check "release: success sends one message to HUG_USER with the last line and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 2 ] && grep '^msg send cx ' '$FAKE/hug.log' | tail -1 | grep -q 'released' && grep '^msg send cx ' '$FAKE/hug.log' | tail -1 | grep -qF '$T/rel2.log'"
 check "release: tag pushed" remote_has refs/tags/v3001.0.0
 check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main | grep -q 'Release v3001.0.0'"
 git -C "$O" show main:CHANGELOG.md > "$T/cl2"
