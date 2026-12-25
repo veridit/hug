@@ -1,7 +1,7 @@
 ---
 id: ywbp42
 title: "An approved task keeps waking its engineer until it lands"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,12 @@ labels: ["team"]
 rank: "zzzzzzzzzzr"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T23:34"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "ywbp42"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/sheep-tzchep"
 held_by: ["sheep","crab"]
+done_at: "2026-12-25T02:05"
+done_release: "v2612.0.44"
 ---
 
 ## Goal
@@ -62,6 +62,7 @@ landed 68e0f23 on main 2026-12-25: ywbp42: fingerprint for cache schema 51
 landed 4b74019 on main 2026-12-25: The embedded PiG extension copy follows widget.go (ywbp42)
 landed ccea11a on main 2026-12-25: Land ywbp42 on main (ywbp42)
 hug land (crab): on main ccea11a23c25cedde80f92beb60f964da4c02e93 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.44 (e64ff7f)
 ## History
 - 2026-12-24T23:34 todo -> doing/active (take)
 - 2026-12-25T00:50 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -76,3 +77,4 @@ hug land (crab): on main ccea11a23c25cedde80f92beb60f964da4c02e93 (CI RUN 517332
 - 2026-12-25T01:32 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 4b74019ff678a0c83fbff596e7f1378ece0b5159 (the embedded extension copy regenerated; CI run 51731709463 was red on it)
+- 2026-12-25T02:05 doing/active -> done (done, by release v2612.0.44: every check holds); was doing_since: 2026-12-24T23:34

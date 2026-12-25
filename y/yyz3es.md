@@ -63,6 +63,7 @@ landed 44fab74 on main 2026-12-25: Changelog fragment (yyz3es)
 landed eb7801b on main 2026-12-25: Red tests: one message says reason once, shared-tip batch resumes, shared branch…
 landed 3cb797f on main 2026-12-25: A shared-tip batch resumes; a refused batch's message says reason and fix once…
 landed a8fd45f on main 2026-12-25: Land yyz3es on main (yyz3es)
+shipped in v2612.0.44 (6786daf)
 ## History
 - 2026-12-25T00:04 todo -> doing/active (take)
 - 2026-12-25T00:23 doing/active -> doing/review (review: panda ticked the last own check)

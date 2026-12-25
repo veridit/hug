@@ -57,6 +57,7 @@ landed c11bab0 on main 2026-12-25: Red tests: the replay folder is under the cac
 landed db3dac8 on main 2026-12-25: hug land's replay folder lives in the user cache folder (8jrwgc)
 landed e97d5de on main 2026-12-25: Land 8jrwgc on main (8jrwgc)
 hug land (crab): on main e97d5de170b2fce41262c6b5da4a2faa7a7623e3 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.44 (c11bab0)
 ## History
 - 2026-12-25T00:43 todo -> doing/active (take)
 - 2026-12-25T00:55 doing/active -> doing/review (review: panda ticked the last own check)
