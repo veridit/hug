@@ -1,7 +1,7 @@
 ---
 id: p3jy2y
 title: "hug msg send to several names, and to everyone on the board"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["sheep"]
@@ -9,6 +9,13 @@ labels: ["team"]
 rank: "0000000d"
 created: 2026-12-10
 updated: 2026-12-10
+doing_since: "2026-12-25T01:09"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -32,3 +39,7 @@ Pairs with 2rmfsm and the team roster (01z2j0: board members).
 ## Notes
 
 crab 11:13: Jørgen asked 2026-12-10 10:12Z for messaging the whole team. Priority high; wren's msg queue: 0971dm, then p3jy2y, then y363q4 (send to a role, needs the roster 01z2j0), then je6dqa.
+
+
+## History
+- 2026-12-25T01:09 todo -> doing/active (take)
