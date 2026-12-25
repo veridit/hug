@@ -35,13 +35,8 @@ var now = time.Now
 // A wait for a date says the date in the cell, "til 11-24" (atex3d).
 func (m model) rowStage(t task.Task) (word, text string) {
 	word = m.stageOf(t)
-	// Approved and not landed (kwfnsj): the member's row stays, the cell
-	// says who has it now.
-	// A stage that waits on someone (asked, waiting, review, depends) is
-	// not masked.
-	if t.State == "doing" && t.Landing != "" && word == "active" {
-		return "landing", ""
-	}
+	// Approved and not landed is the stage landing itself (ywbp42; kwfnsj
+	// said it here only): the member's row stays, the cell says who has it.
 	if c := untilCell(t.Fields["waiting_until"]); word == "waiting" && c != "" {
 		word = c
 	}
@@ -107,7 +102,7 @@ func (m model) stageStyle(t task.Task, word string) lipgloss.Style {
 		if m.forYou(t) {
 			style = m.styles.forYou
 		}
-	case "active":
+	case "active", "landing":
 		style = m.styles.status["doing"]
 	case "ready":
 		style = m.styles.status["todo"]
