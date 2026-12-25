@@ -176,3 +176,21 @@ func TestTodoTakeFromNamesTheHolderWhenWrong(t *testing.T) {
 		t.Errorf("a refused take changed the task:\n%s", f)
 	}
 }
+
+// sdcftn review: --from on a todo task nobody holds is refused, never a panic.
+func TestTodoTakeFromWithNoHolderIsRefused(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	execute(t, a, "init")
+	a.Env["HUG_USER"], a.Env["HUG_MODEL"] = "", ""
+	id := execute(t, a, "new", "Nobody", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
+	code, out := runText(a, "take", id, "--from", "hugr", "--reason", "x", "--as", "calf", "--model", "claude-opus-5-5")
+	want := "fix: hug task take " + id + " --model MODEL\n"
+	if code == 0 || !strings.Contains(out, "nobody holds it") || !strings.HasSuffix(out, want) {
+		t.Fatalf("exit %d, want refusal with 'nobody holds it' ending %q:\n%s", code, want, out)
+	}
+	code, out = runText(a, "take", id, "--model", "claude-opus-5-5", "--as", "calf")
+	if code != 0 {
+		t.Fatalf("the fix line was refused: exit %d:\n%s", code, out)
+	}
+}
