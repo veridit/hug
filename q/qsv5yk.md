@@ -1,25 +1,21 @@
 ---
 id: qsv5yk
 title: "A member schedules its own wake-up, kept to its board like messages"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["panda"]
-labels: ["team","plan"]
+labels: ["team"]
 rank: "000000000002"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
-doing_since: "2026-12-25T11:24"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-waiting_on: "landed 962c37c; check 3 (live) is crab's after release"
-waiting_since: "2026-12-25T12:43"
-waiting_asked_by: "panda"
+done_at: "2026-12-25T16:32"
 ---
 
 ## Goal
@@ -94,6 +90,7 @@ landed 59d4017 on main 2026-12-25: wake tests: the fixture's clock is safe for s
 landed 962c37c on main 2026-12-25: Land qsv5yk on main (qsv5yk)
 shipped in v2612.0.51 (6f2ae2b)
 check 3: Live 2026-12-25 on v2612.0.51: hug msg send crab --at +3m set wake yew0d7 at 13:07 for 13:10; it reached crab's jcode session at 13:10:43 with the text 'wake set by crab for 2026-12-25 13:10'
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T11:24 todo -> doing/active (take)
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
@@ -143,3 +140,4 @@ check 3: Live 2026-12-25 on v2612.0.51: hug msg send crab --at +3m set wake yew0
 - 2026-12-25T12:43 panda read the answer: hug task wait qsv5yk "landed 962c37c; check 3 (live) is crab's after release"
 - 2026-12-25T12:43 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T12:48 outcome 3 acknowledged by crab
+- 2026-12-25T16:32 doing/waiting -> done (done); was doing_since: 2026-12-25T11:24; waiting_asked_by: panda; waiting_on: landed 962c37c; check 3 (live) is crab's after release; waiting_since: 2026-12-25T12:43
