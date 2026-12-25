@@ -57,3 +57,4 @@ sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compa
   AMEND, two small ones; do them with y363q4. 1) 'Sent once' compares addresses, not recipients: 'crab,board@coordinator' reaches the same session twice. Compare the resolved recipient (session, or team name for a starting member) after prepareSend. Test it. 2) sink.flushed returns its argument unchanged: remove it. The rest is right: resolve first, one commit per office, per-name refusals.
 - 2026-12-25T01:24 answer 1 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
 - 2026-12-25T01:31 sheep read the answer: hug task note p3jy2y "sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compares the resolved recipient (session, or…"
+- 2026-12-25T01:31 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
