@@ -1,1 +1,0 @@
-- hug starts fewer git processes: the prompt hook 6 to 4, `hug task check` 17 to 14 on a board with approved tasks (what git says about origin/main is asked once for one look over the tasks, never kept longer), `hug task take` 9 to 7 in a scratch repository.

@@ -1,1 +1,0 @@
-- The cli tests copy a template repository, board and land fixture instead of building each one with git init, commits and pushes: 8,044 fewer git processes in a run (63,103 to 55,059) and 816 s to 742 s wall and 838 to 758 CPU s on this Mac (test code only).
