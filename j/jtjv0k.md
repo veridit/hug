@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["walrus"]
 labels: []
-rank: "zzzzzzzzzzz5"
+rank: "zzzzzzzzzzz4"
 created: 2026-12-23
 updated: 2026-12-23
 parent: "g681hf"

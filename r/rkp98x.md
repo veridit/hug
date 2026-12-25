@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["crab"]
 labels: ["tui"]
-rank: "zzzzzzzzzzzn"
+rank: "zzzzzzzzzzzg"
 created: 2026-12-23
 updated: 2026-12-23
 model: "claude-sonnet-5-5"

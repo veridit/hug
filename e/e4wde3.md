@@ -6,7 +6,7 @@ type: bug
 priority: "medium"
 assignee: ["panda"]
 labels: ["pig"]
-rank: "zzzzzzzzzzzr"
+rank: "zzzzzzzzzzzl"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:24"
