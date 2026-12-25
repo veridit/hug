@@ -27,7 +27,7 @@ Measured read-only in Seid's checkout 2026-12-25: 8 rows left in the parity, run
 ## Depends on
 
 ## Acceptance
-- [ ] A design note answers: how a project names its lists, what counts as moving, when the poke fires and when it gives up; approved by the coordinator
+- [x] A design note answers: how a project names its lists, what counts as moving, when the poke fires and when it gives up; approved by the coordinator
 - [ ] On a test board, a listed defect whose task is dropped, done, missing or unassigned is reported with a fix line
 - [ ] On a test board, hug task next offers a listed defect's task before a new feature, and done on its epic is refused while the row stands
 - [ ] Live in one project: an idle agent is poked with one listed defect, and the log shows what followed
@@ -55,3 +55,5 @@ DESIGN, decided by crab 2026-12-25 after orangutan's answer fw1zeb (the user of 
 - A row that passes but is still listed (two of Seid's eight today): hug does not run a project's tests, so it cannot know. The project's gate already fails on it. Not in this task.
 - Giving up is unchanged: 3 times, then one question to the board's owner with the dates.
 First step for the engineer: points 1 and 2 of the draft plus --check, read only, no poke.
+
+check 1: crab approves the draft with the changes in the note 'DESIGN, decided by crab 2026-12-25': lists in hug.toml [defects]; moving is a row removed or a commit; one message a day; gives up after 3 with one question to the owner
