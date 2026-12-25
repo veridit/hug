@@ -311,6 +311,7 @@ func searchCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+				res = search.DropGone(a.DB, res)
 				if asJSON {
 					out := memoriesJSON{Memories: []memoryJSON{}}
 					for _, r := range res {

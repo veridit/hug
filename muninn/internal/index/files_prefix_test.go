@@ -45,6 +45,11 @@ func TestAPassInAFolderWithANonASCIINameStillLeavesAFileRemovedByHandToTheWalk(t
 	if _, err := ix.Run(ctx, opts); err != nil {
 		t.Fatal(err)
 	}
+	// Indexing wrote a journal line per memory: a second pass consumes them,
+	// so that the removal below is the only thing the third pass could see.
+	if _, err := ix.Run(ctx, opts); err != nil {
+		t.Fatal(err)
+	}
 	if n := unitCount(t, db, "mem_0000000000000002"); n != 1 {
 		t.Fatalf("the memory is not indexed: the test checks nothing")
 	}

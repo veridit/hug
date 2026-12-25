@@ -5,7 +5,6 @@ package recall
 import (
 	"context"
 	"fmt"
-	"os"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -262,13 +261,7 @@ func (e *Engine) Recall(ctx context.Context, r Request) (Response, error) {
 // gone: a pass does not stat every memory file (bkeg94), so a file removed by
 // hand stays indexed until the next walk, and is not shown meanwhile.
 func (e *Engine) sourceKind(id int64) (kind string, gone bool) {
-	var path string
-	e.DB.QueryRow(`SELECT kind, path FROM sources WHERE id=?`, id).Scan(&kind, &path)
-	if kind == "native" && strings.HasSuffix(path, ".md") {
-		_, err := os.Stat(path)
-		return kind, os.IsNotExist(err)
-	}
-	return kind, false
+	return search.SourceKind(e.DB, id)
 }
 
 // sessionSeen reports whether this session has already been shown a block.

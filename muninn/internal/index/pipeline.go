@@ -718,8 +718,7 @@ func (ix *Indexer) prunedSources(ctx context.Context, st *Stats, scope pruneScop
 			return err
 		}
 	} else {
-		n := len(scope.skipUnder)
-		if err := check(ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, ?)<>?`, n, scope.skipUnder)); err != nil {
+		if err := check(ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, length(?1))<>?1`, scope.skipUnder)); err != nil {
 			return err
 		}
 		for _, p := range scope.named {
@@ -733,7 +732,7 @@ func (ix *Indexer) prunedSources(ctx context.Context, st *Stats, scope pruneScop
 
 // dropSourcesUnder removes every source whose path is under prefix, with its units.
 func (ix *Indexer) dropSourcesUnder(ctx context.Context, prefix string, st *Stats) error {
-	rows, err := ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, ?)=?`, len(prefix), prefix)
+	rows, err := ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, length(?1))=?1`, prefix)
 	if err != nil {
 		return err
 	}

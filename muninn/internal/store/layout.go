@@ -1071,8 +1071,8 @@ func (b *Build) SeedFiles(live, pipeline string, paths map[string]string) error 
 	}
 	if prefix != "" {
 		steps = append(steps,
-			`DELETE FROM main.units WHERE source_id IN (SELECT id FROM main.sources WHERE kind='native' AND substr(path, 1, `+strconv.Itoa(len(prefix))+`)=`+sqlQuote(prefix)+`)`,
-			`DELETE FROM main.sources WHERE kind='native' AND substr(path, 1, `+strconv.Itoa(len(prefix))+`)=`+sqlQuote(prefix))
+			`DELETE FROM main.units WHERE source_id IN (SELECT id FROM main.sources WHERE kind='native' AND substr(path, 1, length(`+sqlQuote(prefix)+`))=`+sqlQuote(prefix)+`)`,
+			`DELETE FROM main.sources WHERE kind='native' AND substr(path, 1, length(`+sqlQuote(prefix)+`))=`+sqlQuote(prefix))
 	}
 	steps = append(steps,
 		`CREATE TEMP TABLE IF NOT EXISTS file_map(key TEXT PRIMARY KEY, path TEXT NOT NULL) WITHOUT ROWID`,
