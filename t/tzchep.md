@@ -1,14 +1,21 @@
 ---
 id: tzchep
 title: "57 memories have neighbour lists that miss a closer memory"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["memory"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T23:21"
+doing_with: "h98fb0"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -30,3 +37,7 @@ Measured 2026-12-25 on an isolated copy with 33352 memories: old index vs lists 
 - [ ] Wrong lists in an existing index are found and refilled without a full rebuild, and indextest.CheckNeighbors passes afterwards
 
 ## Notes
+
+
+## History
+- 2026-12-24T23:21 todo -> doing/active (take with h98fb0)
