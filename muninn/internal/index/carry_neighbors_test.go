@@ -230,7 +230,8 @@ func deletedMemoryFileDetachesItsEdges(t *testing.T, db *store.DB) {
 		t.Fatal(err)
 	}
 	ix := &index.Indexer{DB: db, Embedder: bowEmbedder{}}
-	st, err := ix.Run(ctx, index.Options{FilesRoot: fs.Root})
+	// A file removed by hand is found by the walk, not by a recall pass (bkeg94).
+	st, err := ix.Run(ctx, index.Options{FilesRoot: fs.Root, FilesWalk: true})
 	if err != nil {
 		t.Fatal(err)
 	}
