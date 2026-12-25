@@ -186,10 +186,39 @@ func (c Config) coordinator() string {
 // coordinator, never the one of hug's own repository. With none set they say
 // "the coordinator", and promise nobody's message.
 func (c Config) builtIn(text string) string {
+	text = strings.ReplaceAll(text, "{owner}", c.owner())
 	if n := c.coordinator(); n != "" {
 		return strings.NewReplacer("{Co}", n, "{co}", n).Replace(text)
 	}
 	return strings.NewReplacer("@{co}", "@NAME", "{Co}", "The coordinator", "{co}", "the coordinator").Replace(text)
+}
+
+// owner is the phrase after "talks to": the people of the board's hug.toml
+// [people] (long name, else the short one) and "who own(s) the board":
+// "Mia Holt, who owns the board", "Mia Holt and Sam Roe, who own the board".
+// With none it is "the owner of the board" (fy8hh9). No person is built in.
+func (c Config) owner() string {
+	const none = "the owner of the board"
+	root := repoRoot(c.Cwd)
+	if root == "" {
+		return none
+	}
+	people, _ := hugtask.People(root)
+	var ns []string
+	for _, p := range people {
+		if p.Name != "" {
+			ns = append(ns, p.Name)
+		} else {
+			ns = append(ns, p.Short)
+		}
+	}
+	switch len(ns) {
+	case 0:
+		return none
+	case 1:
+		return ns[0] + ", who owns the board"
+	}
+	return strings.Join(ns[:len(ns)-1], ", ") + " and " + ns[len(ns)-1] + ", who own the board"
 }
 
 // texts are what the base holds: the common text and the role's text without
