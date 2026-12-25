@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:46"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T04:17"
 ---
 
 ## Goal
@@ -66,3 +64,6 @@ Review AMEND #2 answered at 7d9411986a28c34c2b85c88913994aaedb2841fc (was the pr
 - 2026-12-25T04:17 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T04:17 outcome 2 acknowledged by crab
 - 2026-12-25T04:17 doing/active -> doing/review (review)
+- 2026-12-25T04:19 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 7d9411986a28c34c2b85c88913994aaedb2841fc. Branch hx6xj7. Run by me on that tip: test-pretest.sh 60 cases, 0 failed; with the failed-package condition removed 2 fail (17d, 17e); repocheck and land ok. Goes in the next land, after ysct15 and b5xz4c.
