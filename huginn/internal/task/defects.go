@@ -1,12 +1,9 @@
 package task
 
 import (
-	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 )
 
@@ -50,66 +47,11 @@ func DefectListGlobs(root string) ([]string, error) {
 	return nil, nil
 }
 
-// GlobMatch reports whether the slash path p matches pattern: path.Match
-// per folder, and a folder "**" for any number of folders (also none).
-func GlobMatch(pattern, p string) bool {
-	return globParts(strings.Split(pattern, "/"), strings.Split(p, "/"))
-}
-
-func globParts(pat, p []string) bool {
-	for len(pat) > 0 {
-		if pat[0] == "**" {
-			for i := 0; i <= len(p); i++ {
-				if globParts(pat[1:], p[i:]) {
-					return true
-				}
-			}
-			return false
-		}
-		if len(p) == 0 {
-			return false
-		}
-		if ok, err := path.Match(pat[0], p[0]); err != nil || !ok {
-			return false
-		}
-		pat, p = pat[1:], p[1:]
-	}
-	return len(p) == 0
-}
-
 // Row is one row of a list file.
 type Row struct {
 	File string // relative to the top folder, with slashes
 	Line int
 	Text string
-}
-
-// ListFiles are the files under top that a pattern matches, sorted; the
-// repository's .git and the board's .hug are not looked into.
-func ListFiles(top string, globs []string) ([]string, error) {
-	var out []string
-	e := filepath.WalkDir(top, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		rel, _ := filepath.Rel(top, p)
-		rel = filepath.ToSlash(rel)
-		if d.IsDir() {
-			if rel == ".git" || rel == ".hug" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		for _, g := range globs {
-			if GlobMatch(g, rel) {
-				out = append(out, rel)
-				break
-			}
-		}
-		return nil
-	})
-	sort.Strings(out)
-	return out, e
 }
 
 // ReadRows are the rows of the list files, in file and line order.
@@ -146,18 +88,20 @@ var (
 	aliasShape = regexp.MustCompile(`^[A-Za-z]+-[0-9]+$`)
 )
 
-// LinkRows finds each row's task: the first word that is a task's id or
-// alias. With none, the first word shaped like an id (six of 0-9a-z with a
-// digit in it) or an alias (TASK-12) is the missing task.
+// LinkRows finds each row's task. A board id anywhere on the line comes
+// before any alias (Seid's 206 rows read "TASK-2057 b6ezs6": the alias
+// belongs to another task); an alias only when no id is there. With neither,
+// the first word shaped like an id (six of 0-9a-z with a digit in it) is the
+// missing task, else the first shaped like an alias (TASK-12).
 func LinkRows(rows []Row, tasks []Task) []Linked {
-	byName := map[string]string{}
+	ids, aliases := map[string]string{}, map[string]string{}
 	for _, t := range tasks {
-		byName[strings.ToLower(t.ID)] = t.ID
+		ids[strings.ToLower(t.ID)] = t.ID
 	}
 	for _, t := range tasks {
 		for _, a := range t.Aliases {
-			if _, taken := byName[strings.ToLower(a)]; !taken {
-				byName[strings.ToLower(a)] = t.ID
+			if _, taken := aliases[strings.ToLower(a)]; !taken {
+				aliases[strings.ToLower(a)] = t.ID
 			}
 		}
 	}
@@ -166,14 +110,30 @@ func LinkRows(rows []Row, tasks []Task) []Linked {
 		l := Linked{Row: r}
 		words := rowWord.FindAllString(r.Text, -1)
 		for _, w := range words {
-			if id, ok := byName[strings.ToLower(w)]; ok {
+			if id, ok := ids[strings.ToLower(w)]; ok {
 				l.Task = id
 				break
 			}
 		}
 		if l.Task == "" {
 			for _, w := range words {
-				if (idShaped.MatchString(w) && strings.ContainsAny(w, "0123456789")) || aliasShape.MatchString(w) {
+				if id, ok := aliases[strings.ToLower(w)]; ok {
+					l.Task = id
+					break
+				}
+			}
+		}
+		if l.Task == "" {
+			for _, w := range words {
+				if idShaped.MatchString(w) && strings.ContainsAny(w, "0123456789") {
+					l.Missing = w
+					break
+				}
+			}
+		}
+		if l.Task == "" && l.Missing == "" {
+			for _, w := range words {
+				if aliasShape.MatchString(w) {
 					l.Missing = w
 					break
 				}

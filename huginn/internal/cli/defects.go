@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -53,7 +54,7 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 		return nil, &OperationError{Problem: "hug task defects reads the project's list files from a Git checkout", Fix: "cd /path/to/your/git/repo && hug task defects"}
 	}
 	top := filepath.Clean(strings.TrimSpace(out))
-	files, e := task.ListFiles(top, globs)
+	files, e := defectFiles(ctx, top, globs)
 	if e != nil {
 		return nil, e
 	}
@@ -96,7 +97,13 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 		d.Rows++
 		d.Where = append(d.Where, where)
 	}
-	moved := a.defectMoves(ctx, top, files, tasks)
+	listed := map[string]bool{}
+	for _, d := range group {
+		if d.Task != "" {
+			listed[d.Task] = true
+		}
+	}
+	moved := a.defectMoves(ctx, top, files, tasks, listed)
 	now := task.Now()
 	for _, k := range order {
 		d := group[k]
@@ -148,14 +155,14 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 	}
 	r := Reply{"defects": defects, "rows": total, "unowned": unowned, "defects_text": text.String(), "next": "hug task next"}
 	if unowned > 0 {
-		r["next"] = "hug task defects"
-		if f.has("check") {
-			for _, d := range defects {
-				if d.Unowned != "" {
-					r["fix"] = d.Fix
-					break
-				}
+		for _, d := range defects {
+			if d.Unowned != "" {
+				r["next"] = d.Fix
+				break
 			}
+		}
+		if f.has("check") {
+			r["fix"] = r["next"]
 			r["exit_code"] = 1
 		}
 	}
@@ -202,22 +209,56 @@ func defectLine(d Defect) string {
 	return b.String()
 }
 
-// defectMoves is, per task, when its defect last moved: the later of a
-// commit naming it on any branch (not the board's: its commits name every
-// task a note touched) and a commit in which a row of it left a list file;
-// before any, the first commit that listed it. A note is not moving.
-func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks []task.Task) map[string]time.Time {
-	out := map[string]time.Time{}
-	refs := []string{"--exclude=hug/*", "--branches", "--exclude=*/hug/*", "--remotes"}
-	run := func(args ...string) string {
-		b, e := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", top}, args...)...).Output()
-		if e != nil {
-			return ""
-		}
-		return string(b)
+// defectGitTrace sees the arguments of every git command hug task defects
+// starts (a test counts them).
+var defectGitTrace func(args []string)
+
+func defectGit(ctx context.Context, top string, args ...string) string {
+	if defectGitTrace != nil {
+		defectGitTrace(args)
 	}
-	// Row history, one git call for all the lists.
-	listed := map[string]time.Time{}
+	b, e := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", top}, args...)...).Output()
+	if e != nil {
+		return ""
+	}
+	return string(b)
+}
+
+// defectFiles are the list files: the tracked and the untracked-but-not-
+// ignored files git knows that a pattern matches, one git call; git's own
+// glob (** for any folders) does the matching. Ignored folders (other
+// checkouts, build output) and the board's .hug are not looked into.
+func defectFiles(ctx context.Context, top string, globs []string) ([]string, error) {
+	args := []string{"ls-files", "-z", "--cached", "--others", "--exclude-standard", "--"}
+	for _, g := range globs {
+		args = append(args, ":(glob)"+g)
+	}
+	args = append(args, ":(exclude).hug", ":(exclude).git")
+	var out []string
+	seen := map[string]bool{}
+	for _, f := range strings.Split(defectGit(ctx, top, args...), "\x00") {
+		if f != "" && !seen[f] {
+			seen[f] = true
+			out = append(out, f)
+		}
+	}
+	sort.Strings(out)
+	return out, nil
+}
+
+// defectMoves is, per listed task, when its defect last moved: the later of
+// a commit naming it (by id or by alias, as a whole word) on any branch (not
+// the board's: its commits name every task a note touched) and a commit in
+// which a row of it left a list file; before any, the first commit that
+// listed it. A note is not moving. Two git logs for all the tasks.
+func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks []task.Task, listed map[string]bool) map[string]time.Time {
+	out := map[string]time.Time{}
+	if len(listed) == 0 {
+		return out
+	}
+	refs := []string{"--exclude=hug/*", "--branches", "--exclude=*/hug/*", "--remotes"}
+	// Row history: one git call for all the lists.
+	first := map[string]time.Time{}
 	if len(files) > 0 {
 		args := append([]string{"log"}, refs...)
 		args = append(args, "-p", "-U0", "--no-color", "--format=HUGTS %ct", "-n", "500", "--")
@@ -231,13 +272,13 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 				}
 			}
 			for id := range plus {
-				if plus[id] > minus[id] && (listed[id].IsZero() || ts.Before(listed[id])) {
-					listed[id] = ts
+				if plus[id] > minus[id] && (first[id].IsZero() || ts.Before(first[id])) {
+					first[id] = ts
 				}
 			}
 			minus, plus = map[string]int{}, map[string]int{}
 		}
-		for _, l := range strings.Split(run(args...), "\n") {
+		for _, l := range strings.Split(defectGit(ctx, top, args...), "\n") {
 			switch {
 			case strings.HasPrefix(l, "HUGTS "):
 				flush()
@@ -246,7 +287,7 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 			case strings.HasPrefix(l, "---") || strings.HasPrefix(l, "+++"):
 			case strings.HasPrefix(l, "-") || strings.HasPrefix(l, "+"):
 				for _, k := range task.LinkRows([]task.Row{{Text: l[1:]}}, tasks) {
-					if k.Task == "" {
+					if k.Task == "" || !listed[k.Task] {
 						continue
 					}
 					if l[0] == '-' {
@@ -259,14 +300,40 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 		}
 		flush()
 	}
+	// Commits naming a listed task, by id or alias: one git log.
+	names := map[string]string{} // lower-case id or alias -> task id
+	var alts []string
 	for _, t := range tasks {
-		if n, _ := strconv.ParseInt(strings.TrimSpace(run(append(append([]string{"log"}, refs...), "-F", "-i", "--grep="+t.ID, "-1", "--format=%ct")...)), 10, 64); n > 0 {
-			if c := time.Unix(n, 0); c.After(out[t.ID]) {
-				out[t.ID] = c
+		if !listed[t.ID] {
+			continue
+		}
+		for _, n := range append([]string{t.ID}, t.Aliases...) {
+			if _, dup := names[strings.ToLower(n)]; !dup {
+				names[strings.ToLower(n)] = t.ID
+				alts = append(alts, regexp.QuoteMeta(n))
 			}
 		}
 	}
-	for id, at := range listed {
+	word := "(^|[^A-Za-z0-9])(" + strings.Join(alts, "|") + ")([^A-Za-z0-9]|$)"
+	args := append([]string{"log"}, refs...)
+	args = append(args, "-E", "-i", "--grep="+word, "--format=HUGTS %ct%n%B%nHUGEND")
+	re := regexp.MustCompile("(?i)" + word)
+	var ts time.Time
+	for _, l := range strings.Split(defectGit(ctx, top, args...), "\n") {
+		switch {
+		case strings.HasPrefix(l, "HUGTS "):
+			n, _ := strconv.ParseInt(l[len("HUGTS "):], 10, 64)
+			ts = time.Unix(n, 0)
+		case l == "HUGEND":
+		default:
+			for _, m := range re.FindAllStringSubmatch(l, -1) {
+				if id, ok := names[strings.ToLower(m[2])]; ok && ts.After(out[id]) {
+					out[id] = ts
+				}
+			}
+		}
+	}
+	for id, at := range first {
 		if at.After(out[id]) {
 			out[id] = at
 		}
