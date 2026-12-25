@@ -1,7 +1,7 @@
 ---
 id: z64afg
 title: "Tasks carry a cost estimate and budget; hug projects and warns"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -10,11 +10,11 @@ rank: "00000009h"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-doing_since: "2026-12-16T16:42"
-stage: "active"
 model: "gpt-6.1-sol"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+done_at: "2026-12-25T17:45"
+done_release: "v2612.0.42"
 ---
 
 ## Goal
@@ -34,7 +34,10 @@ Builds on fg2ngt (actual cost per task). Memory 47rw3m (2026-11-11): budget per 
 ## Acceptance
 - [x] take --estimate $N records it; show prints estimate, spent, projection and budget
 - [x] Test: a task over its budget makes the agent's next hug call answer 'over budget: stop and ask' with a fix: line
-- [ ] A week of landed tasks: estimate vs actual listed per member, noted
+- [x] A week of landed tasks: estimate vs actual listed per member, noted
+
+## Sessions
+- 2026-12-25T17:45 session jcode:session_crab_1793783281662_44ffaee927a8a9d5 by crab
 
 ## Notes
 
@@ -81,6 +84,11 @@ landed aa22fa1 on main 2026-12-24: engineer text: the estimate line fits in the 
 shipped in v2612.0.42 (e7e4cad)
 handed on after v2612.0.42: check 3 open, crab's active work
 landed 57a2075 on main 2026-12-17: z64afg: finch re-review of 604bb5fd (M1, M2, S1, S3, survivors)
+check 3: 18 to 25 December, all 20 finished tasks with an estimate (hug task show, PiG logs):
+- sheep: 14 tasks, estimated $41.50, spent $12.18, median spent/estimate 0.27, none over 1.5x
+- panda: 5 tasks, estimated $8.10, spent $4.91, median 0.72, none over 1.5x
+- crab: 1 task, $3.00 against $0.82
+Estimates are about three times too high, so the guard never fired on a finished task's total. Where it did fire was on a projection from one ticked check (88zt0k, today: $13 projected, $4.40 spent with everything built): filed as 1a8gpv.
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)
@@ -401,3 +409,5 @@ landed 57a2075 on main 2026-12-17: z64afg: finch re-review of 604bb5fd (M1, M2, 
 - 2026-12-17T22:58 crab read the answer: hug task note z64afg "crab 2026-12-18 03:58Z: finch APPROVE on 57a20757 (CI 50217949319 9/9). Landed as 368178ea on ci/ci/z64afg-crab-land, C…"
 - 2026-12-17T23:20 doing/active -> doing/waiting (wait until 2026-12-25)
 - 2026-12-25T00:00 doing/waiting -> doing/active (woke: the date 2026-12-25 has come); was waiting_asked_by: crab; waiting_on: check 3: a week of landed tasks with estimates (released v0.7.149 2026-12-18); waiting_since: 2026-12-17T23:20; waiting_until: 2026-12-25
+- 2026-12-25T17:45 crab back on it after the wait
+- 2026-12-25T17:45 doing/active -> done (done after crab ticked check 3 (release v2612.0.42)); was doing_since: 2026-12-16T16:42
