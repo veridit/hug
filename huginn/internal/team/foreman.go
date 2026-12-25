@@ -30,6 +30,22 @@ var ForemanWaits func(name, dir string) ([]Waiting, error)
 // (hug msg's own reading); hug sets it. nil: none are known.
 var LiveSessions func(name, dir string) ([]string, error)
 
+// coordinatorLive is the board's coordinator and its live sessions in any
+// harness (LiveSessions), "" and nil when there is none or the lookup is
+// unavailable. hug team ls and the picker read the foreman through it, as
+// hug team run foreman does.
+func (c Config) coordinatorLive() (string, []string) {
+	co := c.coordinator()
+	if co == "" || LiveSessions == nil {
+		return "", nil
+	}
+	live, err := LiveSessions(co, c.Cwd)
+	if err != nil {
+		return "", nil
+	}
+	return co, live
+}
+
 // foremanName settles the name a foreman runs as (3cxk52). With no --name it
 // is the board's coordinator name: hug team run foreman is the whole start
 // command. A name that is another's is a trial: it starts, and the returned

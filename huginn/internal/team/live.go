@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -186,10 +187,19 @@ func (c Config) Ls() error {
 		}
 		by[l.Role] = append(by[l.Role], l.Name)
 	}
+	// The coordinator runs in its own harness (crab in jcode has no live
+	// file): the foreman row counts it, unless a member of that name runs.
+	co, coLive := c.coordinatorLive()
 	for _, r := range c.roleNames() {
-		fmt.Fprintf(c.Out, "%s  %d live", r, len(by[r]))
-		if len(by[r]) > 0 {
-			fmt.Fprintf(c.Out, ": %s", strings.Join(by[r], ", "))
+		who := by[r]
+		n := len(who)
+		if r == Foreman && len(coLive) > 0 && !slices.Contains(who, co) {
+			who = append(append([]string{}, who...), co+" ("+strings.Join(coLive, "; ")+")")
+			n = len(who)
+		}
+		fmt.Fprintf(c.Out, "%s  %d live", r, n)
+		if n > 0 {
+			fmt.Fprintf(c.Out, ": %s", strings.Join(who, ", "))
 		}
 		fmt.Fprintln(c.Out)
 	}
