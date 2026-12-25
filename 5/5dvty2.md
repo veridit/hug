@@ -31,3 +31,5 @@ Measure real hook events and Git processes first. No stale scope cache, no skipp
 - [ ] Fail-first tests cover fresh and stale projects, worktrees and no repo, preserving hook output, scope and refresh behaviour.
 
 ## Notes
+
+crab 2026-12-25: fits with Sheep's finding on hptg9a: 660 cli tests start 63,037 git processes, about 95 each. Sheep takes the test fixtures; this task takes hug itself. Start from a count, per real hook event and for the 10 commands agents run most (task show, next, ls, note, check, take, msg read), of the git processes hug starts and their CPU, on a populated board like this repo's. The table comes first, to me, before any change. No cache that can be stale.
