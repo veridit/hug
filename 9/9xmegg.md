@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["sheep"]
 labels: ["land", "board"]
-rank: "zzzzzzzzzzzm"
+rank: "zzzzzzzzzzzl"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
