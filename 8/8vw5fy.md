@@ -94,3 +94,4 @@ AMEND 2 done, tip 0125f05d7 (pushed). 1 MUST: defectGit now returns git's error;
 - 2026-12-25T12:54 panda read the answer: hug task note 8vw5fy "AMEND 2 done, tip 0125f05d7 (pushed). 1 MUST: defectGit now returns git's error; defectFiles returns an OperationError …"
 - 2026-12-25T12:54 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T12:54 doing/active -> doing/review (review)
+- 2026-12-25T12:58 outcome 1 acknowledged by crab
