@@ -1,7 +1,7 @@
 ---
 id: 9qktw9
 title: "Removing a memory's source leaves other memories pointing at it"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,12 @@ labels: ["recall"]
 rank: "zzzzzzzzzzzs"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T22:58"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep","crab"]
+done_at: "2026-12-25T01:09"
+done_release: "v2612.0.43"
 ---
 
 ## Goal
@@ -67,6 +67,7 @@ hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 extr
 hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 macos
 hug land (crab): on main 790f7ce261236d6d45bc239be1480cfa6d77cb24 (CI RUN 51726207595, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 landed 790f7ce on main 2026-12-25: Land 9qktw9 on main (9qktw9)
+shipped in v2612.0.43 (790f7ce)
 ## History
 - 2026-12-24T22:58 todo -> doing/active (take)
 - 2026-12-24T23:04 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -85,3 +86,4 @@ landed 790f7ce on main 2026-12-25: Land 9qktw9 on main (9qktw9)
   APPROVE e408e19de8db458e64fec024714c17635c30cb27. Tests only since f330a2243: smaller, every kind of change still covered, equality with a from-scratch graph asserted everywhere, the counts in the plain runs on macOS and Windows.
 - 2026-12-25T00:34 answer 2 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
 - 2026-12-25T00:50 handed to crab: sheep's session went silent (last seen 2026-12-04 21:08)
+- 2026-12-25T01:09 doing/active -> done (done, by release v2612.0.43: every check holds); was doing_since: 2026-12-24T22:58

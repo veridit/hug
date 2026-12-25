@@ -1,7 +1,7 @@
 ---
 id: tzchep
 title: "57 memories have neighbour lists that miss a closer memory"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,13 +9,12 @@ labels: ["memory"]
 rank: "zzzzzzzzzzzt"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T23:21"
-doing_with: "h98fb0"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep","crab"]
+done_at: "2026-12-25T01:09"
+done_release: "v2612.0.43"
 ---
 
 ## Goal
@@ -66,6 +65,7 @@ hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 extr
 hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 macos
 landed 9dd9e44 on main 2026-12-25: Land tzchep on main (tzchep)
 hug land (crab): on main 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 (CI RUN 51726207595, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.43 (9dd9e44)
 ## History
 - 2026-12-24T23:21 todo -> doing/active (take with h98fb0)
 - 2026-12-24T23:26 doing/active -> doing/review (review)
@@ -82,3 +82,4 @@ hug land (crab): on main 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 (CI RUN 517262
   APPROVE 0273ff9aada2586a425bd313821a63117b6d145e. One seed, 60 memories, still red on the old bug.
 - 2026-12-25T00:34 answer 2 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
 - 2026-12-25T00:50 handed to crab: sheep's session went silent (last seen 2026-12-04 21:08)
+- 2026-12-25T01:09 doing/active -> done (done, by release v2612.0.43: every check holds); was doing_since: 2026-12-24T23:21; doing_with: h98fb0

@@ -71,6 +71,7 @@ hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 extr
 hug land (crab): step: local green 9dd9e44692db12d00f9df4ee4a1d454d1fa0cc73 macos
 hug land (crab): on main c657d8baa023baf7b600a7be4064a877ee54ddde (CI RUN 51726207595, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 landed c657d8b on main 2026-12-25: Land exj7gq on main (exj7gq)
+shipped in v2612.0.43 (c657d8b)
 ## History
 - 2026-12-24T22:40 todo -> doing/active (take)
 - 2026-12-24T22:57 doing/active -> doing/review (review: sheep ticked the last own check)
