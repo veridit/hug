@@ -11,11 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+waiting_on: "crab times the cli package on main after the bkeg94 land"
+waiting_since: "2026-12-25T07:22"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -78,3 +81,4 @@ landed 7a61738 on main 2026-12-25: Land hptg9a on main (hptg9a)
   > review by crab
   APPROVE 56ab7edc8c5dd60b8fac31d1236c613b945774e9. Branch hptg9a. All three done right, and the clock test pins what I feared. It lands together with 5dvty2; afterwards I measure the cli package on main for check 2. While you wait: with 5dvty2 in, list which hug commands in the tests still start the most git processes (your top five: rev-parse 13.4k, add 6.3k, commit 6.2k, diff 5.6k, remote 4.4k), and for each whether it is a repeat inside one command or needed. A table in the task note, no change yet.
 - 2026-12-25T06:53 answer 2 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T07:22 doing/active -> doing/waiting (wait)
