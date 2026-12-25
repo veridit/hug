@@ -50,6 +50,7 @@ check 2: 0f9e9ec96: each fold must show its own text and not the other's. Mutant
 0f9e9ec96, test-only (page_records_3jnpdq_test.go), branch rz6qtc pushed. Based on origin/3jnpdq tip 3ff251b18 because 3jnpdq is not on main yet (stage landing); rebase onto main when it lands. Ran: go test ./huginn/internal/tui ./internal/repocheck -count=1: ok 317.9s / ok 1.5s. No changelog fragment (tests only).
 hug land (crab): step: replayed 0f9e9ec96acf3fa575340523b3a1ccf468b3b763 as 5d59b93bc7a3ff572401fad3961e2ddf5da51290 onto origin/main 8f440bedb80cfb16efbae57d6475731624fcab2c
 hug land (crab): step: pushed af91f1e2cb4796b23ce0539dae44691f85a18b20 to ci/rz6qtc-0stvf7-d4tcja-ygjs8g-land
+hug land (crab): step: CI run 51866126232 on af91f1e2cb4796b23ce0539dae44691f85a18b20
 ## History
 - 2026-12-25T19:03 todo -> doing/active (take)
 - 2026-12-25T19:10 doing/active -> doing/review (review: sheep ticked the last own check)
