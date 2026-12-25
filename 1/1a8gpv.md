@@ -89,3 +89,4 @@ answer to review 1 (askTo): done at e930a09194ebe36cbec4de9df3b9b2889426842e, Te
 - 2026-12-25T18:31 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:31 outcome 2 acknowledged by crab
 - 2026-12-25T18:31 doing/active -> doing/review (review)
+- 2026-12-25T18:31 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
