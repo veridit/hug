@@ -76,5 +76,16 @@ Proposed fix, one change each, nothing built yet:
  b. skip the anti-join when the pass added/changed no unit and the pipeline is the recorded one (a meta flag `embed_pending` set by the writes that add units, cleared when the anti-join is empty). Saves 40-80 on both.
  c. cache sourceClients per source set: compute only for sources the pass added, or for one pass share the result between Bound and Refresh. Saves ~35-55 on files. This one needs the most care (binding must be the same).
 Same recall: none of them touch Search; a test compares hits and order before/after on a fixture. Then the sketch scan (98) and direct/community SQL (75). Tell me if a-c is the order you want, or if (b) with a meta flag is too close to the cache you ruled out ("no cache that can be stale": the flag is stale-safe only if every unit insert sets it; the other option is a cheap `SELECT 1 ... LIMIT 1` on an index).
+Your fixture point is right (home-files2 held its sources twice); I deleted it. Re-done at the store's own path (migrate run at /tmp/panda-5dvty2/home itself, the json store kept as home-json-store and swapped back by rename).
+
+STEADY on the clean files store (3 hooks): prunedSources 113-119 ms (not 230), embedSteps ~44, ensureFresh 161-167 (json 42), Refresh/Bound as before. So (a) is worth ~115 ms, not 230; the anti-join is 44 here.
+
+THE 15 s FIRST HOOK, cause found (reproduced 3 times, 13.2 / 16.2 / 18.3 s in "sources: files pass", sys 7.5 s = reading 30k files):
+ - hug mem store --migrate builds files.index-000001.db correctly: 30,001 sources, files_journal_gen=none, source_recipe=2, anchor_recipe=1 (sqlite3 immutable on the copy taken right after migrate). It has NO index_meta row units_branch.
+ - The first hook's schema step store.go:503 "units_branch" sees `NOT EXISTS(units_branch) AND EXISTS(sources native .md)` and treats the index as one "from before units had branch and repo": it runs `UPDATE sources SET mtime_ns=-1,size=-1` and DELETEs files_journal_gen/off (store.go:504-506). My debug line in indexFilesPass then prints have="" (the journal key is gone though sources=30001), so the pass re-reads all 30,001 files, and writes units_branch=1. From the second hook on it is steady.
+ - So a store written by today's hug is mistaken for an old one: nothing sets units_branch when a files index is built (BeginFilesBuild / seedFiles / rebuild), only the backfill does. The same must hold after `hug mem index --rebuild` of a files store (not tested).
+ Fix: set units_branch=1 in the index a files build creates; red test: build a files index with BuildFilesIndex, then the schema check must find nothing to do (sources' stats and journal rows still there). I add it as a third commit on bkeg94 unless you say no.
+
+Now doing (a) then (c), one commit each, red first; (b) after: skip the COUNT DISTINCT when MaxEmbed>0 and time the anti-join alone.
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
