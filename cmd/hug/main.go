@@ -126,6 +126,8 @@ func run(name string, args []string) int {
 		return huginn.MsgMain(args[1:])
 	case "mcp":
 		return runMCP(args[1:])
+	case "whoami":
+		return huginn.MsgMain(append([]string{"whoami"}, args[1:]...))
 	case "team":
 		return huginn.TeamMain(args[1:], Version)
 	case "apps":

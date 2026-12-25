@@ -315,7 +315,7 @@ func tail(path string) []byte {
 func runsHugMsg(calls []toolCall) bool {
 	for _, c := range calls {
 		if anyString(c.Input, func(s string) bool {
-			return strings.Contains(s, "hug msg") || strings.Contains(s, "hug message")
+			return strings.Contains(s, "hug msg") || strings.Contains(s, "hug message") || strings.Contains(s, "hug whoami")
 		}) {
 			return true
 		}

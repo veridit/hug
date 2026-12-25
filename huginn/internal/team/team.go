@@ -156,6 +156,16 @@ func (c Config) texts(role string) (common, roleText string, err error) {
 	return
 }
 
+// RoleText is the brief of role: the role's text without its front matter,
+// from the project's .hug/team, else DATA/team, else hug's own (q5fc65).
+func (c Config) RoleText(role string) string {
+	_, t, err := c.texts(role)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(t)
+}
+
 // Fingerprint is what a base's conversation holds: the two texts, the hug
 // version, the model and the thinking level. AGENTS.md is not in it: every
 // fork reads its own folder's.
