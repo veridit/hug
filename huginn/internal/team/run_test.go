@@ -251,3 +251,44 @@ func TestRunSaysNothingOfATaskDone(t *testing.T) {
 		t.Fatalf("the coordinator was told %q; want one message for the second pig, not naming the finished abc123", sent)
 	}
 }
+
+// mmmpk9 (finch's B9): hug team run started from a folder inside the repository
+// gives the pig the board's git dir in HUG_TEAM_BOARD, not the folder it was
+// started in: the board of a done is the git dir, so a cwd would never match.
+func TestMainRunSetsTheBoardToTheGitDirNotTheCwd(t *testing.T) {
+	r := newRig(t)
+	t.Setenv("HUG_HOME", t.TempDir())
+	t.Setenv("HUG_USER", "crab")
+	repo := r.c.Cwd
+	for _, g := range [][]string{{"init", "-q"}, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init"}} {
+		if o, err := exec.Command("git", append([]string{"-C", repo}, g...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s %v", g, o, err)
+		}
+	}
+	boardFile := filepath.Join(filepath.Dir(r.c.DataDir), "board")
+	script := "#!/bin/sh\necho \"$*\" >> '" + r.log + "'\ncase \"$*\" in *--fork*) echo \"$HUG_TEAM_BOARD\" > '" + boardFile + "';; esac\nexit 0\n"
+	if err := os.WriteFile(r.c.Pig, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sub := filepath.Join(repo, "deep", "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	old := Tell
+	Tell = nil
+	t.Cleanup(func() { Tell = old })
+	var out, errOut bytes.Buffer
+	if code := Main([]string{"run", "mechanic", "--name", "wren", "--cwd", sub, "--pig", r.c.Pig}, "v1", &out, &errOut); code != 0 {
+		t.Fatalf("exit %d: %s%s", code, out.String(), errOut.String())
+	}
+	b, err := os.ReadFile(boardFile)
+	if err != nil {
+		t.Fatalf("the pig was not forked: %v\n%s%s", err, out.String(), errOut.String())
+	}
+	got := strings.TrimSpace(string(b))
+	want, _ := filepath.EvalSymlinks(filepath.Join(repo, ".git"))
+	have, _ := filepath.EvalSymlinks(got)
+	if got == "" || have != want {
+		t.Fatalf("HUG_TEAM_BOARD = %q, want the git dir %q (not the cwd %q)", got, want, sub)
+	}
+}
