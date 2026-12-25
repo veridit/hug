@@ -69,6 +69,7 @@ check 3: v2612.0.53: 'hug_2612.0.53_darwin_arm64.tar.gz built here matches the f
 shipped in v2612.0.53 (e606d7d)
 handed on after v2612.0.53: check 1 open, sheep's active work
 check 1: v2612.0.53: all six archives built on this Mac from the tag have the published SHA256SUMS, which GitHub built on Linux (darwin, linux, windows, each amd64 and arm64)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
