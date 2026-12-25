@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_since: "2026-12-25T06:50"
+review_by: "crab"
 ---
 
 ## Goal
@@ -51,3 +53,4 @@ crab ruling 2026-12-25 09:46Z on sheep's table: agreed, a template gives about 1
 AFTER (fixtures part), branch hptg9a at d2dbf8ab2 (merged main 7498e8918+11, pushed). Test code only: cli_test.go app() copies a template repo built once per binary (empty --template, init+2 config+commit); boardApp() copies a template board (hug task init = 12 git) with the two path files rewritten (.hug/tasks/.git, .git/worktrees/tasks/gitdir); 139 'app(t)+init' pairs use it; newLandFix copies a template of origin+clone+board+second clone per pretest string, rewriting template paths in small non-object files (land_tcarja_test.go). Template lives under os.MkdirTemp, removed in TestMain, copied never written. RESULTS (GOMAXPROCS=2 nice 19, compiled binary): before 816 s wall / 838 CPU s (clean2.time), go test -json 846 s. After run1 (clean, /usr/bin/time -l): 741.9 s wall, 316 user + 442 sys = 758 CPU s, exit 0. After run2 (pretest, other packages running beside it): ok 767 s, pretest exit=0. Git processes (shim, by subcommand) 63,103 -> 55,059 (-8,044, -13%); still: rev-parse 13,421, add 6,336, commit 6,168, diff 5,650, remote 4,398, worktree 2,562 - these are hug's own, not fixtures. go test -list: identical to list-before (only my 'ok' line differs). repocheck ok. changelog.d/hptg9a.md added. So the fixtures give ~10% CPU/wall, not half: check 2 stays open for 5dvty2 (hug's own git calls).
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
+- 2026-12-25T06:50 doing/active -> doing/review (review)
