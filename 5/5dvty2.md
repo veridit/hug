@@ -87,3 +87,4 @@ panda 582c7c63e on branch 5dvty2 (pushed, main 7498e8918 merged, no conflict). C
   (3) A test for hug mcp: two calls in one server with origin/main moved by plain git between them.
   (4) The gitbranch import stands among the standard packages in cleanup.go, land.go and landed_once_test.go; put it with the others.
   Then: whole ./huginn/gitbranch ./huginn/internal/task ./huginn/internal/mcp ./muninn/internal/project ./internal/memshare ./internal/repocheck, niced. Not the cli package or the pretest: my land is running; I run the whole cli package on the merge. Repeat the count for task check; 14 should hold. The 40 runs only again if the count changed.
+- 2026-12-25T06:10 answer 1 delivered to panda (01a2ac93-903e-71ad-8d35-e95a069e17b2): hug's PiG extension, pid 35210
