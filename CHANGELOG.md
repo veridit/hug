@@ -4,6 +4,13 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.39 - 2026-12-25
+
+- hug names every Antigravity conversation and PiG session that has no name, at its first contact, from its list of names (a name never changes under a session; hug msg name renames it), refuses an app's or a model's name (antigravity, pig, claude, gpt5, kimi ...), and records the agent, not the model or the jcode session in its environment, on what it asks, notes and answers. The first thing a session hears now says who it is and who the board's coordinator (foreman) is: "You are heron. The coordinator (foreman) of this board is crab: hug msg send crab" (jcode, PiG, Antigravity; Claude Code and Codex name the coordinator without a command, and "You are NAME" only when HUG_USER is set), and hug msg who marks the coordinator, live or not.
+- A task stays with a member who is working: a live PiG run that took its name after it started, and a hug team run with a live file in DATA/team/live, now count as live sessions, so an older gone session of the same name no longer gets its task handed to the coordinator or flagged stale-owner.
+- hug never puts an older PiG extension over a newer one: hug apps install and hug team run leave an extension written by a newer hug (hug apps shows it as "newer", not open), and a running hug team run no longer replaces it at its next fresh session. "hug apps install --force" replaces it. The version of the hug that wrote an extension is in <hug data dir>/pig-extension/<folder>/.hug-version; an older hug's extension, or one with no such file, is still replaced.
+- The PiG widget of a team member follows its task and context use inside a long turn: a finished hug task write redraws it at once, and an old context use (30 seconds) is redrawn without asking hug.
+
 ## v2612.0.38 - 2026-12-25
 
 - The task page header starts at the left edge: ids have no leading space, focus is a ▸ after the id, and an answer shows there only when it is for you (History keeps every answer).
