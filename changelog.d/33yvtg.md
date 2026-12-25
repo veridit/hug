@@ -1,0 +1,1 @@
+- hug task answer on a review now records the review (reviewer, verdict, commit, model, session, and whether it was made in a context apart from the work) under `## Reviews`, and a holder's session is recorded under `## Sessions`; a parked (waiting) task can be reviewed without resuming it.
