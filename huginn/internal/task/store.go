@@ -727,8 +727,11 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 	oldBranch, oldWorktree := d.Task.Branch, d.Task.Worktree
 	if at.From != "" && status == "doing" && user != "" {
 		// take --from (cahk58): the holder named must be the holder.
-		if d.Task.State != "doing" {
-			return Result{}, usageErr(d.Task.ID, "--from hands over a doing task, and this one is "+d.Task.State, "hug task take "+d.Task.ID+" --model MODEL")
+		if d.Task.State != "doing" && d.Task.State != "todo" { // sdcftn: a todo held by an ended member too
+			return Result{}, usageErr(d.Task.ID, "--from hands over a doing or todo task, and this one is "+d.Task.State, "hug task take "+d.Task.ID+" --model MODEL")
+		}
+		if len(d.Task.Assignee) == 0 { // a todo nobody holds: nothing to hand over
+			return Result{}, usageErr(d.Task.ID, "--from "+at.From+" names a holder, and nobody holds it", "hug task take "+d.Task.ID+" --model MODEL")
 		}
 		if !contains(d.Task.Assignee, at.From) {
 			holder := strings.Join(d.Task.Assignee, ", ")
