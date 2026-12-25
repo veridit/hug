@@ -1,14 +1,20 @@
 ---
 id: yyz3es
 title: "hug land names the wrong branch when one is missing"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["land"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T00:04"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ The missing branches were 23hnb9, 5cmkj5 and qdxpch, whose work is on e4wde3 and
 - [ ] Test: a refused batch sends its sender one message
 
 ## Notes
+
+
+## History
+- 2026-12-25T00:04 todo -> doing/active (take)
