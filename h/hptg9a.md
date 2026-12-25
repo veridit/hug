@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_since: "2026-12-25T06:50"
-review_by: "crab"
 ---
 
 ## Goal
@@ -54,3 +52,10 @@ AFTER (fixtures part), branch hptg9a at d2dbf8ab2 (merged main 7498e8918+11, pus
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
 - 2026-12-25T06:50 doing/active -> doing/review (review)
+- 2026-12-25T06:51 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND d2dbf8ab2. Good work and honest numbers. I scanned a copied board and land fixture: no file names the template's folder, modes are right, fsck is clean, and it merges with 5dvty2 without conflict. Three things:
+  (1) The template is built by whichever test comes first, under that test's clock and environment. staleClock sets task.Now and GIT_AUTHOR_DATE/GIT_COMMITTER_DATE, then calls boardApp: with my probe run alone (/Users/jhf/.jcode/scratch/hptg9a_template_test.go, clock 1000 h back) the board's init commit is dated 13 November, and every later copy would get it. The other way round, a clock test now gets an init commit of today where it had one of its own date before. Both depend on test order and on the CI shard. Rule: when the test has set the clock or a GIT_* date (pinClock, staleClock), boardApp and newLandFix make their own with the commands, as before, and never build the template. Test: after a boardApp under staleClock, the next plain boardApp has an init commit of now, and the first has the pinned date.
+  (2) landTreeFor: lgit and execute call t.Fatal inside once.Do. That ends the goroutine, Once counts as done, lt.err stays nil, and every later test copies a half-made tree and fails for a reason that is not the real one. Set lt.err to 'not finished' before the work and clear it at the end (same for the board template if anything there can stop early). Test it if it is cheap.
+  (3) changelog: 846 s was the go test -json run; the like-for-like pair is 816 to 742 s wall, 838 to 758 CPU s.
+  Then the clock, land and gitcount tests by name plus go vet, no whole cli run by you: my land is loading the Mac and I run the package on the merge with 5dvty2, which also gives the number for check 2.
