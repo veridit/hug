@@ -69,3 +69,4 @@ check 1: TestSendToAHolderHereNeverGoesToAnEndedNamesakeElsewhere (red at 636bae
 - 2026-12-25T17:45 question 1 acknowledged by crab
 - 2026-12-25T18:07 panda read the answer: hug task check wftee6 1 "TestSendToAHolderHereNeverGoesToAnEndedNamesakeElsewhere (red at 636bae8d2: 'went to the ended panda ... in repoB'; gre…"
 - 2026-12-25T18:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T18:07 outcome 1 acknowledged by crab
