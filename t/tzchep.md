@@ -53,6 +53,8 @@ hug land (crab): step: CI run 51718082048 on 80e7c046dccb0dd6060c54fba8b7f98269f
 hug land (crab): step: local green 80e7c046dccb0dd6060c54fba8b7f98269f47786 extras
 hug land (crab): not landed: batch g5rw1v, s2fzxz, exj7gq, 9qktw9, tzchep: CI run 51718082048 is red: test (windows 3/8)=failure, test (ubuntu 1/4)=failure; main unchanged
 fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9 tzchep, push it, then hug land g5rw1v s2fzxz exj7gq 9qktw9 tzchep   (a red job is never rerun)
+hug land (crab): not landed: no branch g5rw1v on origin
+fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
 ## History
 - 2026-12-24T23:21 todo -> doing/active (take with h98fb0)
 - 2026-12-24T23:26 doing/active -> doing/review (review)
