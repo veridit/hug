@@ -137,3 +137,4 @@ fix: fix the defect on the branch of hptg9a en01tv fy8hh9 9j9gsk 8vw5fy, push it
 - 2026-12-25T13:53 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 7f9db2079950f5d005f1b7d07b331bbaaa89fbdb. Branch 8vw5fy. crab's test-only fixes from the red land, reviewed by panda (daa2tn).
+- 2026-12-25T13:53 answer 7 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 14313
