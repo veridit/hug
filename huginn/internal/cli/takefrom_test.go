@@ -126,3 +126,53 @@ func TestTakeFromClearsFormerPlace(t *testing.T) {
 		t.Errorf("plain take dropped the branch: exit %d\n%s", code, out)
 	}
 }
+
+// sdcftn: a todo task held by another (an ended member) is taken over with the
+// same --from/--reason rule as a doing one; the fix line of a refusal is a
+// command that works, never one that sends the reader back.
+func todoHeldFixture(t *testing.T) (*App, string) {
+	t.Helper()
+	a := app(t)
+	execute(t, a, "init")
+	a.Env["HUG_USER"], a.Env["HUG_MODEL"] = "", ""
+	id := execute(t, a, "new", "Held todo", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
+	if code, out := runText(a, "set", id, "--assignee", "hugr"); code != 0 {
+		t.Fatalf("set assignee: exit %d:\n%s", code, out)
+	}
+	if f := taskFile(t, a, id); !strings.Contains(f, `assignee: ["hugr"]`) || !strings.Contains(f, "state: todo") {
+		t.Fatalf("fixture is not a todo held by hugr:\n%s", f)
+	}
+	return a, id
+}
+
+func TestTodoHeldByAnotherIsTakenByItsFixLine(t *testing.T) {
+	t.Parallel()
+	a, id := todoHeldFixture(t)
+	code, out := runText(a, "take", id, "--as", "calf", "--model", "claude-opus-5-5")
+	fix := "fix: hug task take " + id + " --from hugr --reason \"why\" --model MODEL\n"
+	if code != 1 || !strings.Contains(out, "taken by hugr") || !strings.HasSuffix(out, fix) {
+		t.Fatalf("exit %d, want 1 ending %q:\n%s", code, fix, out)
+	}
+	// Run the fix line as printed (MODEL filled in): it must take the task.
+	code, out = runText(a, "take", id, "--from", "hugr", "--reason", "why", "--as", "calf", "--model", "claude-opus-5-5")
+	if code != 0 {
+		t.Fatalf("the fix line was refused: exit %d:\n%s", code, out)
+	}
+	f := taskFile(t, a, id)
+	if !strings.Contains(f, `assignee: ["calf"]`) || !strings.Contains(f, "handed over from hugr") {
+		t.Errorf("the task was not handed over:\n%s", f)
+	}
+}
+
+func TestTodoTakeFromNamesTheHolderWhenWrong(t *testing.T) {
+	t.Parallel()
+	a, id := todoHeldFixture(t)
+	code, out := runText(a, "take", id, "--from", "otter", "--reason", "x", "--as", "calf", "--model", "claude-opus-5-5")
+	want := "fix: hug task take " + id + " --from hugr --reason \"x\" --as calf --model claude-opus-5-5\n"
+	if code != 1 || !strings.Contains(out, "held by hugr, not otter") || !strings.HasSuffix(out, want) {
+		t.Fatalf("exit %d, want 1 ending %q:\n%s", code, want, out)
+	}
+	if f := taskFile(t, a, id); !strings.Contains(f, `assignee: ["hugr"]`) {
+		t.Errorf("a refused take changed the task:\n%s", f)
+	}
+}
