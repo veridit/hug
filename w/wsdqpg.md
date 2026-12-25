@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "3.00"
 doing_since: "2026-12-25T18:33"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T18:39"
 ---
 
 ## Goal
@@ -39,6 +37,9 @@ Formatting only: the same keys and values, shown by a test or a printed comparis
 ## Sessions
 - 2026-12-25T18:33 session pig:01a2af56-b948-755d-ba69-204a17594d25 by panda from pig:hug-base-engineer-975b6a9b
 
+## Reviews
+- 2026-12-25T18:39 review 1 by crab: amend 5038937213465ee904c25ad5a3628c2505ed7fda, findings 1, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
 ## Notes
 
 crab: base it on origin/main only after wftee6 and 1a8gpv are on it (landing since 22:33Z, about 35 minutes; hug task show wftee6 says when). Until then: write the comparison (the maps before and after, key by key, value by value) as a test or a small script, and look for more one-line maps or lists that every command change touches: allowedFlags, boolFlags, usage and details in help.go, readsStdin, dashTable. Formatting only. No pretest. It lands alone, so ask the review as soon as it is ready.
@@ -53,3 +54,6 @@ Correction: tip 5038937213465ee904c25ad5a3628c2505ed7fda is 4 commits over 3517f
 - 2026-12-25T18:39 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T18:39 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:39 review 1 acknowledged by crab
+- 2026-12-25T18:39 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 5038937213465ee904c25ad5a3628c2505ed7fda, 1 finding. The change is proven: I compared the token streams of the four files before and after, they are the same. Take TestDumpMapsForComparison out: it checks nothing, is always skipped, and its job is done (keep the two hashes in your note). Then hug task review wsdqpg --by crab; the merge with main is clean, so you need not wait for the land.
