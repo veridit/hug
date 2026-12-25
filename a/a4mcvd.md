@@ -1,7 +1,7 @@
 ---
 id: a4mcvd
 title: "A release installs on this Mac from a local build, not a download"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T14:04"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "6.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -32,3 +39,7 @@ Measured on v2612.0.51: GitHub builds the archives; this Mac pushes only source.
 - [ ] Live: a release upgrades this Mac with no download of the archive, noted with brew's output
 
 ## Notes
+
+
+## History
+- 2026-12-25T14:04 todo -> doing/active (take)
