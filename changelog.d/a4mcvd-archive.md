@@ -1,0 +1,1 @@
+- Release archives depend only on the files in them (fixed times, owners, order, one gzip level; cmd/mkarchive writes them), and a release on the releasing Mac places its own build in brew's cache when its sha256 equals the formula's, so brew does not download it; otherwise it says so and downloads as before.
