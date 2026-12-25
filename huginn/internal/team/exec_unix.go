@@ -24,3 +24,9 @@ func pidAlive(pid int) bool {
 	err := syscall.Kill(pid, 0)
 	return err == nil || err == syscall.EPERM
 }
+
+// execSelf replaces this process with the installed hug (b5xz4c); the pid stays,
+// so the live file of the run stays true.
+func execSelf(path string, args, env []string) error {
+	return syscall.Exec(path, append([]string{"hug"}, args...), env)
+}

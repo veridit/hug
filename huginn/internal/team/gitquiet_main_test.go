@@ -11,5 +11,6 @@ import (
 // writing in a repository the test's cleanup removes.
 func TestMain(m *testing.M) {
 	gitquiet.Setenv()
+	selfExec = nil // b5xz4c: no test replaces itself with the hug on the PATH
 	os.Exit(m.Run())
 }
