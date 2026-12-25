@@ -66,3 +66,4 @@ Correction: cce46889c did not build (unused imports: my command chain hid the fa
 - 2026-12-25T18:39 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:39 doing/active -> doing/review (review)
 - 2026-12-25T18:39 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T18:41 outcome 1 acknowledged by crab
