@@ -319,7 +319,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 			if d != "" {
 				detail += " (" + d + ")"
 			}
-			add("PiG extension", st == "ok", detail, "hug apps install --dry-run && hug apps install, then restart pig")
+			add("PiG extension", st == "ok" || st == "newer", detail, "hug apps install --dry-run && hug apps install, then restart pig")
 		}
 	}
 	// hug's hook in Antigravity's hooks.json (sqrsna): only where

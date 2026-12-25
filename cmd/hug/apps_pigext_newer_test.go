@@ -199,3 +199,14 @@ func TestAppsPigExtensionMarkerBeforePigInstall(t *testing.T) {
 	}
 	_ = r
 }
+
+// hug setup counts a newer extension as done, as hug apps does.
+func TestSetupPigExtensionRowNewerIsDone(t *testing.T) {
+	asVersion(t, "v2612.0.37")
+	r := pigExtHome(t)
+	pkg := otherExt(t, r, "666666666666", "v2701.0.1")
+	withFakePigAt(t, r, "npm:pi-web-access", pkg)
+	if s := setupPigExt(t); s == nil || !s.Done || s.Do != "" {
+		t.Fatalf("hug setup with a newer hug's extension: %+v, want a done row", s)
+	}
+}
