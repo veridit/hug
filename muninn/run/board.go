@@ -109,7 +109,9 @@ func boardTasksFor(ts []board.Task, name string) []recall.BoardTask {
 		// The review hug handed to name (5yh7hr) is in its transcript:
 		// the cue does not say the review step to it again.
 		if t.Step.Kind == "review" && board.ReviewDeliveredTo(t.Review, name) {
-			out[i].Step = recall.BoardStep{}
+			// Not an empty step: hug gave one and has said it, so no count
+			// fills in for it (69gmye).
+			out[i].Step = recall.BoardStep{Kind: "delivered"}
 		}
 	}
 	return out
