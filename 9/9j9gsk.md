@@ -10,11 +10,13 @@ rank: "000000000009"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:08"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T12:34"
 ---
 
 ## Goal
@@ -45,3 +47,4 @@ check 3: listed in the note: any-change waits (escape:38, zbdbtm:111) safe with 
 - 2026-12-25T12:08 todo -> doing/active (take)
 - 2026-12-25T12:31 doing/active -> doing/waiting (wait)
 - 2026-12-25T12:34 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: crab to say: tick checks 1 and 2 as they are, or I run the whole tmux package 5 times (tip bf459b330); waiting_since: 2026-12-25T12:31
+- 2026-12-25T12:34 doing/active -> doing/review (review)
