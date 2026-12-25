@@ -44,6 +44,7 @@ check 1: TestBuiltInTextsNameTheBoardsOwner at 4a6083dedbad4c2400d7fb02efd0218ab
 check 2: TestShippedTextsNameNoPerson, TestHelpNamesNoRealPerson at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577; mutant: Jørgen put back in architect.md failed the owner test (shipped-text test itself not run as a mutant)
 At 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: {owner}/{owns} in team.go builtIn from hug.toml [people] (long name, else short; 'A, B and C'; none: 'the owner'); texts: common.md 1,6, engineer.md 7, architect 2,9; help.go lines 47,48,70 now Mia/mia. Ran team (ok), repocheck, cli -run Help|Setup|Wait|Ask|Deduce|Review ok. Engineer text size guard (1875) forced '({co}, owner)'. Not run: whole cli package.
 Review answered at 23e305f352503961ae25aa65f8cc6ddc964d6d51: help test loops over Commands; no-people text is 'talks to the owner of the board.' (placeholder {owner} now carries the 'who owns the board' tail, {owns} gone). Ran team (whole), cli -run NamesNoRealPerson.
+hug land (crab): step: replayed 23e305f352503961ae25aa65f8cc6ddc964d6d51 as a1965fa1b907b2d3a9a56fbcd952690504aaab06 onto origin/main 2629a2c96921a323d9762cfa2edab6073ef1efba
 ## History
 - 2026-12-25T12:24 todo -> doing/active (take)
 - 2026-12-25T12:32 doing/active -> doing/review (review: sheep ticked the last own check)
