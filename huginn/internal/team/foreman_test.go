@@ -2,9 +2,9 @@ package team
 
 import (
 	"errors"
-	"regexp"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
