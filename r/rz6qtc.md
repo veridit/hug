@@ -4,11 +4,12 @@ title: "Two weak tests of the folded records and the question's blank lines"
 state: todo
 type: chore
 priority: ""
-assignee: []
-labels: []
+assignee: ["sheep"]
+labels: ["tui"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "2.00"
 ---
 
 ## Goal
