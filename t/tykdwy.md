@@ -63,6 +63,7 @@ landed 87247ed on main 2026-12-25: Test: a reviewer's worktree command is detach
 landed 90a906a on main 2026-12-25: A reviewer's first message gives a detached worktree command (tykdwy)
 landed 52d9190 on main 2026-12-25: Reviewer worktree: second round moves to the new tip, dirty refused, main…
 landed 83b89a0 on main 2026-12-25: Land tykdwy on main (tykdwy)
+hug land (crab): on main 83b89a0f762c3b8903bb71adb1ddbbb6a646b27b (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T00:53 todo -> doing/active (take)
 - 2026-12-25T00:56 doing/active -> doing/review (review: sheep ticked the last own check)
