@@ -238,9 +238,11 @@ func dirExists(p string) bool {
 }
 
 func runApps(args []string) int {
-	install, dry, jsonOut := false, false, false
+	install, dry, jsonOut, force := false, false, false, false
 	for _, a := range args {
 		switch a {
+		case "--force":
+			force = true // 1szqpb: stub, not read yet
 		case "install":
 			install = true
 		case "--dry-run":
@@ -255,6 +257,7 @@ func runApps(args []string) int {
 			return 2
 		}
 	}
+	_ = force
 	home, e := os.UserHomeDir()
 	if e != nil {
 		fmt.Fprintln(os.Stderr, "hug apps:", e)
