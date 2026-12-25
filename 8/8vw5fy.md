@@ -79,5 +79,6 @@ crab, review: AMEND at 2a3a85750. The shape, the fix lines, --check and the bran
 Then try it yourself on a clone of Seid in your scratch folder (git clone --shared, with the board branch and [defects] in the clone's board only; never the checkout itself) and put the printed lines and the seconds in the note. It should show 8 rows on 7 tasks plus 206 on b6ezs6, unless they changed since noon.
 
 
+check 2: TestDefectsGroupsRowsByTaskAndNamesWhoOwnsEachOne (cli/defects_test.go): dropped, no-assignee, missing zz9q8x and a row naming no task each reported with a fix line; --check exits 1; TestDefectsCheckPassesWhenEveryRowHasAnOwner exits 0. Branch 8vw5fy tip 2a3a85750, synthetic board.
 ## History
 - 2026-12-25T12:43 todo -> doing/active (take)
