@@ -3,6 +3,7 @@
 package team
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 )
@@ -26,4 +27,10 @@ func pidAlive(pid int) bool {
 	}
 	p.Release()
 	return true
+}
+
+// execSelf: Windows cannot replace a process, so the run stays on its hug and
+// says so (b5xz4c).
+func execSelf(path string, args, env []string) error {
+	return errors.New("Windows cannot replace a running hug")
 }
