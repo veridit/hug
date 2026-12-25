@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -714,4 +715,58 @@ func TestLandRefusesConflictMarkersInTheMerge(t *testing.T) {
 	if f.ciRefs() != "" {
 		t.Fatalf("pushed %q", f.ciRefs())
 	}
+}
+
+// 9xmegg: a task whose approved commit reaches main on another task's branch
+// leaves landing by itself. A and B are approved at one tip whose commit names
+// only A; hug land A puts the tip on main, B gets the landed note with the
+// approved SHA and nobody is told to land it.
+func TestLandCarriesAnotherTaskApprovedAtTheSameTip(t *testing.T) {
+	f := newLandFix(t, "")
+	a, tip := f.task("Carrier", "carried.txt", "x\n")
+	b := newTicket(t, f.a, "Carried")
+	execute(t, f.a, "take", b, "--model", "test-model", "--as", "wb", "--branch", f.prefix+a)
+	execute(t, f.a, "check", b, "1", "--as", "wb")
+	execute(t, f.a, "review", b, "--by", "crab", "--as", "wb")
+	f.answer(b, "APPROVE "+tip[:10]+" (CI 1 3/3)")
+	if st := stageOf(t, f.a, b); st != "landing" {
+		t.Fatalf("B before the land: stage %q, want landing", st)
+	}
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	if st := stageOf(t, f.a, b); st == "landing" {
+		t.Fatalf("B still in landing after its approved commit %s reached main\nnotes: %s", tip[:7], notesOf(t, f.a, b))
+	}
+	if n := notesOf(t, f.a, b); !strings.Contains(n, "landed "+tip[:7]+" on main") {
+		t.Fatalf("B has no landed note with the approved SHA %s:\n%s", tip[:7], n)
+	}
+}
+
+// 9xmegg: approved on a commit that is not on main, a task stays in landing.
+func TestLandedNoteNeedsTheApprovedCommitOnMain(t *testing.T) {
+	f := newLandFix(t, "")
+	a, _ := f.task("Carrier", "carried.txt", "x\n")
+	other, otherTip := f.task("Other", "other.txt", "y\n")
+	_ = other
+	if code, out := f.land(a); code != 0 {
+		t.Fatalf("land A: exit %d\n%s", code, out)
+	}
+	if st := stageOf(t, f.a, other); st != "landing" {
+		t.Fatalf("a task approved at %s, not on main: stage %q, want landing\n%s", otherTip[:7], st, notesOf(t, f.a, other))
+	}
+}
+
+func stageOf(t *testing.T, a *App, id string) string {
+	t.Helper()
+	s, e := a.open(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.c.Close()
+	d, e := s.s.Get(id)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return d.Task.Stage
 }
