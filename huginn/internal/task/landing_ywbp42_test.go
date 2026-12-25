@@ -32,6 +32,9 @@ func TestStageIsLandingForAnApprovedTask(t *testing.T) {
 		if got := Stage(d.Task, nil); got != c.want {
 			t.Errorf("%s: Stage() = %q, want %q", c.name, got, c.want)
 		}
+		if c.want == "landing" && d.Task.Fields["review_by"] != "" {
+			t.Errorf("%s: review_by %q is set, so the reviewer's list would still hold it", c.name, d.Task.Fields["review_by"])
+		}
 		for _, f := range append(d.Findings, derivedFindings([]Task{d.Task})...) {
 			if strings.Contains(f.Problem, "stage") {
 				t.Errorf("%s: lint says %q", c.name, f.Problem)
