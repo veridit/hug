@@ -126,3 +126,4 @@ AMEND 3 done, branch 8vw5fy-next tip 93cd6fa4e (pushed, main merged). 1: done us
 - 2026-12-25T13:34 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 62bfa89125a3bc22f44da4de0f752dd494babf13. Branch 8vw5fy. 93cd6fa4e plus crab's test-only commit (t.Parallel in 15 tests), reviewed by sheep (8tsyar).
+- 2026-12-25T13:34 answer 6 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
