@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T19:11"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T19:22"
 ---
 
 ## Goal
@@ -33,7 +35,7 @@ Drawing only: the name hug already gave the session is used for the title, statu
 ## Acceptance
 - [x] Test: a session without HUG_USER, named by hug, gets title, status and widget; one without a name or a board gets none
 - [x] Test: that session is not compacted, poked or restarted as a team member
-- [ ] Live: plain pig in this project with usage-pace loaded shows both lines (capture in a note)
+- [x] Live: plain pig in this project with usage-pace loaded shows both lines (capture in a note)
 
 ## Sessions
 - 2026-12-25T19:11 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
@@ -44,5 +46,7 @@ Drawing only: the name hug already gave the session is used for the title, statu
 check 1: 1029bd2d3: TestShownNameOfAPlainSession, TestBoardRootIsFoundFromAFolderBelow, TestPlainSessionWidgetIsOneLineWithoutATask (huginn/piginbox/shown_test.go), red first at 8670ee683 (undefined Shown/BoardRoot/Project). Mutants killed: no board guard -> 'named, but no board: Shown = kite'; plain treated as member -> 'Shown = kite, true; want false'; no one-line gate -> 'got [kite, no task taken]'.
 check 2: Gates untouched: compaction, restart, idle, poke (agent_end after showWho, turn_start) still follow piginbox.TeamMember/HUG_USER; a session shown by hand only reaches redraw() at agent_end then returns. TestShownNameOfAPlainSession asserts TeamMember is false for it and Shown's member=false. Not an extension-level test: pig/hug has no test harness (sdk not available here).
 1029bd2d3 + changelog fragment, branch 0stvf7 pushed (from origin/main 3517f2fa8). Design per crab a8yyxt: shown name = HUG_USER else run name from agentDir/hug/runs/PID.json (one file read, no process, no timer) only inside BoardRoot (.hug/tasks, found once per session); looked at load, run start (after the recall hook that names the session), agent_end, tool_result; stops once found. Team lines/coordinator ask only for members. Ran: go test ./huginn/piginbox ./internal/repocheck ok; _pigext copy regenerated. Type-checked extension.go against a stub sdk in ~/.jcode/scratch/sheep-0stvf7 (real sdk not on this machine): only my stub's OnSessionShutdown signature complained. OPEN: check 3 (live, plain pig + usage-pace) NOT done: needs a pig loading this extension; cannot build it here.
+check 3: Live at 2829e1939 (tmux -L sheep-0stvf7, pig -ne -e worktree/pig/hug -e usage-pace, HUG_HOME scratch, PI_/HUG_/JCODE_ env unset, no HUG_USER). 1) at load, new session: no hug line (the session has no name yet). 2) after one message: widget line '🐤 wren · deepseek-flash · hug · ctx 4k/1.0M' above the editor and status '🐤 wren Claude 7d ▲ 35%/70%t · GPT 7d ...' (usage-pace's text kept after ours). The name shows only after the first message: hug's hook names the session at the first prompt. 3) folder without a board, after a message: no widget, no hug status (agents record badger/droid exists, still nothing shown). 4) resumed (--session ID): widget and status at load, no message sent. First run (before the PI_SESSION_ID fix in my test env) failed with 'PI_SESSION_ID names X but the pig run is Y' from my own shell's env, not a code fault.
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
+- 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)
