@@ -11,12 +11,14 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T01:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_since: "2026-12-25T02:47"
+review_by: "crab"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ For: wren after fg2ngt. Where: one append-only log per machine beside hug's data
 
 ## Acceptance
 - [x] A test: take, check, note, done each write one touch; a refused command writes none
-- [ ] fg2ngt cost for a task touched after this lands comes from touches only (test)
+- [x] fg2ngt cost for a task touched after this lands comes from touches only (test)
 
 ## Notes
 
@@ -45,7 +47,9 @@ sheep: waiting for crab's answer to the three design questions (msg to crab); no
 sheep, crab's Q1 answered by measurement: pig already exposes the session to the bash tool's children: in this session 'env' shows PI_SESSION_ID=01a2ab8c-059e-74cf-9b8a-57b98c86db62 and PI_SESSION_FILE=/Users/jhf/.pig/agent/sessions/--Users-jhf-Projects-hug--/2026-12-25T04-53-30-142Z_01a2ab8c-...jsonl (SDK builtin_tool.go:172 ExposeSessionEnvironment, default true). So no extension change and no env var of ours: the touch records PI_SESSION_ID and PI_SESSION_FILE as given, exact. (JCODE_SESSION_ID in the same env names crab's session, inherited: stale for a pig member, so PI_SESSION_ID wins and JCODE_ is used only when no PI_ id is set.) A call through the MCP server (task_* tools) is a different process: it records what its own env has, else empty; never a guess. Fields: at, member (HUG_USER/--as, empty when none), session, session_file, folder, board, task, cmd. Matching to the session file is by PI_SESSION_FILE, no member+folder+time rule. Writing now: red tests.
 sheep: 9760b11b7 (branch g7db6z; test and fix in one commit, red seen first: cli touch test printed 'touches [], want take note check ... done'; piglog tests did not compile before ReadWith). Built: huginn/touch (Record: one O_APPEND write, no lock, errors dropped, trim of >13-month files only when a month file is first created; Read), cli.Execute -> recordTouch from the reply's task id + changed flag (a refused command, read, or unchanged take: none), session = PI_SESSION_ID/PI_SESSION_FILE (measured in this session's env; JCODE_SESSION_ID only if no PI_ id), member/board empty when unknown; piglog.ReadWith/FoldersWith: a session with touches (by id or file) is read whole, uncached, from them; text reading only before its first touch; cost.go reads 13 months of touches. Mutants, each caught: changed-flag off (TestACommandThatChangedNothing...), PI_ id swapped for JCODE_ (TestEachSuccessful...), text kept after touches (2 piglog tests), no follow (2), no session filter (1), no trim (trim test), keep 1 month (trim test), cache path (Folders test); one survived: the readOnly guard in recordTouch was redundant (reads carry no changed:true) so I removed it. Ran ok: go test ./huginn/internal/cli (810 s with -timeout 50m; the default 10 m times out on this loaded machine, not a failure of a test), piglog, touch, mcp, repocheck, cmd/hug; vet clean. Not run: scripts/pretest (hug land does). Check 1: take/check/note/done/refused/read in TestEachSuccessfulWritingCommandWritesOneTouch; check 2: TestCallsFollowTouchesOnceTheSessionHasThem. Open: the MCP server is a separate process and records only what its own env has (no PI_ id there: session empty, never guessed); 100 parallel appends test ok on this Mac, the 1 KB atomicity rests on POSIX O_APPEND.
 check 1: TestEachSuccessfulWritingCommandWritesOneTouch, 9760b11b7
+check 2: TestCallsFollowTouchesOnceTheSessionHasThem, 9760b11b7
 ## History
 - 2026-12-25T01:43 todo -> doing/active (take)
 - 2026-12-25T01:56 doing/active -> doing/waiting (wait until 2026-12-26)
 - 2026-12-25T02:07 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: crab's answer to the design questions (msg to crab); waiting_since: 2026-12-25T01:56; waiting_until: 2026-12-26
+- 2026-12-25T02:47 doing/active -> doing/review (review: sheep ticked the last own check)
