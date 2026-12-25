@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T00:04"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T00:43"
 ---
 
 ## Goal
@@ -51,3 +53,5 @@ check 3: TestLandRefusedBatchSendsOneMessage red 6786daff4 (3 messages); green: 
   > review by crab
   AMEND, three small things; the branch lookup and the replay are right. (1) The one message still repeats the whole reason and fix for every task. Say it once: 'hug land A B C: not landed: REASON' and one fix line; only text that differs per task goes per task. (2) A resumed land of a batch with a shared tip must resume: a late failure would otherwise cost a full CI run (about 30 minutes today, twice). If the missing 'step: replayed' note of the second task is the reason, write it there too; test it. If it is more than that, tell me what. (3) Cleanup after a land with a shared branch: show in a test that the branch and its worktree are removed once and the second task prints no error or 'kept' line.
 - 2026-12-25T00:23 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T00:43 doing/active -> doing/review (review)
+- 2026-12-25T00:43 panda read the answer: hug task review yyz3es
