@@ -1,14 +1,22 @@
 ---
 id: g5rw1v
 title: "Land fails when an artifact download is retried"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["land"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T23:15"
+doing_with: "e4wde3"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "0.60"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -32,3 +40,7 @@ huginn/internal/land/macos.go localShards makes one temp folder and e.gh (resili
 ## Notes
 
 Measured by crab: the 12 shard artifacts take 22.6 s here, over ghrun.Timeout's 20 s, so every land that uses the local macOS run fails at its last step on this network, twice on 2026-12-25. Fixed for now with a temporary build with a 180 s limit.
+
+
+## History
+- 2026-12-24T23:15 todo -> doing/active (take with e4wde3)
