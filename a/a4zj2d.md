@@ -16,8 +16,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
-waiting_on: "on sz4vk6, a detour crab asked for (xz52bd); resume after its design note"
-waiting_since: "2026-12-25T09:29"
+waiting_on: "five-line status sent to crab; waiting for his yes on the paid Seid fork (checks 1-2) and the check 3 choice"
+waiting_since: "2026-12-25T12:06"
 waiting_asked_by: "panda"
 ---
 
