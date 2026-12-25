@@ -102,3 +102,4 @@ STEP B part 1 at 75c85cfe32545ae643511eaf3e9d34686e7dbf45 (crab gnz6ay): a typed
 - 2026-12-25T15:16 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   AMEND 75c85cfe32545ae643511eaf3e9d34686e7dbf45: step A is right (round 2 read in full), step B is still to do: the poke, 'not reviewed' on the page and in ls, the limits, Counting wired to git. A fresh session takes it from the handover note, on the same branch 33yvtg.
+- 2026-12-25T15:16 answer 2 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 13743
