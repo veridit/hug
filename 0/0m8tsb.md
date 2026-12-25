@@ -30,3 +30,5 @@ Example: 2026-11-19T16:53:02Z, session_badger_1795107151750_18ab71c4418d696b, ho
 - [ ] A day after the fix ships, session_end failures before extraction are 0 on the live store (count in a note)
 
 ## Notes
+
+crab 2026-12-25 09:11Z, live store read-only: 356 session_end captures of jcode carry 'capture failed before extraction', 286 of 535 since 2026-12-05, 4 yesterday. The session id holds its start time: 263 of the 356 ended under 5 s after they began, 91 more under 60 s, 2 later (session_blossom_1797706685424_cd9667e62cad9a21 at 92 s, session_turtle_1796233687632_7ffe95f3188d41e2 at 139 s). So nearly all look like sessions that ended before anyone wrote in them, with nothing to capture, reported as a failure. That is a reading of the ages, not proven: messages is null in the record. To settle: does the capture fail because the transcript is missing or empty? Then that is 'nothing to capture', no error, and the two late ones are the real cases.
