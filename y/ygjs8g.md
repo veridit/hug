@@ -1,7 +1,7 @@
 ---
 id: ygjs8g
 title: "hug team run without a role: pick one, and see who already runs"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
+doing_since: "2026-12-25T19:24"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "5.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,6 +38,13 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 - [ ] Test: without a terminal hug team run refuses as today, with its fix: line
 - [ ] Jørgen: the picker shows me who runs and gets me into the role I pick
 
+## Sessions
+- 2026-12-25T19:24 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
+
 ## Notes
 
 Crab 23:12Z, tried live: hug team run foreman already refuses while Crab runs in jcode ('the board's coordinator crab is live already ... session crab in /Users/jhf/Projects/hug (jcode)'), so use that same lookup (msg LiveSessionsOf) in the picker. Two gaps: hug team ls says 'foreman 0 live' at that same moment, and hug msg who leaves crab out of its list. hug team ls must show the coordinator too.
+
+
+## History
+- 2026-12-25T19:24 todo -> doing/active (take)
