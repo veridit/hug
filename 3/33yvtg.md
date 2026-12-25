@@ -4,12 +4,13 @@ title: "Finished work without a review marker is poked to a review"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["team","plan"]
 rank: "00000000000b"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
+budget: "8.00"
 ---
 
 ## Goal
