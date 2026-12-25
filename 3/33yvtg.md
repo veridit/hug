@@ -116,6 +116,7 @@ landed eb52d94 on main 2026-12-25: a covered poke with another party's check ope
 landed 73460c8 on main 2026-12-25: the ancestor test writes its Windows path as JSON (33yvtg)
 landed 2a72e54 on main 2026-12-25: Land 33yvtg on main (33yvtg)
 hug land (crab): on main 2a72e54951513a2b67777d2db7db9310ba2b8881 (CI RUN 51848453127, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.0.54 (98d2440)
 ## History
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)

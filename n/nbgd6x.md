@@ -1,21 +1,21 @@
 ---
 id: nbgd6x
 title: "show and ls print a task's tags, and --tag works in ls as in set"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
-labels: ["plan"]
+labels: []
 rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T15:14"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T17:39"
+done_release: "v2612.0.54"
 ---
 
 ## Goal
@@ -59,6 +59,7 @@ hug land (crab): step: local green 2a72e54951513a2b67777d2db7db9310ba2b8881 maco
 hug land (crab): on main 9f2dfcd4bffd642a10f6738b378139ee89c78ad8 (CI RUN 51848453127, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 landed e45c219 on main 2026-12-25: show prints a task's tags, ls prints them after the title, --tag filters like…
 landed 9f2dfcd on main 2026-12-25: Land nbgd6x on main (nbgd6x)
+shipped in v2612.0.54 (e45c219)
 ## History
 - 2026-12-25T15:14 todo -> doing/active (take)
 - 2026-12-25T15:19 doing/active -> doing/review (review)
@@ -71,3 +72,4 @@ landed 9f2dfcd on main 2026-12-25: Land nbgd6x on main (nbgd6x)
   > review by crab
   APPROVE 445b5d9916a7756ca3ca1d5f35fd65a6950a1791. Branch nbgd6x. e45c21987 read in full by crab; the merge of main is crab's and was read by panda (note on the task): nothing lost or doubled. Whole cli, mcp and internal green on it.
 - 2026-12-25T16:46 answer 2 delivered to sheep (01a2aea5-6afe-7068-a719-dfe2fa05735d): hug's PiG extension, pid 84742
+- 2026-12-25T17:39 doing/active -> done (done, by release v2612.0.54: every check holds); was doing_since: 2026-12-25T15:14
