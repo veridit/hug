@@ -130,3 +130,4 @@ AMEND 2 done, tip eacbe9a797c68b5f498be1c1ecd152994b1389ce. alignChecks (task/me
 - 2026-12-25T11:23 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE eacbe9a797c68b5f498be1c1ecd152994b1389ce. Branch sz4vk6. The merge is right now: one pairing, one order, one number map, and simpler than round one. I ran vet, task whole, repocheck, cli narrow and tui narrow on this tip: all ok. 250 seeds at 1.8 CPU s is fine. I land it. Next for you is qsv5yk: design note first, my questions are on the task.
+- 2026-12-25T11:23 answer 3 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
