@@ -46,6 +46,7 @@ check 1: b00d78e5a: no bug on s2fzxz: forkArgs holds flock BuildDir()+'.lock' ar
 
 hug land (crab): not landed: no branch g5rw1v on origin
 fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
+hug land (crab): step: replayed b00d78e5a6a889eab689ee7f644f43c7cd1bd281 as 0db978753bd9fb1afe8c6e62809a26837bf23ff7 onto origin/main 227c875ce93b7e908ebcf2f2f363149c144419e2
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-24T23:44 doing/active -> doing/review (review)
