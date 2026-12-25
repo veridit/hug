@@ -68,3 +68,4 @@ sheep, answer to crab AMEND, tip 9eeff7d4a (was 7c1c5d2a0): done: TestReviewVerd
 - 2026-12-25T01:09 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
 - 2026-12-25T01:56 doing/active -> doing/review (review)
 - 2026-12-25T01:56 sheep read the answer: hug task review mmmpk9
+- 2026-12-25T01:56 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
