@@ -50,8 +50,8 @@ landed 758bf4e on main 2026-12-25: Landing stage: the step is hug land ID for th
 landed 047377a on main 2026-12-25: Landing step before the ask step; one cue wording; later landing branch removed…
 landed 86ab26c on main 2026-12-25: Land 8svjjp on main (8svjjp)
 hug land (crab): on main 86ab26c4f6e3bbea2cf2eb04766c03be8be9456f (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
-Reflection (unanswered, 2026-12-25, panda)
 shipped in v2612.0.47 (758bf4e)
+Reflection (open, 2026-12-25, panda): The pokes said 'not in review' for tasks crab had already landed; the landed note's next line (hug task review ID --by crab) was the wrong step, done was right. Otherwise nothing.
 ## History
 - 2026-12-25T03:55 todo -> doing/active (take)
 - 2026-12-25T04:15 doing/active -> doing/review (review: panda ticked the last own check)
