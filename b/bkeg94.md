@@ -18,6 +18,8 @@ estimate: "3.00"
 held_by: ["panda"]
 review_by: "crab"
 review_since: "2026-12-25T07:57"
+revised_budget: true
+budget: "10.00"
 ---
 
 ## Goal
