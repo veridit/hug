@@ -164,7 +164,7 @@ func TestTmuxMarkedRequest(t *testing.T) {
 	}
 
 	// Esc: nothing written, the marks stay.
-	send("Escape")
+	escape(t, screen, send)
 	wait("esc", []string{"3 marked · "}, "REQUEST FOR")
 	if log := run("git", "-C", tasks, "log", "--format=%s"); strings.Contains(log, "request") {
 		t.Fatalf("Esc wrote a request:\n%s", log)

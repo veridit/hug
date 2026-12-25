@@ -131,7 +131,7 @@ func TestTmuxSearchResults(t *testing.T) {
 		t.Fatalf("Enter: %q\n%s", selected(s), s)
 	}
 	// Check 4, Esc after Enter: all tasks, k5q120 selected and in view.
-	send("Escape")
+	escape(t, capture, send)
 	s = wait("found k5q120, row 1 of 1 in LINT")
 	frame("3-esc-after-enter.ansi")
 	if !isSel(s, "k5q120") || !strings.Contains(s, "filter: none") {
@@ -157,16 +157,18 @@ func TestTmuxSearchResults(t *testing.T) {
 	if !strings.Contains(s, "k5q120") {
 		t.Fatalf("the page is not k5q120:\n%s", s)
 	}
-	send("Escape")
+	escape(t, capture, send)
 	s = wait("found: / k5q120")
 	// Esc after a pick: all tasks, the pick selected and in view.
-	send("k", "Escape")
+	send("k")
+	escape(t, capture, send)
 	s = wait("found " + walked[1] + ", row")
 	if !isSel(s, walked[1]) || strings.Contains(s, "found: /") {
 		t.Fatalf("Esc after Enter: %q\n%s", selected(s), s)
 	}
 	// Esc while typing: back on the task before /.
-	send("/", "k5q120", "Escape")
+	send("/", "k5q120")
+	escape(t, capture, send)
 	s = wait("All tasks")
 	if !isSel(s, walked[1]) {
 		t.Fatalf("Esc while typing: %q, want %s again\n%s", selected(s), walked[1], s)
@@ -176,9 +178,10 @@ func TestTmuxSearchResults(t *testing.T) {
 	wait("filter: [/ k5q120]")
 	send("Enter")
 	wait("Esc back")
-	send("Escape", "v", "b")
+	escape(t, capture, send, "Esc back")
+	send("v", "b")
 	wait("filter: [/ k5q120]")
-	send("Escape")
+	escape(t, capture, send)
 	s = wait("HUG · repo · overview")
 	if !strings.Contains(s, "filter: [/ k5q120]") {
 		t.Fatalf("Esc cleared the chip\n%s", s)

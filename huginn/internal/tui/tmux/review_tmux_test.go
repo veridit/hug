@@ -97,6 +97,7 @@ func TestTmuxTakeForReviewAndGiveBack(t *testing.T) {
 		return ""
 	}
 	send := func(keys ...string) { tmux(append([]string{"send-keys", "-t", "review:0.0"}, keys...)...) }
+	capture := func() string { return tmux("capture-pane", "-p", "-t", "review:0.0") }
 
 	wait("HUG · repo · overview")
 	send("#aaaaaa")
@@ -130,7 +131,7 @@ func TestTmuxTakeForReviewAndGiveBack(t *testing.T) {
 	}
 
 	// t on my own task: give it back, keeping its stage.
-	send("Escape")
+	escape(t, capture, send)
 	wait("HUG · repo · overview   ") // # opened it over the overview (ht3cdx)
 	send("#bbbbbb")
 	wait("JUMP TO ID")
@@ -150,7 +151,7 @@ func TestTmuxTakeForReviewAndGiveBack(t *testing.T) {
 		t.Fatalf("doing_since or the assignee stayed:\n%s", b)
 	}
 	// Taken for review and given back: todo/review again, review_by kept.
-	send("Escape")
+	escape(t, capture, send)
 	wait("HUG · repo · overview   ") // # opened it over the overview (ht3cdx)
 	send("#aaaaaa")
 	wait("JUMP TO ID")

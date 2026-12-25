@@ -121,7 +121,7 @@ func TestTmuxNFromTheOverviewOpensTheNewTask(t *testing.T) {
 	wait("confirm", []string{"Tmux fresh"})
 	send("Enter")
 	wait("page", []string{"overview › NEXT UP", "no dependencies"}, "new title", "Confirm")
-	send("Escape")
+	escape(t, screen, send)
 	rows := wait("rows", []string{"Tmux fresh"}, "no dependencies")
 	cursor := ""
 	for _, l := range strings.Split(rows, "\n") {
@@ -249,7 +249,7 @@ func TestTmuxNOnAnEpicChildMakesATaskItWaitsFor(t *testing.T) {
 	if got := strings.TrimSpace(run("grep", "^parent:", file)); strings.Trim(strings.TrimPrefix(got, "parent:"), " \"") != "000001" {
 		t.Fatalf("%s: %q, want parent: 000001", file, got)
 	}
-	send("Escape")
+	escape(t, screen, send)
 	// The page names what it now waits for: its stage line 'depends on ID'
 	// at 80x24, where the DEPENDENCIES list sits below the fold since the
 	// epic line (y5hkqc) took a header row; the model test checks the list.

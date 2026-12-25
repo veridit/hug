@@ -173,7 +173,7 @@ func keepView(t *testing.T, tmux func(...string) string, socket, dir, binary, vi
 		}
 		panes[id[1]] = map[string]string{"overview": "NEXT UP", "board": "TODO"}[view]
 		opened("S c", id[1])
-		send("Escape")
+		escape(t, capture, send)
 		s = wait("HUG · repo · " + view + " ")
 		inView("Esc from the new task", s)
 		selected(id[1], s)
@@ -181,13 +181,13 @@ func keepView(t *testing.T, tmux func(...string) string, socket, dir, binary, vi
 		// # and ': goto' open over the view; Esc goes back to it.
 		send("#", "dddddd", "Enter")
 		opened("# dddddd", "dddddd")
-		send("Escape")
+		escape(t, capture, send)
 		s = wait("HUG · repo · " + view + " ")
 		inView("Esc from # dddddd", s)
 		selected("dddddd", s)
 		send(":", "goto bbbbbb", "Enter")
 		opened("': goto bbbbbb'", "bbbbbb")
-		send("Escape")
+		escape(t, capture, send)
 		s = wait("HUG · repo · " + view + " ")
 		inView("Esc from ': goto bbbbbb'", s)
 		selected("bbbbbb", s)
