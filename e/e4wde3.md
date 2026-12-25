@@ -50,6 +50,7 @@ fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
 hug land (crab): step: replayed 2b405ee09ec33796e3835602684ade0739504824 as 227c875ce93b7e908ebcf2f2f363149c144419e2 onto origin/main 827be6cf83d476cbdf4bc0a992961221027a064d
 hug land (crab): step: pushed 0db978753bd9fb1afe8c6e62809a26837bf23ff7 to ci/g5rw1v-s2fzxz-exj7gq-9qktw9-tzchep-e4wde3-kt4t3j-land
 hug land (crab): step: CI run 51719958291 on 0db978753bd9fb1afe8c6e62809a26837bf23ff7
+hug land (crab): step: local green 0db978753bd9fb1afe8c6e62809a26837bf23ff7 extras
 ## History
 - 2026-12-24T22:24 todo -> doing/active (take)
 - 2026-12-24T23:39 doing/active -> doing/review (review: panda ticked the last own check)
