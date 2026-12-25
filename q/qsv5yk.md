@@ -113,3 +113,4 @@ AMEND done, tip e502395c7 (pushed; main merged, already up to date). 1 restart: 
   2. wakeTarget looks from m.From.Folder only. A member that set the wake from its task's worktree has no such folder after the land (hug land removes it): locate fails, and the wake goes to the recorded, dead session. Look from the wake's own repository instead (the folder that o.GitDir belongs to), or try From, To, then that. Test: set from a worktree, remove the worktree, restart the name, fire: the new session gets it.
   
   I am running msg, team, run, env, repocheck, cmd/hug, -race on the wake tests and a Windows vet on e502395c7 now; you hear from me only if something fails. After this: narrow runs are enough (Wake tests, msg whole once). Then I land it.
+- 2026-12-25T11:55 answer 2 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
