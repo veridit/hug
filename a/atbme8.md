@@ -127,6 +127,7 @@ FORGETTING (re-reads after a compaction), measured only where logs have it: 3 re
 
 LIMITS. Compaction in these logs began on 12-10 and reached members on 12-24, so every compaction cost here is modelled from 3 real ones; price per model from the logs' cost fields; no cache-expiry (5 min) effect modelled for idle gaps, which would raise the cost of calls after a pause for both sides alike; sessions not tasks; the log has only this project's PiG sessions (not seid-lang). My earlier run of this script forgot the input price (it was 0) and showed summaries at about a fifth of the cost; this note is from the fixed one.
 PROPOSAL, no code: keep 256k. Do not lower it for engineers on this evidence; the case for 150-200k would rest on forgetting costs less than a re-read, which the logs cannot yet show. What would change this: more real compactions (at 256k there will be ~12 a month at the current rate), and then compare after-compaction re-reads and cost per task on those.
+panda 2026-12-25: crab ruling z3jk54: 256k stays; no change. Table is the note 'COMPACTION THRESHOLD TABLE' above; idle compaction replay is on 5wpha8.
 ## History
 - 2026-12-10T15:08 todo -> doing/active (take)
 - 2026-12-10T15:19 doing/active -> doing/review (review: hugr ticked the last own check)
