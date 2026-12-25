@@ -42,6 +42,7 @@ check 1: red c11bab046 TestReplayFolderIsUnderTheCacheOnePerRepository ('replay 
 check 2: TestLandRemovesTheOldReplayFolderInGit: an old registered worktree in .git/hug-land/replay is removed and git worktree list has no hug-land entry; mutant (old folder not removed) fails it. It passed before the move (same path was removed anyway), so no red; hug-land.lock stays at common/hug-land.lock, tcarja lock tests unchanged and pass
 hug land (crab): step: replayed 02128afb06e2c631fd1293ab79d31da9ded84a41 as 51e3752908f30deccd06a1742cd7b68fd153d454 onto origin/main 58d4bdf825ce5339a722803688dda1021f0ddb17
 hug land (crab): step: pushed c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e to ci/yyz3es-8jrwgc-ywbp42-tykdwy-xf91ra-land
+hug land (crab): step: CI run 51731709463 on c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e
 ## History
 - 2026-12-25T00:43 todo -> doing/active (take)
 - 2026-12-25T00:55 doing/active -> doing/review (review: panda ticked the last own check)
