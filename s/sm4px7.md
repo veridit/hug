@@ -1,7 +1,7 @@
 ---
 id: sm4px7
 title: "Shorten the hug section that setup puts in every project's AGENTS.md"
-state: todo
+state: "doing"
 type: chore
 priority: ""
 assignee: ["panda"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T02:21"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ agentSection in huginn/internal/cli/setup.go; its tests pin some wordings. After
 - [ ] Crab reads the new text before it lands
 
 ## Notes
+
+
+## History
+- 2026-12-25T02:21 todo -> doing/active (take)
