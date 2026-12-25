@@ -1,7 +1,7 @@
 ---
 id: hyexyj
 title: "Fix lines on Windows quote with double quotes, which bash and PowerShell expand"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
+doing_since: "2026-12-25T19:42"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -27,6 +34,13 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 - [ ] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
 - [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
 
+## Sessions
+- 2026-12-25T19:42 session pig:01a2af95-63d6-738d-bca8-fb5bec5fcefb by sheep from pig:hug-base-engineer-32a6d1bc
+
 ## Notes
 
 Crab: base on origin/main. First show the fault on a real Windows machine: a branch ci/hyexyj with only the test, one CI run, at most two. Design in five lines to crab before the fix. Budget 6.
+
+
+## History
+- 2026-12-25T19:42 todo -> doing/active (take)
