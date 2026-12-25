@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T10:48"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 - [x] Test: m grabs a check, j/k move it, Enter saves once, Esc puts it back
 - [x] Test: an open question about a moved check still points at that check, and ticking it answers the question
 - [x] Test: a command does the same, and refuses with a fix line when the check has changed
-- [ ] Golden: the ACCEPTANCE heading names the move key beside + and -, also at 80 columns
+- [x] Golden: the ACCEPTANCE heading names the move key beside + and -, also at 80 columns
 - [ ] Jørgen moves a check without looking up how, after release
 
 ## Notes
@@ -80,5 +82,7 @@ crab rnz5t7 answers: m only (check 1 of this task to strike), --expect required 
 check 2: TestMGrabsACheckJKMoveItAndEnterWritesOnce and TestEscPutsAGrabbedCheckBack (huginn/internal/tui/sz4vk6_test.go): m grabs, j/k move on screen with no write, Enter one commit, Esc restores; red first, mutants: no showMarked and unmapped questions killed
 check 3: TestMoveCheckCarriesTheOpenQuestionsAndLeavesTheRecord (task) and TestAnOpenQuestionFollowsItsGrabbedCheck (tui): open question and asked_check follow, ticking the moved check answers it; mutants no-renumber and no-fields killed
 check 4: TestSetMoveCheckMovesItAndSaysWhatMoved and TestSetMoveCheckRefusesAChangedCheckWithAFixLine (cli), TestMoveCheckRefusesACheckThatHasChangedAndWritesNothing (task); mutant no-expect killed
+check 5: TestAcceptanceHeadingNamesMToMove at 80 and 100 columns, goldens updated with the heading line only
 ## History
 - 2026-12-25T09:29 todo -> doing/active (take)
+- 2026-12-25T10:48 doing/active -> doing/review (review: panda ticked the last own check)
