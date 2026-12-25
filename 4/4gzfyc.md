@@ -46,6 +46,7 @@ check 3: 3bb51fc41: red tests (TestShippedSectionHashesEndWithToday, TestBoardCu
 hug land (crab): step: replayed ea10ee099c526d529a4f4f4c8a451286634eb748 as 57c7091cb4cfce7fa5c128c6ad40f4ce5058d4d4 onto origin/main 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f
 hug land (crab): step: pushed 36f10cb8c994dd45912edbd52b9d07b83f58381a to ci/4gzfyc-vgpbbf-q5fc65-land
 hug land (crab): step: CI run 51741123767 on 36f10cb8c994dd45912edbd52b9d07b83f58381a
+hug land (crab): step: local green 36f10cb8c994dd45912edbd52b9d07b83f58381a extras
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:57 doing/active -> doing/review (review: panda ticked the last own check)
