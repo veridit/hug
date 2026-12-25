@@ -62,3 +62,4 @@ Review AMEND #2 answered at 7d9411986a28c34c2b85c88913994aaedb2841fc (was the pr
 - 2026-12-25T04:05 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
 - 2026-12-25T04:17 panda read the answer: hug task note hx6xj7 "Review AMEND #2 answered at 7d9411986a28c34c2b85c88913994aaedb2841fc (was the previous tip): scripts/pretest decides on…"
 - 2026-12-25T04:17 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T04:17 outcome 2 acknowledged by crab
