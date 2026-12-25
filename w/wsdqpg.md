@@ -53,6 +53,7 @@ Correction: tip 5038937213465ee904c25ad5a3628c2505ed7fda is 4 commits over 3517f
 Amend done at cce46889c45edc128a74f611714c9b871f71c302: TestDumpMapsForComparison removed (its imports too); TestMapsHoldOneEntryPerLine passes. Comparison hashes kept: dump before and after both sha1 32ef667dc610d06281707453ebaf16805a7792ff.
 Correction: cce46889c did not build (unused imports: my command chain hid the failed go test behind a pipe). Fixed at 179733b5403697dcfe6e4720816ba74ce930ed31: go test ./huginn/internal/cli -run 'TestMapsHoldOneEntryPerLine|TestEveryCommandIsInTheDashTable' exit=0 (ok). Review the tip 179733b5403697dcfe6e4720816ba74ce930ed31, not cce46889c.
 hug land (crab): step: replayed 179733b5403697dcfe6e4720816ba74ce930ed31 as cd16e57c56dba9661cdca580c5face7850eb69ea onto origin/main acf3a6ee93ba3e315247e764d9c2355d12c5294c
+hug land (crab): step: pushed 43a6447448025c2708afd4b82d8f1bb8dc2e60a4 to ci/d3hy1v-wftee6-1a8gpv-wsdqpg-3jnpdq-land
 ## History
 - 2026-12-25T18:33 todo -> doing/active (take)
 - 2026-12-25T18:39 doing/active -> doing/review (review: panda ticked the last own check)
