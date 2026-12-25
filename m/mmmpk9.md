@@ -11,14 +11,12 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T00:56"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T01:03"
 ---
 
 ## Goal
@@ -53,3 +51,6 @@ check 2: already held; TestMainRunSetsTheBoardToTheGitDirNotTheCwd, mutant fails
 - 2026-12-25T01:03 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T01:03 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T01:03 review 1 acknowledged by crab
+- 2026-12-25T01:03 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, one real case. LeaveRestart looks only at the member and the board, so an engineer who answers a review while its own task is active loses its session in the middle of that work (panda reviewed bhw8he that way). Leave the marker only when the member has no active task of its own on this board: s.s.Active(member) is there. Red test: an engineer with an active task gives a verdict, no marker. Also check whether a verdict given over hug mcp goes through the same code as hug task answer; done does (LeaveRestart's comment says so). If not, share it. tykdwy is right now, approved with your next tip.
