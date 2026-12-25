@@ -43,6 +43,7 @@ check 1: TestStageIsLandingForAnApprovedTask (task) red at e64ff7f49-era stash, 
 check 2: crab ruling jjtyw7: no git call; a new review or an answer asking for changes makes it active again, a bare new tip does not (the land refuses another tip). Tests: cases 'approved, then AMEND' and 'approved, then a new review' in TestStageIsLandingForAnApprovedTask
 check 3: an approved task has no review_by (the answer clears the review fields) and stage landing, so the reviewer's list (tui forYou: stage review + review_by) lacks it; asserted in TestStageIsLandingForAnApprovedTask (review_by empty). No tui golden changed
 hug land (crab): step: replayed 68e0f23d885693d357b336e71dc349a4d65f7b68 as f5c441c08a82ea49e987e47f8ed9a6ce7bff3996 onto origin/main 51e3752908f30deccd06a1742cd7b68fd153d454
+hug land (crab): step: pushed c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e to ci/yyz3es-8jrwgc-ywbp42-tykdwy-xf91ra-land
 ## History
 - 2026-12-24T23:34 todo -> doing/active (take)
 - 2026-12-25T00:50 doing/active -> doing/review (review: sheep ticked the last own check)
