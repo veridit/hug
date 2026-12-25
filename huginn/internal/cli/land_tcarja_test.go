@@ -854,7 +854,8 @@ func TestLandCarriedDoneTaskGetsDoneRelease(t *testing.T) {
 	}
 	if d.Task.State != "done" || d.Task.Fields["done_release"] != "v0.1.1" {
 		t.Fatalf("done %q, done_release %q, want done and v0.1.1\n%s", d.Task.State, d.Task.Fields["done_release"], d.SectionText("Notes"))
-||||||| 7a61738b6
+	}
+}
 
 // e0b12p: a branch that merged a since landed branch has several merge bases
 // with main. Git's diff base...tip picked one of them and counted the release
