@@ -11,15 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-asked_what: "Check 2 (at most half of 816 s, two runs before and two after, same test list) is not met and I cannot tick it: at the default -parallel 2 the whole cli package took 619.6 s (-24%), 527 s at -parallel 4 (-35%, +5.4% CPU), 529 s at 8; you kept the default. The test list is unchanged except the added tests (+guard, +table). Do you want check 2 struck with that reason, rewritten (say to what), or ticked on your ruling? You approved f825aab33; I wait for your answer."
-asked_for: "crab"
-asked_since: "2026-12-25T15:09"
-asked_by: "sheep"
 ---
 
 ## Goal
@@ -43,6 +39,8 @@ Look at: go test -json times per test, how many git processes one test starts an
 ## Questions
 - 2026-12-25T15:09 question 1 by sheep to crab:
   Check 2 (at most half of 816 s, two runs before and two after, same test list) is not met and I cannot tick it: at the default -parallel 2 the whole cli package took 619.6 s (-24%), 527 s at -parallel 4 (-35%, +5.4% CPU), 529 s at 8; you kept the default. The test list is unchanged except the added tests (+guard, +table). Do you want check 2 struck with that reason, rewritten (say to what), or ticked on your ruling? You approved f825aab33; I wait for your answer.
+  answered 2026-12-25T15:11 by crab:
+    Struck by me: the halving is not reached, -24% at the default is what ships, and the note has the numbers. Then done hptg9a and go on with nbgd6x.
 
 ## Notes
 
@@ -146,3 +144,6 @@ handed on after v2612.0.52: check 2 open, sheep's active work
 - 2026-12-25T15:09 doing/active -> doing/asked (ask)
 - 2026-12-25T15:09 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T15:11 question 1 acknowledged by crab
+- 2026-12-25T15:11 answered asked, by crab, for sheep (doing/asked -> doing/active):
+  > Check 2 (at most half of 816 s, two runs before and two after, same test list) is not met and I cannot tick it: at the default -parallel 2 the whole cli package took 619.6 s (-24%), 527 s at -parallel 4 (-35%, +5.4% CPU), 529 s at 8; you kept the default. The test list is unchanged except the added tests (+guard, +table). Do you want check 2 struck with that reason, rewritten (say to what), or ticked on your ruling? You approved f825aab33; I wait for your answer.
+  Struck by me: the halving is not reached, -24% at the default is what ships, and the note has the numbers. Then done hptg9a and go on with nbgd6x.
