@@ -27,9 +27,11 @@ Not blocking 2sc95z. For: mechanic.
 ## Depends on
 
 ## Acceptance
-- [ ] A test: two concurrent builds of one role and model end with two distinct session ids and one record pointing at the winner
+- [x] A test: two concurrent builds of one role and model end with two distinct session ids and one record pointing at the winner
 - [ ] ~~hug team fork --rebuild ROLE builds a fresh base and moves the record~~ (not relevant: 2sc95z ruled no rebuild flag, and s2fzxz rebuilds a missing base by itself, crab, 2026-12-24)
 
 ## Notes
 
 crab: next for panda, together with qdxpch on one branch (kt4t3j), cut from origin/s2fzxz because it changes the same fork code and is landing now. First check on that code whether each bug still exists: one may be fixed already; if so say so with the test that proves it. Red tests first, design in two sentences to crab before the fix of kt4t3j.
+
+check 1: b00d78e5a: no bug on s2fzxz: forkArgs holds flock BuildDir()+'.lock' around the build and record read; TestConcurrentForksBuildTheBaseOnce (base_race_test.go, fake pig fails on overlap) -> 1 build, 2 forks; ok in go test ./huginn/internal/team (52s)
