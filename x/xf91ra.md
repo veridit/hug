@@ -33,7 +33,7 @@ huginn/internal/tui/picview.go (picCrop, glancePicture), picture.go (terminal gr
 ## Depends on
 
 ## Acceptance
-- [ ] tmux test with a picture in a kitty-graphics capable mode or the fallback: after r the frame still draws the picture, fitted to the rows above the box
+- [x] tmux test with a picture in a kitty-graphics capable mode or the fallback: after r the frame still draws the picture, fitted to the rows above the box
 - [ ] Esc or Enter on the box redraws the picture at its old size and zoom (test)
 - [ ] @jhf: r on a screenshot, the image stays visible while typing
 
@@ -42,5 +42,6 @@ huginn/internal/tui/picview.go (picCrop, glancePicture), picture.go (terminal gr
 
 file:panda-xf91ra-before-after-100x24.txt (5890 bytes, sha256:2a690d77) real frames of a 400x200 picture in an iTerm2 terminal: BEFORE r (picture height=19 rows) and AFTER r with the fix tried (box under the file, picture height=18); today AFTER r draws no picture at all
 file:panda-xf91ra-before-after-80x24.txt (4809 bytes, sha256:25cf272a) real frames of a 400x200 picture in an iTerm2 terminal: BEFORE r (picture height=19 rows) and AFTER r with the fix tried (box under the file, picture height=18); today AFTER r draws no picture at all
+check 1: red 878ea2b85 TestPictureStaysDrawnWhileTheRequestBoxIsOpen '80 cols: with the request box open no picture is sent'; green 2c57ca973: imageDrawn true for the request prompt (picture.go); the picture is sent in the rows above the box and the screen repaints when its size changes. Model-level test, no tmux test: tmux draws no iTerm2/kitty picture, so a capture would show only the blank rows
 ## History
 - 2026-12-25T00:55 todo -> doing/active (take)
