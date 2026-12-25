@@ -52,6 +52,7 @@ AFTER (fixtures part), branch hptg9a at d2dbf8ab2 (merged main 7498e8918+11, pus
 Review answer at 56ab7edc8c5dd60b8fac31d1236c613b945774e9 (was d2dbf8ab2): (1) done: plainClock() (task.Now pointer is not time.Now, or GIT_AUTHOR/COMMITTER_DATE set) makes app(), boardApp and newLandFix build their own with the commands; test TestTemplatesAreNeverBuiltUnderASetClock (staleClock first: init commit has pinned date; next plain boardApp: not old); mutant plainClock()==true fails it with 'a plain boardApp after a stale one has an init commit dated 2026-11-13'. (2) done: lt.err is set 'not finished' before the work, cleared at its end, so a t.Fatal inside Once leaves later tests a clear error; no test of it (a Fatal cannot be injected cheaply); the repo and board templates return errors, never Fatal. (3) done: changelog now 816 to 742 s wall, 838 to 758 CPU s. Ran by name: gitcount, gitonce, stale, clock files' tests, TestLandApproved/Red, TestFixtureGit; go vet; repocheck ok. No whole cli run.
 hug land (crab): step: replayed 56ab7edc8c5dd60b8fac31d1236c613b945774e9 as 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9 onto origin/main 48f0a27582b2a3baafc927dea7f608f1e5f423fa
 hug land (crab): step: pushed 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9 to ci/5dvty2-hptg9a-land
+hug land (crab): step: CI run 51774060797 on 7a61738b6cadaf294aae6a3d6b35a4e44a68f8a9
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
 - 2026-12-25T06:50 doing/active -> doing/review (review)
