@@ -56,3 +56,4 @@ check 2: 0f9e9ec96: each fold must show its own text and not the other's. Mutant
 - 2026-12-25T19:11 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 0f9e9ec96acf3fa575340523b3a1ccf468b3b763. Branch rz6qtc. It lands after 3jnpdq.
+- 2026-12-25T19:11 answer 1 delivered to sheep (01a2af71-74b9-7765-b592-19a7652d3592): hug's PiG extension, pid 4270
