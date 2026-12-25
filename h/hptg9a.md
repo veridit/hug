@@ -101,3 +101,4 @@ Review 3 answered at 8470da0b140035b18a61e41da4f8580f98a41119 (was c7963dbf8): (
   THE GOAL (check 2, 408 s): not met at the default, met at -parallel 8 (406 s). You did not write the CPU seconds of that run. After the lands, on a quiet Mac, measure the final commit once at -parallel 2, 4 and 8, each with wall, CPU s and the load. If 4 or 8 costs at most 5% more CPU than 2, propose the number for pretest and the land's Mac tests; I decide then. Do not tick check 2 yet.
 - 2026-12-25T12:12 answer 3 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T12:15 sheep read the answer: hug task note hptg9a "Review 3 answered at 8470da0b140035b18a61e41da4f8580f98a41119 (was c7963dbf8): (1) done: TestWriteEndsInterruptedSyncRe…"
+- 2026-12-25T12:15 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
