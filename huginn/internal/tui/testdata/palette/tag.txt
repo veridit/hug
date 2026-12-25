@@ -27,8 +27,8 @@ GLOBAL
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 3 choices, A_____'s first · type to narrow · › opens a level                              
-Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+Palette · 3 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == row A, : tag+ 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
 view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
@@ -58,8 +58,8 @@ TASK A_____ A
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 2 choices, A_____'s first · type to narrow · › opens a level                              
-Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+Palette · 2 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == row A, : tag- 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
 view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
@@ -89,8 +89,8 @@ TASK A_____ A
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 1 choices, A_____'s first · type to narrow · › opens a level                              
-Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+Palette · 1 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == A and B marked, : tag+ 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
 view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
@@ -120,8 +120,8 @@ TASK C_____ C
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 3 choices, C_____'s first · type to narrow · › opens a level                              
-Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+Palette · 3 choices, C_____'s first · type to narrow · › has more choices: Enter shows them         
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == task page A, : tag
 HUG · list                                                                                          
 [todo]  [feature]  unassigned                                                                       
@@ -151,5 +151,5 @@ GLOBAL
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 3 choices, A_____'s first · type to narrow · › opens a level                              
-Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                     
+Palette · 3 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      

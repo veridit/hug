@@ -17,7 +17,7 @@
 # (and scripts/test-pretest.sh when this script or its test changed); a change to
 # go.mod or go.sum runs every package.
 # It prints the package list, then go test's ok/FAIL lines, from
-#   GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m PACKAGES
+#   HUG_TMUX_STRICT=1 GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m PACKAGES
 # Busy CPU: the tmux guard's rule (huginn/internal/tui/tmux/tmux_test.go), both
 # reading internal/cpuidle (r1vgmr): when under 20% of the CPU is idle it waits
 # up to 3 minutes, then prints each package it skipped and exits 2, unless
@@ -185,12 +185,23 @@ while [ "$extras" = 0 ]; do
   $sleeper 30; waited=$((waited + 30))
 done
 
-rc=0
+rc=0; skipped=0
 if [ -n "$pkgs" ]; then
   log="$WT/.pretest.log"
   # shellcheck disable=SC2086
-  GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m $(printf '%s\n' "$pkgs" | tr '\n' ' ') >"$log" 2>&1 || rc=1
+  HUG_TMUX_STRICT=1 GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m $(printf '%s\n' "$pkgs" | tr '\n' ' ') >"$log" 2>&1 || rc=1
   grep -E '^(ok|FAIL|\?|--- FAIL|panic)' "$log"
+  # Screen tests the CPU guard skipped (HUG_TMUX_STRICT, hx6xj7) are the busy
+  # rule, not a defect, when the tmux package is the only one that failed (a
+  # build or link failure prints "FAIL pkg [build failed]", no "--- FAIL") and
+  # its log has the skip line and no "--- FAIL" or panic. The run goes on to
+  # the script tests below; the skip is said, and exits 2, at the end.
+  if [ "$rc" = 1 ] && grep -qE '^hug: [0-9]+ screen tests? skipped: CPU busy' "$log" && ! grep -qE '^(--- FAIL|panic)' "$log" \
+     && [ -z "$(grep -E '^FAIL[[:space:]]+[^[:space:]]' "$log" | grep -vE '/huginn/internal/tui/tmux([[:space:]]|$)')" ]; then
+    skipped=1; rc=0
+    echo "$ME: the CPU was busy; skipped:"
+    grep -E '^(hug: [0-9]+ screen tests? skipped|fix: go test .*-run)' "$log" | sed 's/^/  skipped: /'
+  fi
   if [ "$rc" = 1 ]; then echo "$ME: go test failed; its full output:"; cat "$log"; fi
 fi
 if [ "$scripts" = 1 ]; then
@@ -199,5 +210,10 @@ fi
 if [ "$pretest_self" = 1 ]; then
   if bash scripts/test-pretest.sh >"$WT/.self.log" 2>&1; then echo "ok  scripts/test-pretest.sh"; else rc=1; echo "FAIL scripts/test-pretest.sh"; cat "$WT/.self.log"; fi
 fi
-if [ "$rc" != 0 ]; then echo "fix: read the first FAIL above; fix the defect and commit; scripts/pretest $BASE again" >&2; fi
-exit "$rc"
+if [ "$rc" != 0 ]; then echo "fix: read the first FAIL above; fix the defect and commit; scripts/pretest $BASE again" >&2; exit "$rc"; fi
+if [ "$skipped" = 1 ]; then
+  if [ "$allow_skip" = 1 ]; then echo "$ME: --allow-skip: exit 0 with the screen tests above NOT run"; exit 0; fi
+  echo "fix: scripts/pretest $BASE   (when the CPU is freer; or --allow-skip to land without them)" >&2
+  exit 2
+fi
+exit 0

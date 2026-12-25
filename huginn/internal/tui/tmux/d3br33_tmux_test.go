@@ -123,7 +123,7 @@ func TestTmuxNewChildFromATaskPage(t *testing.T) {
 	goldenFile(t, filepath.Join(testdataDir, "d3br33", "prompt-child.txt"), wait("prompt", []string{"new child of 000001: "}))
 	send("Tab")
 	goldenFile(t, filepath.Join(testdataDir, "d3br33", "prompt-plain.txt"), wait("plain", []string{"new title "}, "new child of"))
-	send("Escape")
+	escape(t, screen, send)
 	// Opening a prompt shifts the page by a row and closing it does not
 	// shift it back (seen: 39% before, 42% with the prompt open), so the page
 	// N is pressed on for the real run is the one settled after this Esc.
@@ -138,7 +138,7 @@ func TestTmuxNewChildFromATaskPage(t *testing.T) {
 	if got := strings.TrimSpace(run("grep", "^parent:", file)); strings.Trim(strings.TrimPrefix(got, "parent:"), " \"") != "000001" {
 		t.Fatalf("%s: %q, want parent: 000001", file, got)
 	}
-	send("Escape")
+	escape(t, screen, send)
 	back := wait("back", []string{"000001"}, "Tmux child")
 	// The page body, not the footer or the message lines.
 	body := func(s string) string {

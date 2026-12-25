@@ -213,7 +213,12 @@ func contextItemList() []ctxItem {
 		{name: "detach", verb: "detach", desc: "Remove one of its files", aka: []string{"delete", "remove", "rm"}, arg: "name",
 			avail: func(m model, t task.Task) bool { return len(m.filesOf(t)) > 0 },
 			sub: func(m model, t task.Task, rest string) []completion {
-				return m.valueRows("detach ", rest, m.filesOf(t), nil)
+				files := m.filesOf(t)
+				if m.detail && m.detailPane == focusFiles && m.file > 0 && m.file < len(files) {
+					// The marked file first (ggy459).
+					files = append([]string{files[m.file]}, slices.Delete(slices.Clone(files), m.file, m.file+1)...)
+				}
+				return m.valueRows("detach ", rest, files, nil)
 			},
 			args: text("detach")},
 		{name: "rename", verb: "edit", desc: "Rename the file marked in FILES", keyTask: "m", arg: "name", optional: true,
@@ -380,7 +385,63 @@ func (m model) contextCompletions(value string) []completion {
 			}
 		}
 	}
+	if !hasArg {
+		out = m.focusedFirst(t, name, out)
+	}
 	return out
+}
+
+// focusedLink is the link the page marks now, as unlink's "kind id": the
+// parent, a dependency or a dependent in focus (ggy459), else "".
+func (m model) focusedLink(t task.Task) string {
+	if !m.detail {
+		return ""
+	}
+	stops := m.idStops(t)
+	k := m.idAtFocus(stops)
+	if k < 0 {
+		return ""
+	}
+	switch s := stops[k]; s.where {
+	case stopParent:
+		return "parent " + s.target.ID
+	case stopDeps:
+		return "dependency " + s.target.ID
+	case stopDependents:
+		return "dependent " + s.target.ID
+	}
+	return ""
+}
+
+// focusedFirst puts what the focused item can do before the other TASK
+// rows (ggy459): a marked link offers its unlink, a marked file detach and
+// rename. The CHECK group already leads for a check. Each keeps the order
+// it had.
+func (m model) focusedFirst(t task.Task, typed string, rows []completion) []completion {
+	var mine []string
+	var lead []completion
+	switch {
+	case m.focusedLink(t) != "":
+		link := m.focusedLink(t)
+		_, id, _ := strings.Cut(link, " ")
+		if strings.HasPrefix("unlink", typed) {
+			lead = append(lead, completion{value: "unlink " + link, description: m.taskTitle(id), group: "TASK"})
+		}
+	case m.detail && m.detailPane == focusFiles && len(m.filesOf(t)) > 0:
+		mine = []string{"detach", "rename"}
+	}
+	var checks, first, rest []completion
+	for _, c := range rows {
+		switch {
+		case c.group == "CHECK":
+			checks = append(checks, c)
+		case slices.Contains(mine, strings.TrimSpace(c.value)):
+			first = append(first, c)
+		default:
+			rest = append(rest, c)
+		}
+	}
+	return append(append(append(checks, lead...), first...), rest...)
 }
 
 // contextReady says whether the typed line is a whole context action.
@@ -484,6 +545,37 @@ func (m model) valueRows(prefix, typed string, values []string, desc func(string
 	return out
 }
 
+// idRows lists the rows whose id has typed in it, wherever the palette
+// lists tasks (ysct15): ids that start with typed first, then the ones that
+// only contain it, each in the order values has. idOf names the id inside
+// a value ("dependency ID"); nil means the value is the id. A value that
+// starts with typed matches whole, as valueRows does.
+func (m model) idRows(prefix, typed string, values []string, idOf func(string) string, desc func(string) string) []completion {
+	typed = strings.ToLower(typed)
+	var first, then []completion
+	for _, v := range values {
+		id := v
+		if idOf != nil {
+			id = idOf(v)
+		}
+		lv, lid := strings.ToLower(v), strings.ToLower(id)
+		starts := strings.HasPrefix(lv, typed) || strings.HasPrefix(lid, typed)
+		if !starts && !strings.Contains(lid, typed) {
+			continue
+		}
+		c := completion{value: prefix + v}
+		if desc != nil {
+			c.description = desc(v)
+		}
+		if starts {
+			first = append(first, c)
+		} else {
+			then = append(then, c)
+		}
+	}
+	return append(first, then...)
+}
+
 // peopleNames are who a question can go to: hug.toml [people], then
 // every assignee on the board.
 func (m model) peopleNames() []string {
@@ -567,6 +659,9 @@ func setSub(m model, t task.Task, rest string) []completion {
 		return []completion{{value: "set accept " + strings.TrimSpace(typed), description: "Enter adds the check \"" + oneLine(strings.TrimSpace(typed)) + "\" to " + t.ID}}
 	}
 	vs, desc := m.setValues(field, t)
+	if field == "parent" {
+		return m.idRows("set parent ", strings.TrimLeft(typed, " "), vs, nil, desc)
+	}
 	return m.valueRows("set "+field+" ", strings.TrimLeft(typed, " "), vs, desc)
 }
 
@@ -691,7 +786,7 @@ func depSub(m model, t task.Task, rest string) []completion {
 			}
 		}
 	}
-	return m.valueRows("dep "+how+" ", typed, ids, title)
+	return m.idRows("dep "+how+" ", typed, ids, nil, title)
 }
 
 func depArgs(_ model, t task.Task, rest string) []string {

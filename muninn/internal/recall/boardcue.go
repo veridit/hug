@@ -62,7 +62,9 @@ type BoardTask struct {
 	Asked bool
 	// Step is the step due on the task now, from hug (task.StepOf, erv680):
 	// its kind, who it is due for, the cue's text and its one command, the
-	// same next: the CLI and MCP give. Kind "" when the source did not say.
+	// same next: the CLI and MCP give. Kind "" when the source did not say (only then
+	// do the counts stand in); "delivered" when hug gave the step and the session
+	// already has it (69gmye): nothing to say, and no counts either.
 	Step BoardStep
 }
 

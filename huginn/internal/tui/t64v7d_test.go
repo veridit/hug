@@ -35,7 +35,7 @@ func textInputs(t *testing.T) map[string]model {
 	out["new title"] = press(m, "N")
 	out["filter text"] = press(m, "f", "l")
 	out["find"] = press(m, "/")
-	out["palette"] = press(m, ":", "g", "r", "o", "u", "p", " ")
+	out["palette"] = press(m, ":", "n", "e", "w", " ") // a free-text row: ? is typed there (ysct15)
 	out["jump"] = press(m, "#")
 	for name, mm := range out {
 		if mm.prompt == "" || !mm.textInput() {

@@ -736,3 +736,31 @@ func TestBoardCueOlderSectionGoesToTheLiveCoordinator(t *testing.T) {
 		t.Errorf("with no coordinator a worker hears %q, want instructions", k)
 	}
 }
+
+// 8svjjp: a task in landing carries a ship step for the coordinator: crab
+// hears hug land ID once, wolf (the owner) and a third session hear nothing
+// about it, and nobody hears hug task done.
+func TestLandingStepIsSaidToTheCoordinatorOnly(t *testing.T) {
+	now := time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC)
+	task := recall.BoardTask{ID: "aaaaaa", Title: "x", State: "doing", Assignee: []string{"wolf"}, Checks: 1, Open: 0,
+		Step: recall.BoardStep{Kind: "ship", For: "crab", Next: "hug land aaaaaa --model MODEL",
+			Cue: "approved aaaaaa (x) and it is not on main yet: hug land aaaaaa --model MODEL"}}
+	hear := func(self string) []string {
+		in := recall.BoardInput{Tasks: []recall.BoardTask{task}, Coordinator: "crab", Self: recall.BoardSelf{Name: self}}
+		e := boardEngine(t)
+		var said []string
+		for i := 0; i < 3; i++ {
+			if line, _ := e.BoardCue("s", "go on", "", now.Add(time.Duration(i)*time.Minute), src(in)); line != "" {
+				said = append(said, line)
+			}
+		}
+		return said
+	}
+	crab := hear("crab")
+	if len(crab) != 1 || !strings.Contains(crab[0], "hug land aaaaaa") || strings.Contains(crab[0], "hug task done") {
+		t.Errorf("crab heard %q, want hug land aaaaaa once and no done", crab)
+	}
+	if wolf := hear("wolf"); len(wolf) != 0 {
+		t.Errorf("the owner heard %q, want nothing about done or landing", wolf)
+	}
+}

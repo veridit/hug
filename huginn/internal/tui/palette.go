@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -185,7 +186,14 @@ func (m model) globalCompletions() []completion {
 		if not {
 			mark = "!"
 		}
-		for _, v := range m.values(field) {
+		vs := m.values(field)
+		if field == "epic" { // "ID title": any part of the id finds it (ysct15)
+			for _, c := range m.idRows("", base, vs, func(v string) string { id, _, _ := strings.Cut(v, " "); return id }, nil) {
+				out = append(out, completion{value: "filter " + field + " " + mark + c.value, field: field, fieldValue: mark + c.value})
+			}
+			return
+		}
+		for _, v := range vs {
 			if strings.HasPrefix(strings.ToLower(v), strings.ToLower(base)) {
 				out = append(out, completion{value: "filter " + field + " " + mark + v, field: field, fieldValue: mark + v})
 			}
@@ -241,18 +249,15 @@ func (m model) globalCompletions() []completion {
 			values(name, arg)
 			break
 		}
-		for _, v := range m.values(name) {
-			if strings.HasPrefix(strings.ToLower(v), strings.ToLower(arg)) {
-				c := completion{value: "goto " + v}
-				for _, t := range m.all {
-					if t.ID == v {
-						c.description = t.Title
-						break
-					}
+		title := func(id string) string {
+			for _, t := range m.all {
+				if t.ID == id {
+					return t.Title
 				}
-				out = append(out, c)
 			}
+			return ""
 		}
+		out = append(out, m.idRows("goto ", arg, m.values(name), nil, title)...)
 	}
 	return out
 }
@@ -364,12 +369,8 @@ func (m *model) executeCommand() bool {
 		base, not := task.Not(arg)
 		if name == "epic" {
 			// Accept the bare id (or prefix) as well as "ID title".
-			for _, v := range m.values("epic") {
-				id, _, _ := strings.Cut(v, " ")
-				if strings.HasPrefix(id, strings.ToLower(base)) && base != "" {
-					base = v
-					break
-				}
+			if rows := m.idRows("", strings.ToLower(base), m.values("epic"), func(v string) string { id, _, _ := strings.Cut(v, " "); return id }, nil); base != "" && len(rows) > 0 {
+				base = rows[0].value
 			}
 		}
 		if !contains(m.values(name), base) {
@@ -401,4 +402,32 @@ func (m *model) executeCommand() bool {
 	}
 	m.message = ""
 	return true
+}
+
+// paletteFreeText says whether the palette row being typed takes free text
+// (a title, a reason, a note, a request, a check): there ? is text, and help
+// is F1. While the palette picks from choices (a command, a field, an id) ?
+// opens help (ysct15): no id or palette word has a ? in it.
+func (m model) paletteFreeText() bool {
+	value := strings.TrimLeft(m.input.Value(), " ")
+	name, rest, spaced := strings.Cut(value, " ")
+	if !spaced {
+		return false
+	}
+	if _, isFilter := cutFilter(value); isFilter {
+		return false
+	}
+	if name == "new" {
+		return true
+	}
+	it, _, ok := m.contextItem(name)
+	if !ok {
+		return false
+	}
+	if name == "set" {
+		field, _, _ := strings.Cut(rest, " ")
+		vs, _ := m.setValues(field, task.Task{})
+		return strings.Contains(rest, " ") && vs == nil && slices.ContainsFunc(setFields, func(f struct{ name, desc string }) bool { return f.name == field })
+	}
+	return it.arg != "" && it.sub == nil
 }

@@ -478,7 +478,7 @@ func (m model) textInput() bool {
 
 // helpKey is the key that opens help here: F1 in text, else ?.
 func (m model) helpKey() string {
-	if m.textInput() {
+	if m.textInput() && !(m.prompt == ":" && !m.paletteFreeText()) {
 		return "F1"
 	}
 	return "?"
@@ -1680,7 +1680,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// In text every printable key is text, ? too (t64v7d, Jørgen
 		// 2026-11-18 01:52): there help is F1. F1 is help everywhere, and
 		// leaves the input intact underneath.
-		if k == "f1" || (k == "?" && ((m.help && !m.helpTyping) || (!m.help && !m.textInput()))) {
+		if k == "f1" || (k == "?" && ((m.help && !m.helpTyping) || (!m.help && (!m.textInput() || (m.prompt == ":" && !m.paletteFreeText()))))) {
 			m.help = !m.help
 			m.pendingV = false // help answers the key, not the prefix
 			m.vCursor.Blur()

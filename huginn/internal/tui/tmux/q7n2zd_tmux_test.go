@@ -157,7 +157,7 @@ func TestTmuxPasteClipboard(t *testing.T) {
 	}
 
 	// Check 3: in a list V asks where, as S does; Esc attaches nothing.
-	send("Escape")
+	escape(t, capture, send)
 	wait(regexp.MustCompile(`HUG · repo · overview`))
 	setClip(nil, "from a chat\n")
 	send("V")
@@ -165,7 +165,7 @@ func TestTmuxPasteClipboard(t *testing.T) {
 	if !strings.Contains(s, "select") || !strings.Contains(s, "create") {
 		t.Fatalf("the list's prompt lacks select and create:\n%s", s)
 	}
-	send("Escape")
+	escape(t, capture, send)
 	wait(regexp.MustCompile(`clipboard text \(1 line\) · not attached`))
 	if got := pastes(); len(got) != 3 {
 		t.Fatalf("Esc attached: %v", got)

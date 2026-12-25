@@ -7,7 +7,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -92,6 +94,37 @@ func (e Env) reuseMac(logs, sha, saved string) *macRun {
 	}
 	close(m.done)
 	return m
+}
+
+// skipLine is the report the tmux tests print when the CPU was too busy to
+// run them (tui/tmux skipReport): "hug: N screen tests skipped: CPU busy: ...".
+var skipLine = regexp.MustCompile(`(?m)^hug: (\d+) screen tests? skipped: CPU busy`)
+
+// macSkipNote says how many screen tests the macOS shards skipped on this
+// Mac, read from the shard logs in dir, or "" for none (hx6xj7): the shard
+// passes, since GitHub's Linux jobs run those tests with no guard, and the
+// land's result line says so.
+func macSkipNote(dir string) string {
+	logs, _ := filepath.Glob(filepath.Join(dir, "pkg-*.log"))
+	n := 0
+	for _, l := range logs {
+		b, err := os.ReadFile(l)
+		if err != nil {
+			continue
+		}
+		for _, m := range skipLine.FindAllSubmatch(b, -1) {
+			c, _ := strconv.Atoi(string(m[1]))
+			n += c
+		}
+	}
+	if n == 0 {
+		return ""
+	}
+	noun := "tests"
+	if n == 1 {
+		noun = "test"
+	}
+	return fmt.Sprintf("%d screen %s skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs", n, noun)
 }
 
 func (e Env) macCommand() string {
@@ -205,7 +238,11 @@ func (e Env) macDecide(ctx context.Context, wt string, rs []Request, run string,
 			ok++
 		}
 	}
-	return &verdict{Run: run, Jobs: ok, Local: "on " + e.host() + " (macOS shards, and test-shards' checks over every OS's artifacts)"}, nil
+	local := "on " + e.host() + " (macOS shards, and test-shards' checks over every OS's artifacts)"
+	if note := macSkipNote(m.dir); note != "" {
+		local += "; " + note
+	}
+	return &verdict{Run: run, Jobs: ok, Local: local}, nil
 }
 
 // localShards is test-shards, here: the ubuntu and windows ran-/all- files of
