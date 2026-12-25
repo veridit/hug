@@ -186,6 +186,8 @@ func (c *Compactor) AgentEnd(tokens *int, at int, busy bool, start func(done fun
 type AfterMarks struct {
 	mu sync.Mutex
 	m  map[string]bool
+	// fresh: a model call started after the compaction completed.
+	fresh map[string]bool
 }
 
 // Mark says session sid just compacted.
@@ -196,6 +198,7 @@ func (a *AfterMarks) Mark(sid string) {
 		a.m = map[string]bool{}
 	}
 	a.m[sid] = true
+	delete(a.fresh, sid)
 }
 
 // Take reports, once, that sid compacted and its context is now known. An end
@@ -207,7 +210,34 @@ func (a *AfterMarks) Take(sid string, tokens *int) bool {
 		return false
 	}
 	delete(a.m, sid)
+	delete(a.fresh, sid)
 	return true
+}
+
+// TurnStart says a model call of session sid starts now. After a compaction
+// has completed, the first such call is the first that carries the new context.
+func (a *AfterMarks) TurnStart(sid string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.m[sid] {
+		if a.fresh == nil {
+			a.fresh = map[string]bool{}
+		}
+		a.fresh[sid] = true
+	}
+}
+
+// Usable is the context size tokens when it can be trusted. Only a model call
+// that started after a compaction says how big the context is now: until
+// then the size in the session is that of a call sent with the old context
+// (e4wde3: 262248 right after a compaction from 257916), and it is unknown (nil).
+func (a *AfterMarks) Usable(sid string, tokens *int) *int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.m[sid] && !a.fresh[sid] {
+		return nil
+	}
+	return tokens
 }
 
 // DoingIDs reads the output of `hug task ls --state doing --jsonl` and returns

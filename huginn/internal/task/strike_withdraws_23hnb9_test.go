@@ -67,7 +67,7 @@ func TestStrikeLeavesOtherQuestionsOpen(t *testing.T) {
 	}
 	// A strike on a check nobody asked about changes no question.
 	before := len(OpenQuestions(tk))
-	if _, e := s.Strike(id, 2, "", "crab", false); e != nil {
+	if _, e := s.Strike(id, 2, "not needed", "crab", false); e != nil {
 		t.Fatal(e)
 	}
 	tk, _ = readTask(t, s, id)

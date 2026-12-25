@@ -139,6 +139,7 @@ func RegisterRun(agentDir string, p Presence) (remove func(), err error) {
 	if err := writeAtomic(f, b); err != nil {
 		return nil, err
 	}
+	restoreNames(agentDir, p)
 	return func() { os.Remove(f) }, nil
 }
 
@@ -191,12 +192,60 @@ func Name(p Presence, old, name string) error {
 }
 
 // Unname takes every name of pig process pid under agentDir away: its run
-// ends.
+// ends. A name the session gave itself belongs to the session, not to this
+// extension's life (5cmkj5): each is parked, with the pig and session it was
+// given in, and the next run of that session in that pig (a /reload) gets it
+// back (RegisterRun). Parked names of a pig that is gone are dropped there.
 func Unname(agentDir string, pid int) {
 	live := filepath.Join(agentDir, "hug", "live")
 	ents, _ := os.ReadDir(live)
 	for _, e := range ents {
-		os.Remove(filepath.Join(live, e.Name(), strconv.Itoa(pid)+".json"))
+		f := filepath.Join(live, e.Name(), strconv.Itoa(pid)+".json")
+		if b, err := os.ReadFile(f); err == nil {
+			var p Presence
+			if json.Unmarshal(b, &p) == nil && p.Name != "" && p.Session != "" && p.PPID > 0 && p.PigStart != "" {
+				dir := parkedDir(agentDir)
+				if os.MkdirAll(dir, 0o700) == nil {
+					writeAtomic(filepath.Join(dir, e.Name()+"-"+strconv.Itoa(pid)+".json"), b)
+				}
+			}
+		}
+		os.Remove(f)
+	}
+}
+
+func parkedDir(agentDir string) string { return filepath.Join(agentDir, "hug", "parked") }
+
+// restoreNames gives run p the parked names of its own session in its own
+// pig, and drops the parked names of pigs that are gone.
+func restoreNames(agentDir string, p Presence) {
+	dir := parkedDir(agentDir)
+	ents, _ := os.ReadDir(dir)
+	if len(ents) == 0 {
+		return
+	}
+	procs := Procs()
+	for _, e := range ents {
+		f := filepath.Join(dir, e.Name())
+		b, err := os.ReadFile(f)
+		var old Presence
+		if err != nil || json.Unmarshal(b, &old) != nil {
+			os.Remove(f)
+			continue
+		}
+		if procs != nil {
+			if pg, ok := procs[old.PPID]; !ok || pg.Start != old.PigStart {
+				os.Remove(f) // its pig is gone
+				continue
+			}
+		}
+		if old.Session != p.Session || old.PPID != p.PPID || old.PigStart != p.PigStart || old.PID == p.PID {
+			continue
+		}
+		os.Remove(f)
+		q := p
+		q.Name = old.Name
+		Register(agentDir, q)
 	}
 }
 

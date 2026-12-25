@@ -407,6 +407,16 @@ func TestCleanReloadKeepsTheSessionsName(t *testing.T) {
 			t.Fatalf("another pig process got the name: %+v", ns)
 		}
 	})
+	t.Run("another pig, process list unreadable", func(t *testing.T) {
+		dir, procs, _, _ := setup(t)
+		Procs = func() map[int]Proc { return nil } // cannot tell which pigs live: the record's own pig start decides
+		reload(dir, procs, "s1", "another pig")
+		// Named would judge liveness by the process list, which is unreadable
+		// here: look at the record files themselves.
+		if ents, _ := os.ReadDir(pigLiveDir(dir, "kite")); len(ents) != 0 {
+			t.Fatalf("a pig with another start got the name: %v", ents)
+		}
+	})
 	t.Run("a session unknown at load, known a moment later", func(t *testing.T) {
 		dir, procs, _, _ := setup(t)
 		reload(dir, procs, "", "pig")

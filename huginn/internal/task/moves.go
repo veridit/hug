@@ -870,37 +870,48 @@ func (s *Store) Withdraw(ref string, n int, by, reason string) (Result, error) {
 	if r := strings.Join(strings.Fields(reason), " "); r != "" {
 		why += ": " + r
 	}
-	withdrawn := "  withdrawn " + stamp() + " (" + why + ")" + d.newline
-	if e = d.insertAfterQuestion(n, withdrawn); e != nil {
+	if e = withdrawIn(d, ts, q, why); e != nil {
 		return Result{}, e
+	}
+	return s.finish(d, true)
+}
+
+// withdrawIn marks open question q withdrawn with why and moves the task as
+// Withdraw says: another open question keeps it asked, the last one sends it
+// back. Nothing is written to disk (the caller finishes d).
+func withdrawIn(d *Document, ts []Task, q AskedQuestion, why string) error {
+	n := q.N
+	withdrawn := "  withdrawn " + stamp() + " (" + why + ")" + d.newline
+	if e := d.insertAfterQuestion(n, withdrawn); e != nil {
+		return e
 	}
 	line := "withdrew question " + strconv.Itoa(n) + " of " + q.To
 	if rest := OpenQuestions(d.Task); len(rest) > 0 {
 		set, clear := mirrorOn(d.Task.State, rest[0])
 		m := askMove(d.Task.State, set, clear)
 		m.line = line + ", " + strconv.Itoa(len(rest)) + " open"
-		if e = applyMove(d, ts, m); e != nil {
-			return Result{}, e
+		if e := applyMove(d, ts, m); e != nil {
+			return e
 		}
-		return s.finish(d, true)
+		return nil
 	}
 	if d.Task.State == "todo" {
 		if ownHolds(d.Task, "design") {
 			m := move{state: "todo", clear: []string{"design_question", "design_since", "design_asked_by", "design_for", "design_show"}, why: "withdraw", line: line}
-			if e = applyMove(d, ts, m); e != nil {
-				return Result{}, e
+			if e := applyMove(d, ts, m); e != nil {
+				return e
 			}
 		}
-		return s.finish(d, true)
+		return nil
 	}
 	if d.Task.State == "doing" && ownHolds(d.Task, "asked") {
 		// As an answer does with the stage, whatever the owner is doing
 		// meanwhile: no busy check (resume has one; a withdraw must not
 		// leave the duplicate in the person's list).
 		m := move{state: "doing", clear: stageFields("doing", "asked"), why: "withdraw", line: line}
-		if e = applyMove(d, ts, m); e != nil {
-			return Result{}, e
+		if e := applyMove(d, ts, m); e != nil {
+			return e
 		}
 	}
-	return s.finish(d, true)
+	return nil
 }
