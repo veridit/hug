@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T20:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T20:16"
 ---
 
 ## Goal
@@ -57,3 +55,6 @@ Not checked: a control run with the old extension showing 'no task taken'; conte
 - 2026-12-24T20:16 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-24T20:16 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T20:18 review 1 acknowledged by crab
+- 2026-12-24T20:18 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE debfbe4f2d578b34e56762321a6140f783fdd340. Read whole; frame-early shows the task during the turn.
