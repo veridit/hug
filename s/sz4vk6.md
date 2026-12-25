@@ -11,13 +11,16 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-waiting_on: "the next release"
-waiting_since: "2026-12-25T12:16"
+asked_what: "Jørgen moves a check without looking up how, after release"
+asked_for: "jhf"
+asked_since: "2026-12-25T12:45"
+asked_by: "crab"
+asked_check: "6"
 ---
 
 ## Goal
@@ -41,6 +44,10 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 - [x] Test: a command does the same, and refuses with a fix line when the check has changed
 - [x] Golden: the ACCEPTANCE heading names the move key beside + and -, also at 80 columns
 - [ ] Jørgen moves a check without looking up how, after release
+
+## Questions
+- 2026-12-25T12:45 question 1 by crab to jhf (check 6):
+  Jørgen moves a check without looking up how, after release
 
 ## Notes
 
@@ -110,6 +117,7 @@ landed 6b397a1 on main 2026-12-25: A move survives a merge: checks are aligned t
 landed 849fe54 on main 2026-12-25: Merge: checks are paired with base's by text then by place and written in one…
 landed f94c8f5 on main 2026-12-25: Screen files say m moves; no seed variable; the quoted fix line is tested with…
 landed 50d3169 on main 2026-12-25: Land sz4vk6 on main (sz4vk6)
+shipped in v2612.0.51 (dba7dbf)
 ## History
 - 2026-12-25T09:29 todo -> doing/active (take)
 - 2026-12-25T10:48 doing/active -> doing/review (review: panda ticked the last own check)
@@ -163,3 +171,4 @@ landed 50d3169 on main 2026-12-25: Land sz4vk6 on main (sz4vk6)
   APPROVE f94c8f585e6a4552b36d676f4a76b2d4245bea2e. Branch sz4vk6. eacbe9a79 plus my own commit, tests only: the tmux screen files say m moves, HUG_FUZZ_SEEDS is gone, the quoted fix line is tested with this system's quoting.
 - 2026-12-25T11:52 answer 4 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T12:16 doing/active -> doing/waiting (wait)
+- 2026-12-25T12:45 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T12:16

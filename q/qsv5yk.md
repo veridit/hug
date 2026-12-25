@@ -92,6 +92,7 @@ landed e502395 on main 2026-12-25: wake: found in its new session after a restar
 landed 8900724 on main 2026-12-25: wake: a failed claim stays due; the name is looked up from the repository's own…
 landed 59d4017 on main 2026-12-25: wake tests: the fixture's clock is safe for several Envs at once (qsv5yk)
 landed 962c37c on main 2026-12-25: Land qsv5yk on main (qsv5yk)
+shipped in v2612.0.51 (6f2ae2b)
 ## History
 - 2026-12-25T11:24 todo -> doing/active (take)
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
