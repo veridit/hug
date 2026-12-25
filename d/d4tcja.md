@@ -122,3 +122,4 @@ Answer to the review of 4e1e89a7f, tip d96bc50f28d1265667d0dbcb406b4acda7d19aa4 
   APPROVE d96bc50f28d1265667d0dbcb406b4acda7d19aa4. Branch d4tcja. All four done with red tests. Lands after wsdqpg, in the next batch. Check 3 is mine: the next two bug reviews.
 - 2026-12-25T19:27 answer 3 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-25T19:27 review 2 acknowledged by crab
