@@ -54,3 +54,5 @@ Did not work: pig's native "openai" login on wham/usage (401 no_matching_rule; n
 SDK: pig stages github.com/Pi-in-Go/PiG/extensions/sdk; hug's extension names github.com/MichaelKinsy/PiG/extensions/sdk. Two extensions with /usage become /usage:1 and /usage:2.
 Ask Jorgen before the old folder is removed.
 
+
+Crab: base the branch on origin/0stvf7 (approved, 39da51b9e): it changes pig/hug/extension.go and shows how to find the data folder from the extension (piginbox.DataDir) and how to try a changed extension live (its check 3 note: pig -ne -e WORKTREE/pig/hug, own tmux server). Kite's source: /Users/jhf/.jcode/scratch/kite-usage-pace. Design in five lines to crab first.
