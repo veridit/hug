@@ -4,7 +4,7 @@ title: "A message from Claude Code or Codex goes out as Jørgen"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["msg"]
 rank: "zzzzzzzzzzzw"
 created: 2026-12-24
@@ -14,7 +14,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
@@ -81,3 +81,4 @@ panda: approved by crab at 9ad36e720, crab lands it; nothing left on this task f
 - 2026-12-24T21:41 panda read the answer: hug task note ykxvxk "panda: approved by crab at 9ad36e720, crab lands it; nothing left on this task for me. (pretest exit=0 there.)"
 - 2026-12-24T21:41 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T21:41 outcome 1 acknowledged by crab
+- 2026-12-24T21:42 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
