@@ -65,3 +65,52 @@ func TestRecallLeavesOutAMemoryWhoseFileIsGone(t *testing.T) {
 		t.Errorf("the other memory was lost too: %q", after.Block)
 	}
 }
+
+// The recall before a tool call shows memories too: a gone file is left out
+// there as well, before the hit counts toward the limit.
+func TestToolRecallLeavesOutAMemoryWhoseFileIsGone(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(filepath.Join(dir, "m.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	fs := ingest.FileStore{Root: filepath.Join(dir, "memories")}
+	now := time.Now().UTC()
+	for _, m := range []ingest.NativeMemory{
+		{ID: "mem_0000000000000001", Content: "Edits to huginn/internal/task/questions.go go through hatchling only.", Category: "fact", Type: "rule", Scope: "global", Active: true, Created: now, Updated: now},
+		{ID: "mem_0000000000000002", Content: "huginn/internal/task/questions.go is removed by hand.", Category: "fact", Type: "rule", Scope: "global", Active: true, Created: now, Updated: now},
+	} {
+		if err := fs.Write(m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := (&index.Indexer{DB: db}).Run(ctx, index.Options{FilesRoot: fs.Root}); err != nil {
+		t.Fatal(err)
+	}
+	e := &recall.Engine{DB: db}
+	call := func(session string) recall.Response {
+		t.Helper()
+		r, err := e.ToolRecall(ctx, recall.ToolRequest{Session: session, Tool: "edit", Touched: []string{"/w/hug/huginn/internal/task/questions.go"},
+			Root: "/w/hug", Home: "/w", Scopes: []string{"global"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	if r := call("s1"); len(r.Hits) != 2 {
+		t.Fatalf("both memories must be shown first: the test changes nothing otherwise: %+v", r.Hits)
+	}
+	p, err := fs.Path("mem_0000000000000002")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	r := call("s2")
+	if len(r.Hits) != 1 || strings.Contains(r.Block, "removed by hand") {
+		t.Errorf("a memory whose file is gone was shown before a tool call: %+v", r.Hits)
+	}
+}

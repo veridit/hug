@@ -735,3 +735,6 @@ func (s *Searcher) bm25(ctx context.Context, words []string, o Options, get func
 	}
 	return nil
 }
+
+// DropGone is the stub of the helper below.
+func DropGone(db *store.DB, res []Result) []Result { return res }
