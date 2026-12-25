@@ -1,0 +1,33 @@
+---
+id: ygjs8g
+title: "hug team run without a role: pick one, and see who already runs"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzx"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+hug team run opens a picker: the members that run now and what each is doing, and the roles to start a new one in.
+
+## Purpose
+Jørgen 2026-12-25 23:09Z: 'select what role and then get pig loaded with hug team integration activated'; 23:10Z: 'hug team run engineer is pretty nice', 'And can I get a picker and know what already runs?', 'I.e. so I don't pick a second foreman?' Today hug team run without a role is only an error. Replaces 6njz5a (hug pig) and th8b2j (plain pig asks).
+
+## Principle
+The picker only chooses: the start is the same code as hug team run ROLE. Running members come from the live files and the board, as hug team ls and the team heading read them: icon, name, role, task with title, and what it waits on. The coordinator is shown too when it runs in another harness (Crab in jcode has no live file), from the board's coordinator and hug msg's sessions. A role line says in a few words what the role does. While a foreman runs, the foreman line says who and cannot be chosen. Before an engineer or mechanic starts, the picker says which task it will take. Left-aligned, fits 80 columns. Works in any project with a board, also with the project's own roles.
+
+## Depends on
+
+## Acceptance
+- [ ] Tmux frame at 80 and 120 columns: running members with task and wait, then the roles; j/k or arrows and Enter start the role, Esc starts nothing
+- [ ] Test: choosing a role starts the same member as hug team run ROLE, and flags such as --model still count
+- [ ] Test: a member whose process has ended is not shown as running
+- [ ] Test: with a foreman running, in pig or in jcode, the picker names it and will not start another; hug team run foreman refuses the same way, with a fix: line
+- [ ] Test: without a terminal hug team run refuses as today, with its fix: line
+- [ ] Jørgen: the picker shows me who runs and gets me into the role I pick
+
+## Notes

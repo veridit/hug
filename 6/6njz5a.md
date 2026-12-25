@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: []
 labels: []
-rank: "zzzzzzzzzzzy"
+rank: "zzzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
 dropped_reason: "Jorgen 23:09Z prefers no new command: plain pig asks for the role. Replaced by th8b2j."
