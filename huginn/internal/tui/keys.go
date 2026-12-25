@@ -89,6 +89,8 @@ func (m model) barHints() []bkey.Binding {
 		hints = []bkey.Binding{hint("Enter", "create and attach"), hint("Esc", "back"), hint(m.helpKey(), "help")}
 	case m.picking && m.prompt == "" && !m.help:
 		hints = []bkey.Binding{hint("j/k", "move"), hint("Enter", "attach here"), hint("/", "find"), hint("#", "id"), hint("Esc", "not attached")}
+	case m.cgrab.active:
+		hints = []bkey.Binding{hint("j/k", "move"), hint("Enter", "drop"), hint("Esc", "cancel")}
 	case m.grab.active:
 		// Only the keys that work while a task is grabbed (3xcesq).
 		hints = []bkey.Binding{hint("j/k", "move"), hint("< >", "top/bottom"), hint("Enter", "drop"), hint("Esc", "cancel")}

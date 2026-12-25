@@ -7,7 +7,7 @@ created ########## · updated ########## · alpha
 ────────────────────────────────────────────────────────────────────────────────
 ALPHA_   Alpha                                                                  
 ↑───────────────────────────────────────────────────────────────────────────────
-▸ ACCEPTANCE ○2 · j/k scroll · Space ticks · - strikes out · + adds             
+▸ ACCEPTANCE ○2 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☐ 1. first check of Alpha                                                     
 · ☐ 2. second check of Alpha                                                    
 ────────────────────────────────────────────────────────────────────────────────
@@ -60,7 +60,7 @@ ALPHA_   Alpha
 GOAL                                                                                                                                        
 Goal of Alpha                                                                                                                               
                                                                                                                                             
-▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                                                              
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                    
 > ☐ 1. first check of Alpha                                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 :                                                                                                                                           

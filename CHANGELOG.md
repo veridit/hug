@@ -4,6 +4,18 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.51 - 2026-12-25
+
+- Acceptance checks can be moved: on the task page, m grabs the check marked >, j/k move it, Enter saves once and Esc puts it back; hug task set ID --move-check N --to M --expect TEXT does the same for agents, and hug task check now says the text of the check it ticked.
+- A member can schedule its own wake-up: `hug msg send NAME --at "2026-12-26 09:00" "why"` (also `+5m`, `+2h`, RFC 3339; `msg_send` takes `at`). The wake is filed in the repository's own post office, stays out of the inbox and the unread count until due, and is fired once, by the machine that set it, with how late it was if the Mac slept or nobody looked. `hug msg wakes [--all] [--cancel ID]` lists and cancels (MCP `msg_wakes`). Fired by `hug mcp` (a 30 s timer, for any repository on the machine), by `hug team run`, and by any `hug msg` or `hug task` call. A running `hug mcp` of an older hug has no timer until its app restarts; an older hug shows a wake in the inbox early but never pushes it.
+
+## v2612.0.50 - 2026-12-25
+
+- hug land no longer refuses a branch for editing CHANGELOG.md when it only merged a landed branch or a release: it looks at the commits the branch has and main has not.
+- The prompt hook is about 80 ms faster on a store of 30,000 memories: the semantic search reads its sketches without a lookup per memory, the prompt's embedding is asked of Ollama (or hug mem serve) while the index pass runs, and the project sync check runs beside the store's open instead of before it.
+- A task whose approved commit reached main on another task's branch leaves landing by itself: hug land and the deduce pass note it as landed.
+- The prompt hook is about 40 ms faster: it checks that Ollama is running with its own version call instead of asking it to list every model.
+
 ## v2612.0.49 - 2026-12-25
 
 - hug starts fewer git processes: the prompt hook 6 to 4, `hug task check` 17 to 14 on a board with approved tasks (what git says about origin/main is asked once for one look over the tasks, never kept longer), `hug task take` 9 to 7 in a scratch repository.

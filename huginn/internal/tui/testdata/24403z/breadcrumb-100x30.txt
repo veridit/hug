@@ -45,7 +45,7 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                      
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves            
 > ☐ 1. one                                                                                          
 · ☐ 2. two                                                                                          
                                                                                                     
@@ -76,7 +76,7 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                      
+▸ ACCEPTANCE ○2 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves            
 > ☐ 1. one                                                                                          
 · ☐ 2. two                                                                                          
                                                                                                     

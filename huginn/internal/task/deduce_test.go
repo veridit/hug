@@ -98,16 +98,16 @@ func TestPlanShippedOncePerTag(t *testing.T) {
 	docs := map[string]*Document{"aaaaaa": doc(t, "aaaaaa", "", "")}
 	get := func(id string) *Document { return docs[id] }
 	cs := []Commit{{Hash: "1111111aa", Subject: "one (aaaaaa)"}, {Hash: "2222222bb", Subject: "two (aaaaaa step 2)"}}
-	got := PlanShipped("v0.7.41", cs, get)
+	got := PlanShipped("v0.7.41", cs, get, nil)
 	if len(got) != 1 || got[0].Note != "shipped in v0.7.41 (1111111)" || !strings.Contains(got[0].Report(), "observed: release v0.7.41 contains commit 1111111 naming aaaaaa; marked: shipped in v0.7.41; if wrong: ") {
 		t.Fatalf("%+v", got)
 	}
 	docs["aaaaaa"] = doc(t, "aaaaaa", "", got[0].Note+"\n")
-	if again := PlanShipped("v0.7.41", cs, get); len(again) != 0 {
+	if again := PlanShipped("v0.7.41", cs, get, nil); len(again) != 0 {
 		t.Fatalf("again: %+v", again)
 	}
 	// v0.7.4 is not v0.7.41: the prefix ends at the space.
-	if other := PlanShipped("v0.7.4", cs, get); len(other) != 1 {
+	if other := PlanShipped("v0.7.4", cs, get, nil); len(other) != 1 {
 		t.Fatalf("v0.7.4: %+v", other)
 	}
 }

@@ -13,7 +13,7 @@ P
 PRINCIPLE                                                                       
 Q                                                                               
                                                                                 
-▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds             
+▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☐ 1. The row layout keeps its columns                                         
                                                                                 
 no dependencies or dependents                                                   

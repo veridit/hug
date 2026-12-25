@@ -375,3 +375,36 @@ func TestBoardDeltaReopen(t *testing.T) {
 		t.Fatal("after fold:", len(ts), five)
 	}
 }
+
+// 9xmegg: a task read back through the rows (no board blob) still has the SHA
+// its newest review answer approves with: a release ships a carried task by it.
+func TestApprovedSHASurvivesTheRowPath(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	db := filepath.Join(t.TempDir(), "cache.db")
+	b := append(fixture(1), []byte("\n## History\n- 2026-12-25T10:00 answered review, by crab (x):\n  APPROVE 0123456789ab (CI 1 3/3)\n")...)
+	put(t, root, fmt.Sprintf("A.%s.task.md", testID(1)), b)
+	c := openTest(t, root, db, nil)
+	if _, e := c.Sync(ctx); e != nil {
+		t.Fatal(e)
+	}
+	sha := func(c *Cache) string {
+		ts, e := c.List(ctx)
+		if e != nil || len(ts) != 1 {
+			t.Fatalf("list: %v %v", ts, e)
+		}
+		return ts[0].ApprovedSHA
+	}
+	if got := sha(c); got != "0123456789ab" {
+		t.Fatalf("parsed ApprovedSHA %q", got)
+	}
+	if _, e := c.db.Exec(`DELETE FROM meta WHERE key IN ('board')`); e != nil {
+		t.Fatal(e)
+	}
+	c.Close()
+	c = openTest(t, root, db, nil)
+	if got := sha(c); got != "0123456789ab" {
+		t.Fatalf("ApprovedSHA %q after the row path, want 0123456789ab", got)
+	}
+	c.Close()
+}

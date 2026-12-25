@@ -12,7 +12,7 @@ MAIN__   └ Main
 GOAL                                                                            
 Builds on task:LINKED and task:zzzzzz.                                          
                                                                                 
-▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds             
+▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☐ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
@@ -43,7 +43,7 @@ MAIN__   └ Main
 GOAL                                                                                                                                        
 Builds on task:LINKED and task:zzzzzz.                                                                                                      
                                                                                                                                             
-▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                                                              
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                    
 > ☐ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                
@@ -70,7 +70,7 @@ DEP___   Dep
 GOAL                                                                            
 g                                                                               
                                                                                 
-▸ ACCEPTANCE ●1 · j/k scroll · Space ticks · - strikes out · + adds             
+▸ ACCEPTANCE ●1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☑ 1. a                                                                        
                                                                                 
 DEPENDENCIES                                                                    
@@ -101,7 +101,7 @@ DEP___   Dep
 GOAL                                                                                                                                        
 g                                                                                                                                           
                                                                                                                                             
-▸ ACCEPTANCE ●1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                                                              
+▸ ACCEPTANCE ●1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                    
 > ☑ 1. a                                                                                                                                    
                                                                                                                                             
 DEPENDENCIES                                                                                                                                

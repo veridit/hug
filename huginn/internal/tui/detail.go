@@ -1164,6 +1164,7 @@ func (m model) detailText(t task.Task) string {
 }
 
 func (m model) detailPage(t task.Task) (string, []pageHeading) {
+	t = m.grabbedView(t) // a check grabbed with m is drawn where it is now (sz4vk6)
 	sections := m.sections(t)
 	var b strings.Builder
 	// The questions that name no check open the details. A file a
@@ -1291,7 +1292,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 			checks = append(append(checks, m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 		}
 	}
-	section("acceptance", m.sectionHeadingCell("Acceptance", m.progressMark(t), m.stepWords()+" · Space ticks · - strikes out · + adds", m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet: + adds one")
+	section("acceptance", m.sectionHeadingCell("Acceptance", m.progressMark(t), m.checkWords(), m.detailPane == focusAcceptance), strings.Join(checks, "\n"), "no acceptance items yet: + adds one")
 	var dependencies []string
 	deps := task.DependencyDetails(t, m.all)
 	for i, d := range deps {
@@ -2213,4 +2214,13 @@ func (m *model) pinReaderSection() {
 		m.unfolded[h.key] = open
 		return
 	}
+}
+
+// checkWords are the keys the ACCEPTANCE heading names: step, tick, strike,
+// add and move; while a check is grabbed, the keys of the grab (sz4vk6).
+func (m model) checkWords() string {
+	if m.cgrab.active {
+		return "moving: j/k · Enter drops · Esc cancels"
+	}
+	return m.stepWords() + " · Space ticks · - strikes out · + adds · m moves"
 }
