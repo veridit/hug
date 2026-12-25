@@ -1,0 +1,29 @@
+---
+id: hyexyj
+title: "Fix lines on Windows quote with double quotes, which bash and PowerShell expand"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["team"]
+rank: "zzzzzzzzzzzz"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+A fix line hug prints on Windows runs as written in the shell the agent uses, also with a dollar sign or a backtick in the text.
+
+## Purpose
+Seen 2026-12-25 while checking sheep's review of f94c8f585: shellQuote (huginn/internal/cli/backlogcheck.go:372) puts text in double quotes on Windows. By their quoting rules Git Bash and PowerShell expand a dollar name inside those, and both treat a backtick as special. Read from the code, not run on Windows.
+
+## Principle
+Show it on a Windows CI runner first, then fix. Not a guess at one shell: find out which shell agents on Windows run commands in.
+
+## Depends on
+
+## Acceptance
+- [ ] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
+- [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
+
+## Notes
