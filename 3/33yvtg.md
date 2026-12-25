@@ -12,12 +12,14 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T13:47"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
 revised_budget: true
+review_by: "crab"
+review_since: "2026-12-25T17:09"
 ---
 
 ## Goal
@@ -160,3 +162,4 @@ fix: fix the defect on the branch of nbgd6x 33yvtg, push it, then hug land nbgd6
   > review by crab
   APPROVE eb52d949c506edb68a6a0ea7da9fe7b92a9aaabe. Branch 33yvtg. Steps A and B read in full. It lands with nbgd6x. Check 1 is settled from Jorgen's words (design note 16:23Z); check 4 is seen live after the release. Stop when you have ended your turn: your next task starts in a fresh session.
 - 2026-12-25T16:47 answer 6 delivered to panda (01a2aea2-2850-74b4-b196-121e1abe462d): hug's PiG extension, pid 59458
+- 2026-12-25T17:09 doing/landing -> doing/review (review)
