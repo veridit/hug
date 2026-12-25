@@ -1,11 +1,8 @@
 package task
 
 import (
-	"os/exec"
 	"regexp"
 	"strings"
-
-	"github.com/veridit/hug/internal/gitbin"
 
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/land"
@@ -33,6 +30,12 @@ var landedNotes = []func() *regexp.Regexp{
 // not on, "" when done may go on (no such approval, no origin/main, on
 // main, or a land note that counts).
 func unlandedApproval(d *Document, repo string) (sha, branch string) {
+	return unlandedApprovalIn(nil, d, repo)
+}
+
+// unlandedApprovalIn is unlandedApproval with git's answers kept for the
+// pass f (nil: asked each time).
+func unlandedApprovalIn(f *gitbranch.Facts, d *Document, repo string) (sha, branch string) {
 	a := d.LastAnswer()
 	if a == nil || a.Stage != "review" {
 		return "", ""
@@ -41,28 +44,32 @@ func unlandedApproval(d *Document, repo string) (sha, branch string) {
 	if !ok || sha == "" {
 		return "", ""
 	}
-	branch = gitbranch.DefaultBranch(repo)
+	branch = gitbranch.DefaultBranchIn(f, repo)
 	if branch == "" {
 		return "", ""
 	}
 	ref := "refs/remotes/origin/" + branch
-	git := func(args ...string) *exec.Cmd {
-		return exec.Command(gitbin.Path(), append([]string{"-C", repo}, args...)...)
+	// A pass over the board asks this for each task it looks at (f).
+	asks := func(args ...string) bool {
+		return gitbranch.Remember(f, repo+"\x00"+strings.Join(args, "\x00"), func() bool {
+			_, e := gitbranch.Ask(repo, args...)
+			return e == nil
+		})
 	}
-	if git("rev-parse", "--verify", "--quiet", ref).Run() != nil {
+	if !asks("rev-parse", "--verify", "--quiet", ref) {
 		return "", ""
 	}
-	if git("merge-base", "--is-ancestor", sha, ref).Run() == nil {
+	if asks("merge-base", "--is-ancestor", sha, ref) {
 		return "", ""
 	}
 	notes := d.SectionText("Notes")
 	for _, re := range landedNotes {
 		for _, m := range re().FindAllStringSubmatch(notes, -1) {
-			if git("merge-base", "--is-ancestor", m[1], ref).Run() != nil {
+			if !asks("merge-base", "--is-ancestor", m[1], ref) {
 				continue // unknown to git, or not on origin/main
 			}
-			out, e := git("show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M", m[1]).Output()
-			if e == nil && minute(string(out)) >= minute(a.At) {
+			out, e := gitbranch.Ask(repo, "show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M", m[1])
+			if e == nil && minute(out) >= minute(a.At) {
 				return "", ""
 			}
 		}
@@ -77,12 +84,17 @@ func unlandedApproval(d *Document, repo string) (sha, branch string) {
 // without one, work with no SHA or already on main hear and do as before.
 // The delivered answer and done's refusal ask this; the next: line of a write or show reads it through NextOf.
 func MemberLanding(d *Document, root, reader string) string {
+	return MemberLandingIn(nil, d, root, reader)
+}
+
+// MemberLandingIn is MemberLanding within the pass f.
+func MemberLandingIn(f *gitbranch.Facts, d *Document, root, reader string) string {
 	coord, _ := Coordinator(root)
 	coord = strings.TrimSpace(coord)
 	if coord == "" || !IsAssignee(d.Task, reader) || SameName(coord, reader) {
 		return ""
 	}
-	if sha, _ := unlandedApproval(d, root); sha == "" {
+	if sha, _ := unlandedApprovalIn(f, d, root); sha == "" {
 		return ""
 	}
 	return coord

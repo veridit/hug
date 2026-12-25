@@ -48,8 +48,7 @@ func TestTakeBlockedNamesTheDependency(t *testing.T) {
 // said "taken by  (id)" before it looked at the dependency.
 func TestTakeEmptyAssigneeIsNotTaken(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	blocker := execute(t, a, "new", "Scratch check reads hug", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	id := execute(t, a, "new", "Retire the old board", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C", "--dep", blocker)["task"].(Reply)["id"].(string)
 	path := taskPath(t, a, id)

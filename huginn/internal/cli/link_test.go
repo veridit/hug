@@ -17,8 +17,7 @@ import (
 // after each. The TUI's J and K are in huginn/internal/tui/link_test.go.
 func TestTaskPathAndFolderNeverChange(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	mk := func(title string) string {
 		return execute(t, a, "new", title, "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	}

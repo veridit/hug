@@ -26,8 +26,7 @@ func approvedBoardTask(t *testing.T, a *App) string {
 // no land note names, and keeps its member.
 func TestPlanSaysLandingForApprovedTask(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := approvedBoardTask(t, a)
 	execute(t, a, "plan", id)
 	code, out := runText(a, "plan")
@@ -50,8 +49,7 @@ func TestPlanSaysLandingForApprovedTask(t *testing.T) {
 // kwfnsj check 2: the board holding an approved task costs ls the same 2
 // git processes TestGitProcessesPerCommand counts for any board.
 func TestLsWithApprovedTaskStartsTwoGitProcesses(t *testing.T) {
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	approvedBoardTask(t, a)
 	count := gitCounter(t)
 	execute(t, a, "ls")

@@ -41,8 +41,7 @@ func deduced(t *testing.T, a *App, args ...string) []string {
 // is reported as observed / marked / if wrong.
 func TestDeduceLandedAndShipped(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	x, y := newTicket(t, a, "First"), newTicket(t, a, "Second")
 	git(t, a.Cwd, "tag", "v0.1.0")
 	// The first pass reads nothing old: it records where main and the tags are.
@@ -113,8 +112,7 @@ func TestDeduceLandedAndShipped(t *testing.T) {
 // up to since as read, so no old release is deduced behind the replay's back.
 func TestDeduceReplayFirstLeavesOldReleases(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	x := newTicket(t, a, "Old")
 	git(t, a.Cwd, "commit", "--allow-empty", "-m", "Old work ("+x+")")
 	git(t, a.Cwd, "tag", "v0.1.0")

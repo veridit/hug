@@ -263,8 +263,7 @@ func TestNextMineListsStaleTasksFirst(t *testing.T) {
 // fxd9xd (crab's ruling): next --mine for a taker with no stale task reads
 // exactly as before (a guard: green before and after the change).
 func TestNextMineUnchangedWithoutStaleTasks(t *testing.T) {
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := newStaleTask(t, a, "Mine", "C")
 	execute(t, a, "take", id)
 	code, out := runText(a, "next", "--mine")
@@ -332,8 +331,7 @@ func TestLintReportsFilesNotBoardState(t *testing.T) {
 // clears it. A task with an open check of its own keeps its check step.
 func TestPersonCheckStepIsAsk(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	person := newStaleTask(t, a, "Person check", "built", "Jørgen confirms on his board after release")
 	mixed := newStaleTask(t, a, "Mixed", "built", "a tmux test drives it", "Jørgen confirms on his board after release")

@@ -13,8 +13,7 @@ import (
 // what the task waited on (check 5).
 func TestDetourThroughTheCLI(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := func(title string) string {
 		return execute(t, a, "new", title, "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	}

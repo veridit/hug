@@ -12,8 +12,7 @@ import (
 // it unknown, and a run id that is no number is refused with the fix.
 func TestWaitCIWritesTheWaitAndTheCondition(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Wait", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	code, out := runText(a, "wait", id, "--ci", "50608783763", "--as", "nautilus")

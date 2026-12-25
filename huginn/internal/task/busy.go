@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"github.com/veridit/hug/internal/sharefile"
+
+	"github.com/veridit/hug/huginn/gitbranch"
 )
 
 // One ticket in doing per agent (n2hq8p): doing means someone is on it now,
@@ -65,6 +67,7 @@ func (s *Store) Active(name, except string, ts []Task) (Task, bool) {
 
 // handedOff says whether a task is with the coordinator for landing, for name.
 func (s *Store) handedOff(name string) func(Task) bool {
+	facts := gitbranch.NewFacts() // this pass over the tasks only, never the process
 	return func(t Task) bool {
 		if t.AnswerCount == 0 {
 			return false
@@ -77,7 +80,7 @@ func (s *Store) handedOff(name string) func(Task) bool {
 		if e != nil {
 			return false
 		}
-		return MemberLanding(Parse(t.Path, b), s.Root, name) != ""
+		return MemberLandingIn(facts, Parse(t.Path, b), s.Root, name) != ""
 	}
 }
 

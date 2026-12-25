@@ -10,8 +10,7 @@ import (
 // in a fix: never reads as a failed write.
 func TestSetSaysWhatItWroteBeforeLint(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "short", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "set", id, "--title", strings.Repeat("a", 90))
 	code, out := runText(a, "set", id, "--accept", "VALUE")
@@ -31,8 +30,7 @@ func TestSetSaysWhatItWroteBeforeLint(t *testing.T) {
 // changes nothing says so.
 func TestSetSaysEachFieldItWrote(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	epic := execute(t, a, "new", "Epic", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	id := execute(t, a, "new", "Old title", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "piglet", "--model", "m")

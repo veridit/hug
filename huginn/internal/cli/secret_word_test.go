@@ -14,8 +14,7 @@ import (
 // seid report was refused over 'task-900-task979-ownership-...md').
 func TestAttachSkInsideAWordIsNoSecret(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	r := execute(t, a, "new", "Files", "--goal", "g", "--purpose", "P", "--principle", "Q", "--accept", "a")
 	id := r["task"].(Reply)["id"].(string)
 	dir := t.TempDir()

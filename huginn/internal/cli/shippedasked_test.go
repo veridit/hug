@@ -32,8 +32,7 @@ func questionCodes(t *testing.T, a *App) map[string]string {
 // (Jørgen 2026-12-08 21:57Z), before the ask, with it open, and after.
 func TestShippedWithOpenQuestionIsNotBroken(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	todo := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q",
 		"--accept", "built", "--accept", "Jørgen confirms the tags read right")["task"].(Reply)["id"].(string)

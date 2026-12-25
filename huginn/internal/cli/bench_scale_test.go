@@ -33,8 +33,7 @@ func TestScaleBench10K(t *testing.T) {
 		t.Skip("benchmark: HUG_BENCH=1 go test -run TestScaleBench10K ./huginn/internal/cli/")
 	}
 	const n, runs, maxRatio = 10000, 5, 0.5
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	root := filepath.Join(a.Cwd, ".hug", "tasks")
 	writeScaleBoard(t, root, n)
 	git(t, root, "add", "-A")

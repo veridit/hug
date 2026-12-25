@@ -10,8 +10,7 @@ import (
 // struck, --undo restores.
 func TestStrikeThroughCLI(t *testing.T) {
 	today := pinClock(t, lastTick) // the strike's date is the board clock's (jsyksd)
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Strike CLI", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "holds", "--accept", "no longer applies")["task"].(Reply)["id"].(string)
 	if code, out := runText(a, "strike", id, "2"); code != 2 || !strings.Contains(out, "needs a reason") || !strings.HasSuffix(out, "fix: hug task strike "+id+" 2 --reason \"why it no longer applies\"\n") {
 		t.Fatalf("no reason: %d\n%s", code, out)

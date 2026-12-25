@@ -11,8 +11,7 @@ import (
 // again reads as open.
 func TestShowMarksWithdrawnQuestion(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Imported data", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "piglet", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "Is 2kb574 a leak?", "--as", "piglet")
@@ -39,8 +38,7 @@ func TestShowMarksWithdrawnQuestion(t *testing.T) {
 // withdrawn, and ends with a fix: line to ask it again. Nothing is written.
 func TestAnswerWithdrawnQuestionRefused(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Imported data", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "piglet", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "Is 2kb574 a leak?", "--as", "piglet")
@@ -70,8 +68,7 @@ func TestAnswerWithdrawnQuestionRefused(t *testing.T) {
 // nothing open at all it is refused: exit 2, "no open question on ID".
 func TestAnswerDesignAfterNumberedQuestion(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Imported data", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "ask", id, "--to", "jhf", "first?", "--as", "piglet")
 	execute(t, a, "answer", id, "yes", "--as", "jhf")

@@ -13,8 +13,7 @@ import (
 
 func tagBoard(t *testing.T, titles ...string) (*App, []string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	var ids []string
 	for _, title := range titles {
 		ids = append(ids, execute(t, a, "new", title, "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string))

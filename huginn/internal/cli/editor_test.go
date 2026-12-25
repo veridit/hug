@@ -58,6 +58,9 @@ func TestMain(m *testing.M) {
 		code = 1
 	}
 	os.RemoveAll(guard)
+	if repoTemplateDir != "" {
+		os.RemoveAll(repoTemplateDir)
+	}
 	os.Exit(code)
 }
 

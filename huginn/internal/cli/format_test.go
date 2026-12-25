@@ -14,8 +14,7 @@ import (
 // toml's format line (mmfw71).
 func formatBoardFixture(t *testing.T, format string) (*App, string, string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Look", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	dir := filepath.Join(a.Cwd, TaskDir)
 	text := "layout = 3\n" + format
@@ -79,8 +78,7 @@ func TestFirstWriteRaisesFormat(t *testing.T) {
 		t.Fatalf("the note's commit does not carry hug.toml:\n%s", files)
 	}
 	// A new board starts at this hug's format.
-	fresh := app(t)
-	execute(t, fresh, "init")
+	fresh := boardApp(t)
 	if b, _ := os.ReadFile(filepath.Join(fresh.Cwd, TaskDir, "hug.toml")); !strings.Contains(string(b), "format = "+strconv.Itoa(task.Format)+"\n") {
 		t.Fatalf("hug task init wrote %q, want format = %d", b, task.Format)
 	}
