@@ -73,3 +73,4 @@ bd3dd4f030d005ffb0cb8520c718186ed9b08dd5: stoppedMay now passes check/strike/rev
 - 2026-12-25T18:23 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:23 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T18:23 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T18:29 outcome 1 acknowledged by crab
