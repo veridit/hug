@@ -4,11 +4,12 @@ title: "A pig started by hand shows hug's widget too"
 state: todo
 type: bug
 priority: ""
-assignee: []
-labels: []
+assignee: ["sheep"]
+labels: ["team"]
 rank: "zzzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "5.00"
 ---
 
 ## Goal
