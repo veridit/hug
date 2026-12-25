@@ -4,7 +4,7 @@ title: "TestTmuxGutterFrame takes any screen change for the scroll and can drift
 state: "doing"
 type: bug
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["plan"]
 rank: "000000000008"
 created: 2026-12-25
@@ -14,7 +14,7 @@ stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
