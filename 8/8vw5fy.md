@@ -16,9 +16,10 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-waiting_on: "Orangutan sets [defects] lists in Seid's hug.toml; check 4 from its first poke"
-waiting_since: "2026-12-25T14:33"
+waiting_on: "Orangutan tells of the first listed defect a poke moves, check 4"
+waiting_since: "2026-12-25T16:32"
 waiting_asked_by: "crab"
+waiting_until: "2026-12-29"
 ---
 
 ## Goal
