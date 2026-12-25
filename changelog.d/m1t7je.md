@@ -1,2 +1,0 @@
-- hug task note ID - and hug task wait ID - read the text from stdin instead of saving a dash; hug msg send and reply read the body from stdin ("-") or --file PATH, byte for byte, so a shell never runs backticks or $( ) in it.
-- hug task refuses a bare - as the text of a command that does not read stdin (drop, strike, review, design, done, set, new, ...), with a fix line, saving nothing.

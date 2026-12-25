@@ -4,6 +4,15 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.53 - 2026-12-25
+
+- hug task note ID - and hug task wait ID - read the text from stdin instead of saving a dash; hug msg send and reply read the body from stdin ("-") or --file PATH, byte for byte, so a shell never runs backticks or $( ) in it.
+- hug task refuses a bare - as the text of a command that does not read stdin (drop, strike, review, design, done, set, new, ...), with a fix line, saving nothing.
+- Release archives depend only on the files in them (fixed times, owners, order, one gzip level; cmd/mkarchive writes them), and a release on the releasing Mac places its own build in brew's cache when its sha256 equals the formula's, so brew does not download it; otherwise it says so and downloads as before.
+- A release no longer runs brew update (its 17 MB index): it pulls the veridit/tap folder and runs brew upgrade with HOMEBREW_NO_AUTO_UPDATE=1; the fix lines say the same.
+- `hug team` reads the board's own hug.toml (`.hug/tasks/hug.toml`), not one in the project's root: `hug team run foreman` takes the coordinator's name, and the role texts name the coordinator and the owner, in every project. Before, only the tests had a file in the root, so a real foreman got a random name (49ckmt).
+- A list of known defects in a folder with a long name (`compiler/test/known-red/*.tsv`) is found: `hug task defects`, `next` and `done` read it. Before, git left every such file out and hug said that nothing was listed. When no pattern matches a file, that is all it says (6v5d64).
+
 ## v2612.0.52 - 2026-12-25
 
 - The cli tests run in parallel where nothing process-wide is touched (206 more tests), a test keeps it so, and a copied board with tasks replaces repeated hug commands in the cost tests: 816 s to 583-701 s wall and 838 to 707-760 CPU s on this Mac (two runs, the load differed) (test code only).

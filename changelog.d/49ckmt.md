@@ -1,1 +1,0 @@
-- `hug team` reads the board's own hug.toml (`.hug/tasks/hug.toml`), not one in the project's root: `hug team run foreman` takes the coordinator's name, and the role texts name the coordinator and the owner, in every project. Before, only the tests had a file in the root, so a real foreman got a random name (49ckmt).
