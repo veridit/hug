@@ -169,8 +169,8 @@ func TestTmuxReload(t *testing.T) {
 	if s := screen(); strings.Contains(s, "· reloaded") {
 		t.Fatalf("reloaded with the palette open:\n%s", s)
 	}
-	escape(t, screen, func() { send("Escape") }) // the typed R goes (05r3pg: Esc goes up a level)
-	send("Escape")                               // the palette closes
+	escape(t, screen, send) // the typed R goes (05r3pg: Esc goes up a level)
+	escape(t, screen, send) // the palette closes
 	wait("hug v0.0.1 → v0.0.2 · R reloads", 5*time.Second)
 	send("-l", "R")
 	after := waitFor("the reloaded hug, its first load done", reloadShown, 15*time.Second)
@@ -208,7 +208,7 @@ func TestTmuxReload(t *testing.T) {
 	// The line belongs to the screen it came back on: leaving that task
 	// clears it (tz9z14, Jørgen 15:19: "noise because it's from the main
 	// screen").
-	send("Escape")
+	escape(t, screen, send, "Esc back")
 	// The detail's crumb also reads "HUG · repo · list › PANE": wait for the
 	// list itself, the crumb without › (CI 44326448795 asserted too early).
 	listed := waitFor("the list, drawn whole, after Esc left the task", listShown, 5*time.Second)
@@ -229,7 +229,7 @@ func TestTmuxReload(t *testing.T) {
 	if !strings.Contains(failed, "still on hug v0.0.2: the new hug does not start") || !strings.Contains(failed, "hug v0.0.2") {
 		t.Fatalf("broken binary:\n%s", failed)
 	}
-	send("Escape")
+	escape(t, screen, send, "Esc back")
 	wait("HUG · repo · list", 5*time.Second) // still working
 	send("-l", "q")
 	t.Log("tmux reload: PASS (v0.0.1 -> v0.0.2 by symlink swap: corner only until R, R reloads, same pane pid, same place; broken v0.0.3 refused)")

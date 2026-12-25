@@ -124,13 +124,13 @@ func TestTmuxListOpensOnNotDone(t *testing.T) {
 	// Esc from a task keeps the chip.
 	send("Enter")
 	wait("Esc back")
-	send("Escape")
+	escape(t, capture, send, "Esc back")
 	s = wait("HUG · repo · list")
 	if !strings.Contains(s, "[state:!done ×]") {
 		t.Fatalf("Esc from a task cleared the default:\n%s", s)
 	}
 	// Esc up to the overview: the overview's own sections, unfiltered.
-	send("Escape")
+	escape(t, capture, send)
 	s = wait("HUG · repo · overview")
 	if !strings.Contains(s, "filter: none") || !strings.Contains(s, "5/5 tasks") {
 		t.Fatalf("the overview shows the list's default:\n%s", s)
@@ -144,8 +144,8 @@ func TestTmuxListOpensOnNotDone(t *testing.T) {
 	if !strings.Contains(s, "FILTER · state · not") {
 		t.Fatalf("the picker does not say not:\n%s", s)
 	}
-	escape(t, capture, func() { send("Escape") })
-	send("Escape")
+	escape(t, capture, send)
+	escape(t, capture, send)
 	wait("HUG · repo · list")
 	// F clears it to 'filter: none', and the list stays cleared.
 	send("F")

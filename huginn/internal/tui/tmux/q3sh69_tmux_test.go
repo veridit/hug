@@ -189,7 +189,7 @@ func TestTmuxFocusPulse(t *testing.T) {
 	send("/", "T")
 	wait("found: / T")
 	still("typing in /", watch(1500*time.Millisecond, sign("Task ", ">⋗")))
-	send("Escape")
+	escape(t, capture, send)
 	wait("state=!done · F clears") // the list's default chip stays (7zg9mf)
 	// The task's page: the asked check has the focus and its > pulses.
 	send("#", "tttttt", "Enter")
@@ -239,7 +239,7 @@ func TestTmuxFocusPulse(t *testing.T) {
 	}
 	frames("answer-box", box)
 	still("answer box open", watch(1500*time.Millisecond, sign("> ? ☐ 2. second", ">")))
-	send("Escape")
+	escape(t, capture, send)
 	pulses("page after the box", watch(2000*time.Millisecond, sign("> ? ☐ 2. second", ">")))
 }
 

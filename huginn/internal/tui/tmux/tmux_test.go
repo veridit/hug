@@ -284,7 +284,8 @@ func TestTmuxGolden(t *testing.T) {
 					t.Fatal("wrong terminal size", dimensions)
 				}
 				send := func(text string) { tmux(t, "send-keys", "-t", target, "-l", text) }
-				special := func(key string) { tmux(t, "send-keys", "-t", target, key) }
+				special := func(keys ...string) { tmux(t, append([]string{"send-keys", "-t", target}, keys...)...) }
+				capture := func() string { return tmux(t, "capture-pane", "-p", "-t", target) }
 				wait := func(contains string) string {
 					t.Helper()
 					deadline := time.Now().Add(12 * time.Second)
@@ -360,7 +361,7 @@ func TestTmuxGolden(t *testing.T) {
 				snapshot("list", "HUG · repo · list")
 				send("vb")
 				snapshot("board", "HUG · repo · board")
-				special("Escape")
+				escape(t, capture, special)
 				wait("HUG · repo · overview")
 				send("#000001")
 				wait("JUMP TO ID")
@@ -369,7 +370,7 @@ func TestTmuxGolden(t *testing.T) {
 				// breadcrumb band names the overview and the section
 				// (e3sevr, 24403z), and Esc goes back there.
 				snapshot("detail", "HUG · repo · overview › NEXT UP") // the crumb ends at the section; the task's id is in the title block (hhh5fp)
-				special("Escape")
+				escape(t, capture, special, "Esc back")
 				wait("HUG · repo · overview   ")
 				send("vl") // the frames after it are the list's
 				wait("HUG · repo · list")
@@ -379,16 +380,16 @@ func TestTmuxGolden(t *testing.T) {
 				// 000003 is done: its detail renders the Markdown and shows no
 				// finding, since lint judges open tasks only (t01kqm).
 				snapshot("markdown-done", "rendered code")
-				special("Escape")
+				escape(t, capture, special, "Esc back")
 				wait("HUG · repo · list")
 				send(":type ")
 				snapshot("palette", "GLOBAL")
-				escape(t, func() string { return tmux(t, "capture-pane", "-p", "-t", target) }, func() { special("Escape") }) // up a level (05r3pg)
-				special("Escape")                                                                                             // closed
+				escape(t, capture, special) // up a level (05r3pg)
+				escape(t, capture, special) // closed
 				wait("HUG · repo · list")
 				send("#178")
 				snapshot("jump", "JUMP TO ID")
-				special("Escape")
+				escape(t, capture, special)
 				wait("HUG · repo · list")
 				send(":todo")
 				special("Enter")
@@ -407,7 +408,7 @@ func TestTmuxGolden(t *testing.T) {
 				wait("filter: none")
 				send("?")
 				snapshot("help", "EVERYWHERE")
-				special("Escape")
+				escape(t, capture, special)
 				wait("HUG · repo · list")
 				// Sort picker (mkzcqr, ahejza): s, priority then type, Enter applies.
 				send("s")
@@ -425,7 +426,7 @@ func TestTmuxGolden(t *testing.T) {
 				send("m")
 				send("jj")
 				snapshot("grab", "(was 1)")
-				special("Escape")
+				escape(t, capture, special)
 				wait("move cancelled; nothing changed")
 				send("q")
 				deadline := time.Now().Add(8 * time.Second)

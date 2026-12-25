@@ -123,7 +123,7 @@ func TestTmuxPromptLeavesTheTaskPageScrolled(t *testing.T) {
 	for _, k := range []struct{ key, want string }{{"N", "new child of 000001: "}, {":", ":"}, {"/", "/"}} {
 		send(k.key)
 		wait("open "+k.key, []string{k.want})
-		send("Escape")
+		escape(t, screen, send)
 		after := wait("closed "+k.key, []string{"Task 1 of"}, "new child of")
 		if first, want := firstLine(after), firstLine(settled); first != want {
 			t.Errorf("after %s Esc the first line is %q, want %q", k.key, first, want)

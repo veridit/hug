@@ -142,7 +142,7 @@ func TestTmuxAutoRefresh(t *testing.T) {
 	}
 	// A prompt stays open and keeps what was typed while a change arrives;
 	// the change shows once it closes.
-	keys("Escape")
+	escape(t, capture, keys, "Esc back")
 	wait("HUG · repo · list", 5*time.Second)
 	keys("/")
 	type_("Alp")
@@ -152,7 +152,7 @@ func TestTmuxAutoRefresh(t *testing.T) {
 	if screen := capture(); !strings.Contains(screen, "/ Alp") || strings.Contains(screen, "Alpha renamed while typing") {
 		t.Fatal("the prompt was interrupted or reloaded under it\n" + screen)
 	}
-	keys("Escape")
+	escape(t, capture, keys)
 	wait("Alpha renamed while typing", 3*time.Second)
 	keys("q")
 	t.Log("tmux: auto-refresh PASS (3 changes by other processes shown without a key press; the prompt kept its text)")

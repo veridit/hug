@@ -173,9 +173,9 @@ func TestTmuxAskedTaskOpensOnItsQuestion(t *testing.T) {
 	a.wait("tb0dra opens on its question (check 1), its file not drawn above the page (check 2)", tb0dra, inline...)
 	a.send("Enter")
 	a.wait("tb0dra Enter shows the file in the file frame (check 2)", []string{"tb0dra › t/tb0dra/agentsection-proposal.md", "agentsection-proposal.md · 3.0 KiB · 1 of 1", "Esc back"})
-	a.send("Escape")
+	escape(t, a.screen, a.send)
 	a.wait("tb0dra Esc goes back to the question (check 2)", tb0dra, inline...)
-	a.send("Escape")
+	escape(t, a.screen, a.send)
 	// # opened it over the overview, so Esc goes back there (ht3cdx).
 	a.wait("back to the rows", []string{"HUG · repo · overview   4/4 tasks"}, "→ agentsection-proposal.md")
 
@@ -187,7 +187,7 @@ func TestTmuxAskedTaskOpensOnItsQuestion(t *testing.T) {
 	a.wait("hjbfzd j reaches check 6 and its link", q6, "capture, as it was taken")
 	a.send("Enter")
 	a.wait("hjbfzd Enter shows the capture in the file frame (check 2)", []string{"hjbfzd › h/hjbfzd/capture-wording-100x30.ans", "capture-wording-100x30.ans · 2.7 KiB · 1 of 2"})
-	a.send("Escape")
+	escape(t, a.screen, a.send)
 	a.wait("hjbfzd Esc goes back to check 6's question (check 2)", q6, "capture, as it was taken")
 }
 
@@ -203,7 +203,7 @@ func TestTmuxAnswerBoxOpensInView(t *testing.T) {
 	a.wait("p87ngv a opens the answer box in view (check 4)", []string{"? ☐ 5. Jørgen approves a mock", "answer:"})
 	a.send("-l", "typed by qcq3tm")
 	a.wait("p87ngv typing shows in the box (check 4)", []string{"answer: typed by qcq3tm"})
-	a.send("Escape")
+	escape(t, a.screen, a.send)
 	a.wait("p87ngv Esc closes the box, nothing sent", []string{"└ question 11 · crab"}, "answer: typed by qcq3tm")
 }
 

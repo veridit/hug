@@ -141,7 +141,7 @@ func TestTmuxTryItHereLinksOpen(t *testing.T) {
 		a.tabTo(c.link)
 		a.send("Space")
 		a.wait(c.name+" Space shows it in line", []string{c.link, c.inline, "Esc or Space closes"})
-		a.send("Escape")
+		escape(t, a.screen, a.send)
 		a.wait(c.name+" Esc folds it away", []string{c.link}, c.inline)
 		a.send("Enter")
 		// At the section: once drawn (Markdown is formatted first), its
@@ -165,7 +165,7 @@ func TestTmuxTryItHereLinksOpen(t *testing.T) {
 			t.Fatalf("%s: the frame's first line is %q, want %q:\n%s", c.name, firstLine(screen), c.top, screen)
 		}
 		a.wait(c.name+" Enter opens it in the file frame at the section", []string{c.frame, "Esc back", c.top})
-		a.send("Escape")
+		escape(t, a.screen, a.send)
 		a.wait(c.name+" Esc comes back to the link", []string{c.link, "TRY IT HERE"}, c.frame)
 	}
 }
@@ -187,14 +187,14 @@ func TestTmuxPlainFileNameInQuestionOpens(t *testing.T) {
 	a.wait("MOCK.md Space again closes it", []string{"▸MOCK.md lists"}, "┌ MOCK.md")
 	a.send("Enter")
 	a.wait("MOCK.md Enter opens it in the file frame", []string{"MOCK.md · 6.0 KiB · 1 of 6", "Esc back"})
-	a.send("Escape")
+	escape(t, a.screen, a.send)
 	a.wait("MOCK.md Esc comes back to the link", []string{"▸MOCK.md lists"}, "1 of 6")
 	a.tabTo("▸tui-100x30.txt")
 	a.send("Space")
 	a.wait("tui-100x30.txt Space shows it in line", []string{"▸tui-100x30.txt", "┌ tui-100x30.txt · 19.4 KiB", "│ FRAME 1 · detail of w7tq3k"})
-	escape(t, a.screen, func() { a.send("Escape") })
+	escape(t, a.screen, a.send)
 	a.send("Enter")
 	a.wait("tui-100x30.txt Enter opens it in the file frame", []string{"tui-100x30.txt · 19.4 KiB · 6 of 6", "FRAME 1 · detail of w7tq3k"})
-	a.send("Escape")
+	escape(t, a.screen, a.send)
 	a.wait("tui-100x30.txt Esc comes back to the link", []string{"▸tui-100x30.txt"}, "6 of 6")
 }
