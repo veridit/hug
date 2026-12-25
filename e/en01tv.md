@@ -48,3 +48,4 @@ At d4d675fb18c5625736324764b49b72955d0c7500: mainLine (cli/deduce.go) returns th
 - 2026-12-25T12:23 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE d4d675fb18c5625736324764b49b72955d0c7500. Branch en01tv. The tip now comes from the same rev-parse that finds the ref, so the two cannot differ; the test is skipped on Windows through newLandFix. I land it together with hptg9a, nothing for you to do. Next for you while hptg9a waits: fy8hh9 (the role texts name Jørgen as every project's owner), red test first, own branch from main, at most $3.
+- 2026-12-25T12:23 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
